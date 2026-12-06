@@ -200,3 +200,47 @@ export function dsnPort(dsn) {
     return m ? Number(m[1]) : 5432;
   }
 }
+
+// pg merges the parsed connection string over the code's options (`Object.assign({}, config, parse(connectionString))`),
+// and pg-connection-string turns these parameters into a new `ssl` value: `sslmode=disable` or `ssl=false` gives
+// plaintext, `sslmode=no-verify` turns verification off, any of them drops the CA of P7_SOURCE_CA. They are refused.
+const TLS_PARAMETERS = ['ssl', 'sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'sslpassword', 'sslcrl', 'sslnegotiation', 'sslcompression', 'sslsni', 'uselibpqcompat'];
+const TLS_PARAMETER_RE = /^(ssl[a-z0-9_]*|uselibpqcompat)$/i;
+
+/** Parameter names (never values) of a DSN that would override the tool's TLS settings; names outside the known list print as `ssl*`. */
+export function dsnTlsParameters(dsn) {
+  const names = new Set();
+  const add = (name) => {
+    if (!TLS_PARAMETER_RE.test(name)) return;
+    const lower = name.toLowerCase();
+    names.add(TLS_PARAMETERS.includes(lower) ? lower : 'ssl*');
+  };
+  // key=value pairs anywhere (libpq form, URL query text): fails closed on a look-alike inside other text
+  for (const m of dsn.matchAll(/(?:^|[\s?&;])([A-Za-z][A-Za-z0-9_]*)\s*=/g)) add(m[1]);
+  // the URL form as pg-connection-string reads it, with percent-decoded parameter names
+  let s = dsn;
+  if (/ |%[^a-f0-9]|%[a-f0-9][^a-f0-9]/i.test(s)) s = encodeURI(s).replace(/%25(\d\d)/g, '%$1');
+  let url = null;
+  try {
+    url = new URL(s, 'postgres://base');
+  } catch {
+    try {
+      url = new URL(s.replace('@/', '@___DUMMY___/'), 'postgres://base');
+    } catch {
+      url = null;
+    }
+  }
+  if (url) for (const k of url.searchParams.keys()) add(k);
+  return [...names].sort();
+}
+
+/**
+ * Why a source DSN is refused before any connection (§4.18 rules shared by snapshot.mjs and the export tool), or null.
+ * The message never contains the DSN or a part of it.
+ */
+export function dsnRefusal(dsn) {
+  if (dsnPort(dsn) === 6543) return 'port 6543 (transaction pooler) is refused: use the session pooler (5432) or the direct host';
+  const tls = dsnTlsParameters(dsn);
+  if (tls.length) return `the connection string carries TLS parameters (${tls.join(', ')}): remove them; the tool always verifies TLS against P7_SOURCE_CA`;
+  return null;
+}

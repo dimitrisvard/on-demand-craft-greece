@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -75,6 +75,11 @@ function foreignKeys(db, name) {
   return [...byId.values()];
 }
 
+/** Child-process output without Node's own warnings (for example the proxy warning under NODE_USE_ENV_PROXY=1). */
+function withoutNodeWarnings(text) {
+  return text.split('\n').filter((l) => !/^\(node:\d+\) \[?[A-Z0-9_-]*\]? ?\w*Warning: /.test(l) && !l.startsWith('(Use `node --trace-warnings')).join('\n');
+}
+
 function expectFailure(db, sql, pattern) {
   assert.throws(() => db.exec(sql), pattern, sql);
 }
@@ -86,6 +91,62 @@ function inLists(text) {
     lists.push([...m[1].matchAll(/'((?:[^']|'')*)'/g)].map((x) => x[1].replaceAll("''", "'")).sort());
   }
   return lists.map((l) => JSON.stringify(l)).sort();
+}
+
+/**
+ * Normal form of a live Postgres CHECK or index expression and of the emitted SQLite text, independent of the
+ * generator's translator: `= ANY (ARRAY[…])` as IN, `<> ALL (ARRAY[…])` as NOT IN, casts removed, the booleans as 1/0,
+ * identifiers unquoted, keywords upper case, parentheses dropped. Dropping parentheses is exact only while an
+ * expression does not mix AND and OR, which is asserted, so a future mixed expression makes the test fail instead of
+ * passing on a regrouped translation.
+ */
+function normalForm(text) {
+  const s = text.trim().replace(/^CHECK /, '')
+    .replace(/= ANY \(ARRAY\[([^\]]*)\]\)/g, 'IN ($1)')
+    .replace(/<> ALL \(ARRAY\[([^\]]*)\]\)/g, 'NOT IN ($1)');
+  const tokens = [];
+  for (const m of s.matchAll(/'(?:[^']|'')*'|::[a-z_]+(?: varying| precision| with(?:out)? time zone)?(?:\[\])?|"[^"]+"|[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|<=|>=|<>|!=|\|\||[=<>(),+*/-]|\S/g)) {
+    const t = m[0];
+    if (t.startsWith('::') || t === '(' || t === ')') continue;
+    if (t.startsWith('"')) tokens.push(t.slice(1, -1));
+    else if (/^(true|false)$/i.test(t)) tokens.push(t.toLowerCase() === 'true' ? '1' : '0');
+    else if (/^(and|or|not|is|null|in|like|glob|between)$/i.test(t)) tokens.push(t.toUpperCase());
+    else tokens.push(t);
+  }
+  assert.ok(!(tokens.includes('AND') && tokens.includes('OR')), `mixed AND/OR needs a grouping-aware comparison: ${text}`);
+  return tokens.join(' ');
+}
+
+/** `(a, b DESC, lower(c))` after `prefix`, read with balanced parentheses: keys and the rest of the text. */
+function keyList(definition, prefix) {
+  const start = definition.indexOf(prefix);
+  assert.ok(start >= 0, `${prefix} in ${definition}`);
+  let i = start + prefix.length;
+  let depth = 1;
+  let inStr = false;
+  let cur = '';
+  const keys = [];
+  for (; i < definition.length && depth > 0; i++) {
+    const c = definition[i];
+    if (c === "'") inStr = !inStr;
+    if (!inStr && c === '(') depth++;
+    if (!inStr && c === ')') depth--;
+    if (depth === 0) break;
+    if (!inStr && depth === 1 && c === ',') { keys.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  keys.push(cur.trim());
+  const rest = definition.slice(i + 1).trim();
+  return { keys, where: rest.startsWith('WHERE ') ? rest.slice(6).replace(/;$/, '') : null };
+}
+
+/** One index key: a plain column (quoted or not) with its direction, or an expression. */
+function indexKey(text) {
+  assert.doesNotMatch(text, /NULLS (FIRST|LAST)|COLLATE/, `index key ${text}`);
+  const desc = / DESC$/.test(text);
+  const body = text.replace(/ (ASC|DESC)$/, '');
+  const m = /^"?([a-z_][a-z0-9_]*)"?$/.exec(body);
+  return m ? { column: m[1], desc, expr: null } : { column: null, desc, expr: normalForm(body) };
 }
 
 // The §4.3.1 type table, written out independently of the generator.
@@ -155,7 +216,7 @@ function parseColumn(def) {
 
 function parseConstraint(def) {
   let m = /^CONSTRAINT (\w+) UNIQUE (NULLS NOT DISTINCT )?\(([^)]*)\)$/.exec(def);
-  if (m) return { kind: 'unique', name: m[1], columns: m[3].split(',').map((s) => s.trim()) };
+  if (m) return { kind: 'unique', name: m[1], columns: m[3].split(',').map((s) => s.trim()), nullsNotDistinct: !!m[2] };
   m = /^CONSTRAINT (\w+) CHECK \((.*)\)$/.exec(def);
   if (m) return { kind: 'check', name: m[1], text: m[2] };
   m = /^PRIMARY KEY \(([^)]*)\)$/.exec(def);
@@ -195,7 +256,7 @@ function readAgentLayer() {
   }
   const indexes = [];
   for (const m of sql.matchAll(/CREATE (UNIQUE )?INDEX (\w+)\s+ON public\.(\w+)( USING gin)?\s*\(([^;]*?)\)\s*(WHERE ([^;]*?))?\s*(NULLS NOT DISTINCT)?;/g)) {
-    indexes.push({ name: m[2], table: m[3], unique: !!m[1], gin: !!m[4], where: m[7] ?? null });
+    indexes.push({ name: m[2], table: m[3], unique: !!m[1], gin: !!m[4], where: m[7] ?? null, nullsNotDistinct: !!m[8] });
   }
   const seed = [...sql.slice(sql.indexOf('INSERT INTO public.feature_flags')).matchAll(/\('([a-z0-9_.]+)',\s+(true|false), '((?:[^']|'')*)', '((?:[^']|'')*)', (true|false)\)/g)]
     .map((m) => ({ key: m[1], enabled: m[2] === 'true', value: m[3].replaceAll("''", "'"), description: m[4].replaceAll("''", "'"), pending: m[5] === 'true' }));
@@ -317,7 +378,7 @@ test('every live primary key, UNIQUE constraint and foreign key exists in SQLite
   assert.equal(meta.length, 6);
 });
 
-test('every live CHECK is translated under its own name, with the same value lists', () => {
+test('every live CHECK is translated under its own name, with the same value lists and the same expression', () => {
   const db = migrated();
   let n = 0;
   for (const [name, t] of Object.entries(STRUCTURE.tables)) {
@@ -327,9 +388,16 @@ test('every live CHECK is translated under its own name, with the same value lis
       assert.ok(checkNames(sql).includes(c.name), `${name}.${c.name}`);
       const body = new RegExp(`CONSTRAINT "${c.name}" CHECK \\((.*)\\)(,\\n|\\n\\))`).exec(sql)[1];
       assert.deepEqual(inLists(body), inLists(c.definition.replace(/= ANY \(ARRAY\[([^\]]*)\]\)/g, (_, l) => `IN (${l.replace(/::\w+( \w+)*/g, '')})`)), `${name}.${c.name} values`);
+      // token by token: column, operator and operand of every comparison
+      assert.equal(normalForm(body), normalForm(c.definition), `${name}.${c.name} expression`);
     }
   }
   assert.equal(n, 28);
+  // the normal form tells a changed operand, operator or column apart
+  assert.notEqual(normalForm('("priority" >= 2) AND ("priority" <= 10)'), normalForm('CHECK (((priority >= 1) AND (priority <= 10)))'));
+  assert.notEqual(normalForm('"score" > 1'), normalForm('CHECK ((score >= 1))'));
+  assert.notEqual(normalForm('("material_id" IS NOT NULL) OR ("tenant_id" IS NOT NULL)'), normalForm('CHECK (((material_id IS NOT NULL) OR (category_id IS NOT NULL)))'));
+  assert.throws(() => normalForm('(a = 1 OR b = 2) AND c = 3'), /mixed AND\/OR/);
   expectFailure(db, "INSERT INTO leads (source, title, status) VALUES ('reddit', 't', 'unknown')", /CHECK constraint failed: leads_status_check/);
   expectFailure(db, "INSERT INTO leads (source, title) VALUES ('forum', 't')", /CHECK constraint failed: leads_source_check/);
   expectFailure(db, "INSERT INTO gsc_config (id, client_id, client_secret, refresh_token, service_account) VALUES (2, 'a', 'b', 'c', '{}')", /CHECK constraint failed: gsc_config_id_check/);
@@ -340,9 +408,11 @@ test('every live CHECK is translated under its own name, with the same value lis
   expectFailure(db, "INSERT INTO gsc_monitored_urls (url, priority) VALUES ('https://x.invalid/', 11)", /CHECK constraint failed: gsc_monitored_urls_priority_check/);
 });
 
-test('every live btree index exists with its uniqueness and predicate; the 4 GIN indexes are listed as dropped', () => {
+test('every live btree index exists with its uniqueness, key columns, directions and predicate; the 4 GIN indexes are listed as dropped', () => {
   const db = migrated();
   let btree = 0;
+  let partial = 0;
+  let descKeys = 0;
   for (const [name, t] of Object.entries(STRUCTURE.tables)) {
     const list = new Map(indexList(db, name).map((i) => [i.name, i]));
     for (const ix of t.indexes) {
@@ -356,11 +426,34 @@ test('every live btree index exists with its uniqueness and predicate; the 4 GIN
       assert.ok(got, `${name}: index ${ix.name}`);
       assert.equal(got.unique === 1, ix.unique, `${ix.name} unique`);
       assert.equal(got.partial === 1, ix.partial, `${ix.name} partial`);
-      const xinfo = db.prepare(`SELECT cid FROM pragma_index_xinfo('${ix.name}') WHERE key = 1`).all();
+      const xinfo = db.prepare(`SELECT cid, name, "desc" FROM pragma_index_xinfo('${ix.name}') WHERE key = 1 ORDER BY seqno`).all();
       assert.equal(xinfo.some((r) => r.cid === -2), ix.expression, `${ix.name} expression`);
+      // key columns and directions read back from SQLite, against an independent parse of the live definition
+      const live = keyList(ix.definition, 'USING btree (');
+      const emitted = keyList(db.prepare('SELECT sql FROM sqlite_master WHERE name = ?').get(ix.name).sql, `ON "${name}" (`);
+      const want = live.keys.map(indexKey);
+      assert.equal(xinfo.length, want.length, `${ix.name} key count`);
+      want.forEach((k, i) => {
+        assert.equal(xinfo[i].desc === 1, k.desc, `${ix.name} key ${i + 1} direction`);
+        if (k.column) assert.equal(xinfo[i].name, k.column, `${ix.name} key ${i + 1} column`);
+        else {
+          assert.equal(xinfo[i].cid, -2, `${ix.name} key ${i + 1} is an expression`);
+          assert.equal(indexKey(emitted.keys[i]).expr, k.expr, `${ix.name} key ${i + 1} expression`);
+        }
+        if (k.desc) descKeys++;
+      });
+      // the partial-index predicate, token by token
+      assert.equal(live.where === null, !ix.partial, `${ix.name} WHERE in the live definition`);
+      assert.equal(emitted.where === null, !ix.partial, `${ix.name} WHERE in SQLite`);
+      if (ix.partial) {
+        partial++;
+        assert.equal(normalForm(emitted.where), normalForm(live.where), `${ix.name} predicate`);
+      }
     }
   }
   assert.equal(btree, 120);
+  assert.equal(partial, 16);
+  assert.equal(descKeys, 14);
   assert.equal(Object.values(STRUCTURE.tables).flatMap((t) => t.indexes).filter((i) => i.method === 'gin').length, 4);
 });
 
@@ -518,6 +611,58 @@ test('agent-layer CHECKs translated without regular expressions accept and refus
   expectFailure(db, "INSERT INTO pricing_rules (process, rule_key, value, unit, currency) VALUES ('cnc', 'x', 1, 'EUR', 'eur')", /pricing_rules_currency_check/);
 });
 
+test('NULLS NOT DISTINCT keys: the metadata names the null variant, and each conflict target behaves as Postgres', () => {
+  // which keys are NULLS NOT DISTINCT, read from the agent-layer migration
+  const nnd = Object.entries(AGENT.tables).flatMap(([t, src]) => src.uniques.filter((u) => u.nullsNotDistinct).map((u) => `${t}.${u.name}`));
+  assert.deepEqual(nnd, ['cad_jobs.cad_jobs_idem_key']);
+  const marked = Object.entries(UNIQUE_KEYS).flatMap(([t, keys]) => keys.filter((k) => k.nullsNotDistinct).map((k) => `${t}.${k.name}`));
+  assert.deepEqual(marked, nnd);
+  // NULLS NOT DISTINCT indexes are expression indexes that fold NULL themselves (never an on_conflict target)
+  for (const ix of AGENT.indexes.filter((i) => i.nullsNotDistinct)) {
+    assert.equal(UNIQUE_KEYS[ix.table].find((k) => k.name === ix.name).expression, true, ix.name);
+  }
+  const keys = UNIQUE_KEYS.cad_jobs;
+  const key = keys.find((k) => k.name === 'cad_jobs_idem_key');
+  assert.deepEqual({ ...key }, { name: 'cad_jobs_idem_key', columns: ['rfq_id', 'idempotency_key'], primary: false, where: null, expression: false, nullsNotDistinct: true });
+  const variants = keys.filter((k) => k.nullVariantOf === key.name);
+  assert.equal(variants.length, 1);
+  const variant = variants[0];
+  assert.deepEqual({ ...variant, whenNull: [...variant.whenNull] }, { name: 'cad_jobs_idem_key_null_rfq', columns: ['idempotency_key'], primary: false, where: '"rfq_id" IS NULL', expression: false, nullVariantOf: 'cad_jobs_idem_key', whenNull: ['rfq_id'] });
+  assert.equal(SCHEMA.tables.cad_jobs.columns.find((c) => c.name === 'rfq_id').nullable, true);
+  assert.ok(SCHEMA.tables.cad_jobs.uniques.some((u) => JSON.stringify(u) === JSON.stringify(key.columns)), 'the key stays an on_conflict target');
+  // the statements an engine builds from the metadata, run on the generated schema
+  const db = openDb([SQL_0001, SQL_0002]);
+  const rfq = db.prepare("INSERT INTO rfqs (company_name) VALUES ('c') RETURNING id").get().id;
+  const hex = 'a'.repeat(64);
+  const idem = `${hex}:flat_dxf:${'b'.repeat(64)}`;
+  const target = (k) => `(${k.columns.map((c) => `"${c}"`).join(', ')})${k.where ? ` WHERE ${k.where}` : ''}`;
+  const upsert = (k, rfqId) => db.prepare(`INSERT INTO cad_jobs (idempotency_key, job_type, rfq_id, input_r2_key, input_sha256) VALUES (?, 'flat_dxf', ?, 'in', ?) ON CONFLICT ${target(k)} DO NOTHING RETURNING id`).all(idem, rfqId, hex);
+  /** The key a row uses: the variant whose whenNull columns are exactly the NULL key columns of the row, else the key. */
+  const keyFor = (row) => {
+    const nulls = key.columns.filter((c) => row[c] === null);
+    if (!nulls.length) return key;
+    return variants.find((v) => v.whenNull.length === nulls.length && v.whenNull.every((c) => nulls.includes(c)));
+  };
+  // a row without an RFQ: the variant target ignores the duplicate; the full key would raise UNIQUE (SQLite NULLs differ)
+  assert.equal(keyFor({ rfq_id: null }), variant);
+  assert.equal(upsert(variant, null).length, 1);
+  assert.equal(upsert(variant, null).length, 0, 'second NULL-rfq insert is a duplicate (Postgres: 0 rows)');
+  assert.throws(() => upsert(key, null), /UNIQUE constraint failed: cad_jobs\.idempotency_key/);
+  // a row with an RFQ: the key itself; the variant target does not match its conflict
+  assert.equal(keyFor({ rfq_id: rfq }), key);
+  assert.equal(upsert(key, rfq).length, 1, 'same key under an RFQ is a different row');
+  assert.equal(upsert(key, rfq).length, 0);
+  assert.throws(() => upsert(variant, rfq), /UNIQUE constraint failed: cad_jobs\.rfq_id, cad_jobs\.idempotency_key/);
+  // merge-duplicates on the variant updates the existing NULL-rfq row
+  const merged = db.prepare(`INSERT INTO cad_jobs (idempotency_key, job_type, rfq_id, input_r2_key, input_sha256, error) VALUES (?, 'flat_dxf', NULL, 'in', ?, 'x') ON CONFLICT ${target(variant)} DO UPDATE SET error = excluded.error RETURNING error`).all(idem, hex);
+  assert.deepEqual(merged.map((r) => r.error), ['x']);
+  assert.equal(db.prepare('SELECT count(*) n FROM cad_jobs').get().n, 2);
+  // Phase A: a row-value match on the full key never finds the NULL-rfq row; the variant predicate does
+  const payload = JSON.stringify([[null, idem]]);
+  assert.equal(db.prepare('SELECT id FROM cad_jobs WHERE ("rfq_id", "idempotency_key") IN (SELECT json_extract(value, \'$[0]\'), json_extract(value, \'$[1]\') FROM json_each(?))').all(payload).length, 0);
+  assert.equal(db.prepare(`SELECT id FROM cad_jobs WHERE ${variant.where} AND ("idempotency_key") IN (SELECT json_extract(value, '$[1]') FROM json_each(?))`).all(payload).length, 1);
+});
+
 // ----- seed ------------------------------------------------------------------------------------------------------
 
 test('0002 seeds the 13 flags with revisions 1 to 13; the six per-job flags are on with the Phase 5 end-state values', () => {
@@ -559,6 +704,27 @@ test('0002 seeds the default tenant the agent-layer keys reference and the impre
   const repo = readFileSync(join(REPO, 'supabase/migrations/20260311_create_impressum_settings.sql'), 'utf8');
   const cols = [...repo.slice(repo.indexOf('CREATE TABLE'), repo.indexOf(');')).matchAll(/^\s+([a-z_]+) (uuid|text|jsonb|timestamptz)/gm)].map((m) => m[1]);
   assert.deepEqual(SCHEMA.tables.impressum_settings.columns.map((c) => c.name), cols);
+  assert.equal(db.prepare('SELECT count(*) n FROM pragma_foreign_key_check').get().n, 0);
+});
+
+test('the seeded flags pin the default tenant: a reload keeps that row and replaces its values', () => {
+  // The 13 feature_flags rows of 0002 reference tenants(id) = the default tenant and are never emptied by the data
+  // move (§4.18), so a reset that deletes every tenant fails its deferred foreign-key check, while one that keeps the
+  // default tenant passes, and the import writes the exported default tenant over the seeded row by its id.
+  const db = openDb([SQL_0001, SQL_0002]);
+  const fk = SCHEMA.tables.feature_flags.foreignKeys.find((f) => f.columns.length === 1 && f.columns[0] === 'tenant_id');
+  assert.deepEqual([fk.refTable, fk.onDelete], ['tenants', 'NO ACTION']);
+  assert.equal(db.prepare('SELECT count(*) n FROM feature_flags WHERE tenant_id = ?').get(DEFAULT_TENANT).n, 13);
+  const tx = (sql) => db.exec(`BEGIN; PRAGMA defer_foreign_keys = true; ${sql} COMMIT;`);
+  assert.throws(() => tx('DELETE FROM tenants;'), /FOREIGN KEY constraint failed/);
+  db.exec('ROLLBACK');
+  assert.equal(db.prepare('SELECT count(*) n FROM tenants').get().n, 1);
+  db.exec("INSERT INTO tenants (id, slug, name) VALUES ('99999999-9999-4999-8999-999999999999', 'other', 'Other')");
+  tx(`DELETE FROM tenants WHERE id <> '${DEFAULT_TENANT}';`);
+  assert.deepEqual(db.prepare('SELECT id FROM tenants').all().map((r) => r.id), [DEFAULT_TENANT]);
+  // the exported row of the default tenant (synthetic values) lands on the seeded one by its id
+  tx(`INSERT INTO tenants (id, slug, name, is_active) VALUES ('${DEFAULT_TENANT}', 'micronshub', 'Imported name', 1) ON CONFLICT (id) DO UPDATE SET slug = excluded.slug, name = excluded.name, is_active = excluded.is_active;`);
+  assert.deepEqual({ ...db.prepare('SELECT id, name FROM tenants').get() }, { id: DEFAULT_TENANT, name: 'Imported name' });
   assert.equal(db.prepare('SELECT count(*) n FROM pragma_foreign_key_check').get().n, 0);
 });
 
@@ -766,8 +932,8 @@ test('snapshot.mjs refuses credentials in arguments and the transaction pooler p
     r = spawnSync(process.execPath, [tool, '--dsn', 'x', '--out', join(dir, 'x.json')], { encoding: 'utf8' });
     assert.equal(r.status, 2);
     r = spawnSync(process.execPath, [tool, '--dsn-env', 'P7_TEST_DSN', '--out', join(dir, 'x.json')], { encoding: 'utf8', env: { ...process.env, P7_TEST_DSN: dsn } });
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /6543/);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /refused: port 6543/);
     assert.doesNotMatch(r.stdout + r.stderr, /example\.invalid|reader/);
     assert.ok(!existsSync(join(dir, 'x.json')));
     writeFileSync(join(dir, 'dump.json'), JSON.stringify(STRUCTURE));
@@ -775,6 +941,69 @@ test('snapshot.mjs refuses credentials in arguments and the transaction pooler p
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /^tables 72 columns 902 views 1 enums 9 sequences 4\n$/);
     assert.equal(readFileSync(join(dir, 'out.json'), 'utf8'), readFileSync(join(SCHEMA_DIR, 'live-structure.json'), 'utf8'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('snapshot.mjs refuses a connection string whose TLS parameters would replace the verified TLS settings', () => {
+  const tool = join(SCHEMA_DIR, 'snapshot.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'p7-snapshot-tls-'));
+  const base = ['postgres', 'ql://reader@db.example.invalid:5432/postgres'].join('');
+  const env = { ...process.env };
+  delete env.P7_SOURCE_CA;
+  const run = (dsn) => spawnSync(process.execPath, [tool, '--dsn-env', 'P7_TEST_DSN', '--out', join(dir, 'x.json')], { encoding: 'utf8', env: { ...env, P7_TEST_DSN: dsn } });
+  try {
+    const cases = [
+      [`${base}?sslmode=disable`, 'sslmode'],
+      [`${base}?sslmode=no-verify`, 'sslmode'],
+      [`${base}?application_name=p7&ssl=false`, 'ssl'],
+      [`${base}?ssl=0`, 'ssl'],
+      [`${base}?sslrootcert=/tmp/other.pem`, 'sslrootcert'],
+      [`${base}?uselibpqcompat=true&sslmode=require`, 'sslmode, uselibpqcompat'],
+      [`${base}?%73slmode=disable`, 'sslmode'],
+      [`${base}?SSLMODE=disable`, 'sslmode'],
+      ['host=db.example.invalid port=5432 user=reader sslmode=disable', 'sslmode'],
+    ];
+    for (const [dsn, names] of cases) {
+      const r = run(dsn);
+      assert.equal(r.status, 2, dsn);
+      assert.equal(r.stdout, '');
+      assert.match(withoutNodeWarnings(r.stderr), new RegExp(`^refused: the connection string carries TLS parameters \\(${names}\\)`), dsn);
+      assert.doesNotMatch(r.stdout + r.stderr, /example\.invalid|reader|disable|no-verify|other\.pem|pg package/);
+    }
+    // without TLS parameters the tool goes on to its next requirement (the CA file), so the refusal above is specific
+    const r = run(`${base}?application_name=p7`);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /P7_SOURCE_CA/);
+    assert.doesNotMatch(r.stderr, /example\.invalid|reader/);
+    assert.ok(!existsSync(join(dir, 'x.json')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('generate.mjs and snapshot.mjs run as commands from a path with a space and through a symbolic link', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'p7-entry-'));
+  try {
+    const copy = join(dir, 'dir with space é', 'schema');
+    cpSync(SCHEMA_DIR, copy, { recursive: true, filter: (src) => !src.includes(`${SCHEMA_DIR}/changes`) });
+    symlinkSync(join(copy, 'generate.mjs'), join(dir, 'gen-link.mjs'));
+    for (const script of [join(copy, 'generate.mjs'), join(dir, 'gen-link.mjs')]) {
+      const r = spawnSync(process.execPath, [script, '--check', '--root', join(dir, 'nonexistent')], { encoding: 'utf8' });
+      assert.equal(r.status, 1, `${script}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, /schema generator: cannot read/);
+    }
+    const ok = spawnSync(process.execPath, [join(copy, 'generate.mjs'), '--check', '--root', REPO], { encoding: 'utf8' });
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.match(ok.stdout, /schema artefacts are up to date/);
+    const s = spawnSync(process.execPath, [join(copy, 'snapshot.mjs'), '--from-json', join(dir, 'nonexistent.json'), '--out', join(dir, 'out.json')], { encoding: 'utf8' });
+    assert.equal(s.status, 1, s.stdout + s.stderr);
+    assert.match(s.stderr, /snapshot failed/);
+    // imported as a module, neither runs its command
+    const imp = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(join(copy, 'generate.mjs')).href)}); await import(${JSON.stringify(pathToFileURL(join(copy, 'snapshot.mjs')).href)});`], { encoding: 'utf8' });
+    assert.equal(imp.status, 0, imp.stderr);
+    assert.equal(withoutNodeWarnings(imp.stdout + imp.stderr), '');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -953,6 +1182,40 @@ test('--check fails when a frozen migration changes on disk or would change by r
     assert.match(r.stdout, /nothing written/);
     assert.equal(readFileSync(mig('0001_schema.sql'), 'utf8'), original);
     assert.equal(runCli(root, '--freeze').status, 1, 'a tree that fails --check is not frozen again');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a NULLS NOT DISTINCT key without its null variant, or a variant of the wrong shape, fails the generator', () => {
+  const root = tempRoot();
+  try {
+    const path = join(root, 'scripts/phase7/schema/additions.json');
+    const original = readFileSync(path, 'utf8');
+    const mutate = (fn) => {
+      const a = JSON.parse(original);
+      fn(a.tables.find((t) => t.name === 'cad_jobs'));
+      writeFileSync(path, JSON.stringify(a));
+      return runCli(root, '--check');
+    };
+    const variantOf = (t) => t.indexes.find((i) => i.name === 'cad_jobs_idem_key_null_rfq');
+    const cases = [
+      [(t) => { t.indexes = t.indexes.filter((i) => i.name !== 'cad_jobs_idem_key_null_rfq'); }, /needs exactly one null variant for rfq_id IS NULL \(found 0\)/],
+      [(t) => { delete variantOf(t).null_variant_of; delete variantOf(t).when_null; }, /needs exactly one null variant for rfq_id IS NULL \(found 0\)/],
+      [(t) => { variantOf(t).where = '"rfq_id" IS NOT NULL'; }, /must be WHERE "rfq_id" IS NULL/],
+      [(t) => { variantOf(t).keys = ['rfq_id', 'idempotency_key']; }, /must index \(idempotency_key\)/],
+      [(t) => { variantOf(t).unique = false; }, /must be a unique index/],
+      [(t) => { variantOf(t).when_null = ['idempotency_key']; }, /found 0|not nullable/],
+      [(t) => { delete t.unique_constraints[0].nulls_not_distinct; }, /not a NULLS NOT DISTINCT unique constraint/],
+      [(t) => { delete variantOf(t).when_null; }, /needs both null_variant_of/],
+    ];
+    for (const [fn, re] of cases) {
+      const r = mutate(fn);
+      assert.equal(r.status, 1, String(fn));
+      assert.match(r.stderr, re, String(fn));
+    }
+    writeFileSync(path, original);
+    assert.equal(runCli(root, '--check').status, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

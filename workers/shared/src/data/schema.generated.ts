@@ -3,14 +3,27 @@
 // import), so a plain Node process loads this file with type stripping (G7-f).
 import type { SchemaMeta } from './types';
 
-/** A unique key as SQLite enforces it: the primary key, a UNIQUE constraint or a unique index (partial: `where`). */
+/**
+ * A unique key as SQLite enforces it: the primary key, a UNIQUE constraint or a unique index (partial: `where`).
+ *
+ * NULLS NOT DISTINCT (Postgres): SQLite treats NULLs in a unique key as distinct, so a key with `nullsNotDistinct`
+ * enforces only the rows without a NULL in its columns; each set of its nullable columns that can be NULL has one
+ * null variant, a partial unique index with `nullVariantOf` = the key name, `whenNull` = those columns, `columns` =
+ * the other key columns and `where` = `"<col>" IS NULL AND …`. An on_conflict resolved to such a key uses, per row,
+ * the variant whose `whenNull` columns are exactly the NULL key columns of that row (conflict target
+ * `(<variant columns>) WHERE <variant where>`, Phase A match `<variant where> AND (<variant columns>) IN (…)`), and
+ * the key itself for a row without NULL key columns; otherwise SQLite raises a UNIQUE error where Postgres treats
+ * the row as a duplicate.
+ */
 export interface UniqueKeyMeta {
   readonly name: string; readonly columns: readonly string[]; readonly primary: boolean;
   readonly where: string | null; readonly expression: boolean;
+  readonly nullsNotDistinct?: true;
+  readonly nullVariantOf?: string; readonly whenNull?: readonly string[];
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0002_seed+878dee396fd0',
+  version: '0002_seed+72d425aff426',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2113,8 +2126,8 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   cad_jobs: [
     { name: 'cad_jobs_pkey', columns: ['id'], primary: true, where: null, expression: false },
-    { name: 'cad_jobs_idem_key', columns: ['rfq_id', 'idempotency_key'], primary: false, where: null, expression: false },
-    { name: 'cad_jobs_idem_key_null_rfq', columns: ['idempotency_key'], primary: false, where: '"rfq_id" IS NULL', expression: false },
+    { name: 'cad_jobs_idem_key', columns: ['rfq_id', 'idempotency_key'], primary: false, where: null, expression: false, nullsNotDistinct: true },
+    { name: 'cad_jobs_idem_key_null_rfq', columns: ['idempotency_key'], primary: false, where: '"rfq_id" IS NULL', expression: false, nullVariantOf: 'cad_jobs_idem_key', whenNull: ['rfq_id'] },
   ],
   capabilities_registry: [
     { name: 'capabilities_registry_pkey', columns: ['key'], primary: true, where: null, expression: false },

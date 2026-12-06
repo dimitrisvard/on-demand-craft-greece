@@ -1348,7 +1348,7 @@
       "origin": "agent_layer",
       "source": "supabase/migrations/20261005_agent_layer.sql",
       "notes": [
-        "cad_jobs_idem_key: UNIQUE NULLS NOT DISTINCT (rfq_id, idempotency_key) as the UNIQUE constraint (rows with an RFQ) plus the partial unique index cad_jobs_idem_key_null_rfq (rows without one)",
+        "cad_jobs_idem_key: UNIQUE NULLS NOT DISTINCT (rfq_id, idempotency_key) as the UNIQUE constraint (rows with an RFQ) plus the partial unique index cad_jobs_idem_key_null_rfq (rows without one); UNIQUE_KEYS marks the constraint nullsNotDistinct and the index as its null variant (nullVariantOf, whenNull), the conflict target of rows whose rfq_id is NULL",
         "cad_jobs_idem_check: the LIKE prefix test is a substr() equality (the pattern would exceed the 50-byte D1 limit)"
       ],
       "columns": [
@@ -1503,7 +1503,8 @@
           "columns": [
             "rfq_id",
             "idempotency_key"
-          ]
+          ],
+          "nulls_not_distinct": true
         }
       ],
       "foreign_keys": [
@@ -1605,7 +1606,11 @@
           "keys": [
             "idempotency_key"
           ],
-          "where": "\"rfq_id\" IS NULL"
+          "where": "\"rfq_id\" IS NULL",
+          "null_variant_of": "cad_jobs_idem_key",
+          "when_null": [
+            "rfq_id"
+          ]
         },
         {
           "name": "cad_jobs_reuse_idx",

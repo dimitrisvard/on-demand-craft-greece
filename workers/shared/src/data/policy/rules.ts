@@ -1,6 +1,15 @@
 // The access model as code: rules per table, class and command (PHASE7_SPEC.md §4.6, §4.6.1, §4.6.2).
-// Wave-0 stub (WP7-0): the exported signatures are the frozen contract (G7-10); WP7-3 implements the bodies.
+//
+// Default deny. A table that is not listed, or is listed with exposure 'server', is reachable by the service
+// principal only: every browser request to it is refused (42501) before any SQL. On a browser table a principal
+// that holds no class with a rule for the command reads no rows, updates and deletes no rows, and is refused an
+// insert (42501). The rules of the classes a principal holds are OR-ed (§4.5); `update.check` defaults to `using`.
+//
+// Predicates are SQL over the row alias `r` that the engine passes in; values are bound through the Binder (never
+// interpolated), and id sets are bound as one JSON array parameter. Subqueries run without row rules, so a rule can
+// look at rows the principal could not read itself (an order's RFQ, a file's RFQ).
 
+import { DEFAULT_TENANT_ID, MAX_PUBLIC_RFQ_FILES, RECENT_RFQ_WINDOW_MS } from '../constants';
 import type { AuthContext, SqlValue } from '../types';
 import type { PolicyClass } from './classes';
 
@@ -21,5 +30,362 @@ export interface TableRules {
   delete?: Partial<Record<PolicyClass, Pred>>;
 }
 
-/** Every table and view of SCHEMA (stub: empty until WP7-3). */
-export const RULES: Readonly<Record<string, TableRules>> = {};
+type SqlPred = (r: string, ctx: AuthContext, b: Binder) => string;
+
+// ===== Predicate macros (§4.6.1) =====
+// Inner aliases carry the prefix `pol_` so they never shadow the row alias the engine chooses.
+
+/** OWN(c): the row belongs to the signed-in account. */
+const OWN = (c: string): SqlPred => (r, ctx, b) => `${r}.${c} = ${b.value(ctx.uid)}`;
+
+/** CUST(c): the row belongs to one of the account's own customer rows. */
+const CUST = (c: string): SqlPred => (r, ctx, b) => `${r}.${c} IN (SELECT value FROM json_each(${b.json(ctx.customerIds)}))`;
+
+/** MYRFQ(c): the row references an RFQ of the account's own customer rows. */
+const MYRFQ = (c: string): SqlPred => (r, ctx, b) =>
+  `${r}.${c} IN (SELECT pol_mr.id FROM rfqs pol_mr WHERE pol_mr.customer_id IN (SELECT value FROM json_each(${b.json(ctx.customerIds)})))`;
+
+/** MYORD(c): the row references an order of the account's own customer rows. */
+const MYORD = (c: string): SqlPred => (r, ctx, b) =>
+  `${r}.${c} IN (SELECT pol_mo.id FROM orders pol_mo WHERE pol_mo.customer_id IN (SELECT value FROM json_each(${b.json(ctx.customerIds)})))`;
+
+/** PVIS over the orders alias `o`: assigned to one of the partner's rows, or new and not yet assigned. */
+function partnerVisible(o: string, ctx: AuthContext, b: Binder): string {
+  return `(${o}.partner_id IN (SELECT value FROM json_each(${b.json(ctx.partnerIds)})) OR (${o}.status = 'new' AND ${o}.partner_id IS NULL))`;
+}
+
+/** PORD(c): the row is (or references) an order the partner may see. */
+const PORD = (c: string): SqlPred => (r, ctx, b) =>
+  `${r}.${c} IN (SELECT pol_po.id FROM orders pol_po WHERE ${partnerVisible('pol_po', ctx, b)})`;
+
+/** PRFQ(c): the row is (or references) the RFQ of an order the partner may see. */
+const PRFQ = (c: string): SqlPred => (r, ctx, b) =>
+  `${r}.${c} IN (SELECT pol_pr.rfq_id FROM orders pol_pr WHERE ${partnerVisible('pol_pr', ctx, b)} AND pol_pr.rfq_id IS NOT NULL)`;
+
+/** PART(c): the column holds one of the partner's own partner ids. */
+const PART = (c: string): SqlPred => (r, ctx, b) => `${r}.${c} IN (SELECT value FROM json_each(${b.json(ctx.partnerIds)}))`;
+
+/** TADM(c): the column holds a tenant the account administers. */
+const TADM = (c: string): SqlPred => (r, ctx, b) => `${r}.${c} IN (SELECT value FROM json_each(${b.json(ctx.tenantAdminIds)}))`;
+
+/** DEFT(c): the row belongs to the default tenant (the shared catalogue). */
+const DEFT = (c: string): SqlPred => (r) => `${r}.${c} = '${DEFAULT_TENANT_ID}'`;
+
+/** RECENT(c): the row references an RFQ created at most 30 minutes before the request (F7-12). */
+const RECENT = (c: string): SqlPred => (r, ctx, b) =>
+  `${r}.${c} IN (SELECT pol_rc.id FROM rfqs pol_rc WHERE pol_rc.created_at >= ${b.value(recentCutoff(ctx.now))})`;
+
+/** PUB: the row is published. */
+const PUB: SqlPred = (r) => `${r}.status = 'published'`;
+
+/**
+ * ANONORD: the direct order of the public quote flow. A new order without an amount for a recent, approved RFQ,
+ * carrying that RFQ's customer (or none), and the only order of that RFQ.
+ */
+const ANONORD: SqlPred = (r, ctx, b) =>
+  `${r}.status = 'new' AND coalesce(${r}.total_amount, 0) = 0 AND ${RECENT('rfq_id')(r, ctx, b)}` +
+  ` AND EXISTS (SELECT 1 FROM rfqs pol_aq WHERE pol_aq.id = ${r}.rfq_id AND pol_aq.status = 'approved'` +
+  ` AND (${r}.customer_id IS NULL OR ${r}.customer_id = pol_aq.customer_id))` +
+  ` AND NOT EXISTS (SELECT 1 FROM orders pol_ao WHERE pol_ao.rfq_id = ${r}.rfq_id AND pol_ao.id <> ${r}.id)`;
+
+/**
+ * FPATH: the stored file key starts with the referenced RFQ's id or its number, followed by '/' (the two upload
+ * paths build `<rfq id>/<part>/<name>` and `<rfq number>/part-…/<name>`).
+ */
+const FPATH: SqlPred = (r) =>
+  `EXISTS (SELECT 1 FROM rfqs pol_fq WHERE pol_fq.id = ${r}.rfq_id AND (substr(${r}.file_path, 1, 37) = pol_fq.id || '/'` +
+  ` OR (pol_fq.rfq_number IS NOT NULL AND pol_fq.rfq_number <> ''` +
+  ` AND substr(${r}.file_path, 1, length(pol_fq.rfq_number) + 1) = pol_fq.rfq_number || '/')))`;
+
+/** ANONFILE: a file reference of the public quote flow: a recent RFQ, a key under that RFQ, at most 50 per RFQ. */
+const ANONFILE: SqlPred = (r, ctx, b) =>
+  `${RECENT('rfq_id')(r, ctx, b)} AND ${FPATH(r, ctx, b)}` +
+  ` AND (SELECT count(*) FROM rfq_files pol_fc WHERE pol_fc.rfq_id = ${r}.rfq_id) <= ${MAX_PUBLIC_RFQ_FILES}`;
+
+const or = (...preds: SqlPred[]): SqlPred => (r, ctx, b) => preds.map((p) => `(${p(r, ctx, b)})`).join(' OR ');
+const and = (...preds: SqlPred[]): SqlPred => (r, ctx, b) => preds.map((p) => `(${p(r, ctx, b)})`).join(' AND ');
+const sqlTrue = (expr: (r: string) => string): SqlPred => (r) => expr(r);
+
+/** A customer may create its own row, or an unlinked row carrying its own account e-mail address. */
+const CUSTOMER_ROW_INSERT: SqlPred = or(
+  OWN('user_id'),
+  (r, ctx, b) => `${r}.user_id IS NULL AND lower(${r}.email) = lower(${b.value(ctx.email)})`,
+);
+
+/** A customer may order for its own customer rows, or without a customer for one of its own RFQs. */
+const CUSTOMER_ORDER_INSERT: SqlPred = or(
+  CUST('customer_id'),
+  and(sqlTrue((r) => `${r}.customer_id IS NULL`), MYRFQ('rfq_id')),
+);
+
+/** A customer may reference a file of its own RFQ stored under that RFQ, or use the public quote flow. */
+const CUSTOMER_FILE_INSERT: SqlPred = or(and(MYRFQ('rfq_id'), FPATH), ANONFILE);
+
+/** A customer may delete its own RFQs while they are drafts. */
+const CUSTOMER_DRAFT_DELETE: SqlPred = and(CUST('customer_id'), sqlTrue((r) => `${r}.status = 'draft'`));
+
+/** The macros of §4.6.1 (exported for the policy tests). */
+export const PREDICATE_MACROS = Object.freeze({
+  OWN, CUST, MYRFQ, MYORD, PORD, PRFQ, PART, TADM, DEFT, RECENT, PUB, ANONORD, FPATH, ANONFILE,
+});
+
+// ===== Rule sets shared by several tables =====
+
+function browser(rules: Omit<TableRules, 'exposure'>): TableRules {
+  return Object.freeze({ exposure: 'browser', ...rules });
+}
+
+const SERVER: TableRules = Object.freeze({ exposure: 'server' });
+
+/** Staff read; every write is the service principal's. */
+const STAFF_READ = browser({ select: { staff: true } });
+
+/** Staff read and write every row. */
+const STAFF_ALL = browser({
+  select: { staff: true },
+  insert: { staff: true },
+  update: { staff: { using: true } },
+  delete: { staff: true },
+});
+
+/** Staff read and write every row; tenant administrators the rows of their tenants. */
+const STAFF_AND_TENANT_ADMIN = browser({
+  select: { staff: true, tenant_admin: TADM('tenant_id') },
+  insert: { staff: true, tenant_admin: TADM('tenant_id') },
+  update: { staff: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+  delete: { staff: true, tenant_admin: TADM('tenant_id') },
+});
+
+/** Admins (and the super admin) read and write every row. */
+const ADMIN_ALL = browser({
+  select: { admin: true, super_admin: true },
+  insert: { admin: true, super_admin: true },
+  update: { admin: { using: true }, super_admin: { using: true } },
+  delete: { admin: true, super_admin: true },
+});
+
+/** Published rows are public; nothing else is readable or writable from a browser. */
+const PUBLISHED_ONLY = browser({ select: { anon: PUB } });
+
+/** The shared catalogue: public rows of the default tenant; staff write rows of the default tenant only. */
+const DEFAULT_CATALOGUE = browser({
+  select: { anon: DEFT('tenant_id'), staff: true },
+  insert: { staff: DEFT('tenant_id') },
+  update: { staff: { using: true, check: DEFT('tenant_id') } },
+  delete: { staff: true },
+});
+
+/** Per-tenant configuration: public reads; the super admin writes every row, tenant administrators their tenants'. */
+const TENANT_CONFIG = browser({
+  select: { anon: true },
+  insert: { super_admin: true, tenant_admin: TADM('tenant_id') },
+  update: { super_admin: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+  delete: { super_admin: true, tenant_admin: TADM('tenant_id') },
+});
+
+// ===== The matrix (§4.6.2) =====
+
+/** Every table and view of SCHEMA. */
+export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
+  // Agent layer: staff read; writes come from the server.
+  agent_runs: STAFF_READ,
+  cad_jobs: STAFF_READ,
+  feature_flags: STAFF_READ,
+  inbound_emails: STAFF_READ,
+  pricing_rules: STAFF_READ,
+  quote_workflows: STAFF_READ,
+  stock_reservations: STAFF_READ,
+
+  // Settings: admins only; protected values are masked (M1, masks.ts) and guarded (guards.ts).
+  app_settings: ADMIN_ALL,
+
+  // Content generation and publishing.
+  article_generation_logs: STAFF_ALL,
+  article_titles: STAFF_ALL,
+  silo_categories: STAFF_ALL,
+  articles: browser({
+    select: { anon: PUB, staff: true },
+    insert: { staff: true },
+    update: { staff: { using: true } },
+    delete: { staff: true },
+  }),
+  content_pages: PUBLISHED_ONLY,
+  service_pages: PUBLISHED_ONLY,
+  impressum_settings: browser({
+    select: { anon: true },
+    insert: { staff: true },
+    update: { staff: { using: true } },
+  }),
+
+  // Capabilities and tenant configuration.
+  capabilities_registry: browser({
+    select: { anon: true },
+    insert: { super_admin: true },
+    update: { super_admin: { using: true } },
+    delete: { super_admin: true },
+  }),
+  quote_fields_registry: browser({ select: { anon: true } }),
+  tenant_capabilities: TENANT_CONFIG,
+  tenant_quote_fields: TENANT_CONFIG,
+  tenant_pages: browser({
+    select: { anon: sqlTrue((r) => `${r}.is_published = 1`), super_admin: true, tenant_admin: TADM('tenant_id') },
+    insert: { super_admin: true, tenant_admin: TADM('tenant_id') },
+    update: { super_admin: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+    delete: { super_admin: true, tenant_admin: TADM('tenant_id') },
+  }),
+  tenants: browser({
+    select: { anon: sqlTrue((r) => `${r}.is_active = 1`), super_admin: true, tenant_admin: TADM('id') },
+    insert: { super_admin: true },
+    update: { super_admin: { using: true }, tenant_admin: { using: TADM('id') } },
+    delete: { super_admin: true },
+  }),
+
+  // Catalogue and materials.
+  catalog_materials: DEFAULT_CATALOGUE,
+  material_categories: DEFAULT_CATALOGUE,
+  catalog_stock_log: browser({ select: { staff: true }, insert: { staff: true } }),
+  material_documents: STAFF_ALL,
+  materials: STAFF_ALL,
+
+  // Leads and growth.
+  company_leads: STAFF_ALL,
+  lead_keywords: STAFF_ALL,
+  leads: STAFF_ALL,
+  monitored_subreddits: STAFF_ALL,
+  saved_searches: STAFF_ALL,
+
+  // Search Console.
+  gsc_inspection_cache: STAFF_READ,
+  gsc_latest_submissions: STAFF_READ,
+  gsc_monitored_urls: STAFF_ALL,
+
+  // Marketing (sender credentials are masked, M2).
+  marketing_analytics: STAFF_ALL,
+  marketing_campaign_recipients: STAFF_ALL,
+  marketing_campaigns: STAFF_ALL,
+  marketing_events: STAFF_ALL,
+  marketing_sender_accounts: STAFF_ALL,
+  marketing_settings: STAFF_ALL,
+  marketing_subscribers: STAFF_ALL,
+  marketing_templates: STAFF_ALL,
+
+  // Partners and production.
+  partner_ratings: STAFF_ALL,
+  production_partners: browser({
+    select: { partner: PART('id'), staff: true, tenant_admin: TADM('tenant_id') },
+    insert: { staff: true, tenant_admin: TADM('tenant_id') },
+    update: { staff: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+    delete: { staff: true, tenant_admin: TADM('tenant_id') },
+  }),
+  products: STAFF_AND_TENANT_ADMIN,
+  quote_files: STAFF_ALL,
+
+  // Accounts.
+  customer_profiles: browser({
+    select: { customer: OWN('user_id') },
+    insert: { customer: OWN('user_id') },
+    update: { customer: { using: OWN('user_id') } },
+  }),
+  customers: browser({
+    select: { customer: OWN('user_id'), staff: true, tenant_admin: TADM('tenant_id') },
+    insert: { customer: CUSTOMER_ROW_INSERT, staff: true, tenant_admin: TADM('tenant_id') },
+    update: { customer: { using: OWN('user_id') }, staff: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+    delete: { staff: true, tenant_admin: TADM('tenant_id') },
+  }),
+  user_emails: browser({
+    select: { customer: OWN('user_id') },
+    insert: { customer: OWN('user_id') },
+    update: { customer: { using: OWN('user_id') } },
+    delete: { customer: OWN('user_id') },
+  }),
+  user_roles: browser({ select: { customer: OWN('user_id'), staff: true } }),
+  user_tenant_roles: browser({
+    select: { customer: OWN('user_id'), super_admin: true },
+    insert: { super_admin: true },
+    update: { super_admin: { using: true } },
+    delete: { super_admin: true },
+  }),
+
+  // RFQs, files and orders.
+  rfqs: browser({
+    select: { customer: CUST('customer_id'), partner: PRFQ('id'), staff: true, tenant_admin: TADM('tenant_id') },
+    insert: { customer: CUST('customer_id'), staff: true, tenant_admin: TADM('tenant_id') },
+    update: { customer: { using: CUST('customer_id') }, staff: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
+    delete: { customer: CUSTOMER_DRAFT_DELETE, staff: true, tenant_admin: TADM('tenant_id') },
+  }),
+  rfq_files: browser({
+    select: { customer: MYRFQ('rfq_id'), partner: PRFQ('rfq_id'), staff: true },
+    insert: { anon: ANONFILE, customer: CUSTOMER_FILE_INSERT, staff: true },
+    update: { staff: { using: true } },
+    delete: { customer: MYRFQ('rfq_id'), staff: true },
+  }),
+  rfq_items: browser({
+    select: { customer: MYRFQ('rfq_id'), staff: true },
+    insert: { staff: true },
+    update: { staff: { using: true } },
+    delete: { staff: true },
+  }),
+  orders: browser({
+    select: { customer: CUST('customer_id'), partner: PORD('id'), staff: true, tenant_admin: TADM('tenant_id') },
+    insert: { anon: ANONORD, customer: CUSTOMER_ORDER_INSERT, staff: true, tenant_admin: TADM('tenant_id') },
+    update: {
+      partner: { using: PORD('id'), check: PART('partner_id') },
+      staff: { using: true },
+      tenant_admin: { using: TADM('tenant_id') },
+    },
+    delete: { staff: true, tenant_admin: TADM('tenant_id') },
+  }),
+  order_items: browser({
+    select: { customer: MYORD('order_id'), partner: PORD('order_id'), staff: true },
+    insert: { customer: MYORD('order_id'), staff: true },
+    update: { staff: { using: true } },
+    delete: { staff: true },
+  }),
+
+  // Server exposure: the service principal only (server code: /api handlers, Workflows, MCP tools).
+  article_generation_queue: SERVER,
+  customer_contacts: SERVER,
+  funded_startups: SERVER,
+  funding_feeds: SERVER,
+  funding_scan_logs: SERVER,
+  gsc_config: SERVER,
+  gsc_index_log: SERVER,
+  gsc_indexing_log: SERVER,
+  inventory_settings: SERVER,
+  lead_activity: SERVER,
+  lead_notifications: SERVER,
+  logs: SERVER,
+  low_stock_alerts: SERVER,
+  nesting_session_jobs: SERVER,
+  nesting_session_sheets: SERVER,
+  nesting_sessions: SERVER,
+  rfq_part_files: SERVER,
+  rfq_parts: SERVER,
+  scan_logs: SERVER,
+  stock_items: SERVER,
+  stock_transactions: SERVER,
+  tender_connectors: SERVER,
+  tender_scan_logs: SERVER,
+  tenders: SERVER,
+  xometry_offers: SERVER,
+  auth_one_time_tokens: SERVER,
+  auth_refresh_tokens: SERVER,
+  auth_sessions: SERVER,
+  auth_users: SERVER,
+  _p7_state: SERVER,
+  _policy_guard: SERVER,
+  _sequences: SERVER,
+});
+
+/**
+ * Lower bound of `created_at` for RECENT: the request time minus 30 minutes, as a canonical timestamp (millisecond
+ * precision, trailing zeros trimmed, `+00:00`), so text comparison with stored canonical timestamps is time order.
+ */
+export function recentCutoff(now: string): string {
+  const ms = Date.parse(now);
+  if (!Number.isFinite(ms)) throw new Error('policy: the request time is not a timestamp');
+  const iso = new Date(ms - RECENT_RFQ_WINDOW_MS).toISOString();
+  const [whole, fraction = ''] = iso.slice(0, -1).split('.');
+  const trimmed = fraction.replace(/0+$/, '');
+  return `${whole}${trimmed === '' ? '' : `.${trimmed}`}+00:00`;
+}

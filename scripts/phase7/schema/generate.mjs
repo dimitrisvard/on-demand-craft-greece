@@ -28,7 +28,7 @@ import { renderChangeSql, renderSchemaSql, renderSeedSql } from './lib/ddl.mjs';
 import { renderSchemaTs } from './lib/meta.mjs';
 import { buildModel } from './lib/model.mjs';
 import { renderFrontendTypes } from './lib/ts-types.mjs';
-import { SchemaError, sha256Hex } from './lib/util.mjs';
+import { SchemaError, isMainModule, sha256Hex } from './lib/util.mjs';
 
 export const SCHEMA_DIR = 'scripts/phase7/schema';
 export const MIGRATIONS_DIR = 'workers/ops/migrations';
@@ -215,6 +215,6 @@ export function main(argv) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }

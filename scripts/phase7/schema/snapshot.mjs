@@ -4,15 +4,18 @@
 //   node scripts/phase7/schema/snapshot.mjs --dsn-env P7_SOURCE_DSN --out scripts/phase7/schema/live-structure.json
 //       Reads the catalog of the public schema in one READ ONLY transaction (owner or Claude, read-only session).
 //       The connection string comes only from the environment variable named by --dsn-env, the CA certificate from
-//       P7_SOURCE_CA (TLS is always verified); the transaction pooler port 6543 is refused. Needs `pg` from
-//       scripts/phase7 (npm --prefix scripts/phase7 ci).
+//       P7_SOURCE_CA; TLS is verified against that certificate, so a connection string that carries TLS parameters
+//       (sslmode, ssl, sslrootcert, …, which pg would apply over the verified settings) is refused, as is the
+//       transaction pooler port 6543 (exit 2, before any connection). Needs `pg` from scripts/phase7
+//       (npm --prefix scripts/phase7 ci).
 //   node scripts/phase7/schema/snapshot.mjs --from-json <catalog dump> --out <file>
 //       Strips an existing catalog dump of the same shape (no network).
 //
 // Output: structure only (tables, columns, types, defaults, keys, CHECKs, indexes, enums, sequences without their
 // value, the view definition). The tool prints counts only.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { CATALOG_QUERIES, assembleCatalog, credentialShaped, dsnPort, snapshotViolations, stripStructure } from './lib/catalog.mjs';
+import { CATALOG_QUERIES, assembleCatalog, credentialShaped, dsnRefusal, snapshotViolations, stripStructure } from './lib/catalog.mjs';
+import { isMainModule } from './lib/util.mjs';
 
 const USAGE = `usage:
   node scripts/phase7/schema/snapshot.mjs --dsn-env <ENV NAME> --out <file>
@@ -46,11 +49,16 @@ function parseArgs(argv) {
   return o;
 }
 
-async function readCatalog(dsnEnv, schema) {
-  if (!/^[A-Z][A-Z0-9_]*$/.test(dsnEnv)) throw new Error('--dsn-env names an environment variable (upper case)');
+/** The source DSN from the environment, or the reason it is refused before any connection (exit 2). */
+function sourceDsn(dsnEnv) {
+  if (!/^[A-Z][A-Z0-9_]*$/.test(dsnEnv)) return { refused: '--dsn-env names an environment variable (upper case)' };
   const dsn = process.env[dsnEnv];
-  if (!dsn) throw new Error(`environment variable ${dsnEnv} is not set`);
-  if (dsnPort(dsn) === 6543) throw new Error('port 6543 (transaction pooler) is refused: use the session pooler (5432) or the direct host');
+  if (!dsn) return { refused: `environment variable ${dsnEnv} is not set` };
+  const refused = dsnRefusal(dsn);
+  return refused ? { refused } : { dsn };
+}
+
+async function readCatalog(dsn, schema) {
   const caFile = process.env.P7_SOURCE_CA;
   if (!caFile) throw new Error('P7_SOURCE_CA (the CA certificate file of the database) is not set');
   let pg;
@@ -89,9 +97,15 @@ export async function main(argv) {
   }
   if (o.help) { process.stdout.write(`${USAGE}\n`); return 0; }
   if (!o.out || (!o['dsn-env'] === !o['from-json'])) { process.stderr.write(`${USAGE}\n`); return 2; }
+  let dsn = null;
+  if (o['dsn-env']) {
+    const src = sourceDsn(o['dsn-env']);
+    if (src.refused) { process.stderr.write(`refused: ${src.refused}\n`); return 2; }
+    dsn = src.dsn;
+  }
   let raw;
   try {
-    raw = o['from-json'] ? JSON.parse(readFileSync(o['from-json'], 'utf8')) : await readCatalog(o['dsn-env'], o.schema ?? 'public');
+    raw = o['from-json'] ? JSON.parse(readFileSync(o['from-json'], 'utf8')) : await readCatalog(dsn, o.schema ?? 'public');
   } catch (e) {
     process.stderr.write(`snapshot failed: ${e.message}\n`);
     return 1;
@@ -108,6 +122,6 @@ export async function main(argv) {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule(import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2));
 }

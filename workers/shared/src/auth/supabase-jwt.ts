@@ -1,5 +1,5 @@
 // Supabase user JWT verification: a local pre-check, then GET {SUPABASE_URL}/auth/v1/user; roles are read as an
-// array from user_roles with the caller's JWT. No JWT secret is held by any Worker.
+// array from user_roles with the caller's JWT.
 //   - Pre-check (no network): payload role and aud 'authenticated', exp in the future, sub a UUID. Project API
 //     keys used as a bearer fail here.
 //   - Verification: Supabase Auth must accept the token (it also refuses tokens of signed-out sessions) and
@@ -7,11 +7,17 @@
 //   - Per-isolate cache keyed by SHA-256 of the token, TTL min(60 s, exp - now); concurrent requests with the same
 //     token share one verification.
 //   - Missing, malformed or refused token: 401 unauthorized. Auth or PostgREST unreachable: 503 auth_unavailable.
+// Local mode (PHASE7_SPEC.md §4.9.6): with `cfg.local` set, the same pre-check runs, then the token is verified
+// locally (HS256 signature, issuer, audience, expiry; session-token.ts), then its session must be active
+// (local.sessions: a revoked session answers 401 unauthorized, an unavailable check 503 auth_unavailable), then
+// the roles are read with local.rolesOf. Results are cached as above. Without `local` the remote path runs
+// unchanged.
 // A local JWKS verifier (verifySupabaseJwtWithJwks) is provided for projects with asymmetric signing keys; the
 // gate does not use it while the project's JWKS is empty.
 
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet } from 'jose';
 import { restRequest } from './postgrest';
+import { verifyAccessToken, type SessionChecker } from './session-token';
 
 /** Roles that make a user staff (api/_lib/admin-auth.js). */
 export const STAFF_ROLES: readonly ['admin', 'sales_rep', 'production_manager', 'accountant'] =
@@ -19,11 +25,23 @@ export const STAFF_ROLES: readonly ['admin', 'sales_rep', 'production_manager', 
 
 const PARTNER_ROLES: readonly string[] = ['partner_seller', 'supplier'];
 
+/** Local verification of the data plane's own access tokens (§4.9.6). */
+export interface LocalAuthConfig {
+  jwtSecret: string;
+  /** `${SITE_ORIGIN}/auth/v1`. */
+  issuer: string;
+  sessions: SessionChecker;
+  /** user_roles.role of the user, or 'unavailable' when the database could not be asked. */
+  rolesOf(uid: string): Promise<string[] | 'unavailable'>;
+}
+
 export interface SupabaseAuthConfig {
   supabaseUrl: string;
   anonKey: string;
   fetchImpl?: typeof fetch;
   nowMs?: () => number;
+  /** Set: verify locally (§4.9.6). Absent: the remote path. */
+  local?: LocalAuthConfig;
 }
 
 export interface VerifiedUser {
@@ -167,12 +185,34 @@ async function verifyRemotely(token: string, sub: string, cfg: SupabaseAuthConfi
   return { ok: true, user: { uid: sub, email, roles: roleNames } };
 }
 
+async function verifyLocally(token: string, sub: string, local: LocalAuthConfig, nowMs: number): Promise<JwtResult> {
+  const check = await verifyAccessToken(token, { secret: local.jwtSecret, issuer: local.issuer, nowSec: Math.floor(nowMs / 1000) });
+  if (!check.ok || check.claims.sub !== sub) return UNAUTHORIZED;
+  let state: Awaited<ReturnType<SessionChecker['check']>>;
+  try {
+    state = await local.sessions.check(check.claims.sessionId, check.claims.sub);
+  } catch {
+    return UNAVAILABLE;
+  }
+  if (state === 'unavailable') return UNAVAILABLE;
+  if (state !== 'active') return UNAUTHORIZED;
+  let roles: string[] | 'unavailable';
+  try {
+    roles = await local.rolesOf(check.claims.sub);
+  } catch {
+    return UNAVAILABLE;
+  }
+  if (roles === 'unavailable') return UNAVAILABLE;
+  return { ok: true, user: { uid: check.claims.sub, email: check.claims.email, roles: roles.filter((role) => typeof role === 'string') } };
+}
+
 export async function verifySupabaseJwt(token: string, cfg: SupabaseAuthConfig): Promise<JwtResult> {
   const nowMs = cfg.nowMs ? cfg.nowMs() : Date.now();
   const pre = precheckSupabaseJwt(token, Math.floor(nowMs / 1000));
   if (!pre.ok) return UNAUTHORIZED;
 
-  const key = await sha256Hex(`${cfg.supabaseUrl}\n${token}`);
+  const local = cfg.local;
+  const key = await sha256Hex(local ? `local\n${local.issuer}\n${token}` : `${cfg.supabaseUrl}\n${token}`);
   const cached = cache.get(key);
   if (cached) {
     if (cached.expiresMs > nowMs) return { ok: true, user: { ...cached.user, roles: [...cached.user.roles] } };
@@ -181,7 +221,7 @@ export async function verifySupabaseJwt(token: string, cfg: SupabaseAuthConfig):
 
   let pending = inflight.get(key);
   if (!pending) {
-    pending = verifyRemotely(token, pre.sub, cfg).finally(() => inflight.delete(key));
+    pending = (local ? verifyLocally(token, pre.sub, local, nowMs) : verifyRemotely(token, pre.sub, cfg)).finally(() => inflight.delete(key));
     inflight.set(key, pending);
   }
   const result = await pending;

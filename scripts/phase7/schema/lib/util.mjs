@@ -1,5 +1,24 @@
 // Small helpers shared by the Phase 7 schema generator (PHASE7_SPEC.md §4.3.5). No dependency outside Node.
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+/**
+ * True when the module with this `import.meta.url` is the script Node was started with. Compares URLs built the way
+ * Node builds them (percent-encoded, symbolic links resolved), so a path with a space, a non-ASCII character or a
+ * symlink still runs the command instead of exiting 0 without doing anything.
+ */
+export function isMainModule(importMetaUrl) {
+  const script = process.argv[1];
+  if (!script) return false;
+  let real;
+  try {
+    real = realpathSync(script);
+  } catch {
+    return false;
+  }
+  return importMetaUrl === pathToFileURL(real).href;
+}
 
 /** Error of the generator: the message names the input that could not be translated; nothing is silently dropped. */
 export class SchemaError extends Error {

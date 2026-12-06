@@ -1,4 +1,242 @@
-// create_public_rfq (PHASE7_SPEC.md §4.7.1, F7-11).
-// Wave-0 placeholder (WP7-0): no cross-package contract; WP7-4 writes this module.
+// create_public_rfq (PHASE7_SPEC.md §4.7.1, F7-11): the quote form's RPC, and the RFQ writer create_email_rfq shares.
+//
+// Numbering, title and parts are computed inside the RFQ INSERT, so D1's single writer serialises numbering: `RFQ` or
+// `ORD` (is_order), the UTC date `DDMMYYYY`, and 1 + the largest n of today's numbers with that prefix.
+//
+// Customer rules (F7-11): ownership is by account id, never by an unverified address, and the RPC never links or
+// changes an existing customers row.
+//   signed-in caller: its own oldest row (user_id = uid); else, when no row has the account's e-mail address, a new
+//     row with user_id = uid and that address; else no customer (the contact fields stay on the RFQ).
+//   anonymous caller: with a contact e-mail, the unlinked row (user_id IS NULL) of that address; a new unlinked row
+//     when no row has that address; no customer when the row of that address belongs to an account; no customer
+//     without an address.
+//   e-mail intake (create_email_rfq, service only): the row of that address whoever it belongs to, else a new unlinked
+//     row (the agent-layer contract of the e-mail intake; nothing is linked).
 
-export {};
+import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
+import { hookedInsert, type HookContext } from '../hooks';
+import type { RpcContext, RpcSpec } from './registry';
+import type { SqlStatement, SqlValue } from '../types';
+import {
+  boolText,
+  ddmmyyyy,
+  DAY_MS,
+  encodeColumn,
+  ident,
+  isObject,
+  jsonbOrder,
+  nonEmpty,
+  nowText,
+  raise,
+  RpcError,
+  runBatch,
+  timestampArg,
+  txt,
+  utf8Length,
+} from './util';
+
+/** How the customer of a new RFQ is found (see the header). */
+export type CustomerMode =
+  | { kind: 'user'; uid: string; accountEmail: string | null }
+  | { kind: 'anon' }
+  | { kind: 'email_intake' };
+
+/** The statements that write one RFQ (and possibly a customers row) and how to read their result. */
+export interface RfqWrite {
+  id: string;
+  /** Customer insert (or none), then the RFQ insert with `RETURNING id, rfq_number, customer_id`. */
+  statements: SqlStatement[];
+  /** Index of the RFQ insert in `statements`. */
+  rfqIndex: number;
+}
+
+const ORDER_BY_OLDEST = 'ORDER BY ("created_at" IS NULL), "created_at", "id"';
+
+/** SQL text of the number `<prefix>-<DDMMYYYY>-<n>` for today, computed from the rows present (one bound date prefix). */
+export function dailyNumberSql(table: string, column: string): string {
+  // Today's numbers of the prefix: '<prefix>-<date>-' followed by digits only (as the live regexp '^…-(\d+)$').
+  // The range condition lets an index on the column serve the lookup ('.' sorts right after '-').
+  const c = ident(column);
+  return `(SELECT ?1 || (coalesce(max(CAST(substr(${c}, length(?1) + 1) AS INTEGER)), 0) + 1) FROM ${ident(table)} `
+    + `WHERE ${c} >= ?1 AND ${c} < substr(?1, 1, length(?1) - 1) || '.' AND length(${c}) > length(?1) `
+    + `AND substr(${c}, length(?1) + 1) NOT GLOB '*[^0-9]*')`;
+}
+
+/**
+ * Rewrites `?1` (the date prefix used several times) into positional `?` with the value repeated, because D1 binds
+ * positional parameters only in the order they appear.
+ */
+export function bindPrefix(sql: string, prefix: string): SqlStatement {
+  const params: SqlValue[] = [];
+  const text = sql.replace(/\?1/g, () => {
+    params.push(prefix);
+    return '?';
+  });
+  return { sql: text, params };
+}
+
+/**
+ * Validates the payload of the public RPC and returns it as an object (company_name required; at most 256 KB and 50
+ * parts, each an object).
+ */
+function checkPublicPayload(payload: unknown): Record<string, unknown> {
+  if (payload !== null && payload !== undefined && utf8Length(JSON.stringify(payload)) > MAX_PUBLIC_RFQ_PAYLOAD_BYTES) {
+    raise('payload is too large');
+  }
+  const p = isObject(payload) ? payload : {};
+  if (Array.isArray(p.parts) && p.parts.length > MAX_PUBLIC_RFQ_PARTS) raise(`at most ${MAX_PUBLIC_RFQ_PARTS} parts are accepted`);
+  return p;
+}
+
+/** The parts of the payload as the live function stores them: each part without rfq_id/product_name, plus both. */
+function partsOf(payload: Record<string, unknown>, rfqId: string): unknown[] {
+  // COALESCE(p_payload->'parts', '[]'): only a missing key falls back; a JSON null or scalar fails as in SQL.
+  const parts = payload.parts === undefined ? [] : payload.parts;
+  if (!Array.isArray(parts)) {
+    throw new RpcError('22023', `cannot extract elements from ${isObject(parts) ? 'an object' : 'a scalar'}`);
+  }
+  return parts.map((part) => {
+    if (!isObject(part)) throw new RpcError('22023', 'cannot delete from scalar');
+    const rest: Record<string, unknown> = { ...part };
+    delete rest.rfq_id;
+    delete rest.product_name;
+    // product_name is a placeholder here; the INSERT sets 'Part <i> <number>-<i>' at its position (json_set keeps it).
+    return jsonbOrder({ ...rest, rfq_id: rfqId, product_name: '' });
+  });
+}
+
+/**
+ * Builds the writes of one RFQ. `guard` (optional) is a SQL condition with its parameters that every statement
+ * also requires (the e-mail intake's "e-mail not linked yet").
+ */
+export function buildRfqWrite(
+  payloadIn: unknown,
+  mode: CustomerMode,
+  rc: RpcContext,
+  extra: { source?: string; inboundEmailId?: string; guard?: SqlStatement } = {},
+): RfqWrite {
+  const schema = rc.engine.schema;
+  const payload = isObject(payloadIn) ? payloadIn : {};
+  const company = nonEmpty(txt(payload, 'company_name'));
+  if (company === null) raise('company_name is required');
+  const isOrder = boolText(txt(payload, 'is_order')) ?? false;
+  const contactEmail = nonEmpty(txt(payload, 'contact_email'));
+  const now = nowText(rc.now);
+  const id = rc.uuid();
+  const parts = partsOf(payload, id);
+  const due = nonEmpty(txt(payload, 'due_date'));
+  const dueDate = due === null ? nowText(new Date(rc.now.getTime() + 7 * DAY_MS)) : (timestampArg(due) as string);
+  const hc: HookContext = { now, uuid: rc.uuid, principal: rc.ctx.principal };
+  const guardSql = extra.guard ? ` AND (${extra.guard.sql})` : '';
+  const guardParams = extra.guard ? extra.guard.params : [];
+
+  const statements: SqlStatement[] = [];
+  // ---- customer ----
+  let customerSql = 'NULL';
+  let customerParams: SqlValue[] = [];
+  const matchEmail = mode.kind === 'user' ? mode.accountEmail : contactEmail;
+  const newCustomer = (userId: string | null): void => {
+    const first = txt(payload, 'contact_first_name');
+    const last = txt(payload, 'contact_last_name');
+    const joined = [first, last].filter((x): x is string => x !== null).join(' ').trim();
+    const { values } = hookedInsert('customers', {
+      id: rc.uuid(), user_id: userId, email: matchEmail, first_name: first, last_name: last,
+      contact_name: joined === '' ? null : joined, company_name: company, phone: txt(payload, 'contact_phone'),
+      mobile: txt(payload, 'mobile'), vat_tax_id: txt(payload, 'vat_id'), address: txt(payload, 'address'),
+      city: txt(payload, 'city'), zip_code: txt(payload, 'zip_code'), country: txt(payload, 'country'),
+      status: 'active', created_at: now, updated_at: now,
+    }, hc, schema);
+    const cols = Object.keys(values);
+    const conds = ['NOT EXISTS (SELECT 1 FROM "customers" c WHERE c."email" IS NOT NULL AND lower(c."email") = lower(?))'];
+    const condParams: SqlValue[] = [matchEmail];
+    if (userId !== null) {
+      conds.push('NOT EXISTS (SELECT 1 FROM "customers" c WHERE c."user_id" = ?)');
+      condParams.push(userId);
+    }
+    statements.push({
+      sql: `INSERT INTO "customers" (${cols.map(ident).join(', ')}) SELECT ${cols.map(() => '?').join(', ')} `
+        + `WHERE ${conds.join(' AND ')}${guardSql} ON CONFLICT DO NOTHING`,
+      params: [...cols.map((c) => values[c]), ...condParams, ...guardParams],
+    });
+  };
+  if (mode.kind === 'user') {
+    if (matchEmail !== null) newCustomer(mode.uid);
+    customerSql = `(SELECT c."id" FROM "customers" c WHERE c."user_id" = ? ${ORDER_BY_OLDEST.replace(/"(created_at|id)"/g, 'c."$1"')} LIMIT 1)`;
+    customerParams = [mode.uid];
+  } else if (contactEmail !== null) {
+    newCustomer(null);
+    const owner = mode.kind === 'anon' ? ' AND c."user_id" IS NULL' : '';
+    customerSql = `(SELECT c."id" FROM "customers" c WHERE c."email" IS NOT NULL AND lower(c."email") = lower(?)${owner} `
+      + `${ORDER_BY_OLDEST.replace(/"(created_at|id)"/g, 'c."$1"')} LIMIT 1)`;
+    customerParams = [contactEmail];
+  }
+
+  // ---- RFQ ----
+  const prefix = `${isOrder ? 'ORD' : 'RFQ'}-${ddmmyyyy(rc.now)}-`;
+  const number = bindPrefix(dailyNumberSql('rfqs', 'rfq_number'), prefix);
+  const enc = (col: string, v: unknown): SqlValue => encodeColumn(schema, 'rfqs', col, v);
+  const fixed: Array<[string, SqlValue]> = [
+    ['id', id],
+    ['company_name', enc('company_name', company)],
+    ['vat_id', enc('vat_id', txt(payload, 'vat_id'))],
+    ['address', enc('address', txt(payload, 'address'))],
+    ['city', enc('city', txt(payload, 'city'))],
+    ['zip_code', enc('zip_code', txt(payload, 'zip_code'))],
+    ['country', enc('country', txt(payload, 'country'))],
+    ['contact_first_name', enc('contact_first_name', txt(payload, 'contact_first_name'))],
+    ['contact_last_name', enc('contact_last_name', txt(payload, 'contact_last_name'))],
+    ['contact_position', enc('contact_position', txt(payload, 'contact_position'))],
+    ['contact_email', enc('contact_email', txt(payload, 'contact_email'))],
+    ['contact_phone', enc('contact_phone', txt(payload, 'contact_phone'))],
+    ['mobile', enc('mobile', txt(payload, 'mobile'))],
+    ['status', isOrder ? 'approved' : 'draft'],
+    ['currency', 'EUR'],
+    ['due_date', dueDate],
+    ['version', 1],
+    ['description', enc('description', txt(payload, 'description'))],
+    ['created_at', now],
+    ['updated_at', now],
+  ];
+  if (extra.source !== undefined) fixed.push(['source', enc('source', extra.source)]);
+  if (extra.inboundEmailId !== undefined) fixed.push(['inbound_email_id', extra.inboundEmailId]);
+  const cols = [...fixed.map(([c]) => c), 'title', 'parts_details', 'rfq_number', 'customer_id'];
+  // Parts: json_set keeps each key's position; the array is rebuilt in payload order.
+  const partsSql = `(SELECT coalesce(json_group_array(json(x.part)), '[]') FROM (SELECT json_set(p."value", '$.product_name', `
+    + `'Part ' || (p."key" + 1) || ' ' || num.n || '-' || (p."key" + 1)) AS part FROM json_each(?) p ORDER BY p."key") x)`;
+  const sql = `WITH num AS (SELECT ${number.sql} AS n) `
+    + `INSERT INTO "rfqs" (${cols.map(ident).join(', ')}) `
+    + `SELECT ${fixed.map(() => '?').join(', ')}, num.n || ' - ' || ?, ${partsSql}, num.n, ${customerSql} FROM num `
+    + `WHERE 1${guardSql} RETURNING "id", "rfq_number", "customer_id"`;
+  statements.push({
+    sql,
+    params: [...number.params, ...fixed.map(([, v]) => v), company, JSON.stringify(parts), ...customerParams, ...guardParams],
+  });
+  return { id, statements, rfqIndex: statements.length - 1 };
+}
+
+/** The e-mail address of an account (auth_users), or null. */
+async function accountEmail(rc: RpcContext, uid: string): Promise<string | null> {
+  const r = await rc.driver.all({ sql: 'SELECT "email" FROM "auth_users" WHERE "id" = ?', params: [uid] });
+  const email = r.rows[0]?.email;
+  return typeof email === 'string' && email !== '' ? email : null;
+}
+
+/** create_public_rfq(p_payload jsonb) → rows [{id, rfq_number, customer_id}]. */
+export const createPublicRfq: RpcSpec = {
+  name: 'create_public_rfq',
+  args: { p_payload: { kind: 'json_object', required: true } },
+  result: 'rows',
+  callers: ['anon', 'signed_in'],
+  async run(args, rc) {
+    const payload = checkPublicPayload(args.p_payload);
+    const p = rc.ctx.principal;
+    const mode: CustomerMode = p.kind === 'user'
+      ? { kind: 'user', uid: p.uid, accountEmail: await accountEmail(rc, p.uid) }
+      : { kind: 'anon' };
+    const w = buildRfqWrite(payload, mode, rc);
+    const results = await runBatch(rc.driver, w.statements);
+    const row = results[w.rfqIndex].rows[0];
+    if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
+    return [{ id: row.id, rfq_number: row.rfq_number, customer_id: row.customer_id ?? null }];
+  },
+};

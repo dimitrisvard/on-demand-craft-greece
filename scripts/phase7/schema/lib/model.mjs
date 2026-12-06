@@ -53,7 +53,25 @@ function buildIndexFromKeys(table, raw, where) {
     return { sql: k, column: null, desc: false };
   });
   if (raw.where !== undefined && raw.where !== null) assertSqliteExpression(raw.where, `${where}: index ${raw.name}`);
-  return { name: raw.name, table, unique: raw.unique === true, keys, where: raw.where ?? null };
+  const ix = { name: raw.name, table, unique: raw.unique === true, keys, where: raw.where ?? null };
+  if (raw.null_variant_of !== undefined || raw.when_null !== undefined) {
+    if (typeof raw.null_variant_of !== 'string' || !Array.isArray(raw.when_null) || raw.when_null.length === 0) {
+      fail(`${where}: index ${raw.name} needs both null_variant_of (a key name) and when_null (its columns that are NULL)`);
+    }
+    ix.nullVariantOf = raw.null_variant_of;
+    ix.whenNull = [...raw.when_null];
+  }
+  return ix;
+}
+
+/** UNIQUE constraint of the snapshot, additions.json or a change file; `nulls_not_distinct` = Postgres NULLS NOT DISTINCT. */
+function uniqueConstraint(u, where) {
+  const out = { name: u.name, columns: [...u.columns] };
+  if (u.nulls_not_distinct !== undefined) {
+    if (u.nulls_not_distinct !== true) fail(`${where}: unique ${u.name}: nulls_not_distinct is true or absent`);
+    out.nullsNotDistinct = true;
+  }
+  return out;
 }
 
 // ----- tables -----------------------------------------------------------------------------------------------------
@@ -66,7 +84,7 @@ function liveTable(name, raw, enums, enumSet) {
     origin: 'live',
     columns: raw.columns.map((c) => buildColumn(c, enums, where)),
     primaryKey: raw.primary_key ? { name: raw.primary_key.name, columns: [...raw.primary_key.columns] } : null,
-    uniques: (raw.unique_constraints ?? []).map((u) => ({ name: u.name, columns: [...u.columns] })),
+    uniques: (raw.unique_constraints ?? []).map((u) => uniqueConstraint(u, where)),
     foreignKeys: (raw.foreign_keys ?? []).map((f) => foreignKey(f, `${where}`)),
     checks: (raw.check_constraints ?? []).map((c) => ({ name: c.name, sql: translateCheck(c.definition, enumSet), origin: 'live' })),
     indexes: [],
@@ -103,7 +121,7 @@ function additionTable(raw, enums, where) {
     origin: raw.origin,
     columns: raw.columns.map((c) => buildColumn(c, enums, `${where} ${raw.name}`)),
     primaryKey: raw.primary_key ? { name: raw.primary_key.name, columns: [...raw.primary_key.columns] } : null,
-    uniques: (raw.unique_constraints ?? []).map((u) => ({ name: u.name, columns: [...u.columns] })),
+    uniques: (raw.unique_constraints ?? []).map((u) => uniqueConstraint(u, `${where} ${raw.name}`)),
     foreignKeys: (raw.foreign_keys ?? []).map((f) => foreignKey(f, `${where} ${raw.name}`)),
     checks: (raw.checks ?? []).map((c) => {
       assertSqliteExpression(c.sqlite, `${where} ${raw.name}.${c.name}`);
@@ -194,7 +212,7 @@ function addColumns(tables, add, enums, where) {
     t.checks.push({ name: c.name, sql: c.sqlite, origin: 'addition' });
   }
   for (const f of add.foreign_keys ?? []) t.foreignKeys.push(foreignKey(f, `${where} ${add.table}`));
-  for (const u of add.unique_constraints ?? []) t.uniques.push({ name: u.name, columns: [...u.columns] });
+  for (const u of add.unique_constraints ?? []) t.uniques.push(uniqueConstraint(u, `${where} ${add.table}`));
   for (const ix of add.indexes ?? []) t.indexes.push(buildIndexFromKeys(add.table, ix, `${where} ${add.table}`));
   return t;
 }
@@ -257,6 +275,7 @@ export function validate(model, where) {
     for (const [alias, key] of Object.entries(t.conflictAliases)) {
       if (!uniqueKeySets(t).some((s) => sameSet(s, key))) fail(`${where}: conflict alias ${alias} of ${t.name} names no unique key`);
     }
+    validateNullVariants(t, where);
   }
   for (const v of model.views.values()) claim(v.name, `view ${v.name}`);
   for (const t of model.tables.values()) {
@@ -269,6 +288,49 @@ export function validate(model, where) {
       }
       if (f.columns.length !== f.refColumns.length) fail(`${where}: ${f.name} column count differs from its reference`);
     }
+  }
+}
+
+/** `"a" IS NULL AND "b" IS NULL`: the predicate of the null variant for the columns `whenNull`. */
+export function nullVariantWhere(whenNull) {
+  return whenNull.map((c) => `${qid(c)} IS NULL`).join(' AND ');
+}
+
+/** Non-empty subsets of `cols`, each in the order of `cols`. */
+function nonEmptySubsets(cols) {
+  const out = [];
+  for (let mask = 1; mask < 1 << cols.length; mask++) out.push(cols.filter((_, i) => mask & (1 << i)));
+  return out;
+}
+
+/**
+ * A Postgres UNIQUE NULLS NOT DISTINCT constraint is a UNIQUE constraint in SQLite (NULLs distinct, so it covers the
+ * rows without a NULL in its columns) plus one partial unique index per non-empty set S of its nullable columns: the
+ * remaining columns, `WHERE <every column of S> IS NULL`, marked `null_variant_of` / `when_null`. Every variant must
+ * exist, exactly once, with exactly that shape, so the metadata the engine reads (UNIQUE_KEYS) is complete.
+ */
+function validateNullVariants(t, where) {
+  const variants = t.indexes.filter((ix) => ix.nullVariantOf !== undefined);
+  for (const ix of variants) {
+    const key = t.uniques.find((u) => u.name === ix.nullVariantOf);
+    if (!key || !key.nullsNotDistinct) fail(`${where}: ${t.name}.${ix.name} is a null variant of ${ix.nullVariantOf}, which is not a NULLS NOT DISTINCT unique constraint of ${t.name}`);
+  }
+  for (const key of t.uniques.filter((u) => u.nullsNotDistinct)) {
+    const nullable = key.columns.filter((c) => t.columns.find((x) => x.name === c)?.nullable);
+    if (nullable.length > 3) fail(`${where}: ${t.name}.${key.name} has ${nullable.length} nullable columns (at most 3 are supported)`);
+    const own = variants.filter((ix) => ix.nullVariantOf === key.name);
+    for (const set of nonEmptySubsets(nullable)) {
+      const rest = key.columns.filter((c) => !set.includes(c));
+      if (rest.length === 0) fail(`${where}: ${t.name}.${key.name}: every column can be NULL, no null variant can hold the rows that are NULL in all of them`);
+      const found = own.filter((ix) => sameSet(ix.whenNull, set));
+      if (found.length !== 1) fail(`${where}: ${t.name}.${key.name} needs exactly one null variant for ${set.join(', ')} IS NULL (found ${found.length})`);
+      const ix = found[0];
+      if (!ix.unique) fail(`${where}: null variant ${ix.name} must be a unique index`);
+      if (ix.keys.some((k) => !k.column || k.desc)) fail(`${where}: null variant ${ix.name} must list plain columns`);
+      if (JSON.stringify(ix.keys.map((k) => k.column)) !== JSON.stringify(rest)) fail(`${where}: null variant ${ix.name} must index (${rest.join(', ')})`);
+      if (ix.where !== nullVariantWhere(set)) fail(`${where}: null variant ${ix.name} must be WHERE ${nullVariantWhere(set)}`);
+    }
+    if (own.length !== nonEmptySubsets(nullable).length) fail(`${where}: ${t.name}.${key.name} has a null variant for a column that is not nullable`);
   }
 }
 
@@ -339,16 +401,30 @@ export function topologicalTables(model) {
   return out;
 }
 
-/** Unique keys of a table for the engine: primary key, UNIQUE constraints, unique indexes (partial and expression ones marked). */
+/**
+ * Unique keys of a table for the engine: primary key, UNIQUE constraints, unique indexes (partial and expression ones
+ * marked). A NULLS NOT DISTINCT constraint carries `nullsNotDistinct: true`; each of its null variants (partial unique
+ * indexes) carries `nullVariantOf` (the constraint name) and `whenNull` (the constraint columns that are NULL in the
+ * rows it covers).
+ */
 export function uniqueKeysOf(t) {
   const keys = [];
   if (t.primaryKey) keys.push({ name: t.primaryKey.name, columns: [...t.primaryKey.columns], primary: true, where: null, expression: false });
-  for (const u of t.uniques) keys.push({ name: u.name, columns: [...u.columns], primary: false, where: null, expression: false });
+  for (const u of t.uniques) {
+    const k = { name: u.name, columns: [...u.columns], primary: false, where: null, expression: false };
+    if (u.nullsNotDistinct) k.nullsNotDistinct = true;
+    keys.push(k);
+  }
   for (const ix of t.indexes) {
     if (!ix.unique) continue;
     const expression = ix.keys.some((k) => !k.column);
     const columns = expression ? [...new Set(ix.keys.flatMap((k) => (k.column ? [k.column] : [...k.sql.matchAll(/"([^"]+)"/g)].map((m) => m[1]))))] : ix.keys.map((k) => k.column);
-    keys.push({ name: ix.name, columns, primary: false, where: ix.where, expression });
+    const k = { name: ix.name, columns, primary: false, where: ix.where, expression };
+    if (ix.nullVariantOf !== undefined) {
+      k.nullVariantOf = ix.nullVariantOf;
+      k.whenNull = [...ix.whenNull];
+    }
+    keys.push(k);
   }
   return keys;
 }
