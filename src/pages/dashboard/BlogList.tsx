@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Pencil, PlusCircle, Search, Trash2, Eye, FileText, Languages, Globe, Loader2, Map, Download, RefreshCw, CheckCircle2, XCircle, ChevronDown, MoreHorizontal, Facebook, Linkedin } from "lucide-react";
@@ -226,7 +227,7 @@ const BlogList = () => {
       const token = sessionData.session?.access_token;
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate-article`,
+        `${dataBaseUrl()}/functions/v1/translate-article`,
         {
           method: "POST",
           headers: {
@@ -275,7 +276,7 @@ const BlogList = () => {
 
       // Generate single complete sitemap (SEO-perfect format) and save to storage
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-sitemap?type=complete`,
+        `${dataBaseUrl()}/functions/v1/generate-sitemap?type=complete`,
         {
           method: "GET",
           headers: {
@@ -296,7 +297,7 @@ const BlogList = () => {
       const failedUploads = uploadedFiles.filter((u: any) => u.success === false);
 
       if (result.storage?.uploaded?.[0]?.success) {
-        const publicUrl = result.storage.uploaded[0].publicUrl || `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/sitemaps/sitemap-complete.xml`;
+        const publicUrl = result.storage.uploaded[0].publicUrl || `${dataBaseUrl()}/storage/v1/object/public/sitemaps/sitemap-complete.xml`;
         toast({
           title: "✅ Sitemap Generated Successfully",
           description: `Generated sitemap with ${result.stats.urls} URLs across ${result.stats.languages} languages. ${result.stats.articles} articles included.`,

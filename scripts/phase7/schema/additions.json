@@ -1,0 +1,3016 @@
+{
+  "$comment": [
+    "Input of scripts/phase7/schema/generate.mjs next to live-structure.json (PHASE7_SPEC.md §4.3.5, §4.3.6, §4.9.1).",
+    "Tables and columns use the Postgres type and default texts of the live snapshot; CHECK, index WHERE and view",
+    "bodies are SQLite already. Frozen with 0001/0002 after OW7-5: later changes go into changes/000N_<name>.json."
+  ],
+  "tables": [
+    {
+      "name": "agent_runs",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "notes": [
+        "pg_column_size() of a jsonb value is approximated by the UTF-8 byte length of its text"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "agent",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "trigger",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "workflow_name",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "workflow_instance_id",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "parent_run_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "subject_type",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "subject_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'running'::text"
+        },
+        {
+          "name": "parked_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "prompt_version",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "llm_calls",
+          "type": "integer",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "input_tokens",
+          "type": "integer",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "output_tokens",
+          "type": "integer",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "cached_input_tokens",
+          "type": "integer",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "cost_cents",
+          "type": "numeric(12,4)",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "approval_token_sha256",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "human_action",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "output",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "agent_runs_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "agent_runs_agent_key",
+          "columns": [
+            "agent",
+            "idempotency_key"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "agent_runs_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "agent_runs_parent_run_id_fkey",
+          "columns": [
+            "parent_run_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "agent_runs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "agent_runs_agent_check",
+          "sqlite": "\"agent\" <> '' AND \"agent\" NOT GLOB '*[^a-z0-9_.]*' AND \"agent\" NOT GLOB '.*' AND \"agent\" NOT GLOB '*.' AND \"agent\" NOT GLOB '*..*' AND length(\"agent\") <= 64"
+        },
+        {
+          "name": "agent_runs_trigger_check",
+          "sqlite": "\"trigger\" IN ('email', 'cron', 'queue', 'workflow', 'dashboard', 'telegram', 'mcp', 'manual')"
+        },
+        {
+          "name": "agent_runs_idempotency_key_check",
+          "sqlite": "length(\"idempotency_key\") >= 1 AND length(\"idempotency_key\") <= 512"
+        },
+        {
+          "name": "agent_runs_instance_check",
+          "sqlite": "\"workflow_instance_id\" IS NULL OR (\"workflow_instance_id\" GLOB '[a-zA-Z0-9_]*' AND \"workflow_instance_id\" NOT GLOB '*[^a-zA-Z0-9_-]*' AND length(\"workflow_instance_id\") <= 100)"
+        },
+        {
+          "name": "agent_runs_subject_check",
+          "sqlite": "\"subject_type\" IS NULL OR (\"subject_type\" <> '' AND \"subject_type\" NOT GLOB '*[^a-z_]*')"
+        },
+        {
+          "name": "agent_runs_status_check",
+          "sqlite": "\"status\" IN ('running', 'waiting_human', 'succeeded', 'failed', 'cancelled', 'skipped')"
+        },
+        {
+          "name": "agent_runs_finished_check",
+          "sqlite": "(\"status\" IN ('running', 'waiting_human')) = (\"finished_at\" IS NULL)"
+        },
+        {
+          "name": "agent_runs_parked_reason_check",
+          "sqlite": "\"parked_reason\" IS NULL OR \"parked_reason\" IN ('flag_off', 'budget', 'llm_unavailable', 'failed')"
+        },
+        {
+          "name": "agent_runs_parked_status_check",
+          "sqlite": "\"parked_reason\" IS NULL OR \"status\" = 'waiting_human'"
+        },
+        {
+          "name": "agent_runs_counts_check",
+          "sqlite": "\"llm_calls\" >= 0 AND \"input_tokens\" >= 0 AND \"output_tokens\" >= 0 AND \"cached_input_tokens\" >= 0 AND \"cost_cents\" >= 0"
+        },
+        {
+          "name": "agent_runs_token_check",
+          "sqlite": "\"approval_token_sha256\" IS NULL OR (length(\"approval_token_sha256\") = 64 AND \"approval_token_sha256\" NOT GLOB '*[^0-9a-f]*' AND \"status\" = 'waiting_human')"
+        },
+        {
+          "name": "agent_runs_human_action_check",
+          "sqlite": "\"human_action\" IS NULL OR CASE WHEN json_valid(\"human_action\") THEN json_type(\"human_action\") = 'object' ELSE 0 END"
+        },
+        {
+          "name": "agent_runs_output_check",
+          "sqlite": "\"output\" IS NULL OR length(CAST(\"output\" AS BLOB)) <= 65536"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "agent_runs_approval_token_idx",
+          "unique": true,
+          "keys": [
+            "approval_token_sha256"
+          ],
+          "where": "\"approval_token_sha256\" IS NOT NULL"
+        },
+        {
+          "name": "agent_runs_agent_started_idx",
+          "unique": false,
+          "keys": [
+            "agent",
+            "started_at DESC"
+          ],
+          "where": null
+        },
+        {
+          "name": "agent_runs_subject_idx",
+          "unique": false,
+          "keys": [
+            "subject_type",
+            "subject_id"
+          ],
+          "where": "\"subject_id\" IS NOT NULL"
+        },
+        {
+          "name": "agent_runs_open_idx",
+          "unique": false,
+          "keys": [
+            "status",
+            "started_at"
+          ],
+          "where": "\"status\" IN ('running', 'waiting_human')"
+        },
+        {
+          "name": "agent_runs_instance_idx",
+          "unique": false,
+          "keys": [
+            "workflow_instance_id"
+          ],
+          "where": "\"workflow_instance_id\" IS NOT NULL"
+        },
+        {
+          "name": "agent_runs_parent_idx",
+          "unique": false,
+          "keys": [
+            "parent_run_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "agent_runs_parked_idx",
+          "unique": false,
+          "keys": [
+            "status",
+            "parked_reason"
+          ],
+          "where": "\"parked_reason\" IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "feature_flags",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "notes": [
+        "pg_column_size() of a jsonb value is approximated by the UTF-8 byte length of its text"
+      ],
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "value",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "rev",
+          "type": "bigint",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "kv_synced_rev",
+          "type": "bigint",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "kv_synced_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "kv_seed_pending",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        }
+      ],
+      "primary_key": {
+        "name": "feature_flags_pkey",
+        "columns": [
+          "key",
+          "tenant_id"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "feature_flags_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "feature_flags_updated_by_fkey",
+          "columns": [
+            "updated_by"
+          ],
+          "ref_schema": "auth",
+          "ref_table": "users",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "feature_flags_key_check",
+          "sqlite": "\"key\" <> '' AND \"key\" NOT GLOB '*[^a-z0-9_.]*' AND \"key\" NOT GLOB '.*' AND \"key\" NOT GLOB '*.' AND \"key\" NOT GLOB '*..*' AND length(\"key\") <= 64"
+        },
+        {
+          "name": "feature_flags_value_check",
+          "sqlite": "CASE WHEN json_valid(\"value\") THEN json_type(\"value\") = 'object' AND length(CAST(\"value\" AS BLOB)) <= 8192 ELSE 0 END"
+        },
+        {
+          "name": "feature_flags_mode_check",
+          "sqlite": "CASE WHEN json_valid(\"value\") THEN json_type(\"value\", '$.mode') IS NULL OR coalesce(json_extract(\"value\", '$.mode') IN ('shadow', 'assist', 'auto'), 0) ELSE 1 END"
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "pricing_rules",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "notes": [
+        "pricing_rules_scope_idx: NULLS NOT DISTINCT as an expression index; ifnull() maps NULL to a value no row can hold (material_match must be valid JSON, qty_min and qty_max are >= 0)"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "process",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "rule_key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "material_match",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "qty_min",
+          "type": "integer",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "qty_max",
+          "type": "integer",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "numeric(12,4)",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "nullable": false,
+          "default": "'EUR'::text"
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "nullable": false,
+          "default": "CURRENT_DATE"
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "pricing_rules_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "pricing_rules_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "pricing_rules_updated_by_fkey",
+          "columns": [
+            "updated_by"
+          ],
+          "ref_schema": "auth",
+          "ref_table": "users",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "pricing_rules_process_check",
+          "sqlite": "\"process\" IN ('cnc', 'sheet_metal', 'finishing', 'shipping', 'global')"
+        },
+        {
+          "name": "pricing_rules_rule_key_check",
+          "sqlite": "\"rule_key\" <> '' AND \"rule_key\" NOT GLOB '*[^a-z0-9_]*'"
+        },
+        {
+          "name": "pricing_rules_match_check",
+          "sqlite": "\"material_match\" IS NULL OR CASE WHEN json_valid(\"material_match\") THEN json_type(\"material_match\") = 'object' ELSE 0 END"
+        },
+        {
+          "name": "pricing_rules_qty_check",
+          "sqlite": "(\"qty_min\" IS NULL OR \"qty_min\" >= 0) AND (\"qty_max\" IS NULL OR \"qty_min\" IS NULL OR \"qty_max\" >= \"qty_min\")"
+        },
+        {
+          "name": "pricing_rules_currency_check",
+          "sqlite": "length(\"currency\") = 3 AND \"currency\" NOT GLOB '*[^A-Z]*'"
+        },
+        {
+          "name": "pricing_rules_version_check",
+          "sqlite": "\"version\" >= 1"
+        },
+        {
+          "name": "pricing_rules_validity_check",
+          "sqlite": "\"valid_to\" IS NULL OR \"valid_to\" >= \"valid_from\""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "pricing_rules_scope_idx",
+          "unique": true,
+          "keys": [
+            "tenant_id",
+            "process",
+            "rule_key",
+            "version",
+            "ifnull(\"material_match\", '')",
+            "ifnull(\"qty_min\", -1)",
+            "ifnull(\"qty_max\", -1)"
+          ],
+          "where": null
+        },
+        {
+          "name": "pricing_rules_active_idx",
+          "unique": false,
+          "keys": [
+            "tenant_id",
+            "process"
+          ],
+          "where": "\"is_active\" = 1"
+        }
+      ]
+    },
+    {
+      "name": "quote_workflows",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "notes": [
+        "pg_column_size() of a jsonb value is approximated by the UTF-8 byte length of its text"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "rfq_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "quote_version",
+          "type": "integer",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "workflow_instance_id",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'started'::text"
+        },
+        {
+          "name": "current_step",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "process",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "pricing",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric(12,2)",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "nullable": false,
+          "default": "'EUR'::text"
+        },
+        {
+          "name": "quote_pdf_r2_key",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "pdf_sha256",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "drafts",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "outbound_message_ids",
+          "type": "text[]",
+          "nullable": false,
+          "default": "'{}'::text[]"
+        },
+        {
+          "name": "resend_email_ids",
+          "type": "text[]",
+          "nullable": false,
+          "default": "'{}'::text[]"
+        },
+        {
+          "name": "approved_by",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "approved_via",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "follow_ups_sent",
+          "type": "smallint",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "outcome_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "last_event_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "quote_workflows_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "quote_workflows_version_key",
+          "columns": [
+            "rfq_id",
+            "quote_version"
+          ]
+        },
+        {
+          "name": "quote_workflows_instance_key",
+          "columns": [
+            "workflow_instance_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "quote_workflows_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "quote_workflows_rfq_id_fkey",
+          "columns": [
+            "rfq_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "rfqs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "quote_workflows_version_check",
+          "sqlite": "\"quote_version\" >= 1"
+        },
+        {
+          "name": "quote_workflows_instance_check",
+          "sqlite": "\"workflow_instance_id\" = 'quote-' || \"rfq_id\" || '-v' || \"quote_version\""
+        },
+        {
+          "name": "quote_workflows_status_check",
+          "sqlite": "\"status\" IN ('started', 'cad_pending', 'pricing', 'awaiting_approval', 'approved', 'sent', 'follow_up', 'won', 'lost', 'counter_offer', 'expired', 'rejected', 'failed', 'cancelled')"
+        },
+        {
+          "name": "quote_workflows_process_check",
+          "sqlite": "\"process\" IS NULL OR \"process\" IN ('cnc', 'sheet_metal', 'mixed', 'other')"
+        },
+        {
+          "name": "quote_workflows_currency_check",
+          "sqlite": "length(\"currency\") = 3 AND \"currency\" NOT GLOB '*[^A-Z]*'"
+        },
+        {
+          "name": "quote_workflows_pdf_key_check",
+          "sqlite": "\"quote_pdf_r2_key\" IS NULL OR \"quote_pdf_r2_key\" = 'quotes/' || \"rfq_id\" || '/v' || \"quote_version\" || '/quote.pdf'"
+        },
+        {
+          "name": "quote_workflows_pdf_sha256_check",
+          "sqlite": "\"pdf_sha256\" IS NULL OR (length(\"pdf_sha256\") = 64 AND \"pdf_sha256\" NOT GLOB '*[^0-9a-f]*')"
+        },
+        {
+          "name": "quote_workflows_drafts_check",
+          "sqlite": "\"drafts\" IS NULL OR CASE WHEN json_valid(\"drafts\") THEN json_type(\"drafts\") = 'object' AND length(CAST(\"drafts\" AS BLOB)) <= 65536 ELSE 0 END"
+        },
+        {
+          "name": "quote_workflows_approved_by_check",
+          "sqlite": "\"approved_by\" IS NULL OR (substr(\"approved_by\", 1, 5) = 'user:' AND length(\"approved_by\") = 41 AND substr(\"approved_by\", 6) NOT GLOB '*[^0-9a-f-]*') OR (substr(\"approved_by\", 1, 9) = 'telegram:' AND ((length(\"approved_by\") > 9 AND substr(\"approved_by\", 10) NOT GLOB '*[^0-9]*') OR (length(\"approved_by\") > 10 AND substr(\"approved_by\", 10, 1) = '-' AND substr(\"approved_by\", 11) NOT GLOB '*[^0-9]*')))"
+        },
+        {
+          "name": "quote_workflows_approved_via_check",
+          "sqlite": "\"approved_via\" IS NULL OR \"approved_via\" IN ('telegram', 'dashboard', 'mcp')"
+        },
+        {
+          "name": "quote_workflows_follow_ups_check",
+          "sqlite": "\"follow_ups_sent\" >= 0 AND \"follow_ups_sent\" <= 10"
+        },
+        {
+          "name": "quote_workflows_pricing_check",
+          "sqlite": "\"pricing\" IS NULL OR CASE WHEN json_valid(\"pricing\") THEN json_type(\"pricing\") = 'object' ELSE 0 END"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "quote_workflows_one_active_idx",
+          "unique": true,
+          "keys": [
+            "rfq_id"
+          ],
+          "where": "\"status\" NOT IN ('won', 'lost', 'expired', 'rejected', 'failed', 'cancelled')"
+        },
+        {
+          "name": "quote_workflows_status_idx",
+          "unique": false,
+          "keys": [
+            "status",
+            "updated_at"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "inbound_emails",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "message_id",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "message_id_sha256",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "mailbox",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false,
+          "default": "'email_routing'::text"
+        },
+        {
+          "name": "sender_account_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "in_reply_to",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "references_ids",
+          "type": "text[]",
+          "nullable": false,
+          "default": "'{}'::text[]"
+        },
+        {
+          "name": "from_email",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "from_name",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "to_email",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "raw_r2_key",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "raw_size_bytes",
+          "type": "bigint",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "body_excerpt",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "attachments",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "auth_results",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'received'::text"
+        },
+        {
+          "name": "parsed",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "parse_confidence",
+          "type": "numeric(4,3)",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "classification",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "rfq_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "quote_workflow_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "agent_run_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "inbound_emails_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "inbound_emails_message_key",
+          "columns": [
+            "tenant_id",
+            "message_id_sha256"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "inbound_emails_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "inbound_emails_sender_account_id_fkey",
+          "columns": [
+            "sender_account_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "marketing_sender_accounts",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "inbound_emails_rfq_id_fkey",
+          "columns": [
+            "rfq_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "rfqs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "inbound_emails_customer_id_fkey",
+          "columns": [
+            "customer_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "customers",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "inbound_emails_quote_workflow_id_fkey",
+          "columns": [
+            "quote_workflow_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "quote_workflows",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "inbound_emails_agent_run_id_fkey",
+          "columns": [
+            "agent_run_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "agent_runs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "inbound_emails_sha_check",
+          "sqlite": "length(\"message_id_sha256\") = 64 AND \"message_id_sha256\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        {
+          "name": "inbound_emails_mailbox_check",
+          "sqlite": "\"mailbox\" IN ('rfq', 'replies', 'gmail')"
+        },
+        {
+          "name": "inbound_emails_source_check",
+          "sqlite": "\"source\" IN ('email_routing', 'gmail_poller')"
+        },
+        {
+          "name": "inbound_emails_source_mailbox_check",
+          "sqlite": "(\"source\" = 'gmail_poller') = (\"mailbox\" = 'gmail')"
+        },
+        {
+          "name": "inbound_emails_gmail_account_check",
+          "sqlite": "\"source\" <> 'gmail_poller' OR \"sender_account_id\" IS NOT NULL"
+        },
+        {
+          "name": "inbound_emails_raw_key_check",
+          "sqlite": "\"raw_r2_key\" IS NULL OR \"raw_r2_key\" = 'email/' || \"message_id_sha256\" || '/raw.eml'"
+        },
+        {
+          "name": "inbound_emails_excerpt_check",
+          "sqlite": "\"body_excerpt\" IS NULL OR length(\"body_excerpt\") <= 4000"
+        },
+        {
+          "name": "inbound_emails_attachments_check",
+          "sqlite": "CASE WHEN json_valid(\"attachments\") THEN json_type(\"attachments\") = 'array' ELSE 0 END"
+        },
+        {
+          "name": "inbound_emails_kind_check",
+          "sqlite": "\"kind\" IS NULL OR \"kind\" IN ('rfq', 'techpilot', 'reply', 'auto_reply', 'spam', 'other')"
+        },
+        {
+          "name": "inbound_emails_status_check",
+          "sqlite": "\"status\" IN ('received', 'parsed', 'needs_review', 'rfq_created', 'attached', 'matched', 'rejected', 'duplicate', 'spam', 'failed')"
+        },
+        {
+          "name": "inbound_emails_confidence_check",
+          "sqlite": "\"parse_confidence\" IS NULL OR (\"parse_confidence\" >= 0 AND \"parse_confidence\" <= 1)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "inbound_emails_status_idx",
+          "unique": false,
+          "keys": [
+            "tenant_id",
+            "status",
+            "received_at DESC"
+          ],
+          "where": null
+        },
+        {
+          "name": "inbound_emails_in_reply_idx",
+          "unique": false,
+          "keys": [
+            "in_reply_to"
+          ],
+          "where": "\"in_reply_to\" IS NOT NULL"
+        },
+        {
+          "name": "inbound_emails_message_id_idx",
+          "unique": false,
+          "keys": [
+            "message_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "inbound_emails_rfq_idx",
+          "unique": false,
+          "keys": [
+            "rfq_id"
+          ],
+          "where": "\"rfq_id\" IS NOT NULL"
+        },
+        {
+          "name": "inbound_emails_received_idx",
+          "unique": false,
+          "keys": [
+            "received_at"
+          ],
+          "where": null
+        },
+        {
+          "name": "inbound_emails_customer_idx",
+          "unique": false,
+          "keys": [
+            "customer_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "inbound_emails_quote_idx",
+          "unique": false,
+          "keys": [
+            "quote_workflow_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "inbound_emails_run_idx",
+          "unique": false,
+          "keys": [
+            "agent_run_id"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "cad_jobs",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "notes": [
+        "cad_jobs_idem_key: UNIQUE NULLS NOT DISTINCT (rfq_id, idempotency_key) as the UNIQUE constraint (rows with an RFQ) plus the partial unique index cad_jobs_idem_key_null_rfq (rows without one)",
+        "cad_jobs_idem_check: the LIKE prefix test is a substr() equality (the pattern would exceed the 50-byte D1 limit)"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "job_type",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "backend",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "rfq_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "rfq_file_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "quote_workflow_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "input_r2_key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "input_sha256",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "params",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "output_r2_keys",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "result",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'queued'::text"
+        },
+        {
+          "name": "attempts",
+          "type": "smallint",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "requested_by_run_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "enqueued_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "duration_ms",
+          "type": "integer",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "cad_jobs_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "cad_jobs_idem_key",
+          "columns": [
+            "rfq_id",
+            "idempotency_key"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "cad_jobs_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "cad_jobs_rfq_id_fkey",
+          "columns": [
+            "rfq_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "rfqs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "cad_jobs_rfq_file_id_fkey",
+          "columns": [
+            "rfq_file_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "rfq_files",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "cad_jobs_quote_workflow_id_fkey",
+          "columns": [
+            "quote_workflow_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "quote_workflows",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "cad_jobs_requested_by_run_id_fkey",
+          "columns": [
+            "requested_by_run_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "agent_runs",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "cad_jobs_job_type_check",
+          "sqlite": "\"job_type\" IN ('analyse', 'drawing_pdf', 'flat_dxf', 'flat_svg')"
+        },
+        {
+          "name": "cad_jobs_backend_check",
+          "sqlite": "\"backend\" IS NULL OR \"backend\" IN ('vps', 'container', 'inline', 'mac_mini')"
+        },
+        {
+          "name": "cad_jobs_sha_check",
+          "sqlite": "length(\"input_sha256\") = 64 AND \"input_sha256\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        {
+          "name": "cad_jobs_idem_check",
+          "sqlite": "length(\"idempotency_key\") >= 131 AND substr(\"idempotency_key\", 1, 64) NOT GLOB '*[^0-9a-f]*' AND substr(\"idempotency_key\", 65, 1) = ':' AND substr(\"idempotency_key\", 66, length(\"idempotency_key\") - 130) NOT GLOB '*[^a-z_]*' AND substr(\"idempotency_key\", -65, 1) = ':' AND substr(\"idempotency_key\", -64) NOT GLOB '*[^0-9a-f]*' AND substr(\"idempotency_key\", 1, length(\"input_sha256\") + length(\"job_type\") + 2) = \"input_sha256\" || ':' || \"job_type\" || ':'"
+        },
+        {
+          "name": "cad_jobs_status_check",
+          "sqlite": "\"status\" IN ('queued', 'dispatched', 'running', 'succeeded', 'failed', 'timed_out', 'dead_letter', 'cancelled')"
+        },
+        {
+          "name": "cad_jobs_attempts_check",
+          "sqlite": "\"attempts\" >= 0"
+        },
+        {
+          "name": "cad_jobs_params_check",
+          "sqlite": "CASE WHEN json_valid(\"params\") AND json_valid(\"output_r2_keys\") THEN json_type(\"params\") = 'object' AND json_type(\"output_r2_keys\") = 'array' ELSE 0 END"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "cad_jobs_idem_key_null_rfq",
+          "unique": true,
+          "keys": [
+            "idempotency_key"
+          ],
+          "where": "\"rfq_id\" IS NULL"
+        },
+        {
+          "name": "cad_jobs_reuse_idx",
+          "unique": false,
+          "keys": [
+            "idempotency_key"
+          ],
+          "where": "\"status\" = 'succeeded'"
+        },
+        {
+          "name": "cad_jobs_status_idx",
+          "unique": false,
+          "keys": [
+            "status",
+            "enqueued_at"
+          ],
+          "where": null
+        },
+        {
+          "name": "cad_jobs_rfq_idx",
+          "unique": false,
+          "keys": [
+            "rfq_id"
+          ],
+          "where": "\"rfq_id\" IS NOT NULL"
+        },
+        {
+          "name": "cad_jobs_file_idx",
+          "unique": false,
+          "keys": [
+            "rfq_file_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "cad_jobs_quote_idx",
+          "unique": false,
+          "keys": [
+            "quote_workflow_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "cad_jobs_run_idx",
+          "unique": false,
+          "keys": [
+            "requested_by_run_id"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "stock_reservations",
+      "origin": "agent_layer",
+      "source": "supabase/migrations/20261005_agent_layer.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "order_item_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "material_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "stock_item_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "area_mm2",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "numeric(12,3)",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'held'::text"
+        },
+        {
+          "name": "release_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "nesting_session_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "reserve_txn_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "release_txn_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "released_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "held_by",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "stock_reservations_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "stock_reservations_tenant_id_fkey",
+          "columns": [
+            "tenant_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "tenants",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "stock_reservations_order_item_id_fkey",
+          "columns": [
+            "order_item_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "order_items",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "name": "stock_reservations_order_id_fkey",
+          "columns": [
+            "order_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "orders",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "NO ACTION"
+        },
+        {
+          "name": "stock_reservations_material_id_fkey",
+          "columns": [
+            "material_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "materials",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "name": "stock_reservations_stock_item_id_fkey",
+          "columns": [
+            "stock_item_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "stock_items",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "name": "stock_reservations_nesting_session_id_fkey",
+          "columns": [
+            "nesting_session_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "nesting_sessions",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "name": "stock_reservations_reserve_txn_id_fkey",
+          "columns": [
+            "reserve_txn_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "stock_transactions",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        },
+        {
+          "name": "stock_reservations_release_txn_id_fkey",
+          "columns": [
+            "release_txn_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "stock_transactions",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "checks": [
+        {
+          "name": "stock_reservations_amount_check",
+          "sqlite": "(\"area_mm2\" IS NOT NULL AND \"area_mm2\" > 0) OR (\"quantity\" IS NOT NULL AND \"quantity\" > 0)"
+        },
+        {
+          "name": "stock_reservations_status_check",
+          "sqlite": "\"status\" IN ('held', 'committed', 'released')"
+        },
+        {
+          "name": "stock_reservations_reason_check",
+          "sqlite": "((\"status\" = 'released') = (\"release_reason\" IS NOT NULL)) AND (\"release_reason\" IS NULL OR \"release_reason\" IN ('cancelled', 'consumed', 'expired', 'manual'))"
+        },
+        {
+          "name": "stock_reservations_held_check",
+          "sqlite": "\"status\" <> 'held' OR \"expires_at\" IS NOT NULL"
+        },
+        {
+          "name": "stock_reservations_committed_check",
+          "sqlite": "\"status\" <> 'committed' OR (\"expires_at\" IS NULL AND \"nesting_session_id\" IS NOT NULL)"
+        },
+        {
+          "name": "stock_reservations_released_check",
+          "sqlite": "(\"status\" = 'released') = (\"released_at\" IS NOT NULL)"
+        },
+        {
+          "name": "stock_reservations_held_by_check",
+          "sqlite": "\"held_by\" IS NULL OR (length(\"held_by\") = 73 AND substr(\"held_by\", 37, 1) = ':' AND substr(\"held_by\", 1, 36) NOT GLOB '*[^0-9a-f-]*' AND substr(\"held_by\", 38) NOT GLOB '*[^0-9a-f-]*')"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "stock_reservations_item_active_idx",
+          "unique": true,
+          "keys": [
+            "order_item_id",
+            "stock_item_id"
+          ],
+          "where": "\"status\" IN ('held', 'committed') AND \"stock_item_id\" IS NOT NULL"
+        },
+        {
+          "name": "stock_reservations_material_active_idx",
+          "unique": true,
+          "keys": [
+            "order_item_id",
+            "material_id"
+          ],
+          "where": "\"status\" IN ('held', 'committed') AND \"stock_item_id\" IS NULL"
+        },
+        {
+          "name": "stock_reservations_material_idx",
+          "unique": false,
+          "keys": [
+            "material_id",
+            "status"
+          ],
+          "where": null
+        },
+        {
+          "name": "stock_reservations_order_idx",
+          "unique": false,
+          "keys": [
+            "order_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "stock_reservations_expiry_idx",
+          "unique": false,
+          "keys": [
+            "expires_at"
+          ],
+          "where": "\"status\" = 'held'"
+        },
+        {
+          "name": "stock_reservations_stock_idx",
+          "unique": false,
+          "keys": [
+            "stock_item_id"
+          ],
+          "where": "\"stock_item_id\" IS NOT NULL"
+        },
+        {
+          "name": "stock_reservations_session_idx",
+          "unique": false,
+          "keys": [
+            "nesting_session_id"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "impressum_settings",
+      "origin": "phase7",
+      "source": "supabase/migrations/20260311_create_impressum_settings.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "operator_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'Dimitrios Vardalachakis'::text"
+        },
+        {
+          "name": "company_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'MICRONS HUB DV Ε.Ε.'::text"
+        },
+        {
+          "name": "address_street",
+          "type": "text",
+          "nullable": false,
+          "default": "'Industrial Area Street B Number 4'::text"
+        },
+        {
+          "name": "address_zip_city",
+          "type": "text",
+          "nullable": false,
+          "default": "'71601 Heraklion'::text"
+        },
+        {
+          "name": "address_country",
+          "type": "text",
+          "nullable": false,
+          "default": "'Griechenland'::text"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "default": "'+306970077401'::text"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false,
+          "default": "'info@micronshub.eu'::text"
+        },
+        {
+          "name": "translations",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "impressum_settings_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [],
+      "checks": [],
+      "indexes": []
+    },
+    {
+      "name": "auth_users",
+      "origin": "auth",
+      "source": "PHASE7_SPEC.md §4.9.1",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "encrypted_password",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "email_confirmed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "last_sign_in_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": "now()"
+        },
+        {
+          "name": "raw_app_meta_data",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{\"provider\": \"email\", \"providers\": [\"email\"]}'::jsonb"
+        },
+        {
+          "name": "raw_user_meta_data",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "auth_users_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "auth_users_email_key",
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "indexes": []
+    },
+    {
+      "name": "auth_sessions",
+      "origin": "auth",
+      "source": "PHASE7_SPEC.md §4.9.1",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "refreshed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "not_after",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "aal",
+          "type": "text",
+          "nullable": true,
+          "default": "'aal1'::text"
+        },
+        {
+          "name": "amr",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "auth_sessions_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [
+        {
+          "name": "auth_sessions_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "auth_users",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "auth_sessions_amr_check",
+          "sqlite": "\"amr\" IS NULL OR \"amr\" IN ('password', 'recovery', 'otp')"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "auth_sessions_user_id_idx",
+          "unique": false,
+          "keys": [
+            "user_id"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "auth_refresh_tokens",
+      "origin": "auth",
+      "source": "PHASE7_SPEC.md §4.9.1, F7-15",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "token_sha256",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "parent_id",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": {
+        "name": "auth_refresh_tokens_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "auth_refresh_tokens_token_sha256_key",
+          "columns": [
+            "token_sha256"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "auth_refresh_tokens_session_id_fkey",
+          "columns": [
+            "session_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "auth_sessions",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "auth_refresh_tokens_session_id_idx",
+          "unique": false,
+          "keys": [
+            "session_id"
+          ],
+          "where": null
+        },
+        {
+          "name": "auth_refresh_tokens_parent_id_idx",
+          "unique": false,
+          "keys": [
+            "parent_id"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "auth_one_time_tokens",
+      "origin": "auth",
+      "source": "PHASE7_SPEC.md §4.9.1, F7-11",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "token_type",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "token_sha256",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "redirect_to",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "auth_one_time_tokens_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "auth_one_time_tokens_token_sha256_key",
+          "columns": [
+            "token_sha256"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "auth_one_time_tokens_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "auth_users",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "auth_one_time_tokens_token_type_check",
+          "sqlite": "\"token_type\" IN ('recovery', 'link')"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "auth_one_time_tokens_user_created_idx",
+          "unique": false,
+          "keys": [
+            "user_id",
+            "created_at"
+          ],
+          "where": null
+        }
+      ]
+    },
+    {
+      "name": "_policy_guard",
+      "origin": "internal",
+      "source": "PHASE7_SPEC.md F7-22",
+      "columns": [
+        {
+          "name": "ok",
+          "type": "integer",
+          "nullable": false,
+          "default": null
+        }
+      ],
+      "primary_key": null,
+      "unique_constraints": [],
+      "foreign_keys": [],
+      "checks": [
+        {
+          "name": "policy_check",
+          "sqlite": "\"ok\" = 1"
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "_sequences",
+      "origin": "internal",
+      "source": "PHASE7_SPEC.md §4.1",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "bigint",
+          "nullable": false,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "_sequences_pkey",
+        "columns": [
+          "name"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [],
+      "checks": [],
+      "indexes": []
+    },
+    {
+      "name": "_p7_state",
+      "origin": "internal",
+      "source": "PHASE7_SPEC.md §4.1",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "nullable": false,
+          "default": null
+        }
+      ],
+      "primary_key": {
+        "name": "_p7_state_pkey",
+        "columns": [
+          "key"
+        ]
+      },
+      "unique_constraints": [],
+      "foreign_keys": [],
+      "checks": [],
+      "indexes": []
+    }
+  ],
+  "columns": [
+    {
+      "table": "rfqs",
+      "source": "supabase/migrations/20261005_agent_layer.sql (section 9)",
+      "columns": [
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false,
+          "default": "'web'::text"
+        },
+        {
+          "name": "inbound_email_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "rfqs_source_check",
+          "sqlite": "\"source\" IN ('web', 'email', 'techpilot', 'manual')"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "rfqs_inbound_email_id_fkey",
+          "columns": [
+            "inbound_email_id"
+          ],
+          "ref_schema": "public",
+          "ref_table": "inbound_emails",
+          "ref_columns": [
+            "id"
+          ],
+          "on_delete": "SET NULL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "rfqs_inbound_email_idx",
+          "unique": false,
+          "keys": [
+            "inbound_email_id"
+          ],
+          "where": "\"inbound_email_id\" IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "table": "rfq_files",
+      "source": "supabase/migrations/20261005_agent_layer.sql (section 9)",
+      "columns": [
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false,
+          "default": "'web'::text"
+        },
+        {
+          "name": "r2_key",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "content_type",
+          "type": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "rfq_files_source_check",
+          "sqlite": "\"source\" IN ('web', 'email', 'techpilot', 'manual')"
+        },
+        {
+          "name": "rfq_files_sha256_check",
+          "sqlite": "\"sha256\" IS NULL OR (length(\"sha256\") = 64 AND \"sha256\" NOT GLOB '*[^0-9a-f]*')"
+        },
+        {
+          "name": "rfq_files_r2_key_check",
+          "sqlite": "\"r2_key\" IS NULL OR substr(\"r2_key\", 1, length(\"rfq_id\") + 5) = 'rfq/' || \"rfq_id\" || '/'"
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "rfq_files_rfq_sha256_key",
+          "columns": [
+            "rfq_id",
+            "sha256"
+          ]
+        }
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "table": "marketing_campaign_recipients",
+      "name": "marketing_campaign_recipients_campaign_subscriber_seq_key",
+      "unique": true,
+      "keys": [
+        "campaign_id",
+        "subscriber_id",
+        "sequence_number"
+      ],
+      "where": null,
+      "source": "PHASE7_SPEC.md §4.3.6"
+    }
+  ],
+  "conflict_aliases": [
+    {
+      "table": "marketing_campaign_recipients",
+      "on_conflict": "campaign_id,subscriber_id",
+      "key": [
+        "campaign_id",
+        "subscriber_id",
+        "sequence_number"
+      ],
+      "source": "PHASE7_SPEC.md §4.3.6 (used only when every row of the payload carries sequence_number)"
+    }
+  ],
+  "views": [
+    {
+      "name": "gsc_latest_submissions",
+      "sqlite": "SELECT \"url\", max(\"submitted_at\") AS \"submitted_at\", \"submitted_by\" FROM \"gsc_indexing_log\" WHERE \"status\" = 'success' GROUP BY \"url\"",
+      "depends_on": [
+        "gsc_indexing_log"
+      ],
+      "note": "DISTINCT ON has no SQLite counterpart: with max() and GROUP BY, SQLite returns submitted_by of the row that holds the maximum"
+    }
+  ],
+  "dropped_indexes": [
+    {
+      "name": "quote_workflows_msgids_gin",
+      "table": "quote_workflows",
+      "method": "gin",
+      "reason": "GIN index, no SQLite counterpart",
+      "source": "supabase/migrations/20261005_agent_layer.sql"
+    }
+  ],
+  "seed": [
+    {
+      "table": "tenants",
+      "source": "supabase/migrations/20260407_create_multi_tenant_system.sql (default tenant)",
+      "on_conflict": "nothing",
+      "comment": [
+        "The agent-layer tables reference the default tenant. The data move replaces this row with the imported one."
+      ],
+      "rows": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "slug": "micronshub",
+          "name": "Microns Hub",
+          "primary_color": "#2563EB",
+          "secondary_color": "#1E40AF",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "table": "_sequences",
+      "source": "PHASE7_SPEC.md §4.3.5",
+      "rows": [
+        {
+          "name": "feature_flags_rev",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "table": "feature_flags",
+      "source": "supabase/migrations/20261005_agent_layer.sql (section 12), the six per-job flags with the Phase 5 end state (D7-12)",
+      "rows": [
+        {
+          "key": "seo.strict_404",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {},
+          "description": "Real 404 for unknown SEO paths (SEO_PARITY.md §7); fallback var SEO_STRICT_404",
+          "rev": 1,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "api.forward_to_vercel",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {},
+          "description": "Phase 2 rollback: forward /api/* to Vercel; value.paths / value.hosts narrow it; fallback var API_FORWARD_TO_VERCEL",
+          "rev": 2,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "agent.rfq_intake",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {
+            "mode": "shadow",
+            "min_confidence": 0.7,
+            "ack": false
+          },
+          "description": "Agent 1: inbound RFQ e-mail (AGENTS.md §3.1)",
+          "rev": 3,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "agent.quote",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {
+            "mode": "assist",
+            "follow_up_days": [
+              3,
+              4,
+              7
+            ],
+            "campaign_replies": false
+          },
+          "description": "Agent 2: quote Workflow and reply detection (AGENTS.md §3.2, §4)",
+          "rev": 4,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "agent.post_order",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {
+            "mode": "assist"
+          },
+          "description": "Agent 3: post-order handoff (AGENTS.md §3.3)",
+          "rev": 5,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "agent.growth.reddit",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist"
+          },
+          "description": "Agent 4: reddit collector tiers 1-3 (Phase 5)",
+          "rev": 6,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "agent.growth.hn",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist"
+          },
+          "description": "Agent 4: HN collector (Phase 5)",
+          "rev": 7,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "agent.growth.tenders",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist",
+            "relevance": false,
+            "llm_cap": 20
+          },
+          "description": "Agent 4: tender scan (Phase 5)",
+          "rev": 8,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "agent.growth.scrapers",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {},
+          "description": "Agent 4: Europages / wlw scrapers via Browser Rendering (P4-10)",
+          "rev": 9,
+          "kv_seed_pending": true
+        },
+        {
+          "key": "agent.growth.xometry",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist",
+            "borderline_exclude": [],
+            "notify_new": false,
+            "token_reminder_hours": 24
+          },
+          "description": "Agent 4: Xometry scanner (Phase 5)",
+          "rev": 10,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "agent.content_daily",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist",
+            "steps": [
+              "generate",
+              "translate",
+              "fix_links",
+              "sitemap"
+            ],
+            "model": "claude-sonnet-5",
+            "backfill_per_language_per_day": 5,
+            "shadow_generate": false
+          },
+          "description": "Agent 5: content-daily Workflow (Phase 5)",
+          "rev": 11,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "agent.ops_digest",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": true,
+          "value": {
+            "mode": "assist",
+            "ads_upload": false,
+            "purge": true
+          },
+          "description": "Agent 6: weekly ops digest (Phase 5); recipient set as data, not in the repository",
+          "rev": 12,
+          "kv_seed_pending": false
+        },
+        {
+          "key": "mcp.remote",
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "enabled": false,
+          "value": {
+            "writes": false
+          },
+          "description": "Agent 7: remote MCP on mcp.micronshub.eu (P4-11)",
+          "rev": 13,
+          "kv_seed_pending": true
+        }
+      ]
+    },
+    {
+      "table": "impressum_settings",
+      "source": "supabase/migrations/20260311_create_impressum_settings.sql",
+      "rows": [
+        {
+          "operator_name": "Dimitrios Vardalachakis",
+          "company_name": "MICRONS HUB DV Ε.Ε.",
+          "address_street": "Industrial Area Street B Number 4",
+          "address_zip_city": "71601 Heraklion",
+          "address_country": "Griechenland",
+          "phone": "+306970077401",
+          "email": "info@micronshub.eu",
+          "translations": {
+            "en": {
+              "legal_form_detail": "Sole Proprietorship (Greek: EE)",
+              "register_detail": "Registered in the General Commercial Register (G.E.MI.) Registration Number: 190254227000",
+              "vat_detail": "VAT Identification Number according to § 27 a Value Added Tax Act: EL803129638",
+              "eu_dispute_text": "The European Commission provides a platform for online dispute resolution (ODR): https://ec.europa.eu/consumers/odr/. You can find our email address in the legal notice above.",
+              "consumer_dispute_text": "We are not willing or obliged to participate in dispute resolution proceedings before a consumer arbitration board."
+            },
+            "de": {
+              "legal_form_detail": "Einzelunternehmen (griechisch: EE)",
+              "register_detail": "Eingetragen im Allgemeinen Handelsregister (G.E.MI.) Registernummer: 190254227000",
+              "vat_detail": "Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: EL803129638",
+              "eu_dispute_text": "Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: https://ec.europa.eu/consumers/odr/. Unsere E-Mail-Adresse finden Sie oben im Impressum.",
+              "consumer_dispute_text": "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+            },
+            "fr": {
+              "legal_form_detail": "Entreprise individuelle (grec : EE)",
+              "register_detail": "Inscrit au registre du commerce général (G.E.MI.) Numéro d'enregistrement : 190254227000",
+              "vat_detail": "Numéro d'identification TVA selon l'article 27 a de la loi sur la taxe sur la valeur ajoutée : EL803129638",
+              "eu_dispute_text": "La Commission européenne fournit une plateforme de règlement en ligne des litiges (ODR) : https://ec.europa.eu/consumers/odr/. Vous pouvez trouver notre adresse e-mail dans les mentions légales ci-dessus.",
+              "consumer_dispute_text": "Nous ne sommes pas disposés ou obligés à participer à des procédures de règlement des litiges devant une commission d'arbitrage des consommateurs."
+            },
+            "it": {
+              "legal_form_detail": "Ditta individuale (greco: EE)",
+              "register_detail": "Iscritto nel registro commerciale generale (G.E.MI.) Numero di registrazione: 190254227000",
+              "vat_detail": "Numero di identificazione IVA secondo l'articolo 27 a della legge sull'imposta sul valore aggiunto: EL803129638",
+              "eu_dispute_text": "La Commissione europea fornisce una piattaforma per la risoluzione delle controversie online (ODR): https://ec.europa.eu/consumers/odr/. Puoi trovare il nostro indirizzo email nelle note legali sopra.",
+              "consumer_dispute_text": "Non siamo disposti né obbligati a partecipare a procedure di risoluzione delle controversie davanti a una commissione arbitrale dei consumatori."
+            },
+            "pl": {
+              "legal_form_detail": "Jednoosobowa działalność gospodarcza (grecki: EE)",
+              "register_detail": "Wpisany do ogólnego rejestru handlowego (G.E.MI.) Numer rejestracyjny: 190254227000",
+              "vat_detail": "Numer identyfikacyjny VAT zgodnie z § 27 a ustawy o podatku od wartości dodanej: EL803129638",
+              "eu_dispute_text": "Komisja Europejska zapewnia platformę do rozstrzygania sporów online (ODR): https://ec.europa.eu/consumers/odr/. Nasz adres e-mail można znaleźć w informacjach prawnych powyżej.",
+              "consumer_dispute_text": "Nie jesteśmy gotowi ani zobowiązani do udziału w postępowaniach dotyczących rozstrzygania sporów przed komisją arbitrażową konsumentów."
+            },
+            "pt": {
+              "legal_form_detail": "Empresa individual (grego: EE)",
+              "register_detail": "Registrado no Registro Comercial Geral (G.E.MI.) Número de registro: 190254227000",
+              "vat_detail": "Número de identificação de IVA de acordo com o § 27 a da Lei do Imposto sobre o Valor Agregado: EL803129638",
+              "eu_dispute_text": "A Comissão Europeia fornece uma plataforma para resolução de disputas online (ODR): https://ec.europa.eu/consumers/odr/. Você pode encontrar nosso endereço de e-mail no aviso legal acima.",
+              "consumer_dispute_text": "Não estamos dispostos nem obrigados a participar de procedimentos de resolução de disputas perante uma comissão de arbitragem de consumidores."
+            },
+            "es": {
+              "legal_form_detail": "Empresa individual (griego: EE)",
+              "register_detail": "Registrado en el Registro Comercial General (G.E.MI.) Número de registro: 190254227000",
+              "vat_detail": "Número de identificación del IVA según el artículo 27 a de la Ley del Impuesto sobre el Valor Añadido: EL803129638",
+              "eu_dispute_text": "La Comisión Europea proporciona una plataforma para la resolución de disputas en línea (ODR): https://ec.europa.eu/consumers/odr/. Puede encontrar nuestra dirección de correo electrónico en el aviso legal anterior.",
+              "consumer_dispute_text": "No estamos dispuestos ni obligados a participar en procedimientos de resolución de disputas ante una junta de arbitraje de consumidores."
+            },
+            "nl": {
+              "legal_form_detail": "Eenmanszaak (Grieks: EE)",
+              "register_detail": "Ingeschreven in het algemene handelsregister (G.E.MI.) Registratienummer: 190254227000",
+              "vat_detail": "BTW-identificatienummer volgens artikel 27 a van de wet op de omzetbelasting: EL803129638",
+              "eu_dispute_text": "De Europese Commissie biedt een platform voor online geschillenbeslechting (ODR): https://ec.europa.eu/consumers/odr/. U kunt ons e-mailadres vinden in de juridische mededeling hierboven.",
+              "consumer_dispute_text": "Wij zijn niet bereid of verplicht om deel te nemen aan geschillenbeslechtingsprocedures voor een consumentenarbitragecommissie."
+            },
+            "cs": {
+              "legal_form_detail": "Soukromá firma (řecky: EE)",
+              "register_detail": "Zapsáno v obecném obchodním rejstříku (G.E.MI.) Registrační číslo: 190254227000",
+              "vat_detail": "Identifikační číslo pro DPH podle § 27 a zákona o DPH: EL803129638",
+              "eu_dispute_text": "Evropská komise poskytuje platformu pro online řešení sporů (ODR): https://ec.europa.eu/consumers/odr/. Naši e-mailovou adresu najdete v právním upozornění výše.",
+              "consumer_dispute_text": "Nejsme ochotni ani povinni se účastnit řízení o řešení sporů před spotřebitelskou rozhodčí komisí."
+            },
+            "hu": {
+              "legal_form_detail": "Egyéni vállalkozás (görög: EE)",
+              "register_detail": "Bejegyezve az általános kereskedelmi nyilvántartásba (G.E.MI.) Regisztrációs szám: 190254227000",
+              "vat_detail": "ÁFA azonosítószám az általános forgalmi adóról szóló törvény 27. a § szerint: EL803129638",
+              "eu_dispute_text": "Az Európai Bizottság online vitarendezési platformot biztosít (ODR): https://ec.europa.eu/consumers/odr/. E-mail címünket a fenti jogi közleményben találja.",
+              "consumer_dispute_text": "Nem vagyunk hajlandóak vagy kötelezettek részt venni fogyasztói választottbíróság előtti vitarendezési eljárásokban."
+            },
+            "sv": {
+              "legal_form_detail": "Enskild firma (grekiska: EE)",
+              "register_detail": "Registrerad i allmänna handelsregistret (G.E.MI.) Registreringsnummer: 190254227000",
+              "vat_detail": "Momsregistreringsnummer enligt § 27 a mervärdesskattelagen: EL803129638",
+              "eu_dispute_text": "Europeiska kommissionen tillhandahåller en plattform för onlinetvistlösning (ODR): https://ec.europa.eu/consumers/odr/. Du kan hitta vår e-postadress i den juridiska informationen ovan.",
+              "consumer_dispute_text": "Vi är inte villiga eller skyldiga att delta i tvistlösningsförfaranden inför en konsumentskiljedomstol."
+            },
+            "nb": {
+              "legal_form_detail": "Enkeltpersonforetak (gresk: EE)",
+              "register_detail": "Registrert i det generelle handelsregisteret (G.E.MI.) Registreringsnummer: 190254227000",
+              "vat_detail": "MVA-identifikasjonsnummer i henhold til § 27 a merverdiavgiftsloven: EL803129638",
+              "eu_dispute_text": "Den europeiske kommisjonen gir en plattform for onlinetvistløsning (ODR): https://ec.europa.eu/consumers/odr/. Du kan finne vår e-postadresse i den juridiske informasjonen ovenfor.",
+              "consumer_dispute_text": "Vi er ikke villige eller forpliktet til å delta i tvistløsningsprosedyrer foran en forbrukervoldgiftskommisjon."
+            },
+            "fi": {
+              "legal_form_detail": "Yksityinen yritys (kreikka: EE)",
+              "register_detail": "Rekisteröity yleiseen kaupparekisteriin (G.E.MI.) Rekisterinumero: 190254227000",
+              "vat_detail": "Arvonlisäverotunnusnumeron § 27 a arvonlisäverolain mukaisesti: EL803129638",
+              "eu_dispute_text": "Euroopan komissio tarjoaa alustan online-riitojen ratkaisemiseen (ODR): https://ec.europa.eu/consumers/odr/. Löydät sähköpostiosoitteemme yllä olevista oikeudellisista huomautuksista.",
+              "consumer_dispute_text": "Emme ole halukkaita tai velvollisia osallistumaan riitojen ratkaisumenettelyihin kuluttajavälimieslautakunnan edessä."
+            },
+            "da": {
+              "legal_form_detail": "Enkeltmandsvirksomhed (græsk: EE)",
+              "register_detail": "Registreret i det generelle handelsregister (G.E.MI.) Registreringsnummer: 190254227000",
+              "vat_detail": "Momsregistreringsnummer i henhold til § 27 a moms lov: EL803129638",
+              "eu_dispute_text": "Den Europæiske Kommission giver en platform til onlinetvistløsning (ODR): https://ec.europa.eu/consumers/odr/. Du kan finde vores e-mailadresse i den juridiske information ovenfor.",
+              "consumer_dispute_text": "Vi er ikke villige eller forpligtet til at deltage i tvistløsningsprocedurer foran en forbruger-voldgiftskommission."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_types": [
+    {
+      "name": "create_public_rfq",
+      "args": [
+        {
+          "name": "p_payload",
+          "type": "jsonb"
+        }
+      ],
+      "returns": {
+        "table": [
+          {
+            "name": "id",
+            "type": "uuid"
+          },
+          {
+            "name": "rfq_number",
+            "type": "text"
+          },
+          {
+            "name": "customer_id",
+            "type": "uuid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "my_rfq_ids",
+      "args": [],
+      "returns": {
+        "setof": "uuid"
+      }
+    },
+    {
+      "name": "next_po_number",
+      "args": [],
+      "returns": {
+        "scalar": "text"
+      }
+    }
+  ]
+}

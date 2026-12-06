@@ -122,6 +122,23 @@ jobs:
           fi
           node workers/site/scripts/check-production.mjs site-key
 
+      - name: Guard - no Supabase host in a build after the Supabase pause
+        if: inputs.action == 'upload'
+        env:
+          SUPABASE_PAUSED: ${{ vars.SUPABASE_PAUSED }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        run: |
+          # Once the repository variable SUPABASE_PAUSED is true, the prerender must read from https://www.micronshub.eu
+          # (docs/migration/specs/PHASE7_SPEC.md F7-17): a build against the paused project would ship empty pages.
+          # The secret's value is never printed. Both values compare in lower case, as the workflow's own expressions do.
+          url_lc="${VITE_SUPABASE_URL,,}"
+          paused_lc="${SUPABASE_PAUSED,,}"
+          if [ "$paused_lc" = "true" ] && [[ "$url_lc" == *.supabase.co* ]]; then
+            echo "::error title=Supabase is paused::The repository secret VITE_SUPABASE_URL still names a .supabase.co host. Set it to https://www.micronshub.eu and VITE_SUPABASE_ANON_KEY to the public anon constant (OW7-16), then run the upload again. Nothing was built or uploaded."
+            exit 1
+          fi
+          echo "Build data source checked (SUPABASE_PAUSED=${SUPABASE_PAUSED:-unset})."
+
       - name: Install dependencies
         if: inputs.action == 'upload'
         run: |
@@ -136,6 +153,10 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          # Same-origin data plane once the repository variable DATA_CUTOVER is done, empty before
+          # (docs/migration/specs/PHASE7_SPEC.md §4.15.3, F7-7); the Vercel build never sets it. No
+          # VITE_DATA_PREVIEW_HOSTS here: a production version is never served on a preview host.
+          VITE_DATA_SAME_ORIGIN: ${{ vars.DATA_CUTOVER == 'done' && '1' || '' }}
         run: |
           npx vite build 2>&1 | tee "$RUNNER_TEMP/vite-build.log"
           echo "index.html files in dist: $(find dist -name index.html | wc -l)"
@@ -223,6 +244,7 @@ jobs:
             echo '```'
             grep -iE 'version id|preview|workers\.dev' "$RUNNER_TEMP/upload.log" || true
             echo '```'
+            echo "Uploaded version ID: $(grep -iE 'version id' "$RUNNER_TEMP/upload.log" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1) (write it down: the rollback target of PHASE7_SPEC.md §9.4)"
             echo "Next: parity of the version preview URL against the baseline, then dispatch deploy with this version ID."
           } >> "$GITHUB_STEP_SUMMARY"
 

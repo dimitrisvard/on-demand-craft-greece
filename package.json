@@ -26,6 +26,7 @@
     "cf:dry": "npm --prefix workers/site run build:dry",
     "cf:dry:ops": "npm --prefix workers/ops run build:dry",
     "cf:t2": "npm --prefix workers/site run test:integration && npm --prefix workers/ops run test:integration",
+    "cf:p7:tools": "node --test scripts/phase7/test/*.test.mjs",
     "cf:parity": "node scripts/seo-parity.mjs",
     "cf:smoke": "node tests/middleware/smoke.mjs",
     "cf:e2e": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/seo.spec.ts",

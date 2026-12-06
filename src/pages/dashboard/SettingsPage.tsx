@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { dataBaseUrl } from '@/integrations/supabase/data-url';
 import { Badge } from '@/components/ui/badge';
 import ImpressumSettingsForm from '@/components/dashboard/ImpressumSettingsForm';
 
@@ -150,7 +151,7 @@ const SettingsPage = () => {
 
       // Generate single complete sitemap (SEO-perfect format) and save to storage
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-sitemap?type=complete`,
+        `${dataBaseUrl()}/functions/v1/generate-sitemap?type=complete`,
         {
           method: "GET",
           headers: {

@@ -176,6 +176,10 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          # Same-origin data plane on the preview host(s) of the repository variable DATA_PREVIEW_HOSTS
+          # (docs/migration/specs/PHASE7_SPEC.md §4.15.3); the Vercel build never sets these.
+          VITE_DATA_SAME_ORIGIN: '1'
+          VITE_DATA_PREVIEW_HOSTS: ${{ vars.DATA_PREVIEW_HOSTS }}
         run: |
           npx vite build 2>&1 | tee "$RUNNER_TEMP/vite-build.log"
           echo "index.html files in dist: $(find dist -name index.html | wc -l)"

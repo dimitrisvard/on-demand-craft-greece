@@ -8,8 +8,8 @@
  * | Rule | Detail |
  * |---|---|
  * | Hosts | BASE_URL must be http://localhost:<port> or http://127.0.0.1:<port>, else every test stops in beforeAll (playwright.config.ts defaults to production) |
- * | Network | Requests to the BASE_URL origin go to the preview, except /api/agent/* (mocked per test). Every other host is answered by the mocks of this file (Supabase /rest/v1 and /auth/v1 paths) or aborted; WebSockets are closed without connecting |
- * | Session | A signed-in staff session is placed where supabase-js reads it (an init script answers its storage key); the access token is a made-up JWT built at run time and never valid anywhere |
+ * | Network | The data-plane paths /rest/v1/* and /auth/v1/* are answered by the mocks of this file on every host: on the BASE_URL origin (a build whose data URL is its own origin, as the Cloudflare builds are after the cutover, PHASE7_SPEC.md §4.15, DV7-24; locally: build with VITE_SUPABASE_URL set to the BASE_URL) and on the VITE_SUPABASE_URL host of any other build. Other requests to the BASE_URL origin go to the preview, except /api/agent/* (mocked per test); every other request is aborted; WebSockets are closed without connecting |
+ * | Session | A signed-in staff session is placed where supabase-js reads it (an init script answers its storage key, sb-<first host label>-auth-token, for any data host); the access token is a made-up JWT built at run time and never valid anywhere |
  * | Cases | tables missing -> "not installed", no polling past the 30 s / 60 s intervals (page clock advanced), no action; tables present -> both lists polled (control); staff with data -> lists and nav entries render; status probe answered by the SPA shell -> actions disabled with a hint; a decision -> one POST with run_id + token_sha256 (no raw token); 409 -> toast and reload; quote approval with an edited price -> edits in the POST; non-staff -> /login; e-mail text rendered as text |
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
@@ -205,6 +205,15 @@ async function setup(page: Page, s: Scenario, signedIn = true): Promise<Recorder
   await page.routeWebSocket(/.*/, (ws) => ws.close());
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
+    // Data-plane paths first, on every host: the same-origin build calls the BASE_URL origin itself.
+    const rest = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname);
+    if (rest) {
+      rec.rest.push(`${rest[1]}?${url.searchParams.toString()}`);
+      if (route.request().method() !== 'GET') return json(route, 405, { message: 'read-only test' });
+      const a = restAnswer(rest[1], url, s);
+      return json(route, a.status, a.body);
+    }
+    if (url.pathname.startsWith('/auth/v1/')) return json(route, 200, fakeSession().user);
     if (url.origin === origin) {
       if (url.pathname === '/api/agent/status' && s.status !== undefined) return json(route, 200, s.status);
       if (url.pathname === '/api/agent/decision') {
@@ -215,14 +224,6 @@ async function setup(page: Page, s: Scenario, signedIn = true): Promise<Recorder
       if (url.pathname.startsWith('/api/agent/') && s.status !== undefined) return json(route, 404, { error: 'not_found' });
       return route.continue();
     }
-    const rest = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname);
-    if (rest) {
-      rec.rest.push(`${rest[1]}?${url.searchParams.toString()}`);
-      if (route.request().method() !== 'GET') return json(route, 405, { message: 'read-only test' });
-      const a = restAnswer(rest[1], url, s);
-      return json(route, a.status, a.body);
-    }
-    if (url.pathname.startsWith('/auth/v1/')) return json(route, 200, fakeSession().user);
     rec.aborted.push(url.host);
     return route.abort();
   });

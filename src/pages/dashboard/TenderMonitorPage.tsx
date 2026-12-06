@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import type { Tender, TenderFilters, TenderStats, TenderConnector } from "@/types/tenders";
 import { fetchWithAuth, downloadWithAuth } from "@/utils/apiAuth";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 
 // ─── Constants ────────────────────────────────────────────────
 
@@ -114,7 +115,7 @@ export default function TenderMonitorPage() {
     relevantOnly: false,
   });
 
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseUrl = dataBaseUrl();
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
   // ─── API helpers ────────────────────────────────────────────

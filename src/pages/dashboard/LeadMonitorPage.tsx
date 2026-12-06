@@ -21,6 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { apiAuthHeaders } from "@/utils/apiAuth";
 import type { Lead, LeadFilters, LeadStats, MonitoredSubreddit, LeadKeyword } from "@/types/leads";
 import {
@@ -80,7 +81,7 @@ export default function LeadMonitorPage() {
   const [scanningSubreddit, setScanningSubreddit] = useState(false);
   const [scanResult, setScanResult] = useState<string | null>(null);
 
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseUrl = dataBaseUrl();
   const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
   // ===== Fetch leads =====
@@ -240,7 +241,7 @@ export default function LeadMonitorPage() {
     try {
       const resp = await fetch(
         `${supabaseUrl}/functions/v1/reddit-collector?subreddit=${encodeURIComponent(selectedSubreddit)}`,
-        { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
+        { headers: await leadsApiHeaders() }
       );
       const data = await resp.json();
       if (resp.ok) {

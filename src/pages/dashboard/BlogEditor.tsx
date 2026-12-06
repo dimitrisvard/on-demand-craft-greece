@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { useToast } from "@/components/ui/use-toast";
 import { ChevronLeft, Loader2, Save, Image as ImageIcon, Globe, Plus, Sparkles, Code, Eye, Link, ExternalLink, Share2 } from "lucide-react";
 import ReactQuill from "react-quill";
@@ -244,7 +245,7 @@ const BlogEditor = () => {
 
       // Call the Edge Function with specific target language
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate-article`,
+        `${dataBaseUrl()}/functions/v1/translate-article`,
         {
           method: "POST",
           headers: {
@@ -337,7 +338,7 @@ const BlogEditor = () => {
 
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate-article`,
+          `${dataBaseUrl()}/functions/v1/translate-article`,
           {
             method: 'POST',
             headers: {
@@ -513,7 +514,7 @@ const BlogEditor = () => {
       });
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fix-article-links`,
+        `${dataBaseUrl()}/functions/v1/fix-article-links`,
         {
           method: "POST",
           headers: {
