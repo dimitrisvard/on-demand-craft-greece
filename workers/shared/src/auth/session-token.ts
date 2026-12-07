@@ -14,7 +14,7 @@
 //     once, also over a check that is still running.
 //   - One checker per isolate: the ops data-plane app builds one and hands it to the auth surface, the principal
 //     resolution and the function handlers; the site builds its own (site/src/auth/supabase-jwt.ts).
-// SessionChecker and SessionState live in data/types.ts and are re-exported here and by data/principal.ts (BA7-3).
+// SessionChecker and SessionState are defined in data/types.ts and re-exported here and by data/principal.ts (BA7-3).
 
 import { compactVerify, errors as joseErrors, SignJWT } from 'jose';
 import { ACCESS_TOKEN_TTL_SEC, SESSION_CACHE_MAX_ENTRIES, SESSION_CACHE_TTL_MS } from '../data/constants';

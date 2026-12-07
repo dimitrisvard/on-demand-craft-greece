@@ -126,6 +126,36 @@ describe('password grant rate limits (§4.9.4)', () => {
     expect((await h.call('POST', 'token?grant_type=password', { body: { email: 'b@example.test', password: 'secret-pass' }, headers })).status).toBe(429);
   });
 
+  it('a bound limiter that fails refuses with 503 unexpected_failure (password grant, sign-up, recover) and writes nothing', async () => {
+    const failing = { async limit(): Promise<{ success: boolean }> { throw new Error('limiter down'); } };
+    const unavailable = { code: 'unexpected_failure', error_code: 'unexpected_failure', msg: 'Temporary failure, please retry', message: 'Temporary failure, please retry' };
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const env of [
+      { AUTH_RATE_LIMIT_IP: failing as unknown as RateLimit },
+      { AUTH_RATE_LIMIT_EMAIL: failing as unknown as RateLimit },
+    ]) {
+      const h = harness({ env });
+      const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
+      const headers = { 'cf-connecting-ip': '192.0.2.61' };
+      const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password }, headers });
+      expect(grant.status).toBe(503);
+      expect(await grant.json()).toEqual(unavailable);
+      expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
+      const recover = await h.call('POST', 'recover', { body: { email: user.email }, headers });
+      expect(recover.status).toBe(503);
+      expect(h.ctx.pending).toHaveLength(0);
+      if ('AUTH_RATE_LIMIT_IP' in env) {
+        expect((await h.call('POST', 'signup', { body: { email: 'new@example.test', password: 'secret-pass' }, headers })).status).toBe(503);
+        expect(h.driver.rows('SELECT * FROM auth_users')).toHaveLength(1);
+      }
+    }
+    const lines = [...log.mock.calls, ...error.mock.calls].map((c) => String(c[0]));
+    expect(lines).toContain('[microns-ops] auth rate limit failed binding=AUTH_RATE_LIMIT_IP');
+    expect(lines).toContain('[microns-ops] auth rate limit failed binding=AUTH_RATE_LIMIT_EMAIL');
+    expect(lines.join('\n')).not.toMatch(/192\.0\.2\.61|person@example/);
+  });
+
   it('a missing binding allows the call and logs once, without the key', async () => {
     const h = harness();
     const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
