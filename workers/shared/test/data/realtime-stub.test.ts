@@ -1,7 +1,7 @@
 // The Realtime stub (src/data/realtime-stub.ts), PHASE7_SPEC.md §4.12 and F7-2: join, heartbeat and leave are
 // acknowledged in the Phoenix frame format, nothing else is ever sent (no postgres_changes), unparsable frames close
-// with 1003, the server closes after the socket limit, and a request without the upgrade is 426. Node has no
-// WebSocketPair and refuses status 101 in Response, so both are faked here.
+// with 1003, the server closes after the socket limit, and a request without the upgrade (or not a GET) is 426.
+// Node has no WebSocketPair and refuses status 101 in Response, so both are faked here.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REALTIME_MAX_SOCKET_MS } from '../../src/data/constants';
@@ -103,6 +103,15 @@ describe('handleRealtime', () => {
     expect(await r.json()).toEqual({ message: 'Upgrade Required' });
     expect(sockets).toBeNull();
     expect(handleRealtime(new Request('https://www.micronshub.eu/realtime/v1/other', { headers: { Upgrade: 'websocket' } })).status).toBe(404);
+  });
+
+  it('a method other than GET is 426 even with Upgrade: websocket; no socket is created', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE', 'HEAD']) {
+      const r = handleRealtime(new Request('https://www.micronshub.eu/realtime/v1/websocket?vsn=2.0.0', { method, headers: { Upgrade: 'websocket' } }));
+      expect([method, r.status]).toEqual([method, 426]);
+      if (method !== 'HEAD') expect(await r.json()).toEqual({ message: 'Upgrade Required' });
+    }
+    expect(sockets).toBeNull();
   });
 
   it('101 with the client end; join, heartbeat and leave are acknowledged; nothing is sent unprompted', () => {

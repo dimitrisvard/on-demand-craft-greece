@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --local --port 8788",
+    "d1:local": "wrangler d1 migrations apply microns-db --local",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:dry": "wrangler deploy --dry-run --outdir .wrangler/dry --metafile .wrangler/dry/meta.json && node scripts/check-bundle.mjs",

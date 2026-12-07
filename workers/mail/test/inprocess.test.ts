@@ -1,8 +1,8 @@
 // In-process data access of microns-mail (src/index.ts installMailData), PHASE7_SPEC.md §4.13 and G7-h: in workerd
 // the db.ts calls to SUPABASE_URL (the in-process origin) are answered by the service-only handler on DB, so an
 // e-mail lands in inbound_emails without a network call; a request without the Worker's in-process key is refused
-// (401 PGRST301), a missing DB answers 503 and the mail takes the fallback; outside workerd nothing is installed.
-// Synthetic mail and keys built at run time.
+// (401 PGRST301), a missing DB answers 503 and the mail takes the fallback; outside workerd nothing is installed;
+// every in-process request writes one G7-8 line without a value. Synthetic mail and keys built at run time.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INTERNAL_DATA_ORIGIN } from '../../shared/src/data/constants';
@@ -113,6 +113,23 @@ describe('installMailData', () => {
     expect(sqlite.rows('SELECT mailbox, from_email, status FROM inbound_emails')).toEqual([{ mailbox: 'rfq', from_email: 'buyer@example.test', status: 'received' }]);
     expect(e.ops).toEqual([{ method: 'startIntake' }]);
     expect(network).toEqual([]);
+  });
+
+  it('every in-process data request writes one line `[microns-mail] data rest <table> <method> <status> <ms>`; never a value', async () => {
+    inWorkerd();
+    const lines: string[] = [];
+    const capture = (...a: unknown[]) => void lines.push(a.map(String).join(' '));
+    vi.spyOn(console, 'log').mockImplementation(capture);
+    vi.spyOn(console, 'error').mockImplementation(capture);
+    await worker.email(message() as never, env(), ctx);
+    installMailData(env());
+    await fetch(`${INTERNAL_DATA_ORIGIN}/rest/v1/inbound_emails?select=id&from_email=eq.buyer@example.test`, { headers: { apikey: 'microns-public-anon-key' } });
+    const data = lines.filter((l) => l.startsWith('[microns-mail] data ')).map((l) => l.replace(/ \d+$/, ' <ms>'));
+    expect(data.length).toBeGreaterThanOrEqual(2);
+    expect(data.every((l) => /^\[microns-mail\] data rest inbound_emails (GET|POST) \d{3} <ms>$/.test(l))).toBe(true);
+    expect(data).toContain('[microns-mail] data rest inbound_emails POST 201 <ms>');
+    expect(data.at(-1)).toBe('[microns-mail] data rest inbound_emails GET 401 <ms>');
+    expect(lines.filter((l) => l.includes(' data ')).join('\n')).not.toMatch(/example\.test|select=|w{40}|anon-key|q-1/);
   });
 
   it('a request without the in-process key is refused with 401 PGRST301 and writes nothing', async () => {

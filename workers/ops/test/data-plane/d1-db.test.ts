@@ -209,6 +209,21 @@ describe('D1Db only', () => {
     }
   });
 
+  it('a malformed returning list on insert and update is DbError 400 PGRST100 (as PostgrestDb answers) and nothing is written', async () => {
+    const { sqlite, db } = world();
+    try {
+      const bad = db.insert('agent_runs', run('eval', 'cast'), { returning: 'id::text' });
+      await expect(bad).rejects.toBeInstanceOf(DbError);
+      expect(await failure(db.insert('agent_runs', run('eval', 'cast'), { returning: 'id::text' }))).toEqual({ status: 400, code: 'PGRST100' });
+      expect(sqlite.rows('SELECT count(*) AS n FROM agent_runs')).toEqual([{ n: 0 }]);
+      await db.insert('agent_runs', run('eval', 'u'));
+      expect(await failure(db.update('agent_runs', { cost_cents: 2 }, { filters: [['idempotency_key', 'eq', 'u']], returning: 'id::text' }))).toEqual({ status: 400, code: 'PGRST100' });
+      expect(sqlite.rows("SELECT cost_cents FROM agent_runs WHERE idempotency_key = 'u'")).toEqual([{ cost_cents: 0 }]);
+    } finally {
+      sqlite.close();
+    }
+  });
+
   it('errors carry the status and code only, never a value; names are checked before any SQL', async () => {
     const { sqlite, db } = world();
     try {

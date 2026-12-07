@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --local --port 8787",
     "dev:all": "wrangler dev -c wrangler.jsonc -c ../ops/wrangler.jsonc --local --port 8787",
+    "d1:local": "wrangler d1 migrations apply microns-db --local -c ../ops/wrangler.jsonc --persist-to .wrangler/state",
     "test": "vitest run",
     "test:integration": "vitest run -c vitest.t2.config.ts",
     "t2:up": "node test/integration/harness.mjs up",

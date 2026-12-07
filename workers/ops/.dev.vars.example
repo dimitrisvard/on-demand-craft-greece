@@ -26,4 +26,6 @@ CAD_ACCESS_CLIENT_SECRET=dummy-not-a-secret
 # config. SUPABASE_SERVICE_ROLE_KEY is the in-process service key from Phase 7: a value shorter than 32 characters,
 # such as the dummy above, never grants the service principal (locally the in-process server calls then run as the
 # anonymous principal); put a random local value of 32 or more characters in .dev.vars to exercise them.
+# The local D1 database starts empty: apply the migrations once with `npm run d1:local` (from this folder) before
+# `npm run dev`.
 AUTH_JWT_SECRET=dummy-not-a-secret

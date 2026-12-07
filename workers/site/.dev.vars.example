@@ -7,6 +7,8 @@
 # principal, so the dummy value works (production holds the public anon constant). Only test/fixtures/seo/record.mjs,
 # which re-records the SEO fixtures from the project, needs the project's public anon key (the Vercel env
 # VITE_SUPABASE_ANON_KEY) here.
+# The local D1 database starts empty: apply the migrations once with `npm run d1:local` (from this folder; with
+# `npm run dev:all` also from workers/ops) before `npm run dev`.
 # SUPABASE_SERVICE_ROLE_KEY is the in-process service key from Phase 7: a value shorter than 32 characters, such as
 # the dummy below, never grants the service principal; put a random local value of 32 or more characters here to
 # exercise the in-process service reads and writes.

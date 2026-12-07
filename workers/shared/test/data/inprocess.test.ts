@@ -1,16 +1,21 @@
 // The in-process interceptor (src/data/inprocess.ts), PHASE7_SPEC.md §4.13, F7-3 and F7-5: only the in-process and
 // legacy origins are answered in-process (re-addressed to the in-process origin, same path and query), every other
 // URL reaches the real fetch; the service flag follows F7-5 exactly; the global interceptor is never active in Node
-// unless a test forces it. Keys and tokens are built at run time.
+// unless a test forces it. The request log line of the in-process handlers (G7-8): surface and target from the path,
+// method, status, time; a throw answers the surface's 503 with `data <surface> - - 503 <ms>`; never a value.
+// Keys and tokens are built at run time.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INTERNAL_DATA_ORIGIN, LEGACY_DATA_ORIGINS } from '../../src/data/constants';
 import {
   createDataFetch,
+  dataRequestLine,
+  describeDataPath,
   installDataInterceptor,
   isDataOrigin,
   isServiceRequest,
   uninstallDataInterceptor,
+  withDataRequestLog,
   type InProcessHandler,
 } from '../../src/data/inprocess';
 
@@ -179,5 +184,52 @@ describe('installDataInterceptor', () => {
     expect(seam.seen.map((s) => s.url)).toEqual([`${INTERNAL_DATA_ORIGIN}/rest/v1/a`]);
     expect(global.seen).toEqual([]);
     expect(net.urls).toEqual(['https://api.example.test/b']);
+  });
+});
+
+describe('request log lines (G7-8)', () => {
+  it('describeDataPath: the surface and an identifier from the path only; anything else is ?', () => {
+    const cases: Array<[string, string, string]> = [
+      ['/rest/v1/rfqs', 'rest', 'rfqs'],
+      ['/rest/v1/rpc/create_public_rfq', 'rest', 'rpc/create_public_rfq'],
+      ['/rest/v1/rpc/Bad%20Name', 'rest', 'rpc/?'],
+      ['/rest/v1/member%40example.test', 'rest', '?'],
+      ['/auth/v1/token', 'auth', 'token'],
+      ['/auth/v1/admin/users/abc', 'auth', 'admin'],
+      ['/storage/v1/object/public/tenant-a/logo/private-name.png', 'storage', 'object/public'],
+      ['/storage/v1/object/rfq-files/private-name.pdf', 'storage', 'object'],
+      ['/storage/v1/bucket', 'storage', 'bucket'],
+      ['/functions/v1/leads-api/stats', 'functions', 'leads-api'],
+      ['/realtime/v1/websocket', 'realtime', '-'],
+      ['/__t2/data', 't2', 'data'],
+      ['/__t2/other', 't2', '?'],
+      ['/elsewhere', 'other', '-'],
+    ];
+    for (const [path, surface, target] of cases) expect([path, describeDataPath(path)]).toEqual([path, { surface, target }]);
+  });
+
+  it('dataRequestLine: prefix, surface, target, method (letters only), status and whole milliseconds', () => {
+    expect(dataRequestLine('[microns-site]', 'rest', 'rfqs', 'GET', 200, 3.6)).toBe('[microns-site] data rest rfqs GET 200 4');
+    expect(dataRequestLine('[microns-mail]', 'rest', '-', '-', 503, -2)).toBe('[microns-mail] data rest - - 503 0');
+    expect(dataRequestLine('[microns-site]', 'auth', 'user', 'G E\nT', 200, 1)).toBe('[microns-site] data auth user ? 200 1');
+  });
+
+  it('withDataRequestLog: one line per request; a throw answers the surface 503 and logs `- - 503`; no value is logged', async () => {
+    const lines: string[] = [];
+    const capture = (...a: unknown[]) => void lines.push(a.map(String).join(' '));
+    vi.spyOn(console, 'log').mockImplementation(capture);
+    vi.spyOn(console, 'error').mockImplementation(capture);
+    const inner: InProcessHandler = async (request) => {
+      if (new URL(request.url).pathname.startsWith('/auth/')) throw new Error('down for member@example.test');
+      return new Response('[]', { status: 200 });
+    };
+    const handler = withDataRequestLog(inner, '[microns-test]');
+    const ok = await handler(new Request(`${INTERNAL_DATA_ORIGIN}/rest/v1/customers?email=eq.member@example.test`, { headers: { apikey: KEY, cookie: 'sb=private-cookie' } }), { service: true });
+    expect(ok.status).toBe(200);
+    const failed = await handler(new Request(`${INTERNAL_DATA_ORIGIN}/auth/v1/token?grant_type=password`, { method: 'POST', body: '{"password":"private-pass"}' }), { service: false });
+    expect([failed.status, await failed.json()]).toEqual([503, { code: 'unexpected_failure', error_code: 'unexpected_failure', msg: 'Temporary failure, please retry', message: 'Temporary failure, please retry' }]);
+    expect(lines.map((l) => l.replace(/ \d+$/, ' <ms>'))).toEqual(['[microns-test] data rest customers GET 200 <ms>', '[microns-test] data auth - - 503 <ms>']);
+    expect(lines.join('\n')).not.toMatch(/example\.test|private|password|grant_type|eq\.|k{16}/);
+    vi.restoreAllMocks();
   });
 });

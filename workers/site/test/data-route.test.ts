@@ -2,10 +2,12 @@
 // PHASE7_SPEC.md §4.13, §4.14, F7-1, F7-2 and F7-14:
 //   - the five data-plane prefixes go to ops over OPS (or the Realtime stub) on www, tenant and preview hosts; /api/*,
 //     SEO and asset paths are unaffected; a 101 is returned without finalise(); a throwing or missing OPS answers the
-//     surface's 503 body (never the router's 500); /__t2/ reaches ops only under the T2 guard;
+//     surface's 503 body (never the router's 500); /__t2/ takes the data path only under the T2 guard (otherwise it
+//     continues to SEO and the assets as before); a request answered here (Realtime, a refused /__t2/) writes one line;
 //   - in-process: /rest/v1 on the site's DB for the service and anonymous principals and for user bearers when the
 //     site has AUTH_JWT_SECRET; a user bearer without the secret and every /auth/v1 request are forwarded to OPS;
-//     public objects come from STORAGE_FILES (tenant buckets of active tenants only).
+//     public objects come from STORAGE_FILES (tenant buckets of active tenants only); every in-process request writes
+//     one line `data <surface> <target> <method> <status> <ms>` without a query, header or path value (G7-8).
 // Synthetic data; tokens and keys are built at run time.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +27,7 @@ import worker from '../src/index';
 import { handleApi } from '../src/api/forward';
 import { handleSeo } from '../src/seo/handler';
 import { createSiteDataHandler, installSiteData } from '../src/data/inprocess';
-import { handleDataPlane, isDataPlanePath } from '../src/data/route';
+import { handleDataPlane, isDataPlanePath, isT2DataPath } from '../src/data/route';
 import type { SiteDataEnv } from '../src/data/env';
 import type { Env } from '../src/env';
 import { finalise } from '../src/preview';
@@ -83,10 +85,16 @@ function baseEnv(o: Partial<SiteDataEnv> = {}): SiteDataEnv {
 
 const ctx = () => ({ waitUntil() {}, passThroughOnException() {}, props: {} }) as unknown as ExecutionContext;
 let errors: string[];
+let logs: string[];
+
+/** The request lines of microns-site with the time replaced by <ms>. */
+const dataLines = (): string[] => [...logs, ...errors].filter((l) => l.startsWith('[microns-site] data ')).map((l) => l.replace(/ \d+$/, ' <ms>'));
 
 beforeEach(() => {
   errors = [];
+  logs = [];
   vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => void errors.push(a.map(String).join(' ')));
+  vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => void logs.push(a.map(String).join(' ')));
   vi.mocked(finalise).mockClear();
   vi.mocked(handleApi).mockClear();
 });
@@ -96,10 +104,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('isDataPlanePath', () => {
-  it('the five prefixes (and /__t2/, guarded in handleDataPlane); nothing else', () => {
-    for (const p of ['/rest/v1/rfqs', '/auth/v1/token', '/storage/v1/object/public/a/b', '/functions/v1/leads-api', '/realtime/v1/websocket', '/__t2/data']) expect(isDataPlanePath(p)).toBe(true);
-    for (const p of ['/rest', '/rest/v1', '/rest/v2/x', '/api/rest/v1/x', '/en/rest/v1', '/auth', '/functions/v1', '/sitemap.xml']) expect(isDataPlanePath(p)).toBe(false);
+describe('isDataPlanePath and isT2DataPath', () => {
+  it('the five prefixes; nothing else (/__t2/ is not one of them)', () => {
+    for (const p of ['/rest/v1/rfqs', '/auth/v1/token', '/storage/v1/object/public/a/b', '/functions/v1/leads-api', '/realtime/v1/websocket']) expect(isDataPlanePath(p)).toBe(true);
+    for (const p of ['/rest', '/rest/v1', '/rest/v2/x', '/api/rest/v1/x', '/en/rest/v1', '/auth', '/functions/v1', '/sitemap.xml', '/__t2/data', '/__t2/x']) expect(isDataPlanePath(p)).toBe(false);
+  });
+
+  it('/__t2/ only with T2_DATA_ADMIN = 1 on a loopback host without production bindings', () => {
+    const t2 = baseEnv({ T2_DATA_ADMIN: '1' });
+    expect(isT2DataPath(new URL('http://127.0.0.1:8787/__t2/data'), t2)).toBe(true);
+    expect(isT2DataPath(new URL('http://localhost:8787/__t2/data'), t2)).toBe(true);
+    expect(isT2DataPath(new URL('http://127.0.0.1:8787/__t2/data'), baseEnv())).toBe(false);
+    expect(isT2DataPath(new URL(`${PROD}/__t2/data`), t2)).toBe(false);
+    expect(isT2DataPath(new URL('http://127.0.0.1:8787/rest/v1/x'), t2)).toBe(false);
   });
 });
 
@@ -183,6 +200,9 @@ describe('router step 3b', () => {
     expect([plain.status, plain.headers.get('x-robots-tag')]).toEqual([426, 'noindex']);
     expect(finalise).toHaveBeenCalledTimes(1);
     expect(ops.fetch).not.toHaveBeenCalled();
+    // One line per answer, without the query (the anon key) or any header value.
+    expect(dataLines()).toEqual(['[microns-site] data realtime - GET 101 <ms>', '[microns-site] data realtime - GET 426 <ms>']);
+    expect(dataLines().join('\n')).not.toMatch(/anon-key|vsn|websocket/);
   });
 
   it('/__t2/ reaches ops only with T2_DATA_ADMIN = 1 on a loopback host without production bindings', async () => {
@@ -191,9 +211,24 @@ describe('router step 3b', () => {
     expect((await handleDataPlane(new Request(`${PROD}/__t2/data`, { method: 'POST' }), baseEnv({ OPS: ops as unknown as SiteDataEnv['OPS'] }), ctx())).status).toBe(404);
     expect((await handleDataPlane(new Request(`${PROD}/__t2/data`, { method: 'POST' }), t2, ctx())).status).toBe(404);
     expect(ops.fetch).not.toHaveBeenCalled();
+    expect(dataLines()).toEqual(['[microns-site] data t2 data POST 404 <ms>', '[microns-site] data t2 data POST 404 <ms>']);
     const ok = await handleDataPlane(new Request('http://127.0.0.1:8787/__t2/data', { method: 'POST', body: '{}' }), t2, ctx());
     expect(await ok.json()).toEqual({ from: 'ops' });
     expect(ops.seen.map((s) => s.url)).toEqual(['http://127.0.0.1:8787/__t2/data']);
+    const routed = await worker.fetch(new Request('http://127.0.0.1:8787/__t2/data', { method: 'POST', body: '{}' }), t2 as Env, ctx());
+    expect(await routed.json()).toEqual({ from: 'ops' });
+  });
+
+  it('without the T2 guard the router never takes the data path for /__t2/: SEO and the assets answer as before', async () => {
+    const ops = opsFake();
+    for (const env of [baseEnv({ OPS: ops as unknown as SiteDataEnv['OPS'] }), baseEnv({ OPS: ops as unknown as SiteDataEnv['OPS'], T2_DATA_ADMIN: '1' })]) {
+      vi.mocked(handleSeo).mockClear();
+      const r = await worker.fetch(new Request(`${PROD}/__t2/data`), env as Env, ctx());
+      expect([r.status, await r.text()]).toEqual([200, '<html>shell</html>']);
+      expect(handleSeo).toHaveBeenCalledTimes(1);
+    }
+    expect(ops.fetch).not.toHaveBeenCalled();
+    expect(dataLines()).toEqual([]);
   });
 
   it('installSiteData is a no-op outside workerd: the global fetch is untouched by a request', async () => {
@@ -290,6 +325,30 @@ describe('the site in-process handler', () => {
     expect((await f(`${INTERNAL_DATA_ORIGIN}/functions/v1/leads-api`)).status).toBe(404);
     const noStore = dataFetch(baseEnv({ DB: sqlite.d1 }));
     expect((await noStore(`${INTERNAL_DATA_ORIGIN}/storage/v1/object/public/sitemaps/sitemap-complete.xml`)).status).toBe(503);
+  });
+
+  it('every in-process request writes one line with surface, target, method, status and time; never a value', async () => {
+    s3.seed('microns-storage', 'sitemaps/sitemap-private-name.xml', '<urlset/>', { contentType: 'application/xml' });
+    const ops = opsFake(() => Response.json({ id: UID }));
+    const f = dataFetch(baseEnv({ DB: sqlite.d1, OPS: ops as unknown as SiteDataEnv['OPS'], STORAGE_FILES: s3.r2Binding('microns-storage') }));
+    await f(`${INTERNAL_DATA_ORIGIN}/rest/v1/tenants?select=slug&slug=eq.private-slug`, { headers: { apikey: 'microns-public-anon-key', cookie: 'sb=cookie-value' } });
+    await f(`${INTERNAL_DATA_ORIGIN}/rest/v1/rpc/my_rfq_ids`, { method: 'POST', body: '{"p":"member@example.test"}', headers: { apikey: 'microns-public-anon-key', 'content-type': 'application/json' } });
+    await f(`${INTERNAL_DATA_ORIGIN}/auth/v1/user`, { headers: { apikey: KEY, authorization: 'Bearer a.b.c' } });
+    await f(`${INTERNAL_DATA_ORIGIN}/storage/v1/object/public/sitemaps/sitemap-private-name.xml`);
+    await f(`${INTERNAL_DATA_ORIGIN}/rest/v1/member%40example.test?select=id`, { headers: { apikey: 'microns-public-anon-key' } });
+    const broken = dataFetch(baseEnv({ DB: sqlite.d1, OPS: opsFake(() => { throw new Error('down member@example.test'); }) as unknown as SiteDataEnv['OPS'] }));
+    const r = await broken(`${INTERNAL_DATA_ORIGIN}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', body: '{"refresh_token":"r-value"}' });
+    expect([r.status, ((await r.json()) as { code: string }).code]).toEqual([503, 'unexpected_failure']);
+    expect(dataLines()).toEqual([
+      '[microns-site] data rest tenants GET 200 <ms>',
+      '[microns-site] data rest rpc/my_rfq_ids POST 404 <ms>',
+      '[microns-site] data auth user GET 200 <ms>',
+      '[microns-site] data storage object/public GET 200 <ms>',
+      '[microns-site] data rest ? GET 404 <ms>',
+      '[microns-site] data auth - - 503 <ms>',
+    ]);
+    expect(errors.filter((l) => l.startsWith('[microns-site] data '))).toHaveLength(1);
+    expect([...logs, ...errors].join('\n')).not.toMatch(/private|example\.test|%40|cookie|a\.b\.c|r-value|microns-public-anon-key|z{44}|select=|grant_type/);
   });
 
   it('without DB: /rest/v1 answers 503 PGRST000 (never forwarded with the service marking)', async () => {

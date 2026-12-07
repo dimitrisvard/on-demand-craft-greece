@@ -33,6 +33,10 @@
 //   GET  /__stub/rows/<table>    the current rows
 //   POST /__stub/postgrest/reset forget every row
 //
+// Phase 7: under the local-D1 harness the stub server answers the control paths above and direct /rest/v1 calls on
+// local D1 itself (stub-server.mjs); this module stays the REST double of T1 tests and of a stub run alone, and
+// migrationFlagRows() gives the stub server the migration's flag rows.
+//
 // Module contract (for stub-server.mjs): `prefixes`, `handle(req, res, url, body) -> Promise<boolean>` (true when it
 // answered), `reset()`, plus `createPostgrest()` for a separate instance and `startPostgrestServer()` to run alone:
 //   node workers/site/test/integration/stubs/postgrest.mjs [port]
@@ -284,17 +288,23 @@ const JSON_TYPE = 'application/json; charset=utf-8';
 const reply = (status, body, headers = {}) => ({ status, headers: { 'content-type': JSON_TYPE, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
 const errorReply = (e) => reply(e.status ?? 500, { code: e.code ?? null, message: e.message, details: e.details ?? null, hint: e.hint ?? null });
 
+/**
+ * The 13 feature_flags rows exactly as the agent-layer migration inserts them (key, enabled, value, description,
+ * kv_seed_pending). Phase 7: the stub's /__stub/seed with flags 'migration' sends them to local D1.
+ */
+export function migrationFlagRows() {
+  const hits = fs.readdirSync(MIGRATIONS).filter((f) => f.endsWith('_agent_layer.sql'));
+  if (hits.length !== 1) throw new Error(`expected exactly one supabase/migrations/*_agent_layer.sql, found ${hits.length}`);
+  return seededFlagsFromMigration(fs.readFileSync(path.join(MIGRATIONS, hits[0]), 'utf8'));
+}
+
 /** A separate stub instance with its own rows. */
 export function createPostgrest(options = {}) {
   const tables = {};
   const clock = options.clock ?? (() => new Date());
   const known = new Set([...TABLES, ...P5_TABLES]);
 
-  function migrationFlags() {
-    const hits = fs.readdirSync(MIGRATIONS).filter((f) => f.endsWith('_agent_layer.sql'));
-    if (hits.length !== 1) throw new Error(`expected exactly one supabase/migrations/*_agent_layer.sql, found ${hits.length}`);
-    return seededFlagsFromMigration(fs.readFileSync(path.join(MIGRATIONS, hits[0]), 'utf8'));
-  }
+  const migrationFlags = migrationFlagRows;
 
   function seed(body) {
     const now = clock();

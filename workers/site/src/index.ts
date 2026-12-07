@@ -27,7 +27,7 @@
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
 import { handleApi } from './api/forward';
-import { handleDataPlane, isDataPlanePath } from './data/route';
+import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
@@ -99,9 +99,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     step = 'api';
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
-    // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface).
+    // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only
+    //     under the T2 runtime guard; otherwise it continues to steps 4-6 as before.
     step = 'data';
-    if (isDataPlanePath(url.pathname)) return await handleDataPlane(request, env, ctx);
+    if (isDataPlanePath(url.pathname) || isT2DataPath(url, env)) return await handleDataPlane(request, env, ctx);
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.

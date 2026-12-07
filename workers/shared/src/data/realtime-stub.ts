@@ -3,8 +3,9 @@
 //
 // Rules
 //   - Only `GET /realtime/v1/websocket` (any query) with `Upgrade: websocket` opens a socket: 101 with the client end
-//     of a WebSocketPair. Without the upgrade header the answer is 426 `{"message":"Upgrade Required"}`; another
-//     path under /realtime/v1/ is 404 with no body.
+//     of a WebSocketPair. Without the upgrade header, or with another method (a WebSocket upgrade is a GET), the
+//     answer is 426 `{"message":"Upgrade Required"}` and no socket is created; another path under /realtime/v1/ is
+//     404 with no body.
 //   - Frames are JSON text arrays `[join_ref, ref, topic, event, payload]` (realtime-js vsn 2.0.0): `phx_join` and
 //     `phx_leave` get `[join_ref, ref, topic, "phx_reply", {"status":"ok","response":{}}]` (an empty response makes
 //     the client report SUBSCRIBED); `heartbeat` on topic `phoenix` gets `[null, ref, "phoenix", "phx_reply", …]`;
@@ -48,12 +49,12 @@ export function realtimeReply(data: string | ArrayBuffer): string | null | 'inva
 }
 
 /**
- * GET /realtime/v1/websocket: 101 with a WebSocketPair when `Upgrade: websocket`, else 426 `{"message":"Upgrade Required"}`.
- * New signature, not in §4 (BA7-8).
+ * GET /realtime/v1/websocket: 101 with a WebSocketPair when `Upgrade: websocket`, else (no upgrade, or not a GET)
+ * 426 `{"message":"Upgrade Required"}`. New signature, not in §4 (BA7-8).
  */
 export function handleRealtime(request: Request, o?: RealtimeStubOptions): Response {
   if (new URL(request.url).pathname !== REALTIME_WEBSOCKET_PATH) return new Response(null, { status: 404 });
-  if ((request.headers.get('upgrade') ?? '').toLowerCase() !== 'websocket') {
+  if (request.method.toUpperCase() !== 'GET' || (request.headers.get('upgrade') ?? '').toLowerCase() !== 'websocket') {
     return new Response(JSON.stringify({ message: 'Upgrade Required' }), { status: 426, headers: { 'Content-Type': JSON_CONTENT_TYPE, Upgrade: 'websocket' } });
   }
   const pair = new WebSocketPair();

@@ -13,8 +13,25 @@
 //     and key source (the site keeps the latest env). createDataFetch() is the same routing as an explicit seam,
 //     without touching the global.
 //   - A caller's AbortSignal is honoured: an aborted signal rejects the call with the signal's reason, as fetch does.
+//   - Logging (G7-8): withDataRequestLog() writes one line `<prefix> data <surface> <table or function> <method>
+//     <status> <ms>` per in-process request (the site and mail handlers; the ops app writes the same line itself
+//     through describeDataPath and dataRequestLine), and for a throw `<prefix> data <surface> - - 503 <ms>` with the
+//     surface's 503 body (§4.14). The target is a fixed word or an identifier taken from the path; anything else is
+//     '?'. A query string, filter value, body, token, cookie, password, e-mail address or storage path never reaches
+//     the line: the bucket and object path of a storage call are not logged at all.
 
-import { INTERNAL_DATA_ORIGIN, LEGACY_DATA_ORIGINS, MIN_SERVICE_KEY_LENGTH } from './constants';
+import {
+  AUTH_PREFIX,
+  FUNCTIONS_PREFIX,
+  INTERNAL_DATA_ORIGIN,
+  LEGACY_DATA_ORIGINS,
+  MIN_SERVICE_KEY_LENGTH,
+  REALTIME_PREFIX,
+  REST_PREFIX,
+  STORAGE_PREFIX,
+  T2_ADMIN_PATH,
+} from './constants';
+import { surfaceUnavailable } from './errors';
 
 export { INTERNAL_DATA_ORIGIN, LEGACY_DATA_ORIGINS } from './constants';
 
@@ -125,4 +142,69 @@ export function uninstallDataInterceptor(): void {
 export function createDataFetch(o: InterceptorOptions, fallback?: typeof fetch): typeof fetch {
   const next = (): typeof fetch => fallback ?? originalFetch ?? globalThis.fetch;
   return routeFetch(() => o, next);
+}
+
+// ----- request log lines (G7-8) -----
+
+export type DataSurface = 'rest' | 'auth' | 'storage' | 'functions' | 'realtime' | 't2' | 'other';
+
+const T2_PREFIX = '/__t2/';
+const IDENT = /^[a-z_][a-z0-9_]{0,62}$/;
+const FUNCTION_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const AUTH_ROUTE = /^[a-z_]{1,32}$/;
+const STORAGE_OPERATIONS: ReadonlySet<string> = new Set(['public', 'authenticated', 'sign', 'list', 'upload', 'move', 'copy', 'info', 'render']);
+
+/** The surface of a path and the loggable target (see the logging rule above). */
+export function describeDataPath(pathname: string): { surface: DataSurface; target: string } {
+  const after = (prefix: string) => pathname.slice(prefix.length).split('/');
+  if (pathname.startsWith(REST_PREFIX)) {
+    const [head, fn] = after(REST_PREFIX);
+    if (head === 'rpc') return { surface: 'rest', target: fn !== undefined && IDENT.test(fn) ? `rpc/${fn}` : 'rpc/?' };
+    return { surface: 'rest', target: IDENT.test(head) ? head : '?' };
+  }
+  if (pathname.startsWith(AUTH_PREFIX)) {
+    const [route] = after(AUTH_PREFIX);
+    return { surface: 'auth', target: AUTH_ROUTE.test(route) ? route : '?' };
+  }
+  if (pathname.startsWith(STORAGE_PREFIX)) {
+    const [head, op] = after(STORAGE_PREFIX);
+    if (head === 'bucket') return { surface: 'storage', target: 'bucket' };
+    if (head === 'object') return { surface: 'storage', target: op !== undefined && STORAGE_OPERATIONS.has(op) ? `object/${op}` : 'object' };
+    return { surface: 'storage', target: '?' };
+  }
+  if (pathname.startsWith(FUNCTIONS_PREFIX)) {
+    const [name] = after(FUNCTIONS_PREFIX);
+    return { surface: 'functions', target: FUNCTION_NAME.test(name) ? name : '?' };
+  }
+  if (pathname.startsWith(REALTIME_PREFIX)) return { surface: 'realtime', target: '-' };
+  if (pathname === T2_ADMIN_PATH) return { surface: 't2', target: 'data' };
+  if (pathname.startsWith(T2_PREFIX)) return { surface: 't2', target: '?' };
+  return { surface: 'other', target: '-' };
+}
+
+/** `<prefix> data <surface> <target> <method> <status> <ms>`; `target` and `method` '-' for a top-level 503 (§4.14). */
+export function dataRequestLine(prefix: string, surface: DataSurface, target: string, method: string, status: number, ms: number): string {
+  const m = method === '-' || /^[A-Z]{1,10}$/.test(method) ? method : '?';
+  return `${prefix} data ${surface} ${target} ${m} ${status} ${Math.max(0, Math.round(ms))}`;
+}
+
+/**
+ * The handler with one log line per request (G7-8). A throw of the handler is answered with the surface's 503 of
+ * §4.14 (never a rejection) and logged as `<prefix> data <surface> - - 503 <ms>`.
+ */
+export function withDataRequestLog(handler: InProcessHandler, prefix: string): InProcessHandler {
+  return async (request, o) => {
+    const started = Date.now();
+    let pathname = '/';
+    try {
+      pathname = new URL(request.url).pathname;
+      const response = await handler(request, o);
+      const { surface, target } = describeDataPath(pathname);
+      console.log(dataRequestLine(prefix, surface, target, request.method.toUpperCase(), response.status, Date.now() - started));
+      return response;
+    } catch {
+      console.error(dataRequestLine(prefix, describeDataPath(pathname).surface, '-', '-', 503, Date.now() - started));
+      return surfaceUnavailable(pathname);
+    }
+  };
 }

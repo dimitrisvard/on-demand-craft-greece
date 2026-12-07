@@ -51,6 +51,15 @@ describe.skipIf(!ENABLED)('post-order in workerd (P-4, own harness instance)', (
     }
     own = { site: h.url, stub: h.stub.url, explorer: h.explorer, tmp: h.tmp, approvalSecret: h.approvalSecret, stop: h.stop };
     const { tables, objects } = seedRows();
+    // The dispatcher picks orders created in the last 30 days: the order is dated now, not on the fixture's fixed
+    // date, so the file keeps working after that date has passed.
+    tables.orders = (tables.orders ?? []).map((o) => ({ ...o, created_at: new Date().toISOString() }));
+    // Phase 7 (local D1): seeded rows are existing data, so the stock trigger's derived columns are given here (the
+    // mini-PostgREST derived them on seed): area and remaining area = width x height, remaining quantity = quantity.
+    tables.stock_items = (tables.stock_items ?? []).map((s) => {
+      const area = Number(s.width_mm) * Number(s.height_mm);
+      return Number.isFinite(area) ? { total_area_mm2: area, remaining_area_mm2: area, remaining_quantity: s.quantity ?? 1, ...s } : s;
+    });
     // low_stock_alerts is a live inventory table outside the mini-PostgREST's default list: an empty seed creates it
     await seed(u(), { ...tables, low_stock_alerts: tables.low_stock_alerts ?? [] });
     for (const [key, text] of Object.entries(objects)) await r2Put(u(), key, new TextEncoder().encode(text));

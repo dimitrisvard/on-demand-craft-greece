@@ -25,7 +25,8 @@
 // Phase 7 (data plane on D1 and R2) needs before the first deploy with this file: the D1 database microns-db
 // (`npx wrangler d1 create microns-db --jurisdiction eu`; its id pasted over <D1_ID_MICRONS_DB> here, in
 // workers/site/wrangler.jsonc (top level and env.production) and in workers/mail/wrangler.jsonc), the migrations of
-// ./migrations applied (`npx wrangler d1 migrations apply microns-db --remote`, from this folder) and the R2 bucket
+// ./migrations applied (`npx wrangler d1 migrations apply microns-db --remote`, from this folder; for `wrangler dev`
+// the local database is prepared with `npm run d1:local` here and in workers/site and workers/mail) and the R2 bucket
 // microns-storage (`npx wrangler r2 bucket create microns-storage -J eu`). SUPABASE_URL is the in-process origin: every
 // request to it is answered inside the Worker and never leaves it. The secret SUPABASE_ANON_KEY holds the public anon
 // constant and SUPABASE_SERVICE_ROLE_KEY the in-process service key (at least 32 characters, or it never grants the

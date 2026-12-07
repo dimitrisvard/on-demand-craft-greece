@@ -10,7 +10,8 @@
 //   - Phase 7 (data plane): the in-process handler is service-only, so no npm package (in particular neither jose nor
 //     bcryptjs) enters the bundle (the rule above). wrangler.jsonc holds no T2-only name (T2_DATA_ADMIN,
 //     T2_DATA_STUB_URL) as a var or a required secret, and its var SUPABASE_URL is the in-process origin
-//     https://data.microns.internal, never a project host.
+//     https://data.microns.internal, never a project host; both rules hold at the top level and in every env.<name>
+//     block.
 //
 //   node scripts/check-bundle.mjs [path/to/meta.json]   exit 0 = pass, 1 = fail
 
@@ -66,13 +67,19 @@ export function parseJsonc(text) {
   return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
 }
 
-/** Phase 7 problems of the wrangler config object; an empty array passes. */
+/**
+ * Phase 7 problems of the wrangler config object (top level and every `env.<name>` block, where vars and secrets are
+ * not inherited); an empty array passes.
+ */
 export function configProblems(config) {
   const problems = [];
-  const names = new Set([...Object.keys(config?.vars ?? {}), ...(config?.secrets?.required ?? [])]);
-  for (const name of P7_T2_ONLY_VARS) if (names.has(name)) problems.push(`wrangler.jsonc sets the T2-only name ${name}`);
-  const url = config?.vars?.SUPABASE_URL;
-  if (url !== P7_SUPABASE_URL) problems.push(`wrangler.jsonc var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  const scopes = [['', config], ...Object.entries(config?.env ?? {}).map(([name, env]) => [`env.${name}: `, env])];
+  for (const [scope, c] of scopes) {
+    const names = new Set([...Object.keys(c?.vars ?? {}), ...(c?.secrets?.required ?? [])]);
+    for (const name of P7_T2_ONLY_VARS) if (names.has(name)) problems.push(`${scope}wrangler.jsonc sets the T2-only name ${name}`);
+    const url = c?.vars?.SUPABASE_URL;
+    if (url !== P7_SUPABASE_URL) problems.push(`${scope}wrangler.jsonc var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  }
   return problems;
 }
 

@@ -10,16 +10,18 @@
 //                            forwarded), so the gate's remote GET /auth/v1/user keeps working without the site secret
 //   GET/HEAD /storage/v1/object/public/*   from STORAGE_FILES (public buckets; tenant buckets of active tenants only)
 //   everything else          404 with no body
-// Failures answer the surface's 503 of §4.14. installSiteData() installs the interceptor once per isolate (only in
-// workerd) and keeps the env of the latest request; with T2_DATA_STUB_URL usable under the T2 guard the stub bridge
-// asks the T2 stub first (§5.5).
+// Every request writes one line `[microns-site] data <surface> <table or function> <method> <status> <ms>` (G7-8);
+// a failure answers the surface's 503 of §4.14 and logs `data <surface> - - 503 <ms>` (withDataRequestLog). A
+// forwarded /auth/v1 or user-bearer request is logged here and again by ops, each Worker for its own part.
+// installSiteData() installs the interceptor once per isolate (only in workerd) and keeps the env of the latest
+// request; with T2_DATA_STUB_URL usable under the T2 guard the stub bridge asks the T2 stub first (§5.5).
 
 import { siteLocalAuth } from '../auth/supabase-jwt';
 import { authIssuer, AUTH_PREFIX, DEFAULT_SITE_ORIGIN, REST_PREFIX, STORAGE_PREFIX } from '../../../shared/src/data/constants';
 import { d1Driver } from '../../../shared/src/data/driver';
 import { createEngine, type DataEngine } from '../../../shared/src/data/engine';
 import { errorResponse, pgError, setDataLogPrefix, surfaceUnavailable } from '../../../shared/src/data/errors';
-import { installDataInterceptor, type InProcessHandler } from '../../../shared/src/data/inprocess';
+import { installDataInterceptor, withDataRequestLog, type InProcessHandler } from '../../../shared/src/data/inprocess';
 import { hasUserBearer, resolvePrincipal } from '../../../shared/src/data/principal';
 import { handleRest } from '../../../shared/src/data/rest';
 import { withT2StubBridge } from '../../../shared/src/data/t2-bridge';
@@ -88,18 +90,13 @@ async function servePublic(request: Request, pathname: string, env: SiteDataEnv)
  * WP7-11) runs createSeoHandler({ fetch: createDataFetch({ handler: createSiteDataHandler(env), … }) }).
  */
 export function createSiteDataHandler(env: SiteDataEnv): InProcessHandler {
-  return async (request, o) => {
+  return withDataRequestLog(async (request, o) => {
     const { pathname } = new URL(request.url);
-    try {
-      if (pathname.startsWith(AUTH_PREFIX)) return await forwardToOps(request, env);
-      if (pathname.startsWith(REST_PREFIX)) return await serveRest(request, pathname.slice(REST_PREFIX.length), env, o.service);
-      if (pathname.startsWith(PUBLIC_OBJECT_PREFIX)) return await servePublic(request, pathname, env);
-      return new Response(null, { status: 404 });
-    } catch {
-      console.error(`${LOG_PREFIX} data in-process failed`);
-      return surfaceUnavailable(pathname);
-    }
-  };
+    if (pathname.startsWith(AUTH_PREFIX)) return await forwardToOps(request, env);
+    if (pathname.startsWith(REST_PREFIX)) return await serveRest(request, pathname.slice(REST_PREFIX.length), env, o.service);
+    if (pathname.startsWith(PUBLIC_OBJECT_PREFIX)) return await servePublic(request, pathname, env);
+    return new Response(null, { status: 404 });
+  }, LOG_PREFIX);
 }
 
 let latest: { env: SiteDataEnv; handler: InProcessHandler } | null = null;

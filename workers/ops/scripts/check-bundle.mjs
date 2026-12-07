@@ -27,7 +27,9 @@
 //       the production wrangler.jsonc holds none of the Phase 7 T2-only names (P7_T2_ONLY_VARS: T2_DATA_ADMIN,
 //       T2_DATA_STUB_URL; the same list as workers/shared/src/data/constants.ts) as a var or a required secret;
 //       the production var SUPABASE_URL is the in-process origin (https://data.microns.internal), never a
-//       project host.
+//       project host; both rules hold at the top level and in every env.<name> block.
+//       P7_T2_ONLY_VARS is a list of its own because the Phase 4 list T2_ONLY_VARS is pinned by an earlier test
+//       (test/kernel/check-bundle.test.ts), as P5_T2_ONLY_VARS is for Phase 5.
 //   - The bundle and its gzip size are printed for the size report.
 //
 //   node scripts/check-bundle.mjs [path/to/meta.json]   exit 0 = pass, 1 = fail
@@ -148,7 +150,8 @@ export function forbiddenP7Vars(config) {
 
 /**
  * Phase 7 problems of a metafile and the production wrangler config; an empty array passes. The single-copy rule
- * for bcryptjs runs in phase4Problems (SINGLE_COPY_PACKAGES); this adds that it must be present at all.
+ * for bcryptjs runs in phase4Problems (SINGLE_COPY_PACKAGES); this adds that it must be present at all. The config
+ * rules apply to the top level and to every environment (`env.<name>`; vars and secrets are not inherited there).
  */
 export function phase7Problems(meta, config) {
   const problems = [];
@@ -156,9 +159,12 @@ export function phase7Problems(meta, config) {
   for (const name of P7_REQUIRED_PACKAGES) {
     if (!roots.has(name)) problems.push(`${name} is not in the bundle`);
   }
-  for (const name of forbiddenP7Vars(config)) problems.push(`production wrangler.jsonc sets the Phase 7 T2-only name ${name}`);
-  const url = config?.vars?.SUPABASE_URL;
-  if (url !== P7_SUPABASE_URL) problems.push(`production var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  const scopes = [['', config], ...Object.entries(config?.env ?? {}).map(([name, env]) => [`env.${name}: `, env])];
+  for (const [scope, c] of scopes) {
+    for (const name of forbiddenP7Vars(c)) problems.push(`${scope}production wrangler.jsonc sets the Phase 7 T2-only name ${name}`);
+    const url = c?.vars?.SUPABASE_URL;
+    if (url !== P7_SUPABASE_URL) problems.push(`${scope}production var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  }
   return problems;
 }
 

@@ -593,6 +593,17 @@ describe('Phase 7 bundle-check rules (ops, site and mail scripts)', () => {
     ]);
   });
 
+  it('ops: every env.<name> block is checked as well (vars and secrets are not inherited there)', () => {
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, { ...clean, env: { staging: clean } })).toEqual([]);
+    const tampered = { ...clean, env: { staging: { vars: { SUPABASE_URL: LEGACY_DATA_ORIGINS[0], T2_DATA_ADMIN: '1' }, secrets: { required: ['T2_DATA_STUB_URL'] } }, bare: {} } };
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, tampered)).toEqual([
+      'env.staging: production wrangler.jsonc sets the Phase 7 T2-only name T2_DATA_ADMIN',
+      'env.staging: production wrangler.jsonc sets the Phase 7 T2-only name T2_DATA_STUB_URL',
+      `env.staging: production var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
+      `env.bare: production var SUPABASE_URL is missing (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+  });
+
   it('site: the real config passes at the top level and in env.production; each environment is checked', () => {
     const site = siteCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'site', 'wrangler.jsonc'), 'utf8'));
     expect(siteCheck.configProblems(site)).toEqual([]);
@@ -615,6 +626,16 @@ describe('Phase 7 bundle-check rules (ops, site and mail scripts)', () => {
       `wrangler.jsonc var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
     ]);
   });
+
+  it('mail: every env.<name> block is checked as well (vars and secrets are not inherited there)', () => {
+    expect(mailCheck.configProblems({ ...clean, env: { staging: clean } })).toEqual([]);
+    const tampered = { ...clean, env: { staging: { vars: { SUPABASE_URL: LEGACY_DATA_ORIGINS[0] }, secrets: { required: ['T2_DATA_ADMIN'] } }, bare: {} } };
+    expect(mailCheck.configProblems(tampered)).toEqual([
+      'env.staging: wrangler.jsonc sets the T2-only name T2_DATA_ADMIN',
+      `env.staging: wrangler.jsonc var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
+      `env.bare: wrangler.jsonc var SUPABASE_URL is missing (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+  });
 });
 
 describe('Phase 7: the three Workers agree (one D1 database, one storage bucket, the in-process origin)', () => {
@@ -622,6 +643,7 @@ describe('Phase 7: the three Workers agree (one D1 database, one storage bucket,
   const mail = mailCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'mail', 'wrangler.jsonc'), 'utf8'));
   const readSibling = (worker: string, name: string) => readFileSync(path.join(OPS_DIR, '..', worker, name), 'utf8');
   const scopes = [['ops', config], ['site', site], ['site env.production', site.env.production], ['mail', mail]] as const;
+  const pkg = JSON.parse(read('package.json'));
 
   it('every Worker binds DB to the same database (name and id); only ops names the migrations folder', () => {
     for (const [scope, c] of scopes) {
@@ -653,10 +675,20 @@ describe('Phase 7: the three Workers agree (one D1 database, one storage bucket,
     expect(site.env.production.secrets).toEqual(site.secrets);
   });
 
-  it('templates: the site lists AUTH_JWT_SECRET (optional local verification); mail needs none (service-only); dummy values only', () => {
+  it('d1:local applies the ops migrations to each Worker\'s own local state (wrangler dev starts on an empty database)', () => {
+    expect(pkg.scripts['d1:local']).toBe('wrangler d1 migrations apply microns-db --local');
+    for (const worker of ['site', 'mail']) {
+      expect(JSON.parse(readSibling(worker, 'package.json')).scripts['d1:local'], worker).toBe('wrangler d1 migrations apply microns-db --local -c ../ops/wrangler.jsonc --persist-to .wrangler/state');
+      expect(readSibling(worker, '.dev.vars.example'), worker).toContain('npm run d1:local');
+    }
+    expect(read('.dev.vars.example')).toContain('npm run d1:local');
+  });
+
+  it('templates: AUTH_JWT_SECRET last in the site and mail templates (§4.17 row All; mail never loads it); dummy values only', () => {
     const siteNames = devVarNames(readSibling('site', '.dev.vars.example'));
     expect(siteNames.at(-1)).toBe('AUTH_JWT_SECRET');
-    expect(devVarNames(readSibling('mail', '.dev.vars.example'))).toEqual(['SUPABASE_SERVICE_ROLE_KEY']);
+    expect(devVarNames(readSibling('mail', '.dev.vars.example'))).toEqual(['SUPABASE_SERVICE_ROLE_KEY', 'AUTH_JWT_SECRET']);
+    expect(mail.secrets.required).not.toContain('AUTH_JWT_SECRET');
     for (const worker of ['site', 'mail']) {
       for (const line of readSibling(worker, '.dev.vars.example').split('\n').filter((l) => /^[A-Z][A-Z0-9_]*=/.test(l))) {
         const name = line.split('=')[0];

@@ -17,6 +17,20 @@
 //   POST /__stub/access-keys   {keys: [public JWK, ...]} added to the certs answer
 // Run alone: node test/integration/stub-server.mjs [port]
 //
+// Phase 7 (local D1, PHASE7_SPEC.md §5.5; the harness calls setDataAdmin(<primary>/__t2/data) once the Workers run):
+//   POST /__stub/data-override {method, path (path + query), headers}
+//                              asked by the Workers' stub bridge before an in-process /rest/v1, /auth/v1 or
+//                              /storage/v1 call: the call is recorded in /__stub/calls (headers as for upstream calls;
+//                              credentials only as "<present>"), and a matching /__stub/routes registration answers it
+//                              with the header x-t2-override: 1; without one the answer is 404 and the real engine on
+//                              local D1 answers instead
+//   POST /__stub/seed, GET /__stub/rows/<table>, POST /__stub/postgrest/reset
+//                              same request and response shapes as the mini-PostgREST's, acting on local D1 through
+//                              /__t2/data (seed: flags 'migration' = the 13 rows of the agent-layer migration, which
+//                              replace the feature_flags rows; tables named auth.<name> are auth_<name>; optional
+//                              ignoreDuplicates: true skips rows whose key is already stored)
+//   /rest/v1/* called directly the service-principal REST surface on local D1 ({op: 'rest'}), after a matching route
+//
 // Profile 'agents' (Phase 4): startStub({modules}) mounts stub modules (./stubs/*.mjs: provider stubs and the
 // mini-PostgREST). A module has `prefixes` and `handle(req, res, url, body) -> Promise<boolean>` (true when it
 // answered) and `reset()`. Order for a request: recorded call -> a canned /__stub/routes registration (wins) -> the
@@ -67,7 +81,81 @@ function recordedHeaders(req) {
 }
 
 export function createStubState() {
-  return { routes: [], calls: [], accessKeys: [], modules: [] };
+  return { routes: [], calls: [], accessKeys: [], modules: [], dataAdmin: null };
+}
+
+const OVERRIDE_MARKER = 'x-t2-override';
+
+/** The recorded form of headers given as an object (the stub bridge already sends credentials as "<present>"). */
+function recordedHeaderObject(headers) {
+  const lower = Object.fromEntries(Object.entries(headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+  const out = {};
+  for (const name of RECORDED_HEADERS) if (lower[name] !== undefined) out[name] = lower[name];
+  for (const name of PRESENCE_HEADERS) if (lower[name] !== undefined) out[name] = '<present>';
+  return out;
+}
+
+/** POST <primary>/__t2/data with a JSON body; the raw Response. */
+async function dataAdmin(state, body) {
+  return fetch(state.dataAdmin, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+/** Copies a fetch Response to the Node response. */
+async function relay(res, answer) {
+  const headers = {};
+  answer.headers.forEach((value, name) => {
+    if (name !== 'content-length' && name !== 'transfer-encoding' && name !== 'content-encoding') headers[name] = value;
+  });
+  const body = Buffer.from(await answer.arrayBuffer());
+  res.writeHead(answer.status, headers);
+  res.end(answer.status === 204 || answer.status === 304 ? undefined : body);
+}
+
+/** The /__stub/seed body as a /__t2/data seed: flags 'migration' becomes the migration's 13 rows, replacing feature_flags. */
+async function seedOperation(body) {
+  // The mini-PostgREST named the auth schema's tables `auth.<name>`; on D1 they are `auth_<name>`.
+  const tables = Object.fromEntries(Object.entries(body.tables ?? {}).map(([name, rows]) => [name.startsWith('auth.') ? `auth_${name.slice(5)}` : name, rows]));
+  const replace = body.replace === true ? Object.keys(tables) : [];
+  if (body.flags === 'migration') {
+    const { migrationFlagRows } = await import('./stubs/postgrest.mjs');
+    tables.feature_flags = [...migrationFlagRows().map((row, i) => ({ ...row, rev: i + 1 })), ...(tables.feature_flags ?? [])];
+    if (!replace.includes('feature_flags')) replace.push('feature_flags');
+  }
+  return { op: 'seed', tables, replace, ...(body.ignoreDuplicates === true ? { ignoreDuplicates: true } : {}) };
+}
+
+/** The local-D1 forms of the mini-PostgREST control paths; true when answered. */
+async function dataControl(state, req, res, pathname) {
+  if (req.method === 'POST' && pathname === '/__stub/seed') {
+    const body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    const answer = await dataAdmin(state, await seedOperation(body));
+    if (answer.ok) {
+      await answer.body?.cancel();
+      send(res, 204);
+    } else await relay(res, answer);
+    return true;
+  }
+  if (req.method === 'GET' && pathname.startsWith('/__stub/rows/')) {
+    await relay(res, await dataAdmin(state, { op: 'rows', table: decodeURIComponent(pathname.slice('/__stub/rows/'.length)) }));
+    return true;
+  }
+  if (req.method === 'POST' && pathname === '/__stub/postgrest/reset') {
+    const answer = await dataAdmin(state, { op: 'reset' });
+    if (answer.ok) {
+      await answer.body?.cancel();
+      send(res, 204);
+    } else await relay(res, answer);
+    return true;
+  }
+  return false;
+}
+
+/** A direct /rest/v1 call to the stub, answered by the service-principal REST surface on local D1. */
+async function dataRest(state, req, res, url, body) {
+  const headers = {};
+  for (const name of ['accept', 'prefer', 'content-type', 'accept-profile', 'content-profile']) if (req.headers[name] !== undefined) headers[name] = String(req.headers[name]);
+  const text = body && body.length ? body.toString('utf8') : undefined;
+  await relay(res, await dataAdmin(state, { op: 'rest', method: req.method, path: url.pathname + url.search, headers, body: text }));
 }
 
 /** One fresh instance of every agent stub module present (factory createStubModule() or createPostgrest()). */
@@ -128,6 +216,16 @@ async function control(state, req, res, pathname) {
     return send(res, 204);
   }
   if (req.method === 'GET' && pathname === '/__stub/calls') return send(res, 200, state.calls);
+  if (req.method === 'POST' && pathname === '/__stub/data-override') {
+    const asked = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    const method = String(asked.method ?? 'GET').toUpperCase();
+    const pathAndQuery = String(asked.path ?? '/');
+    state.calls.push({ method, path: pathAndQuery, headers: recordedHeaderObject(asked.headers) });
+    const route = matchRoute(state, method, pathAndQuery);
+    if (!route) return send(res, 404, { error: 'no override' });
+    return send(res, route.status, route.body, { ...route.headers, [OVERRIDE_MARKER]: '1' });
+  }
+  if (state.dataAdmin && (await dataControl(state, req, res, pathname))) return undefined;
   if (req.method === 'POST' && pathname === '/__stub/access-keys') {
     const { keys } = JSON.parse((await readBody(req)).toString('utf8') || '{}');
     for (const key of Array.isArray(keys) ? keys : []) {
@@ -177,6 +275,7 @@ export function startStub({ port = 0, host = '127.0.0.1', modules = [] } = {}) {
       state.calls.push({ method: req.method, path: url.pathname + url.search, headers: recordedHeaders(req) });
       const route = matchRoute(state, req.method, url.pathname + url.search);
       if (route) return send(res, route.status, route.body, route.headers);
+      if (state.dataAdmin && url.pathname.startsWith('/rest/v1/')) return await dataRest(state, req, res, url, body);
       if (state.modules.length && (await moduleAnswer(state, req, res, url, body))) return undefined;
       if (url.pathname === '/cdn-cgi/access/certs') return send(res, 200, { keys: state.accessKeys, public_certs: [] });
       return defaultAnswer(req, res, url, body);
@@ -191,6 +290,10 @@ export function startStub({ port = 0, host = '127.0.0.1', modules = [] } = {}) {
       resolve({
         url: `http://${host}:${address.port}`,
         state,
+        /** Local D1 (Phase 7): the /__t2/data URL the control paths and the stub's /rest/v1 act through. */
+        setDataAdmin: (url) => {
+          state.dataAdmin = url;
+        },
         close: () => new Promise((done) => server.close(() => done())),
       });
     });

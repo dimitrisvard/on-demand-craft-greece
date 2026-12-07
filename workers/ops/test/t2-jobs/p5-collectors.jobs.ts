@@ -61,17 +61,20 @@ describe.skipIf(!ENABLED)('scheduled collectors in workerd (T2, profile jobs)', 
   };
   const settled = (list: Row[], n: number) => list.length === n && list.every((r) => r.status !== 'running');
 
+  const seedId = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
   beforeAll(async () => {
     for (const key of FLAG_KEYS) saved.set(key, await flagValue(u, key));
     await call(`${u.stub}/__stub/reset`, { method: 'POST' });
     const now = Date.now();
     await seed(u, {
-      lead_keywords: fixture<FixtureKeyword[]>('keywords.json').map((k, i) => ({ id: i + 1, ...k })),
+      // Phase 7 (local D1): the ids are uuids, as the live columns are (the mini-PostgREST accepted any value).
+      lead_keywords: fixture<FixtureKeyword[]>('keywords.json').map((k, i) => ({ id: seedId(i + 1), ...k })),
       monitored_subreddits: [
-        { id: 1, subreddit: 'machining', source: 'reddit', tier: 1, scan_interval_minutes: 30, is_active: true, last_scanned_at: null },
-        { id: 2, subreddit: 'cnc', source: 'reddit', tier: 2, scan_interval_minutes: 30, is_active: true, last_scanned_at: null },
-        { id: 3, subreddit: 'hardware', source: 'reddit', tier: 3, scan_interval_minutes: null, is_active: true, last_scanned_at: null },
-        { id: 4, subreddit: 'fresh', source: 'reddit', tier: 1, scan_interval_minutes: 30, is_active: true, last_scanned_at: new Date(now - 5 * 60_000).toISOString() },
+        { id: seedId(101), subreddit: 'machining', source: 'reddit', tier: 1, scan_interval_minutes: 30, is_active: true, last_scanned_at: null },
+        { id: seedId(102), subreddit: 'cnc', source: 'reddit', tier: 2, scan_interval_minutes: 30, is_active: true, last_scanned_at: null },
+        { id: seedId(103), subreddit: 'hardware', source: 'reddit', tier: 3, scan_interval_minutes: null, is_active: true, last_scanned_at: null },
+        { id: seedId(104), subreddit: 'fresh', source: 'reddit', tier: 1, scan_interval_minutes: 30, is_active: true, last_scanned_at: new Date(now - 5 * 60_000).toISOString() },
       ],
       leads: [
         { source: 'hackernews', external_id: '40999999', title: 'older lead', posted_at: new Date(now - 6 * 3600_000).toISOString(), source_url: null },
@@ -204,6 +207,7 @@ describe.skipIf(!ENABLED)('scheduled collectors in workerd (T2, profile jobs)', 
     expect((await rows(u, 'leads')).length).toBe(leadsBefore);
     expect((await telegram()).length).toBe(alertsBefore);
     const after = await rows(u, 'monitored_subreddits');
-    for (const s of after.filter((x) => x.subreddit !== 'fresh')) expect(s.last_scanned_at, String(s.subreddit)).toBe(stamp);
+    // Phase 7 (local D1): timestamps come back in the canonical form (…+00:00), so the instant is compared.
+    for (const s of after.filter((x) => x.subreddit !== 'fresh')) expect(Date.parse(String(s.last_scanned_at)), String(s.subreddit)).toBe(Date.parse(stamp));
   });
 });

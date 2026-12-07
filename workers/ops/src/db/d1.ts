@@ -8,8 +8,9 @@
 //     column kind, timestamps canonicalised); in with every element as text; cs/ov with the elements as one JSON
 //     array; is null/true/false; ilike with %, _ and \ escaped, so it is an exact case-insensitive match. An ilike
 //     value containing '*' answers no rows (and an update with one changes nothing), as PostgrestDb does.
-//   - `columns` and a string `returning` are PostgREST select lists (parsed by the engine's select grammar);
-//     `returning: true` is '*'; without `returning` a write answers [] (return=minimal).
+//   - `columns` and a string `returning` are PostgREST select lists (parsed by the engine's select grammar inside
+//     the error mapping, so a malformed list is DbError(400, 'PGRST100') on every call); `returning: true` is '*';
+//     without `returning` a write answers [] (return=minimal).
 //   - insert with onConflict: ignoreDuplicates true (the default) = ignore-duplicates (an existing row is left as it
 //     is and not returned), false = merge-duplicates. onConflict is passed to the engine unchanged (aliases and null
 //     variants of a key are resolved there).
@@ -113,8 +114,9 @@ export class D1Db implements Db {
     checkName('table', table);
     const list = (Array.isArray(rows) ? rows : [rows]) as ReadonlyArray<Record<string, unknown>>;
     const conflict = o.onConflict?.length ? [...o.onConflict] : null;
-    const returning = returningItems(o.returning);
     return this.run('POST', table, async (ctx) => {
+      // Parsed inside run(): a malformed list is DbError(400, 'PGRST100'), as PostgrestDb answers.
+      const returning = returningItems(o.returning);
       const r = await this.engine.insert(
         table,
         list,
@@ -130,8 +132,8 @@ export class D1Db implements Db {
     if (!o?.filters?.length) throw new Error('update needs at least one filter');
     if (unmatchableFilter(o.filters)) return [];
     const where = o.filters.map(filterCondition);
-    const returning = returningItems(o.returning);
     return this.run('PATCH', table, async (ctx) => {
+      const returning = returningItems(o.returning);
       const r = await this.engine.update(table, patch as Record<string, unknown>, where, writeOptions({ returning }), ctx);
       return returning ? ((r.rows ?? []) as T[]) : [];
     });

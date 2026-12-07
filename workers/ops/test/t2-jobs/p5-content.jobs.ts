@@ -33,7 +33,8 @@ const DAY = '2031-03-04';
 const SHADOW_DAY = '2031-03-05';
 const TEMPLATE = readFileSync(new URL('../../src/content/prompts/generate_en.v1.md', import.meta.url), 'utf8');
 
-const id = (p: string, n: number) => `${p.padEnd(8, '0').slice(0, 8)}-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// Phase 7 (local D1): letters outside hex become 'f', so every id is a valid uuid as the live column requires.
+const id = (p: string, n: number) => `${p.padEnd(8, '0').slice(0, 8).replace(/[^0-9a-f]/g, 'f')}-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const TITLE = 'T2 Content Day: Laser Cutting Tolerances';
 const TITLE_ID = id('c5a1', 1);
 const GROUP_A = id('c5aa', 1);
@@ -161,11 +162,15 @@ describe.skipIf(!ENABLED)('content day in workerd (T2, profile jobs)', () => {
     // what it read, today's group included
     const sOut = sitemapRun.output as Row;
     expect(sOut.urls).toBe(252 + Number(sOut.articles));
-    expect(Number(sOut.articles)).toBeGreaterThanOrEqual(2 + 12 + 1 + 1 + 14);
+    // Phase 7 (local D1): the back-filled translations do not block the day, and on local D1 none of them may have
+    // landed when the sitemap reads; the seeded rows (2 + 12 + 1) and today's group (14) are always counted.
+    expect(Number(sOut.articles)).toBeGreaterThanOrEqual(2 + 12 + 1 + 14);
     const published = (await rows(u, 'articles')).filter((a) => a.status === 'published').length;
-    const objects = await stub<Array<{ bucket: string; name: string; content_type: string; cache_control: string; upsert: boolean; sha256: string }>>('/__stub/storage/objects');
-    const object = objects.find((o) => o.bucket === 'sitemaps' && o.name === 'sitemap-complete.xml')!;
-    expect(object).toMatchObject({ content_type: 'application/xml', upsert: true });
+    // Phase 7 (local D1, F7-27): the upload goes through the in-process storage surface to R2 microns-storage
+    // (key sitemaps/sitemap-complete.xml), no longer to the stub's Storage module.
+    const served = await call(`${u.explorer}/r2/buckets/microns-storage/objects/${encodeURIComponent('sitemaps/sitemap-complete.xml')}`);
+    expect(served.status).toBe(200);
+    const object = { sha256: createHash('sha256').update(new Uint8Array(await served.arrayBuffer())).digest('hex') };
     expect(object.sha256).toBe((sitemapRun.output as Row).sha256);
     const copy = await r2Get(u, 'sitemaps/sitemap-complete.xml');
     expect(copy && createHash('sha256').update(copy).digest('hex')).toBe(object.sha256);

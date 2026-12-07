@@ -119,6 +119,8 @@ beforeAll(async () => {
   expect(SECRET).toMatch(/^[0-9a-f]{64}$/);
   stub = await loadStubClient();
   await seed({ flags: 'migration', replace: true });
+  // Phase 7 (local D1): the callers exist as accounts, since feature_flags.updated_by references auth_users.
+  await seed({ ignoreDuplicates: true, tables: { auth_users: [{ id: STAFF_UID, email: 't2-web-staff@example.test' }, { id: ADMIN_UID, email: 't2-web-admin@example.test' }] } });
 });
 
 describe('status', () => {

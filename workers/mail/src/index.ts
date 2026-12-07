@@ -18,7 +18,7 @@
 import type { MailIngestRpc } from '../../shared/src/agent-types';
 import { d1Driver } from '../../shared/src/data/driver';
 import { setDataLogPrefix, surfaceUnavailable } from '../../shared/src/data/errors';
-import { installDataInterceptor, type InProcessHandler } from '../../shared/src/data/inprocess';
+import { installDataInterceptor, withDataRequestLog, type InProcessHandler } from '../../shared/src/data/inprocess';
 import { createServiceOnlyHandler } from '../../shared/src/data/service-only';
 import { withT2StubBridge } from '../../shared/src/data/t2-bridge';
 import { missingNames } from '../../shared/src/http/env-check';
@@ -170,12 +170,15 @@ export async function handleEmail(message: ForwardableEmailMessage, env: MailEnv
 
 let mailData: { env: MailEnv; handler: InProcessHandler } | null = null;
 
-/** The mail Worker's in-process handler: service-only /rest/v1 on DB; 503 PGRST000 without the binding. */
+/**
+ * The mail Worker's in-process handler: service-only /rest/v1 on DB; 503 PGRST000 without the binding. One line
+ * `[microns-mail] data <surface> <table> <method> <status> <ms>` per request; a throw answers 503 (G7-8, §4.14).
+ */
 function mailHandler(env: MailEnv): InProcessHandler {
   const handler: InProcessHandler = env.DB
     ? createServiceOnlyHandler({ driver: d1Driver(env.DB) })
     : async (request) => surfaceUnavailable(new URL(request.url).pathname);
-  return withT2StubBridge(handler, env);
+  return withT2StubBridge(withDataRequestLog(handler, LOG_PREFIX), env);
 }
 
 /** Per message, first statement of email(); idempotent; keeps the latest env; no-op outside workerd. */
