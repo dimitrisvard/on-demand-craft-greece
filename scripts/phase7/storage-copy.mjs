@@ -70,9 +70,9 @@ export async function main(argv, deps = {}) {
   if (!values.in) throw new ToolError(EXIT.REFUSED, USAGE);
   if (values.remote === values.local) throw new ToolError(EXIT.REFUSED, 'usage: exactly one of --remote and --local');
   if (values.remote && values['persist-to'] !== undefined) throw new ToolError(EXIT.REFUSED, '--persist-to is for --local runs only');
-  const target = assertLocalState({ remote: values.remote === true, persistTo: values['persist-to'] === undefined ? null : resolve(values['persist-to']) }, { required: true });
   const dir = resolve(values.in);
   assertOutsideWorktree(dir, '--in');
+  const target = assertLocalState({ remote: values.remote === true, persistTo: values['persist-to'] === undefined ? null : resolve(values['persist-to']) }, { required: true });
   const origin = storageOrigin(env.P7_STORAGE_URL);
   const key = env.P7_STORAGE_KEY;
   if (!key) throw new ToolError(EXIT.REFUSED, 'P7_STORAGE_KEY is not set (read it with `read -rs P7_STORAGE_KEY`, then export it)');

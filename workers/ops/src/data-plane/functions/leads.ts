@@ -18,10 +18,9 @@
 //   GET    /collect?source=all|reddit|hackernews|hn[&tier=1-5]   -> queues the scans (collectors.ts enqueueScan) ->
 //                               {success: true, results: {reddit?: {queued, run_id, tiers[, unscanned_tiers, note]} |
 //                               {error}, hackernews?: {queued, run_id} | {error}}}. The reddit scan is one reddit-tier
-//                               message of tiers 1..min(tier, 3) (no tier = tiers 1-5 asked for, as live); tiers 4-5
-//                               are answered in unscanned_tiers (the queued scan carries tiers 1-3 only, so they are
-//                               reached by the single-subreddit scan of reddit-collector); another tier value ->
-//                               reddit {error} (the other source still runs)
+//                               message of tiers 1..tier (no tier = tiers 1-5, as live); unscanned_tiers and note
+//                               appear only for tiers above MAX_REDDIT_TIER (none while it is 5); another tier value
+//                               -> reddit {error} (the other source still runs)
 //   anything else              -> 404 {error: "Not found"}
 //
 // Rules
@@ -40,6 +39,7 @@ import { MAX_ROWS } from '../../../../shared/src/data/constants';
 import { DataError, type AuthContext, type Condition, type Logic, type OrderTerm, type ReadQuery, type SelectItem, type WriteOptions } from '../../../../shared/src/data/types';
 import { LOG_PREFIX } from '../../env';
 import type { Db } from '../../db/postgrest';
+import type { RedditTierParams } from '../../queues/messages';
 import { callDb, readJsonObject, roleGate } from './auth-gate';
 import { enqueueScan, LEAD_MONITOR_BODIES, MAX_REDDIT_TIER, MAX_SUBREDDIT_TIER } from './collectors';
 import type { FnContext, FnHandler } from './registry';
@@ -359,8 +359,8 @@ async function patchById(c: Call, table: string, id: string, patch: Record<strin
 
 /**
  * The reddit part of /collect: ?tier=N asks for tiers 1..N, no tier for every tier (1-5), as the live batch scan. The
- * queued scan covers tiers 1..min(N, MAX_REDDIT_TIER); higher tiers asked for are answered in unscanned_tiers with a
- * note (they are reached by the single-subreddit scan only). Any other tier value is refused for this source.
+ * queued scan covers tiers 1..min(N, MAX_REDDIT_TIER) (MAX_REDDIT_TIER is 5, so every tier); a tier above it would be
+ * answered in unscanned_tiers with a note. Any other tier value is refused for this source.
  */
 async function collectReddit(c: Call, db: Db, tierParam: string | null): Promise<Record<string, unknown>> {
   let requested = MAX_SUBREDDIT_TIER;
@@ -369,7 +369,7 @@ async function collectReddit(c: Call, db: Db, tierParam: string | null): Promise
     if (!/^[1-9]$/.test(t) || Number(t) > MAX_SUBREDDIT_TIER) return { error: `tier must be an integer from 1 to ${MAX_SUBREDDIT_TIER}` };
     requested = Number(t);
   }
-  const queuedTier = Math.min(requested, MAX_REDDIT_TIER) as 1 | 2 | 3;
+  const queuedTier = Math.min(requested, MAX_REDDIT_TIER) as RedditTierParams['tier'];
   const unscanned: number[] = [];
   for (let t = MAX_REDDIT_TIER + 1; t <= requested; t++) unscanned.push(t);
   let queued: Record<string, unknown>;

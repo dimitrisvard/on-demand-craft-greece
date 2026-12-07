@@ -21,3 +21,9 @@ CAD_SHARED_SECRET=dummy-not-a-secret
 AGENT_APPROVAL_SECRET=dummy-not-a-secret
 CAD_ACCESS_CLIENT_ID=dummy-not-a-secret
 CAD_ACCESS_CLIENT_SECRET=dummy-not-a-secret
+# Phase 7 (data plane): optional, checked where it is used and not in secrets.required, so a plain `wrangler dev`
+# does not load it (the auth surface then answers 503); the T2 profile 'data' sets its own value in its generated
+# config. SUPABASE_SERVICE_ROLE_KEY is the in-process service key from Phase 7: a value shorter than 32 characters,
+# such as the dummy above, never grants the service principal (locally the in-process server calls then run as the
+# anonymous principal); put a random local value of 32 or more characters in .dev.vars to exercise them.
+AUTH_JWT_SECRET=dummy-not-a-secret

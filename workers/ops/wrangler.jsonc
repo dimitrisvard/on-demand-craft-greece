@@ -22,6 +22,19 @@
 // XOMETRY_COOKIE) are optional and checked where they are used. CAD_BACKEND_DEFAULT stays "vps" until the CAD
 // switch-over step.
 //
+// Phase 7 (data plane on D1 and R2) needs before the first deploy with this file: the D1 database microns-db
+// (`npx wrangler d1 create microns-db --jurisdiction eu`; its id pasted over <D1_ID_MICRONS_DB> here, in
+// workers/site/wrangler.jsonc (top level and env.production) and in workers/mail/wrangler.jsonc), the migrations of
+// ./migrations applied (`npx wrangler d1 migrations apply microns-db --remote`, from this folder) and the R2 bucket
+// microns-storage (`npx wrangler r2 bucket create microns-storage -J eu`). SUPABASE_URL is the in-process origin: every
+// request to it is answered inside the Worker and never leaves it. The secret SUPABASE_ANON_KEY holds the public anon
+// constant and SUPABASE_SERVICE_ROLE_KEY the in-process service key (at least 32 characters, or it never grants the
+// service principal). Phase 7 secrets are optional and checked where they are used, so they are not in
+// secrets.required: AUTH_JWT_SECRET (without it the auth surface answers 503), TELEGRAM_WEBHOOK_SECRET,
+// FACEBOOK_PAGE_ID, FACEBOOK_ACCESS_TOKEN, LINKEDIN_ORG_ID, LINKEDIN_ACCESS_TOKEN, XOMETRY_REVIEW_API_URL,
+// XOMETRY_REVIEW_API_TOKEN, XOMETRY_PARTNER_AUTH_TOKEN, XOMETRY_PARTNER_COOKIE, XOMETRY_COUNTEROFFER_MUTATION and
+// XOMETRY_COUNTEROFFER_OPERATION_NAME. No T2-only var (T2_DATA_ADMIN, T2_DATA_STUB_URL) ever appears here.
+//
 // Secrets: NAMES ONLY. Set values with `npx wrangler secret put <NAME>` in this folder; for local runs put them in
 // workers/ops/.dev.vars (gitignored; template .dev.vars.example). The repository is public: never write a value here.
 {
@@ -48,7 +61,8 @@
     "qrcode": "./../../node_modules/qrcode/lib/server.js"
   },
   "vars": {
-    "SUPABASE_URL": "https://cfjrtmtaitwzggzpkhxi.supabase.co",
+    // Phase 7: the in-process origin of the data plane (reserved .internal name, never resolvable).
+    "SUPABASE_URL": "https://data.microns.internal",
     "SITE_ORIGIN": "https://www.micronshub.eu",
     // Phase 4 (agent layer). No provider override var (AGENT_STUBS, AGENT_LLM_BASE_URL, *_API_BASE,
     // GOOGLE_TOKEN_URL) ever appears here: only generated T2 configs set them.
@@ -81,8 +95,22 @@
     "CAD_SLOTS": "3",
     "CAD_INPUT_HOSTS": "<CAD_INPUT_HOSTS>",
     "CAD_PROCESSING_TIMEOUT_S": "120",
-    "CAD_KEEP_WARM": "off"
+    "CAD_KEEP_WARM": "off",
+    // Phase 7 (data plane). Sender of the auth mails (recovery and link confirmation).
+    "AUTH_MAIL_FROM": "Microns Hub <info@micronshub.eu>",
+    // Exact hosts besides www and the active tenant hosts (checked in D1) that a redirect_to may name, comma list;
+    // the owner appends the preview host.
+    "AUTH_REDIRECT_HOSTS": "www.micronshub.eu",
+    // Origins that get CORS answers on the data plane, comma list ('*' matches one DNS label): the build-time
+    // prerender, Vite dev and Vite preview. Browser calls in production are same-origin and need none.
+    "DATA_CORS_ORIGINS": "http://localhost:19001,http://localhost:8080,http://localhost:4173"
   },
+  // ----- Phase 7: data plane -----
+  // One D1 database (jurisdiction eu, chosen at creation) for the site, ops and mail; its schema migrations live in
+  // ./migrations (0001 and 0002 are never edited once applied to production; later changes are additive files).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>", "migrations_dir": "migrations" }
+  ],
   // ----- Phase 4: agent layer -----
   // Agent flags are read from the KV mirror of public.feature_flags (same namespace as microns-site).
   "kv_namespaces": [
@@ -92,7 +120,9 @@
   ],
   // Raw mail, attachments, RFQ files, CAD outputs, quote and traveller PDFs (bucket created in Phase 2).
   "r2_buckets": [
-    { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" }
+    { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" },
+    // Phase 7: the files of the storage surface (/storage/v1), key <bucket>/<path>; never the private archive above.
+    { "binding": "STORAGE_FILES", "bucket_name": "microns-storage", "jurisdiction": "eu" }
   ],
   "workflows": [
     { "name": "rfq-intake", "binding": "RFQ_INTAKE", "class_name": "RfqIntakeWorkflow" },
@@ -141,7 +171,11 @@
   ],
   // Remote MCP: 60 calls per 60 s per user.
   "ratelimits": [
-    { "name": "MCP_RATE_LIMIT", "namespace_id": "2004", "simple": { "limit": 60, "period": 60 } }
+    { "name": "MCP_RATE_LIMIT", "namespace_id": "2004", "simple": { "limit": 60, "period": 60 } },
+    // Phase 7: auth attempts per e-mail address (and per address and IP), per IP, and the anonymous quote RPC per IP.
+    { "name": "AUTH_RATE_LIMIT_EMAIL", "namespace_id": "2005", "simple": { "limit": 5, "period": 60 } },
+    { "name": "AUTH_RATE_LIMIT_IP", "namespace_id": "2006", "simple": { "limit": 30, "period": 60 } },
+    { "name": "DATA_RATE_LIMIT_PUBLIC", "namespace_id": "2007", "simple": { "limit": 10, "period": 60 } }
   ],
   "routes": [
     { "pattern": "mcp.micronshub.eu", "custom_domain": true }

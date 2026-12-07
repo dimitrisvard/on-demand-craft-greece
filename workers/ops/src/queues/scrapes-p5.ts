@@ -56,7 +56,7 @@ export function p5ScrapeParamsValid(kind: P5ScrapeKind, params: unknown): boolea
   const p = params as Record<string, unknown>;
   switch (kind) {
     case 'reddit-tier':
-      return (p.tier === 1 || p.tier === 2 || p.tier === 3) && p.max === 40 && typeof p.slot === 'string' && SLOT.test(p.slot);
+      return (p.tier === 1 || p.tier === 2 || p.tier === 3 || p.tier === 4 || p.tier === 5) && p.max === 40 && typeof p.slot === 'string' && SLOT.test(p.slot);
     case 'hn-scan':
     case 'xometry-scan':
       return typeof p.slot === 'string' && SLOT.test(p.slot);

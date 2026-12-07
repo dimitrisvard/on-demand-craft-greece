@@ -47,9 +47,9 @@ export async function main(argv, deps = {}) {
   }
   if (!values.in || !values.database) throw new ToolError(EXIT.REFUSED, USAGE);
   const database = checkDatabaseName(values.database);
-  const target = assertLocalState(targetFrom(values), { required: true });
   const dir = resolve(values.in);
   assertOutsideWorktree(dir, '--in');
+  const target = assertLocalState(targetFrom(values), { required: true });
   const model = deps.model ?? await loadDataModel();
   const expected = readExpected(dir, model.schema);
   const keptChecks = readKeptChecks(dir, expected).filter((c) => c.before_import);

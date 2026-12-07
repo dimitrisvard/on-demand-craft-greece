@@ -4,11 +4,17 @@
 // nothing; the Phase 4 additions are asserted in their own describe block below.
 // Phase 5 (consolidated compute): the same rule; the Phase 2 and Phase 4 expectations stay as written (the exact
 // top-level key list gains the Phase 5 key), and the Phase 5 additions have their own describe block at the end.
+// Phase 7 (data plane, PHASE7_SPEC.md §4.17): the same rule. The earlier expectations stay as written except the
+// declared configuration pins (§3.3 row 11 and DV7-19): the SUPABASE_URL value, the exact top-level key list (gains
+// d1_databases) and the exact .dev.vars.example name lists (gain AUTH_JWT_SECRET). The Phase 7 additions, the
+// Phase 7 bundle-check rules and the agreement of the three Workers' configs have their own describe blocks at the end.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_DATA_CORS_ORIGINS, INTERNAL_DATA_ORIGIN, LEGACY_DATA_ORIGINS, T2_ONLY_VARS as P7_T2_ONLY_NAMES } from '../../shared/src/data/constants';
+import type { DataPlaneEnv } from '../src/data-plane/env';
 import type { OpsEnv } from '../src/env';
 import { P5_T2_ONLY_VARS } from '../src/ports/p5';
 import { MAX_RETRIES, RETRY_DELAY_SECONDS } from '../src/queues/scrapes';
@@ -126,6 +132,11 @@ const PHASE5_DURABLE_OBJECTS = [
   { name: 'CAD_CONTAINER', class_name: 'CadContainer' },
 ];
 const PHASE5_MIGRATION = { tag: 'v2', new_sqlite_classes: ['SenderLimiter', 'CadContainer'] };
+// ----- Phase 7 (data plane) expectations (§4.1, §4.17) -----
+const PHASE7_KEYS = ['d1_databases'];
+/** Names the Phase 7 .dev.vars.example adds after the Phase 4 names. */
+const PHASE7_DEV_VARS = ['AUTH_JWT_SECRET'] as const;
+
 const PHASE5_CONTAINERS = [{
   name: 'microns-cad',
   class_name: 'CadContainer',
@@ -177,7 +188,7 @@ describe('wrangler.jsonc', () => {
 
   it('vars: SUPABASE_URL and SITE_ORIGIN only', () => {
     // Phase 4: the Phase 2 vars with their values are a subset; the Phase 4 vars are asserted below.
-    expect(config.vars).toMatchObject({ SUPABASE_URL: 'https://cfjrtmtaitwzggzpkhxi.supabase.co', SITE_ORIGIN: 'https://www.micronshub.eu' });
+    expect(config.vars).toMatchObject({ SUPABASE_URL: 'https://data.microns.internal', SITE_ORIGIN: 'https://www.micronshub.eu' });
   });
 
   it('queue scrapes: producer SCRAPES and the consumer settings the code relies on', () => {
@@ -197,8 +208,8 @@ describe('wrangler.jsonc', () => {
 
   it('carries no other binding and no VITE_* name', () => {
     const allowed = ['$schema', 'name', 'main', 'compatibility_date', 'compatibility_flags', 'workers_dev', 'preview_urls', 'observability', 'limits', 'alias', 'vars', 'queues', 'secrets'];
-    // Phase 4: exactly the Phase 2 keys plus the Phase 4 keys; Phase 5: plus the Phase 5 keys.
-    expect(Object.keys(config).sort()).toEqual([...allowed, ...PHASE4_KEYS, ...PHASE5_KEYS].sort());
+    // Phase 4: exactly the Phase 2 keys plus the Phase 4 keys; Phase 5: plus the Phase 5 keys; Phase 7: plus d1_databases.
+    expect(Object.keys(config).sort()).toEqual([...allowed, ...PHASE4_KEYS, ...PHASE5_KEYS, ...PHASE7_KEYS].sort());
     expect(read('wrangler.jsonc')).not.toMatch(/VITE_/);
   });
 });
@@ -320,7 +331,7 @@ describe('Phase 4 additions (agent layer)', () => {
       .split('\n')
       .filter((line) => line.trim() !== '' && !line.startsWith('#'))
       .map((line) => line.split('=')[0]);
-    expect(names.slice(SECRET_NAMES.length)).toEqual([...PHASE4_SECRET_NAMES]);
+    expect(names.slice(SECRET_NAMES.length)).toEqual([...PHASE4_SECRET_NAMES, ...PHASE7_DEV_VARS]);
   });
 
   it('.gitignore keeps eval recordings and reports out of git', () => {
@@ -390,7 +401,7 @@ describe('Phase 5 additions (consolidated compute)', () => {
       .split('\n')
       .filter((line) => line.trim() !== '' && !line.startsWith('#'))
       .map((line) => line.split('=')[0]);
-    expect(names).toEqual([...SECRET_NAMES, ...PHASE4_SECRET_NAMES]);
+    expect(names).toEqual([...SECRET_NAMES, ...PHASE4_SECRET_NAMES, ...PHASE7_DEV_VARS]);
   });
 
   it('the lockfile resolves @cloudflare/containers 0.3.7 once, directly under workers/ops/node_modules', () => {
@@ -416,5 +427,242 @@ describe('Phase 5 additions (consolidated compute)', () => {
     expect(t.fileParallelism).toBe(false);
     expect(t.testTimeout).toBe(120_000);
     expect(t.hookTimeout).toBe(180_000);
+  });
+});
+
+// ----- Phase 7 (data plane, PHASE7_SPEC.md §4.1, §4.17) -----
+const PHASE7_VARS = {
+  AUTH_MAIL_FROM: 'Microns Hub <info@micronshub.eu>',
+  AUTH_REDIRECT_HOSTS: 'www.micronshub.eu',
+  DATA_CORS_ORIGINS: DEFAULT_DATA_CORS_ORIGINS,
+} as const;
+const PHASE7_SECRET_NAMES = [
+  'AUTH_JWT_SECRET', 'TELEGRAM_WEBHOOK_SECRET', 'FACEBOOK_PAGE_ID', 'FACEBOOK_ACCESS_TOKEN', 'LINKEDIN_ORG_ID',
+  'LINKEDIN_ACCESS_TOKEN', 'XOMETRY_REVIEW_API_URL', 'XOMETRY_REVIEW_API_TOKEN', 'XOMETRY_PARTNER_AUTH_TOKEN',
+  'XOMETRY_PARTNER_COOKIE', 'XOMETRY_COUNTEROFFER_MUTATION', 'XOMETRY_COUNTEROFFER_OPERATION_NAME',
+] as const;
+const PHASE7_RATELIMITS = [
+  { name: 'AUTH_RATE_LIMIT_EMAIL', namespace_id: '2005', simple: { limit: 5, period: 60 } },
+  { name: 'AUTH_RATE_LIMIT_IP', namespace_id: '2006', simple: { limit: 30, period: 60 } },
+  { name: 'DATA_RATE_LIMIT_PUBLIC', namespace_id: '2007', simple: { limit: 10, period: 60 } },
+];
+const STORAGE_FILES_BUCKET = { binding: 'STORAGE_FILES', bucket_name: 'microns-storage', jurisdiction: 'eu' };
+/** The placeholder until the owner pastes the id that `wrangler d1 create` prints (a UUID; not a secret). */
+const D1_ID = /^(<D1_ID_MICRONS_DB>|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const PROJECT_HOST = /\.supabase\.co([^m]|$)/;
+
+// Compile-time (Phase 7): every data-plane var, optional secret and binding is an optional field of DataPlaneEnv,
+// and none of them is a field of OpsEnv (OpsEnv's field list stays as the earlier tests pin it).
+type Phase7StringName = keyof typeof PHASE7_VARS | (typeof PHASE7_SECRET_NAMES)[number];
+type Phase7BindingName = 'DB' | 'STORAGE_FILES' | 'AUTH_RATE_LIMIT_EMAIL' | 'AUTH_RATE_LIMIT_IP' | 'DATA_RATE_LIMIT_PUBLIC';
+const phase7Optional = {} satisfies Pick<DataPlaneEnv, Phase7StringName | Phase7BindingName>;
+const phase7Strings: Partial<Record<Phase7StringName, string>> = phase7Optional as Pick<DataPlaneEnv, Phase7StringName>;
+const opsEnvGainsNoField: [Extract<keyof OpsEnv, Phase7StringName | Phase7BindingName | 'T2_DATA_ADMIN' | 'T2_DATA_STUB_URL'>] extends [never] ? true : false = true;
+void phase7Strings;
+void opsEnvGainsNoField;
+
+const devVarNames = (text: string) => text
+  .split('\n')
+  .filter((line) => line.trim() !== '' && !line.startsWith('#'))
+  .map((line) => line.split('=')[0]);
+
+describe('Phase 7 additions (data plane)', () => {
+  const pkg = JSON.parse(read('package.json'));
+
+  it('d1_databases: DB on microns-db with the migrations of ./migrations (0001 schema, 0002 seed)', () => {
+    expect(config.d1_databases).toHaveLength(1);
+    const [db] = config.d1_databases;
+    expect(db).toMatchObject({ binding: 'DB', database_name: 'microns-db', migrations_dir: 'migrations' });
+    expect(Object.keys(db).sort()).toEqual(['binding', 'database_id', 'database_name', 'migrations_dir']);
+    expect(db.database_id).toMatch(D1_ID);
+    for (const file of ['0001_schema.sql', '0002_seed.sql']) expect(existsSync(path.join(OPS_DIR, db.migrations_dir, file)), file).toBe(true);
+  });
+
+  it('r2_buckets: STORAGE_FILES on microns-storage (EU) after PRIVATE_FILES, which stays first and separate', () => {
+    expect(config.r2_buckets[0]).toEqual({ binding: 'PRIVATE_FILES', bucket_name: 'microns-private', jurisdiction: 'eu' });
+    expect(config.r2_buckets).toContainEqual(STORAGE_FILES_BUCKET);
+    const buckets = config.r2_buckets.map((b: { bucket_name: string }) => b.bucket_name);
+    expect(new Set(buckets).size).toBe(buckets.length);
+  });
+
+  it('ratelimits: the two auth limits and the public quote limit (exact objects); every namespace id distinct', () => {
+    for (const limit of PHASE7_RATELIMITS) expect(config.ratelimits).toContainEqual(limit);
+    const ids = config.ratelimits.map((r: { namespace_id: string }) => r.namespace_id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('vars: SUPABASE_URL is the in-process origin, never a project host; the auth and CORS vars with their values', () => {
+    expect(config.vars.SUPABASE_URL).toBe(INTERNAL_DATA_ORIGIN);
+    expect(LEGACY_DATA_ORIGINS).not.toContain(config.vars.SUPABASE_URL);
+    expect(config.vars).toMatchObject(PHASE7_VARS);
+    for (const value of Object.values(config.vars as Record<string, string>)) expect(value).not.toMatch(PROJECT_HOST);
+  });
+
+  it('no T2-only name (T2_DATA_ADMIN, T2_DATA_STUB_URL) as a var or a secret, in the config or the template', () => {
+    expect(P7_T2_ONLY_NAMES).toEqual(['T2_DATA_ADMIN', 'T2_DATA_STUB_URL']);
+    for (const name of P7_T2_ONLY_NAMES) {
+      expect(Object.keys(config.vars)).not.toContain(name);
+      expect(config.secrets.required).not.toContain(name);
+      expect(read('wrangler.jsonc')).not.toMatch(new RegExp(`"${name}"`));
+      expect(devVarNames(read('.dev.vars.example'))).not.toContain(name);
+    }
+  });
+
+  it('secrets.required is unchanged: the Phase 7 secrets are optional and checked where they are used', () => {
+    expect(config.secrets.required).toEqual([...SECRET_NAMES]);
+    for (const name of PHASE7_SECRET_NAMES) expect(config.secrets.required, name).not.toContain(name);
+  });
+
+  it('.dev.vars.example: AUTH_JWT_SECRET with a dummy value after the Phase 4 names', () => {
+    const lines = read('.dev.vars.example').split('\n').filter((line) => line.trim() !== '' && !line.startsWith('#'));
+    expect(lines.at(-1)).toBe('AUTH_JWT_SECRET=dummy-not-a-secret');
+  });
+
+  it('dependencies: bcryptjs 3.0.3 (exact), resolved once in the lockfile; script test:integration:data', () => {
+    expect(pkg.dependencies.bcryptjs).toBe('3.0.3');
+    const lock = JSON.parse(read('package-lock.json'));
+    expect(lock.packages[''].dependencies.bcryptjs).toBe('3.0.3');
+    const entries = Object.keys(lock.packages).filter((key) => key.endsWith('node_modules/bcryptjs'));
+    expect(entries).toEqual(['node_modules/bcryptjs']);
+    expect(lock.packages['node_modules/bcryptjs'].version).toBe('3.0.3');
+    expect(pkg.scripts['test:integration:data']).toBe('T2_PROFILE=data vitest run -c vitest.t2.data.config.ts');
+  });
+});
+
+interface CheckBundleP7 {
+  SINGLE_COPY_PACKAGES: string[];
+  T2_ONLY_VARS: string[];
+  P7_T2_ONLY_VARS: string[];
+  P7_SUPABASE_URL: string;
+  phase4Problems(meta: unknown, config: unknown): string[];
+  phase7Problems(meta: unknown, config: unknown): string[];
+  forbiddenP7Vars(config: unknown): string[];
+}
+interface ConfigCheck {
+  P7_T2_ONLY_VARS: string[];
+  P7_SUPABASE_URL: string;
+  configProblems(config: unknown): string[];
+  parseJsonc(text: string): any;
+}
+const importScript = async <T>(relative: string): Promise<T> => (await import(/* @vite-ignore */ new URL(relative, import.meta.url).href)) as T;
+const opsCheck = await importScript<CheckBundleP7>('../scripts/check-bundle.mjs');
+const siteCheck = await importScript<ConfigCheck>('../../site/scripts/check-bundle.mjs');
+const mailCheck = await importScript<ConfigCheck>('../../mail/scripts/check-bundle.mjs');
+
+describe('Phase 7 bundle-check rules (ops, site and mail scripts)', () => {
+  const input = () => ({ bytes: 1, imports: [] });
+  const PRESENT = {
+    'node_modules/bcryptjs/index.js': input(),
+    '../../node_modules/@supabase/supabase-js/dist/module/index.js': input(),
+    'src/index.ts': input(),
+  };
+  const clean = { vars: { SUPABASE_URL: INTERNAL_DATA_ORIGIN, SITE_ORIGIN: 'x' }, secrets: { required: ['SUPABASE_SERVICE_ROLE_KEY'] } };
+
+  it('the Phase 7 T2-only names equal the shared list; the Phase 4 list stays as it was; bcryptjs is a single-copy package', () => {
+    for (const mod of [opsCheck, siteCheck, mailCheck]) {
+      expect(mod.P7_T2_ONLY_VARS).toEqual([...P7_T2_ONLY_NAMES]);
+      expect(mod.P7_SUPABASE_URL).toBe(INTERNAL_DATA_ORIGIN);
+    }
+    expect(opsCheck.T2_ONLY_VARS).toEqual(['AGENT_STUBS', 'AGENT_LLM_BASE_URL', 'RESEND_API_BASE', 'TELEGRAM_API_BASE', 'GMAIL_API_BASE', 'GOOGLE_TOKEN_URL']);
+    expect(opsCheck.SINGLE_COPY_PACKAGES).toEqual(expect.arrayContaining(['bcryptjs', '@supabase/supabase-js']));
+  });
+
+  it('ops: the real production config and a bundle with bcryptjs and supabase-js pass', () => {
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, config)).toEqual([]);
+  });
+
+  it('ops: bcryptjs missing or bundled twice fails', () => {
+    const { 'node_modules/bcryptjs/index.js': _bcrypt, ...withoutBcrypt } = PRESENT;
+    expect(opsCheck.phase7Problems({ inputs: withoutBcrypt }, config)).toEqual(['bcryptjs is not in the bundle']);
+    const twice = { ...PRESENT, '../../node_modules/bcryptjs/index.js': input() };
+    expect(opsCheck.phase4Problems({ inputs: twice }, {}).filter((p) => p.startsWith('bcryptjs'))).toEqual([
+      'bcryptjs is bundled 2 times (node_modules/bcryptjs, ../../node_modules/bcryptjs)',
+    ]);
+  });
+
+  it('ops: a T2-only name as a var or a required secret, and a SUPABASE_URL other than the in-process origin, fail', () => {
+    expect(opsCheck.forbiddenP7Vars({ vars: { T2_DATA_ADMIN: '1' }, secrets: { required: ['T2_DATA_STUB_URL', 'T2_DATA_ADMIN'] } })).toEqual(['T2_DATA_ADMIN', 'T2_DATA_STUB_URL']);
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, { ...clean, vars: { ...clean.vars, T2_DATA_STUB_URL: 'http://127.0.0.1:1' } })).toEqual([
+      'production wrangler.jsonc sets the Phase 7 T2-only name T2_DATA_STUB_URL',
+    ]);
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, { vars: { SUPABASE_URL: LEGACY_DATA_ORIGINS[0] } })).toEqual([
+      `production var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+    expect(opsCheck.phase7Problems({ inputs: PRESENT }, { vars: {} })).toEqual([
+      `production var SUPABASE_URL is missing (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+  });
+
+  it('site: the real config passes at the top level and in env.production; each environment is checked', () => {
+    const site = siteCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'site', 'wrangler.jsonc'), 'utf8'));
+    expect(siteCheck.configProblems(site)).toEqual([]);
+    const tampered = { ...clean, env: { production: { ...clean, vars: { ...clean.vars, T2_DATA_ADMIN: '1', SUPABASE_URL: LEGACY_DATA_ORIGINS[0] } } } };
+    expect(siteCheck.configProblems(tampered)).toEqual([
+      'env.production sets the T2-only name T2_DATA_ADMIN',
+      `env.production: var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+    expect(siteCheck.configProblems({ vars: {}, secrets: { required: ['T2_DATA_STUB_URL'] } })).toEqual([
+      'top level sets the T2-only name T2_DATA_STUB_URL',
+      `top level: var SUPABASE_URL is missing (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+  });
+
+  it('mail: the real config passes; a T2-only name or a project SUPABASE_URL fails', () => {
+    const mail = mailCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'mail', 'wrangler.jsonc'), 'utf8'));
+    expect(mailCheck.configProblems(mail)).toEqual([]);
+    expect(mailCheck.configProblems({ vars: { SUPABASE_URL: LEGACY_DATA_ORIGINS[0], T2_DATA_STUB_URL: 'x' } })).toEqual([
+      'wrangler.jsonc sets the T2-only name T2_DATA_STUB_URL',
+      `wrangler.jsonc var SUPABASE_URL is not the in-process origin (expected ${INTERNAL_DATA_ORIGIN})`,
+    ]);
+  });
+});
+
+describe('Phase 7: the three Workers agree (one D1 database, one storage bucket, the in-process origin)', () => {
+  const site = siteCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'site', 'wrangler.jsonc'), 'utf8'));
+  const mail = mailCheck.parseJsonc(readFileSync(path.join(OPS_DIR, '..', 'mail', 'wrangler.jsonc'), 'utf8'));
+  const readSibling = (worker: string, name: string) => readFileSync(path.join(OPS_DIR, '..', worker, name), 'utf8');
+  const scopes = [['ops', config], ['site', site], ['site env.production', site.env.production], ['mail', mail]] as const;
+
+  it('every Worker binds DB to the same database (name and id); only ops names the migrations folder', () => {
+    for (const [scope, c] of scopes) {
+      expect(c.d1_databases, scope).toHaveLength(1);
+      expect(c.d1_databases[0], scope).toMatchObject({ binding: 'DB', database_name: 'microns-db', database_id: config.d1_databases[0].database_id });
+      if (scope !== 'ops') expect(c.d1_databases[0].migrations_dir, scope).toBeUndefined();
+    }
+  });
+
+  it('STORAGE_FILES on ops and site (both site environments) is the same EU bucket; mail has no storage binding', () => {
+    for (const [scope, c] of scopes.filter(([s]) => s !== 'mail')) expect(c.r2_buckets, scope).toContainEqual(STORAGE_FILES_BUCKET);
+    expect(mail.r2_buckets.map((b: { binding: string }) => b.binding)).toEqual(['PRIVATE_FILES']);
+  });
+
+  it('SUPABASE_URL is the in-process origin everywhere; no config names a project host; no T2-only name anywhere', () => {
+    for (const [scope, c] of scopes) {
+      expect(c.vars.SUPABASE_URL, scope).toBe(INTERNAL_DATA_ORIGIN);
+      for (const name of P7_T2_ONLY_NAMES) {
+        expect(Object.keys(c.vars), scope).not.toContain(name);
+        expect(c.secrets.required, scope).not.toContain(name);
+      }
+    }
+    for (const worker of ['ops', 'site', 'mail']) expect(readSibling(worker, 'wrangler.jsonc'), worker).not.toMatch(PROJECT_HOST);
+  });
+
+  it('secrets.required of the site and mail are unchanged (the in-process key keeps its name)', () => {
+    expect(mail.secrets).toEqual({ required: ['SUPABASE_SERVICE_ROLE_KEY'] });
+    expect(site.secrets.required).not.toContain('AUTH_JWT_SECRET');
+    expect(site.env.production.secrets).toEqual(site.secrets);
+  });
+
+  it('templates: the site lists AUTH_JWT_SECRET (optional local verification); mail needs none (service-only); dummy values only', () => {
+    const siteNames = devVarNames(readSibling('site', '.dev.vars.example'));
+    expect(siteNames.at(-1)).toBe('AUTH_JWT_SECRET');
+    expect(devVarNames(readSibling('mail', '.dev.vars.example'))).toEqual(['SUPABASE_SERVICE_ROLE_KEY']);
+    for (const worker of ['site', 'mail']) {
+      for (const line of readSibling(worker, '.dev.vars.example').split('\n').filter((l) => /^[A-Z][A-Z0-9_]*=/.test(l))) {
+        const name = line.split('=')[0];
+        if (name !== 'ACCESS_MACHINE_CLIENT_IDS') expect(line, worker).toBe(`${name}=dummy-not-a-secret`);
+      }
+      for (const name of P7_T2_ONLY_NAMES) expect(devVarNames(readSibling(worker, '.dev.vars.example')), worker).not.toContain(name);
+    }
   });
 });

@@ -89,10 +89,10 @@ function record(x: unknown): Record<string, unknown> | null {
   return typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
 }
 
-/** RedditTierParams: tier 1-3, max 40, slot YYYY-MM-DDTHH:MMZ. */
+/** RedditTierParams: tier 1-5 (an integer), max 40, slot YYYY-MM-DDTHH:MMZ. */
 export function isRedditTierParams(x: unknown): x is RedditTierParams {
   const p = record(x);
-  return p !== null && (p.tier === 1 || p.tier === 2 || p.tier === 3) && p.max === 40 && typeof p.slot === 'string' && SLOT.test(p.slot);
+  return p !== null && (p.tier === 1 || p.tier === 2 || p.tier === 3 || p.tier === 4 || p.tier === 5) && p.max === 40 && typeof p.slot === 'string' && SLOT.test(p.slot);
 }
 
 /** HnScanParams: slot YYYY-MM-DDTHH:MMZ. */

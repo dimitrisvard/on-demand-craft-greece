@@ -46,7 +46,8 @@ export function contentTypeOf(mimetype) {
   if (typeof mimetype !== 'string') return DEFAULT_CONTENT_TYPE;
   const value = mimetype.trim();
   const essence = value.split(';')[0].trim();
-  if (!/^[\w.+-]+\/[\w.+-]+$/.test(essence)) return DEFAULT_CONTENT_TYPE;
+  // Type and subtype start with a letter or digit (RFC 6838), so the value is never read as a wrangler option.
+  if (!/^[A-Za-z0-9][\w.+-]*\/[A-Za-z0-9][\w.+-]*$/.test(essence)) return DEFAULT_CONTENT_TYPE;
   return value.length <= 255 && /^[\x20-\x7e]+$/.test(value) ? value : essence;
 }
 

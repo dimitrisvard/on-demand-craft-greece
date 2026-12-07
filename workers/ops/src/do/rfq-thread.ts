@@ -21,7 +21,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { formatLogLine } from '../../../shared/src/http/log';
 import type { CadFinalStatus } from '../cad/types';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 
 export interface RfqThreadState {
@@ -78,7 +79,7 @@ export class RfqThread extends DurableObject<OpsEnv> {
   }
 
   private db(): Db {
-    return (this.dbInstance ??= new PostgrestDb({ url: this.env.SUPABASE_URL, serviceRoleKey: this.env.SUPABASE_SERVICE_ROLE_KEY }));
+    return (this.dbInstance ??= dbFromEnv(this.env));
   }
 
   /** Reads the state back from Supabase once, when the object is empty (no other call runs meanwhile). */

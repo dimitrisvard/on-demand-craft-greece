@@ -3,3 +3,7 @@
 # optional verified destination addresses; they are set as secrets only so that no address sits in this public
 # repository. To use them locally, list them in secrets.required of a local copy of the config and add them here.
 SUPABASE_SERVICE_ROLE_KEY=dummy-not-a-secret
+# Phase 7 (data plane): SUPABASE_SERVICE_ROLE_KEY is the in-process service key; a value shorter than 32 characters,
+# such as the dummy above, never grants the service principal, and the in-process handler of this Worker answers
+# only the service principal. Put a random local value of 32 or more characters in .dev.vars to write rows locally.
+# This Worker verifies no access token, so it needs no AUTH_JWT_SECRET.

@@ -14,7 +14,12 @@
 //     scope); any other importer, or none, fails the guard. The report names the resend importers when this applies
 //   - (Phase 4) a source file of microns-ops (workers/ops/src/): the site reaches the agent layer only over the OPS
 //     service binding
+//   - (Phase 7) bcryptjs: password hashing belongs to the auth surface of microns-ops; the site verifies access tokens
+//     only
 // and prints the size report (bundle size, gzip size, largest packages).
+// Phase 7 also checks wrangler.jsonc (top level and env.production; a problem exits 1 like a forbidden input): no
+// T2-only name (T2_DATA_ADMIN, T2_DATA_STUB_URL) as a var or a required secret, and the var SUPABASE_URL is the
+// in-process origin https://data.microns.internal, never a project host.
 //
 // Usage (from workers/site):
 //   npm run build:dry && npm run check-bundle      build with the metafile, then check it
@@ -36,12 +41,16 @@ const REPO_ROOT = path.resolve(SITE_DIR, '..', '..');
 const OUT_DIR = '.wrangler/dry';
 const DEFAULT_METAFILE = `${OUT_DIR}/meta.json`;
 
-const FORBIDDEN_PACKAGES = /(^|\/)node_modules\/(@aws-sdk|@smithy|pdf-lib|@pdf-lib|qrcode|pngjs|makerjs|dxf-parser|clipper-lib)\//;
+const FORBIDDEN_PACKAGES = /(^|\/)node_modules\/(@aws-sdk|@smithy|pdf-lib|@pdf-lib|qrcode|pngjs|makerjs|dxf-parser|clipper-lib|bcryptjs)\//;
 const FORBIDDEN_LIB = /(^|\/)lib\/(nesting|inventory)\//;
 const FORBIDDEN_API = /^api\/(s3|notifications|gsc|tenders|tender-scan|funded-startups|scrape-[^/]*|scan-directory)\.(js|mjs|cjs|ts)$/;
 // Phase 4: packages of the agent layer (microns-ops) and the ops sources themselves.
 const FORBIDDEN_AGENT_PACKAGES = /(^|\/)node_modules\/(@anthropic-ai\/[^/]+|agents|@modelcontextprotocol\/[^/]+|postal-mime|@pdf-lib\/fontkit|@cloudflare\/puppeteer)\//;
 const FORBIDDEN_OPS_SOURCE = /^workers\/ops\/src\//;
+// Phase 7: names only generated T2 configs may set (workers/shared/src/data/constants.ts T2_ONLY_VARS) and the
+// in-process origin (INTERNAL_DATA_ORIGIN).
+export const P7_T2_ONLY_VARS = ['T2_DATA_ADMIN', 'T2_DATA_STUB_URL'];
+export const P7_SUPABASE_URL = 'https://data.microns.internal';
 
 function parseArgs(argv) {
   const args = { build: false, metafile: DEFAULT_METAFILE };
@@ -115,6 +124,45 @@ export function forbiddenReasonInBundle(repoPath, importersOfPostalMime) {
   return forbiddenReason(repoPath);
 }
 
+/** JSONC -> object: drops comments outside strings, then trailing commas. */
+export function parseJsonc(text) {
+  let out = '';
+  for (let i = 0; i < text.length;) {
+    const ch = text[i];
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === '\\' ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else if (ch === '/' && text[i + 1] === '/') {
+      while (i < text.length && text[i] !== '\n') i++;
+    } else if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+    } else {
+      out += ch;
+      i++;
+    }
+  }
+  return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
+}
+
+/**
+ * Phase 7 problems of the raw wrangler config object (top level and every environment); an empty array passes: no
+ * T2-only name as a var or a required secret, and SUPABASE_URL is the in-process origin.
+ */
+export function configProblems(config) {
+  const problems = [];
+  const scopes = [['top level', config], ...Object.entries(config?.env ?? {}).map(([name, env]) => [`env.${name}`, env])];
+  for (const [scope, c] of scopes) {
+    const names = new Set([...Object.keys(c?.vars ?? {}), ...(c?.secrets?.required ?? [])]);
+    for (const name of P7_T2_ONLY_VARS) if (names.has(name)) problems.push(`${scope} sets the T2-only name ${name}`);
+    const url = c?.vars?.SUPABASE_URL;
+    if (url !== P7_SUPABASE_URL) problems.push(`${scope}: var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  }
+  return problems;
+}
+
 function packageOf(repoPath) {
   const match = /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(repoPath);
   if (match) return match[1];
@@ -167,6 +215,10 @@ function main() {
     for (const entry of forbidden) lines.push(`  ${entry}`);
   }
 
+  const config = configProblems(parseJsonc(readFileSync(path.join(SITE_DIR, 'wrangler.jsonc'), 'utf8')));
+  lines.push(`wrangler.jsonc (Phase 7 rules): ${config.length ? `${config.length} problem(s)` : 'ok'}`);
+  for (const problem of config) lines.push(`  ${problem}`);
+
   const report = lines.join('\n');
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -174,6 +226,10 @@ function main() {
   }
   if (forbidden.length) {
     console.error(`check-bundle: FAIL, ${forbidden.length} forbidden input(s) in the microns-site bundle`);
+    process.exit(1);
+  }
+  if (config.length) {
+    console.error(`check-bundle: FAIL, ${config.length} problem(s) in wrangler.jsonc`);
     process.exit(1);
   }
   console.log('check-bundle: OK, no forbidden input');

@@ -40,7 +40,8 @@ if (args[0] === 'd1' && args[1] === 'execute') {
   const sql = cmdAt >= 0 ? args[cmdAt + 1] : '';
   if (/_p7_state/.test(sql)) {
     json([process.env.FAKE_MARKER === '1' ? [{ value: '2026-12-06T10:00:00+00:00' }] : []]);
-  } else if (/FROM "feature_flags"/.test(sql)) {
+  } else if (/^SELECT "key", "tenant_id", "enabled", "rev" FROM "feature_flags"/.test(sql)) {
+    // the flag-state read of flags.mjs (a kept-row count with a feature_flags subquery falls through to the counts)
     const keys = ['agent.content_daily', 'agent.growth.hn', 'agent.growth.reddit', 'agent.growth.tenders', 'agent.growth.xometry', 'agent.ops_digest'];
     json([keys.map((key) => ({ key, tenant_id: '00000000-0000-0000-0000-000000000001', enabled: 0, rev: 1 }))]);
   } else if (/sqlite_master/.test(sql)) {

@@ -56,6 +56,8 @@ test('content types: valid types kept with their parameters, else the essence, e
   assert.equal(contentTypeOf(' image/svg+xml '), 'image/svg+xml');
   assert.equal(contentTypeOf('text/plain; name="Ω.txt"'), 'text/plain', 'a value that is not a plain ASCII header keeps its essence');
   assert.equal(contentTypeOf('weird; type'), 'application/octet-stream');
+  assert.equal(contentTypeOf('-x/pdf'), 'application/octet-stream', 'never a value wrangler could read as an option');
+  assert.equal(contentTypeOf('application/-x'), 'application/octet-stream');
   assert.equal(contentTypeOf(''), 'application/octet-stream');
   assert.equal(contentTypeOf(null), 'application/octet-stream');
 });
@@ -186,7 +188,8 @@ test('storage-copy.mjs: per-bucket counts and verdicts, invalid names reported a
     'rfq-files objects with a name that is not a valid storage key 1 (not copied)',
     'documents objects whose names give the same storage key 2 (not copied)',
   ]);
-  for (const v of ['drawing', 'double', 'logo.png', 'sitemap-complete', 'odd type', 'readme', 'same', 'key.pdf']) assert.ok(!io.text().includes(v), v);
+  // No object name or part of one (the message about shared keys says "same storage key", never a name).
+  for (const v of ['drawing', 'double', 'logo.png', 'sitemap-complete', 'odd type', 'readme', 'same/', 'same//', 'key.pdf']) assert.ok(!io.text().includes(v), v);
   assert.equal(run.store.size, 6);
   assert.ok(run.store.has(`${R2_BUCKET}/rfq-files/quotes/double.pdf`), 'an empty segment is dropped as the surface drops it');
   assert.ok(run.calls.every((c) => c.args.includes('--remote') && c.args.includes('--jurisdiction')));

@@ -26,7 +26,8 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, rfqIntakeInstanceId } from '../agents/ids';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import { getInboundEmail, type InboundMailbox } from '../db/repos/inbound-emails';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { AgentEventV1 } from '../queues/messages';
@@ -67,7 +68,7 @@ export interface MailIngestDeps {
 }
 
 function dbOf(env: OpsEnv, deps: MailIngestDeps): Db {
-  return deps.db ?? new PostgrestDb({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY });
+  return deps.db ?? dbFromEnv(env);
 }
 
 function log(event: string, sha: string, outcome: string): void {

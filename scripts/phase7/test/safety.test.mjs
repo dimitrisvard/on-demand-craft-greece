@@ -122,10 +122,12 @@ test('the output of a child wrangler never reaches the tool output, and the chil
     P7_WRANGLER_JS: FAKE_WRANGLER, FAKE_LOG: log,
     P7_SOURCE_DSN: dsnShaped(), P7_SOURCE_CA: '/nonexistent/ca.pem', P7_STORAGE_KEY: keyShaped(), PGPASSWORD: 'pw',
   };
+  // A local import keeps its state under --persist-to (required); the fake wrangler writes nothing there.
+  const localImport = ['--in', dir, '--database', 'microns-db', '--local', '--persist-to', join(logDir, 'state')];
   const runs = [
-    ['import (a file fails)', 'import', ['--in', dir, '--database', 'microns-db', '--local'], { FAKE_FAIL: 'file' }, EXIT.FAILED],
-    ['import (every call fails)', 'import', ['--in', dir, '--database', 'microns-db', '--local'], { FAKE_FAIL: 'all' }, EXIT.FAILED],
-    ['import (marker present)', 'import', ['--in', dir, '--database', 'microns-db', '--local'], { FAKE_MARKER: '1' }, EXIT.FAILED],
+    ['import (a file fails)', 'import', localImport, { FAKE_FAIL: 'file' }, EXIT.FAILED],
+    ['import (every call fails)', 'import', localImport, { FAKE_FAIL: 'all' }, EXIT.FAILED],
+    ['import (marker present)', 'import', localImport, { FAKE_MARKER: '1' }, EXIT.FAILED],
     ['verify', 'verify', ['--in', dir, '--database', 'microns-db', '--local'], {}, EXIT.FAILED],
     ['flags off (already off)', 'flags', ['off', '--database', 'microns-db', '--local'], {}, EXIT.OK],
     ['flags on (fails)', 'flags', ['on', '--database', 'microns-db', '--local'], { FAKE_FAIL: 'file' }, EXIT.FAILED],
@@ -140,7 +142,7 @@ test('the output of a child wrangler never reaches the tool output, and the chil
     assertClean(r.all, label);
   }
   // A failing file reports the SQLite error class only.
-  const failed = runChild('import', ['--in', dir, '--database', 'microns-db', '--local'], { ...env, FAKE_FAIL: 'file' });
+  const failed = runChild('import', localImport, { ...env, FAKE_FAIL: 'file' });
   assert.match(failed.err, /^import 0000 reset FAILED UNIQUE$/m);
   assert.ok(!failed.all.includes('auth_users.email'), 'the constraint detail is not passed on');
   const purged = runChild('purge-kv', ['--binding', 'SEO_CACHE', '--prefix', 'seo:v1:', '--local', '--site-config', siteConfig], env);

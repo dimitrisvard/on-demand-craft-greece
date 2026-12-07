@@ -21,10 +21,17 @@
 //       resolves to workers/ops/node_modules/@cloudflare/containers/ (the only declarer), and dist/lib/container.js
 //       appears exactly once (the package keeps its outbound-handler registries in module-level maps that
 //       ContainerProxy reads by class name, so a second copy breaks interception).
+//   - Phase 7 (data plane):
+//       bcryptjs (password hashes of the auth surface) is bundled from exactly one copy; it is one of the
+//       single-copy packages above and must be present;
+//       the production wrangler.jsonc holds none of the Phase 7 T2-only names (P7_T2_ONLY_VARS: T2_DATA_ADMIN,
+//       T2_DATA_STUB_URL; the same list as workers/shared/src/data/constants.ts) as a var or a required secret;
+//       the production var SUPABASE_URL is the in-process origin (https://data.microns.internal), never a
+//       project host.
 //   - The bundle and its gzip size are printed for the size report.
 //
 //   node scripts/check-bundle.mjs [path/to/meta.json]   exit 0 = pass, 1 = fail
-//   CHECK_BUNDLE_PHASE=2 node scripts/check-bundle.mjs  runs the Phase 2 rules only
+//   CHECK_BUNDLE_PHASE=2 node scripts/check-bundle.mjs  runs the Phase 2 rules only (no Phase 4, 5 or 7 rule)
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -44,8 +51,14 @@ export const P5_T2_ONLY_VARS = ['PULLPUSH_API_BASE', 'HN_API_BASE', 'XOMETRY_API
 /** Package root of the single @cloudflare/containers copy, relative to the repository root. */
 export const CONTAINERS_ROOT = 'workers/ops/node_modules/@cloudflare/containers/';
 const CONTAINERS_MARKER = '/node_modules/@cloudflare/containers/';
-/** Packages that must appear exactly once in the bundle (by package root). */
-export const SINGLE_COPY_PACKAGES = ['pdf-lib', '@supabase/supabase-js', 'zod'];
+/** Packages that must appear exactly once in the bundle (by package root); Phase 7 adds bcryptjs. */
+export const SINGLE_COPY_PACKAGES = ['pdf-lib', '@supabase/supabase-js', 'zod', 'bcryptjs'];
+/** Var names that only generated Phase 7 T2 configs may set (workers/shared/src/data/constants.ts T2_ONLY_VARS). */
+export const P7_T2_ONLY_VARS = ['T2_DATA_ADMIN', 'T2_DATA_STUB_URL'];
+/** Value of the production var SUPABASE_URL from Phase 7 on (INTERNAL_DATA_ORIGIN of constants.ts). */
+export const P7_SUPABASE_URL = 'https://data.microns.internal';
+/** Packages the Phase 7 bundle must contain (each also a single-copy package). */
+export const P7_REQUIRED_PACKAGES = ['bcryptjs', '@supabase/supabase-js'];
 /** Packages the Phase 4 bundle must contain. */
 export const REQUIRED_PACKAGES = ['@anthropic-ai/sdk', 'postal-mime', '@pdf-lib/fontkit', 'agents'];
 /** Workers script size limit (uncompressed). */
@@ -127,6 +140,28 @@ export function phase5Problems(meta, config) {
   return problems;
 }
 
+/** Phase 7 T2-only names set in a wrangler config object, as a var or a required secret. */
+export function forbiddenP7Vars(config) {
+  const names = [...Object.keys(config?.vars ?? {}), ...(config?.secrets?.required ?? [])];
+  return [...new Set(names.filter((name) => P7_T2_ONLY_VARS.includes(name)))];
+}
+
+/**
+ * Phase 7 problems of a metafile and the production wrangler config; an empty array passes. The single-copy rule
+ * for bcryptjs runs in phase4Problems (SINGLE_COPY_PACKAGES); this adds that it must be present at all.
+ */
+export function phase7Problems(meta, config) {
+  const problems = [];
+  const roots = packageRoots(meta);
+  for (const name of P7_REQUIRED_PACKAGES) {
+    if (!roots.has(name)) problems.push(`${name} is not in the bundle`);
+  }
+  for (const name of forbiddenP7Vars(config)) problems.push(`production wrangler.jsonc sets the Phase 7 T2-only name ${name}`);
+  const url = config?.vars?.SUPABASE_URL;
+  if (url !== P7_SUPABASE_URL) problems.push(`production var SUPABASE_URL is ${url === undefined ? 'missing' : 'not the in-process origin'} (expected ${P7_SUPABASE_URL})`);
+  return problems;
+}
+
 /** Phase 4 problems of a metafile and the production wrangler config; an empty array passes. */
 export function phase4Problems(meta, config) {
   const problems = [];
@@ -187,6 +222,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const config = parseJsonc(readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8'));
     problems.push(...phase4Problems(meta, config));
     problems.push(...phase5Problems(meta, config));
+    problems.push(...phase7Problems(meta, config));
   }
   let largest = 0;
   for (const [output] of Object.entries(meta.outputs ?? {})) {
@@ -212,5 +248,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const problem of problems) console.error(`check-bundle: FAIL ${problem}`);
     process.exit(1);
   }
-  console.log(`check-bundle: ok ('qrcode' resolves to lib/server.js${phase4 ? '; Phase 4 and Phase 5 rules pass' : ''})`);
+  console.log(`check-bundle: ok ('qrcode' resolves to lib/server.js${phase4 ? '; Phase 4, Phase 5 and Phase 7 rules pass' : ''})`);
 }

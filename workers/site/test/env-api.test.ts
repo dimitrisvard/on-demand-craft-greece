@@ -1,6 +1,9 @@
 // Phase 2 configuration of the site: every Phase 2 Env field is optional and checked per dispatch target
 // (NAMES_BY_TARGET in src/api/router.ts), so a missing name fails only the requests that need it; and the
 // Env interface, the router's names and wrangler.jsonc agree with each other.
+// Phase 7 (data plane, PHASE7_SPEC.md §4.17): the expectations stay as written except two declared configuration pins
+// (DV7-19): the exact r2_buckets list gains STORAGE_FILES and the SUPABASE_URL value is the in-process origin. The
+// Phase 7 additions are asserted in their own describe block at the end.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,6 +23,8 @@ import { applyGate } from '../src/auth/gate';
 import type { Env } from '../src/env';
 import envSource from '../src/env.ts?raw';
 import siteConfigText from '../wrangler.jsonc?raw';
+import { INTERNAL_DATA_ORIGIN, T2_ONLY_VARS } from '../../shared/src/data/constants';
+import type { SiteDataEnv } from '../src/data/env';
 import { MemoryKV, TestContext } from './helpers/kv';
 
 const SITE = 'https://microns-site.example.workers.dev';
@@ -207,6 +212,9 @@ function parseJsonc(text: string): Record<string, any> {
 const site = parseJsonc(siteConfigText);
 const ops = parseJsonc(opsConfigText);
 
+// Phase 7: the storage surface's bucket (§4.17), next to the Phase 2 bucket.
+const STORAGE_FILES_BUCKET = { binding: 'STORAGE_FILES', bucket_name: 'microns-storage', jurisdiction: 'eu' };
+
 const PHASE2_SECRETS = [
   'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'R2_ACCESS_KEY_ID',
   'R2_SECRET_ACCESS_KEY', 'LEGACY_AWS_ACCESS_KEY_ID', 'LEGACY_AWS_SECRET_ACCESS_KEY', 'ACCESS_MACHINE_CLIENT_IDS',
@@ -249,7 +257,7 @@ describe('wrangler.jsonc, Env and the router agree', () => {
     expect(site.services).toEqual([{ binding: 'OPS', service: 'microns-ops', entrypoint: 'OpsApi' }]);
     expect(ops.name).toBe('microns-ops');
     expect(opsIndexSource).toMatch(/export class OpsApi extends WorkerEntrypoint/);
-    expect(site.r2_buckets).toEqual([{ binding: 'PRIVATE_FILES', bucket_name: 'microns-private', jurisdiction: 'eu' }]);
+    expect(site.r2_buckets).toEqual([{ binding: 'PRIVATE_FILES', bucket_name: 'microns-private', jurisdiction: 'eu' }, STORAGE_FILES_BUCKET]);
     expect(site.ratelimits).toEqual([
       { name: 'API_RATE_LIMIT', namespace_id: '2001', simple: { limit: 30, period: 60 } },
       { name: 'API_RATE_LIMIT_MAIL', namespace_id: '2002', simple: { limit: 5, period: 60 } },
@@ -282,7 +290,7 @@ describe('wrangler.jsonc, Env and the router agree', () => {
     expect(site.kv_namespaces.map((k: { binding: string }) => k.binding)).toEqual(['SEO_CACHE', 'FLAGS']);
     for (const k of site.kv_namespaces) expect(k.id).toMatch(/^(<KV_ID_[A-Z_]+>|[0-9a-f]{32})$/);
     expect(site.vars).toMatchObject({
-      SUPABASE_URL: 'https://cfjrtmtaitwzggzpkhxi.supabase.co',
+      SUPABASE_URL: 'https://data.microns.internal',
       SITE_ORIGIN: 'https://www.micronshub.eu',
       PREVIEW_HOSTNAMES: '',
       SEO_STRICT_404: 'false',
@@ -297,6 +305,56 @@ describe('wrangler.jsonc, Env and the router agree', () => {
     const secretLike = new RegExp(`^(${['ey' + 'J', 'whsec' + '_', 're' + '_', 'AK' + 'IA'].join('|')})`);
     for (const value of Object.values(site.vars as Record<string, string>)) {
       expect(value).not.toMatch(secretLike);
+    }
+  });
+});
+
+// ----- Phase 7 (data plane, §4.1, §4.17) -----
+// Compile-time: DB, STORAGE_FILES and AUTH_JWT_SECRET are optional fields of SiteDataEnv; Env gains none of them
+// (its pinned field list stays as written), and no T2-only name is a field of Env either.
+const siteDataOptional = {} satisfies Pick<SiteDataEnv, 'DB' | 'STORAGE_FILES' | 'AUTH_JWT_SECRET'>;
+const envGainsNoField: [Extract<keyof Env, 'DB' | 'STORAGE_FILES' | 'AUTH_JWT_SECRET' | 'T2_DATA_ADMIN' | 'T2_DATA_STUB_URL'>] extends [never] ? true : false = true;
+void siteDataOptional;
+void envGainsNoField;
+
+describe('Phase 7 additions (data plane)', () => {
+  const production = site.env.production;
+  const D1 = { binding: 'DB', database_name: 'microns-db' };
+
+  it('d1_databases: DB on microns-db, the same entry at the top level and in env.production, without a migrations folder', () => {
+    for (const c of [site, production]) {
+      expect(c.d1_databases).toHaveLength(1);
+      expect(c.d1_databases[0]).toMatchObject(D1);
+      expect(Object.keys(c.d1_databases[0]).sort()).toEqual(['binding', 'database_id', 'database_name']);
+      expect(c.d1_databases[0].database_id).toMatch(/^(<D1_ID_MICRONS_DB>|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
+    }
+    expect(production.d1_databases).toEqual(site.d1_databases);
+    expect(ops.d1_databases[0]).toMatchObject({ ...D1, database_id: site.d1_databases[0].database_id });
+  });
+
+  it('r2_buckets: STORAGE_FILES on microns-storage (EU) in both environments, the same bucket as on microns-ops', () => {
+    expect(production.r2_buckets).toEqual(site.r2_buckets);
+    expect(ops.r2_buckets).toContainEqual(STORAGE_FILES_BUCKET);
+    expect(configuredNames().has('STORAGE_FILES')).toBe(true);
+  });
+
+  it('SUPABASE_URL is the in-process origin in both environments; no config value names a project host', () => {
+    expect(site.vars.SUPABASE_URL).toBe(INTERNAL_DATA_ORIGIN);
+    expect(production.vars.SUPABASE_URL).toBe(INTERNAL_DATA_ORIGIN);
+    for (const vars of [site.vars, production.vars]) {
+      for (const value of Object.values(vars as Record<string, string>)) expect(value).not.toMatch(/\.supabase\.co([^m]|$)/);
+    }
+  });
+
+  it('secrets: AUTH_JWT_SECRET is optional (not required); no T2-only name as a var or a secret in either environment', () => {
+    expect([...site.secrets.required].sort()).toEqual([...PHASE2_SECRETS].sort());
+    expect(production.secrets).toEqual(site.secrets);
+    expect(site.secrets.required).not.toContain('AUTH_JWT_SECRET');
+    for (const c of [site, production]) {
+      for (const name of T2_ONLY_VARS) {
+        expect(Object.keys(c.vars)).not.toContain(name);
+        expect(c.secrets.required).not.toContain(name);
+      }
     }
   });
 });

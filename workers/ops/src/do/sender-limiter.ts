@@ -28,7 +28,8 @@
 //   - Nothing here stores or logs an address, a subject or a body: keys are 'camp:<campaign>:<subscriber>:<seq>'.
 
 import { DurableObject } from 'cloudflare:workers';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import { capOf, readSettings, senderRow, spacingSecondsOf } from '../marketing/sender-rows';
 
@@ -95,7 +96,7 @@ export class SenderLimiter extends DurableObject<OpsEnv> {
   }
 
   private db(): Db {
-    return (this.dbInstance ??= new PostgrestDb({ url: this.env.SUPABASE_URL, serviceRoleKey: this.env.SUPABASE_SERVICE_ROLE_KEY }));
+    return (this.dbInstance ??= dbFromEnv(this.env));
   }
 
   /** The object's name: a sender account id or 'default' (an object without a name refuses to allot). */

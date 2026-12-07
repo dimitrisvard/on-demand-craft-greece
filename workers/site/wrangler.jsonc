@@ -3,6 +3,12 @@
 // Source: the "workers/site/wrangler.jsonc" object of docs/migration/wrangler.jsonc.draft. Phase 2 (PLAN.md §5.2)
 // adds the /api port: OPS (microns-ops), PRIVATE_FILES, the three rate limits, the R2, legacy S3, forward, Access
 // and gate vars, and the Phase 2 secrets. Phase 3 adds the routes.
+// Phase 7 (data plane on D1 and R2) adds the D1 database microns-db (DB; id as in workers/ops/wrangler.jsonc, where its
+// migrations live) and the R2 bucket microns-storage (STORAGE_FILES), both at the top level and in env.production.
+// SUPABASE_URL is the in-process origin: every request to it is answered inside the Worker and never leaves it; the
+// data-plane paths (/rest/v1, /auth/v1, /storage/v1, /functions/v1) go to microns-ops over OPS. AUTH_JWT_SECRET is
+// an optional secret (not in secrets.required): with it, access tokens are verified locally; without it, user-token
+// work goes to microns-ops. No T2-only var (T2_DATA_ADMIN, T2_DATA_STUB_URL) ever appears here.
 //
 // Secrets: NAMES ONLY. Set values with `npx wrangler secret put <NAME>` in this folder; for local runs put
 // them in workers/site/.dev.vars (gitignored). The repository is public: never write a value here.
@@ -62,7 +68,14 @@
   // Phase 2: customer files of /api/s3 (src/api/files.ts). The jurisdiction can only be chosen when the bucket is
   // created (wrangler r2 bucket create microns-private -J eu) and must equal R2_JURISDICTION in src/api/files.ts.
   "r2_buckets": [
-    { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" }
+    { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" },
+    // Phase 7: public objects of the storage surface (/storage/v1/object/public/*, sitemaps), read in-process.
+    { "binding": "STORAGE_FILES", "bucket_name": "microns-storage", "jurisdiction": "eu" }
+  ],
+
+  // Phase 7: the shared D1 database (in-process reads of the SEO handler, the sitemap and the gates).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
   ],
 
   // Phase 2: API rate limits (src/auth/rate-limit.ts). MAIL takes the mail keys, BULK idempotent reads and upload
@@ -74,8 +87,9 @@
   ],
 
   "vars": {
-    // Replaces the literal at middleware.ts:43 (a project URL, not a secret).
-    "SUPABASE_URL": "https://cfjrtmtaitwzggzpkhxi.supabase.co",
+    // Phase 7: the in-process origin of the data plane (reserved .internal name, never resolvable); it replaces the
+    // project URL of middleware.ts:43.
+    "SUPABASE_URL": "https://data.microns.internal",
     // Production origin: the only host that may receive Strict-Transport-Security (src/preview.ts).
     "SITE_ORIGIN": "https://www.micronshub.eu",
     // Comma-separated extra non-production hosts that get X-Robots-Tag: noindex. Every *.workers.dev host and
@@ -179,7 +193,11 @@
         { "binding": "OPS", "service": "microns-ops", "entrypoint": "OpsApi" }
       ],
       "r2_buckets": [
-        { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" }
+        { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" },
+        { "binding": "STORAGE_FILES", "bucket_name": "microns-storage", "jurisdiction": "eu" }
+      ],
+      "d1_databases": [
+        { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
       ],
       "ratelimits": [
         { "name": "API_RATE_LIMIT", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
@@ -187,7 +205,7 @@
         { "name": "API_RATE_LIMIT_BULK", "namespace_id": "2003", "simple": { "limit": 300, "period": 60 } }
       ],
       "vars": {
-        "SUPABASE_URL": "https://cfjrtmtaitwzggzpkhxi.supabase.co",
+        "SUPABASE_URL": "https://data.microns.internal",
         "SITE_ORIGIN": "https://www.micronshub.eu",
         "PREVIEW_HOSTNAMES": "",
         "SEO_STRICT_404": "false",

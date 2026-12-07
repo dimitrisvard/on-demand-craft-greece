@@ -31,7 +31,8 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { stockNoticeCard } from '../agents/cards/reorder';
 import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, openRun, type AgentKey } from '../agents/runs';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import {
   activeReservations,
   availableStockItems,
@@ -209,7 +210,7 @@ export class MaterialStock extends DurableObject<OpsEnv> {
   }
 
   private db(): Db {
-    return (this.dbInstance ??= new PostgrestDb({ url: this.env.SUPABASE_URL, serviceRoleKey: this.env.SUPABASE_SERVICE_ROLE_KEY }));
+    return (this.dbInstance ??= dbFromEnv(this.env));
   }
 
   /** Runs fn after every earlier call of this object has finished. */

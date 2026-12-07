@@ -7,6 +7,11 @@
 // Secrets: NAMES ONLY. Set values with `npx wrangler secret put <NAME>` in this folder; for local runs put them in
 // workers/mail/.dev.vars (gitignored; template .dev.vars.example). The repository is public: never write a value
 // here. Optional secrets MAIL_COPY_TO and MAIL_FALLBACK_TO (verified destination addresses) are checked per use.
+//
+// Phase 7 (data plane): the inbound_emails row is written to the D1 database microns-db (id as in
+// workers/ops/wrangler.jsonc) through the in-process origin SUPABASE_URL, answered inside this Worker as the service
+// principal only; nothing leaves the Worker. SUPABASE_SERVICE_ROLE_KEY is the in-process service key and must have at
+// least 32 characters. No T2-only var (T2_DATA_ADMIN, T2_DATA_STUB_URL) ever appears here.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "microns-mail",
@@ -21,9 +26,14 @@
   },
   "vars": {
     "ALLOWED_RCPT": "rfq@rfq.micronshub.eu,replies@rfq.micronshub.eu",
-    "SUPABASE_URL": "https://cfjrtmtaitwzggzpkhxi.supabase.co",
+    // Phase 7: the in-process origin of the data plane (reserved .internal name, never resolvable).
+    "SUPABASE_URL": "https://data.microns.internal",
     "AGENT_TENANT_ID": "00000000-0000-0000-0000-000000000001"
   },
+  // Phase 7: the shared D1 database (migrations are applied from workers/ops).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
+  ],
   "r2_buckets": [
     { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" }
   ],

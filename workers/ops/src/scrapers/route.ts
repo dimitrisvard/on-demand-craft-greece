@@ -26,7 +26,8 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
 import { EMPTY_USAGE, closeRun, openRun } from '../agents/runs';
 import { requestBytes, runVercel } from '../compat/express-shim';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { pauseMarker, scraperDeps, type ScraperDeps } from './context';
 import { scanDirectoryPage, type PageScan } from './directory';
@@ -47,7 +48,7 @@ export interface ScraperRouteDeps {
 }
 
 export const defaultScraperRouteDeps: ScraperRouteDeps = {
-  db: (env) => new PostgrestDb({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY }),
+  db: (env) => dbFromEnv(env),
   scraper: (env, db) => scraperDeps(env, { db }),
   now: () => new Date(),
 };

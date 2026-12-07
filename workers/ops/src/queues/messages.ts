@@ -175,7 +175,9 @@ export const P5_SCRAPE_KINDS = ['reddit-tier', 'hn-scan', 'tender-scheduled', 'x
 export type P5ScrapeKind = (typeof P5_SCRAPE_KINDS)[number];
 
 export interface RedditTierParams {
-  tier: 1 | 2 | 3;
+  /** Scan the subreddits of tier <= this value: 1-3 from the schedule (reddit-t1..t3), up to 5 from the dashboard
+   *  (leads-api /collect, Phase 7), as monitored_subreddits allows tiers 1-5. */
+  tier: 1 | 2 | 3 | 4 | 5;
   max: 40;
   slot: string;
 }

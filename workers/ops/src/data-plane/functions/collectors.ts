@@ -33,7 +33,7 @@ import { tenantOf } from '../../content/flag';
 import { DbError, type Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
 import { makeP5Ports, type P5Ports } from '../../ports/p5';
-import type { P5ScrapeMessage } from '../../queues/messages';
+import type { P5ScrapeMessage, RedditTierParams } from '../../queues/messages';
 import { sendP5Scrape } from '../../queues/scrapes-p5';
 import { callDb, errorName, roleGate, type RoleGateBodies } from './auth-gate';
 import type { FnContext, FnHandler } from './registry';
@@ -41,9 +41,9 @@ import type { FnContext, FnHandler } from './registry';
 /** The leads-api staff gate's bodies (P6-4), shared by the lead monitor functions. */
 export const LEAD_MONITOR_BODIES: RoleGateBodies = Object.freeze({ unauthenticated: { error: 'unauthorized' }, forbidden: { error: 'forbidden' } });
 
-/** Highest tier a reddit-tier scan message can carry (Phase 5 RedditTierParams; the scheduled jobs scan tiers 1, 1-2
- *  and 1-3). */
-export const MAX_REDDIT_TIER = 3;
+/** Highest tier a reddit-tier scan message can carry (RedditTierParams, tiers 1-5; the scheduled jobs scan tiers 1,
+ *  1-2 and 1-3, the dashboard's /collect up to 5). */
+export const MAX_REDDIT_TIER = 5;
 /** Highest tier of monitored_subreddits (CHECK tier 1-5); the live batch scan without a tier covered tiers 1-5. */
 export const MAX_SUBREDDIT_TIER = 5;
 
@@ -56,7 +56,7 @@ export interface CollectorFnDeps {
   p5?: (env: OpsEnv) => P5Ports;
 }
 
-export type ScanKind = { kind: 'hn' } | { kind: 'reddit'; tier: 1 | 2 | 3 };
+export type ScanKind = { kind: 'hn' } | { kind: 'reddit'; tier: RedditTierParams['tier'] };
 
 export interface EnqueueResult {
   queued: 0 | 1;

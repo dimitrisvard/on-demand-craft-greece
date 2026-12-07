@@ -22,7 +22,8 @@ import { stubTokens } from '../agents/gateway';
 import type { PromptId } from '../agents/prompts/registry';
 import { makeCadRegistry } from '../cad/registry';
 import type { CadBackendRegistry } from '../cad/types';
-import { PostgrestDb, type Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import { resendMailer } from '../mail-out/resend';
 import { HashEmbed, MemoryVectorIndex, R2PersistedVectors, VectorizeVectors, WorkersAiEmbed } from './embed-vector';
@@ -313,7 +314,7 @@ export function makePorts(env: OpsEnv, o: MakePortsOptions = {}): Ports {
     mailer: lazyMailer(() => resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE, fetch: fetchImpl })),
     telegram: new BotTelegram(env, fetchImpl),
     gmail: new GmailApi(env, { fetch: fetchImpl }),
-    db: new PostgrestDb({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY, fetch: fetchImpl }),
+    db: dbFromEnv(env, fetchImpl),
     blob: new R2Blob(env),
     events,
     clock,
