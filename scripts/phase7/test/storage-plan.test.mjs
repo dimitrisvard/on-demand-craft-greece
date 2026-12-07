@@ -1,5 +1,6 @@
 // storage-copy.mjs (PHASE7_SPEC.md §4.18, §4.10.2): every object of the export's storage manifest goes to R2
-// `microns-storage/<bucket>/<name>` (the key the storage surface serves), downloaded with the source key, uploaded with
+// `microns-storage/<bucket>/<name>` with empty segments dropped (the key the storage surface serves for that name; a
+// name it refuses, or two names giving one key, are counted and not copied), downloaded with the source key, uploaded with
 // `wrangler r2 object put … --remote --jurisdiction eu`, read back and compared by SHA-256. Per bucket only counts,
 // bytes and a verdict are printed, never an object name. Fetch and wrangler are fakes: no network.
 import assert from 'node:assert/strict';
@@ -7,8 +8,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXIT } from '../lib/cli.mjs';
-import { R2_BUCKET, downloadHeaders, downloadUrl, keyProblem, r2Args, storageOrigin, storagePlan } from '../lib/storage.mjs';
+import { R2_BUCKET, contentTypeOf, downloadHeaders, downloadUrl, keyProblem, r2Args, storageKey, storageOrigin, storagePlan } from '../lib/storage.mjs';
 import { copyBucket, main as storageMain } from '../storage-copy.mjs';
+import { OPS_DIR } from '../lib/files.mjs';
 import { call, collectIo, fakeRunner, tempDir } from './fixtures/helpers.mjs';
 
 const ORIGIN = 'https://storage.example.invalid';
@@ -23,28 +25,49 @@ const objects = () => [
   { bucket: 'rfq-files', name: 'quotes/x/../y.dxf', size: 3, mimetype: 'application/dxf', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' },
   { bucket: 'tenant-demo-shop', name: 'logo/logo.png', size: 4, mimetype: 'image/png', cache_control: '3600', updated_at: '2026-11-30T10:00:00+00:00' },
   { bucket: 'quote-files', name: 'odd type.bin', size: null, mimetype: 'weird; type', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' },
+  { bucket: 'documents', name: 'notes/readme.txt', size: 6, mimetype: 'text/plain;charset=UTF-8', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' },
+  { bucket: 'documents', name: 'same/key.pdf', size: 4, mimetype: 'application/pdf', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' },
+  { bucket: 'documents', name: 'same//key.pdf/', size: 4, mimetype: 'application/pdf', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' },
 ];
 const bodyOf = (o) => Buffer.from(`${o.bucket}:${o.name}`.slice(0, o.size ?? 7).padEnd(o.size ?? 7, '.'));
 
-test('object keys: the rules of the storage surface (§4.10.2)', () => {
-  assert.equal(keyProblem('rfq-files', 'quotes/a b/Ω drawing.pdf'), null);
-  assert.equal(keyProblem('rfq-files', 'quotes//double.pdf'), 'empty, . or .. segment');
-  assert.equal(keyProblem('rfq-files', 'a/../b'), 'empty, . or .. segment');
-  assert.equal(keyProblem('rfq-files', './b'), 'empty, . or .. segment');
-  assert.equal(keyProblem('rfq-files', '/lead'), 'leading or trailing slash');
+test('object keys: the storage surface\'s rule for a literal name (§4.10.2): empty segments dropped, the rest refused', () => {
+  assert.deepEqual(storageKey('rfq-files', 'quotes/a b/Ω drawing.pdf'), { key: 'rfq-files/quotes/a b/Ω drawing.pdf', problem: null });
+  // Leading, trailing and repeated slashes are dropped, as the surface does when it serves the name.
+  assert.equal(storageKey('rfq-files', 'quotes//double.pdf').key, 'rfq-files/quotes/double.pdf');
+  assert.equal(storageKey('rfq-files', '/lead').key, 'rfq-files/lead');
+  assert.equal(storageKey('rfq-files', 'trail/').key, 'rfq-files/trail');
+  assert.equal(keyProblem('rfq-files', 'a/../b'), '. or .. segment');
+  assert.equal(keyProblem('rfq-files', './b'), '. or .. segment');
   assert.equal(keyProblem('rfq-files', 'tab\there'), 'control character or backslash');
+  assert.equal(keyProblem('rfq-files', 'c1\u0085char'), 'control character or backslash');
   assert.equal(keyProblem('rfq-files', 'back\\slash'), 'control character or backslash');
   assert.equal(keyProblem('rfq-files', ''), 'empty name');
+  assert.equal(keyProblem('rfq-files', '//'), 'empty name');
   assert.equal(keyProblem('Bad_Bucket', 'x'), 'bucket name');
   assert.equal(keyProblem('rfq-files', 'é'.repeat(507)), null, '1,024 bytes with the bucket prefix');
   assert.equal(keyProblem('rfq-files', 'é'.repeat(508)), 'key longer than 1,024 bytes');
+  assert.equal(keyProblem('rfq-files', `//${'é'.repeat(507)}//`), null, 'the length counts the key, not the name');
 });
 
-test('the plan: objects by bucket in manifest order, R2 paths under microns-storage, invalid names counted per bucket', () => {
-  const { buckets, invalid } = storagePlan({ objects: objects() });
-  assert.deepEqual([...buckets.keys()], ['sitemaps', 'rfq-files', 'tenant-demo-shop', 'quote-files']);
-  assert.deepEqual(buckets.get('rfq-files').map((i) => i.objectPath), [`${R2_BUCKET}/rfq-files/quotes/a b/Ω drawing.pdf`]);
-  assert.deepEqual(Object.fromEntries(invalid), { 'rfq-files': 2 });
+test('content types: valid types kept with their parameters, else the essence, else application/octet-stream', () => {
+  assert.equal(contentTypeOf('application/pdf'), 'application/pdf');
+  assert.equal(contentTypeOf('text/plain;charset=UTF-8'), 'text/plain;charset=UTF-8');
+  assert.equal(contentTypeOf(' image/svg+xml '), 'image/svg+xml');
+  assert.equal(contentTypeOf('text/plain; name="Ω.txt"'), 'text/plain', 'a value that is not a plain ASCII header keeps its essence');
+  assert.equal(contentTypeOf('weird; type'), 'application/octet-stream');
+  assert.equal(contentTypeOf(''), 'application/octet-stream');
+  assert.equal(contentTypeOf(null), 'application/octet-stream');
+});
+
+test('the plan: objects by bucket in manifest order, R2 paths under microns-storage, refused names and shared keys counted', () => {
+  const { buckets, invalid, collisions } = storagePlan({ objects: objects() });
+  assert.deepEqual([...buckets.keys()], ['sitemaps', 'rfq-files', 'tenant-demo-shop', 'quote-files', 'documents']);
+  assert.deepEqual(buckets.get('rfq-files').map((i) => i.objectPath), [`${R2_BUCKET}/rfq-files/quotes/a b/Ω drawing.pdf`, `${R2_BUCKET}/rfq-files/quotes/double.pdf`]);
+  assert.equal(buckets.get('rfq-files')[1].name, 'quotes//double.pdf', 'the download keeps the source name');
+  assert.deepEqual(Object.fromEntries(invalid), { 'rfq-files': 1 });
+  assert.deepEqual(Object.fromEntries(collisions), { documents: 2 }, 'neither object of a shared key is copied');
+  assert.deepEqual(buckets.get('documents').map((i) => [i.objectPath, i.contentType]), [[`${R2_BUCKET}/documents/notes/readme.txt`, 'text/plain;charset=UTF-8']]);
   const sitemap = buckets.get('sitemaps')[0];
   assert.deepEqual(sitemap, { bucket: 'sitemaps', name: 'sitemap-complete.xml', objectPath: `${R2_BUCKET}/sitemaps/sitemap-complete.xml`, size: 11, contentType: 'application/xml', cacheControl: 'max-age=3600' });
   const odd = buckets.get('quote-files')[0];
@@ -149,22 +172,27 @@ test('storage-copy.mjs: per-bucket counts and verdicts, invalid names reported a
   const io = collectIo();
   const env = { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() };
   const code = await call(storageMain, ['--in', dir, '--remote'], { io, env, run, fetch: fakeSource(objects()) });
-  assert.equal(code, EXIT.FAILED, 'two names could not be copied');
+  assert.equal(code, EXIT.FAILED, 'three names could not be copied');
   assert.deepEqual(io.lines.out, [
+    'documents objects 1 bytes 6 ok',
     'quote-files objects 1 bytes 7 ok',
-    'rfq-files objects 1 bytes 5 ok',
+    'rfq-files objects 2 bytes 8 ok',
     'sitemaps objects 1 bytes 11 ok',
     'tenant-demo-shop objects 1 bytes 4 ok',
     io.lines.out.at(-1),
   ]);
-  assert.match(io.lines.out.at(-1), /^storage copy done: buckets 4 MISMATCH 1 in /);
-  assert.deepEqual(io.lines.err, ['rfq-files objects with a name that is not a valid storage key 2 (not copied)']);
-  for (const v of ['drawing', 'double', 'logo.png', 'sitemap-complete', 'odd type']) assert.ok(!io.text().includes(v), v);
-  assert.equal(run.store.size, 4);
+  assert.match(io.lines.out.at(-1), /^storage copy done: buckets 5 MISMATCH 2 in /);
+  assert.deepEqual(io.lines.err, [
+    'rfq-files objects with a name that is not a valid storage key 1 (not copied)',
+    'documents objects whose names give the same storage key 2 (not copied)',
+  ]);
+  for (const v of ['drawing', 'double', 'logo.png', 'sitemap-complete', 'odd type', 'readme', 'same', 'key.pdf']) assert.ok(!io.text().includes(v), v);
+  assert.equal(run.store.size, 6);
+  assert.ok(run.store.has(`${R2_BUCKET}/rfq-files/quotes/double.pdf`), 'an empty segment is dropped as the surface drops it');
   assert.ok(run.calls.every((c) => c.args.includes('--remote') && c.args.includes('--jurisdiction')));
 
   // Valid names only: exit 0.
-  writeFileSync(join(dir, 'storage', 'manifest.json'), JSON.stringify({ objects: objects().filter((o) => !keyProblem(o.bucket, o.name)) }));
+  writeFileSync(join(dir, 'storage', 'manifest.json'), JSON.stringify({ objects: objects().filter((o) => !keyProblem(o.bucket, o.name) && o.bucket !== 'documents') }));
   const io2 = collectIo();
   assert.equal(await call(storageMain, ['--in', dir, '--local', '--persist-to', join(dir, 'state')], { io: io2, env, run: fakeR2(), fetch: fakeSource(objects()) }), 0);
   assert.match(io2.lines.out.at(-1), /^storage copy done: buckets 4 all ok in /);
@@ -179,6 +207,9 @@ test('storage-copy.mjs: source settings and options are checked before any downl
     [['--in', dir, '--remote'], { P7_STORAGE_URL: 'http://storage.example.invalid', P7_STORAGE_KEY: plainKey() }],
     [['--in', dir], { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() }],
     [['--in', dir, '--remote', '--persist-to', dir], { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() }],
+    // A local copy keeps every file under --persist-to: required, and never inside a git worktree.
+    [['--in', dir, '--local'], { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() }],
+    [['--in', dir, '--local', '--persist-to', join(OPS_DIR, '.wrangler', 'state')], { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() }],
   ]) assert.equal(await call(storageMain, argv, { io: collectIo(), env, run: fakeR2(), fetch: never }), EXIT.REFUSED, argv.join(' '));
   const io = collectIo();
   assert.equal(await call(storageMain, ['--in', dir, '--remote'], { io, env: { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() }, run: fakeR2(), fetch: never }), EXIT.FAILED);

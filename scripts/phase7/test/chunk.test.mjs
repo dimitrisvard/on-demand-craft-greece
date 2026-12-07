@@ -124,6 +124,25 @@ test('files: at most 2 MB, each starts with the FK deferral, a row group never s
   assert.deepEqual(packFiles([]), []);
 });
 
+test('files: a row whose statements exceed one file continues in the next files, in order, each file at most 2 MB', () => {
+  const insert = `INSERT INTO "t" ("id", "v") VALUES (1, '${'v'.repeat(80_000)}');`;
+  const appends = Array.from({ length: 40 }, (_, i) => `UPDATE "t" SET "v" = "v" || '${String(i % 10).repeat(80_000)}' WHERE "id" = 1;`);
+  const small = (i) => [`INSERT INTO "t" ("id", "v") VALUES (${i}, 'x');`];
+  const groups = [small(0), [insert, ...appends], small(2)];
+  assert.ok(utf8Bytes(groups[1].join('\n')) > FILE_MAX_BYTES, 'the group is larger than a file');
+  const files = packFiles(groups);
+  assert.ok(files.length >= 3);
+  for (const f of files) {
+    assert.ok(f.startsWith(FILE_HEADER));
+    assert.ok(utf8Bytes(f) <= FILE_MAX_BYTES, `file of ${utf8Bytes(f)} bytes`);
+  }
+  const statements = files.flatMap((f) => f.slice(FILE_HEADER.length).split('\n').filter(Boolean));
+  assert.deepEqual(statements, groups.flat(), 'every statement once, in order');
+  assert.ok(files[0].includes('VALUES (0,') && !files[0].includes('VALUES (1,'), 'the large row starts a file of its own');
+  assert.ok(files[1].startsWith(`${FILE_HEADER}${insert}\n`));
+  assert.ok(files.at(-1).endsWith(`${small(2)[0]}\n`));
+});
+
 // ----- read-back pages of verify.mjs: at most PAGE_ROWS rows and about PAGE_BYTES per wrangler result --------------
 
 test('page bounds: at most 500 rows and PAGE_BYTES estimated bytes per page; a single large row gets its own page', () => {

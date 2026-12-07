@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { exportOrderBy, tableReadSql } from '../lib/export-core.mjs';
 import { KEPT_TABLES, fkOrder, keptParents, liveTables, resetTables } from '../lib/model.mjs';
-import { resetSql } from '../lib/sqlgen.mjs';
-import { LIVE_STRUCTURE, model } from './fixtures/helpers.mjs';
+import { STATEMENT_MAX_BYTES, keptRowStatements, resetSql } from '../lib/sqlgen.mjs';
+import { LIVE_STRUCTURE, model, uuid } from './fixtures/helpers.mjs';
 
 test('import order: auth_users first, every table after the tables it references', async () => {
   const { schema } = await model();
@@ -70,6 +70,36 @@ test('reset file: children before parents; rows a kept table references stay (te
   assert.ok(lines.includes('DELETE FROM "tenants" WHERE NOT EXISTS (SELECT 1 FROM "feature_flags" AS "k" WHERE "k"."tenant_id" = "tenants"."id");'));
   assert.ok(lines.includes('DELETE FROM "auth_users" WHERE NOT EXISTS (SELECT 1 FROM "feature_flags" AS "k" WHERE "k"."updated_by" = "auth_users"."id");'));
   for (const t of KEPT_TABLES) assert.ok(!sql.includes(`DELETE FROM "${t}"`), t);
+});
+
+test('kept rows outside the export: SET NULL references cleared in the reset, other references counted', async () => {
+  const { schema } = await model();
+  const kept = keptParents(schema, resetTables(schema));
+  const users = [uuid(1, 'b'), uuid(2, 'b')].map((u) => `'${u}'`);
+  const tenants = ["'00000000-0000-0000-0000-000000000001'"];
+  const lits = (table, column) => {
+    assert.equal(column, 'id');
+    return table === 'auth_users' ? users : tenants;
+  };
+  const { clears, checks } = keptRowStatements(kept, lits);
+  assert.deepEqual(clears, [`UPDATE "feature_flags" SET "updated_by" = NULL WHERE "updated_by" IS NOT NULL AND "updated_by" NOT IN (${users.join(', ')});`]);
+  assert.deepEqual(checks, [{
+    table: 'tenants', reference: 'feature_flags.tenant_id', before_import: true,
+    sql: `SELECT count(*) AS "n" FROM "tenants" AS "p" WHERE EXISTS (SELECT 1 FROM "feature_flags" AS "k" WHERE "k"."tenant_id" = "p"."id") AND "p"."id" NOT IN (${tenants[0]})`,
+  }]);
+  // Nothing exported: every reference is outside the export.
+  const none = keptRowStatements(kept, () => []);
+  assert.deepEqual(none.clears, ['UPDATE "feature_flags" SET "updated_by" = NULL WHERE "updated_by" IS NOT NULL;']);
+  assert.equal(none.checks[0].sql, 'SELECT count(*) AS "n" FROM "tenants" AS "p" WHERE EXISTS (SELECT 1 FROM "feature_flags" AS "k" WHERE "k"."tenant_id" = "p"."id")');
+  // The clears come first in the reset file, before any DELETE.
+  const sql = resetSql(fkOrder(schema, resetTables(schema), { allowCycles: true }).reverse(), kept, clears);
+  assert.equal(sql.split('\n')[1], clears[0]);
+  // A key list that does not fit one statement fails the transform with the table named.
+  const many = Array.from({ length: Math.ceil(STATEMENT_MAX_BYTES / 40) + 10 }, (_, i) => `'${uuid(i, 'b')}'`);
+  assert.throws(() => keptRowStatements(kept, (t) => (t === 'auth_users' ? many : tenants)), /table auth_users: \d+ exported keys do not fit one statement/);
+  // A composite reference from a kept table is refused rather than guessed.
+  const composite = new Map([['tenants', [{ from: 'feature_flags', fk: { columns: ['a', 'b'], refColumns: ['c', 'd'], onDelete: 'NO ACTION' } }]]]);
+  assert.throws(() => keptRowStatements(composite, () => []), /composite reference/);
 });
 
 test('export read order: created_at, then the primary key; text keys with COLLATE "C"', () => {

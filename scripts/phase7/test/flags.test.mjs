@@ -26,7 +26,7 @@ test('flag SQL: two statements per changed row (the revision, then the row); unc
   const off = flagUpdateSql(rows, false);
   assert.equal(off.length, 2);
   const where = `"key" = 'agent.growth.hn' AND "tenant_id" = '${DEFAULT_TENANT}' AND "enabled" <> 0`;
-  assert.equal(off[0], `UPDATE "_sequences" SET "value" = "value" + 1 WHERE "name" = 'feature_flags_rev' AND EXISTS (SELECT 1 FROM "feature_flags" WHERE ${where});`);
+  assert.equal(off[0], `INSERT INTO "_sequences" ("name", "value") SELECT 'feature_flags_rev', (SELECT coalesce(max(f."rev"), 0) FROM "feature_flags" f) + 1 WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE ${where}) ON CONFLICT ("name") DO UPDATE SET "value" = max("_sequences"."value" + 1, excluded."value");`);
   assert.equal(off[1], `UPDATE "feature_flags" SET "enabled" = 0, "rev" = (SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'), "kv_seed_pending" = 0, "updated_at" = ${NOW_SQL} WHERE ${where};`);
   assert.equal(flagUpdateSql(rows, true).length, 2);
   assert.deepEqual(flagUpdateSql([], true), []);
@@ -70,6 +70,24 @@ test('off then on: each changed row takes the next revision; repeating a state c
   assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
   assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
   assert.equal(seq(db), 24);
+});
+
+test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
+  for (const [label, damage] of [
+    ['lagging counter', (db) => db.exec("UPDATE \"_sequences\" SET \"value\" = 3 WHERE \"name\" = 'feature_flags_rev'")],
+    ['missing counter row', (db) => db.exec("DELETE FROM \"_sequences\" WHERE \"name\" = 'feature_flags_rev'")],
+  ]) {
+    const db = await sqliteWithMigrations();
+    const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
+    assert.equal(top, 13, label);
+    damage(db);
+    const io = collectIo();
+    assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
+    assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
+    const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
+    assert.deepEqual(revs, [14, 15, 16, 17, 18, 19], label);
+    assert.equal(seq(db), 19, `${label}: the counter is at the last revision again`);
+  }
 });
 
 test('a missing flag row (seed not applied) fails after setting the others; a failing write prints its class only', async () => {

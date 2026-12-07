@@ -194,6 +194,19 @@ test('an export file that does not match its manifest entry is refused', async (
   assert.match(io.text(), /table customers: the export file does not match its manifest entry/);
 });
 
+test('a live table without a manifest entry fails the transform (the reset would empty it and nothing reload it)', async (t) => {
+  const m = await model();
+  const { dir } = await exportFixture(t, fixtureSet(m.schema));
+  const mpath = join(dir, 'export-manifest.json');
+  const manifest = JSON.parse(readFileSync(mpath, 'utf8'));
+  delete manifest.tables.materials;
+  writeFileSync(mpath, JSON.stringify(manifest));
+  const io = collectIo();
+  assert.equal(await call(transform, ['--in', dir], { io, model: m, env: {} }), 1);
+  assert.match(io.text(), /table materials: no entry in export-manifest\.json, but the reset empties it/);
+  assert.ok(!readdirSync(dir).includes('expected.json'), 'nothing written');
+});
+
 test('a P7_PUBLIC_ORIGIN with a path is refused', async (t) => {
   const m = await model();
   const { dir } = await exportFixture(t, fixtureSet(m.schema));
