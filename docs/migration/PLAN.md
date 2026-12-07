@@ -28,7 +28,7 @@ Conventions:
 8. **Zone first, site second**: the zone moves from Papaki to Cloudflare with every record DNS-only; the DS record is removed at Papaki before the NS change and Cloudflare DNSSEC is enabled afterwards (C9; live 2026-09-30). The site flips later, record by record.
 9. **Route, not Custom Domain, for `www`**: a Workers Route `www.micronshub.eu/*` on a proxied placeholder record keeps rollback a single record flip; the apex becomes a Single Redirect Rule with the status seen in the baseline; `*.micronshub.eu` gets a proxied wildcard record plus a Workers Route. Cloudflare for SaaS is deferred (no custom domains exist; live 2026-09-30).
 10. **Two R2 buckets**: `microns-public` (custom domain `files.micronshub.eu`) and `microns-private` (no public access). Legacy AWS S3 stays read-only for existing objects, including the 755 article-image URLs (H-17). Supabase Storage is unchanged until Phase 5/6.
-11. **Supabase stays the system of record for Phases 0–6** (brief §2 item 3). An optional Phase 7 outlines a later move to D1 (owner decision 2026-09-30).
+11. **Supabase stays the system of record for Phases 0–6** (brief §2 item 3). An optional Phase 7 outlined a later move to D1 (owner decision 2026-09-30). **Changed 2026-12-06:** the owner made Phase 7 mandatory and asked for the whole move in one week; Supabase is replaced by a Supabase-compatible data plane on D1, R2 and Workers, frozen and copied at the cutover window C7, paused right after the smoke test and disabled at the end of the week (§5.7; built 2026-12-07).
 12. **Pre-flight before any code**: gate `auto-merge-claude.yml` and protect `main` (H-2), capture the baseline from an allow-listed vantage point (H-1), re-dump live state, build the credential consumer inventory (P0-2). Credential rotation itself is P6-1 in Phase 6.
 13. **Agents are flag-gated Workflows and Durable Objects with human approval**: Telegram one-tap approvals, AI Gateway `microns` with role-based routes (`extract`, `classify`, `embed` from Phase 4; `translate` from Phase 5), every agent behind a flag in table `feature_flags` mirrored to KV `FLAGS`, every run a row in `agent_runs`.
 14. **Compute consolidation is measured on outputs**: Phase 5 ports schedulers job by job and compares outputs (articles, translations, sitemap, leads), not cron status, because `pg_net` timeouts hide outcomes today (H-29).
@@ -60,7 +60,7 @@ Gate sign-off log (filled in during execution):
 | Phase 4 | — | — | — |
 | Phase 5 | — | — | — |
 | Phase 6 | — | — | — |
-| Phase 7 (optional) | — | — | — |
+| Phase 7 (signed with Phases 3–6 as one combined gate at C7 + 24 h, §5.7) | — | — | — |
 
 ## 3. Phase overview
 
@@ -75,7 +75,7 @@ Effort figures are the task sums in §4 and §5; plan.md (2026-09-27) figures in
 | 4 Agent layer | Supabase additions; flags; AI Gateway; `microns-mail`; `rfq-intake`, `quote`, `post-order` Workflows; Vectorize; scrapers; remote MCP; dashboard pages | One real RFQ end to end with approval gate; cost per RFQ measured; every agent behind a flag; SEO parity unchanged | Per-agent flag off (≈ 1–2 min) | ≈ 14.5 d [2–3 weeks] | Claude (Dimitris: approvals, accounts) |
 | 5 Consolidate compute | Article pipeline Workflow + translation Queue; collectors; marketing crons; Xometry scanner; CAD Container; dead edge functions removed; ported pg_cron jobs unscheduled | 7 days of output parity; old schedulers disabled, not deleted | Flag off + re-activate pg_cron jobs / repository variable for the GitHub Action / VPS URL (≈ 5–15 min per step) | ≈ 9 d + 7-day window [1–2 weeks] | Both |
 | 6 Hardening + decommission | P6-1 credential rotation; RLS remediation; hardening; Vercel and VPS decommission; repo cleanup; cost report | Security checklist signed; P6-1 verified; 30-day cost ≤ target | Vercel project paused (not deleted) for 30 days | ≈ 5.25 d [1 week] | Both |
-| 7 (optional) Supabase → D1 | D1 `microns-db`, authorisation layer, auth replacement, data API, data migration | E2e green on D1; row counts and checksums equal; SEO parity 0 diffs; 14 days normal logins; 14 days zero Supabase traffic | Flag `data.backend` back to `supabase` | 6–10 weeks (rough) | Both |
+| 7 Supabase → D1, R2, Workers (mandatory since 2026-12-06; as built) | D1 `microns-db`, R2 `microns-storage`, a Supabase-compatible data plane in `microns-ops` (PostgREST, auth, storage and function subsets, Realtime stub), policies as code, the data move, one cutover window C7 combined with the Phase 3 flips | Local gate G7; preview acceptance; row counts and checksums equal; smoke test and delta check before the Supabase pause; SEO parity 0 unexplained; about 24 h of normal sign-ins, jobs and logs | Before the pause: record flips back to Vercel and lifting the freeze (≈ 10 min); after: fix forward, D1 Time Travel, or the project restore (≈ 1 h) | One week (build day + 7 days) | Both |
 
 ## 4. Phase 0: audit and pre-flight
 
@@ -97,7 +97,7 @@ Order: P0-1 first (before any code push), P0-8 and P0-9 early (lead times), P0-3
 
 Phase 0 exit gate (pass/fail): (1) all ten deliverables in this folder merged; (2) PLAN.md approved; (3) P0-1…P0-9 done as above; (4) baseline snapshot stored outside git and its date recorded in the gate log (§2).
 
-## 5. Phases 1–6 and optional Phase 7
+## 5. Phases 1–7
 
 ### 5.1 Phase 1: site + SEO Worker (preview only)
 
@@ -922,32 +922,140 @@ Open items after the build (2026-10-09):
 | Helper entry checks | `workers/ops/scripts/nest-fixture.mjs`, `scripts/phase5/compare-sitemap.mjs` and `scripts/phase6/cleanup-edits.mjs` skip their command line when started directly through a symlinked path; no owner step starts them that way (`cleanup.sh` calls the helper by its real path) | Claude |
 | Owner-gated | Every Cloudflare, DNS, Supabase and deploy step of Phases 2–6: [MANUAL_STEPS.md](MANUAL_STEPS.md) | Owner |
 
-### 5.7 Phase 7 (optional): Supabase → D1 and auth replacement
+### 5.7 Phase 7: Supabase replaced by a compatible data plane on D1, R2 and Workers
 
-Owner decision 2026-09-30. Phases 0–6 are unchanged: Supabase stays the system of record through Phase 6. Precondition: Phases 0–6 complete; ≥ 30 days stable after Phase 6 sign-off; Phase 5 has already moved schedulers and non-auth edge functions to Cloudflare.
+Owner decisions: 2026-09-30 (optional Phase 7, outlined below as first written); **2026-12-06: Phase 7 is mandatory, every Supabase service is replaced this week, and Supabase is disabled afterwards; the owner asked Claude to choose the best option wherever a choice was open.** Binding contracts: [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) (decisions D7-1…D7-18, fixed decisions F7-1…F7-33, deviations DV7-1…DV7-35, build amendments BA7-1…BA7-25). The owner steps are the Phase 7 section of [MANUAL_STEPS.md](MANUAL_STEPS.md), executed with [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md).
 
-Canonical names: D1 database `microns-db`, binding `DB` (on `microns-site` for SEO reads, on `microns-ops` for everything else); Durable Object `RealtimeHub` (WebSocket hibernation) for the two Realtime subscriptions (`marketing_campaigns` UPDATE, `user_emails`); data API `/api/data/*` served by `microns-ops` through the `microns-site` router; flag `data.backend` (`supabase` or `d1`, Phase 7 only); auth provider per Q23.
+Goal: no Supabase dependency at run time. The unchanged `@supabase/supabase-js` 2.101.1 browser client and the unchanged server code keep working against a Supabase-compatible subset served by `microns-ops` on D1 and R2, on the same origin as the site.
+
+Canonical names (as built): D1 database `microns-db` (jurisdiction `eu`), binding `DB` on `microns-ops` (migrations in `workers/ops/migrations`), `microns-site` (both env blocks) and `microns-mail`; R2 bucket `microns-storage` (`eu`), binding `STORAGE_FILES` on ops and site; data-plane prefixes `/rest/v1/`, `/auth/v1/`, `/storage/v1/`, `/functions/v1/` (to ops over the existing `OPS` binding) and `/realtime/v1/websocket` (a stub in the site); in-process origin `https://data.microns.internal` (var `SUPABASE_URL` on all three Workers); public anon constant `microns-public-anon-key`; rate limits `AUTH_RATE_LIMIT_EMAIL` (2005), `AUTH_RATE_LIMIT_IP` (2006), `DATA_RATE_LIMIT_PUBLIC` (2007); build variables `VITE_DATA_SAME_ORIGIN`, `VITE_DATA_PREVIEW_HOSTS`; repository variables `DATA_CUTOVER`, `DATA_PREVIEW_HOSTS`, `SUPABASE_PAUSED`. The planned `RealtimeHub`, `/api/data/*` API and flag `data.backend` were not built (DV7-1…DV7-3).
 
 | ID | Workstream | Owner | Effort |
 |---|---|---|---|
-| P7-1 | Schema port: 72 public tables (live 2026-09-30) to the SQLite dialect (jsonb → TEXT JSON with `json_*` functions, uuid → TEXT, timestamptz → TEXT ISO-8601, arrays → JSON, enums → CHECK, sequences → INTEGER PRIMARY KEY or app-generated ids); functions and triggers (`is_staff()`, `my_customer_ids()`, `get_user_tenant_ids()`, `enqueue_next_article()`, `on_auth_user_created_customer`, SECURITY DEFINER helpers) → Worker code; `wrangler d1 migrations` | Claude | 0.75–1 week |
-| P7-2 | Authorisation: one data-access layer in `microns-ops` enforces tenant, customer, partner and staff rules; every former RLS policy becomes a tested rule (policy-parity suite generated from `pg_policies`) | Claude | 1–1.5 weeks |
-| P7-3 | Auth replacement (Q23): (a) Workers-native library on D1, (b) hosted IdP, or (c) Access for staff + (a) or (b); password hashes from `auth.users` verified with bcrypt on first login (CPU cost per login measured) or a forced reset e-mail; roles `customer`, `partner_seller`, `admin`, tenant roles | Both | 1–1.5 weeks |
-| P7-4 | Realtime → `RealtimeHub`, or keep the existing polling fallback (src/components/dashboard/marketing/CampaignProgress.tsx:41) | Claude | 0.25–0.5 week |
-| P7-5 | Storage: `rfq-files`, `quote-files`, `sitemaps`, `tenant-laserkritis` → `microns-private` / `microns-public` | Claude | 0.25–0.5 week |
-| P7-6 | Remaining auth-bound edge functions (`create-partner-auth-user`, `update-partner-password`, `send-user-email`, `xometry-review`, Telegram bots, `post-to-social-media`, `extract-flat-pattern`, `generate-manufacturing-pdf`) → `microns-ops` | Claude | 0.5–1 week |
-| P7-7 | Frontend data layer: replace direct supabase-js calls with a typed client for `/api/data/*`. Scope (grep over `src/**/*.ts(x)` at `9afcba8`): `.from('<name>')` 332 call sites in 68 files (tables and storage buckets; 62 written as `supabase.from(` in 21 files), `supabase.auth` 24 in 12 files, `supabase.storage` 25 in 5 files, `supabase.functions` 6 in 5 files, `.channel(` 2 in 2 files, `.rpc(` 2 in 2 files; 77 files in total; re-count at Phase 7 start | Claude | 1.5–2.5 weeks |
-| P7-8 | Data migration and cutover: `pg_dump` → transform → `wrangler d1 import` or batched inserts; row counts and per-table checksums; short write freeze (small volumes: rfqs 2, orders 2, customers 21, leads 700, articles 2,344; live 2026-09-30); SEO handler switches from Supabase REST to `DB` → full SEO parity gate re-run; Supabase read-only for 30 days, then decommissioned after a final backup, which retires every Supabase credential | Both | 0.75–1.5 weeks |
+| P7-1 | Schema port: 72 public tables (live 2026-09-30) to the SQLite dialect (jsonb → TEXT JSON with `json_*` functions, uuid → TEXT, timestamptz → TEXT ISO-8601, arrays → JSON, enums → CHECK, sequences → INTEGER PRIMARY KEY or app-generated ids); functions and triggers (`is_staff()`, `my_customer_ids()`, `get_user_tenant_ids()`, `enqueue_next_article()`, `on_auth_user_created_customer`, SECURITY DEFINER helpers) → Worker code; `wrangler d1 migrations`. Built 2026-12-07: a committed generator turns a structure-only snapshot plus the agent layer into `0001_schema.sql` (87 tables, 1 view) and `0002_seed.sql` (13 flags, `impressum_settings`, the default tenant, DV7-30), the TypeScript schema metadata and a regenerated `src/integrations/supabase/types.ts`; every live function and trigger is ported or dropped with a reason (WP7-1, WP7-4) | Claude | 0.75–1 week |
+| P7-2 | Authorisation: one data-access layer in `microns-ops` enforces tenant, customer, partner and staff rules; every former RLS policy becomes a tested rule (policy-parity suite generated from `pg_policies`). Built: policies as code over an auth context, deny by default, compiled into the SQL of every read and write, with masks and column value guards; tested against a hand-written oracle of the intended model, not generated from `pg_policies` (DV7-12) | Claude | 1–1.5 weeks |
+| P7-3 | Auth replacement (Q23): (a) Workers-native library on D1, (b) hosted IdP, or (c) Access for staff + (a) or (b); password hashes from `auth.users` verified with bcrypt on first login (CPU cost per login measured) or a forced reset e-mail; roles `customer`, `partner_seller`, `admin`, tenant roles. Built: (a), a GoTrue-compatible subset on D1 tables (bcrypt hashes imported and verified, HS256 access tokens, rotating refresh tokens, recovery and link mail through Resend, redirect allow-list, rate limits, local verification with a revocation check in the Workers) | Both | 1–1.5 weeks |
+| P7-4 | Realtime → `RealtimeHub`, or keep the existing polling fallback (src/components/dashboard/marketing/CampaignProgress.tsx:41). Built: a Phoenix-protocol stub in the site plus 30 s polling on the e-mail inbox page (DV7-2) | Claude | 0.25–0.5 week |
+| P7-5 | Storage: `rfq-files`, `quote-files`, `sitemaps`, `tenant-laserkritis` → `microns-private` / `microns-public`. Built: one EU bucket `microns-storage` behind a storage-js-compatible surface with per-bucket rules and signed URLs; stored public object URLs rewritten during the data move; sitemaps served from R2 (DV7-5, DV7-23) | Claude | 0.25–0.5 week |
+| P7-6 | Remaining auth-bound edge functions (`create-partner-auth-user`, `update-partner-password`, `send-user-email`, `xometry-review`, Telegram bots, `post-to-social-media`, `extract-flat-pattern`, `generate-manufacturing-pdf`) → `microns-ops`. Built: a function router with role gates serves the ported functions at `/functions/v1/<name>`; dropped names answer 404; STEP unfolding goes to the CAD Container only (BA7-24) | Claude | 0.5–1 week |
+| P7-7 | Frontend data layer: replace direct supabase-js calls with a typed client for `/api/data/*`. Built instead: the unchanged client talks to the same-origin data plane; `src/` changes in 10 files (DV7-1, DV7-28) | Claude | 1.5–2.5 weeks |
+| P7-8 | Data migration and cutover: `pg_dump` → transform → `wrangler d1 import` or batched inserts; row counts and per-table checksums; short write freeze; SEO handler switches from Supabase REST to `DB` → full SEO parity gate re-run; Supabase read-only for 30 days, then decommissioned after a final backup, which retires every Supabase credential. Built: `scripts/phase7/` (read-only snapshot export over verified TLS, transform with the engine's own codecs, chunked import, verify by counts and byte-order checksums, storage copy, kill-switch, delta check, KV purge, schema reset before the cutover); one cutover window C7 combined with the Phase 3 flips; Supabase frozen at the final copy and paused after the smoke test (DV7-7, DV7-15) | Both | 0.75–1.5 weeks |
 
-File-level change list (outline): new `workers/ops/src/data/*` (data-access layer and `/api/data/*`), `workers/ops/src/do/realtime-hub.ts`, `workers/ops/migrations/*` (D1), `tests/policy-parity/*`, a typed data client under `src/`; changed: the 77 frontend files above, `workers/site/src/seo/*` (data source), both `wrangler.jsonc` files (`d1_databases`); deleted after the 30-day read-only period: `src/integrations/supabase/*` and the Supabase client set-up.
+File-level change list (as built; owners per [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §3):
 
-Exit gate: all e2e flows green on D1; row counts and checksums equal; SEO parity 0 diffs; login success rate normal for 14 days; zero Supabase API traffic for 14 days (logs).
+| Change | Path | Note |
+|---|---|---|
+| New | `workers/shared/src/data/**` (engine, codecs, SQL builder, policies, RPC ports, hooks, principal, in-process interceptor, Realtime stub, T2 bridge), `workers/shared/src/auth/session-token.ts`, `workers/shared/src/storage/compat/**` | The pure engine behind a `SqlDriver` (D1 in production, `node:sqlite` in tests) |
+| New | `workers/ops/src/data-plane/**` (app, CORS, principal, auth surface, storage surface, function router and ported functions, T2 admin), `workers/ops/src/db/d1.ts`, `workers/ops/src/cad/pdf-builder.ts`, `workers/ops/migrations/0001_schema.sql`, `0002_seed.sql` | `OpsApi.fetch` serves the data plane; `D1Db` implements the ops `Db` port over the engine |
+| New | `workers/site/src/data/**` (site route of the data-plane prefixes, in-process handler), `workers/site/src/auth/*` local verification extension, `workers/mail` in-process install | Server code never calls the data plane over the network (D7-5) |
+| New | `scripts/phase7/**` (data-move tools, schema generator and snapshot, tests), `src/integrations/supabase/data-url.ts` | `pg` 8.23.1 pinned in its own package |
+| Changed | the three `wrangler.jsonc` and `.dev.vars.example`, `.github/workflows/cf-preview.yml`, `cf-site-production.yml`, `src/integrations/supabase/client.ts`, `types.ts` (generated), `EmailInbox.tsx`, `LeadMonitorPage.tsx` and six one-line URL changes, `workers/ops/src/collectors/common.ts`, `workers/ops/src/queues/messages.ts` (DV7-35) | Extension points of the spec §3.3 and the deviations of §11.1 |
+| Untouched | `vercel.json`, `middleware*`, `api/**`, `lib/**`, `index.html`, `vite.config.ts`, the root lockfile, `supabase/**` | Vercel stays deployable and the rollback target until the Supabase pause (G7-2) |
+| After C7 + 24 h (builder, own commits) | `index.html` (Supabase preconnect removed), `mcp-server/README.md` (local MCP server's Supabase mode retired) | WP7-13; released with the Phase 6 cleanup on Day 6 (OW7-23) |
 
-Rollback: flag `data.backend` = `supabase`; Supabase stays writable until the exit gate; writes made on D1 during the window are replayed from an `outbox` table.
+Exit gate (as built; one combined gate for Phases 3–7 at C7 + 24 h):
 
-Risks (Phase 7 entries in [RISKS.md](RISKS.md)): authorisation bugs when RLS becomes application code (highest); auth migration (hash verification, session loss, partner accounts); D1 per-database size and write-throughput limits and SQL dialect gaps (verify current limits in CF docs at Phase 7 start); loss of PostgREST; backups (D1 Time Travel retention to verify); vendor concentration; SEO data-source switch. Costs: D1 pricing vs the removed Supabase plan (tier unknown, Q2) in [COSTS.md](COSTS.md).
+1. Local gate G7 green (spec §5.8: typecheck and every suite, T2 on local D1, the conformance suite over the 343 live calls, the 51 SEO cases byte-identical plus the D1 replay, the frontend checks with DV7-29, tools, migrations, bundles, the Vercel-side diff, secret and wording scans, file allow-list, earlier-test check).
+2. Preview acceptance on real D1 (OW7-8) and the CAD Container check before C7.
+3. Data move: every table's count and checksum equal, storage copied and read back, the delta check before the pause shows no change (OW7-13, OW7-15).
+4. SEO parity 0 unexplained differences on the production version before deploy and on `www` after the flips.
+5. About 24 h after C7: sign-ins normal, every scheduled slot has an `agent_runs` row with an outcome, no data-plane 5xx other than counted 503s, no auth 5xx, no D1 errors (OW7-19).
 
-Effort total: 6–10 weeks (rough, to refine); P7-7 and P7-2 dominate.
+Rollback: before the Supabase pause, the Phase 3 record flips back to Vercel plus lifting the freeze (≈ 10 min); after the pause, fix forward, a production version uploaded after the cutover, D1 Time Travel, or the full return with the project restore (≈ 1 h; spec §9.4). Writes made on Cloudflare after the freeze are not copied back.
+
+Dependencies: the Phase 1–6 code (built); the owner rows of the earlier phases that still apply (MANUAL_STEPS.md one-week order); P0-4 (DS and parent NS TTLs bound T and C7).
+
+Risk refs: R-64…R-70 ([RISKS.md](RISKS.md) §2.11) and the spec register R7-1…R7-15.
+
+Effort total: the build in one day of parallel work packages (WP7-0…WP7-12); the owner steps in one week (spec §10). The planned 6–10 weeks assumed a frontend rewrite that the compatible data plane avoids.
+
+Build record (2026-12-07): the Phase 7 code is built and tested locally on the migration branch on top of the Phase 3/6 build; nothing is deployed, uploaded, applied or switched, no Cloudflare resource or secret was created, and Supabase was read only (catalog SELECTs and counts, 2026-12-06). The build followed [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) in thirteen work packages with disjoint file ownership (wave 0 contracts, waves 1–3, gate); each package was reviewed and fixed before the gate. Deviations and build amendments found during the build were accepted on the owner's behalf on 2026-12-07 (the owner delegated the choice) and are recorded in the spec §11.1 and §11.4. "Local" means T1 (vitest in Node, `node:sqlite` for D1), T2 (`wrangler dev --local` on local D1 and R2) and `node --test` for the tools; no Cloudflare account and no production host was used.
+
+| # | Gate item | Status | Evidence |
+|---|---|---|---|
+| 1 | Local gate G7 | **pending the WP7-12 gate report** (the merge condition, runbook C-1) | Package acceptance runs of 2026-12-07 below; the report lists every row G7-a…G7-n with counts and the commit |
+| 2 | Preview acceptance and CAD check | **blocked** | Owner step OW7-8 (runbook D2-02) |
+| 3 | Data move equal | **blocked** (local part passes) | 128 tool tests incl. an end-to-end import and verify into a fresh local D1 through the real wrangler; owner steps OW7-7, OW7-10, OW7-13, OW7-15 |
+| 4 | SEO parity | **blocked** (local part passes) | The 51 offline cases unchanged; D1 replay test; owner steps OW7-12, OW7-16, runbook C7-13 |
+| 5 | 24 h observation | **blocked** | OW7-19 |
+
+Package acceptance runs (2026-12-07; the G7 report supersedes these counts):
+
+| Package | Result |
+|---|---|
+| WP7-0 contracts | Typecheck of shared, site, ops and mail green; earlier suites unchanged |
+| WP7-1 schema | `generate.mjs --check` clean; schema tests green; the generated modules load in plain Node; migrations apply on local D1 with no foreign-key row; frontend type errors 100 against 321 before the regeneration, none in `types.ts` (DV7-29) |
+| WP7-2 engine | 424 engine tests; whole shared package green |
+| WP7-3 policies | 1,079 policy tests through a minimal harness and the real `/rest/v1` surface; seeded mutants caught |
+| WP7-4 RPC and hooks | RPC and hook vectors green; the `D1Db` block switches on with WP7-7 |
+| WP7-5 auth | ops auth 81, shared auth 146; the existing site gate tests (522) unchanged and green |
+| WP7-6 storage | ops storage 98 (incl. a storage-js 2.101.1 wire test), shared storage 62 |
+| WP7-7 wiring | data-plane app, CORS, in-process and `D1Db` contract suites green; `cf:test:all` shared 2,198, site 1,459, ops 2,520 (19 opt-in skips); mail 30; typecheck clean; dry-run bundles within limits |
+| WP7-8a/b functions | 192 function tests (router, leads, collectors, content, social, campaign, partner auth, user e-mail, Telegram, Xometry review, CAD) |
+| WP7-9 tools | 128 tool tests with the network blocked; no credential or personal value reaches the output (fake wrangler) |
+| WP7-10 frontend | frontend suite 255, edge-function suite 15; `vite build` with the prerender; no Supabase data or function path in the client bundle; a canary proves denylisted build values stay out of the bundle |
+| WP7-11 conformance and T2 | in progress at the time of writing (conformance over the 343 live calls, T2 profile `data`, SEO D1 replay) |
+| WP7-12 configuration and gate | configs, bundle checks and config tests built; gate run in progress |
+
+Deviations (DV7-n = [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §11.1; accepted 2026-12-07; short form):
+
+| # | Built |
+|---|---|
+| DV7-1…DV7-5 | Compatible data plane instead of a typed `/api/data/*` client and 77 rewritten frontend files; Realtime stub plus inbox polling instead of `RealtimeHub`; no `data.backend` flag or outbox; `DB` on ops, site and mail; new bucket `microns-storage` |
+| DV7-6…DV7-11 | About 24 h observation; Supabase paused right after the smoke test and deleted later; one week with 15 work packages; per-job flags seeded on as kill-switches with P5 S9 kept; the Phase 6 access-model bundle dropped; C7 at T + parent NS TTL |
+| DV7-12…DV7-16 | Hand-written policy oracle; SEO and sitemap read as anon; the runtime URL rule gated by `VITE_DATA_SAME_ORIGIN`; freeze at the final copy and pause after the smoke test and delta check; Realtime stub served by the site |
+| DV7-17…DV7-28 | Conflict alias for the new 3-column key; `cs` on JSON arrays; new config values and pinned tests; T2 on local D1; Telegram approvals in-process; `OpsApi.fetch` serves the data plane; per-bucket rules; e2e mocks same-origin; partner functions in-process; staff session for the single-subreddit scan; link confirmation at sign-up; `dataBaseUrl()` at the page call sites |
+| DV7-29 | Frontend type errors: not above 100 (321 before the regeneration) and none in `types.ts` |
+| DV7-30 | `0002_seed.sql` also seeds the default tenant; the reload keeps referenced rows and upserts them |
+| DV7-31 | Opening the sign-up link gives the account to the mailbox holder: sessions revoked, password set on `/reset-password` (`type=recovery`) |
+| DV7-32 | No confirm page for link scanners (fails safe) |
+| DV7-33 | A customer's own `customers` insert carries the account's address; `FPATH` narrowed (whole key under its prefix; a number prefix only while unique) |
+| DV7-34 | Storage rules take the object path (optional fifth parameter); an inactive tenant's bucket is invisible to everyone but super_admin, service and its own tenant_admin |
+| DV7-35 | Reddit tiers 4–5 restored on `/collect` by widening the Phase 5 message type to tiers 1–5 |
+
+Build amendments (BA7-1…BA7-25, spec §11.4): contract details of wave 0 (BA7-1…BA7-11); schema metadata and the NULLS NOT DISTINCT key (BA7-12); the reload contract, export, transform, storage copy, verify and kill-switch rules of the data move (BA7-13…BA7-18); hooks, RPC and engine write rules (BA7-19…BA7-21); auth details (BA7-22); data-plane wiring decisions (BA7-23); the observable details of the ported functions (BA7-24); frontend and build details (BA7-25).
+
+Defaults chosen for the owner (each can be changed before the step named; [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) Part C.2):
+
+| Decision | Default | Before |
+|---|---|---|
+| Cutover order | Production upload before the freeze; freeze, final copy, deploy, flips, smoke test, delta check, pause; jobs on Cloudflare only after the pause | C7 |
+| DS wait | NS switch at DS gone + DS TTL + 1 h; C7 not before T + parent NS TTL + 1 h | Day 1 |
+| First ops deploy | After the zone is active (the ops Custom Domain needs an active zone); rehearsal 1 runs before it | Day 1 |
+| VPS | Not a Worker backend; STEP files go to the Container only; VPS stopped after the Container check | Day 6 |
+| Xometry Action | Schedule off at the freeze | C7 |
+| Content model; digest recipient | `claude-sonnet-5` kept; the owner's address set in D1 | C7 |
+| Agents, scrapers, MCP writes, Email Routing for `rfq.` | Off this week; staged after the week (remote MCP and `files.micronshub.eu` optional on Day 6) | after the week |
+| Supabase end state | Paused at C7; disabled on Day 7 after the private backups are checked; deleted at C7 + 30 days (if it cannot be paused: downgrade and pause, else delete) | Day 7 |
+| Vercel end state | Paused on Day 5; deleted on Day 7 after the forward is retired | Day 7 |
+
+New names (built as proposed): see the canonical names above and spec §4.1; tools `scripts/phase7/{export,transform,import,verify,storage-copy,flags,diff,purge-kv,reset-schema,run}.mjs`; root script `cf:p7:tools`; ops script `test:integration:data`; internal tables `_policy_guard`, `_sequences`, `_p7_state`; T2-only vars `T2_DATA_ADMIN`, `T2_DATA_STUB_URL` (never in a production config); ops vars `AUTH_MAIL_FROM`, `AUTH_REDIRECT_HOSTS`, `DATA_CORS_ORIGINS`; optional secrets `AUTH_JWT_SECRET` (ops, site), `TELEGRAM_WEBHOOK_SECRET` and the social and Xometry-review names (ops).
+
+Owner steps: the Phase 7 section of [MANUAL_STEPS.md](MANUAL_STEPS.md) (OW7-1…OW7-23), in the one-week order at the top of that file, executed step by step with [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) (Day 0 to Day 7). Earlier rows that Phase 7 makes unnecessary are marked "Superseded by Phase 7" there.
+
+Follow-ups not built (each needs an owner yes): FU7-2…FU7-8 of the spec §11.3, and from the build reviews:
+
+| Item | Detail |
+|---|---|
+| Frontend types | Clear the 100 remaining type errors in application files (DV7-29) |
+| Auth index | An index on `lower(email)` of the auth users table (look-ups are case-insensitive; volumes are tiny today) |
+| E-mailed RFQs | `create_email_rfq` attaches an e-mailed RFQ only to an unlinked customer row or to a row whose account has the same address (defence in depth) |
+| RFQ numbers | Decide between a unique key on `rfqs.rfq_number` and per-row guard exemptions (the built rule refuses number-prefixed file references while two RFQs share a number, DV7-33) |
+| Lead edits | `leads-api` writes a lead change and its activity row in one batch |
+| Stored public URLs | Optionally canonicalise stored public object URLs to `www` (an upload from the preview host stores a preview-host URL; until then the runbook forbids content edits from the preview host after C7) |
+| Partner page | Remove the unused constants of the dropped partner-password function from `PartnerManagement.tsx` |
+| Partner metadata | Optional `metadata` for partner accounts created in-process (no page reads it today) |
+| Run key | A separate agent key for the social hashtag runs if wanted |
+
+Open items after the build (2026-12-07):
+
+| Item | Detail | Who |
+|---|---|---|
+| Gate G7 | The WP7-12 gate report (all rows, counts, the commit, the allow-list file) is the merge condition | Claude |
+| WP7-11 | Conformance suite, T2 profile `data` and their acceptance (G7-b, G7-c) finishing at the time of writing | Claude |
+| IDs and pinned tests | Every resource ID goes into the configs together with the tests that pin them (the ops config test pins several placeholders), by the builder on the owner's hand-off (runbook B.5) | Both |
+| Frozen migrations | `scripts/phase7/schema/frozen.json` after the production apply (F7-33, runbook D1-03) | Claude |
+| Owner-gated | Every Cloudflare, DNS, GitHub, Supabase, Vercel and deploy step: [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) | Owner |
 
 ## 6. Phase 3 cutover runbook
 
@@ -1074,7 +1182,7 @@ Assumes 5 working days a week, gate sign-off within 1–2 working days, and owne
 | Phase 5 parity | 7-day output window | W11 | W13 |
 | Phase 6 | ≈ 5.25 d | W12 | W14 |
 | Cost gate | 30 days after decommission; Vercel paused 30 days | ≈ W16 | ≈ W18 |
-| Phase 7 (optional) | Starts ≥ 30 days after Phase 6 sign-off; 6–10 weeks | ≈ W20 → W26–W30 | ≈ W22 → W28–W32 |
+| Phase 7 (optional) | Starts ≥ 30 days after Phase 6 sign-off; 6–10 weeks. **Superseded 2026-12-06:** mandatory, built in one day and run with the remaining owner steps of Phases 0–6 in one week (§5.7; [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §10) | ≈ W20 → W26–W30 | ≈ W22 → W28–W32 |
 
 Total to the end of Phase 6 work: about 12 weeks (parallel zone move) or 14 weeks (sequential), plus the 30-day cost gate.
 
@@ -1106,5 +1214,5 @@ Q1–Q22 are the final list agreed in planning; Q4 is answered; Q23 was added wi
 | Q20 | Monthly LLM budget cap for the agent layer (AI Gateway limits) and any provider preferences? | Proposal: €50/month hard cap in AI Gateway with alerts at 50 % and 80 %; providers as in the canonical routes | P4-3; P5-2 |
 | Q21 | Google Ads offline conversions: do you have Ads API access (developer token, customer ID)? | Ship the ops digest without offline conversions; add them when access exists | The Ads part of P5-7 |
 | Q22 | Mac mini Fusion 360 worker: expected timeline? Should Phase 5 target the Container only and add the Mac mini later behind the same interface? | Container only in Phase 5; Mac mini later behind the same Queue → R2 → Supabase-row interface | Nothing (P5-6 design) |
-| Q23 | Phase 7 (optional D1 move): which auth approach replaces Supabase Auth for customers and partners (Workers-native library, hosted IdP, or Access for staff + one of those), and are the two Realtime features still needed? | Decide at Phase 7 start; leaning to Access for staff + a Workers-native library for customers and partners; keep the polling fallback instead of `RealtimeHub` if Realtime is not needed | P7-3, P7-4 |
+| Q23 | Phase 7 (optional D1 move): which auth approach replaces Supabase Auth for customers and partners (Workers-native library, hosted IdP, or Access for staff + one of those), and are the two Realtime features still needed? **Answered 2026-12-06** (owner decision, [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) D7-9, D7-13): Workers-native auth on D1 for every user; a Realtime stub plus polling | Decide at Phase 7 start; leaning to Access for staff + a Workers-native library for customers and partners; keep the polling fallback instead of `RealtimeHub` if Realtime is not needed | P7-3, P7-4 |
 | Q24 | Czech URLs for industries and our work: `content_pages.localized_slug` is `odvetvi` and `projekty` for `cs`, while the static routes, the prerender and the published sitemap use `prumysl` and `nase-prace` (middleware/slugs.ts:64, vite.config.ts:24); the other 13 languages match (Supabase, read 2026-10-03). All 9 published `cs` content rows link to `/cs/odvetvi` and `/cs/projekty`, which answer 200 with the database page and their own canonical, next to the static `/cs/prumysl` and `/cs/nase-prace`. Vercel serves the same today; the parity URL set covers both forms (G1 and G3). Which form should be canonical? | No change before Phase 3 sign-off (a content edit during the parity window changes both hosts and the baseline); then align the database rows with one form, decided with GSC data for both | Nothing in Phases 1–3 |
