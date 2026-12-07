@@ -145,9 +145,10 @@ export function authUserRow(u, tableMeta) {
  * @param {{from: string, to: string, host: string}} p.rewrite
  * @param {boolean} p.upsert
  * @param {((row: Record<string, unknown>) => string | null) | null} [p.link] customers only
- * @returns {{groups: string[][], checksum: string, rows: number, rewrites: Record<string, number>, remaining: Record<string, number>, linked: number}}
+ * @param {readonly string[]} [p.keyColumns] columns whose exported values the reset's kept-row statements list
+ * @returns {{groups: string[][], checksum: string, rows: number, rewrites: Record<string, number>, remaining: Record<string, number>, linked: number, keys: Record<string, string[]>}}
  */
-export function transformTable({ table, tableMeta, columns, rows, codec, rewrite, upsert, link = null }) {
+export function transformTable({ table, tableMeta, columns, rows, codec, rewrite, upsert, link = null, keyColumns = [] }) {
   const cols = columnMap(tableMeta);
   const colMetas = columns.map((n) => cols.get(n));
   const rewrites = {};
@@ -208,6 +209,15 @@ export function transformTable({ table, tableMeta, columns, rows, codec, rewrite
     checksum.add(decoded);
   }
 
+  // Exported values of the columns a kept table references (distinct SQL literals, export order).
+  const keys = {};
+  for (const c of keyColumns) {
+    if (!columns.includes(c)) throw new ToolError(EXIT.FAILED, `table ${table}: column ${c}, which a kept table references, is not exported`);
+    const seen = new Set();
+    for (const r of storedRows) if (r[c] !== null && r[c] !== undefined) seen.add(codec.sqlLiteral(cols.get(c), r[c]));
+    keys[c] = [...seen];
+  }
+
   // Self-references to a row later in the export order: inserted as NULL, set after every row of the table.
   const fixups = [];
   const selfRefs = selfReferences({ tables: { [table]: tableMeta } }, table).filter((fk) => fk.columns.every((c) => cols.has(c) && columns.includes(c)));
@@ -232,5 +242,5 @@ export function transformTable({ table, tableMeta, columns, rows, codec, rewrite
     table, columns: colMetas, stored, literal: (c, v) => codec.sqlLiteral(c, v), primaryKey: tableMeta.primaryKey, upsert,
   }));
   if (fixups.length) groups.push(fixups);
-  return { groups, checksum: checksum.digest(), rows: storedRows.length, rewrites, remaining, linked };
+  return { groups, checksum: checksum.digest(), rows: storedRows.length, rewrites, remaining, linked, keys };
 }

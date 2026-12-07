@@ -12,6 +12,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT, TARGET_OPTIONS, ToolError, checkDatabaseName, isMain, parseToolArgs, runTool, targetFrom } from './lib/cli.mjs';
+import { assertLocalState } from './lib/files.mjs';
 import { fkOrder, loadDataModel } from './lib/model.mjs';
 import { FILE_HEADER, qid } from './lib/sqlgen.mjs';
 import { readCutoverMarker } from './lib/state.mjs';
@@ -52,7 +53,7 @@ export async function main(argv, deps = {}) {
   }
   if (!values.database) throw new ToolError(EXIT.REFUSED, USAGE);
   const database = checkDatabaseName(values.database);
-  const target = targetFrom(values);
+  const target = assertLocalState(targetFrom(values));
   if (!values.yes) throw new ToolError(EXIT.REFUSED, 'refused: reset-schema drops every table of the database; pass --yes');
   const model = deps.model ?? await loadDataModel();
   let logBase = null;

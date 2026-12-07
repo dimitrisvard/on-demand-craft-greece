@@ -34,7 +34,14 @@ export interface WriteCore {
 }
 
 export function hookContext(core: WriteCore, bc: BuildContext): HookContext {
-  return { now: bc.ctx.now, uuid: () => core.uuid(), principal: bc.ctx.principal };
+  return { now: bc.ctx.now, uuid: () => core.uuid(), principal: bc.ctx.principal, schema: core.schema };
+}
+
+/** The table's afterUpdate statements for one patch (hooks.ts contract), checked against the D1 limits; [] without. */
+export function afterUpdateStatements(table: string, patch: Record<string, unknown>, hc: HookContext): SqlStatement[] {
+  const hooks = hooksOf(table);
+  if (!hooks?.afterUpdate) return [];
+  return checkedStatements(callHook(() => hooks.afterUpdate!(patch, hc)));
 }
 
 export function hooksOf(table: string): TableHooks | undefined {
@@ -173,7 +180,18 @@ export function checkPayload(meta: TableMeta, rows: ReadonlyArray<Record<string,
   else for (const r of rows) requireColumns(meta, Object.keys(r).filter((k) => r[k] !== undefined));
 }
 
-/** The representation of written rows (`k`/`j` of the RETURNING results), embeds read after the batch. */
+/**
+ * True when the representation of an insert must be read after the batch: the table's afterInsert statements run
+ * after the INSERT's RETURNING and may change the row (H-flags assigns `rev` there).
+ */
+export function rereadAfterInsert(table: string): boolean {
+  return !!hooksOf(table)?.afterInsert;
+}
+
+/**
+ * The representation of written rows (`k`/`j` of the RETURNING results); embeds, and every row when `reread`, are
+ * read after the batch by key with the principal's SELECT rules.
+ */
 export async function representation(
   core: WriteCore,
   bc: BuildContext,
@@ -181,10 +199,11 @@ export async function representation(
   items: readonly SelectItem[] | null,
   written: ReadonlyArray<Record<string, SqlValue>>,
   single: boolean,
+  reread = false,
 ): Promise<unknown[] | null> {
   if (!items) return null;
   let rows: unknown[];
-  if (!hasEmbed(items)) rows = written.map((r) => JSON.parse(String(r.j)));
+  if (!hasEmbed(items) && !reread) rows = written.map((r) => JSON.parse(String(r.j)));
   else {
     const byKey = await core.readByKeys(bc, meta.name, items, written.map((r) => String(r.k)));
     rows = written.map((r) => byKey.get(String(r.k))).filter((r) => r !== undefined);

@@ -12,7 +12,13 @@ const state = vi.hoisted(() => ({ extra: {} as Record<string, unknown> }));
 const MARKER = '__masked__';
 
 vi.mock('../../../src/data/policy/rules', () => ({
-  RULES: { docs: { exposure: 'browser' }, notes: { exposure: 'browser' }, seqs: { exposure: 'browser' }, hidden: { exposure: 'server' } },
+  RULES: {
+    docs: { exposure: 'browser' },
+    notes: { exposure: 'browser' },
+    seqs: { exposure: 'browser' },
+    hidden: { exposure: 'server' },
+    quote_workflows: { exposure: 'browser' },
+  },
 }));
 
 vi.mock('../../../src/data/policy/classes', () => ({
@@ -57,6 +63,8 @@ vi.mock('../../../src/data/policy/compile', () => ({
       return uid ? { kind: 'all' } : { kind: 'none' };
     }
     if (table === 'seqs') return uid ? { kind: 'sql', sql: `${r}.owner = ?`, params: [uid] } : { kind: 'none' };
+    // A partial unique target whose predicate reads a non-key column (full schema: quote_workflows_one_active_idx).
+    if (table === 'quote_workflows') return uid ? { kind: 'sql', sql: `${r}.current_step = ?`, params: [uid] } : { kind: 'none' };
     return { kind: 'none' };
   },
 }));
@@ -92,6 +100,7 @@ vi.mock('../../../src/data/policy/masks', async (importOriginal) => ({
 }));
 
 const { restCall, engineFixture, seed, SERVICE, ANON, userPrincipal } = await import('../../helpers/data-fixtures');
+const { SCHEMA: GENERATED } = await import('../../../src/data/schema.generated');
 type Fixture = ReturnType<typeof engineFixture>;
 
 const c = (name: string, kind: ColumnMeta['kind'], extra: Partial<ColumnMeta> = {}): ColumnMeta => ({ name, kind, pgType: kind, nullable: true, default: null, ...extra });
@@ -215,18 +224,69 @@ describe('insert and update checks (guard statement, F7-22)', () => {
     expect(fx.db.rows('SELECT count(*) AS n FROM docs')).toEqual([{ n: 3 }]);
   });
 
-  it('upsert: passes the insert check but fails the update check on an existing row → 42501 (two guard statements)', async () => {
+  it('upsert: a row passing the insert check that hits an existing row the principal may not update → 42501 before any write', async () => {
+    fx.db.log.length = 0;
     const r = await as(ME, 'POST', 'docs', [['on_conflict', 'code']], { code: 'c3', owner: U1, body: 'take over' }, { Prefer: 'resolution=merge-duplicates' });
     expect(r.status).toBe(403);
+    expect(r.body).toEqual({ code: '42501', details: null, hint: null, message: 'new row violates row-level security policy for table "docs"' });
     expect(fx.db.rows('SELECT owner, body FROM docs WHERE id = ?', D3)).toEqual([{ owner: U2, body: 'theirs private' }]);
+    expect(fx.db.log.filter((s) => s.sql.startsWith('INSERT'))).toEqual([]);
+  });
+
+  it('upsert: an existing row that passes the using rule but whose new row fails the update check → 42501 (two guard statements)', async () => {
+    const r = await as(ME, 'POST', 'docs', [['on_conflict', 'code']], [{ code: 'c9', owner: U1, body: 'new' }, { code: 'c1', owner: U2, body: 'given away' }], {
+      Prefer: 'resolution=merge-duplicates',
+    });
+    expect(r.status).toBe(403);
+    expect(r.body.message).toBe('new row violates row-level security policy for table "docs"');
+    expect(fx.db.rows('SELECT owner, body FROM docs WHERE id = ?', D1)).toEqual([{ owner: U1, body: 'mine' }]);
+    expect(fx.db.rows('SELECT count(*) AS n FROM docs WHERE code = ?', 'c9')).toEqual([{ n: 0 }]);
     const guards = fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "_policy_guard"'));
-    expect(guards.length).toBeGreaterThanOrEqual(1);
+    expect(guards).toHaveLength(2);
     const own = await as(ME, 'POST', 'docs', [['on_conflict', 'code'], ['select', 'id,body']], [{ code: 'c1', owner: U1, body: 'edited' }, { code: 'c9', owner: U1, body: 'new' }], {
       Prefer: 'resolution=merge-duplicates,return=representation',
     });
     expect(own.status).toBe(201);
     expect(own.body).toEqual([{ id: D1, body: 'edited' }, { id: expect.any(String), body: 'new' }]);
-    expect(fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "_policy_guard"')).length).toBeGreaterThanOrEqual(3);
+    expect(fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "_policy_guard"')).length).toBe(4);
+  });
+
+  it('upsert merge: an existing row outside the using rule gives one answer whatever the guarded values guess', async () => {
+    const merge = { Prefer: 'resolution=merge-duplicates' };
+    const answer = async (row: Record<string, unknown>) => {
+      const r = await as(ME, 'POST', 'docs', [], row, merge);
+      return { status: r.status, text: r.text };
+    };
+    const wrong = await answer({ id: D3, owner: U1, status: 'final', code: 'c3' });
+    const right = await answer({ id: D3, owner: U1, status: 'draft', code: 'c3' });
+    const wrongCode = await answer({ id: D3, owner: U1, status: 'draft', code: 'zz' });
+    expect(wrong.status).toBe(403);
+    expect(right).toEqual(wrong);
+    expect(wrongCode).toEqual(wrong);
+    expect(JSON.parse(wrong.text).message).toBe('new row violates row-level security policy for table "docs"');
+    // The column guards still answer for a row the principal may update.
+    expect((await as(ME, 'POST', 'docs', [], { id: D1, owner: U1, status: 'final' }, merge)).body.message).toBe('permission denied for column status');
+    expect(fx.db.rows('SELECT owner, status, code FROM docs WHERE id IN (?, ?) ORDER BY id', D1, D3)).toEqual([
+      { owner: U1, status: 'draft', code: 'c1' },
+      { owner: U2, status: 'draft', code: 'c3' },
+    ]);
+  });
+
+  it('upsert ignore: an existing row is left alone and no statement is sent for it; other rows are inserted', async () => {
+    fx.db.log.length = 0;
+    const r = await as(ME, 'POST', 'docs', [['on_conflict', 'code'], ['select', 'code']], [{ code: 'c3', owner: U1, status: 'final' }, { code: 'c8', owner: U1 }], {
+      Prefer: 'resolution=ignore-duplicates,return=representation',
+    });
+    expect(r.status).toBe(201);
+    expect(r.body).toEqual([{ code: 'c8' }]);
+    const inserts = fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "docs"'));
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0].params).toContain('c8');
+    expect(fx.db.rows('SELECT owner, status FROM docs WHERE id = ?', D3)).toEqual([{ owner: U2, status: 'draft' }]);
+    fx.db.log.length = 0;
+    const only = await as(ME, 'POST', 'docs', [['on_conflict', 'code']], { code: 'c1', owner: U1 }, { Prefer: 'resolution=ignore-duplicates' });
+    expect(only.status).toBe(201);
+    expect(fx.db.log.every((s) => s.sql.startsWith('SELECT'))).toBe(true);
   });
 
   it('upsert: a guarded conflict column is unchanged by definition on the update branch', async () => {
@@ -261,6 +321,19 @@ describe('insert and update checks (guard statement, F7-22)', () => {
     expect(fx.db.rows('SELECT owner, slot FROM seqs ORDER BY id')).toEqual([{ owner: U1, slot: null }, { owner: U1, slot: 's1' }]);
     expect((await as(ME, 'POST', 'seqs', [['on_conflict', 'slot']], [{ slot: null, owner: U1 }, { slot: 's2', owner: U1 }], merge)).status).toBe(201);
     expect(fx.db.rows('SELECT count(*) AS n FROM seqs')).toEqual([{ n: 4 }]);
+  });
+
+  it('identity keys: a row with an explicit key below the others is checked by that key, not by the largest rowid', async () => {
+    seed(fx.db, SCHEMA, 'seqs', [{ id: 50, owner: U1 }]);
+    fx.db.log.length = 0;
+    expect((await as(ME, 'POST', 'seqs', [], [{ id: 3, owner: U2 }, { owner: U1 }])).status).toBe(403);
+    expect((await as(ME, 'POST', 'seqs', [], [{ owner: U1 }, { id: 4, owner: U2 }])).status).toBe(403);
+    expect((await as(ME, 'POST', 'seqs', [['on_conflict', 'slot']], [{ id: 5, slot: null, owner: U2 }, { slot: null, owner: U1 }], { Prefer: 'resolution=merge-duplicates' })).status).toBe(403);
+    expect(fx.db.rows('SELECT id, owner FROM seqs ORDER BY id')).toEqual([{ id: 50, owner: U1 }]);
+    expect(fx.db.log.some((s) => s.sql.includes('last_insert_rowid'))).toBe(false);
+    const ok = await as(ME, 'POST', 'seqs', [['select', 'id,owner']], [{ id: 6, owner: U1 }, { owner: U1 }], REP);
+    expect(ok.status).toBe(201);
+    expect(ok.body).toEqual([{ id: 6, owner: U1 }, { id: 51, owner: U1 }]);
   });
 
   it('insert with an embed in select: the post-write read applies the target SELECT rule', async () => {
@@ -352,5 +425,49 @@ describe('masks', () => {
     expect(fx.db.rows('SELECT cfg FROM docs WHERE id = ?', D1)).toEqual([{ cfg: '{"token":"real"}' }]);
     expect((await as(ME, 'POST', 'docs', [], { owner: U1, cfg: { token: MARKER } })).status).toBe(403);
     expect((await as(ME, 'PATCH', 'docs', [['id', `eq.${D1}`]], { cfg: { token: 'new' } })).status).toBe(204);
+  });
+});
+
+describe('partial unique targets whose predicate reads other columns (full schema, mocked rule)', () => {
+  const R = 'c0000000-0000-4000-8000-000000000001';
+  const W1 = 'c1000000-0000-4000-8000-000000000001';
+  const wf = (version: number, extra: Record<string, unknown>) => ({ rfq_id: R, quote_version: version, workflow_instance_id: `quote-${R}-v${version}`, ...extra });
+  let full: Fixture;
+
+  beforeEach(() => {
+    full = engineFixture();
+    seed(full.db, GENERATED, 'rfqs', [{ id: R, company_name: 'Synthetic Ltd' }]);
+    seed(full.db, GENERATED, 'quote_workflows', [{ id: W1, ...wf(1, { status: 'pricing', current_step: U1 }) }]);
+  });
+
+  function post(body: unknown, prefer: string, select?: string) {
+    const params: Array<[string, string]> = [['on_conflict', 'rfq_id']];
+    if (select) params.push(['select', select]);
+    return restCall(full.engine, ME, 'POST', 'quote_workflows', params, { body, headers: { Prefer: prefer } });
+  }
+
+  it('a row outside the index predicate never conflicts: it is new and gets the insert check, in both modes', async () => {
+    for (const prefer of ['resolution=merge-duplicates', 'resolution=ignore-duplicates']) {
+      const r = await post(wf(2, { status: 'won', current_step: U2 }), prefer);
+      expect(r.status, prefer).toBe(403);
+      expect(r.body.message).toBe('new row violates row-level security policy for table "quote_workflows"');
+    }
+    expect(full.db.rows('SELECT count(*) AS n FROM quote_workflows')).toEqual([{ n: 1 }]);
+    const mine = await post(wf(2, { status: 'won', current_step: U1 }), 'resolution=ignore-duplicates,return=representation', 'quote_version,status');
+    expect(mine.status).toBe(201);
+    expect(mine.body).toEqual([{ quote_version: 2, status: 'won' }]);
+    expect(full.db.rows('SELECT id, quote_version, status, current_step FROM quote_workflows ORDER BY quote_version')).toEqual([
+      { id: W1, quote_version: 1, status: 'pricing', current_step: U1 },
+      { id: expect.any(String), quote_version: 2, status: 'won', current_step: U1 },
+    ]);
+  });
+
+  it('a row inside the predicate conflicts with the active workflow and takes the update branch', async () => {
+    const r = await post(wf(1, { status: 'awaiting_approval', current_step: U1 }), 'resolution=merge-duplicates,return=representation', 'id,status');
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
+    expect(r.body).toEqual([{ id: W1, status: 'awaiting_approval' }]);
+    const ignored = await post(wf(1, { status: 'sent', current_step: U1 }), 'resolution=ignore-duplicates,return=representation', 'id');
+    expect(ignored.body).toEqual([]);
+    expect(full.db.rows('SELECT status FROM quote_workflows')).toEqual([{ status: 'awaiting_approval' }]);
   });
 });

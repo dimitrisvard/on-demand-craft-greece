@@ -11,6 +11,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT, TARGET_OPTIONS, ToolError, checkDatabaseName, isMain, parseToolArgs, runTool, targetFrom } from './lib/cli.mjs';
+import { assertLocalState } from './lib/files.mjs';
 import { PER_JOB_FLAGS, flagStateSql, flagUpdateSql } from './lib/flags-sql.mjs';
 import { FILE_HEADER } from './lib/sqlgen.mjs';
 import { D1, privateLogDir, wranglerRunner } from './lib/wrangler.mjs';
@@ -55,7 +56,7 @@ export async function main(argv, deps = {}) {
   const mode = positionals[0];
   if ((mode !== 'on' && mode !== 'off') || !values.database) throw new ToolError(EXIT.REFUSED, USAGE);
   const database = checkDatabaseName(values.database);
-  const target = targetFrom(values);
+  const target = assertLocalState(targetFrom(values));
   let logBase = null;
   const run = deps.run ?? wranglerRunner({ env, logDir: privateLogDir(logBase = mkdtempSync(join(tmpdir(), 'p7-flags-'))) });
   try {

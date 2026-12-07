@@ -10,6 +10,7 @@
 // - update: Phase A reads the rows the using rule allows and the guarded columns' stored values; guards; Phase B
 //   updates those rows with the pinned-value conditions, then the guard with the update check.
 // - delete: DELETE … WHERE filters AND the delete rule.
+// - writes to a view: 400 55000 before any rule, for every principal (only tables are writable).
 
 import { randomUUID } from 'node:crypto';
 
@@ -43,6 +44,13 @@ export function canonicalOf(d: Date): string {
 export function tableMeta(table: string): TableMeta {
   if (!Object.hasOwn(SCHEMA.tables, table)) throw new Failure(404, 'PGRST205', `Could not find the table 'public.${table}' in the schema cache`);
   return SCHEMA.tables[table];
+}
+
+/** The table of a write: a view is refused before any rule is looked at (400 55000), as the engine does. */
+function writableMeta(table: string, verb: 'insert into' | 'update' | 'delete from'): TableMeta {
+  const m = tableMeta(table);
+  if (m.kind !== 'table') throw new Failure(400, '55000', `cannot ${verb} view "${table}"`);
+  return m;
 }
 
 function columnMeta(m: TableMeta, name: string): ColumnMeta {
@@ -252,7 +260,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
       return run(p, async () => {
         const ctx = await context(p);
         if (refusedBeforeSql(table, ctx)) throw refuse(ctx, `permission denied for table ${table}`);
-        const m = tableMeta(table);
+        const m = writableMeta(table, 'insert into');
         const insertCheck = compileRule(table, 'insert', ctx, 'r');
         if (insertCheck.kind === 'none') throw refuse(ctx, rls(table));
         const masks = masksFor(table, ctx);
@@ -354,7 +362,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
       return run(p, async () => {
         const ctx = await context(p);
         if (refusedBeforeSql(table, ctx)) throw refuse(ctx, `permission denied for table ${table}`);
-        const m = tableMeta(table);
+        const m = writableMeta(table, 'update');
         if (where.length === 0) throw new Failure(400, '21000', 'UPDATE requires a WHERE clause');
         for (const key of Object.keys(patch)) columnMeta(m, key);
         const using = compileRule(table, 'update_using', ctx, 'r');
@@ -416,7 +424,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
       return run(p, async () => {
         const ctx = await context(p);
         if (refusedBeforeSql(table, ctx)) throw refuse(ctx, `permission denied for table ${table}`);
-        const m = tableMeta(table);
+        const m = writableMeta(table, 'delete from');
         if (where.length === 0) throw new Failure(400, '21000', 'DELETE requires a WHERE clause');
         const rule = compileRule(table, 'delete', ctx, 'r');
         if (rule.kind === 'none') return { ok: true, status: 200, rows: [] };

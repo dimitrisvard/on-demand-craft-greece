@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { EXIT, ToolError, isMain, parseToolArgs, runTool } from './lib/cli.mjs';
-import { SITE_WRANGLER_CONFIG, ensurePrivateDir, writePrivateFile } from './lib/files.mjs';
+import { SITE_WRANGLER_CONFIG, assertLocalState, ensurePrivateDir, writePrivateFile } from './lib/files.mjs';
 import { batches, keyNames, namespaceIdOf, parseJsonc } from './lib/kv.mjs';
 import { errorClass, parseJsonOutput, privateLogDir, wranglerRunner } from './lib/wrangler.mjs';
 
@@ -74,6 +74,7 @@ export async function main(argv, deps = {}) {
   if (values.remote && (values['persist-to'] !== undefined || values['site-config'] !== undefined)) {
     throw new ToolError(EXIT.REFUSED, '--persist-to and --site-config are for --local runs only');
   }
+  const target = assertLocalState({ remote: values.remote === true, persistTo: values['persist-to'] === undefined ? null : resolve(values['persist-to']) });
   const configPath = values['site-config'] ? resolve(values['site-config']) : SITE_WRANGLER_CONFIG;
   let config;
   try {
@@ -85,7 +86,7 @@ export async function main(argv, deps = {}) {
   let logBase = null;
   const run = deps.run ?? wranglerRunner({ env, logDir: privateLogDir(logBase = mkdtempSync(join(tmpdir(), 'p7-kvlog-'))) });
   try {
-    return await purge({ run, namespaceId, prefix: values.prefix, target: { remote: values.remote === true, persistTo: values['persist-to'] ?? null }, binding: values.binding, io });
+    return await purge({ run, namespaceId, prefix: values.prefix, target, binding: values.binding, io });
   } finally {
     if (logBase) rmSync(logBase, { recursive: true, force: true });
   }

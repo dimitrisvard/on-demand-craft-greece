@@ -12,6 +12,8 @@ export const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 export const LIVE_STRUCTURE = JSON.parse(readFileSync(join(PHASE7_DIR, 'schema', 'live-structure.json'), 'utf8'));
 export const ADDITIONS = JSON.parse(readFileSync(join(PHASE7_DIR, 'schema', 'additions.json'), 'utf8'));
 export const FAKE_WRANGLER = fileURLToPath(new URL('./fake-wrangler.mjs', import.meta.url));
+/** A --persist-to path outside the worktree for runs whose wrangler is a fake (never created). */
+export const LOCAL_STATE = join(tmpdir(), 'p7-test-local-state-unused');
 
 let modelPromise = null;
 /** The real schema metadata and codecs (loaded once per test file). */

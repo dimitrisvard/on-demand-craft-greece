@@ -4,6 +4,7 @@
 // string, a password, a key file or a key-shaped value, and the options --dsn, --key and --token, without echoing the
 // argument. Output is counts, table names, checksum verdicts and timings only: every line goes through `io.out` or
 // `io.err`, never through a child process.
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -115,7 +116,9 @@ export function checkDatabaseName(name) {
 
 /**
  * Target options of the wrangler-backed tools: exactly one of --remote and --local; --persist-to and --wrangler-config
- * only with --local (production always uses the configuration of workers/ops).
+ * only with --local (production always uses the configuration of workers/ops). Both paths are made absolute against
+ * the tool's working directory, because wrangler runs in workers/ops and would read a relative path from there.
+ * (files.mjs assertLocalState checks where --persist-to lies.)
  */
 export function targetFrom(values) {
   const remote = values.remote === true;
@@ -124,11 +127,8 @@ export function targetFrom(values) {
   if (remote && (values['persist-to'] !== undefined || values['wrangler-config'] !== undefined)) {
     throw new ToolError(EXIT.REFUSED, '--persist-to and --wrangler-config are for --local runs only');
   }
-  return {
-    remote,
-    persistTo: local ? values['persist-to'] ?? null : null,
-    config: local ? values['wrangler-config'] ?? null : null,
-  };
+  const absolute = (p) => (local && p !== undefined ? resolve(p) : null);
+  return { remote, persistTo: absolute(values['persist-to']), config: absolute(values['wrangler-config']) };
 }
 
 /** The option set of the wrangler-backed tools. */

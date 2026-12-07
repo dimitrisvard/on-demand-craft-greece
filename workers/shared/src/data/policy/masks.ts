@@ -7,6 +7,11 @@
 //     and saves them all back leaves stored values unchanged); a new row given the marker stores null.
 // M2  marketing_sender_accounts.provider_config: credential fields read as the marker. A write whose value contains
 //     the marker is refused (42501), so a value read through the mask never replaces a stored credential.
+//
+// The engine reads MASKS (sql/build-read.ts) and containsMarker (write/guard.ts) and builds the read, keep and refuse
+// SQL with its own helpers; masksFor, maskOf, readColumnSql, refusesWrite, insertValue and keepOnWriteSql below are
+// not on its path. What the engine enforces is proven by the policy tests that run through /rest/v1 (masks.test.ts,
+// matrix.test.ts, review.test.ts), not by the unit tests of these helpers.
 
 import type { AuthContext } from '../types';
 

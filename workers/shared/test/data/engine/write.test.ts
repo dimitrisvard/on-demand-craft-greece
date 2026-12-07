@@ -295,6 +295,40 @@ describe('full schema', () => {
     expect(withoutSeq.body.code).toBe('42P10');
   });
 
+  it('representation after afterInsert statements (H-flags rev) shows the stored row, for an insert and both upsert branches', async () => {
+    const stored = (key: string) => fx.db.rows('SELECT rev FROM feature_flags WHERE key = ?', key)[0].rev as number;
+    const inserted = await call('POST', 'feature_flags', [['select', 'key,rev']], { key: 'probe.one' }, REP);
+    expect(inserted.status, JSON.stringify(inserted.body)).toBe(201);
+    expect(inserted.body).toEqual([{ key: 'probe.one', rev: stored('probe.one') }]);
+    expect(stored('probe.one')).toBeGreaterThan(0);
+    const merge = { Prefer: 'resolution=merge-duplicates,return=representation' };
+    const fresh = await call('POST', 'feature_flags', [['select', 'key,rev']], { key: 'probe.two', enabled: true }, merge);
+    expect(fresh.body).toEqual([{ key: 'probe.two', rev: stored('probe.two') }]);
+    expect(stored('probe.two')).toBeGreaterThan(stored('probe.one'));
+    const again = await call('POST', 'feature_flags', [['select', 'key,rev,enabled']], [{ key: 'probe.one', enabled: true }, { key: 'probe.three' }], merge);
+    expect(again.body).toEqual([
+      { key: 'probe.one', rev: stored('probe.one'), enabled: true },
+      { key: 'probe.three', rev: stored('probe.three'), enabled: false },
+    ]);
+    expect(again.body.every((r: { rev: number }) => r.rev > 0)).toBe(true);
+  });
+
+  it('afterUpdate statements run in the write batch: the flag revision counter stays at every rev after PATCH and merge upsert', async () => {
+    const counter = () => Number(fx.db.rows(`SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'`)[0]?.value ?? 0);
+    const maxRev = () => Number(fx.db.rows('SELECT max(rev) AS m FROM feature_flags')[0].m ?? 0);
+    const [flag] = fx.db.rows('SELECT key, enabled FROM feature_flags ORDER BY key LIMIT 1') as Array<{ key: string; enabled: number }>;
+    const before = maxRev();
+    expect((await call('PATCH', 'feature_flags', [['key', `eq.${flag.key}`]], { enabled: flag.enabled !== 1 })).status).toBe(204);
+    expect(maxRev()).toBeGreaterThan(before);
+    expect(counter()).toBe(maxRev());
+    const merged = await call('POST', 'feature_flags', [['select', 'key,rev']], [{ key: flag.key, enabled: flag.enabled === 1 }, { key: 'probe.after' }], {
+      Prefer: 'resolution=merge-duplicates,return=representation',
+    });
+    expect(merged.status, JSON.stringify(merged.body)).toBe(201);
+    expect(counter()).toBeGreaterThanOrEqual(maxRev());
+    expect(fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "_sequences"')).length).toBeGreaterThanOrEqual(3);
+  });
+
   it('a partial unique index as the conflict target (its WHERE appended)', async () => {
     const run = { agent: 'growth.hn', trigger: 'cron', status: 'waiting_human', approval_token_sha256: 'c'.repeat(64) };
     const merge = { Prefer: 'resolution=merge-duplicates,return=representation' };

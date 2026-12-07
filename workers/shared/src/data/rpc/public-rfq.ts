@@ -140,13 +140,16 @@ export function buildRfqWrite(
     const first = txt(payload, 'contact_first_name');
     const last = txt(payload, 'contact_last_name');
     const joined = [first, last].filter((x): x is string => x !== null).join(' ').trim();
-    const { values } = hookedInsert('customers', {
+    const { values, after } = hookedInsert('customers', {
       id: rc.uuid(), user_id: userId, email: matchEmail, first_name: first, last_name: last,
       contact_name: joined === '' ? null : joined, company_name: company, phone: txt(payload, 'contact_phone'),
       mobile: txt(payload, 'mobile'), vat_tax_id: txt(payload, 'vat_id'), address: txt(payload, 'address'),
       city: txt(payload, 'city'), zip_code: txt(payload, 'zip_code'), country: txt(payload, 'country'),
       status: 'active', created_at: now, updated_at: now,
     }, hc, schema);
+    // The customer insert below is conditional (it may insert nothing), so an afterInsert statement could not simply
+    // follow it in the batch; customers has none (H-contact works before the insert). Fail loudly if one is added.
+    if (after.length > 0) throw new Error('create_public_rfq: customers afterInsert statements are not supported by the conditional insert');
     const cols = Object.keys(values);
     const conds = ['NOT EXISTS (SELECT 1 FROM "customers" c WHERE c."email" IS NOT NULL AND lower(c."email") = lower(?))'];
     const condParams: SqlValue[] = [matchEmail];

@@ -53,6 +53,9 @@ export function compileRule(table: string, command: PolicyCommand, ctx: AuthCont
   return { kind: 'sql', sql: `coalesce(${parts.join(' OR ')}, 0)`, params };
 }
 
+// tableExposure and refusedBeforeSql are not on the engine's path (it reads RULES directly, sql/build-read.ts); the
+// policy tests through /rest/v1 prove what the engine refuses.
+
 /** 'browser' for the tables and views of the matrix (§4.6.2); 'server' for every other name. */
 export function tableExposure(table: string): 'browser' | 'server' {
   return rulesOf(table)?.exposure ?? 'server';

@@ -10,9 +10,9 @@ import { OBJECTS_SQL, dropSql, main as resetMain } from '../reset-schema.mjs';
 import { main as importMain } from '../import.mjs';
 import { main as transform } from '../transform.mjs';
 import { fixtureSet } from './fixtures/data.mjs';
-import { call, collectIo, d1Json, exportFixture, fakeRunner, model, sqliteRunner, sqliteWithMigrations } from './fixtures/helpers.mjs';
+import { LOCAL_STATE, call, collectIo, d1Json, exportFixture, fakeRunner, model, sqliteRunner, sqliteWithMigrations } from './fixtures/helpers.mjs';
 
-const LOCAL = ['--database', 'microns-db', '--local'];
+const LOCAL = ['--database', 'microns-db', '--local', '--persist-to', LOCAL_STATE];
 
 test('the objects a reset drops: tables and views, never sqlite_* or _cf_* tables; d1_migrations included', async () => {
   const db = await sqliteWithMigrations();
@@ -110,5 +110,5 @@ test('a failing drop or migration stops with the error class only', async () => 
   assert.deepEqual(io.lines.err, ['reset-schema migrations FAILED CHECK']);
   const drop = run.calls.find((c) => c.args.includes('--file'));
   assert.equal(drop.content, 'PRAGMA defer_foreign_keys = true;\nDROP TABLE IF EXISTS "customers";\n');
-  assert.deepEqual(run.calls.find((c) => c.args[1] === 'migrations').args, ['d1', 'migrations', 'apply', 'microns-db', '--local']);
+  assert.deepEqual(run.calls.find((c) => c.args[1] === 'migrations').args, ['d1', 'migrations', 'apply', 'microns-db', '--local', '--persist-to', LOCAL_STATE]);
 });

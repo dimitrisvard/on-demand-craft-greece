@@ -90,12 +90,18 @@ const ANONORD: SqlPred = (r, ctx, b) =>
 
 /**
  * FPATH: the stored file key starts with the referenced RFQ's id or its number, followed by '/' (the two upload
- * paths build `<rfq id>/<part>/<name>` and `<rfq number>/part-…/<name>`).
+ * paths build `<rfq id>/<part>/<name>` and `<rfq number>/part-…/<name>`), and stays under that prefix: no '.' or
+ * '..' segment, no empty segment and no backslash anywhere in the key (the segments the storage key rules refuse or
+ * drop). A number counts only while no other RFQ carries the same number, so a copied number never reaches the keys
+ * of another RFQ.
  */
 const FPATH: SqlPred = (r) =>
   `EXISTS (SELECT 1 FROM rfqs pol_fq WHERE pol_fq.id = ${r}.rfq_id AND (substr(${r}.file_path, 1, 37) = pol_fq.id || '/'` +
   ` OR (pol_fq.rfq_number IS NOT NULL AND pol_fq.rfq_number <> ''` +
-  ` AND substr(${r}.file_path, 1, length(pol_fq.rfq_number) + 1) = pol_fq.rfq_number || '/')))`;
+  ` AND substr(${r}.file_path, 1, length(pol_fq.rfq_number) + 1) = pol_fq.rfq_number || '/'` +
+  ` AND NOT EXISTS (SELECT 1 FROM rfqs pol_fn WHERE pol_fn.rfq_number = pol_fq.rfq_number AND pol_fn.id <> pol_fq.id))))` +
+  ` AND instr('/' || ${r}.file_path || '/', '/../') = 0 AND instr('/' || ${r}.file_path || '/', '/./') = 0` +
+  ` AND instr(${r}.file_path, '//') = 0 AND instr(${r}.file_path, '\\') = 0`;
 
 /** ANONFILE: a file reference of the public quote flow: a recent RFQ, a key under that RFQ, at most 50 per RFQ. */
 const ANONFILE: SqlPred = (r, ctx, b) =>
@@ -106,10 +112,14 @@ const or = (...preds: SqlPred[]): SqlPred => (r, ctx, b) => preds.map((p) => `($
 const and = (...preds: SqlPred[]): SqlPred => (r, ctx, b) => preds.map((p) => `(${p(r, ctx, b)})`).join(' AND ');
 const sqlTrue = (expr: (r: string) => string): SqlPred => (r) => expr(r);
 
-/** A customer may create its own row, or an unlinked row carrying its own account e-mail address. */
-const CUSTOMER_ROW_INSERT: SqlPred = or(
-  OWN('user_id'),
-  (r, ctx, b) => `${r}.user_id IS NULL AND lower(${r}.email) = lower(${b.value(ctx.email)})`,
+/**
+ * A customer may create a row linked to its own account or an unlinked row, and in both cases only with its own
+ * account e-mail address (case-insensitive): a customer row never carries another person's address, so mail that
+ * arrives from that address is never attached to a row this account owns.
+ */
+const CUSTOMER_ROW_INSERT: SqlPred = and(
+  or(OWN('user_id'), sqlTrue((r) => `${r}.user_id IS NULL`)),
+  (r, ctx, b) => `lower(${r}.email) = lower(${b.value(ctx.email)})`,
 );
 
 /** A customer may order for its own customer rows, or without a customer for one of its own RFQs. */

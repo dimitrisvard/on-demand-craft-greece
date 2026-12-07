@@ -67,6 +67,55 @@ function selectWithEmbeds(table: string): SelectItem[] {
   return items;
 }
 
+/**
+ * The SQL functions G7-7 allows, lower case, plus `json_array` (documented by D1, CF §1.8; added to G7-7 by a BA7 of
+ * WP7-2). Keywords that take a parenthesis (`IN (`, `EXISTS (`, `VALUES (`, …) are not calls.
+ */
+const G7_7_FUNCTIONS = new Set([
+  'json_object', 'json_group_array', 'json_each', 'json_extract', 'json_valid', 'json_type', 'json_array_length', 'json', 'json_set',
+  'json_insert', 'json_remove', 'instr', 'lower', 'length', 'substr', 'trim', 'rtrim', 'replace', 'hex', 'randomblob', 'abs', 'round',
+  'coalesce', 'nullif', 'ifnull', 'typeof', 'cast', 'strftime', 'count', 'sum', 'max', 'min', 'json_array',
+]);
+const NOT_CALLS = new Set(['in', 'exists', 'values', 'as', 'on', 'and', 'or', 'not', 'where', 'select', 'from', 'then', 'else', 'when', 'case', 'by', 'set', 'into', 'returning', 'conflict', 'using', 'is', 'with', 'join']);
+
+/**
+ * Names of the functions a statement calls: a word right before `(` that is not a keyword, not an alias after `AS`
+ * (the column list of `INSERT INTO t AS r (…)`) and not a CTE name after `WITH` (`WITH n("v") AS …`); string
+ * literals and quoted identifiers skipped.
+ */
+function functionNames(sql: string): Set<string> {
+  const out = new Set<string>();
+  let i = 0;
+  let lastWord = '';
+  let previous = '';
+  while (i < sql.length) {
+    const ch = sql[i];
+    if (ch === "'" || ch === '"') {
+      let j = sql.indexOf(ch, i + 1);
+      while (j !== -1 && sql[j + 1] === ch) j = sql.indexOf(ch, j + 2);
+      i = j === -1 ? sql.length : j + 1;
+      previous = '';
+      lastWord = '';
+      continue;
+    }
+    if (/[A-Za-z_]/.test(ch)) {
+      let j = i;
+      while (j < sql.length && /[A-Za-z0-9_]/.test(sql[j])) j++;
+      previous = lastWord;
+      lastWord = sql.slice(i, j).toLowerCase();
+      i = j;
+      continue;
+    }
+    if (ch === '(' && lastWord !== '' && !NOT_CALLS.has(lastWord) && previous !== 'as' && previous !== 'with') out.add(lastWord);
+    if (!/\s/.test(ch)) {
+      previous = '';
+      lastWord = '';
+    }
+    i++;
+  }
+  return out;
+}
+
 function check(stmts: readonly SqlStatement[]): { maxParams: number; maxBytes: number; maxArgs: number } {
   let maxParams = 0;
   let maxBytes = 0;
@@ -77,6 +126,7 @@ function check(stmts: readonly SqlStatement[]): { maxParams: number; maxBytes: n
     expect(s.params.length, s.sql.slice(0, 120)).toBeLessThanOrEqual(D1_MAX_BOUND_PARAMS);
     expect(bytes, s.sql.slice(0, 120)).toBeLessThanOrEqual(D1_MAX_STATEMENT_BYTES);
     expect(args, s.sql.slice(0, 120)).toBeLessThanOrEqual(D1_MAX_FUNCTION_ARGS);
+    expect([...functionNames(s.sql)].filter((f) => !G7_7_FUNCTIONS.has(f)), s.sql.slice(0, 160)).toEqual([]);
     maxParams = Math.max(maxParams, s.params.length);
     maxBytes = Math.max(maxBytes, bytes);
     maxArgs = Math.max(maxArgs, args);
@@ -153,6 +203,13 @@ describe('the builder assertion (G7-7)', () => {
     expect(maxFunctionArgs(sql)).toBeLessThanOrEqual(D1_MAX_FUNCTION_ARGS);
     expect(sql.startsWith('json_insert(json_insert(json_insert(json_object(')).toBe(true);
     expect(maxFunctionArgs(`SELECT json_object(${pairs.slice(0, 64).map(([k]) => `'${k}', 1`).join(', ')})`)).toBe(128);
+  });
+
+  it('the function-name check sees calls, not keywords, aliases or text', () => {
+    expect([...functionNames(`INSERT INTO "t" AS r ("a") SELECT ? WHERE EXISTS (SELECT 1 FROM "t" AS r WHERE r.x IN (SELECT value FROM json_each(?)))`)]).toEqual(['json_each']);
+    expect([...functionNames(`WITH p AS (SELECT key AS i FROM json_each(?)) SELECT max(coalesce(i, 0)) FROM p WHERE 'last_insert_rowid()' <> lower ("x")`)].sort()).toEqual(['coalesce', 'json_each', 'lower', 'max']);
+    expect([...functionNames('SELECT r.rowid = last_insert_rowid()')]).toEqual(['last_insert_rowid']);
+    expect([...functionNames('(WITH n("v", "c") AS (SELECT ?, "value") SELECT json(n."c") IS json(n."v") FROM n)')]).toEqual(['json']);
   });
 
   it('refuses 101 parameters, 100,001 bytes and 128 arguments; accepts the limits exactly', () => {

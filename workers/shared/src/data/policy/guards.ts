@@ -6,9 +6,10 @@
 // - rfqs.source, rfq_files.source: insert absent, 'web', or 'manual' for staff; update unchanged.
 // - rfqs.inbound_email_id, rfq_files.r2_key, rfq_files.sha256: insert absent or null; update unchanged.
 // - rfqs.rfq_number: insert absent or null (numbers come from the RPCs and staff); update unchanged. Exempt: staff,
-//   tenant_admin. A customer cannot give its RFQ another RFQ's number and reach that RFQ's files through it.
-// - customers.email: insert free (the insert rule decides); update unchanged or the account's own e-mail address
-//   (case-insensitive). Exempt: staff, tenant_admin.
+//   tenant_admin. A customer cannot give its RFQ another RFQ's number; and a number that two RFQs share is no key
+//   prefix for either (FPATH, rules.ts), so an exempt principal does not reach another RFQ's files that way either.
+// - customers.email: insert free (the insert rule decides: a customer's new row carries the account's own address);
+//   update unchanged or the account's own e-mail address (case-insensitive). Exempt: staff, tenant_admin.
 // - orders.rfq_id, customer_id, tenant_id, total_amount, currency: insert free; update unchanged. Exempt: staff,
 //   tenant_admin.
 // - app_settings.is_secret: insert free; update unchanged or set to true (a protected row never becomes readable).
@@ -17,6 +18,11 @@
 // and the stored value (or UNKNOWN_CURRENT when the caller asks whether a value is allowed whatever is stored); the
 // guard functions accept both JSON and stored forms of their column. 'unchanged' is compared by the engine on stored
 // forms after encoding (so 12.30 equals 12.3).
+//
+// The engine (write/guard.ts) reads COLUMN_GUARDS and pinnedOnUpdate and applies the guards with its own helpers;
+// guardsFor, insertAllowed and updateAllowed below are not on its path. What the engine enforces is proven by the
+// policy tests that run through /rest/v1 (matrix.test.ts, review.test.ts, masks.test.ts), not by the unit tests of
+// these helpers.
 
 import type { AuthContext } from '../types';
 import { classesOf, type PolicyClass } from './classes';

@@ -6,13 +6,15 @@
 //
 // Per table of expected.json: `SELECT count(*)` and every row (pages of at most 500 rows and about 8 MB through
 // `wrangler d1 execute --json`, kept in memory), decoded with the same codecs, checksum as the transform computed it;
-// prints `<table> <count> ok|MISMATCH`; exit 1 on any mismatch. Never prints a value. Several statements share one
-// wrangler call (counts of ten tables, small tables read whole together) to keep the number of calls small.
+// prints `<table> <count> ok|MISMATCH`, and `<table> kept rows not in the export <n> …` for rows a kept table
+// references that the export lacks (kept-checks.json); exit 1 on any mismatch. Never prints a value. Several
+// statements share one wrangler call (counts of ten tables, small tables read whole together) to keep the number of
+// calls small.
 import { resolve } from 'node:path';
 import { EXIT, TARGET_OPTIONS, ToolError, checkDatabaseName, isMain, parseToolArgs, runTool, seconds, targetFrom } from './lib/cli.mjs';
 import { TableChecksum } from './lib/checksum.mjs';
-import { readExpected } from './lib/expected.mjs';
-import { assertOutsideWorktree } from './lib/files.mjs';
+import { countKeptRows, readExpected, readKeptChecks } from './lib/expected.mjs';
+import { assertLocalState, assertOutsideWorktree } from './lib/files.mjs';
 import { columnMap, loadDataModel } from './lib/model.mjs';
 import { qid } from './lib/sqlgen.mjs';
 import { D1, privateLogDir, wranglerRunner } from './lib/wrangler.mjs';
@@ -167,11 +169,12 @@ export async function main(argv, deps = {}) {
   }
   if (!values.in || !values.database) throw new ToolError(EXIT.REFUSED, USAGE);
   const database = checkDatabaseName(values.database);
-  const target = targetFrom(values);
+  const target = assertLocalState(targetFrom(values));
   const dir = resolve(values.in);
   assertOutsideWorktree(dir, '--in');
   const model = deps.model ?? await loadDataModel();
   const expected = readExpected(dir, model.schema, { needFiles: false });
+  const keptChecks = readKeptChecks(dir, expected);
   const run = deps.run ?? wranglerRunner({ env, logDir: privateLogDir(dir) });
   const d1 = new D1({ run, database, target });
 
@@ -190,6 +193,13 @@ export async function main(argv, deps = {}) {
     if (!ok) mismatches += 1;
     const why = ok ? '' : g.count !== entry.rows ? ` (expected ${entry.rows} rows)` : ' (checksum differs)';
     io.out(`${table} ${g.count} ${ok ? 'ok' : 'MISMATCH'}${why}`);
+  }
+  // Rows the reset keeps because a kept table references them, but that the export does not contain (the reload
+  // never writes them): named on their own line so the cause of the count difference is plain.
+  for (const c of await countKeptRows(d1, keptChecks)) {
+    if (c.n === 0) continue;
+    mismatches += 1;
+    io.out(`${c.table} kept rows not in the export ${c.n} (referenced by ${c.reference}) MISMATCH`);
   }
   io.out(`verify done: tables ${items.length} ${mismatches ? `MISMATCH ${mismatches}` : 'all ok'} in ${seconds(t0)}`);
   return mismatches ? EXIT.FAILED : EXIT.OK;

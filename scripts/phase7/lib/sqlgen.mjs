@@ -138,41 +138,109 @@ export function rowStatements({ table, columns, stored, literal, primaryKey, ups
 }
 
 /**
- * Packs statement groups (one group per row; a group never spans two files) into file bodies of at most
- * FILE_MAX_BYTES, each starting with FILE_HEADER.
+ * Packs statement groups (one group per row) into file bodies of at most FILE_MAX_BYTES, each starting with
+ * FILE_HEADER. A group stays in one file whenever it fits one; a group larger than a whole file (a row whose text
+ * needs more than about 2 MB of appends) starts a new file and continues statement by statement in the next ones.
+ * Its appends are independent UPDATEs of the row its INSERT wrote in an earlier file of the same table, and after any
+ * failure the reload is re-run from the start, so the split never leaves a partial row behind.
  * @param {Iterable<string[]>} groups
  * @returns {string[]} file bodies
  */
 export function packFiles(groups) {
   const files = [];
+  const headerBytes = utf8Bytes(FILE_HEADER);
   let cur = FILE_HEADER;
-  let curBytes = utf8Bytes(FILE_HEADER);
-  let rows = 0;
+  let curBytes = headerBytes;
+  let statements = 0;
+  const flush = () => {
+    files.push(cur);
+    cur = FILE_HEADER;
+    curBytes = headerBytes;
+    statements = 0;
+  };
+  const append = (text, bytes, n) => {
+    cur += text;
+    curBytes += bytes;
+    statements += n;
+  };
   for (const g of groups) {
     const text = g.map((s) => `${s}\n`).join('');
     const bytes = utf8Bytes(text);
-    if (rows > 0 && curBytes + bytes > FILE_MAX_BYTES) {
-      files.push(cur);
-      cur = FILE_HEADER;
-      curBytes = utf8Bytes(FILE_HEADER);
-      rows = 0;
+    if (statements > 0 && curBytes + bytes > FILE_MAX_BYTES) flush();
+    if (curBytes + bytes <= FILE_MAX_BYTES) {
+      append(text, bytes, g.length);
+      continue;
     }
-    cur += text;
-    curBytes += bytes;
-    rows += 1;
+    for (const s of g) {
+      const line = `${s}\n`;
+      const b = utf8Bytes(line);
+      if (headerBytes + b > FILE_MAX_BYTES) throw new ToolError(EXIT.FAILED, 'a statement does not fit one SQL file');
+      if (statements > 0 && curBytes + b > FILE_MAX_BYTES) flush();
+      append(line, b, 1);
+    }
   }
-  if (rows > 0) files.push(cur);
+  if (statements > 0) files.push(cur);
   return files;
 }
 
+/** True for a reference that the database clears when the referenced row goes (ON DELETE SET NULL). */
+const clearedOnDelete = (fk) => String(fk.onDelete ?? '').toUpperCase() === 'SET NULL';
+
 /**
- * The reset file: DELETE FROM every emptied table in reverse FK order. A table whose rows a kept table references
- * keeps exactly those rows (NOT EXISTS over each referencing FK); its import is an upsert.
+ * Statements for the rows the reset keeps because a kept table references them (keptParents) but that the export
+ * does not contain. The import never writes such a row, so without these statements it would survive every reload.
+ *  - A SET NULL reference (feature_flags.updated_by → auth_users) to a row outside the export is cleared first in
+ *    the reset, as a deletion of that row in the source clears it; the row then goes with the other unreferenced rows.
+ *  - Any other reference (feature_flags.tenant_id → tenants, NO ACTION) cannot be cleared and keeps its row: `checks`
+ *    count those rows, import.mjs refuses before the reset when one exists (only for references from tables the
+ *    reset never empties, whose rows are already final then) and verify.mjs reports them.
+ * Each statement lists the exported values literally and must stay below STATEMENT_MAX_BYTES (about 2,000 uuid keys);
+ * a larger export fails the transform with the table named.
+ * @param {Map<string, Array<{from: string, fk: object}>>} kept parent table → the references that keep its rows
+ * @param {(table: string, column: string) => readonly string[]} exportedLiterals distinct SQL literals of the
+ *   exported values of a referenced column
+ * @returns {{clears: string[], checks: Array<{table: string, reference: string, before_import: boolean, sql: string}>}}
+ */
+export function keptRowStatements(kept, exportedLiterals) {
+  const clears = [];
+  const checks = [];
+  const fits = (table, n, sql) => {
+    if (utf8Bytes(sql) >= STATEMENT_MAX_BYTES) throw new ToolError(EXIT.FAILED, `table ${table}: ${n} exported keys do not fit one statement of the kept-row cleanup`);
+    return sql;
+  };
+  for (const table of [...kept.keys()].sort()) {
+    for (const { from, fk } of kept.get(table)) {
+      if (fk.columns.length !== 1 || fk.refColumns.length !== 1) throw new ToolError(EXIT.FAILED, `table ${table}: a composite reference from a kept table is not supported`);
+      const [column] = fk.columns;
+      const [refColumn] = fk.refColumns;
+      const lits = exportedLiterals(table, refColumn);
+      if (clearedOnDelete(fk)) {
+        const notIn = lits.length ? ` AND ${qid(column)} NOT IN (${lits.join(', ')})` : '';
+        clears.push(fits(table, lits.length, `UPDATE ${qid(from)} SET ${qid(column)} = NULL WHERE ${qid(column)} IS NOT NULL${notIn};`));
+        continue;
+      }
+      const notIn = lits.length ? ` AND "p".${qid(refColumn)} NOT IN (${lits.join(', ')})` : '';
+      checks.push({
+        table,
+        reference: `${from}.${column}`,
+        before_import: !kept.has(from),
+        sql: fits(table, lits.length, `SELECT count(*) AS "n" FROM ${qid(table)} AS "p" WHERE EXISTS (SELECT 1 FROM ${qid(from)} AS "k" WHERE "k".${qid(column)} = "p".${qid(refColumn)})${notIn}`),
+      });
+    }
+  }
+  return { clears, checks };
+}
+
+/**
+ * The reset file: the `clears` of keptRowStatements, then DELETE FROM every emptied table in reverse FK order. A
+ * table whose rows a kept table references keeps exactly those rows (NOT EXISTS over each referencing FK); its import
+ * is an upsert.
  * @param {readonly string[]} reverseOrder children before parents
  * @param {Map<string, Array<{from: string, fk: object}>>} kept
+ * @param {readonly string[]} [clears]
  */
-export function resetSql(reverseOrder, kept) {
-  const lines = [FILE_HEADER.trimEnd()];
+export function resetSql(reverseOrder, kept, clears = []) {
+  const lines = [FILE_HEADER.trimEnd(), ...clears];
   for (const t of reverseOrder) {
     const refs = kept.get(t);
     if (!refs?.length) {

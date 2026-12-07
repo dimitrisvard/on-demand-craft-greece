@@ -6,9 +6,12 @@
 // Reads <dir>/export-manifest.json, tables/*.jsonl and auth/users.jsonl (checked against the manifest first), decodes
 // every row with the generated schema and the codecs of the engine, rewrites public object URLs of the project host to
 // P7_PUBLIC_ORIGIN, links unlinked customers rows of existing accounts once (F7-11 b), and writes
-//   <dir>/sql/0000_reset.sql          DELETE FROM every live, agent-layer and auth table (children first)
+//   <dir>/sql/0000_reset.sql          DELETE FROM every live, agent-layer and auth table (children first); a SET NULL
+//                                     reference of a kept table to a row outside the export is cleared first
 //   <dir>/sql/NNNN_<table>.sql        one INSERT per row in export order, FK order, auth_users first
+//   <dir>/kept-checks.json            count queries of kept rows outside the export (import.mjs, verify.mjs)
 //   <dir>/expected.json               per table: rows, columns, primary key, checksum; the file list; counters
+// Every live table needs a manifest entry (the reset empties it).
 // Prints table names, counts and timings only.
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,11 +19,11 @@ import { EXIT, ToolError, isMain, parseToolArgs, runTool, seconds } from './lib/
 import { TableChecksum } from './lib/checksum.mjs';
 import { assertOutsideWorktree, ensurePrivateDir, writePrivateFile } from './lib/files.mjs';
 import { readJsonlAll } from './lib/jsonl.mjs';
-import { AUTH_USERS_TABLE, KEPT_TABLES, columnMap, fkOrder, keptParents, loadDataModel, resetTables } from './lib/model.mjs';
-import { packFiles, resetSql } from './lib/sqlgen.mjs';
+import { AUTH_USERS_TABLE, KEPT_TABLES, columnMap, fkOrder, keptParents, liveTables, loadDataModel, resetTables } from './lib/model.mjs';
+import { keptRowStatements, packFiles, resetSql } from './lib/sqlgen.mjs';
 import { PUBLIC_OBJECT_PATH, customerLinker, decodedExportRow, exportedColumns, publicOrigin, transformTable } from './lib/transform-core.mjs';
 import { EXPORT_FORMAT } from './lib/export-core.mjs';
-import { EXPECTED_FORMAT } from './lib/expected.mjs';
+import { EXPECTED_FORMAT, KEPT_CHECKS_FILE } from './lib/expected.mjs';
 
 const USAGE = 'usage: node transform.mjs --in <export dir>';
 
@@ -73,11 +76,17 @@ export function buildImport({ model, tables, rewrite, io }) {
   for (const name of tables.keys()) {
     if (!emptied.includes(name)) throw new ToolError(EXIT.FAILED, `table ${name}: not a table the reset empties`);
   }
+  // The reset empties every live table; one without a manifest entry would stay empty without any check noticing.
+  for (const name of liveTables(schema)) {
+    if (!tables.has(name)) throw new ToolError(EXIT.FAILED, `table ${name}: no entry in export-manifest.json, but the reset empties it (export again)`);
+  }
   const reverse = fkOrder(schema, emptied, { allowCycles: true }).reverse();
-  const files = [{ file: '0000_reset.sql', table: null, body: resetSql(reverse, kept) }];
+  const files = [{ file: '0000_reset.sql', table: null, body: null }];
   const authRows = tables.get(AUTH_USERS_TABLE)?.rows ?? [];
   const partnerRows = tables.get('production_partners')?.rows ?? [];
-  const expected = { format: EXPECTED_FORMAT, schema_version: schema.version, tables: {}, files: [], rewrites: {}, remaining_host: {}, customers_linked: 0 };
+  const expected = { format: EXPECTED_FORMAT, schema_version: schema.version, tables: {}, files: [], rewrites: {}, remaining_host: {}, customers_linked: 0, kept_checks: [] };
+  const keyColumns = new Map([...kept].map(([t, refs]) => [t, [...new Set(refs.map(({ fk }) => fk.refColumns).flat())]]));
+  const exportedKeys = new Map();
   let n = 1;
   let empty = 0;
   for (const name of fkOrder(schema, [...tables.keys()])) {
@@ -86,7 +95,9 @@ export function buildImport({ model, tables, rewrite, io }) {
     const result = transformTable({
       table: name, tableMeta: meta, columns, rows, codec, rewrite, upsert: kept.has(name),
       link: name === 'customers' ? customerLinker(authRows, partnerRows) : null,
+      keyColumns: keyColumns.get(name) ?? [],
     });
+    if (kept.has(name)) exportedKeys.set(name, result.keys);
     expected.tables[name] = { rows: result.rows, columns: [...columns], primary_key: [...meta.primaryKey], checksum: result.checksum };
     for (const [c, k] of Object.entries(result.rewrites)) expected.rewrites[`${name}.${c}`] = k;
     for (const [c, k] of Object.entries(result.remaining)) expected.remaining_host[`${name}.${c}`] = k;
@@ -100,8 +111,12 @@ export function buildImport({ model, tables, rewrite, io }) {
     else empty += 1;
   }
   if (empty) io.out(`transform tables without rows ${empty}`);
+  // A table the reset keeps rows of but the export lacks entirely holds none of them: every such row is outside it.
+  const { clears, checks } = keptRowStatements(kept, (table, column) => exportedKeys.get(table)?.[column] ?? []);
+  files[0].body = resetSql(reverse, kept, clears);
   expected.files = files.map(({ file, table }) => ({ file, table }));
-  return { expected, files };
+  expected.kept_checks = checks.map(({ table, reference, before_import }) => ({ table, reference, before_import }));
+  return { expected, files, keptChecks: checks };
 }
 
 export async function main(argv, deps = {}) {
@@ -121,11 +136,12 @@ export async function main(argv, deps = {}) {
   const origin = publicOrigin(env.P7_PUBLIC_ORIGIN, consts.siteOrigin);
   const rewrite = { from: `${consts.legacyOrigin}${PUBLIC_OBJECT_PATH}`, to: `${origin}${PUBLIC_OBJECT_PATH}`, host: new URL(consts.legacyOrigin).host };
   const { tables } = await readExport(dir, model);
-  const { expected, files } = buildImport({ model, tables, rewrite, io });
+  const { expected, files, keptChecks } = buildImport({ model, tables, rewrite, io });
 
   const sqlDir = ensurePrivateDir(join(dir, 'sql'));
   for (const f of readdirSync(sqlDir)) if (f.endsWith('.sql')) rmSync(join(sqlDir, f));
   for (const f of files) writePrivateFile(join(sqlDir, f.file), f.body);
+  writePrivateFile(join(dir, KEPT_CHECKS_FILE), `${JSON.stringify(keptChecks, null, 1)}\n`);
   writePrivateFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 1)}\n`);
 
   for (const [k, v] of Object.entries(expected.rewrites)) io.out(`rewritten public object URLs ${k} ${v}`);

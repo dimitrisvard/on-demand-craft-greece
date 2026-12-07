@@ -7,8 +7,9 @@
 
 import { CodecError, canonicalTimestamp, decodeValue, encodeValue, nowCanonical } from '../codec';
 import { sqlErrorShape } from '../driver';
+import { SCHEMA } from '../schema.generated';
 import { assertD1Limits } from '../sql/json-expr';
-import type { ColumnMeta, SchemaMeta, SqlDriver, SqlResult, SqlStatement, SqlValue, TableMeta } from '../types';
+import type { ColumnMeta, ForeignKeyMeta, SchemaMeta, SqlDriver, SqlResult, SqlStatement, SqlValue, TableMeta } from '../types';
 
 // ===== Errors =====
 
@@ -372,12 +373,12 @@ export function encodeRow(schema: SchemaMeta, table: string, row: Record<string,
 
 // ===== Statements =====
 
-const TOUCHED = /^\s*(?:WITH\b[\s\S]*?\)\s*)?(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+"?([A-Za-z0-9_]+)"?/i;
+const TOUCHED = /^\s*(?:WITH\b[\s\S]*?\)\s*)?(INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+"?([A-Za-z0-9_]+)"?/i;
 
-/** The table a write statement changes (null for a SELECT). */
-function touchedTable(sql: string): string | null {
+/** The table a write statement changes and how (null for a SELECT). */
+function touched(sql: string): { table: string; del: boolean } | null {
   const m = TOUCHED.exec(sql);
-  return m ? m[1] : null;
+  return m ? { table: m[2], del: /^DELETE/i.test(m[1]) } : null;
 }
 
 /** The table among `tables` whose name starts the constraint name (longest match), else the first one. */
@@ -389,20 +390,52 @@ function tableOfConstraint(constraint: string | null, tables: readonly string[])
   return best || tables[0] || 'unknown';
 }
 
+/** The child table and FK that block a delete of `table`: the first referencing FK without a cascading action. */
+function blockingChild(schema: SchemaMeta, table: string): { child: string; fk: ForeignKeyMeta } | null {
+  let fallback: { child: string; fk: ForeignKeyMeta } | null = null;
+  for (const t of Object.values(schema.tables)) {
+    for (const fk of t.foreignKeys) {
+      if (fk.refTable !== table) continue;
+      if (fk.onDelete === 'NO ACTION' || fk.onDelete === 'RESTRICT') return { child: t.name, fk };
+      fallback ??= { child: t.name, fk };
+    }
+  }
+  return fallback;
+}
+
+/**
+ * The 23503 message of §4.4.8 for a batch's foreign-key failure. D1 does not say which statement or constraint failed,
+ * so it names, as the engine does (errors.ts), the first FK of the first changed table that has one (insert or
+ * update), or for a batch of deletes only the first FK that blocks the delete of a deleted table.
+ */
+function foreignKeyMessage(schema: SchemaMeta, writes: ReadonlyArray<{ table: string; del: boolean }>): string {
+  const changes = writes.filter((w) => !w.del);
+  if (changes.length === 0 && writes.length > 0) {
+    for (const w of writes) {
+      const b = blockingChild(schema, w.table);
+      if (b) return `update or delete on table "${w.table}" violates foreign key constraint "${b.fk.name}" on table "${b.child}"`;
+    }
+  }
+  const fks = (t: string): readonly ForeignKeyMeta[] => (Object.prototype.hasOwnProperty.call(schema.tables, t) ? schema.tables[t].foreignKeys : []);
+  const table = (changes.find((w) => fks(w.table).length > 0) ?? changes[0] ?? writes[0])?.table ?? 'unknown';
+  return `insert or update on table "${table}" violates foreign key constraint "${fks(table)[0]?.name ?? `${table}_fkey`}"`;
+}
+
 /**
  * A constraint failure of a function's statements → the PostgREST error of §4.4.8 (unique 23505 409, foreign key
  * 23503 409, check 23514 400, not null 23502 400). Other failures (unavailable, too big, unknown) are rethrown
- * unchanged for the engine's own mapping.
+ * unchanged for the engine's own mapping. `schema` names the foreign key (the generated schema by default).
  */
-export function constraintError(err: unknown, stmts: readonly SqlStatement[]): unknown {
+export function constraintError(err: unknown, stmts: readonly SqlStatement[], schema: SchemaMeta = SCHEMA): unknown {
   if (err instanceof RpcError) return err;
   const shape = sqlErrorShape(err);
-  const tables = stmts.map((s) => touchedTable(s.sql)).filter((t): t is string => t !== null);
+  const writes = stmts.map((s) => touched(s.sql)).filter((t): t is { table: string; del: boolean } => t !== null);
+  const tables = writes.map((w) => w.table);
   switch (shape.kind) {
     case 'unique':
       return new RpcError('23505', `duplicate key value violates unique constraint "${shape.constraint ?? 'unknown'}"`, 409);
     case 'foreign_key':
-      return new RpcError('23503', `insert or update on table "${tables[0] ?? 'unknown'}" violates foreign key constraint`, 409);
+      return new RpcError('23503', foreignKeyMessage(schema, writes), 409);
     case 'check':
       return new RpcError('23514', `new row for relation "${tableOfConstraint(shape.constraint, tables)}" violates check constraint "${shape.constraint ?? 'unknown'}"`);
     case 'not_null':
@@ -416,21 +449,21 @@ export function constraintError(err: unknown, stmts: readonly SqlStatement[]): u
  * One batch (one transaction); constraint failures answered as PostgREST does. A statement over a D1 limit is refused
  * before anything is sent (SqlLimitError; the engine answers 400 PGRST100).
  */
-export async function runBatch(driver: SqlDriver, stmts: SqlStatement[]): Promise<SqlResult[]> {
+export async function runBatch(driver: SqlDriver, stmts: SqlStatement[], schema: SchemaMeta = SCHEMA): Promise<SqlResult[]> {
   for (const stmt of stmts) assertD1Limits(stmt);
   try {
     return await driver.batch(stmts);
   } catch (e) {
-    throw constraintError(e, stmts);
+    throw constraintError(e, stmts, schema);
   }
 }
 
 /** One statement; constraint failures answered as PostgREST does; checked against the D1 limits first. */
-export async function runOne(driver: SqlDriver, stmt: SqlStatement): Promise<SqlResult> {
+export async function runOne(driver: SqlDriver, stmt: SqlStatement, schema: SchemaMeta = SCHEMA): Promise<SqlResult> {
   assertD1Limits(stmt);
   try {
     return await driver.all(stmt);
   } catch (e) {
-    throw constraintError(e, [stmt]);
+    throw constraintError(e, [stmt], schema);
   }
 }

@@ -7,10 +7,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { D1Db } from '../../../ops/src/db/d1';
-import { HOOKS, updatedAtTables } from '../../src/data/hooks';
+import { flagCounterCatchUpStatement, HOOKS, hookedInsert, updateAfter, updateClause, updatedAtTables, type HookContext } from '../../src/data/hooks';
+import { jsonbOrder } from '../../src/data/rpc/util';
 import { SCHEMA } from '../../src/data/schema.generated';
 import { DataError } from '../../src/data/types';
-import { addUser, makeWorld, user, T1, T2, addTenant, type World } from './rpc/harness';
+import type { SchemaMeta } from '../../src/data/types';
+import { addUser, makeWorld, user, SERVICE, T1, T2, addTenant, type World } from './rpc/harness';
 
 const START = '2026-12-06T10:00:00+00:00';
 const LATER = '2026-12-06T10:05:00+00:00';
@@ -321,6 +323,25 @@ describe('H-tender: tender_connectors scan fields', () => {
 
 // ===== H-flags =====
 
+/** The revision counter `_sequences('feature_flags_rev')`. */
+function flagCounter(w: World): number {
+  return Number(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')[0].value);
+}
+
+function flagMaxRev(w: World): number {
+  return Math.max(...w.rows('feature_flags').map((r) => Number(r.rev)));
+}
+
+/**
+ * A raw writer that takes "counter + 1" as the new revision (the §4.8 A1 form, as the kill-switch SQL of the data-move
+ * tools writes it; no hook runs): the counter is advanced first, then the row takes it.
+ */
+function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
+  w.exec('UPDATE "_sequences" SET "value" = "value" + 1 WHERE "name" = \'feature_flags_rev\'');
+  w.exec(`UPDATE "feature_flags" SET "enabled" = ${enabled ? 1 : 0}, "rev" = (SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'), `
+    + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
+}
+
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
   const flag = (w: World, key = KEY, tenant = T1) => w.rows('feature_flags', '"key" = ? AND "tenant_id" = ?', key, tenant)[0];
@@ -470,6 +491,182 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
       expect(flag(w, 'test.race').rev, resolution).toBe(14);
     }
   });
+
+  // ----- value equality (jsonb: key order free) and the stored form -----
+
+  const storedValue = (w: World, key: string): string =>
+    String(w.db.rows('SELECT "value" FROM "feature_flags" WHERE "key" = ? AND "tenant_id" = ?', key, T1)[0].value);
+
+  it('the same value in a third key order is not a change: rev, kv_seed_pending, updated_at and the stored text stay', async () => {
+    const w = await flags();
+    const key = 'agent.rfq_intake';
+    // The seed text is neither in jsonb key order nor in the order the patch sends; the row waits for the KV import.
+    const seeded = '{"mode":"shadow","min_confidence":0.7,"ack":false}';
+    expect(storedValue(w, key)).toBe(seeded);
+    const before = flag(w, key);
+    expect(before.kv_seed_pending).toBe(true);
+    later(w);
+    await w.update('feature_flags', { value: { min_confidence: 0.7, ack: false, mode: 'shadow' } }, { key });
+    expect(flag(w, key)).toEqual(before);
+    expect(storedValue(w, key)).toBe(seeded);
+  });
+
+  it('numbers compare by value (20.0 = 20), not by type of text; a member of another type is a change', async () => {
+    const w = await flags();
+    const key = 'agent.growth.tenders';
+    w.exec(`UPDATE "feature_flags" SET "value" = '{"llm_cap":20.0,"mode":"assist","relevance":false}' WHERE "key" = '${key}'`);
+    const before = flag(w, key);
+    await w.update('feature_flags', { value: { mode: 'assist', relevance: false, llm_cap: 20 } }, { key });
+    expect(flag(w, key).rev).toBe(before.rev);
+    await w.update('feature_flags', { value: { mode: 'assist', relevance: false, llm_cap: '20' } }, { key });
+    expect(Number(flag(w, key).rev)).toBeGreaterThan(Number(before.rev));
+    const r1 = flag(w, key);
+    await w.update('feature_flags', { value: { mode: 'assist', relevance: 0, llm_cap: '20' } }, { key });
+    expect(Number(flag(w, key).rev)).toBeGreaterThan(Number(r1.rev));
+  });
+
+  it('the engine stores values in jsonb key order; nested objects then compare by value, arrays by position, keys exactly', async () => {
+    const w = await flags();
+    const key = 'test.nested';
+    await w.insert('feature_flags', { key, value: { mode: 'assist', zz: 1, b: { y: [1, 2], x: true } } });
+    expect(storedValue(w, key)).toBe('{"b":{"x":true,"y":[1,2]},"zz":1,"mode":"assist"}');
+    const r0 = flag(w, key);
+    await w.update('feature_flags', { value: { zz: 1, mode: 'assist', b: { y: [1, 2], x: true } } }, { key });
+    expect(flag(w, key).rev).toBe(r0.rev);
+    await w.update('feature_flags', { value: { mode: 'assist', zz: 1, b: { y: [2, 1], x: true } } }, { key });
+    const r1 = flag(w, key);
+    expect(Number(r1.rev)).toBeGreaterThan(Number(r0.rev));
+    expect(storedValue(w, key)).toBe('{"b":{"x":true,"y":[2,1]},"zz":1,"mode":"assist"}');
+    await w.update('feature_flags', { value: { mode: 'assist', b: { x: true, y: [2, 1] } } }, { key });
+    const r2 = flag(w, key);
+    expect(Number(r2.rev), 'a missing key').toBeGreaterThan(Number(r1.rev));
+    await w.update('feature_flags', { value: { mode: 'assist', b: { x: true, y: [2, 1] }, extra: null } }, { key });
+    expect(Number(flag(w, key).rev), 'an extra key').toBeGreaterThan(Number(r2.rev));
+  });
+
+  // ----- the revision counter stays at or above every stored revision -----
+
+  it('a dashboard edit, its write-through, then a counter + 1 writer: the row moves to a new revision and is in the sync batch', async () => {
+    const w = await flags();
+    const before = flag(w);
+    later(w);
+    // updateFlagIfRev: one PATCH filtered by key, tenant and the revision the editor read.
+    await w.update('feature_flags', { enabled: !before.enabled, value: before.value }, { key: KEY, tenant_id: T1, rev: before.rev });
+    const edited = flag(w);
+    expect(Number(edited.rev)).toBeGreaterThan(Number(before.rev));
+    // writeThrough: the KV put of that revision, then its mark.
+    expect(await w.rpc('feature_flags_mark_synced', { p_key: KEY, p_tenant_id: T1, p_rev: edited.rev })).toBe(true);
+    expect(flagCounter(w)).toBeGreaterThanOrEqual(flagMaxRev(w));
+    counterPlusOneWriter(w, KEY, before.enabled as boolean);
+    const after = flag(w);
+    expect(Number(after.rev)).toBeGreaterThan(Number(edited.rev));
+    const batch = (await w.rpc('feature_flags_sync_batch', {})) as Array<{ flag_key: string; rev: number; kv_value: { enabled: boolean } }>;
+    expect(batch.filter((b) => b.flag_key === KEY).map((b) => [b.rev, b.kv_value.enabled])).toEqual([[after.rev, before.enabled]]);
+  });
+
+  it('the sync batch raises the counter to the revisions it reads: a counter + 1 writer between the read and the mark is not lost', async () => {
+    const w = await flags();
+    const before = flag(w);
+    await w.update('feature_flags', { enabled: !before.enabled }, { key: KEY });
+    type Item = { flag_key: string; rev: number; kv_value: { enabled: boolean } };
+    const read = ((await w.rpc('feature_flags_sync_batch', {})) as Item[]).find((b) => b.flag_key === KEY) as Item;
+    expect(read.rev).toBe(flag(w).rev);
+    counterPlusOneWriter(w, KEY, before.enabled as boolean);
+    expect(Number(flag(w).rev)).toBeGreaterThan(read.rev);
+    // The put of the older revision landed; its mark finds the row moved on.
+    expect(await w.rpc('feature_flags_mark_synced', { p_key: KEY, p_tenant_id: T1, p_rev: read.rev })).toBe(false);
+    const next = ((await w.rpc('feature_flags_sync_batch', {})) as Item[]).find((b) => b.flag_key === KEY) as Item;
+    expect([next.rev, next.kv_value.enabled]).toEqual([flag(w).rev, before.enabled]);
+  });
+
+  it('afterUpdate: a change of enabled or value appends the counter catch-up; other patches and tables append nothing', () => {
+    const hc: HookContext = { now: LATER, uuid: () => 'unused', principal: SERVICE };
+    expect(updateAfter('feature_flags', { enabled: true }, hc)).toEqual([flagCounterCatchUpStatement()]);
+    expect(updateAfter('feature_flags', { value: { mode: 'assist' } }, hc)).toEqual([flagCounterCatchUpStatement()]);
+    expect(updateAfter('feature_flags', { kv_synced_rev: 3, description: 'x', updated_by: null }, hc)).toEqual([]);
+    expect(updateAfter('stock_items', { remaining_area_mm2: 1 }, hc)).toEqual([]);
+    expect(updateAfter('no_such_table', { enabled: true }, hc)).toEqual([]);
+  });
+
+  it('an update batch as the hook contract builds it (the UPDATE, then afterUpdate) leaves the counter at every revision', async () => {
+    const w = await flags();
+    const hc: HookContext = { now: LATER, uuid: () => 'unused', principal: SERVICE };
+    const patch = { enabled: false };
+    const set = updateClause('feature_flags', patch, hc);
+    await w.db.driver.batch([
+      { sql: `UPDATE "feature_flags" SET ${set.sql} WHERE "key" IN (?, ?)`, params: [...set.params, 'agent.growth.hn', 'agent.growth.reddit'] },
+      ...updateAfter('feature_flags', patch, hc),
+    ]);
+    expect(flag(w).rev).toBe(14);
+    expect(flagCounter(w)).toBe(14);
+    counterPlusOneWriter(w, KEY, true);
+    expect(flag(w).rev).toBe(15);
+  });
+
+  it('the catch-up raises a counter that is behind, never lowers one, and recreates a missing counter row', async () => {
+    const w = await flags();
+    w.exec('UPDATE "feature_flags" SET "rev" = 30 WHERE "key" = \'mcp.remote\'');
+    await w.db.driver.batch([flagCounterCatchUpStatement()]);
+    expect(flagCounter(w)).toBe(30);
+    w.exec('UPDATE "_sequences" SET "value" = 40 WHERE "name" = \'feature_flags_rev\'');
+    await w.db.driver.batch([flagCounterCatchUpStatement()]);
+    expect(flagCounter(w)).toBe(40);
+    w.exec('DELETE FROM "_sequences" WHERE "name" = \'feature_flags_rev\'');
+    await w.db.driver.batch([flagCounterCatchUpStatement()]);
+    expect(flagCounter(w)).toBe(30);
+  });
+});
+
+/** True once the engine runs the afterUpdate statements in its update batch (BA7 with WP7-2). */
+async function engineRunsAfterUpdate(): Promise<boolean> {
+  const w = makeWorld();
+  await w.update('feature_flags', { enabled: false }, { key: 'agent.growth.hn' });
+  return flagCounter(w) >= flagMaxRev(w);
+}
+
+describe.skipIf(!(await engineRunsAfterUpdate()))('H-flags counter through the engine (afterUpdate, BA7 with WP7-2)', () => {
+  it('an engine update and a merge upsert leave the counter at every revision; a counter + 1 writer then moves the row on', async () => {
+    const w = makeWorld();
+    await w.update('feature_flags', { enabled: false }, { key: 'agent.growth.hn' });
+    expect(flagCounter(w)).toBe(flagMaxRev(w));
+    await w.upsert('feature_flags', [
+      { key: 'agent.growth.reddit', tenant_id: T1, enabled: false },
+      { key: 'test.new', tenant_id: T1, enabled: true },
+    ], ['key', 'tenant_id'], 'merge');
+    expect(flagCounter(w)).toBeGreaterThanOrEqual(flagMaxRev(w));
+    const earlier = flagMaxRev(w);
+    counterPlusOneWriter(w, 'agent.growth.reddit', true);
+    expect(Number(w.rows('feature_flags', '"key" = ?', 'agent.growth.reddit')[0].rev)).toBeGreaterThan(earlier);
+  });
+});
+
+// ===== The hooks' schema =====
+
+describe('hook bodies encode with the schema they are given', () => {
+  it('updateClause and hookedInsert pass their schema to the hook (HookContext.schema)', () => {
+    // A copy of the generated schema whose stock_items.width_mm has scale 0: the hook must round with it.
+    const meta = SCHEMA.tables.stock_items;
+    const schema: SchemaMeta = {
+      ...SCHEMA,
+      tables: {
+        ...SCHEMA.tables,
+        stock_items: { ...meta, columns: meta.columns.map((c) => (c.name === 'width_mm' || c.name === 'height_mm' ? { ...c, scale: 0 } : c)) },
+      },
+    };
+    const hc: HookContext = { now: START, uuid: () => 'unused', principal: SERVICE };
+    const row = { id: 'f8000000-0000-4000-8000-000000000001', width_mm: 2.4, height_mm: 1.4 };
+    // scale 2: 2.4 × 1.4 = 3.36; scale 0: 2 × 1 = 2.
+    expect(hookedInsert('stock_items', row, hc).values.total_area_mm2).toBe(3.36);
+    expect(hookedInsert('stock_items', row, hc, schema).values.total_area_mm2).toBe(2);
+    expect(updateClause('stock_items', { width_mm: 2.4, height_mm: 1.4 }, hc).params).toContain(3.36);
+    expect(updateClause('stock_items', { width_mm: 2.4, height_mm: 1.4 }, hc, schema).params).not.toContain(3.36);
+  });
+
+  it('the stored value of a flag is the jsonb key order of the value (helper parity)', () => {
+    const hc: HookContext = { now: START, uuid: () => 'unused', principal: SERVICE };
+    const value = { mode: 'assist', zz: 1, b: { y: 1, x: 2 } };
+    expect(hookedInsert('feature_flags', { key: 'test.parity', value }, hc).values.value).toBe(JSON.stringify(jsonbOrder(value)));
+  });
 });
 
 // ===== Through the ops Db port =====
@@ -518,6 +715,67 @@ describe.skipIf(!(await d1DbBuilt()))('hooks through the ops Db port (D1Db)', ()
     await db.insert('tender_connectors', { id: TCON, country_code: 'CY', country_name: 'Cyprus' });
     await db.update('tender_connectors', { last_scan_at: LATER, last_scan_count: 3 }, { filters: [['id', 'eq', TCON]] });
     expect(w.rows('tender_connectors')[0]).toMatchObject({ last_scanned_at: LATER, scan_count: 3 });
+  });
+
+  const merge = (onConflict: string[]) => ({ onConflict, ignoreDuplicates: false });
+  const ignore = (onConflict: string[]) => ({ onConflict, ignoreDuplicates: true });
+
+  it('upserts apply H-stock and H-upd: the insert branch derives the areas, the update branch the depleted rule, ignore changes nothing', async () => {
+    const w = makeWorld();
+    const db = new D1Db(w.engine);
+    await db.insert('materials', { id: MAT, name: 'S235', category: 'sheet_metal' });
+    await db.insert('stock_items', [{ id: ITEM, material_id: MAT, width_mm: 200, height_mm: 10 }], merge(['id']));
+    expect(w.rows('stock_items')[0]).toMatchObject({ total_area_mm2: 2000, remaining_area_mm2: 2000, updated_at: START });
+    later(w);
+    await db.insert('stock_items', [{ id: ITEM, material_id: MAT, remaining_area_mm2: -10 }], merge(['id']));
+    expect(w.rows('stock_items')[0]).toMatchObject({ total_area_mm2: 2000, remaining_area_mm2: 0, status: 'depleted', updated_at: LATER });
+    w.now = new Date(Date.parse('2026-12-06T10:09:00+00:00'));
+    await db.insert('stock_items', [{ id: ITEM, material_id: MAT, remaining_area_mm2: 50 }], ignore(['id']));
+    expect(w.rows('stock_items')).toHaveLength(1);
+    expect(w.rows('stock_items')[0]).toMatchObject({ remaining_area_mm2: 0, status: 'depleted', updated_at: LATER });
+  });
+
+  it('upserts apply H-contact and H-upd on both branches', async () => {
+    const w = makeWorld();
+    const db = new D1Db(w.engine);
+    const CUST2 = 'c7000000-0000-4000-8000-000000000002';
+    await db.insert('customers', [{ id: CUST, first_name: 'Ada', last_name: null }], merge(['id']));
+    later(w);
+    await db.insert('customers', [{ id: CUST, first_name: 'Ada', last_name: 'Example' }, { id: CUST2, first_name: 'Grace', last_name: 'Hopper' }], merge(['id']));
+    expect(w.rows('customers').map((c) => [c.id, c.contact_name, c.updated_at])).toEqual([[CUST, 'Ada Example', LATER], [CUST2, 'Grace Hopper', LATER]]);
+    await db.insert('customers', [{ id: CUST, first_name: 'Other', last_name: 'Name' }], ignore(['id']));
+    expect(w.rows('customers', '"id" = ?', CUST)[0]).toMatchObject({ first_name: 'Ada', contact_name: 'Ada Example' });
+  });
+
+  it('upserts apply H-mkt (a new event counts once; an existing one, merged or ignored, does not count again) and H-tender', async () => {
+    const w = makeWorld();
+    const db = new D1Db(w.engine);
+    const EVENT = 'f7100000-0000-4000-8000-000000000001';
+    await db.insert('marketing_campaigns', { id: CAMPAIGN, name: 'C', subject_a: 'S', body: 'B' });
+    await db.insert('marketing_subscribers', { id: SUB, email: 'sub@example.test' });
+    await db.insert('marketing_analytics', { campaign_id: CAMPAIGN });
+    const ev = { id: EVENT, campaign_id: CAMPAIGN, subscriber_id: SUB, event_type: 'opened' };
+    await db.insert('marketing_events', [ev], merge(['id']));
+    await db.insert('marketing_events', [ev], merge(['id']));
+    await db.insert('marketing_events', [ev], ignore(['id']));
+    expect(w.rows('marketing_analytics')[0].opens).toBe(1);
+    expect(w.rows('marketing_events')).toHaveLength(1);
+    await db.insert('tender_connectors', [{ id: TCON, country_code: 'CY', country_name: 'Cyprus', last_scan_count: 2, scan_count: 2 }], merge(['id']));
+    later(w);
+    await db.insert('tender_connectors', [{ country_code: 'CY', country_name: 'Cyprus', last_scan_at: LATER, last_scan_count: 5 }], merge(['country_code']));
+    expect(w.rows('tender_connectors')[0]).toMatchObject({ last_scan_count: 5, scan_count: 5, last_scanned_at: LATER });
+  });
+
+  it('H-upd on a merge upsert of a table with only the generic hook; ignore-duplicates keeps updated_at', async () => {
+    const w = makeWorld();
+    const db = new D1Db(w.engine);
+    await db.insert('silo_categories', [{ name: 'laser', updated_at: EARLY }], merge(['name']));
+    later(w);
+    await db.insert('silo_categories', [{ name: 'laser', updated_at: EARLY }, { name: 'bending', updated_at: EARLY }], merge(['name']));
+    expect(Object.fromEntries(w.rows('silo_categories').map((r) => [r.name, r.updated_at]))).toEqual({ laser: LATER, bending: EARLY });
+    w.now = new Date(Date.parse('2026-12-06T10:09:00+00:00'));
+    await db.insert('silo_categories', [{ name: 'laser' }], ignore(['name']));
+    expect(w.rows('silo_categories', '"name" = ?', 'laser')[0].updated_at).toBe(LATER);
   });
 
   it('H-flags: bookkeeping keeps rev and updated_at, an edit takes a revision, a merge upsert follows the update rule', async () => {

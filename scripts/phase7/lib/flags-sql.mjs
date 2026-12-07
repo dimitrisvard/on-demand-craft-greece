@@ -1,6 +1,10 @@
 // The per-job flags kill-switch (PHASE7_SPEC.md §4.18 flags.mjs, F7-16, D7-12) as SQL that follows the H-flags rule of
 // §4.8: a row whose `enabled` changes gets the next `_sequences('feature_flags_rev')` value as its `rev`,
 // `kv_seed_pending = 0` and `updated_at` = now; a row already in the wanted state is not touched.
+//
+// The next value is taken as the engine's own revision writers take it (workers/shared/src/data/hooks.ts
+// nextFlagRevStatement): one above the larger of the counter and every stored `rev`, creating the counter row when it
+// is missing. So a lagging or missing counter still gives a revision above every earlier one.
 import { EXIT, ToolError } from './cli.mjs';
 
 /** The six per-job flags seeded ON (§4.3.5). */
@@ -36,7 +40,7 @@ export function flagUpdateSql(rows, enabled) {
     if (!PER_JOB_FLAGS.includes(r.key) || !UUID.test(String(r.tenant_id))) throw new ToolError(EXIT.FAILED, 'unexpected flag row');
     if (Number(r.enabled) === want) continue;
     const where = `"key" = ${quote(r.key)} AND "tenant_id" = ${quote(r.tenant_id)} AND "enabled" <> ${want}`;
-    out.push(`UPDATE "_sequences" SET "value" = "value" + 1 WHERE "name" = 'feature_flags_rev' AND EXISTS (SELECT 1 FROM "feature_flags" WHERE ${where});`);
+    out.push(`INSERT INTO "_sequences" ("name", "value") SELECT 'feature_flags_rev', (SELECT coalesce(max(f."rev"), 0) FROM "feature_flags" f) + 1 WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE ${where}) ON CONFLICT ("name") DO UPDATE SET "value" = max("_sequences"."value" + 1, excluded."value");`);
     out.push(`UPDATE "feature_flags" SET "enabled" = ${want}, "rev" = (SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'), "kv_seed_pending" = 0, "updated_at" = ${NOW_SQL} WHERE ${where};`);
   }
   return out;

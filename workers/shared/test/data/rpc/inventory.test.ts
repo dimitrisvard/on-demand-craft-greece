@@ -4,6 +4,8 @@
 // utilisation rounded to 2 digits; the stock selection order; the summary sums, value and low-stock flag.
 
 import { describe, expect, it } from 'vitest';
+import { createEngine, type DataEngine } from '../../../src/data/engine';
+import type { SqlDriver } from '../../../src/data/types';
 import { addTenant, attempt, makeWorld, T2, type World } from './harness';
 
 const M1 = 'e1000000-0000-4000-8000-000000000001';
@@ -175,6 +177,51 @@ describe('complete_nesting_session', () => {
     expect(w.rows('stock_transactions')).toHaveLength(7);
     expect(w.rows('stock_items', '"parent_stock_id" = ?', S1)).toHaveLength(1);
     expect(w.rows('stock_items', '"id" = ?', S1)[0].remaining_area_mm2).toBe(3300000);
+  });
+
+  /** An engine over the world's database whose driver lets `writer` change rows right before the n-th guarded batch. */
+  function interfering(w: World, writer: (call: number) => void): { engine: DataEngine; calls: () => number } {
+    let calls = 0;
+    let n = 0;
+    const driver: SqlDriver = {
+      all: (s) => w.db.driver.all(s),
+      batch(stmts) {
+        if (/^INSERT INTO "_policy_guard"/.test(stmts[0]?.sql ?? '')) writer(++calls);
+        return w.db.driver.batch(stmts);
+      },
+    };
+    const engine = createEngine({ driver, now: () => w.now, uuid: () => `bbbbbbbb-0000-4000-8000-${String(++n).padStart(12, '0')}` });
+    return { engine, calls: () => calls };
+  }
+
+  it('a stock item changed by another writer after the read is not overwritten: the call reads again and consumes from the new value', async () => {
+    const w = await inventory();
+    await cutting(w);
+    // Another writer takes 100,000 mm² of S1 between this call's read and its first batch (an inventory adjustment).
+    const { engine, calls } = interfering(w, (call) => {
+      if (call === 1) w.exec(`UPDATE "stock_items" SET "remaining_area_mm2" = "remaining_area_mm2" - 100000 WHERE "id" = '${S1}'`);
+    });
+    const result = await engine.rpc('complete_nesting_session', { p_session_id: N1 }, w.ctx(), 'server');
+    expect(calls()).toBe(2);
+    expect(result.value).toEqual({ status: 'completed', session_id: N1, total_sheets: 4, total_area_consumed_mm2: 2540000 });
+    expect(w.rows('stock_items', '"id" = ?', S1)[0].remaining_area_mm2).toBe(4500000 - 100000 - 1200000);
+    expect(w.rows('stock_transactions')).toHaveLength(7);
+    expect(w.rows('stock_items', '"parent_stock_id" = ?', S1)).toHaveLength(1);
+  });
+
+  it('a stock item that keeps changing: after three reads the call gives up and nothing is written', async () => {
+    const w = await inventory();
+    await cutting(w);
+    const { engine, calls } = interfering(w, () => {
+      w.exec(`UPDATE "stock_items" SET "remaining_area_mm2" = "remaining_area_mm2" - 1 WHERE "id" = '${S2}'`);
+    });
+    expect(await attempt(async () => (await engine.rpc('complete_nesting_session', { p_session_id: N1 }, w.ctx(), 'server')).value))
+      .toEqual({ error: { code: 'P0001', message: `Session ${N1} could not be completed: its stock items kept changing; try again` } });
+    expect(calls()).toBe(3);
+    expect(w.rows('nesting_sessions', '"id" = ?', N1)[0].status).toBe('cutting');
+    expect(w.rows('stock_transactions')).toHaveLength(0);
+    expect(w.rows('stock_items', '"parent_stock_id" = ?', S1)).toHaveLength(0);
+    expect(w.rows('stock_items', '"id" = ?', S1)[0].remaining_area_mm2).toBe(4500000);
   });
 
   it('utilisation is 0 without a required area, and a session without sheets completes with zero totals', async () => {

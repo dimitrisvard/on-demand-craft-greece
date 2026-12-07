@@ -17,12 +17,23 @@ export function hasEmbed(items: readonly SelectItem[] | null): boolean {
   return !!items && items.some((i) => i.kind === 'embed');
 }
 
-/** `RETURNING <key> AS k[, <row json> AS j]`; the row json only for a representation without embeds. */
-export function returningFrag(bc: BuildContext, meta: TableMeta, items: readonly SelectItem[] | null): Frag {
+/**
+ * `RETURNING <key> AS k[, <row json> AS j]`; the row json only for a representation without embeds that is not read
+ * again after the batch (`keyOnly`).
+ */
+export function returningFrag(bc: BuildContext, meta: TableMeta, items: readonly SelectItem[] | null, keyOnly = false): Frag {
   const ref = quoteIdent(meta.name);
   const key = `${keyExpr(meta, ref)} AS k`;
-  if (!items || hasEmbed(items)) return frag(` RETURNING ${key}`);
+  if (!items || keyOnly || hasEmbed(items)) return frag(` RETURNING ${key}`);
   return cat(` RETURNING ${key}, `, rowJson(bc, meta.name, items, ref, 0), ' AS j');
+}
+
+/**
+ * The row the previous statement of the batch inserted when SQLite assigned its key: the largest rowid, because a
+ * rowid SQLite assigns is above every rowid in the table (AUTOINCREMENT and INTEGER PRIMARY KEY alike).
+ */
+export function lastInsertedRow(meta: TableMeta, alias = ROW_ALIAS): Frag {
+  return frag(`${alias}.rowid = (SELECT max(rowid) FROM ${quoteIdent(meta.name)})`);
 }
 
 /** One SET term `"col" = <expr>`. */
@@ -44,7 +55,9 @@ export interface ConflictTarget { columns: readonly string[]; where: string | nu
 
 /**
  * `INSERT INTO t AS r (…) VALUES (…) ON CONFLICT (<key>) [WHERE <partial>] DO UPDATE SET … WHERE <cond>` or
- * `DO NOTHING`.
+ * `DO NOTHING`. With `onlyIf` the row is proposed only while a row matching it exists:
+ * `INSERT INTO t AS r (…) SELECT ?, … WHERE EXISTS (SELECT 1 FROM t AS r WHERE <onlyIf>) ON CONFLICT …`, so a row that
+ * disappeared since it was read is not inserted (the statement then writes nothing).
  */
 export function upsertStatement(
   meta: TableMeta,
@@ -53,11 +66,18 @@ export function upsertStatement(
   target: ConflictTarget,
   action: { kind: 'nothing' } | { kind: 'update'; set: readonly SetTerm[]; where: Frag | null },
   returning: Frag,
+  onlyIf: Frag | null = null,
 ): SqlStatement {
+  const table = quoteIdent(meta.name);
+  const placeholders = frag(values.map(() => '?').join(', '), [...values]);
+  // The WHERE of the SELECT form also keeps SQLite from reading ON CONFLICT as a join constraint.
+  const source = onlyIf
+    ? cat(' SELECT ', placeholders, ` WHERE EXISTS (SELECT 1 FROM ${table} AS ${ROW_ALIAS} WHERE `, onlyIf, ')')
+    : cat(' VALUES (', placeholders, ')');
   const head = cat(
-    `INSERT INTO ${quoteIdent(meta.name)} AS ${ROW_ALIAS} (${columns.map(quoteIdent).join(', ')}) VALUES (`,
-    frag(values.map(() => '?').join(', '), [...values]),
-    `) ON CONFLICT (${target.columns.map(quoteIdent).join(', ')})`,
+    `INSERT INTO ${table} AS ${ROW_ALIAS} (${columns.map(quoteIdent).join(', ')})`,
+    source,
+    ` ON CONFLICT (${target.columns.map(quoteIdent).join(', ')})`,
     target.where ? ` WHERE ${target.where}` : '',
   );
   if (action.kind === 'nothing') return statement(cat(head, ' DO NOTHING', returning));

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { SqlError } from '../../../src/data/driver';
 import { SqlLimitError } from '../../../src/data/sql/json-expr';
+import { SCHEMA } from '../../../src/data/schema.generated';
 import type { SqlDriver, SqlStatement } from '../../../src/data/types';
 import {
   addMonths,
@@ -175,6 +176,17 @@ describe('statements of a function', () => {
     expect((fail('unique', 'orders_pkey') as RpcError).status).toBe(409);
     expect((fail('foreign_key') as RpcError).code).toBe('23503');
     expect((fail('foreign_key') as RpcError).status).toBe(409);
+    // The FK is named as the engine names it: the first FK of the first changed table that has one.
+    const ordersFk = SCHEMA.tables.orders.foreignKeys[0].name;
+    expect(ordersFk).toMatch(/^orders_/);
+    expect((fail('foreign_key') as RpcError).message).toBe(`insert or update on table "orders" violates foreign key constraint "${ordersFk}"`);
+    const fk = (sqls: string[]) => (constraintError(new SqlError({ kind: 'foreign_key', constraint: null, table: null, column: null }, new Error('x')),
+      sqls.map((sql) => ({ sql, params: [] }))) as RpcError).message;
+    // A table without FKs first: the next changed table that has one is named.
+    expect(fk(['UPDATE "_policy_guard" SET "ok" = 1', 'INSERT INTO "orders" ("id") VALUES (1)']))
+      .toBe(`insert or update on table "orders" violates foreign key constraint "${ordersFk}"`);
+    // Deletes only: the delete form with a child FK that blocks it.
+    expect(fk(['DELETE FROM "customers" WHERE "id" = 1'])).toMatch(/^update or delete on table "customers" violates foreign key constraint "[a-z0-9_]+" on table "[a-z0-9_]+"$/);
     expect(fail('check', 'orders_status_check')).toMatchObject({ code: '23514', status: 400, message: 'new row for relation "orders" violates check constraint "orders_status_check"' });
     expect(fail('not_null', null, 'orders', 'title')).toMatchObject({ code: '23502', status: 400, message: 'null value in column "title" of relation "orders" violates not-null constraint' });
     const unavailable = new SqlError({ kind: 'unavailable', constraint: null, table: null, column: null }, new Error('x'));

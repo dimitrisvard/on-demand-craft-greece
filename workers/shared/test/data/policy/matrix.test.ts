@@ -1,7 +1,8 @@
 // Policy matrix (PHASE7_SPEC.md §5.3): for every browser table, every policy class and the service principal, the
 // seeded rows a persona owns and does not own are read, updated and deleted, and labelled candidates are inserted;
 // the outcome must equal the hand-written oracle policy-matrix.expected.json. Every server-exposure table refuses
-// every browser class and command with 42501, and the service principal reaches every table.
+// every browser class and command with 42501, every write to a view is refused with 400 55000, and the service
+// principal reaches every table.
 //
 // The suite runs through the minimal harness (the §4.6.4 mechanics over compileRule, guards and masks) and through the
 // /rest/v1 surface (handleRest over the data engine) with the same oracle. The REST variant is required: when the
@@ -11,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SCHEMA } from '../../../src/data/schema.generated';
 import type { SqlValue } from '../../../src/data/types';
-import { refusedStatus, type FilterSpec, type PolicyClient } from './harness/client';
+import { refusedStatus, type FilterSpec, type Outcome, type PolicyClient } from './harness/client';
 import { encodeFor } from './harness/mini-engine';
 import { deleteTargets, keyColumns, keyOf, SCENARIOS, type Key, type Scenario } from './harness/scenarios';
 import { openTestDb, type TestDb } from './harness/sqlite';
@@ -19,7 +20,7 @@ import { REST_UNAVAILABLE, VARIANTS } from './harness/variants';
 import { PERSONA_NAMES, PERSONAS, seedBase, type PersonaName } from './harness/world';
 import oracle from './policy-matrix.expected.json';
 
-type Expectation = readonly string[] | 'all' | 'n/a' | 'skip';
+type Expectation = readonly string[] | 'all' | 'view' | 'skip';
 interface PersonaExpectation { S: Expectation; I: Expectation; U: Expectation; D: Expectation }
 interface Observed { S: string[]; I: string[]; U: string[]; D: string[]; unexpected: string[] }
 
@@ -32,7 +33,7 @@ const ORACLE = oracle as unknown as {
 const sorted = (xs: readonly string[]): string[] => [...xs].sort();
 
 function expand(e: Expectation, all: readonly string[]): string[] | null {
-  if (e === 'n/a' || e === 'skip') return null;
+  if (e === 'view' || e === 'skip') return null;
   return sorted(e === 'all' ? all : e);
 }
 
@@ -69,6 +70,12 @@ async function observe(client: PolicyClient, t: TestDb, s: Scenario, labels: Rec
     out.unexpected.push(`${label}: ${r.status} ${r.code} ${r.message}`);
     return false;
   };
+  // A write to a view is refused with 400 55000 for every principal, whatever the rules, and changes nothing.
+  const viewRefusal = (label: string, r: Outcome, unchanged: boolean): void => {
+    if (r.ok) out.unexpected.push(`${label}: answered ${r.status} on a view`);
+    else if (r.status !== 400 || r.code !== '55000') out.unexpected.push(`${label}: ${r.status} ${r.code} ${r.message}`);
+    if (!unchanged) out.unexpected.push(`${label}: the view's rows changed`);
+  };
 
   // S: which seeded rows the persona reads.
   const read = await client.select(p.principal, s.table, { columns: cols });
@@ -76,50 +83,53 @@ async function observe(client: PolicyClient, t: TestDb, s: Scenario, labels: Rec
   else out.S = read.rows.map((row) => labelOf.get(JSON.stringify(cols.map((c) => row[c] as SqlValue))) ?? `unlabelled ${JSON.stringify(row)}`);
 
   // I: which candidates are accepted; every other one must be refused with 42501.
-  if (exp.I !== 'n/a') {
-    for (const [label, row] of Object.entries(s.inserts?.(p.actor) ?? {})) {
-      await t.isolated(async () => {
-        s.prepare?.(label, t, p.actor);
-        const r = await client.insert(p.principal, s.table, row);
-        if (r.ok) out.I.push(exists(t, s, keyOf(s, row)) ? label : `${label} (answered ${r.status} but not stored)`);
-        else refusal(label, r);
-      });
-    }
+  for (const [label, row] of Object.entries(s.inserts?.(p.actor) ?? {})) {
+    await t.isolated(async () => {
+      s.prepare?.(label, t, p.actor);
+      const r = await client.insert(p.principal, s.table, row);
+      if (exp.I === 'view') viewRefusal(`insert ${label}`, r, !exists(t, s, keyOf(s, row)));
+      else if (r.ok) out.I.push(exists(t, s, keyOf(s, row)) ? label : `${label} (answered ${r.status} but not stored)`);
+      else refusal(label, r);
+    });
   }
 
   // U: which seeded rows the update changes ('!label' = refused with 42501).
-  if (exp.U !== 'n/a') {
-    for (const [label, key] of Object.entries(labels)) {
-      if (touched(t, s, key)) throw new Error(`fixture: ${s.table}.${label} already carries the update`);
-      await t.isolated(async () => {
-        const r = await client.update(p.principal, s.table, s.touch ?? {}, keyFilter(s, key));
-        if (!r.ok) {
-          if (refusal(label, r)) out.U.push(`!${label}`);
-          return;
-        }
-        if (touched(t, s, key)) out.U.push(label);
-      });
-    }
+  for (const [label, key] of Object.entries(labels)) {
+    if (touched(t, s, key)) throw new Error(`fixture: ${s.table}.${label} already carries the update`);
+    await t.isolated(async () => {
+      const r = await client.update(p.principal, s.table, s.touch ?? {}, keyFilter(s, key));
+      if (exp.U === 'view') {
+        viewRefusal(`update ${label}`, r, !touched(t, s, key));
+        return;
+      }
+      if (!r.ok) {
+        if (refusal(label, r)) out.U.push(`!${label}`);
+        return;
+      }
+      if (touched(t, s, key)) out.U.push(label);
+    });
   }
 
   // D: which seeded rows the delete removes. A 'skip' cell (decided by a table hook) still requires that a browser
   // persona removes nothing, whatever the answer.
-  if (exp.D !== 'n/a') {
-    for (const label of deleteTargets(s, Object.keys(labels))) {
-      await t.isolated(async () => {
-        const r = await client.delete(p.principal, s.table, keyFilter(s, labels[label]));
-        const gone = !exists(t, s, labels[label]);
-        if (exp.D === 'skip') {
-          if (gone && persona !== 'service') out.unexpected.push(`${label}: deleted by ${persona}`);
-          return;
-        }
-        if (!r.ok) {
-          if (refusal(label, r)) out.D.push(`!${label}`);
-          return;
-        }
-        if (gone) out.D.push(label);
-      });
-    }
+  for (const label of deleteTargets(s, Object.keys(labels))) {
+    await t.isolated(async () => {
+      const r = await client.delete(p.principal, s.table, keyFilter(s, labels[label]));
+      const gone = !exists(t, s, labels[label]);
+      if (exp.D === 'view') {
+        viewRefusal(`delete ${label}`, r, !gone);
+        return;
+      }
+      if (exp.D === 'skip') {
+        if (gone && persona !== 'service') out.unexpected.push(`${label}: deleted by ${persona}`);
+        return;
+      }
+      if (!r.ok) {
+        if (refusal(label, r)) out.D.push(`!${label}`);
+        return;
+      }
+      if (gone) out.D.push(label);
+    });
   }
   return out;
 }

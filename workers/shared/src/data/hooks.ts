@@ -11,6 +11,11 @@
 //     names (SQLite evaluates every SET term against the row before the update). A hook term replaces the patch's term
 //     for the same column, so the terms go after the patch terms; updateClause() below builds the whole SET list.
 //   - afterInsert(row): statements appended to the same batch after the INSERT statements (before the policy guard).
+//   - afterUpdate(patch) (optional, additive; BA7 with WP7-2): statements appended to the same batch right after the
+//     UPDATE statement (update path: once per call with the patch; merge upsert: once per row with that row's patch,
+//     after the row statements), before the policy guard. They must be harmless when no row changed.
+//   - HookContext.schema (optional, additive): the engine's schema; the hook bodies encode with it (the generated
+//     schema when absent). updateClause() and hookedInsert() pass their schema argument.
 //   - deny: commands refused for every principal, the service principal included; hookDenial() gives the error.
 //   - H-upd (every table of updatedAtTables()): `updated_at` = the request time on every UPDATE and on the update branch
 //     of an upsert, whatever the patch carries.
@@ -24,7 +29,13 @@ import { columnMeta, dec, decMul, decToNumber, encodeColumn, fromCodec, ident, j
 import { SCHEMA } from './schema.generated';
 import type { DataPrincipal, SchemaMeta, SqlStatement, SqlValue } from './types';
 
-export interface HookContext { now: string; uuid(): string; principal: DataPrincipal }
+export interface HookContext {
+  now: string;
+  uuid(): string;
+  principal: DataPrincipal;
+  /** The schema the write is encoded with (additive); the generated schema when absent. */
+  schema?: SchemaMeta;
+}
 
 /** Right-hand side of `SET col = …`. */
 export interface SetExpr { sql: string; params: SqlValue[] }
@@ -36,6 +47,8 @@ export interface TableHooks {
   updateSet?(patch: Record<string, unknown>, hc: HookContext): Record<string, SetExpr>;
   /** Appended to the same batch. */
   afterInsert?(row: Record<string, unknown>, hc: HookContext): SqlStatement[];
+  /** Appended to the same batch right after the UPDATE (and after the row statements of a merge upsert); additive. */
+  afterUpdate?(patch: Record<string, unknown>, hc: HookContext): SqlStatement[];
   /** RpcError code for refused commands. */
   deny?: { delete?: string; truncate?: string };
 }
@@ -70,9 +83,14 @@ function sets(patch: Record<string, unknown>, column: string): boolean {
   return Object.prototype.hasOwnProperty.call(patch, column) && patch[column] !== undefined;
 }
 
+/** The schema the hook encodes with: the engine's (HookContext.schema), else the generated one. */
+function schemaOf(hc: HookContext | undefined): SchemaMeta {
+  return hc?.schema ?? SCHEMA;
+}
+
 /** The new value of a column inside a SET term: the patch's value (stored form, bound) when the patch sets it, else the current column. */
-function newValue(table: string, patch: Record<string, unknown>, column: string): Frag {
-  return sets(patch, column) ? bound(encodeColumn(SCHEMA, table, column, patch[column])) : { sql: ident(column), params: [] };
+function newValue(schema: SchemaMeta, table: string, patch: Record<string, unknown>, column: string): Frag {
+  return sets(patch, column) ? bound(encodeColumn(schema, table, column, patch[column])) : { sql: ident(column), params: [] };
 }
 
 /**
@@ -95,12 +113,24 @@ function textOf(v: unknown): string {
 const isNull = (v: unknown): boolean => v === null || v === undefined;
 
 /** A numeric JSON value rounded to the column's scale (the value the row would hold), or null. */
-function numericValue(table: string, column: string, v: unknown): number | null {
-  const stored = encodeColumn(SCHEMA, table, column, v);
+function numericValue(schema: SchemaMeta, table: string, column: string, v: unknown): number | null {
+  const stored = encodeColumn(schema, table, column, v);
   return stored === null ? null : Number(stored);
 }
 
 // ===== feature_flags revisions (H-flags) =====
+//
+// Counter invariant: the counter `_sequences('feature_flags_rev')` is at or above every stored `rev` once a batch
+// that wrote a revision has committed, so a writer that takes "counter + 1" (the §4.8 A1 form, used by the
+// kill-switch SQL of scripts/phase7) always gets a revision above every earlier one, for every row. Every revision
+// writer keeps it:
+//   - insert (afterInsert) and the RPCs: nextFlagRevStatement() first, then FLAG_REV_CURRENT;
+//   - the engine's UPDATE, where no statement can run before the UPDATE: FLAG_REV_NEXT_INLINE inside the UPDATE and
+//     flagCounterCatchUpStatement() right after it in the same batch (afterUpdate; it takes effect once the engine
+//     runs afterUpdate, an amendment with WP7-2);
+//   - in any case feature_flags_sync_batch and feature_flags_mark_synced (rpc/feature-flags.ts) run the catch-up in
+//     their own batch, so no revision is read by the sync batch or marked synced while the counter is below it, and a
+//     "counter + 1" writer after that moves the row to a revision the mirror has not seen.
 
 /** Name of the revision counter in `_sequences`. */
 export const FLAG_REV_SEQUENCE = 'feature_flags_rev';
@@ -118,45 +148,84 @@ export function nextFlagRevStatement(): SqlStatement {
   };
 }
 
+/**
+ * Raises the revision counter to the largest `rev` present when it is below it (creates the row when it is missing);
+ * writes nothing when the counter is already at or above every revision. Restores the counter invariant after a
+ * statement that wrote FLAG_REV_NEXT_INLINE.
+ */
+export function flagCounterCatchUpStatement(): SqlStatement {
+  return {
+    sql: 'INSERT INTO "_sequences" ("name", "value") SELECT ?, coalesce(max(f."rev"), 0) FROM "feature_flags" f WHERE 1 '
+      + 'ON CONFLICT ("name") DO UPDATE SET "value" = excluded."value" WHERE excluded."value" > "_sequences"."value"',
+    params: [FLAG_REV_SEQUENCE],
+  };
+}
+
 /** The revision nextFlagRevStatement() took (SQL scalar). */
 export const FLAG_REV_CURRENT = `(SELECT s."value" FROM "_sequences" s WHERE s."name" = '${FLAG_REV_SEQUENCE}')`;
 
 /**
- * A new revision inside a single UPDATE, where no statement can run before it (the engine's update path): one above
- * the larger of the counter and every `rev` present, so it is above every revision handed out before. The counter
- * is not advanced here; the next nextFlagRevStatement() takes the maximum again, so revisions never repeat for a row.
- * Rows changed by one multi-row UPDATE share that revision (Postgres gives each its own sequence value); the sync
- * compares revisions per row (kv_synced_rev against rev), so only "above every earlier revision" matters.
+ * A new revision inside a single UPDATE (the engine's update path): one above the larger of the counter and every
+ * `rev` present, so it is above every revision handed out before. The UPDATE does not advance the counter itself;
+ * flagCounterCatchUpStatement() (afterUpdate, same batch) raises it to this revision. Rows changed by one multi-row
+ * UPDATE share that revision (Postgres gives each its own sequence value); the sync compares revisions per row
+ * (kv_synced_rev against rev), so only "above every earlier revision" matters.
  */
 export const FLAG_REV_NEXT_INLINE = `(max(coalesce((SELECT max(f."rev") FROM "feature_flags" f), 0), coalesce(${FLAG_REV_CURRENT}, 0)) + 1)`;
+
+/**
+ * True (1) when the stored value `n."c"` equals the value `n."v"` (jsonb key order) or `n."s"` (as sent) as jsonb
+ * compares them: the same compact text, or two objects with the same keys whose members are equal (numbers by value,
+ * other scalars by type and value, nested objects and arrays by their compact text, which is jsonb key order for
+ * every value the engine wrote). The row's "value" is read once into the CTE (n."c"): inside json_each(…) an
+ * unqualified "value" would name json_each's own column.
+ */
+const SAME_FLAG_VALUE = 'coalesce(json(n."c") IS json(n."v") OR json(n."c") IS json(n."s") OR ('
+  + 'json_type(n."c") = \'object\' AND json_type(n."v") = \'object\' '
+  + 'AND (SELECT count(*) FROM json_each(n."c")) = (SELECT count(*) FROM json_each(n."v")) '
+  + 'AND NOT EXISTS (SELECT 1 FROM json_each(n."c") a WHERE NOT coalesce(CASE '
+  + 'WHEN a."type" IN (\'object\', \'array\') THEN json_type(n."v", a."fullkey") = a."type" AND json(json_extract(n."v", a."fullkey")) = json(a."value") '
+  + 'WHEN a."type" IN (\'integer\', \'real\') THEN json_type(n."v", a."fullkey") IN (\'integer\', \'real\') AND json_extract(n."v", a."fullkey") = a."atom" '
+  + 'ELSE json_type(n."v", a."fullkey") IS a."type" AND json_extract(n."v", a."fullkey") IS a."atom" END, 0))), 0)';
+
+/** SQL scalar (0/1): the current row's value equals the patch's value as jsonb compares them (key order free). */
+function sameFlagValue(schema: SchemaMeta, v: unknown): Frag {
+  const canonical = bound(encodeColumn(schema, 'feature_flags', 'value', jsonbOrder(v)));
+  const asSent = bound(encodeColumn(schema, 'feature_flags', 'value', v));
+  return q`(WITH n("v", "s", "c") AS (SELECT ${canonical}, ${asSent}, "value") SELECT ${SAME_FLAG_VALUE} FROM n)`;
+}
 
 const FLAGS_IMMUTABLE_MESSAGE = 'feature_flags key and tenant_id are immutable';
 const FLAGS_DELETE_MESSAGE = 'feature_flags rows are not deleted; set enabled = false instead';
 
 const featureFlagsHooks: TableHooks = {
   // Insert: a new revision from the counter (in the same batch, afterInsert), created_at = updated_at = now; the
-  // caller's rev and times are ignored. rev holds 0 until the afterInsert statements of the batch set it; only a
-  // row this batch inserted holds 0 (every stored revision is at least 1), so a row an upsert found existing at
-  // execution time keeps its revision.
+  // caller's rev and times are ignored; the value is stored in jsonb key order (as Postgres stores jsonb). rev holds 0
+  // until the afterInsert statements of the batch set it; only a row this batch inserted holds 0 (every stored
+  // revision is at least 1), so a row an upsert found existing at execution time keeps its revision.
   beforeInsert(row, hc) {
-    return { ...row, rev: 0, created_at: hc.now, updated_at: hc.now };
+    const out: Record<string, unknown> = { ...row, rev: 0, created_at: hc.now, updated_at: hc.now };
+    if (!isNull(row.value)) out.value = jsonbOrder(row.value);
+    return out;
   },
-  afterInsert(row) {
+  afterInsert(row, hc) {
+    const schema = schemaOf(hc);
     const tenant = isNull(row.tenant_id) ? DEFAULT_TENANT_ID : row.tenant_id;
     return [
       nextFlagRevStatement(),
       {
         sql: `UPDATE "feature_flags" SET "rev" = ${FLAG_REV_CURRENT} WHERE "key" = ? AND "tenant_id" = ? AND "rev" = 0`,
-        params: [encodeColumn(SCHEMA, 'feature_flags', 'key', row.key), encodeColumn(SCHEMA, 'feature_flags', 'tenant_id', tenant)],
+        params: [encodeColumn(schema, 'feature_flags', 'key', row.key), encodeColumn(schema, 'feature_flags', 'tenant_id', tenant)],
       },
     ];
   },
-  // Update: key and tenant_id never change; a change of enabled or value (JSON compared by value) takes a new
+  // Update: key and tenant_id never change; a change of enabled or value (jsonb equality: key order free) takes a new
   // revision, else rev is kept; a change of enabled, value, description or updated_by is an edit: kv_seed_pending
-  // = false and updated_at = now; otherwise updated_at is kept (sync bookkeeping does not count as an edit).
+  // = false and updated_at = now; otherwise updated_at is kept (sync bookkeeping does not count as an edit). A
+  // changed value is stored in jsonb key order; an equal one keeps its stored text.
   updateSet(patch, hc) {
-    const nv = (col: string): Frag => newValue('feature_flags', patch, col);
-    const enc = (col: string, v: unknown): Frag => bound(encodeColumn(SCHEMA, 'feature_flags', col, v));
+    const schema = schemaOf(hc);
+    const nv = (col: string): Frag => newValue(schema, 'feature_flags', patch, col);
     const out: Record<string, SetExpr> = {};
     for (const col of ['key', 'tenant_id']) {
       if (sets(patch, col)) out[col] = q`CASE WHEN ${ident(col)} IS ${nv(col)} THEN ${ident(col)} ELSE NULL END`;
@@ -164,11 +233,7 @@ const featureFlagsHooks: TableHooks = {
     const changed = (): Frag[] => {
       const parts: Frag[] = [];
       if (sets(patch, 'enabled')) parts.push(q`"enabled" IS NOT ${nv('enabled')}`);
-      if (sets(patch, 'value')) {
-        // The stored text is compared with the value as sent and with its jsonb key order: a write of the same object
-        // in either order is not a change (json() renders both sides compact).
-        parts.push(q`(json("value") IS NOT json(${enc('value', patch.value)}) AND json("value") IS NOT json(${enc('value', jsonbOrder(patch.value))}))`);
-      }
+      if (sets(patch, 'value')) parts.push(q`NOT ${sameFlagValue(schema, patch.value)}`);
       return parts;
     };
     const edited = (): Frag[] => {
@@ -177,10 +242,17 @@ const featureFlagsHooks: TableHooks = {
       return parts;
     };
     const any = (parts: Frag[]): Frag => (parts.length === 0 ? { sql: '0', params: [] } : parts.reduce((a, b) => q`${a} OR ${b}`));
+    if (sets(patch, 'value')) {
+      out.value = q`CASE WHEN ${sameFlagValue(schema, patch.value)} THEN "value" ELSE ${bound(encodeColumn(schema, 'feature_flags', 'value', jsonbOrder(patch.value)))} END`;
+    }
     out.rev = q`CASE WHEN (${any(changed())}) THEN ${FLAG_REV_NEXT_INLINE} ELSE "rev" END`;
     out.kv_seed_pending = q`CASE WHEN (${any(edited())}) THEN 0 ELSE ${nv('kv_seed_pending')} END`;
     out.updated_at = q`CASE WHEN (${any(edited())}) THEN ${bound(hc.now)} ELSE "updated_at" END`;
     return out;
+  },
+  // Only a change of enabled or value can write a new revision; the catch-up keeps the counter invariant.
+  afterUpdate(patch) {
+    return sets(patch, 'enabled') || sets(patch, 'value') ? [flagCounterCatchUpStatement()] : [];
   },
   deny: { delete: '42501', truncate: '42501' },
 };
@@ -193,21 +265,22 @@ const stockItemsHooks: TableHooks = {
   // total_area_mm2 = width_mm * height_mm on insert; remaining_area_mm2 ← total and remaining_quantity ← quantity when
   // NULL; a remaining value <= 0 is clamped to 0 and the item is depleted; updated_at = now.
   beforeInsert(row, hc) {
+    const schema = schemaOf(hc);
     const out = { ...row };
-    const w = isNull(out.width_mm) ? null : numericValue('stock_items', 'width_mm', out.width_mm);
-    const h = isNull(out.height_mm) ? null : numericValue('stock_items', 'height_mm', out.height_mm);
+    const w = isNull(out.width_mm) ? null : numericValue(schema, 'stock_items', 'width_mm', out.width_mm);
+    const h = isNull(out.height_mm) ? null : numericValue(schema, 'stock_items', 'height_mm', out.height_mm);
     if (w !== null && h !== null) {
-      const total = columnMeta(SCHEMA, 'stock_items', 'total_area_mm2');
+      const total = columnMeta(schema, 'stock_items', 'total_area_mm2');
       out.total_area_mm2 = fromCodec(() => roundNumeric(total, decToNumber(decMul(dec(w), dec(h)))));
     }
     if (isNull(out.remaining_area_mm2) && !isNull(out.total_area_mm2)) out.remaining_area_mm2 = out.total_area_mm2;
     if (isNull(out.remaining_quantity)) out.remaining_quantity = isNull(out.quantity) ? null : out.quantity;
-    const rem = isNull(out.remaining_area_mm2) ? null : numericValue('stock_items', 'remaining_area_mm2', out.remaining_area_mm2);
+    const rem = isNull(out.remaining_area_mm2) ? null : numericValue(schema, 'stock_items', 'remaining_area_mm2', out.remaining_area_mm2);
     if (rem !== null && rem <= 0) {
       out.status = STOCK_DEPLETED;
       out.remaining_area_mm2 = 0;
     }
-    const rq = isNull(out.remaining_quantity) ? null : numericValue('stock_items', 'remaining_quantity', out.remaining_quantity);
+    const rq = isNull(out.remaining_quantity) ? null : numericValue(schema, 'stock_items', 'remaining_quantity', out.remaining_quantity);
     if (rq !== null && rq <= 0) {
       out.status = STOCK_DEPLETED;
       out.remaining_quantity = 0;
@@ -217,17 +290,18 @@ const stockItemsHooks: TableHooks = {
   },
   // Update: total_area_mm2 = width_mm * height_mm when it is NULL; the depleted rule on the resulting row; updated_at by
   // H-upd. The product of two patch values is computed exactly here; otherwise in SQL on scaled integers.
-  updateSet(patch) {
-    const nv = (col: string): Frag => newValue('stock_items', patch, col);
-    const totalCol = columnMeta(SCHEMA, 'stock_items', 'total_area_mm2');
+  updateSet(patch, hc) {
+    const schema = schemaOf(hc);
+    const nv = (col: string): Frag => newValue(schema, 'stock_items', patch, col);
+    const totalCol = columnMeta(schema, 'stock_items', 'total_area_mm2');
     const product = (): Frag => {
       if (sets(patch, 'width_mm') && sets(patch, 'height_mm') && !isNull(patch.width_mm) && !isNull(patch.height_mm)) {
-        const w = numericValue('stock_items', 'width_mm', patch.width_mm) as number;
-        const h = numericValue('stock_items', 'height_mm', patch.height_mm) as number;
+        const w = numericValue(schema, 'stock_items', 'width_mm', patch.width_mm) as number;
+        const h = numericValue(schema, 'stock_items', 'height_mm', patch.height_mm) as number;
         return bound(fromCodec(() => roundNumeric(totalCol, decToNumber(decMul(dec(w), dec(h))))));
       }
-      const sw = columnMeta(SCHEMA, 'stock_items', 'width_mm').scale ?? 2;
-      const sh = columnMeta(SCHEMA, 'stock_items', 'height_mm').scale ?? 2;
+      const sw = columnMeta(schema, 'stock_items', 'width_mm').scale ?? 2;
+      const sh = columnMeta(schema, 'stock_items', 'height_mm').scale ?? 2;
       return mulRound(nv('width_mm'), nv('height_mm'), sw, sh, totalCol.scale ?? 2);
     };
     const areaGone = (): Frag => q`${nv('remaining_area_mm2')} <= 0`;
@@ -251,8 +325,8 @@ const customersHooks: TableHooks = {
     }
     return row;
   },
-  updateSet(patch) {
-    const nv = (col: string): Frag => newValue('customers', patch, col);
+  updateSet(patch, hc) {
+    const nv = (col: string): Frag => newValue(schemaOf(hc), 'customers', patch, col);
     return {
       contact_name: q`CASE WHEN ${nv('contact_name')} IS NULL AND ${nv('first_name')} IS NOT NULL AND ${nv('last_name')} IS NOT NULL THEN ${nv('first_name')} || ' ' || ${nv('last_name')} ELSE ${nv('contact_name')} END`,
     };
@@ -266,8 +340,9 @@ const marketingEventsHooks: TableHooks = {
   // counts. Runs after the event rows of the batch are written, so two first events in one write count neither (as
   // the AFTER INSERT trigger did for a multi-row insert).
   afterInsert(row, hc) {
+    const schema = schemaOf(hc);
     const type = row.event_type;
-    const campaign = isNull(row.campaign_id) ? null : encodeColumn(SCHEMA, 'marketing_events', 'campaign_id', row.campaign_id);
+    const campaign = isNull(row.campaign_id) ? null : encodeColumn(schema, 'marketing_events', 'campaign_id', row.campaign_id);
     if (type === 'bounced') {
       return [{
         sql: 'UPDATE "marketing_analytics" SET "bounces" = "bounces" + 1, "updated_at" = ? WHERE "campaign_id" = ?',
@@ -276,8 +351,8 @@ const marketingEventsHooks: TableHooks = {
     }
     if (type !== 'opened' && type !== 'clicked') return [];
     const counter = type === 'opened' ? 'opens' : 'clicks';
-    const subscriber = isNull(row.subscriber_id) ? null : encodeColumn(SCHEMA, 'marketing_events', 'subscriber_id', row.subscriber_id);
-    const id = encodeColumn(SCHEMA, 'marketing_events', 'id', row.id);
+    const subscriber = isNull(row.subscriber_id) ? null : encodeColumn(schema, 'marketing_events', 'subscriber_id', row.subscriber_id);
+    const id = encodeColumn(schema, 'marketing_events', 'id', row.id);
     return [{
       sql: `UPDATE "marketing_analytics" SET "${counter}" = "${counter}" + 1, "updated_at" = ? WHERE "campaign_id" = ? `
         + 'AND NOT EXISTS (SELECT 1 FROM "marketing_events" e WHERE e."campaign_id" = ? AND e."subscriber_id" = ? '
@@ -291,8 +366,8 @@ const marketingEventsHooks: TableHooks = {
 
 const tenderConnectorsHooks: TableHooks = {
   // A patch that changes last_scan_at also sets last_scanned_at; one that changes last_scan_count also sets scan_count.
-  updateSet(patch) {
-    const nv = (col: string): Frag => newValue('tender_connectors', patch, col);
+  updateSet(patch, hc) {
+    const nv = (col: string): Frag => newValue(schemaOf(hc), 'tender_connectors', patch, col);
     const out: Record<string, SetExpr> = {};
     const mirror = (source: string, target: string): void => {
       if (!sets(patch, source)) return;
@@ -340,14 +415,20 @@ export function immutableColumnError(table: string): RpcError {
 
 /** The error for a command a hook refuses (every principal, the service principal included), or null. */
 export function hookDenial(table: string, command: 'delete' | 'truncate'): RpcError | null {
-  const code = HOOKS[table]?.deny?.[command];
+  const code = hooksFor(table)?.deny?.[command];
   if (!code) return null;
   return new RpcError(code, table === 'feature_flags' ? FLAGS_DELETE_MESSAGE : `${command} on ${table} is not allowed`, 403);
 }
 
+/** The hooks of a table (own entries only). */
+function hooksFor(table: string): TableHooks | undefined {
+  return Object.prototype.hasOwnProperty.call(HOOKS, table) ? HOOKS[table] : undefined;
+}
+
 /**
  * The SET list of an UPDATE as the engine builds it: the patch's columns (stored forms), H-upd, then the table's hook
- * terms, a hook term replacing the patch's term for the same column. The RPC ports use it for their own updates.
+ * terms, a hook term replacing the patch's term for the same column. The RPC ports use it for their own updates,
+ * followed in the same batch by updateAfter() of the same patch.
  */
 export function updateClause(table: string, patch: Record<string, unknown>, hc: HookContext, schema: SchemaMeta = SCHEMA): SetExpr {
   const terms = new Map<string, SetExpr>();
@@ -356,7 +437,7 @@ export function updateClause(table: string, patch: Record<string, unknown>, hc: 
     terms.set(k, { sql: '?', params: [encodeColumn(schema, table, k, v)] });
   }
   if (updatedAtTables(schema).includes(table)) terms.set('updated_at', { sql: '?', params: [hc.now] });
-  const extra = HOOKS[table]?.updateSet?.(patch, hc) ?? {};
+  const extra = hooksFor(table)?.updateSet?.(patch, { ...hc, schema }) ?? {};
   for (const [k, e] of Object.entries(extra)) terms.set(k, e);
   const sql: string[] = [];
   const params: SqlValue[] = [];
@@ -367,17 +448,23 @@ export function updateClause(table: string, patch: Record<string, unknown>, hc: 
   return { sql: sql.join(', '), params };
 }
 
+/** The afterUpdate statements of a table for a patch (the same batch, right after the UPDATE); [] for most tables. */
+export function updateAfter(table: string, patch: Record<string, unknown>, hc: HookContext, schema: SchemaMeta = SCHEMA): SqlStatement[] {
+  return hooksFor(table)?.afterUpdate?.(patch, { ...hc, schema }) ?? [];
+}
+
 /**
  * An insert as the engine runs it: beforeInsert on the row (JSON values after defaults), the stored forms, and the
- * afterInsert statements for the same batch.
+ * afterInsert statements for the same batch (callers must send them; they are [] for a table without the hook).
  */
 export function hookedInsert(table: string, row: Record<string, unknown>, hc: HookContext, schema: SchemaMeta = SCHEMA): { values: Record<string, SqlValue>; after: SqlStatement[] } {
-  const hooks = HOOKS[table];
-  const full = hooks?.beforeInsert ? hooks.beforeInsert(row, hc) : row;
+  const hooks = hooksFor(table);
+  const hcs: HookContext = { ...hc, schema };
+  const full = hooks?.beforeInsert ? hooks.beforeInsert(row, hcs) : row;
   const values: Record<string, SqlValue> = {};
   for (const [k, v] of Object.entries(full)) {
     if (v === undefined) continue;
     values[k] = encodeColumn(schema, table, k, v);
   }
-  return { values, after: hooks?.afterInsert ? hooks.afterInsert(full, hc) : [] };
+  return { values, after: hooks?.afterInsert ? hooks.afterInsert(full, hcs) : [] };
 }

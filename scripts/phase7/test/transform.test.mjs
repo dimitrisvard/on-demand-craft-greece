@@ -11,7 +11,7 @@ import { decodedExportRow } from '../lib/transform-core.mjs';
 import { main as importMain } from '../import.mjs';
 import { main as transform } from '../transform.mjs';
 import { DEFAULT_TENANT, PROJECT_ORIGIN, PUBLIC_PREFIX, USERS, fixtureSet, longText } from './fixtures/data.mjs';
-import { call, collectIo, email, exportFixture, model, sqliteRunner, sqliteWithMigrations, uuid } from './fixtures/helpers.mjs';
+import { LOCAL_STATE, call, collectIo, email, exportFixture, model, sqliteRunner, sqliteWithMigrations, uuid } from './fixtures/helpers.mjs';
 
 const NEW_ORIGIN = 'https://preview.example.test';
 
@@ -29,7 +29,7 @@ async function imported(t, mutate) {
   const r = await transformed(t, mutate);
   assert.equal(r.rc, 0, r.io.text());
   const db = await sqliteWithMigrations();
-  assert.equal(await importMain(['--in', r.dir, '--database', 'microns-db', '--local'], { io: collectIo(), model: r.m, run: sqliteRunner(db) }), 0);
+  assert.equal(await importMain(['--in', r.dir, '--database', 'microns-db', '--local', '--persist-to', LOCAL_STATE], { io: collectIo(), model: r.m, run: sqliteRunner(db) }), 0);
   return { ...r, db };
 }
 

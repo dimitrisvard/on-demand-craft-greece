@@ -1,6 +1,7 @@
 // Review cases of the policy matrix (PHASE7_SPEC.md §5.3): embedded resources, column value guards, file keys under
-// their RFQ, the public quote flow's time and count limits, guard rollback, the two upsert checks and row ownership
-// by account id. Each case runs through the minimal harness and, once available, the /rest/v1 surface.
+// their RFQ (no way out of the prefix, a number shared by two RFQs is no prefix), the public quote flow's status,
+// time and count limits, guard rollback, the two upsert checks, row ownership by account id and customer rows that
+// carry only the account's own address. Each case runs through the minimal harness and the /rest/v1 surface.
 
 import { expect, it } from 'vitest';
 
@@ -131,6 +132,74 @@ forEachVariant('file references under their RFQ', (world) => {
     expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 5 }]);
   });
 
+  it('a key under the RFQ\'s own id or number is refused when it leaves that prefix through dot segments, empty segments or a backslash', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    seedRfq(t, R.RECENT, { rfq_number: RFQ_NUMBER.RECENT, created_at: minutesAgo(5) });
+    const climbing = (id: string, num: string): string[] => [
+      `${id}/../${R.FOREIGN}/p1/f.step`,
+      `${num}/../${RFQ_NUMBER.FOREIGN}/part-1/f.step`,
+      `${id}/p1/..`,
+      `${id}/./p1/f.step`,
+      `${num}/part-1/.`,
+      `${id}//p1/f.step`,
+      `${num}/part-1\\..\\..\\${RFQ_NUMBER.FOREIGN}\\part-1\\f.step`,
+    ];
+
+    for (const path of climbing(R.MINE, RFQ_NUMBER.MINE)) {
+      expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, path)), `customer ${path}`).toMatchObject(refused(403));
+    }
+    for (const path of climbing(R.RECENT, RFQ_NUMBER.RECENT)) {
+      expect(await client.insert(P('anon'), 'rfq_files', file(R.RECENT, path)), `anon ${path}`).toMatchObject(refused(401));
+    }
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
+
+    // Dots inside a name are not segments.
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/..f.v2.step`))).toMatchObject({ ok: true });
+    for (const path of climbing(R.MINE, RFQ_NUMBER.MINE)) {
+      expect(await client.insert(P('staff'), 'rfq_files', file(R.MINE, path)), `staff ${path}`).toMatchObject({ ok: true });
+    }
+  });
+
+  it('an RFQ with an empty number gives no key prefix: a key that starts with a slash is refused', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    // One RFQ with an empty number at a time (two would share that number).
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: '' });
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `/${R.FOREIGN}/p1/a.step`))).toMatchObject(refused(403));
+    t.run('UPDATE rfqs SET rfq_number = NULL WHERE id = ?', [R.MINE]);
+    seedRfq(t, R.RECENT, { rfq_number: '', created_at: minutesAgo(5) });
+    expect(await client.insert(P('anon'), 'rfq_files', file(R.RECENT, `/${R.FOREIGN}/p1/a.step`))).toMatchObject(refused(401));
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/a.step`))).toMatchObject({ ok: true });
+  });
+
+  it('a key under an RFQ number counts only while no other RFQ carries that number', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const ownRow = fixedId(33, 1);
+    const ownRfq = fixedId(33, 2);
+    // The tenant administrator's own customer row and RFQ, in the default tenant.
+    put(t, 'customers', { id: ownRow, user_id: IDS.U_TADM, email: EMAILS.tenant_admin, company_name: 'Administrator Ltd' });
+    seedRfq(t, ownRfq, { customer_id: ownRow, rfq_number: 'RFQ-01112026-9' });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+
+    // Exempt from the number guard, the administrator can give its own RFQ the other RFQ's number ...
+    expect(await client.update(P('tenant_admin'), 'rfqs', { rfq_number: RFQ_NUMBER.FOREIGN }, [eq('id', ownRfq)])).toMatchObject({ ok: true });
+    // ... but a key under that number is no longer a key of its RFQ; a key under its RFQ's id still is.
+    expect(await client.insert(P('tenant_admin'), 'rfq_files', file(ownRfq, `${RFQ_NUMBER.FOREIGN}/part-1/a.step`))).toMatchObject(refused(403));
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
+    expect(await client.insert(P('tenant_admin'), 'rfq_files', file(ownRfq, `${ownRfq}/p1/a.step`))).toMatchObject({ ok: true });
+
+    // A customer whose RFQ shares its number with another RFQ: the same.
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.PART, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.MINE });
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${RFQ_NUMBER.MINE}/part-1/a.step`))).toMatchObject(refused(403));
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/a.step`))).toMatchObject({ ok: true });
+  });
+
   it('a refused row rolls back the whole insert: no file of the batch is stored', async () => {
     const { t, client } = world();
     seedCustomers(t);
@@ -167,6 +236,18 @@ forEachVariant('the public quote flow', (world) => {
     expect(await client.insert(P('anon'), 'orders', order(withCustomer, { total_amount: 10 })), 'with an amount').toMatchObject(refused(401));
     expect(await client.insert(P('anon'), 'orders', order(withCustomer, { customer_id: C.FOREIGN }))).toMatchObject({ ok: true });
     expect(t.run('SELECT rfq_id FROM orders ORDER BY rfq_id')).toEqual([{ rfq_id: at29 }, { rfq_id: withCustomer }]);
+  });
+
+  it('a direct order is created only in the new status', async () => {
+    const { t, client } = world();
+    const rfq = fixedId(30, 6);
+    seedRfq(t, rfq, { status: 'approved', created_at: minutesAgo(5), rfq_number: 'ORD-06122026-6' });
+    const order = (status: string): Row => ({ id: newId(), title: 'Direct order', rfq_id: rfq, status, total_amount: 0 });
+    for (const status of ['in_production', 'shipped']) {
+      expect(await client.insert(P('anon'), 'orders', order(status)), status).toMatchObject(refused(401));
+    }
+    expect(t.run('SELECT count(*) AS n FROM orders')).toEqual([{ n: 0 }]);
+    expect(await client.insert(P('anon'), 'orders', order('new'))).toMatchObject({ ok: true });
   });
 
   it('file references are accepted for an RFQ created 29 minutes ago, refused at 31 minutes, and stop at 50 per RFQ', async () => {
@@ -229,6 +310,32 @@ forEachVariant('customer rows', (world) => {
     expect(await client.update(P('customer'), 'customers', { email: 'Customer@Example.test' }, [eq('id', C.OWN)])).toMatchObject({ ok: true });
     expect(t.run('SELECT email FROM customers WHERE id = ?', [C.OWN])).toEqual([{ email: 'Customer@Example.test' }]);
     expect(await client.update(P('staff'), 'customers', { email: 'moved@example.test' }, [eq('id', C.FOREIGN)]), 'staff').toMatchObject({ ok: true });
+  });
+
+  it('a customer creates customer rows only with its own account address, linked to itself or unlinked', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const other = 'buyer@elsewhere.example.test';
+    const row = (values: Row): Row => ({ id: newId(), company_name: 'New Ltd', ...values });
+
+    expect(await client.insert(P('customer'), 'customers', row({ user_id: IDS.U_CUST, email: other })), 'own account, other address').toMatchObject(refused(403));
+    expect(await client.insert(P('customer'), 'customers', row({ user_id: null, email: other })), 'unlinked, other address').toMatchObject(refused(403));
+    expect(await client.insert(P('customer'), 'customers', row({ user_id: IDS.U_Y, email: EMAILS.customer })), 'other account, own address').toMatchObject(refused(403));
+    expect(await client.insert(P('customer'), 'customers', row({ user_id: IDS.U_CUST })), 'own account, no address').toMatchObject(refused(403));
+    // The sign-up page's upsert by address, with another address.
+    expect(await client.insert(P('customer'), 'customers', { email: other, company_name: 'New Ltd' }, { onConflict: ['email'], resolution: 'merge' }), 'upsert, other address')
+      .toMatchObject(refused(403));
+    expect(t.run('SELECT count(*) AS n FROM customers WHERE lower(email) = ? OR user_id = ?', [other, IDS.U_Y])).toEqual([{ n: 0 }]);
+
+    expect(await client.insert(P('customer'), 'customers', row({ user_id: IDS.U_CUST, email: 'Customer@Example.TEST' })), 'own account, own address').toMatchObject({ ok: true });
+    expect(await client.insert(P('staff'), 'customers', row({ user_id: IDS.U_Y, email: other })), 'staff').toMatchObject({ ok: true });
+  });
+
+  it('the sign-up page\'s upsert by address creates an unlinked row with the account\'s own address', async () => {
+    const { t, client } = world();
+    const out = await client.insert(P('customer'), 'customers', { email: EMAILS.customer, company_name: 'Sign-up Ltd' }, { onConflict: ['email'], resolution: 'merge' });
+    expect(out).toMatchObject({ ok: true });
+    expect(t.run('SELECT user_id, company_name FROM customers WHERE email = ?', [EMAILS.customer])).toEqual([{ user_id: null, company_name: 'Sign-up Ltd' }]);
   });
 
   it('an upsert that passes the insert rule but would leave an existing row outside the update rule is refused', async () => {

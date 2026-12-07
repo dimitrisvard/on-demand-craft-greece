@@ -101,6 +101,38 @@ describe('PostgREST error codes and statuses (mini schema)', () => {
     expect(((await r.json()) as { code: string }).code).toBe('PGRST413');
     expect(fx.db.rows('SELECT count(*) AS n FROM parents')).toEqual([{ n: 1 }]);
   });
+
+  it('PGRST413: a streamed body without Content-Length is refused once the limit is passed, without reading the rest', async () => {
+    let pulled = 0;
+    let cancelled = false;
+    const chunk = new TextEncoder().encode(`{"name":"${'x'.repeat(40)}`);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 10_000) controller.close();
+        else controller.enqueue(chunk);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const init = { method: 'POST', headers: { apikey: 'k', 'Content-Type': 'application/json' }, body: stream, duplex: 'half' };
+    const request = new Request('https://data.microns.internal/rest/v1/parents', init as RequestInit);
+    expect(request.headers.get('content-length')).toBeNull();
+    const r = await handleRest(request, 'parents', { engine: fx.engine, principal: SERVICE, maxBodyBytes: 100 });
+    expect(r.status).toBe(413);
+    expect(await r.json()).toEqual({ code: 'PGRST413', details: 'The request body is larger than 100 bytes', hint: null, message: 'Payload Too Large' });
+    expect(pulled).toBeLessThan(10);
+    expect(cancelled).toBe(true);
+    const fits = new Request('https://data.microns.internal/rest/v1/parents', {
+      method: 'POST',
+      headers: { apikey: 'k', 'Content-Type': 'application/json' },
+      body: new Blob([JSON.stringify({ name: 'streamed' })]).stream(),
+      duplex: 'half',
+    } as RequestInit);
+    expect((await handleRest(fits, 'parents', { engine: fx.engine, principal: SERVICE, maxBodyBytes: 100 })).status).toBe(201);
+    expect(fx.db.rows('SELECT name FROM parents ORDER BY name')).toEqual([{ name: 'p' }, { name: 'streamed' }]);
+  });
 });
 
 describe('RPC errors (full schema)', () => {

@@ -3,7 +3,8 @@
 // Service principal: one `UPDATE … WHERE <filters> RETURNING …`. Others: Phase A selects the keys (and the current
 // values of the guarded columns in the patch) of the rows the filters and the UPDATE using rule match; the guards
 // run on them; Phase B updates exactly those keys again under the filters and the using rule, with `r.<col> IS ?`
-// for the guarded columns, followed by the guard statement of the update check over the same keys.
+// for the guarded columns, followed by the guard statement of the update check over the same keys. The table's
+// afterUpdate hook statements (hooks.ts contract) follow the UPDATE in the same batch, before the guard.
 
 import { pgError } from '../errors';
 import type { Condition, Logic, SqlStatement, WriteOptions, WriteResult } from '../types';
@@ -13,7 +14,7 @@ import { ROW_ALIAS, guardCleanup, returningFrag, rowKeyIn, updateStatement } fro
 import type { SetTerm } from '../sql/build-write';
 import { cat, frag, quoteIdent, statement } from '../sql/json-expr';
 import { applicableGuards, checkUpdateGuards, guardedColumns, maskKeepSet, maskPatchCheck, phaseBConditions, policyGuard } from './guard';
-import { callHook, checkImmutable, hookContext, hooksOf, immutableInPatch, invalidBody, representation, requireColumns, writableTable, writtenRows } from './defaults';
+import { afterUpdateStatements, callHook, checkImmutable, hookContext, hooksOf, immutableInPatch, invalidBody, representation, requireColumns, writableTable, writtenRows } from './defaults';
 import type { WriteCore } from './defaults';
 
 export function missingWhere(command: 'UPDATE' | 'DELETE') {
@@ -51,11 +52,14 @@ export async function runUpdate(
   }
   if (core.updatedAtTables().has(table) && findColumn(meta, 'updated_at')) set.set('updated_at', { column: 'updated_at', expr: frag('?', [bc.ctx.now]) });
   const hooks = hooksOf(table);
+  const hc = hookContext(core, bc);
   if (hooks?.updateSet) {
-    for (const [column, e] of Object.entries(callHook(() => hooks.updateSet!({ ...body }, hookContext(core, bc))))) {
+    for (const [column, e] of Object.entries(callHook(() => hooks.updateSet!({ ...body }, hc)))) {
       set.set(column, { column, expr: frag(e.sql, [...e.params]) });
     }
   }
+  // Statements the table's hook appends right after the UPDATE (harmless when no row changed).
+  const after = afterUpdateStatements(table, { ...body }, hc);
   const returning = returningFrag(bc, meta, o.returning);
 
   const guarded = guardedColumns(guards, body);
@@ -64,7 +68,7 @@ export async function runUpdate(
   const phaseA = immutable.length > 0 || (!bc.service && (guarded.length > 0 || check.kind !== 'all'));
   let stmts: SqlStatement[];
   if (!phaseA) {
-    stmts = [updateStatement(meta, [...set.values()], andAll([filters, policyTerm(using)]), returning)];
+    stmts = [updateStatement(meta, [...set.values()], andAll([filters, policyTerm(using)]), returning), ...after];
   } else {
     const read = [...new Set([...guarded, ...immutable])];
     const cols = [`${keyExpr(meta, ROW_ALIAS)} AS k`, ...read.map((g) => `${ROW_ALIAS}.${quoteIdent(g)} AS ${quoteIdent(g)}`)];
@@ -75,7 +79,7 @@ export async function runUpdate(
     checkUpdateGuards(bc, meta, guards, body, found.rows);
     const keys = found.rows.map((r) => String(r.k));
     const target = rowKeyIn(meta, keys);
-    stmts = [updateStatement(meta, [...set.values()], andAll([target, filters, policyTerm(using), ...phaseBConditions(bc, meta, guards, body)]), returning)];
+    stmts = [updateStatement(meta, [...set.values()], andAll([target, filters, policyTerm(using), ...phaseBConditions(bc, meta, guards, body)]), returning), ...after];
     const g = policyGuard(bc, meta, 'update_check', rowKeyIn(meta, keys));
     if (g) stmts.push(g, guardCleanup());
   }

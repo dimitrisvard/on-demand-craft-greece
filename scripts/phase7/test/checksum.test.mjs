@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { main as transform } from '../transform.mjs';
 import { main as importMain } from '../import.mjs';
 import { fixtureSet } from './fixtures/data.mjs';
-import { collectIo, exportFixture, model, sqliteRunner, sqliteWithMigrations } from './fixtures/helpers.mjs';
+import { LOCAL_STATE, collectIo, exportFixture, model, sqliteRunner, sqliteWithMigrations } from './fixtures/helpers.mjs';
 
 const COLUMNS = ['key', 'label', 'sort_order'];
 const KEYS = ['key'];
@@ -77,7 +77,7 @@ test('checksum equality: export manifest, transformed rows and the decoded impor
 
   const db = await sqliteWithMigrations();
   const run = sqliteRunner(db);
-  assert.equal(await importMain(['--in', dir, '--database', 'microns-db', '--local'], { io: collectIo(), model: m, run }), 0);
+  assert.equal(await importMain(['--in', dir, '--database', 'microns-db', '--local', '--persist-to', LOCAL_STATE], { io: collectIo(), model: m, run }), 0);
   const d1 = new D1({ run, database: 'microns-db', target: { remote: false, persistTo: null, config: null } });
   const items = Object.entries(expected.tables).map(([table, entry]) => ({ table, entry, meta: m.schema.tables[table] }));
   const got = await readBack(d1, items, m.codec);

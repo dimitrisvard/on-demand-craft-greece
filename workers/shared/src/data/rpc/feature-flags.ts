@@ -2,10 +2,13 @@
 // flag, the rows whose revision is not in KV yet, the mark after a KV put, and the one-time import from KV.
 // Behavioural spec: the agent-layer functions and workers/ops/test/helpers/memory-rpc.ts (vectors/rpc.json and
 // vectors/flags-sync.json). Writes follow H-flags (hooks.ts): a change of enabled or value takes a new revision in the
-// same batch; sync bookkeeping (kv_*) keeps rev and updated_at.
+// same batch; sync bookkeeping (kv_*) keeps rev and updated_at. The sync batch and the mark first raise the revision
+// counter to every stored revision (flagCounterCatchUpStatement, same batch), so a revision that is read for KV or
+// marked synced is never above the counter and a later "counter + 1" writer (the kill-switch SQL) always moves the row
+// to a revision the mirror has not seen.
 
 import { DEFAULT_TENANT_ID } from '../constants';
-import { FLAG_REV_CURRENT, nextFlagRevStatement } from '../hooks';
+import { FLAG_REV_CURRENT, flagCounterCatchUpStatement, nextFlagRevStatement } from '../hooks';
 import type { RpcSpec } from './registry';
 import {
   bigintArg,
@@ -83,11 +86,11 @@ export const featureFlagsSyncBatch: RpcSpec = {
   result: 'rows',
   callers: [],
   async run(_args, rc) {
-    const r = await runOne(rc.driver, {
+    const [, r] = await runBatch(rc.driver, [flagCounterCatchUpStatement(), {
       sql: 'SELECT "key", "tenant_id", "enabled", "value", "updated_at", "rev" FROM "feature_flags" '
         + 'WHERE "kv_seed_pending" = 0 AND "kv_synced_rev" IS NOT "rev" ORDER BY "tenant_id", "key"',
       params: [],
-    });
+    }]);
     return r.rows.map((raw) => {
       const row = decodeRow(rc.engine.schema, 'feature_flags', raw);
       const rev = Number(row.rev);
@@ -121,12 +124,12 @@ export const featureFlagsMarkSynced: RpcSpec = {
     const tenant = uuidArg(args.p_tenant_id);
     const rev = bigintArg(args.p_rev);
     if (rev === null) return false;
-    const r = await runOne(rc.driver, {
+    const [, r] = await runBatch(rc.driver, [flagCounterCatchUpStatement(), {
       sql: 'UPDATE "feature_flags" SET "kv_synced_rev" = CASE WHEN "rev" = ? THEN ? END, '
         + '"kv_synced_at" = CASE WHEN "rev" = ? THEN ? ELSE "kv_synced_at" END '
         + 'WHERE "key" = ? AND "tenant_id" = ? AND "rev" >= ? RETURNING "rev" = ? AS "synced"',
       params: [rev, rev, rev, nowText(rc.now), key, tenant, rev, rev],
-    });
+    }]);
     return r.rows.some((row) => row.synced === 1);
   },
 };

@@ -255,12 +255,17 @@ export const SCENARIOS: readonly Scenario[] = [
     }),
     touch: { title: 'touched' },
   }),
-  labelled('tenants', (t) => ({
-    default: { id: IDS.T_DEF },
-    tadm: { id: IDS.T_OTHER },
-    inactive: { id: IDS.T_INACTIVE },
-    active: put(t, 'tenants', { id: newId(), slug: 'extra', name: 'Extra tenant', is_active: true }),
-  }), {
+  labelled('tenants', (t) => {
+    // The tenant administrator also administers the inactive tenant: it reads that tenant through its own rule, while
+    // the public rule shows active tenants only.
+    put(t, 'user_tenant_roles', { id: newId(), user_id: IDS.U_TADM, tenant_id: IDS.T_INACTIVE, role: 'tenant_admin', created_at: LONG_AGO });
+    return {
+      default: { id: IDS.T_DEF },
+      tadm: { id: IDS.T_OTHER },
+      inactive: { id: IDS.T_INACTIVE },
+      active: put(t, 'tenants', { id: newId(), slug: 'extra', name: 'Extra tenant', is_active: true }),
+    };
+  }, {
     inserts: () => ({
       new_active: { id: newId(), slug: 'new-active', name: 'New active' },
       new_inactive: { id: newId(), slug: 'new-inactive', name: 'New inactive', is_active: false },
@@ -324,7 +329,13 @@ export const SCENARIOS: readonly Scenario[] = [
     put(t, 'gsc_indexing_log', { id: 1, url: 'https://example.test/a', action: 'URL_UPDATED', status: 'success', submitted_at: LONG_AGO });
     put(t, 'gsc_indexing_log', { id: 2, url: 'https://example.test/a', action: 'URL_UPDATED', status: 'error', submitted_at: LONG_AGO });
     return { row: { url: 'https://example.test/a' } };
-  }, { key: ['url'], view: true }),
+  }, {
+    key: ['url'],
+    view: true,
+    // Writes to the view are refused for every principal (400 55000); these are the attempted writes.
+    inserts: () => ({ new: { url: 'https://example.test/b', submitted_at: LONG_AGO } }),
+    touch: { submitted_by: 'touched' },
+  }),
   single('gsc_monitored_urls', () => ({ id: 1, url: 'https://example.test/m1' }), () => ({ id: 2, url: 'https://example.test/m2' }), { label: 'touched' }),
 
   // Marketing.
@@ -396,9 +407,12 @@ export const SCENARIOS: readonly Scenario[] = [
     };
   }, {
     inserts: (actor) => ({
-      self_linked: { id: newId(), user_id: actor.uid, email: 'self-linked@example.test', company_name: 'Self' },
+      // The account's own address in another letter case: matching ignores case.
+      self_linked: { id: newId(), user_id: actor.uid, email: actor.email?.toUpperCase() ?? null, company_name: 'Self' },
+      self_linked_other_mail: { id: newId(), user_id: actor.uid, email: 'self-linked@example.test', company_name: 'Self, other address' },
       self_unlinked_mail: { id: newId(), user_id: null, email: actor.email, company_name: 'Self unlinked' },
       foreign_linked: { id: newId(), user_id: IDS.U_Y, email: 'foreign-linked@example.test', company_name: 'Foreign' },
+      foreign_linked_own_mail: { id: newId(), user_id: IDS.U_Y, email: actor.email, company_name: 'Foreign, own address' },
       other_unlinked: { id: newId(), user_id: null, email: 'other-unlinked@example.test', company_name: 'Other' },
       tadm_new: { id: newId(), user_id: null, tenant_id: IDS.T_OTHER, email: 'tenant-new@example.test', company_name: 'Tenant new' },
     }),

@@ -47,6 +47,22 @@ export function assertOutsideWorktree(dir, label = '--out') {
   return real;
 }
 
+/**
+ * A --local run keeps the local D1 or R2 state (every imported row or stored file) under `target.persistTo`; without
+ * it wrangler would use .wrangler/state next to the configuration, inside this repository. The directory must lie
+ * outside every git worktree, and `required` refuses a --local run without one (import and storage copy).
+ * @param {{remote: boolean, persistTo: string|null}} target
+ */
+export function assertLocalState(target, { required = false } = {}) {
+  if (target.remote) return target;
+  if (!target.persistTo) {
+    if (required) throw new ToolError(EXIT.REFUSED, 'refused: --local needs --persist-to <dir> outside every git worktree (the local state holds the imported data)');
+    return target;
+  }
+  assertOutsideWorktree(target.persistTo, '--persist-to');
+  return target;
+}
+
 /** Creates `dir` (and missing parents of it) with mode 0700; an existing directory is set to 0700. */
 export function ensurePrivateDir(dir) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });

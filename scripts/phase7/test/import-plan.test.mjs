@@ -17,9 +17,10 @@ import { main as transform } from '../transform.mjs';
 import { main as verifyMain, readBack } from '../verify.mjs';
 import { main as resetSchemaMain } from '../reset-schema.mjs';
 import { DEFAULT_TENANT, USERS, fixtureSet } from './fixtures/data.mjs';
-import { MIGRATIONS_DIR, call, collectIo, d1Json, exportFixture, fakeRunner, model, sqliteRunner, sqliteWithMigrations, tempDir, uuid } from './fixtures/helpers.mjs';
+import { LOCAL_STATE, MIGRATIONS_DIR, call, collectIo, d1Json, email, exportFixture, fakeRunner, model, sqliteRunner, sqliteWithMigrations, tempDir, uuid } from './fixtures/helpers.mjs';
 
-const LOCAL = ['--database', 'microns-db', '--local'];
+const LOCAL_DB = ['--database', 'microns-db', '--local'];
+const LOCAL = [...LOCAL_DB, '--persist-to', LOCAL_STATE];
 
 /** An export of the fixture set, transformed. */
 async function prepared(t, mutate = (s) => s) {
@@ -31,12 +32,16 @@ async function prepared(t, mutate = (s) => s) {
   return { m, dir, expected };
 }
 
-/** A fake runner that answers the marker query (no marker unless `marker`) and records every file run. */
-function d1Fake({ marker = false, missingState = false, failAt = null } = {}) {
+/**
+ * A fake runner that answers the marker query (no marker unless `marker`) and the kept-row counts (`keptOutside`),
+ * and records every file run.
+ */
+function d1Fake({ marker = false, missingState = false, failAt = null, keptOutside = 0 } = {}) {
   let files = 0;
   return fakeRunner((args) => {
     if (args.includes('--command')) {
       if (missingState) return { code: 1, stdout: '', stderr: 'ERROR no such table: _p7_state' };
+      if (args.at(-1).startsWith('SELECT count(*) AS "n" FROM ')) return { code: 0, stdout: d1Json([{ n: keptOutside }]), stderr: '' };
       return { code: 0, stdout: d1Json(marker ? [{ value: '2026-12-06T10:00:00+00:00' }] : []), stderr: '' };
     }
     files += 1;
@@ -51,11 +56,12 @@ test('import runs the reset file, then every table file in the order of expected
   const { m, dir, expected } = await prepared(t);
   const run = d1Fake();
   const io = collectIo();
-  assert.equal(await call(importMain, ['--in', dir, ...LOCAL, '--persist-to', '/tmp/p7-state'], { io, model: m, run }), 0);
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL_DB, '--persist-to', '/tmp/p7-state'], { io, model: m, run }), 0);
   const calls = fileCalls(run);
   assert.deepEqual(calls.map((c) => c.args.at(-2).split('/').at(-1)), expected.files.map((f) => f.file));
   assert.deepEqual(calls[0].args, ['d1', 'execute', 'microns-db', '--local', '--persist-to', '/tmp/p7-state', '--file', join(dir, 'sql', '0000_reset.sql'), '--yes']);
-  assert.ok(calls[0].content.startsWith('PRAGMA defer_foreign_keys = true;\nDELETE FROM'));
+  assert.ok(calls[0].content.startsWith('PRAGMA defer_foreign_keys = true;\nUPDATE "feature_flags" SET "updated_by" = NULL WHERE '));
+  assert.match(calls[0].content, /^DELETE FROM /m);
   assert.equal(run.calls[0].args.includes('--command') && run.calls[0].args.at(-1), MARKER_SQL, 'the marker is read first');
   assert.match(io.text(), /^import 0000 reset ok /m);
   assert.match(io.text(), /^import 0001 auth_users ok /m);
@@ -110,8 +116,15 @@ test('a remote import needs --yes or the typed database name; target options are
     ['--in', dir, '--database', 'microns-db'],
     ['--in', dir, '--database', 'microns-db', '--remote', '--local'],
     ['--in', dir, '--database', 'microns-db', '--remote', '--persist-to', '/tmp/x', '--yes'],
-    ['--in', dir, '--database', 'Microns DB', '--local'],
-  ]) assert.equal(await call(importMain, bad, { io: collectIo(), model: m, run: d1Fake() }), EXIT.REFUSED, bad.join(' '));
+    ['--in', dir, '--database', 'Microns DB', '--local', '--persist-to', LOCAL_STATE],
+    // A local import keeps every row under --persist-to: required, and never inside a git worktree.
+    ['--in', dir, ...LOCAL_DB],
+    ['--in', dir, ...LOCAL_DB, '--persist-to', join(OPS_DIR, '.wrangler', 'state')],
+  ]) {
+    const run2 = d1Fake();
+    assert.equal(await call(importMain, bad, { io: collectIo(), model: m, run: run2 }), EXIT.REFUSED, bad.join(' '));
+    assert.equal(run2.calls.length, 0, 'nothing ran');
+  }
 });
 
 test('an import refuses SQL made for another schema version or with a file missing', async (t) => {
@@ -166,6 +179,74 @@ test('0001 + 0002 + reset + import leave no foreign-key violation; the reload is
   const io2 = collectIo();
   assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io: io2, model: m, run }), EXIT.FAILED);
   assert.ok(io2.lines.out.includes('user_roles 2 MISMATCH (expected 3 rows)'));
+});
+
+test('a kept row outside the export: a D1-only account named in a flag row is cleared and removed by the reload', async (t) => {
+  const { m, dir } = await prepared(t);
+  const db = await sqliteWithMigrations();
+  const run = sqliteRunner(db);
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+  // An account that exists in D1 only (a sign-up on the preview) edits one flag; an exported account edits another.
+  const extra = uuid(77, 'e');
+  db.prepare('INSERT INTO "auth_users" ("id", "email", "encrypted_password") VALUES (?, ?, ?)').run(extra, email('preview.only'), 'x');
+  db.prepare("UPDATE \"feature_flags\" SET \"updated_by\" = ? WHERE \"key\" = 'agent.growth.hn'").run(extra);
+  db.prepare("UPDATE \"feature_flags\" SET \"updated_by\" = ? WHERE \"key\" = 'agent.growth.reddit'").run(USERS.linked);
+  const reset = readFileSync(join(dir, 'sql', '0000_reset.sql'), 'utf8');
+  assert.match(reset, /^UPDATE "feature_flags" SET "updated_by" = NULL WHERE "updated_by" IS NOT NULL AND "updated_by" NOT IN \('[^)]+'\);$/m);
+  assert.ok(reset.indexOf('UPDATE "feature_flags"') < reset.indexOf('DELETE FROM'), 'the reference is cleared before any delete');
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "auth_users" WHERE "id" = ?').get(extra).n, 0, 'the D1-only account is gone');
+  assert.equal(db.prepare("SELECT \"updated_by\" FROM \"feature_flags\" WHERE \"key\" = 'agent.growth.hn'").get().updated_by, null, 'its reference is cleared');
+  assert.equal(db.prepare("SELECT \"updated_by\" FROM \"feature_flags\" WHERE \"key\" = 'agent.growth.reddit'").get().updated_by, USERS.linked, 'an exported account stays referenced');
+  const io = collectIo();
+  assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io, model: m, run }), 0, io.text());
+  assert.ok(io.lines.out.includes('auth_users 3 ok'));
+  assert.match(io.text(), /^verify done: tables \d+ all ok/m);
+});
+
+test('a kept row outside the export: a D1-only tenant that a flag row references refuses the import before the reset; verify names it', async (t) => {
+  const { m, dir, expected } = await prepared(t);
+  assert.deepEqual(expected.kept_checks, [{ table: 'tenants', reference: 'feature_flags.tenant_id', before_import: true }]);
+  const db = await sqliteWithMigrations();
+  const run = sqliteRunner(db);
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+  // A tenant created in D1 only, with a flag row of its own (flag rows are never emptied).
+  const tenant = uuid(88, 'c');
+  db.prepare('INSERT INTO "tenants" ("id", "slug", "name") VALUES (?, ?, ?)').run(tenant, 'preview-only', 'Preview only');
+  db.prepare('INSERT INTO "feature_flags" ("key", "tenant_id", "enabled", "rev") VALUES (?, ?, 0, 99)').run('agent.growth.hn', tenant);
+  const io = collectIo();
+  assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io, model: m, run }), EXIT.FAILED);
+  assert.ok(io.lines.out.includes('tenants kept rows not in the export 1 (referenced by feature_flags.tenant_id) MISMATCH'), io.text());
+  // The next reload refuses before anything changes.
+  db.prepare('INSERT INTO "materials" ("id", "name", "category") VALUES (?, ?, ?)').run(uuid(98, 'd'), 'Written on D1', 'steel');
+  const before = run.calls.length;
+  const imp = collectIo();
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: imp, model: m, run }), EXIT.FAILED);
+  assert.ok(imp.lines.err.includes('import: tenants kept rows not in the export 1 (referenced by feature_flags.tenant_id)'), imp.text());
+  assert.match(imp.text(), /refused before the reset; nothing was changed/);
+  assert.ok(run.calls.slice(before).every((args) => !args.includes('--file')), 'no SQL file ran');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "materials" WHERE "id" = ?').get(uuid(98, 'd')).n, 1);
+  // Once that reference is gone, the reload goes through and the tenant goes with the other unreferenced rows.
+  db.prepare('DELETE FROM "feature_flags" WHERE "tenant_id" = ?').run(tenant);
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "tenants" WHERE "id" = ?').get(tenant).n, 0);
+  assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+});
+
+test('kept-checks.json must match expected.json; a fake count of kept rows outside the export refuses the import', async (t) => {
+  const { m, dir } = await prepared(t);
+  let run = d1Fake({ keptOutside: 2 });
+  let io = collectIo();
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io, model: m, run }), EXIT.FAILED);
+  assert.ok(io.lines.err.includes('import: tenants kept rows not in the export 2 (referenced by feature_flags.tenant_id)'));
+  assert.equal(fileCalls(run).length, 0);
+  writeFileSync(join(dir, 'kept-checks.json'), '[]');
+  run = d1Fake();
+  io = collectIo();
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io, model: m, run }), EXIT.FAILED);
+  assert.match(io.text(), /kept-checks\.json does not match expected\.json/);
+  assert.equal(run.calls.length, 0);
 });
 
 test('run.mjs plans: rehearsal ends with flags off, final with the marker, delta exports and diffs', () => {
@@ -250,7 +331,7 @@ test('end to end: reset-schema, import and verify --local through the wrangler o
     name: 'p7-tools-e2e', main: join(base, 'worker.js'), compatibility_date: '2026-09-01',
     d1_databases: [{ binding: 'DB', database_name: 'microns-db', database_id: '00000000-0000-0000-0000-000000000000', migrations_dir: MIGRATIONS_DIR }],
   }));
-  const target = [...LOCAL, '--persist-to', join(base, 'state'), '--wrangler-config', config];
+  const target = [...LOCAL_DB, '--persist-to', join(base, 'state'), '--wrangler-config', config];
   // A fresh database: reset-schema drops nothing, applies 0001/0002 and holds the per-job flags off.
   const rs = collectIo();
   assert.equal(await call(resetSchemaMain, [...target, '--yes'], { io: rs, model: m }), 0, rs.text());

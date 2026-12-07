@@ -1,21 +1,53 @@
 // Storage copy plan (PHASE7_SPEC.md §4.18 storage-copy.mjs, §4.10.2): every object of the export's storage manifest
-// is copied to R2 `microns-storage` under the key `<bucket>/<name>`, the key the storage surface serves. A name the
-// surface would not accept as a key is refused here (counted, never printed).
+// is copied to R2 `microns-storage` under the key the storage surface serves for its name: `<bucket>/<path>`, where
+// the path is the name with empty segments dropped (the surface's rule for a literal name, workers/shared
+// src/storage/compat/keys.ts literalObjectKey). A name the surface refuses, or two names that give the same key, are
+// not copied (counted, never printed).
 import { EXIT, ToolError } from './cli.mjs';
 
 export const R2_BUCKET = 'microns-storage';
 export const MAX_KEY_BYTES = 1024;
+export const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 
-/** Why `<bucket>/<name>` is not a valid storage key (§4.10.2), or null when it is. */
+// C0 and C1 control characters and DEL (refused by the storage surface).
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+
+/**
+ * The storage key of an object name, as the storage surface derives it from a literal name: leading, trailing and
+ * repeated slashes are dropped; an empty path, a `.` or `..` segment, a backslash, a control character or a key over
+ * 1,024 bytes is refused. Bucket ids are the registry's form (lower case, digits and hyphens).
+ * @returns {{key: string, problem: null} | {key: null, problem: string}}
+ */
+export function storageKey(bucket, name) {
+  const refuse = (problem) => ({ key: null, problem });
+  if (typeof bucket !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(bucket)) return refuse('bucket name');
+  if (typeof name !== 'string') return refuse('empty name');
+  const segments = name.split('/').filter((s) => s !== '');
+  if (!segments.length) return refuse('empty name');
+  if (segments.some((s) => s === '.' || s === '..')) return refuse('. or .. segment');
+  if (segments.some((s) => s.includes('\\') || CONTROL.test(s))) return refuse('control character or backslash');
+  const key = `${bucket}/${segments.join('/')}`;
+  if (Buffer.byteLength(key, 'utf8') > MAX_KEY_BYTES) return refuse('key longer than 1,024 bytes');
+  return { key, problem: null };
+}
+
+/** Why `<bucket>/<name>` gives no storage key (§4.10.2), or null when it gives one. */
 export function keyProblem(bucket, name) {
-  if (typeof bucket !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(bucket)) return 'bucket name';
-  if (typeof name !== 'string' || name === '') return 'empty name';
-  if (name.startsWith('/') || name.endsWith('/')) return 'leading or trailing slash';
-  // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f\\]/.test(name)) return 'control character or backslash';
-  if (name.split('/').some((s) => s === '' || s === '.' || s === '..')) return 'empty, . or .. segment';
-  if (Buffer.byteLength(`${bucket}/${name}`, 'utf8') > MAX_KEY_BYTES) return 'key longer than 1,024 bytes';
-  return null;
+  return storageKey(bucket, name).problem;
+}
+
+/**
+ * The Content-Type an object is stored with: the source value when it is a valid media type and can be sent as a
+ * header as it is (visible ASCII, at most 255 characters; parameters such as a charset are kept, as the surface serves
+ * the stored value); else its essence (the part before `;`); else application/octet-stream.
+ */
+export function contentTypeOf(mimetype) {
+  if (typeof mimetype !== 'string') return DEFAULT_CONTENT_TYPE;
+  const value = mimetype.trim();
+  const essence = value.split(';')[0].trim();
+  if (!/^[\w.+-]+\/[\w.+-]+$/.test(essence)) return DEFAULT_CONTENT_TYPE;
+  return value.length <= 255 && /^[\x20-\x7e]+$/.test(value) ? value : essence;
 }
 
 /** `P7_STORAGE_URL`: an https origin (the source project). */
@@ -49,30 +81,44 @@ export function downloadUrl(origin, bucket, name) {
 }
 
 /**
- * The copy plan: objects grouped by bucket (manifest order), each with its R2 object path and content type.
+ * The copy plan: objects grouped by bucket (manifest order), each with its R2 object path (the storage key) and
+ * content type. `invalid` counts per bucket the names the surface refuses; `collisions` the names whose key another
+ * name of the manifest also gives (none of them is copied: either object could be the one a row means).
  * @param {{objects: Array<{bucket: string, name: string, size: number|null, mimetype: string|null, cache_control?: string|null}>}} manifest
- * @returns {{buckets: Map<string, object[]>, invalid: Map<string, number>}}
+ * @returns {{buckets: Map<string, object[]>, invalid: Map<string, number>, collisions: Map<string, number>}}
  */
 export function storagePlan(manifest) {
-  const buckets = new Map();
   const invalid = new Map();
+  const collisions = new Map();
+  const bump = (m, bucket) => m.set(String(bucket), (m.get(String(bucket)) ?? 0) + 1);
+  const planned = [];
+  const perKey = new Map();
   for (const o of manifest.objects ?? []) {
-    const problem = keyProblem(o.bucket, o.name);
-    if (problem) {
-      invalid.set(String(o.bucket), (invalid.get(String(o.bucket)) ?? 0) + 1);
+    const { key } = storageKey(o.bucket, o.name);
+    if (key === null) {
+      bump(invalid, o.bucket);
+      continue;
+    }
+    perKey.set(key, (perKey.get(key) ?? 0) + 1);
+    planned.push({ o, key });
+  }
+  const buckets = new Map();
+  for (const { o, key } of planned) {
+    if (perKey.get(key) > 1) {
+      bump(collisions, o.bucket);
       continue;
     }
     if (!buckets.has(o.bucket)) buckets.set(o.bucket, []);
     buckets.get(o.bucket).push({
       bucket: o.bucket,
       name: o.name,
-      objectPath: `${R2_BUCKET}/${o.bucket}/${o.name}`,
+      objectPath: `${R2_BUCKET}/${key}`,
       size: o.size === null || o.size === undefined ? null : Number(o.size),
-      contentType: typeof o.mimetype === 'string' && /^[\w.+-]+\/[\w.+-]+$/.test(o.mimetype) ? o.mimetype : 'application/octet-stream',
+      contentType: contentTypeOf(o.mimetype),
       cacheControl: typeof o.cache_control === 'string' && /^[\w=, -]{1,100}$/.test(o.cache_control) ? o.cache_control : null,
     });
   }
-  return { buckets, invalid };
+  return { buckets, invalid, collisions };
 }
 
 /** wrangler arguments of the upload and of the read-back of one object. */

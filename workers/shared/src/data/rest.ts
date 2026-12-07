@@ -41,13 +41,39 @@ function contentRange(offset: number, n: number, total: number | null): string {
   return n === 0 ? `*/${t}` : `${offset}-${offset + n - 1}/${t}`;
 }
 
+/**
+ * The body bytes, read chunk by chunk: once more than `max` bytes arrived the stream is cancelled and `tooLarge()`
+ * thrown, so a body without a Content-Length (chunked, HTTP/2) is never buffered beyond the limit.
+ */
+async function readLimited(request: Request, max: number, tooLarge: () => Error): Promise<Uint8Array> {
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      reader.cancel().catch(() => undefined);
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
 async function readBody(request: Request, max: number): Promise<unknown> {
   const declared = Number(request.headers.get('content-length') ?? '');
   const tooLarge = () => pgError(413, 'PGRST413', 'Payload Too Large', `The request body is larger than ${max} bytes`);
   if (Number.isFinite(declared) && declared > max) throw tooLarge();
-  const buf = await request.arrayBuffer();
-  if (buf.byteLength > max) throw tooLarge();
-  const text = new TextDecoder().decode(buf);
+  const text = new TextDecoder().decode(await readLimited(request, max, tooLarge));
   if (text.trim() === '') return undefined;
   try {
     return JSON.parse(text) as unknown;
