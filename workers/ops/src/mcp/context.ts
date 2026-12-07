@@ -10,6 +10,7 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
+import { createOpsDataFetch } from '../data-plane/inprocess';
 import type { OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { scraperBrowser } from '../scrapers/browser';
@@ -78,7 +79,7 @@ export function withTimeout(fetchImpl: typeof fetch, ms: number): typeof fetch {
 export function serviceSupabase(env: OpsEnv, fetchImpl: typeof fetch): SupabaseClient {
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: withTimeout(fetchImpl, SUPABASE_TIMEOUT_MS) },
+    global: { fetch: withTimeout(createOpsDataFetch(env, fetchImpl), SUPABASE_TIMEOUT_MS) },
   });
 }
 

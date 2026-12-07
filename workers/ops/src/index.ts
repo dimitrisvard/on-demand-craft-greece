@@ -1,6 +1,7 @@
 // microns-ops entry module.
 //
-//   OpsApi (named entrypoint)      RPC target of the site's service binding OPS: handle(request, call)
+//   OpsApi (named entrypoint)      RPC target of the site's service binding OPS: handle(request, call); fetch(request)
+//                                  serves the Phase 7 data plane (/rest/v1, /auth/v1, /storage/v1, /functions/v1)
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
 //                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5)
@@ -38,11 +39,14 @@ import { describeError } from '../../shared/src/compat/vercel-node';
 import type { OpsApiRpc, OpsCall, PrincipalClass } from '../../shared/src/http/rpc';
 import { textResponse } from '../../shared/src/http/json';
 import { formatLogLine } from '../../shared/src/http/log';
+import { AUTH_PREFIX, FUNCTIONS_PREFIX, REST_PREFIX, STORAGE_PREFIX, T2_ADMIN_PATH } from '../../shared/src/data/constants';
 import { app, registerCall } from './app';
 import { dispatcherTick } from './cron/dispatcher';
 import { flagsSyncTick } from './cron/flags-sync';
 import { runSchedule } from './cron/run-schedule';
 import { LOG_PREFIX, type OpsEnv } from './env';
+import { handleDataPlane } from './data-plane/app';
+import { installOpsData } from './data-plane/inprocess';
 import { handleMcp } from './mcp/index';
 import { agentEventsConsumer } from './queues/agent-events';
 import { cadJobsConsumer } from './queues/cad-jobs';
@@ -79,6 +83,13 @@ export { ContainerProxy } from '@cloudflare/containers';
 
 const PRINCIPAL_CLASSES: ReadonlySet<PrincipalClass> = new Set(['ANON', 'CUSTOMER', 'PARTNER', 'STAFF', 'ADMIN', 'MACHINE']);
 
+// Phase 7 (D7-5, F7-3): requests of server code to the in-process or the legacy data origin are answered in-process
+// by the data-plane app (no-op outside workerd; the env is read lazily per call).
+installOpsData();
+
+/** The prefixes OpsApi.fetch hands to the data-plane app (F7-1; /realtime/v1 is served by the site, F7-2). */
+const OPS_DATA_PREFIXES: readonly string[] = [REST_PREFIX, AUTH_PREFIX, STORAGE_PREFIX, FUNCTIONS_PREFIX];
+
 // Cron expressions of wrangler.jsonc triggers.crons. Not exported: the runtime accepts only classes, functions and
 // handler objects as named exports of the entry module.
 const CRON_EVERY_MINUTE = '* * * * *';
@@ -97,7 +108,9 @@ export function invalidCallReason(call: unknown): string | null {
 }
 
 export class OpsApi extends WorkerEntrypoint<OpsEnv> implements OpsApiRpc {
-  async fetch(): Promise<Response> {
+  /** The data plane for its prefixes (F7-1); any other request, and a call without a request, answers 404 with no body. */
+  async fetch(request?: Request): Promise<Response> {
+    if (request && isDataPlaneRequest(request)) return handleDataPlane(request, this.env, this.ctx);
     return new Response(null, { status: 404 });
   }
 
@@ -111,6 +124,17 @@ export class OpsApi extends WorkerEntrypoint<OpsEnv> implements OpsApiRpc {
     registerCall(inner, call);
     return app.fetch(inner, this.env, this.ctx);
   }
+}
+
+/** True for a request to /rest/v1, /auth/v1, /storage/v1, /functions/v1 (or the T2-only /__t2/data, guarded in the app). */
+function isDataPlaneRequest(request: Request): boolean {
+  let pathname: string;
+  try {
+    pathname = new URL(request.url).pathname;
+  } catch {
+    return false;
+  }
+  return OPS_DATA_PREFIXES.some((p) => pathname.startsWith(p)) || pathname === T2_ADMIN_PATH;
 }
 
 /** True when the request is addressed to the remote MCP host. */

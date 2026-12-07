@@ -258,7 +258,7 @@ describe('leads-api collect', () => {
     return h.queue.sent.map((s) => s.body as unknown as P5ScrapeMessage);
   }
 
-  it('source=all queues one reddit-tier scan (tiers 1-3) and one hn-scan under manual runs of this minute', async () => {
+  it('source=all queues one reddit-tier scan (tiers 1-5) and one hn-scan under manual runs of this minute', async () => {
     const a = await h.call('leads-api/collect?source=all');
     expect(a.status).toBe(200);
     expect(a.body.success).toBe(true);
@@ -267,12 +267,12 @@ describe('leads-api collect', () => {
     const sent = messages();
     expect(sent.every(isP5ScrapeMessage)).toBe(true);
     expect(sent.map((m) => [m.kind, m.params, m.requested_by])).toEqual([
-      ['reddit-tier', { tier: 3, max: 40, slot: '2026-12-06T10:00Z' }],
+      ['reddit-tier', { tier: 5, max: 40, slot: '2026-12-06T10:00Z' }],
       ['hn-scan', { slot: '2026-12-06T10:00Z' }],
     ].map(([k, p]) => [k, p, 'manual']));
     const runs = h.db.rows('agent_runs');
     expect(runs.map((r) => [r.agent, r.trigger, r.idempotency_key, r.status])).toEqual([
-      ['growth.reddit', 'dashboard', 'growth.reddit:t3:manual:2026-12-06T10:00Z', 'running'],
+      ['growth.reddit', 'dashboard', 'growth.reddit:t5:manual:2026-12-06T10:00Z', 'running'],
       ['growth.hn', 'dashboard', 'growth.hn:manual:2026-12-06T10:00Z', 'running'],
     ]);
     expect(sent.map((m) => m.run_id)).toEqual(runs.map((r) => r.id));
@@ -289,25 +289,32 @@ describe('leads-api collect', () => {
     expect(messages()).toHaveLength(2);
   });
 
-  it('without a tier, tiers 4-5 are answered as not queued (unscanned_tiers and a note)', async () => {
+  it('without a tier, the queued scan covers every tier (1-5, as live), with no unscanned tiers and no note', async () => {
     const a = await h.call('leads-api/collect?source=reddit');
     expect(a.status).toBe(200);
-    expect(a.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4, 5] });
-    expect(a.body.results.reddit.note).toMatch(/^Tier 4 and 5 subreddits are not part of the queued scan; .*reddit-collector\?subreddit=/);
+    expect(a.body.results.reddit).toEqual({ queued: 1, run_id: h.db.rows('agent_runs')[0].id, tiers: [1, 2, 3, 4, 5] });
+    expect(messages()[0].params).toMatchObject({ tier: 5 });
+    expect(isP5ScrapeMessage(messages()[0])).toBe(true);
   });
 
-  it('tier=1 narrows the reddit scan; tier=4 and tier=5 queue tiers 1-3 and name the tiers not queued', async () => {
+  it('tier=1 narrows the reddit scan; tier=4 and tier=5 queue scans of tiers 1-4 and 1-5', async () => {
     const one = await h.call('leads-api/collect?source=reddit&tier=1');
     expect(messages()[0].params).toMatchObject({ tier: 1 });
     expect(one.body.results.reddit).toEqual({ queued: 1, run_id: h.db.rows('agent_runs')[0].id, tiers: [1] });
     h.clock.t += 60_000;
     const four = await h.call('leads-api/collect?source=reddit&tier=4');
-    expect(messages()[1].params).toMatchObject({ tier: 3 });
-    expect(four.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4] });
+    expect(messages()[1].params).toMatchObject({ tier: 4 });
+    expect(four.body.results.reddit).toEqual({ queued: 1, run_id: h.db.rows('agent_runs')[1].id, tiers: [1, 2, 3, 4] });
     h.clock.t += 60_000;
     const five = await h.call('leads-api/collect?source=reddit&tier=5');
-    expect(messages()[2].params).toMatchObject({ tier: 3 });
-    expect(five.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4, 5] });
+    expect(messages()[2].params).toMatchObject({ tier: 5 });
+    expect(five.body.results.reddit).toEqual({ queued: 1, run_id: h.db.rows('agent_runs')[2].id, tiers: [1, 2, 3, 4, 5] });
+    expect(h.db.rows('agent_runs').map((r) => r.idempotency_key)).toEqual([
+      'growth.reddit:t1:manual:2026-12-06T10:00Z',
+      'growth.reddit:t4:manual:2026-12-06T10:01Z',
+      'growth.reddit:t5:manual:2026-12-06T10:02Z',
+    ]);
+    expect(messages().every(isP5ScrapeMessage)).toBe(true);
   });
 
   it('a tier outside 1-5 is refused for reddit without a scan; the other source still runs', async () => {

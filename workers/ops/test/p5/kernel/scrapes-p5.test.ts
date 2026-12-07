@@ -105,7 +105,8 @@ describe('sendP5Scrape', () => {
     const queue = new FakeQueue<P5ScrapeMessage>();
     const env = envWith(queue);
     const bad: Array<Parameters<typeof sendP5Scrape>[1]> = [
-      { kind: 'reddit-tier', params: { tier: 4 as 1, max: 40, slot: SLOT }, run_id: RUN_ID },
+      { kind: 'reddit-tier', params: { tier: 6 as 1, max: 40, slot: SLOT }, run_id: RUN_ID },
+      { kind: 'reddit-tier', params: { tier: 0 as 1, max: 40, slot: SLOT }, run_id: RUN_ID },
       { kind: 'reddit-tier', params: { tier: 1, max: 50 as 40, slot: SLOT }, run_id: RUN_ID },
       { kind: 'hn-scan', params: { slot: '2026-10-08T07:00:00Z' }, run_id: RUN_ID },
       { kind: 'tender-scheduled', params: { country_code: 'N', date: '2026-10-08' }, run_id: RUN_ID },
@@ -132,6 +133,9 @@ describe('sendP5Scrape', () => {
 
   it('params check per kind', () => {
     expect(p5ScrapeParamsValid('reddit-tier', { tier: 3, max: 40, slot: SLOT })).toBe(true);
+    // Tiers 1-5 (monitored_subreddits allows 1-5; the dashboard's /collect asks for 4 and 5); nothing else.
+    for (const tier of [1, 2, 4, 5]) expect(p5ScrapeParamsValid('reddit-tier', { tier, max: 40, slot: SLOT }), String(tier)).toBe(true);
+    for (const tier of [0, 6, 2.5, '3', null]) expect(p5ScrapeParamsValid('reddit-tier', { tier, max: 40, slot: SLOT }), String(tier)).toBe(false);
     expect(p5ScrapeParamsValid('hn-scan', null)).toBe(false);
     expect(p5ScrapeParamsValid('xometry-scan', [SLOT])).toBe(false);
     expect(p5ScrapeParamsValid('tender-scheduled', { country_code: 'GR', date: '2026-10-08' })).toBe(true);

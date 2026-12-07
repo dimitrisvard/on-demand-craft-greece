@@ -4,12 +4,16 @@
 //   1 redirect table (src/redirects.ts)            vercel.json redirects run before middleware and filesystem
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
+//   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
+//                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
 //   6 env.ASSETS.fetch(request)                    file, or the SPA shell with 200 (not_found_handling)
 //     HEAD in steps 5-6 reads the asset as GET to set Content-Length (headFromAssets; SEO_PARITY.md G8 #10)
 //
-// Every response passes through finalise() (src/preview.ts) exactly once, here.
+// Every response passes through finalise() (src/preview.ts) exactly once, here, except a 101 (the Realtime stub's
+// WebSocket upgrade), which is returned as it is. installSiteData(env) is the first statement of fetch() (Phase 7:
+// the in-process data interceptor, a no-op outside workerd).
 // Errors (every one is logged with LOG_PREFIX, the step and the path):
 //   - step 2 on a public sitemap URL (/sitemap*.xml): 500. On Vercel these are Function rewrites, and a crashing
 //     Function answers 5xx (FUNCTION_INVOCATION_FAILED), never the SPA shell with 200 (SEO_PARITY.md section 10.3
@@ -23,6 +27,8 @@
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
 import { handleApi } from './api/forward';
+import { handleDataPlane, isDataPlanePath } from './data/route';
+import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
 import { finalise } from './preview';
@@ -31,7 +37,7 @@ import { handleSeo } from './seo/handler';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { serveStatic } from './static';
 
-type Step = 'redirect' | 'sitemap' | 'api' | 'seo' | 'static';
+type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'seo' | 'static';
 
 function logStepError(step: Step, request: Request, url: URL, err: unknown): void {
   console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${url.pathname}`, err);
@@ -93,6 +99,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     step = 'api';
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
+    // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface).
+    step = 'data';
+    if (isDataPlanePath(url.pathname)) return await handleDataPlane(request, env, ctx);
+
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.
     step = 'seo';
@@ -111,7 +121,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    installSiteData(env);
     const response = await route(request, env, ctx);
+    if (response.status === 101) return response;
     return finalise(response, request, env);
   },
 } satisfies ExportedHandler<Env>;

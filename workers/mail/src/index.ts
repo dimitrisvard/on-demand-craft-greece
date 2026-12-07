@@ -11,8 +11,16 @@
 //   M7 fallback     only when M1, M3 or M4 failed: forward to MAIL_FALLBACK_TO when set, else setReject
 // One log line per mail: '[microns-mail] mail <mailbox> <sha16> <outcome> <ms>', never addresses or subjects.
 // Configuration is checked per mail: a missing name fails the mail into M7, never the Worker.
+// Phase 7 (PHASE7_SPEC.md §4.13): installMailData(env) is the first statement of email(). In workerd it answers the
+// db.ts calls to SUPABASE_URL (the in-process origin) in-process with the service-only handler on DB: /rest/v1 as the
+// service principal for the Worker's own key only; db.ts and its fetch seam stay unchanged.
 
 import type { MailIngestRpc } from '../../shared/src/agent-types';
+import { d1Driver } from '../../shared/src/data/driver';
+import { setDataLogPrefix, surfaceUnavailable } from '../../shared/src/data/errors';
+import { installDataInterceptor, type InProcessHandler } from '../../shared/src/data/inprocess';
+import { createServiceOnlyHandler } from '../../shared/src/data/service-only';
+import { withT2StubBridge } from '../../shared/src/data/t2-bridge';
 import { missingNames } from '../../shared/src/http/env-check';
 import { inboundEmailExists, insertInboundEmail, type InboundEmailInsert } from './db';
 import {
@@ -39,6 +47,8 @@ export interface MailEnv {
   SUPABASE_SERVICE_ROLE_KEY: string;                             // secret
   MAIL_COPY_TO?: string;                                         // secret (optional), verified destination
   MAIL_FALLBACK_TO?: string;                                     // secret (optional), verified destination
+  DB?: D1Database;                                               // Phase 7: D1 microns-db (in-process /rest/v1)
+  T2_DATA_STUB_URL?: string;                                     // T2 only (generated configs): the stub bridge, §5.5
 }
 
 // Stable prefix for every log line of this Worker, so Workers Logs can be filtered on it. Not exported: the
@@ -158,6 +168,30 @@ export async function handleEmail(message: ForwardableEmailMessage, env: MailEnv
   logLine(mailbox, sha, `${handed}${copy}`, elapsed());
 }
 
+let mailData: { env: MailEnv; handler: InProcessHandler } | null = null;
+
+/** The mail Worker's in-process handler: service-only /rest/v1 on DB; 503 PGRST000 without the binding. */
+function mailHandler(env: MailEnv): InProcessHandler {
+  const handler: InProcessHandler = env.DB
+    ? createServiceOnlyHandler({ driver: d1Driver(env.DB) })
+    : async (request) => surfaceUnavailable(new URL(request.url).pathname);
+  return withT2StubBridge(handler, env);
+}
+
+/** Per message, first statement of email(); idempotent; keeps the latest env; no-op outside workerd. */
+export function installMailData(env: MailEnv): void {
+  if (typeof navigator === 'undefined' || navigator.userAgent !== 'Cloudflare-Workers') return;
+  if (!mailData || mailData.env !== env) mailData = { env, handler: mailHandler(env) };
+  setDataLogPrefix(LOG_PREFIX);
+  installDataInterceptor({
+    handler: (request, o) => (mailData as { handler: InProcessHandler }).handler(request, o),
+    serviceKey: () => mailData?.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+}
+
 export default {
-  email: (message, env, ctx) => handleEmail(message, env, ctx),
+  email: (message, env, ctx) => {
+    installMailData(env);
+    return handleEmail(message, env, ctx);
+  },
 } satisfies ExportedHandler<MailEnv>;

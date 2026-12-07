@@ -70,13 +70,21 @@ function unverifiedRole(token: string): unknown {
   }
 }
 
+/**
+ * True when the request carries a bearer that step 3 has to verify (a JWT whose unverified payload says
+ * `role: authenticated`, other than the apikey value); false for every bearer that resolves to anon (step 2).
+ * The site uses it to forward user-bearer work to ops when it cannot verify locally (§4.13, F7-14).
+ */
+export function hasUserBearer(headers: Headers): boolean {
+  const token = bearerOf(headers);
+  if (token === null || token === headers.get('apikey') || !JWT_SHAPE.test(token)) return false;
+  return unverifiedRole(token) === 'authenticated';
+}
+
 export async function resolvePrincipal(headers: Headers, o: ResolveOptions): Promise<ResolveResult> {
   if (o.inProcessServiceKey !== undefined && isServiceRequest(headers, o.inProcessServiceKey)) return SERVICE;
-  const token = bearerOf(headers);
-  if (token === null) return ANON;
-  if (token === headers.get('apikey')) return ANON;
-  if (!JWT_SHAPE.test(token)) return ANON;
-  if (unverifiedRole(token) !== 'authenticated') return ANON;
+  if (!hasUserBearer(headers)) return ANON;
+  const token = bearerOf(headers) as string;
   if (!o.jwtSecret) return unavailable();
   const check = await verifyAccessToken(token, { secret: o.jwtSecret, issuer: o.issuer, nowSec: Math.floor(Date.now() / 1000) });
   if (!check.ok) return refused(check.reason === 'expired' ? 'JWT expired' : 'invalid JWT');

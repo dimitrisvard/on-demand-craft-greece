@@ -81,7 +81,7 @@ async function runLive(seed: Seed, tier: number, data?: PullpushFixture, max = 4
   return { db, sources, telegram, supabase, body: (await res.json()) as Record<string, unknown> };
 }
 
-async function runPort(h: CollectorHarness, tier: 1 | 2 | 3, o: { attempts?: number; params?: unknown } = {}) {
+async function runPort(h: CollectorHarness, tier: RedditTierParams['tier'], o: { attempts?: number; params?: unknown } = {}) {
   const runId = await dispatcherRun(h.db, 'growth.reddit', `growth.reddit:t${tier}:${SLOT}`);
   const params = (o.params ?? { tier, max: 40, slot: SLOT }) as RedditTierParams;
   const msg = testMessage(scrapeBody('reddit-tier', params, runId), o.attempts ?? 1);
@@ -121,6 +121,32 @@ describe('parity with the live reddit-collector', () => {
 
       expect(run.status).toBe('succeeded');
       expect(run.output).toMatchObject({ tier, due: live.body.subredditsScanned, leads_new: leadRows(h.db).length, high: h.telegram.length });
+    });
+  }
+
+  // Tiers 4 and 5 come only from the dashboard's /collect (the scheduled jobs stop at tier 3); the live batch scan
+  // took any tier up to 5, and the port reads the same subreddits for them.
+  const withTier5: Seed = (db) => {
+    standardSeed(db);
+    db.seed('monitored_subreddits', [{ id: 100, ...subredditRow('tier5', 5, null) }]);
+  };
+  for (const tier of [4, 5] as const) {
+    it(`tier ${tier}: same reads, PullPush requests, leads rows and last_scanned_at values as live`, async () => {
+      const live = await runLive(withTier5, tier);
+      const h = portHarness(withTier5);
+      const { msg, run } = await runPort(h, tier);
+
+      expect(msg.acked).toBe(1);
+      expect(requested(h.sources)).toEqual(requested(live.sources));
+      const scanned = h.sources.requests.map((r) => new URL(r.url).searchParams.get('subreddit'));
+      expect(scanned).toContain('tier4');
+      if (tier === 5) expect(scanned).toContain('tier5');
+      else expect(scanned).not.toContain('tier5');
+      expect(leadRows(h.db)).toEqual(leadRows(live.db));
+      expect(subs(h.db)).toEqual(subs(live.db));
+      expect(h.telegram).toEqual(live.telegram);
+      expect(run.status).toBe('succeeded');
+      expect(run.output).toMatchObject({ tier, due: live.body.subredditsScanned });
     });
   }
 
@@ -309,7 +335,7 @@ describe('modes and run states', () => {
   });
 
   it('invalid params: run failed invalid_params, acked', async () => {
-    for (const params of [{ tier: 4, max: 40, slot: SLOT }, { tier: 1, max: 41, slot: SLOT }, { tier: 1, max: 40, slot: '2026-10-08' }]) {
+    for (const params of [{ tier: 6, max: 40, slot: SLOT }, { tier: 0, max: 40, slot: SLOT }, { tier: 1, max: 41, slot: SLOT }, { tier: 1, max: 40, slot: '2026-10-08' }]) {
       const h = portHarness();
       const { msg, run } = await runPort(h, 1, { params });
       expect(msg.acked).toBe(1);
