@@ -8,8 +8,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import callShapes from './fixtures/call-shapes.json';
-import { roleOf, runPostgrest, type CallShape } from './chain';
-import { createWorld, meta, type World } from './world';
+import { createClient } from '@supabase/supabase-js';
+import { PUBLIC_ANON_KEY } from '../../../shared/src/data/constants';
+import { updatedAtTables } from '../../../shared/src/data/hooks';
+import { SCHEMA } from '../../../shared/src/data/schema.generated';
+import { roleBoundColumns, roleOf, runPostgrest, sameValue, seedRows, type CallShape } from './chain';
+import { BASE, createWorld, memoryStorage, meta, type World } from './world';
 
 const CALLS = (callShapes as { calls: CallShape[] }).calls;
 const POSTGREST = CALLS.filter((c) => c.kind === 'postgrest');
@@ -22,6 +26,9 @@ function shapeKey(c: CallShape): string {
 }
 
 let world: World;
+
+/** Tables whose updated_at the engine sets to the request time on every update (hook H-upd). */
+const UPDATED_AT_TABLES: ReadonlySet<string> = new Set(updatedAtTables(SCHEMA));
 
 /** Reads whose filters leave out the row they were built from (`neq` on the row's own id, the other translations). */
 const EXCLUDES_TARGET: ReadonlySet<string> = new Set(['F108', 'F229']);
@@ -106,16 +113,35 @@ describe('every PostgREST call shape as its page role (supabase-js 2.101.1, in-p
       }
       if (c.result_shape === 'head') expect(r.count, `${c.id} counts its row`).toBeGreaterThan(0);
       if ((c.operation === 'insert' || c.operation === 'upsert') && r.payload) {
-        const sent = (Array.isArray(r.payload) ? r.payload[0] : r.payload) as Record<string, unknown>;
+        // Every row sent is stored with every payload column (compared after decoding); a plain insert adds it as a
+        // new row, an upsert on an existing conflict key changes that row.
         const stored = await world.rows(table);
-        const textCols = new Set(meta(table).columns.filter((x) => x.kind === 'text').map((x) => x.name));
-        const match = stored.find((row) => (key && sent[key] !== undefined ? row[key] === sent[key] : Object.entries(sent).every(([k, v]) => !textCols.has(k) || row[k] === v)));
-        expect(match, `${c.id} row visible after the write`).toBeDefined();
+        const identity = (row: Record<string, unknown>): string => (key ? String(row[key]) : JSON.stringify(row));
+        const earlier = new Set((r.before ?? []).map(identity));
+        const candidates = c.operation === 'insert' ? stored.filter((row) => !earlier.has(identity(row))) : stored;
+        for (const sent of (Array.isArray(r.payload) ? r.payload : [r.payload]) as Array<Record<string, unknown>>) {
+          const matches = candidates.filter((row) => Object.entries(sent).every(([k, v]) => sameValue(table, k, row[k], v)));
+          expect(matches, `${c.id} row visible after the write: ${JSON.stringify(sent)}`).toHaveLength(1);
+        }
       }
       if (c.operation === 'update' && r.target && key) {
+        // The patch differs from the stored row in every column except the columns that tie the row to the role
+        // (none of the live update shapes has a literal that its own filter pins), and afterwards the row holds
+        // every patched value.
         const stored = (await world.rows(table)).find((row) => row[key] === r.target![key]);
-        for (const [k, v] of Object.entries(r.payload as Record<string, unknown>)) {
-          if (typeof v === 'string' && meta(table).columns.find((x) => x.name === k)?.kind === 'text') expect(stored?.[k], `${c.id} ${k} updated`).toBe(v);
+        expect(stored, `${c.id} target still stored`).toBeDefined();
+        const patch = r.payload as Record<string, unknown>;
+        const bound = roleBoundColumns(world, table, role);
+        const unchanged = Object.keys(patch).filter((k) => sameValue(table, k, r.target![k], patch[k]));
+        expect(unchanged.length, `${c.id} the patch changes the row`).toBeLessThan(Object.keys(patch).length);
+        for (const k of unchanged) expect(bound.has(k), `${c.id} ${k} would not change`).toBe(true);
+        for (const [k, v] of Object.entries(patch)) {
+          if (k === 'updated_at' && UPDATED_AT_TABLES.has(table)) {
+            // H-upd: the engine writes the request time, as the live trigger does, whatever the call sends.
+            expect(Date.parse(String(stored!.updated_at)), `${c.id} updated_at set to the request time`).toBeGreaterThan(Date.parse(String(r.target!.updated_at)));
+            continue;
+          }
+          expect(sameValue(table, k, stored![k], v), `${c.id} ${k} updated: ${JSON.stringify(stored![k])} after sending ${JSON.stringify(v)}`).toBe(true);
         }
       }
       if (c.operation === 'delete' && r.target && key) {
@@ -150,20 +176,51 @@ describe('negative pass: staff calls as a customer reach no row of others and wr
         return;
       }
       if (c.operation === 'insert' || c.operation === 'upsert') {
-        // The customer's own rows are allowed by the access model; nothing else may appear or change.
-        const added = after.filter((row) => !before.some((b) => b[key] === row[key]));
+        // The customer's own rows are allowed by the access model; nothing else may appear or change, whatever the
+        // answer was (a write with single() that returned another number of rows answers 406 and keeps the write).
+        const earlier = r.before ?? before;
+        const added = after.filter((row) => !earlier.some((b) => b[key] === row[key]));
         const foreign = added.filter((row) => !('customer_id' in row) || row.customer_id !== world.customerId);
-        expect(r.error !== null || foreign.length === 0, `${c.id} writes no row of others`).toBe(true);
-        for (const b of before) expect(after.find((row) => row[key] === b[key]), `${c.id} leaves existing rows`).toEqual(b);
+        expect(foreign, `${c.id} writes no row of others`).toEqual([]);
+        for (const b of earlier) expect(after.find((row) => row[key] === b[key]), `${c.id} leaves existing rows`).toEqual(b);
         return;
       }
       // update / delete: the foreign target row is untouched.
       const target = r.target!;
       const stored = after.find((row) => row[key] === target[key]);
       expect(stored, `${c.id} target still stored`).toBeDefined();
-      expect(stored, `${c.id} target unchanged`).toEqual(after.find((row) => row[key] === target[key]) && (await world.rows(table)).find((row) => row[key] === target[key]));
-      const seeded = (await world.rows(table)).find((row) => row[key] === target[key]);
-      for (const [k, v] of Object.entries(target)) if (k !== 'updated_at') expect(seeded?.[k], `${c.id} ${k} unchanged`).toEqual(v);
+      for (const [k, v] of Object.entries(target)) expect(stored?.[k], `${c.id} ${k} unchanged`).toEqual(v);
     });
   }
+});
+
+describe('F373: the customer row lookup by account or address (src/utils/myCustomer.ts, F7-11)', () => {
+  const F373 = POSTGREST.find((c) => c.id === 'F373')!;
+
+  it('sends the address without wildcards and finds exactly the own row', async () => {
+    const term = F373.filters![0].terms!.find((t) => t.column === 'email');
+    expect(term).toMatchObject({ operator: 'ilike', wildcards: false });
+    const r = await runPostgrest(world, F373, 'customer');
+    expect(r.error).toBeNull();
+    expect(r.data).toEqual([{ id: world.customerId }]);
+  });
+
+  it('an unlinked row with the account address stays invisible: ownership is by user_id only', async () => {
+    const email = `unlinked.${crypto.randomUUID().slice(0, 8)}@example.test`;
+    const rowId = crypto.randomUUID();
+    await seedRows(world, { customers: [{ id: rowId, email, company_name: 'Unlinked Ltd', user_id: null }] });
+    const minted = await world.admin({ op: 'mint', email, roles: ['customer'] });
+    expect(minted.status).toBe(200);
+    const m = (await minted.json()) as { access_token: string; refresh_token: string; user_id: string };
+    const sb = createClient(BASE, PUBLIC_ANON_KEY, {
+      auth: { persistSession: true, storage: memoryStorage(), autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: world.fetch },
+    });
+    expect((await sb.auth.setSession({ access_token: m.access_token, refresh_token: m.refresh_token })).error).toBeNull();
+    // the call as the app builds it: user_id.eq.<uid>,email.ilike.<address> (no wildcards)
+    const { data, error } = await sb.from('customers').select('id').or(`user_id.eq.${m.user_id},email.ilike.${email.toUpperCase()}`);
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+    expect((await world.rows('customers')).find((row) => row.id === rowId)).toMatchObject({ email, user_id: null });
+  });
 });

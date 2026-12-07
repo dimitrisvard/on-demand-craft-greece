@@ -25,10 +25,12 @@
 //   {op: 'rows', table}  every row of the table (or view) in insertion order, decoded as the REST surface returns it.
 //   {op: 'reset'}        empties every table except _sequences and impressum_settings, then restores the default
 //                        tenant row (the anchor of the agent-layer tables), so the database holds no test data.
-//   {op: 'mint', email, uid?, roles?, tenantRoles?, tenantId?}
-//                        an auth user (created when the id is new; e-mail stored trimmed and lower-case), its
-//                        user_roles (app roles) and user_tenant_roles ('super_admin' or 'tenant_admin', on tenantId or
-//                        the default tenant), a session (not_after = created + 30 days) with a refresh token, and an
+//   {op: 'mint', email, uid?, roles?, tenantId?, passwordHash?, userMetadata?}
+//                        an auth user (created when the id is new; e-mail stored trimmed and lower-case; passwordHash
+//                        is stored as encrypted_password, else a value no password matches; userMetadata becomes
+//                        raw_user_meta_data), and from `roles`: every app role as a user_roles row, and at most one
+//                        tenant role ('super_admin' or 'tenant_admin') as the user_tenant_roles row on tenantId or the
+//                        default tenant; then a session (not_after = created + 30 days) with a refresh token, and an
 //                        access token signed with AUTH_JWT_SECRET (no secret: 503, nothing written). Answer
 //                        {access_token, token_type, expires_in, expires_at, refresh_token, user_id, session_id}.
 //   {op: 'rest', method, path, headers?, body?}

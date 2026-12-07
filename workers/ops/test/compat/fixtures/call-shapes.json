@@ -5720,11 +5720,13 @@
      "terms": [
       {
        "column": "title",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": true
       },
       {
        "column": "body",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": true
       }
      ],
      "conditional": true
@@ -6525,15 +6527,18 @@
      "terms": [
       {
        "column": "name",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": true
       },
       {
        "column": "material_grade",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": true
       },
       {
        "column": "supplier",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": true
       }
      ],
      "conditional": true
@@ -6954,7 +6959,8 @@
       },
       {
        "column": "email",
-       "operator": "ilike"
+       "operator": "ilike",
+       "wildcards": false
       }
      ]
     }

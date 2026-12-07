@@ -2,7 +2,7 @@
 // against the ops data-plane app in-process over the memory R2. listBuckets; createBucket for a known bucket, a
 // tenant bucket and an unknown name; the tenant logo upload as multipart with upsert; getPublicUrl and the GET with
 // the security headers; list with search; createSignedUrl and the GET without auth, a tampered and an expired
-// token; download under the read rules of §4.10.1 (staff; a customer or partner only for the file_path of an
+// token; download and sign under the read rules of §4.10.1 (staff; a customer or partner only for the file_path of an
 // rfq_files row it may select that starts with that row's RFQ number).
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -215,5 +215,27 @@ describe('list, signed URLs and downloads (read rules of §4.10.1)', () => {
     expect(await (await (await world.client('staff')).storage.from('documents').download('compat/spec.pdf')).data?.text()).toBe('%PDF doc');
     expect((await (await world.client('customer')).storage.from('documents').download('compat/spec.pdf')).error).not.toBeNull();
     expect((await (await world.client('partner')).storage.from('documents').download('compat/spec.pdf')).error).not.toBeNull();
+  });
+
+  it('download and sign as a partner: the file of an RFQ with an order of the partner; a file of an RFQ without one is refused', async () => {
+    const mine = await rfqWithFile({ customerId: null, number: 'RFQ-01012026-7' });
+    const other = await rfqWithFile({ customerId: null, number: 'RFQ-01012026-8' });
+    await seedRows(world, { orders: [{ rfq_id: mine.rfqId, partner_id: world.partnerId, status: 'new', title: 'Compat partner order', currency: 'EUR', total_amount: 10 }] });
+    const sb = await world.client('partner');
+    // the partner selects the rfq_files row of its order's RFQ (PRFQ) and no row of the other RFQ
+    const rows = await sb.from('rfq_files').select('file_path');
+    expect(rows.error).toBeNull();
+    expect(rows.data!.map((r) => r.file_path)).toEqual([mine.path]);
+
+    const files = sb.storage.from('rfq-files');
+    expect(await (await files.download(mine.path)).data?.text()).toBe('%PDF-1.4 compat');
+    const signed = await files.createSignedUrl(mine.path, 60);
+    expect(signed.error).toBeNull();
+    const res = await world.fetch(signed.data!.signedUrl);
+    expect([res.status, await res.text()]).toEqual([200, '%PDF-1.4 compat']);
+
+    expect((await files.download(other.path)).error).not.toBeNull();
+    expect((await files.createSignedUrl(other.path, 60)).error).not.toBeNull();
+    expect((await files.list('RFQ-01012026-7/part-1')).data ?? []).toEqual([]);
   });
 });

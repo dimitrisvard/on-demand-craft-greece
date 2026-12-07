@@ -14,10 +14,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_TENANT_ID } from '../../../shared/src/data/constants';
+import type { ColumnMeta } from '../../../shared/src/data/types';
 import { allowedValues, meta, syntheticValue, type Role, type World } from './world';
 
 export interface FilterShape {
-  operator: string; column?: string | null; literal?: unknown; conditional?: boolean; terms?: Array<{ column: string; operator: string }>;
+  operator: string; column?: string | null; literal?: unknown; conditional?: boolean;
+  /** Terms of an `or` filter; an ilike term with `wildcards: false` sends the value as it is (literal equality). */
+  terms?: Array<{ column: string; operator: string; wildcards?: boolean }>;
   /** Server shapes: the operand of `contains` (an object literal on a json column carries its keys). */
   operand?: string; keys?: string[];
 }
@@ -182,6 +185,94 @@ export async function insertRow(w: World, c: CallShape, role: Role): Promise<Row
   return { ...row, ...(await payloadFor(w, c, role, row)) };
 }
 
+/** A JSON text of a value with object keys sorted (deep equality of JSON values). */
+function canonicalJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    return `{${Object.keys(v as Row).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson((v as Row)[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/**
+ * True when two REST values of table.column are the same value, compared after decoding: timestamps by instant,
+ * numbers by value, JSON and arrays deeply, everything else as text. null and undefined are the same (no value).
+ */
+export function sameValue(table: string, column: string, a: unknown, b: unknown): boolean {
+  if (a === null || a === undefined || b === null || b === undefined) return (a ?? null) === (b ?? null);
+  const col = meta(table).columns.find((x) => x.name === column);
+  switch (col?.kind) {
+    case 'timestamptz': return Date.parse(String(a)) === Date.parse(String(b));
+    case 'int': case 'bigint': case 'real': return Number(a) === Number(b);
+    case 'bool': return Boolean(a) === Boolean(b);
+    case 'json': case 'text_array': case 'int_array': case 'uuid_array': return canonicalJson(a) === canonicalJson(b);
+    default: return String(a) === String(b);
+  }
+}
+
+/**
+ * The columns of `table` that tie a row to `role` (§4.6.2): an update by that role keeps them, so they are the only
+ * payload columns whose new value may equal the stored one.
+ */
+export function roleBoundColumns(w: World, table: string, role: Role): Set<string> {
+  return new Set(Object.keys(ownership(w, table, role, {})));
+}
+
+/**
+ * A REST value of table.column other than `current`, so that a write of it is visible afterwards: another value of
+ * the column's CHECK or enum list, a new parent row for a foreign key, a flipped boolean, a number + 1, a shifted
+ * timestamp or date, a new JSON value, a new array, a new uuid or text. A column that ties the row to the role keeps
+ * the role's value.
+ */
+async function otherValue(w: World, table: string, col: ColumnMeta, current: unknown, role: Role): Promise<unknown> {
+  const own = ownership(w, table, role, {});
+  if (col.name in own) return own[col.name];
+  const allowed = col.kind === 'enum' ? col.enumValues ?? null : allowedValues(table, col.name);
+  if (allowed && allowed.length > 1) return allowed.find((v) => v !== current);
+  const fk = meta(table).foreignKeys.find((f) => f.columns.length === 1 && f.columns[0] === col.name);
+  if (fk && fk.refTable !== table) {
+    const refCol = meta(fk.refTable).columns.find((x) => x.name === fk.refColumns[0])!;
+    const value = refCol.kind === 'uuid' ? crypto.randomUUID() : syntheticValue(fk.refTable, refCol);
+    await seedRows(w, { [fk.refTable]: [{ [refCol.name]: value }] });
+    return value;
+  }
+  switch (col.kind) {
+    case 'bool': return current !== true;
+    case 'int': case 'bigint': return Number(current ?? 0) + 1;
+    case 'real': return Number(current ?? 0) + 1.5;
+    case 'timestamptz': return shiftTime(current ?? new Date().toISOString(), -3_600_000);
+    case 'date': {
+      const d = new Date(current ? `${String(current)}T00:00:00Z` : Date.now());
+      d.setUTCDate(d.getUTCDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+    case 'time': return current === '10:15:00' ? '11:15:00' : '10:15:00';
+    case 'json': return { compat: `v-${crypto.randomUUID().slice(0, 8)}` };
+    case 'text_array': return [`compat-${crypto.randomUUID().slice(0, 8)}`];
+    case 'int_array': return [Number((current as number[] | null)?.[0] ?? 0) + 1];
+    case 'uuid_array': case 'uuid': return col.kind === 'uuid' ? crypto.randomUUID() : [crypto.randomUUID()];
+    default: {
+      if (col.name === 'currency') return current === 'EUR' ? 'USD' : 'EUR';
+      return syntheticValue(table, col);
+    }
+  }
+}
+
+/**
+ * The patch of an update call: each payload key of the call with a value other than the target row's, its code
+ * literals as written (seedTarget gave the target another value for each), and the payload hints.
+ */
+async function updatePatch(w: World, c: CallShape, role: Role, target: Row): Promise<Row> {
+  const t = meta(c.table!);
+  const out: Row = {};
+  for (const key of [...(c.write?.payload_keys ?? []), ...(PAYLOAD_HINTS[c.id]?.keys ?? [])]) {
+    const col = t.columns.find((x) => x.name === key);
+    if (col) out[key] = await otherValue(w, c.table!, col, target[key], role);
+  }
+  for (const [k, v] of Object.entries({ ...(c.write?.payload_literals ?? {}), ...(PAYLOAD_HINTS[c.id]?.literals ?? {}) })) if (t.columns.some((x) => x.name === k)) out[k] = v;
+  return out;
+}
+
 /** The literal values a call writes into its target row so that the row matches the call as written. */
 function literalPatch(c: CallShape, table: string): Row {
   const out: Row = {};
@@ -223,7 +314,18 @@ export async function seedTarget(w: World, c: CallShape, role: Role): Promise<Ro
     if (own) return own;
   }
   const t = meta(table);
-  const made = await syntheticRow(w, table, role, literalPatch(c, table), c);
+  const patch = literalPatch(c, table);
+  if (c.operation === 'update') {
+    // An update that writes a code literal starts from another value, so that the write is visible afterwards
+    // (unless the call's own filter pins the column to that literal).
+    for (const [k, v] of Object.entries(c.write?.payload_literals ?? {})) {
+      const col = t.columns.find((x) => x.name === k);
+      if (col && !(k in patch)) patch[k] = await otherValue(w, table, col, v, role);
+    }
+    // A stored updated_at a day old: the request time the engine writes on update (H-upd) is visibly later.
+    if (t.columns.some((x) => x.name === 'updated_at') && !('updated_at' in patch)) patch.updated_at = shiftTime(new Date().toISOString(), -86_400_000);
+  }
+  const made = await syntheticRow(w, table, role, patch, c);
   if (made.target) return made.target;
   const row = made.row;
   if (role === 'customer' && table === 'rfqs' && c.operation === 'delete') row.status = 'draft';
@@ -303,7 +405,9 @@ function applyFilters(q: Builder, c: CallShape, table: string, target: Row): Bui
       case 'or': {
         const terms = (f.terms ?? []).map((t) => {
           const v = textOf(valueOf(target, table, t.column));
-          return t.operator === 'eq' ? `${t.column}.eq.${v}` : `${t.column}.ilike.%${v.slice(2, 8)}%`;
+          if (t.operator === 'eq') return `${t.column}.eq.${v}`;
+          // src/utils/myCustomer.ts sends the address without wildcards (§4.4.3: lower(c) = lower(?))
+          return t.wildcards === false ? `${t.column}.ilike.${v}` : `${t.column}.ilike.%${v.slice(2, 8)}%`;
         });
         q = q.or(terms.join(','));
         break;
@@ -344,7 +448,11 @@ async function payloadFor(w: World, c: CallShape, role: Role, base: Row): Promis
   return out;
 }
 
-export interface RunResult { data: unknown; error: { message: string; code?: string } | null; count: number | null; status: number; target: Row | null; payload: Row | Row[] | null }
+export interface RunResult {
+  data: unknown; error: { message: string; code?: string } | null; count: number | null; status: number; target: Row | null; payload: Row | Row[] | null;
+  /** Writes: the rows of the table just before the call ran (read as the service principal). */
+  before: Row[] | null;
+}
 
 /** The quote form's follow-up writes (F7-12): the RFQ comes from create_public_rfq of the same caller. */
 const QUOTE_FLOW: ReadonlySet<string> = new Set(['F069', 'F070', 'F071']);
@@ -373,8 +481,9 @@ async function runQuoteFlow(w: World, c: CallShape, sb: SupabaseClient): Promise
     payload = [{ customer_id: rfq.customer_id, rfq_id: rfq.id, status: 'new', total_amount: 0, currency: 'EUR', title: `${rfq.rfq_number} - Compat Quote GmbH` }];
   }
   q = q.insert(payload);
+  const before = await w.rows(c.table!);
   const res = await q;
-  return { data: res.data, error: res.error, count: res.count ?? null, status: res.status, target: null, payload };
+  return { data: res.data, error: res.error, count: res.count ?? null, status: res.status, target: null, payload, before };
 }
 
 export interface RunOptions {
@@ -415,8 +524,9 @@ async function runAs(w: World, c: CallShape, runRole: Role, role: Role, client?:
     // A new tenant role is granted to another account than the super admin's own.
     if (table === 'user_tenant_roles') body.user_id = crypto.randomUUID();
     const conflict = c.write?.options?.onConflict;
-    if (op === 'upsert' && conflict) {
-      // An upsert that meets an existing row on its conflict key updates it.
+    if (op === 'upsert' && conflict && c.write?.options?.ignoreDuplicates !== true) {
+      // An upsert that meets an existing row on its conflict key updates it (an ignore-duplicates upsert would keep
+      // the existing row, so it runs on a new key and its row is visible afterwards).
       const existing = await seedTarget(w, c, role);
       for (const k of conflict.split(',')) body[k.trim()] = existing[k.trim()];
     }
@@ -426,7 +536,7 @@ async function runAs(w: World, c: CallShape, runRole: Role, role: Role, client?:
     q = applyModifiers(q, c);
   } else if (op === 'update') {
     target = await seedTarget(w, c, role);
-    const patch = await payloadFor(w, c, role, {});
+    const patch = await updatePatch(w, c, role, target);
     if (Object.keys(patch).length === 0) {
       const col = meta(table).columns.find((x) => x.kind === 'text' && !x.name.endsWith('email') && x.name !== 'id' && !(allowedValues(table, x.name)) && !meta(table).foreignKeys.some((fk) => fk.columns.includes(x.name)));
       if (col) patch[col.name] = syntheticValue(table, col);
@@ -443,6 +553,7 @@ async function runAs(w: World, c: CallShape, runRole: Role, role: Role, client?:
   } else {
     throw new Error(`unknown operation ${op} in ${c.id}`);
   }
+  const before = op === 'select' ? null : await w.rows(table);
   const res = await q;
-  return { data: res.data, error: res.error, count: res.count ?? null, status: res.status, target, payload };
+  return { data: res.data, error: res.error, count: res.count ?? null, status: res.status, target, payload, before };
 }

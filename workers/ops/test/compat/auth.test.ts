@@ -12,6 +12,7 @@ import bcrypt from 'bcryptjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PUBLIC_ANON_KEY } from '../../../shared/src/data/constants';
 import { handleDataPlane as siteDataPlane } from '../../../site/src/data/route';
+import { resetRedirectCache } from '../../src/data-plane/auth/redirects';
 import type { SiteDataEnv } from '../../../site/src/data/env';
 import { seedRows } from './chain';
 import { BASE, createWorld, memoryStorage, type World } from './world';
@@ -322,19 +323,31 @@ describe('recovery', () => {
     expect(fragment(await verify(link)).get('error_code')).toBe('otp_expired');
   });
 
-  it('redirect_to on files.micronshub.eu or an inactive tenant: the link and its redirect use the site origin', async () => {
-    await seedRows(world, { tenants: [{ slug: 'dormant', name: 'Dormant', is_active: false }] });
-    for (const redirect of ['https://files.micronshub.eu/x', 'https://dormant.micronshub.eu/reset-password']) {
+  it('redirect_to on files.micronshub.eu or an inactive tenant: the link and its redirect use the site origin; an active tenant keeps its own', async () => {
+    resetRedirectCache();
+    await seedRows(world, { tenants: [{ slug: 'dormant', name: 'Dormant', is_active: false }, { slug: 'lively', name: 'Lively', is_active: true }] });
+    const LIVELY = 'https://lively.micronshub.eu';
+    const cases: Array<[redirect: string, linkOrigin: string, landing: string]> = [
+      ['https://files.micronshub.eu/x', BASE, `${BASE}/#`],
+      ['https://dormant.micronshub.eu/reset-password', BASE, `${BASE}/#`],
+      // positive control: the fallback above comes from the inactive flag, not from a missing tenant row
+      [`${LIVELY}/reset-password`, LIVELY, `${LIVELY}/reset-password#`],
+    ];
+    for (const [redirect, linkOrigin, landing] of cases) {
+      const tenants = await world.rows('tenants');
+      expect(tenants.find((t) => t.slug === 'dormant'), redirect).toMatchObject({ is_active: false });
+      expect(tenants.find((t) => t.slug === 'lively'), redirect).toMatchObject({ is_active: true });
+      // One token per user per 60 s: each round asks for the link of a new user.
+      const email = `staff.${crypto.randomUUID().slice(0, 8)}@example.test`;
+      await account(email, 'x');
       world.mails.length = 0;
-      expect((await browser().sb.auth.resetPasswordForEmail(world.accounts.staff.email, { redirectTo: redirect })).error).toBeNull();
+      expect((await browser().sb.auth.resetPasswordForEmail(email, { redirectTo: redirect })).error).toBeNull();
       await world.settle();
       const link = lastLink();
-      expect(link.origin, redirect).toBe(BASE);
-      expect((await verify(link)).href.startsWith(`${BASE}/#`), redirect).toBe(true);
-      // One token per user per 60 s: the next round starts with a new user.
-      await world.admin({ op: 'reset' });
-      world.accounts.staff.email = `staff.${crypto.randomUUID().slice(0, 4)}@example.test`;
-      await account(world.accounts.staff.email, 'x');
+      expect(link.origin, redirect).toBe(linkOrigin);
+      const location = await verify(link);
+      expect(location.href.startsWith(landing), `${redirect} -> ${location.origin}${location.pathname}`).toBe(true);
+      expect(fragment(location).get('type'), redirect).toBe('recovery');
     }
   });
 });
