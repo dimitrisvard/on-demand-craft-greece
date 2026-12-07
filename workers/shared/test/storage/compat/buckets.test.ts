@@ -1,12 +1,17 @@
 // Bucket registry and the per-bucket rules × principal of the storage surface (PHASE7_SPEC.md §4.10.1).
 
 import { describe, expect, it, vi } from 'vitest';
+import type { DataEngine } from '../../../src/data/engine';
+import type { AuthContext, Condition, Logic, ReadQuery } from '../../../src/data/types';
 import {
   BUCKET_REGISTRY_TIMESTAMP,
+  engineStorageDeps,
   fpathMatches,
   listBucketRows,
   resolveBucket,
+  rfqFileVisibleVia,
   storageAllowed,
+  tenantBucketsVisibleTo,
   type BucketRule,
   type StorageAction,
   type StorageDeps,
@@ -214,5 +219,128 @@ describe('storageAllowed', () => {
         expect(await storageAllowed(bucket(id), action, CONTEXTS.anon, deps({ visible: true }), 'logo/a.png')).toBe(false);
       }
     }
+  });
+});
+
+// ===== The lookups on the engine =====
+
+const RFQ_OWN = { id: '0f0e0d0c-0b0a-4909-8807-060504030201', rfq_number: 'RFQ-01122026-1', customer_id: IDS.customer };
+const RFQ_OTHER = { id: '1a1b1c1d-1e1f-4a2b-8c2d-2e2f30313233', rfq_number: 'RFQ-01122026-2', customer_id: 'abababab-abab-4bab-8bab-abababababab' };
+const OWN_PATH = 'RFQ-01122026-1/part-1/drawing.pdf';
+const OTHER_PATH = 'RFQ-01122026-2/part-1/other.pdf';
+
+interface Read { table: string; principal: string; where: ReadonlyArray<Condition | Logic> }
+
+/**
+ * An engine with the row rules this module relies on: rfq_files rows of a customer's own RFQs (MYRFQ), every row for
+ * staff and service; rfqs for the service principal; tenants active for everyone, every tenant for super_admin and
+ * service, its own for a tenant admin. Only `eq` and `in` filters, as the lookups send.
+ */
+function engineWith(o: { files: Array<{ rfq_id: string; file_path: string }>; tenants?: Array<{ id: string; slug: string; is_active: boolean }> }): DataEngine & { reads: Read[] } {
+  const reads: Read[] = [];
+  const rfqs = [RFQ_OWN, RFQ_OTHER];
+  const pass = (row: Record<string, unknown>, where: ReadonlyArray<Condition | Logic>) =>
+    where.every((w) => {
+      if (w.kind !== 'cond') throw new Error('plain conditions only');
+      if (w.op === 'eq') return row[w.column] === w.value;
+      if (w.op === 'in') return (w.value as readonly string[]).includes(row[w.column] as string);
+      throw new Error(`operator ${w.op}`);
+    });
+  const engine = {
+    reads,
+    schema: { version: 'fake', tables: {} },
+    async context(): Promise<AuthContext> {
+      throw new Error('not used');
+    },
+    async select(table: string, q: ReadQuery, ctx: AuthContext) {
+      reads.push({ table, principal: ctx.principal.kind, where: q.where });
+      const service = ctx.principal.kind === 'service';
+      let rows: Array<Record<string, unknown>>;
+      if (table === 'rfq_files') {
+        const mine = rfqs.filter((r) => ctx.customerIds.includes(r.customer_id)).map((r) => r.id);
+        rows = o.files.filter((f) => service || ctx.staff || mine.includes(f.rfq_id));
+      } else if (table === 'rfqs') {
+        if (!service) throw new Error('rfqs are read as the service principal');
+        rows = rfqs;
+      } else if (table === 'tenants') {
+        rows = (o.tenants ?? []).filter((t) => service || ctx.superAdmin || t.is_active || ctx.tenantAdminIds.includes(t.id));
+      } else {
+        throw new Error(`no table ${table}`);
+      }
+      const names = q.select.map((i) => (i.kind === 'column' ? i.name : '*'));
+      return { rows: rows.filter((r) => pass(r, q.where)).map((r) => Object.fromEntries(names.map((n) => [n, r[n]]))), total: null };
+    },
+    async insert(): Promise<never> {
+      throw new Error('no writes');
+    },
+    async update(): Promise<never> {
+      throw new Error('no writes');
+    },
+    async delete(): Promise<never> {
+      throw new Error('no writes');
+    },
+    async rpc(): Promise<never> {
+      throw new Error('no rpc');
+    },
+  };
+  return engine;
+}
+
+describe('rfqFileVisibleVia (FPATH on the shared lookup)', () => {
+  it('a visible row whose path starts with its own RFQ number or id is readable', async () => {
+    const e = engineWith({ files: [{ rfq_id: RFQ_OWN.id, file_path: OWN_PATH }, { rfq_id: RFQ_OWN.id, file_path: `${RFQ_OWN.id}/p/model.step` }] });
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, OWN_PATH)).toBe(true);
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, `${RFQ_OWN.id}/p/model.step`)).toBe(true);
+    // The row is read under the caller's own principal, the RFQ number under the service principal.
+    expect(e.reads.slice(0, 2).map((r) => [r.table, r.principal])).toEqual([['rfq_files', 'user'], ['rfqs', 'service']]);
+  });
+
+  it('a visible row carrying a path borrowed from another RFQ does not make that object readable', async () => {
+    // The customer may select this row (its RFQ is its own), but the path starts with the other RFQ's number.
+    const e = engineWith({ files: [{ rfq_id: RFQ_OWN.id, file_path: OTHER_PATH }, { rfq_id: RFQ_OTHER.id, file_path: OTHER_PATH }] });
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, OTHER_PATH)).toBe(false);
+    // Through the deps that storageAllowed uses, the same answer.
+    const deps = engineStorageDeps(e, CONTEXTS.customer, CONTEXTS.service);
+    expect(await storageAllowed(bucket('rfq-files'), 'read', CONTEXTS.customer, deps, OTHER_PATH)).toBe(false);
+    // Staff need no row at all.
+    expect(await storageAllowed(bucket('rfq-files'), 'read', CONTEXTS.staff, engineStorageDeps(e, CONTEXTS.staff, CONTEXTS.service), OTHER_PATH)).toBe(true);
+  });
+
+  it('a row the caller may not select, or no row, is not readable and asks no RFQ', async () => {
+    const e = engineWith({ files: [{ rfq_id: RFQ_OTHER.id, file_path: OTHER_PATH }] });
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, OTHER_PATH)).toBe(false);
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, 'RFQ-01122026-1/none.pdf')).toBe(false);
+    expect(e.reads.map((r) => r.table)).toEqual(['rfq_files', 'rfq_files']);
+  });
+});
+
+describe('tenantBucketsVisibleTo and engineStorageDeps', () => {
+  const TENANTS = [
+    { id: IDS.tenantA, slug: 'alpha', is_active: false },
+    { id: IDS.tenantB, slug: 'beta', is_active: true },
+    { id: 'efefefef-efef-4fef-8fef-efefefefefef', slug: 'Not A Slug', is_active: true },
+  ];
+
+  it('reads the tenants under the caller itself: an inactive tenant only for super_admin, service and its tenant admin', async () => {
+    const e = engineWith({ files: [], tenants: TENANTS });
+    const slugs = async (cls: ClassName) => [...(await tenantBucketsVisibleTo(e, CONTEXTS[cls])).keys()].sort();
+    expect(await slugs('anon')).toEqual(['beta']);
+    expect(await slugs('customer')).toEqual(['beta']);
+    expect(await slugs('staff')).toEqual(['beta']);
+    expect(await slugs('super_admin')).toEqual(['alpha', 'beta']);
+    expect(await slugs('service')).toEqual(['alpha', 'beta']);
+    expect(await slugs('tenant_admin')).toEqual(['alpha', 'beta']);
+    expect(e.reads.map((r) => r.principal)).toEqual(['anon', 'user', 'user', 'user', 'service', 'user']);
+  });
+
+  it('reads the tenants once per request and answers tenantIdOfSlug from them', async () => {
+    const e = engineWith({ files: [], tenants: TENANTS });
+    const deps = engineStorageDeps(e, CONTEXTS.tenant_admin, CONTEXTS.service);
+    expect(await deps.tenantIdOfSlug('alpha')).toBe(IDS.tenantA);
+    expect(await deps.tenantIdOfSlug('gamma')).toBeNull();
+    expect([...(await deps.tenants()).keys()].sort()).toEqual(['alpha', 'beta']);
+    expect(e.reads.length).toBe(1);
+    // For the anonymous principal the inactive tenant has no id, so no rule can name it.
+    expect(await engineStorageDeps(e, CONTEXTS.anon, CONTEXTS.service).tenantIdOfSlug('alpha')).toBeNull();
   });
 });

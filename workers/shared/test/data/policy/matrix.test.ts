@@ -3,8 +3,9 @@
 // the outcome must equal the hand-written oracle policy-matrix.expected.json. Every server-exposure table refuses
 // every browser class and command with 42501, and the service principal reaches every table.
 //
-// The suite runs through the minimal harness (the §4.6.4 mechanics over compileRule, guards and masks) and, once the
-// data engine is implemented, through the /rest/v1 surface (handleRest) with the same oracle.
+// The suite runs through the minimal harness (the §4.6.4 mechanics over compileRule, guards and masks) and through the
+// /rest/v1 surface (handleRest over the data engine) with the same oracle. The REST variant is required: when the
+// engine cannot carry it, a test here fails instead of the variant being skipped silently.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -14,7 +15,7 @@ import { refusedStatus, type FilterSpec, type PolicyClient } from './harness/cli
 import { encodeFor } from './harness/mini-engine';
 import { deleteTargets, keyColumns, keyOf, SCENARIOS, type Key, type Scenario } from './harness/scenarios';
 import { openTestDb, type TestDb } from './harness/sqlite';
-import { VARIANTS } from './harness/variants';
+import { REST_UNAVAILABLE, VARIANTS } from './harness/variants';
 import { PERSONA_NAMES, PERSONAS, seedBase, type PersonaName } from './harness/world';
 import oracle from './policy-matrix.expected.json';
 
@@ -131,6 +132,10 @@ describe('policy matrix oracle', () => {
     }
     expect(sorted(ORACLE.personas)).toEqual(sorted(PERSONA_NAMES));
   });
+
+  it('is checked through the /rest/v1 surface as well as the minimal harness', () => {
+    expect(REST_UNAVAILABLE).toBeNull();
+  });
 });
 
 for (const variant of VARIANTS) {
@@ -215,6 +220,21 @@ for (const variant of VARIANTS) {
           const m = SCHEMA.tables[table];
           const r = await client.select(PERSONAS.service.principal, table, { columns: [m.columns[0].name] });
           expect(r.ok, table).toBe(true);
+        }
+      });
+
+      it('the service principal may update and delete in every server table', async () => {
+        for (const table of ORACLE.server_tables) {
+          const m = SCHEMA.tables[table];
+          const col = m.primaryKey[0] ?? m.columns[0].name;
+          const kind = m.columns.find((c) => c.name === col)?.kind;
+          const probe = kind === 'uuid' ? '00000000-0000-4000-8000-000000000999' : kind === 'int' || kind === 'bigint' ? 999 : 'probe';
+          const where: FilterSpec[] = [{ column: col, op: 'eq', value: probe }];
+          const results = await t.isolated(async () => [
+            await client.update(PERSONAS.service.principal, table, { [col]: probe }, where),
+            await client.delete(PERSONAS.service.principal, table, where),
+          ]);
+          expect(results.map((r) => (r.ok ? 'ok' : `${r.status} ${r.code} ${r.message}`)), table).toEqual(['ok', 'ok']);
         }
       });
     });

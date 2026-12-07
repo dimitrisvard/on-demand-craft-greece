@@ -4,7 +4,9 @@
 // Only a public bucket of the registry answers with bytes (and the object's own Cache-Control); a known bucket that
 // is not public answers as if the object were missing, and a name outside the registry answers "Bucket not found".
 // Failures of the store answer 503 in the storage error shape, never 500. `bucket` is the decoded bucket id
-// (`bucketIdFromSegment`), `rawPath` the still percent-encoded rest of the URL path.
+// (`bucketIdFromSegment`), `rawPath` the still percent-encoded rest of the URL path. `tenantSlugs` are the tenants
+// whose bucket exists for the caller (buckets.ts `tenantBucketsVisibleTo`): for an anonymous read, the active tenants
+// only, so an inactive tenant's bucket answers "Bucket not found"; it is consulted only for `tenant-` names.
 
 import { resolveBucket } from './buckets';
 import { objectHeaders } from './headers';

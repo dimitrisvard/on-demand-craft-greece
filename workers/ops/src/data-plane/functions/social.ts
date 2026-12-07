@@ -22,12 +22,16 @@
 //   - Staff only: 401 {"error":"Authentication required"}, 403 {"error":"Staff access required"}.
 //   - Tokens are sent to their provider only and never logged or answered; provider error texts are answered (as
 //     live) but never logged. Log lines carry the platforms' outcomes only.
-//   - The hashtag call is a small Gemini call tagged in the gateway metadata (agent content, step social-hashtags,
-//     a request id as run_id); it writes no run row.
+//   - The hashtag call is recorded on a run, as every model call of the content functions: agent content_daily,
+//     trigger dashboard, idempotency key 'content_daily:social:<uuid>', subject article/<article_id>; the gateway
+//     metadata carries that run id (step social-hashtags). The run is closed with the call's usage and cost:
+//     'succeeded' with the hashtag count, or 'failed' with a code (the post then uses the default tags). When the
+//     run cannot be opened, no model call is made and the default tags are used.
 
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
-import { callGemini } from '../../content/gemini-chain';
+import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
+import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
 import { tenantOf } from '../../content/flag';
 import type { Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
@@ -44,6 +48,9 @@ export const PROVIDER_TIMEOUT_MS = 30_000;
 export const FACEBOOK_GRAPH_BASE = 'https://graph.facebook.com/v21.0';
 export const LINKEDIN_POSTS_URL = 'https://api.linkedin.com/rest/posts';
 export const SOCIAL_HASHTAGS_PROMPT_ID = 'content.social_hashtags@v1';
+/** Agent and usage step of the hashtag call's run. */
+export const SOCIAL_RUN_AGENT = 'content_daily' as const;
+export const SOCIAL_HASHTAGS_STEP = 'social-hashtags';
 
 export interface SocialFnDeps {
   db?: (fc: FnContext) => Db;
@@ -198,6 +205,60 @@ async function postToLinkedIn(
   }
 }
 
+/**
+ * 5-10 hashtags from Gemini, the call recorded on its own run (see the header); the default tags on any failure.
+ * Never throws: a run that cannot be opened or closed is logged with the error class only.
+ */
+async function hashtagsOnRun(
+  db: Db,
+  p5: P5Ports,
+  fc: FnContext,
+  article: { id: string },
+  prompt: string,
+  sleep: SocialFnDeps['sleep'],
+): Promise<string[]> {
+  const tenant = tenantOf(fc.env);
+  let runId: string;
+  try {
+    const run = await openRun(db, {
+      agent: SOCIAL_RUN_AGENT,
+      trigger: 'dashboard',
+      idempotency_key: `${SOCIAL_RUN_AGENT}:social:${fc.uuid()}`,
+      subject_type: 'article',
+      subject_id: article.id,
+      tenant_id: tenant,
+    });
+    runId = run.run_id;
+  } catch (e) {
+    console.error(formatLogLine(LOG_PREFIX, 'data functions social run not opened', { error: errorName(e) }));
+    return [...DEFAULT_HASHTAGS];
+  }
+  let acc: UsageAcc = { ...EMPTY_USAGE, by_step: {} };
+  let hashtags: string[] = [...DEFAULT_HASHTAGS];
+  let outcome: Parameters<typeof closeRun>[2];
+  try {
+    const answer = await callGemini(p5.textLlm, prompt, {
+      meta: { agent: SOCIAL_RUN_AGENT, run_id: runId, tenant_id: tenant, step: SOCIAL_HASHTAGS_STEP, prompt: SOCIAL_HASHTAGS_PROMPT_ID },
+      timeoutMs: HASHTAG_TIMEOUT_MS,
+      sleep,
+    });
+    for (const u of answer.usage) acc = addUsage(acc, u, SOCIAL_HASHTAGS_STEP);
+    const parsed = parseHashtags(answer.text);
+    if (parsed.length > 0) hashtags = parsed;
+    outcome = { status: 'succeeded', output: { step: SOCIAL_HASHTAGS_STEP, hashtags: parsed.length, defaults_used: parsed.length === 0 } };
+  } catch (e) {
+    for (const u of geminiFailureUsage(e)) acc = addUsage(acc, u, SOCIAL_HASHTAGS_STEP);
+    console.error(formatLogLine(LOG_PREFIX, 'data functions social hashtags default', { error: errorName(e) }));
+    outcome = { status: 'failed', error: isGeminiOverloaded(e) ? 'gemini_overloaded' : `${SOCIAL_HASHTAGS_STEP}: ${errorName(e)}`, output: { step: SOCIAL_HASHTAGS_STEP, defaults_used: true } };
+  }
+  try {
+    await closeRun(db, runId, outcome, acc);
+  } catch (e) {
+    console.error(formatLogLine(LOG_PREFIX, 'data functions run close failed', { run_id: runId, error: errorName(e) }));
+  }
+  return hashtags;
+}
+
 export function createSocialFunction(deps: SocialFnDeps = {}): FnHandler {
   const dbOf = deps.db ?? callDb;
   const p5Of = deps.p5 ?? ((env: OpsEnv) => makeP5Ports(env));
@@ -235,18 +296,7 @@ export function createSocialFunction(deps: SocialFnDeps = {}): FnHandler {
     const siteUrl = env.SITE_ORIGIN.replace(/\/+$/, '');
     const articleUrl = `${siteUrl}/en/blog/${english.slug}`;
     const excerpt = socialExcerpt(english);
-    let hashtags: string[] = [...DEFAULT_HASHTAGS];
-    try {
-      const answer = await callGemini(p5Of(env).textLlm, hashtagPrompt(english.title, excerpt, english.content || ''), {
-        meta: { agent: 'content', run_id: fc.uuid(), tenant_id: tenantOf(env), step: 'social-hashtags', prompt: SOCIAL_HASHTAGS_PROMPT_ID },
-        timeoutMs: HASHTAG_TIMEOUT_MS,
-        sleep: deps.sleep,
-      });
-      const parsed = parseHashtags(answer.text);
-      if (parsed.length > 0) hashtags = parsed;
-    } catch (e) {
-      console.error(formatLogLine(LOG_PREFIX, 'data functions social hashtags default', { error: errorName(e) }));
-    }
+    const hashtags = await hashtagsOnRun(db, p5Of(env), fc, article, hashtagPrompt(english.title, excerpt, english.content || ''), deps.sleep);
     const text = typeof custom_text === 'string' && custom_text ? custom_text : excerpt;
     const postContent = formatPostContent(text, articleUrl, hashtags);
     const featuredImage = english.featured_image || article.featured_image || undefined;

@@ -289,12 +289,37 @@ describe('leads-api collect', () => {
     expect(messages()).toHaveLength(2);
   });
 
-  it('tier=1 narrows the reddit scan; an out-of-range tier means all tiers', async () => {
-    await h.call('leads-api/collect?source=reddit&tier=1');
+  it('without a tier, tiers 4-5 are answered as not queued (unscanned_tiers and a note)', async () => {
+    const a = await h.call('leads-api/collect?source=reddit');
+    expect(a.status).toBe(200);
+    expect(a.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4, 5] });
+    expect(a.body.results.reddit.note).toMatch(/^Tier 4 and 5 subreddits are not part of the queued scan; .*reddit-collector\?subreddit=/);
+  });
+
+  it('tier=1 narrows the reddit scan; tier=4 and tier=5 queue tiers 1-3 and name the tiers not queued', async () => {
+    const one = await h.call('leads-api/collect?source=reddit&tier=1');
     expect(messages()[0].params).toMatchObject({ tier: 1 });
+    expect(one.body.results.reddit).toEqual({ queued: 1, run_id: h.db.rows('agent_runs')[0].id, tiers: [1] });
     h.clock.t += 60_000;
-    await h.call('leads-api/collect?source=reddit&tier=7');
+    const four = await h.call('leads-api/collect?source=reddit&tier=4');
     expect(messages()[1].params).toMatchObject({ tier: 3 });
+    expect(four.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4] });
+    h.clock.t += 60_000;
+    const five = await h.call('leads-api/collect?source=reddit&tier=5');
+    expect(messages()[2].params).toMatchObject({ tier: 3 });
+    expect(five.body.results.reddit).toMatchObject({ queued: 1, tiers: [1, 2, 3], unscanned_tiers: [4, 5] });
+  });
+
+  it('a tier outside 1-5 is refused for reddit without a scan; the other source still runs', async () => {
+    for (const tier of ['0', '6', '7', 'abc', '2.5', '-1']) {
+      const a = await h.call(`leads-api/collect?source=reddit&tier=${tier}`);
+      expect(a).toMatchObject({ status: 200, body: { success: true, results: { reddit: { error: 'tier must be an integer from 1 to 5' } } } });
+    }
+    expect(messages()).toEqual([]);
+    expect(h.db.rows('agent_runs')).toEqual([]);
+    const all = await h.call('leads-api/collect?source=all&tier=7');
+    expect(all.body.results).toMatchObject({ reddit: { error: 'tier must be an integer from 1 to 5' }, hackernews: { queued: 1 } });
+    expect(messages().map((m) => m.kind)).toEqual(['hn-scan']);
   });
 
   it('a failed send closes the run failed and answers the error for that source', async () => {

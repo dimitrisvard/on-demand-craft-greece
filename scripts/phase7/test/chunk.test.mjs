@@ -2,8 +2,11 @@
 // text completed by appends, json and array values never split, files of at most 2 MB.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { tableChecksum } from '../lib/checksum.mjs';
 import { FILE_HEADER, FILE_MAX_BYTES, STATEMENT_MAX_BYTES, packFiles, rowStatements, splitText, utf8Bytes } from '../lib/sqlgen.mjs';
-import { model } from './fixtures/helpers.mjs';
+import { D1 } from '../lib/wrangler.mjs';
+import { PAGE_BYTES, PAGE_ROWS, groupByBudget, pageBounds, pageSql, readBack } from '../verify.mjs';
+import { model, sqliteRunner, sqliteWithMigrations, uuid } from './fixtures/helpers.mjs';
 
 const literal = (codec) => (c, v) => codec.sqlLiteral(c, v);
 
@@ -119,4 +122,47 @@ test('files: at most 2 MB, each starts with the FK deferral, a row group never s
   }
   assert.equal(rows, 100);
   assert.deepEqual(packFiles([]), []);
+});
+
+// ----- read-back pages of verify.mjs: at most PAGE_ROWS rows and about PAGE_BYTES per wrangler result --------------
+
+test('page bounds: at most 500 rows and PAGE_BYTES estimated bytes per page; a single large row gets its own page', () => {
+  assert.equal(PAGE_ROWS, 500);
+  const small = Array.from({ length: 1_201 }, (_, i) => ({ rowid: i + 1, b: 100 }));
+  assert.deepEqual(pageBounds(small), [[null, 500], [500, 1000], [1000, 1201]]);
+  const big = Math.floor(PAGE_BYTES / 2 / 3); // estimated at twice its bytes: two rows fit a page, a third does not
+  const sizes = Array.from({ length: 7 }, (_, i) => ({ rowid: (i + 1) * 10, b: big }));
+  const pages = pageBounds(sizes);
+  assert.deepEqual(pages, [[null, 20], [20, 40], [40, 60], [60, 70]]);
+  assert.deepEqual(pageBounds([{ rowid: 5, b: PAGE_BYTES * 2 }, { rowid: 6, b: 1 }]), [[null, 5], [5, 6]]);
+  assert.deepEqual(pageBounds([]), []);
+  assert.equal(pageSql('t', ['a'], [null, 20]), 'SELECT rowid AS "_p7_rowid", "a" FROM "t" WHERE rowid <= 20 ORDER BY rowid');
+  assert.equal(pageSql('t', ['a'], [20, 40]), 'SELECT rowid AS "_p7_rowid", "a" FROM "t" WHERE rowid > 20 AND rowid <= 40 ORDER BY rowid');
+  assert.deepEqual(groupByBudget([5, 5, 5, 20, 1, 1], (x) => x, 10, 3), [[5, 5], [5], [20], [1, 1]]);
+  assert.deepEqual(groupByBudget([1, 1, 1, 1], (x) => x, 10, 3), [[1, 1, 1], [1]]);
+});
+
+test('a large table is read in rowid ranges sized from its rows; the checksum equals the source rows', async () => {
+  const { schema, codec } = await model();
+  const db = await sqliteWithMigrations();
+  const meta = schema.tables.articles;
+  const columns = ['id', 'title', 'slug', 'content'];
+  const insert = db.prepare('INSERT INTO "articles" ("id", "title", "slug", "content") VALUES (?, ?, ?, ?)');
+  const rows = [];
+  for (let i = 0; i < 1_234; i++) {
+    // Most rows small, every 50th about 60 KB (as the largest live articles).
+    const content = i % 50 === 0 ? `${'Ω'.repeat(30_000)}${i}` : `short ${i}`;
+    const row = { id: uuid(i + 1, 'a'), title: `T${i}`, slug: `s-${i}`, content };
+    rows.push(row);
+    insert.run(row.id, row.title, row.slug, row.content);
+  }
+  const run = sqliteRunner(db);
+  const d1 = new D1({ run, database: 'microns-db', target: { remote: false, persistTo: null, config: null } });
+  const entry = { columns, primary_key: ['id'] };
+  const got = await readBack(d1, [{ table: 'articles', entry, meta }, { table: 'materials', entry: { columns: ['id', 'name'], primary_key: ['id'] }, meta: schema.tables.materials }], codec);
+  assert.deepEqual(got.get('articles'), { count: 1_234, rows: 1_234, checksum: tableChecksum(rows, columns, ['id']) });
+  assert.equal(got.get('materials').count, 0);
+  const reads = run.calls.map((a) => a.at(-1)).filter((sql) => sql.startsWith('SELECT rowid AS "_p7_rowid", "id"'));
+  assert.ok(reads.length >= 3, `read in ${reads.length} pages`);
+  assert.ok(run.calls.some((a) => /coalesce\(length\(CAST\("content" AS BLOB\)\), 0\)/.test(a.at(-1))), 'row sizes measured');
 });

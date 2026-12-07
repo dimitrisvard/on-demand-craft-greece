@@ -37,7 +37,7 @@ export interface StorageCall {
   uuid(): string;
   /** R2 microns-storage; throws 503 when the binding is missing. */
   store(): R2Bucket;
-  /** Slugs of the existing tenants (one read per request, only when needed). */
+  /** Slugs of the tenants whose bucket exists for this caller (the tenants rows it may select; one read per request, only when needed). */
   tenantSlugs(): Promise<ReadonlySet<string>>;
   /** The registry rule of a bucket id taken from a URL segment; throws 404 "Bucket not found". */
   bucket(segment: string): Promise<BucketRule>;

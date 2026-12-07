@@ -1,0 +1,262 @@
+// Column value guards and mask definitions (PHASE7_SPEC.md §4.6.3, F7-26, F7-28): which principals each guard binds,
+// the values it allows on insert and update, which new values the engine pins to the stored value, and the mask list
+// with its write behaviour. The request-level behaviour of both is tested in review.test.ts and masks.test.ts.
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { emptyContext } from '../../../src/data/policy/context';
+import {
+  COLUMN_GUARDS, guardsFor, insertAllowed, pinnedOnUpdate, UNKNOWN_CURRENT, updateAllowed, type ColumnGuard,
+} from '../../../src/data/policy/guards';
+import {
+  containsMarker, insertValue, keepOnWriteSql, MASK_MARKER, maskOf, MASKS, masksFor, readColumnSql, refusesWrite,
+} from '../../../src/data/policy/masks';
+import { SCHEMA } from '../../../src/data/schema.generated';
+import type { AuthContext } from '../../../src/data/types';
+import { openTestDb, type TestDb } from './harness/sqlite';
+import { fixedId, newId, put } from './harness/world';
+
+const NOW = '2026-12-06T12:00:00+00:00';
+const ACCOUNT_EMAIL = 'Account@Example.test';
+
+function signedIn(over: Partial<AuthContext> = {}): AuthContext {
+  const base = emptyContext({ kind: 'user', uid: fixedId(60, 1), email: ACCOUNT_EMAIL, sessionId: fixedId(60, 2) }, NOW);
+  return { ...base, ...over };
+}
+
+const ANON = emptyContext({ kind: 'anon' }, NOW);
+const SERVICE = emptyContext({ kind: 'service' }, NOW);
+const CUSTOMER = signedIn({ customerIds: [fixedId(61, 1)] });
+const PARTNER = signedIn({ partner: true, partnerIds: [fixedId(62, 1)] });
+const STAFF = signedIn({ staff: true });
+const ADMIN = signedIn({ staff: true, admin: true });
+const TENANT_ADMIN = signedIn({ tenantAdminIds: [fixedId(63, 1)], tenantIds: [fixedId(63, 1)] });
+
+function guardOf(table: string, column: string): ColumnGuard {
+  const g = COLUMN_GUARDS[table]?.find((x) => x.column === column);
+  if (g === undefined) throw new Error(`no guard ${table}.${column}`);
+  return g;
+}
+
+const columnsOf = (gs: readonly ColumnGuard[]): string[] => gs.map((g) => g.column);
+
+describe('COLUMN_GUARDS', () => {
+  it('guards exactly the columns of the access model, each an existing column, in schema order', () => {
+    expect(Object.fromEntries(Object.entries(COLUMN_GUARDS).map(([t, gs]) => [t, columnsOf(gs)]))).toEqual({
+      rfqs: ['rfq_number', 'source', 'inbound_email_id'],
+      rfq_files: ['source', 'r2_key', 'sha256'],
+      customers: ['email'],
+      orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id'],
+      app_settings: ['is_secret'],
+    });
+    for (const [table, gs] of Object.entries(COLUMN_GUARDS)) {
+      const names = SCHEMA.tables[table].columns.map((c) => c.name);
+      const positions = gs.map((g) => names.indexOf(g.column));
+      expect(positions.every((p) => p >= 0), table).toBe(true);
+      expect([...positions].sort((a, b) => a - b), table).toEqual(positions);
+    }
+  });
+
+  it('bind every principal except the service principal and holders of an exempt class', () => {
+    expect(guardsFor('rfqs', SERVICE)).toEqual([]);
+    expect(columnsOf(guardsFor('rfqs', ANON))).toEqual(['rfq_number', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', CUSTOMER))).toEqual(['rfq_number', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', STAFF))).toEqual(['source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', TENANT_ADMIN))).toEqual(['source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfq_files', STAFF))).toEqual(['source', 'r2_key', 'sha256']);
+    expect(columnsOf(guardsFor('orders', PARTNER))).toEqual(['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id']);
+    expect(guardsFor('orders', STAFF)).toEqual([]);
+    expect(guardsFor('orders', TENANT_ADMIN)).toEqual([]);
+    expect(columnsOf(guardsFor('customers', CUSTOMER))).toEqual(['email']);
+    expect(guardsFor('customers', STAFF)).toEqual([]);
+    expect(columnsOf(guardsFor('app_settings', ADMIN))).toEqual(['is_secret']);
+    expect(guardsFor('articles', CUSTOMER)).toEqual([]);
+    expect(guardsFor('__proto__', CUSTOMER)).toEqual([]);
+  });
+});
+
+describe('insert values', () => {
+  it('the source of an RFQ or a file is absent, web, or manual for staff only', () => {
+    for (const table of ['rfqs', 'rfq_files']) {
+      const g = guardOf(table, 'source');
+      expect([undefined, 'web', 'manual', 'email', null, 'WEB'].map((v) => insertAllowed(g, v, CUSTOMER)), table)
+        .toEqual([true, true, false, false, false, false]);
+      expect(insertAllowed(g, 'manual', STAFF), table).toBe(true);
+      expect(insertAllowed(g, 'email', STAFF), table).toBe(false);
+    }
+  });
+
+  it('agent columns and the RFQ number are absent or null', () => {
+    for (const [table, column] of [['rfqs', 'inbound_email_id'], ['rfq_files', 'r2_key'], ['rfq_files', 'sha256'], ['rfqs', 'rfq_number']] as const) {
+      const g = guardOf(table, column);
+      expect([undefined, null, 'x', '', 0].map((v) => insertAllowed(g, v, CUSTOMER)), `${table}.${column}`).toEqual([true, true, false, false, false]);
+    }
+  });
+
+  it('the insert rules, not a guard, decide customer e-mails, order columns and the protection flag', () => {
+    for (const [table, column] of [['customers', 'email'], ['orders', 'total_amount'], ['orders', 'customer_id'], ['app_settings', 'is_secret']] as const) {
+      expect(insertAllowed(guardOf(table, column), 'anything', CUSTOMER), `${table}.${column}`).toBe(true);
+    }
+  });
+});
+
+describe('update values', () => {
+  const sameNumber = (a: unknown, b: unknown): boolean => Number(a) === Number(b);
+
+  it('an unchanged column is accepted and any other value refused; equality is the caller\'s stored-form comparison', () => {
+    const amount = guardOf('orders', 'total_amount');
+    expect(updateAllowed(amount, '12.30', 12.3, PARTNER, sameNumber)).toBe(true);
+    expect(updateAllowed(amount, 20, 12.3, PARTNER, sameNumber)).toBe(false);
+    const source = guardOf('rfqs', 'source');
+    expect(updateAllowed(source, 'web', 'web', CUSTOMER)).toBe(true);
+    expect(updateAllowed(source, 'manual', 'web', CUSTOMER)).toBe(false);
+    expect(updateAllowed(guardOf('rfqs', 'inbound_email_id'), null, null, CUSTOMER)).toBe(true);
+    expect(updateAllowed(guardOf('rfqs', 'inbound_email_id'), fixedId(64, 1), null, CUSTOMER)).toBe(false);
+    expect(updateAllowed(source, 'web', UNKNOWN_CURRENT, CUSTOMER)).toBe(false);
+  });
+
+  it('a customer row\'s e-mail stays as stored or becomes the account\'s own address, ignoring case', () => {
+    const g = guardOf('customers', 'email');
+    expect(updateAllowed(g, 'stored@example.test', 'stored@example.test', CUSTOMER)).toBe(true);
+    expect(updateAllowed(g, 'account@example.test', 'stored@example.test', CUSTOMER)).toBe(true);
+    expect(updateAllowed(g, 'ACCOUNT@EXAMPLE.TEST', 'stored@example.test', CUSTOMER)).toBe(true);
+    expect(updateAllowed(g, 'someone@example.test', 'stored@example.test', CUSTOMER)).toBe(false);
+    expect(updateAllowed(g, null, 'stored@example.test', CUSTOMER)).toBe(false);
+    expect(updateAllowed(g, '', 'stored@example.test', signedIn({ email: '' }))).toBe(false);
+    expect(updateAllowed(g, 'someone@example.test', 'stored@example.test', signedIn({ email: null }))).toBe(false);
+  });
+
+  it('protection of a setting may only be switched on', () => {
+    const g = guardOf('app_settings', 'is_secret');
+    expect(updateAllowed(g, true, 0, ADMIN)).toBe(true);
+    expect(updateAllowed(g, true, 1, ADMIN)).toBe(true);
+    expect(updateAllowed(g, 'true', 1, ADMIN)).toBe(true);
+    expect(updateAllowed(g, false, 0, ADMIN)).toBe(true);
+    expect(updateAllowed(g, 'f', 0, ADMIN)).toBe(true);
+    expect(updateAllowed(g, false, 1, ADMIN)).toBe(false);
+    expect(updateAllowed(g, 'off', 1, ADMIN)).toBe(false);
+    expect(updateAllowed(g, null, 1, ADMIN)).toBe(false);
+    expect(updateAllowed(g, 'maybe', 0, ADMIN)).toBe(false);
+  });
+
+  it('a new value allowed only when it equals the stored one is pinned to it in the write', () => {
+    expect(pinnedOnUpdate(guardOf('orders', 'rfq_id'), fixedId(64, 2), PARTNER)).toBe(true);
+    expect(pinnedOnUpdate(guardOf('rfqs', 'source'), 'web', CUSTOMER)).toBe(true);
+    expect(pinnedOnUpdate(guardOf('customers', 'email'), 'account@example.test', CUSTOMER)).toBe(false);
+    expect(pinnedOnUpdate(guardOf('customers', 'email'), 'other@example.test', CUSTOMER)).toBe(true);
+    expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), true, ADMIN)).toBe(false);
+    expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), false, ADMIN)).toBe(true);
+  });
+});
+
+describe('MASKS', () => {
+  let t: TestDb;
+  beforeAll(() => {
+    t = openTestDb();
+  });
+  afterAll(() => t.close());
+
+  it('masks the protected setting value (keep on write) and the sender configuration (refuse on write)', () => {
+    expect(Object.fromEntries(Object.entries(MASKS).map(([table, cols]) => [table, Object.keys(cols)]))).toEqual({
+      app_settings: ['value'],
+      marketing_sender_accounts: ['provider_config'],
+    });
+    expect(MASKS.app_settings.value).toMatchObject({ marker: MASK_MARKER, onWrite: 'keep' });
+    expect(MASKS.app_settings.value.protectedRow?.('r')).toBe('r.is_secret = 1');
+    expect(MASKS.marketing_sender_accounts.provider_config).toMatchObject({ marker: MASK_MARKER, onWrite: 'refuse' });
+    expect(MASKS.marketing_sender_accounts.provider_config.protectedRow).toBeUndefined();
+    for (const [table, cols] of Object.entries(MASKS)) {
+      for (const column of Object.keys(cols)) expect(SCHEMA.tables[table].columns.some((c) => c.name === column), `${table}.${column}`).toBe(true);
+    }
+  });
+
+  it('apply to every principal except the service principal', () => {
+    expect(masksFor('app_settings', SERVICE)).toEqual({});
+    expect(maskOf('app_settings', 'value', SERVICE)).toBeNull();
+    expect(readColumnSql('app_settings', 'value', SERVICE, 'r')).toBe('r.value');
+    for (const ctx of [ANON, CUSTOMER, STAFF, ADMIN]) {
+      expect(maskOf('app_settings', 'value', ctx)).toBe(MASKS.app_settings.value);
+      expect(readColumnSql('app_settings', 'value', ctx, 'r')).toBe(`(${MASKS.app_settings.value.expr('r')})`);
+    }
+    expect(maskOf('app_settings', 'key', ADMIN)).toBeNull();
+    expect(maskOf('articles', 'content', ADMIN)).toBeNull();
+    expect(maskOf('__proto__', 'value', ADMIN)).toBeNull();
+  });
+
+  it('the mask expressions show the marker for stored protected values and nothing else, in SQL', () => {
+    put(t, 'app_settings', { id: newId(), key: 'k_secret', value: 'v', is_secret: true });
+    put(t, 'app_settings', { id: newId(), key: 'k_empty', value: '', is_secret: true });
+    put(t, 'app_settings', { id: newId(), key: 'k_null', value: null, is_secret: true });
+    put(t, 'app_settings', { id: newId(), key: 'k_plain', value: 'plain', is_secret: false });
+    put(t, 'app_settings', { id: newId(), key: 'k_unset', value: 'unset' });
+    expect(t.run(`SELECT key, ${readColumnSql('app_settings', 'value', ADMIN, 'r')} AS v FROM app_settings r ORDER BY key`)).toEqual([
+      { key: 'k_empty', v: '' }, { key: 'k_null', v: null }, { key: 'k_plain', v: 'plain' }, { key: 'k_secret', v: MASK_MARKER }, { key: 'k_unset', v: 'unset' },
+    ]);
+
+    const sender = (email: string, config: unknown): void => {
+      put(t, 'marketing_sender_accounts', { id: newId(), email, display_name: email, provider: 'resend', provider_config: config });
+    };
+    sender('a@example.test', { refresh_token: 'r', access_token: 'a', api_key: 'k', other: 1 });
+    sender('b@example.test', { refresh_token: null, scope: 's' });
+    sender('c@example.test', null);
+    expect(t.run(`SELECT email, ${readColumnSql('marketing_sender_accounts', 'provider_config', STAFF, 's')} AS v FROM marketing_sender_accounts s ORDER BY email`))
+      .toEqual([
+        { email: 'a@example.test', v: JSON.stringify({ refresh_token: MASK_MARKER, api_key: MASK_MARKER }) },
+        { email: 'b@example.test', v: JSON.stringify({ refresh_token: null, api_key: null }) },
+        { email: 'c@example.test', v: null },
+      ]);
+    t.run('DELETE FROM app_settings');
+    t.run('DELETE FROM marketing_sender_accounts');
+  });
+});
+
+describe('mask write helpers', () => {
+  let t: TestDb;
+  beforeAll(() => {
+    t = openTestDb();
+  });
+  afterAll(() => t.close());
+
+  it('find the marker anywhere in a written value', () => {
+    expect(containsMarker(MASK_MARKER)).toBe(true);
+    expect(containsMarker(`x${MASK_MARKER}y`)).toBe(true);
+    expect(containsMarker({ a: { b: [1, MASK_MARKER] } })).toBe(true);
+    expect(containsMarker({ [MASK_MARKER]: 1 })).toBe(true);
+    expect(containsMarker({ api_key: 'k' })).toBe(false);
+    expect(containsMarker(null)).toBe(false);
+    expect(containsMarker(42)).toBe(false);
+  });
+
+  it('a refusing mask refuses the marker; a keeping mask does not refuse', () => {
+    expect(refusesWrite(MASKS.marketing_sender_accounts.provider_config, { refresh_token: MASK_MARKER })).toBe(true);
+    expect(refusesWrite(MASKS.marketing_sender_accounts.provider_config, { api_key: 'k' })).toBe(false);
+    expect(refusesWrite(MASKS.app_settings.value, MASK_MARKER)).toBe(false);
+  });
+
+  it('a new row given the marker of a keeping mask stores null', () => {
+    expect(insertValue(MASKS.app_settings.value, MASK_MARKER)).toBeNull();
+    expect(insertValue(MASKS.app_settings.value, 'v')).toBe('v');
+    expect(insertValue(MASKS.app_settings.value, '')).toBe('');
+    expect(insertValue(MASKS.marketing_sender_accounts.provider_config, { api_key: 'k' })).toEqual({ api_key: 'k' });
+  });
+
+  it('the keep rule writes a new value and keeps a stored protected value for null, empty and the marker', () => {
+    const m = MASKS.app_settings.value;
+    put(t, 'app_settings', { id: newId(), key: 'p', value: 'stored', is_secret: true });
+    put(t, 'app_settings', { id: newId(), key: 'q', value: 'plain', is_secret: false });
+    const set = keepOnWriteSql(m, 'r', 'value', '?');
+    expect(set.split('?').length - 1).toBe(3);
+    const write = (key: string, v: string | null): unknown => {
+      t.run(`UPDATE app_settings AS r SET value = ${set} WHERE r.key = ?`, [v, v, v, key]);
+      return t.run('SELECT value FROM app_settings WHERE key = ?', [key])[0].value;
+    };
+    expect(write('p', null)).toBe('stored');
+    expect(write('p', '')).toBe('stored');
+    expect(write('p', MASK_MARKER)).toBe('stored');
+    expect(write('p', 'new')).toBe('new');
+    expect(write('q', '')).toBe('');
+    expect(write('q', null)).toBeNull();
+    expect(keepOnWriteSql(MASKS.marketing_sender_accounts.provider_config, 'r', 'provider_config', '?')).toBe('?');
+  });
+});
+

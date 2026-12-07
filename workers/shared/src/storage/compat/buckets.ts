@@ -1,8 +1,10 @@
 // Bucket registry and the per-bucket access rules of the storage surface (PHASE7_SPEC.md §4.10.1, D7-10).
 //
-// The registry is fixed: four named buckets plus one `tenant-<slug>` bucket per existing tenant. Bucket-admin calls
-// never change it. The rules are default deny: the service principal may do everything; every other principal only
-// what its row below allows; the anonymous principal never writes.
+// The registry is fixed: four named buckets plus one `tenant-<slug>` bucket per tenant the caller may see (the
+// tenants rows its principal may select under §4.6.2: active tenants for everyone; every tenant for super_admin and
+// the service principal; its own tenants for a tenant admin), so an inactive tenant is as hidden on /storage/v1 as on
+// /rest/v1. Bucket-admin calls never change the registry. The rules are default deny: the service principal may do
+// everything; every other principal only what its row below allows; the anonymous principal never writes.
 //
 //   bucket          public GET  read (download, sign)          list                 upload / overwrite        delete
 //   rfq-files       no          staff; the RFQ's own rows (*)   staff                staff                     staff
@@ -14,9 +16,10 @@
 //
 // (*) a signed-in user may download or sign an object whose path equals the file_path of an rfq_files row that the
 // user may select and that starts with the id or the number of that row's RFQ (`fpathMatches`, the FPATH rule of
-// §4.6.1, checked again here).
+// §4.6.1, checked again here). `engineStorageDeps` is the one implementation of these lookups on the engine.
 
-import type { AuthContext } from '../../data/types';
+import type { DataEngine } from '../../data/engine';
+import type { AuthContext, Condition, ReadQuery, SelectItem } from '../../data/types';
 
 export interface BucketRule {
   id: string;
@@ -29,7 +32,20 @@ export interface BucketRule {
 
 export type StorageAction = 'read' | 'list' | 'upload' | 'overwrite' | 'delete';
 
-export interface StorageDeps { rfqFileVisible(path: string): Promise<boolean>; tenantIdOfSlug(slug: string): Promise<string | null> }
+/**
+ * The lookups `storageAllowed` makes for the principal of the request (`engineStorageDeps` builds them on the engine).
+ * Every implementation must keep both conditions of `rfqFileVisible`: a visible row alone is not enough, because a
+ * row may carry a path that belongs to another RFQ.
+ */
+export interface StorageDeps {
+  /**
+   * True only when the principal may select an rfq_files row (§4.6.2) whose file_path equals `path` exactly AND
+   * `fpathMatches(path, <that row's RFQ>)` holds (the FPATH rule of §4.6.1); false otherwise.
+   */
+  rfqFileVisible(path: string): Promise<boolean>;
+  /** The id of the tenant with this slug when the principal may see that tenant (its bucket exists), else null. */
+  tenantIdOfSlug(slug: string): Promise<string | null>;
+}
 
 const MIB = 1024 * 1024;
 
@@ -70,12 +86,12 @@ function tenantBucket(slug: string): BucketRule {
   };
 }
 
-/** True when `slug` names a bucket `tenant-<slug>` once a tenant with that slug exists. */
+/** True when `slug` can name a bucket `tenant-<slug>` (the bucket exists for a caller that may see the tenant). */
 export function isTenantBucketSlug(slug: string): boolean {
   return TENANT_SLUG.test(slug);
 }
 
-/** The rule of a known bucket or of `tenant-<slug>` for an existing tenant; else null. */
+/** The rule of a known bucket or of `tenant-<slug>` for a slug in `tenantSlugs` (the caller's tenants); else null. */
 export function resolveBucket(id: string, tenantSlugs: ReadonlySet<string>): BucketRule | null {
   const fixed = FIXED_BUCKETS.find((b) => b.id === id);
   if (fixed) return fixed;
@@ -98,7 +114,7 @@ export function bucketRow(b: BucketRule): Record<string, unknown> {
   };
 }
 
-/** GET /storage/v1/bucket rows (fixed rows plus one per existing tenant). */
+/** GET /storage/v1/bucket rows (fixed rows plus one per slug in `tenantSlugs`, the tenants the caller may see). */
 export function listBucketRows(tenantSlugs: ReadonlySet<string>): unknown[] {
   const tenants = [...tenantSlugs].filter(isTenantBucketSlug).sort().map(tenantBucket);
   return [...FIXED_BUCKETS, ...tenants].map(bucketRow);
@@ -163,4 +179,83 @@ export async function storageAllowed(b: BucketRule, action: StorageAction, ctx: 
     default:
       return false;
   }
+}
+
+// ===== The lookups on the engine =====
+
+function columnItems(...names: string[]): SelectItem[] {
+  return names.map((name) => ({ kind: 'column', name }));
+}
+
+function readQuery(select: SelectItem[], where: Condition[]): ReadQuery {
+  return { select, where, order: [], limit: null, offset: null, count: false, single: false, head: false };
+}
+
+function textOf(row: unknown, column: string): string | null {
+  const v = row !== null && typeof row === 'object' ? (row as Record<string, unknown>)[column] : undefined;
+  return typeof v === 'string' ? v : null;
+}
+
+/**
+ * slug → id of every tenant whose `tenant-<slug>` bucket exists for the principal of `ctx`: the tenants rows it may
+ * select, read under `ctx` itself so the row policy of §4.6.2 decides (active tenants for everyone; every tenant for
+ * super_admin and the service principal; its own tenants for a tenant admin). Slugs that are not one DNS label name
+ * no bucket and are left out.
+ */
+export async function tenantBucketsVisibleTo(engine: DataEngine, ctx: AuthContext): Promise<Map<string, string>> {
+  const result = await engine.select('tenants', readQuery(columnItems('id', 'slug'), []), ctx);
+  const map = new Map<string, string>();
+  for (const row of result.rows) {
+    const id = textOf(row, 'id');
+    const slug = textOf(row, 'slug');
+    if (id !== null && slug !== null && isTenantBucketSlug(slug)) map.set(slug, id);
+  }
+  return map;
+}
+
+/**
+ * `StorageDeps.rfqFileVisible` on the engine. The rfq_files rows whose file_path is exactly `path` are read under
+ * `ctx` itself, so the row policies decide which rows the principal may select; the id and number of the RFQs of
+ * those rows only are then read under `service`, and the answer is true only when one of those rows passes FPATH
+ * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`).
+ */
+export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string): Promise<boolean> {
+  const where: Condition[] = [{ kind: 'cond', column: 'file_path', op: 'eq', negate: false, value: path }];
+  const files = await engine.select('rfq_files', readQuery(columnItems('rfq_id', 'file_path'), where), ctx);
+  const rfqIds = [
+    ...new Set(
+      files.rows
+        .filter((r) => textOf(r, 'file_path') === path)
+        .map((r) => textOf(r, 'rfq_id'))
+        .filter((id): id is string => id !== null),
+    ),
+  ];
+  if (rfqIds.length === 0) return false;
+  const byId: Condition[] = [{ kind: 'cond', column: 'id', op: 'in', negate: false, value: rfqIds }];
+  const rfqs = await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), byId), service);
+  return rfqs.rows.some((q) => {
+    const id = textOf(q, 'id');
+    return id !== null && rfqIds.includes(id) && fpathMatches(path, { id, rfq_number: textOf(q, 'rfq_number') });
+  });
+}
+
+/** The engine-backed lookups of one storage request, plus the caller's tenant map they share. */
+export interface EngineStorageDeps extends StorageDeps {
+  /** `tenantBucketsVisibleTo(engine, ctx)`, read at most once per request and only when first needed. */
+  tenants(): Promise<ReadonlyMap<string, string>>;
+}
+
+/**
+ * The `StorageDeps` of a request on the engine: `ctx` is the caller's context (it decides which rfq_files and tenants
+ * rows count), `service` the service principal's context (used only to read the id and number of the RFQs of rows
+ * the caller may already select).
+ */
+export function engineStorageDeps(engine: DataEngine, ctx: AuthContext, service: AuthContext): EngineStorageDeps {
+  let tenants: Promise<Map<string, string>> | null = null;
+  const loadTenants = (): Promise<Map<string, string>> => (tenants ??= tenantBucketsVisibleTo(engine, ctx));
+  return {
+    rfqFileVisible: (path) => rfqFileVisibleVia(engine, ctx, service, path),
+    tenantIdOfSlug: async (slug) => (await loadTenants()).get(slug) ?? null,
+    tenants: loadTenants,
+  };
 }

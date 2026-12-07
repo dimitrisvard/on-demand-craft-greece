@@ -1,7 +1,7 @@
 // POST /auth/v1/signup with hook S1 and the `link` token of S1 (b) (§4.8 rows 1-3, §4.9.3, F7-11).
 
-import { describe, expect, it } from 'vitest';
-import { fragmentOf, harness, jwtPayload, seedUser, signIn, type Harness } from './harness';
+import { describe, expect, it, vi } from 'vitest';
+import { bearer, fragmentOf, harness, jwtPayload, seedUser, signIn, type Harness } from './harness';
 
 async function signUp(h: Harness, email: string, data?: Record<string, unknown>, origin?: string): Promise<Response> {
   return h.call('POST', 'signup', {
@@ -81,7 +81,7 @@ describe('sign-up', () => {
     expect(h.mailer.sent).toHaveLength(0);
   });
 
-  it('S1 (b): an unlinked customer row is not linked at sign-up; the link mail links it and signs in with type=signup', async () => {
+  it('S1 (b): an unlinked customer row is not linked at sign-up; the link mail links it and opens the set-password page', async () => {
     const h = harness();
     const customerId = seedCustomer(h, 'Earlier@Example.test');
     const response = await signUp(h, 'earlier@example.test');
@@ -94,7 +94,7 @@ describe('sign-up', () => {
     expect(customers(h)).toEqual([expect.objectContaining({ id: customerId, user_id: null })]);
     const tokens = h.driver.rows<Record<string, unknown>>('SELECT token_type, token_sha256, redirect_to, created_at, expires_at, used_at, user_id FROM auth_one_time_tokens');
     expect(tokens).toEqual([{
-      token_type: 'link', token_sha256: expect.stringMatching(/^[0-9a-f]{64}$/), redirect_to: 'https://www.micronshub.eu/customer/dashboard',
+      token_type: 'link', token_sha256: expect.stringMatching(/^[0-9a-f]{64}$/), redirect_to: 'https://www.micronshub.eu/reset-password',
       created_at: '2026-12-06T10:00:00+00:00', expires_at: '2026-12-07T10:00:00+00:00', used_at: null, user_id: userId,
     }]);
 
@@ -103,6 +103,7 @@ describe('sign-up', () => {
     expect(h.mailer.sent).toHaveLength(1);
     const mail = h.mailer.sent[0]!;
     expect(mail).toMatchObject({ from: 'Microns Hub <info@micronshub.eu>', to: ['earlier@example.test'], subject: 'Confirm your e-mail address to see your earlier requests' });
+    expect(mail.text).toContain('You will then choose the password of the account.');
     const link = linkFrom(h);
     expect(link.startsWith('https://www.micronshub.eu/auth/v1/verify?token=')).toBe(true);
     expect(JSON.stringify(h.driver.rows('SELECT * FROM auth_one_time_tokens'))).not.toContain(new URL(link).searchParams.get('token')!);
@@ -111,22 +112,87 @@ describe('sign-up', () => {
     const opened = await openLink(h, link);
     expect(opened.status).toBe(303);
     const location = opened.headers.get('location')!;
-    expect(location.startsWith('https://www.micronshub.eu/customer/dashboard#access_token=')).toBe(true);
+    expect(location.startsWith('https://www.micronshub.eu/reset-password#access_token=')).toBe(true);
     const fragment = fragmentOf(location);
     expect([...fragment.keys()]).toEqual(['access_token', 'expires_at', 'expires_in', 'refresh_token', 'token_type', 'type']);
-    expect(fragment.get('type')).toBe('signup');
+    expect(fragment.get('type')).toBe('recovery');
     expect(fragment.get('token_type')).toBe('bearer');
     expect(fragment.get('expires_in')).toBe('3600');
     expect(jwtPayload(fragment.get('access_token')!)).toMatchObject({ sub: userId, amr: [{ method: 'otp' }] });
     expect(customers(h)).toEqual([expect.objectContaining({ id: customerId, user_id: userId })]);
-    // The session of the fragment works.
+    // The session of the fragment sets the password (the one given at registration may be chosen again) and the
+    // account then signs in with it.
+    const access = fragment.get('access_token')!;
+    expect((await h.call('PUT', 'user', { headers: bearer(access), body: { password: 'secret-pass' } })).status).toBe(200);
+    expect((await signIn(h, 'earlier@example.test', 'secret-pass')).user.id).toBe(userId);
     expect((await h.call('POST', 'token?grant_type=refresh_token', { body: { refresh_token: fragment.get('refresh_token') } })).status).toBe(200);
 
-    // A second use answers otp_expired and writes nothing.
+    // A second use answers otp_expired on the page the link was issued for, and writes nothing.
     const sessionsBefore = h.driver.rows('SELECT * FROM auth_sessions').length;
+    const passwordBefore = h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users')[0]!.encrypted_password;
     const second = await openLink(h, link);
-    expect(second.headers.get('location')).toBe('https://www.micronshub.eu/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+    expect(second.headers.get('location')).toBe('https://www.micronshub.eu/reset-password#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
     expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(sessionsBefore);
+    expect(h.driver.rows('SELECT * FROM auth_sessions WHERE revoked_at IS NOT NULL')).toHaveLength(1);
+    expect(h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users')[0]!.encrypted_password).toBe(passwordBefore);
+  });
+
+  it('S1 (b): opening the link ends every earlier session of the account and voids the password given at registration', async () => {
+    const h = harness();
+    const customerId = seedCustomer(h, 'holder@example.test');
+    // Registered with an address whose mailbox the registrant does not necessarily hold.
+    const registrant = await (await h.call('POST', 'signup', { body: { email: 'holder@example.test', password: 'registrant-pass' } })).json() as Record<string, any>;
+    const second = await signIn(h, 'holder@example.test', 'registrant-pass');
+    expect((await h.call('GET', 'user', { headers: bearer(registrant.access_token) })).status).toBe(200);
+    await h.ctx.settle();
+    const link = linkFrom(h);
+    // A recovery link issued meanwhile is voided as well.
+    await h.call('POST', 'recover', { body: { email: 'holder@example.test' } });
+    await h.ctx.settle();
+    expect(h.driver.rows("SELECT * FROM auth_one_time_tokens WHERE token_type = 'recovery' AND used_at IS NULL")).toHaveLength(1);
+    const invalidate = vi.spyOn(h.opts.sessions, 'invalidate');
+
+    // One GET of the mailed link (the mailbox holder, or a program that opens links in mail).
+    const opened = await openLink(h, link);
+    expect(opened.status).toBe(303);
+    expect(customers(h)).toEqual([expect.objectContaining({ id: customerId, user_id: registrant.user.id })]);
+
+    // Earlier sessions: refused at once in this isolate (invalidate), and their refresh tokens are refused.
+    const registrantSession = jwtPayload(registrant.access_token).session_id as string;
+    const secondSession = jwtPayload(second.access_token).session_id as string;
+    expect(invalidate).toHaveBeenCalledWith(expect.arrayContaining([registrantSession, secondSession]));
+    for (const session of [registrant, second]) {
+      const user = await h.call('GET', 'user', { headers: bearer(session.access_token) });
+      expect(user.status).toBe(403);
+      expect(((await user.json()) as Record<string, unknown>).code).toBe('session_not_found');
+      const refreshed = await h.call('POST', 'token?grant_type=refresh_token', { body: { refresh_token: session.refresh_token } });
+      expect(refreshed.status).toBe(400);
+      expect(((await refreshed.json()) as Record<string, unknown>).code).toBe('refresh_token_not_found');
+    }
+    // The password given at registration no longer signs in (the identical invalid-credentials answer).
+    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: 'holder@example.test', password: 'registrant-pass' } });
+    expect(grant.status).toBe(400);
+    expect(((await grant.json()) as Record<string, unknown>).code).toBe('invalid_credentials');
+    expect(h.driver.rows('SELECT * FROM auth_one_time_tokens WHERE used_at IS NULL')).toHaveLength(0);
+    // Only the opener's new session is active.
+    const access = fragmentOf(opened.headers.get('location')!).get('access_token')!;
+    expect((await h.call('GET', 'user', { headers: bearer(access) })).status).toBe(200);
+    expect(h.driver.rows('SELECT id FROM auth_sessions WHERE revoked_at IS NULL')).toEqual([{ id: jwtPayload(access).session_id }]);
+  });
+
+  it('S1 (b): a second consumption attempt in the same instant revokes, links and creates nothing', async () => {
+    const h = harness();
+    seedCustomer(h, 'earlier@example.test');
+    await signUp(h, 'earlier@example.test');
+    await h.ctx.settle();
+    const link = linkFrom(h);
+    const [a, b] = await Promise.all([openLink(h, link), openLink(h, link)]);
+    const locations = [a.headers.get('location')!, b.headers.get('location')!];
+    const won = locations.filter((l) => l.includes('#access_token='));
+    expect(won).toHaveLength(1);
+    expect(locations.filter((l) => l.includes('error_code=otp_expired'))).toHaveLength(1);
+    const access = fragmentOf(won[0]!).get('access_token')!;
+    expect((await h.call('GET', 'user', { headers: bearer(access) })).status).toBe(200);
   });
 
   it('S1 (b): the link expires after 24 h and links nothing', async () => {
@@ -172,7 +238,7 @@ describe('sign-up', () => {
     await signUp(preview, 'earlier@example.test', {}, 'https://preview.microns.test');
     await preview.ctx.settle();
     expect(linkFrom(preview).startsWith('https://preview.microns.test/auth/v1/verify?')).toBe(true);
-    expect(preview.driver.rows<{ redirect_to: string }>('SELECT redirect_to FROM auth_one_time_tokens')[0]!.redirect_to).toBe('https://preview.microns.test/customer/dashboard');
+    expect(preview.driver.rows<{ redirect_to: string }>('SELECT redirect_to FROM auth_one_time_tokens')[0]!.redirect_to).toBe('https://preview.microns.test/reset-password');
 
     const foreign = harness();
     seedCustomer(foreign, 'earlier@example.test');

@@ -1,11 +1,13 @@
 // Helpers shared by the SQL-function ports (PHASE7_SPEC.md §4.7): the RpcError class (re-exported by registry.ts),
 // argument casts with the Postgres error texts, exact decimals for numeric arithmetic, jsonb helpers, row codecs and
-// a batch runner that answers constraint failures with the PostgREST codes of §4.4.8.
+// a batch runner that answers constraint failures with the PostgREST codes of §4.4.8 and checks every statement
+// against the D1 limits before it is sent (G7-7: the builder's own assertion enforces them, node:sqlite does not).
 // This module imports no other rpc/* module, so every port can import it without an import cycle through the
 // registry.
 
 import { CodecError, canonicalTimestamp, decodeValue, encodeValue, nowCanonical } from '../codec';
 import { sqlErrorShape } from '../driver';
+import { assertD1Limits } from '../sql/json-expr';
 import type { ColumnMeta, SchemaMeta, SqlDriver, SqlResult, SqlStatement, SqlValue, TableMeta } from '../types';
 
 // ===== Errors =====
@@ -410,8 +412,12 @@ export function constraintError(err: unknown, stmts: readonly SqlStatement[]): u
   }
 }
 
-/** One batch (one transaction); constraint failures answered as PostgREST does. */
+/**
+ * One batch (one transaction); constraint failures answered as PostgREST does. A statement over a D1 limit is refused
+ * before anything is sent (SqlLimitError; the engine answers 400 PGRST100).
+ */
 export async function runBatch(driver: SqlDriver, stmts: SqlStatement[]): Promise<SqlResult[]> {
+  for (const stmt of stmts) assertD1Limits(stmt);
   try {
     return await driver.batch(stmts);
   } catch (e) {
@@ -419,8 +425,9 @@ export async function runBatch(driver: SqlDriver, stmts: SqlStatement[]): Promis
   }
 }
 
-/** One statement; constraint failures answered as PostgREST does. */
+/** One statement; constraint failures answered as PostgREST does; checked against the D1 limits first. */
 export async function runOne(driver: SqlDriver, stmt: SqlStatement): Promise<SqlResult> {
+  assertD1Limits(stmt);
   try {
     return await driver.all(stmt);
   } catch (e) {

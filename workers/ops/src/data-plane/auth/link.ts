@@ -3,27 +3,39 @@
 // Rules
 //   - Sign-up never links an existing customer row. When the new account's address is the address of a customers
 //     row without an account (and not a production_partners address), the sign-up batch issues a `link` token
-//     (32 random bytes, SHA-256 stored, 24 h) and its mail is sent after the answer. Opening the link links every
-//     customers row of that address that still has no account, in the same batch that consumes the token and
-//     creates the session.
+//     (32 random bytes, SHA-256 stored, 24 h, redirect `<origin>/reset-password`) and its mail is sent after the
+//     answer.
+//   - Opening the link proves control of the mailbox, not that the mailbox holder registered the account (sign-up
+//     is auto-confirmed and answers a session at once). The consumption therefore hands the account to the mailbox
+//     holder, in the same batch that consumes the token: every customers row of that address that still has no
+//     account is linked; every earlier session of the account and its refresh tokens are revoked (and dropped from
+//     this isolate's session checker); every other unused one-time token of the account is voided; the stored
+//     password is replaced by a value that no password matches. The new session lands on the stored redirect with
+//     `type=recovery`, so the opener chooses the password of the account. Whoever registered the address without
+//     holding the mailbox keeps no session and no usable password.
 //   - /verify consumes a token once: `UPDATE … SET used_at = ? WHERE token_sha256 = ? AND token_type = ? AND
-//     used_at IS NULL AND expires_at > ? RETURNING user_id, redirect_to`; the session, its refresh token and (for
-//     `link`) the customer link are written in the same batch and depend on that consumption, so a token that is
-//     unknown, used, expired or of the other type writes nothing.
+//     used_at IS NULL AND expires_at > ? RETURNING user_id, redirect_to`; every other statement of the batch
+//     depends on that consumption, so a token that is unknown, used, expired or of the other type writes nothing.
 //   - Success: 303 to the redirect stored with the token (checked again; else `${SITE_ORIGIN}/`) with the session
-//     in the fragment and `type=recovery` (recovery) or `type=signup` (link). Failure: 303 to the query
-//     `redirect_to` when it passes the check (else `${SITE_ORIGIN}/`) with the otp_expired error fragment.
+//     in the fragment and `type=recovery` (both token types: the opener sets a password next).
+//   - Failure: 303 with the otp_expired error fragment to the first of these that passes the check: the query
+//     `redirect_to`, the redirect stored with the token (a known token, whatever its state or type), else
+//     `${SITE_ORIGIN}/`. So a used or expired link returns to the page it was requested for, which shows the error.
 
 import { LINK_TOKEN_TTL_SEC, SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';
 import type { SqlStatement } from '../../../../shared/src/data/types';
 import { authRedirect } from './errors';
+import { unusablePasswordHash } from './passwords';
 import { checkRedirect, fallbackRedirect, type RedirectContext } from './redirects';
 import type { AuthCall } from './router';
-import { sessionBody } from './sessions';
+import { revokedIds, sessionBody } from './sessions';
 import { canonicalNow, isOneTimeTokenShape, newOneTimeToken, newRefreshToken, sha256Hex } from './tokens';
 import { userById } from './users';
 
 const ERROR_FRAGMENT = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+
+/** The page a `link` token returns to: the app's set-password page (§4.9.3 sign-up row, BA7 WP7-5-R1). */
+export const LINK_REDIRECT_PATH = '/reset-password';
 
 export interface LinkTokenIssue { statement: SqlStatement; token: string; tokenId: string }
 
@@ -53,49 +65,54 @@ export function verifyLink(redirect: string, token: string, type: 'recovery' | '
   return `${new URL(redirect).origin}/auth/v1/verify?token=${encodeURIComponent(token)}&type=${type}`;
 }
 
+/** The redirect stored with a token row of any state or type; null when there is none (or it cannot be read). */
+async function storedRedirect(c: AuthCall, sha256: string): Promise<string | null> {
+  try {
+    const result = await c.driver.all({ sql: 'SELECT redirect_to FROM auth_one_time_tokens WHERE token_sha256 = ? LIMIT 1', params: [sha256] });
+    const value = result.rows[0]?.redirect_to;
+    return typeof value === 'string' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 /** GET /auth/v1/verify?token=&type=recovery|link[&redirect_to=]. */
 export async function handleVerify(_request: Request, url: URL, c: AuthCall): Promise<Response> {
   const rc: RedirectContext = { env: c.env, driver: c.driver, requestUrl: url, nowMs: c.now().getTime() };
+  const type = url.searchParams.get('type');
+  const token = url.searchParams.get('token');
+  const sha256 = isOneTimeTokenShape(token) ? await sha256Hex(token) : null;
+
   const failure = async (): Promise<Response> => {
-    const target = (await checkRedirect(url.searchParams.get('redirect_to'), rc)) ?? fallbackRedirect(c.env);
+    const target = (await checkRedirect(url.searchParams.get('redirect_to'), rc))
+      ?? (sha256 === null ? null : await checkRedirect(await storedRedirect(c, sha256), rc))
+      ?? fallbackRedirect(c.env);
     return authRedirect(`${target}${ERROR_FRAGMENT}`);
   };
 
-  const type = url.searchParams.get('type');
-  const token = url.searchParams.get('token');
-  if ((type !== 'recovery' && type !== 'link') || !isOneTimeTokenShape(token)) return failure();
+  if ((type !== 'recovery' && type !== 'link') || sha256 === null) return failure();
 
   const nowDate = c.now();
   const now = canonicalNow(nowDate);
   const notAfter = canonicalNow(new Date(nowDate.getTime() + SESSION_LIFETIME_SEC * 1000));
-  const sha256 = await sha256Hex(token);
   const amr = type === 'recovery' ? 'recovery' : 'otp';
   const sessionId = c.uuid();
   const refresh = await newRefreshToken(c.secret);
-  // Every statement after the first depends on this request's consumption (token_sha256 and used_at = now). The
-  // session insert also requires that no session of this user was created at the same instant with the same amr,
-  // so a second consumption attempt in the same millisecond creates nothing.
-  const consumed = 'SELECT user_id FROM auth_one_time_tokens WHERE token_sha256 = ? AND used_at = ?';
+  // The session insert depends on this request's consumption (token_sha256 and used_at = now) and requires that no
+  // session of this user was created at the same instant with the same amr, so a second consumption attempt in the
+  // same millisecond creates nothing. Every later statement depends on that new session row (`owner`), so such an
+  // attempt also links, revokes and changes nothing.
+  const owner = 'SELECT user_id FROM auth_sessions WHERE id = ?';
   const statements: SqlStatement[] = [
     {
       sql: 'UPDATE auth_one_time_tokens SET used_at = ? WHERE token_sha256 = ? AND token_type = ? AND used_at IS NULL AND expires_at > ? '
         + 'AND user_id IN (SELECT id FROM auth_users WHERE deleted_at IS NULL) RETURNING user_id, redirect_to',
       params: [now, sha256, type, now],
     },
-  ];
-  if (type === 'link') {
-    statements.push({
-      sql: `UPDATE customers SET user_id = (${consumed}), updated_at = ? WHERE user_id IS NULL AND email IS NOT NULL `
-        + 'AND lower(email) = (SELECT lower(u.email) FROM auth_users u JOIN auth_one_time_tokens t ON t.user_id = u.id '
-        + 'WHERE t.token_sha256 = ? AND t.used_at = ?)',
-      params: [sha256, now, now, sha256, now],
-    });
-  }
-  statements.push(
     {
       sql: "INSERT INTO auth_sessions (id, user_id, created_at, refreshed_at, not_after, revoked_at, aal, amr) SELECT ?, t.user_id, ?, NULL, ?, NULL, 'aal1', ? "
         + 'FROM auth_one_time_tokens t WHERE t.token_sha256 = ? AND t.used_at = ? '
-        + 'AND NOT EXISTS (SELECT 1 FROM auth_sessions s WHERE s.user_id = t.user_id AND s.created_at = ? AND s.amr = ?)',
+        + 'AND NOT EXISTS (SELECT 1 FROM auth_sessions s WHERE s.user_id = t.user_id AND s.created_at = ? AND s.amr = ?) RETURNING id',
       params: [sessionId, now, notAfter, amr, sha256, now, now, amr],
     },
     {
@@ -104,14 +121,47 @@ export async function handleVerify(_request: Request, url: URL, c: AuthCall): Pr
       params: [refresh.id, refresh.sha256, now, sessionId],
     },
     {
-      sql: `UPDATE auth_users SET last_sign_in_at = ? WHERE id = (${consumed})`,
-      params: [now, sha256, now],
+      sql: `UPDATE auth_users SET last_sign_in_at = ? WHERE id = (${owner})`,
+      params: [now, sessionId],
     },
-  );
+  ];
+  let revokeAt = -1;
+  if (type === 'link') {
+    statements.push({
+      sql: `UPDATE customers SET user_id = (${owner}), updated_at = ? WHERE user_id IS NULL AND email IS NOT NULL `
+        + 'AND lower(email) = (SELECT lower(u.email) FROM auth_users u JOIN auth_sessions s ON s.user_id = u.id WHERE s.id = ?)',
+      params: [sessionId, now, sessionId],
+    });
+    // The account passes to the holder of the mailbox: every earlier session (and its refresh tokens), the other
+    // one-time tokens and the password set at registration stop working; only the new session stays.
+    revokeAt = statements.length;
+    statements.push(
+      {
+        sql: `UPDATE auth_sessions SET revoked_at = ? WHERE revoked_at IS NULL AND id <> ? AND user_id = (${owner}) RETURNING id`,
+        params: [now, sessionId, sessionId],
+      },
+      {
+        sql: `UPDATE auth_refresh_tokens SET revoked_at = ? WHERE revoked_at IS NULL AND session_id <> ? AND user_id = (${owner})`,
+        params: [now, sessionId, sessionId],
+      },
+      {
+        sql: `UPDATE auth_one_time_tokens SET used_at = ? WHERE used_at IS NULL AND user_id = (${owner})`,
+        params: [now, sessionId],
+      },
+      {
+        sql: `UPDATE auth_users SET encrypted_password = ?, updated_at = ? WHERE id = (${owner})`,
+        params: [unusablePasswordHash(), now, sessionId],
+      },
+    );
+  }
 
   const results = await c.driver.batch(statements);
+  if (revokeAt >= 0) {
+    const ids = revokedIds(results[revokeAt]?.rows);
+    if (ids.length) c.sessions.invalidate(ids);
+  }
   const row = results[0]?.rows[0];
-  if (!row || typeof row.user_id !== 'string') return failure();
+  if (!row || typeof row.user_id !== 'string' || (results[1]?.rows.length ?? 0) === 0) return failure();
   const user = await userById(c.driver, row.user_id);
   if (!user || user.deleted_at !== null) return failure();
 
@@ -124,7 +174,7 @@ export async function handleVerify(_request: Request, url: URL, c: AuthCall): Pr
     `expires_in=${session.expires_in as number}`,
     `refresh_token=${encodeURIComponent(refresh.token)}`,
     'token_type=bearer',
-    `type=${type === 'recovery' ? 'recovery' : 'signup'}`,
+    'type=recovery',
   ].join('&');
   return authRedirect(`${target}#${fragment}`);
 }

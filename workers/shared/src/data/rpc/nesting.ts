@@ -4,11 +4,16 @@
 // stock item linked from the sheet ('remnant_create' transaction); a 'scrap' leftover scraps what is left of the item
 // ('scrap' transaction); the session is completed with its totals and utilisation.
 //
-// Every write is computed here and sent as one batch. Its first statement completes the session only while it is still
-// 'cutting'; every later statement requires the session to carry this call's completion time, so a concurrent call
-// writes nothing. Stock item writes apply hook H-stock (depleted at a remaining value <= 0, clamped to 0).
+// Every write is computed here and sent as one batch (one transaction; D1 runs batches one after the other). Its first
+// statement is a guard that aborts the whole batch unless the session is still 'cutting' (the F7-22 mechanism: a 0
+// written to _policy_guard fails its CHECK and rolls the batch back), so of two concurrent calls the second writes
+// nothing and answers as a call on a completed session does. The next statement completes the session while it is
+// still 'cutting', and every later statement also requires the session to carry this call's completion time. Stock
+// item writes apply hook H-stock (depleted at a remaining value <= 0, clamped to 0).
 
 import { roundNumeric } from '../codec';
+import { POLICY_GUARD_TABLE } from '../constants';
+import { sqlErrorShape } from '../driver';
 import { hookedInsert, updateClause, type HookContext } from '../hooks';
 import type { RpcSpec } from './registry';
 import {
@@ -38,12 +43,10 @@ import type { SqlStatement, SqlValue } from '../types';
 
 const decOf = (v: unknown): Dec | null => (v === null || v === undefined ? null : dec(v));
 
-/** The call's completion time: the request time with microseconds taken from a fresh uuid, so it is unique per call. */
-function completionTime(now: Date, uuid: string): string {
-  const micros = parseInt(uuid.replace(/-/g, '').slice(0, 8), 16) % 1000;
-  const iso = now.toISOString(); // YYYY-MM-DDTHH:MM:SS.mmmZ
-  const fraction = `${iso.slice(20, 23)}${String(micros).padStart(3, '0')}`.replace(/0+$/, '');
-  return `${iso.slice(0, 19)}${fraction ? `.${fraction}` : ''}+00:00`;
+/** The live messages for a session that is missing or not in 'cutting'. */
+function refuse(sessionId: string | null, status: unknown): never {
+  if (status === undefined) raise(`Session ${sessionId ?? ''} not found`);
+  raise(`Session ${sessionId ?? ''} is not in cutting status (current: ${String(status)})`);
 }
 
 export const completeNestingSession: RpcSpec = {
@@ -55,9 +58,9 @@ export const completeNestingSession: RpcSpec = {
     const schema = rc.engine.schema;
     const sessionId = uuidArg(args.p_session_id);
     const raw = (await runOne(rc.driver, { sql: 'SELECT * FROM "nesting_sessions" WHERE "id" = ?', params: [sessionId] })).rows[0];
-    if (!raw) raise(`Session ${sessionId ?? ''} not found`);
+    if (!raw) refuse(sessionId, undefined);
     const session = decodeRow(schema, 'nesting_sessions', raw);
-    if (session.status !== 'cutting') raise(`Session ${sessionId ?? ''} is not in cutting status (current: ${String(session.status)})`);
+    if (session.status !== 'cutting') refuse(sessionId, session.status);
 
     const sheetRows = await runOne(rc.driver, {
       sql: 'SELECT nss."id" AS "id", nss."stock_item_id" AS "stock_item_id", nss."area_consumed_mm2" AS "area_consumed_mm2", '
@@ -69,7 +72,7 @@ export const completeNestingSession: RpcSpec = {
     });
 
     const now = nowText(rc.now);
-    const completedAt = completionTime(rc.now, rc.uuid());
+    const completedAt = now;
     const hc: HookContext = { now, uuid: rc.uuid, principal: rc.ctx.principal };
     const guard = 'EXISTS (SELECT 1 FROM "nesting_sessions" g WHERE g."id" = ? AND g."status" = \'completed\' AND g."completed_at" = ?)';
     const guardParams: SqlValue[] = [sessionId, completedAt];
@@ -159,12 +162,23 @@ export const completeNestingSession: RpcSpec = {
         + '"overall_utilization_pct" = ?, "completed_at" = ?, "updated_at" = ? WHERE "id" = ? AND "status" = \'cutting\'',
       params: [totals.total_sheets, totals.total_area_consumed_mm2, totals.overall_utilization_pct, completedAt, now, sessionId],
     };
-    const results = await runBatch(rc.driver, [complete, ...writes]);
-    if (results[0].changes === 0) {
-      const status = (await runOne(rc.driver, { sql: 'SELECT "status" FROM "nesting_sessions" WHERE "id" = ?', params: [sessionId] })).rows[0]?.status;
-      if (status === undefined) raise(`Session ${sessionId ?? ''} not found`);
-      raise(`Session ${sessionId ?? ''} is not in cutting status (current: ${String(status)})`);
+    // The batch runs only while the session is still 'cutting' (a 0 fails the guard table's CHECK); the guard row
+    // is removed again by the last statement.
+    const stillCutting: SqlStatement = {
+      sql: `INSERT INTO "${POLICY_GUARD_TABLE}" ("ok") SELECT EXISTS (SELECT 1 FROM "nesting_sessions" s WHERE s."id" = ? AND s."status" = 'cutting')`,
+      params: [sessionId],
+    };
+    const clearGuard: SqlStatement = { sql: `DELETE FROM "${POLICY_GUARD_TABLE}"`, params: [] };
+    const currentStatus = async (): Promise<unknown> =>
+      (await runOne(rc.driver, { sql: 'SELECT "status" FROM "nesting_sessions" WHERE "id" = ?', params: [sessionId] })).rows[0]?.status;
+    let results;
+    try {
+      results = await runBatch(rc.driver, [stillCutting, complete, ...writes, clearGuard]);
+    } catch (e) {
+      if (sqlErrorShape(e).kind !== 'policy') throw e;
+      refuse(sessionId, await currentStatus());
     }
+    if (results[1].changes === 0) refuse(sessionId, await currentStatus());
     return jsonbOrder({
       session_id: sessionId,
       status: 'completed',

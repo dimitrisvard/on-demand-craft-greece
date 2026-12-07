@@ -1,7 +1,8 @@
-// Test support for the /storage/v1 surface: a fake engine for the two lookups the surface makes (tenants as the
-// service principal; rfq_files under the caller's context, with the row rules of §4.6.2 modelled: staff and service
-// see every row, a customer the rows of its own RFQs, a partner the rows of RFQs of orders visible to it, everyone
-// else nothing), a memory R2 and a request runner. Synthetic data only.
+// Test support for the /storage/v1 surface: a fake engine for the lookups the surface makes, with the row rules of
+// §4.6.2 modelled (tenants under the caller's context: active tenants for everyone, every tenant for super_admin and
+// service, its own tenants for a tenant admin; rfq_files under the caller's context: staff and service see every
+// row, a customer the rows of its own RFQs, a partner the rows of RFQs of orders visible to it, everyone else
+// nothing; rfqs as the service principal only), a memory R2 and a request runner. Synthetic data only.
 
 import type { DataEngine } from '../../../../shared/src/data/engine';
 import type { AuthContext, Condition, DataPrincipal, Logic, ReadQuery } from '../../../../shared/src/data/types';
@@ -16,8 +17,10 @@ export { CONTEXTS, IDS, type ClassName };
 export interface RfqRow { id: string; rfq_number: string | null; customer_id: string | null }
 export interface RfqFileRow { rfq_id: string; file_path: string }
 
+export interface FakeTenant { id: string; slug: string; /** Default true. */ is_active?: boolean }
+
 export interface FakeData {
-  tenants: Array<{ id: string; slug: string }>;
+  tenants: FakeTenant[];
   rfqs: RfqRow[];
   rfqFiles: RfqFileRow[];
   /** RFQ ids a partner context may see (orders visible to it). */
@@ -72,8 +75,9 @@ export function fakeEngine(data: Partial<FakeData> = {}): FakeEngine {
       const service = ctx.principal.kind === 'service';
       let rows: Array<Record<string, unknown>>;
       if (table === 'tenants') {
-        if (!service) throw new Error('fake engine: tenants are read as the service principal');
-        rows = engine.data.tenants.map((t) => ({ ...t }));
+        rows = engine.data.tenants
+          .filter((t) => service || ctx.superAdmin || t.is_active !== false || ctx.tenantAdminIds.includes(t.id))
+          .map((t) => ({ id: t.id, slug: t.slug, is_active: t.is_active !== false }));
       } else if (table === 'rfqs') {
         if (!service) throw new Error('fake engine: rfqs are read as the service principal');
         rows = engine.data.rfqs.map((r) => ({ ...r }));

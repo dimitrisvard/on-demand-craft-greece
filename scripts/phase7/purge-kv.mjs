@@ -81,7 +81,7 @@ export async function main(argv, deps = {}) {
   } catch {
     throw new ToolError(EXIT.FAILED, 'cannot read the site wrangler configuration');
   }
-  const namespaceId = namespaceIdOf(config, values.binding, 'production');
+  const namespaceId = namespaceIdOf(config, values.binding, 'production', { local: values.local === true });
   let logBase = null;
   const run = deps.run ?? wranglerRunner({ env, logDir: privateLogDir(logBase = mkdtempSync(join(tmpdir(), 'p7-kvlog-'))) });
   try {

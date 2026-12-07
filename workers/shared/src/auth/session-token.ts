@@ -8,7 +8,8 @@
 //     `authenticated`, `role` is `authenticated`, `sub` and `session_id` are UUIDs and `exp` is after now (no
 //     leeway). A valid token is accepted only while its session is active (SessionChecker).
 //   - Session check: active = an auth_sessions row with revoked_at NULL and not_after in the future whose user has
-//     deleted_at NULL. 'active' and 'revoked' answers are cached per isolate, keyed by session id, for
+//     deleted_at NULL (a NULL not_after is not in the future: such a session is refused). 'active' and 'revoked'
+//     answers are cached per isolate, keyed by session id, for
 //     min(ttlMs, time left until not_after) (BA7-4); 'unavailable' is never cached; invalidate() drops entries at
 //     once, also over a check that is still running.
 //   - One checker per isolate: the ops data-plane app builds one and hands it to the auth surface, the principal
@@ -177,15 +178,12 @@ export function d1SessionChecker(
     const row = rows[0];
     let state: 'active' | 'revoked' = 'revoked';
     let expiresMs = now + ttlMs;
-    if (row && row.revoked_at === null && row.deleted_at === null) {
-      if (row.not_after === null) {
+    // `not_after > now` is false for a NULL not_after (as in SQL): a session without an end is never active.
+    if (row && row.revoked_at === null && row.deleted_at === null && typeof row.not_after === 'string') {
+      const notAfterMs = Date.parse(row.not_after);
+      if (Number.isFinite(notAfterMs) && notAfterMs > now) {
         state = 'active';
-      } else {
-        const notAfterMs = typeof row.not_after === 'string' ? Date.parse(row.not_after) : Number.NaN;
-        if (Number.isFinite(notAfterMs) && notAfterMs > now) {
-          state = 'active';
-          expiresMs = Math.min(expiresMs, notAfterMs);
-        }
+        expiresMs = Math.min(expiresMs, notAfterMs);
       }
     }
     if (generation === started) remember(sessionId, { uid, state, expiresMs });

@@ -1,20 +1,17 @@
-// T1 harness of the auth surface: a SqlDriver over node:sqlite with the D1 migrations of workers/ops/migrations
-// applied, a fixed clock, a fake rate limiter, a recording mailer and an ExecutionContext that collects waitUntil
+// T1 harness of the auth surface: the shared T1 D1 model (workers/shared/test/helpers/sqlite-driver.ts: the ops
+// migrations applied, D1's batch semantics, limits and error messages) behind a thin wrapper that can simulate D1
+// outages, a fixed clock, a fake rate limiter, a recording mailer and an ExecutionContext that collects waitUntil
 // promises. Every value is synthetic; password hashes are computed at run time.
 
-import { DatabaseSync } from 'node:sqlite';
-import { readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '../../../../shared/src/data/types';
 import { d1SessionChecker } from '../../../../shared/src/auth/session-token';
 import { SqlError, sqlErrorShape } from '../../../../shared/src/data/driver';
+import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpers/sqlite-driver';
 import { handleAuth, type AuthRouterOptions } from '../../../src/data-plane/auth/router';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
 import { RecordingMailer } from '../../helpers/recorders';
 import { opsEnv } from '../../helpers/ops';
-
-const MIGRATIONS = fileURLToPath(new URL('../../../migrations/', import.meta.url));
 
 /** A synthetic signing secret, built at run time. */
 export const TEST_SECRET = ['auth', 'test', 'signing', 'value', 'not', 'secret', 'x'.repeat(8)].join('-');
@@ -22,22 +19,17 @@ export const ISSUER = 'https://www.micronshub.eu/auth/v1';
 export const T0 = Date.parse('2026-12-06T10:00:00.000Z');
 
 /**
- * node:sqlite driver; `batch()` is one transaction with rollback. `failAll`/`failNext` simulate D1 failures;
- * `wrapErrors` throws failures as d1Driver does (SqlError with the shape and the original error as cause).
+ * The shared T1 driver (createSqliteDriver) with three test switches: `failAll`/`failNext` simulate D1 outages;
+ * `wrapErrors` throws batch failures as d1Driver does (SqlError with the shape and the original error as cause).
  */
 export class SqliteDriver implements SqlDriver {
-  readonly db: DatabaseSync;
+  readonly t1: SqliteD1;
   failAll = false;
   failNext = 0;
   wrapErrors = false;
-  readonly statements: SqlStatement[] = [];
 
   constructor() {
-    this.db = new DatabaseSync(':memory:');
-    this.db.exec('PRAGMA foreign_keys = ON');
-    for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
-      this.db.exec(readFileSync(MIGRATIONS + file, 'utf8'));
-    }
+    this.t1 = createSqliteDriver();
   }
 
   private maybeFail(): void {
@@ -48,37 +40,28 @@ export class SqliteDriver implements SqlDriver {
     }
   }
 
-  private run(stmt: SqlStatement): SqlResult {
-    this.statements.push(stmt);
-    const rows = this.db.prepare(stmt.sql).all(...stmt.params) as Array<Record<string, SqlValue>>;
-    const changes = Number((this.db.prepare('SELECT changes() AS n').get() as { n: number }).n);
-    return { rows: rows.map((r) => ({ ...r })), changes, lastRowId: null };
-  }
-
   async all(stmt: SqlStatement): Promise<SqlResult> {
     this.maybeFail();
-    return this.run(stmt);
+    return this.t1.driver.all(stmt);
   }
 
   async batch(stmts: SqlStatement[]): Promise<SqlResult[]> {
     this.maybeFail();
-    this.db.exec('BEGIN');
     try {
-      const results = stmts.map((s) => this.run(s));
-      this.db.exec('COMMIT');
-      return results;
+      return await this.t1.driver.batch(stmts);
     } catch (error) {
-      this.db.exec('ROLLBACK');
       throw this.wrapErrors ? new SqlError(sqlErrorShape(error), error) : error;
     }
   }
 
+  /** Assertion read, outside the driver (not logged, never failed). */
   rows<T = Record<string, SqlValue>>(sql: string, ...params: SqlValue[]): T[] {
-    return (this.db.prepare(sql).all(...params) as Array<Record<string, SqlValue>>).map((r) => ({ ...r })) as T[];
+    return this.t1.rows(sql, ...params) as T[];
   }
 
+  /** Fixture write, outside the driver (not logged, never failed). */
   exec(sql: string, ...params: SqlValue[]): void {
-    this.db.prepare(sql).run(...params);
+    this.t1.db.prepare(sql).run(...params);
   }
 }
 

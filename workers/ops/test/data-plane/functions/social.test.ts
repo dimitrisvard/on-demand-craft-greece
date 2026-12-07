@@ -1,7 +1,8 @@
 // WP7-8a: post-to-social-media (PHASE7_SPEC.md §4.11 row 18) with a staff session: the English article of the group
 // is posted to Facebook and LinkedIn with the live text, link and Gemini hashtags (AI Gateway chain), the article is
 // marked, the answer is {success, posted_to, results, errors, english_article_used, post_content_preview}; a missing
-// secret puts that platform in errors without a request; a Gemini failure uses the default hashtags; validation.
+// secret puts that platform in errors without a request; the hashtag call is recorded on one priced run; a Gemini
+// failure uses the default hashtags; validation.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createSocialFunction, DEFAULT_HASHTAGS, formatPostContent, parseHashtags, socialExcerpt } from '../../../src/data-plane/functions/social';
@@ -86,8 +87,22 @@ describe('post-to-social-media', () => {
     expect(li.body).toMatchObject({ author: 'urn:li:organization:5678', commentary: post, content: { article: { source: 'https://www.micronshub.eu/en/blog/anodising-guide', title: 'Anodising Guide', thumbnail: 'https://img.example/en.png' } } });
     const de = h.db.rows('articles').find((r) => r.id === DE)!;
     expect(de).toMatchObject({ posted_to_facebook: true, facebook_post_id: 'fb_post_1', posted_to_linkedin: true, linkedin_post_id: 'urn:li:share:1', social_posted_at: new Date(NOW).toISOString() });
-    expect(h.p5.textLlm.calls[0].meta).toMatchObject({ step: 'social-hashtags' });
     expect(JSON.stringify(a.body)).not.toContain(FB_TOKEN);
+  });
+
+  it('the hashtag call is recorded on one content_daily run that carries its usage and cost', async () => {
+    const h = harness();
+    h.p5.textLlm.setScript((call) => okText('cnc\nmachining', { model: call.model, usage: { input_tokens: 300, output_tokens: 20, cost_usd: 0.0004 } }));
+    const a = await h.call({ article_id: DE });
+    expect(a.status).toBe(200);
+    const runs = h.db.rows('agent_runs');
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ agent: 'content_daily', trigger: 'dashboard', status: 'succeeded', subject_type: 'article', subject_id: DE, llm_calls: 1, input_tokens: 300, output_tokens: 20 });
+    expect(Number(runs[0].cost_cents)).toBeGreaterThan(0);
+    expect(String(runs[0].idempotency_key)).toMatch(/^content_daily:social:/);
+    expect(runs[0].output).toMatchObject({ step: 'social-hashtags', hashtags: 2 });
+    expect(h.p5.textLlm.calls).toHaveLength(1);
+    expect(h.p5.textLlm.calls[0].meta).toMatchObject({ agent: 'content_daily', run_id: runs[0].id, step: 'social-hashtags', prompt: 'content.social_hashtags@v1' });
   });
 
   it('custom_text replaces the excerpt; platforms limits the targets', async () => {
@@ -124,11 +139,14 @@ describe('post-to-social-media', () => {
     expect(en.posted_to_facebook ?? false).toBe(false);
   });
 
-  it('a Gemini failure falls back to the default hashtags', async () => {
+  it('a Gemini failure falls back to the default hashtags; the run is closed failed with the billed usage', async () => {
     const h = harness();
-    h.p5.textLlm.setScript(() => failText('other', { status: 400 }));
+    h.p5.textLlm.setScript((call) => failText('other', { status: 400, usage: { input_tokens: 50, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, cost_usd: 0.0001, model: call.model } }));
     await h.call({ article_id: EN, platforms: ['facebook'] });
     expect(h.sent[0].body.message.endsWith(`\n\n${DEFAULT_HASHTAGS.map((t) => `#${t}`).join(' ')}`)).toBe(true);
+    const runs = h.db.rows('agent_runs');
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ agent: 'content_daily', status: 'failed', error: 'social-hashtags: GeminiCallError', llm_calls: 1, input_tokens: 50 });
   });
 
   it('validation: article_id required, unknown article 404, unpublished article 400', async () => {
@@ -137,6 +155,8 @@ describe('post-to-social-media', () => {
     expect(await h.call({ article_id: 'e0000000-0000-4000-8000-000000000009' })).toEqual({ status: 404, body: { error: 'Article not found' } });
     expect(await h.call({ article_id: DRAFT })).toEqual({ status: 400, body: { error: 'Article must be published before posting to social media' } });
     expect(h.sent).toEqual([]);
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('agent_runs')).toEqual([]);
   });
 
   it('excerpt and hashtag helpers follow the live rules', () => {

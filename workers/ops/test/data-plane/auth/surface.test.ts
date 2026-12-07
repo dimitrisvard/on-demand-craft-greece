@@ -1,6 +1,7 @@
 // Routing, error bodies, the API-version header and the 503 answers of the /auth/v1 surface (§4.9.3, F7-14, F7-19).
 
 import { describe, expect, it } from 'vitest';
+import { handleAuth } from '../../../src/data-plane/auth/router';
 import { bearer, harness, seedUser, signIn } from './harness';
 
 const VERSION = '2024-01-01';
@@ -55,6 +56,51 @@ describe('/auth/v1 routing', () => {
     for (const body of ['{', '[1,2]', '"text"']) {
       await expectError(await h.call('POST', 'token?grant_type=password', { body }), 400, 'bad_json', 'Could not parse request body as JSON');
     }
+  });
+
+  it('a body above 64 KiB answers 400 validation_failed without being read in full', async () => {
+    const h = harness();
+    const tooLarge = 'Request body is too large';
+    // Declared too large: refused before a byte is read.
+    let pulls = 0;
+    const declared = new Request('https://www.micronshub.eu/auth/v1/signup', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': String(64 * 1024 + 1) },
+      body: new ReadableStream<Uint8Array>({ pull(controller) { pulls++; controller.enqueue(new Uint8Array(1024)); } }),
+      duplex: 'half',
+    } as RequestInit);
+    await expectError(await handleAuth(declared, 'signup', h.opts), 400, 'validation_failed', tooLarge);
+    expect(pulls).toBeLessThanOrEqual(1);
+
+    // No length declared: counted while it streams and cancelled once past the cap.
+    let streamed = 0;
+    let cancelled = false;
+    const chunk = new TextEncoder().encode(' '.repeat(16 * 1024));
+    const undeclared = new Request('https://www.micronshub.eu/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: new ReadableStream<Uint8Array>({
+        pull(controller) {
+          streamed++;
+          if (streamed > 64) controller.close();
+          else controller.enqueue(chunk);
+        },
+        cancel() { cancelled = true; },
+      }),
+      duplex: 'half',
+    } as RequestInit);
+    await expectError(await handleAuth(undeclared, 'token', h.opts), 400, 'validation_failed', tooLarge);
+    expect(streamed).toBeLessThanOrEqual(7);
+    expect(cancelled).toBe(true);
+
+    // Exactly 64 KiB is read and parsed.
+    const base = JSON.stringify({ email: 'nobody@example.test', password: 'secret-pass', pad: '' });
+    const exact = JSON.stringify({ email: 'nobody@example.test', password: 'secret-pass', pad: 'x'.repeat(64 * 1024 - base.length) });
+    expect(new TextEncoder().encode(exact).length).toBe(64 * 1024);
+    const accepted = await h.call('POST', 'token?grant_type=password', { body: exact });
+    expect(accepted.status).toBe(400);
+    expect(((await accepted.json()) as Record<string, unknown>).code).toBe('invalid_credentials');
+    await expectError(await h.call('POST', 'token?grant_type=password', { body: `${exact} ` }), 400, 'validation_failed', tooLarge);
   });
 
   it('without AUTH_JWT_SECRET every token route answers 503 unexpected_failure (health and admin unaffected)', async () => {

@@ -15,8 +15,13 @@
 //                               daily_volume, conversion_rate}
 //   GET/POST/PATCH/DELETE /keywords[/<id>], /subreddits[/<id>]   -> {keywords}/{keyword}/{subreddits}/{subreddit}/
 //                               {success: true}; POST answers 201
-//   GET    /collect?source=all|reddit|hackernews|hn[&tier=1-3]   -> queues the scans (collectors.ts enqueueScan) ->
-//                               {success: true, results: {reddit?: {queued, run_id} | {error}, hackernews?: …}}
+//   GET    /collect?source=all|reddit|hackernews|hn[&tier=1-5]   -> queues the scans (collectors.ts enqueueScan) ->
+//                               {success: true, results: {reddit?: {queued, run_id, tiers[, unscanned_tiers, note]} |
+//                               {error}, hackernews?: {queued, run_id} | {error}}}. The reddit scan is one reddit-tier
+//                               message of tiers 1..min(tier, 3) (no tier = tiers 1-5 asked for, as live); tiers 4-5
+//                               are answered in unscanned_tiers (the queued scan carries tiers 1-3 only, so they are
+//                               reached by the single-subreddit scan of reddit-collector); another tier value ->
+//                               reddit {error} (the other source still runs)
 //   anything else              -> 404 {error: "Not found"}
 //
 // Rules
@@ -36,7 +41,7 @@ import { DataError, type AuthContext, type Condition, type Logic, type OrderTerm
 import { LOG_PREFIX } from '../../env';
 import type { Db } from '../../db/postgrest';
 import { callDb, readJsonObject, roleGate } from './auth-gate';
-import { enqueueScan, LEAD_MONITOR_BODIES, MAX_REDDIT_TIER } from './collectors';
+import { enqueueScan, LEAD_MONITOR_BODIES, MAX_REDDIT_TIER, MAX_SUBREDDIT_TIER } from './collectors';
 import type { FnContext, FnHandler } from './registry';
 
 /** Fields a PATCH of a lead may set (the deployed allow-list). */
@@ -352,19 +357,42 @@ async function patchById(c: Call, table: string, id: string, patch: Record<strin
   return one.ok ? jsonResponse(200, { [key]: one.row }) : one.response;
 }
 
+/**
+ * The reddit part of /collect: ?tier=N asks for tiers 1..N, no tier for every tier (1-5), as the live batch scan. The
+ * queued scan covers tiers 1..min(N, MAX_REDDIT_TIER); higher tiers asked for are answered in unscanned_tiers with a
+ * note (they are reached by the single-subreddit scan only). Any other tier value is refused for this source.
+ */
+async function collectReddit(c: Call, db: Db, tierParam: string | null): Promise<Record<string, unknown>> {
+  let requested = MAX_SUBREDDIT_TIER;
+  if (tierParam !== null && tierParam !== '') {
+    const t = tierParam.trim();
+    if (!/^[1-9]$/.test(t) || Number(t) > MAX_SUBREDDIT_TIER) return { error: `tier must be an integer from 1 to ${MAX_SUBREDDIT_TIER}` };
+    requested = Number(t);
+  }
+  const queuedTier = Math.min(requested, MAX_REDDIT_TIER) as 1 | 2 | 3;
+  const unscanned: number[] = [];
+  for (let t = MAX_REDDIT_TIER + 1; t <= requested; t++) unscanned.push(t);
+  let queued: Record<string, unknown>;
+  try {
+    queued = { ...(await enqueueScan(c.fc, db, { kind: 'reddit', tier: queuedTier })) };
+  } catch {
+    queued = { error: 'enqueue_failed' };
+  }
+  queued.tiers = Array.from({ length: queuedTier }, (_, i) => i + 1);
+  if (unscanned.length > 0) {
+    queued.unscanned_tiers = unscanned;
+    queued.note = `Tier ${unscanned.join(' and ')} subreddits are not part of the queued scan; scan them one at a time (reddit-collector?subreddit=<name>)`;
+  }
+  return queued;
+}
+
 async function collect(c: Call): Promise<Response> {
   const p = c.url.searchParams;
   const source = p.get('source') || 'all';
-  const tierRaw = intParam(p.get('tier'), MAX_REDDIT_TIER);
-  const tier = (tierRaw >= 1 && tierRaw <= MAX_REDDIT_TIER ? tierRaw : MAX_REDDIT_TIER) as 1 | 2 | 3;
   const results: Record<string, unknown> = {};
   const db = c.db();
   if (source === 'reddit' || source === 'all') {
-    try {
-      results.reddit = await enqueueScan(c.fc, db, { kind: 'reddit', tier });
-    } catch {
-      results.reddit = { error: 'enqueue_failed' };
-    }
+    results.reddit = await collectReddit(c, db, p.get('tier'));
   }
   if (source === 'hackernews' || source === 'hn' || source === 'all') {
     try {

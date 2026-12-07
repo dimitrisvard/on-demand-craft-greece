@@ -8,17 +8,18 @@
 //     content'}); `to` exactly one address (400 {error: 'Invalid recipient address'}); subject on one line of at most
 //     SUBJECT_MAX characters and content at most CONTENT_MAX_BYTES (400 {error: 'Invalid subject'} / 413).
 //   3 Resend through the ops mailer (mail-out/resend.ts): from = var AUTH_MAIL_FROM (fixed, never the caller's),
-//     reply_to = the caller's e-mail, the staff-authored HTML as given plus a plain-text alternative derived from it,
-//     an Idempotency-Key per call. A refused or failed send answers 502 {error: 'E-mail could not be sent'};
-//     AUTH_MAIL_FROM or RESEND_API_KEY missing answers 503.
-//   4 user_emails row of the caller (folder 'sent', read, sent_at = now). A failed insert is logged and does not fail
-//     the answer (the mail has gone out), as the edge function did.
+//     reply_to = the caller's e-mail, the staff-authored HTML as given plus a plain-text alternative derived from it
+//     (htmlToText, linear in the body length), an Idempotency-Key per call. A refused or failed send answers 502
+//     {error: 'E-mail could not be sent'}; AUTH_MAIL_FROM or RESEND_API_KEY missing answers 503.
+//   4 user_emails row of the caller (folder 'sent', read, sent_at = the request time), written through the data
+//     engine as the service principal (F7-13: defaults and hooks come from the engine). A failed insert is logged and
+//     does not fail the answer (the mail has gone out), as the edge function did.
 //   5 200 {success: true, message: 'Email sent successfully', id: <Resend id>}.
 // Rules
 //   - Unexpected failures answer 503 {error: 'Temporarily unavailable'} (never 500).
 //   - Log lines carry the outcome and statuses only: never an address, a subject or a body.
 
-import { nowCanonical } from '../../../../shared/src/data/codec';
+import type { DataPrincipal, WriteOptions } from '../../../../shared/src/data/types';
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { isConfigMissing } from '../../agents/config';
@@ -74,24 +75,95 @@ export function isSingleAddress(to: string): boolean {
 
 const ENTITIES: Readonly<Record<string, string>> = Object.freeze({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' });
 
-/** A plain-text rendering of the HTML body (the text part of the mail). */
+/** Elements whose content is not text: dropped up to their closing tag, or to the end of the body when it is missing. */
+const DROPPED_CONTENT_TAGS: ReadonlySet<string> = new Set(['script', 'style']);
+/** Closing tags that end a line of the text part (`<br>` does too). */
+const LINE_END_TAGS: ReadonlySet<string> = new Set(['p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr', 'blockquote']);
+const ENTITY_RE = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
+
+function isAsciiLetter(c: number): boolean {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+}
+
+function isAsciiDigit(c: number): boolean {
+  return c >= 48 && c <= 57;
+}
+
+/** The lower-case name of the tag whose text runs from `from` to `to` (after '<' or '</'), or ''. */
+function tagNameAt(html: string, from: number, to: number): string {
+  if (from >= to || !isAsciiLetter(html.charCodeAt(from))) return '';
+  let end = from + 1;
+  while (end < to && (isAsciiLetter(html.charCodeAt(end)) || isAsciiDigit(html.charCodeAt(end)))) end += 1;
+  return html.slice(from, end).toLowerCase();
+}
+
+/** The line without trailing spaces and tabs. */
+function trimLineEnd(line: string): string {
+  let end = line.length;
+  while (end > 0) {
+    const c = line.charCodeAt(end - 1);
+    if (c !== 32 && c !== 9) break;
+    end -= 1;
+  }
+  return end === line.length ? line : line.slice(0, end);
+}
+
+function decodeEntity(whole: string, name: string): string {
+  if (name[0] === '#') {
+    const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+  }
+  return ENTITIES[name.toLowerCase()] ?? whole;
+}
+
+/**
+ * A plain-text rendering of the HTML body (the text part of the mail). One forward scan, so the time is linear in
+ * the body length whatever its shape: a `<` without a later `>` is kept as text, `<…>` is a tag and is removed (`<br>`
+ * and the closing tags of LINE_END_TAGS become a line end), script and style content is dropped up to its closing
+ * tag, or to the end of the body when there is none; then entities are decoded, trailing blanks of each line removed
+ * and runs of blank lines reduced to one.
+ */
 export function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|h[1-6]|tr|blockquote)\s*>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-      if (name[0] === '#') {
-        const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-      }
-      return ENTITIES[name.toLowerCase()] ?? whole;
-    })
-    .replace(/[ \t]+\n/g, '\n')
+  const parts: string[] = [];
+  let i = 0;
+  while (i < html.length) {
+    const open = html.indexOf('<', i);
+    if (open < 0) {
+      parts.push(html.slice(i));
+      break;
+    }
+    if (open > i) parts.push(html.slice(i, open));
+    const close = html.indexOf('>', open + 1);
+    if (close < 0) {
+      parts.push(html.slice(open));
+      break;
+    }
+    const closing = html.charCodeAt(open + 1) === 47; // '/'
+    const name = tagNameAt(html, closing ? open + 2 : open + 1, close);
+    i = close + 1;
+    if (!closing && DROPPED_CONTENT_TAGS.has(name)) {
+      // One forward search per dropped element; when it fails, the rest of the body is that element's content.
+      const end = new RegExp(`</${name}\\s*>`, 'gi');
+      end.lastIndex = i;
+      const found = end.exec(html);
+      if (!found) break;
+      i = found.index + found[0].length;
+      continue;
+    }
+    if ((!closing && name === 'br') || (closing && LINE_END_TAGS.has(name))) parts.push('\n');
+  }
+  return parts
+    .join('')
+    .replace(ENTITY_RE, decodeEntity)
+    .split('\n')
+    .map(trimLineEnd)
+    .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+const SERVICE: DataPrincipal = Object.freeze({ kind: 'service' });
+const NO_RETURN: WriteOptions = Object.freeze({ onConflict: null, resolution: null, returning: null, missingDefault: false, columns: null, single: false });
 
 export async function handleSendUserEmail(request: Request, fc: FnContext, deps: SendUserEmailDeps = {}): Promise<Response> {
   try {
@@ -152,12 +224,14 @@ export async function handleSendUserEmail(request: Request, fc: FnContext, deps:
       return json(502, { error: SEND_USER_EMAIL_ERRORS.notSent });
     }
 
-    const now = nowCanonical(fc.now());
     try {
-      await fc.driver.all({
-        sql: 'INSERT INTO user_emails (id, user_id, sender, recipient, subject, content, folder, read, sent_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        params: [fc.uuid(), uid, callerEmail || 'Me', recipient, subject, content, 'sent', 1, now, now],
-      });
+      const service = await fc.engine.context(SERVICE);
+      await fc.engine.insert(
+        'user_emails',
+        [{ id: fc.uuid(), user_id: uid, sender: callerEmail || 'Me', recipient, subject, content, folder: 'sent', read: true, sent_at: service.now }],
+        NO_RETURN,
+        service,
+      );
     } catch (error) {
       log('fn send-user-email record failed', { error: error instanceof Error ? error.name : 'error' });
     }

@@ -1,7 +1,8 @@
 // Enforcement mechanics of the engine (PHASE7_SPEC.md §4.6.3, §4.6.4, F7-22, F7-28, §5.2): SELECT rules on top-level
 // and embedded rows, server exposure refused before any SQL, insert/update checks through the guard statement with
-// rollback of the whole batch, upserts with two guard statements, column value guards (insert values, update
-// unchanged, the Phase B condition), the M1 keep rule in PATCH and upsert, the M2 refusal, and masks in select,
+// rollback of the whole batch, upserts with two guard statements (a guarded conflict column, NULL conflict keys and
+// identity keys included), column value guards (insert values, update unchanged, the Phase B condition), the M1 keep
+// rule in PATCH and upsert, the M2 refusal, and masks in select,
 // filter, order and RETURNING. The policy modules are replaced by test doubles here so that only the engine's
 // mechanics are under test; the real rules are tested by the policy matrix.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,7 @@ const state = vi.hoisted(() => ({ extra: {} as Record<string, unknown> }));
 const MARKER = '__masked__';
 
 vi.mock('../../../src/data/policy/rules', () => ({
-  RULES: { docs: { exposure: 'browser' }, notes: { exposure: 'browser' }, hidden: { exposure: 'server' } },
+  RULES: { docs: { exposure: 'browser' }, notes: { exposure: 'browser' }, seqs: { exposure: 'browser' }, hidden: { exposure: 'server' } },
 }));
 
 vi.mock('../../../src/data/policy/classes', () => ({
@@ -48,27 +49,31 @@ vi.mock('../../../src/data/policy/compile', () => ({
     if (table === 'docs') {
       if (command === 'select') return uid ? { kind: 'sql', sql: `(${r}.public = 1 OR ${r}.owner = ?)`, params: [uid] } : { kind: 'sql', sql: `${r}.public = 1`, params: [] };
       if (!uid) return { kind: 'none' };
-      if (ctx.staff && command !== 'update_check') return { kind: 'all' };
+      if (ctx.staff) return { kind: 'all' };
       return { kind: 'sql', sql: `${r}.owner = ?`, params: [uid] };
     }
     if (table === 'notes') {
       if (command === 'select') return { kind: 'sql', sql: `${r}.visible = 1`, params: [] };
       return uid ? { kind: 'all' } : { kind: 'none' };
     }
+    if (table === 'seqs') return uid ? { kind: 'sql', sql: `${r}.owner = ?`, params: [uid] } : { kind: 'none' };
     return { kind: 'none' };
   },
 }));
 
-vi.mock('../../../src/data/policy/guards', () => ({
+vi.mock('../../../src/data/policy/guards', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   COLUMN_GUARDS: {
     docs: [
       { column: 'status', exempt: ['staff'], insert: (v: unknown) => v === undefined || v === 'draft', update: 'unchanged' },
       { column: 'email', exempt: [], insert: 'free', update: (next: unknown, cur: unknown, ctx: AuthContext) => next === cur || next === ctx.email },
+      { column: 'code', exempt: [], insert: 'free', update: 'unchanged' },
     ],
   },
 }));
 
-vi.mock('../../../src/data/policy/masks', () => ({
+vi.mock('../../../src/data/policy/masks', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   MASKS: {
     docs: {
       secret: {
@@ -103,6 +108,7 @@ const SCHEMA: SchemaMeta = {
       foreignKeys: [{ name: 'notes_doc_id_fkey', columns: ['doc_id'], refTable: 'docs', refColumns: ['id'], onDelete: 'CASCADE' }],
     }),
     hidden: t('hidden', [ID, c('v', 'text')]),
+    seqs: t('seqs', [c('id', 'bigint', { nullable: false, default: { kind: 'identity' } }), c('owner', 'text'), c('slot', 'text')], { uniques: [['slot']] }),
   },
 };
 
@@ -110,6 +116,7 @@ const DDL = `
 CREATE TABLE docs (id TEXT PRIMARY KEY, owner TEXT, public INTEGER, protected INTEGER, secret TEXT, cfg TEXT, status TEXT, email TEXT, body TEXT, code TEXT UNIQUE);
 CREATE TABLE notes (id TEXT PRIMARY KEY, doc_id TEXT REFERENCES docs(id) ON DELETE CASCADE, visible INTEGER, txt TEXT);
 CREATE TABLE hidden (id TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE seqs (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT, slot TEXT UNIQUE);
 CREATE TABLE "_policy_guard" ("ok" INTEGER NOT NULL, CONSTRAINT "policy_check" CHECK ("ok" = 1));
 `;
 
@@ -220,6 +227,40 @@ describe('insert and update checks (guard statement, F7-22)', () => {
     expect(own.status).toBe(201);
     expect(own.body).toEqual([{ id: D1, body: 'edited' }, { id: expect.any(String), body: 'new' }]);
     expect(fx.db.log.filter((s) => s.sql.startsWith('INSERT INTO "_policy_guard"')).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('upsert: a guarded conflict column is unchanged by definition on the update branch', async () => {
+    const r = await as(ME, 'POST', 'docs', [['on_conflict', 'code'], ['select', 'id,code,body']], { code: 'c1', body: 'via key' }, {
+      Prefer: 'resolution=merge-duplicates,return=representation',
+    });
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
+    expect(r.body).toEqual([{ id: D1, code: 'c1', body: 'via key' }]);
+    expect((await as(ME, 'PATCH', 'docs', [['id', `eq.${D1}`]], { code: 'c7' })).body.message).toBe('permission denied for column code');
+  });
+
+  it('upsert: a row whose conflict key is NULL can never conflict and still gets the insert check (by primary key)', async () => {
+    const merge = { Prefer: 'resolution=merge-duplicates' };
+    const other = await as(ME, 'POST', 'docs', [['on_conflict', 'code']], { code: null, owner: U2, body: 'not mine' }, merge);
+    expect(other.status).toBe(403);
+    expect(other.body.message).toBe('new row violates row-level security policy for table "docs"');
+    expect(fx.db.rows('SELECT count(*) AS n FROM docs WHERE code IS NULL')).toEqual([{ n: 0 }]);
+    const mine = await as(ME, 'POST', 'docs', [['on_conflict', 'code']], [{ code: null, owner: U1 }, { code: null, owner: U1 }], merge);
+    expect(mine.status).toBe(201);
+    expect(fx.db.rows('SELECT count(*) AS n FROM docs WHERE code IS NULL')).toEqual([{ n: 2 }]);
+  });
+
+  it('identity keys: insert and NULL-key upsert rows are checked right after their own statement (by rowid)', async () => {
+    expect((await as(ME, 'POST', 'seqs', [], [{ owner: U1 }, { owner: U2 }])).status).toBe(403);
+    expect(fx.db.rows('SELECT count(*) AS n FROM seqs')).toEqual([{ n: 0 }]);
+    const ok = await as(ME, 'POST', 'seqs', [['select', 'id,owner']], [{ owner: U1 }, { owner: U1, slot: 's1' }], REP);
+    expect(ok.status).toBe(201);
+    expect(ok.body).toEqual([{ id: expect.any(Number), owner: U1 }, { id: expect.any(Number), owner: U1 }]);
+    const merge = { Prefer: 'resolution=merge-duplicates' };
+    expect((await as(ME, 'POST', 'seqs', [['on_conflict', 'slot']], { slot: null, owner: U2 }, merge)).status).toBe(403);
+    expect((await as(ME, 'POST', 'seqs', [['on_conflict', 'slot']], { slot: 's1', owner: U2 }, merge)).status).toBe(403);
+    expect(fx.db.rows('SELECT owner, slot FROM seqs ORDER BY id')).toEqual([{ owner: U1, slot: null }, { owner: U1, slot: 's1' }]);
+    expect((await as(ME, 'POST', 'seqs', [['on_conflict', 'slot']], [{ slot: null, owner: U1 }, { slot: 's2', owner: U1 }], merge)).status).toBe(201);
+    expect(fx.db.rows('SELECT count(*) AS n FROM seqs')).toEqual([{ n: 4 }]);
   });
 
   it('insert with an embed in select: the post-write read applies the target SELECT rule', async () => {

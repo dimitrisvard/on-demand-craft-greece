@@ -9,13 +9,14 @@
 //       role      user_roles 'customer' (ON CONFLICT DO NOTHING);
 //       (a)       the address of a production_partners row: no customer row and no link;
 //       (b)       the address of a customers row without an account: nothing is linked now; a `link` token is
-//                 issued (link.ts) and its mail sent after the answer;
+//                 issued (link.ts) and its mail sent after the answer; opening it links the rows and hands the
+//                 account to the holder of the mailbox (link.ts);
 //       (c)       no customers row has the address: one new row (user_id, email, names, contact_name = trimmed join
 //                 of the names or NULL, company_name = metadata company_name, else the name, else the e-mail,
 //                 status 'active');
 //       (d)       a row with the address that belongs to another account: left alone, nothing linked.
-//   - The link redirect is `<request origin>/customer/dashboard` when the request host passes the redirect check,
-//     else `${SITE_ORIGIN}/customer/dashboard`.
+//   - The link redirect is `<request origin>/reset-password` when the request host passes the redirect check, else
+//     `${SITE_ORIGIN}/reset-password`: the opener of the link chooses the password of the account there.
 
 import { authError, authJson, MSG } from './errors';
 import { linkMail, mailFrom, sendAuthMail, afterAnswer } from './mail';
@@ -23,7 +24,7 @@ import { hashPassword, passwordProblem } from './passwords';
 import { allowAuth, authRateKeys, clientIp } from './rate-limit';
 import { checkRedirect, siteOrigin } from './redirects';
 import type { AuthCall } from './router';
-import { linkTokenStatement, verifyLink } from './link';
+import { LINK_REDIRECT_PATH, linkTokenStatement, verifyLink } from './link';
 import { newSessionStatements, sessionBody } from './sessions';
 import { canonicalNow } from './tokens';
 import { DEFAULT_APP_METADATA, emailTaken, isValidEmail, metadataInput, metadataText, normaliseEmail, type AuthUserRow } from './users';
@@ -82,7 +83,7 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
   const now = canonicalNow(nowDate);
   const userId = c.uuid();
   const rc = { env: c.env, driver: c.driver, requestUrl: url, nowMs: nowDate.getTime() };
-  const linkRedirect = (await checkRedirect(`${url.origin}/customer/dashboard`, rc)) ?? `${siteOrigin(c.env)}/customer/dashboard`;
+  const linkRedirect = (await checkRedirect(`${url.origin}${LINK_REDIRECT_PATH}`, rc)) ?? `${siteOrigin(c.env)}${LINK_REDIRECT_PATH}`;
   const link = await linkTokenStatement({ tokenId: c.uuid(), userId, email, redirect: linkRedirect, now: nowDate });
   const fields = customerFields(email, meta);
   const session = await newSessionStatements(userId, 'password', { secret: c.secret, now: nowDate, uuid: c.uuid });

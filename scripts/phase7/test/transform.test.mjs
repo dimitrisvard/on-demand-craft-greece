@@ -25,8 +25,8 @@ async function transformed(t, mutate = (s) => s, env = { P7_PUBLIC_ORIGIN: NEW_O
   return { m, dir, io, rc, set };
 }
 
-async function imported(t) {
-  const r = await transformed(t);
+async function imported(t, mutate) {
+  const r = await transformed(t, mutate);
   assert.equal(r.rc, 0, r.io.text());
   const db = await sqliteWithMigrations();
   assert.equal(await importMain(['--in', r.dir, '--database', 'microns-db', '--local'], { io: collectIo(), model: r.m, run: sqliteRunner(db) }), 0);
@@ -198,4 +198,37 @@ test('a P7_PUBLIC_ORIGIN with a path is refused', async (t) => {
   const m = await model();
   const { dir } = await exportFixture(t, fixtureSet(m.schema));
   assert.equal(await call(transform, ['--in', dir], { io: collectIo(), model: m, env: { P7_PUBLIC_ORIGIN: 'https://x.example.test/path' } }), 2);
+});
+
+test('one-off linking skips deleted accounts; partner addresses are excluded in any spelling', async (t) => {
+  const { db, io } = await imported(t, (s) => {
+    s.authUsers = s.authUsers.map((u) => (u.id === USERS.toLink ? { ...u, deleted_at: '2026-06-01T00:00:00+00:00' } : u));
+    s.tables.production_partners[0].email = `  ${email('Partner.Shop')}  `;
+    s.tables.customers[2].email = email('PARTNER.SHOP');
+    return s;
+  });
+  const c = Object.fromEntries(db.prepare('SELECT "id", "user_id" FROM "customers"').all().map((r) => [r.id, r.user_id]));
+  assert.equal(c[uuid(12, 'd')], null, 'the address of a deleted account links nothing');
+  assert.equal(c[uuid(13, 'd')], null, 'a partner address never links');
+  assert.ok(io.lines.out.includes('customers linked 0'));
+  assert.equal(db.prepare('SELECT "deleted_at" FROM "auth_users" WHERE "id" = ?').get(USERS.toLink).deleted_at, '2026-06-01T00:00:00+00:00', 'a deleted account stays deleted');
+});
+
+test('two accounts whose addresses differ only in case or spaces fail the transform with a count, no address', async (t) => {
+  const { rc, io } = await transformed(t, (s) => {
+    s.authUsers.push({ ...s.authUsers[0], id: uuid(9, 'b'), email: ` ${email('Linked.Customer')}` });
+    return s;
+  });
+  assert.equal(rc, 1);
+  assert.match(io.text(), /table auth_users: 1 accounts share an e-mail address once it is trimmed and lower-cased/);
+  assert.ok(!io.text().includes('@'));
+});
+
+test('a NULL in a NOT NULL column fails the transform naming table and column', async (t) => {
+  const { rc, io } = await transformed(t, (s) => {
+    s.authUsers[1].email = null;
+    return s;
+  });
+  assert.equal(rc, 1);
+  assert.match(io.text(), /table auth_users column email: a NULL in a NOT NULL column/);
 });

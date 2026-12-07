@@ -17,13 +17,17 @@
 //   generate-sitemap        GET [?type=complete] -> sitemap-complete.xml (content/sitemap-xml.ts) written to R2
 //                           STORAGE_FILES key sitemaps/sitemap-complete.xml, every article URL upserted into
 //                           gsc_monitored_urls -> {success, stats: {type, urls, languages, articles,
-//                           monitoredUrlsSynced}, storage: {uploaded: [{filename, success, publicUrl}], publicUrls}}
+//                           monitoredUrlsSynced}, storage: {uploaded: [{filename, success, publicUrl}], publicUrls},
+//                           sitemap: <the XML>} (the XML also when the upload failed, as live)
 //   translate-article       {article_id, target_languages: [l, …]} -> those languages synchronously ->
 //                           {success, details: {<l>: {success, error?, …}}, gemini_overloaded, …} (502 when none
 //                           succeeded; error 'GEMINI_OVERLOADED' when every model was overloaded); {article_id} alone
 //                           -> every language, the missing ones translated 3 at a time within a 240 s budget, the ones
 //                           not done enqueued on the queue translations (origin 'manual') -> {success: true,
 //                           translations, total_languages, queued, indexing: {indexnow}, details, …}
+//                           In both modes IndexNow gets, as live, the English URL plus the URL of every asked-for
+//                           language that exists after the call (present before or translated now); indexnow is true
+//                           when that submission was accepted (false without INDEXNOW_KEY).
 //
 // Rules
 //   - Staff only: 401 {"error":"Authentication required"}, 403 {"error":"Staff access required"}.
@@ -493,6 +497,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       message: uploaded.success ? 'Sitemap generated and saved successfully' : 'Sitemap generated but not saved',
       stats: { type: 'complete', urls: build.urls, languages: SITEMAP_LANGUAGES.length, articles: build.articles, monitoredUrlsSynced: synced },
       storage: { uploaded: [uploaded], publicUrls: { sitemap: publicUrl } },
+      // the XML itself, as live: the dashboard's sitemap dialog downloads and copies it from the answer
+      sitemap: build.xml,
       ...(uploaded.success ? {} : { error: uploaded.error }),
     });
   };
@@ -522,11 +528,15 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const present = await db.select<{ id: string; language: string; slug: string }>('articles', { columns: 'id,language,slug', filters: [['translation_id', 'eq', group]] });
     const existing = new Map(present.map((r) => [r.language, r]));
     const details: Partial<Record<TargetLang, LanguageDetail>> = {};
+    /** The slug of every asked-for language that exists (present before or translated now), for IndexNow. */
+    const slugs = new Map<TargetLang, string>();
     const todo: TargetLang[] = [];
     for (const lang of langs) {
       const row = existing.get(lang);
-      if (row) details[lang] = { success: true, article_id: row.id, skipped: true };
-      else todo.push(lang);
+      if (row) {
+        details[lang] = { success: true, article_id: row.id, skipped: true };
+        if (row.slug) slugs.set(lang, row.slug);
+      } else todo.push(lang);
     }
 
     const tenant = tenantOf(env);
@@ -542,6 +552,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
           })
         : null;
     let acc = noUsage();
+    const siteBase = env.SITE_ORIGIN.replace(/\/+$/, '');
+    const languageUrl = (lang: TargetLang, slug: string): string => `${siteBase}/${lang}/${blogSegment(lang)}/${slug}`;
     const newUrls: string[] = [];
     const original = {
       title: master.title,
@@ -590,12 +602,20 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
             },
             { returning: 'id' },
           );
-          newUrls.push(`${env.SITE_ORIGIN.replace(/\/+$/, '')}/${lang}/${blogSegment(lang)}/${translation.slug}`);
+          newUrls.push(languageUrl(lang, translation.slug));
+          slugs.set(lang, translation.slug);
           return { success: true, ...(rows[0]?.id ? { article_id: rows[0].id } : {}), title: translation.title };
         } catch (e) {
           if (!(e instanceof DbError && e.code === '23505')) throw e;
-          const landed = await db.select<{ id: string }>('articles', { columns: 'id', filters: [['translation_id', 'eq', group], ['language', 'eq', lang]], limit: 1 });
-          if (landed.length > 0) return { success: true, article_id: landed[0].id, skipped: true, note: 'duplicate' };
+          const landed = await db.select<{ id: string; slug: string | null }>('articles', {
+            columns: 'id,slug',
+            filters: [['translation_id', 'eq', group], ['language', 'eq', lang]],
+            limit: 1,
+          });
+          if (landed.length > 0) {
+            if (landed[0].slug) slugs.set(lang, landed[0].slug);
+            return { success: true, article_id: landed[0].id, skipped: true, note: 'duplicate' };
+          }
           return { success: false, error: `The slug ${translation.slug} is already used by another ${lang} article` };
         }
       } catch (e) {
@@ -669,10 +689,13 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
 
     const done = langs.filter((l) => details[l]?.success === true).length;
     const overloaded = langs.some((l) => details[l]?.error === 'GEMINI_OVERLOADED');
-    const indexnow =
-      newUrls.length > 0
-        ? (await submitIndexNow(p5.sources, { key: env.INDEXNOW_KEY, siteOrigin: env.SITE_ORIGIN, urls: [`${env.SITE_ORIGIN.replace(/\/+$/, '')}/en/blog/${master.slug}`, ...newUrls] })) === true
-        : false;
+    // As live: the English URL plus every asked-for language that exists now, whether or not this call added one.
+    const indexUrls = [`${siteBase}/en/blog/${master.slug}`];
+    for (const lang of langs) {
+      const slug = slugs.get(lang);
+      if (details[lang]?.success === true && slug) indexUrls.push(languageUrl(lang, slug));
+    }
+    const indexnow = (await submitIndexNow(p5.sources, { key: env.INDEXNOW_KEY, siteOrigin: env.SITE_ORIGIN, urls: indexUrls })) === true;
     if (newUrls.length > 0) {
       const newLangs = langs.filter((l) => details[l]?.success === true && details[l]?.skipped !== true);
       await purgeSeoKeys(env.SEO_CACHE, [...newLangs.map(listKey), translationsKey(group)]);

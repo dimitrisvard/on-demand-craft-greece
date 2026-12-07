@@ -53,18 +53,18 @@ export function parseJsonc(text) {
 }
 
 /**
- * The id of the KV namespace bound as `binding` in `env.<envName>` of a wrangler configuration (placeholders such as
- * `<KV_ID_SEO_CACHE>` refused).
+ * The id of the KV namespace bound as `binding` in `env.<envName>` of a wrangler configuration. A placeholder such
+ * as `<KV_ID_SEO_CACHE>` is refused for a remote run; a local run accepts it (local namespaces are keyed by the
+ * configured string).
  */
-export function namespaceIdOf(config, binding, envName = 'production') {
+export function namespaceIdOf(config, binding, envName = 'production', { local = false } = {}) {
   const scope = envName ? config.env?.[envName] : config;
   if (!scope) throw new ToolError(EXIT.FAILED, `the site configuration has no env.${envName}`);
   const ns = (scope.kv_namespaces ?? []).find((n) => n.binding === binding);
   if (!ns) throw new ToolError(EXIT.FAILED, `binding ${binding} is not a KV namespace of env.${envName}`);
-  if (typeof ns.id !== 'string' || !/^[0-9a-f]{32}$/.test(ns.id)) {
-    throw new ToolError(EXIT.FAILED, `the namespace id of ${binding} is still a placeholder in the site configuration`);
-  }
-  return ns.id;
+  if (typeof ns.id === 'string' && /^[0-9a-f]{32}$/.test(ns.id)) return ns.id;
+  if (local && typeof ns.id === 'string' && /^<?[A-Za-z0-9_-]{1,64}>?$/.test(ns.id)) return ns.id;
+  throw new ToolError(EXIT.FAILED, `the namespace id of ${binding} is still a placeholder in the site configuration`);
 }
 
 /** Key names of a `wrangler kv key list` JSON document, all starting with `prefix`. */

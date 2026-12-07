@@ -3,9 +3,26 @@
 // parked in 'error'; errors are {detail} with the live statuses.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { SqlDriver } from '../../../../shared/src/data/types';
 import { handleXometryReview, isIsoDate, xometryReview, type XometryReviewDeps } from '../../../src/data-plane/functions/xometry-review';
 import { RecordingLogger, assertNoSecretsLogged } from '../../helpers/recorders';
-import { ANON, customerCaller, harness, partnerCaller, post, runtimeSecret, SITE, staffCaller, userCaller, type Caller, type Harness } from './helpers-8b';
+import {
+  ANON,
+  customerCaller,
+  ENGINE_NOW,
+  ENGINE_NOW_CANONICAL,
+  handlerCode,
+  harness,
+  partnerCaller,
+  post,
+  recordingDriver,
+  runtimeSecret,
+  SITE,
+  staffCaller,
+  userCaller,
+  type Caller,
+  type Harness,
+} from './helpers-8b';
 
 let h: Harness;
 let logger: RecordingLogger;
@@ -327,19 +344,18 @@ describe('errors', () => {
   it('a sent counteroffer is answered as submitted even when recording it fails', async () => {
     seed({ code: 'W1', status: 'ready', suggested_price: 120, suggested_leadtime: '2027-01-15', allow_counter_from: 100, partner_cost: 80 });
     const g = graphql();
-    const fc = h.fc(admin());
     let updates = 0;
-    const flaky = {
-      ...fc.driver,
-      all: async (stmt: { sql: string; params: Array<string | number | null> }) => {
-        if (stmt.sql.includes("status = 'submitted'")) {
+    const flaky: SqlDriver = {
+      all: async (stmt) => {
+        if (/^UPDATE /.test(stmt.sql) && stmt.params[0] === 'submitted') {
           updates += 1;
-          throw new Error('D1_ERROR: overloaded');
+          throw new Error('D1_ERROR: overloaded: SQLITE_BUSY');
         }
-        return fc.driver.all(stmt);
+        return h.db.driver.all(stmt);
       },
+      batch: (stmts) => h.db.driver.batch(stmts),
     };
-    const res = await handleXometryReview(post('xometry-review', { action: 'submit', code: 'W1' }), { ...fc, driver: flaky }, { fetch: g.fetch });
+    const res = await handleXometryReview(post('xometry-review', { action: 'submit', code: 'W1' }), h.fc(admin(), { driver: flaky }), { fetch: g.fetch });
     expect(res.status).toBe(200);
     expect(updates).toBe(1);
     expect(g.calls).toHaveLength(1);
@@ -347,17 +363,65 @@ describe('errors', () => {
     expect(logger.lines.some((l) => l.includes('fn xometry-review record failed'))).toBe(true);
   });
 
-  it('a database failure answers 503 {detail}', async () => {
-    const fc = h.fc(admin());
-    const failing = { ...fc, driver: { all: async () => { throw new Error('D1_ERROR: overloaded'); }, batch: async () => { throw new Error('x'); } } };
-    const res = await handleXometryReview(post('xometry-review', { action: 'pending' }), failing);
-    expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ detail: 'Temporarily unavailable' });
+  it('a database failure answers 503 {detail}, for reads and for the engine writes', async () => {
+    seed({ code: 'D1', status: 'ready' });
+    const failing: SqlDriver = {
+      all: async () => {
+        throw new Error('D1_ERROR: overloaded: SQLITE_BUSY');
+      },
+      batch: async () => {
+        throw new Error('D1_ERROR: overloaded: SQLITE_BUSY');
+      },
+    };
+    for (const body of [{ action: 'pending' }, { action: 'skip', code: 'D1' }]) {
+      const res = await handleXometryReview(post('xometry-review', body), h.fc(admin(), { driver: failing }));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ detail: 'Temporarily unavailable' });
+    }
+    expect(row('D1').status).toBe('ready');
   });
 
   it('isIsoDate accepts real calendar dates only', () => {
     expect(isIsoDate('2028-02-29')).toBe(true);
     expect(isIsoDate('2027-02-29')).toBe(false);
     expect(isIsoDate('2027-1-05')).toBe(false);
+  });
+});
+
+describe('writes go through the data engine (hooks in one place)', () => {
+  const updatedAt = (code: string) => h.db.rows('SELECT updated_at FROM xometry_offers WHERE code = ?', code)[0]?.updated_at;
+
+  it('skip, the claim and the submitted record take updated_at (and submitted_at) from the engine, not from the handler', async () => {
+    h.engineClock.now = ENGINE_NOW;
+    seed({ code: 'H1', status: 'needs_review' });
+    seed({ code: 'H2', status: 'ready', suggested_price: 120, suggested_leadtime: '2027-01-15', allow_counter_from: 100, partner_cost: 80 });
+    const rec = recordingDriver(h.db.driver);
+    const g = graphql();
+    expect((await handleXometryReview(post('xometry-review', { action: 'skip', code: 'H1' }), h.fc(admin(), { driver: rec.driver }))).status).toBe(200);
+    expect(updatedAt('H1')).toBe(ENGINE_NOW_CANONICAL);
+    expect((await handleXometryReview(post('xometry-review', { action: 'submit', code: 'H2' }), h.fc(admin(), { driver: rec.driver }), { fetch: g.fetch })).status).toBe(200);
+    expect(updatedAt('H2')).toBe(ENGINE_NOW_CANONICAL);
+    expect(row('H2')).toMatchObject({ status: 'submitted', submitted_at: ENGINE_NOW_CANONICAL });
+    // The claim is one UPDATE ... RETURNING statement (no read-then-write), as the engine sends it for the service principal.
+    const claims = rec.statements.filter((s) => /^UPDATE /.test(s.sql) && s.params[0] === 'submitting');
+    expect(claims).toHaveLength(1);
+    expect(claims[0].batch).toBe(false);
+    expect(claims[0].sql).toContain('RETURNING');
+  });
+
+  it('the error record of a failed send also takes updated_at from the engine', async () => {
+    h.engineClock.now = ENGINE_NOW;
+    seed({ code: 'H3', status: 'ready', suggested_price: 120, suggested_leadtime: '2027-01-15', allow_counter_from: 100, partner_cost: 80 });
+    const g = graphql(() => Response.json({ errors: [{ message: 'closed' }] }));
+    expect((await call({ action: 'submit', code: 'H3' }, admin(), { fetch: g.fetch })).status).toBe(502);
+    expect(row('H3').status).toBe('error');
+    expect(updatedAt('H3')).toBe(ENGINE_NOW_CANONICAL);
+  });
+
+  it('the handler writes no SQL and never sets updated_at itself', () => {
+    const code = handlerCode('xometry-review.ts');
+    expect(code).not.toMatch(/\bUPDATE\s+\S/);
+    expect(code).not.toMatch(/\bINSERT\s+INTO\b/);
+    expect(code).not.toContain('updated_at');
   });
 });

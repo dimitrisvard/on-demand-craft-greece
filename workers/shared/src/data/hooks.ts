@@ -125,6 +125,8 @@ export const FLAG_REV_CURRENT = `(SELECT s."value" FROM "_sequences" s WHERE s."
  * A new revision inside a single UPDATE, where no statement can run before it (the engine's update path): one above
  * the larger of the counter and every `rev` present, so it is above every revision handed out before. The counter
  * is not advanced here; the next nextFlagRevStatement() takes the maximum again, so revisions never repeat for a row.
+ * Rows changed by one multi-row UPDATE share that revision (Postgres gives each its own sequence value); the sync
+ * compares revisions per row (kv_synced_rev against rev), so only "above every earlier revision" matters.
  */
 export const FLAG_REV_NEXT_INLINE = `(max(coalesce((SELECT max(f."rev") FROM "feature_flags" f), 0), coalesce(${FLAG_REV_CURRENT}, 0)) + 1)`;
 
@@ -133,7 +135,9 @@ const FLAGS_DELETE_MESSAGE = 'feature_flags rows are not deleted; set enabled = 
 
 const featureFlagsHooks: TableHooks = {
   // Insert: a new revision from the counter (in the same batch, afterInsert), created_at = updated_at = now; the
-  // caller's rev and times are ignored. rev holds 0 until the afterInsert statements of the batch set it.
+  // caller's rev and times are ignored. rev holds 0 until the afterInsert statements of the batch set it; only a
+  // row this batch inserted holds 0 (every stored revision is at least 1), so a row an upsert found existing at
+  // execution time keeps its revision.
   beforeInsert(row, hc) {
     return { ...row, rev: 0, created_at: hc.now, updated_at: hc.now };
   },
@@ -142,7 +146,7 @@ const featureFlagsHooks: TableHooks = {
     return [
       nextFlagRevStatement(),
       {
-        sql: `UPDATE "feature_flags" SET "rev" = ${FLAG_REV_CURRENT} WHERE "key" = ? AND "tenant_id" = ?`,
+        sql: `UPDATE "feature_flags" SET "rev" = ${FLAG_REV_CURRENT} WHERE "key" = ? AND "tenant_id" = ? AND "rev" = 0`,
         params: [encodeColumn(SCHEMA, 'feature_flags', 'key', row.key), encodeColumn(SCHEMA, 'feature_flags', 'tenant_id', tenant)],
       },
     ];

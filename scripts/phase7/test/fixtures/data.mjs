@@ -10,10 +10,10 @@ export const PROJECT_ORIGIN = ['https://', 'cfjrtmtaitwzggzpkhxi', '.supabase.co
 export const PUBLIC_PREFIX = `${PROJECT_ORIGIN}/storage/v1/object/public/`;
 export const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
-/** A long text (over 120 KB) with every awkward character class. */
+/** A long text (about 230 KB, so it needs at least two appends) with every awkward character class. */
 export function longText() {
   const chunk = "Ελληνικό κείμενο; 'quoted' \"double\" -- not a comment /* nor this */ emoji 😀 back\\slash\nline two\t";
-  return chunk.repeat(1400);
+  return chunk.repeat(2000);
 }
 
 export const USERS = {

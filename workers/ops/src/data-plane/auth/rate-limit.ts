@@ -5,8 +5,10 @@
 //   pw:<lower(e-mail)>:<ip>        AUTH_RATE_LIMIT_EMAIL (5 / 60 s): password grant; keyed by e-mail and IP, so one
 //                                  address's attempts from one IP never limit the same address from another IP
 //   mail:<lower(e-mail)>           AUTH_RATE_LIMIT_EMAIL: recover (the mail is the cost)
-// Refresh is not limited. A missing binding (T1, T2) or a limiter failure allows the call and logs once per
-// binding; log lines carry the binding name only, never a key, an address or an IP.
+// Refresh is not limited. A missing binding (T1, T2) allows the call and logs once per binding. A bound limiter
+// that fails refuses the call: allowAuth throws AuthLimiterUnavailable, which the router answers with 503
+// unexpected_failure (the client retries), so the limits the password grant relies on (F7-30) are never silently
+// off. Log lines carry the binding name only, never a key, an address or an IP.
 
 import { RATE_LIMIT_KEY_PREFIX } from '../../../../shared/src/data/constants';
 import { formatLogLine } from '../../../../shared/src/http/log';
@@ -34,19 +36,28 @@ function logOnce(event: string, name: AuthLimiterName): void {
   console.log(formatLogLine(LOG_PREFIX, event, { binding: name }));
 }
 
-/** True when the call may proceed. */
+/** A bound limiter failed: the call is refused with a temporary failure (503), never allowed unlimited. */
+export class AuthLimiterUnavailable extends Error {
+  constructor() {
+    super('auth rate limit unavailable');
+    this.name = 'AuthLimiterUnavailable';
+  }
+}
+
+/** True when the call may proceed; throws AuthLimiterUnavailable when a bound limiter fails. */
 export async function allowAuth(binding: RateLimit | undefined, name: AuthLimiterName, key: string): Promise<boolean> {
   if (!binding) {
     logOnce('auth rate limit not bound', name);
     return true;
   }
+  let outcome: { success: boolean };
   try {
-    const outcome = await binding.limit({ key });
-    return outcome.success === true;
+    outcome = await binding.limit({ key });
   } catch {
     logOnce('auth rate limit failed', name);
-    return true;
+    throw new AuthLimiterUnavailable();
   }
+  return outcome?.success === true;
 }
 
 /** Forgets which bindings were logged (tests). */

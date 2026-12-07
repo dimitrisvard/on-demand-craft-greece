@@ -12,15 +12,19 @@
 //   object/<bucket>                           DELETE        delete `{prefixes}`
 //   update, move, copy, info, upload/sign, render/*, bulk sign: 400 NotSupported; any other path: 404.
 //
-// Lookups go through the engine: the tenants (slug → id, one read per request when a tenant bucket is involved) as
-// the service principal, and the rfq_files rows a non-staff reader may select under its own principal, so the
-// row policies of §4.6 decide visibility. Unexpected failures answer 503 in the storage error shape, never 500.
+// Lookups go through the engine (shared buckets.ts `engineStorageDeps`), both under the caller's own context so the
+// row policies of §4.6.2 decide: the tenants it may select (slug → id, one read per request when a tenant bucket or
+// the bucket list is involved), so an inactive tenant's bucket exists only for super_admin, that tenant's admin and
+// the service principal; and the rfq_files rows a non-staff reader may select, plus the FPATH rule. Unexpected
+// failures answer 503 in the storage error shape, never 500, and log one line with the error name only.
 
 import type { DataEngine } from '../../../../shared/src/data/engine';
-import type { AuthContext, Condition, DataPrincipal, ReadQuery, SelectItem } from '../../../../shared/src/data/types';
-import { fpathMatches, isTenantBucketSlug, resolveBucket, storageAllowed, type StorageDeps } from '../../../../shared/src/storage/compat/buckets';
+import type { AuthContext, DataPrincipal } from '../../../../shared/src/data/types';
+import { formatLogLine } from '../../../../shared/src/http/log';
+import { engineStorageDeps, resolveBucket, storageAllowed } from '../../../../shared/src/storage/compat/buckets';
 import { bucketNotFound, notSupported, StorageError, storageErrorResponse, storageUnavailable } from '../../../../shared/src/storage/compat/keys';
 import { bucketIdFromSegment } from '../../../../shared/src/storage/compat/public-read';
+import { LOG_PREFIX } from '../../env';
 import type { DataPlaneEnv } from '../env';
 import { handleBuckets } from './buckets';
 import { handleList } from './list';
@@ -57,55 +61,6 @@ function bareContext(principal: DataPrincipal, now: string): AuthContext {
   };
 }
 
-function columns(...names: string[]): SelectItem[] {
-  return names.map((name) => ({ kind: 'column', name }));
-}
-
-function read(select: SelectItem[], where: Condition[]): ReadQuery {
-  return { select, where, order: [], limit: null, offset: null, count: false, single: false, head: false };
-}
-
-function eq(column: string, value: string): Condition {
-  return { kind: 'cond', column, op: 'eq', negate: false, value };
-}
-
-function anyOf(column: string, values: readonly string[]): Condition {
-  return { kind: 'cond', column, op: 'in', negate: false, value: values };
-}
-
-function str(row: unknown, column: string): string | null {
-  const v = row !== null && typeof row === 'object' ? (row as Record<string, unknown>)[column] : undefined;
-  return typeof v === 'string' ? v : null;
-}
-
-/** slug → id of every tenant whose slug can name a bucket. */
-async function readTenants(engine: DataEngine, service: AuthContext): Promise<Map<string, string>> {
-  const result = await engine.select('tenants', read(columns('id', 'slug'), []), service);
-  const map = new Map<string, string>();
-  for (const row of result.rows) {
-    const id = str(row, 'id');
-    const slug = str(row, 'slug');
-    if (id !== null && slug !== null && isTenantBucketSlug(slug)) map.set(slug, id);
-  }
-  return map;
-}
-
-/**
- * True when the principal of `ctx` may select an rfq_files row whose file_path is exactly `path` and `path` starts
- * with that row's RFQ id or number (FPATH). The row read runs under the caller's own context; the RFQ lookup only
- * fetches id and number of the RFQs those visible rows belong to.
- */
-async function rfqFileVisible(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string): Promise<boolean> {
-  const files = await engine.select('rfq_files', read(columns('rfq_id', 'file_path'), [eq('file_path', path)]), ctx);
-  const rfqIds = [...new Set(files.rows.filter((r) => str(r, 'file_path') === path).map((r) => str(r, 'rfq_id')).filter((id): id is string => id !== null))];
-  if (rfqIds.length === 0) return false;
-  const rfqs = await engine.select('rfqs', read(columns('id', 'rfq_number'), [anyOf('id', rfqIds)]), service);
-  return rfqs.rows.some((q) => {
-    const id = str(q, 'id');
-    return id !== null && rfqIds.includes(id) && fpathMatches(path, { id, rfq_number: str(q, 'rfq_number') });
-  });
-}
-
 async function contextFor(o: StorageRouterOptions, now: string): Promise<AuthContext> {
   if (o.principal.kind === 'service') return bareContext(o.principal, now);
   if (o.auth !== null) return o.auth;
@@ -117,14 +72,8 @@ async function storageCall(request: Request, o: StorageRouterOptions): Promise<S
   const nowDate = new Date();
   const now = canonicalNow(nowDate);
   const ctx = await contextFor(o, now);
-  const service = bareContext({ kind: 'service' }, now);
-  let tenants: Promise<Map<string, string>> | null = null;
-  const loadTenants = (): Promise<Map<string, string>> => (tenants ??= readTenants(o.engine, service));
-  const deps: StorageDeps = {
-    rfqFileVisible: (path) => rfqFileVisible(o.engine, ctx, service, path),
-    tenantIdOfSlug: async (slug) => (await loadTenants()).get(slug) ?? null,
-  };
-  const tenantSlugs = async (): Promise<ReadonlySet<string>> => new Set((await loadTenants()).keys());
+  const deps = engineStorageDeps(o.engine, ctx, bareContext({ kind: 'service' }, now));
+  const tenantSlugs = async (): Promise<ReadonlySet<string>> => new Set((await deps.tenants()).keys());
   return {
     request,
     url: new URL(request.url),
@@ -206,8 +155,9 @@ export async function handleStorage(request: Request, path: string, o: StorageRo
     return head === 'bucket' ? await handleBuckets(call, rest) : await routeObject(call, rest);
   } catch (e) {
     if (e instanceof StorageError) return storageErrorResponse(e, request.method.toUpperCase());
-    // The request log line of the data-plane app records the 503; the error may carry a key, so only its name is logged.
-    console.error('[microns-ops] data storage failure', e instanceof Error ? e.name : 'unknown');
+    // The request log line of the data-plane app records the 503; the error may carry a key or a path, so only its
+    // name is logged, in the event format of the other surfaces (not the `data <surface> …` request-line format).
+    console.error(formatLogLine(LOG_PREFIX, 'storage surface failed', { error: e instanceof Error ? e.name : 'unknown' }));
     return storageErrorResponse(storageUnavailable(), request.method.toUpperCase());
   }
 }

@@ -190,10 +190,9 @@ async function lookupRefresh(c: AuthCall, id: string, sha256: string, nowMs: num
   const result = await c.driver.all({ sql: REFRESH_LOOKUP_SQL, params: [id, sha256] });
   const row = result.rows[0];
   if (!row || row.session_revoked_at !== null || row.deleted_at !== null) return null;
-  if (row.not_after !== null) {
-    const notAfter = typeof row.not_after === 'string' ? Date.parse(row.not_after) : Number.NaN;
-    if (!Number.isFinite(notAfter) || notAfter <= nowMs) return null;
-  }
+  // A session without not_after has no end and is never active (`not_after > now` is false for NULL).
+  const notAfter = typeof row.not_after === 'string' ? Date.parse(row.not_after) : Number.NaN;
+  if (!Number.isFinite(notAfter) || notAfter <= nowMs) return null;
   return {
     sessionId: String(row.session_id),
     userId: String(row.user_id),

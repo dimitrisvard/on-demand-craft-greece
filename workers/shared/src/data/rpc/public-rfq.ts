@@ -30,6 +30,7 @@ import {
   raise,
   RpcError,
   runBatch,
+  runOne,
   timestampArg,
   txt,
   utf8Length,
@@ -216,7 +217,7 @@ export function buildRfqWrite(
 
 /** The e-mail address of an account (auth_users), or null. */
 async function accountEmail(rc: RpcContext, uid: string): Promise<string | null> {
-  const r = await rc.driver.all({ sql: 'SELECT "email" FROM "auth_users" WHERE "id" = ?', params: [uid] });
+  const r = await runOne(rc.driver, { sql: 'SELECT "email" FROM "auth_users" WHERE "id" = ?', params: [uid] });
   const email = r.rows[0]?.email;
   return typeof email === 'string' && email !== '' ? email : null;
 }

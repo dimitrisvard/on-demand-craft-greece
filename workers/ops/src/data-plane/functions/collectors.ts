@@ -41,8 +41,11 @@ import type { FnContext, FnHandler } from './registry';
 /** The leads-api staff gate's bodies (P6-4), shared by the lead monitor functions. */
 export const LEAD_MONITOR_BODIES: RoleGateBodies = Object.freeze({ unauthenticated: { error: 'unauthorized' }, forbidden: { error: 'forbidden' } });
 
-/** Tiers of the reddit-tier scan (the scheduled jobs scan tiers 1, 1-2 and 1-3). */
+/** Highest tier a reddit-tier scan message can carry (Phase 5 RedditTierParams; the scheduled jobs scan tiers 1, 1-2
+ *  and 1-3). */
 export const MAX_REDDIT_TIER = 3;
+/** Highest tier of monitored_subreddits (CHECK tier 1-5); the live batch scan without a tier covered tiers 1-5. */
+export const MAX_SUBREDDIT_TIER = 5;
 
 const SUBREDDIT = /^[A-Za-z0-9_][A-Za-z0-9_-]{0,99}$/;
 

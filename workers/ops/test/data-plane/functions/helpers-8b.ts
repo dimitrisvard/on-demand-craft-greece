@@ -1,10 +1,12 @@
 // Shared fixtures of the partner, e-mail, Telegram, Xometry and CAD function tests: the T1 D1 (node:sqlite with the
-// ops migrations), a DataPlaneEnv, auth contexts per class and an FnContext builder. Every value is synthetic;
+// ops migrations), a DataPlaneEnv, auth contexts per class and an FnContext builder whose engine is the real data
+// engine over the same driver as fc.driver (as the data-plane app builds them). Every value is synthetic;
 // secret-shaped values are built at run time.
 
+import { readFileSync } from 'node:fs';
 import bcrypt from 'bcryptjs';
-import type { DataEngine } from '../../../../shared/src/data/engine';
-import type { AuthContext, DataPrincipal, SessionChecker } from '../../../../shared/src/data/types';
+import { createEngine } from '../../../../shared/src/data/engine';
+import type { AuthContext, DataPrincipal, SessionChecker, SqlDriver } from '../../../../shared/src/data/types';
 import { d1SessionChecker } from '../../../../shared/src/auth/session-token';
 import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpers/sqlite-driver';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
@@ -91,21 +93,18 @@ export const staffCaller = (): Caller => userCaller(STAFF_UID, 'sales@example.te
 export const customerCaller = (): Caller => userCaller(CUSTOMER_UID, 'buyer@example.test', ['customer']);
 export const partnerCaller = (): Caller => userCaller(PARTNER_UID, 'shop@example.test', ['partner_seller']);
 
-/** An engine the tested handlers must not use (they read and write through the driver). */
-export const UNUSED_ENGINE = new Proxy({} as DataEngine, {
-  get(_t, key) {
-    throw new Error(`engine.${String(key)} is not used by these handlers`);
-  },
-});
-
 export interface Harness {
   db: SqliteD1;
   env: DataPlaneEnv;
   ctx: TestContext;
   sessions: SessionChecker;
+  /** fc.now(). */
   clock: { now: Date };
+  /** The engine's request clock; the same time as `clock` unless a test sets it apart. */
+  engineClock: { now: Date | null };
   uuid: () => string;
-  fc(caller: Caller, o?: { env?: DataPlaneEnv }): FnContext;
+  /** `driver` replaces fc.driver and is also the driver of fc.engine (one database path, as in the app). */
+  fc(caller: Caller, o?: { env?: DataPlaneEnv; driver?: SqlDriver }): FnContext;
 }
 
 export function harness(o: { env?: Partial<DataPlaneEnv>; db?: SqliteD1 } = {}): Harness {
@@ -113,6 +112,7 @@ export function harness(o: { env?: Partial<DataPlaneEnv>; db?: SqliteD1 } = {}):
   const env = fnEnv(o.env);
   const ctx = testContext();
   const clock = { now: NOW };
+  const engineClock: { now: Date | null } = { now: null };
   const sessions = d1SessionChecker(db.driver, { nowMs: () => clock.now.getTime() });
   const uuid = uuidSource();
   return {
@@ -121,19 +121,51 @@ export function harness(o: { env?: Partial<DataPlaneEnv>; db?: SqliteD1 } = {}):
     ctx,
     sessions,
     clock,
+    engineClock,
     uuid,
     fc(caller, x = {}) {
+      const driver = x.driver ?? db.driver;
       return {
         env: x.env ?? env,
         ctx,
         principal: caller.principal,
         auth: caller.auth,
-        engine: UNUSED_ENGINE,
-        driver: db.driver,
+        engine: createEngine({ driver, now: () => engineClock.now ?? clock.now, uuid }),
+        driver,
         sessions,
         now: () => clock.now,
         uuid,
       };
+    },
+  };
+}
+
+/** The code lines of a handler module under src/data-plane/functions/ (comment lines removed). */
+export function handlerCode(file: string): string {
+  return readFileSync(new URL(`../../../src/data-plane/functions/${file}`, import.meta.url), 'utf8')
+    .split('\n')
+    .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
+    .join('\n');
+}
+
+/** A canonical timestamp of the engine clock that differs from NOW (so a test can tell the two times apart). */
+export const ENGINE_NOW = new Date('2026-12-07T10:31:15.250Z');
+export const ENGINE_NOW_CANONICAL = '2026-12-07T10:31:15.25+00:00';
+
+/** The statements a driver ran, plus the driver (for tests that check which path a write took). */
+export function recordingDriver(inner: SqlDriver): { driver: SqlDriver; statements: Array<{ sql: string; params: unknown[]; batch: boolean }> } {
+  const statements: Array<{ sql: string; params: unknown[]; batch: boolean }> = [];
+  return {
+    statements,
+    driver: {
+      all(stmt) {
+        statements.push({ sql: stmt.sql, params: [...stmt.params], batch: false });
+        return inner.all(stmt);
+      },
+      batch(stmts) {
+        for (const s of stmts) statements.push({ sql: s.sql, params: [...s.params], batch: true });
+        return inner.batch(stmts);
+      },
     },
   };
 }

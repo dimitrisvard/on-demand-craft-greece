@@ -3,9 +3,23 @@
 // the answer carries the provider id the inbox page reads.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { handleSendUserEmail, htmlToText, isSingleAddress, sendUserEmail } from '../../../src/data-plane/functions/send-user-email';
+import type { SqlDriver } from '../../../../shared/src/data/types';
+import { CONTENT_MAX_BYTES, handleSendUserEmail, htmlToText, isSingleAddress, sendUserEmail } from '../../../src/data-plane/functions/send-user-email';
 import { RecordingLogger, RecordingMailer, assertNoSecretsLogged } from '../../helpers/recorders';
-import { ANON, customerCaller, harness, partnerCaller, post, seedUser, STAFF_UID, staffCaller, type Harness } from './helpers-8b';
+import {
+  ANON,
+  customerCaller,
+  ENGINE_NOW,
+  ENGINE_NOW_CANONICAL,
+  handlerCode,
+  harness,
+  partnerCaller,
+  post,
+  seedUser,
+  STAFF_UID,
+  staffCaller,
+  type Harness,
+} from './helpers-8b';
 
 let h: Harness;
 let mailer: RecordingMailer;
@@ -112,12 +126,36 @@ describe('send-user-email', () => {
   });
 
   it('the mail is kept when the user_emails insert fails (logged, still 200)', async () => {
-    const fc = h.fc(staffCaller());
-    const failing = { ...fc, driver: { ...fc.driver, all: async () => { throw new Error('D1_ERROR: overloaded'); } } };
-    const res = await handleSendUserEmail(post('send-user-email', MAIL), failing, { mailer: () => mailer });
+    await seedUser(h.db, { id: STAFF_UID, email: 'sales@example.test', password: ['pw', 'staff', 'synthetic'].join('-'), roles: ['sales_rep'] });
+    let inserts = 0;
+    const failing: SqlDriver = {
+      all: async (stmt) => {
+        if (/^INSERT INTO "user_emails"/.test(stmt.sql)) {
+          inserts += 1;
+          throw new Error('D1_ERROR: overloaded: SQLITE_BUSY');
+        }
+        return h.db.driver.all(stmt);
+      },
+      batch: (stmts) => h.db.driver.batch(stmts),
+    };
+    const res = await handleSendUserEmail(post('send-user-email', MAIL), h.fc(staffCaller(), { driver: failing }), { mailer: () => mailer });
     expect(res.status).toBe(200);
+    expect(inserts).toBe(1);
     expect(mailer.sent).toHaveLength(1);
+    expect(h.db.rows('SELECT count(*) AS n FROM user_emails')).toEqual([{ n: 0 }]);
     expect(logger.lines.some((l) => l.includes('fn send-user-email record failed'))).toBe(true);
+  });
+
+  it('the sent row is written through the data engine: its times are the engine request time and the column defaults apply', async () => {
+    await seedUser(h.db, { id: STAFF_UID, email: 'sales@example.test', password: ['pw', 'staff', 'synthetic'].join('-'), roles: ['sales_rep'] });
+    h.engineClock.now = ENGINE_NOW;
+    expect((await send()).status).toBe(200);
+    expect(h.db.rows('SELECT created_at, sent_at, tenant_id, starred, labels FROM user_emails')).toEqual([
+      { created_at: ENGINE_NOW_CANONICAL, sent_at: ENGINE_NOW_CANONICAL, tenant_id: '00000000-0000-0000-0000-000000000001', starred: 0, labels: '[]' },
+    ]);
+    const code = handlerCode('send-user-email.ts');
+    expect(code).not.toMatch(/\bINSERT\s+INTO\b/);
+    expect(code).not.toContain('fc.driver');
   });
 });
 
@@ -130,5 +168,40 @@ describe('helpers', () => {
 
   it('htmlToText drops tags, scripts and styles and decodes entities', () => {
     expect(htmlToText('<style>p{}</style><p>A&nbsp;&lt;b&gt; &#8364;5 &#x41;</p><script>x()</script>')).toBe('A <b> \u20ac5 A');
+  });
+
+  it('htmlToText: line ends, a lone "<" kept as text, unclosed script or style content dropped to the end', () => {
+    expect(htmlToText('<div>One</div><div>Two<br class="x">Three</DIV>   \n\n\n\nFour\t ')).toBe('One\nTwo\nThree\n\nFour');
+    expect(htmlToText('1 < 2 and 3 &gt; 2')).toBe('1 < 2 and 3 > 2');
+    expect(htmlToText('<p>Kept</p><SCRIPT type="x">a()</script >after')).toBe('Kept\nafter');
+    expect(htmlToText('<p>Kept</p><style>p { color: red }')).toBe('Kept');
+    expect(htmlToText('<scripts>text</scripts>')).toBe('text');
+  });
+
+  it('htmlToText takes linear time: a 512 KB body of any shape converts well under 100 ms', () => {
+    const size = CONTENT_MAX_BYTES;
+    const fill = (unit: string, tail = '', head = '') => head + unit.repeat(Math.floor((size - head.length - tail.length) / unit.length)) + tail;
+    const shapes: Array<[string, string]> = [
+      ['unclosed script tags', fill('<script>')],
+      ['unclosed style tags', fill('<style a="b">')],
+      ['lone "<"', fill('<')],
+      ['blanks without a line end', fill(' ', 'x')],
+      ['tabs and blanks before line ends', fill(' \t \n')],
+      ['script with unterminated closing tags', fill('</script ', '', '<script>')],
+      ['entity-like runs', fill('&#x0000')],
+      ['tags', fill('<b>x</b>')],
+      ['line-end tags', fill('<p>x</p>')],
+    ];
+    for (const [label, html] of shapes) {
+      expect(new TextEncoder().encode(html).byteLength, label).toBeLessThanOrEqual(size);
+      // Best of three runs, so a pause of the shared test machine does not count as conversion time.
+      let best = Infinity;
+      for (let run = 0; run < 3; run++) {
+        const started = performance.now();
+        htmlToText(html);
+        best = Math.min(best, performance.now() - started);
+      }
+      expect(best, label).toBeLessThan(100);
+    }
   });
 });

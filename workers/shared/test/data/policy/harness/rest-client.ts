@@ -1,6 +1,6 @@
-// The policy suite through the /rest/v1 surface: handleRest over the data engine on the node:sqlite driver. Until the
-// engine is implemented the probe reports it unavailable and the REST variant of each policy test is skipped; the
-// minimal harness runs either way.
+// The policy suite through the /rest/v1 surface: handleRest over the data engine on the node:sqlite driver. When the
+// engine cannot carry the suite, the probe reports why: the REST variant of each policy test is skipped and the
+// matrix test that requires this variant fails with that reason. The minimal harness runs either way.
 
 import { INTERNAL_DATA_ORIGIN, PUBLIC_ANON_KEY } from '../../../../src/data/constants';
 import { createEngine, type DataEngine } from '../../../../src/data/engine';

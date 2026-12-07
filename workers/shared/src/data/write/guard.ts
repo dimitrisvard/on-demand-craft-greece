@@ -9,8 +9,9 @@
 
 import { decodeValue } from '../codec';
 import { permissionDenied } from '../errors';
-import { COLUMN_GUARDS } from '../policy/guards';
+import { COLUMN_GUARDS, pinnedOnUpdate } from '../policy/guards';
 import type { ColumnGuard } from '../policy/guards';
+import { containsMarker } from '../policy/masks';
 import type { SqlValue, TableMeta } from '../types';
 import { classes, encodeOrFail, findColumn, maskOf, policy, policyTerm } from '../sql/build-read';
 import type { BuildContext } from '../sql/build-read';
@@ -42,8 +43,6 @@ export function checkInsertGuards(bc: BuildContext, meta: TableMeta, guards: rea
     if (!g.insert(v, bc.ctx)) throw columnDenied(bc, g.column);
   }
 }
-
-const SENTINEL = Object.freeze({ current: 'value read in phase A' });
 
 function stored(meta: TableMeta, column: string, v: unknown): SqlValue {
   return encodeOrFail(findColumn(meta, column)!, v);
@@ -82,10 +81,10 @@ export function phaseBConditions(bc: BuildContext, meta: TableMeta, guards: read
   const out: Frag[] = [];
   for (const g of guards) {
     if (!Object.prototype.hasOwnProperty.call(patch, g.column) || g.update === 'free') continue;
-    const next = normalised(meta, g.column, patch[g.column]);
-    // A guard function that accepts the value against a current value it cannot know allows it unconditionally.
-    const unconditional = g.update !== 'unchanged' && g.update(next, SENTINEL, bc.ctx);
-    if (!unconditional) out.push(frag(`${alias}.${quoteIdent(g.column)} IS ?`, [stored(meta, g.column, patch[g.column])]));
+    // A value the guard allows whatever is stored needs no pin; any other value is allowed only as the stored one.
+    if (pinnedOnUpdate(g, normalised(meta, g.column, patch[g.column]), bc.ctx)) {
+      out.push(frag(`${alias}.${quoteIdent(g.column)} IS ?`, [stored(meta, g.column, patch[g.column])]));
+    }
   }
   return out;
 }
@@ -96,11 +95,6 @@ export function guardedColumns(guards: readonly ColumnGuard[], patch: Record<str
 }
 
 // ===== Masks on write (§4.6.3) =====
-
-function containsMarker(v: unknown, marker: string): boolean {
-  if (v === null || v === undefined) return false;
-  return (typeof v === 'string' ? v : JSON.stringify(v)).includes(marker);
-}
 
 /**
  * Applies the write rule of every masked column present in `row`: `refuse` → 42501 when the value carries the

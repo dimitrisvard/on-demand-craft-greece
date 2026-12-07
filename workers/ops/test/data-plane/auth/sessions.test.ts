@@ -92,6 +92,17 @@ describe('refresh_token grant (F7-15)', () => {
     h.clock.ms += 30 * 24 * 3600 * 1000;
     expect(await (await refresh(h, first.refresh_token)).json()).toEqual(NOT_FOUND);
   });
+
+  it('a refresh token of a session without not_after answers refresh_token_not_found', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
+    const first = await signIn(h, user.email, user.password);
+    h.driver.exec('UPDATE auth_sessions SET not_after = NULL WHERE id = ?', jwtPayload(first.access_token).session_id as string);
+    const response = await refresh(h, first.refresh_token);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual(NOT_FOUND);
+    expect(h.driver.rows('SELECT * FROM auth_refresh_tokens')).toHaveLength(1);
+  });
 });
 
 describe('/user', () => {

@@ -1,7 +1,7 @@
 // Bucket endpoints of /storage/v1 (PHASE7_SPEC.md §4.10.3): answered from the fixed registry, never a state change.
 
 import { describe, expect, it } from 'vitest';
-import { BUCKET_NOT_FOUND, harness, IDS, json, NOT_SUPPORTED } from './helpers';
+import { BUCKET_NOT_FOUND, harness, IDS, json, NOT_SUPPORTED, type ClassName } from './helpers';
 
 const TENANTS = [
   { id: IDS.tenantA, slug: 'alpha' },
@@ -19,8 +19,13 @@ describe('GET /storage/v1/bucket', () => {
       expect(rows.map((b) => b.id)).toEqual(['rfq-files', 'quote-files', 'documents', 'sitemaps', 'tenant-alpha', 'tenant-beta']);
       expect(rows.find((b) => b.id === 'rfq-files')?.public).toBe(false);
     }
-    // The tenants are read as the service principal.
-    expect(h.engine.calls.every((c) => c.table === 'tenants' && c.principal === 'service')).toBe(true);
+    // The tenants are read under each caller's own principal, so the row policy of §4.6.2 decides.
+    expect(h.engine.calls.map((c) => [c.table, c.principal])).toEqual([
+      ['tenants', 'anon'],
+      ['tenants', 'user'],
+      ['tenants', 'user'],
+      ['tenants', 'service'],
+    ]);
   });
 
   it('accepts a trailing slash', async () => {
@@ -107,5 +112,65 @@ describe('PUT, DELETE and empty', () => {
       expect(r.status).toBe(400);
       expect(await json(r)).toEqual(NOT_SUPPORTED);
     }
+  });
+});
+
+describe('inactive tenants', () => {
+  // Tenant A (administered by the tenant_admin context) is inactive; tenant B is active.
+  const MIXED = [
+    { id: IDS.tenantA, slug: 'alpha', is_active: false },
+    { id: IDS.tenantB, slug: 'beta' },
+  ];
+
+  async function bucketIds(h: ReturnType<typeof harness>, as: ClassName): Promise<string[]> {
+    const r = await h.run('GET', 'bucket', { as });
+    expect(r.status).toBe(200);
+    return ((await json(r)) as Array<{ id: string }>).map((b) => b.id);
+  }
+
+  it('an inactive tenant is absent from the bucket list of the anonymous principal and present for super_admin', async () => {
+    const h = harness({ data: { tenants: MIXED } });
+    expect(await bucketIds(h, 'anon')).toEqual(['rfq-files', 'quote-files', 'documents', 'sitemaps', 'tenant-beta']);
+    for (const as of ['customer', 'partner', 'staff', 'admin'] as const) {
+      expect(await bucketIds(h, as)).not.toContain('tenant-alpha');
+    }
+    for (const as of ['super_admin', 'service', 'tenant_admin'] as const) {
+      expect(await bucketIds(h, as)).toEqual(['rfq-files', 'quote-files', 'documents', 'sitemaps', 'tenant-alpha', 'tenant-beta']);
+    }
+  });
+
+  it('to the anonymous principal an inactive tenant bucket answers as a name that never existed', async () => {
+    const h = harness({ data: { tenants: MIXED } });
+    h.r2.seed('tenant-alpha/logo/a.png', 'png', { contentType: 'image/png' });
+    h.r2.seed('tenant-beta/logo/b.png', 'png', { contentType: 'image/png' });
+    for (const id of ['tenant-alpha', 'tenant-gamma']) {
+      const get = await h.run('GET', `bucket/${id}`);
+      expect(get.status).toBe(404);
+      expect(await json(get)).toEqual(BUCKET_NOT_FOUND);
+      const create = await h.run('POST', 'bucket', { json: { id, name: id, public: true } });
+      expect(create.status).toBe(400);
+      expect(await json(create)).toEqual({ statusCode: '400', error: 'InvalidBucket', message: 'Bucket is not configured' });
+      const pub = await h.run('GET', `object/public/${id}/logo/a.png`);
+      expect(pub.status).toBe(404);
+      expect(await json(pub)).toEqual(BUCKET_NOT_FOUND);
+    }
+    expect((await h.run('GET', 'object/public/tenant-beta/logo/b.png')).status).toBe(200);
+  });
+
+  it('super_admin and the admin of that tenant still reach an inactive tenant bucket; other users do not', async () => {
+    const h = harness({ data: { tenants: MIXED } });
+    const headers = { 'content-type': 'image/png', 'x-upsert': 'true' };
+    for (const as of ['super_admin', 'tenant_admin'] as const) {
+      expect((await h.run('GET', 'bucket/tenant-alpha', { as })).status).toBe(200);
+      expect((await h.run('POST', 'object/tenant-alpha/logo/mark.png', { as, body: 'png', headers })).status).toBe(200);
+      const listed = await h.run('POST', 'object/list/tenant-alpha', { as, json: { prefix: 'logo' } });
+      expect(((await json(listed)) as Array<{ name: string }>).map((o) => o.name)).toEqual(['mark.png']);
+    }
+    for (const as of ['customer', 'staff'] as const) {
+      const r = await h.run('POST', 'object/tenant-alpha/logo/mark.png', { as, body: 'png', headers });
+      expect(r.status).toBe(404);
+      expect(await json(r)).toEqual(BUCKET_NOT_FOUND);
+    }
+    expect(h.r2.keys()).toEqual(['tenant-alpha/logo/mark.png']);
   });
 });

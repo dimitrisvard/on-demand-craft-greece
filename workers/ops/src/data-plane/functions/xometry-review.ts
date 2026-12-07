@@ -8,8 +8,9 @@
 // Actions (body {action, ...})
 //   pending           the queue: the review columns (never `raw`) ordered by publication_end, nulls last, at most
 //                     MAX_ROWS rows -> 200 [rows]
-//   skip {code}       one guarded UPDATE ... SET status 'skipped' WHERE code = ? AND status IN (SKIP_FROM) RETURNING;
-//                     no row -> 409 {detail: 'row not found or already terminal'}; else 200 {code, status: 'skipped'}
+//   skip {code}       one guarded update (status 'skipped' where code = <code> and status in SKIP_FROM, returning the
+//                     code); no row -> 409 {detail: 'row not found or already terminal'}; else 200 {code, status:
+//                     'skipped'}
 //   submit {code, price?, leadtime?, comment?, accept_review_row?}
 //                     the only action that sends anything to Xometry:
 //                     1 review box configured (XOMETRY_REVIEW_API_URL, an https: URL, and XOMETRY_REVIEW_API_TOKEN):
@@ -17,22 +18,26 @@
 //                     2 direct (XOMETRY_PARTNER_AUTH_TOKEN and XOMETRY_COUNTEROFFER_MUTATION): price and lead time
 //                       from the body or the row's suggestions (422 when neither), the price a positive number and
 //                       the lead time a date, the submit guard of xometry/pricing.ts (409 {detail: {blocked:
-//                       [reasons]}}), then the claim: ONE statement UPDATE xometry_offers SET status = 'submitting'
-//                       ... WHERE code = ? AND status IN (<allowed>) RETURNING ..., so of two concurrent submits only
-//                       one gets the row (the other answers 409); the counteroffer mutation (operation name and
-//                       query text are secrets, never in code) is posted to the partner GraphQL API; a failure parks
-//                       the row in 'error' with a submit_failed flag (502 {detail}) and is never retried
-//                       automatically; success records final_price, final_leadtime and submitted_at;
+//                       [reasons]}}), then the claim: ONE update (status 'submitting' where code = <code> and status
+//                       in <allowed>, returning offer_id and flags; the engine sends it as one UPDATE ... RETURNING
+//                       statement for the service principal), so of two concurrent submits only one gets the row
+//                       (the other answers 409); the counteroffer mutation (operation name and query text are
+//                       secrets, never in code) is posted to the partner GraphQL API; a failure parks the claimed
+//                       row in 'error' with a submit_failed flag (502 {detail}) and is never retried automatically;
+//                       success records final_price, final_leadtime and submitted_at on the claimed row;
 //                     3 neither configured: 501 {detail} naming what to set.
 //   other             404 {detail: 'unknown action'}
 // Rules
+//   - Writes go through the data engine as the service principal (fc.engine with the service context, F7-13), so
+//     updated_at and any other xometry_offers hook come from the engine and are never written here; reads are plain
+//     SELECTs on fc.driver.
 //   - Database failures answer 503 {detail: 'Temporarily unavailable'} (never 500).
 //   - Log lines carry the action and the outcome only: never a token, a cookie, a price or an offer code.
 
-import { decodeValue, nowCanonical } from '../../../../shared/src/data/codec';
+import { decodeValue } from '../../../../shared/src/data/codec';
 import { MAX_ROWS } from '../../../../shared/src/data/constants';
 import { SCHEMA } from '../../../../shared/src/data/schema.generated';
-import type { ColumnMeta, SqlValue } from '../../../../shared/src/data/types';
+import type { AuthContext, ColumnMeta, Condition, DataPrincipal, SqlValue, WriteOptions } from '../../../../shared/src/data/types';
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { LOG_PREFIX } from '../../env';
@@ -153,6 +158,35 @@ function directConfigured(fc: FnContext): boolean {
   return present(fc.env.XOMETRY_PARTNER_AUTH_TOKEN) && present(fc.env.XOMETRY_COUNTEROFFER_MUTATION);
 }
 
+// ----- Writes (service principal through the engine) -----
+
+const SERVICE: DataPrincipal = Object.freeze({ kind: 'service' });
+
+function writeOptions(returning: readonly string[] | null): WriteOptions {
+  return {
+    onConflict: null,
+    resolution: null,
+    returning: returning ? returning.map((name) => ({ kind: 'column' as const, name })) : null,
+    missingDefault: false,
+    columns: null,
+    single: false,
+  };
+}
+
+function eq(column: string, value: string): Condition {
+  return { kind: 'cond', column, op: 'eq', negate: false, value };
+}
+
+function within(column: string, values: readonly string[]): Condition {
+  return { kind: 'cond', column, op: 'in', negate: false, value: values };
+}
+
+/** One update of xometry_offers rows matching `where`; the returned rows (JSON values) when `returning` is given. */
+async function updateOffers(fc: FnContext, ctx: AuthContext, patch: Record<string, unknown>, where: Condition[], returning: readonly string[] | null = null): Promise<Array<Record<string, unknown>>> {
+  const result = await fc.engine.update(TABLE, patch, where, writeOptions(returning), ctx);
+  return (result.rows ?? []) as Array<Record<string, unknown>>;
+}
+
 // ----- Actions -----
 
 async function pending(fc: FnContext): Promise<Response> {
@@ -164,11 +198,9 @@ async function pending(fc: FnContext): Promise<Response> {
 }
 
 async function skip(fc: FnContext, code: string): Promise<Response> {
-  const result = await fc.driver.all({
-    sql: `UPDATE ${TABLE} SET status = 'skipped', updated_at = ? WHERE code = ? AND status IN (SELECT value FROM json_each(?)) RETURNING code`,
-    params: [nowCanonical(fc.now()), code, JSON.stringify(SKIP_FROM)],
-  });
-  if (result.rows.length === 0) return detail(409, XOMETRY_REVIEW_DETAIL.skipConflict);
+  const ctx = await fc.engine.context(SERVICE);
+  const skipped = await updateOffers(fc, ctx, { status: 'skipped' }, [eq('code', code), within('status', SKIP_FROM)], ['code']);
+  if (skipped.length === 0) return detail(409, XOMETRY_REVIEW_DETAIL.skipConflict);
   log('fn xometry-review', { action: 'skip', outcome: 'skipped' });
   return jsonResponse(200, { code, status: 'skipped' });
 }
@@ -232,10 +264,16 @@ async function sendCounteroffer(fc: FnContext, deps: XometryReviewDeps, offerId:
   if (payload?.errors) throw new Error(`counteroffer mutation errors: ${JSON.stringify(payload.errors).slice(0, 800)}`);
 }
 
-/** A bookkeeping write after the send: a failure is logged, never answered (the send's outcome is the answer). */
-async function record(fc: FnContext, sql: string, params: SqlValue[]): Promise<void> {
+/**
+ * A bookkeeping write on the claimed row after the send, at the time of this write (it matches only while the row is
+ * still 'submitting', the state this call claimed): a failure is logged, never answered (the send's outcome is the
+ * answer).
+ */
+async function record(fc: FnContext, code: string, patch: (now: string) => Record<string, unknown>): Promise<void> {
   try {
-    await fc.driver.all({ sql, params });
+    const ctx = await fc.engine.context(SERVICE);
+    const written = await updateOffers(fc, ctx, patch(ctx.now), [eq('code', code), eq('status', 'submitting')], ['code']);
+    if (written.length === 0) log('fn xometry-review record skipped', { reason: 'not_submitting' });
   } catch (error) {
     log('fn xometry-review record failed', { error: error instanceof Error ? error.name : 'error' });
   }
@@ -270,30 +308,26 @@ async function submit(fc: FnContext, deps: XometryReviewDeps, body: Record<strin
 
   // The claim: one guarded statement, so a double click (or two operators) can never submit twice.
   const allowed = acceptReviewRow ? SUBMIT_FROM_OVERRIDE : SUBMIT_FROM_TRUSTED;
-  const claimed = await fc.driver.all({
-    sql: `UPDATE ${TABLE} SET status = 'submitting', updated_at = ? WHERE code = ? AND status IN (SELECT value FROM json_each(?)) RETURNING offer_id, flags`,
-    params: [nowCanonical(fc.now()), code, JSON.stringify(allowed)],
-  });
-  if (claimed.rows.length === 0) {
+  const ctx = await fc.engine.context(SERVICE);
+  const [claimedRow] = await updateOffers(fc, ctx, { status: 'submitting' }, [eq('code', code), within('status', allowed)], ['offer_id', 'flags']);
+  if (!claimedRow) {
     log('fn xometry-review', { action: 'submit', outcome: 'not_claimable' });
     return detail(409, `row not submittable from status '${String(row.status)}' (allowed: ${allowed.join(', ')}; submitted rows stay submitted)`);
   }
-  const claimedRow = decodeRow(claimed.rows[0]);
 
   try {
     await sendCounteroffer(fc, deps, String(claimedRow.offer_id), finalPrice, finalLeadtime, comment);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const flags = [...(Array.isArray(claimedRow.flags) ? (claimedRow.flags as unknown[]).map(String) : []), `submit_failed:${message}`.slice(0, 200)];
-    await record(fc, `UPDATE ${TABLE} SET status = 'error', flags = ?, updated_at = ? WHERE code = ?`, [JSON.stringify(flags), nowCanonical(fc.now()), code]);
+    await record(fc, code, () => ({ status: 'error', flags }));
     log('fn xometry-review', { action: 'submit', outcome: 'failed' });
     return detail(502, message);
   }
 
   // The counteroffer has gone out: the answer reports it even when recording it fails (the row then stays
   // 'submitting', which no later submit can claim).
-  const at = nowCanonical(fc.now());
-  await record(fc, `UPDATE ${TABLE} SET status = 'submitted', final_price = ?, final_leadtime = ?, submitted_at = ?, updated_at = ? WHERE code = ?`, [finalPrice, finalLeadtime, at, at, code]);
+  await record(fc, code, (now) => ({ status: 'submitted', final_price: finalPrice, final_leadtime: finalLeadtime, submitted_at: now }));
   log('fn xometry-review', { action: 'submit', outcome: 'submitted' });
   return jsonResponse(200, { code, status: 'submitted', final_price: finalPrice, final_leadtime: finalLeadtime });
 }

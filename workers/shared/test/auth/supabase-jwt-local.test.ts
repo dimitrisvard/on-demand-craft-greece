@@ -1,8 +1,9 @@
 // Local mode of verifySupabaseJwt (§4.9.6, extension point §3.3 row 1): the remote path runs unchanged without it.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { signAccessToken, type SessionChecker, type SessionState } from '../../src/auth/session-token';
+import { d1SessionChecker, signAccessToken, type SessionChecker, type SessionState } from '../../src/auth/session-token';
 import { resetSupabaseJwtCache, verifySupabaseJwt, type LocalAuthConfig } from '../../src/auth/supabase-jwt';
+import type { SqlDriver, SqlResult } from '../../src/data/types';
 import { mintSupabaseJwt, nowSec } from '../helpers/jwt';
 
 const SECRET = ['local', 'jwt', 'test', 'value', 'not', 'secret'].join('-');
@@ -74,13 +75,62 @@ describe('verifySupabaseJwt with local', () => {
     expect(l.check).not.toHaveBeenCalled();
   });
 
-  it('caches a verified result as the remote path does', async () => {
+  it('caches a verified result as the remote path does, and asks the session checker again on every hit', async () => {
     const l = local();
     const t = await token();
     await verifySupabaseJwt(t, l.cfg);
     await verifySupabaseJwt(t, l.cfg);
-    expect(l.check).toHaveBeenCalledTimes(1);
     expect(l.rolesOf).toHaveBeenCalledTimes(1);
+    expect(l.check).toHaveBeenCalledTimes(2);
+    expect(l.check).toHaveBeenLastCalledWith(SID, UID);
+  });
+
+  it('a cached token of a session that is no longer active answers 401 (revoked) or 503 (unavailable) and is dropped', async () => {
+    let state: SessionState = 'active';
+    const l = local({ state: async () => state });
+    const t = await token();
+    expect((await verifySupabaseJwt(t, l.cfg)).ok).toBe(true);
+    state = 'unavailable';
+    expect(await verifySupabaseJwt(t, l.cfg)).toEqual({ ok: false, status: 503, code: 'auth_unavailable' });
+    state = 'active';
+    expect((await verifySupabaseJwt(t, l.cfg)).ok).toBe(true);
+    expect(l.rolesOf).toHaveBeenCalledTimes(2);
+    state = 'revoked';
+    expect(await verifySupabaseJwt(t, l.cfg)).toEqual({ ok: false, status: 401, code: 'unauthorized' });
+    expect(await verifySupabaseJwt(t, l.cfg)).toEqual({ ok: false, status: 401, code: 'unauthorized' });
+  });
+
+  it('a revocation reaches every token of the session within the checker TTL, also a token first seen late in that TTL', async () => {
+    let clock = Date.parse('2026-12-07T10:00:00Z');
+    let revokedAt: string | null = null;
+    let reads = 0;
+    const driver: SqlDriver = {
+      async all(): Promise<SqlResult> {
+        reads++;
+        return { rows: [{ not_after: '2027-01-01T00:00:00+00:00', revoked_at: revokedAt, deleted_at: null }], changes: 0, lastRowId: null };
+      },
+      async batch(): Promise<SqlResult[]> {
+        throw new Error('not used');
+      },
+    };
+    const sessions = d1SessionChecker(driver, { nowMs: () => clock });
+    const config: LocalAuthConfig = { jwtSecret: SECRET, issuer: ISSUER, sessions, rolesOf: async () => ['customer'] };
+    const cfg = { supabaseUrl: SUPABASE_URL, anonKey: ANON, nowMs: () => clock, local: config };
+    const t0 = clock;
+    const iat = Math.floor(t0 / 1000);
+    const tokenA = await token({ iat });
+    const tokenB = await token({ iat: iat + 1 });
+
+    expect((await verifySupabaseJwt(tokenA, cfg)).ok).toBe(true);
+    clock = t0 + 1_000;
+    revokedAt = '2026-12-07T10:00:01+00:00'; // revoked by another isolate: this checker is not invalidated
+    clock = t0 + 59_000;
+    expect((await verifySupabaseJwt(tokenB, cfg)).ok).toBe(true); // still inside the checker's TTL
+    expect(reads).toBe(1);
+    clock = t0 + 61_000;
+    expect(await verifySupabaseJwt(tokenB, cfg)).toEqual({ ok: false, status: 401, code: 'unauthorized' });
+    expect(await verifySupabaseJwt(tokenA, cfg)).toEqual({ ok: false, status: 401, code: 'unauthorized' });
+    expect(reads).toBe(2);
   });
 
   it('without local the remote path runs unchanged', async () => {

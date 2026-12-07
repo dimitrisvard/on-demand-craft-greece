@@ -3,7 +3,8 @@
 // on. Behaviour from the environment:
 //   FAKE_FAIL=file|all     `d1 execute --file` (or every call) fails with a constraint error that quotes the values
 //   FAKE_MARKER=1          the cutover marker query returns a row
-//   FAKE_LOG=<file>        append one JSON line per call (the argument list) for the test to read
+//   FAKE_LOG=<file>        append one JSON line per call for the test to read: the argument list, whether a source
+//                          credential variable reached the child, and the metrics setting it saw
 import { appendFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -12,7 +13,10 @@ const hash = ['', '2b', '10', 'N'.repeat(53)].join('$');
 const noise = `note ${address} ${hash}`;
 process.stdout.write(`${noise}\n`);
 process.stderr.write(`${noise}\n`);
-if (process.env.FAKE_LOG) appendFileSync(process.env.FAKE_LOG, `${JSON.stringify(args)}\n`);
+if (process.env.FAKE_LOG) {
+  const sawCredential = ['P7_SOURCE_DSN', 'P7_SOURCE_CA', 'P7_STORAGE_KEY', 'PGPASSWORD'].some((k) => process.env[k] !== undefined);
+  appendFileSync(process.env.FAKE_LOG, `${JSON.stringify({ args, sawCredential, metrics: process.env.WRANGLER_SEND_METRICS ?? null })}\n`);
+}
 
 const fail = process.env.FAKE_FAIL;
 const fails = (what) => fail === 'all' || fail === what;

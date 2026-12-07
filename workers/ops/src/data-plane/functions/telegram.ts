@@ -14,12 +14,14 @@
 //     characters): the decision's label (or 'Done'), 'Already decided' (409), 'Not possible for this card' (422),
 //     else 'Could not record the decision. Use the dashboard.' as an alert. The card itself is edited by decide().
 //   4 Text message: one command, '/<name>[_<argument>]' (the leading '/' and an '@<bot>' suffix are optional), answered
-//     with one plain message (sendMessage without parse_mode, link previews off) to the owner chat.
+//     with one plain message (sendMessage without parse_mode, link previews off) to the owner chat. A command that
+//     fails (database unavailable) answers COMMAND_FAILED instead, and changes nothing.
 //   5 Always 200 'OK' after step 1, also when a step fails (logged), as the edge functions did.
 // Commands
 //   leads   /leads, /start (today's summary), /high, /stats (7 days), /digest (medium intent), /keywords,
-//           /view_<lead id>, /contact_<lead id>, /save_<lead id>, /dismiss_<lead id> (status change, one
-//           lead_activity row 'status_changed' with details {new_value, performed_by: 'telegram'})
+//           /view_<lead id>, /contact_<lead id>, /save_<lead id>, /dismiss_<lead id> (status change and one
+//           lead_activity row 'status_changed' with details {new_value, performed_by: 'telegram'}, written in one
+//           batch: both or neither)
 //   tenders /tenders (today's summary), /high_tenders, /tender_stats, /tender_digest (24 h), /tender_<8-character id
 //           prefix>, /interested_<id prefix>, /bidding_<id prefix>, /dismiss_<id prefix> (status not_relevant)
 //   /dismiss_<x> changes a lead when x is the full id of a lead, else the tender whose id starts with x.
@@ -29,6 +31,11 @@
 //                    tenders) to the owner chat -> {success: true} (leads) / {ok: true} (tenders)
 //   otherwise        the status answer of the bot ({status: 'Telegram leads bot running'} / 'OK')
 // Rules
+//   - Writes run as the service principal with the engine's hooks (F7-13): a single-table write goes through
+//     fc.engine with the service context; the lead status change, which writes two tables at once, is one
+//     fc.driver.batch() whose statements are built by the engine's hook helpers (updateClause, hookedInsert of
+//     shared/src/data/hooks.ts, as the RPC ports build theirs), so updated_at and any other table hook come from
+//     that one place and are never written here.
 //   - Dates in the texts are computed in UTC from the request clock (fc.now); numbers use the en-US/en-GB formats
 //     of the edge functions' runtime.
 //   - The emoji of the live texts are written as \u escapes so this file stays plain ASCII.
@@ -37,8 +44,9 @@
 
 import { CALLBACK_DATA_RE, type DecisionResult } from '../../../../shared/src/agent-api';
 import { decodeValue, nowCanonical } from '../../../../shared/src/data/codec';
+import { hookedInsert, updateClause, type HookContext } from '../../../../shared/src/data/hooks';
 import { SCHEMA } from '../../../../shared/src/data/schema.generated';
-import type { ColumnMeta, SqlValue } from '../../../../shared/src/data/types';
+import type { AuthContext, ColumnMeta, DataPrincipal, SqlStatement, SqlValue, WriteOptions } from '../../../../shared/src/data/types';
 import { jsonResponse, textResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { decide, type DecideError } from '../../agents/decision';
@@ -63,6 +71,9 @@ export const CALLBACK_ANSWERS = Object.freeze({
   failed: 'Could not record the decision. Use the dashboard.',
   done: 'Done',
 });
+
+/** The answer to a command that could not be run (nothing was changed). */
+export const COMMAND_FAILED = 'Temporarily unavailable. Nothing was changed; try again in a minute.';
 
 // ----- Emoji and punctuation of the live texts -----
 
@@ -194,6 +205,25 @@ function canonicalOf(d: Date): string {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ID_PREFIX_RE = /^[0-9a-f-]{1,36}$/;
 
+// ----- Writes (service principal, engine hooks) -----
+
+const SERVICE: DataPrincipal = Object.freeze({ kind: 'service' });
+const NO_RETURN: WriteOptions = Object.freeze({ onConflict: null, resolution: null, returning: null, missingDefault: false, columns: null, single: false });
+
+function quoted(name: string): string {
+  return `"${name}"`;
+}
+
+/** The service context of this request (its `now` is the engine's request time). */
+function serviceContext(fc: FnContext): Promise<AuthContext> {
+  return fc.engine.context(SERVICE);
+}
+
+/** The hook context of a service write at the context's time. */
+function hookContext(fc: FnContext, ctx: AuthContext): HookContext {
+  return { now: ctx.now, uuid: () => fc.uuid(), principal: SERVICE };
+}
+
 // ----- Lead commands -----
 
 async function leadSummary(fc: FnContext): Promise<string> {
@@ -290,16 +320,35 @@ async function leadView(fc: FnContext, id: string): Promise<string> {
   );
 }
 
-/** Sets a lead's status; null when no lead has that id. */
+/**
+ * The statements of a lead status change, for one batch: the UPDATE (SET list from the engine's updateClause, so
+ * H-upd and any leads hook apply) and the lead_activity row (hookedInsert), inserted only when the lead exists.
+ */
+export function leadStatusStatements(fc: FnContext, ctx: AuthContext, id: string, status: string): SqlStatement[] {
+  const hc = hookContext(fc, ctx);
+  const set = updateClause('leads', { status }, hc);
+  const activity = hookedInsert(
+    'lead_activity',
+    { id: fc.uuid(), lead_id: id, action: 'status_changed', details: { new_value: status, performed_by: 'telegram' }, created_at: ctx.now },
+    hc,
+  );
+  const columns = Object.keys(activity.values);
+  return [
+    { sql: `UPDATE "leads" SET ${set.sql} WHERE "id" = ? RETURNING "id"`, params: [...set.params, id] },
+    {
+      sql: `INSERT INTO "lead_activity" (${columns.map(quoted).join(', ')}) SELECT ${columns.map(() => '?').join(', ')} WHERE EXISTS (SELECT 1 FROM "leads" WHERE "id" = ?)`,
+      params: [...columns.map((c) => activity.values[c]), id],
+    },
+    ...activity.after,
+  ];
+}
+
+/** Sets a lead's status and logs the change, both or neither; null when no lead has that id. */
 async function leadStatus(fc: FnContext, id: string, status: 'contacted' | 'saved' | 'dismissed'): Promise<string | null> {
   if (!UUID_RE.test(id)) return null;
-  const now = canonicalOf(fc.now());
-  const updated = await fc.driver.all({ sql: 'UPDATE leads SET status = ?, updated_at = ? WHERE id = ? RETURNING id', params: [status, now, id] });
-  if (updated.rows.length === 0) return null;
-  await fc.driver.all({
-    sql: 'INSERT INTO lead_activity (id, lead_id, action, details, created_at) VALUES (?, ?, ?, ?, ?)',
-    params: [fc.uuid(), id, 'status_changed', JSON.stringify({ new_value: status, performed_by: 'telegram' }), now],
-  });
+  const ctx = await serviceContext(fc);
+  const [updated] = await fc.driver.batch(leadStatusStatements(fc, ctx, id, status));
+  if (!updated || updated.rows.length === 0) return null;
   return `${E.check} Lead marked as ${status}.`;
 }
 
@@ -414,7 +463,7 @@ const TENDER_STATUS_MARK: Readonly<Record<string, string>> = Object.freeze({ int
 async function tenderStatus(fc: FnContext, prefix: string, status: 'interested' | 'not_relevant' | 'bidding'): Promise<string> {
   const t = await tenderByPrefix(fc, prefix, 'id, title');
   if (!t) return `Tender ${prefix} not found.`;
-  await fc.driver.all({ sql: 'UPDATE tenders SET status = ?, updated_at = ? WHERE id = ?', params: [status, canonicalOf(fc.now()), str(t.id)] });
+  await fc.engine.update('tenders', { status }, [{ kind: 'cond', column: 'id', op: 'eq', negate: false, value: str(t.id) }], NO_RETURN, await serviceContext(fc));
   return `${TENDER_STATUS_MARK[status] ?? E.check} Tender marked as "${status}":\n${str(t.title).substring(0, 100)}`;
 }
 
@@ -609,9 +658,17 @@ export async function handleTelegramBot(request: Request, fc: FnContext, deps: T
         log('fn telegram ignored', { reason: 'chat' });
         return textResponse(200, 'OK');
       }
-      const answer = await answerCommand(fc, message.text);
+      let answer: string;
+      let outcome = 'answered';
+      try {
+        answer = await answerCommand(fc, message.text);
+      } catch (error) {
+        log('fn telegram command failed', { error: error instanceof Error ? error.name : 'error' });
+        answer = COMMAND_FAILED;
+        outcome = 'failed';
+      }
       await sendText(fc, deps, answer);
-      log('fn telegram command');
+      log('fn telegram command', { outcome });
     }
     return textResponse(200, 'OK');
   } catch (error) {

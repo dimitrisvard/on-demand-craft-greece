@@ -92,6 +92,10 @@ describe('sqlErrorShape on D1 message forms', () => {
       kind: 'unique', constraint: 'marketing_campaign_recipients_campaign_subscriber_seq_key', table: 'marketing_campaign_recipients', column: 'campaign_id',
     }],
     ['D1_ERROR: UNIQUE constraint failed: unknown_table.a, unknown_table.b: SQLITE_CONSTRAINT', { kind: 'unique', constraint: 'unknown_table_a_b_key', table: 'unknown_table', column: 'a' }],
+    // A null variant of a NULLS NOT DISTINCT key is reported under the key's own (Postgres) name.
+    ['D1_ERROR: UNIQUE constraint failed: cad_jobs.idempotency_key: SQLITE_CONSTRAINT', { kind: 'unique', constraint: 'cad_jobs_idem_key', table: 'cad_jobs', column: 'idempotency_key' }],
+    ["D1_ERROR: UNIQUE constraint failed: index 'cad_jobs_idem_key_null_rfq': SQLITE_CONSTRAINT", { kind: 'unique', constraint: 'cad_jobs_idem_key', table: 'cad_jobs', column: null }],
+    ['D1_ERROR: UNIQUE constraint failed: rfqs.id: SQLITE_CONSTRAINT_PRIMARYKEY', { kind: 'unique', constraint: 'rfqs_pkey', table: 'rfqs', column: 'id' }],
     ['D1_ERROR: FOREIGN KEY constraint failed: SQLITE_CONSTRAINT', { kind: 'foreign_key', constraint: null, table: null, column: null }],
     ['D1_ERROR: CHECK constraint failed: policy_check: SQLITE_CONSTRAINT', { kind: 'policy', constraint: 'policy_check', table: null, column: null }],
     ['D1_ERROR: CHECK constraint failed: rfqs_source_check: SQLITE_CONSTRAINT', { kind: 'check', constraint: 'rfqs_source_check', table: null, column: null }],

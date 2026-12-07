@@ -45,15 +45,16 @@ export function recoveryMail(m: AuthMailInput): OutboundMail {
 }
 
 export function linkMail(m: AuthMailInput): OutboundMail {
-  const intro = 'Your new Microns Hub account uses an e-mail address that we already know from earlier requests.';
-  const action = 'Open this link within 24 hours to confirm the address and see those requests in your account:';
-  const outro = 'If you did not create this account, you can ignore this e-mail; nothing is linked until the link is opened.';
+  const intro = 'A new Microns Hub account was registered with this e-mail address, which we already know from earlier requests.';
+  const action = 'Open this link within 24 hours to confirm the address and see those requests in the account:';
+  const next = 'You will then choose the password of the account. Every other sign-in of the account ends, and the password given at registration no longer works.';
+  const outro = 'If you did not register, you can ignore this e-mail; nothing is linked until the link is opened.';
   return {
     from: m.from,
     to: [m.to],
     subject: 'Confirm your e-mail address to see your earlier requests',
-    text: `${intro}\n\n${action}\n\n${m.link}\n\n${outro}\n`,
-    html: html([intro, action, '{link}', outro], m.link, 'Confirm my e-mail address'),
+    text: `${intro}\n\n${action}\n\n${m.link}\n\n${next}\n\n${outro}\n`,
+    html: html([intro, action, '{link}', next, outro], m.link, 'Confirm my e-mail address'),
     idempotency_key: `auth-link:${m.tokenId}`,
   };
 }

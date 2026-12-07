@@ -296,13 +296,43 @@ describe('full schema', () => {
   });
 
   it('a partial unique index as the conflict target (its WHERE appended)', async () => {
-    const sha = 'a'.repeat(64);
-    const job = { idempotency_key: `${sha}:analyse:${'b'.repeat(64)}`, job_type: 'analyse', input_r2_key: 'in/1', input_sha256: sha };
+    const run = { agent: 'growth.hn', trigger: 'cron', status: 'waiting_human', approval_token_sha256: 'c'.repeat(64) };
     const merge = { Prefer: 'resolution=merge-duplicates,return=representation' };
-    const first = await call('POST', 'cad_jobs', [['on_conflict', 'idempotency_key'], ['select', 'id,status']], job, merge);
+    const first = await call('POST', 'agent_runs', [['on_conflict', 'approval_token_sha256'], ['select', 'id,subject_type']], { ...run, idempotency_key: 'k1' }, merge);
     expect(first.status, JSON.stringify(first.body)).toBe(201);
-    const second = await call('POST', 'cad_jobs', [['on_conflict', 'idempotency_key'], ['select', 'id,status']], { ...job, status: 'running' }, merge);
-    expect(second.body).toEqual([{ id: first.body[0].id, status: 'running' }]);
-    expect(fx.db.log.some((s) => /ON CONFLICT \("idempotency_key"\) WHERE "rfq_id" IS NULL/.test(s.sql))).toBe(true);
+    const second = await call('POST', 'agent_runs', [['on_conflict', 'approval_token_sha256'], ['select', 'id,subject_type,idempotency_key']], { ...run, idempotency_key: 'k1', subject_type: 'rfq' }, merge);
+    expect(second.body).toEqual([{ id: first.body[0].id, subject_type: 'rfq', idempotency_key: 'k1' }]);
+    expect(fx.db.log.some((s) => /ON CONFLICT \("approval_token_sha256"\) WHERE "approval_token_sha256" IS NOT NULL/.test(s.sql))).toBe(true);
+  });
+
+  it('NULLS NOT DISTINCT key: a NULL-rfq job conflicts through its null variant, a linked job through the key (enqueueCadJob shape)', async () => {
+    const sha = 'a'.repeat(64);
+    const job = { idempotency_key: `${sha}:analyse:${'b'.repeat(64)}`, job_type: 'analyse', input_r2_key: 'in/1', input_sha256: sha, rfq_id: null };
+    const ignore = { Prefer: 'resolution=ignore-duplicates,return=representation' };
+    const target: Array<[string, string]> = [['on_conflict', 'rfq_id,idempotency_key'], ['select', 'id,rfq_id']];
+    const first = await call('POST', 'cad_jobs', target, job, ignore);
+    expect(first.status, JSON.stringify(first.body)).toBe(201);
+    expect(first.body).toEqual([{ id: expect.any(String), rfq_id: null }]);
+    const again = await call('POST', 'cad_jobs', target, job, ignore);
+    expect(again.status, JSON.stringify(again.body)).toBe(201);
+    expect(again.body).toEqual([]);
+    expect(fx.db.log.some((s) => /ON CONFLICT \("idempotency_key"\) WHERE "rfq_id" IS NULL DO NOTHING/.test(s.sql))).toBe(true);
+
+    const rfq = await call('POST', 'rfqs', [['select', 'id']], { company_name: 'Synthetic Ltd' }, REP);
+    const linked = { ...job, rfq_id: rfq.body[0].id };
+    const l1 = await call('POST', 'cad_jobs', target, linked, ignore);
+    expect(l1.body).toEqual([{ id: expect.any(String), rfq_id: rfq.body[0].id }]);
+    expect((await call('POST', 'cad_jobs', target, linked, ignore)).body).toEqual([]);
+    expect(fx.db.rows('SELECT count(*) AS n FROM cad_jobs')).toEqual([{ n: 2 }]);
+
+    const merged = await call('POST', 'cad_jobs', [['on_conflict', 'rfq_id,idempotency_key'], ['select', 'id,status']], { ...job, status: 'running' }, {
+      Prefer: 'resolution=merge-duplicates,return=representation',
+    });
+    expect(merged.body).toEqual([{ id: first.body[0].id, status: 'running' }]);
+
+    const plain = await call('POST', 'cad_jobs', [], job);
+    expect(plain.status).toBe(409);
+    expect(plain.body).toEqual({ code: '23505', details: null, hint: null, message: 'duplicate key value violates unique constraint "cad_jobs_idem_key"' });
+    expect((await call('POST', 'cad_jobs', [['on_conflict', 'idempotency_key']], job, ignore)).body.code).toBe('42P10');
   });
 });

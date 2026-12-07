@@ -1,7 +1,8 @@
 // The storage surface on the real engine, the generated schema and the row policies over the T1 SQLite driver
 // (PHASE7_SPEC.md §4.10.1 with §4.6.2): which rfq-files objects a customer, a partner, a staff member and a tenant
 // admin may read follows from the rfq_files rows each may select, plus the path rule; tenant buckets follow the
-// tenants table. Synthetic rows only.
+// tenants rows each caller may select (an inactive tenant is hidden from everyone but super_admin and its tenant
+// admin). Synthetic rows only.
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createEngine, type DataEngine } from '../../../../shared/src/data/engine';
@@ -18,6 +19,7 @@ const U = {
   partner: '22222222-2222-4222-8222-222222222222',
   staff: '33333333-3333-4333-8333-333333333333',
   tenantAdmin: '66666666-6666-4666-8666-666666666666',
+  superAdmin: '55555555-5555-4555-8555-555555555555',
 };
 const SESSION = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const CUSTOMER_ROW = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -25,6 +27,7 @@ const OTHER_ROW = 'abababab-abab-4bab-8bab-abababababab';
 const PARTNER_ROW = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const TENANT_A = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const TENANT_B = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const TENANT_C = 'cdcdcdcd-cdcd-4cdc-8cdc-cdcdcdcdcdcd';
 const RFQ_OWN = '0f0e0d0c-0b0a-4909-8807-060504030201';
 const RFQ_OTHER = '1a1b1c1d-1e1f-4a2b-8c2d-2e2f30313233';
 const ORDER = '2a2b2c2d-2e2f-4a3b-8c3d-3e3f40414243';
@@ -35,12 +38,14 @@ const FIXTURES = `
 INSERT INTO auth_users (id, email, encrypted_password) VALUES
   ('${U.customer}', '${EMAIL('customer')}', 'x'), ('${U.other}', '${EMAIL('other')}', 'x'),
   ('${U.partner}', '${EMAIL('partner')}', 'x'), ('${U.staff}', '${EMAIL('staff')}', 'x'),
-  ('${U.tenantAdmin}', '${EMAIL('tenant')}', 'x');
+  ('${U.tenantAdmin}', '${EMAIL('tenant')}', 'x'), ('${U.superAdmin}', '${EMAIL('root')}', 'x');
 INSERT INTO user_roles (user_id, role) VALUES
   ('${U.customer}', 'customer'), ('${U.other}', 'customer'), ('${U.partner}', 'partner_seller'),
   ('${U.staff}', 'sales_rep'), ('${U.tenantAdmin}', 'customer');
-INSERT INTO tenants (id, slug, name) VALUES ('${TENANT_A}', 'alpha', 'Alpha'), ('${TENANT_B}', 'beta', 'Beta');
-INSERT INTO user_tenant_roles (user_id, tenant_id, role) VALUES ('${U.tenantAdmin}', '${TENANT_A}', 'tenant_admin');
+INSERT INTO tenants (id, slug, name, is_active) VALUES
+  ('${TENANT_A}', 'alpha', 'Alpha', 1), ('${TENANT_B}', 'beta', 'Beta', 1), ('${TENANT_C}', 'gamma', 'Gamma', 0);
+INSERT INTO user_tenant_roles (user_id, tenant_id, role) VALUES ('${U.tenantAdmin}', '${TENANT_A}', 'tenant_admin'),
+  ('${U.tenantAdmin}', '${TENANT_C}', 'tenant_admin'), ('${U.superAdmin}', '${TENANT_A}', 'super_admin');
 INSERT INTO customers (id, user_id, email) VALUES ('${CUSTOMER_ROW}', '${U.customer}', '${EMAIL('customer')}'),
   ('${OTHER_ROW}', '${U.other}', '${EMAIL('other')}');
 INSERT INTO production_partners (id, company_name, contact_name, email) VALUES ('${PARTNER_ROW}', 'Partner Ltd', 'P', '${EMAIL('partner')}');
@@ -129,5 +134,25 @@ describe('storage on the engine and the row policies', () => {
     expect((await as(admin, 'POST', 'object/tenant-alpha/logo/new.png', 'png', headers)).status).toBe(200);
     expect((await as(admin, 'POST', 'object/tenant-beta/logo/new.png', 'png', headers)).status).toBe(403);
     expect((await as(user(U.customer, 'customer'), 'POST', 'object/tenant-alpha/logo/x.png', 'png', headers)).status).toBe(403);
+  });
+
+  it('an inactive tenant bucket is absent for the anonymous principal and present for super_admin and its tenant admin', async () => {
+    r2.seed('tenant-gamma/logo/g.png', 'png', { contentType: 'image/png' });
+    const ids = async (p: DataPrincipal): Promise<string[]> => ((await (await as(p, 'GET', 'bucket')).json()) as Array<{ id: string }>).map((b) => b.id);
+    const anonIds = await ids({ kind: 'anon' });
+    expect(anonIds).toEqual(expect.arrayContaining(['tenant-alpha', 'tenant-beta']));
+    expect(anonIds).not.toContain('tenant-gamma');
+    expect(await ids(user(U.customer, 'customer'))).not.toContain('tenant-gamma');
+    expect(await ids(user(U.staff, 'staff'))).not.toContain('tenant-gamma');
+    expect(await ids(user(U.superAdmin, 'root'))).toEqual(expect.arrayContaining(['tenant-alpha', 'tenant-beta', 'tenant-gamma']));
+    expect(await ids(user(U.tenantAdmin, 'tenant'))).toEqual(expect.arrayContaining(['tenant-alpha', 'tenant-gamma']));
+    const pub = await as({ kind: 'anon' }, 'GET', 'object/public/tenant-gamma/logo/g.png');
+    expect(pub.status).toBe(404);
+    expect(await pub.json()).toEqual({ statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' });
+    expect((await as({ kind: 'anon' }, 'GET', 'bucket/tenant-gamma')).status).toBe(404);
+    const headers = { 'content-type': 'image/png', 'x-upsert': 'true' };
+    expect((await as(user(U.tenantAdmin, 'tenant'), 'POST', 'object/tenant-gamma/logo/new.png', 'png', headers)).status).toBe(200);
+    expect((await as(user(U.superAdmin, 'root'), 'POST', 'object/tenant-gamma/favicon/f.png', 'png', headers)).status).toBe(200);
+    expect((await as(user(U.superAdmin, 'root'), 'GET', 'object/public/tenant-gamma/logo/g.png')).status).toBe(200);
   });
 });

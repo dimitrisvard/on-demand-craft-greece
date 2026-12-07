@@ -12,7 +12,7 @@ import type { MaskSpec } from '../policy/masks';
 import { RULES } from '../policy/rules';
 import type { AuthContext, ColumnMeta, Condition, Logic, OrderTerm, SchemaMeta, SelectItem, SqlStatement, SqlValue, TableMeta } from '../types';
 import { embedFrag } from './embed';
-import { cat, frag, join, jsonObject, jsonPathKey, quoteIdent, statement } from './json-expr';
+import { cat, frag, join, jsonObject, jsonPathKey, quoteIdent, sqlString, statement } from './json-expr';
 import type { Frag } from './json-expr';
 import { likeSql } from './like';
 import { orderSql } from './order';
@@ -152,6 +152,11 @@ const COMPARE: Readonly<Record<string, string>> = { eq: '=', neq: '<>', gt: '>',
 const TEXT_STORED = new Set(['text', 'enum', 'uuid', 'date', 'time', 'timestamptz']);
 const ARRAY_KINDS = new Set(['text_array', 'int_array', 'uuid_array']);
 
+/** `CASE <ref> WHEN '<label 0>' THEN 0 … END`: the declaration position of an enum value (NULL for NULL). */
+export function enumRank(col: ColumnMeta, ref: string): string {
+  return `(CASE ${ref} ${(col.enumValues ?? []).map((v, i) => `WHEN ${sqlString(v)} THEN ${i}`).join(' ')} END)`;
+}
+
 function unsupported(op: string, table: string, col: ColumnMeta): never {
   throw parseError(`operator ${op} is not supported for column ${table}.${col.name}`, `column type ${col.pgType}`);
 }
@@ -257,6 +262,9 @@ export function conditionFrag(bc: BuildContext, table: string, c: Condition, ali
       if (col.kind === 'json' || ARRAY_KINDS.has(col.kind)) {
         if (c.op !== 'eq' && c.op !== 'neq') unsupported(c.op, table, col);
         body = frag(`json(${ref}) ${COMPARE[c.op]} json(?)`, [v]);
+      } else if (col.kind === 'enum' && c.op !== 'eq' && c.op !== 'neq' && col.enumValues && col.enumValues.length > 0) {
+        // Enums compare in the order of their labels, as Postgres does (the value encoded, so it is a label).
+        body = frag(`${enumRank(col, ref)} ${COMPARE[c.op]} ?`, [col.enumValues.indexOf(String(v))]);
       } else body = frag(`${ref} ${COMPARE[c.op]} ?`, [v]);
       break;
     }

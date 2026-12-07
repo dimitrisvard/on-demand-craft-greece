@@ -33,6 +33,16 @@ export function storageOrigin(value) {
   return u.origin;
 }
 
+/**
+ * Request headers of an authenticated download with the source key: always `apikey`; `Authorization: Bearer` only for
+ * a JWT-shaped key (three base64url segments), because the gateway reads a non-JWT secret key from `apikey` alone.
+ */
+export function downloadHeaders(key) {
+  const headers = { apikey: key };
+  if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)) headers.Authorization = `Bearer ${key}`;
+  return headers;
+}
+
 /** The authenticated download URL of one object (each path segment encoded once). */
 export function downloadUrl(origin, bucket, name) {
   return `${origin}/storage/v1/object/authenticated/${encodeURIComponent(bucket)}/${name.split('/').map(encodeURIComponent).join('/')}`;

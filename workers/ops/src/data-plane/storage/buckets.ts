@@ -1,8 +1,10 @@
 // Bucket endpoints answered from the registry (PHASE7_SPEC.md §4.10.3).
 //
 // The registry is fixed (shared storage/compat/buckets.ts), so these calls never change state: listing and reading
-// answer the registry rows to any principal; creating or updating a known bucket succeeds without effect (the app
-// calls both before uploads); an unknown name is refused; deleting or emptying a bucket is never allowed.
+// answer the registry rows to any principal, with a tenant bucket only for a tenant the caller may see (an inactive
+// tenant's bucket is unknown to everyone but super_admin, that tenant's admin and the service principal); creating or
+// updating a known bucket succeeds without effect (the app calls both before uploads); an unknown name is refused;
+// deleting or emptying a bucket is never allowed.
 
 import { bucketRow, listBucketRows, resolveBucket } from '../../../../shared/src/storage/compat/buckets';
 import { notSupported, StorageError } from '../../../../shared/src/storage/compat/keys';

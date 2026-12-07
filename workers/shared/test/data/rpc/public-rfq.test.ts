@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { RPCS } from '../../../src/data/rpc/registry';
+import { DataError } from '../../../src/data/types';
 import { addUser, ANON, attempt, makeWorld, SERVICE, user, type World } from './harness';
 
 const U1 = '10000000-0000-4000-8000-000000000001';
@@ -237,6 +238,18 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
     expect(denied).toEqual({ error: { code: '42501', message: 'permission denied for function complete_nesting_session' } });
     expect(await attempt(() => w.rpc('next_po_number', {}, w.ctx(ANON), 'rest')))
       .toEqual({ error: { code: '42501', message: 'permission denied for function next_po_number' } });
+    const status = async (fn: () => Promise<unknown>): Promise<number | null> => {
+      try {
+        await fn();
+        return null;
+      } catch (e) {
+        return e instanceof DataError ? e.status : null;
+      }
+    };
+    expect(await status(() => w.rpc('get_stock_summary', {}, w.ctx(ANON), 'rest'))).toBe(401);
+    expect(await status(() => w.rpc('get_stock_summary', {}, w.ctx(user(U1, 'u1@example.test')), 'rest'))).toBe(403);
+    // Server code calls every function in-process (via 'server'), whatever the principal.
+    expect(await w.rpc('get_stock_summary', {}, w.ctx(ANON), 'server')).toEqual([]);
     // The service principal (in-process) reaches every function.
     expect(await w.rpc('get_stock_summary', {}, w.ctx(SERVICE), 'rest')).toEqual([]);
   });

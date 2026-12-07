@@ -9,19 +9,20 @@ import { writePrivateFile, ensurePrivateDir } from './files.mjs';
 import { JsonlWriter } from './jsonl.mjs';
 import { AUTH_USERS_TABLE, columnMap } from './model.mjs';
 import { AUTH_EXPORT_COLUMNS, decodedExportRow } from './transform-core.mjs';
-import { CATALOG_QUERIES, assembleCatalog, stripStructure } from '../schema/lib/catalog.mjs';
+import { CATALOG_QUERIES, assembleCatalog, dsnRefusal, stripStructure } from '../schema/lib/catalog.mjs';
 
 export const EXPORT_FORMAT = 'p7-export/1';
 /** Rows per read inside the snapshot transaction. */
 export const PAGE_ROWS = 2000;
 /** The transaction pooler: session settings and one snapshot do not hold there. */
 export const REFUSED_PORT = 6543;
-const WEAK_SSLMODES = new Set(['disable', 'allow', 'prefer', 'no-verify']);
-const TLS_PARAMS = new Set(['ssl', 'sslrootcert', 'sslcert', 'sslkey', 'sslcrl', 'sslpassword', 'uselibpqcompat']);
 
 /**
  * The `pg` client configuration from the environment (P7_SOURCE_DSN, P7_SOURCE_CA). TLS is always verified against
- * the project's CA (`rejectUnauthorized: true`); weaker settings in the DSN or the process are refused (exit 2).
+ * the project's CA (`rejectUnauthorized: true`). The DSN is parsed here and never handed to `pg` as a connection
+ * string, so no parameter in it can change the TLS settings; TLS parameters in it are refused all the same (the rule
+ * snapshot.mjs applies), as are the transaction pooler and a process that switches certificate checks off (exit 2).
+ * No message quotes the DSN or a part of it.
  * @param {Record<string, string|undefined>} env
  * @param {(path: string) => string} [readCa]
  */
@@ -39,11 +40,8 @@ export function connectionConfig(env, readCa = (p) => readFileSync(p, 'utf8')) {
   if (u.protocol !== 'postgresql:' && u.protocol !== 'postgres:') throw new ToolError(EXIT.REFUSED, 'P7_SOURCE_DSN must be a postgresql:// URI');
   const port = u.port ? Number(u.port) : 5432;
   if (port === REFUSED_PORT) throw new ToolError(EXIT.REFUSED, 'refused: port 6543 is the transaction pooler; use the session pooler (5432) or the direct host');
-  for (const [k, v] of u.searchParams) {
-    const key = k.toLowerCase();
-    if (key === 'sslmode' && WEAK_SSLMODES.has(v.toLowerCase())) throw new ToolError(EXIT.REFUSED, `refused: sslmode=${v.toLowerCase()} does not verify the server certificate`);
-    if (TLS_PARAMS.has(key)) throw new ToolError(EXIT.REFUSED, `refused: the DSN parameter ${key}; TLS is configured by P7_SOURCE_CA only`);
-  }
+  const refusal = dsnRefusal(dsn);
+  if (refusal) throw new ToolError(EXIT.REFUSED, `refused: ${refusal}`);
   let ca;
   try {
     ca = readCa(env.P7_SOURCE_CA);
@@ -65,8 +63,22 @@ export function connectionConfig(env, readCa = (p) => readFileSync(p, 'utf8')) {
   };
 }
 
+/**
+ * Throws ToolError(2) unless `config` verifies the server certificate against a given CA. connectPg calls it before
+ * any connection, so no code path can open the export with `rejectUnauthorized: false` or without the CA.
+ */
+export function assertVerifiedTls(config) {
+  const ssl = config?.ssl;
+  if (!ssl || typeof ssl !== 'object' || ssl.rejectUnauthorized !== true || typeof ssl.ca !== 'string' || !ssl.ca.includes('-----BEGIN CERTIFICATE-----')) {
+    throw new ToolError(EXIT.REFUSED, 'refused: the connection must verify the server certificate against P7_SOURCE_CA (rejectUnauthorized: true)');
+  }
+  if (Object.hasOwn(config, 'connectionString')) throw new ToolError(EXIT.REFUSED, 'refused: a connection string would override the TLS settings');
+  if (Number(config.port) === REFUSED_PORT) throw new ToolError(EXIT.REFUSED, 'refused: port 6543 is the transaction pooler');
+}
+
 /** Opens a `pg` client (scripts/phase7 dependency, loaded only here). */
 export async function connectPg(config) {
+  assertVerifiedTls(config);
   let pg;
   try {
     pg = (await import('pg')).default;
@@ -118,20 +130,39 @@ export const STORAGE_MANIFEST_SQL = `SELECT to_jsonb(o) AS r FROM (SELECT bucket
 
 /**
  * Unique keys that additions.json adds to live tables (§4.3.6): each must have no duplicate group and no NULL in its
- * columns on the source data before a copy.
+ * columns on the source data before a copy. Keys come from `indexes` and from the `unique_constraints` and unique
+ * `indexes` of `columns` entries. A key that also covers a column the source does not have is skipped when that new
+ * column is nullable without a default: every imported row holds NULL there, and NULLs never collide (for example
+ * `rfq_files (rfq_id, sha256)`). Any other key that the source cannot answer fails the pre-flight (exit 3).
  */
 export function addedUniqueKeys(additions, liveStructure) {
   const out = [];
-  for (const ix of additions.indexes ?? []) {
-    if (!ix.unique) continue;
-    const t = liveStructure.tables[ix.table];
+  const newColumns = new Map();
+  for (const entry of additions.columns ?? []) {
+    for (const c of entry.columns ?? []) newColumns.set(`${entry.table}.${c.name}`, c);
+  }
+  const candidates = [
+    ...(additions.indexes ?? []).filter((ix) => ix.unique).map((ix) => ({ table: ix.table, name: ix.name, columns: ix.keys, where: ix.where ?? null })),
+    ...(additions.columns ?? []).flatMap((entry) => [
+      ...(entry.unique_constraints ?? []).map((u) => ({ table: entry.table, name: u.name, columns: u.columns, where: null })),
+      ...(entry.indexes ?? []).filter((ix) => ix.unique).map((ix) => ({ table: entry.table, name: ix.name, columns: ix.keys, where: ix.where ?? null })),
+    ]),
+  ];
+  for (const key of candidates) {
+    const t = liveStructure.tables[key.table];
     if (!t) continue;
     const live = new Set(t.columns.map((c) => c.name));
-    if (!ix.keys.every((k) => live.has(k))) {
-      throw new ToolError(EXIT.PREFLIGHT, `pre-flight: unique key ${ix.name} on ${ix.table} uses a column the source does not have`);
+    const missing = key.columns.filter((k) => !live.has(k));
+    if (missing.length) {
+      const alwaysNull = missing.every((k) => {
+        const c = newColumns.get(`${key.table}.${k}`);
+        return c && c.nullable !== false && (c.default === null || c.default === undefined);
+      });
+      if (alwaysNull) continue;
+      throw new ToolError(EXIT.PREFLIGHT, `pre-flight: unique key ${key.name} on ${key.table} uses a column the source does not have`);
     }
-    if (ix.where) throw new ToolError(EXIT.PREFLIGHT, `pre-flight: unique key ${ix.name} on ${ix.table} is partial and cannot be checked`);
-    out.push({ name: ix.name, table: ix.table, columns: [...ix.keys] });
+    if (key.where) throw new ToolError(EXIT.PREFLIGHT, `pre-flight: unique key ${key.name} on ${key.table} is partial and cannot be checked`);
+    out.push({ name: key.name, table: key.table, columns: [...key.columns] });
   }
   return out;
 }

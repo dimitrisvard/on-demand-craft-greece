@@ -63,12 +63,16 @@ function messageOf(err: unknown): string {
   return parts.join(' | ');
 }
 
-/** The unique key of `table` over exactly `columns` (any order), else Postgres's default name for it. */
+/**
+ * The unique key of `table` over exactly `columns` (any order), else Postgres's default name for it. A null variant
+ * of a NULLS NOT DISTINCT key is reported under the key's own name, as Postgres names it.
+ */
 function uniqueName(table: string, columns: readonly string[]): string {
   const want = [...columns].sort().join(',');
-  for (const key of UNIQUE_KEYS[table] ?? []) {
-    if (!key.expression && [...key.columns].sort().join(',') === want) return key.name;
-  }
+  const keys = Object.prototype.hasOwnProperty.call(UNIQUE_KEYS, table) ? UNIQUE_KEYS[table] : [];
+  const key = keys.find((k) => !k.expression && !k.nullVariantOf && [...k.columns].sort().join(',') === want)
+    ?? keys.find((k) => !k.expression && [...k.columns].sort().join(',') === want);
+  if (key) return key.nullVariantOf ?? key.name;
   return `${table}_${columns.join('_')}_key`;
 }
 
@@ -77,6 +81,14 @@ function tableOfIndex(index: string): string | null {
     if (keys.some((k) => k.name === index)) return table;
   }
   return null;
+}
+
+function keyNameOfIndex(index: string): string {
+  for (const keys of Object.values(UNIQUE_KEYS)) {
+    const key = keys.find((k) => k.name === index);
+    if (key) return key.nullVariantOf ?? key.name;
+  }
+  return index;
 }
 
 const TOO_BIG = /string or blob too big|statement too long|too many SQL variables|LIKE or GLOB pattern too complex|SQLITE_TOOBIG|too many arguments on function/i;
@@ -97,7 +109,7 @@ export function sqlErrorShape(err: unknown): SqlErrorShape {
   if (/CHECK constraint failed: "?policy_check"?/.test(msg)) return shape('policy', 'policy_check');
 
   const uniqueIndex = /UNIQUE constraint failed: index '([^']+)'/.exec(msg);
-  if (uniqueIndex) return shape('unique', uniqueIndex[1], tableOfIndex(uniqueIndex[1]));
+  if (uniqueIndex) return shape('unique', keyNameOfIndex(uniqueIndex[1]), tableOfIndex(uniqueIndex[1]));
   const unique = /UNIQUE constraint failed: ((?:[A-Za-z0-9_]+\.[A-Za-z0-9_]+)(?:, [A-Za-z0-9_]+\.[A-Za-z0-9_]+)*)/.exec(msg);
   if (unique) {
     const pairs = unique[1].split(', ').map((p) => p.split('.'));

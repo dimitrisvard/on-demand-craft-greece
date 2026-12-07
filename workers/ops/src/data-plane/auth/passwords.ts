@@ -69,6 +69,15 @@ export async function dummyCompare(password: string): Promise<false> {
   return false;
 }
 
+/**
+ * A stored password value that no password matches: random and not a bcrypt hash, so verifyPassword takes the
+ * dummy compare (same timing as any other refusal) and answers false. Used when an account's password must be
+ * chosen again by the holder of its mailbox (the `link` confirmation, link.ts).
+ */
+export function unusablePasswordHash(): string {
+  return `!${randomHex(32)}`;
+}
+
 /** bcrypt compare; a stored value that is not a bcrypt hash takes the dummy compare and never matches. */
 export async function verifyPassword(password: string, hash: unknown): Promise<boolean> {
   if (hashCost(hash) === null) return dummyCompare(password);

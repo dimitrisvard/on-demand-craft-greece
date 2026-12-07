@@ -4,10 +4,10 @@
 //   node verify.mjs --in <dir> --database microns-db --remote
 //   node verify.mjs --in <dir> --database microns-db --local [--persist-to <dir>] [--wrangler-config <file>]
 //
-// Per table of expected.json: `SELECT count(*)` and every row (pages of 500 through `wrangler d1 execute --json`,
-// kept in memory), decoded with the same codecs, checksum as the transform computed it; prints
-// `<table> <count> ok|MISMATCH`; exit 1 on any mismatch. Never prints a value. Several statements share one wrangler
-// call (all counts in one, first pages of a few tables together) to keep the number of calls small.
+// Per table of expected.json: `SELECT count(*)` and every row (pages of at most 500 rows and about 8 MB through
+// `wrangler d1 execute --json`, kept in memory), decoded with the same codecs, checksum as the transform computed it;
+// prints `<table> <count> ok|MISMATCH`; exit 1 on any mismatch. Never prints a value. Several statements share one
+// wrangler call (counts of ten tables, small tables read whole together) to keep the number of calls small.
 import { resolve } from 'node:path';
 import { EXIT, TARGET_OPTIONS, ToolError, checkDatabaseName, isMain, parseToolArgs, runTool, seconds, targetFrom } from './lib/cli.mjs';
 import { TableChecksum } from './lib/checksum.mjs';
@@ -18,35 +18,116 @@ import { qid } from './lib/sqlgen.mjs';
 import { D1, privateLogDir, wranglerRunner } from './lib/wrangler.mjs';
 
 export const PAGE_ROWS = 500;
-/** Statements per wrangler call: counts, and first pages of tables that fit one page. */
-const COUNTS_PER_CALL = 40;
-const FIRST_PAGES_PER_CALL = 8;
-const SMALL_TABLE_ROWS = 100;
+/** Estimated JSON bytes one read may return (far below D1's 50 MB result limit). */
+export const PAGE_BYTES = 8_000_000;
+/** Statements per wrangler call (counts; whole small tables). */
+const STATEMENTS_PER_CALL = 10;
+/** Estimated bytes of a column that is not text-like (numbers, uuids, timestamps, booleans). */
+const FIXED_COLUMN_BYTES = 48;
+const TEXTUAL_KINDS = new Set(['text', 'json', 'text_array', 'int_array', 'uuid_array', 'enum']);
 const ROWID = '_p7_rowid';
 const USAGE = `usage: node verify.mjs --in <dir> --database microns-db --remote
        node verify.mjs --in <dir> --database microns-db --local [--persist-to <dir>] [--wrangler-config <file>]`;
 
-/** One page read of a table (keyset over rowid, so every page costs the same). */
-export function pageSql(table, columns, afterRowid) {
-  const where = afterRowid === null ? '' : ` WHERE rowid > ${Number(afterRowid)}`;
-  return `SELECT rowid AS ${qid(ROWID)}, ${columns.map(qid).join(', ')} FROM ${qid(table)}${where} ORDER BY rowid LIMIT ${PAGE_ROWS}`;
+/** SQL expression of the stored bytes of one row over `columns` (text-like columns measured, the others estimated). */
+export function rowBytesExpr(columns, meta) {
+  const cols = columnMap(meta);
+  const textual = columns.filter((c) => TEXTUAL_KINDS.has(cols.get(c)?.kind));
+  const fixed = (columns.length - textual.length) * FIXED_COLUMN_BYTES;
+  return [...textual.map((c) => `coalesce(length(CAST(${qid(c)} AS BLOB)), 0)`), String(fixed)].join(' + ');
+}
+
+/** Row count and estimated bytes of a table. */
+export function sizeSql(table, columns, meta) {
+  return `SELECT count(*) AS "n", coalesce(sum(${rowBytesExpr(columns, meta)}), 0) AS "s" FROM ${qid(table)}`;
+}
+
+/** Per-row sizes of a table in rowid order (for the page bounds of a large table). */
+export function rowSizesSql(table, columns, meta) {
+  return `SELECT rowid AS ${qid(ROWID)}, ${rowBytesExpr(columns, meta)} AS "b" FROM ${qid(table)} ORDER BY rowid`;
+}
+
+/** One read of a table: every row (bounds null), or rowid in (after, upto] (after null: from the first row). */
+export function pageSql(table, columns, bounds = null) {
+  let where = '';
+  if (bounds) {
+    const [after, upto] = bounds;
+    where = after === null ? ` WHERE rowid <= ${Number(upto)}` : ` WHERE rowid > ${Number(after)} AND rowid <= ${Number(upto)}`;
+  }
+  return `SELECT rowid AS ${qid(ROWID)}, ${columns.map(qid).join(', ')} FROM ${qid(table)}${where} ORDER BY rowid`;
+}
+
+/** Estimated JSON bytes of `stored` bytes of row text (escaping counted twice, plus the keys). */
+const jsonBytes = (stored, rows) => 2 * stored + 64 * rows;
+
+/**
+ * Page bounds over rowids: each page holds at most PAGE_ROWS rows and at most PAGE_BYTES estimated bytes (a single
+ * larger row gets a page of its own).
+ * @param {Array<{rowid: number, b: number}>} sizes in rowid order
+ * @returns {Array<[number|null, number]>}
+ */
+export function pageBounds(sizes) {
+  const pages = [];
+  let after = null;
+  let last = null;
+  let rows = 0;
+  let bytes = 0;
+  for (const { rowid, b } of sizes) {
+    const est = jsonBytes(Number(b) || 0, 1);
+    if (rows > 0 && (rows >= PAGE_ROWS || bytes + est > PAGE_BYTES)) {
+      pages.push([after, last]);
+      after = last;
+      rows = 0;
+      bytes = 0;
+    }
+    rows += 1;
+    bytes += est;
+    last = Number(rowid);
+  }
+  if (rows) pages.push([after, last]);
+  return pages;
+}
+
+/** Groups items in order: at most `max` per group and at most `budget` total cost (an item over budget goes alone). */
+export function groupByBudget(items, cost, budget, max) {
+  const groups = [];
+  let cur = [];
+  let used = 0;
+  for (const it of items) {
+    const c = cost(it);
+    if (cur.length && (cur.length >= max || used + c > budget)) {
+      groups.push(cur);
+      cur = [];
+      used = 0;
+    }
+    cur.push(it);
+    used += c;
+  }
+  if (cur.length) groups.push(cur);
+  return groups;
 }
 
 const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 
 /**
- * Counts and checksums every listed table in D1.
+ * Counts and checksums every listed table in D1. Small tables are read whole, several per wrangler call; a table with
+ * more rows than a page or more estimated bytes than PAGE_BYTES is read in rowid ranges sized from its row sizes.
  * @param {D1} d1
  * @param {Array<{table: string, entry: {columns: string[], primary_key: string[]}, meta: object}>} items
  * @returns {Promise<Map<string, {count: number, rows: number, checksum: string}>>}
  */
 export async function readBack(d1, items, codec) {
-  const counts = new Map();
-  for (const group of chunk(items, COUNTS_PER_CALL)) {
-    const sets = await d1.query(group.map(({ table }) => `SELECT count(*) AS "n" FROM ${qid(table)}`).join('; '), 'counting rows');
-    group.forEach(({ table }, i) => counts.set(table, Number(sets[i]?.[0]?.n ?? NaN)));
-  }
   const sums = new Map();
+  for (const item of items) {
+    const cols = columnMap(item.meta);
+    for (const c of item.entry.columns) if (!cols.has(c)) throw new ToolError(EXIT.FAILED, `table ${item.table}: column ${c} is not in the schema`);
+    sums.set(item.table, new TableChecksum(item.entry.columns, item.entry.primary_key));
+  }
+  const sizes = new Map();
+  for (const group of chunk(items, STATEMENTS_PER_CALL)) {
+    const sets = await d1.query(group.map((i) => sizeSql(i.table, i.entry.columns, i.meta)).join('; '), 'counting rows');
+    group.forEach(({ table }, k) => sizes.set(table, { count: Number(sets[k]?.[0]?.n ?? NaN), bytes: Number(sets[k]?.[0]?.s ?? 0) }));
+  }
   const add = ({ table, entry, meta }, rows) => {
     const cols = columnMap(meta);
     const sum = sums.get(table);
@@ -56,35 +137,23 @@ export async function readBack(d1, items, codec) {
       sum.add(decoded);
     }
   };
-  for (const item of items) {
-    const cols = columnMap(item.meta);
-    for (const c of item.entry.columns) if (!cols.has(c)) throw new ToolError(EXIT.FAILED, `table ${item.table}: column ${c} is not in the schema`);
-    sums.set(item.table, new TableChecksum(item.entry.columns, item.entry.primary_key));
+  const est = (i) => jsonBytes(sizes.get(i.table).bytes, sizes.get(i.table).count);
+  const present = items.filter((i) => sizes.get(i.table).count > 0);
+  const whole = present.filter((i) => sizes.get(i.table).count <= PAGE_ROWS && est(i) <= PAGE_BYTES);
+  const paged = present.filter((i) => !whole.includes(i));
+  for (const group of groupByBudget(whole, est, PAGE_BYTES, STATEMENTS_PER_CALL)) {
+    const sets = await d1.query(group.map((i) => pageSql(i.table, i.entry.columns)).join('; '), 'reading rows');
+    group.forEach((item, k) => add(item, sets[k] ?? []));
   }
-  // First pages: small tables several per call, larger ones alone (a result stays far below D1's size limit); a
-  // table with more rows than a page continues page by page.
-  const small = items.filter((i) => counts.get(i.table) > 0 && counts.get(i.table) <= SMALL_TABLE_ROWS);
-  const large = items.filter((i) => counts.get(i.table) > SMALL_TABLE_ROWS);
-  const more = [];
-  for (const group of [...chunk(small, FIRST_PAGES_PER_CALL), ...large.map((i) => [i])]) {
-    const sets = await d1.query(group.map((i) => pageSql(i.table, i.entry.columns, null)).join('; '), 'reading rows');
-    group.forEach((item, k) => {
-      const page = sets[k] ?? [];
+  for (const item of paged) {
+    const [rowSizes = []] = await d1.query(rowSizesSql(item.table, item.entry.columns, item.meta), `sizing ${item.table}`);
+    for (const bounds of pageBounds(rowSizes.map((r) => ({ rowid: r[ROWID], b: r.b })))) {
+      const [page = []] = await d1.query(pageSql(item.table, item.entry.columns, bounds), `reading ${item.table}`);
       add(item, page);
-      if (page.length === PAGE_ROWS) more.push([item, page[page.length - 1][ROWID]]);
-    });
-  }
-  for (const [item, start] of more) {
-    let last = start;
-    for (;;) {
-      const [page = []] = await d1.query(pageSql(item.table, item.entry.columns, last), `reading ${item.table}`);
-      add(item, page);
-      if (page.length < PAGE_ROWS) break;
-      last = page[page.length - 1][ROWID];
     }
   }
   const out = new Map();
-  for (const { table } of items) out.set(table, { count: counts.get(table), rows: sums.get(table).rows, checksum: sums.get(table).digest() });
+  for (const { table } of items) out.set(table, { count: sizes.get(table).count, rows: sums.get(table).rows, checksum: sums.get(table).digest() });
   return out;
 }
 

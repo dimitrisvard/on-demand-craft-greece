@@ -1,6 +1,7 @@
 // POST /auth/v1/recover and GET /auth/v1/verify?type=recovery (§4.9.3, F7-30).
 
 import { describe, expect, it } from 'vitest';
+import { resetRedirectCache } from '../../../src/data-plane/auth/redirects';
 import { bearer, FakeLimiter, fragmentOf, harness, jwtPayload, seedUser, testCtx, type Harness } from './harness';
 
 const EXPIRED = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
@@ -141,8 +142,43 @@ describe('verify type=recovery', () => {
     expect(jwtPayload(access)).toMatchObject({ sub: user.id, amr: [{ method: 'recovery' }] });
     expect((await h.call('GET', 'user', { headers: bearer(access) })).status).toBe(200);
     expect(h.driver.rows<{ used_at: string }>('SELECT used_at FROM auth_one_time_tokens')[0]!.used_at).toBe('2026-12-06T10:30:00+00:00');
+    // A second use returns to the page the link was requested for, which shows the otp_expired error.
     const again = await open(h, link);
-    expect(again.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
+    expect(again.headers.get('location')).toBe(`https://www.micronshub.eu/reset-password${EXPIRED}`);
+  });
+
+  it('a used or expired link returns the error to the redirect stored with it (preview and tenant hosts too)', async () => {
+    for (const [redirect, origin] of [
+      ['https://preview.microns.test/reset-password', 'https://preview.microns.test'],
+      ['https://acme.micronshub.eu/reset-password', 'https://acme.micronshub.eu'],
+    ] as const) {
+      const h = harness();
+      h.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
+      const user = await seedUser(h, { email: 'person@example.test' });
+      await recover(h, user.email, redirect, origin);
+      await h.ctx.settle();
+      const link = recoveryLink(h);
+      h.clock.ms += 3600 * 1000;
+      expect((await open(h, link)).headers.get('location')).toBe(`${redirect}${EXPIRED}`);
+    }
+  });
+
+  it('the error redirect: an allowed query redirect_to first, then the stored redirect (checked again), else the site origin', async () => {
+    const h = harness();
+    h.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
+    const user = await seedUser(h, { email: 'person@example.test' });
+    await recover(h, user.email, 'https://acme.micronshub.eu/reset-password');
+    await h.ctx.settle();
+    const link = recoveryLink(h);
+    expect((await open(h, link)).status).toBe(303);
+    const login = encodeURIComponent('https://www.micronshub.eu/login');
+    expect((await open(h, link, `&redirect_to=${login}`)).headers.get('location')).toBe(`https://www.micronshub.eu/login${EXPIRED}`);
+    const foreign = encodeURIComponent('https://evil.example/x');
+    expect((await open(h, link, `&redirect_to=${foreign}`)).headers.get('location')).toBe(`https://acme.micronshub.eu/reset-password${EXPIRED}`);
+    // The tenant was deactivated meanwhile: the stored redirect no longer passes the check.
+    h.driver.exec("UPDATE tenants SET is_active = 0 WHERE slug = 'acme'");
+    resetRedirectCache();
+    expect((await open(h, link)).headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
   });
 
   it('an expired, unknown or wrong-type token answers the otp_expired redirect (query redirect_to only when allowed)', async () => {

@@ -210,15 +210,17 @@ describe('generate-sitemap', () => {
     ]);
     const a = await h.call(h.fns.generateSitemap, 'generate-sitemap?type=complete', { method: 'GET' });
     const publicUrl = `${SITE}/storage/v1/object/public/sitemaps/sitemap-complete.xml`;
+    expect(SITEMAP_STORAGE_KEY).toBe('sitemaps/sitemap-complete.xml');
+    const xml = h.r2.text(SITEMAP_STORAGE_KEY)!;
     expect(a.status).toBe(200);
+    // the answer carries the XML itself (the dashboard's Download and Copy buttons read `sitemap`), equal to the stored one
     expect(a.body).toEqual({
       success: true,
       message: 'Sitemap generated and saved successfully',
       stats: { type: 'complete', urls: STATIC_URL_COUNT + 2, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
       storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: true, publicUrl }], publicUrls: { sitemap: publicUrl } },
+      sitemap: xml,
     });
-    expect(SITEMAP_STORAGE_KEY).toBe('sitemaps/sitemap-complete.xml');
-    const xml = h.r2.text(SITEMAP_STORAGE_KEY)!;
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain(`${SITE}/de/blog/a-leitfaden`);
     expect(xml).not.toContain('/draft');
@@ -233,6 +235,9 @@ describe('generate-sitemap', () => {
     const a = await h.call(h.fns.generateSitemap, 'generate-sitemap', { method: 'GET' });
     expect(a.status).toBe(200);
     expect(a.body).toMatchObject({ success: false, error: 'Storage is not configured', storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: false, publicUrl: null }] } });
+    // the XML is still answered, so it can be downloaded or copied from the dialog
+    expect(a.body.sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(h.r2.objects.size).toBe(0);
   });
 });
 
@@ -301,9 +306,42 @@ describe('translate-article', () => {
     h.db.seed('articles', [{ id: uuid('d', 2), title: 'DE', slug: 'de-slug', content: 'x', language: 'de', status: 'published', translation_id: GROUP }]);
     translationScript(h);
     const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
-    expect(a).toMatchObject({ status: 200, body: { success: true, translations: 1, details: { de: { success: true, skipped: true, article_id: uuid('d', 2) } } } });
+    expect(a).toMatchObject({ status: 200, body: { success: true, translations: 1, details: { de: { success: true, skipped: true, article_id: uuid('d', 2) } }, indexing: { indexnow: true } } });
     expect(h.p5.textLlm.calls).toEqual([]);
     expect(h.db.rows('agent_runs')).toEqual([]);
+    // IndexNow still gets the English URL and the existing language, as live
+    expect(JSON.parse(h.p5.sources.requests[0].body!).urlList).toEqual([`${SITE}/en/blog/anodising-guide`, `${SITE}/de/blog/de-slug`]);
+  });
+
+  it('{article_id} alone with every language already present: no model call, IndexNow gets every URL -> indexnow true', async () => {
+    const h = harness();
+    seedMaster(h);
+    h.db.seed(
+      'articles',
+      TARGET_LANGS.map((lang, i) => ({ id: uuid('f', i + 1), title: `T ${lang}`, slug: `${lang}-slug`, content: 'x', language: lang, status: 'published', translation_id: GROUP })),
+    );
+    translationScript(h);
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER } });
+    expect(a.status).toBe(200);
+    expect(a.body).toMatchObject({ success: true, translations: 13, total_languages: 13, queued: 0, indexing: { indexnow: true } });
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.translations.sent).toEqual([]);
+    const sent = JSON.parse(h.p5.sources.requests[0].body!);
+    expect(sent.urlList[0]).toBe(`${SITE}/en/blog/anodising-guide`);
+    expect(sent.urlList).toHaveLength(14);
+    expect(sent.urlList).toContain(`${SITE}/de/blog/de-slug`);
+    expect(sent.urlList).toContain(`${SITE}/nb/blogg/nb-slug`);
+    expect(sent.urlList).toContain(`${SITE}/fi/blogi/fi-slug`);
+  });
+
+  it('without INDEXNOW_KEY nothing is submitted and indexnow is false', async () => {
+    const h = harness();
+    seedMaster(h);
+    Object.assign(h.env, { INDEXNOW_KEY: undefined });
+    translationScript(h);
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
+    expect(a.body).toMatchObject({ success: true, indexing: { indexnow: false } });
+    expect(h.p5.sources.requests).toEqual([]);
   });
 
   it('{article_id} alone: missing languages 3 at a time; after the 240 s budget the rest is queued (origin manual)', async () => {

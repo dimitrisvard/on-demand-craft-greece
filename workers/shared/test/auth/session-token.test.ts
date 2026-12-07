@@ -143,6 +143,14 @@ describe('d1SessionChecker', () => {
     expect(await checker.check('s-active', '00000000-0000-4000-8000-000000000000')).toBe('revoked');
   });
 
+  it('a session without not_after (or with an unreadable one) is never active', async () => {
+    const { db, checker } = setup();
+    db.sessions.set('s-open', { user_id: UID, not_after: null, revoked_at: null });
+    db.sessions.set('s-garbled', { user_id: UID, not_after: 'not a time', revoked_at: null });
+    expect(await checker.check('s-open', UID)).toBe('revoked');
+    expect(await checker.check('s-garbled', UID)).toBe('revoked');
+  });
+
   it('caches for the TTL: a revocation written to D1 is seen once the entry expires', async () => {
     const { db, clock, checker } = setup();
     db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
@@ -209,7 +217,7 @@ describe('d1SessionChecker', () => {
 
   it('keeps at most maxEntries entries', async () => {
     const { db, checker } = setup({ maxEntries: 2 });
-    for (const id of ['a', 'b', 'c']) db.sessions.set(id, { user_id: UID, not_after: null, revoked_at: null });
+    for (const id of ['a', 'b', 'c']) db.sessions.set(id, { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
     for (const id of ['a', 'b', 'c']) await checker.check(id, UID);
     expect(db.queries).toBe(3);
     await checker.check('c', UID);

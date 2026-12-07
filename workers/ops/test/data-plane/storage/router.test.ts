@@ -60,8 +60,11 @@ describe('503, never 500', () => {
     const r = await h.run('GET', 'object/documents/secret-name.pdf', { as: 'staff' });
     expect(r.status).toBe(503);
     expect(await json(r)).toEqual(UNAVAILABLE);
-    const logged = errors.mock.calls.flat().map(String).join(' ');
-    expect(logged).toContain('[microns-ops]');
+    // One event line in the format of the other surfaces; it cannot be read as a `data <surface> …` request line.
+    expect(errors.mock.calls.length).toBe(1);
+    expect(errors.mock.calls[0]).toHaveLength(1);
+    const logged = String(errors.mock.calls[0][0]);
+    expect(logged).toMatch(/^\[microns-ops\] storage surface failed error=[A-Za-z]+$/);
     expect(logged).not.toContain('secret-name');
     expect(logged).not.toContain('documents');
   });

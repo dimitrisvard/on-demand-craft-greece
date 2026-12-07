@@ -10,8 +10,9 @@
 // Local mode (PHASE7_SPEC.md §4.9.6): with `cfg.local` set, the same pre-check runs, then the token is verified
 // locally (HS256 signature, issuer, audience, expiry; session-token.ts), then its session must be active
 // (local.sessions: a revoked session answers 401 unauthorized, an unavailable check 503 auth_unavailable), then
-// the roles are read with local.rolesOf. Results are cached as above. Without `local` the remote path runs
-// unchanged.
+// the roles are read with local.rolesOf. Results are cached as above, and every cache hit asks local.sessions
+// again (answered from the checker's own cache, so no extra read): a revocation therefore takes effect within the
+// checker's TTL for every token of the session, never later. Without `local` the remote path runs unchanged.
 // A local JWKS verifier (verifySupabaseJwtWithJwks) is provided for projects with asymmetric signing keys; the
 // gate does not use it while the project's JWKS is empty.
 
@@ -65,10 +66,18 @@ const UNAVAILABLE: JwtResult = { ok: false, status: 503, code: 'auth_unavailable
 interface CacheEntry {
   user: VerifiedUser;
   expiresMs: number;
+  /** Local mode: the session of the token, checked again on every cache hit. */
+  sessionId: string | null;
+}
+
+/** A verification result and, for a local verification, the session it was checked against. */
+interface Outcome {
+  result: JwtResult;
+  sessionId: string | null;
 }
 
 const cache = new Map<string, CacheEntry>();
-const inflight = new Map<string, Promise<JwtResult>>();
+const inflight = new Map<string, Promise<Outcome>>();
 
 /** Empties the per-isolate verification cache. */
 export function resetSupabaseJwtCache(): void {
@@ -185,25 +194,37 @@ async function verifyRemotely(token: string, sub: string, cfg: SupabaseAuthConfi
   return { ok: true, user: { uid: sub, email, roles: roleNames } };
 }
 
-async function verifyLocally(token: string, sub: string, local: LocalAuthConfig, nowMs: number): Promise<JwtResult> {
-  const check = await verifyAccessToken(token, { secret: local.jwtSecret, issuer: local.issuer, nowSec: Math.floor(nowMs / 1000) });
-  if (!check.ok || check.claims.sub !== sub) return UNAUTHORIZED;
+/** The session check of local mode as a result: null when the session is active. */
+async function sessionRefusal(local: LocalAuthConfig, sessionId: string, uid: string): Promise<JwtResult | null> {
   let state: Awaited<ReturnType<SessionChecker['check']>>;
   try {
-    state = await local.sessions.check(check.claims.sessionId, check.claims.sub);
+    state = await local.sessions.check(sessionId, uid);
   } catch {
     return UNAVAILABLE;
   }
   if (state === 'unavailable') return UNAVAILABLE;
-  if (state !== 'active') return UNAUTHORIZED;
+  return state === 'active' ? null : UNAUTHORIZED;
+}
+
+async function verifyLocally(token: string, sub: string, local: LocalAuthConfig, nowMs: number): Promise<Outcome> {
+  const check = await verifyAccessToken(token, { secret: local.jwtSecret, issuer: local.issuer, nowSec: Math.floor(nowMs / 1000) });
+  if (!check.ok || check.claims.sub !== sub) return { result: UNAUTHORIZED, sessionId: null };
+  const sessionId = check.claims.sessionId;
+  const refusal = await sessionRefusal(local, sessionId, check.claims.sub);
+  if (refusal) return { result: refusal, sessionId };
   let roles: string[] | 'unavailable';
   try {
     roles = await local.rolesOf(check.claims.sub);
   } catch {
-    return UNAVAILABLE;
+    return { result: UNAVAILABLE, sessionId };
   }
-  if (roles === 'unavailable') return UNAVAILABLE;
-  return { ok: true, user: { uid: check.claims.sub, email: check.claims.email, roles: roles.filter((role) => typeof role === 'string') } };
+  if (roles === 'unavailable') return { result: UNAVAILABLE, sessionId };
+  const user = { uid: check.claims.sub, email: check.claims.email, roles: roles.filter((role) => typeof role === 'string') };
+  return { result: { ok: true, user }, sessionId };
+}
+
+function copyOf(user: VerifiedUser): JwtResult {
+  return { ok: true, user: { ...user, roles: [...user.roles] } };
 }
 
 export async function verifySupabaseJwt(token: string, cfg: SupabaseAuthConfig): Promise<JwtResult> {
@@ -215,24 +236,37 @@ export async function verifySupabaseJwt(token: string, cfg: SupabaseAuthConfig):
   const key = await sha256Hex(local ? `local\n${local.issuer}\n${token}` : `${cfg.supabaseUrl}\n${token}`);
   const cached = cache.get(key);
   if (cached) {
-    if (cached.expiresMs > nowMs) return { ok: true, user: { ...cached.user, roles: [...cached.user.roles] } };
+    if (cached.expiresMs > nowMs) {
+      if (!local) return copyOf(cached.user);
+      // Local mode: the session is asked again on every hit, so this cache never outlives a revocation that the
+      // session checker has seen (§4.9.6: other isolates see it within the checker's TTL).
+      if (cached.sessionId !== null) {
+        const refusal = await sessionRefusal(local, cached.sessionId, cached.user.uid);
+        if (!refusal) return copyOf(cached.user);
+        if (cache.get(key) === cached) cache.delete(key);
+        return refusal;
+      }
+    }
     cache.delete(key);
   }
 
   let pending = inflight.get(key);
   if (!pending) {
-    pending = (local ? verifyLocally(token, pre.sub, local, nowMs) : verifyRemotely(token, pre.sub, cfg)).finally(() => inflight.delete(key));
+    const verification: Promise<Outcome> = local
+      ? verifyLocally(token, pre.sub, local, nowMs)
+      : verifyRemotely(token, pre.sub, cfg).then((result) => ({ result, sessionId: null }));
+    pending = verification.finally(() => inflight.delete(key));
     inflight.set(key, pending);
   }
-  const result = await pending;
+  const { result, sessionId } = await pending;
   if (result.ok && !cache.has(key)) {
     if (cache.size >= CACHE_MAX_ENTRIES) {
       const oldest = cache.keys().next();
       if (!oldest.done) cache.delete(oldest.value);
     }
-    cache.set(key, { user: result.user, expiresMs: Math.min(nowMs + CACHE_TTL_MS, pre.exp * 1000) });
+    cache.set(key, { user: result.user, expiresMs: Math.min(nowMs + CACHE_TTL_MS, pre.exp * 1000), sessionId: local ? sessionId : null });
   }
-  return result.ok ? { ok: true, user: { ...result.user, roles: [...result.user.roles] } } : result;
+  return result.ok ? copyOf(result.user) : result;
 }
 
 export function classOfRoles(roles: string[]): 'ADMIN' | 'STAFF' | 'PARTNER' | 'CUSTOMER' {

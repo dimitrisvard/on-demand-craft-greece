@@ -20,6 +20,10 @@
 //              'interactive', the CAD Container's /flat-pattern, input fetched through the container's input proxy
 //              under the same CAD_INPUT_HOSTS rule). The function router has already checked the caller, so the
 //              compat path is called in-process with its machine principal; nothing else can reach it this way.
+//              The CAD Container is the only STEP unfold route: the unfold service of CAD_UNFOLD_URL serves a
+//              different API (multipart /api/v1/unfold, flat DXF) and is stopped once the Container is confirmed
+//              (D7-16). Without a configured Container, extract-flat-pattern answers 422 'unavailable' and the PDF is
+//              the 'basic' drawing with unfold_debug set.
 //
 // extract-flat-pattern {file_url, file_name, order_id?, rfq_id?}
 //   STEP -> 200 {status: 'completed', source: 'sheet-metal-service', file_name, order_id, rfq_id, ...service answer}

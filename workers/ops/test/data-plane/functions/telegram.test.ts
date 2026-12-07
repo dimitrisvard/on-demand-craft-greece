@@ -3,15 +3,39 @@
 // answered from D1; an approval button reaches the decision logic once per update and is answered once.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { SqlDriver } from '../../../../shared/src/data/types';
 import { request as requestApproval } from '../../../src/agents/approval';
 import type { CardV1 } from '../../../src/agents/cards/index';
 import type { decide as decideFn } from '../../../src/agents/decision';
 import { openRun } from '../../../src/agents/runs';
-import { answerCommand, flagOf, handleTelegramBot, parseCommand, telegramBot, WEBHOOK_SECRET_HEADER, type TelegramBotDeps } from '../../../src/data-plane/functions/telegram';
+import {
+  answerCommand,
+  COMMAND_FAILED,
+  flagOf,
+  handleTelegramBot,
+  leadStatusStatements,
+  parseCommand,
+  telegramBot,
+  WEBHOOK_SECRET_HEADER,
+  type TelegramBotDeps,
+} from '../../../src/data-plane/functions/telegram';
 import type { TelegramTextPort } from '../../../src/ports/p5';
 import { agentBindings, agentPorts, type AgentTestPorts } from '../../helpers/agent-env';
 import { RecordingLogger, assertNoSecretsLogged } from '../../helpers/recorders';
-import { ANON, customerCaller, harness, runtimeSecret, SITE, staffCaller, type Caller, type Harness } from './helpers-8b';
+import {
+  ANON,
+  customerCaller,
+  ENGINE_NOW,
+  ENGINE_NOW_CANONICAL,
+  handlerCode,
+  harness,
+  recordingDriver,
+  runtimeSecret,
+  SITE,
+  staffCaller,
+  type Caller,
+  type Harness,
+} from './helpers-8b';
 
 const OWNER = '424242';
 const LEAD_A = '1ead0000-0000-4000-8000-00000000000a';
@@ -181,6 +205,24 @@ describe('lead commands from D1', () => {
     expect(activity[0]).toMatchObject({ action: 'status_changed' });
     expect(JSON.parse(String(activity.find((a) => a.lead_id === LEAD_A)?.details))).toEqual({ new_value: 'contacted', performed_by: 'telegram' });
     expect(await command('/contact_1ead0000-0000-4000-8000-0000000000ff')).toBe('Lead 1ead0000-0000-4000-8000-0000000000ff not found.');
+    expect(h.db.rows('SELECT count(*) AS n FROM lead_activity')).toEqual([{ n: 3 }]);
+  });
+
+  it('a status change is one batch: when the activity row cannot be written, the lead is unchanged and the owner is told', async () => {
+    // The activity INSERT fails while the batch runs (NOT NULL), after the UPDATE of the same batch has executed.
+    const failing: SqlDriver = {
+      all: (stmt) => h.db.driver.all(stmt),
+      batch: (stmts) =>
+        h.db.driver.batch(stmts.map((s) => (/^INSERT INTO "lead_activity"/.test(s.sql) ? { sql: 'INSERT INTO "lead_activity" ("id", "action") VALUES (?, NULL)', params: [s.params[0]] } : s))),
+    };
+    const res = await handleTelegramBot(update(message(`/dismiss_${LEAD_A}`)), h.fc(ANON, { driver: failing }), deps());
+    expect(res.status).toBe(200);
+    expect(sent.map((s) => s.text)).toEqual([COMMAND_FAILED]);
+    expect(h.db.log.some((s) => s.sql.startsWith('UPDATE "leads"'))).toBe(true);
+    expect(h.db.rows('SELECT status, updated_at FROM leads WHERE id = ?', LEAD_A)).toEqual([{ status: 'new', updated_at: '2026-12-07T09:00:00+00:00' }]);
+    expect(h.db.rows('SELECT count(*) AS n FROM lead_activity')).toEqual([{ n: 0 }]);
+    // Nothing of the failed dismiss reached the tenders either.
+    expect(h.db.rows("SELECT count(*) AS n FROM tenders WHERE status <> 'new'")).toEqual([{ n: 0 }]);
   });
 
   it('anything else answers the command list', async () => {
@@ -228,6 +270,12 @@ describe('tender commands from D1', () => {
       ['not_relevant', '2026-12-07T10:30:00+00:00'],
     ]);
     expect(await command('/interested_%')).toBe('Tender % not found.');
+  });
+
+  it('a tender status change goes through the data engine: updated_at is the engine request time', async () => {
+    h.engineClock.now = ENGINE_NOW;
+    expect(await command('/interested_abcd1234')).toContain('Tender marked as "interested"');
+    expect(h.db.rows('SELECT status, updated_at FROM tenders WHERE id = ?', TENDER_1)).toEqual([{ status: 'interested', updated_at: ENGINE_NOW_CANONICAL }]);
   });
 
   it('the tenders bot path answers the same commands', async () => {
@@ -346,5 +394,35 @@ describe('helpers', () => {
 
   it('answerCommand is usable without the webhook', async () => {
     expect(await answerCommand(h.fc(ANON), '/tender_xyz')).toContain('Available commands:');
+  });
+});
+
+describe('writes use the engine hooks (one place for updated_at and every table hook)', () => {
+  it('a lead status change takes updated_at (leads) and created_at (lead_activity) from the engine, in one batch', async () => {
+    h.engineClock.now = ENGINE_NOW;
+    const rec = recordingDriver(h.db.driver);
+    const res = await handleTelegramBot(update(message(`/save_${LEAD_B}`)), h.fc(ANON, { driver: rec.driver }), deps());
+    expect(res.status).toBe(200);
+    expect(sent[0].text).toBe('✅ Lead marked as saved.');
+    expect(h.db.rows('SELECT status, updated_at FROM leads WHERE id = ?', LEAD_B)).toEqual([{ status: 'saved', updated_at: ENGINE_NOW_CANONICAL }]);
+    expect(h.db.rows('SELECT lead_id, created_at FROM lead_activity')).toEqual([{ lead_id: LEAD_B, created_at: ENGINE_NOW_CANONICAL }]);
+    const writes = rec.statements.filter((s) => /^(UPDATE|INSERT)\b/.test(s.sql));
+    expect(writes.map((s) => [s.sql.split(' ').slice(0, 3).join(' '), s.batch])).toEqual([
+      ['UPDATE "leads" SET', true],
+      ['INSERT INTO "lead_activity"', true],
+    ]);
+  });
+
+  it('the statements of a status change come from the engine helpers (updated_at set by H-upd, not by the handler)', async () => {
+    const fc = h.fc(ANON);
+    const ctx = await fc.engine.context({ kind: 'service' });
+    const [upd, ins] = leadStatusStatements(fc, ctx, LEAD_A, 'contacted');
+    expect(upd.sql).toBe('UPDATE "leads" SET "status" = ?, "updated_at" = ? WHERE "id" = ? RETURNING "id"');
+    expect(upd.params).toEqual(['contacted', ctx.now, LEAD_A]);
+    expect(ins.sql).toMatch(/^INSERT INTO "lead_activity" \("id", "lead_id", "action", "details", "created_at"\) SELECT \?, \?, \?, \?, \? WHERE EXISTS/);
+    const code = handlerCode('telegram.ts');
+    expect(code).not.toContain('updated_at');
+    expect(code.match(/\bUPDATE\s+\S+/g)).toEqual(['UPDATE "leads"']);
+    expect(code.match(/\bINSERT\s+INTO\s+\S+/g)).toEqual(['INSERT INTO "lead_activity"']);
   });
 });

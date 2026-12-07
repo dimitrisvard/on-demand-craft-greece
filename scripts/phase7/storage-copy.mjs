@@ -13,7 +13,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { EXIT, ToolError, isMain, parseToolArgs, runTool, seconds } from './lib/cli.mjs';
 import { assertOutsideWorktree, ensurePrivateDir, writePrivateFile } from './lib/files.mjs';
-import { downloadUrl, r2Args, storageOrigin, storagePlan } from './lib/storage.mjs';
+import { downloadHeaders, downloadUrl, r2Args, storageOrigin, storagePlan } from './lib/storage.mjs';
 import { errorClass, privateLogDir, wranglerRunner } from './lib/wrangler.mjs';
 
 const USAGE = `usage: node storage-copy.mjs --in <dir> --remote   (P7_STORAGE_URL and P7_STORAGE_KEY in the environment)
@@ -30,7 +30,7 @@ export async function copyBucket({ items, origin, key, fetchImpl, run, target, t
     let res;
     let body;
     try {
-      res = await fetchImpl(downloadUrl(origin, item.bucket, item.name), { headers: { Authorization: `Bearer ${key}`, apikey: key } });
+      res = await fetchImpl(downloadUrl(origin, item.bucket, item.name), { headers: downloadHeaders(key), redirect: 'error' });
       if (res.status !== 200) return { objects: i, bytes, ok: false, failure: `object ${i + 1} download HTTP ${res.status}` };
       body = Buffer.from(await res.arrayBuffer());
     } catch (e) {

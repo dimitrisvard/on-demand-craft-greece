@@ -28,7 +28,7 @@ function countOf(s, needle) {
 }
 
 /**
- * Walks the strings of a value (text, or JSON values and arrays recursively; object keys are kept as they are) and
+ * Walks the strings of a value (text, or JSON values and arrays recursively; object keys are left unchanged) and
  * returns the value with `from` replaced by `to`, plus the replacement count, the remaining-host count and whether a
  * NUL character occurs.
  */
@@ -96,19 +96,23 @@ export function exportedColumns(table, tableMeta, keys) {
 
 /** lower() of an e-mail value as Postgres compares it (no trim), or null. */
 const lowerEmail = (e) => (typeof e === 'string' && e !== '' ? e.toLowerCase() : null);
+/** The account form of an address (§4.9.1: trimmed, lower-case), or null. */
+const accountEmail = (e) => (typeof e === 'string' ? lowerEmail(e.trim()) : null);
 
 /**
  * The one-off linking of F7-11 (b): unlinked customers rows whose lower(email) equals the e-mail of an exported
- * account that is not a production-partner address get that account's id.
- * @param {Array<Record<string, unknown>>} authUsers exported auth users (id, email)
+ * account that is not a production-partner address get that account's id. A deleted account (deleted_at set) links
+ * nothing; partner addresses are compared in the account form, so a partner address never links in any spelling.
+ * @param {Array<Record<string, unknown>>} authUsers exported auth users (id, email, deleted_at)
  * @param {Array<Record<string, unknown>>} partners exported production_partners rows (email)
  * @returns {(row: Record<string, unknown>) => string | null} the user id to set, or null
  */
 export function customerLinker(authUsers, partners) {
-  const partnerEmails = new Set(partners.map((p) => lowerEmail(p.email)).filter(Boolean));
+  const partnerEmails = new Set(partners.map((p) => accountEmail(p.email)).filter(Boolean));
   const byEmail = new Map();
   for (const u of authUsers) {
-    const e = lowerEmail(typeof u.email === 'string' ? u.email.trim() : u.email);
+    if (u.deleted_at !== null && u.deleted_at !== undefined) continue;
+    const e = accountEmail(u.email);
     if (e && !partnerEmails.has(e)) byEmail.set(e, u.id);
   }
   return (row) => {
@@ -175,12 +179,27 @@ export function transformTable({ table, tableMeta, columns, rows, codec, rewrite
         throw new ToolError(EXIT.FAILED, `table ${table} column ${col.name}: a value does not convert to its column type${code}`);
       }
       const s = stored[col.name];
+      if (s === null && col.nullable === false) {
+        // SQLite does not put a DEFAULT in place of an explicit NULL: the import would stop with NOT NULL.
+        throw new ToolError(EXIT.FAILED, `table ${table} column ${col.name}: a NULL in a NOT NULL column`);
+      }
       if (col.maxLength !== undefined && typeof s === 'string' && [...s].length > col.maxLength) {
         throw new ToolError(EXIT.FAILED, `table ${table} column ${col.name}: a value is longer than ${col.maxLength} characters`);
       }
     }
     return stored;
   });
+  if (table === AUTH_USERS_TABLE) {
+    // auth_users_email_key: addresses that differ only in case or surrounding spaces collide once stored lower-case.
+    const seen = new Set();
+    let duplicates = 0;
+    for (const r of storedRows) {
+      if (typeof r.email !== 'string') continue;
+      if (seen.has(r.email)) duplicates += 1;
+      seen.add(r.email);
+    }
+    if (duplicates) throw new ToolError(EXIT.FAILED, `table ${table}: ${duplicates} accounts share an e-mail address once it is trimmed and lower-cased; merge them in the source first`);
+  }
 
   const checksum = new TableChecksum(columns, tableMeta.primaryKey);
   for (const stored of storedRows) {
