@@ -162,6 +162,28 @@ describe('post-order: reorder', () => {
     await runCase(h, { decisions: { 'handoff-approved': ['hold'], 'reorder-approved': ['dismiss'] } });
     expect(runOf(h)).toMatchObject({ status: 'succeeded', output: { reorder: 'dismissed' } });
     expect((runOf(h).output as Record<string, unknown>).reorder_draft).toBeUndefined();
+    const reorderCall = h.llm.users.find((u) => u.prompt === 'post_order.reorder_draft@v1');
+    const text = (reorderCall?.user ?? []).map((c) => (c.type === 'text' ? c.text : '')).join('\n');
+    expect(text).toContain('"missing": "low stock alert"');
+    expect(text).toContain('"low_stock_alert": true');
+  });
+
+  it('an acknowledged alert is still unresolved and drafts a reorder', async () => {
+    const h = harness({ lowStockAlert: { alert_status: 'acknowledged' } });
+    await runCase(h, { decisions: { 'handoff-approved': ['hold'], 'reorder-approved': ['dismiss'] } });
+    expect(h.ports.telegram.cards.some((c) => c.card.kind === 'reorder')).toBe(true);
+    expect(runOf(h)).toMatchObject({ status: 'succeeded', output: { reorder: 'dismissed' } });
+  });
+
+  it.each([
+    ['alert_status resolved', { alert_status: 'resolved' as const, resolved_at: null }],
+    ['a resolved_at time', { alert_status: 'active' as const, resolved_at: '2026-10-04T09:00:00.000Z' }],
+  ])('an alert with %s is resolved: no reorder draft, no reorder card', async (_label, alert) => {
+    const h = harness({ lowStockAlert: alert });
+    await runCase(h, { decisions: { 'handoff-approved': ['hold'] } });
+    expect(h.llm.users.some((u) => u.prompt === 'post_order.reorder_draft@v1')).toBe(false);
+    expect(h.ports.telegram.cards.some((c) => c.card.kind === 'reorder')).toBe(false);
+    expect(runOf(h)).toMatchObject({ status: 'succeeded', output: { reorder: 'none' } });
   });
 });
 

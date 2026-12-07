@@ -10,6 +10,8 @@
 //     such row, else the line's material is "not stocked".
 //   - Holds expire 14 days after they are taken; p_held_by is the Durable Object name '<tenant_id>:<material_id>'.
 //   - Supplier and supplier SKU of a material come from catalog_materials (materials has no supplier columns).
+//   - A low_stock_alerts row is unresolved while alert_status is 'active' or 'acknowledged' and resolved_at is null;
+//     the unit of an alert is the base_unit of its material.
 
 import { matchCatalog, recogniseMaterial, THICKNESS_TOLERANCE_MM } from '../../pricing/materials';
 import type { CatalogMaterialRow } from '../../pricing/types';
@@ -21,6 +23,10 @@ export type ReservationStatus = 'held' | 'committed' | 'released';
 export type ReleaseReason = 'cancelled' | 'consumed' | 'expired' | 'manual';
 
 export const ACTIVE_RESERVATION_STATUSES: readonly ReservationStatus[] = ['held', 'committed'];
+/** = low_stock_alerts_alert_status_check */
+export type LowStockAlertStatus = 'active' | 'acknowledged' | 'resolved';
+/** Statuses of an unresolved alert (an acknowledged alert still reports low stock). */
+export const OPEN_LOW_STOCK_ALERT_STATUSES: readonly LowStockAlertStatus[] = ['active', 'acknowledged'];
 export const HOLD_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -190,15 +196,38 @@ export async function stockRelease(db: Db, orderItemId: string, reason: ReleaseR
   return rowsOf(await db.rpc('stock_release', { p_order_item_id: orderItemId, p_reason: reason }));
 }
 
-/** Unresolved low-stock alerts of the given materials. */
-export async function openLowStockAlerts(db: Db, materialIds: readonly string[]): Promise<Array<{ material_id: string; current_stock: number | null; threshold: number | null; base_unit: string | null }>> {
+/** An unresolved low-stock alert of a material; base_unit is the base_unit of the material. */
+export interface LowStockAlert {
+  material_id: string;
+  current_stock: number | null;
+  threshold: number | null;
+  base_unit: string | null;
+}
+
+/**
+ * Unresolved low-stock alerts of the given materials. An alert is unresolved while its alert_status is 'active' or
+ * 'acknowledged' and resolved_at is null; the unit comes from materials.base_unit, read only when an alert is open.
+ */
+export async function openLowStockAlerts(db: Db, materialIds: readonly string[]): Promise<LowStockAlert[]> {
   if (materialIds.length === 0) return [];
-  const rows = await db.select<{ material_id: string; current_stock: unknown; threshold: unknown; base_unit: string | null; resolved: boolean | null }>('low_stock_alerts', {
-    columns: 'material_id,current_stock,threshold,base_unit,resolved',
-    filters: [['material_id', 'in', [...materialIds]]],
+  const rows = await db.select<{ material_id: string; current_stock: unknown; threshold: unknown }>('low_stock_alerts', {
+    columns: 'material_id,current_stock,threshold',
+    filters: [
+      ['material_id', 'in', [...materialIds]],
+      ['alert_status', 'in', [...OPEN_LOW_STOCK_ALERT_STATUSES]],
+      ['resolved_at', 'is', null],
+    ],
+    order: [{ column: 'created_at', ascending: true }, { column: 'id', ascending: true }],
     limit: 200,
   });
-  return rows.filter((r) => r.resolved !== true).map((r) => ({ material_id: r.material_id, current_stock: num(r.current_stock), threshold: num(r.threshold), base_unit: r.base_unit ?? null }));
+  if (rows.length === 0) return [];
+  const units = await db.select<{ id: string; base_unit: string | null }>('materials', {
+    columns: 'id,base_unit',
+    filters: [['id', 'in', [...new Set(rows.map((r) => r.material_id))]]],
+    limit: 200,
+  });
+  const unitOf = new Map(units.map((m) => [m.id, m.base_unit ?? null]));
+  return rows.map((r) => ({ material_id: r.material_id, current_stock: num(r.current_stock), threshold: num(r.threshold), base_unit: unitOf.get(r.material_id) ?? null }));
 }
 
 /** catalog_materials columns of a reorder draft (supplier data lives there, not in materials). */

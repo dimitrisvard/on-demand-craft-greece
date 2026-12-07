@@ -6,10 +6,17 @@
 // body without a declared length), type list (415). Without `x-upsert: true` an existing key is refused
 // atomically by a conditional put (400 Duplicate). Objects record their content type, `max-age`, the uploader
 // (`owner`: user id or `service`) and their id.
+//
+// A multipart body is parsed by storage/compat/multipart.ts, never by the platform FormData parser, so the part with
+// the empty name is read the same way in every runtime. The file is the part with the empty name, else the first
+// part with a filename; its type is the part's Content-Type (lower case; application/octet-stream when it has none).
+// `cacheControl` is read from a field part of that name; a `metadata` part is accepted and not stored. A malformed
+// body answers 400 InvalidRequest.
 
 import { mediaTypeEssence } from '../../../../shared/src/storage/compat/headers';
 import type { BucketRule } from '../../../../shared/src/storage/compat/buckets';
 import { objectKey, objectPath, StorageError } from '../../../../shared/src/storage/compat/keys';
+import { MultipartError, multipartBoundary, parseMultipart, partText, type MultipartPart } from '../../../../shared/src/storage/compat/multipart';
 import { declaredLength, invalidRequest, jsonResponse, readCappedBytes, type StorageCall } from './objects';
 
 /** Room for the multipart boundaries, the `cacheControl` field and the part headers. */
@@ -18,9 +25,10 @@ const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 const DEFAULT_CACHE_SECONDS = '3600';
 const MAX_CONTENT_TYPE_LENGTH = 255;
 const MEDIA_TYPE = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/;
+const UNREADABLE_MULTIPART = 'The multipart body could not be read';
 
 interface UploadBody {
-  value: ReadableStream | Uint8Array | Blob;
+  value: ReadableStream | Uint8Array;
   size: number;
   contentType: string;
   cacheSeconds: string;
@@ -47,32 +55,43 @@ function cacheSecondsFromHeader(value: string | null): string {
   return m ? String(Number(m[1])) : DEFAULT_CACHE_SECONDS;
 }
 
-/** The file of a storage-js form: the part with the empty name, else the first file part. */
-function filePart(form: FormData): Blob | null {
-  const named = form.get('');
-  if (named instanceof Blob) return named;
-  for (const [, value] of form) if (value instanceof Blob) return value;
-  return null;
+/** The file of a storage-js form: the part with the empty name, else the first part with a filename. */
+function filePart(parts: readonly MultipartPart[]): MultipartPart | null {
+  return parts.find((p) => p.name === '') ?? parts.find((p) => p.filename !== null) ?? null;
+}
+
+/** The type of the file part: its Content-Type in lower case when that is printable ASCII (checkType refuses the rest). */
+function partType(part: MultipartPart): string {
+  const type = part.contentType;
+  if (type === null || type === '') return DEFAULT_CONTENT_TYPE;
+  return /^[\x20-\x7e]+$/.test(type) ? type.toLowerCase() : type;
+}
+
+/** The `cacheControl` field: the first part of that name, when it is a field (no filename). */
+function cacheField(parts: readonly MultipartPart[]): string | undefined {
+  const part = parts.find((p) => p.name === 'cacheControl');
+  return part !== undefined && part.filename === null ? partText(part) : undefined;
 }
 
 async function readBody(request: Request, maxBytes: number): Promise<UploadBody> {
   const contentType = request.headers.get('content-type') ?? '';
   const declared = declaredLength(request);
   if (mediaTypeEssence(contentType) === 'multipart/form-data') {
-    const cap = maxBytes + MULTIPART_OVERHEAD_BYTES;
-    if (declared !== null && declared > cap) throw tooLarge();
-    let form: FormData;
+    // The whole form is read up to the limit first (413 before any other answer, as for raw bodies).
+    const bytes = await readCappedBytes(request, maxBytes + MULTIPART_OVERHEAD_BYTES, tooLarge);
+    const boundary = multipartBoundary(contentType);
+    if (boundary === null) throw invalidRequest(UNREADABLE_MULTIPART);
+    let parts: MultipartPart[];
     try {
-      form = declared !== null
-        ? await request.formData()
-        : await new Response(await readCappedBytes(request, cap, tooLarge), { headers: { 'content-type': contentType } }).formData();
+      parts = parseMultipart(bytes, boundary);
     } catch (e) {
-      if (e instanceof StorageError) throw e;
-      throw invalidRequest('The multipart body could not be read');
+      if (e instanceof MultipartError) throw invalidRequest(UNREADABLE_MULTIPART);
+      throw e;
     }
-    const file = filePart(form);
+    const file = filePart(parts);
     if (file === null) throw invalidRequest('The request holds no file');
-    return { value: file, size: file.size, contentType: file.type || DEFAULT_CONTENT_TYPE, cacheSeconds: cacheSeconds(form.get('cacheControl')) };
+    // The file content is a view into the form bytes; R2 stores exactly the view's bytes.
+    return { value: file.body, size: file.body.byteLength, contentType: partType(file), cacheSeconds: cacheSeconds(cacheField(parts)) };
   }
   const type = contentType.trim() || DEFAULT_CONTENT_TYPE;
   const cache = cacheSecondsFromHeader(request.headers.get('cache-control'));

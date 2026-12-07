@@ -113,6 +113,10 @@ describe.skipIf(!ENABLED)('content day in workerd (T2, profile jobs)', () => {
     const answers = Array.from({ length: 60 }, (_, i) => translationAnswer(i + 1));
     await call(`${u.stub}/__stub/google-ai-studio/script`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ models: { 'gemini-2.5-flash-lite': { answers } } }) });
     await setFlag(u, 'agent.content_daily', { enabled: true, mode: 'assist', value: { mode: 'assist', steps: ['generate', 'translate', 'fix_links', 'sitemap'], model: 'claude-sonnet-5', backfill_per_language_per_day: 1 }, rev: 501 });
+    // Phase 7 (local D1, F7-27): an older sitemap is stored in R2 microns-storage, so the day's upload has to replace
+    // it (x-upsert), which the stub's Storage module recorded as `upsert: true`.
+    const stored = await call(`${u.explorer}/r2/buckets/microns-storage/objects/${encodeURIComponent('sitemaps/sitemap-complete.xml')}`, { method: 'PUT', headers: { 'content-type': 'application/xml' }, body: '<?xml version="1.0" encoding="UTF-8"?><urlset data-t2="older"/>' });
+    expect(stored.status).toBeLessThan(300);
   }, 120_000);
 
   afterAll(async () => {
@@ -162,16 +166,21 @@ describe.skipIf(!ENABLED)('content day in workerd (T2, profile jobs)', () => {
     // what it read, today's group included
     const sOut = sitemapRun.output as Row;
     expect(sOut.urls).toBe(252 + Number(sOut.articles));
-    // Phase 7 (local D1): the back-filled translations do not block the day, and on local D1 none of them may have
-    // landed when the sitemap reads; the seeded rows (2 + 12 + 1) and today's group (14) are always counted.
+    // Phase 7 (local D1): the back-filled translations do not block the day, so whether the GROUP_A pt back-fill has
+    // landed when the sitemap reads is timing (the stub PostgREST answered fast enough that it always had; local D1
+    // does not); the seeded rows (2 + 12 + 1) and today's group (14) are always counted. Listed in the hand-over.
     expect(Number(sOut.articles)).toBeGreaterThanOrEqual(2 + 12 + 1 + 14);
     const published = (await rows(u, 'articles')).filter((a) => a.status === 'published').length;
     // Phase 7 (local D1, F7-27): the upload goes through the in-process storage surface to R2 microns-storage
-    // (key sitemaps/sitemap-complete.xml), no longer to the stub's Storage module.
+    // (key sitemaps/sitemap-complete.xml), no longer to the stub's Storage module: the older object was replaced
+    // (upsert) and the public route of the site serves it as application/xml.
     const served = await call(`${u.explorer}/r2/buckets/microns-storage/objects/${encodeURIComponent('sitemaps/sitemap-complete.xml')}`);
     expect(served.status).toBe(200);
     const object = { sha256: createHash('sha256').update(new Uint8Array(await served.arrayBuffer())).digest('hex') };
     expect(object.sha256).toBe((sitemapRun.output as Row).sha256);
+    const pub = await call(`${u.site}/storage/v1/object/public/sitemaps/sitemap-complete.xml`);
+    expect([pub.status, pub.headers.get('content-type')]).toEqual([200, 'application/xml']);
+    expect(createHash('sha256').update(new Uint8Array(await pub.arrayBuffer())).digest('hex')).toBe(object.sha256);
     const copy = await r2Get(u, 'sitemaps/sitemap-complete.xml');
     expect(copy && createHash('sha256').update(copy).digest('hex')).toBe(object.sha256);
     expect((await rows(u, 'gsc_monitored_urls')).length).toBe(sOut.monitored_urls);

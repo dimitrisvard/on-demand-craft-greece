@@ -8,6 +8,11 @@
 //     and a 30-day session with tokens, without a bcrypt round trip. Sign-in through /auth/v1 is the auth group's.
 //   - seedTables() writes one row per table as existing data, through the same endpoint (defaults, synthetic NOT NULL
 //     values, parents created for every reference), then rowFor() and patch() let a call shape pick and adjust it.
+//   - Server code reaches the data plane through the real in-process seams of each Worker (§4.13): the ops callers
+//     through createOpsDataFetch (F7-5 decided by isServiceRequest, the T2 bridge wrapper, the legacy origin), the
+//     site gate, tracking and sitemap through createDataFetch over createSiteDataHandler on the same database (with
+//     and without AUTH_JWT_SECRET; user work without it forwarded to ops on the public plane), and the mail Worker
+//     through createDataFetch over createServiceOnlyHandler.
 //   - Data and secrets are synthetic and built at run time.
 
 import { readFileSync } from 'node:fs';
@@ -19,8 +24,14 @@ import { SCHEMA } from '../../../shared/src/data/schema.generated';
 import type { ColumnMeta, SqlValue, TableMeta } from '../../../shared/src/data/types';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { createMemoryR2, type MemoryR2 } from '../../../shared/test/storage/compat/memory-r2';
+import { d1Driver } from '../../../shared/src/data/driver';
+import { createDataFetch } from '../../../shared/src/data/inprocess';
+import { createServiceOnlyHandler } from '../../../shared/src/data/service-only';
+import type { SiteDataEnv } from '../../../site/src/data/env';
+import { createSiteDataHandler } from '../../../site/src/data/inprocess';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
+import { createOpsDataFetch } from '../../src/data-plane/inprocess';
 import { handleT2Admin } from '../../src/data-plane/t2-admin';
 import { opsEnv, testContext } from '../helpers/ops';
 
@@ -60,14 +71,22 @@ export interface World {
   readonly partnerId: string;
   /** fetch of the public data plane in-process (what the browser reaches on the same origin). */
   readonly fetch: typeof fetch;
-  /** fetch of the in-process plane (what server code reaches through the interceptor; F7-5 decides service). */
+  /** fetch of server code in ops: createOpsDataFetch(env, providers) (the interceptor's seam; F7-5 decides service). */
   readonly serviceFetch: typeof fetch;
+  /**
+   * fetch of server code in the site (gate, tracking, sitemap): createDataFetch over createSiteDataHandler on the same
+   * database and R2; `localAuth` binds AUTH_JWT_SECRET (user bearers verified in the site), otherwise user work and
+   * /auth/v1 go to ops on the public plane through the OPS binding.
+   */
+  siteFetch(o: { localAuth: boolean }): typeof fetch;
+  /** fetch of the mail Worker: createDataFetch over createServiceOnlyHandler on the same database. */
+  readonly mailFetch: typeof fetch;
   /** POST /__t2/data in-process (seed, rows, rest as the service principal). */
   admin(body: Record<string, unknown>): Promise<Response>;
   /** A supabase-js client as the browser creates it, signed in as `role` (anon: no session). */
   client(role: Role, o?: { realtime?: Record<string, unknown> }): Promise<SupabaseClient>;
-  /** supabase-js as server code creates it: the in-process key as apikey, through the in-process plane. */
-  serviceClient(): SupabaseClient;
+  /** supabase-js as server code creates it: the in-process key as apikey, through `fetchImpl` (default: ops). */
+  serviceClient(fetchImpl?: typeof fetch): SupabaseClient;
   /** Rows of a table as the REST surface returns them (service principal, insertion order). */
   rows(table: string): Promise<Array<Record<string, unknown>>>;
   /** Mails the handlers sent to the Resend stub (to, subject, html) and the outbound-mail queue. */
@@ -186,13 +205,23 @@ export async function createWorld(): Promise<World> {
   } as DataPlaneEnv;
 
   const publicFetch = (async (input: RequestInfo | URL, init?: RequestInit) => handleDataPlane(new Request(input as RequestInfo, init), env, ctx())) as typeof fetch;
-  const serviceFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const request = new Request(input as RequestInfo, init);
-    const key = request.headers.get('apikey');
-    const bearer = request.headers.get('authorization');
-    const service = key === SERVICE_KEY && (bearer === null || bearer === `Bearer ${SERVICE_KEY}`);
-    return handleDataPlane(request, env, ctx(), { service });
-  }) as typeof fetch;
+  const providers = providerFetch(mails);
+  const serviceFetch = createOpsDataFetch(env, providers);
+  const siteEnv = (localAuth: boolean): SiteDataEnv => ({
+    SUPABASE_URL: 'https://data.microns.internal',
+    SUPABASE_ANON_KEY: PUBLIC_ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
+    SITE_ORIGIN: env.SITE_ORIGIN,
+    DB: env.DB,
+    STORAGE_FILES: r2.binding,
+    ...(localAuth ? { AUTH_JWT_SECRET: SECRET } : {}),
+    // the service binding to ops: the public plane of the same app (the service marking is never forwarded)
+    OPS: { fetch: (input: RequestInfo | URL, init?: RequestInit) => handleDataPlane(new Request(input as RequestInfo, init), env, ctx()) },
+  }) as unknown as SiteDataEnv;
+  const siteEnvs = { local: siteEnv(true), remote: siteEnv(false) };
+  const siteFetch = (o: { localAuth: boolean }): typeof fetch =>
+    createDataFetch({ handler: createSiteDataHandler(o.localAuth ? siteEnvs.local : siteEnvs.remote), serviceKey: () => SERVICE_KEY }, providers);
+  const mailFetch = createDataFetch({ handler: createServiceOnlyHandler({ driver: d1Driver(env.DB!) }), serviceKey: () => SERVICE_KEY }, providers);
   const admin = (body: Record<string, unknown>): Promise<Response> =>
     handleT2Admin(new Request('http://127.0.0.1/__t2/data', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), env);
 
@@ -224,6 +253,8 @@ export async function createWorld(): Promise<World> {
     partnerId,
     fetch: publicFetch,
     serviceFetch,
+    siteFetch,
+    mailFetch,
     admin,
     async client(role, o = {}) {
       const client = createClient(BASE, PUBLIC_ANON_KEY, {
@@ -238,10 +269,10 @@ export async function createWorld(): Promise<World> {
       }
       return client;
     },
-    serviceClient() {
+    serviceClient(fetchImpl = serviceFetch) {
       return createClient('https://data.microns.internal', SERVICE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        global: { fetch: serviceFetch },
+        global: { fetch: fetchImpl },
       });
     },
     async rows(table) {

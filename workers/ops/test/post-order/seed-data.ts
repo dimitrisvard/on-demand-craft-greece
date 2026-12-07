@@ -29,7 +29,8 @@ export interface SeedOptions {
   sheet?: [number, number] | null;
   /** Partner already set on the order. */
   orderPartner?: string | null;
-  lowStockAlert?: boolean;
+  /** One low_stock_alerts row of the material: true = an active alert. */
+  lowStockAlert?: boolean | { alert_status: 'active' | 'acknowledged' | 'resolved'; resolved_at?: string | null };
 }
 
 export type SeedRows = Record<string, Array<Record<string, unknown>>>;
@@ -73,7 +74,10 @@ export function seedRows(o: SeedOptions = {}): { tables: SeedRows; objects: Reco
   const sheet = o.sheet === undefined ? ([1000, 1000] as [number, number]) : o.sheet;
   if (sheet) db.seed('stock_items', [{ id: SHEET, material_id: MATERIAL, origin: 'purchased', width_mm: sheet[0], height_mm: sheet[1], created_at: '2026-09-01T00:00:00.000Z', tenant_id: TENANT }]);
   db.seed('catalog_materials', [{ id: 'a4000000-0000-4000-8000-000000000001', tenant_id: TENANT, name: 'S235JR sheet 2 mm', material_grade: 'S235JR', form_factor: 'sheet', dimensions: { thickness_mm: 2 }, is_available: true, supplier: 'Example Steel Supply', supplier_sku: 'S235-2-1000' }]);
-  if (o.lowStockAlert) db.seed('low_stock_alerts', [{ id: 'a5000000-0000-4000-8000-000000000001', tenant_id: TENANT, material_id: MATERIAL, current_stock: 1, threshold: 5, base_unit: 'm2', resolved: false }]);
+  if (o.lowStockAlert) {
+    const alert = o.lowStockAlert === true ? { alert_status: 'active' as const } : o.lowStockAlert;
+    db.seed('low_stock_alerts', [{ id: 'a5000000-0000-4000-8000-000000000001', tenant_id: TENANT, material_id: MATERIAL, current_stock: 1, threshold: 5, alert_status: alert.alert_status, acknowledged_by: null, resolved_at: alert.resolved_at ?? null, created_at: '2026-10-04T08:00:00.000Z' }]);
+  }
   const objects = Object.fromEntries([`cad/${JOB_ANALYSE}/output/flat.dxf`, `cad/${JOB_DRAWING}/output/drawing.pdf`].map((k) => [k, 'cad output']));
   return { tables, objects };
 }

@@ -1,5 +1,5 @@
 {
- "description": "Server-side call shapes of the data plane (PHASE7_SPEC.md §5.4): every supabase-js .from()/.rpc() chain and every restRequest/serviceRest/userRest call of api/*.js, api/_lib/*.js, lib/inventory/*.js, workers/ops/src/mcp/**, workers/site/src/auth/**, workers/ops/src/routes/{google-auth,marketing-webhook}.ts, plus the inbound_emails fetch calls of workers/mail/src/db.ts. Shapes and code literals only. Generated from the sources; conditional filters come from `x = x.<filter>(...)` statements after the chain.",
+ "description": "Server-side call shapes of the data plane (PHASE7_SPEC.md §5.4): every supabase-js .from()/.rpc() chain and every restRequest/serviceRest/userRest call of api/*.js, api/_lib/*.js, lib/inventory/*.js, workers/ops/src/mcp/**, workers/site/src/auth/**, workers/shared/src/auth/** (the site gate's remote token check), workers/ops/src/routes/{google-auth,marketing-webhook}.ts and workers/mail/src/db.ts, plus every raw fetch of a /rest/v1/, /storage/v1/ or /auth/v1/ URL in those files (scan 'url': the line holds the URL; api/sitemap.js reads through the legacy origin as anon, workers/mail/src/db.ts reads and writes inbound_emails). kind not_called: a URL in a function that no Worker calls (with the reason). caller: the Worker whose in-process seam runs the call when it is not ops. Shapes and code literals only. Generated from the sources; conditional filters come from `x = x.<filter>(...)` statements after the chain.",
  "sources": [
   "api/_lib/admin-auth.js",
   "api/_lib/gsc-client.js",
@@ -20,6 +20,7 @@
   "lib/inventory/index.js",
   "lib/inventory/remnant-qr.js",
   "lib/inventory/stock-check.js",
+  "workers/mail/src/db.ts",
   "workers/ops/src/mcp/audit.ts",
   "workers/ops/src/mcp/auth.ts",
   "workers/ops/src/mcp/context.ts",
@@ -41,6 +42,14 @@
   "workers/ops/src/mcp/tools/tenders.ts",
   "workers/ops/src/routes/google-auth.ts",
   "workers/ops/src/routes/marketing-webhook.ts",
+  "workers/shared/src/auth/access-jwt.ts",
+  "workers/shared/src/auth/postgrest.ts",
+  "workers/shared/src/auth/rate-limit.ts",
+  "workers/shared/src/auth/scrape-rules.ts",
+  "workers/shared/src/auth/session-token.ts",
+  "workers/shared/src/auth/supabase-jwt.ts",
+  "workers/shared/src/auth/svix.ts",
+  "workers/shared/src/auth/turnstile.ts",
   "workers/site/src/auth/access.ts",
   "workers/site/src/auth/agent-hmac.ts",
   "workers/site/src/auth/body.ts",
@@ -5878,7 +5887,9 @@
      "count": 1
     }
    ],
-   "result_shape": "array"
+   "result_shape": "array",
+   "scan": "url",
+   "caller": "mail"
   },
   {
    "id": "S215",
@@ -5906,7 +5917,168 @@
     "select_after_write": true,
     "returning_select": "id"
    },
+   "result_shape": "array",
+   "scan": "url",
+   "caller": "mail"
+  },
+  {
+   "id": "S216",
+   "file_line": "api/sitemap.js:25",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-complete.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S217",
+   "file_line": "api/sitemap.js:186",
+   "kind": "postgrest",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "table": "articles",
+   "path": "articles?select=slug,language,updated_at,created_at,translation_id&status=eq.published&order=created_at.desc",
+   "method": "GET",
+   "operation": "select",
+   "select": "slug,language,updated_at,created_at,translation_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
    "result_shape": "array"
+  },
+  {
+   "id": "S218",
+   "file_line": "api/sitemap.js:210",
+   "kind": "postgrest",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "table": "content_pages",
+   "path": "content_pages?select=language,slug,localized_slug,updated_at&status=eq.published&slug=not.in.(home,blog)&order=slug,language",
+   "method": "GET",
+   "operation": "select",
+   "select": "language,slug,localized_slug,updated_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    },
+    {
+     "operator": "not.in",
+     "column": "slug",
+     "literal": [
+      "home",
+      "blog"
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "slug",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "language",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S219",
+   "file_line": "api/sitemap.js:317",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-index.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S220",
+   "file_line": "api/sitemap.js:342",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-{}.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S221",
+   "file_line": "workers/shared/src/auth/postgrest.ts:55",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S222",
+   "file_line": "workers/shared/src/auth/postgrest.ts:79",
+   "kind": "wrapper_definition",
+   "scan": "url"
+  },
+  {
+   "id": "S223",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:162",
+   "kind": "auth",
+   "via": "fetch",
+   "scan": "url",
+   "call": "verifySupabaseJwt",
+   "principal": "user",
+   "caller": "site",
+   "path": "auth/v1/user",
+   "method": "GET"
+  },
+  {
+   "id": "S224",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:185",
+   "kind": "postgrest",
+   "via": "restRequest",
+   "principal": "user",
+   "caller": "site",
+   "table": "user_roles",
+   "path": "user_roles?select=role&user_id=eq.{}",
+   "method": "GET",
+   "operation": "select",
+   "select": "role",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S225",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:305",
+   "kind": "not_called",
+   "scan": "url",
+   "reason": "verifySupabaseJwtWithJwks (the JWKS read) has no caller in the Workers",
+   "function": "verifySupabaseJwtWithJwks"
   }
  ]
 }

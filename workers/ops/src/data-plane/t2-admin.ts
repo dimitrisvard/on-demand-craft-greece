@@ -16,8 +16,9 @@
 //     Inserts the rows as existing data, in foreign-key order, in one batch (PRAGMA defer_foreign_keys first).
 //     Omitted columns get their schema default; an omitted NOT NULL column without a default gets a synthetic value
 //     of its kind (for a text column with a CHECK list of values, the first value of the list); an explicit null in a
-//     NOT NULL column that has a default stores the default. A parent row a seeded row references and that neither exists nor is seeded is created with
-//     synthetic values (recursively), so a seed never fails on a foreign key. Values go through the column codecs.
+//     NOT NULL column that has a default stores the default. A parent row a seeded row references and that neither
+//     exists nor is seeded is created with synthetic values (recursively), so a seed never fails on a foreign key.
+//     Values go through the column codecs.
 //     `replace` empties the named tables first (true: every seeded table); rows of other tables that reference the
 //     removed rows through a NO ACTION or RESTRICT key are removed with them, CASCADE and SET NULL keys act as
 //     defined. `ignoreDuplicates` skips a seeded row whose key is already stored (ON CONFLICT DO NOTHING) instead of
