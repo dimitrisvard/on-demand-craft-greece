@@ -56,7 +56,7 @@ describe.skipIf(!ENABLED)('background paths on local D1 (T2, profile data)', () 
       const r = (await dataRows(u, 'agent_runs')).find((x) => x.idempotency_key === `growth.hn:${SLOT}`);
       return r && r.status !== 'running' ? r : null;
     }, 90_000);
-    expect(run).toMatchObject({ status: 'succeeded', trigger: 'cron', agent: 'growth' });
+    expect(run).toMatchObject({ status: 'succeeded', trigger: 'cron', agent: 'growth.hn' });
     const output = run.output as Row;
     expect(Number(output.leads_new)).toBeGreaterThan(0);
     expect(output.errors).toBe(0);

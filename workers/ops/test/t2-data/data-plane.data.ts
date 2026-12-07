@@ -77,11 +77,22 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     expect((await anon.from('orders').insert([{ customer_id: rfq.customer_id, rfq_id: rfq.id, status: 'new', total_amount: 0, currency: 'EUR', title: 'again' }])).error?.code).toBe('42501');
   });
 
-  it('tenant logo upload (multipart, upsert) by the tenant admin and the public GET with the security headers', async () => {
+  it('tenant logo upload as the browser sends it (storage-js multipart: the file in the part with the empty name, upsert)', async () => {
     const admin = await siteClient(u, await mint(u, 't2-data-tenant-admin@example.test', ['tenant_admin'], TENANT_ID));
     const bucket = admin.storage.from(`tenant-${TENANT_SLUG}`);
-    expect((await bucket.upload('logo/mark.png', new Blob([PNG], { type: 'image/png' }), { upsert: true, cacheControl: '600' })).error).toBeNull();
-    expect((await bucket.upload('logo/mark.png', new Blob([PNG], { type: 'image/png' }), { upsert: true })).error).toBeNull();
+    const first = await bucket.upload('logo/browser.png', new Blob([PNG], { type: 'image/png' }), { upsert: true, cacheControl: '600' });
+    expect(first.error).toBeNull();
+    expect((await bucket.upload('logo/browser.png', new Blob([PNG], { type: 'image/png' }), { upsert: true })).error).toBeNull();
+    const res = await fetch(bucket.getPublicUrl('logo/browser.png').data.publicUrl);
+    expect(res.status).toBe(200);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+  });
+
+  it('tenant logo upload with a raw body (upsert) and the public GET with the security headers', async () => {
+    const admin = await siteClient(u, await mint(u, 't2-data-tenant-admin-raw@example.test', ['tenant_admin'], TENANT_ID));
+    const bucket = admin.storage.from(`tenant-${TENANT_SLUG}`);
+    expect((await bucket.upload('logo/mark.png', PNG, { upsert: true, contentType: 'image/png', cacheControl: '600' })).error).toBeNull();
+    expect((await bucket.upload('logo/mark.png', PNG, { upsert: true, contentType: 'image/png' })).error).toBeNull();
     const { data } = bucket.getPublicUrl('logo/mark.png');
     expect(data.publicUrl).toBe(`${u.site}/storage/v1/object/public/tenant-${TENANT_SLUG}/logo/mark.png`);
     const res = await fetch(data.publicUrl);
@@ -89,13 +100,15 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('content-type')).toBe('image/png');
+    // a customer may not write the tenant bucket
+    const customer = await siteClient(u, await mint(u, 't2-data-customer-logo@example.test', ['customer']));
+    expect((await customer.storage.from(`tenant-${TENANT_SLUG}`).upload('logo/other.png', PNG, { upsert: true, contentType: 'image/png' })).error).not.toBeNull();
   });
 
   it('a signed URL of an rfq-files object works without auth; a tampered token is refused', async () => {
     const staff = await siteClient(u, await mint(u, 't2-data-staff-files@example.test', ['sales_rep']));
     const path = `RFQ-01012030-${Math.floor(Math.random() * 1e6)}/part-1/drawing.pdf`;
-    const up = await staff.storage.from('rfq-files').upload(path, new Blob(['%PDF-1.4 t2'], { type: 'application/pdf' }));
-    expect(up.error).toBeNull();
+    await storagePut(u, `rfq-files/${path}`, '%PDF-1.4 t2', 'application/pdf');
     const { data, error } = await staff.storage.from('rfq-files').createSignedUrl(path, 120);
     expect(error).toBeNull();
     const res = await fetch(data!.signedUrl);
@@ -160,7 +173,7 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     const title = 'T2 Data Article On Sheet Metal Bending';
     await t2Data(u, {
       op: 'seed',
-      tables: { articles: [{ slug, language: 'en', status: 'published', title, meta_title: title, meta_description: 'A synthetic article of the T2 data profile.', content: '<p>Synthetic body of the T2 data profile.</p>', published_at: new Date().toISOString() }] },
+      tables: { articles: [{ slug, language: 'en', status: 'published', title, meta_title: title, meta_description: 'A synthetic article of the T2 data profile.', content: '<p>Synthetic body of the T2 data profile.</p>', excerpt: 'Synthetic excerpt.' }] },
     });
     const res = await fetch(`${u.site}/en/blog/${slug}`, { headers: { accept: 'text/html' } });
     expect(res.status).toBe(200);
