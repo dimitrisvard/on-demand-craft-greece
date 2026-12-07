@@ -11,8 +11,8 @@
 //              "Invalid file_name"}); file_url an https: URL without credentials whose host is in CAD_INPUT_HOSTS (400
 //              {"error":"file_url host not allowed"}).
 //   4 Input    inline work downloads the file with fetch(redirect 'manual'); a redirect is followed only to another
-//              allowed https: URL, at most MAX_INPUT_REDIRECTS times (403-style refusal answers 400 "file_url host not
-//              allowed"); the input caps of the inline backend apply (INLINE_CAPS: STEP 5 MB, DXF 3 MB, STL 0.75 MB;
+//              allowed https: URL, at most MAX_INPUT_REDIRECTS times (any other redirect answers 400 {"error":
+//              "file_url host not allowed"}); the input caps of the inline backend apply (INLINE_CAPS: STEP 5 MB, DXF 3 MB, STL 0.75 MB;
 //              413 above them, checked on the declared length and again while reading).
 //   5 Parse    the copied parsers (src/cad/inline/*) run one at a time per isolate (withInlineLock) with their
 //              console output off (quietly).
@@ -101,7 +101,7 @@ function log(event: string, fields: Record<string, string | number | boolean | u
   console.log(formatLogLine(LOG_PREFIX, event, fields));
 }
 
-// ── Request reading ─────────────────────────────────────────────────────────
+// ----- Request reading -----
 
 /** Reads at most max bytes of a body; null when it is longer. */
 async function readCapped(body: ReadableStream<Uint8Array> | null, declared: string | null, max: number): Promise<Uint8Array | null> {
@@ -178,7 +178,7 @@ export function inputKind(fileName: string): InlineKind | null {
   return null;
 }
 
-// ── Input download (step 4) ─────────────────────────────────────────────────
+// ----- Input download (step 4) -----
 
 export type Download =
   | { ok: true; bytes: ArrayBuffer }
@@ -235,7 +235,7 @@ export async function downloadInput(rawUrl: string, hosts: string | undefined, m
   }
 }
 
-// ── STEP unfolding through the compat path (step 6) ─────────────────────────
+// ----- STEP unfolding through the compat path (step 6) -----
 
 type Unfolded = { ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string; detail?: string };
 
@@ -273,7 +273,7 @@ async function unfoldStep(fc: FnContext, deps: CadFnDeps, body: Record<string, u
   return { ok: false, status: answer.status, error: `Unfold service returned HTTP ${answer.status}`, detail: detail || undefined };
 }
 
-// ── STL flat pattern (the edge function's mesh analysis) ────────────────────
+// ----- STL flat pattern (the edge function's mesh analysis) -----
 
 interface StlBend {
   angle: number;
@@ -357,7 +357,7 @@ export function analyzeStlForFlatPattern(triangles: readonly Triangle[]): { dime
   return { dimensions: { x: mx.x - mn.x, y: mx.y - mn.y, z: mx.z - mn.z }, volume: Math.abs(volume), surfaceArea, bends };
 }
 
-// ── Unfold normalisation (generate-manufacturing-pdf) ───────────────────────
+// ----- Unfold normalisation (generate-manufacturing-pdf) -----
 
 function num(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0;
@@ -466,7 +466,7 @@ function capText(bytes: number): string {
   return String(bytes / MB);
 }
 
-// ── extract-flat-pattern ─────────────────────────────────────────────────────
+// ----- extract-flat-pattern -----
 
 export async function handleExtractFlatPattern(request: Request, fc: FnContext, deps: CadFnDeps = {}): Promise<Response> {
   try {
@@ -531,7 +531,7 @@ export async function handleExtractFlatPattern(request: Request, fc: FnContext, 
   }
 }
 
-// ── generate-manufacturing-pdf ───────────────────────────────────────────────
+// ----- generate-manufacturing-pdf -----
 
 export async function handleGenerateManufacturingPdf(request: Request, fc: FnContext, deps: CadFnDeps = {}): Promise<Response> {
   try {
@@ -592,7 +592,7 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
       }
     }
 
-    const pdf = await buildManufacturingPDF(analysis, info, fileName, unfold, { now: fc.now() });
+    const pdf = await buildManufacturingPDF(analysis, info, fileName, unfold, { now: fc.now(), planar: kind === 'dxf' });
     log('fn cad pdf', { kind, status: 200, bytes: download.bytes.byteLength, pdf_bytes: pdf.byteLength, unfold: kind === 'step' ? (unfold?.success ? 'enhanced' : 'basic') : undefined });
     return json(200, {
       pdf_base64: bytesToBase64(pdf),

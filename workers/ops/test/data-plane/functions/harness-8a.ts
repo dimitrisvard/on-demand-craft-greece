@@ -3,6 +3,7 @@
 // defaults, with the PostgREST filter, order, count and paging semantics leads-api uses) and the content harness of
 // the Phase 5 tests for the Db-port handlers. Synthetic data only.
 
+import { nowCanonical as canonicalNow } from '../../../../shared/src/data/codec';
 import { MAX_ROWS } from '../../../../shared/src/data/constants';
 import type { DataEngine } from '../../../../shared/src/data/engine';
 import { SCHEMA } from '../../../../shared/src/data/schema.generated';
@@ -20,7 +21,6 @@ import {
   type WriteOptions,
   type WriteResult,
 } from '../../../../shared/src/data/types';
-import { canonicalNow } from '../../../src/data-plane/functions/auth-gate';
 import type { FnContext } from '../../../src/data-plane/functions/registry';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
 import { testContext, type TestContext } from '../../helpers/ops';
@@ -325,8 +325,10 @@ export class FakeEngine implements DataEngine {
     return (this.tables.get(table) ?? []).map((r) => structuredClone(r));
   }
 
-  async context(): Promise<AuthContext> {
-    throw new Error('FakeEngine.context is not used by the WP7-8a handlers');
+  /** The service context only (the handlers never ask for another principal's context). */
+  async context(p: DataPrincipal): Promise<AuthContext> {
+    if (p.kind !== 'service') throw new Error('FakeEngine.context: only the service principal is used by the WP7-8a handlers');
+    return context(p, this.now());
   }
 
   async select(table: string, q: ReadQuery, ctx: AuthContext): Promise<ReadResult> {

@@ -8,7 +8,7 @@ import { TableChecksum } from './checksum.mjs';
 import { writePrivateFile, ensurePrivateDir } from './files.mjs';
 import { JsonlWriter } from './jsonl.mjs';
 import { AUTH_USERS_TABLE, columnMap } from './model.mjs';
-import { AUTH_EXPORT_COLUMNS, decodedExportRow, exportedColumns } from './transform-core.mjs';
+import { AUTH_EXPORT_COLUMNS, decodedExportRow } from './transform-core.mjs';
 import { CATALOG_QUERIES, assembleCatalog, stripStructure } from '../schema/lib/catalog.mjs';
 
 export const EXPORT_FORMAT = 'p7-export/1';
@@ -271,8 +271,10 @@ export async function runExport({ client, schema, codec, liveStructure, addition
       const ts = performance.now();
       const live = liveStructure.tables[table].columns.map((c) => c.name);
       manifest.tables[table] = await copyTable(table, meta, (o) => tableReadSql(table, liveStructure.tables[table], o), join(outDir, 'tables', `${table}.jsonl`), live);
-      io.out(`export ${table} rows ${manifest.tables[table].rows} ${((performance.now() - ts) / 1000).toFixed(1)} s`);
+      if (manifest.tables[table].rows) io.out(`export ${table} rows ${manifest.tables[table].rows} ${((performance.now() - ts) / 1000).toFixed(1)} s`);
     }
+    const empty = Object.values(manifest.tables).filter((t) => !t.rows).length;
+    if (empty) io.out(`export tables without rows ${empty}`);
     manifest.auth_users = await copyTable(AUTH_USERS_TABLE, schema.tables[AUTH_USERS_TABLE], (o) => authReadSql(o), join(outDir, 'auth', 'users.jsonl'), AUTH_EXPORT_COLUMNS);
     io.out(`export auth users ${manifest.auth_users.rows}`);
     const objects = (await client.query(STORAGE_MANIFEST_SQL)).rows.map((r) => r.r);

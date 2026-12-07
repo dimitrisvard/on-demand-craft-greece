@@ -57,6 +57,15 @@ describe('objectHeaders', () => {
     expect(h.get('cache-control')).toBe('max-age=60');
     expect((await headOf('image/png')).get('cache-control')).toBe('max-age=3600');
   });
+
+  it('falls back when a stored type or Cache-Control is not a valid header value (attachment, CSP)', async () => {
+    const h = await headOf('text/html\r\nx-injected: 1', 'documents/a.html', 'max-age=1é');
+    expect(h.get('content-type')).toBe('application/octet-stream');
+    expect(h.get('x-injected')).toBeNull();
+    expect(h.get('cache-control')).toBe('max-age=3600');
+    expect(h.get('content-security-policy')).toBe(OBJECT_CSP);
+    expect(h.get('content-disposition')).toContain('attachment');
+  });
 });
 
 describe('attachmentDisposition', () => {

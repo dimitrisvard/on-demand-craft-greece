@@ -64,7 +64,7 @@ export const CALLBACK_ANSWERS = Object.freeze({
   done: 'Done',
 });
 
-// ── Emoji and punctuation of the live texts ──────────────────────────────────
+// ----- Emoji and punctuation of the live texts -----
 
 const E = Object.freeze({
   chart: '\u{1F4CA}',
@@ -111,7 +111,7 @@ const LEAD_HELP =
 
 const TENDERS_URL = 'https://micronshub.eu/dashboard/tenders';
 
-// ── Dependencies ─────────────────────────────────────────────────────────────
+// ----- Dependencies -----
 
 export interface TelegramBotDeps {
   /** Ports of decide() (default makePorts(env)). */
@@ -147,7 +147,7 @@ export function webhookSecretOk(request: Request, secret: string | undefined): b
   return sent !== null && constantTimeEqual(sent, secret);
 }
 
-// ── Data access (D1) ─────────────────────────────────────────────────────────
+// ----- Data access (D1) -----
 
 const COLUMN_MAPS = new Map<string, ReadonlyMap<string, ColumnMeta>>();
 
@@ -194,7 +194,7 @@ function canonicalOf(d: Date): string {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ID_PREFIX_RE = /^[0-9a-f-]{1,36}$/;
 
-// ── Lead commands ────────────────────────────────────────────────────────────
+// ----- Lead commands -----
 
 async function leadSummary(fc: FnContext): Promise<string> {
   const since = `${utcDay(fc.now())}T00:00:00+00:00`;
@@ -303,7 +303,7 @@ async function leadStatus(fc: FnContext, id: string, status: 'contacted' | 'save
   return `${E.check} Lead marked as ${status}.`;
 }
 
-// ── Tender commands ──────────────────────────────────────────────────────────
+// ----- Tender commands -----
 
 function euros(v: unknown, none: string): string {
   return typeof v === 'number' && Number.isFinite(v) && v !== 0 ? `${E.euro}${Math.round(v).toLocaleString('en-US')}` : none;
@@ -418,9 +418,9 @@ async function tenderStatus(fc: FnContext, prefix: string, status: 'interested' 
   return `${TENDER_STATUS_MARK[status] ?? E.check} Tender marked as "${status}":\n${str(t.title).substring(0, 100)}`;
 }
 
-// ── Command dispatch ─────────────────────────────────────────────────────────
+// ----- Command dispatch -----
 
-/** '/<name>[_<argument>][@bot] …' -> name and argument (lower case); the leading '/' is optional. */
+/** '/<name>[_<argument>][@bot] ...' -> name and argument (lower case); the leading '/' is optional. */
 export function parseCommand(text: string): { name: string; arg: string } {
   const head = (text.trim().split(/\s+/)[0] ?? '').replace(/^\//, '').replace(/@[A-Za-z0-9_]+$/, '').toLowerCase();
   const at = head.indexOf('_');
@@ -469,7 +469,7 @@ export async function answerCommand(fc: FnContext, text: string): Promise<string
   }
 }
 
-// ── Approval buttons ─────────────────────────────────────────────────────────
+// ----- Approval buttons -----
 
 interface CallbackQuery {
   id?: unknown;
@@ -544,7 +544,7 @@ async function handleCallback(query: CallbackQuery, fc: FnContext, deps: Telegra
   return result?.ok ? 'decided' : (result?.error ?? 'failed');
 }
 
-// ── Handler ──────────────────────────────────────────────────────────────────
+// ----- Handler -----
 
 function isTendersBot(request: Request): boolean {
   return /\/telegram-tenders-bot(\/|$)/.test(new URL(request.url).pathname);

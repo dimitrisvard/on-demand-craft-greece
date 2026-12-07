@@ -30,13 +30,18 @@ export function attachmentDisposition(fileName: string): string {
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`;
 }
 
+/** A stored value that can be sent as a header as it is (visible ASCII and spaces, bounded); else the fallback. */
+function headerValue(value: string | undefined, fallback: string): string {
+  return value !== undefined && value !== '' && value.length <= 255 && /^[\x20-\x7e]+$/.test(value) ? value : fallback;
+}
+
 export function objectHeaders(obj: R2Object, key: string): Headers {
-  const contentType = obj.httpMetadata?.contentType || DEFAULT_CONTENT_TYPE;
+  const contentType = headerValue(obj.httpMetadata?.contentType, DEFAULT_CONTENT_TYPE);
   const essence = mediaTypeEssence(contentType);
   const headers = new Headers({
     'content-type': contentType,
     'content-length': String(obj.size),
-    'cache-control': obj.httpMetadata?.cacheControl || DEFAULT_CACHE_CONTROL,
+    'cache-control': headerValue(obj.httpMetadata?.cacheControl, DEFAULT_CACHE_CONTROL),
     'last-modified': obj.uploaded.toUTCString(),
     'x-content-type-options': 'nosniff',
   });

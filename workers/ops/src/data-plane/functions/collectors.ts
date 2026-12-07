@@ -156,7 +156,6 @@ export function createCollectorFunctions(deps: CollectorFnDeps = {}): { hnCollec
     const denied = roleGate(fc, 'STAFF', LEAD_MONITOR_BODIES);
     if (denied) return denied;
     const result = await enqueueScan(fc, dbOf(fc), { kind: 'hn' });
-    console.log(formatLogLine(LOG_PREFIX, 'data functions hn-collector', { queued: result.queued, run_id: result.run_id }));
     return jsonResponse(200, { success: true, queued: result.queued, run_id: result.run_id });
   };
 

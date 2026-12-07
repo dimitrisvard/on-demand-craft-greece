@@ -28,12 +28,15 @@ describe('recover', () => {
     const h = harness();
     const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
     const response = await recover(h, ' Person@example.test', 'https://www.micronshub.eu/reset-password');
+    // Taken the moment the answer exists, before anything else can run.
+    const tokensAtAnswer = h.driver.rows('SELECT * FROM auth_one_time_tokens').length;
+    const sentAtAnswer = h.mailer.sent.length;
+    expect(tokensAtAnswer).toBe(0);
+    expect(sentAtAnswer).toBe(0);
+    expect(h.ctx.pending).toHaveLength(1);
     expect(response.status).toBe(200);
     expect(response.headers.get('x-supabase-api-version')).toBe('2024-01-01');
     expect(await response.json()).toEqual({});
-    expect(h.ctx.pending).toHaveLength(1);
-    expect(h.driver.rows('SELECT * FROM auth_one_time_tokens')).toHaveLength(0);
-    expect(h.mailer.sent).toHaveLength(0);
     await h.ctx.settle();
     const tokens = h.driver.rows<Record<string, unknown>>('SELECT user_id, token_type, redirect_to, created_at, expires_at, used_at FROM auth_one_time_tokens');
     expect(tokens).toEqual([{

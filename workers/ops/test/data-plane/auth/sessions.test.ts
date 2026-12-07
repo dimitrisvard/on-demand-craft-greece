@@ -1,6 +1,6 @@
 // Refresh rotation and reuse, logout, GET and PUT /user, and session revocation (§4.9.2, §4.9.3, §4.9.6).
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { bearer, harness, jwtPayload, seedUser, sessionRow, signIn, type Harness } from './harness';
 
 async function refresh(h: Harness, token: string): Promise<Response> {
@@ -137,10 +137,11 @@ describe('/user', () => {
       crypto.randomUUID(), user.id, 'f'.repeat(64), '2026-12-06T09:59:00+00:00', '2026-12-06T10:59:00+00:00',
     );
 
-    const before = h.driver.statements.length;
+    const batch = vi.spyOn(h.driver, 'batch');
     const response = await h.call('PUT', 'user', { headers: bearer(mine.access_token), body: { password: 'new-secret-pass' } });
     expect(response.status).toBe(200);
-    const writes = h.driver.statements.slice(before).filter((s) => /^UPDATE/.test(s.sql)).map((s) => s.sql.split(' SET ')[0]);
+    expect(batch).toHaveBeenCalledTimes(1);
+    const writes = batch.mock.calls[0]![0].map((s) => s.sql.split(' SET ')[0]);
     expect(writes).toEqual(['UPDATE auth_users', 'UPDATE auth_sessions', 'UPDATE auth_refresh_tokens', 'UPDATE auth_one_time_tokens']);
 
     expect((await h.call('GET', 'user', { headers: bearer(mine.access_token) })).status).toBe(200);

@@ -85,6 +85,9 @@ describe('sign-up', () => {
     const h = harness();
     const customerId = seedCustomer(h, 'Earlier@Example.test');
     const response = await signUp(h, 'earlier@example.test');
+    // Taken the moment the answer exists: the mail is sent after it, in waitUntil.
+    const sentAtAnswer = h.mailer.sent.length;
+    expect(h.ctx.pending).toHaveLength(1);
     expect(response.status).toBe(200);
     const body = await response.json() as Record<string, any>;
     const userId = body.user.id as string;
@@ -95,8 +98,7 @@ describe('sign-up', () => {
       created_at: '2026-12-06T10:00:00+00:00', expires_at: '2026-12-07T10:00:00+00:00', used_at: null, user_id: userId,
     }]);
 
-    // The mail is sent after the answer.
-    expect(h.mailer.sent).toHaveLength(0);
+    expect(sentAtAnswer).toBe(0);
     await h.ctx.settle();
     expect(h.mailer.sent).toHaveLength(1);
     const mail = h.mailer.sent[0]!;
@@ -187,12 +189,15 @@ describe('sign-up', () => {
     expect(await again.json()).toEqual({ code: 'user_already_exists', error_code: 'user_already_exists', msg: 'User already registered', message: 'User already registered' });
   });
 
-  it('two concurrent sign-ups with one address: one account, the other 422', async () => {
-    const h = harness();
-    const [a, b] = await Promise.all([signUp(h, 'race@example.test'), signUp(h, 'race@example.test')]);
-    expect([a.status, b.status].sort()).toEqual([200, 422]);
-    expect(h.driver.rows('SELECT * FROM auth_users')).toHaveLength(1);
-    expect(h.driver.rows('SELECT * FROM customers')).toHaveLength(1);
+  it('two concurrent sign-ups with one address: one account, the other 422 (raw and driver-wrapped failures)', async () => {
+    for (const wrapErrors of [false, true]) {
+      const h = harness();
+      h.driver.wrapErrors = wrapErrors;
+      const [a, b] = await Promise.all([signUp(h, 'race@example.test'), signUp(h, 'race@example.test')]);
+      expect([a.status, b.status].sort()).toEqual([200, 422]);
+      expect(h.driver.rows('SELECT * FROM auth_users')).toHaveLength(1);
+      expect(h.driver.rows('SELECT * FROM customers')).toHaveLength(1);
+    }
   });
 
   it('validation: e-mail format 400, weak password 422 with reasons, too long 422, metadata', async () => {

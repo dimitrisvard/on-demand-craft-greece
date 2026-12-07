@@ -71,8 +71,8 @@ export const XOMETRY_REVIEW_DETAIL = Object.freeze({
   missingCode: 'missing code',
   skipConflict: 'row not found or already terminal',
   notConfigured:
-    'submit backend not configured — set XOMETRY_PARTNER_AUTH_TOKEN + XOMETRY_COUNTEROFFER_MUTATION (direct GraphQL) or XOMETRY_REVIEW_API_URL + XOMETRY_REVIEW_API_TOKEN (review-API box). See xometry-bot/README.md.',
-  noPrice: 'no price/lead time available — row was never priced; pass both explicitly',
+    'submit backend not configured \u2014 set XOMETRY_PARTNER_AUTH_TOKEN + XOMETRY_COUNTEROFFER_MUTATION (direct GraphQL) or XOMETRY_REVIEW_API_URL + XOMETRY_REVIEW_API_TOKEN (review-API box). See xometry-bot/README.md.',
+  noPrice: 'no price/lead time available \u2014 row was never priced; pass both explicitly',
   badPrice: 'price must be a positive number',
   badLeadtime: 'lead time must be a date (YYYY-MM-DD)',
   tooLarge: 'Request body too large',
@@ -153,7 +153,7 @@ function directConfigured(fc: FnContext): boolean {
   return present(fc.env.XOMETRY_PARTNER_AUTH_TOKEN) && present(fc.env.XOMETRY_COUNTEROFFER_MUTATION);
 }
 
-// ── Actions ──────────────────────────────────────────────────────────────────
+// ----- Actions -----
 
 async function pending(fc: FnContext): Promise<Response> {
   const result = await fc.driver.all({
@@ -207,9 +207,10 @@ async function sendCounteroffer(fc: FnContext, deps: XometryReviewDeps, offerId:
     res = await fetchImpl(url, {
       method: 'POST',
       headers,
-      // Variable contract of the captured mutation: $offerId, $value, $leadtime, $comment.
+      // Variable contract of the captured mutation: $offerId, $value, $leadtime, $comment. The operation name is sent
+      // only when configured (a document with one operation needs none).
       body: JSON.stringify({
-        operationName: fc.env.XOMETRY_COUNTEROFFER_OPERATION_NAME || 'SubmitCounteroffer',
+        ...(present(fc.env.XOMETRY_COUNTEROFFER_OPERATION_NAME) ? { operationName: fc.env.XOMETRY_COUNTEROFFER_OPERATION_NAME } : {}),
         query: fc.env.XOMETRY_COUNTEROFFER_MUTATION,
         variables: { offerId, value, leadtime, comment },
       }),
@@ -221,7 +222,7 @@ async function sendCounteroffer(fc: FnContext, deps: XometryReviewDeps, offerId:
   }
   if (res.status === 401 || res.status === 403) {
     await res.body?.cancel().catch(() => undefined);
-    throw new Error(`partner API returned ${res.status} — XOMETRY_PARTNER_AUTH_TOKEN expired/invalid (re-capture localStorage authToken on partner.xometry.eu)`);
+    throw new Error(`partner API returned ${res.status} \u2014 XOMETRY_PARTNER_AUTH_TOKEN expired/invalid (re-capture localStorage authToken on partner.xometry.eu)`);
   }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -229,6 +230,15 @@ async function sendCounteroffer(fc: FnContext, deps: XometryReviewDeps, offerId:
   }
   const payload = (await res.json().catch(() => ({}))) as { errors?: unknown };
   if (payload?.errors) throw new Error(`counteroffer mutation errors: ${JSON.stringify(payload.errors).slice(0, 800)}`);
+}
+
+/** A bookkeeping write after the send: a failure is logged, never answered (the send's outcome is the answer). */
+async function record(fc: FnContext, sql: string, params: SqlValue[]): Promise<void> {
+  try {
+    await fc.driver.all({ sql, params });
+  } catch (error) {
+    log('fn xometry-review record failed', { error: error instanceof Error ? error.name : 'error' });
+  }
 }
 
 async function submit(fc: FnContext, deps: XometryReviewDeps, body: Record<string, unknown>, code: string): Promise<Response> {
@@ -275,19 +285,15 @@ async function submit(fc: FnContext, deps: XometryReviewDeps, body: Record<strin
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const flags = [...(Array.isArray(claimedRow.flags) ? (claimedRow.flags as unknown[]).map(String) : []), `submit_failed:${message}`.slice(0, 200)];
-    await fc.driver.all({
-      sql: `UPDATE ${TABLE} SET status = 'error', flags = ?, updated_at = ? WHERE code = ?`,
-      params: [JSON.stringify(flags), nowCanonical(fc.now()), code],
-    });
+    await record(fc, `UPDATE ${TABLE} SET status = 'error', flags = ?, updated_at = ? WHERE code = ?`, [JSON.stringify(flags), nowCanonical(fc.now()), code]);
     log('fn xometry-review', { action: 'submit', outcome: 'failed' });
     return detail(502, message);
   }
 
+  // The counteroffer has gone out: the answer reports it even when recording it fails (the row then stays
+  // 'submitting', which no later submit can claim).
   const at = nowCanonical(fc.now());
-  await fc.driver.all({
-    sql: `UPDATE ${TABLE} SET status = 'submitted', final_price = ?, final_leadtime = ?, submitted_at = ?, updated_at = ? WHERE code = ?`,
-    params: [finalPrice, finalLeadtime, at, at, code],
-  });
+  await record(fc, `UPDATE ${TABLE} SET status = 'submitted', final_price = ?, final_leadtime = ?, submitted_at = ?, updated_at = ? WHERE code = ?`, [finalPrice, finalLeadtime, at, at, code]);
   log('fn xometry-review', { action: 'submit', outcome: 'submitted' });
   return jsonResponse(200, { code, status: 'submitted', final_price: finalPrice, final_leadtime: finalLeadtime });
 }

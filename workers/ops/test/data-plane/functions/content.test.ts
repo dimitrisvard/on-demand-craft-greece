@@ -1,0 +1,345 @@
+// WP7-8a: fix-article-links, generate-daily-article, generate-sitemap and translate-article (PHASE7_SPEC.md §4.11
+// rows 7, 9, 11, 32) with a staff session over the Phase 5 content fakes (P5MemoryDb, FakeTextLlm, scripted sources,
+// fake R2 and queues): the contract bodies, the group and full link passes, the title choice (given title, queue job,
+// rotation silo, none), the published article and its run, the sitemap written to R2 with the public URL in the
+// answer, and the translate paths: synchronous languages, the Gemini overload answer, every language 3 at a time
+// within the 240 s budget with the rest queued.
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GENERATE_PROMPT_ID, SILO_ROTATION, todaysSilo } from '../../../src/content/generate-en';
+import { TARGET_LANGS } from '../../../src/content/languages';
+import { STATIC_URL_COUNT } from '../../../src/content/sitemap-xml';
+import { TRANSLATE_PROMPT_ID } from '../../../src/content/translate';
+import { closeOpenTables, createContentFunctions, SITEMAP_STORAGE_KEY, TRANSLATE_BUDGET_MS } from '../../../src/data-plane/functions/content';
+import type { FnHandler } from '../../../src/data-plane/functions/registry';
+import { failText, okText } from '../../../src/ports/p5-stub/index';
+import type { TranslationMessageV1 } from '../../../src/queues/messages';
+import { FakeR2Bucket } from '../../helpers/agent-env';
+import { articleHtml, delimiterAnswer, modelJson } from '../../p5/content/fixtures';
+import { contentHarness, INDEXNOW_TEST_KEY, uuid, type ContentHarness } from '../../p5/content/helpers';
+import { answer, fnContext, fnRequest } from './harness-8a';
+
+beforeAll(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterAll(() => vi.restoreAllMocks());
+
+const NOW = Date.UTC(2026, 11, 6, 10, 0, 0);
+const SITE = 'https://www.micronshub.eu';
+
+interface H extends ContentHarness {
+  r2: FakeR2Bucket;
+  fns: ReturnType<typeof createContentFunctions>;
+  call(handler: FnHandler, path: string, init?: RequestInit & { json?: unknown }): Promise<{ status: number; body: any }>;
+}
+
+function harness(o: { storage?: boolean } = {}): H {
+  const base = contentHarness({ now: NOW });
+  const r2 = new FakeR2Bucket();
+  if (o.storage !== false) Object.assign(base.env, { STORAGE_FILES: r2 as unknown as R2Bucket });
+  const fns = createContentFunctions({ db: () => base.db, p5: () => base.p5, sleep: async () => {} });
+  const h: H = {
+    ...base,
+    r2,
+    fns,
+    async call(handler, path, init = {}) {
+      const fc = fnContext({ who: 'staff', env: base.env, now: () => base.clock.now(), uuid: () => crypto.randomUUID() });
+      const a = await answer(await handler(fnRequest(path, init), '', fc));
+      return { status: a.status, body: a.body };
+    },
+  };
+  return h;
+}
+
+// ----- fix-article-links -----
+
+const G1 = uuid('1', 1);
+const G2 = uuid('2', 2);
+
+function seedLinks(h: H): void {
+  h.db.seed('articles', [
+    { id: uuid('a', 1), title: 'Aluminium', slug: 'aluminium-guide', language: 'en', status: 'published', translation_id: G1, content: '<p>See <a href="/en/blog/steel-guide">steel</a>.</p>' },
+    { id: uuid('a', 2), title: 'Aluminium DE', slug: 'aluminium-leitfaden', language: 'de', status: 'published', translation_id: G1, content: '<p>Siehe <a href="/en/blog/steel-guide">Stahl</a>.</p><table><tr><td>x</td></tr>' },
+    { id: uuid('a', 3), title: 'Steel', slug: 'steel-guide', language: 'en', status: 'published', translation_id: G2, content: '<p>Steel.</p>' },
+    { id: uuid('a', 4), title: 'Stahl', slug: 'stahl-leitfaden', language: 'de', status: 'published', translation_id: G2, content: '<p>Stahl.</p>' },
+    { id: uuid('a', 5), title: 'Steel FR', slug: 'guide-acier', language: 'fr', status: 'published', translation_id: G2, content: '<p>Voir <a href="/fr/blog/steel-guide">acier</a>.</p>' },
+  ]);
+}
+
+describe('fix-article-links', () => {
+  let h: H;
+  beforeEach(() => {
+    h = harness();
+    seedLinks(h);
+  });
+
+  it('{translation_id}: every article of the group, links rewritten with the complete mapping, open tables closed', async () => {
+    const a = await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { translation_id: G1 } });
+    expect(a.status).toBe(200);
+    expect(a.body).toMatchObject({ success: true, articles_updated: 2, links_fixed: 1 });
+    expect(typeof a.body.execution_time_ms).toBe('number');
+    const de = h.db.rows('articles').find((r) => r.id === uuid('a', 2))!;
+    expect(de.content).toBe('<p>Siehe <a href="/de/blog/stahl-leitfaden" target="_blank">Stahl</a>.</p><table><tr><td>x</td></tr></tbody></table>');
+    const en = h.db.rows('articles').find((r) => r.id === uuid('a', 1))!;
+    expect(en.content).toBe('<p>See <a href="/en/blog/steel-guide" target="_blank">steel</a>.</p>');
+    // other groups untouched
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 5))!.content).toBe('<p>Voir <a href="/fr/blog/steel-guide">acier</a>.</p>');
+  });
+
+  it('{fix_all: true}: the full pass of every translation language writes only rows whose blog links changed', async () => {
+    const a = await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { fix_all: true } });
+    expect(a.body).toMatchObject({ success: true, articles_updated: 2, links_fixed: 2 });
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 5))!.content).toContain('href="/fr/blog/guide-acier"');
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 1))!.content).toBe('<p>See <a href="/en/blog/steel-guide">steel</a>.</p>');
+  });
+
+  it('neither field -> 400; a malformed translation_id -> 400; invalid JSON -> 400', async () => {
+    expect(await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: {} })).toEqual({ status: 400, body: { error: 'Provide translation_id or fix_all=true' } });
+    expect(await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { translation_id: 'x' } })).toEqual({ status: 400, body: { error: 'translation_id must be a UUID' } });
+    expect(await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', body: '[1]' })).toEqual({ status: 400, body: { error: 'Invalid JSON body' } });
+  });
+
+  it('closeOpenTables closes each unclosed table once', () => {
+    expect(closeOpenTables('<p>x</p>')).toBe('<p>x</p>');
+    expect(closeOpenTables('<table><tr><td>a</td></tr></table>')).toBe('<table><tr><td>a</td></tr></table>');
+    expect(closeOpenTables('<table><table>')).toBe('<table><table></tbody></table></tbody></table>');
+  });
+});
+
+// ----- generate-daily-article -----
+
+const ARTICLE = articleHtml(2300, { seed: 3 });
+
+function scriptGenerate(h: H, o: { fail?: boolean } = {}): void {
+  h.p5.textLlm.setScript((call) => {
+    if (call.meta.prompt !== GENERATE_PROMPT_ID) return failText('other', { status: 400 });
+    if (o.fail) return failText('server', { status: 529, message: 'overloaded' });
+    return okText(modelJson(ARTICLE), { model: call.model, usage: { input_tokens: 5000, output_tokens: 9000, cost_usd: 0.15 } });
+  });
+}
+
+describe('generate-daily-article', () => {
+  let h: H;
+  beforeEach(() => {
+    h = harness();
+  });
+
+  it('no unprocessed title -> 200 {message: "No unprocessed titles found", scheduled_silo, rotation_silo}', async () => {
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a).toEqual({ status: 200, body: { message: 'No unprocessed titles found', scheduled_silo: todaysSilo('2026-12-06'), rotation_silo: SILO_ROTATION[0] } });
+    expect(h.db.rows('agent_runs')).toEqual([]);
+  });
+
+  it('{} with titles: the rotation silo first; publishes the article, logs, marks the title, closes the run with usage', async () => {
+    scriptGenerate(h);
+    h.db.seed('article_titles', [
+      { id: uuid('b', 1), title: 'Die casting tolerances', silo_category: SILO_ROTATION[1], processed: false, created_at: '2026-01-01T00:00:00Z' },
+      { id: uuid('b', 2), title: 'Five axis strategies', silo_category: SILO_ROTATION[0], processed: false, created_at: '2026-02-01T00:00:00Z' },
+    ]);
+    h.seo.setJson('seo:v1:list:en', ['stale']);
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a.status).toBe(200);
+    expect(a.body).toMatchObject({ success: true, title: 'Five axis strategies', slug: 'five-axis-strategies', status: 'published', silo_category: SILO_ROTATION[0], model: 'claude-sonnet-5' });
+    const article = h.db.rows('articles').find((r) => r.id === a.body.article_id)!;
+    expect(article).toMatchObject({ title: 'Five axis strategies', language: 'en', status: 'published', translation_id: a.body.translation_id });
+    expect(a.body.master_article_id).toBe(a.body.article_id);
+    expect(h.db.rows('article_titles').find((t) => t.id === uuid('b', 2))!.processed).toBe(true);
+    expect(h.db.rows('article_titles').find((t) => t.id === uuid('b', 1))!.processed).toBe(false);
+    expect(h.db.rows('article_generation_logs')[0].summary_data).toMatchObject({ title: 'Five axis strategies', master_article_id: a.body.article_id, status: 'published' });
+    const run = h.db.rows('agent_runs')[0];
+    expect(run).toMatchObject({ agent: 'content_daily', trigger: 'dashboard', status: 'succeeded', llm_calls: 1, input_tokens: 5000, output_tokens: 9000 });
+    expect(String(run.idempotency_key)).toMatch(/^content_daily:manual:/);
+    const call = h.p5.textLlm.calls[0];
+    expect(call).toMatchObject({ provider: 'anthropic', model: 'claude-sonnet-5', maxTokens: 16384 });
+    expect(call.meta).toMatchObject({ agent: 'content_daily', run_id: run.id, step: 'generate-en', prompt: GENERATE_PROMPT_ID });
+    expect(h.seo.store.has('seo:v1:list:en')).toBe(false);
+  });
+
+  it('a pending queue job is claimed first and completed', async () => {
+    scriptGenerate(h);
+    h.db.seed('article_titles', [
+      { id: uuid('b', 1), title: 'Queued title', silo_category: SILO_ROTATION[3], processed: false, created_at: '2026-01-01T00:00:00Z' },
+      { id: uuid('b', 2), title: 'Rotation title', silo_category: SILO_ROTATION[0], processed: false, created_at: '2026-02-01T00:00:00Z' },
+    ]);
+    const queueId = await h.db.rpc<string>('enqueue_next_article', {});
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a.body).toMatchObject({ success: true, title: 'Queued title' });
+    expect(h.db.rows('article_generation_queue').find((q) => q.id === queueId)).toMatchObject({ status: 'completed' });
+  });
+
+  it('{title_id}: unknown -> 404, processed -> 409, malformed -> 400', async () => {
+    h.db.seed('article_titles', [{ id: uuid('b', 3), title: 'Done', silo_category: null, processed: true }]);
+    expect(await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: { title_id: uuid('b', 9) } })).toEqual({ status: 404, body: { error: 'Title not found' } });
+    expect(await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: { title_id: uuid('b', 3) } })).toEqual({ status: 409, body: { error: 'Title already processed' } });
+    expect(await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: { title_id: 'abc' } })).toEqual({ status: 400, body: { error: 'title_id must be a UUID' } });
+  });
+
+  it('a failed model call -> 502 {error}; the queue job is marked failed, the title stays unprocessed, the run fails', async () => {
+    scriptGenerate(h, { fail: true });
+    h.db.seed('article_titles', [{ id: uuid('b', 1), title: 'Queued title', silo_category: null, processed: false, created_at: '2026-01-01T00:00:00Z' }]);
+    const queueId = await h.db.rpc<string>('enqueue_next_article', {});
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a).toEqual({ status: 502, body: { error: 'Article generation failed (llm_server)' } });
+    expect(h.db.rows('article_generation_queue').find((q) => q.id === queueId)).toMatchObject({ status: 'failed' });
+    expect(h.db.rows('article_titles')[0].processed).toBe(false);
+    expect(h.db.rows('agent_runs')[0]).toMatchObject({ status: 'failed', error: 'llm_server' });
+    expect(h.db.rows('articles')).toEqual([]);
+  });
+
+  it('an article under 2,000 words is never published -> 502 with the length message', async () => {
+    h.p5.textLlm.setScript(() => okText(modelJson(articleHtml(500))));
+    h.db.seed('article_titles', [{ id: uuid('b', 1), title: 'Short', silo_category: null, processed: false }]);
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: { title_id: uuid('b', 1) } });
+    expect(a.status).toBe(502);
+    expect(a.body.error).toMatch(/^Article too short: \d+ words/);
+    expect(h.db.rows('articles')).toEqual([]);
+  });
+});
+
+// ----- generate-sitemap -----
+
+describe('generate-sitemap', () => {
+  it('writes sitemap-complete.xml to R2 and answers the public URL; upserts the monitored URLs', async () => {
+    const h = harness();
+    h.db.seed('articles', [
+      { id: uuid('c', 1), title: 'A', slug: 'a-guide', language: 'en', status: 'published', translation_id: G1, content: 'x', updated_at: '2026-11-01T00:00:00Z' },
+      { id: uuid('c', 2), title: 'A de', slug: 'a-leitfaden', language: 'de', status: 'published', translation_id: G1, content: 'x', updated_at: '2026-11-02T00:00:00Z' },
+      { id: uuid('c', 3), title: 'Draft', slug: 'draft', language: 'en', status: 'draft', translation_id: G2, content: 'x' },
+    ]);
+    const a = await h.call(h.fns.generateSitemap, 'generate-sitemap?type=complete', { method: 'GET' });
+    const publicUrl = `${SITE}/storage/v1/object/public/sitemaps/sitemap-complete.xml`;
+    expect(a.status).toBe(200);
+    expect(a.body).toEqual({
+      success: true,
+      message: 'Sitemap generated and saved successfully',
+      stats: { type: 'complete', urls: STATIC_URL_COUNT + 2, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
+      storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: true, publicUrl }], publicUrls: { sitemap: publicUrl } },
+    });
+    expect(SITEMAP_STORAGE_KEY).toBe('sitemaps/sitemap-complete.xml');
+    const xml = h.r2.text(SITEMAP_STORAGE_KEY)!;
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain(`${SITE}/de/blog/a-leitfaden`);
+    expect(xml).not.toContain('/draft');
+    const stored = h.r2.objects.get(SITEMAP_STORAGE_KEY)!;
+    expect(stored.httpMetadata).toEqual({ contentType: 'application/xml', cacheControl: 'max-age=3600' });
+    expect(stored.customMetadata).toEqual({ owner: 'service' });
+    expect(h.db.rows('gsc_monitored_urls').map((r) => r.url).sort()).toEqual([`${SITE}/de/blog/a-leitfaden`, `${SITE}/en/blog/a-guide`]);
+  });
+
+  it('without the storage binding the answer says so (success false) and nothing is written', async () => {
+    const h = harness({ storage: false });
+    const a = await h.call(h.fns.generateSitemap, 'generate-sitemap', { method: 'GET' });
+    expect(a.status).toBe(200);
+    expect(a.body).toMatchObject({ success: false, error: 'Storage is not configured', storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: false, publicUrl: null }] } });
+  });
+});
+
+// ----- translate-article -----
+
+const MASTER = uuid('d', 1);
+const GROUP = uuid('7', 7);
+const CONTENT = `<p>${'Anodised aluminium tolerances explained in detail. '.repeat(30)}</p>`;
+
+function seedMaster(h: H, o: { status?: string } = {}): void {
+  h.db.seed('articles', [
+    { id: MASTER, title: 'Anodising Guide', slug: 'anodising-guide', content: CONTENT, excerpt: 'Ex', meta_title: 'Anodising | Microns Hub', meta_description: 'Md', language: 'en', status: o.status ?? 'published', translation_id: GROUP, featured_image: 'https://img.example/x.png', featured_image_alt: 'x' },
+  ]);
+  h.p5.sources.route({ method: 'POST', match: 'https://indexnow.test/indexnow', respond: () => new Response('', { status: 200 }) });
+}
+
+function translationScript(h: H, o: { advanceMs?: number; overloaded?: boolean; track?: { inflight: number; max: number } } = {}): void {
+  h.p5.textLlm.setScript(async (call) => {
+    if (call.meta.prompt !== TRANSLATE_PROMPT_ID) return failText('other', { status: 400 });
+    if (o.overloaded) return failText('server', { status: 503 });
+    // the clock moves when a call starts, so every call started before the first answer sees the elapsed time
+    if (o.advanceMs) h.clock.advance(o.advanceMs);
+    if (o.track) {
+      o.track.inflight++;
+      o.track.max = Math.max(o.track.max, o.track.inflight);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      o.track.inflight--;
+    }
+    const lang = /into ([A-Za-z]+)\./.exec(call.input)![1];
+    return okText(delimiterAnswer({ title: `${lang} Eloxieren`, slug: `${lang}-eloxieren`, content: CONTENT.replace('Anodised', 'Eloxiert') }), { model: call.model, usage: { input_tokens: 100, output_tokens: 90, cost_usd: 0.0001 } });
+  });
+}
+
+describe('translate-article', () => {
+  it('{article_id, target_languages: [de]}: synchronous translation -> {success, details, gemini_overloaded}', async () => {
+    const h = harness();
+    seedMaster(h);
+    translationScript(h);
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
+    expect(a.status).toBe(200);
+    expect(a.body).toMatchObject({ success: true, translations: 1, total_languages: 1, queued: 0, gemini_overloaded: false, indexing: { indexnow: true } });
+    expect(a.body.details.de).toMatchObject({ success: true, title: 'German Eloxieren' });
+    const de = h.db.rows('articles').find((r) => r.language === 'de')!;
+    expect(de).toMatchObject({ slug: 'german-eloxieren', translation_id: GROUP, status: 'published', featured_image: 'https://img.example/x.png' });
+    expect(a.body.details.de.article_id).toBe(de.id);
+    const run = h.db.rows('agent_runs')[0];
+    expect(run).toMatchObject({ agent: 'content_daily.translate', trigger: 'dashboard', status: 'succeeded', subject_id: MASTER, llm_calls: 1 });
+    expect(JSON.parse(h.p5.sources.requests[0].body!)).toEqual({ host: 'www.micronshub.eu', key: INDEXNOW_TEST_KEY, keyLocation: `${SITE}/indexnow_key.txt`, urlList: [`${SITE}/en/blog/anodising-guide`, `${SITE}/de/blog/german-eloxieren`] });
+    expect(h.translations.sent).toEqual([]);
+  });
+
+  it('every Gemini model overloaded -> 502 with error GEMINI_OVERLOADED in details and gemini_overloaded true', async () => {
+    const h = harness();
+    seedMaster(h);
+    translationScript(h, { overloaded: true });
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
+    expect(a.status).toBe(502);
+    expect(a.body).toMatchObject({ success: false, gemini_overloaded: true, error: 'GEMINI_OVERLOADED', details: { de: { success: false, error: 'GEMINI_OVERLOADED', retry_later: true } } });
+    expect(h.db.rows('articles').filter((r) => r.language === 'de')).toEqual([]);
+    expect(h.db.rows('agent_runs')[0]).toMatchObject({ status: 'failed', error: 'gemini_overloaded' });
+  });
+
+  it('an existing language is answered as done without a model call', async () => {
+    const h = harness();
+    seedMaster(h);
+    h.db.seed('articles', [{ id: uuid('d', 2), title: 'DE', slug: 'de-slug', content: 'x', language: 'de', status: 'published', translation_id: GROUP }]);
+    translationScript(h);
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
+    expect(a).toMatchObject({ status: 200, body: { success: true, translations: 1, details: { de: { success: true, skipped: true, article_id: uuid('d', 2) } } } });
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('agent_runs')).toEqual([]);
+  });
+
+  it('{article_id} alone: missing languages 3 at a time; after the 240 s budget the rest is queued (origin manual)', async () => {
+    const h = harness();
+    seedMaster(h, { status: 'draft' });
+    h.db.seed('articles', [{ id: uuid('d', 3), title: 'NB', slug: 'nb-slug', content: 'x', language: 'nb', status: 'published', translation_id: GROUP }]);
+    const track = { inflight: 0, max: 0 };
+    translationScript(h, { advanceMs: 100_000, track });
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER } });
+    expect(a.status).toBe(200);
+    expect(track.max).toBe(3);
+    expect(h.p5.textLlm.calls).toHaveLength(3);
+    expect(300_000).toBeGreaterThanOrEqual(TRANSLATE_BUDGET_MS);
+    expect(a.body).toMatchObject({ success: true, translations: 4, total_languages: 13, queued: 9, indexing: { indexnow: true }, gemini_overloaded: false });
+    const done = TARGET_LANGS.filter((l) => a.body.details[l]?.success === true);
+    expect(done).toEqual(['de', 'fr', 'es', 'nb']);
+    const sent = h.translations.sent.map((s) => s.body as TranslationMessageV1);
+    const run = h.db.rows('agent_runs')[0];
+    expect(sent.map((m) => m.language)).toEqual(TARGET_LANGS.filter((l) => !['de', 'fr', 'es', 'nb'].includes(l)));
+    for (const m of sent) {
+      expect(m).toEqual({ v: 1, translation_id: GROUP, en_article_id: MASTER, language: m.language, origin: 'manual', for_date: '2026-12-06', parent_run_id: run.id });
+      expect(a.body.details[m.language]).toMatchObject({ success: false, queued: true });
+    }
+    expect(run).toMatchObject({ agent: 'content_daily.translate', status: 'succeeded', llm_calls: 3 });
+    // the master is published, as the deployed function did when every language was asked for
+    expect(h.db.rows('articles').find((r) => r.id === MASTER)!.status).toBe('published');
+  });
+
+  it('validation: no article_id -> 400; unknown article -> 404; no supported language -> 400', async () => {
+    const h = harness();
+    seedMaster(h);
+    expect(await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: {} })).toEqual({ status: 400, body: { error: 'article_id required' } });
+    expect(await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: uuid('d', 9) } })).toEqual({ status: 404, body: { error: 'English article not found' } });
+    expect(await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['xx'] } })).toEqual({
+      status: 400,
+      body: { error: 'target_languages names no supported language' },
+    });
+  });
+});

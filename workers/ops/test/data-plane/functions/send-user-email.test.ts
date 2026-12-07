@@ -129,6 +129,6 @@ describe('helpers', () => {
   });
 
   it('htmlToText drops tags, scripts and styles and decodes entities', () => {
-    expect(htmlToText('<style>p{}</style><p>A&nbsp;&lt;b&gt; &#8364;5 &#x41;</p><script>x()</script>')).toBe('A <b> €5 A');
+    expect(htmlToText('<style>p{}</style><p>A&nbsp;&lt;b&gt; &#8364;5 &#x41;</p><script>x()</script>')).toBe('A <b> \u20ac5 A');
   });
 });

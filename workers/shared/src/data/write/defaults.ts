@@ -9,14 +9,16 @@
 // column missing from one object is NULL unless `Prefer: missing=default`.
 
 import { decodeValue } from '../codec';
-import { parseError, pgError } from '../errors';
+import { MAX_WRITE_ROWS } from '../constants';
+import { parseError, pgError, singleRowError } from '../errors';
 import type { SqlFailureContext } from '../errors';
-import { HOOKS } from '../hooks';
+import { HOOKS, IMMUTABLE_COLUMNS, immutableColumnError } from '../hooks';
 import type { HookContext, TableHooks } from '../hooks';
 import { RpcError } from '../rpc/registry';
-import type { SchemaMeta, SelectItem, SqlResult, SqlStatement, SqlValue, TableMeta } from '../types';
-import { encodeOrFail, findColumn } from '../sql/build-read';
+import type { SchemaMeta, SelectItem, SqlResult, SqlStatement, SqlValue, TableMeta, WriteOptions } from '../types';
+import { encodeOrFail, findColumn, requireBrowser, tableMeta } from '../sql/build-read';
 import type { BuildContext } from '../sql/build-read';
+import { hasEmbed } from '../sql/build-write';
 import { assertD1Limits } from '../sql/json-expr';
 
 /** What the write paths need from the engine for one request. */
@@ -151,4 +153,64 @@ export function invalidBody(message = 'Empty or invalid json'): never {
 
 export function tooManyRows(max: number): never {
   throw parseError(`At most ${max} rows can be written in one request`);
+}
+
+/** Writes into a view are refused (only tables are writable through /rest/v1). */
+export function writableTable(bc: BuildContext, table: string, verb: 'insert into' | 'update' | 'delete from'): TableMeta {
+  const meta = tableMeta(bc.schema, table);
+  if (meta.kind !== 'table') throw pgError(400, '55000', `cannot ${verb} view "${table}"`);
+  requireBrowser(bc, table);
+  return meta;
+}
+
+/** Validates the payload rows and their keys (PGRST102, PGRST204) and the `columns` list. */
+export function checkPayload(meta: TableMeta, rows: ReadonlyArray<Record<string, unknown>>, o: WriteOptions): void {
+  if (rows.length > MAX_WRITE_ROWS) tooManyRows(MAX_WRITE_ROWS);
+  for (const r of rows) {
+    if (r === null || typeof r !== 'object' || Array.isArray(r)) invalidBody('All object keys must match');
+  }
+  if (o.columns) requireColumns(meta, o.columns);
+  else for (const r of rows) requireColumns(meta, Object.keys(r).filter((k) => r[k] !== undefined));
+}
+
+/** The representation of written rows (`k`/`j` of the RETURNING results), embeds read after the batch. */
+export async function representation(
+  core: WriteCore,
+  bc: BuildContext,
+  meta: TableMeta,
+  items: readonly SelectItem[] | null,
+  written: ReadonlyArray<Record<string, SqlValue>>,
+  single: boolean,
+): Promise<unknown[] | null> {
+  if (!items) return null;
+  let rows: unknown[];
+  if (!hasEmbed(items)) rows = written.map((r) => JSON.parse(String(r.j)));
+  else {
+    const byKey = await core.readByKeys(bc, meta.name, items, written.map((r) => String(r.k)));
+    rows = written.map((r) => byKey.get(String(r.k))).filter((r) => r !== undefined);
+  }
+  if (single && rows.length !== 1) throw singleRowError(rows.length);
+  return rows;
+}
+
+export function writtenRows(results: readonly SqlResult[]): Array<Record<string, SqlValue>> {
+  return results.flatMap((r) => r.rows);
+}
+
+/** Columns of `table` that never change (H-flags: key and tenant_id) present in a patch. */
+export function immutableInPatch(table: string, patch: Record<string, unknown>): string[] {
+  const cols = Object.prototype.hasOwnProperty.call(IMMUTABLE_COLUMNS, table) ? IMMUTABLE_COLUMNS[table] : [];
+  return cols.filter((c) => Object.prototype.hasOwnProperty.call(patch, c) && patch[c] !== undefined);
+}
+
+/** 403 42501 when a patch changes an immutable column of a row read in Phase A (current stored values). */
+export function checkImmutable(meta: TableMeta, columns: readonly string[], patch: Record<string, unknown>, current: ReadonlyArray<Record<string, SqlValue>>): void {
+  for (const column of columns) {
+    const col = findColumn(meta, column)!;
+    const next = JSON.stringify(normalised(meta, column, patch[column]));
+    for (const row of current) {
+      // RpcError (403 42501); the engine maps it to the DataError of the same code and status.
+      if (JSON.stringify(decodeValue(col, row[column] ?? null)) !== next) throw immutableColumnError(meta.name);
+    }
+  }
 }

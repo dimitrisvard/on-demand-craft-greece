@@ -55,8 +55,8 @@ const admin = (): Caller => userCaller('ad000000-0000-4000-8000-000000000071', '
 
 beforeEach(() => {
   token = runtimeSecret('xo-token');
-  mutation = `mutation SubmitCounteroffer { ${runtimeSecret('m', 12)} }`;
-  h = harness({ env: { XOMETRY_PARTNER_AUTH_TOKEN: token, XOMETRY_COUNTEROFFER_MUTATION: mutation, XOMETRY_PARTNER_COOKIE: 'session=abc' } });
+  mutation = `mutation Synthetic { ${runtimeSecret('m', 12)} }`;
+  h = harness({ env: { XOMETRY_PARTNER_AUTH_TOKEN: token, XOMETRY_COUNTEROFFER_MUTATION: mutation, XOMETRY_COUNTEROFFER_OPERATION_NAME: 'Synthetic', XOMETRY_PARTNER_COOKIE: 'session=abc' } });
   logger = new RecordingLogger();
   restore = logger.start();
 });
@@ -178,11 +178,19 @@ describe('submit (direct GraphQL)', () => {
     expect(headers.authorization).toBe(`Bearer ${token}`);
     expect(headers.cookie).toBe('session=abc');
     expect(JSON.parse(String(g.calls[0].init.body))).toEqual({
-      operationName: 'SubmitCounteroffer',
+      operationName: 'Synthetic',
       query: mutation,
       variables: { offerId: 'offer-C1', value: 120, leadtime: '2027-01-15', comment: 'thanks' },
     });
     expect(row('C1')).toEqual({ status: 'submitted', flags: '[]', final_price: 120, final_leadtime: '2027-01-15', submitted_at: '2026-12-07T10:30:00+00:00' });
+  });
+
+  it('sends no operation name when none is configured', async () => {
+    ready('C2');
+    const g = graphql();
+    const res = await call({ action: 'submit', code: 'C2' }, admin(), { fetch: g.fetch }, { XOMETRY_COUNTEROFFER_OPERATION_NAME: undefined });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(String(g.calls[0].init.body))).toEqual({ query: mutation, variables: { offerId: 'offer-C2', value: 120, leadtime: '2027-01-15', comment: '' } });
   });
 
   it('two concurrent submits of one row: exactly one claims it and reaches Xometry, the other answers 409', async () => {
@@ -239,7 +247,7 @@ describe('submit (direct GraphQL)', () => {
     const g = graphql();
     const unpriced = await call({ action: 'submit', code: 'U1', accept_review_row: true }, admin(), { fetch: g.fetch });
     expect(unpriced.status).toBe(422);
-    expect(await unpriced.json()).toEqual({ detail: 'no price/lead time available — row was never priced; pass both explicitly' });
+    expect(await unpriced.json()).toEqual({ detail: 'no price/lead time available \u2014 row was never priced; pass both explicitly' });
     expect((await call({ action: 'submit', code: 'U2', price: -5 }, admin(), { fetch: g.fetch })).status).toBe(422);
     expect((await call({ action: 'submit', code: 'U2', leadtime: '15/01/2027' }, admin(), { fetch: g.fetch })).status).toBe(422);
     expect((await call({ action: 'submit', code: 'U2', leadtime: '2027-02-30' }, admin(), { fetch: g.fetch })).status).toBe(422);
@@ -316,6 +324,29 @@ describe('submit (review box)', () => {
 });
 
 describe('errors', () => {
+  it('a sent counteroffer is answered as submitted even when recording it fails', async () => {
+    seed({ code: 'W1', status: 'ready', suggested_price: 120, suggested_leadtime: '2027-01-15', allow_counter_from: 100, partner_cost: 80 });
+    const g = graphql();
+    const fc = h.fc(admin());
+    let updates = 0;
+    const flaky = {
+      ...fc.driver,
+      all: async (stmt: { sql: string; params: Array<string | number | null> }) => {
+        if (stmt.sql.includes("status = 'submitted'")) {
+          updates += 1;
+          throw new Error('D1_ERROR: overloaded');
+        }
+        return fc.driver.all(stmt);
+      },
+    };
+    const res = await handleXometryReview(post('xometry-review', { action: 'submit', code: 'W1' }), { ...fc, driver: flaky }, { fetch: g.fetch });
+    expect(res.status).toBe(200);
+    expect(updates).toBe(1);
+    expect(g.calls).toHaveLength(1);
+    expect(row('W1').status).toBe('submitting');
+    expect(logger.lines.some((l) => l.includes('fn xometry-review record failed'))).toBe(true);
+  });
+
   it('a database failure answers 503 {detail}', async () => {
     const fc = h.fc(admin());
     const failing = { ...fc, driver: { all: async () => { throw new Error('D1_ERROR: overloaded'); }, batch: async () => { throw new Error('x'); } } };

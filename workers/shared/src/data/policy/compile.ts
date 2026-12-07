@@ -4,7 +4,8 @@
 // - A table that is not a browser table, or a command for which no class the principal holds has a rule, gets `none`
 //   (the engine answers 42501 for server tables and inserts, [] for reads and 0 rows for updates and deletes).
 // - A class rule of `true` makes the whole command `all`; otherwise the class predicates are OR-ed, each wrapped in
-//   parentheses, and the parameters are returned in the order their `?` appear in the SQL.
+//   parentheses, inside `coalesce(…, 0)` so the result is never NULL (it may be negated safely), and the parameters
+//   are returned in the order their `?` appear in the SQL.
 
 import type { AuthContext, SqlValue } from '../types';
 import { classesOf, type PolicyClass } from './classes';
@@ -47,7 +48,9 @@ export function compileRule(table: string, command: PolicyCommand, ctx: AuthCont
     },
   };
   const parts = preds.map((p) => `(${p(rowAlias, ctx, binder)})`);
-  return { kind: 'sql', sql: parts.length === 1 ? parts[0] : `(${parts.join(' OR ')})`, params };
+  // Two-valued: a predicate over a NULL column yields NULL, and `NOT (NULL)` would let a row through the guard
+  // statement (`… AND NOT (<check>)`); a check must be true for the row to pass, as WITH CHECK requires.
+  return { kind: 'sql', sql: `coalesce(${parts.join(' OR ')}, 0)`, params };
 }
 
 /** 'browser' for the tables and views of the matrix (§4.6.2); 'server' for every other name. */

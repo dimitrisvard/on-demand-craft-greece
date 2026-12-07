@@ -19,7 +19,7 @@ import { allowAuth, authRateKeys, clientIp } from './rate-limit';
 import { checkRedirect, fallbackRedirect } from './redirects';
 import type { AuthCall } from './router';
 import { canonicalNow, newOneTimeToken } from './tokens';
-import { isValidEmail, normaliseEmail, userByEmail, type AuthUserRow } from './users';
+import { normaliseEmail, userByEmail, type AuthUserRow } from './users';
 
 async function issueRecovery(user: AuthUserRow, redirect: string, nowDate: Date, c: AuthCall): Promise<void> {
   await afterAnswer();
@@ -53,7 +53,7 @@ export async function handleRecover(request: Request, url: URL, body: Record<str
     return authError(429, 'over_email_send_rate_limit', MSG.emailRateLimit);
   }
   const nowDate = c.now();
-  const user = isValidEmail(email) ? await userByEmail(c.driver, email) : null;
+  const user = email ? await userByEmail(c.driver, email) : null;
   const rc = { env: c.env, driver: c.driver, requestUrl: url, nowMs: nowDate.getTime() };
   const redirect = (await checkRedirect(url.searchParams.get('redirect_to'), rc)) ?? fallbackRedirect(c.env);
   if (user) c.ctx.waitUntil(issueRecovery(user, redirect, nowDate, c));

@@ -56,12 +56,15 @@ export function resetTables(schema) {
 
 /**
  * Parents before children (Kahn's algorithm over the FKs among `tables`; ties by name; self-references ignored), with
- * the auth tables first (auth_users before everything that references it). A cycle between different tables fails.
+ * the auth tables first (auth_users before everything that references it). A cycle between different tables fails,
+ * unless `allowCycles` (the reset and the schema drop, which run with deferred FKs in one unit): then the waiting
+ * table with the fewest unplaced parents goes next.
  * @param {object} schema SchemaMeta
  * @param {readonly string[]} tables
+ * @param {{allowCycles?: boolean}} [o]
  * @returns {string[]}
  */
-export function fkOrder(schema, tables) {
+export function fkOrder(schema, tables, { allowCycles = false } = {}) {
   const set = new Set(tables);
   const parents = new Map(tables.map((t) => [t, new Set()]));
   for (const t of tables) {
@@ -77,10 +80,12 @@ export function fkOrder(schema, tables) {
   const done = new Set();
   const pending = [...tables].sort(byRank);
   while (out.length < tables.length) {
-    const next = pending.find((t) => !done.has(t) && [...parents.get(t)].every((p) => done.has(p)));
+    let next = pending.find((t) => !done.has(t) && [...parents.get(t)].every((p) => done.has(p)));
     if (!next) {
       const left = pending.filter((t) => !done.has(t));
-      throw new ToolError(EXIT.FAILED, `foreign-key cycle between tables: ${left.join(', ')}`);
+      if (!allowCycles) throw new ToolError(EXIT.FAILED, `foreign-key cycle between tables: ${left.join(', ')}`);
+      const waiting = (t) => [...parents.get(t)].filter((p) => !done.has(p)).length;
+      next = left.reduce((best, t) => (waiting(t) < waiting(best) ? t : best));
     }
     out.push(next);
     done.add(next);

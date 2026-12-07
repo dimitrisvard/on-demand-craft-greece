@@ -73,12 +73,13 @@ export function buildImport({ model, tables, rewrite, io }) {
   for (const name of tables.keys()) {
     if (!emptied.includes(name)) throw new ToolError(EXIT.FAILED, `table ${name}: not a table the reset empties`);
   }
-  const reverse = fkOrder(schema, emptied).reverse();
+  const reverse = fkOrder(schema, emptied, { allowCycles: true }).reverse();
   const files = [{ file: '0000_reset.sql', table: null, body: resetSql(reverse, kept) }];
   const authRows = tables.get(AUTH_USERS_TABLE)?.rows ?? [];
   const partnerRows = tables.get('production_partners')?.rows ?? [];
   const expected = { format: EXPECTED_FORMAT, schema_version: schema.version, tables: {}, files: [], rewrites: {}, remaining_host: {}, customers_linked: 0 };
   let n = 1;
+  let empty = 0;
   for (const name of fkOrder(schema, [...tables.keys()])) {
     const t0 = performance.now();
     const { meta, rows, columns } = tables.get(name);
@@ -95,8 +96,10 @@ export function buildImport({ model, tables, rewrite, io }) {
       files.push({ file: `${String(n).padStart(4, '0')}_${name}.sql`, table: name, body });
       n += 1;
     }
-    io.out(`transform ${name} rows ${result.rows} files ${bodies.length} ${seconds(t0)}`);
+    if (result.rows) io.out(`transform ${name} rows ${result.rows} files ${bodies.length} ${seconds(t0)}`);
+    else empty += 1;
   }
+  if (empty) io.out(`transform tables without rows ${empty}`);
   expected.files = files.map(({ file, table }) => ({ file, table }));
   return { expected, files };
 }

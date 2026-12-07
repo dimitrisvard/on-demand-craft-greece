@@ -441,6 +441,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         execution_time_ms: fc.now().getTime() - started,
       });
     } catch (e) {
+      await releaseQueueJob(`publish failed: ${errorName(e)}`);
       await closeQuietly(db, run.run_id, { status: 'failed', error: `publish: ${errorName(e)}` }, acc);
       throw e;
     }
@@ -677,10 +678,13 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       await purgeSeoKeys(env.SEO_CACHE, [...newLangs.map(listKey), translationsKey(group)]);
     }
     if (run) {
+      const translatedNow = todo.filter((l) => details[l]?.success === true).length;
       await closeQuietly(
         db,
         run.run_id,
-        done > 0 || queued > 0 ? { status: 'succeeded', output: { languages: langs.length, done, new: newUrls.length, queued } } : { status: 'failed', error: overloaded ? 'gemini_overloaded' : 'translate_failed', output: { languages: langs.length } },
+        translatedNow > 0 || queued > 0
+          ? { status: 'succeeded', output: { languages: langs.length, translated: translatedNow, new: newUrls.length, queued } }
+          : { status: 'failed', error: overloaded ? 'gemini_overloaded' : 'translate_failed', output: { languages: langs.length } },
         acc,
       );
     }

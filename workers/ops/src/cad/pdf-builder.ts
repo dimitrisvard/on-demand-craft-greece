@@ -4,13 +4,17 @@
 // inline parsers (src/cad/inline/*) and, for STEP, the unfold data of the CAD Container.
 //
 // Layout (unchanged from the edge function)
-//   header bar · isometric view | part information · flat pattern with dimensions and bend lines, front view and
-//   specs · bend table · title block
+//   header bar - isometric view | part information - flat pattern with dimensions and bend lines, front view and
+//   specs - bend table - title block
 //
 // Rules
-//   - Same positions, sizes, colours and texts as the edge function. The text font is Liberation Sans (SIL OFL 1.1,
-//     embedded as a subset by pdf/fonts.ts), which has the advance widths of Helvetica, so every computed position
-//     is the same as with the standard font, and Greek or Polish part names render instead of failing the request.
+//   - Same positions, sizes, colours and texts as the edge function, with two corrections: bend lines without unfold
+//     data are projected exactly as the view they are drawn on (so they land on the part, also for a DXF drawing),
+//     and the bend table shows at most MAX_TABLE_ROWS rows (the rest summed up in its last row), so a part with many
+//     bends keeps the title block on the page.
+//   - The text font is Liberation Sans (SIL OFL 1.1, embedded as a subset by pdf/fonts.ts), which has the advance
+//     widths of Helvetica, so every computed position is the same as with the standard font, and Greek or Polish
+//     part names render instead of failing the request.
 //   - Every text is drawn through pdfSafe() on one line (control characters and line breaks become spaces).
 //   - Deterministic: the "Generated" stamp and the document dates are the `now` passed in (UTC), the subset font
 //     names are fixed and numbers are formatted with a fixed locale, so the same input gives the same bytes.
@@ -19,7 +23,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib'
 import { embedFonts, pdfSafe } from '../pdf/fonts';
 import type { Edge2D, MeshAnalysis, UnfoldData } from './inline/mesh-analyzer';
 
-// ── Types ───────────────────────────────────────────────────────────────────
+// ----- Types -----
 
 /** Part fields the drawing prints (the `part_info` of the request, src/utils/technicalDrawingPdf.ts). */
 export interface PartInfo {
@@ -37,12 +41,14 @@ export interface PartInfo {
 export interface BuildOptions {
   /** Time of the "Generated" stamp and of the document dates (default: now). */
   now?: Date;
+  /** The analysis is a 2D drawing (DXF): its top view is the drawing itself, in the frame of its bend lines. */
+  planar?: boolean;
 }
 
 /** A4 landscape in points. */
 export const PAGE_SIZE: readonly [number, number] = [841.89, 595.28];
 
-// ── Colours ─────────────────────────────────────────────────────────────────
+// ----- Colours -----
 
 const DARK_BLUE = rgb(27 / 255, 42 / 255, 74 / 255);
 const ACCENT_BLUE = rgb(46 / 255, 110 / 255, 166 / 255);
@@ -55,11 +61,11 @@ const EDGE_COLOR = rgb(0.1, 0.14, 0.27);
 const BORDER_GRAY = rgb(0.78, 0.78, 0.78);
 const MUTED = rgb(0.7, 0.7, 0.8);
 
-const EM_DASH = '—';
-const TIMES = '×';
-const DEGREE = '°';
+const EM_DASH = '\u2014';
+const TIMES = '\u00d7';
+const DEGREE = '\u00b0';
 
-// ── Material density lookup (subset, g/cm³) ─────────────────────────────────
+// ----- Material density lookup (subset, g/cm3) -----
 
 const DENSITIES: Readonly<Record<string, number>> = Object.freeze({
   aluminum: 2.7, '6061': 2.7, '6082': 2.7, '5052': 2.68, '7075': 2.81,
@@ -71,7 +77,7 @@ const DENSITIES: Readonly<Record<string, number>> = Object.freeze({
   abs: 1.04, pla: 1.24, nylon: 1.14, peek: 1.3, ptfe: 2.2, pom: 1.41,
 });
 
-/** Weight of the part from its volume (mm³) and the first density key the material name contains; null if none. */
+/** Weight of the part from its volume (mm3) and the first density key the material name contains; null if none. */
 export function estimateWeight(volumeMm3: number, material?: string): string | null {
   if (!material) return null;
   const lower = material.toLowerCase();
@@ -84,7 +90,7 @@ export function estimateWeight(volumeMm3: number, material?: string): string | n
   return null;
 }
 
-// ── Drawing helpers ─────────────────────────────────────────────────────────
+// ----- Drawing helpers -----
 
 /** One drawable line of text. */
 function line(text: unknown): string {
@@ -255,11 +261,19 @@ function drawBendLines(page: PDFPage, font: PDFFont, segments: readonly BendSegm
   }
 }
 
+/** Most rows of the bend table: with more, the title block would sit lower than it does under a short table. */
+const MAX_TABLE_ROWS = 7;
+
+/** The last table row when bends are left out: '...' and '+<n> more'. */
+function moreRow(n: number, columns: number): string[] {
+  return ['...', `+${n} more`, ...Array.from({ length: columns - 2 }, () => '')];
+}
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-// ── Main builder ────────────────────────────────────────────────────────────
+// ----- Main builder -----
 
 /** The manufacturing drawing of one part as PDF bytes (one A4 landscape page). */
 export async function buildManufacturingPDF(
@@ -289,7 +303,7 @@ export async function buildManufacturingPDF(
   const bbox = unfoldData?.bounding_box_mm ?? { x: dims.x, y: dims.y, z: dims.z };
   const weight = estimateWeight(analysis.volume, partInfo.material);
 
-  // ── Header bar
+  // Header bar
   const headerH = 34;
   page.drawRectangle({ x: m, y: curY - headerH, width: contentW, height: headerH, color: DARK_BLUE });
   page.drawText('MICRONS HUB', { x: m + 14, y: curY - 14, size: 14, font: fontBold, color: WHITE });
@@ -300,7 +314,7 @@ export async function buildManufacturingPDF(
   page.drawText(partLabel, { x: pageW - m - 14 - font.widthOfTextAtSize(partLabel, 7), y: curY - 26, size: 7, font, color: MUTED });
   curY -= headerH + 6;
 
-  // ── Top row: isometric view and part information
+  // Top row: isometric view and part information
   const topRowH = 140;
   const isoBoxW = 170;
   const infoBoxW = contentW - isoBoxW - 8;
@@ -384,7 +398,7 @@ export async function buildManufacturingPDF(
   }
   curY -= topRowH + 6;
 
-  // ── Flat pattern view
+  // Flat pattern view
   const hasBendTable = unfoldBends.length > 0 || analysis.bendLines.length > 0;
   const bendTableRowCount = unfoldBends.length || analysis.bendLines.length;
   const bendTableH = hasBendTable ? Math.min(22 + bendTableRowCount * 14, 120) : 0;
@@ -412,8 +426,9 @@ export async function buildManufacturingPDF(
   const flatEdges = outlineEdges.length > 0 ? outlineEdges : analysis.topView;
   drawWireframe(page, flatEdges, flatRect, EDGE_COLOR, 0.5);
 
-  // Bend segments in the frame of flatEdges: the unfold frame as sent (+Y up, guarded), else the mesh bend lines
-  // projected like the top view (x, -z).
+  // Bend segments in the frame of flatEdges: the unfold frame as sent (+Y up, guarded); else the bend lines projected
+  // exactly as the top view was (a mesh: centred, (x, -z); a 2D drawing: (x, z), its own frame), so they land on the
+  // part.
   const useOutline = outlineEdges.length > 0;
   const bendSegments: BendSegment[] = useOutline
     ? unfoldBends
@@ -423,7 +438,12 @@ export async function buildManufacturingPDF(
           const e = b.bend_line_on_flat?.end ?? [0, 0];
           return { x1: s[0], y1: s[1], x2: e[0], y2: e[1], label: `B${b.index} ${b.angle_deg.toFixed(0)}${DEGREE} ${b.direction || ''}`.trim() };
         })
-    : analysis.bendLines.map((bl, i) => ({ x1: bl.start.x, y1: -bl.start.z, x2: bl.end.x, y2: -bl.end.z, label: `B${i + 1} (${bl.angle.toFixed(0)}${DEGREE})` }));
+    : analysis.bendLines.map((bl, i) => {
+        const label = `B${i + 1} (${bl.angle.toFixed(0)}${DEGREE})`;
+        if (o.planar) return { x1: bl.start.x, y1: bl.start.z, x2: bl.end.x, y2: bl.end.z, label };
+        const c = analysis.center;
+        return { x1: bl.start.x - c.x, y1: -(bl.start.z - c.z), x2: bl.end.x - c.x, y2: -(bl.end.z - c.z), label };
+      });
   drawBendLines(page, fontBold, bendSegments, flatEdges, flatRect, useOutline);
 
   // Front view reference (right part of the panel).
@@ -442,9 +462,9 @@ export async function buildManufacturingPDF(
     partInfo.tolerance && `Tolerance: ${partInfo.tolerance}`,
     partInfo.surfaceRoughness && `Surface Ra: ${partInfo.surfaceRoughness}`,
     weight && `Weight: ${weight}`,
-    `Volume: ${analysis.volume >= 1000 ? `${(analysis.volume / 1000).toFixed(2)} cm³` : `${analysis.volume.toFixed(1)} mm³`}`,
+    `Volume: ${analysis.volume >= 1000 ? `${(analysis.volume / 1000).toFixed(2)} cm\u00b3` : `${analysis.volume.toFixed(1)} mm\u00b3`}`,
     !unfoldData?.success &&
-      `Surface Area: ${analysis.surfaceArea >= 100 ? `${(analysis.surfaceArea / 100).toFixed(2)} cm²` : `${analysis.surfaceArea.toFixed(1)} mm²`}`,
+      `Surface Area: ${analysis.surfaceArea >= 100 ? `${(analysis.surfaceArea / 100).toFixed(2)} cm\u00b2` : `${analysis.surfaceArea.toFixed(1)} mm\u00b2`}`,
     analysis.triangleCount > 0 && `Triangles: ${count(analysis.triangleCount)}`,
     `Feature edges: ${count(analysis.featureEdges.length)}`,
     `Detected bends: ${unfoldBends.length || analysis.bendLines.length}`,
@@ -493,7 +513,7 @@ export async function buildManufacturingPDF(
   }
   curY -= flatH + 6;
 
-  // ── Bend table
+  // Bend table
   if (hasBendTable) {
     const rowH = 14;
     const tableHeaderH = 16;
@@ -517,7 +537,7 @@ export async function buildManufacturingPDF(
     }
     curY -= tableHeaderH;
 
-    const rows: string[][] = detailed
+    const allRows: string[][] = detailed
       ? unfoldBends.map((bend) => [
           String(bend.index),
           bend.angle_deg.toFixed(1),
@@ -532,6 +552,9 @@ export async function buildManufacturingPDF(
           const edgeLen = Math.sqrt((bl.end.x - bl.start.x) ** 2 + (bl.end.y - bl.start.y) ** 2 + (bl.end.z - bl.start.z) ** 2);
           return [`B${ri + 1}`, bl.angle.toFixed(1), edgeLen.toFixed(1)];
         });
+    // The table keeps to the height reserved above (at most MAX_TABLE_ROWS rows): further bends are summed up in
+    // the last row, so the title block always stays on the page.
+    const rows = allRows.length <= MAX_TABLE_ROWS ? allRows : [...allRows.slice(0, MAX_TABLE_ROWS - 1), moreRow(allRows.length - MAX_TABLE_ROWS + 1, cols.length)];
     for (let ri = 0; ri < rows.length; ri++) {
       if (ri % 2 === 1) page.drawRectangle({ x: m, y: curY - rowH, width: tableW, height: rowH, color: LIGHT_GRAY });
       colX = m;
@@ -548,7 +571,7 @@ export async function buildManufacturingPDF(
     curY -= 6;
   }
 
-  // ── Title block
+  // Title block
   page.drawRectangle({ x: m, y: curY - titleBlockH, width: contentW, height: titleBlockH, color: DARK_BLUE });
   const dateStr = `${pad2(now.getUTCDate())}/${pad2(now.getUTCMonth() + 1)}/${now.getUTCFullYear()}`;
   const timeStr = `${pad2(now.getUTCHours())}:${pad2(now.getUTCMinutes())}`;

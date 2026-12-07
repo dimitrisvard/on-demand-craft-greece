@@ -8,7 +8,9 @@
 //     child token can be returned again within the reuse grace by recomputing its MAC.
 //   - One-time tokens (recovery, link): 32 random bytes, base64url; D1 stores the SHA-256 (hex) only.
 //   - Timestamps written by the auth surface are canonical (F7-9): `YYYY-MM-DDTHH:MM:SS[.f]+00:00` in UTC, millisecond
-//     precision, trailing zeros trimmed (the form of codec.ts nowCanonical).
+//     precision, trailing zeros trimmed (codec.ts nowCanonical).
+
+import { nowCanonical } from '../../../../shared/src/data/codec';
 
 const encoder = new TextEncoder();
 
@@ -18,9 +20,7 @@ const ONE_TIME_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 /** Canonical timestamp of a Date (F7-9). */
 export function canonicalNow(d: Date): string {
-  const iso = d.toISOString(); // YYYY-MM-DDTHH:MM:SS.mmmZ
-  const fraction = iso.slice(20, 23).replace(/0+$/, '');
-  return `${iso.slice(0, 19)}${fraction ? `.${fraction}` : ''}+00:00`;
+  return nowCanonical(d);
 }
 
 /** Seconds since the epoch. */

@@ -1,0 +1,584 @@
+{
+  "$comment": [
+    "Hand-written oracle of the access model (PHASE7_SPEC.md §4.6.2), written from the matrix and not generated from RULES.",
+    "Personas: one per policy class plus the service principal. A persona holds 'anon' and, when signed in, 'customer' as well as its own class:",
+    "staff = sales_rep; admin = role admin (also staff); super_admin = tenant role super_admin (also staff and admin); tenant_admin = role customer plus tenant_admin of the other tenant;",
+    "partner = role partner_seller whose partner row carries its address in another letter case.",
+    "Per table and persona: S = labels of the seeded rows the persona reads; I = labels of the insert candidates that are accepted (every other candidate is refused with 42501);",
+    "U = labels of the seeded rows an update changes ('!label' = the update is refused with 42501; every other row is left unchanged without an error);",
+    "D = labels of the seeded rows a delete removes. 'all' = every label of the scenario; 'n/a' = not a write target (a view).",
+    "'skip' = the outcome is decided by a table hook, not by the matrix: feature_flags rows are never deleted (hook H-flags refuses the command for every principal); a browser persona must still delete nothing.",
+    "Row and candidate labels are defined in harness/scenarios.ts."
+  ],
+  "personas": ["anon", "customer", "partner", "staff", "admin", "super_admin", "tenant_admin", "service"],
+  "tables": {
+    "agent_runs": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "inbound_emails": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "quote_workflows": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "feature_flags": {
+      "anon":         { "S": [], "I": [], "U": [], "D": "skip" },
+      "customer":     { "S": [], "I": [], "U": [], "D": "skip" },
+      "partner":      { "S": [], "I": [], "U": [], "D": "skip" },
+      "staff":        { "S": "all", "I": [], "U": [], "D": "skip" },
+      "admin":        { "S": "all", "I": [], "U": [], "D": "skip" },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": "skip" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": "skip" },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "skip" }
+    },
+    "pricing_rules": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "cad_jobs": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "stock_reservations": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "app_settings": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": [], "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "article_generation_logs": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "article_titles": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "silo_categories": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "articles": {
+      "anon":         { "S": ["published"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["published"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["published"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["published"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "content_pages": {
+      "anon":         { "S": ["published"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["published"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["published"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": ["published"], "I": [], "U": [], "D": [] },
+      "admin":        { "S": ["published"], "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": ["published"], "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": ["published"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "service_pages": {
+      "anon":         { "S": ["published"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["published"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["published"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": ["published"], "I": [], "U": [], "D": [] },
+      "admin":        { "S": ["published"], "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": ["published"], "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": ["published"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "impressum_settings": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": [] },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": [] },
+      "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "capabilities_registry": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "quote_fields_registry": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "tenant_capabilities": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": "all", "I": ["tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "tenant_quote_fields": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": "all", "I": ["tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "tenant_pages": {
+      "anon":         { "S": ["deft_pub", "tadm_pub"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["deft_pub", "tadm_pub"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["deft_pub", "tadm_pub"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": ["deft_pub", "tadm_pub"], "I": [], "U": [], "D": [] },
+      "admin":        { "S": ["deft_pub", "tadm_pub"], "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["deft_pub", "tadm_pub", "tadm_draft"], "I": ["tadm_new"], "U": ["tadm_pub", "tadm_draft"], "D": ["tadm_pub", "tadm_draft"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "tenants": {
+      "anon":         { "S": ["default", "tadm", "active"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["default", "tadm", "active"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["default", "tadm", "active"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": ["default", "tadm", "active"], "I": [], "U": [], "D": [] },
+      "admin":        { "S": ["default", "tadm", "active"], "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["default", "tadm", "active"], "I": [], "U": ["tadm"], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "catalog_materials": {
+      "anon":         { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "admin":        { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "super_admin":  { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "tenant_admin": { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "material_categories": {
+      "anon":         { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "admin":        { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "super_admin":  { "S": "all", "I": ["deft_new"], "U": ["deft", "!other"], "D": "all" },
+      "tenant_admin": { "S": ["deft"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "catalog_stock_log": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": [], "D": [] },
+      "admin":        { "S": "all", "I": "all", "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "material_documents": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "materials": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "company_leads": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "lead_keywords": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "leads": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "monitored_subreddits": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "saved_searches": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "gsc_inspection_cache": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "gsc_latest_submissions": {
+      "anon":         { "S": [], "I": "n/a", "U": "n/a", "D": "n/a" },
+      "customer":     { "S": [], "I": "n/a", "U": "n/a", "D": "n/a" },
+      "partner":      { "S": [], "I": "n/a", "U": "n/a", "D": "n/a" },
+      "staff":        { "S": "all", "I": "n/a", "U": "n/a", "D": "n/a" },
+      "admin":        { "S": "all", "I": "n/a", "U": "n/a", "D": "n/a" },
+      "super_admin":  { "S": "all", "I": "n/a", "U": "n/a", "D": "n/a" },
+      "tenant_admin": { "S": [], "I": "n/a", "U": "n/a", "D": "n/a" },
+      "service":      { "S": "all", "I": "n/a", "U": "n/a", "D": "n/a" }
+    },
+    "gsc_monitored_urls": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_analytics": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_campaign_recipients": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_campaigns": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_events": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_settings": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_subscribers": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_templates": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "marketing_sender_accounts": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "partner_ratings": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "production_partners": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["own"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": ["tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "products": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": ["tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "quote_files": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "customer_profiles": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["cust"], "I": ["self"], "U": ["cust"], "D": [] },
+      "partner":      { "S": [], "I": ["self"], "U": [], "D": [] },
+      "staff":        { "S": [], "I": ["self"], "U": [], "D": [] },
+      "admin":        { "S": [], "I": ["self"], "U": [], "D": [] },
+      "super_admin":  { "S": [], "I": ["self"], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": ["self"], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "customers": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["own"], "I": ["self_linked", "self_unlinked_mail"], "U": ["own"], "D": [] },
+      "partner":      { "S": [], "I": ["self_linked", "self_unlinked_mail"], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": ["self_linked", "self_unlinked_mail", "tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "user_emails": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["own"], "I": ["self"], "U": ["own"], "D": ["own"] },
+      "partner":      { "S": [], "I": ["self"], "U": [], "D": [] },
+      "staff":        { "S": [], "I": ["self"], "U": [], "D": [] },
+      "admin":        { "S": [], "I": ["self"], "U": [], "D": [] },
+      "super_admin":  { "S": [], "I": ["self"], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": ["self"], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "user_roles": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["cust"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": ["part"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": ["tadm"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "user_tenant_roles": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["cust"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": [], "I": [], "U": [], "D": [] },
+      "admin":        { "S": [], "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "rfqs": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["mine_draft", "mine_submitted"], "I": ["mine_new"], "U": ["mine_draft", "mine_submitted"], "D": ["mine_draft"] },
+      "partner":      { "S": ["partner"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": ["tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "rfq_items": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["mine"], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "rfq_files": {
+      "anon":         { "S": [], "I": ["recent_anon"], "U": [], "D": [] },
+      "customer":     { "S": ["mine"], "I": ["mine_by_id", "mine_by_number", "recent_anon"], "U": [], "D": ["mine"] },
+      "partner":      { "S": ["partner"], "I": ["recent_anon"], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": ["recent_anon"], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "orders": {
+      "anon":         { "S": [], "I": ["anon_order"], "U": [], "D": [] },
+      "customer":     { "S": ["mine"], "I": ["mine_new", "myrfq_nocust", "anon_order"], "U": [], "D": [] },
+      "partner":      { "S": ["partner", "unassigned"], "I": ["anon_order"], "U": ["partner", "!unassigned"], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": ["tadm"], "I": ["anon_order", "tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "order_items": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": ["mine"], "I": ["mine_new"], "U": [], "D": [] },
+      "partner":      { "S": ["partner", "unassigned"], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    }
+  },
+  "server_tables": [
+    "article_generation_queue", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "gsc_index_log", "gsc_indexing_log", "inventory_settings", "lead_activity", "lead_notifications", "logs", "low_stock_alerts",
+    "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "rfq_part_files", "rfq_parts", "scan_logs", "stock_items",
+    "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",
+    "auth_one_time_tokens", "auth_refresh_tokens", "auth_sessions", "auth_users",
+    "_p7_state", "_policy_guard", "_sequences"
+  ]
+}

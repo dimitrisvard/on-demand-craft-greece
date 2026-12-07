@@ -249,7 +249,7 @@ describe('password policy', () => {
   it('6 to 72 bytes of UTF-8', () => {
     expect(passwordProblem('12345')).toBe('Password should be at least 6 characters.');
     expect(passwordProblem('123456')).toBeNull();
-    expect(passwordProblem('é'.repeat(36))).toBeNull();
-    expect(passwordProblem('é'.repeat(37))).toBe('Password cannot be longer than 72 characters');
+    expect(passwordProblem('\u00e9'.repeat(36))).toBeNull();
+    expect(passwordProblem('\u00e9'.repeat(37))).toBe('Password cannot be longer than 72 characters');
   });
 });

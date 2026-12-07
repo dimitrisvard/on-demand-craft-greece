@@ -59,7 +59,7 @@ describe('verifyAccessToken', () => {
 
   it('refuses wrong issuer, audience, role, sub, session_id and missing times', async () => {
     for (const bad of [
-      { iss: 'https://cfjrtmtaitwzggzpkhxi.supabase.co/auth/v1' }, { iss: undefined }, { aud: 'anon' }, { aud: ['other'] },
+      { iss: 'https://project.supabase.test/auth/v1' }, { iss: undefined }, { aud: 'anon' }, { aud: ['other'] },
       { role: 'anon' }, { role: 'service_role' }, { sub: 'not-a-uuid' }, { session_id: undefined }, { session_id: 'abc' },
       { exp: '9999999999' }, { iat: undefined },
     ]) {
@@ -100,12 +100,13 @@ class FakeDb implements SqlDriver {
 
   async all(stmt: SqlStatement): Promise<SqlResult> {
     this.queries++;
-    if (this.gate) await this.gate;
     if (this.fail) throw new Error('D1_ERROR: Network connection lost.');
     expect(stmt.sql).toMatch(/FROM auth_sessions s JOIN auth_users u ON u\.id = s\.user_id WHERE s\.id = \? AND s\.user_id = \?/);
     const [sid, uid] = stmt.params as [string, string];
     const s = this.sessions.get(sid);
+    // The row is read before the gate, so a held query answers what the table held when it started.
     const rows: Array<Record<string, SqlValue>> = s && s.user_id === uid ? [{ not_after: s.not_after, revoked_at: s.revoked_at, deleted_at: s.deleted_at ?? null }] : [];
+    if (this.gate) await this.gate;
     return { rows, changes: 0, lastRowId: null };
   }
 
@@ -178,12 +179,12 @@ describe('d1SessionChecker', () => {
     db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
     db.hold();
     const pending = checker.check('s1', UID);
-    await Promise.resolve();
     db.sessions.get('s1')!.revoked_at = iso(T0);
     checker.invalidate(['s1']);
     db.open();
-    await pending;
+    expect(await pending).toBe('active');
     expect(await checker.check('s1', UID)).toBe('revoked');
+    expect(db.queries).toBe(2);
   });
 
   it('never caches unavailable', async () => {

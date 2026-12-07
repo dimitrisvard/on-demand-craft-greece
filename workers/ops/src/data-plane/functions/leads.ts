@@ -21,13 +21,13 @@
 //
 // Rules
 //   - Staff only: 401 {"error":"unauthorized"} without a session, 403 {"error":"forbidden"} otherwise (P6-4 bodies).
-//   - The search text is matched literally as a substring of title or body (ASCII case-insensitive), so a text with
-//     %, _ or \ never widens the match.
+//   - The search text is matched as a substring of title or body (ASCII case-insensitive) with its %, _ and \
+//     escaped, so they never widen the match (a * stays a wildcard, as the PostgREST pattern syntax reads it).
 //   - Activity rows are lead_activity {lead_id, action, details: {old_value?, new_value?, performed_by}}.
 //   - Stats count every lead of the period (read in pages of 1,000, at most STATS_MAX_ROWS rows).
 //   - A refused write answers 400 {error: <message>} as the deployed function did; a database that cannot answer
 //     throws to the router (503).
-//   - Log lines carry the route and counts only, never a lead's text or a search term.
+//   - The data-plane app writes the request's log line; this handler logs only a refused activity row (its code).
 
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
@@ -35,7 +35,7 @@ import { MAX_ROWS } from '../../../../shared/src/data/constants';
 import { DataError, type AuthContext, type Condition, type Logic, type OrderTerm, type ReadQuery, type SelectItem, type WriteOptions } from '../../../../shared/src/data/types';
 import { LOG_PREFIX } from '../../env';
 import type { Db } from '../../db/postgrest';
-import { callDb, readJsonObject, roleGate, serviceAuthContext } from './auth-gate';
+import { callDb, readJsonObject, roleGate } from './auth-gate';
 import { enqueueScan, LEAD_MONITOR_BODIES, MAX_REDDIT_TIER } from './collectors';
 import type { FnContext, FnHandler } from './registry';
 
@@ -376,9 +376,6 @@ async function collect(c: Call): Promise<Response> {
   return jsonResponse(200, { success: true, results });
 }
 
-const LOGGED_ROUTES: readonly string[] = ['leads', 'stats', 'keywords', 'subreddits', 'collect'];
-const LOGGED_METHODS: readonly string[] = ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE'];
-
 function segments(rest: string): string[] | null {
   const out: string[] = [];
   for (const raw of rest.split('/')) {
@@ -401,7 +398,7 @@ export function createLeadsApi(deps: LeadsFnDeps = {}): FnHandler {
     if (parts === null) return notFound();
     const [resource, id] = parts;
     let db: Db | undefined;
-    const c: Call = { request, url: new URL(request.url), parts, fc, ctx: serviceAuthContext(fc.now()), db: () => (db ??= dbOf(fc)) };
+    const c: Call = { request, url: new URL(request.url), parts, fc, ctx: await fc.engine.context({ kind: 'service' }), db: () => (db ??= dbOf(fc)) };
     const method = request.method;
     let response: Response | null = null;
     if (resource === 'leads' || resource === undefined) {
@@ -418,10 +415,7 @@ export function createLeadsApi(deps: LeadsFnDeps = {}): FnHandler {
     } else if (resource === 'collect') {
       response = await collect(c);
     }
-    const out = response ?? notFound();
-    const route = resource === undefined ? 'leads' : LOGGED_ROUTES.includes(resource) ? resource : 'other';
-    console.log(formatLogLine(LOG_PREFIX, 'data functions leads-api', { route, method: LOGGED_METHODS.includes(method) ? method : 'other', status: out.status }));
-    return out;
+    return response ?? notFound();
   };
 }
 

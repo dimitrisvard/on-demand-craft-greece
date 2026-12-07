@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '../../../../shared/src/data/types';
 import { d1SessionChecker } from '../../../../shared/src/auth/session-token';
+import { SqlError, sqlErrorShape } from '../../../../shared/src/data/driver';
 import { handleAuth, type AuthRouterOptions } from '../../../src/data-plane/auth/router';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
 import { RecordingMailer } from '../../helpers/recorders';
@@ -20,11 +21,15 @@ export const TEST_SECRET = ['auth', 'test', 'signing', 'value', 'not', 'secret',
 export const ISSUER = 'https://www.micronshub.eu/auth/v1';
 export const T0 = Date.parse('2026-12-06T10:00:00.000Z');
 
-/** node:sqlite driver; `batch()` is one transaction with rollback. `failAll`/`failNext` simulate D1 failures. */
+/**
+ * node:sqlite driver; `batch()` is one transaction with rollback. `failAll`/`failNext` simulate D1 failures;
+ * `wrapErrors` throws failures as d1Driver does (SqlError with the shape and the original error as cause).
+ */
 export class SqliteDriver implements SqlDriver {
   readonly db: DatabaseSync;
   failAll = false;
   failNext = 0;
+  wrapErrors = false;
   readonly statements: SqlStatement[] = [];
 
   constructor() {
@@ -64,7 +69,7 @@ export class SqliteDriver implements SqlDriver {
       return results;
     } catch (error) {
       this.db.exec('ROLLBACK');
-      throw error;
+      throw this.wrapErrors ? new SqlError(sqlErrorShape(error), error) : error;
     }
   }
 

@@ -141,7 +141,7 @@ describe('lead commands from D1', () => {
     const text = await command('/leads');
     expect(text).toBe(
       "\u{1F4CA} TODAY'S LEAD SUMMARY\n\nTotal: 2 leads\n\u{1F534} High Intent: 1\n\u{1F7E1} Medium Intent: 1\n\u{1F4E5} Unreviewed: 2\n\n" +
-        'Commands:\n/high — View high intent leads\n/stats — Full stats\n/digest — Medium lead digest',
+        'Commands:\n/high \u2014 View high intent leads\n/stats \u2014 Full stats\n/digest \u2014 Medium lead digest',
     );
     expect(await command('/start@MicronsBot')).toBe(text);
   });
@@ -149,7 +149,7 @@ describe('lead commands from D1', () => {
   it('/high lists unreviewed high intent leads with their age', async () => {
     const text = await command('/high');
     expect(text).toBe(
-      `\u{1F534} HIGH INTENT LEADS (1 unreviewed)\n\n\u{1F4CC} Need 200 laser cut brackets in aluminium, quick turnaround...\n r/CNC • 1h ago\n \u{1F517} https://reddit.example.test/${LEAD_A}\n\n`,
+      `\u{1F534} HIGH INTENT LEADS (1 unreviewed)\n\n\u{1F4CC} Need 200 laser cut brackets in aluminium, quick turnaround p...\n r/CNC \u2022 2h ago\n \u{1F517} https://reddit.example.test/${LEAD_A}\n\n`,
     );
   });
 
@@ -158,7 +158,7 @@ describe('lead commands from D1', () => {
     expect(stats).toContain('Total Leads: 3');
     expect(stats).toContain('By Source:\n reddit: 2\n hackernews: 1');
     expect(stats).toContain('Converted: 1\nConversion Rate: 33%');
-    expect(await command('/digest')).toBe('\u{1F4CA} MEDIUM INTENT DIGEST — 1 leads\n\n1. [hackernews] Looking for a CNC shop...\n\nOpen dashboard: /dashboard/leads');
+    expect(await command('/digest')).toBe('\u{1F4CA} MEDIUM INTENT DIGEST \u2014 1 leads\n\n1. [hackernews] Looking for a CNC shop...\n\nOpen dashboard: /dashboard/leads');
     expect(await command('/keywords')).toBe('\u{1F511} ACTIVE KEYWORDS (2)\n\nprocess: cnc, laser');
   });
 
@@ -168,9 +168,9 @@ describe('lead commands from D1', () => {
     expect(view).toContain('Body text...');
     expect(await command('/view_nothing')).toBe('Lead nothing not found.');
 
-    expect(await command(`/contact_${LEAD_A}`)).toBe('✅ Lead marked as contacted.');
-    expect(await command(`/save_${LEAD_B}`)).toBe('✅ Lead marked as saved.');
-    expect(await command(`/dismiss_${LEAD_C}`)).toBe('✅ Lead marked as dismissed.');
+    expect(await command(`/contact_${LEAD_A}`)).toBe('\u2705 Lead marked as contacted.');
+    expect(await command(`/save_${LEAD_B}`)).toBe('\u2705 Lead marked as saved.');
+    expect(await command(`/dismiss_${LEAD_C}`)).toBe('\u2705 Lead marked as dismissed.');
     expect(h.db.rows('SELECT id, status, updated_at FROM leads ORDER BY id')).toEqual([
       { id: LEAD_A, status: 'contacted', updated_at: '2026-12-07T10:30:00+00:00' },
       { id: LEAD_B, status: 'saved', updated_at: '2026-12-07T10:30:00+00:00' },
@@ -185,8 +185,8 @@ describe('lead commands from D1', () => {
 
   it('anything else answers the command list', async () => {
     const help = await command('hello');
-    expect(help.startsWith('Available commands:\n/leads — Today\'s summary')).toBe(true);
-    expect(help).toContain('/tender_digest — Medium-score digest');
+    expect(help.startsWith('Available commands:\n/leads \u2014 Today\'s summary')).toBe(true);
+    expect(help).toContain('/tender_digest \u2014 Medium-score digest');
   });
 });
 
@@ -196,19 +196,19 @@ describe('tender commands from D1', () => {
     expect(text).toBe(
       "\u{1F4CA} TODAY'S TENDER SUMMARY\n\nTotal: 2 tenders\n\u{1F7E2} High-score (70+): 1\n\u{1F7E1} Medium (40-69): 1\n\u{1F4E5} Unreviewed: 2\n\n" +
         'Top countries:\n\u{1F1E9}\u{1F1EA} DE: 1\n\u{1F1F3}\u{1F1F1} NL: 1\n\n' +
-        'Commands:\n/high_tenders — High-score details\n/tender_stats — Full stats\n/tender_digest — Medium digest\n\u{1F517} https://micronshub.eu/dashboard/tenders',
+        'Commands:\n/high_tenders \u2014 High-score details\n/tender_stats \u2014 Full stats\n/tender_digest \u2014 Medium digest\n\u{1F517} https://micronshub.eu/dashboard/tenders',
     );
   });
 
   it('/high_tenders, /tender_stats and /tender_digest', async () => {
     expect(await command('/high_tenders')).toBe(
       '\u{1F7E2} TOP HIGH-SCORE TENDERS\n\n\u{1F1E9}\u{1F1EA} Score: 82/100\n\u{1F4CB} Sheet metal enclosures\n\u{1F3E2} City Works\n' +
-        '\u{1F4B0} €125,000 | \u{1F4C5} 31/01/2027\n/tender_abcd1234 | /interested_abcd1234 | /dismiss_abcd1234',
+        '\u{1F4B0} \u20ac125,000 | \u{1F4C5} 31/01/2027\n/tender_abcd1234 | /interested_abcd1234 | /dismiss_abcd1234',
     );
     const stats = await command('/tender_stats');
     expect(stats).toContain('Total: 3\nRelevant: 2\nThis week: 2');
     expect(stats).toContain('Top countries (relevant):\n  \u{1F1E9}\u{1F1EA} DE: 1\n  \u{1F1F3}\u{1F1F1} NL: 1');
-    expect(await command('/tender_digest')).toBe('\u{1F7E1} MEDIUM-SCORE TENDER DIGEST (24h)\n\n\u{1F1F3}\u{1F1F1} Machined spare parts\n   Score: 55 | \u{1F4B0} —\n   /tender_beef5678');
+    expect(await command('/tender_digest')).toBe('\u{1F7E1} MEDIUM-SCORE TENDER DIGEST (24h)\n\n\u{1F1F3}\u{1F1F1} Machined spare parts\n   Score: 55 | \u{1F4B0} \u2014\n   /tender_beef5678');
   });
 
   it('/tender_<8 characters> shows a tender; /interested_, /bidding_ and /dismiss_ change its status', async () => {
@@ -218,10 +218,10 @@ describe('tender commands from D1', () => {
     expect(view.endsWith('/interested_abcd1234 | /bidding_abcd1234 | /dismiss_abcd1234')).toBe(true);
     expect(await command('/tender_ffffffff')).toBe('Tender ffffffff not found.');
 
-    expect(await command('/interested_abcd1234')).toBe('⭐ Tender marked as "interested":\nSheet metal enclosures');
+    expect(await command('/interested_abcd1234')).toBe('\u2b50 Tender marked as "interested":\nSheet metal enclosures');
     expect(await command('/bidding_beef')).toBe('\u{1F4DD} Tender marked as "bidding":\nMachined spare parts');
     // A dismiss whose argument is not a lead id dismisses the tender with that id prefix.
-    expect(await command('/dismiss_cafe9abc')).toBe('❌ Tender marked as "not_relevant":\nOffice chairs');
+    expect(await command('/dismiss_cafe9abc')).toBe('\u274c Tender marked as "not_relevant":\nOffice chairs');
     expect(h.db.rows('SELECT id, status, updated_at FROM tenders ORDER BY id').map((r) => [r.status, r.updated_at])).toEqual([
       ['interested', '2026-12-07T10:30:00+00:00'],
       ['bidding', '2026-12-07T10:30:00+00:00'],

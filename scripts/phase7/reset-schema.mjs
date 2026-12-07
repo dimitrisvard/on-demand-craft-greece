@@ -35,7 +35,7 @@ export function dropSql(objects, schema) {
   const tables = objects.filter((o) => o.type === 'table').map((o) => o.name);
   const known = tables.filter((t) => schema.tables[t]?.kind === 'table');
   const unknown = tables.filter((t) => !known.includes(t)).sort();
-  const ordered = [...fkOrder(schema, known).reverse(), ...unknown];
+  const ordered = [...fkOrder(schema, known, { allowCycles: true }).reverse(), ...unknown];
   const lines = [FILE_HEADER.trimEnd()];
   for (const v of views) lines.push(`DROP VIEW IF EXISTS ${qid(v)};`);
   for (const t of ordered) lines.push(`DROP TABLE IF EXISTS ${qid(t)};`);

@@ -9,7 +9,7 @@ const TENANTS = { tenants: [{ id: IDS.tenantA, slug: 'alpha' }, { id: IDS.tenant
 const MIB = 1024 * 1024;
 
 /** The multipart body storage-js builds for upload(path, Blob, {cacheControl}). */
-function storageForm(bytes: BlobPart, type: string, cacheControl = '3600'): FormData {
+function storageForm(bytes: string | Uint8Array, type: string, cacheControl = '3600'): FormData {
   const form = new FormData();
   form.append('cacheControl', cacheControl);
   form.append('', new Blob([bytes], { type }));

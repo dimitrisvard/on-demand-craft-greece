@@ -67,6 +67,29 @@ describe('/auth/v1 routing', () => {
   });
 });
 
+describe('X-Supabase-Api-Version on every answer', () => {
+  it('is set on 200, 204, 303, 4xx and 503 answers', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
+    const session = await signIn(h, user.email, user.password);
+    const answers = [
+      await h.call('GET', 'health'),
+      await h.call('GET', 'user', { headers: bearer(session.access_token) }),
+      await h.call('POST', 'recover', { body: { email: user.email } }),
+      await h.call('GET', `verify?type=recovery&token=${'A'.repeat(43)}`),
+      await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'wrong' } }),
+      await h.call('GET', 'admin/users'),
+      await h.call('GET', 'nothing'),
+      await h.call('POST', 'logout', { headers: bearer(session.access_token) }),
+    ];
+    h.driver.failAll = true;
+    answers.push(await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } }));
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200, 303, 400, 403, 404, 204, 503]);
+    for (const r of answers) expect(r.headers.get('x-supabase-api-version')).toBe(VERSION);
+    await h.ctx.settle();
+  });
+});
+
 describe('503 on a database failure, for every endpoint', () => {
   it('answers 503 unexpected_failure, never 500', async () => {
     const h = harness();

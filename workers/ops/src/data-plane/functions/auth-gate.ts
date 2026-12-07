@@ -7,8 +7,8 @@
 //     "authentication required" body, a signed-in user outside the role set 403 with its own body.
 //   - Handlers import the role sets from here and never copy the role lists.
 //   - A handler reads and writes the database as the service principal (it checked the caller's role first, as the
-//     function it ports did); callDb() is the Db port of a call (D1Db over the data plane's own engine, F7-20) and
-//     serviceAuthContext() the auth context of engine calls.
+//     function it ports did): callDb() is the Db port of a call (D1Db over the data plane's own engine, F7-20); a
+//     handler that calls the engine directly uses the engine's service context (engine.context({kind: 'service'})).
 //   - readJsonObject() reads a request body of at most `maxBytes` bytes; an empty body is {}.
 // Wave-0 contract (WP7-0): the exported names, values and the roleGate signature are frozen (G7-10, BA7-11).
 
@@ -67,34 +67,6 @@ export function roleGate(fc: FnContext, set: FnRoleSet, bodies: RoleGateBodies):
 /** The Db port of a call: the service principal on the data plane's engine (the caller's role was checked first). */
 export function callDb(fc: FnContext): Db {
   return new D1Db(fc.engine);
-}
-
-/** A Date as the canonical timestamp of the data plane (UTC, `+00:00`, fraction without trailing zeros, F7-9). */
-export function canonicalNow(d: Date): string {
-  const iso = d.toISOString();
-  const dot = iso.indexOf('.');
-  const main = iso.slice(0, dot < 0 ? 19 : dot);
-  const fraction = dot < 0 ? '' : iso.slice(dot + 1, -1).replace(/0+$/, '');
-  return `${main}${fraction ? `.${fraction}` : ''}+00:00`;
-}
-
-/** Auth context of engine calls made by a handler as the service principal (it bypasses the policies, §4.6). */
-export function serviceAuthContext(now: Date): AuthContext {
-  return {
-    principal: { kind: 'service' },
-    uid: null,
-    email: null,
-    roles: [],
-    staff: false,
-    admin: false,
-    superAdmin: false,
-    partner: false,
-    customerIds: [],
-    partnerIds: [],
-    tenantIds: [],
-    tenantAdminIds: [],
-    now: canonicalNow(now),
-  };
 }
 
 /** Largest JSON body the WP7-8a handlers read (the dashboard sends a few hundred bytes). */

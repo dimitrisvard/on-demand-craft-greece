@@ -49,12 +49,13 @@ export function customerFields(email: string, meta: Record<string, unknown>): {
   };
 }
 
+/** True for the unique-key failure of auth_users.email: a D1 message, or a SqlError of the driver (shape and cause). */
 function isUniqueEmailViolation(error: unknown): boolean {
   for (let e: unknown = error, depth = 0; e && depth < 4; e = (e as { cause?: unknown }).cause, depth++) {
     const message = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
     if (/UNIQUE constraint failed: auth_users\.email/i.test(message)) return true;
-    const shape = e as { kind?: unknown; table?: unknown; constraint?: unknown };
-    if (shape.kind === 'unique' && (shape.table === 'auth_users' || shape.constraint === 'auth_users_email_key')) return true;
+    const shape = (e as { shape?: { kind?: unknown; table?: unknown; constraint?: unknown } }).shape;
+    if (shape?.kind === 'unique' && (shape.table === 'auth_users' || shape.constraint === 'auth_users_email_key')) return true;
   }
   return false;
 }
@@ -115,14 +116,6 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
     throw error;
   }
 
-  if ((results[2]?.rows.length ?? 0) > 0) {
-    const from = mailFrom(c.env);
-    if (from) {
-      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link'), tokenId: link.tokenId });
-      c.ctx.waitUntil(afterAnswer().then(() => sendAuthMail(c.mailer, 'link', mail)));
-    }
-  }
-
   const user: AuthUserRow = {
     id: userId,
     email,
@@ -136,7 +129,17 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
     raw_user_meta_data: metaText,
     deleted_at: null,
   };
-  return authJson(200, await sessionBody(user, {
+  const answer = authJson(200, await sessionBody(user, {
     sessionId: session.sessionId, amr: 'password', sessionCreatedAt: session.createdAt, refreshToken: session.refresh.token,
   }, { ...c, now: nowDate }));
+
+  // The link mail is scheduled last, once the answer exists, and starts one macrotask later.
+  if ((results[2]?.rows.length ?? 0) > 0) {
+    const from = mailFrom(c.env);
+    if (from) {
+      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link'), tokenId: link.tokenId });
+      c.ctx.waitUntil(afterAnswer().then(() => sendAuthMail(c.mailer, 'link', mail)));
+    }
+  }
+  return answer;
 }

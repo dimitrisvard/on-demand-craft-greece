@@ -22,6 +22,8 @@
 //   - Staff only: 401 {"error":"Authentication required"}, 403 {"error":"Staff access required"}.
 //   - Tokens are sent to their provider only and never logged or answered; provider error texts are answered (as
 //     live) but never logged. Log lines carry the platforms' outcomes only.
+//   - The hashtag call is a small Gemini call tagged in the gateway metadata (agent content, step social-hashtags,
+//     a request id as run_id); it writes no run row.
 
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
@@ -154,7 +156,15 @@ async function postToFacebook(fetchImpl: typeof fetch, pageId: string, accessTok
   }
 }
 
-async function postToLinkedIn(fetchImpl: typeof fetch, orgId: string, accessToken: string, text: string, articleUrl: string, articleTitle: string, imageUrl: string | undefined): Promise<PlatformResult> {
+async function postToLinkedIn(
+  fetchImpl: typeof fetch,
+  orgId: string,
+  accessToken: string,
+  text: string,
+  articleUrl: string,
+  articleTitle: string,
+  imageUrl: string | undefined,
+): Promise<PlatformResult> {
   try {
     const response = await fetchImpl(LINKEDIN_POSTS_URL, {
       method: 'POST',

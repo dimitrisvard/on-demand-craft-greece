@@ -332,7 +332,8 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
               ? ` ON CONFLICT (${conflict.join(', ')}) DO NOTHING`
               : ` ON CONFLICT (${conflict.join(', ')}) DO UPDATE SET ${sets.join(', ')} WHERE ${conds.join(' AND ')}`;
           }
-          return { sql: `${sql} RETURNING ${keyJsonSql(m, 'r')} AS k`, params };
+          // RETURNING sees the table by its name, not by the alias.
+          return { sql: `${sql} RETURNING ${keyJsonSql(m, table)} AS k`, params };
         });
 
         const fresh = rows.filter((_, i) => !existing.has(i)).map((row) => tupleOf(row, conflict));
@@ -400,7 +401,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
           }
         }
         const stmts: SqlStatement[] = [
-          { sql: `UPDATE ${table} AS r SET ${sets.join(', ')} WHERE ${conds.join(' AND ')} RETURNING ${keyJsonSql(m, 'r')} AS k`, params },
+          { sql: `UPDATE ${table} AS r SET ${sets.join(', ')} WHERE ${conds.join(' AND ')} RETURNING ${keyJsonSql(m, table)} AS k`, params },
         ];
         const check = guardStatement(m, m.primaryKey, keys, compileRule(table, 'update_check', ctx, 'r'));
         if (check !== null) stmts.push(check, { sql: `DELETE FROM ${POLICY_GUARD_TABLE}`, params: [] });
@@ -420,9 +421,9 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         const rule = compileRule(table, 'delete', ctx, 'r');
         if (rule.kind === 'none') return { ok: true, status: 200, rows: [] };
         const params: SqlValue[] = [];
-        const proj = projection(m, spec.returning ?? '*', [], ctx, 'r', params, 0);
         const conds = where.map((f) => filterSql(m, f, ctx, 'r', params));
         conds.push(policySql(rule, params));
+        const proj = projection(m, spec.returning ?? '*', [], ctx, table, params, 0);
         const res = await t.driver.all({ sql: `DELETE FROM ${table} AS r WHERE ${conds.join(' AND ')} RETURNING ${proj} AS j`, params });
         const rows = spec.returning === undefined || spec.returning === null ? [] : res.rows.map((r) => JSON.parse(String(r.j)) as Row);
         return { ok: true, status: 200, rows };
