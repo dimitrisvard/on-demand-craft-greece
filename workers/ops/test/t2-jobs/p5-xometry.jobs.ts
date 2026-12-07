@@ -103,6 +103,9 @@ describe.skipIf(!ENABLED)('Xometry scan in workerd (T2, profile jobs)', () => {
     expect(run.status).toBe('failed');
     expect(run.error).toBe('token_rejected');
     expect(run.output).toMatchObject({ auth: 'rejected', token_fp: fingerprint, http_status: 401, scanned: 0, alerts: ['token_rejected'] });
+    // Phase 7 (local D1): the run row can close before the alert request reaches the Telegram stub; the alert of
+    // this tick is waited for (no further tick runs), then exactly one is expected.
+    await until('the token alert', async () => ((await alerts()).length > alertsBefore ? true : null), 15_000);
     const sent = (await alerts()).slice(alertsBefore);
     expect(sent).toHaveLength(1);
     expect(String(sent[0].body.text)).toMatch(/^Xometry partner API rejected the token \(HTTP 401\) at \d{2}:\d{2} UTC\. Scans are paused until XOMETRY_TOKEN changes\. /);

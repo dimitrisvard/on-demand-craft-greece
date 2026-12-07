@@ -82,12 +82,16 @@ describe('verifyAccessToken', () => {
 
 interface SessionFixture { user_id: string; not_after: string | null; revoked_at: string | null; deleted_at?: string | null }
 
+/** One held read: it settles only when the test releases it or makes it fail. */
+interface HeldRead { release(): void; fail(error: Error): void }
+
 class FakeDb implements SqlDriver {
   readonly sessions = new Map<string, SessionFixture>();
   queries = 0;
   fail = false;
   private gate: Promise<void> | null = null;
   private release: (() => void) | null = null;
+  private readonly heldReads: Array<Promise<void>> = [];
 
   hold(): void {
     this.gate = new Promise((resolve) => { this.release = resolve; });
@@ -98,6 +102,14 @@ class FakeDb implements SqlDriver {
     this.gate = null;
   }
 
+  /** Holds only the next read to start; later reads run freely. */
+  holdNext(): HeldRead {
+    let release!: () => void;
+    let fail!: (error: Error) => void;
+    this.heldReads.push(new Promise<void>((resolve, reject) => { release = resolve; fail = reject; }));
+    return { release, fail };
+  }
+
   async all(stmt: SqlStatement): Promise<SqlResult> {
     this.queries++;
     if (this.fail) throw new Error('D1_ERROR: Network connection lost.');
@@ -106,6 +118,8 @@ class FakeDb implements SqlDriver {
     const s = this.sessions.get(sid);
     // The row is read before the gate, so a held query answers what the table held when it started.
     const rows: Array<Record<string, SqlValue>> = s && s.user_id === uid ? [{ not_after: s.not_after, revoked_at: s.revoked_at, deleted_at: s.deleted_at ?? null }] : [];
+    const held = this.heldReads.shift();
+    if (held) await held;
     if (this.gate) await this.gate;
     return { rows, changes: 0, lastRowId: null };
   }
@@ -120,6 +134,17 @@ function iso(ms: number): string {
 }
 
 const T0 = Date.parse('2026-12-06T10:00:00Z');
+
+/** The value of `p` if it settles within `ms`, otherwise 'still pending'. */
+async function settledWithin<T>(p: Promise<T>, ms = 50): Promise<T | 'still pending'> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<'still pending'>((resolve) => { timer = setTimeout(() => resolve('still pending'), ms); });
+  try {
+    return await Promise.race([p, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function setup(o: { ttlMs?: number; maxEntries?: number } = {}) {
   const db = new FakeDb();
@@ -205,14 +230,95 @@ describe('d1SessionChecker', () => {
     expect(db.queries).toBe(2);
   });
 
-  it('concurrent checks of one session share one query', async () => {
+  it('concurrent checks of one session each run their own read; the settled answer is then shared', async () => {
     const { db, checker } = setup();
     db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
     db.hold();
     const both = Promise.all([checker.check('s1', UID), checker.check('s1', UID)]);
+    expect(db.queries).toBe(2);
     db.open();
     expect(await both).toEqual(['active', 'active']);
+    expect(await checker.check('s1', UID)).toBe('active');
+    expect(db.queries).toBe(2);
+  });
+
+  it('a check never awaits a read that another call started and that has not settled', async () => {
+    const { db, checker } = setup();
+    db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
+    // The first read does not settle, as when the request that started it was cancelled mid-read.
+    const first = db.holdNext();
+    const a = checker.check('s1', UID);
+    const b = checker.check('s1', UID);
+    expect(await settledWithin(b)).toBe('active');
+    expect(await settledWithin(a, 10)).toBe('still pending');
+    expect(db.queries).toBe(2);
+    // A later check reads the settled cache entry and does not wait for the pending read either.
+    expect(await settledWithin(checker.check('s1', UID))).toBe('active');
+    expect(db.queries).toBe(2);
+    first.release();
+    expect(await a).toBe('active');
+    expect(db.queries).toBe(2);
+  });
+
+  it('a failed read caches nothing and does not disturb a concurrent read or its cached answer', async () => {
+    const { db, checker } = setup();
+    db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
+    const first = db.holdNext();
+    const a = checker.check('s1', UID);
+    const b = checker.check('s1', UID);
+    expect(await settledWithin(b)).toBe('active');
+    first.fail(new Error('D1_ERROR: The operation was aborted.'));
+    expect(await a).toBe('unavailable');
+    expect(await checker.check('s1', UID)).toBe('active');
+    expect(db.queries).toBe(2);
+
+    // Alone, a failed read leaves the cache empty: the next check reads again.
+    checker.invalidate(['s1']);
+    const lone = db.holdNext();
+    const c = checker.check('s1', UID);
+    lone.fail(new Error('D1_ERROR: The operation was aborted.'));
+    expect(await c).toBe('unavailable');
+    expect(await checker.check('s1', UID)).toBe('active');
+    expect(db.queries).toBe(4);
+  });
+
+  it('an older read that settles after a newer one never replaces the newer answer', async () => {
+    const { db, checker } = setup();
+    db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
+    const first = db.holdNext();
+    const a = checker.check('s1', UID); // reads the row while the session is active
+    db.sessions.get('s1')!.revoked_at = iso(T0); // revoked in another isolate: this checker is not invalidated
+    expect(await settledWithin(checker.check('s1', UID))).toBe('revoked');
+    first.release();
+    expect(await a).toBe('active');
+    expect(await checker.check('s1', UID)).toBe('revoked');
+    expect(db.queries).toBe(2);
+  });
+
+  it('the TTL counts from the start of the read', async () => {
+    const { db, clock, checker } = setup();
+    db.sessions.set('s1', { user_id: UID, not_after: iso(T0 + 86_400_000), revoked_at: null });
+    const slow = db.holdNext();
+    const a = checker.check('s1', UID);
+    clock.ms = T0 + 5_000;
+    slow.release();
+    expect(await a).toBe('active');
+    clock.ms = T0 + 59_999;
+    expect(await checker.check('s1', UID)).toBe('active');
     expect(db.queries).toBe(1);
+    clock.ms = T0 + 60_000;
+    expect(await checker.check('s1', UID)).toBe('active');
+    expect(db.queries).toBe(2);
+
+    // A read that outlasts the TTL answers but caches nothing.
+    checker.invalidate(['s1']);
+    const slower = db.holdNext();
+    const b = checker.check('s1', UID);
+    clock.ms += 60_000;
+    slower.release();
+    expect(await b).toBe('active');
+    expect(await checker.check('s1', UID)).toBe('active');
+    expect(db.queries).toBe(4);
   });
 
   it('keeps at most maxEntries entries', async () => {

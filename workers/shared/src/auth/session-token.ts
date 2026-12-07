@@ -10,8 +10,12 @@
 //   - Session check: active = an auth_sessions row with revoked_at NULL and not_after in the future whose user has
 //     deleted_at NULL (a NULL not_after is not in the future: such a session is refused). 'active' and 'revoked'
 //     answers are cached per isolate, keyed by session id, for
-//     min(ttlMs, time left until not_after) (BA7-4); 'unavailable' is never cached; invalidate() drops entries at
-//     once, also over a check that is still running.
+//     min(ttlMs, time left until not_after) (BA7-4), the TTL counted from the start of the read; 'unavailable' is
+//     never cached; invalidate() drops entries at once, also over a check that is still running.
+//   - Only settled answers are shared between requests. A check that misses the cache runs its own read and awaits
+//     only that read, never a read another request started: in workerd a pending read belongs to the request that
+//     started it, and awaiting it from another request can hang or be cancelled with it. Reads of one session may
+//     overlap; an answer never replaces a cached answer whose read started later.
 //   - One checker per isolate: the ops data-plane app builds one and hands it to the auth surface, the principal
 //     resolution and the function handlers; the site builds its own (site/src/auth/supabase-jwt.ts).
 // SessionChecker and SessionState are defined in data/types.ts and re-exported here and by data/principal.ts (BA7-3).
@@ -131,14 +135,17 @@ function queryOf(db: D1Database | SqlDriver): Query {
 const SESSION_SQL = 'SELECT s.not_after AS not_after, s.revoked_at AS revoked_at, u.deleted_at AS deleted_at '
   + 'FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? AND s.user_id = ?';
 
-interface CacheEntry { uid: string; state: 'active' | 'revoked'; expiresMs: number }
+/** A settled answer. `read` is the number of the read it came from (reads are numbered in the order they start). */
+interface CacheEntry { uid: string; state: 'active' | 'revoked'; expiresMs: number; read: number }
 
 /**
  * active = auth_sessions row with revoked_at IS NULL and not_after > now, joined to auth_users with deleted_at IS NULL.
  * An 'active' or 'revoked' answer is cached per isolate, keyed by session id, for min(ttlMs, time left until the
  * session's not_after) (BA7-4: check() takes no token `exp`; a token's own expiry is refused by verifyAccessToken
- * before the check, so the session end is the bound that matters); 'unavailable' is never cached; invalidate() drops
- * entries at once. `nowMs` is a test seam (default Date.now, BA7-4).
+ * before the check, so the session end is the bound that matters), the TTL counted from the start of the read;
+ * 'unavailable' is never cached; invalidate() drops entries at once. `nowMs` is a test seam (default Date.now, BA7-4).
+ * Only settled answers are shared: a cache miss runs its own read and awaits only that read, never a read started by
+ * another call (another request may have started it, and a pending read belongs to the request that started it).
  * One checker per isolate: the ops data-plane app builds one and hands it to handleAuth, resolvePrincipal and the
  * function handlers (FnContext.sessions, BA7-2), which build the auth core from it; the site builds its own.
  */
@@ -151,12 +158,17 @@ export function d1SessionChecker(
   const maxEntries = Math.max(1, o?.maxEntries ?? SESSION_CACHE_MAX_ENTRIES);
   const nowMs = o?.nowMs ?? Date.now;
   const cache = new Map<string, CacheEntry>();
-  const inflight = new Map<string, Promise<SessionState>>();
-  // Bumped by every invalidate(): a check that started before an invalidation never caches its answer (it may have
-  // read the row before the revocation was written).
-  let generation = 0;
+  // Every read gets the next number when it starts.
+  let reads = 0;
+  // The number of the last read started before the latest invalidate(): such a read never caches its answer (it may
+  // have read the row before the revocation was written).
+  let invalidatedThrough = 0;
 
-  const remember = (sessionId: string, entry: CacheEntry): void => {
+  const remember = (sessionId: string, entry: CacheEntry, now: number): void => {
+    if (entry.read <= invalidatedThrough || entry.expiresMs <= now) return;
+    // Reads of one session can overlap and settle in any order: an older read never replaces a newer answer.
+    const current = cache.get(sessionId);
+    if (current && current.read > entry.read) return;
     cache.delete(sessionId);
     while (cache.size >= maxEntries) {
       const oldest = cache.keys().next();
@@ -167,7 +179,9 @@ export function d1SessionChecker(
   };
 
   const load = async (sessionId: string, uid: string): Promise<SessionState> => {
-    const started = generation;
+    const read = ++reads;
+    // The TTL counts from the start of the read, so a cached answer is never older than ttlMs however long the read took.
+    const startedMs = nowMs();
     let rows: Array<Record<string, SqlValue>>;
     try {
       rows = await query({ sql: SESSION_SQL, params: [sessionId, uid] });
@@ -177,7 +191,7 @@ export function d1SessionChecker(
     const now = nowMs();
     const row = rows[0];
     let state: 'active' | 'revoked' = 'revoked';
-    let expiresMs = now + ttlMs;
+    let expiresMs = startedMs + ttlMs;
     // `not_after > now` is false for a NULL not_after (as in SQL): a session without an end is never active.
     if (row && row.revoked_at === null && row.deleted_at === null && typeof row.not_after === 'string') {
       const notAfterMs = Date.parse(row.not_after);
@@ -186,7 +200,7 @@ export function d1SessionChecker(
         expiresMs = Math.min(expiresMs, notAfterMs);
       }
     }
-    if (generation === started) remember(sessionId, { uid, state, expiresMs });
+    remember(sessionId, { uid, state, expiresMs, read }, now);
     return state;
   };
 
@@ -194,26 +208,16 @@ export function d1SessionChecker(
     async check(sessionId: string, uid: string): Promise<SessionState> {
       const cached = cache.get(sessionId);
       if (cached) {
-        if (cached.uid === uid && cached.expiresMs > nowMs()) return cached.state;
         if (cached.expiresMs <= nowMs()) cache.delete(sessionId);
+        else if (cached.uid === uid) return cached.state;
       }
-      const key = `${sessionId}\n${uid}`;
-      let pending = inflight.get(key);
-      if (!pending) {
-        pending = load(sessionId, uid).finally(() => {
-          if (inflight.get(key) === pending) inflight.delete(key);
-        });
-        inflight.set(key, pending);
-      }
-      return pending;
+      // No pending read is shared: this call awaits only the read it starts here.
+      return load(sessionId, uid);
     },
     invalidate(sessionIds: readonly string[]): void {
       if (!sessionIds.length) return;
-      generation++;
-      for (const id of sessionIds) {
-        cache.delete(id);
-        for (const key of [...inflight.keys()]) if (key.startsWith(`${id}\n`)) inflight.delete(key);
-      }
+      invalidatedThrough = reads;
+      for (const id of sessionIds) cache.delete(id);
     },
   };
 }

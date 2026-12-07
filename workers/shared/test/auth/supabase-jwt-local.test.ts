@@ -133,6 +133,39 @@ describe('verifySupabaseJwt with local', () => {
     expect(reads).toBe(2);
   });
 
+  it('concurrent verifications of one token each run their own; a pending one is never awaited by another', async () => {
+    let reads = 0;
+    let releaseFirst!: () => void;
+    const firstHeld = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const driver: SqlDriver = {
+      async all(): Promise<SqlResult> {
+        reads++;
+        // The first read settles only when released, as when the request that started it was cancelled mid-read.
+        if (reads === 1) await firstHeld;
+        return { rows: [{ not_after: '2099-01-01T00:00:00+00:00', revoked_at: null, deleted_at: null }], changes: 0, lastRowId: null };
+      },
+      async batch(): Promise<SqlResult[]> {
+        throw new Error('not used');
+      },
+    };
+    const rolesOf = vi.fn<LocalAuthConfig['rolesOf']>(async () => ['customer']);
+    const cfg = { supabaseUrl: SUPABASE_URL, anonKey: ANON, local: { jwtSecret: SECRET, issuer: ISSUER, sessions: d1SessionChecker(driver), rolesOf } };
+    const t = await token();
+    const first = verifySupabaseJwt(t, cfg);
+    for (let i = 0; i < 200 && reads === 0; i++) await new Promise((resolve) => setTimeout(resolve, 1));
+    expect(reads).toBe(1);
+    const second = verifySupabaseJwt(t, cfg);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<'still pending'>((resolve) => { timer = setTimeout(() => resolve('still pending'), 200); });
+    const answer = await Promise.race([second, late]);
+    clearTimeout(timer);
+    expect(answer).toEqual({ ok: true, user: { uid: UID, email: 'staff@example.test', roles: ['customer'] } });
+    expect(reads).toBe(2);
+    releaseFirst();
+    expect(await first).toEqual(answer);
+    expect(rolesOf).toHaveBeenCalledTimes(2);
+  });
+
   it('without local the remote path runs unchanged', async () => {
     const t = await mintSupabaseJwt({ sub: UID, email: 'staff@example.test' });
     const fetchImpl = vi.fn<typeof fetch>(async (input) => {

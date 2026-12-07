@@ -316,6 +316,32 @@ export const KNOWN_MENTIONS = [
   { file: 'supabase/tests/phase5/cron-switch.test.mjs', text: "[19, 'auto-update-sitemap', '0 9 * * *', http('auto-update-sitemap')],", reason: 'job names of the Phase 5 switch-over test (history)' },
   { file: 'supabase/tests/phase5/cron-switch.test.mjs', text: "[22, 'auto-translate-daily-articles', '0 8 * * *', http('auto-translate-articles')],", reason: 'job names of the Phase 5 switch-over test (history)' },
   { file: 'supabase/tests/phase5/cron-switch.test.mjs', text: "[28, 'tender-scan-daily', '0 6 * * *', http('tender-collector')],", reason: 'job names of the Phase 5 switch-over test (history)' },
+  // groups C, H, I: function names (not paths) that the Phase 7 function router must answer 404 (F7-23), in its
+  // registry and in the router test that checks it; an edit of one of these lines must update its entry here
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'auto-translate-articles',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'auto-update-sitemap',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'check-replies',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'fix-broken-tables',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'gsc-index-url',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'gsc-inspect-url',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'gsc-performance',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'gsc-sitemap-sync',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'process-article-queue',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'process-followups',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'process-warmup',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/src/data-plane/functions/registry.ts', text: "'tender-collector',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'auto-translate-articles',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'auto-update-sitemap',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'check-replies',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'fix-broken-tables',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'gsc-index-url',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'gsc-inspect-url',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'gsc-performance',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'gsc-sitemap-sync',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'process-article-queue',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'process-followups',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'process-warmup',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
+  { file: 'workers/ops/test/data-plane/functions/router.test.ts', text: "'tender-collector',", reason: 'Phase 7 404 registry of dropped functions (F7-23)' },
 ];
 
 const SCAN_EXCLUDE = [/^docs\//, /^reference\//, /\.md$/, /^scripts\/phase6\//, /^supabase\/migrations\//];

@@ -4,15 +4,17 @@
 //     keys used as a bearer fail here.
 //   - Verification: Supabase Auth must accept the token (it also refuses tokens of signed-out sessions) and
 //     return the same user id as `sub`.
-//   - Per-isolate cache keyed by SHA-256 of the token, TTL min(60 s, exp - now); concurrent requests with the same
-//     token share one verification.
+//   - Per-isolate cache keyed by SHA-256 of the token, TTL min(60 s, exp - now); on the remote path concurrent
+//     requests with the same token share one verification.
 //   - Missing, malformed or refused token: 401 unauthorized. Auth or PostgREST unreachable: 503 auth_unavailable.
 // Local mode (PHASE7_SPEC.md §4.9.6): with `cfg.local` set, the same pre-check runs, then the token is verified
 // locally (HS256 signature, issuer, audience, expiry; session-token.ts), then its session must be active
 // (local.sessions: a revoked session answers 401 unauthorized, an unavailable check 503 auth_unavailable), then
 // the roles are read with local.rolesOf. Results are cached as above, and every cache hit asks local.sessions
 // again (answered from the checker's own cache, so no extra read): a revocation therefore takes effect within the
-// checker's TTL for every token of the session, never later. Without `local` the remote path runs unchanged.
+// checker's TTL for every token of the session, never later. In local mode no pending verification is shared
+// between requests: each request runs its own and only settled results are shared, so a pending D1 read is awaited
+// only by the request that started it. Without `local` the remote path runs unchanged.
 // A local JWKS verifier (verifySupabaseJwtWithJwks) is provided for projects with asymmetric signing keys; the
 // gate does not use it while the project's JWKS is empty.
 
@@ -250,13 +252,19 @@ export async function verifySupabaseJwt(token: string, cfg: SupabaseAuthConfig):
     cache.delete(key);
   }
 
-  let pending = inflight.get(key);
-  if (!pending) {
-    const verification: Promise<Outcome> = local
-      ? verifyLocally(token, pre.sub, local, nowMs)
-      : verifyRemotely(token, pre.sub, cfg).then((result) => ({ result, sessionId: null }));
-    pending = verification.finally(() => inflight.delete(key));
-    inflight.set(key, pending);
+  let pending: Promise<Outcome> | undefined;
+  if (local) {
+    // Local mode: every request runs its own verification and awaits only its own D1 reads; only settled results
+    // (this cache and the session checker's) are shared between requests.
+    pending = verifyLocally(token, pre.sub, local, nowMs);
+  } else {
+    pending = inflight.get(key);
+    if (!pending) {
+      pending = verifyRemotely(token, pre.sub, cfg)
+        .then((result): Outcome => ({ result, sessionId: null }))
+        .finally(() => inflight.delete(key));
+      inflight.set(key, pending);
+    }
   }
   const { result, sessionId } = await pending;
   if (result.ok && !cache.has(key)) {
