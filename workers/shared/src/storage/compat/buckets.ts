@@ -17,8 +17,8 @@
 // (*) a signed-in user may download or sign an object whose path equals the file_path of an rfq_files row that the
 // user may select and that starts with the id or the number of that row's RFQ (`fpathMatches`, the FPATH rule of
 // §4.6.1, checked again here with the same clauses: a number prefix counts only while that number belongs to the RFQ
-// alone, so it is checked against the RFQs as they are at the time of the read). `engineStorageDeps` is the one
-// implementation of these lookups on the engine.
+// alone, and an id prefix only while no other RFQ carries that id as its number, so both are checked against the RFQs
+// as they are at the time of the read). `engineStorageDeps` is the one implementation of these lookups on the engine.
 
 import type { DataEngine } from '../../data/engine';
 import type { AuthContext, Condition, Logic, ReadQuery, SelectItem } from '../../data/types';
@@ -42,9 +42,10 @@ export type StorageAction = 'read' | 'list' | 'upload' | 'overwrite' | 'delete';
 export interface StorageDeps {
   /**
    * True only when the principal may select an rfq_files row (§4.6.2) whose file_path equals `path` exactly AND
-   * `fpathMatches(path, <that row's RFQ>, <every RFQ that carries that RFQ's number or has it as its id>)` holds (the
-   * FPATH rule of §4.6.1, including the clause that a number prefix counts only while the number belongs to that RFQ
-   * alone); false otherwise.
+   * `fpathMatches(path, <that row's RFQ>, <every RFQ that carries that RFQ's number or has it as its id, and every RFQ
+   * whose number is that RFQ's id>)` holds (the FPATH rule of §4.6.1, including the clauses that a number prefix counts
+   * only while the number belongs to that RFQ alone and an id prefix only while no other RFQ carries the id as its
+   * number); false otherwise.
    */
   rfqFileVisible(path: string): Promise<boolean>;
   /** The id of the tenant with this slug when the principal may see that tenant (its bucket exists), else null. */
@@ -147,18 +148,24 @@ function numberPrefixOf(path: string, rfq: FpathRfq): string | null {
  * The FPATH rule (§4.6.1), with the clauses of the SQL rule in data/policy/rules.ts: a stored path belongs to an RFQ
  * only when it starts with that RFQ's id or its number, followed by a slash (both upload paths build it so:
  * `<rfq_id>/<part_id>/<name>`, `<rfq_number>/part-…/<name>`), and stays under that prefix (no '.' or '..' segment,
- * no empty segment, no backslash). A number counts only as the whole first segment (it holds no '/') and only while
- * it belongs to this RFQ alone: `numberHolders` lists every RFQ that carries the same number or has it (in any letter
- * case) as its id, and any RFQ there other than `rfq` itself means the number is no key prefix. So a number shared by
- * two RFQs, or equal to another RFQ's id, never reaches another RFQ's files. Matching by id needs no holders.
+ * no empty segment, no backslash). `numberHolders` lists the RFQs the prefix is compared with: every RFQ that carries
+ * `rfq`'s number or has it (in any letter case) as its id, and every RFQ whose number is `rfq`'s id in any letter
+ * case; `rfq` itself may be among them. The id counts only while no other RFQ there carries it as its number. A number
+ * counts only as the whole first segment (it holds no '/') and only while it belongs to this RFQ alone: no other RFQ
+ * there carries the same number or has it as its id. So a number shared by two RFQs, or equal to another RFQ's id,
+ * never reaches another RFQ's files, and while a number equals another RFQ's id, neither RFQ reaches keys under it.
  */
 export function fpathMatches(path: string, rfq: FpathRfq, numberHolders: readonly FpathRfq[]): boolean {
   if (!staysUnderPrefix(path)) return false;
-  if (rfq.id !== '' && path.startsWith(`${rfq.id}/`)) return true;
+  const others = numberHolders.filter((h) => h.id !== rfq.id);
+  if (rfq.id !== '' && path.startsWith(`${rfq.id}/`)) {
+    const id = rfq.id.toLowerCase();
+    if (!others.some((h) => h.rfq_number !== null && h.rfq_number.toLowerCase() === id)) return true;
+  }
   const n = numberPrefixOf(path, rfq);
   if (n === null) return false;
   const asId = n.toLowerCase();
-  return !numberHolders.some((h) => h.id !== rfq.id && (h.rfq_number === n || h.id.toLowerCase() === asId));
+  return !others.some((h) => h.rfq_number === n || h.id.toLowerCase() === asId);
 }
 
 /** The path lies under one of the bucket's upload prefixes (always true without prefixes). */
@@ -261,9 +268,10 @@ export async function tenantBucketsVisibleTo(engine: DataEngine, ctx: AuthContex
  * `StorageDeps.rfqFileVisible` on the engine. The rfq_files rows whose file_path is exactly `path` are read under
  * `ctx` itself, so the row policies decide which rows the principal may select; the id and number of the RFQs of
  * those rows only are then read under `service`, and the answer is true only when one of those rows passes FPATH
- * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`). When the path
- * starts with one of those RFQs' numbers, the RFQs that carry that number or have it as their id are read under
- * `service` too (id and number only), so the number counts only while it belongs to that RFQ alone.
+ * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`). The RFQs the
+ * prefix is compared with are read under `service` too (id and number only): for a path under one of those RFQs' ids,
+ * the RFQs whose number is that id in any letter case; for a path under one of their numbers, the RFQs that carry that
+ * number or have it as their id. So an id or a number counts only while it belongs to that RFQ alone.
  */
 export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string): Promise<boolean> {
   const where: Condition[] = [{ kind: 'cond', column: 'file_path', op: 'eq', negate: false, value: path }];
@@ -279,18 +287,18 @@ export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, se
   if (rfqIds.length === 0) return false;
   const byId: Condition[] = [{ kind: 'cond', column: 'id', op: 'in', negate: false, value: rfqIds }];
   const own = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), byId), service)).rows).filter((q) => rfqIds.includes(q.id));
-  // A path under one of the RFQs' ids needs no further read.
-  if (own.some((q) => fpathMatches(path, { id: q.id, rfq_number: null }, []))) return true;
+  // RFQ ids are uuids (hex digits and '-'), so an ilike pattern of an id is that literal text in any letter case.
+  const idPrefixes = [...new Set(own.filter((q) => q.id !== '' && path.startsWith(`${q.id}/`)).map((q) => q.id.toLowerCase()))];
   const numbers = [...new Set(own.map((q) => numberPrefixOf(path, q)).filter((n): n is string => n !== null))];
-  let holders: FpathRfq[] = [];
+  const terms: Condition[] = idPrefixes.map((id) => ({ kind: 'cond', column: 'rfq_number', op: 'ilike', negate: false, value: id }));
   if (numbers.length > 0) {
+    terms.push({ kind: 'cond', column: 'rfq_number', op: 'in', negate: false, value: numbers });
     const ids = [...new Set(numbers.filter((n) => ID_SHAPE.test(n)).map((n) => n.toLowerCase()))];
-    const byNumber: Condition = { kind: 'cond', column: 'rfq_number', op: 'in', negate: false, value: numbers };
-    const holding: Array<Condition | Logic> = ids.length === 0
-      ? [byNumber]
-      : [{ kind: 'or', items: [byNumber, { kind: 'cond', column: 'id', op: 'in', negate: false, value: ids }] }];
-    holders = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), holding), service)).rows);
+    if (ids.length > 0) terms.push({ kind: 'cond', column: 'id', op: 'in', negate: false, value: ids });
   }
+  if (terms.length === 0) return false;
+  const holding: Array<Condition | Logic> = terms.length === 1 ? terms : [{ kind: 'or', items: terms }];
+  const holders = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), holding), service)).rows);
   return own.some((q) => fpathMatches(path, q, holders));
 }
 

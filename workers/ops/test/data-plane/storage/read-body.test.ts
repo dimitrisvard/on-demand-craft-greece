@@ -1,14 +1,16 @@
 // Request bodies of the storage surface are held in memory once (PHASE7_SPEC.md §4.10.3): readCappedBytes
-// copies each chunk into the result as it arrives and keeps no chunk. A declared Content-Length (at most the cap) is
-// allocated once; more bytes than declared are refused like a body over the cap, fewer give the bytes that arrived.
-// Without a declared length the result grows to the bytes read, at most the cap, and one byte more is refused while
-// reading. The upload cases run the rfq-files limit (50 MiB) as a multipart form, declared and streamed.
+// copies each chunk into one resizable buffer as it arrives and keeps no chunk. The buffer grows with the bytes that
+// arrive, never to a declared size before they do. A declared Content-Length over the cap is refused before any read;
+// otherwise the buffer grows to at most that length, more bytes than declared are refused like a body over the cap,
+// and fewer give the bytes that arrived. Without a declared length the buffer grows to at most the cap, and one byte
+// more is refused while reading. The upload cases run the rfq-files limit (50 MiB) as a multipart form, declared and
+// streamed.
 
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { StorageError } from '../../../../shared/src/storage/compat/keys';
-import { readCappedBytes, readJsonBody } from '../../../src/data-plane/storage/objects';
+import { growableBuffer, readCappedBytes, readJsonBody, type BodyBufferAllocator, type GrowableBuffer } from '../../../src/data-plane/storage/objects';
 import { harness, json } from './helpers';
 
 const KIB = 1024;
@@ -121,14 +123,62 @@ const CHUNKINGS: ReadonlyArray<readonly number[]> = [
 ];
 
 describe('readCappedBytes: the body is held once', () => {
-  it('a declared body fills one buffer of the declared length, whatever its chunks', async () => {
+  it('a declared body grows one buffer to the declared length, whatever its chunks', async () => {
     const bytes = pattern(4096);
     for (const sizes of CHUNKINGS) {
-      const out = await readCappedBytes(request(chunked(bytes, sizes).stream, bytes.byteLength), 4096, tooBig);
+      const out = await readCappedBytes(request(chunked(bytes, sizes).stream, bytes.byteLength), 8192, tooBig);
       expect(firstDifference(out, bytes)).toBe(-1);
-      expect(out.buffer.byteLength).toBe(4096);
+      const buffer = out.buffer as GrowableBuffer & { resizable?: boolean };
+      expect([buffer.byteLength, buffer.maxByteLength, buffer.resizable]).toEqual([4096, 4096, true]);
       expect([out.byteOffset, out.byteLength]).toEqual([0, 4096]);
     }
+  });
+
+  it('a declared length is not reserved before the bytes arrive: the buffer holds no byte while they are late and grows with each chunk', async () => {
+    const declared = 50 * MIB;
+    const allocated: GrowableBuffer[] = [];
+    const allocate: BodyBufferAllocator = (maxByteLength) => {
+      const buffer = growableBuffer(maxByteLength);
+      allocated.push(buffer);
+      return buffer;
+    };
+    const chunks = [pattern(1000, 1), pattern(24, 2), pattern(3072, 3)];
+    let release!: () => void;
+    const late = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    /** The buffer's length each time the reader asks for more bytes. */
+    const seen: number[] = [];
+    let k = 0;
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          seen.push(allocated[0]?.byteLength ?? -1);
+          if (k === 0) await late;
+          if (k === chunks.length) {
+            controller.close();
+            return;
+          }
+          controller.enqueue(chunks[k++]);
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const reading = readCappedBytes(request(stream, declared), declared + 64 * KIB, tooBig, allocate);
+    for (let i = 0; i < 50 && seen.length === 0; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    // The reader waits for the first byte: one buffer that may grow to the declared length, holding nothing.
+    expect(seen).toEqual([0]);
+    expect(allocated.map((b) => [b.byteLength, b.maxByteLength])).toEqual([[0, declared]]);
+    release();
+    const out = await reading;
+    expect(seen).toEqual([0, 1000, 1024, 4096]);
+    expect(allocated).toHaveLength(1);
+    expect(out.buffer).toBe(allocated[0]);
+    expect([out.byteLength, allocated[0].byteLength]).toEqual([4096, 4096]);
+    expect(firstDifference(out.subarray(1024), chunks[2])).toBe(-1);
+    // Without an injected allocator the same rule holds: a declared body that ends with no bytes leaves an empty buffer.
+    const empty = await readCappedBytes(request(chunked(new Uint8Array(0), [1]).stream, declared), declared, tooBig);
+    expect([empty.byteLength, empty.buffer.byteLength, (empty.buffer as GrowableBuffer).maxByteLength]).toEqual([0, 0, declared]);
   });
 
   it('a body without a declared length grows one buffer to exactly the bytes read, whatever its chunks', async () => {
@@ -223,6 +273,7 @@ describe('readCappedBytes: the body is held once', () => {
     for (const sizes of [[3000], [1, 2999], [7]]) {
       const short = await readCappedBytes(request(chunked(bytes, sizes).stream, 4000), 4096, tooBig);
       expect(short.byteLength).toBe(3000);
+      expect(short.buffer.byteLength).toBe(3000);
       expect(firstDifference(short, bytes)).toBe(-1);
     }
     expect((await readCappedBytes(request(chunked(new Uint8Array(0), [1]).stream, 4000), 4096, tooBig)).byteLength).toBe(0);

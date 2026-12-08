@@ -81,7 +81,21 @@ export function isQuoted(text: string): boolean {
 //
 // A value is quoted only when it begins with `"` and its closing quote is followed by `,`, `)` or the end of the
 // text; a `{…}` value in an or= term is read whole up to the first `}`; any other value runs to the next `,` or
-// `)`, so `(` and a `"` after the first character are ordinary characters.
+// `)`, so `(` and a `"` after the first character are ordinary characters, and so are spaces and tabs.
+
+/** The index of the first character at or after `pos` that is not a space or a tab (PostgREST's `lexeme`). */
+export function skipBlanks(text: string, pos: number): number {
+  let i = pos;
+  while (text[i] === ' ' || text[i] === '\t') i++;
+  return i;
+}
+
+/** `text` without the spaces and tabs at its end. */
+export function trimTrailingBlanks(text: string): string {
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === ' ' || text[end - 1] === '\t')) end--;
+  return text.slice(0, end);
+}
 
 /** A value read from `text` and the index just after it. */
 export interface Scanned {

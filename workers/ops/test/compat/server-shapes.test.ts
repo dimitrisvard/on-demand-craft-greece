@@ -191,7 +191,7 @@ describe('fixture: the server call shapes', () => {
   it('kinds and the named shapes of §5.4; shapes and code literals only', () => {
     const kinds: Record<string, number> = {};
     for (const c of CALLS) kinds[c.kind] = (kinds[c.kind] ?? 0) + 1;
-    expect(kinds).toEqual({ postgrest: 208, rpc: 6, wrapper_definition: 6, storage: 3, auth: 1, not_called: 1 });
+    expect(kinds).toEqual({ postgrest: 212, rpc: 6, wrapper_definition: 6, storage: 3, auth: 1, not_called: 1 });
     expect(CALLS.find((c) => c.file_line === 'lib/inventory/index.js:222')).toMatchObject({ operation: 'insert', write: { returning_select: '*, material:materials(*)' }, result_shape: 'single' });
     expect(CALLS.find((c) => c.file_line === 'lib/inventory/index.js:205')?.select).toBe('*, material:materials(*), jobs:nesting_session_jobs(*), sheets:nesting_session_sheets(*)');
     expect(CALLS.find((c) => c.file_line === 'api/marketing.js:148')?.filters).toContainEqual({ operator: 'cs', column: 'metadata', operand: 'object', keys: ['url'] });

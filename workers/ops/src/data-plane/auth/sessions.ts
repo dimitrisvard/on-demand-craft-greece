@@ -18,7 +18,9 @@
 //     calls sessions.invalidate() with the revoked ids.
 //   - A route that changes state for the caller's session (PUT /user, logout) reads that session in D1, not in the
 //     per-isolate cache (authenticateBearer with `fresh`), and its batch starts with a guard that aborts the batch
-//     unless the session is still live when the batch runs; either refusal answers 403 session_not_found.
+//     unless the session is still live when the batch runs; either refusal answers 403 session_not_found. The partner
+//     password function uses the same read and guard for its staff caller (admin.ts callerSessionLive,
+//     setPasswordAsCaller) and answers either refusal with its own 401 body.
 
 import { verifyAccessToken, signAccessToken, type AccessClaims } from '../../../../shared/src/auth/session-token';
 import { POLICY_GUARD_TABLE, REFRESH_REUSE_GRACE_SEC, SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';
@@ -136,14 +138,17 @@ export function revokedIds(rows: ReadonlyArray<Record<string, SqlValue>> | undef
   return (rows ?? []).map((row) => row.id).filter((id): id is string => typeof id === 'string');
 }
 
-// ----- Live session of the caller (state-changing routes) -----
+// ----- Live session of the caller (state-changing routes and the partner password function) -----
+
+/** What the live-session checks use of a call: the driver, the clock and this isolate's session checker. */
+export type LiveSessionCall = Pick<AuthCall, 'driver' | 'now' | 'sessions'>;
 
 /** The session is live: not revoked, not past not_after, and its user not deleted (as d1SessionChecker's 'active'). */
 const LIVE_SESSION_SQL = 'SELECT 1 FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id '
   + 'WHERE s.id = ? AND s.user_id = ? AND s.revoked_at IS NULL AND s.not_after > ? AND u.deleted_at IS NULL';
 
 /** True when the session is live in D1 now (a direct read, never the per-isolate cache); a D1 failure throws. */
-async function sessionLiveInD1(c: AuthCall, sessionId: string, userId: string): Promise<boolean> {
+export async function sessionLiveInD1(c: Pick<LiveSessionCall, 'driver' | 'now'>, sessionId: string, userId: string): Promise<boolean> {
   const result = await c.driver.all({ sql: `${LIVE_SESSION_SQL} LIMIT 1`, params: [sessionId, userId, canonicalNow(c.now())] });
   return result.rows.length > 0;
 }
@@ -154,7 +159,7 @@ async function sessionLiveInD1(c: AuthCall, sessionId: string, userId: string): 
  * last statement empties the guard table. Answers the results of `statements` (guard and cleanup removed), or null
  * when the session was not live, after dropping it from this isolate's session checker.
  */
-export async function batchForLiveSession(c: AuthCall, claims: Pick<AccessClaims, 'sessionId' | 'sub'>, statements: SqlStatement[]): Promise<SqlResult[] | null> {
+export async function batchForLiveSession(c: LiveSessionCall, claims: Pick<AccessClaims, 'sessionId' | 'sub'>, statements: SqlStatement[]): Promise<SqlResult[] | null> {
   const guard: SqlStatement = {
     sql: `INSERT INTO ${POLICY_GUARD_TABLE} (ok) SELECT EXISTS (${LIVE_SESSION_SQL})`,
     params: [claims.sessionId, claims.sub, canonicalNow(c.now())],

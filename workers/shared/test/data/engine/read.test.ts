@@ -185,10 +185,17 @@ describe('or=', () => {
 
   it('an unparsable or → 400 PGRST100; nested logic refused', async () => {
     expect((await get('kinds', [['or', '(t.eq.a,t.eq.b']])).body.code).toBe('PGRST100');
-    expect((await get('kinds', [['or', '(t.eq.a,t.eq.(b))']])).body.code).toBe('PGRST100');
+    expect((await get('kinds', [['or', '(t.eq.a,)']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['or', '(and(t.eq.a,i.eq.1),i.eq.2)']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['and', '(t.eq.a,i.eq.1)']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['or', 't.eq.a']])).body.code).toBe('PGRST100');
+  });
+
+  it('the first ) after a term closes the list and the text after it is not read, as on PostgREST', async () => {
+    // (t.eq.Alpha,t.eq.(b)) reads t = Alpha or t = (b; the last ) is after the list.
+    expect(await ids([['or', '(t.eq.Alpha,t.eq.(b))']])).toEqual([K1]);
+    expect(await ids([['or', '(i.eq.2),i.eq.3)']])).toEqual([K2]);
+    expect(await ids([['i', 'in.(1,3)x']])).toEqual([K1, K3]);
   });
 });
 

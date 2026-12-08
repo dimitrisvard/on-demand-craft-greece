@@ -190,6 +190,65 @@ describe('create_public_rfq: the customer (F7-11)', () => {
   });
 });
 
+describe('create_email_rfq: the customer of an e-mailed RFQ', () => {
+  type EmailRfqResult = Array<{ rfq_id: string; rfq_number: string; customer_id: string | null }>;
+  let mails = 0;
+
+  /** An inbound e-mail from `from`, and the RFQ the intake creates for it with that address as the contact. */
+  async function mailedRfq(w: World, from: string): Promise<{ emailId: string; rfq: EmailRfqResult[number] }> {
+    mails += 1;
+    const emailId = `e1000000-0000-4000-8000-${String(mails).padStart(12, '0')}`;
+    await w.insert('inbound_emails', {
+      id: emailId, message_id: `<m${mails}@example.test>`, message_id_sha256: String(mails).padStart(64, '0'), mailbox: 'rfq',
+      from_email: from, received_at: '2026-12-06T09:00:00+00:00',
+    });
+    const result = await w.rpc('create_email_rfq', { p_inbound_email_id: emailId, p_source: 'email', p_payload: { ...PAYLOAD, contact_email: from } }) as EmailRfqResult;
+    expect(result).toHaveLength(1);
+    return { emailId, rfq: result[0] };
+  }
+
+  it('a row linked to an account with another address never receives an e-mailed RFQ from its address; no row is created', async () => {
+    const w = await world();
+    const customers = w.rows('customers');
+    for (const from of ['u4@example.test', 'U4@Example.TEST']) {
+      const { emailId, rfq } = await mailedRfq(w, from);
+      expect(rfq.customer_id, from).toBeNull();
+      expect(w.rows('rfqs', '"id" = ?', rfq.rfq_id)[0]).toMatchObject({ customer_id: null, contact_email: from, source: 'email', inbound_email_id: emailId });
+      expect(w.rows('inbound_emails', '"id" = ?', emailId)[0]).toMatchObject({ rfq_id: rfq.rfq_id, customer_id: null, status: 'rfq_created' });
+    }
+    expect(w.rows('rfqs', '"customer_id" = ?', C_OTHER)).toHaveLength(0);
+    expect(w.rows('customers')).toEqual(customers);
+  });
+
+  it('an unlinked row of the address receives it, in any letter case; nothing is linked', async () => {
+    const w = await world();
+    const customers = w.rows('customers');
+    const { emailId, rfq } = await mailedRfq(w, 'U3@Example.TEST');
+    expect(rfq.customer_id).toBe(C_UNLINKED);
+    expect(w.rows('inbound_emails', '"id" = ?', emailId)[0].customer_id).toBe(C_UNLINKED);
+    expect(w.rows('customers')).toEqual(customers);
+  });
+
+  it('a row linked to the account of that same address receives it, the addresses compared in any letter case', async () => {
+    const w = await world();
+    expect((await mailedRfq(w, 'u1@example.test')).rfq.customer_id).toBe(C1);
+    const U6 = '10000000-0000-4000-8000-000000000006';
+    const C6 = 'c1000000-0000-4000-8000-000000000006';
+    addUser(w, U6, 'Mixed.Case@Example.test', ['customer']);
+    await w.insert('customers', { id: C6, email: 'mixed.case@example.test', company_name: 'Mixed Case Row', user_id: U6, status: 'active' });
+    const customers = w.rows('customers');
+    expect((await mailedRfq(w, 'MIXED.case@example.TEST')).rfq.customer_id).toBe(C6);
+    expect(w.rows('customers')).toEqual(customers);
+  });
+
+  it('a new address gets a new unlinked row, which the next mail from that address reuses', async () => {
+    const w = await world();
+    const { rfq } = await mailedRfq(w, 'mailed.buyer@example.test');
+    expect(w.rows('customers', '"id" = ?', rfq.customer_id as string)[0]).toMatchObject({ user_id: null, email: 'mailed.buyer@example.test', status: 'active' });
+    expect((await mailedRfq(w, 'Mailed.Buyer@example.test')).rfq.customer_id).toBe(rfq.customer_id);
+  });
+});
+
 describe('next_po_number and my_rfq_ids', () => {
   it('next_po_number: PO-<DDMMYYYY>-<1 + the largest n of today>, nothing reserved', async () => {
     const w = await world();

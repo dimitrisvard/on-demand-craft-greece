@@ -357,7 +357,10 @@ async function folderGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, caller.principal, { constraints: STAFF_FOLDER_CONSTRAINTS });
 }
 
-/** presign-download and delete: staff any key; a customer (and, for downloads, a partner) only keys of rows it sees. */
+/**
+ * presign-download and delete: staff any key; a customer (and, for downloads, a partner) only keys of rows it sees
+ * that belong to that row's RFQ under the file-key rule (rfqFileVisible).
+ */
 async function keyGate(c: Ctx, partnersAllowed: boolean): Promise<GateOutcome> {
   const user = await userAuth(c.request, c.env);
   if (user.kind === 'config') return configDeny(c, user.missing);
@@ -383,6 +386,9 @@ async function keyGate(c: Ctx, partnersAllowed: boolean): Promise<GateOutcome> {
   if (typeof key !== 'string') {
     return refuse(c, 'data', 403, 'forbidden') ?? allowWith(c, principal, { constraints: NO_FILE_CONSTRAINTS });
   }
+  // The key is checked against its RFQ on RFQ rows read with the service key.
+  const missing = missingNames(c.env, SERVICE_NAMES);
+  if (missing.length) return configDeny(c, missing);
   const visible = await rfqFileVisible(c.env, user.token, key);
   if (visible === 'unavailable') {
     return refuse(c, 'data', 503, 'auth_unavailable') ?? allowWith(c, principal, { constraints: NO_FILE_CONSTRAINTS });

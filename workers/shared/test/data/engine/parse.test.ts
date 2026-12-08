@@ -67,9 +67,32 @@ describe('filters', () => {
     expect(parseCondition('t', 'in.("ab)')).toMatchObject({ value: ['"ab'] });
     // An unquoted ( is an ordinary character; the value runs to the next , or ).
     expect(parseCondition('t', 'in.(a(b,c)')).toMatchObject({ value: ['a(b', 'c'] });
-    for (const bad of ['in.(a,())', 'in.(a', 'in.(a)b', 'in.("a",']) {
+    for (const bad of ['in.(a', 'in.("a",', 'in.(a,b', 'in.a,b']) {
       expect(code(() => parseCondition('t', bad))).toBe('PGRST100');
     }
+  });
+
+  it('in lists: the parameter is read up to the ) that closes the list; the text after it is not read', () => {
+    expect(parseCondition('t', 'in.(a)b')).toMatchObject({ op: 'in', value: ['a'] });
+    expect(parseCondition('t', 'in.(a,())')).toMatchObject({ value: ['a', '('] });
+    expect(parseCondition('t', 'in.(1),2)')).toMatchObject({ value: ['1'] });
+    expect(parseCondition('t', 'not.in.("x,y") z')).toMatchObject({ negate: true, value: ['x,y'] });
+  });
+
+  it('in lists: spaces and tabs are skipped before and after the ( only; around a , they belong to the values', () => {
+    expect(parseCondition('t', 'in.( a)')).toMatchObject({ value: ['a'] });
+    expect(parseCondition('t', 'in.\t( \ta)')).toMatchObject({ value: ['a'] });
+    expect(parseCondition('t', 'in. ("a b",c)')).toMatchObject({ value: ['a b', 'c'] });
+    expect(parseCondition('t', 'in.(a , b)')).toMatchObject({ value: ['a ', ' b'] });
+    expect(parseCondition('t', 'in.(a )')).toMatchObject({ value: ['a '] });
+    // A closing quote followed by a space is not a quoted value.
+    expect(parseCondition('t', 'in.("a" )')).toMatchObject({ value: ['"a" '] });
+  });
+
+  it('in lists: a list whose only element is empty is the empty list', () => {
+    for (const empty of ['in.()', 'in.( )', 'in.(\t)', 'in.("")']) expect(parseCondition('t', empty)).toMatchObject({ value: [] });
+    expect(parseCondition('t', 'in.(,)')).toMatchObject({ value: ['', ''] });
+    expect(parseCondition('t', 'in.(" ")')).toMatchObject({ value: [' '] });
   });
 
   it.each(['cd.{a}', 'sl.(1,2)', 'sr.(1,2)', 'nxl.(1,2)', 'nxr.(1,2)', 'adj.(1,2)', 'fts.x', 'plfts.x', 'phfts.x', 'wfts.x', 'fts(english).x', 'match.x', 'imatch.x', 'isdistinct.x', 'like(any).{a}', 'like(all).{a}', 'nope.x', 'eq', 'in.a,b'])(
@@ -91,9 +114,43 @@ describe('filters', () => {
       { kind: 'cond', column: 't', op: 'eq', negate: false, value: 'a,b' },
       { kind: 'cond', column: 'i', op: 'in', negate: true, value: ['1', '2'] },
     ]);
-    for (const bad of ['(and(a.eq.1,b.eq.2))', '(or(a.eq.1))', '(not.and(a.eq.1))', 'a.eq.1', '()', '(a.eq.x', '(a.eq.x)y', '(a.eq.1,)', '(.eq.1)', '(a.eq,b.eq.1)']) {
+    for (const bad of ['(and(a.eq.1,b.eq.2))', '(or(a.eq.1))', '(not.and(a.eq.1))', '( and (a.eq.1))', '(b.eq.1,or\t(a.eq.1))', 'a.eq.1', '()', '( )', '(a.eq.x', '(a.eq.1,)', '(a.eq.1, )', '(.eq.1)', '(a.eq,b.eq.1)', '(a b.eq.1)', '(a.eq.1 x']) {
       expect(code(() => parseOr(bad))).toBe('PGRST100');
     }
+  });
+
+  it('or=: the parameter is read up to the ) that closes the list; the text after it is not read', () => {
+    expect(parseOr('(a.eq.x)y').items).toEqual([{ kind: 'cond', column: 'a', op: 'eq', negate: false, value: 'x' }]);
+    expect(parseOr('(a.eq.1),b.eq.2)').items).toMatchObject([{ column: 'a', value: '1' }]);
+    expect(parseOr('(a.in.(1,2))(b.eq.3)').items).toMatchObject([{ column: 'a', op: 'in', value: ['1', '2'] }]);
+    // Inside or=(), the ) of an in.() list ends the term only: a , or the closing ) of or=() follows it (after optional spaces and tabs).
+    for (const bad of ['(a.in.(1)x)', '(a.in.(1) x,b.eq.1)']) expect(code(() => parseOr(bad))).toBe('PGRST100');
+  });
+
+  it('or=: spaces and tabs around the ( and the , and around the column name are skipped; inside a value they are text', () => {
+    expect(parseOr('(a.eq.1, b.eq.2)').items).toEqual([
+      { kind: 'cond', column: 'a', op: 'eq', negate: false, value: '1' },
+      { kind: 'cond', column: 'b', op: 'eq', negate: false, value: '2' },
+    ]);
+    expect(parseOr(' (\ta .eq.x y ,\tb\t.not.ilike.%z% )').items).toEqual([
+      { kind: 'cond', column: 'a', op: 'eq', negate: false, value: 'x y ' },
+      { kind: 'cond', column: 'b', op: 'ilike', negate: true, value: '%z% ' },
+    ]);
+    expect(parseOr('(a.in. ( 1,2) , b.eq.3)').items).toMatchObject([{ op: 'in', value: ['1', '2'] }, { column: 'b', value: '3' }]);
+    expect(parseOr('(a.in.(1) )').items).toMatchObject([{ op: 'in', value: ['1'] }]);
+    expect(parseOr('(ta.cs.{a,b} , a.is.NULL\t,b.is.true)').items).toMatchObject([
+      { op: 'cs', value: '{a,b}' },
+      { op: 'is', value: 'NULL' },
+      { op: 'is', value: 'true' },
+    ]);
+    // A value does not skip spaces before it, and a quoted value followed by a space is plain text.
+    expect(parseOr('(a.eq. x,b.eq."y" )').items).toMatchObject([{ value: ' x' }, { value: '"y" ' }]);
+    // After a {…} or an is value, spaces are skipped before a , but not before the closing ).
+    for (const bad of ['(ta.cs.{a} )', '(a.is.null )', '(a.is.null\t)']) expect(code(() => parseOr(bad))).toBe('PGRST100');
+  });
+
+  it('or=: an is value is the text up to the next , or ) (a quoted is value is not unquoted)', () => {
+    expect(parseOr('(a.is."null",b.not.is.unknown)').items).toMatchObject([{ op: 'is', value: '"null"' }, { op: 'is', negate: true, value: 'unknown' }]);
   });
 
   it('or=: a single " inside search text is an ordinary character (two and three terms)', () => {
@@ -114,8 +171,10 @@ describe('filters', () => {
     ]);
     expect(parseOr('(slug.eq.foo(bar,localized_slug.eq.foo(bar)').items).toMatchObject([{ value: 'foo(bar' }, { value: 'foo(bar' }]);
     expect(parseOr('(a.eq.(x)').items).toMatchObject([{ column: 'a', value: '(x' }]);
-    // A ) inside the text ends the term, so balanced parentheses leave text after the list.
-    expect(code(() => parseOr('(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)'))).toBe('PGRST100');
+    // A ) inside the text ends the term and closes the list; the text after it is not read.
+    expect(parseOr('(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)').items).toEqual([
+      { kind: 'cond', column: 'title', op: 'ilike', negate: false, value: '%M8 (A2' },
+    ]);
   });
 
   it('or=: quoted values only when the closing quote is followed by , or ); {…} literals read whole; in lists', () => {

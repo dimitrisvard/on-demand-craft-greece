@@ -232,6 +232,34 @@ forEachVariant('file references under their RFQ', (world) => {
     expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 2 }]);
   });
 
+  it('a key under an RFQ\'s id counts only while no other RFQ carries that id as its number, in any letter case', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.RECENT, { rfq_number: RFQ_NUMBER.RECENT, created_at: minutesAgo(5) });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    const setForeignNumber = (n: string): void => {
+      t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', [n, R.FOREIGN]);
+    };
+
+    for (const number of [R.MINE, R.MINE.toUpperCase()]) {
+      setForeignNumber(number);
+      expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/a.step`)), number).toMatchObject(refused(403));
+    }
+    setForeignNumber(R.RECENT);
+    expect(await client.insert(P('anon'), 'rfq_files', file(R.RECENT, `${R.RECENT}/p1/a.step`))).toMatchObject(refused(401));
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
+    // The number prefix of an RFQ whose own number is unique still counts meanwhile; staff are not bound.
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${RFQ_NUMBER.MINE}/part-1/a.step`))).toMatchObject({ ok: true });
+    expect(await client.insert(P('staff'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/staff.step`))).toMatchObject({ ok: true });
+
+    // Once no other RFQ carries the id as its number, the id prefix counts again.
+    setForeignNumber(RFQ_NUMBER.FOREIGN);
+    expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/a.step`))).toMatchObject({ ok: true });
+    expect(await client.insert(P('anon'), 'rfq_files', file(R.RECENT, `${R.RECENT}/p1/a.step`))).toMatchObject({ ok: true });
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 4 }]);
+  });
+
   it('a refused row rolls back the whole insert: no file of the batch is stored', async () => {
     const { t, client } = world();
     seedCustomers(t);
@@ -476,7 +504,10 @@ forEachVariant('customer rows', (world) => {
   });
 });
 
-/** A row a persona may update, and a patch that would put it outside that persona's update check. */
+/**
+ * A row a persona may update, and a patch that would put it outside that persona's update check. Each patch sets only
+ * columns no column guard binds for that persona, so the update check is what refuses it.
+ */
 interface KeyChange { persona: PersonaName; table: string; seed(t: TestDb): string; patch: Row }
 
 const KEY_CHANGES: Record<string, KeyChange> = {
@@ -511,13 +542,6 @@ const KEY_CHANGES: Record<string, KeyChange> = {
     seed: (t) => {
       seedCustomers(t);
       return C.TADM;
-    },
-  },
-  'a customer row handed to another account': {
-    persona: 'customer', table: 'customers', patch: { user_id: IDS.U_Y },
-    seed: (t) => {
-      seedCustomers(t);
-      return C.OWN;
     },
   },
   'an RFQ moved to another customer': {
@@ -577,14 +601,30 @@ forEachVariant('updates that change a row\'s primary key', (world) => {
       const id = c.seed(t);
       const before = t.run(`SELECT * FROM ${c.table} WHERE id = ?`, [id]);
       expect(before).toHaveLength(1);
+      // The update check is what refuses (a column guard would answer 'permission denied for column').
+      const check = { ...refused(403), message: expect.stringMatching(/^new row violates row-level security policy/) };
       // The control: the same change without a new key is refused.
-      expect(await client.update(P(c.persona), c.table, c.patch, [eq('id', id)]), 'same key').toMatchObject(refused(403));
+      expect(await client.update(P(c.persona), c.table, c.patch, [eq('id', id)]), 'same key').toMatchObject(check);
       const moved = newId();
-      expect(await client.update(P(c.persona), c.table, { id: moved, ...c.patch }, [eq('id', id)]), 'new key').toMatchObject(refused(403));
+      expect(await client.update(P(c.persona), c.table, { id: moved, ...c.patch }, [eq('id', id)]), 'new key').toMatchObject(check);
       expect(t.run(`SELECT * FROM ${c.table} WHERE id = ?`, [id])).toEqual(before);
       expect(t.run(`SELECT count(*) AS n FROM ${c.table} WHERE id = ?`, [moved])).toEqual([{ n: 0 }]);
     });
   }
+
+  // Not update-check coverage: the customers.user_id column guard refuses this patch before the update check runs
+  // (a customer row's account changes only through staff), with or without a new key. Kept as a guard case.
+  it('a customer row handed to another account is refused by the column guard, with or without a new key', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const before = t.run('SELECT * FROM customers WHERE id = ?', [C.OWN]);
+    const guard = { ...refused(403), message: 'permission denied for column user_id' };
+    expect(await client.update(P('customer'), 'customers', { user_id: IDS.U_Y }, [eq('id', C.OWN)]), 'same key').toMatchObject(guard);
+    const moved = newId();
+    expect(await client.update(P('customer'), 'customers', { id: moved, user_id: IDS.U_Y }, [eq('id', C.OWN)]), 'new key').toMatchObject(guard);
+    expect(t.run('SELECT * FROM customers WHERE id = ?', [C.OWN])).toEqual(before);
+    expect(t.run('SELECT count(*) AS n FROM customers WHERE id = ?', [moved])).toEqual([{ n: 0 }]);
+  });
 
   it('a PATCH that gives a row a new key and keeps it inside the caller\'s rules is accepted', async () => {
     const { t, client } = world();

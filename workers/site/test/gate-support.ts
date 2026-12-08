@@ -166,8 +166,13 @@ export interface FakeUser {
   token: string;
   /** rfq ids this user owns as a customer (my_rfq_ids). */
   rfqIds?: string[];
-  /** rfq_files.file_path values visible to this user. */
+  /**
+   * rfq_files.file_path values visible to this user. Each row's rfq_id is the seeded RFQ whose number or id is the
+   * key's first segment (else an id no RFQ has).
+   */
   visibleKeys?: string[];
+  /** rfq_files rows visible to this user, with their rfq_id given. */
+  visibleFiles?: Array<{ rfq_id: string; file_path: string }>;
 }
 
 export interface Seed {
@@ -207,6 +212,25 @@ function json(body: unknown, status = 200): Response {
 function eqParam(url: URL, name: string): string | null {
   const value = url.searchParams.get(name);
   return value && value.startsWith('eq.') ? value.slice(3) : null;
+}
+
+/** The rows that pass the eq, ilike (literal patterns only) and in filters of the query, projected on `select`. */
+function restRows(url: URL, rows: ReadonlyArray<Record<string, unknown>>): Array<Record<string, unknown>> {
+  let out = [...rows];
+  for (const [name, raw] of url.searchParams) {
+    if (name === 'select' || name === 'limit') continue;
+    const dot = raw.indexOf('.');
+    const op = raw.slice(0, dot);
+    const value = raw.slice(dot + 1);
+    if (op === 'eq') out = out.filter((r) => r[name] === value);
+    else if (op === 'ilike' && !/[*%_\\]/.test(value)) out = out.filter((r) => typeof r[name] === 'string' && (r[name] as string).toLowerCase() === value.toLowerCase());
+    else if (op === 'in' && value.startsWith('(') && value.endsWith(')')) out = out.filter((r) => value.slice(1, -1).split(',').includes(r[name] as string));
+    else throw new Error(`fake PostgREST: unsupported filter ${name}=${raw}`);
+  }
+  const limit = url.searchParams.get('limit');
+  if (limit !== null) out = out.slice(0, Number(limit));
+  const columns = (url.searchParams.get('select') ?? '').split(',');
+  return out.map((r) => Object.fromEntries(columns.map((c) => [c, r[c]])));
 }
 
 // One RSA key pair per test file (generation is slow); the certs cache is reset per test instead.
@@ -278,12 +302,15 @@ export async function installUpstream(): Promise<Upstream> {
     }
     if (path === '/rest/v1/rfq_files') {
       if (!user) return json({ message: 'JWT invalid' }, 401);
-      const key = eqParam(url, 'file_path');
-      return json(key !== null && (user.visibleKeys ?? []).includes(key) ? [{ id: uuid() }] : []);
+      const fromKeys = (user.visibleKeys ?? []).map((key) => {
+        const segment = key.split('/')[0];
+        const rfq = up.seed.rfqs.find((r) => r.id === segment || r.rfq_number === segment);
+        return { rfq_id: rfq ? rfq.id : uuid(), file_path: key };
+      });
+      return json(restRows(url, [...fromKeys, ...(user.visibleFiles ?? [])].map((f) => ({ id: uuid(), ...f }))));
     }
     if (path === '/rest/v1/rfqs') {
-      const number = eqParam(url, 'rfq_number');
-      return json(up.seed.rfqs.filter((r) => r.rfq_number === number).map((r) => ({ id: r.id, customer_id: r.customer_id, created_at: r.created_at })));
+      return json(restRows(url, up.seed.rfqs));
     }
     if (path === '/rest/v1/customers') {
       const id = eqParam(url, 'id');

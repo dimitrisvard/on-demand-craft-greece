@@ -8,13 +8,19 @@
 // or= terms and in.() lists follow PostgREST's list grammar (ast.ts scanners): a value is quoted only when it
 // begins with `"` and its closing quote is followed by `,` or `)`; a `{…}` value in an or= term is read whole;
 // any other value runs to the next `,` or `)`. Nested and()/or() is recognised only at the start of a term.
+// Spaces and tabs are skipped where PostgREST's `lexeme` skips them: before and after the `(` of or=() and of an
+// in.() list, before and after the `,` between or= terms, around a term's column name, and after the `)` of an
+// in.() list. Not around the `,` of an in.() list, and not before the `)` that closes or=() when they follow a
+// `{…}` or an `is` value (PostgREST refuses that list). A parameter is read up to the `)` that closes its or=()
+// list or its in.() list; like PostgREST, which parses a parameter without an end-of-input check, the text after
+// that `)` is not read.
 //
 // Refused with 400 PGRST100: and=, nested logic, cd, sl, sr, nxl, nxr, adj, the fts family, match, imatch,
 // isdistinct, like(any)/like(all), unknown operators.
 
 import { parseError } from '../errors';
 import type { Condition, FilterOp, Logic, OrderTerm } from '../types';
-import { isIdentifier, isQuoted, scanBraced, scanPlain, scanQuoted, splitTopLevel, unquote } from './ast';
+import { isIdentifier, isQuoted, scanBraced, scanPlain, scanQuoted, skipBlanks, splitTopLevel, trimTrailingBlanks, unquote } from './ast';
 
 const OPS: ReadonlySet<string> = new Set<FilterOp>(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'is', 'in', 'cs', 'ov']);
 
@@ -22,27 +28,29 @@ function filterError(raw: string, details: string): never {
   throw parseError(`"failed to parse filter (${raw})"`, details);
 }
 
-/** The elements of the in.() list that opens at `text[pos]`, and the index just after its `)`. */
+/**
+ * The elements of the in.() list that opens at `text[pos]` (after optional spaces and tabs), and the index after
+ * its `)` and the spaces and tabs that follow it. A list whose only element is empty (`()`, `( )`, `("")`) is the
+ * empty list, as PostgREST reads it.
+ */
 function scanInList(text: string, pos: number, context: string): { values: string[]; end: number } {
-  if (text[pos] !== '(') filterError(context, 'in. expects a parenthesised list');
-  let i = pos + 1;
-  if (text[i] === ')') return { values: [], end: i + 1 };
+  let i = skipBlanks(text, pos);
+  if (text[i] !== '(') filterError(context, 'in. expects a parenthesised list');
+  i = skipBlanks(text, i + 1);
   const values: string[] = [];
   for (;;) {
     const element = scanQuoted(text, i) ?? scanPlain(text, i);
     values.push(element.value);
     i = element.end;
-    if (text[i] === ')') return { values, end: i + 1 };
+    if (text[i] === ')') return { values: values.length === 1 && values[0] === '' ? [] : values, end: skipBlanks(text, i + 1) };
     if (text[i] !== ',') filterError(context, 'in. expects a closing )');
     i++;
   }
 }
 
-/** `(a,"b,c",1)` → ['a', 'b,c', '1']; `()` → []; `(a"b,c(d)` → ['a"b', 'c(d']. */
+/** `(a,"b,c",1)` → ['a', 'b,c', '1']; `()` → []; `(a"b,c(d)` → ['a"b', 'c(d']; `( a)x` → ['a'] (text after `)` unread). */
 export function parseInList(raw: string, context: string): string[] {
-  const { values, end } = scanInList(raw, 0, context);
-  if (end !== raw.length) filterError(context, 'unexpected text after the in.() list');
-  return values;
+  return scanInList(raw, 0, context).values;
 }
 
 /** `[not.]<op>.` at `text[pos]`: the negation, the operator and the index where its value starts. */
@@ -68,38 +76,56 @@ export function parseCondition(column: string, raw: string, context = `${column}
   return { kind: 'cond', column, op, negate, value };
 }
 
-/** One or= term `<column>.[not.]<op>.<value>` at `raw[pos]`, and the index just after its value. */
+/** And()/or() at the start of a term, with optional `not.` and spaces or tabs before its `(`. */
+const NESTED_LOGIC = /(?:not\.)?(?:and|or)[ \t]*\(/y;
+
+/**
+ * One or= term `<column>.[not.]<op>.<value>` at `raw[pos]` (spaces and tabs before it already skipped), and the
+ * index just after its value (after an in.() list: after its `)` and the spaces and tabs that follow it). Spaces
+ * and tabs between the column name and its `.` are not part of the name. An `is` value is the text up to the next
+ * `,` or `)` without its trailing spaces and tabs, which are left to the separator.
+ */
 function scanOrTerm(raw: string, pos: number, context: string): { cond: Condition; end: number } {
-  if (/^(not\.)?(and|or)\(/.test(raw.slice(pos, pos + 8))) filterError(context, 'nested and()/or() is not supported');
+  NESTED_LOGIC.lastIndex = pos;
+  if (NESTED_LOGIC.test(raw)) filterError(context, 'nested and()/or() is not supported');
   const dot = raw.indexOf('.', pos);
-  const column = dot === -1 ? '' : raw.slice(pos, dot);
+  const column = dot === -1 ? '' : trimTrailingBlanks(raw.slice(pos, dot));
   if (!isIdentifier(column)) filterError(context, `unexpected term "${scanPlain(raw, pos).value}"`);
   const { negate, op, at } = readOperator(raw, dot + 1, context);
   if (op === 'in') {
     const { values, end } = scanInList(raw, at, context);
     return { cond: { kind: 'cond', column, op, negate, value: values }, end };
   }
+  if (op === 'is') {
+    const value = trimTrailingBlanks(scanPlain(raw, at).value);
+    return { cond: { kind: 'cond', column, op, negate, value }, end: at + value.length };
+  }
   const v = scanQuoted(raw, at) ?? scanBraced(raw, at) ?? scanPlain(raw, at);
   return { cond: { kind: 'cond', column, op, negate, value: v.value }, end: v.end };
 }
 
-/** `(<term>,…)` of an or= parameter; each term is followed by `,` or the closing `)`, which ends the text. */
+/**
+ * `(<term>,…)` of an or= parameter (spaces and tabs allowed before and after the `(`). Each term is followed by
+ * `,` (spaces and tabs allowed around it) or directly by the closing `)`; the text after that `)` is not read.
+ */
 export function parseOr(raw: string): Logic {
   const context = `or=${raw}`;
-  if (!raw.startsWith('(')) filterError(context, 'or= expects a parenthesised list');
-  if (raw === '()') filterError(context, 'empty or=()');
+  let i = skipBlanks(raw, 0);
+  if (raw[i] !== '(') filterError(context, 'or= expects a parenthesised list');
+  i = skipBlanks(raw, i + 1);
+  if (raw[i] === ')') filterError(context, 'empty or=()');
   const items: Condition[] = [];
-  let i = 1;
   for (;;) {
     const term = scanOrTerm(raw, i, context);
     items.push(term.cond);
     i = term.end;
-    if (raw[i] === ',') {
-      i++;
+    const separator = skipBlanks(raw, i);
+    if (raw[separator] === ',') {
+      i = skipBlanks(raw, separator + 1);
       continue;
     }
-    if (raw[i] === ')' && i + 1 === raw.length) break;
-    filterError(context, i >= raw.length ? 'or= expects a closing )' : `unexpected "${raw.slice(i)}" after a term`);
+    if (raw[i] === ')') break;
+    filterError(context, separator >= raw.length ? 'or= expects a closing )' : `unexpected "${raw.slice(i)}" after a term`);
   }
   return { kind: 'or', items };
 }

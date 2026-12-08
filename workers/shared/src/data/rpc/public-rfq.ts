@@ -10,8 +10,10 @@
 //   anonymous caller: with a contact e-mail, the unlinked row (user_id IS NULL) of that address; a new unlinked row
 //     when no row has that address; no customer when the row of that address belongs to an account; no customer
 //     without an address.
-//   e-mail intake (create_email_rfq, service only): the row of that address whoever it belongs to, else a new unlinked
-//     row (the agent-layer contract of the e-mail intake; nothing is linked).
+//   e-mail intake (create_email_rfq, service only): the row of that address when it is unlinked (user_id IS NULL) or
+//     linked to an account whose own e-mail address is the same (case-insensitive); a new unlinked row when no row has
+//     that address; no customer when the row of that address is linked to an account with another address (the
+//     contact fields stay on the RFQ). Nothing is linked.
 
 import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
@@ -169,7 +171,12 @@ export function buildRfqWrite(
     customerParams = [mode.uid];
   } else if (contactEmail !== null) {
     newCustomer(null);
-    const owner = mode.kind === 'anon' ? ' AND c."user_id" IS NULL' : '';
+    // Mail from an address reaches only a row of that address that no account holds, or one held by the account of
+    // that same address: a row an account links to another person's address never receives that person's mail.
+    const owner = mode.kind === 'anon'
+      ? ' AND c."user_id" IS NULL'
+      : ' AND (c."user_id" IS NULL OR EXISTS (SELECT 1 FROM "auth_users" u WHERE u."id" = c."user_id"'
+        + ' AND u."email" IS NOT NULL AND lower(u."email") = lower(c."email")))';
     customerSql = `(SELECT c."id" FROM "customers" c WHERE c."email" IS NOT NULL AND lower(c."email") = lower(?)${owner} `
       + `${ORDER_BY_OLDEST.replace(/"(created_at|id)"/g, 'c."$1"')} LIMIT 1)`;
     customerParams = [contactEmail];

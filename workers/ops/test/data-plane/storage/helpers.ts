@@ -43,6 +43,10 @@ function matches(row: Record<string, unknown>, where: ReadonlyArray<Condition | 
     const v = row[w.column];
     if (w.op === 'eq') return v === w.value;
     if (w.op === 'in') return Array.isArray(w.value) && (w.value as readonly string[]).includes(v as string);
+    if (w.op === 'ilike') {
+      if (typeof w.value !== 'string' || /[%_*\\]/.test(w.value)) throw new Error('fake engine: literal ilike patterns only');
+      return typeof v === 'string' && v.toLowerCase() === w.value.toLowerCase();
+    }
     throw new Error(`fake engine: operator ${w.op}`);
   });
 }

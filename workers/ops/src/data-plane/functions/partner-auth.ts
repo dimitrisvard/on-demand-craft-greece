@@ -9,8 +9,13 @@
 //   -> 409 {error: 'Auth user already exists for this partner'} whenever any account has that e-mail: an existing
 //      account is never reused or changed.
 // update-partner-password   POST {partnerId, newPassword}
-//   -> 200 {success: true, message: 'Password updated successfully'} (setPassword: every session and refresh token of
-//      the partner is revoked and unused one-time tokens are voided in the same batch).
+//   -> 200 {success: true, message: 'Password updated successfully'} (setPasswordAsCaller: every session and refresh
+//      token of the partner is revoked and unused one-time tokens are voided in the same batch).
+//   -> 401 {error: 'Authentication required'} when the staff caller's session is not live in D1, and nothing is
+//      written: after the role gate the session is read in D1 directly (not in the per-isolate session cache), and
+//      the password batch runs behind the live-session guard of PUT /auth/v1/user (batchForLiveSession), so it
+//      applies only while that session is still live when the batch runs. This is also the answer for a session
+//      this isolate already holds as revoked (the router resolves it as the anonymous caller).
 //   -> 404 {error: 'Auth user not found for this partner'} when no account has the partner row's e-mail, or that
 //      account is not partner-only (isPartnerOnlyUser: roles a non-empty subset of partner_seller and supplier, no
 //      tenant role). So a staff, admin or customer account can never be reset through a partner row, whatever
@@ -30,7 +35,9 @@ import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_BYTES } from '../../../../shared/src/data/constants';
 import { LOG_PREFIX } from '../../env';
-import { AuthAdminError, createUser, findUserByEmail, isPartnerOnlyUser, setPassword, type AuthCore } from '../auth/admin';
+import {
+  AuthAdminError, callerSessionLive, createUser, findUserByEmail, isPartnerOnlyUser, setPasswordAsCaller, type AuthCore, type CallerSession,
+} from '../auth/admin';
 import { roleGate } from './auth-gate';
 import type { FnContext } from './registry';
 
@@ -106,13 +113,32 @@ async function partnerEmail(fc: FnContext, partnerId: string): Promise<string | 
   return typeof email === 'string' ? email : null;
 }
 
-type Prepared = { ok: true; partnerId: string; password: string } | { ok: false; response: Response };
+type Prepared = { ok: true; caller: CallerSession; partnerId: string; password: string } | { ok: false; response: Response };
 
-/** Method, staff gate, body and the password policy. */
-async function prepare(request: Request, fc: FnContext, passwordKey: 'password' | 'newPassword', missing: string): Promise<Prepared> {
+/** The signed-in caller's session; null for any other principal. */
+function callerOf(fc: FnContext): CallerSession | null {
+  return fc.principal.kind === 'user' ? { sessionId: fc.principal.sessionId, sub: fc.principal.uid } : null;
+}
+
+function sessionNotLive(fn: string): Response {
+  log('fn partner auth refused', { fn, reason: 'session_not_live' });
+  return json(401, ROLE_BODIES.unauthenticated);
+}
+
+/** Method, staff gate, (with `liveSession`) the caller's session read in D1, body and the password policy. */
+async function prepare(
+  request: Request,
+  fc: FnContext,
+  passwordKey: 'password' | 'newPassword',
+  missing: string,
+  o: { fn: string; liveSession?: boolean },
+): Promise<Prepared> {
   if (request.method !== 'POST') return { ok: false, response: json(405, { error: PARTNER_AUTH_ERRORS.method }) };
   const refused = roleGate(fc, 'STAFF', ROLE_BODIES);
   if (refused) return { ok: false, response: refused };
+  const caller = callerOf(fc);
+  if (caller === null) return { ok: false, response: json(401, ROLE_BODIES.unauthenticated) };
+  if (o.liveSession && !(await callerSessionLive(authCoreOf(fc), caller))) return { ok: false, response: sessionNotLive(o.fn) };
   const read = await readBody(request);
   if (!read.ok) return read;
   const partnerId = read.body.partnerId;
@@ -122,12 +148,12 @@ async function prepare(request: Request, fc: FnContext, passwordKey: 'password' 
   }
   const problem = passwordProblem(password);
   if (problem) return { ok: false, response: json(422, { error: problem }) };
-  return { ok: true, partnerId, password };
+  return { ok: true, caller, partnerId, password };
 }
 
 export async function handleCreatePartnerAuthUser(request: Request, fc: FnContext): Promise<Response> {
   try {
-    const prepared = await prepare(request, fc, 'password', PARTNER_AUTH_ERRORS.missingCreate);
+    const prepared = await prepare(request, fc, 'password', PARTNER_AUTH_ERRORS.missingCreate, { fn: 'create-partner-auth-user' });
     if (!prepared.ok) return prepared.response;
     const email = await partnerEmail(fc, prepared.partnerId);
     if (email === null) return json(404, { error: PARTNER_AUTH_ERRORS.partnerNotFound });
@@ -157,7 +183,7 @@ export async function handleCreatePartnerAuthUser(request: Request, fc: FnContex
 
 export async function handleUpdatePartnerPassword(request: Request, fc: FnContext): Promise<Response> {
   try {
-    const prepared = await prepare(request, fc, 'newPassword', PARTNER_AUTH_ERRORS.missingUpdate);
+    const prepared = await prepare(request, fc, 'newPassword', PARTNER_AUTH_ERRORS.missingUpdate, { fn: 'update-partner-password', liveSession: true });
     if (!prepared.ok) return prepared.response;
     const email = await partnerEmail(fc, prepared.partnerId);
     if (email === null) return json(404, { error: PARTNER_AUTH_ERRORS.partnerNotFound });
@@ -168,7 +194,7 @@ export async function handleUpdatePartnerPassword(request: Request, fc: FnContex
       return json(404, { error: PARTNER_AUTH_ERRORS.userNotFound });
     }
     try {
-      await setPassword(core, user.id, prepared.password);
+      if (!(await setPasswordAsCaller(core, prepared.caller, user.id, prepared.password))) return sessionNotLive('update-partner-password');
     } catch (error) {
       if (error instanceof AuthAdminError && error.code === 'user_not_found') return json(404, { error: PARTNER_AUTH_ERRORS.userNotFound });
       if (error instanceof AuthAdminError) return json(422, { error: error.message });

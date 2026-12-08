@@ -68,26 +68,40 @@ export function declaredLength(request: Request): number | null {
 }
 
 /** An ES2024 resizable ArrayBuffer (the ES2023 lib of this package does not declare one). */
-interface GrowableBuffer extends ArrayBuffer {
+export interface GrowableBuffer extends ArrayBuffer {
+  readonly maxByteLength: number;
   resize(byteLength: number): void;
 }
 const GrowableBuffer = ArrayBuffer as unknown as new (byteLength: number, options: { maxByteLength: number }) => GrowableBuffer;
 
+/** Makes the empty buffer a body is read into, growable up to `maxByteLength` bytes. */
+export type BodyBufferAllocator = (maxByteLength: number) => GrowableBuffer;
+
+/** An empty resizable ArrayBuffer that can grow to `maxByteLength` bytes. */
+export const growableBuffer: BodyBufferAllocator = (maxByteLength) => new GrowableBuffer(0, { maxByteLength });
+
 /**
  * The body bytes, read until `cap`; one byte more throws `tooBig` (the rest is not read).
  *
- * A body is held once: each chunk is copied into the result as it arrives and no chunk is kept. With a declared
- * Content-Length (at most `cap`) the result is allocated once at that length; more bytes than declared throw `tooBig`,
- * fewer give a shorter view. Without one the result is a resizable ArrayBuffer grown to the bytes read, at most `cap`.
+ * A body is held once: each chunk is copied into the result as it arrives and no chunk is kept. The result is one
+ * resizable ArrayBuffer (from `allocate`) whose length is the bytes read so far: a declared length is only its upper
+ * bound and is never allocated before the bytes arrive. With a declared Content-Length, one over `cap` throws
+ * `tooBig` before any byte is read; otherwise the buffer grows to at most that length, more bytes than declared throw
+ * `tooBig`, and fewer give the bytes that arrived. Without one the buffer grows to at most `cap`.
  */
-export async function readCappedBytes(request: Request, cap: number, tooBig: () => StorageError): Promise<Uint8Array> {
+export async function readCappedBytes(
+  request: Request,
+  cap: number,
+  tooBig: () => StorageError,
+  allocate: BodyBufferAllocator = growableBuffer,
+): Promise<Uint8Array> {
   const declared = declaredLength(request);
   if (declared !== null && declared > cap) throw tooBig();
   if (request.body === null) return new Uint8Array(0);
   const limit = declared ?? cap;
-  const growable = declared === null ? new GrowableBuffer(0, { maxByteLength: cap }) : null;
-  // On the growable buffer the view tracks its length.
-  const out = new Uint8Array(growable ?? new ArrayBuffer(limit));
+  const buffer = allocate(limit);
+  // A view without a length tracks the buffer as it grows.
+  const out = new Uint8Array(buffer);
   const reader = request.body.getReader();
   let at = 0;
   for (;;) {
@@ -97,11 +111,11 @@ export async function readCappedBytes(request: Request, cap: number, tooBig: () 
       await reader.cancel().catch(() => {});
       throw tooBig();
     }
-    growable?.resize(at + value.byteLength);
+    buffer.resize(at + value.byteLength);
     out.set(value, at);
     at += value.byteLength;
   }
-  return new Uint8Array(out.buffer, 0, at);
+  return new Uint8Array(buffer, 0, at);
 }
 
 /** The JSON object of a request body; an empty body is `{}`; anything else that is not an object → 400. */

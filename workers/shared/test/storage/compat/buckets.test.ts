@@ -130,6 +130,21 @@ describe('fpathMatches', () => {
     }
   });
 
+  it('an id counts only while no other RFQ carries it as its number, in any letter case', () => {
+    const idPath = `${rfq.id}/part/drawing.pdf`;
+    for (const number of [rfq.id, rfq.id.toUpperCase()]) {
+      const holder = { ...other, rfq_number: number };
+      expect(fpathMatches(idPath, rfq, [rfq, holder]), number).toBe(false);
+      // The RFQ that carries the number reaches no key under it either (the number is another RFQ's id).
+      expect(fpathMatches(`${number}/part-1/drawing.pdf`, holder, [rfq, holder]), number).toBe(false);
+    }
+    // The RFQ's own number equal to its id is no other RFQ's number.
+    const self = { ...rfq, rfq_number: rfq.id };
+    expect(fpathMatches(idPath, self, [self])).toBe(true);
+    // A number that only starts with the id is a number of its own.
+    expect(fpathMatches(idPath, rfq, [rfq, { ...other, rfq_number: `${rfq.id}0` }])).toBe(true);
+  });
+
   it('a number is a prefix only as one whole first segment', () => {
     const mine = { id: rfq.id, rfq_number: `${other.id}/part-9` };
     expect(fpathMatches(`${other.id}/part-9/model.step`, mine, [])).toBe(false);
@@ -269,7 +284,8 @@ interface Read { table: string; principal: string; where: ReadonlyArray<Conditio
 /**
  * An engine with the row rules this module relies on: rfq_files rows of a customer's own RFQs (MYRFQ), every row for
  * staff and service; rfqs for the service principal; tenants active for everyone, every tenant for super_admin and
- * service, its own for a tenant admin. Only `eq` and `in` filters, alone or under `or` / `and`, as the lookups send.
+ * service, its own for a tenant admin. Only `eq`, `in` and literal `ilike` filters, alone or under `or` / `and`, as the
+ * lookups send.
  */
 function engineWith(o: {
   files: Array<{ rfq_id: string; file_path: string }>;
@@ -283,6 +299,11 @@ function engineWith(o: {
     if (w.negate) throw new Error('no negated filters');
     if (w.op === 'eq') return row[w.column] === w.value;
     if (w.op === 'in') return (w.value as readonly string[]).includes(row[w.column] as string);
+    if (w.op === 'ilike') {
+      // Only literal patterns (no wildcard or escape), as the lookups send.
+      if (/[%_*\\]/.test(w.value as string)) throw new Error(`ilike pattern ${String(w.value)}`);
+      return typeof row[w.column] === 'string' && (row[w.column] as string).toLowerCase() === (w.value as string).toLowerCase();
+    }
     throw new Error(`operator ${w.op}`);
   };
   const pass = (row: Record<string, unknown>, where: ReadonlyArray<Condition | Logic>) => where.every((w) => test(row, w));
@@ -376,6 +397,21 @@ describe('rfqFileVisibleVia (FPATH on the shared lookup)', () => {
       const e = engineWith({ files: [{ rfq_id: mine.id, file_path: path }, { rfq_id: RFQ_OTHER.id, file_path: secret }], rfqs: [mine, RFQ_OTHER] });
       expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, path), number).toBe(false);
     }
+  });
+
+  it('a path under an RFQ id is readable only while no other RFQ carries that id as its number, in any letter case', async () => {
+    const idPath = `${RFQ_OWN.id}/p/model.step`;
+    const files = [{ rfq_id: RFQ_OWN.id, file_path: idPath }, { rfq_id: RFQ_OTHER.id, file_path: idPath }];
+    for (const number of [RFQ_OWN.id, RFQ_OWN.id.toUpperCase()]) {
+      const holder = { ...RFQ_OTHER, rfq_number: number };
+      const e = engineWith({ files, rfqs: [RFQ_OWN, holder] });
+      expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, idPath), number).toBe(false);
+      expect(await storageAllowed(bucket('rfq-files'), 'read', CONTEXTS.customer, engineStorageDeps(e, CONTEXTS.customer, CONTEXTS.service), idPath), number).toBe(false);
+      // The customer of the RFQ that carries the number is refused the key too.
+      expect(await rfqFileVisibleVia(e, { ...CONTEXTS.customer, customerIds: [holder.customer_id] }, CONTEXTS.service, idPath), number).toBe(false);
+      expect(e.reads.filter((r) => r.table === 'rfqs').every((r) => r.principal === 'service')).toBe(true);
+    }
+    expect(await rfqFileVisibleVia(engineWith({ files, rfqs: [RFQ_OWN, RFQ_OTHER] }), CONTEXTS.customer, CONTEXTS.service, idPath)).toBe(true);
   });
 
   it('a row the caller may not select, or no row, is not readable and asks no RFQ', async () => {
@@ -477,5 +513,15 @@ describe('rfqFileVisibleVia on the engine, the generated schema and the row poli
     expect(await visible(X, `${upper}/part-9/model.step`)).toBe(false);
     await setNumber(A, `${B}/part-9`);
     expect(await visible(X, B_PATH)).toBe(false);
+  });
+
+  it('a key under an RFQ\'s id is not readable while another RFQ carries that id as its number, in any letter case', async () => {
+    expect(await visible(Y, B_PATH)).toBe(true);
+    for (const number of [B, B.toUpperCase()]) {
+      await setNumber(A, number);
+      expect(await visible(Y, B_PATH), number).toBe(false);
+    }
+    await setNumber(A, NUMBER);
+    expect(await visible(Y, B_PATH)).toBe(true);
   });
 });

@@ -315,7 +315,7 @@ describe('site-side vectors (exit gate 6)', () => {
     await expectDeny(await gate(call('RFQ-01012026-3/part-1/b.step')), 403, 'forbidden');
     const allowed = expectAllow(await gate(call(own)));
     expect(allowed.constraints).toMatchObject({ staff: false, maxExpiresIn: 3600 });
-    expect(up.calls.some((c) => c.includes(`/rest/v1/rfq_files?select=id&file_path=eq.${encodeURIComponent(own)}`))).toBe(true);
+    expect(up.calls.some((c) => c.includes(`/rest/v1/rfq_files?select=rfq_id,file_path&file_path=eq.${encodeURIComponent(own)}`))).toBe(true);
   });
 
   it('T9: anonymous presign-upload into an RFQ older than 30 min -> 403; a fresh one -> allow with the anonymous limits', async () => {
@@ -599,9 +599,84 @@ describe('S3 ownership rules', () => {
   });
 
   it('a text/plain JSON body is read as the files handler reads it', async () => {
-    users.CUSTOMER.visibleKeys = ['k1'];
-    expectAllow(await gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: '{"key":"k1"}', headers: { ...bearer(users.CUSTOMER), 'content-type': 'text/plain' } }));
-    await expectDeny(await gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: '{"key":"k2"}', headers: { ...bearer(users.CUSTOMER), 'content-type': 'text/plain' } }), 403, 'forbidden');
+    users.CUSTOMER.visibleKeys = [`${RFQ_NUMBER}/k1`];
+    expectAllow(await gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: `{"key":"${RFQ_NUMBER}/k1"}`, headers: { ...bearer(users.CUSTOMER), 'content-type': 'text/plain' } }));
+    await expectDeny(await gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: `{"key":"${RFQ_NUMBER}/k2"}`, headers: { ...bearer(users.CUSTOMER), 'content-type': 'text/plain' } }), 403, 'forbidden');
+  });
+
+  describe('presign-download and delete: the key belongs to its row\'s RFQ (file-key rule)', () => {
+    const OTHER_ID = '5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e';
+    const OTHER_NUMBER = 'RFQ-04102026-8';
+    const download = (key: string, user: FakeUser): ApiCall => ({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: { key }, headers: bearer(user) });
+    const remove = (key: string, user: FakeUser): ApiCall => ({ endpoint: 's3', action: 'delete', functionUrl: '/api/s3?action=delete', body: { key }, headers: bearer(user) });
+    const seedOther = (rfqNumber: string): void => {
+      up.seed.rfqs.push({ id: OTHER_ID, rfq_number: rfqNumber, customer_id: uuid(), created_at: minutesAgo(5) });
+    };
+    const setOtherNumber = (rfqNumber: string): void => {
+      const other = up.seed.rfqs.find((r) => r.id === OTHER_ID);
+      if (other) other.rfq_number = rfqNumber;
+    };
+
+    it('a key under the RFQ\'s number or id is readable while both are that RFQ\'s alone', async () => {
+      seedOther(OTHER_NUMBER);
+      users.CUSTOMER.visibleFiles = [{ rfq_id: RFQ_ID, file_path: `${RFQ_NUMBER}/part-1/a.step` }, { rfq_id: RFQ_ID, file_path: `${RFQ_ID}/p/a.step` }];
+      expectAllow(await gate(download(`${RFQ_NUMBER}/part-1/a.step`, users.CUSTOMER)));
+      expectAllow(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)));
+      expectAllow(await gate(remove(`${RFQ_ID}/p/a.step`, users.CUSTOMER)));
+    });
+
+    it('a number shared by two RFQs is no key prefix for either RFQ\'s customer; a key under the RFQ\'s id still is', async () => {
+      seedOther(RFQ_NUMBER);
+      const other = await up.addUser(['customer']);
+      const key = `${RFQ_NUMBER}/part-1/a.step`;
+      users.CUSTOMER.visibleFiles = [{ rfq_id: RFQ_ID, file_path: key }, { rfq_id: RFQ_ID, file_path: `${RFQ_ID}/p/a.step` }];
+      other.visibleFiles = [{ rfq_id: OTHER_ID, file_path: key }];
+      await expectDeny(await gate(download(key, users.CUSTOMER)), 403, 'forbidden');
+      await expectDeny(await gate(remove(key, users.CUSTOMER)), 403, 'forbidden');
+      await expectDeny(await gate(download(key, other)), 403, 'forbidden');
+      expectAllow(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)));
+      // Once the number is one RFQ's alone again, its key is readable for that RFQ's customer only.
+      setOtherNumber(OTHER_NUMBER);
+      expectAllow(await gate(download(key, users.CUSTOMER)));
+      await expectDeny(await gate(download(key, other)), 403, 'forbidden');
+    });
+
+    it('a number equal to another RFQ\'s id, in any letter case, is no key prefix, and that id is none while the number exists', async () => {
+      const other = await up.addUser(['customer']);
+      users.CUSTOMER.visibleFiles = [{ rfq_id: RFQ_ID, file_path: `${RFQ_ID}/p/a.step` }];
+      seedOther(RFQ_ID);
+      for (const number of [RFQ_ID, RFQ_ID.toUpperCase()]) {
+        setOtherNumber(number);
+        const key = `${number}/p/a.step`;
+        other.visibleFiles = [{ rfq_id: OTHER_ID, file_path: key }];
+        await expectDeny(await gate(download(key, other)), 403, 'forbidden');
+        await expectDeny(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)), 403, 'forbidden');
+        await expectDeny(await gate(remove(`${RFQ_ID}/p/a.step`, users.CUSTOMER)), 403, 'forbidden');
+      }
+      setOtherNumber(OTHER_NUMBER);
+      expectAllow(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)));
+    });
+
+    it('a visible row whose key starts with another RFQ\'s number or id, or leaves its prefix, is refused', async () => {
+      seedOther(OTHER_NUMBER);
+      const keys = [`${OTHER_NUMBER}/part-1/a.step`, `${OTHER_ID}/p/a.step`, `${RFQ_NUMBER}/../${OTHER_NUMBER}/part-1/a.step`, `${RFQ_NUMBER}2/part-1/a.step`];
+      users.CUSTOMER.visibleFiles = keys.map((file_path) => ({ rfq_id: RFQ_ID, file_path }));
+      for (const key of keys) await expectDeny(await gate(download(key, users.CUSTOMER)), 403, 'forbidden');
+    });
+
+    it('a refused RFQ lookup denies; an RFQ lookup that cannot be made answers 503', async () => {
+      users.CUSTOMER.visibleFiles = [{ rfq_id: RFQ_ID, file_path: `${RFQ_ID}/p/a.step` }];
+      up.failures.push({ match: /\/rest\/v1\/rfqs\?select=id,rfq_number&rfq_number=/, failure: 400 });
+      await expectDeny(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)), 403, 'forbidden');
+      up.failures.length = 0;
+      up.failures.push({ match: /\/rest\/v1\/rfqs\?select=id,rfq_number&id=in/, failure: 502 });
+      await expectDeny(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)), 503, 'auth_unavailable');
+      up.failures.length = 0;
+      up.failures.push({ match: /\/rest\/v1\/rfqs\?select=id,rfq_number&rfq_number=/, failure: 'network' });
+      await expectDeny(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)), 503, 'auth_unavailable');
+      up.failures.length = 0;
+      expectAllow(await gate(download(`${RFQ_ID}/p/a.step`, users.CUSTOMER)));
+    });
   });
 
   it('a database outage during an ownership lookup -> 503 auth_unavailable', async () => {
@@ -712,6 +787,15 @@ describe('per-decision configuration names', () => {
     const env = makeEnv({ SUPABASE_SERVICE_ROLE_KEY: undefined });
     const call: ApiCall = { endpoint: 's3', action: 'presign-upload', functionUrl: '/api/s3?action=presign-upload', body: { fileName: 'a.step', prefix: `${RFQ_NUMBER}/x` } };
     expect((await gate(call, env)).kind).toBe('deny');
+    expectAllow(await gate({ ...call, headers: bearer(users.STAFF) }, env));
+  });
+
+  it('without SUPABASE_SERVICE_ROLE_KEY: a customer presign-download -> 500; staff download unaffected', async () => {
+    const env = makeEnv({ SUPABASE_SERVICE_ROLE_KEY: undefined });
+    users.CUSTOMER.visibleKeys = [`${RFQ_NUMBER}/part-1/a.step`];
+    const call: ApiCall = { endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: { key: `${RFQ_NUMBER}/part-1/a.step` } };
+    const outcome = await gate({ ...call, headers: bearer(users.CUSTOMER) }, env);
+    expect(outcome.kind === 'deny' && outcome.response.status).toBe(500);
     expectAllow(await gate({ ...call, headers: bearer(users.STAFF) }, env));
   });
 

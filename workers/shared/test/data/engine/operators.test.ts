@@ -246,13 +246,29 @@ describe('the live or= strings (FE §2.4) on the full schema', () => {
     expect(await ids('customers', [['or', `(user_id.eq.${USER},email.ilike.nobody@example.invalid)`]])).toEqual([C1]);
   });
 
-  it('user text with , or ) changes the grammar as on PostgREST: an unparsable result → 400 PGRST100', async () => {
+  it('user text with a , changes the grammar as on PostgREST: an unparsable result → 400 PGRST100', async () => {
     const r = await restCall(fx.engine, SERVICE, 'GET', 'leads', [['or', '(title.ilike.%a,b%,body.ilike.%a,b%)']]);
     expect(r.status).toBe(400);
     expect(r.body.code).toBe('PGRST100');
-    const closing = await restCall(fx.engine, SERVICE, 'GET', 'leads', [['or', '(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)']]);
-    expect(closing.status).toBe(400);
-    expect(closing.body.code).toBe('PGRST100');
+  });
+
+  it('a ) in user text closes or=() as on PostgREST: 200, filtered by the first term up to that ) only', async () => {
+    const L4 = 'b0000000-0000-4000-8000-000000000004';
+    const L5 = 'b0000000-0000-4000-8000-000000000005';
+    const L6 = 'b0000000-0000-4000-8000-000000000006';
+    seed(fx.db, SCHEMA, 'leads', [
+      { id: L4, title: 'Bolts M8 (A2', body: null, source: 'reddit' },
+      { id: L5, title: 'Bolts M8 (A2) steel', body: null, source: 'reddit' },
+      { id: L6, title: 'Bolts', body: 'need M8 (A2) bolts', source: 'reddit' },
+    ]);
+    // The value of the title term is %M8 (A2; the body term after the ) is not read.
+    expect(await ids('leads', [['or', '(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)']])).toEqual([L4]);
+  });
+
+  it('or= with spaces after its commas and in() lists with spaces after the ( answer as on PostgREST', async () => {
+    expect(await ids('leads', [['or', '(title.eq.Unrelated, body.ilike.%brackets%)']])).toEqual([L1, L3]);
+    expect(await ids('leads', [['source', 'in.( hackernews)']])).toEqual([L3]);
+    expect(await ids('leads', [['source', 'in.(reddit, hackernews)']])).toEqual([L1, L2]);
   });
 
   it('an unbalanced ( in user text is an ordinary character inside or=()', async () => {
