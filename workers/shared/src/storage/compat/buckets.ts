@@ -18,7 +18,7 @@
 // user may select and that starts with the id or the number of that row's RFQ (`fpathMatches`, the FPATH rule of
 // §4.6.1, checked again here with the same clauses: a number prefix counts only while that number belongs to the RFQ
 // alone, and an id prefix only while no other RFQ carries that id as its number, so both are checked against the RFQs
-// as they are at the time of the read). `engineStorageDeps` is the one implementation of these lookups on the engine.
+// as stored at the time of the read). `engineStorageDeps` is the one implementation of these lookups on the engine.
 
 import type { DataEngine } from '../../data/engine';
 import type { AuthContext, Condition, Logic, ReadQuery, SelectItem } from '../../data/types';

@@ -373,13 +373,16 @@ describe('list and delete-folder in r2 mode: both stores', () => {
 
   it('an articles/ prefix lists the public bucket only; no prefix lists everything of both stores', async () => {
     seedBoth();
+    const listed = (): Array<string | null> => fake.calls.filter((c) => c.op === 'ListObjectsV2').map((c) => c.bucket);
     const r2Only = await json(await call('list', { prefix: 'articles/featured/' }));
     expect(r2Only.objects.map((o: { key: string }) => o.key)).toEqual(['articles/featured/7/b.png', 'articles/featured/8/c.png']);
+    expect(listed()).toEqual([PUBLIC_BUCKET]);
     const all = await json(await call('list', {}));
     expect(all.objects.map((o: { key: string }) => o.key)).toEqual([
       'articles/content/9/d.png', 'articles/featured/7/b.png', 'articles/featured/8/c.png', 'content/1/x.png', 'featured/7/a.png', 'featured/9/z.png',
     ]);
-    expect(fake.calls.filter((c) => c.op === 'ListObjectsV2').map((c) => c.bucket)).toEqual([PUBLIC_BUCKET, PUBLIC_BUCKET, ARTICLES_BUCKET]);
+    // The two stores are listed concurrently, so their calls may arrive in either order: compared as a multiset.
+    expect([...listed()].sort()).toEqual([PUBLIC_BUCKET, PUBLIC_BUCKET, ARTICLES_BUCKET].sort());
   });
 
   it('a list with objects in the public bucket and no valid PUBLIC_FILES_ORIGIN answers 500', async () => {

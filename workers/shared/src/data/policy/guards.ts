@@ -3,6 +3,10 @@
 // unchanged) while a different value is refused with 42501 `permission denied for column <col>`.
 //
 // Rules (every non-service principal unless it holds an exempt class):
+// - rfqs.id: insert free (a new RFQ may carry its id); update unchanged, also for staff and tenant administrators (no
+//   exempt class). An RFQ keeps its id: the id is a key prefix of its files (FPATH, rules.ts) and the value the unique
+//   value rule below compares numbers with. Only service writes change it. A merge upsert conflicts on the id (the
+//   only unique key of rfqs) and never sets it.
 // - rfqs.source, rfq_files.source: insert absent, 'web', or 'manual' for staff; update unchanged.
 // - rfqs.inbound_email_id, rfq_files.r2_key, rfq_files.sha256: insert absent or null; update unchanged.
 // - rfqs.rfq_number: insert absent or null (numbers come from the RPCs and staff); update unchanged. Exempt: staff,
@@ -29,14 +33,16 @@
 //
 // Unique value rules (UNIQUE_VALUE_RULES, §4.6.3 additive, BA7): for every non-service principal, staff and tenant
 // administrators included, a row this write inserts, or whose value of the column this write changes, may not carry
-// a value that another row already holds by the rule's `taken` clause; NULL is always allowed, and an update that
-// keeps the stored value is not checked (a write-back of a row as read keeps working). The refusal is the unique
-// violation 409 23505 naming the rule's constraint. The engine checks the rows as they are after the write, inside
-// the write's batch (one more guard statement, so two concurrent writes cannot both take one value), and pins a
-// kept value in the UPDATE (`AND r.<column> IS ?`) as the column guards do.
+// a value that another row already holds by the rule's `taken` clause; NULL is always allowed, as is a value the
+// `taken` clause counts as no value, and an update that keeps the stored value is not checked (a write-back of a row
+// as read keeps working). The refusal is the unique violation 409 23505 naming the rule's constraint. The engine
+// checks the rows in their state after the write, inside the write's batch (one more guard statement, so two concurrent
+// writes cannot both take one value), and pins a kept value in the UPDATE (`AND r.<column> IS ?`) as the column
+// guards do.
 // - rfqs.rfq_number: no other RFQ carries the same number (exact) and no other RFQ has it as its id (in any letter
-//   case). The file-path rule (FPATH, rules.ts) gives a number that two RFQs share, or that is another RFQ's id, to
-//   no RFQ; this rule keeps such numbers from arising through the API (the numbering RPCs pick free numbers
+//   case). The empty number '' counts as no number, as NULL: FPATH never uses it as a key prefix, so several RFQs may
+//   carry it. The file-path rule (FPATH, rules.ts) gives a number that two RFQs share, or that is another RFQ's id,
+//   to no RFQ; this rule keeps such numbers from arising through the API (the numbering RPCs pick free numbers
 //   themselves; copied data is counted by the post-copy verification).
 
 import type { AuthContext } from '../types';
@@ -89,6 +95,7 @@ function guard(column: string, exempt: readonly PolicyClass[], insert: ColumnGua
 /** table -> guards, in the table's column order. */
 export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = Object.freeze({
   rfqs: Object.freeze([
+    guard('id', NONE, 'free', 'unchanged'),
     guard('rfq_number', STAFF_OR_TENANT_ADMIN, absentOrNull, 'unchanged'),
     guard('source', NONE, sourceOnInsert, 'unchanged'),
     guard('inbound_email_id', NONE, absentOrNull, 'unchanged'),
@@ -132,7 +139,7 @@ export const UNIQUE_VALUE_RULES: Readonly<Record<string, readonly UniqueValueRul
       column: 'rfq_number',
       constraint: 'rfqs_rfq_number_key',
       taken: (r: string) =>
-        `EXISTS (SELECT 1 FROM rfqs pol_un WHERE pol_un.id <> ${r}.id AND (pol_un.rfq_number = ${r}.rfq_number OR pol_un.id = lower(${r}.rfq_number)))`,
+        `(${r}.rfq_number <> '' AND EXISTS (SELECT 1 FROM rfqs pol_un WHERE pol_un.id <> ${r}.id AND (pol_un.rfq_number = ${r}.rfq_number OR pol_un.id = lower(${r}.rfq_number))))`,
     }),
   ]),
 });

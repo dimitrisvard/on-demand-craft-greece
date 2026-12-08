@@ -119,16 +119,18 @@ const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_
  * One statement counting what keeps a key prefix from being one RFQ's alone (the clauses of FPATH): `shared` RFQs whose
  * rfq_number another RFQ also carries; `as_id` RFQs whose rfq_number is another RFQ's id in any letter case; `files`
  * rfq_files rows stored under their RFQ's number while it is shared or another RFQ's id, or under their RFQ's id while
- * another RFQ carries that id as its number.
+ * another RFQ carries that id as its number. As in FPATH, a number counts as a key prefix only when it is not empty
+ * and holds no '/': `shared` and the number branch of `files` leave out other numbers (`as_id` needs no such
+ * condition, since such a number is never an RFQ's id).
  */
 export const FILE_KEY_COUNTS_SQL = [
   'SELECT',
-  '(SELECT count(*) FROM "rfqs" q WHERE q."rfq_number" IS NOT NULL',
+  '(SELECT count(*) FROM "rfqs" q WHERE q."rfq_number" IS NOT NULL AND q."rfq_number" <> \'\' AND instr(q."rfq_number", \'/\') = 0',
   ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."rfq_number" = q."rfq_number" AND o."id" <> q."id")) AS "shared",',
   '(SELECT count(*) FROM "rfqs" q WHERE q."rfq_number" IS NOT NULL',
   ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."id" = lower(q."rfq_number") AND o."id" <> q."id")) AS "as_id",',
   '(SELECT count(*) FROM "rfq_files" f JOIN "rfqs" q ON q."id" = f."rfq_id" WHERE',
-  ' (q."rfq_number" IS NOT NULL AND q."rfq_number" <> \'\'',
+  ' (q."rfq_number" IS NOT NULL AND q."rfq_number" <> \'\' AND instr(q."rfq_number", \'/\') = 0',
   ' AND substr(f."file_path", 1, length(q."rfq_number") + 1) = q."rfq_number" || \'/\'',
   ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."id" <> q."id" AND (o."rfq_number" = q."rfq_number" OR o."id" = lower(q."rfq_number"))))',
   ' OR (substr(f."file_path", 1, 37) = q."id" || \'/\'',

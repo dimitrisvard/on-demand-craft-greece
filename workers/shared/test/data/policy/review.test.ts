@@ -1,9 +1,9 @@
-// Review cases of the policy matrix (PHASE7_SPEC.md §5.3): embedded resources, column value guards, file keys under
-// their RFQ (no way out of the prefix, a number shared by two RFQs or equal to another RFQ's id is no prefix), the
-// public quote flow's status, time and count limits, guard rollback, the two upsert checks, the update check on the
-// row under its key after the update, row ownership by account id (only staff change a customer row's account) and
-// customer rows that carry only the account's own address. Each case runs through the minimal harness and the
-// /rest/v1 surface.
+// Review cases of the policy matrix (PHASE7_SPEC.md §5.3): embedded resources, column value guards (an RFQ keeps its
+// id), RFQ numbers held by one RFQ, file keys under their RFQ (no way out of the prefix, a number shared by two RFQs
+// or equal to another RFQ's id is no prefix), the public quote flow's status, time and count limits, guard rollback,
+// the two upsert checks, the update check on the row under its key after the update, row ownership by account id
+// (only staff change a customer row's account) and customer rows that carry only the account's own address. Each case
+// runs through the minimal harness and the /rest/v1 surface.
 
 import { expect, it } from 'vitest';
 
@@ -110,6 +110,48 @@ forEachVariant('column value guards on RFQs', (world) => {
     expect(t.run('SELECT rfq_number FROM rfqs WHERE id = ?', [R.MINE])).toEqual([{ rfq_number: RFQ_NUMBER.MINE }]);
     expect(await client.insert(P('staff'), 'rfqs', { id: newId(), company_name: 'Numbered', customer_id: C.OWN, rfq_number: 'RFQ-06122026-7' })).toMatchObject({ ok: true });
   });
+
+  it('an RFQ keeps its id: an update that changes it is refused for customers, staff and tenant administrators, and accepted from the service principal', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    /** A number in the form of an RFQ id (copied data or a service write). */
+    const idShaped = 'abcdef12-3456-4789-8abc-def012345670';
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE, title: 'Mine' });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: idShaped.toUpperCase() });
+    seedRfq(t, R.TADM, { customer_id: C.TADM, tenant_id: IDS.T_OTHER });
+    const before = t.run('SELECT * FROM rfqs ORDER BY id');
+    const idGuard = { ...refused(403), message: 'permission denied for column id' };
+
+    // A new id inside the caller's rules otherwise, and an id equal to another RFQ's number.
+    expect(await client.update(P('customer'), 'rfqs', { id: newId(), title: 'Renamed' }, [eq('id', R.MINE)]), 'customer').toMatchObject(idGuard);
+    for (const persona of ['staff', 'admin'] as const) {
+      expect(await client.update(P(persona), 'rfqs', { id: idShaped }, [eq('id', R.MINE)]), `${persona} number as id`).toMatchObject(idGuard);
+      expect(await client.update(P(persona), 'rfqs', { id: newId(), title: 'Renamed' }, [eq('id', R.MINE)]), `${persona} new id`).toMatchObject(idGuard);
+    }
+    expect(await client.update(P('tenant_admin'), 'rfqs', { id: newId() }, [eq('id', R.TADM)]), 'tenant admin').toMatchObject(idGuard);
+    // One update over several RFQs gives each the same id: refused as a change of id.
+    const both = [{ column: 'id', op: 'in', value: [R.MINE, R.FOREIGN] }] as const;
+    expect(await client.update(P('staff'), 'rfqs', { id: R.MINE, title: 'x' }, both), 'staff, two rows').toMatchObject(idGuard);
+    expect(t.run('SELECT * FROM rfqs ORDER BY id')).toEqual(before);
+
+    // A write-back that carries the row's own id, and a merge upsert by id, keep it and are accepted.
+    expect(await client.update(P('customer'), 'rfqs', { id: R.MINE, title: 'Same id' }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.update(P('tenant_admin'), 'rfqs', { id: R.TADM, title: 'Same id' }, [eq('id', R.TADM)])).toMatchObject({ ok: true });
+    expect(await client.insert(P('staff'), 'rfqs', { id: R.MINE, company_name: 'Mine', title: 'Upserted' }, { resolution: 'merge' })).toMatchObject({ ok: true });
+    // A new RFQ may carry its id.
+    const fresh = newId();
+    expect(await client.insert(P('customer'), 'rfqs', { id: fresh, company_name: 'Mine', customer_id: C.OWN, title: 'Fresh' })).toMatchObject({ ok: true });
+    expect(t.run('SELECT id, title FROM rfqs WHERE id IN (?, ?, ?) ORDER BY id', [R.MINE, R.TADM, fresh])).toEqual([
+      { id: R.MINE, title: 'Upserted' },
+      { id: R.TADM, title: 'Same id' },
+      { id: fresh, title: 'Fresh' },
+    ]);
+
+    // The service principal is not bound by the guard.
+    const moved = newId();
+    expect(await client.update(P('service'), 'rfqs', { id: moved }, [eq('id', R.FOREIGN)])).toMatchObject({ ok: true });
+    expect(t.run('SELECT count(*) AS n FROM rfqs WHERE id = ?', [moved])).toEqual([{ n: 1 }]);
+  });
 });
 
 forEachVariant('RFQ numbers held by one RFQ (unique value rule, 23505)', (world) => {
@@ -160,6 +202,23 @@ forEachVariant('RFQ numbers held by one RFQ (unique value rule, 23505)', (world)
       { id: R.FOREIGN, rfq_number: null },
       { id: LETTERED, rfq_number: LETTERED.toUpperCase() },
     ]);
+  });
+
+  it('an empty number counts as no number, as NULL: several RFQs may carry it', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: '' });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    seedRfq(t, R.PART, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.PART });
+    const staff = P('staff');
+    const [a, b] = [newId(), newId()];
+
+    expect(await client.insert(staff, 'rfqs', [{ id: a, company_name: 'A', rfq_number: '' }, { id: b, company_name: 'B', rfq_number: '' }])).toMatchObject({ ok: true });
+    expect(await client.update(staff, 'rfqs', { rfq_number: '' }, [eq('id', R.FOREIGN)])).toMatchObject({ ok: true });
+    // A merge upsert that changes a stored number to '', and one that keeps ''.
+    expect(await client.insert(staff, 'rfqs', { id: R.PART, company_name: 'Part', rfq_number: '' }, { resolution: 'merge' })).toMatchObject({ ok: true });
+    expect(await client.insert(staff, 'rfqs', { id: b, company_name: 'B', rfq_number: '' }, { resolution: 'merge' })).toMatchObject({ ok: true });
+    expect(t.run('SELECT count(*) AS n FROM rfqs WHERE rfq_number = \'\'')).toEqual([{ n: 5 }]);
   });
 
   it('a write that keeps an RFQ\'s number is not checked; one update giving two RFQs one number is refused', async () => {
@@ -641,8 +700,9 @@ forEachVariant('customer rows', (world) => {
 });
 
 /**
- * A row a persona may update, and a patch that would put it outside that persona's update check. Each patch sets only
- * columns no column guard binds for that persona, so the update check is what refuses it.
+ * A row a persona may update, and a patch that would put it outside that persona's update check. Each patch, the new
+ * key included, sets only columns no column guard binds for that persona, so the update check is what refuses it. An
+ * RFQ keeps its id (a column guard), so the RFQ cases are a separate test below.
  */
 interface KeyChange { persona: PersonaName; table: string; seed(t: TestDb): string; patch: Row }
 
@@ -678,20 +738,6 @@ const KEY_CHANGES: Record<string, KeyChange> = {
     seed: (t) => {
       seedCustomers(t);
       return C.TADM;
-    },
-  },
-  'an RFQ moved to another customer': {
-    persona: 'customer', table: 'rfqs', patch: { customer_id: C.FOREIGN },
-    seed: (t) => {
-      seedCustomers(t);
-      return String(seedRfq(t, R.MINE, { customer_id: C.OWN }).id);
-    },
-  },
-  'an RFQ moved to another tenant': {
-    persona: 'tenant_admin', table: 'rfqs', patch: { tenant_id: IDS.T_DEF },
-    seed: (t) => {
-      seedCustomers(t);
-      return String(seedRfq(t, R.TADM, { customer_id: C.TADM, tenant_id: IDS.T_OTHER }).id);
     },
   },
   'an order handed to another partner': {
@@ -762,16 +808,34 @@ forEachVariant('updates that change a row\'s primary key', (world) => {
     expect(t.run('SELECT count(*) AS n FROM customers WHERE id = ?', [moved])).toEqual([{ n: 0 }]);
   });
 
+  // Not update-check coverage under a new key: an RFQ keeps its id (the rfqs.id column guard refuses a new id before
+  // the update check runs). Under its own id the update check refuses the move.
+  it('an RFQ moved to another customer or tenant: the update check refuses it under its id, the id guard under a new id', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN });
+    seedRfq(t, R.TADM, { customer_id: C.TADM, tenant_id: IDS.T_OTHER });
+    const before = t.run('SELECT * FROM rfqs ORDER BY id');
+    const check = { ...refused(403), message: expect.stringMatching(/^new row violates row-level security policy/) };
+    const guard = { ...refused(403), message: 'permission denied for column id' };
+    const cases = [['customer', R.MINE, { customer_id: C.FOREIGN }], ['tenant_admin', R.TADM, { tenant_id: IDS.T_DEF }]] as const;
+    for (const [persona, id, patch] of cases) {
+      expect(await client.update(P(persona), 'rfqs', patch, [eq('id', id)]), `${persona} same key`).toMatchObject(check);
+      expect(await client.update(P(persona), 'rfqs', { id: newId(), ...patch }, [eq('id', id)]), `${persona} new key`).toMatchObject(guard);
+    }
+    expect(t.run('SELECT * FROM rfqs ORDER BY id')).toEqual(before);
+  });
+
   it('a PATCH that gives a row a new key and keeps it inside the caller\'s rules is accepted', async () => {
     const { t, client } = world();
     seedCustomers(t);
-    seedRfq(t, R.MINE, { customer_id: C.OWN, title: 'Mine' });
+    const profile = String(put(t, 'customer_profiles', { id: newId(), user_id: IDS.U_CUST, company_name: 'Mine' }).id);
     const page = String(put(t, 'tenant_pages', { id: newId(), tenant_id: IDS.T_OTHER, slug: 'home', title: 'Home', is_published: true }).id);
-    const rfq = newId();
+    const renamed = newId();
     const moved = newId();
-    expect(await client.update(P('customer'), 'rfqs', { id: rfq, title: 'Renamed' }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.update(P('customer'), 'customer_profiles', { id: renamed, company_name: 'Renamed' }, [eq('id', profile)])).toMatchObject({ ok: true });
     expect(await client.update(P('tenant_admin'), 'tenant_pages', { id: moved, tenant_id: IDS.T_OTHER }, [eq('id', page)])).toMatchObject({ ok: true });
-    expect(t.run('SELECT id, customer_id, title FROM rfqs')).toEqual([{ id: rfq, customer_id: C.OWN, title: 'Renamed' }]);
+    expect(t.run('SELECT id, user_id, company_name FROM customer_profiles')).toEqual([{ id: renamed, user_id: IDS.U_CUST, company_name: 'Renamed' }]);
     expect(t.run('SELECT id, tenant_id FROM tenant_pages')).toEqual([{ id: moved, tenant_id: IDS.T_OTHER }]);
   });
 

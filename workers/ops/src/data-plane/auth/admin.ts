@@ -11,13 +11,14 @@
 //     or changes an existing account (any row with the address, deleted or not, refuses with user_already_exists).
 //   - setPassword: cost-10 hash; in the same batch every session and refresh token of the user is revoked and every
 //     unused one-time token marked used; the revoked sessions are dropped from the isolate's session checker.
-//   - setPasswordAsCaller / createUserAsCaller: setPassword / createUser on behalf of a signed-in caller, whose batch
-//     applies only while the caller's session is still live when it runs (batchForLiveSession, as PUT
-//     /auth/v1/user); callerSessionLive reads that session in D1, never in the per-isolate cache. A session that is
-//     not live is dropped from the checker.
-//   - setPartnerPasswordAsCaller: setPasswordAsCaller whose batch also applies only while the target is still
-//     partner-only when it runs (a second guard statement in the guard table's form), so a role granted after the
-//     function's isPartnerOnlyUser read refuses the whole batch, the revocation included.
+//   - createUserAsCaller: createUser on behalf of a signed-in caller, whose batch applies only while the caller's
+//     session is still live when it runs (batchForLiveSession, as PUT /auth/v1/user); callerSessionLive reads that
+//     session in D1, never in the per-isolate cache. A session that is not live is dropped from the checker.
+//   - setPartnerPasswordAsCaller: setPassword on behalf of a signed-in caller, for a partner-only account. Its batch
+//     applies only while the caller's session is still live and the target is still partner-only when it runs (two
+//     guard statements in the guard table's form), so a session ended, or a role granted after the function's
+//     isPartnerOnlyUser read, refuses the whole batch, the revocation included. It is this module's only writer that
+//     sets a password on behalf of a caller.
 //   - Every writer applies the password policy of §4.9.4. Failures are AuthAdminError with a GoTrue code; a database
 //     failure propagates as thrown by the driver (the caller answers 503).
 
@@ -165,24 +166,16 @@ export async function setPassword(core: AuthCore, userId: string, password: stri
   await writePassword(core, userId, password, (statements) => core.db.batch(statements));
 }
 
-/**
- * setPassword on behalf of a signed-in caller: the same batch, applied only while the caller's session is still live
- * when it runs (batchForLiveSession). false when it is not: nothing is written, and the caller's session is dropped
- * from core.sessions.
- */
-export async function setPasswordAsCaller(core: AuthCore, caller: CallerSession, userId: string, password: string): Promise<boolean> {
-  return writePassword(core, userId, password, (statements) => batchForLiveSession(liveSessionCall(core), caller, statements));
-}
-
 /** What setPartnerPasswordAsCaller did: the password was set, or which condition refused the batch (nothing written). */
 export type PartnerPasswordOutcome = 'updated' | 'session_not_live' | 'not_partner_only';
 
 /**
- * setPasswordAsCaller for a partner-only account: the same batch, applied only while the caller's session is live
- * and the target is still partner-only when it runs (one guard statement each, the caller's session first). When
- * the batch is refused, the caller's session is read again in D1: not live answers 'session_not_live', else
- * 'not_partner_only'. batchForLiveSession drops the caller's session from core.sessions on either refusal, so the
- * next check of that session reads D1.
+ * setPassword on behalf of a signed-in caller, for a partner-only account: the same batch, applied only while the
+ * caller's session is live and the target is still partner-only when it runs (batchForLiveSession with the
+ * partner-only guard added; one guard statement each, the caller's session first). When the batch is refused, the
+ * caller's session is read again in D1: not live answers 'session_not_live', else 'not_partner_only'.
+ * batchForLiveSession drops the caller's session from core.sessions on either refusal, so the next check of that
+ * session reads D1.
  */
 export async function setPartnerPasswordAsCaller(core: AuthCore, caller: CallerSession, userId: string, password: string): Promise<PartnerPasswordOutcome> {
   const live = liveSessionCall(core);

@@ -285,6 +285,21 @@ test('verify counts RFQ numbers shared by two RFQs or equal to another RFQ\'s id
   // The id prefix and the number prefix count by themselves: a number equal to the RFQ's own id is no clash.
   db.prepare('UPDATE "rfqs" SET "rfq_number" = ? WHERE "id" = ?').run(e.toUpperCase(), e);
   assert.deepEqual((await countFileKeyClashes(d1)).map((x) => x.n), [0, 0, 0]);
+  // The counts follow FPATH, which never uses an empty number or a number holding '/' as a key prefix: RFQs that
+  // share such a number, and files stored under it, are not counted.
+  const [f, g, h, i] = [6, 7, 8, 9].map((n) => uuid(n, 'f'));
+  rfq.run(f, 'F', '');
+  rfq.run(g, 'G', '');
+  rfq.run(h, 'H', 'RFQ/01012026/1');
+  rfq.run(i, 'I', 'RFQ/01012026/1');
+  file.run(f, '/part-1/f.step');
+  file.run(h, 'RFQ/01012026/1/part-1/f.step');
+  file.run(i, 'RFQ/01012026/1/part-1/f.step');
+  assert.deepEqual((await countFileKeyClashes(d1)).map((x) => x.n), [0, 0, 0]);
+  // The same numbers without '/' are counted.
+  db.prepare('UPDATE "rfqs" SET "rfq_number" = ? WHERE "id" IN (?, ?)').run('RFQ-01012026-9', h, i);
+  db.prepare('UPDATE "rfq_files" SET "file_path" = ? WHERE "rfq_id" IN (?, ?)').run('RFQ-01012026-9/part-1/f.step', h, i);
+  assert.deepEqual((await countFileKeyClashes(d1)).map((x) => x.n), [2, 0, 2]);
 });
 
 test('kept-checks.json must match expected.json; a fake count of kept rows outside the export refuses the import', async (t) => {

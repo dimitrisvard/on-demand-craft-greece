@@ -28,7 +28,7 @@ Conventions:
 8. **Zone first, site second**: the zone moves from Papaki to Cloudflare with every record DNS-only; the DS record is removed at Papaki before the NS change and Cloudflare DNSSEC is enabled afterwards (C9; live 2026-09-30). The site flips later, record by record.
 9. **Route, not Custom Domain, for `www`**: a Workers Route `www.micronshub.eu/*` on a proxied placeholder record keeps rollback a single record flip; the apex becomes a Single Redirect Rule with the status seen in the baseline; `*.micronshub.eu` gets a proxied wildcard record plus a Workers Route. Cloudflare for SaaS is deferred (no custom domains exist; live 2026-09-30).
 10. **Two R2 buckets**: `microns-public` (custom domain `files.micronshub.eu`) and `microns-private` (no public access). Legacy AWS S3 stays read-only for existing objects, including the 755 article-image URLs (H-17). Supabase Storage is unchanged until Phase 5/6.
-11. **Supabase stays the system of record for Phases 0–6** (brief §2 item 3). An optional Phase 7 outlined a later move to D1 (owner decision 2026-09-30). **Changed 2026-12-06:** the owner made Phase 7 mandatory and asked for the whole move in one week; Supabase is replaced by a Supabase-compatible data plane on D1, R2 and Workers, frozen and copied at the cutover window C7, paused right after the smoke test and disabled at the end of the week (§5.7; built 2026-12-07).
+11. **Supabase stays the system of record for Phases 0–6** (brief §2 item 3). An optional Phase 7 outlined a later move to D1 (owner decision 2026-09-30). **Changed 2026-12-06:** the owner made Phase 7 mandatory and asked for the whole move in one week; Supabase is replaced by a Supabase-compatible data plane on D1, R2 and Workers, frozen and copied at the cutover window C7, paused right after the smoke test and disabled at the end of the week (§5.7; built 2026-12-07; local gate G7 passed 2026-12-08).
 12. **Pre-flight before any code**: gate `auto-merge-claude.yml` and protect `main` (H-2), capture the baseline from an allow-listed vantage point (H-1), re-dump live state, build the credential consumer inventory (P0-2). Credential rotation itself is P6-1 in Phase 6.
 13. **Agents are flag-gated Workflows and Durable Objects with human approval**: Telegram one-tap approvals, AI Gateway `microns` with role-based routes (`extract`, `classify`, `embed` from Phase 4; `translate` from Phase 5), every agent behind a flag in table `feature_flags` mirrored to KV `FLAGS`, every run a row in `agent_runs`.
 14. **Compute consolidation is measured on outputs**: Phase 5 ports schedulers job by job and compares outputs (articles, translations, sitemap, leads), not cron status, because `pg_net` timeouts hide outcomes today (H-29).
@@ -924,7 +924,7 @@ Open items after the build (2026-10-09):
 
 ### 5.7 Phase 7: Supabase replaced by a compatible data plane on D1, R2 and Workers
 
-Owner decisions: 2026-09-30 (optional Phase 7, outlined below as first written); **2026-12-06: Phase 7 is mandatory, every Supabase service is replaced this week, and Supabase is disabled afterwards; the owner asked Claude to choose the best option wherever a choice was open.** Binding contracts: [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) (decisions D7-1…D7-18, fixed decisions F7-1…F7-33, deviations DV7-1…DV7-35, build amendments BA7-1…BA7-25). The owner steps are the Phase 7 section of [MANUAL_STEPS.md](MANUAL_STEPS.md), executed with [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md).
+Owner decisions: 2026-09-30 (optional Phase 7, outlined below as first written); **2026-12-06: Phase 7 is mandatory, every Supabase service is replaced this week, and Supabase is disabled afterwards; the owner asked Claude to choose the best option wherever a choice was open.** Binding contracts: [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) (decisions D7-1…D7-18, fixed decisions F7-1…F7-33, deviations DV7-1…DV7-45, build amendments BA7-1…BA7-39). The owner steps are the Phase 7 section of [MANUAL_STEPS.md](MANUAL_STEPS.md), executed with [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md).
 
 Goal: no Supabase dependency at run time. The unchanged `@supabase/supabase-js` 2.101.1 browser client and the unchanged server code keep working against a Supabase-compatible subset served by `microns-ops` on D1 and R2, on the same origin as the site.
 
@@ -949,7 +949,7 @@ File-level change list (as built; owners per [specs/PHASE7_SPEC.md](specs/PHASE7
 | New | `workers/ops/src/data-plane/**` (app, CORS, principal, auth surface, storage surface, function router and ported functions, T2 admin), `workers/ops/src/db/d1.ts`, `workers/ops/src/cad/pdf-builder.ts`, `workers/ops/migrations/0001_schema.sql`, `0002_seed.sql` | `OpsApi.fetch` serves the data plane; `D1Db` implements the ops `Db` port over the engine |
 | New | `workers/site/src/data/**` (site route of the data-plane prefixes, in-process handler), `workers/site/src/auth/*` local verification extension, `workers/mail` in-process install | Server code never calls the data plane over the network (D7-5) |
 | New | `scripts/phase7/**` (data-move tools, schema generator and snapshot, tests), `src/integrations/supabase/data-url.ts` | `pg` 8.23.1 pinned in its own package |
-| Changed | the three `wrangler.jsonc` and `.dev.vars.example`, `.github/workflows/cf-preview.yml`, `cf-site-production.yml`, `src/integrations/supabase/client.ts`, `types.ts` (generated), `EmailInbox.tsx`, `LeadMonitorPage.tsx` and six one-line URL changes, `workers/ops/src/collectors/common.ts`, `workers/ops/src/queues/messages.ts` (DV7-35) | Extension points of the spec §3.3 and the deviations of §11.1 |
+| Changed | the three `wrangler.jsonc` and `.dev.vars.example`, `.github/workflows/cf-preview.yml`, `cf-site-production.yml`, `src/integrations/supabase/client.ts`, `types.ts` (generated), `EmailInbox.tsx`, `LeadMonitorPage.tsx` and six one-line URL changes, `workers/ops/src/collectors/common.ts`, `workers/ops/src/queues/messages.ts`, `workers/ops/src/queues/scrapes-p5.ts` (DV7-35), `workers/ops/src/db/repos/stock.ts` (DV7-41), `workers/site/src/auth/db.ts`, `gate.ts` (DV7-42), `scripts/phase6/cleanup-edits.mjs` (DV7-43) | Extension points of the spec §3.3 and the deviations of §11.1 |
 | Untouched | `vercel.json`, `middleware*`, `api/**`, `lib/**`, `index.html`, `vite.config.ts`, the root lockfile, `supabase/**` | Vercel stays deployable and the rollback target until the Supabase pause (G7-2) |
 | After C7 + 24 h (builder, own commits) | `index.html` (Supabase preconnect removed), `mcp-server/README.md` (local MCP server's Supabase mode retired) | WP7-13; released with the Phase 6 cleanup on Day 6 (OW7-23) |
 
@@ -969,17 +969,38 @@ Risk refs: R-64…R-70 ([RISKS.md](RISKS.md) §2.11) and the spec register R7-1�
 
 Effort total: the build in one day of parallel work packages (WP7-0…WP7-12); the owner steps in one week (spec §10). The planned 6–10 weeks assumed a frontend rewrite that the compatible data plane avoids.
 
-Build record (2026-12-07): the Phase 7 code is built and tested locally on the migration branch on top of the Phase 3/6 build; nothing is deployed, uploaded, applied or switched, no Cloudflare resource or secret was created, and Supabase was read only (catalog SELECTs and counts, 2026-12-06). The build followed [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) in thirteen work packages with disjoint file ownership (wave 0 contracts, waves 1–3, gate); each package was reviewed and fixed before the gate. Deviations and build amendments found during the build were accepted on the owner's behalf on 2026-12-07 (the owner delegated the choice) and are recorded in the spec §11.1 and §11.4. "Local" means T1 (vitest in Node, `node:sqlite` for D1), T2 (`wrangler dev --local` on local D1 and R2) and `node --test` for the tools; no Cloudflare account and no production host was used.
+Build record (2026-12-07): the Phase 7 code is built and tested locally on the migration branch on top of the Phase 3/6 build; nothing is deployed, uploaded, applied or switched, no Cloudflare resource or secret was created, and Supabase was read only (catalog SELECTs and counts, 2026-12-06). The build followed [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) in thirteen work packages with disjoint file ownership (wave 0 contracts, waves 1–3, gate); each package was reviewed and fixed before the gate. Deviations and build amendments found during the build were accepted on the owner's behalf on 2026-12-07 (the owner delegated the choice) and are recorded in the spec §11.1 and §11.4. "Local" means T1 (vitest in Node, `node:sqlite` for D1), T2 (`wrangler dev --local` on local D1 and R2) and `node --test` for the tools; no Cloudflare account and no production host was used. On 2026-12-07 and 2026-12-08 the build was verified adversarially and every confirmed finding was resolved and reviewed (below); the deviations and amendments of that work (DV7-36…DV7-45, BA7-26…BA7-39) were recorded under the same delegation, and gate G7 then passed on every row on 2026-12-08.
 
 | # | Gate item | Status | Evidence |
 |---|---|---|---|
-| 1 | Local gate G7 | **pending the WP7-12 gate report** (the merge condition, runbook C-1) | Package acceptance runs of 2026-12-07 below; the report lists every row G7-a…G7-n with counts and the commit |
+| 1 | Local gate G7 | **passed 2026-12-08** (the merge condition, runbook C-1) | Every row G7-a…G7-n passes (table below) |
 | 2 | Preview acceptance and CAD check | **blocked** | Owner step OW7-8 (runbook D2-02) |
-| 3 | Data move equal | **blocked** (local part passes) | 128 tool tests incl. an end-to-end import and verify into a fresh local D1 through the real wrangler; owner steps OW7-7, OW7-10, OW7-13, OW7-15 |
+| 3 | Data move equal | **blocked** (local part passes) | 139 tool tests (G7-f) incl. an end-to-end import and verify into a fresh local D1 through the real wrangler and the RFQ file-key counts of verify; owner steps OW7-7, OW7-10, OW7-13, OW7-15 |
 | 4 | SEO parity | **blocked** (local part passes) | The 51 offline cases unchanged; D1 replay test; owner steps OW7-12, OW7-16, runbook C7-13 |
 | 5 | 24 h observation | **blocked** | OW7-19 |
 
-Package acceptance runs (2026-12-07; the G7 report supersedes these counts):
+Gate G7 (spec §5.8), run on 2026-12-08 by the WP7-12 builder against base `639569b`, on the tree of commit `368f291` plus 12 modified files (the last review round's follow-ups and four comment rewordings made during the run); 352 files differ from the base. Two full passes: pass 1 on every row, then every row again, one at a time, on the final tree. The 12 files go into the commit that carries this record; G7-j…G7-n (seconds each) are re-checked on that commit, and the affected rows again on the Day 0 ID commit (runbook D0-16, D1-01).
+
+| Row | Result | Counts on the final tree |
+|---|---|---|
+| G7-a | pass (104 s) | `cf:typecheck:all` and the mail typecheck clean; shared 59 files / 2,360 tests; site 35 / 1,570; ops 177 files / 3,488 tests passed (2 files and 19 tests skipped: the conditional opt-in skips); mail 2 / 31 |
+| G7-b | pass (236 s) | The four T2 profiles one after another, with no other `workerd` or `wrangler` process running: `cf:t2` site 5 files / 52 tests and ops `api` 1 / 4; `agents` 11 / 46; `jobs` 7 / 27; `data` 2 / 15; no failure in either pass, so no re-run |
+| G7-c | pass (18 s) | ops `test/compat`: 7 files / 866 tests |
+| G7-d | pass (9 s) | site `test/seo` and `seo-d1-replay`: 5 files / 226 tests; middleware smoke 1,259 checks, 0 failures; `seo-parity` tool 94/94 |
+| G7-e | pass (104 s) | frontend-api 17 files / 265 tests; edge-functions 1 / 15; `tsconfig.app.json` 100 errors, none in `types.ts` (exactly the DV7-29 ceiling); `vite build` with no Supabase `functions`, `rest`, `auth` or `storage` path in the bundle; the canary build keeps the canary value out of the bundle |
+| G7-f | pass (57 s) | Schema artefacts up to date; `codec.ts` and `schema.generated.ts` load in plain Node; `node --test` over the phase7, dns-parity, phase3 and phase6 tests: 195/195 |
+| G7-g | pass (5 s) | `0001_schema.sql` and `0002_seed.sql` apply on local D1 (18 seed commands); `PRAGMA foreign_key_check` returns no row |
+| G7-h | pass (8 s) | site dry run 3,841.98 KiB (gzip 815.68 KiB), Phase 7 config rules and bundle check ok; ops upload 10,847.27 KiB, `index.js` 9,966.55 KiB (gzip 2,129.14 KiB), 1,466 inputs, bundle check ok for the Phase 4, 5 and 7 rules; mail 433.26 KiB (gzip 77.80 KiB), 58 inputs, ok |
+| G7-i | pass | `.supabase.co` line counts: mail 1, ops 28, site 29; 24 reviewed occurrences, 0 differences from the allow-list; no Supabase host in any `wrangler.jsonc` |
+| G7-j | pass | No change against the base in `vercel.json`, `middleware.ts`, `middleware`, `api`, `lib`, `index.html`, `vite.config.ts`, `package-lock.json`, `bun.lockb`, `supabase` |
+| G7-k | pass | No key-shaped pattern in the full diff (no untracked file) |
+| G7-l | pass, with a note | No wording-pattern hit on the added lines and no hit of the owner-only terms (20 terms, 0 hits); four comments that pass 1 flagged were reworded before the final run. The row ran from a copy of the scratch gate runner with its pattern check corrected: the reviewed runner's check reported a failure on every run, with or without hits |
+| G7-m | pass | Every changed file is a §3.2 or §3.3 path or named in §11.1; the files changed by the build fixes outside the Phase 7 tree are listed by exact path (DV7-41…DV7-43) |
+| G7-n | pass | 19 earlier test files changed, each a §3.3 row 9–11 file or named in §11.1 (DV7-19, DV7-24, DV7-35, DV7-41…DV7-43); none not allowed, none pending |
+
+Adversarial verification (2026-12-07/08): independent verifiers examined the built code in seven dimensions (authorisation, authentication, request surfaces, PostgREST compatibility, runtime compatibility, the data move, the function ports), and a second pass confirmed or refuted every finding. 17 findings were confirmed (1 blocker, 5 major, 11 minor) and 5 refuted (the behaviour is what the spec requires, or the documented procedure excludes it). 16 were fixed in code or in the runbook; one minor compatibility finding is kept as the recorded deviation DV7-36. Every fix was reviewed independently; the reviews' own findings were resolved in three further rounds (the one major among them led to the rule that an RFQ number belongs to one RFQ), and the last round was approved with no blocker or major finding. The rules that came out of this work: an update check covers a row under its new key; only staff link a customer row to another account; RFQ ids are kept and an RFQ number belongs to one RFQ; the file-path rule holds at read time on the storage surface and the site gate; e-mailed RFQs attach only to an unlinked or same-address customer row; redirect targets are limited to two pages; credential and session changes read the caller's session in D1 and run behind a live-session guard; the password grant and the link token are checked inside their batch; upload bodies are held once and multipart forms are parsed by the data plane; storage-copy refuses keys wrangler cannot send unchanged; list grammar and typed containment read as PostgREST reads them; two ported functions answer with explicit limits; the runbook's recovery order and re-run rule were corrected (spec §11.1 DV7-36…DV7-45, §11.4 BA7-26…BA7-39).
+
+Package acceptance runs (2026-12-07; the G7 table above supersedes these counts):
 
 | Package | Result |
 |---|---|
@@ -994,10 +1015,10 @@ Package acceptance runs (2026-12-07; the G7 report supersedes these counts):
 | WP7-8a/b functions | 192 function tests (router, leads, collectors, content, social, campaign, partner auth, user e-mail, Telegram, Xometry review, CAD) |
 | WP7-9 tools | 128 tool tests with the network blocked; no credential or personal value reaches the output (fake wrangler) |
 | WP7-10 frontend | frontend suite 255, edge-function suite 15; `vite build` with the prerender; no Supabase data or function path in the client bundle; a canary proves denylisted build values stay out of the bundle |
-| WP7-11 conformance and T2 | in progress at the time of writing (conformance over the 343 live calls, T2 profile `data`, SEO D1 replay) |
-| WP7-12 configuration and gate | configs, bundle checks and config tests built; gate run in progress |
+| WP7-11 conformance and T2 | conformance over the 343 live calls and the server call shapes, T2 profile `data`, SEO D1 replay: G7-b, G7-c, G7-d pass (table above) |
+| WP7-12 configuration and gate | configs, bundle checks and config tests built; gate G7 passed on 2026-12-08 (table above) |
 
-Deviations (DV7-n = [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §11.1; accepted 2026-12-07; short form):
+Deviations (DV7-n = [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §11.1; DV7-1…DV7-35 accepted 2026-12-07, DV7-36…DV7-45 on 2026-12-08; short form):
 
 | # | Built |
 |---|---|
@@ -1012,8 +1033,18 @@ Deviations (DV7-n = [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §11.1; accepte
 | DV7-33 | A customer's own `customers` insert carries the account's address; `FPATH` narrowed (whole key under its prefix; a number prefix only while unique) |
 | DV7-34 | Storage rules take the object path (optional fifth parameter); an inactive tenant's bucket is invisible to everyone but super_admin, service and its own tenant_admin |
 | DV7-35 | Reddit tiers 4–5 restored on `/collect` by widening the Phase 5 message type to tiers 1–5 |
+| DV7-36 | A singular write that affects 0 or 2+ rows answers 406 `PGRST116` after the batch committed: the write is kept (every live write + single caller targets a primary or unique key or sends one object) |
+| DV7-37 | E-mailed RFQs attach to an unlinked row or one whose account has the row's address; requiring a proven mailbox is FU7-9 |
+| DV7-38 | T2 harness `PROFILES` unchanged (pinned tests); `data` accepted through `ALL_PROFILES` |
+| DV7-39 | A refused bearer is the anonymous principal on `/functions/v1` and 401 `InvalidJWT` on `/storage/v1`; a preflight is an `OPTIONS` with `Origin` and `Access-Control-Request-Method` |
+| DV7-40 | `send-user-email`: one RFC 5322 mailbox, content and body limits (413); `generate-daily-article`: a slug conflict answers 502 |
+| DV7-41 | Phase 4 `stock.ts` reads the `low_stock_alerts` columns of the schema; two post-order tests follow |
+| DV7-42 | The site's presign-download and delete gates apply the file-path rule at read time; two site gate tests follow |
+| DV7-43 | `scripts/phase6/cleanup-edits.mjs` (24 known mentions), an order-independent site test, the docs written ahead of the gate |
+| DV7-44 | `/__t2/*` routed only under the T2 guard (`isT2DataPath`); the T2-only vars in their own list `P7_T2_ONLY_VARS` |
+| DV7-45 | Remaining PostgREST grammar differences outside the lists (top-level `is.`, `order=` spacing, `select=`/`columns=`/`on_conflict=` end of input, bare keys) fail closed with 400 |
 
-Build amendments (BA7-1…BA7-25, spec §11.4): contract details of wave 0 (BA7-1…BA7-11); schema metadata and the NULLS NOT DISTINCT key (BA7-12); the reload contract, export, transform, storage copy, verify and kill-switch rules of the data move (BA7-13…BA7-18); hooks, RPC and engine write rules (BA7-19…BA7-21); auth details (BA7-22); data-plane wiring decisions (BA7-23); the observable details of the ported functions (BA7-24); frontend and build details (BA7-25).
+Build amendments (BA7-1…BA7-39, spec §11.4): contract details of wave 0 (BA7-1…BA7-11); schema metadata and the NULLS NOT DISTINCT key (BA7-12); the reload contract, export, transform, storage copy, verify and kill-switch rules of the data move (BA7-13…BA7-18); hooks, RPC and engine write rules (BA7-19…BA7-21); auth details (BA7-22); data-plane wiring decisions (BA7-23); the observable details of the ported functions (BA7-24); frontend and build details (BA7-25); from the gate preparation and the adversarial verification (2026-12-07/08): session reads that share no pending work (BA7-26), the Phase 6 mention scan (BA7-27), the conformance suite and the T2 hand-over (BA7-28), multipart parsing (BA7-29), the low-stock alert columns (BA7-30), list grammar and typed containment (BA7-31), storage-copy keys (BA7-32), two ported functions (BA7-33), the update check after a key change and customer-account links (BA7-34), redirect paths and live-session credential changes (BA7-35), request bodies held once (BA7-36), e-mail intake and read-time file-path rules (BA7-37), the partner credential functions (BA7-38), and RFQ numbers held by one RFQ with RFQ ids kept (BA7-39).
 
 Defaults chosen for the owner (each can be changed before the step named; [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) Part C.2):
 
@@ -1033,26 +1064,26 @@ New names (built as proposed): see the canonical names above and spec §4.1; too
 
 Owner steps: the Phase 7 section of [MANUAL_STEPS.md](MANUAL_STEPS.md) (OW7-1…OW7-23), in the one-week order at the top of that file, executed step by step with [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) (Day 0 to Day 7). Earlier rows that Phase 7 makes unnecessary are marked "Superseded by Phase 7" there.
 
-Follow-ups not built (each needs an owner yes): FU7-2…FU7-8 of the spec §11.3, and from the build reviews:
+Follow-ups not built (each needs an owner yes): FU7-2…FU7-10 of the spec §11.3, and from the build reviews and the gate:
 
 | Item | Detail |
 |---|---|
-| Frontend types | Clear the 100 remaining type errors in application files (DV7-29) |
-| Auth index | An index on `lower(email)` of the auth users table (look-ups are case-insensitive; volumes are tiny today) |
-| E-mailed RFQs | `create_email_rfq` attaches an e-mailed RFQ only to an unlinked customer row or to a row whose account has the same address (defence in depth) |
-| RFQ numbers | Decide between a unique key on `rfqs.rfq_number` and per-row guard exemptions (the built rule refuses number-prefixed file references while two RFQs share a number, DV7-33) |
+| Frontend types | Clear the 100 remaining type errors in application files (DV7-29; fixing them is outside the Phase 7 file ownership, G7-3). G7-e sits exactly at that ceiling, so any new frontend type error fails the row |
+| Proven mailbox (FU7-9) | Attach an e-mailed RFQ to a linked customer row only when its account has proved the mailbox (a consumed link or recovery token for that address), else no customer (DV7-37) |
+| PostgREST grammar (FU7-10) | Optional: read `select=`, `columns=` and `on_conflict=` up to the end of their grammar (PostgREST does not require the end of input there), ignore query keys without `=` as PostgREST does, and align the top-level `is.` value and `order=` spacing (DV7-45; the data plane answers each with 400 `PGRST100`, and no live call shape sends one) |
+| Server-code errors | Pre-existing errors in server code that the server-shapes suite asserts as errors (`EXPECTED_ERRORS`; spec BA7-28): `api/marketing.js` upserts `marketing_analytics` on `campaign_id`, which has no unique key (42P10), and calls `increment_analytics_opens`, which is not registered (§4.7.2); `lib/inventory/consume-session.js` calls `complete_nesting_session` and `select_stock_for_session` with argument names the functions do not have (PGRST202); columns the tables do not have (42703): `funding_feeds.last_item_count` (`api/funded-startups.js`), `tender_scan_logs.tenders_relevant` (`api/tenders.js`), `nesting_session_jobs.order_id` (`lib/inventory/cron-batch.js`), `nesting_session_jobs.tenant_id`, `stock_transactions.nesting_session_id` and `low_stock_alerts.resolved` (`lib/inventory/index.js`; the last also in `lib/inventory/stock-check.js`), `tender_connectors.access_method` (`workers/ops/src/mcp/tools/tenders.ts`); `lib/inventory/cron-batch.js` filters `automation_level` on values outside its CHECK list, so the filter never matches. `api/**` and `lib/**` are frozen until the Vercel rollback target is retired (G7-2) |
 | Lead edits | `leads-api` writes a lead change and its activity row in one batch |
 | Stored public URLs | Optionally canonicalise stored public object URLs to `www` (an upload from the preview host stores a preview-host URL; until then the runbook forbids content edits from the preview host after C7) |
 | Partner page | Remove the unused constants of the dropped partner-password function from `PartnerManagement.tsx` |
 | Partner metadata | Optional `metadata` for partner accounts created in-process (no page reads it today) |
 | Run key | A separate agent key for the social hashtag runs if wanted |
 
-Open items after the build (2026-12-07):
+Open items after the build (updated 2026-12-08):
 
 | Item | Detail | Who |
 |---|---|---|
-| Gate G7 | The WP7-12 gate report (all rows, counts, the commit, the allow-list file) is the merge condition | Claude |
-| WP7-11 | Conformance suite, T2 profile `data` and their acceptance (G7-b, G7-c) finishing at the time of writing | Claude |
+| Gate G7 | Passed on 2026-12-08 (table above). The files changed during the final run go into the commit that carries this record; G7-j…G7-n are re-checked on it, and the affected rows again on the Day 0 ID commit (runbook C-1, D0-16, D1-01). The scratch gate runner's G7-l pattern check is corrected before it is reused | Claude |
+| Storage keys | storage-copy takes the R2 API to decode a path escape once and keep `+` (spec BA7-32; not checkable locally): after the first remote copy, if the manifest holds a name with a space or `+`, list that object in `microns-storage` and compare the stored key with the name | Both |
 | IDs and pinned tests | Every resource ID goes into the configs together with the tests that pin them (the ops config test pins several placeholders), by the builder on the owner's hand-off (runbook B.5) | Both |
 | Frozen migrations | `scripts/phase7/schema/frozen.json` after the production apply (F7-33, runbook D1-03) | Claude |
 | Owner-gated | Every Cloudflare, DNS, GitHub, Supabase, Vercel and deploy step: [COWORK_RUNBOOK.md](COWORK_RUNBOOK.md) | Owner |

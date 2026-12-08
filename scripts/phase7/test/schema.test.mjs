@@ -492,7 +492,7 @@ test('rfqs.rfq_number has a plain and a lower() index that number lookups use; n
   assert.match(plan('SELECT 1 FROM rfqs o WHERE o.rfq_number = ?'), /USING (COVERING )?INDEX idx_rfqs_rfq_number \(/);
   assert.match(plan("SELECT 1 FROM rfqs o WHERE o.rfq_number >= 'RFQ-01012026-' AND o.rfq_number < 'RFQ-01012026.'"), /USING (COVERING )?INDEX idx_rfqs_rfq_number \(/);
   assert.match(plan('SELECT 1 FROM rfqs o WHERE lower(o.rfq_number) = ?'), /USING (COVERING )?INDEX idx_rfqs_rfq_number_lower \(/);
-  // Two RFQs with one number still load (the copy keeps the source rows as they are; the write rule and the
+  // Two RFQs with one number still load (the copy keeps the source rows unchanged; the write rule and the
   // post-copy count report them).
   const fresh = openDb([SQL_0001, SQL_0002]);
   fresh.exec("INSERT INTO rfqs (id, company_name, rfq_number) VALUES ('a0000000-0000-4000-8000-000000000001', 'A', 'RFQ-01012026-1'), ('a0000000-0000-4000-8000-000000000002', 'B', 'RFQ-01012026-1')");

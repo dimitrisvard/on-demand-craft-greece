@@ -44,7 +44,7 @@ const columnsOf = (gs: readonly ColumnGuard[]): string[] => gs.map((g) => g.colu
 describe('COLUMN_GUARDS', () => {
   it('guards exactly the columns of the access model, each an existing column, in schema order', () => {
     expect(Object.fromEntries(Object.entries(COLUMN_GUARDS).map(([t, gs]) => [t, columnsOf(gs)]))).toEqual({
-      rfqs: ['rfq_number', 'source', 'inbound_email_id'],
+      rfqs: ['id', 'rfq_number', 'source', 'inbound_email_id'],
       rfq_files: ['source', 'r2_key', 'sha256'],
       customers: ['email', 'user_id'],
       orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id'],
@@ -60,10 +60,11 @@ describe('COLUMN_GUARDS', () => {
 
   it('bind every principal except the service principal and holders of an exempt class', () => {
     expect(guardsFor('rfqs', SERVICE)).toEqual([]);
-    expect(columnsOf(guardsFor('rfqs', ANON))).toEqual(['rfq_number', 'source', 'inbound_email_id']);
-    expect(columnsOf(guardsFor('rfqs', CUSTOMER))).toEqual(['rfq_number', 'source', 'inbound_email_id']);
-    expect(columnsOf(guardsFor('rfqs', STAFF))).toEqual(['source', 'inbound_email_id']);
-    expect(columnsOf(guardsFor('rfqs', TENANT_ADMIN))).toEqual(['source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', ANON))).toEqual(['id', 'rfq_number', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', CUSTOMER))).toEqual(['id', 'rfq_number', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', STAFF))).toEqual(['id', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);
+    expect(columnsOf(guardsFor('rfqs', TENANT_ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);
     expect(columnsOf(guardsFor('rfq_files', STAFF))).toEqual(['source', 'r2_key', 'sha256']);
     expect(columnsOf(guardsFor('orders', PARTNER))).toEqual(['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id']);
     expect(guardsFor('orders', STAFF)).toEqual([]);
@@ -108,8 +109,8 @@ describe('insert values', () => {
     expect(insertAllowed(g, null, ANON)).toBe(true);
   });
 
-  it('the insert rules, not a guard, decide customer e-mails, order columns and the protection flag', () => {
-    for (const [table, column] of [['customers', 'email'], ['orders', 'total_amount'], ['orders', 'customer_id'], ['app_settings', 'is_secret']] as const) {
+  it('the insert rules, not a guard, decide customer e-mails, order columns, the protection flag and a new RFQ\'s id', () => {
+    for (const [table, column] of [['customers', 'email'], ['orders', 'total_amount'], ['orders', 'customer_id'], ['app_settings', 'is_secret'], ['rfqs', 'id']] as const) {
       expect(insertAllowed(guardOf(table, column), 'anything', CUSTOMER), `${table}.${column}`).toBe(true);
     }
   });
@@ -128,6 +129,18 @@ describe('update values', () => {
     expect(updateAllowed(guardOf('rfqs', 'inbound_email_id'), null, null, CUSTOMER)).toBe(true);
     expect(updateAllowed(guardOf('rfqs', 'inbound_email_id'), fixedId(64, 1), null, CUSTOMER)).toBe(false);
     expect(updateAllowed(source, 'web', UNKNOWN_CURRENT, CUSTOMER)).toBe(false);
+  });
+
+  it('an RFQ keeps its id, for staff and tenant administrators too; the same id is pinned in the write', () => {
+    const g = guardOf('rfqs', 'id');
+    expect(g.exempt).toEqual([]);
+    const own = fixedId(64, 3);
+    for (const ctx of [CUSTOMER, STAFF, ADMIN, TENANT_ADMIN]) {
+      expect(updateAllowed(g, own, own, ctx)).toBe(true);
+      expect(updateAllowed(g, fixedId(64, 4), own, ctx)).toBe(false);
+      expect(updateAllowed(g, own, UNKNOWN_CURRENT, ctx)).toBe(false);
+      expect(pinnedOnUpdate(g, own, ctx)).toBe(true);
+    }
   });
 
   it('a customer row\'s e-mail stays as stored or becomes the account\'s own address, ignoring case', () => {
@@ -211,6 +224,11 @@ describe('UNIQUE_VALUE_RULES', () => {
       expect(taken(a, a)).toBe(false);
       expect(taken(a, null)).toBe(false);
       expect(taken(c, 'RFQ-01012026-9')).toBe(false);
+      // An empty number counts as no number, as NULL: another RFQ's '' does not take it.
+      t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', ['', b]);
+      expect(taken(a, '')).toBe(false);
+      expect(taken(a, 'RFQ-01012026-8')).toBe(false);
+      expect(taken(a, 'RFQ-01012026-9')).toBe(true);
     } finally {
       t?.close();
       t = null;

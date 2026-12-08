@@ -117,7 +117,7 @@ function fpathRfqsOf(result: RestResult): FpathRfq[] | null {
  * visible to the caller under row-level security, AND `key` belongs to that row's RFQ under the storage read rule
  * (`fpathMatches`: the key starts with the RFQ's id or number and stays under it; the id counts only while no other
  * RFQ carries it as its number, the number only while no other RFQ carries it or has it as its id). The RFQs are
- * read with the service key (id and number only), as they are at the time of the read. A prefix can only be the
+ * read with the service key (id and number only), as stored at the time of the read. A prefix can only be the
  * key's first segment, so the RFQs compared with are those whose number is that segment (in any letter case when it
  * has the form of an id) and the one whose id it is. A refused lookup answers false.
  */
