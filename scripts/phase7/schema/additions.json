@@ -2632,6 +2632,26 @@
       ],
       "where": null,
       "source": "PHASE7_SPEC.md §4.3.6"
+    },
+    {
+      "table": "rfqs",
+      "name": "idx_rfqs_rfq_number",
+      "unique": false,
+      "keys": [
+        "rfq_number"
+      ],
+      "where": null,
+      "source": "PHASE7_SPEC.md §4.6.1 FPATH, the rfq_number write rule and the daily numbering (BA7): exact number lookups and the day's range"
+    },
+    {
+      "table": "rfqs",
+      "name": "idx_rfqs_rfq_number_lower",
+      "unique": false,
+      "keys": [
+        "lower(\"rfq_number\")"
+      ],
+      "where": null,
+      "source": "PHASE7_SPEC.md §4.6.1 FPATH and the rfq_number write rule (BA7): a number compared with RFQ ids in any letter case"
     }
   ],
   "conflict_aliases": [

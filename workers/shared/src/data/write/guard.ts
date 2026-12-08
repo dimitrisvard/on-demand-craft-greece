@@ -1,5 +1,5 @@
-// Column value guards, mask write rules and the policy guard statements (PHASE7_SPEC.md §4.6.3, §4.6.4, F7-22,
-// F7-28).
+// Column value guards, unique value rules, mask write rules and the policy guard statements (PHASE7_SPEC.md §4.6.3,
+// §4.6.4, F7-22, F7-28).
 //
 // Guards apply to every non-service principal unless it holds an exempt class. Insert guards run in JavaScript
 // before any SQL on the value as sent (undefined = column absent). Update guards compare the new value with the
@@ -8,16 +8,17 @@
 // concurrent change between the phases leaves the row untouched instead of bypassing the guard.
 
 import { decodeValue } from '../codec';
+import { POLICY_GUARD_TABLE } from '../constants';
 import { permissionDenied } from '../errors';
-import { COLUMN_GUARDS, pinnedOnUpdate } from '../policy/guards';
-import type { ColumnGuard } from '../policy/guards';
+import { COLUMN_GUARDS, UNIQUE_VALUE_RULES, pinnedOnUpdate } from '../policy/guards';
+import type { ColumnGuard, UniqueValueRule } from '../policy/guards';
 import { containsMarker } from '../policy/masks';
 import type { SqlValue, TableMeta } from '../types';
 import { classes, encodeOrFail, findColumn, maskOf, policy, policyTerm } from '../sql/build-read';
 import type { BuildContext } from '../sql/build-read';
-import { cat, frag, quoteIdent, sqlString } from '../sql/json-expr';
+import { cat, frag, quoteIdent, sqlString, statement } from '../sql/json-expr';
 import type { Frag } from '../sql/json-expr';
-import { ROW_ALIAS, guardStatement } from '../sql/build-write';
+import { ROW_ALIAS, guardStatement, keyIn } from '../sql/build-write';
 import type { SqlStatement } from '../types';
 import { normalised } from './defaults';
 
@@ -140,6 +141,46 @@ export function maskKeepSet(bc: BuildContext, meta: TableMeta, column: string, n
     newValue,
     ' END',
   );
+}
+
+// ===== Unique value rules (policy/guards.ts UNIQUE_VALUE_RULES) =====
+
+/** The unique value rules of `table` that apply to this principal (none for the service principal). */
+export function applicableValueRules(bc: BuildContext, meta: TableMeta): readonly UniqueValueRule[] {
+  if (bc.service || !Object.prototype.hasOwnProperty.call(UNIQUE_VALUE_RULES, meta.name)) return [];
+  // The guard names rows by their primary key (and an upsert's conflict target); a rule needs a keyed table.
+  if (meta.primaryKey.length === 0) throw new Error(`unique value rule on ${meta.name}, a table without a primary key`);
+  return UNIQUE_VALUE_RULES[meta.name];
+}
+
+/**
+ * Rows of a value rule's guard: each `[...key, value]` tuple (stored forms, the key over `keyColumns`: the primary key,
+ * or an upsert's conflict target) names a row by its key and the value this write gave it, so a row the write did not
+ * reach in the end is not judged by a value it never wrote.
+ */
+export function valueRuleRows(meta: TableMeta, keyColumns: readonly string[], rule: UniqueValueRule, tuples: ReadonlyArray<readonly SqlValue[]>): Frag {
+  return keyIn(meta, [...keyColumns, rule.column], tuples);
+}
+
+/**
+ * The guard statement of a value rule over `rows`: writes NULL into `_policy_guard` (its NOT NULL fails and the batch
+ * rolls back) when one of the rows carries a value another row holds, else 1 (removed by guardCleanup). The batch's
+ * failure context names the rule's constraint (`uniqueGuard`), so the failure answers 409 23505.
+ */
+export function valueRuleGuard(meta: TableMeta, rule: UniqueValueRule, rows: Frag): SqlStatement {
+  return statement(
+    cat(
+      `INSERT INTO ${quoteIdent(POLICY_GUARD_TABLE)} ("ok") SELECT CASE WHEN EXISTS (SELECT 1 FROM ${quoteIdent(meta.name)} AS ${ROW_ALIAS} WHERE `,
+      rows,
+      ` AND ${ROW_ALIAS}.${quoteIdent(rule.column)} IS NOT NULL AND (${rule.taken(ROW_ALIAS)})) THEN NULL ELSE 1 END`,
+    ),
+  );
+}
+
+/** The stored form of a value rule's column in a written row, or null. */
+export function valueOf(rule: UniqueValueRule, columns: readonly string[], values: readonly SqlValue[]): SqlValue {
+  const at = columns.indexOf(rule.column);
+  return at < 0 ? null : values[at];
 }
 
 // ===== Policy guard statements (F7-22) =====

@@ -5,24 +5,26 @@
 //
 // create-partner-auth-user  POST {partnerId, password}
 //   -> 200 {success: true, message: 'Auth user created successfully'}: a confirmed account with the partner row's
-//      e-mail, role partner_seller and no customer row (createUser).
+//      e-mail, role partner_seller and no customer row (createUserAsCaller).
 //   -> 409 {error: 'Auth user already exists for this partner'} whenever any account has that e-mail: an existing
 //      account is never reused or changed.
 // update-partner-password   POST {partnerId, newPassword}
-//   -> 200 {success: true, message: 'Password updated successfully'} (setPasswordAsCaller: every session and refresh
-//      token of the partner is revoked and unused one-time tokens are voided in the same batch).
-//   -> 401 {error: 'Authentication required'} when the staff caller's session is not live in D1, and nothing is
-//      written: after the role gate the session is read in D1 directly (not in the per-isolate session cache), and
-//      the password batch runs behind the live-session guard of PUT /auth/v1/user (batchForLiveSession), so it
-//      applies only while that session is still live when the batch runs. This is also the answer for a session
-//      this isolate already holds as revoked (the router resolves it as the anonymous caller).
+//   -> 200 {success: true, message: 'Password updated successfully'} (setPartnerPasswordAsCaller: every session and
+//      refresh token of the partner is revoked and unused one-time tokens are voided in the same batch).
 //   -> 404 {error: 'Auth user not found for this partner'} when no account has the partner row's e-mail, or that
 //      account is not partner-only (isPartnerOnlyUser: roles a non-empty subset of partner_seller and supplier, no
-//      tenant role). So a staff, admin or customer account can never be reset through a partner row, whatever
-//      e-mail the row carries.
+//      tenant role), either at the read or when the password batch runs: the batch carries the same condition as a
+//      guard statement, so a role granted after the read refuses the whole batch, the revocation included. So a
+//      staff, admin or customer account can never be reset through a partner row, whatever e-mail the row carries.
 // Both
 //   - POST only (405 {error: 'Method not allowed'}); staff only (roleGate 'STAFF'): 401 {error: 'Authentication
 //     required'}, 403 {error: 'Admin access required'} (the texts of the edge functions).
+//   - Both set a credential, so the staff caller's session must be live in D1: after the role gate and before the
+//     body, the session is read in D1 directly (not in the per-isolate session cache), and the account or password
+//     batch runs behind the live-session guard of PUT /auth/v1/user (batchForLiveSession), so it applies only while
+//     that session is still live when the batch runs. Otherwise 401 {error: 'Authentication required'} and nothing
+//     is written. This is also the answer for a session this isolate already holds as revoked (the router resolves
+//     it as the anonymous caller).
 //   - Missing fields -> 400 {error: 'Missing partnerId or password'} / {error: 'Missing partnerId or newPassword'};
 //     no production_partners row with that id -> 404 {error: 'Partner not found'}.
 //   - Password policy of §4.9.4: 6 to 72 bytes (UTF-8) -> else 422 {error} with the GoTrue texts.
@@ -36,7 +38,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_BYTES } from '../../../../shared/src/data/constants';
 import { LOG_PREFIX } from '../../env';
 import {
-  AuthAdminError, callerSessionLive, createUser, findUserByEmail, isPartnerOnlyUser, setPasswordAsCaller, type AuthCore, type CallerSession,
+  AuthAdminError, callerSessionLive, createUserAsCaller, findUserByEmail, isPartnerOnlyUser, setPartnerPasswordAsCaller, type AuthCore, type CallerSession,
 } from '../auth/admin';
 import { roleGate } from './auth-gate';
 import type { FnContext } from './registry';
@@ -125,6 +127,12 @@ function sessionNotLive(fn: string): Response {
   return json(401, ROLE_BODIES.unauthenticated);
 }
 
+/** update-partner-password for an address without a partner-only account. */
+function notPartnerOnly(reason: 'no_user' | 'not_partner_only'): Response {
+  log('fn partner auth refused', { fn: 'update-partner-password', reason });
+  return json(404, { error: PARTNER_AUTH_ERRORS.userNotFound });
+}
+
 /** Method, staff gate, (with `liveSession`) the caller's session read in D1, body and the password policy. */
 async function prepare(
   request: Request,
@@ -153,7 +161,7 @@ async function prepare(
 
 export async function handleCreatePartnerAuthUser(request: Request, fc: FnContext): Promise<Response> {
   try {
-    const prepared = await prepare(request, fc, 'password', PARTNER_AUTH_ERRORS.missingCreate, { fn: 'create-partner-auth-user' });
+    const prepared = await prepare(request, fc, 'password', PARTNER_AUTH_ERRORS.missingCreate, { fn: 'create-partner-auth-user', liveSession: true });
     if (!prepared.ok) return prepared.response;
     const email = await partnerEmail(fc, prepared.partnerId);
     if (email === null) return json(404, { error: PARTNER_AUTH_ERRORS.partnerNotFound });
@@ -163,7 +171,9 @@ export async function handleCreatePartnerAuthUser(request: Request, fc: FnContex
       return json(409, { error: PARTNER_AUTH_ERRORS.alreadyExists });
     }
     try {
-      await createUser(core, { email, password: prepared.password, role: 'partner_seller' });
+      if (!(await createUserAsCaller(core, prepared.caller, { email, password: prepared.password, role: 'partner_seller' }))) {
+        return sessionNotLive('create-partner-auth-user');
+      }
     } catch (error) {
       // Any account with the address (also a deleted one, or one created concurrently) refuses the create.
       if (error instanceof AuthAdminError && error.code === 'user_already_exists') {
@@ -189,12 +199,12 @@ export async function handleUpdatePartnerPassword(request: Request, fc: FnContex
     if (email === null) return json(404, { error: PARTNER_AUTH_ERRORS.partnerNotFound });
     const core = authCoreOf(fc);
     const user = await findUserByEmail(core, email);
-    if (!user || !(await isPartnerOnlyUser(core, user.id))) {
-      log('fn partner auth refused', { fn: 'update-partner-password', reason: user ? 'not_partner_only' : 'no_user' });
-      return json(404, { error: PARTNER_AUTH_ERRORS.userNotFound });
-    }
+    if (!user || !(await isPartnerOnlyUser(core, user.id))) return notPartnerOnly(user ? 'not_partner_only' : 'no_user');
     try {
-      if (!(await setPasswordAsCaller(core, prepared.caller, user.id, prepared.password))) return sessionNotLive('update-partner-password');
+      // The batch applies only while the staff session is live and the account is still partner-only when it runs.
+      const outcome = await setPartnerPasswordAsCaller(core, prepared.caller, user.id, prepared.password);
+      if (outcome === 'session_not_live') return sessionNotLive('update-partner-password');
+      if (outcome === 'not_partner_only') return notPartnerOnly('not_partner_only');
     } catch (error) {
       if (error instanceof AuthAdminError && error.code === 'user_not_found') return json(404, { error: PARTNER_AUTH_ERRORS.userNotFound });
       if (error instanceof AuthAdminError) return json(422, { error: error.message });

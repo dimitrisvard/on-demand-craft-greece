@@ -81,6 +81,36 @@ describe('create_public_rfq: the RFQ row', () => {
     expect((await asAnon(w, PAYLOAD))[0].rfq_number).toBe('RFQ-07122026-1');
   });
 
+  it('never gives a new RFQ a number another RFQ carries: a suffix longer than 18 digits does not count, and a taken candidate is stepped past', async () => {
+    const w = await world();
+    // A number written by staff with a suffix too long for a 64-bit count is not the day's largest suffix.
+    w.exec(`INSERT INTO "rfqs" ("id", "company_name", "rfq_number") VALUES
+      ('a2000000-0000-4000-8000-000000000001', 'X', 'RFQ-06122026-99999999999999999999')`);
+    const first = (await asAnon(w, PAYLOAD))[0].rfq_number;
+    const second = (await asAnon(w, PAYLOAD))[0].rfq_number;
+    expect([first, second]).toEqual(['RFQ-06122026-1', 'RFQ-06122026-2']);
+
+    // The largest counted suffix is 18 nines; its successor (19 digits) and the next one are carried already.
+    w.exec(`INSERT INTO "rfqs" ("id", "company_name", "rfq_number") VALUES
+      ('a2000000-0000-4000-8000-000000000002', 'X', 'ORD-06122026-999999999999999999'),
+      ('a2000000-0000-4000-8000-000000000003', 'X', 'ORD-06122026-1000000000000000000'),
+      ('a2000000-0000-4000-8000-000000000004', 'X', 'ORD-06122026-1000000000000000001')`);
+    expect((await asAnon(w, { ...PAYLOAD, is_order: true }))[0].rfq_number).toBe('ORD-06122026-1000000000000000002');
+    const counts = w.rows('rfqs').reduce<Record<string, number>>((m, r) => ({ ...m, [String(r.rfq_number)]: (m[String(r.rfq_number)] ?? 0) + 1 }), {});
+    expect(Object.values(counts).every((n) => n === 1)).toBe(true);
+  });
+
+  it('a number staff set for the day stays that RFQ\'s alone: the next web RFQ continues after it', async () => {
+    const w = await world();
+    w.exec(`INSERT INTO "rfqs" ("id", "company_name", "rfq_number") VALUES
+      ('a3000000-0000-4000-8000-000000000001', 'X', 'RFQ-06122026-1'),
+      ('a3000000-0000-4000-8000-000000000002', 'X', 'RFQ-06122026-0005'),
+      ('a3000000-0000-4000-8000-000000000003', 'X', 'rfq-06122026-6')`);
+    // '0005' counts as 5; a number in another letter case is not the day's number and not taken (exact match).
+    expect((await asAnon(w, PAYLOAD))[0].rfq_number).toBe('RFQ-06122026-6');
+    expect((await asAnon(w, PAYLOAD))[0].rfq_number).toBe('RFQ-06122026-7');
+  });
+
   it('gives concurrent calls of one day distinct numbers', async () => {
     const w = await world();
     const all = await Promise.all([1, 2, 3, 4, 5].map(() => asAnon(w, PAYLOAD)));

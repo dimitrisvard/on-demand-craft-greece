@@ -1832,6 +1832,8 @@ CREATE INDEX "inbound_emails_run_idx" ON "inbound_emails" ("agent_run_id");
 CREATE INDEX "idx_rfqs_customer_id" ON "rfqs" ("customer_id");
 CREATE INDEX "idx_rfqs_tenant" ON "rfqs" ("tenant_id");
 CREATE INDEX "rfqs_inbound_email_idx" ON "rfqs" ("inbound_email_id") WHERE "inbound_email_id" IS NOT NULL;
+CREATE INDEX "idx_rfqs_rfq_number" ON "rfqs" ("rfq_number");
+CREATE INDEX "idx_rfqs_rfq_number_lower" ON "rfqs" (lower("rfq_number"));
 CREATE INDEX "idx_orders_customer_id" ON "orders" ("customer_id");
 CREATE INDEX "idx_orders_po_number" ON "orders" ("po_number");
 CREATE INDEX "idx_orders_rfq_id" ON "orders" ("rfq_id");

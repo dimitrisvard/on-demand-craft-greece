@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineFixture } from '../../helpers/data-fixtures';
 import { ANON, SERVICE, engineFixture, restCall, seed, userPrincipal } from '../../helpers/data-fixtures';
+import { sqlErrorShape } from '../../../src/data/driver';
 import { createEngine } from '../../../src/data/engine';
 import { errorResponse, pgError, sqlFailure, surfaceUnavailable } from '../../../src/data/errors';
 import { handleRest } from '../../../src/data/rest';
@@ -302,6 +303,20 @@ describe('error helpers', () => {
     expect(map('unavailable')).toMatchObject({ status: 503, body: { code: 'PGRST000' } });
     expect(map('other')).toMatchObject({ status: 503, body: { code: 'PGRST000' } });
     warn.mockRestore();
+  });
+
+  it('sqlFailure: a NULL written into the guard table by a unique value rule is that rule\'s unique violation (409 23505)', () => {
+    const c = { table: 'rfqs', command: 'update' as const, principal: userPrincipal(P1), schema: MINI_SCHEMA };
+    const guardNull = sqlErrorShape(new Error('D1_ERROR: NOT NULL constraint failed: _policy_guard.ok: SQLITE_CONSTRAINT'));
+    expect(guardNull).toEqual({ kind: 'not_null', constraint: null, table: '_policy_guard', column: 'ok' });
+    expect(sqlFailure(guardNull, { ...c, uniqueGuard: 'rfqs_rfq_number_key' })).toMatchObject({
+      status: 409,
+      body: { code: '23505', message: 'duplicate key value violates unique constraint "rfqs_rfq_number_key"', details: null },
+    });
+    expect(sqlFailure(guardNull, c)).toMatchObject({ status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint "rfqs_key"' } });
+    // A NULL in any other table's column stays the not-null violation.
+    const other = sqlErrorShape(new Error('NOT NULL constraint failed: rfqs.company_name'));
+    expect(sqlFailure(other, { ...c, uniqueGuard: 'rfqs_rfq_number_key' })).toMatchObject({ status: 400, body: { code: '23502' } });
   });
 
   it('errorResponse adds Retry-After to 429 only', async () => {

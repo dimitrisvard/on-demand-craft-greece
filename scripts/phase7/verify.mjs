@@ -7,9 +7,13 @@
 // Per table of expected.json: `SELECT count(*)` and every row (pages of at most 500 rows and about 8 MB through
 // `wrangler d1 execute --json`, kept in memory), decoded with the same codecs, checksum as the transform computed it;
 // prints `<table> <count> ok|MISMATCH`, and `<table> kept rows not in the export <n> …` for rows a kept table
-// references that the export lacks (kept-checks.json); exit 1 on any mismatch. Never prints a value. Several
-// statements share one wrangler call (counts of ten tables, small tables read whole together) to keep the number of
-// calls small.
+// references that the export lacks (kept-checks.json); exit 1 on any mismatch. Then the file-key counts of the RFQ
+// file rule (PHASE7_SPEC.md §4.6.1 FPATH, §4.10.1): RFQs that share their rfq_number with another RFQ, RFQs whose
+// rfq_number is another RFQ's id (in any letter case), and rfq_files rows stored under such a number or under an id
+// that another RFQ carries as its number. Under that rule such a prefix is no RFQ's key prefix, so those files are
+// readable by staff only; each count above 0 is a mismatch (renumber the RFQs, then verify again). Never prints a
+// value. Several statements share one wrangler call (counts of ten tables, small tables read whole together) to keep
+// the number of calls small.
 import { resolve } from 'node:path';
 import { EXIT, TARGET_OPTIONS, ToolError, checkDatabaseName, isMain, parseToolArgs, runTool, seconds, targetFrom } from './lib/cli.mjs';
 import { TableChecksum } from './lib/checksum.mjs';
@@ -112,6 +116,47 @@ export function groupByBudget(items, cost, budget, max) {
 const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 
 /**
+ * One statement counting what keeps a key prefix from being one RFQ's alone (the clauses of FPATH): `shared` RFQs whose
+ * rfq_number another RFQ also carries; `as_id` RFQs whose rfq_number is another RFQ's id in any letter case; `files`
+ * rfq_files rows stored under their RFQ's number while it is shared or another RFQ's id, or under their RFQ's id while
+ * another RFQ carries that id as its number.
+ */
+export const FILE_KEY_COUNTS_SQL = [
+  'SELECT',
+  '(SELECT count(*) FROM "rfqs" q WHERE q."rfq_number" IS NOT NULL',
+  ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."rfq_number" = q."rfq_number" AND o."id" <> q."id")) AS "shared",',
+  '(SELECT count(*) FROM "rfqs" q WHERE q."rfq_number" IS NOT NULL',
+  ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."id" = lower(q."rfq_number") AND o."id" <> q."id")) AS "as_id",',
+  '(SELECT count(*) FROM "rfq_files" f JOIN "rfqs" q ON q."id" = f."rfq_id" WHERE',
+  ' (q."rfq_number" IS NOT NULL AND q."rfq_number" <> \'\'',
+  ' AND substr(f."file_path", 1, length(q."rfq_number") + 1) = q."rfq_number" || \'/\'',
+  ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."id" <> q."id" AND (o."rfq_number" = q."rfq_number" OR o."id" = lower(q."rfq_number"))))',
+  ' OR (substr(f."file_path", 1, 37) = q."id" || \'/\'',
+  ' AND EXISTS (SELECT 1 FROM "rfqs" o WHERE o."id" <> q."id" AND lower(o."rfq_number") = q."id"))) AS "files"',
+].join('');
+
+/** The labels of the file-key counts, in output order. */
+export const FILE_KEY_COUNTS = Object.freeze([
+  ['shared', 'rfqs sharing their rfq_number'],
+  ['as_id', "rfqs whose rfq_number is another RFQ's id"],
+  ['files', "rfq_files under a number or id that is not its RFQ's alone"],
+]);
+
+/**
+ * The file-key counts in D1 (counts only).
+ * @param {D1} d1
+ * @returns {Promise<Array<{label: string, n: number}>>}
+ */
+export async function countFileKeyClashes(d1) {
+  const [rows = []] = await d1.query(FILE_KEY_COUNTS_SQL, 'counting RFQ file-key clashes');
+  return FILE_KEY_COUNTS.map(([key, label]) => {
+    const n = Number(rows[0]?.[key]);
+    if (!Number.isInteger(n)) throw new ToolError(EXIT.FAILED, 'counting RFQ file-key clashes failed (no count returned)');
+    return { label, n };
+  });
+}
+
+/**
  * Counts and checksums every listed table in D1. Small tables are read whole, several per wrangler call; a table with
  * more rows than a page or more estimated bytes than PAGE_BYTES is read in rowid ranges sized from its row sizes.
  * @param {D1} d1
@@ -200,6 +245,12 @@ export async function main(argv, deps = {}) {
     if (c.n === 0) continue;
     mismatches += 1;
     io.out(`${c.table} kept rows not in the export ${c.n} (referenced by ${c.reference}) MISMATCH`);
+  }
+  // A key prefix that is not one RFQ's alone is refused at read time for every caller but staff (FPATH): counted here
+  // so such numbers are renumbered before the site reads this database.
+  for (const c of await countFileKeyClashes(d1)) {
+    if (c.n !== 0) mismatches += 1;
+    io.out(`${c.label} ${c.n} ${c.n === 0 ? 'ok' : 'MISMATCH'}`);
   }
   io.out(`verify done: tables ${items.length} ${mismatches ? `MISMATCH ${mismatches}` : 'all ok'} in ${seconds(t0)}`);
   return mismatches ? EXIT.FAILED : EXIT.OK;

@@ -19,8 +19,8 @@
 //   - A route that changes state for the caller's session (PUT /user, logout) reads that session in D1, not in the
 //     per-isolate cache (authenticateBearer with `fresh`), and its batch starts with a guard that aborts the batch
 //     unless the session is still live when the batch runs; either refusal answers 403 session_not_found. The partner
-//     password function uses the same read and guard for its staff caller (admin.ts callerSessionLive,
-//     setPasswordAsCaller) and answers either refusal with its own 401 body.
+//     account functions use the same read and guard for their staff caller (admin.ts callerSessionLive,
+//     createUserAsCaller, setPartnerPasswordAsCaller) and answer either refusal with their own 401 body.
 
 import { verifyAccessToken, signAccessToken, type AccessClaims } from '../../../../shared/src/auth/session-token';
 import { POLICY_GUARD_TABLE, REFRESH_REUSE_GRACE_SEC, SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';

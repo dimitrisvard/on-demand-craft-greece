@@ -1,7 +1,7 @@
 // PostgREST error bodies and the status map of the data plane (PHASE7_SPEC.md §4.4.8, §4.4.9, §4.14).
 
 import { formatLogLine } from '../http/log';
-import { AUTH_PREFIX, FUNCTIONS_PREFIX, REALTIME_PREFIX, REST_PREFIX, STORAGE_PREFIX, SUPABASE_API_VERSION } from './constants';
+import { AUTH_PREFIX, FUNCTIONS_PREFIX, POLICY_GUARD_TABLE, REALTIME_PREFIX, REST_PREFIX, STORAGE_PREFIX, SUPABASE_API_VERSION } from './constants';
 import { DataError } from './types';
 import type { DataPrincipal, ForeignKeyMeta, PostgrestErrorBody, SchemaMeta, SqlErrorShape } from './types';
 
@@ -68,6 +68,12 @@ export interface SqlFailureContext {
   schema: SchemaMeta;
   /** Columns the statement wrote (FK naming on insert/update). */
   columns?: readonly string[];
+  /**
+   * The constraint of the unique value rule whose guard statement is in the batch (policy/guards.ts
+   * UNIQUE_VALUE_RULES): that guard writes NULL into _policy_guard when a written value is taken, and the failure
+   * answers as this constraint's unique violation.
+   */
+  uniqueGuard?: string;
 }
 
 function firstForeignKey(fks: readonly ForeignKeyMeta[], columns: readonly string[] | undefined): ForeignKeyMeta | undefined {
@@ -107,6 +113,9 @@ export function sqlFailure(shape: SqlErrorShape, c: SqlFailureContext): DataErro
     case 'check':
       return pgError(400, '23514', `new row for relation "${c.table}" violates check constraint "${shape.constraint ?? 'check'}"`);
     case 'not_null':
+      if (shape.table === POLICY_GUARD_TABLE) {
+        return pgError(409, '23505', `duplicate key value violates unique constraint "${c.uniqueGuard ?? `${c.table}_key`}"`);
+      }
       return pgError(400, '23502', `null value in column "${shape.column ?? '?'}" of relation "${table}" violates not-null constraint`);
     case 'policy':
       return rlsViolation(c.principal, c.table);

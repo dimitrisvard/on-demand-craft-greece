@@ -97,7 +97,9 @@ const ANONORD: SqlPred = (r, ctx, b) =>
  * number copied from another RFQ, or set to another RFQ's id, never reaches the keys of another RFQ. The id counts
  * only while no other RFQ has it (in any letter case) as its number, so keys stored under that number stay with the
  * RFQ that carries it; while such a number exists, neither RFQ gains a key under that prefix. The storage read rule
- * (storage/compat/buckets.ts `fpathMatches`) applies the same clauses.
+ * (storage/compat/buckets.ts `fpathMatches`) applies the same clauses. A write by any principal but the service
+ * principal cannot create such a number (the unique value rule on rfqs.rfq_number, guards.ts), and the numbering
+ * functions pick free numbers; the clauses hold for copied data, which the post-copy verification counts.
  */
 const FPATH: SqlPred = (r) =>
   `EXISTS (SELECT 1 FROM rfqs pol_fq WHERE pol_fq.id = ${r}.rfq_id AND ((substr(${r}.file_path, 1, 37) = pol_fq.id || '/'` +

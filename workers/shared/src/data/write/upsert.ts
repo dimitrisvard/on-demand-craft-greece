@@ -23,7 +23,10 @@
 //     on the values the statement writes); a row that does not can never conflict on that target and is new;
 //   - with merge-duplicates an existing row that fails the UPDATE using rule answers 42501 for the row before any
 //     column guard compares the payload with its stored values (as Postgres refuses ON CONFLICT DO UPDATE on such a
-//     row), so the answer never depends on a value the principal may not update.
+//     row), so the answer never depends on a value the principal may not update;
+//   - a unique value rule (policy/guards.ts) guards every new row that carries a value of its column and every
+//     existing row whose value a merge changes (Phase A reads the column), after the two checks; an existing row that
+//     keeps its value is pinned to it in the DO UPDATE (`r.<col> IS ?`).
 
 import { pgError, rlsViolation } from '../errors';
 import { SCHEMA, UNIQUE_KEYS } from '../schema.generated';
@@ -34,7 +37,21 @@ import { ROW_ALIAS, guardCleanup, guardStatement, keyIn, lastInsertedRow, return
 import type { ConflictTarget, SetTerm } from '../sql/build-write';
 import { cat, frag, join, quoteIdent, statement } from '../sql/json-expr';
 import type { Frag } from '../sql/json-expr';
-import { applicableGuards, checkInsertGuards, checkUpdateGuards, guardedColumns, maskInsertValues, maskKeepSet, maskPatchCheck, phaseBConditions, policyGuard } from './guard';
+import {
+  applicableGuards,
+  applicableValueRules,
+  checkInsertGuards,
+  checkUpdateGuards,
+  guardedColumns,
+  maskInsertValues,
+  maskKeepSet,
+  maskPatchCheck,
+  phaseBConditions,
+  policyGuard,
+  valueOf,
+  valueRuleGuard,
+  valueRuleRows,
+} from './guard';
 import {
   afterUpdateStatements,
   applyBeforeInsert,
@@ -212,6 +229,7 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
   if (insertCheck.kind === 'none') throw rlsViolation(bc.ctx.principal, table);
   const using = policy(bc, table, 'update_using', ROW_ALIAS);
   const guards = applicableGuards(bc, meta);
+  const valueRules = applicableValueRules(bc, meta);
   const hooks = hooksOf(table);
   const hc = hookContext(core, bc);
 
@@ -239,7 +257,9 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
   // Phase A (one read batch): per target, the existing rows by conflict key with the current values of the guarded and
   // immutable columns present in the payloads (and, for merge, whether each passes the using rule); per partial
   // target, which payload rows satisfy its predicate.
-  const read = [...new Set(patches.flatMap((patch) => [...guardedColumns(guards, patch), ...(merge ? immutableInPatch(table, patch) : [])]))];
+  const valueColumns = (patch: Record<string, unknown>): string[] =>
+    merge ? valueRules.filter((rule) => Object.prototype.hasOwnProperty.call(patch, rule.column)).map((rule) => rule.column) : [];
+  const read = [...new Set(patches.flatMap((patch) => [...guardedColumns(guards, patch), ...(merge ? immutableInPatch(table, patch) : []), ...valueColumns(patch)]))];
   const lookups = new Map<number, number[]>();
   placed.forEach((p, i) => {
     if (p.ti >= 0) pushGroup(lookups, p.ti, i);
@@ -286,6 +306,17 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
   const returning = returningFrag(bc, meta, o.returning, reread);
   const updatedAt = core.updatedAtTables().has(table) && findColumn(meta, 'updated_at') !== undefined;
   const pkKnown = (p: PreparedUpsert) => meta.primaryKey.length > 0 && meta.primaryKey.every((c) => p.columns.includes(c));
+  // Per value rule, the rows its guard covers, grouped by the key columns that name them (the primary key or a
+  // conflict target): tuples of the key and the value this upsert writes.
+  const valueRows = valueRules.map(() => new Map<string, { columns: readonly string[]; tuples: SqlValue[][] }>());
+  const coverRow = (n: number, columns: readonly string[], tuple: SqlValue[]): void => {
+    const name = columns.join(',');
+    const entry = valueRows[n].get(name) ?? { columns, tuples: [] };
+    entry.tuples.push(tuple);
+    valueRows[n].set(name, entry);
+  };
+  let uniqueGuard: string | undefined;
+  let guardsAdded = false;
   const stmts: SqlStatement[] = [];
   prepared.forEach((p, i) => {
     const target = placed[i].target;
@@ -307,11 +338,32 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
         const patch = Object.fromEntries(p.provided.map((c) => [c, p.row[c]]));
         for (const [column, e] of Object.entries(callHook(() => hooks.updateSet!(patch, hc)))) set.set(column, { column, expr: frag(e.sql, [...e.params]) });
       }
-      const where = andAll([policyTerm(using), ...phaseBConditions(bc, meta, guards, patches[i])]);
+      const pins: Frag[] = [];
+      valueRules.forEach((rule, n) => {
+        if (!p.existing || !Object.prototype.hasOwnProperty.call(patches[i], rule.column)) return;
+        const next = valueOf(rule, p.columns, p.values);
+        // The row keeps its stored value: pinned to it, so a concurrent change of the row leaves it untouched.
+        if (next !== null && (p.existing[rule.column] ?? null) === next) pins.push(frag(`${ROW_ALIAS}.${quoteIdent(rule.column)} IS ?`, [next]));
+        else if (next !== null) coverRow(n, target.columns, [...p.key, next]);
+      });
+      const where = andAll([policyTerm(using), ...phaseBConditions(bc, meta, guards, patches[i]), ...pins]);
       stmts.push(upsertStatement(meta, p.columns, p.values, target, { kind: 'update', set: [...set.values()], where }, returning, onlyIf));
     }
     // A row that can never conflict and has no known primary key is checked right after its own statement.
     if (p.ti < 0 && insertCheck.kind === 'sql' && !pkKnown(p)) stmts.push(guardStatement(meta, lastInsertedRow(meta), insertCheck.frag));
+    if (p.existing) return;
+    // A new row's value: by its primary key, else by its conflict key, else right after its own statement.
+    valueRules.forEach((rule, n) => {
+      const value = valueOf(rule, p.columns, p.values);
+      if (value === null) return;
+      if (pkKnown(p)) coverRow(n, meta.primaryKey, [...meta.primaryKey.map((c) => p.values[p.columns.indexOf(c)]), value]);
+      else if (p.ti >= 0) coverRow(n, target.columns, [...p.key, value]);
+      else {
+        stmts.push(valueRuleGuard(meta, rule, lastInsertedRow(meta)));
+        uniqueGuard ??= rule.constraint;
+        guardsAdded = true;
+      }
+    });
   });
   // Per-row guard statements between the upserts return no rows, so the first `writes` results hold every written row.
   const writes = stmts.length;
@@ -330,7 +382,7 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
     else if (p.ti >= 0) pushGroup(newGroups, p.ti, p.key);
     else if (pkKnown(p)) newByPk.push(meta.primaryKey.map((c) => p.values[p.columns.indexOf(c)]));
   }
-  let guardsAdded = prepared.some((p) => p.ti < 0 && !pkKnown(p)) && insertCheck.kind === 'sql';
+  if (prepared.some((p) => p.ti < 0 && !pkKnown(p)) && insertCheck.kind === 'sql') guardsAdded = true;
   if (insertCheck.kind === 'sql') {
     const newRows = rowsMatch(meta, targets, newGroups, newByPk);
     if (newRows) {
@@ -345,10 +397,18 @@ export async function runUpsert(core: WriteCore, bc: BuildContext, meta: TableMe
       guardsAdded = true;
     }
   }
+  valueRules.forEach((rule, n) => {
+    for (const { columns, tuples } of valueRows[n].values()) {
+      stmts.push(valueRuleGuard(meta, rule, valueRuleRows(meta, columns, rule, tuples)));
+      uniqueGuard ??= rule.constraint;
+      guardsAdded = true;
+    }
+  });
   if (guardsAdded) stmts.push(guardCleanup());
 
   // Ignore-duplicates over rows that all exist sends nothing.
-  const results = stmts.length > 0 ? await core.batch(stmts, { table, command: 'upsert', columns: [...new Set(prepared.flatMap((p) => p.columns))] }, bc) : [];
+  const columns = [...new Set(prepared.flatMap((p) => p.columns))];
+  const results = stmts.length > 0 ? await core.batch(stmts, { table, command: 'upsert', columns, ...(uniqueGuard ? { uniqueGuard } : {}) }, bc) : [];
   const written = writtenRows(results.slice(0, writes));
   return { rows: await representation(core, bc, meta, o.returning, written, o.single, reread), changes: written.length };
 }

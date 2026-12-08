@@ -18,6 +18,9 @@ const P = (name: PersonaName): DataPrincipal => PERSONAS[name].principal;
 
 const refused = (status: 401 | 403) => ({ ok: false, status, code: '42501' });
 
+/** The unique violation of an RFQ number that another RFQ carries, or that is another RFQ's id. */
+const numberTaken = { ok: false, status: 409, code: '23505', message: 'duplicate key value violates unique constraint "rfqs_rfq_number_key"' };
+
 function rowsOf(out: Outcome): Row[] {
   if (!out.ok) throw new Error(`expected success, got ${out.status} ${out.code} ${out.message}`);
   return out.rows;
@@ -109,6 +112,128 @@ forEachVariant('column value guards on RFQs', (world) => {
   });
 });
 
+forEachVariant('RFQ numbers held by one RFQ (unique value rule, 23505)', (world) => {
+  /** An RFQ id with hex letters, so its upper-case form differs from it. */
+  const LETTERED = 'abcdef12-3456-4789-8abc-def012345678';
+
+  it('staff and tenant administrators cannot set a number another RFQ carries, or another RFQ\'s id in any letter case', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const ownRow = fixedId(38, 1);
+    const ownRfq = fixedId(38, 2);
+    put(t, 'customers', { id: ownRow, user_id: IDS.U_TADM, email: EMAILS.tenant_admin, company_name: 'Administrator Ltd' });
+    seedRfq(t, ownRfq, { customer_id: ownRow, rfq_number: 'RFQ-01112026-8' });
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    seedRfq(t, LETTERED, { customer_id: C.FOREIGN, rfq_number: 'RFQ-01112026-5' });
+    const before = t.run('SELECT id, rfq_number FROM rfqs ORDER BY id');
+    const staff = P('staff');
+    const tadm = P('tenant_admin');
+
+    for (const number of [RFQ_NUMBER.FOREIGN, LETTERED, LETTERED.toUpperCase()]) {
+      expect(await client.insert(staff, 'rfqs', { id: newId(), company_name: 'New', rfq_number: number }), `staff insert ${number}`).toMatchObject(numberTaken);
+      expect(await client.update(staff, 'rfqs', { rfq_number: number }, [eq('id', R.MINE)]), `staff update ${number}`).toMatchObject(numberTaken);
+      expect(await client.update(tadm, 'rfqs', { rfq_number: number }, [eq('id', ownRfq)]), `tenant admin update ${number}`).toMatchObject(numberTaken);
+      expect(await client.insert(tadm, 'rfqs', { id: newId(), company_name: 'T', customer_id: ownRow, rfq_number: number }), `tenant admin insert ${number}`)
+        .toMatchObject(numberTaken);
+    }
+    // Every refusal rolled its batch back.
+    expect(t.run('SELECT id, rfq_number FROM rfqs ORDER BY id')).toEqual(before);
+  });
+
+  it('accepts NULL, a free number, a number that matches another only in letter case, and the RFQ\'s own id', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    seedRfq(t, LETTERED, { customer_id: C.FOREIGN, rfq_number: 'RFQ-01112026-5' });
+    const staff = P('staff');
+
+    expect(await client.insert(staff, 'rfqs', [{ id: newId(), company_name: 'A', rfq_number: null }, { id: newId(), company_name: 'B', rfq_number: null }])).toMatchObject({ ok: true });
+    expect(await client.insert(staff, 'rfqs', { id: newId(), company_name: 'C', rfq_number: 'RFQ-02112026-1' })).toMatchObject({ ok: true });
+    // Numbers compare exactly; ids in any letter case.
+    expect(await client.update(staff, 'rfqs', { rfq_number: RFQ_NUMBER.FOREIGN.toLowerCase() }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.update(staff, 'rfqs', { rfq_number: LETTERED.toUpperCase() }, [eq('id', LETTERED)])).toMatchObject({ ok: true });
+    expect(await client.update(staff, 'rfqs', { rfq_number: null }, [eq('id', R.FOREIGN)])).toMatchObject({ ok: true });
+    expect(t.run('SELECT id, rfq_number FROM rfqs WHERE id IN (?, ?, ?) ORDER BY id', [R.MINE, R.FOREIGN, LETTERED])).toEqual([
+      { id: R.MINE, rfq_number: RFQ_NUMBER.FOREIGN.toLowerCase() },
+      { id: R.FOREIGN, rfq_number: null },
+      { id: LETTERED, rfq_number: LETTERED.toUpperCase() },
+    ]);
+  });
+
+  it('a write that keeps an RFQ\'s number is not checked; one update giving two RFQs one number is refused', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    // Copied data in which two RFQs share a number.
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.PART, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.MINE });
+
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: RFQ_NUMBER.MINE, general_notes: 'staff' }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.update(P('customer'), 'rfqs', { rfq_number: RFQ_NUMBER.MINE, general_notes: 'customer' }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.insert(P('staff'), 'rfqs', { id: R.MINE, company_name: 'Mine', rfq_number: RFQ_NUMBER.MINE, general_notes: 'upsert' }, { resolution: 'merge' }))
+      .toMatchObject({ ok: true });
+    expect(t.run('SELECT general_notes FROM rfqs WHERE id = ?', [R.MINE])).toEqual([{ general_notes: 'upsert' }]);
+
+    const both = [{ column: 'id', op: 'in', value: [R.MINE, R.PART] }] as const;
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: 'RFQ-02112026-1' }, both)).toMatchObject(numberTaken);
+    expect(t.run('SELECT rfq_number FROM rfqs WHERE id IN (?, ?)', [R.MINE, R.PART])).toEqual([{ rfq_number: RFQ_NUMBER.MINE }, { rfq_number: RFQ_NUMBER.MINE }]);
+    // Renumbered one RFQ at a time, each number is its RFQ's alone.
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: 'RFQ-02112026-1' }, [eq('id', R.PART)])).toMatchObject({ ok: true });
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: 'RFQ-02112026-1' }, [eq('id', R.MINE)])).toMatchObject(numberTaken);
+  });
+
+  it('an upsert is checked for new rows and for existing rows whose number changes; ignore-duplicates writes no existing row', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: RFQ_NUMBER.MINE });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    const staff = P('staff');
+    const fresh = fixedId(38, 3);
+    const merge = { resolution: 'merge' } as const;
+    const ignore = { resolution: 'ignore' } as const;
+
+    expect(await client.insert(staff, 'rfqs', { id: R.MINE, company_name: 'Mine', rfq_number: RFQ_NUMBER.FOREIGN }, merge)).toMatchObject(numberTaken);
+    expect(await client.insert(staff, 'rfqs', { id: fresh, company_name: 'New', rfq_number: RFQ_NUMBER.FOREIGN }, merge)).toMatchObject(numberTaken);
+    expect(await client.insert(staff, 'rfqs', { id: fresh, company_name: 'New', rfq_number: R.FOREIGN }, ignore)).toMatchObject(numberTaken);
+    // Two new rows of one request with one number.
+    expect(await client.insert(staff, 'rfqs', [{ id: fresh, company_name: 'A', rfq_number: 'RFQ-03112026-1' }, { id: fixedId(38, 4), company_name: 'B', rfq_number: 'RFQ-03112026-1' }]))
+      .toMatchObject(numberTaken);
+    // An existing row is not written by ignore-duplicates, so its payload number is not checked.
+    expect(await client.insert(staff, 'rfqs', { id: R.MINE, company_name: 'Mine', rfq_number: RFQ_NUMBER.FOREIGN }, ignore)).toMatchObject({ ok: true });
+    expect(t.run('SELECT id, rfq_number FROM rfqs ORDER BY id')).toEqual([
+      { id: R.MINE, rfq_number: RFQ_NUMBER.MINE },
+      { id: R.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN },
+    ]);
+
+    expect(await client.insert(staff, 'rfqs', [
+      { id: R.MINE, company_name: 'Mine', rfq_number: 'RFQ-03112026-2' },
+      { id: fresh, company_name: 'New', rfq_number: 'RFQ-03112026-3' },
+    ], merge)).toMatchObject({ ok: true });
+    expect(t.run('SELECT id, rfq_number FROM rfqs ORDER BY id')).toEqual([
+      { id: R.MINE, rfq_number: 'RFQ-03112026-2' },
+      { id: R.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN },
+      { id: fresh, rfq_number: 'RFQ-03112026-3' },
+    ]);
+  });
+
+  it('the customer portal duplicate (a row written back without its number) and the staff page\'s first number for an RFQ without one', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, rfq_number: 'RFQ-01112026-1', title: 'Mine', created_at: '2026-11-01T09:00:00+00:00' });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: null, created_at: '2026-11-01T10:00:00+00:00' });
+    const copy = { id: newId(), company_name: 'Mine', customer_id: C.OWN, title: 'Mine (Copy)', source: 'web', inbound_email_id: null };
+    expect(await client.insert(P('customer'), 'rfqs', copy)).toMatchObject({ ok: true });
+    // The staff page writes `RFQ-<ddMMyyyy of created_at>-1` for an RFQ without a number: refused while another RFQ
+    // carries it (the page keeps showing its temporary number), accepted once that number is free.
+    const first = 'RFQ-01112026-1';
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: first }, [eq('id', R.FOREIGN)])).toMatchObject(numberTaken);
+    expect(t.run('SELECT rfq_number FROM rfqs WHERE id = ?', [R.FOREIGN])).toEqual([{ rfq_number: null }]);
+    t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', ['RFQ-01112026-7', R.MINE]);
+    expect(await client.update(P('staff'), 'rfqs', { rfq_number: first }, [eq('id', R.FOREIGN)])).toMatchObject({ ok: true });
+  });
+});
+
 forEachVariant('file references under their RFQ', (world) => {
   it('a key under another RFQ\'s id or number is refused for a customer and for anon, and accepted for staff', async () => {
     const { t, client } = world();
@@ -189,9 +314,11 @@ forEachVariant('file references under their RFQ', (world) => {
     seedRfq(t, ownRfq, { customer_id: ownRow, rfq_number: 'RFQ-01112026-9' });
     seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
 
-    // Exempt from the number guard, the administrator can give its own RFQ the other RFQ's number ...
-    expect(await client.update(P('tenant_admin'), 'rfqs', { rfq_number: RFQ_NUMBER.FOREIGN }, [eq('id', ownRfq)])).toMatchObject({ ok: true });
-    // ... but a key under that number is no longer a key of its RFQ; a key under its RFQ's id still is.
+    // Exempt from the number guard, the administrator still cannot give its own RFQ the other RFQ's number ...
+    expect(await client.update(P('tenant_admin'), 'rfqs', { rfq_number: RFQ_NUMBER.FOREIGN }, [eq('id', ownRfq)])).toMatchObject(numberTaken);
+    // ... and where copied data holds a shared number, a key under that number is no key of either RFQ; a key under
+    // the RFQ's id still is.
+    t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', [RFQ_NUMBER.FOREIGN, ownRfq]);
     expect(await client.insert(P('tenant_admin'), 'rfq_files', file(ownRfq, `${RFQ_NUMBER.FOREIGN}/part-1/a.step`))).toMatchObject(refused(403));
     expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
     expect(await client.insert(P('tenant_admin'), 'rfq_files', file(ownRfq, `${ownRfq}/p1/a.step`))).toMatchObject({ ok: true });
@@ -214,13 +341,22 @@ forEachVariant('file references under their RFQ', (world) => {
     seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
     const tadm = P('tenant_admin');
     const upper = R.FOREIGN.toUpperCase();
-    const numbers: Array<[string, string]> = [
-      [R.FOREIGN, `${R.FOREIGN}/p1/a.step`],
-      [upper, `${upper}/p1/a.step`],
-      [`${R.FOREIGN}/p1`, `${R.FOREIGN}/p1/a.step`],
+    // [number, key, the number is another RFQ's id]
+    const numbers: Array<[string, string, boolean]> = [
+      [R.FOREIGN, `${R.FOREIGN}/p1/a.step`, true],
+      [upper, `${upper}/p1/a.step`, true],
+      [`${R.FOREIGN}/p1`, `${R.FOREIGN}/p1/a.step`, false],
     ];
-    for (const [number, path] of numbers) {
-      expect(await client.update(tadm, 'rfqs', { rfq_number: number }, [eq('id', ownRfq)]), number).toMatchObject({ ok: true });
+    for (const [number, path, isId] of numbers) {
+      t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', ['RFQ-01112026-8', ownRfq]);
+      const set = await client.update(tadm, 'rfqs', { rfq_number: number }, [eq('id', ownRfq)]);
+      if (isId) {
+        // Another RFQ's id is refused as a number; copied data may still hold one.
+        expect(set, number).toMatchObject(numberTaken);
+        t.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', [number, ownRfq]);
+      } else {
+        expect(set, number).toMatchObject({ ok: true });
+      }
       expect(await client.insert(tadm, 'rfq_files', file(ownRfq, path)), path).toMatchObject(refused(403));
     }
     expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);

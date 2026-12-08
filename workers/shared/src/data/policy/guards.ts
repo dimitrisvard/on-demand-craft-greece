@@ -6,8 +6,8 @@
 // - rfqs.source, rfq_files.source: insert absent, 'web', or 'manual' for staff; update unchanged.
 // - rfqs.inbound_email_id, rfq_files.r2_key, rfq_files.sha256: insert absent or null; update unchanged.
 // - rfqs.rfq_number: insert absent or null (numbers come from the RPCs and staff); update unchanged. Exempt: staff,
-//   tenant_admin. A customer cannot give its RFQ another RFQ's number; and a number that two RFQs share is no key
-//   prefix for either (FPATH, rules.ts), so an exempt principal does not reach another RFQ's files that way either.
+//   tenant_admin. A customer cannot give its RFQ another RFQ's number; an exempt principal cannot either (the unique
+//   value rule below, 23505), and a number that two RFQs share is no key prefix for either (FPATH, rules.ts).
 // - customers.email: insert free (the insert rule decides: a customer's new row carries the account's own address);
 //   update unchanged or the account's own e-mail address (case-insensitive). Exempt: staff, tenant_admin.
 // - customers.user_id: insert absent, null or the caller's own account id; update unchanged. Exempt: staff. A
@@ -26,6 +26,18 @@
 // guardsFor, insertAllowed and updateAllowed below are not on its path. What the engine enforces is proven by the
 // policy tests that run through /rest/v1 (matrix.test.ts, review.test.ts, masks.test.ts), not by the unit tests of
 // these helpers.
+//
+// Unique value rules (UNIQUE_VALUE_RULES, §4.6.3 additive, BA7): for every non-service principal, staff and tenant
+// administrators included, a row this write inserts, or whose value of the column this write changes, may not carry
+// a value that another row already holds by the rule's `taken` clause; NULL is always allowed, and an update that
+// keeps the stored value is not checked (a write-back of a row as read keeps working). The refusal is the unique
+// violation 409 23505 naming the rule's constraint. The engine checks the rows as they are after the write, inside
+// the write's batch (one more guard statement, so two concurrent writes cannot both take one value), and pins a
+// kept value in the UPDATE (`AND r.<column> IS ?`) as the column guards do.
+// - rfqs.rfq_number: no other RFQ carries the same number (exact) and no other RFQ has it as its id (in any letter
+//   case). The file-path rule (FPATH, rules.ts) gives a number that two RFQs share, or that is another RFQ's id, to
+//   no RFQ; this rule keeps such numbers from arising through the API (the numbering RPCs pick free numbers
+//   themselves; copied data is counted by the post-copy verification).
 
 import type { AuthContext } from '../types';
 import { classesOf, type PolicyClass } from './classes';
@@ -101,6 +113,37 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
 });
 
 const NO_GUARDS: readonly ColumnGuard[] = Object.freeze([] as ColumnGuard[]);
+
+export interface UniqueValueRule {
+  column: string;
+  /** The constraint the 409 23505 answer names. */
+  constraint: string;
+  /**
+   * SQL over the row alias `r` (the row as it is after the write; never called for a NULL value): true when another
+   * row already holds the row's value. Static SQL: it binds no parameter. Inner aliases carry the prefix `pol_`.
+   */
+  taken(r: string): string;
+}
+
+/** table -> unique value rules (see the header). */
+export const UNIQUE_VALUE_RULES: Readonly<Record<string, readonly UniqueValueRule[]>> = Object.freeze({
+  rfqs: Object.freeze([
+    Object.freeze({
+      column: 'rfq_number',
+      constraint: 'rfqs_rfq_number_key',
+      taken: (r: string) =>
+        `EXISTS (SELECT 1 FROM rfqs pol_un WHERE pol_un.id <> ${r}.id AND (pol_un.rfq_number = ${r}.rfq_number OR pol_un.id = lower(${r}.rfq_number)))`,
+    }),
+  ]),
+});
+
+const NO_VALUE_RULES: readonly UniqueValueRule[] = Object.freeze([] as UniqueValueRule[]);
+
+/** The unique value rules of a table that apply to a principal: none for the service principal. */
+export function uniqueValueRulesFor(table: string, ctx: AuthContext): readonly UniqueValueRule[] {
+  if (ctx.principal.kind === 'service' || !Object.hasOwn(UNIQUE_VALUE_RULES, table)) return NO_VALUE_RULES;
+  return UNIQUE_VALUE_RULES[table];
+}
 
 /** The guards of a table that apply to a principal: none for the service principal or for a holder of an exempt class. */
 export function guardsFor(table: string, ctx: AuthContext): readonly ColumnGuard[] {

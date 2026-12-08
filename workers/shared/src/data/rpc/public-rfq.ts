@@ -1,7 +1,9 @@
 // create_public_rfq (PHASE7_SPEC.md §4.7.1, F7-11): the quote form's RPC, and the RFQ writer create_email_rfq shares.
 //
 // Numbering, title and parts are computed inside the RFQ INSERT, so D1's single writer serialises numbering: `RFQ` or
-// `ORD` (is_order), the UTC date `DDMMYYYY`, and 1 + the largest n of today's numbers with that prefix.
+// `ORD` (is_order), the UTC date `DDMMYYYY`, and 1 + the largest n of today's numbers with that prefix (suffixes of
+// at most 18 digits), stepped past any number another RFQ already carries and any RFQ id, so a new RFQ never shares
+// its number (the file-path rule of §4.6.1 gives a shared number to no RFQ).
 //
 // Customer rules (F7-11): ownership is by account id, never by an unverified address, and the RPC never links or
 // changes an existing customers row.
@@ -63,6 +65,26 @@ export function dailyNumberSql(table: string, column: string): string {
   return `(SELECT ?1 || (coalesce(max(CAST(substr(${c}, length(?1) + 1) AS INTEGER)), 0) + 1) FROM ${ident(table)} `
     + `WHERE ${c} >= ?1 AND ${c} < substr(?1, 1, length(?1) - 1) || '.' AND length(${c}) > length(?1) `
     + `AND substr(${c}, length(?1) + 1) NOT GLOB '*[^0-9]*')`;
+}
+
+/** Digits of a day's suffix that count for the next RFQ number: 1 + the largest such suffix stays a 64-bit integer. */
+export const RFQ_SUFFIX_MAX_DIGITS = 18;
+
+/**
+ * The common table expressions (after `WITH RECURSIVE`) that end in `num(n)`, the RFQ number `<prefix>-<DDMMYYYY>-<k>`
+ * for today. k starts at 1 + the largest suffix of today's numbers that is digits only and at most
+ * RFQ_SUFFIX_MAX_DIGITS long, and steps up while `<prefix><k>` is the number of another RFQ (exact) or the id of an
+ * RFQ (in any letter case), so the number is no other RFQ's number or id. One bound date prefix (`?1`); the lookups use
+ * the rfq_number index and the primary key.
+ */
+export function freeRfqNumberCtes(): string {
+  const c = ident('rfq_number');
+  return `num_k(k) AS (SELECT coalesce(max(CAST(substr(${c}, length(?1) + 1) AS INTEGER)), 0) + 1 FROM "rfqs" `
+    + `WHERE ${c} >= ?1 AND ${c} < substr(?1, 1, length(?1) - 1) || '.' AND length(${c}) > length(?1) `
+    + `AND length(${c}) <= length(?1) + ${RFQ_SUFFIX_MAX_DIGITS} AND substr(${c}, length(?1) + 1) NOT GLOB '*[^0-9]*' `
+    + 'UNION ALL SELECT num_k.k + 1 FROM num_k WHERE EXISTS (SELECT 1 FROM "rfqs" t '
+    + `WHERE t.${c} = ?1 || num_k.k OR t."id" = lower(?1 || num_k.k))), `
+    + 'num(n) AS (SELECT ?1 || max(k) FROM num_k)';
 }
 
 /**
@@ -184,7 +206,7 @@ export function buildRfqWrite(
 
   // ---- RFQ ----
   const prefix = `${isOrder ? 'ORD' : 'RFQ'}-${ddmmyyyy(rc.now)}-`;
-  const number = bindPrefix(dailyNumberSql('rfqs', 'rfq_number'), prefix);
+  const number = bindPrefix(freeRfqNumberCtes(), prefix);
   const enc = (col: string, v: unknown): SqlValue => encodeColumn(schema, 'rfqs', col, v);
   const fixed: Array<[string, SqlValue]> = [
     ['id', id],
@@ -214,7 +236,7 @@ export function buildRfqWrite(
   // Parts: json_set keeps each key's position; the array is rebuilt in payload order.
   const partsSql = `(SELECT coalesce(json_group_array(json(x.part)), '[]') FROM (SELECT json_set(p."value", '$.product_name', `
     + `'Part ' || (p."key" + 1) || ' ' || num.n || '-' || (p."key" + 1)) AS part FROM json_each(?) p ORDER BY p."key") x)`;
-  const sql = `WITH num AS (SELECT ${number.sql} AS n) `
+  const sql = `WITH RECURSIVE ${number.sql} `
     + `INSERT INTO "rfqs" (${cols.map(ident).join(', ')}) `
     + `SELECT ${fixed.map(() => '?').join(', ')}, num.n || ' - ' || ?, ${partsSql}, num.n, ${customerSql} FROM num `
     + `WHERE 1${guardSql} RETURNING "id", "rfq_number", "customer_id"`;

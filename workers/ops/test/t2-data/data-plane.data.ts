@@ -3,8 +3,10 @@
 //   - sign-in with an imported bcrypt hash ($2a$, cost 10, made at run time) through /auth/v1/token
 //   - dashboard reads through /rest/v1 on the site origin (staff sees the rows, a customer does not)
 //   - the quote form: create_public_rfq, an anonymous file reference and a direct order
+//   - an RFQ number held by one RFQ: a staff update to a number another RFQ carries answers 409 23505 (in D1)
 //   - tenant logo upload (multipart, upsert) and the public GET; a signed URL fetched without auth
 //   - partner creation through the relative /functions/v1/create-partner-auth-user and sign-in as that partner
+//   - a partner password reset through the relative /functions/v1/update-partner-password (staff session read in D1)
 //   - the Realtime stub: join and heartbeat over the site (Node 22 WebSocket)
 //   - /sitemap-complete.xml served from R2 (microns-storage) and an SEO page rendered from D1 rows
 
@@ -75,6 +77,23 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     expect((await dataRows(u, 'orders')).filter((r) => r.rfq_id === rfq.id)).toHaveLength(1);
     // a second order for the same RFQ is refused
     expect((await anon.from('orders').insert([{ customer_id: rfq.customer_id, rfq_id: rfq.id, status: 'new', total_amount: 0, currency: 'EUR', title: 'again' }])).error?.code).toBe('42501');
+  });
+
+  it('an RFQ number is one RFQ\'s alone: staff giving a second RFQ a number another RFQ carries get 409 23505 in D1, nothing written', async () => {
+    const anon = await siteClient(u);
+    const created = await anon.rpc('create_public_rfq', { p_payload: { company_name: 'T2 Number GmbH', contact_email: `t2-number-${crypto.randomUUID().slice(0, 8)}@example.test` } });
+    expect(created.error).toBeNull();
+    const taken = ((Array.isArray(created.data) ? created.data[0] : created.data) as { rfq_number: string }).rfq_number;
+    const staff = await siteClient(u, await mint(u, 't2-data-number-staff@example.test', ['sales_rep']));
+    const blank = await staff.from('rfqs').insert({ company_name: 'T2 Unnumbered GmbH' }).select('id').single();
+    expect(blank.error).toBeNull();
+    const id = (blank.data as { id: string }).id;
+    const refused = await staff.from('rfqs').update({ rfq_number: taken }).eq('id', id);
+    expect([refused.status, refused.error?.code, refused.error?.message]).toEqual([409, '23505', 'duplicate key value violates unique constraint "rfqs_rfq_number_key"']);
+    expect((await dataRows(u, 'rfqs')).find((r) => r.id === id)?.rfq_number ?? null).toBeNull();
+    const free = `${taken}-staff`;
+    expect((await staff.from('rfqs').update({ rfq_number: free }).eq('id', id)).error).toBeNull();
+    expect((await dataRows(u, 'rfqs')).find((r) => r.id === id)?.rfq_number).toBe(free);
   });
 
   it('tenant logo upload as the browser sends it (storage-js multipart: the file in the part with the empty name, upsert)', async () => {
@@ -178,6 +197,30 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     expect(roles).toEqual(['partner_seller']);
     const own = await partner.from('production_partners').select('id, email').eq('id', partnerId);
     expect(own.error).toBeNull();
+  });
+
+  it('partner password reset through the relative /functions/v1/update-partner-password: the old password is refused, the new one accepted', async () => {
+    const partnerId = crypto.randomUUID();
+    const email = `t2-data-reset-${partnerId.slice(0, 8)}@example.test`;
+    await t2Data(u, { op: 'seed', tables: { production_partners: [{ id: partnerId, email, company_name: 'T2 Reset Partner GmbH', contact_name: 'Rhea', active: true }] } });
+    const minted = await mint(u, 't2-data-staff-partner-reset@example.test', ['sales_rep']);
+    const first = runtimePassword('partner-first');
+    const next = runtimePassword('partner-next');
+    // partnerAuthUtils.ts: fetch('/functions/v1/<name>') with the session token and the anon key
+    const call = (name: string, body: Record<string, string>): Promise<Response> => fetch(`${u.site}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${minted.access_token}`, apikey: PUBLIC_ANON_KEY },
+      body: JSON.stringify(body),
+    });
+    const created = await call('create-partner-auth-user', { partnerId, password: first });
+    expect([created.status, await created.json()]).toEqual([200, { success: true, message: 'Auth user created successfully' }]);
+    const reset = await call('update-partner-password', { partnerId, newPassword: next });
+    expect([reset.status, await reset.json()]).toEqual([200, { success: true, message: 'Password updated successfully' }]);
+    const partner = await siteClient(u);
+    expect((await partner.auth.signInWithPassword({ email, password: first })).error?.message).toBe('Invalid login credentials');
+    const signIn = await partner.auth.signInWithPassword({ email, password: next });
+    expect(signIn.error).toBeNull();
+    expect(signIn.data.user?.email).toBe(email);
   });
 
   it('the Realtime stub over the site: join and heartbeat are acknowledged (Node 22 WebSocket)', async () => {

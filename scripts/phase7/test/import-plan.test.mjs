@@ -14,7 +14,7 @@ import { D1 } from '../lib/wrangler.mjs';
 import { main as importMain } from '../import.mjs';
 import { main as runMain, plan } from '../run.mjs';
 import { main as transform } from '../transform.mjs';
-import { main as verifyMain, readBack } from '../verify.mjs';
+import { countFileKeyClashes, main as verifyMain, readBack } from '../verify.mjs';
 import { main as resetSchemaMain } from '../reset-schema.mjs';
 import { DEFAULT_TENANT, USERS, fixtureSet } from './fixtures/data.mjs';
 import { LOCAL_STATE, MIGRATIONS_DIR, call, collectIo, d1Json, email, exportFixture, fakeRunner, model, sqliteRunner, sqliteWithMigrations, tempDir, uuid } from './fixtures/helpers.mjs';
@@ -232,6 +232,59 @@ test('a kept row outside the export: a D1-only tenant that a flag row references
   assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
   assert.equal(db.prepare('SELECT count(*) AS n FROM "tenants" WHERE "id" = ?').get(tenant).n, 0);
   assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+});
+
+test('verify counts RFQ numbers shared by two RFQs or equal to another RFQ\'s id, and the files under them; any count above 0 fails', async (t) => {
+  const { m, dir } = await prepared(t);
+  const db = await sqliteWithMigrations();
+  const run = sqliteRunner(db);
+  assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
+  const counts = (text) => text.split('\n').filter((l) => /^(rfqs sharing|rfqs whose|rfq_files under)/.test(l));
+  let io = collectIo();
+  assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io, model: m, run }), 0, io.text());
+  assert.deepEqual(counts(io.text()), [
+    'rfqs sharing their rfq_number 0 ok',
+    "rfqs whose rfq_number is another RFQ's id 0 ok",
+    "rfq_files under a number or id that is not its RFQ's alone 0 ok",
+  ]);
+
+  const [a, b, c, d, e] = [1, 2, 3, 4, 5].map((n) => uuid(n, 'f'));
+  const rfq = db.prepare('INSERT INTO "rfqs" ("id", "company_name", "rfq_number") VALUES (?, ?, ?)');
+  rfq.run(a, 'A', 'RFQ-01012026-1');
+  rfq.run(b, 'B', 'RFQ-01012026-1');
+  rfq.run(c, 'C', d.toUpperCase());
+  rfq.run(d, 'D', 'RFQ-01012026-2');
+  rfq.run(e, 'E', 'RFQ-01012026-3');
+  const file = db.prepare('INSERT INTO "rfq_files" ("rfq_id", "file_name", "file_path", "file_type", "file_size") VALUES (?, \'f.step\', ?, \'step\', 1)');
+  // Under a shared number (2), under a number that is another RFQ's id (1), under an id another RFQ carries as its
+  // number (1); keys under a number or id that is the RFQ's alone are not counted.
+  file.run(a, 'RFQ-01012026-1/part-1/f.step');
+  file.run(b, 'RFQ-01012026-1/part-1/f.step');
+  file.run(c, `${d.toUpperCase()}/p1/f.step`);
+  file.run(d, `${d}/p1/f.step`);
+  file.run(e, 'RFQ-01012026-3/part-1/f.step');
+  file.run(a, `${a}/p1/f.step`);
+  file.run(d, 'RFQ-01012026-2/part-1/f.step');
+  io = collectIo();
+  assert.equal(await call(verifyMain, ['--in', dir, ...LOCAL], { io, model: m, run }), EXIT.FAILED);
+  assert.deepEqual(counts(io.text()), [
+    'rfqs sharing their rfq_number 2 MISMATCH',
+    "rfqs whose rfq_number is another RFQ's id 1 MISMATCH",
+    "rfq_files under a number or id that is not its RFQ's alone 4 MISMATCH",
+  ]);
+  // The rows were written after the export, so their tables differ too: 2 table lines and the 3 counts.
+  assert.ok(io.lines.out.includes('rfqs 5 MISMATCH (expected 0 rows)'));
+  assert.match(io.text(), /^verify done: tables \d+ MISMATCH 5 /m);
+  assert.doesNotMatch(io.text(), /RFQ-01012026|f\.step|[0-9a-f]{8}-[0-9a-f]{4}-/i, 'counts only, never a value');
+
+  // Renumbered, every count is 0 again.
+  db.prepare('UPDATE "rfqs" SET "rfq_number" = ? WHERE "id" = ?').run('RFQ-01012026-4', b);
+  db.prepare('UPDATE "rfqs" SET "rfq_number" = ? WHERE "id" = ?').run('RFQ-01012026-5', c);
+  const d1 = new D1({ run, database: 'microns-db', target: { remote: false, persistTo: null, config: null } });
+  assert.deepEqual((await countFileKeyClashes(d1)).map((x) => x.n), [0, 0, 0]);
+  // The id prefix and the number prefix count by themselves: a number equal to the RFQ's own id is no clash.
+  db.prepare('UPDATE "rfqs" SET "rfq_number" = ? WHERE "id" = ?').run(e.toUpperCase(), e);
+  assert.deepEqual((await countFileKeyClashes(d1)).map((x) => x.n), [0, 0, 0]);
 });
 
 test('kept-checks.json must match expected.json; a fake count of kept rows outside the export refuses the import', async (t) => {

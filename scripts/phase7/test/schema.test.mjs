@@ -480,6 +480,26 @@ test('marketing_campaign_recipients gets the unique key and on_conflict alias of
   assert.deepEqual(others, []);
 });
 
+test('rfqs.rfq_number has a plain and a lower() index that number lookups use; neither is unique, so copied data still loads', () => {
+  const db = migrated();
+  const ixs = new Map(indexList(db, 'rfqs').map((i) => [i.name, i]));
+  assert.equal(ixs.get('idx_rfqs_rfq_number')?.unique, 0);
+  assert.equal(ixs.get('idx_rfqs_rfq_number_lower')?.unique, 0);
+  assert.deepEqual(indexColumns(db, 'idx_rfqs_rfq_number'), ['rfq_number']);
+  const lowerKey = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_rfqs_rfq_number_lower'").get().sql;
+  assert.match(lowerKey, /ON "rfqs" \(lower\("rfq_number"\)\)$/);
+  const plan = (sql) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail).join(' | ');
+  assert.match(plan('SELECT 1 FROM rfqs o WHERE o.rfq_number = ?'), /USING (COVERING )?INDEX idx_rfqs_rfq_number \(/);
+  assert.match(plan("SELECT 1 FROM rfqs o WHERE o.rfq_number >= 'RFQ-01012026-' AND o.rfq_number < 'RFQ-01012026.'"), /USING (COVERING )?INDEX idx_rfqs_rfq_number \(/);
+  assert.match(plan('SELECT 1 FROM rfqs o WHERE lower(o.rfq_number) = ?'), /USING (COVERING )?INDEX idx_rfqs_rfq_number_lower \(/);
+  // Two RFQs with one number still load (the copy keeps the source rows as they are; the write rule and the
+  // post-copy count report them).
+  const fresh = openDb([SQL_0001, SQL_0002]);
+  fresh.exec("INSERT INTO rfqs (id, company_name, rfq_number) VALUES ('a0000000-0000-4000-8000-000000000001', 'A', 'RFQ-01012026-1'), ('a0000000-0000-4000-8000-000000000002', 'B', 'RFQ-01012026-1')");
+  assert.equal(fresh.prepare("SELECT count(*) AS n FROM rfqs WHERE rfq_number = 'RFQ-01012026-1'").get().n, 2);
+  fresh.close();
+});
+
 // ----- agent layer -------------------------------------------------------------------------------------------------
 
 test('agent-layer tables carry the columns, types, nullability, defaults and foreign keys of the agent-layer migration', () => {

@@ -6,7 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { emptyContext } from '../../../src/data/policy/context';
 import {
-  COLUMN_GUARDS, guardsFor, insertAllowed, pinnedOnUpdate, UNKNOWN_CURRENT, updateAllowed, type ColumnGuard,
+  COLUMN_GUARDS, guardsFor, insertAllowed, pinnedOnUpdate, UNIQUE_VALUE_RULES, uniqueValueRulesFor, UNKNOWN_CURRENT, updateAllowed,
+  type ColumnGuard,
 } from '../../../src/data/policy/guards';
 import {
   containsMarker, insertValue, keepOnWriteSql, MASK_MARKER, maskOf, MASKS, masksFor, readColumnSql, refusesWrite,
@@ -14,7 +15,7 @@ import {
 import { SCHEMA } from '../../../src/data/schema.generated';
 import type { AuthContext } from '../../../src/data/types';
 import { openTestDb, type TestDb } from './harness/sqlite';
-import { fixedId, newId, put } from './harness/world';
+import { fixedId, newId, put, seedBase } from './harness/world';
 
 const NOW = '2026-12-06T12:00:00+00:00';
 const ACCOUNT_EMAIL = 'Account@Example.test';
@@ -174,6 +175,46 @@ describe('update values', () => {
     expect(pinnedOnUpdate(guardOf('customers', 'user_id'), null, TENANT_ADMIN)).toBe(true);
     expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), true, ADMIN)).toBe(false);
     expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), false, ADMIN)).toBe(true);
+  });
+});
+
+describe('UNIQUE_VALUE_RULES', () => {
+  it('rfqs.rfq_number is held by one RFQ, for every principal but the service principal (staff and tenant administrators included)', () => {
+    expect(Object.fromEntries(Object.entries(UNIQUE_VALUE_RULES).map(([t, rs]) => [t, rs.map((r) => [r.column, r.constraint])]))).toEqual({
+      rfqs: [['rfq_number', 'rfqs_rfq_number_key']],
+    });
+    expect(uniqueValueRulesFor('rfqs', SERVICE)).toEqual([]);
+    for (const ctx of [ANON, CUSTOMER, PARTNER, STAFF, ADMIN, TENANT_ADMIN]) {
+      expect(uniqueValueRulesFor('rfqs', ctx).map((r) => r.column)).toEqual(['rfq_number']);
+    }
+    expect(uniqueValueRulesFor('orders', STAFF)).toEqual([]);
+  });
+
+  it('the taken clause: another RFQ with the same number (exact), or another RFQ whose id is the number in any letter case', () => {
+    let t: TestDb | null = openTestDb();
+    try {
+      seedBase(t);
+      const [a, b, c] = [fixedId(64, 10), fixedId(64, 11), 'abcdef12-3456-4789-8abc-def012345679'];
+      put(t, 'rfqs', { id: a, company_name: 'A', rfq_number: 'RFQ-01012026-1' });
+      put(t, 'rfqs', { id: b, company_name: 'B', rfq_number: 'RFQ-01012026-2' });
+      put(t, 'rfqs', { id: c, company_name: 'C', rfq_number: null });
+      const rule = UNIQUE_VALUE_RULES.rfqs[0];
+      expect(rule.taken('r')).not.toContain('?');
+      const taken = (id: string, number: string | null): boolean => {
+        t!.run('UPDATE rfqs SET rfq_number = ? WHERE id = ?', [number, id]);
+        return t!.run(`SELECT ${rule.taken('r')} AS x FROM rfqs r WHERE r.id = ?`, [id])[0].x === 1;
+      };
+      expect(taken(a, 'RFQ-01012026-2')).toBe(true);
+      expect(taken(a, 'rfq-01012026-2')).toBe(false);
+      expect(taken(a, c)).toBe(true);
+      expect(taken(a, c.toUpperCase())).toBe(true);
+      expect(taken(a, a)).toBe(false);
+      expect(taken(a, null)).toBe(false);
+      expect(taken(c, 'RFQ-01012026-9')).toBe(false);
+    } finally {
+      t?.close();
+      t = null;
+    }
   });
 });
 

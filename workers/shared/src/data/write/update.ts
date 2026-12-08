@@ -7,7 +7,10 @@
 // are after the UPDATE: a PATCH that sets primary-key columns must keep the row inside the caller's rules under its
 // new key, so the guard covers every Phase A key with the patch's key values applied (and each key as it was, so a
 // row the UPDATE did not reach is still checked). The table's afterUpdate hook statements (hooks.ts contract) follow
-// the UPDATE in the same batch, before the guard.
+// the UPDATE in the same batch, before the guard. A unique value rule (policy/guards.ts) whose column the patch sets
+// to a value (not NULL) reads that column in Phase A: the rows whose value changes get the rule's guard after the
+// update check, and a row that keeps its value is pinned to it in Phase B (`r.<col> IS ?`, unless it is one of the
+// changed rows), so a concurrent change of that row leaves it untouched instead of skipping the rule.
 
 import { pgError } from '../errors';
 import type { Condition, Logic, SqlStatement, SqlValue, TableMeta, WriteOptions, WriteResult } from '../types';
@@ -16,7 +19,8 @@ import type { BuildContext } from '../sql/build-read';
 import { ROW_ALIAS, guardCleanup, returningFrag, rowKeyIn, updateStatement } from '../sql/build-write';
 import type { SetTerm } from '../sql/build-write';
 import { cat, frag, quoteIdent, statement } from '../sql/json-expr';
-import { applicableGuards, checkUpdateGuards, guardedColumns, maskKeepSet, maskPatchCheck, phaseBConditions, policyGuard } from './guard';
+import type { Frag } from '../sql/json-expr';
+import { applicableGuards, applicableValueRules, checkUpdateGuards, guardedColumns, maskKeepSet, maskPatchCheck, phaseBConditions, policyGuard, valueRuleGuard, valueRuleRows } from './guard';
 import { afterUpdateStatements, callHook, checkImmutable, hookContext, hooksOf, immutableInPatch, invalidBody, representation, requireColumns, writableTable, writtenRows } from './defaults';
 import type { WriteCore } from './defaults';
 
@@ -86,12 +90,18 @@ export async function runUpdate(
   const guarded = guardedColumns(guards, body);
   const immutable = immutableInPatch(table, body);
   const check = policy(bc, table, 'update_check', ROW_ALIAS);
-  const phaseA = immutable.length > 0 || (!bc.service && (guarded.length > 0 || check.kind !== 'all'));
+  // The value rules whose column the patch sets to a value, with that value's stored form.
+  const valueRules = applicableValueRules(bc, meta)
+    .filter((rule) => Object.prototype.hasOwnProperty.call(body, rule.column))
+    .map((rule) => ({ rule, next: encodeOrFail(findColumn(meta, rule.column)!, body[rule.column]) }))
+    .filter((v) => v.next !== null);
+  const phaseA = immutable.length > 0 || valueRules.length > 0 || (!bc.service && (guarded.length > 0 || check.kind !== 'all'));
   let stmts: SqlStatement[];
+  let uniqueGuard: string | undefined;
   if (!phaseA) {
     stmts = [updateStatement(meta, [...set.values()], andAll([filters, policyTerm(using)]), returning), ...after];
   } else {
-    const read = [...new Set([...guarded, ...immutable])];
+    const read = [...new Set([...guarded, ...immutable, ...valueRules.map((v) => v.rule.column)])];
     const cols = [`${keyExpr(meta, ROW_ALIAS)} AS k`, ...read.map((g) => `${ROW_ALIAS}.${quoteIdent(g)} AS ${quoteIdent(g)}`)];
     const select = statement(cat(`SELECT ${cols.join(', ')} FROM ${quoteIdent(table)} AS ${ROW_ALIAS}`, cat(' WHERE ', andAll([filters, policyTerm(using)]) ?? frag('1'))));
     const [found] = await core.batch([select], { table, command: 'update' }, bc);
@@ -100,11 +110,30 @@ export async function runUpdate(
     checkUpdateGuards(bc, meta, guards, body, found.rows);
     const keys = found.rows.map((r) => String(r.k));
     const target = rowKeyIn(meta, keys);
-    stmts = [updateStatement(meta, [...set.values()], andAll([target, filters, policyTerm(using), ...phaseBConditions(bc, meta, guards, body)]), returning), ...after];
+    // Per value rule: the rows whose value changes (guarded after the update) and a pin for the rows that keep it.
+    const pins: Frag[] = [];
+    const valueGuards: SqlStatement[] = [];
+    for (const { rule, next } of valueRules) {
+      const changed = found.rows.filter((r) => (r[rule.column] ?? null) !== next).map((r) => String(r.k));
+      if (changed.length < keys.length) {
+        const kept = frag(`${ROW_ALIAS}.${quoteIdent(rule.column)} IS ?`, [next]);
+        pins.push(changed.length === 0 ? kept : cat('(', kept, ' OR ', rowKeyIn(meta, changed), ')'));
+      }
+      if (changed.length === 0) continue;
+      const tuples = keysAfterUpdate(meta, changed, body).map((k) => [...(JSON.parse(k) as SqlValue[]), next]);
+      valueGuards.push(valueRuleGuard(meta, rule, valueRuleRows(meta, meta.primaryKey, rule, tuples)));
+      uniqueGuard ??= rule.constraint;
+    }
+    stmts = [
+      updateStatement(meta, [...set.values()], andAll([target, filters, policyTerm(using), ...phaseBConditions(bc, meta, guards, body), ...pins]), returning),
+      ...after,
+    ];
     const g = policyGuard(bc, meta, 'update_check', rowKeyIn(meta, keysAfterUpdate(meta, keys, body)));
-    if (g) stmts.push(g, guardCleanup());
+    if (g) stmts.push(g);
+    stmts.push(...valueGuards);
+    if (g || valueGuards.length > 0) stmts.push(guardCleanup());
   }
-  const results = await core.batch(stmts, { table, command: 'update', columns: [...set.keys()] }, bc);
+  const results = await core.batch(stmts, { table, command: 'update', columns: [...set.keys()], ...(uniqueGuard ? { uniqueGuard } : {}) }, bc);
   const written = writtenRows(results.slice(0, 1));
   return { rows: await representation(core, bc, meta, o.returning, written, o.single), changes: written.length };
 }

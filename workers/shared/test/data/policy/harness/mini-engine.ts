@@ -10,6 +10,9 @@
 // - update: Phase A reads the rows the using rule allows and the guarded columns' stored values; guards; Phase B
 //   updates those rows with the pinned-value conditions, then the guard with the update check over the rows by their
 //   keys after the update (the patch's primary-key values applied) and as they were.
+// - unique value rules (insert, upsert, update): after the checks, one more guard over the rows that the write gives a
+//   value of the rule's column (new rows; existing rows whose value changes, read in Phase A) writes NULL into the
+//   guard table when another row holds the value → 409 23505; a row that keeps its value is pinned to it.
 // - delete: DELETE … WHERE filters AND the delete rule.
 // - writes to a view: 400 55000 before any rule, for every principal (only tables are writable).
 
@@ -18,7 +21,7 @@ import { randomUUID } from 'node:crypto';
 import { POLICY_GUARD_CONSTRAINT, POLICY_GUARD_TABLE } from '../../../../src/data/constants';
 import { compileRule, refusedBeforeSql, type Compiled } from '../../../../src/data/policy/compile';
 import { buildAuthContext } from '../../../../src/data/policy/context';
-import { guardsFor, insertAllowed, pinnedOnUpdate, updateAllowed } from '../../../../src/data/policy/guards';
+import { guardsFor, insertAllowed, pinnedOnUpdate, uniqueValueRulesFor, updateAllowed, type UniqueValueRule } from '../../../../src/data/policy/guards';
 import { insertValue, keepOnWriteSql, masksFor, readColumnSql, refusesWrite } from '../../../../src/data/policy/masks';
 import { SCHEMA } from '../../../../src/data/schema.generated';
 import type { AuthContext, ColumnMeta, DataPrincipal, SqlStatement, SqlValue, TableMeta } from '../../../../src/data/types';
@@ -219,6 +222,29 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
     return { sql, params };
   }
 
+  /** The guard of a unique value rule over rows named by `cols` plus the rule's column (each tuple: key, value). */
+  function valueGuard(m: TableMeta, rule: UniqueValueRule, cols: readonly string[], tuples: SqlValue[][]): SqlStatement | null {
+    if (tuples.length === 0) return null;
+    const params: SqlValue[] = [];
+    const sql =
+      `INSERT INTO ${POLICY_GUARD_TABLE}(ok) SELECT CASE WHEN EXISTS (SELECT 1 FROM ${m.name} r WHERE ` +
+      `${keyIn(m, [...cols, rule.column], 'r', tuples, params)} AND r.${rule.column} IS NOT NULL AND (${rule.taken('r')})) THEN NULL ELSE 1 END`;
+    return { sql, params };
+  }
+
+  /** One batch; the NULL a value-rule guard writes answers as that rule's unique violation. */
+  async function batch(stmts: SqlStatement[], rules: readonly UniqueValueRule[]) {
+    try {
+      return await t.driver.batch(stmts);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes(`NOT NULL constraint failed: ${POLICY_GUARD_TABLE}.ok`)) {
+        throw new Failure(409, '23505', `duplicate key value violates unique constraint "${rules[0]?.constraint ?? 'unknown'}"`);
+      }
+      throw err;
+    }
+  }
+
   async function run(p: DataPrincipal, fn: () => Promise<Outcome>): Promise<Outcome> {
     try {
       return await fn();
@@ -266,6 +292,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         if (insertCheck.kind === 'none') throw refuse(ctx, rls(table));
         const masks = masksFor(table, ctx);
         const guards = guardsFor(table, ctx);
+        const valueRules = uniqueValueRulesFor(table, ctx);
         const given = (Array.isArray(input) ? input : [input]) as Row[];
         const upsert = spec.resolution !== undefined;
         const conflict = spec.onConflict ?? m.primaryKey;
@@ -297,7 +324,7 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         if (upsert) {
           for (const [i, row] of rows.entries()) {
             const params: SqlValue[] = [];
-            const cols = [...m.primaryKey, ...guards.map((g) => g.column)];
+            const cols = [...new Set([...m.primaryKey, ...guards.map((g) => g.column), ...valueRules.map((r) => r.column)])];
             const res = await t.driver.all({
               sql: `SELECT ${cols.map((c) => `r.${c}`).join(', ')} FROM ${table} r WHERE ${keyIn(m, conflict, 'r', [tupleOf(row, conflict)], params)}`,
               params,
@@ -320,7 +347,21 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         }
 
         const using = upsert ? compileRule(table, 'update_using', ctx, 'r') : null;
-        const stmts: SqlStatement[] = rows.map((row) => {
+        // Per value rule: the rows (conflict key, value) its guard covers; an existing row that keeps its value is pinned.
+        const covered = valueRules.map(() => [] as SqlValue[][]);
+        const kept = (i: number, rule: UniqueValueRule): boolean => {
+          const current = existing.get(i);
+          return current !== undefined && encodeFor(columnMeta(m, rule.column), rows[i][rule.column]) === (current[rule.column] ?? null);
+        };
+        rows.forEach((row, i) => {
+          valueRules.forEach((rule, n) => {
+            const value = encodeFor(columnMeta(m, rule.column), row[rule.column]);
+            if (value === null || !(rule.column in row)) return;
+            if (existing.has(i) && (spec.resolution !== 'merge' || kept(i, rule))) return;
+            covered[n].push([...tupleOf(row, conflict), value]);
+          });
+        });
+        const stmts: SqlStatement[] = rows.map((row, i) => {
           const cols = Object.keys(row);
           const params: SqlValue[] = cols.map((c) => encodeFor(columnMeta(m, c), row[c]));
           let sql = `INSERT INTO ${table} AS r (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
@@ -337,6 +378,12 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
                 conds.push(`r.${g.column} IS ?`);
               }
             }
+            for (const rule of valueRules) {
+              if (rule.column in row && kept(i, rule)) {
+                params.push(encodeFor(columnMeta(m, rule.column), row[rule.column]));
+                conds.push(`r.${rule.column} IS ?`);
+              }
+            }
             sql += sets.length === 0
               ? ` ON CONFLICT (${conflict.join(', ')}) DO NOTHING`
               : ` ON CONFLICT (${conflict.join(', ')}) DO UPDATE SET ${sets.join(', ')} WHERE ${conds.join(' AND ')}`;
@@ -349,10 +396,11 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         const stored = rows.filter((_, i) => existing.has(i)).map((row) => tupleOf(row, conflict));
         const guardsSql = [guardStatement(m, conflict, fresh, insertCheck)];
         if (spec.resolution === 'merge') guardsSql.push(guardStatement(m, conflict, stored, compileRule(table, 'update_check', ctx, 'r')));
+        valueRules.forEach((rule, n) => guardsSql.push(valueGuard(m, rule, conflict, covered[n])));
         const checks = guardsSql.filter((s): s is SqlStatement => s !== null);
         if (checks.length > 0) stmts.push(...checks, { sql: `DELETE FROM ${POLICY_GUARD_TABLE}`, params: [] });
 
-        const results = await t.driver.batch(stmts);
+        const results = await batch(stmts, valueRules);
         const keys = results.slice(0, rows.length).flatMap((r) => r.rows.map((row) => JSON.parse(String(row.k)) as SqlValue[]));
         const out = spec.returning === undefined || spec.returning === null ? [] : await readByKeys(m, keys, spec, ctx);
         return { ok: true, status: 201, rows: out };
@@ -373,12 +421,13 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
           if (col in patch && refusesWrite(mask, patch[col])) throw refuse(ctx, `permission denied for column ${col}`);
         }
         const guards = guardsFor(table, ctx).filter((g) => g.column in patch);
+        const valueRules = uniqueValueRulesFor(table, ctx).filter((r) => r.column in patch && encodeFor(columnMeta(m, r.column), patch[r.column]) !== null);
 
         // Phase A: the rows the using rule allows, with the stored values of the guarded columns in the patch.
         const paramsA: SqlValue[] = [];
         const condsA = where.map((f) => filterSql(m, f, ctx, 'r', paramsA));
         condsA.push(policySql(using, paramsA));
-        const cols = guards.map((g) => `, r.${g.column}`).join('');
+        const cols = [...new Set([...guards.map((g) => g.column), ...valueRules.map((r) => r.column)])].map((c) => `, r.${c}`).join('');
         const phaseA = await t.driver.all({ sql: `SELECT ${keyJsonSql(m, 'r')} AS k${cols} FROM ${table} r WHERE ${condsA.join(' AND ')}`, params: paramsA });
         for (const row of phaseA.rows) {
           for (const g of guards) {
@@ -409,6 +458,19 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
             conds.push(`r.${g.column} IS ?`);
           }
         }
+        // Value rules: the rows whose value changes are guarded after the update; the others are pinned to it.
+        const valueGuards: SqlStatement[] = [];
+        for (const rule of valueRules) {
+          const next = encodeFor(columnMeta(m, rule.column), patch[rule.column]);
+          const changed = phaseA.rows.filter((row) => (row[rule.column] ?? null) !== next).map((row) => JSON.parse(String(row.k)) as SqlValue[]);
+          if (changed.length < keys.length) {
+            params.push(next);
+            conds.push(changed.length === 0 ? `r.${rule.column} IS ?` : `(r.${rule.column} IS ? OR ${keyIn(m, m.primaryKey, 'r', changed, params)})`);
+          }
+          const afterKeys = changed.flatMap((k) => [k, m.primaryKey.map((c, i) => (c in patch ? encodeFor(columnMeta(m, c), patch[c]) : k[i]))]);
+          const g = valueGuard(m, rule, m.primaryKey, afterKeys.map((k) => [...k, next]));
+          if (g !== null) valueGuards.push(g);
+        }
         const stmts: SqlStatement[] = [
           { sql: `UPDATE ${table} AS r SET ${sets.join(', ')} WHERE ${conds.join(' AND ')} RETURNING ${keyJsonSql(m, table)} AS k`, params },
         ];
@@ -416,8 +478,10 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         const after = keys.map((k) => m.primaryKey.map((c, i) => (c in patch ? encodeFor(columnMeta(m, c), patch[c]) : k[i])));
         const checked = [...new Map([...keys, ...after].map((k) => [JSON.stringify(k), k])).values()];
         const check = guardStatement(m, m.primaryKey, checked, compileRule(table, 'update_check', ctx, 'r'));
-        if (check !== null) stmts.push(check, { sql: `DELETE FROM ${POLICY_GUARD_TABLE}`, params: [] });
-        const results = await t.driver.batch(stmts);
+        if (check !== null) stmts.push(check);
+        stmts.push(...valueGuards);
+        if (check !== null || valueGuards.length > 0) stmts.push({ sql: `DELETE FROM ${POLICY_GUARD_TABLE}`, params: [] });
+        const results = await batch(stmts, valueRules);
         const updated = results[0].rows.map((row) => JSON.parse(String(row.k)) as SqlValue[]);
         const out = spec.returning === undefined || spec.returning === null ? [] : await readByKeys(m, updated, spec, ctx);
         return { ok: true, status: 200, rows: out };

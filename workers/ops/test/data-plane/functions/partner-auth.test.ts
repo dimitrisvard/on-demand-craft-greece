@@ -2,9 +2,9 @@
 // 33, §4.9.5): staff create a partner account and set its password on the in-process auth core; the partner signs
 // in with the new password and its earlier session is refused; an existing account is never reused; a staff member
 // cannot reset a staff, admin or customer password through a partner row that carries that account's address.
-// A password reset reads the staff caller's session in D1, not in the per-isolate session cache, and its batch
+// Both functions read the staff caller's session in D1, not in the per-isolate session cache, and their batch
 // applies only while that session is still live (§4.9.3, §4.9.6, SEC-8); two session checkers over one D1 stand for
-// two isolates of the ops Worker.
+// two isolates of the ops Worker. The password batch also applies only while the account is still partner-only.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { d1SessionChecker } from '../../../../shared/src/auth/session-token';
@@ -51,8 +51,14 @@ async function body(res: Response): Promise<unknown> {
   return JSON.parse(await res.text());
 }
 
-function create(caller = staffCaller(), payload: unknown = { partnerId: PARTNER_ID, password: pw('first') }) {
-  return createPartnerAuthUser(post('create-partner-auth-user', payload), '', h.fc(caller));
+/** create-partner-auth-user as a signed-in caller whose session is live in D1 (`fc` replaces the call's context). */
+async function create(caller = staffCaller(), payload: unknown = { partnerId: PARTNER_ID, password: pw('first') }, fc?: FnContext) {
+  return createPartnerAuthUser(post('create-partner-auth-user', payload), '', fc ?? h.fc(await withLiveSession(caller)));
+}
+
+/** The number of accounts with the partner row's address. */
+function partnerAccounts(): number {
+  return Number(h.db.rows('SELECT count(*) AS n FROM auth_users WHERE email = ?', PARTNER_EMAIL)[0]?.n);
 }
 
 /** The caller's account and an auth_sessions row for its session id that is live at the harness clock. */
@@ -153,7 +159,7 @@ describe('create-partner-auth-user', () => {
     expect(await body(short)).toEqual({ error: 'Password should be at least 6 characters.' });
     const long = await create(staffCaller(), { partnerId: PARTNER_ID, password: 'x'.repeat(73) });
     expect(long.status).toBe(422);
-    expect(h.db.rows('SELECT count(*) AS n FROM auth_users')).toEqual([{ n: 0 }]);
+    expect(partnerAccounts()).toBe(0);
   });
 
   it('needs a staff session: 401 without one, 403 for a customer or a partner, 405 for GET', async () => {
@@ -167,7 +173,7 @@ describe('create-partner-auth-user', () => {
     }
     const get = await createPartnerAuthUser(new Request(`${SITE}/functions/v1/create-partner-auth-user`), '', h.fc(staffCaller()));
     expect(get.status).toBe(405);
-    expect(h.db.rows('SELECT count(*) AS n FROM auth_users')).toEqual([{ n: 0 }]);
+    expect(partnerAccounts()).toBe(0);
   });
 
   it('a super_admin tenant role counts as staff', async () => {
@@ -269,7 +275,7 @@ describe('update-partner-password', () => {
   });
 });
 
-describe('update-partner-password reads the staff session in D1', () => {
+describe('the partner functions read the staff session in D1', () => {
   const STAFF_EMAIL = 'sales@example.test';
 
   /** Another isolate of the ops Worker: its own session checker over the same D1. */
@@ -286,17 +292,8 @@ describe('update-partner-password reads the staff session in D1', () => {
     return Number(h.db.rows('SELECT count(*) AS n FROM auth_sessions WHERE user_id = ? AND revoked_at IS NULL', uid)[0]?.n);
   }
 
-  /**
-   * A partner account with password 'first' and a live session of its own, and a sales_rep signed in through
-   * /auth/v1/token: the caller carries that real session.
-   */
-  async function partnerAndStaff(): Promise<{ partnerUid: string; staff: Caller; staffSession: string; staffToken: string }> {
-    expect((await create()).status).toBe(200);
-    const partnerUid = String(h.db.rows('SELECT id FROM auth_users WHERE email = ?', PARTNER_EMAIL)[0]?.id);
-    const partner = await signIn(PARTNER_EMAIL, pw('first'));
-    expect(partner.status).toBe(200);
-    const partnerTokens = (await partner.json()) as { access_token: string; refresh_token: string };
-    secrets.push(partnerTokens.access_token, partnerTokens.refresh_token);
+  /** A sales_rep signed in through /auth/v1/token: the caller carries that real session. */
+  async function staffSignedIn(): Promise<{ staff: Caller; staffSession: string; staffToken: string }> {
     await seedUser(h.db, { id: STAFF_UID, email: STAFF_EMAIL, password: pw('staff'), roles: ['sales_rep'] });
     const signed = await signIn(STAFF_EMAIL, pw('staff'));
     expect(signed.status).toBe(200);
@@ -305,8 +302,72 @@ describe('update-partner-password reads the staff session in D1', () => {
     const staffSession = sessionOf(STAFF_UID);
     const base = staffCaller();
     const staff: Caller = { ...base, principal: { kind: 'user', uid: STAFF_UID, email: STAFF_EMAIL, sessionId: staffSession } };
-    return { partnerUid, staff, staffSession, staffToken };
+    return { staff, staffSession, staffToken };
   }
+
+  /** staffSignedIn, and a partner account it created with password 'first' and a live session of its own. */
+  async function partnerAndStaff(): Promise<{ partnerUid: string; staff: Caller; staffSession: string; staffToken: string }> {
+    const signed = await staffSignedIn();
+    expect((await create(signed.staff)).status).toBe(200);
+    const partnerUid = String(h.db.rows('SELECT id FROM auth_users WHERE email = ?', PARTNER_EMAIL)[0]?.id);
+    const partner = await signIn(PARTNER_EMAIL, pw('first'));
+    expect(partner.status).toBe(200);
+    const partnerTokens = (await partner.json()) as { access_token: string; refresh_token: string };
+    secrets.push(partnerTokens.access_token, partnerTokens.refresh_token);
+    return { partnerUid, ...signed };
+  }
+
+  /** A driver over the test D1 that runs `action` once, just before the first batch that starts with a guard statement. */
+  function beforeGuardedBatch(action: () => void): { driver: SqlDriver; ran: () => boolean } {
+    const inner = h.db.driver;
+    let done = false;
+    return {
+      ran: () => done,
+      driver: {
+        all: (statement) => inner.all(statement),
+        batch: (statements) => {
+          if (!done && statements[0]?.sql.includes(POLICY_GUARD_TABLE)) {
+            done = true;
+            action();
+          }
+          return inner.batch(statements);
+        },
+      },
+    };
+  }
+
+  it('a staff session ended in another isolate, still cached as active in this one, cannot create a partner account (401, nothing written)', async () => {
+    const { staff, staffSession, staffToken } = await staffSignedIn();
+    const isolate = otherIsolate();
+    const third = otherIsolate();
+    for (const checker of [isolate, third]) expect(await checker.check(staffSession, STAFF_UID)).toBe('active');
+    expect((await auth('logout', { search: '?scope=local', method: 'POST', headers: { authorization: `Bearer ${staffToken}` } })).status).toBe(204);
+    h.clock.now = new Date(h.clock.now.getTime() + 5_000);
+    for (const checker of [isolate, third]) expect(await checker.check(staffSession, STAFF_UID)).toBe('active');
+
+    const res = await create(staff, undefined, { ...h.fc(staff), sessions: isolate });
+    expect([res.status, await body(res)]).toEqual([401, { error: 'Authentication required' }]);
+    expect(partnerAccounts()).toBe(0);
+    expect(await isolate.check(staffSession, STAFF_UID)).toBe('revoked');
+    // The session is read before the request body: an unknown partner id gets the same 401.
+    const unknown = await create(staff, { partnerId: 'fa57fa57-0000-4000-8000-0000000000ff', password: pw('x') }, { ...h.fc(staff), sessions: third });
+    expect([unknown.status, await body(unknown)]).toEqual([401, { error: 'Authentication required' }]);
+    expect(logger.lines.some((line) => line.includes('create-partner-auth-user') && line.includes('session_not_live'))).toBe(true);
+  });
+
+  it('the partner account is created only while the staff session is live when its batch runs', async () => {
+    const { staff, staffSession } = await staffSignedIn();
+    // The staff session ends after the function read it in D1 and before the account batch runs.
+    const hook = beforeGuardedBatch(() => h.db.exec(`UPDATE auth_sessions SET revoked_at = '2026-12-07T10:30:00+00:00' WHERE id = '${staffSession}'`));
+    const res = await create(staff, undefined, h.fc(staff, { driver: hook.driver }));
+    expect(hook.ran()).toBe(true);
+    expect([res.status, await body(res)]).toEqual([401, { error: 'Authentication required' }]);
+    expect(partnerAccounts()).toBe(0);
+    expect(h.db.rows("SELECT count(*) AS n FROM user_roles WHERE role = 'partner_seller'")).toEqual([{ n: 0 }]);
+    expect(h.db.rows(`SELECT * FROM ${POLICY_GUARD_TABLE}`)).toEqual([]);
+    expect(await h.sessions.check(staffSession, STAFF_UID)).toBe('revoked');
+    expect((await signIn(PARTNER_EMAIL, pw('first'))).status).toBe(400);
+  });
 
   /** The partner kept its password and every session it has. */
   async function partnerUnchanged(partnerUid: string, hashBefore: string): Promise<void> {
@@ -364,25 +425,48 @@ describe('update-partner-password reads the staff session in D1', () => {
     const { partnerUid, staff, staffSession } = await partnerAndStaff();
     const hashBefore = hashOf(partnerUid);
     // The staff session ends after the function read it in D1 and before the password batch runs.
-    const inner = h.db.driver;
-    let ended = false;
-    const driver: SqlDriver = {
-      all: (statement) => inner.all(statement),
-      batch: (statements) => {
-        if (!ended && statements[0]?.sql.includes(POLICY_GUARD_TABLE)) {
-          ended = true;
-          h.db.exec(`UPDATE auth_sessions SET revoked_at = '2026-12-07T10:30:00+00:00' WHERE id = '${staffSession}'`);
-        }
-        return inner.batch(statements);
-      },
-    };
-    const res = await update(staff, undefined, h.fc(staff, { driver }));
-    expect(ended).toBe(true);
+    const hook = beforeGuardedBatch(() => h.db.exec(`UPDATE auth_sessions SET revoked_at = '2026-12-07T10:30:00+00:00' WHERE id = '${staffSession}'`));
+    const res = await update(staff, undefined, h.fc(staff, { driver: hook.driver }));
+    expect(hook.ran()).toBe(true);
     expect(res.status).toBe(401);
     expect(await body(res)).toEqual({ error: 'Authentication required' });
     await partnerUnchanged(partnerUid, hashBefore);
     expect(h.db.rows(`SELECT * FROM ${POLICY_GUARD_TABLE}`)).toEqual([]);
     expect(await h.sessions.check(staffSession, STAFF_UID)).toBe('revoked');
+  });
+
+  it('the reset applies only while the account is still partner-only when its batch runs: a role granted after the read refuses the whole batch (404)', async () => {
+    const { partnerUid, staff, staffSession } = await partnerAndStaff();
+    const hashBefore = hashOf(partnerUid);
+    const [staffRole, customerRole, tenantRole] = ['9a9a9a9a-0000-4000-8000-000000000001', '9a9a9a9a-0000-4000-8000-000000000002', '9b9b9b9b-0000-4000-8000-000000000001'];
+    const grants: Array<[string, string, string]> = [
+      ['staff role', `INSERT INTO user_roles (id, user_id, role) VALUES ('${staffRole}', '${partnerUid}', 'sales_rep')`, `DELETE FROM user_roles WHERE id = '${staffRole}'`],
+      ['customer role', `INSERT INTO user_roles (id, user_id, role) VALUES ('${customerRole}', '${partnerUid}', 'customer')`, `DELETE FROM user_roles WHERE id = '${customerRole}'`],
+      [
+        'tenant role',
+        `INSERT INTO user_tenant_roles (id, user_id, tenant_id, role) VALUES ('${tenantRole}', '${partnerUid}', '00000000-0000-0000-0000-000000000001', 'tenant_admin')`,
+        `DELETE FROM user_tenant_roles WHERE id = '${tenantRole}'`,
+      ],
+    ];
+    for (const [label, grant, revoke] of grants) {
+      // The role is granted after the function's partner-only read and before the password batch runs.
+      const hook = beforeGuardedBatch(() => h.db.exec(grant));
+      const res = await update(staff, undefined, h.fc(staff, { driver: hook.driver }));
+      expect(hook.ran(), label).toBe(true);
+      expect([res.status, await body(res)], label).toEqual([404, { error: 'Auth user not found for this partner' }]);
+      // Nothing was written: the partner keeps its password and every session it has.
+      await partnerUnchanged(partnerUid, hashBefore);
+      expect(h.db.rows(`SELECT * FROM ${POLICY_GUARD_TABLE}`), label).toEqual([]);
+      // The staff session is untouched and still answers active.
+      expect(liveSessionsOf(STAFF_UID), label).toBe(1);
+      expect(await h.sessions.check(staffSession, STAFF_UID), label).toBe('active');
+      h.db.exec(revoke);
+    }
+    expect(logger.lines.some((line) => line.includes('update-partner-password') && line.includes('not_partner_only'))).toBe(true);
+    // Once the account is partner-only again, the same reset applies.
+    const res = await update(staff, undefined, h.fc(staff));
+    expect(res.status).toBe(200);
+    expect(hashOf(partnerUid)).not.toBe(hashBefore);
   });
 
   it('a live staff session, cached as active in another isolate, resets the password and keeps its own session', async () => {
