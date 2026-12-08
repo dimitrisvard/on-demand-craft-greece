@@ -158,17 +158,21 @@ describe('password grant: the session requires the hash the password was checked
     expect(h.driver.rows('SELECT encrypted_password FROM auth_users WHERE id = ?', user.id)).toEqual([{ encrypted_password: changed }]);
   });
 
-  it('a user deleted after the check and before the batch gets no session', async () => {
-    const h = harness();
-    const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
-    beforeNextBatch(h, async () => {
-      h.driver.exec("UPDATE auth_users SET deleted_at = '2026-12-06T10:00:00+00:00' WHERE id = ?", user.id);
-    });
-    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } });
-    expect(grant.status).toBe(400);
-    expect(await grant.text()).toBe(INVALID);
-    expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
-    expect(h.driver.rows('SELECT * FROM auth_refresh_tokens')).toHaveLength(0);
+  it('a user deleted after the check and before the batch gets no session, and its stored hash is not replaced', async () => {
+    for (const cost of [10, 6]) {
+      const h = harness();
+      const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass', cost });
+      const hashBefore = h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users WHERE id = ?', user.id)[0]!.encrypted_password;
+      beforeNextBatch(h, async () => {
+        h.driver.exec("UPDATE auth_users SET deleted_at = '2026-12-06T10:00:00+00:00' WHERE id = ?", user.id);
+      });
+      const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } });
+      expect(grant.status, `cost ${cost}`).toBe(400);
+      expect(await grant.text()).toBe(INVALID);
+      expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
+      expect(h.driver.rows('SELECT * FROM auth_refresh_tokens')).toHaveLength(0);
+      expect(h.driver.rows('SELECT encrypted_password FROM auth_users WHERE id = ?', user.id), `cost ${cost}`).toEqual([{ encrypted_password: hashBefore }]);
+    }
   });
 });
 

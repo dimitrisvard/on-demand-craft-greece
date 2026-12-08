@@ -228,7 +228,7 @@ export async function passwordGrant(request: Request, body: Record<string, unkno
   if (needsRehash(user.encrypted_password)) {
     const rehashed = await hashPassword(password);
     statements.push({
-      sql: 'UPDATE auth_users SET encrypted_password = ?, updated_at = ? WHERE id = ? AND encrypted_password = ?',
+      sql: 'UPDATE auth_users SET encrypted_password = ?, updated_at = ? WHERE id = ? AND encrypted_password = ? AND deleted_at IS NULL',
       params: [rehashed, now, user.id, user.encrypted_password],
     });
     user.encrypted_password = rehashed;

@@ -1,9 +1,11 @@
-// Request bodies of the storage surface are held in memory once (PHASE7_SPEC.md §4.10.3, BA7-A1): readCappedBytes
+// Request bodies of the storage surface are held in memory once (PHASE7_SPEC.md §4.10.3): readCappedBytes
 // copies each chunk into the result as it arrives and keeps no chunk. A declared Content-Length (at most the cap) is
 // allocated once; more bytes than declared are refused like a body over the cap, fewer give the bytes that arrived.
 // Without a declared length the result grows to the bytes read, at most the cap, and one byte more is refused while
 // reading. The upload cases run the rfq-files limit (50 MiB) as a multipart form, declared and streamed.
 
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { StorageError } from '../../../../shared/src/storage/compat/keys';
 import { readCappedBytes, readJsonBody } from '../../../src/data-plane/storage/objects';
@@ -95,6 +97,12 @@ function request(body: ReadableStream<Uint8Array> | Uint8Array | null, declared?
   return new Request('https://www.micronshub.eu/storage/v1/object/x', { method: 'POST', body, headers, duplex: 'half' } as RequestInit);
 }
 
+/** A function that runs a full garbage collection (the flag is set at run time; `gc` comes from a new context). */
+function fullCollection(): () => void {
+  setFlagsFromString('--expose-gc');
+  return runInNewContext('gc') as () => void;
+}
+
 async function refusal(p: Promise<unknown>): Promise<unknown> {
   try {
     await p;
@@ -140,6 +148,38 @@ describe('readCappedBytes: the body is held once', () => {
     const streamed = reusedChunk(64 * KIB, 8);
     const b = await readCappedBytes(request(streamed.stream), MIB, tooBig);
     expect(firstDifference(b, streamed.expected)).toBe(-1);
+  });
+
+  it('no chunk is kept once it is copied: while a body is read, every chunk before the last one can be collected', async () => {
+    const gc = fullCollection();
+    const size = 64 * KIB;
+    const count = 16;
+    for (const declared of [size * count, undefined]) {
+      const refs: Array<WeakRef<Uint8Array>> = [];
+      let held = 0;
+      const stream = new ReadableStream<Uint8Array>(
+        {
+          async pull(controller) {
+            // A new task, so the collection sees only what the reader still holds.
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            gc();
+            held += refs.slice(0, -1).filter((r) => r.deref() !== undefined).length;
+            if (refs.length === count) {
+              controller.close();
+              return;
+            }
+            const chunk = pattern(size, refs.length);
+            refs.push(new WeakRef(chunk));
+            controller.enqueue(chunk);
+          },
+        },
+        { highWaterMark: 0 },
+      );
+      const out = await readCappedBytes(request(stream, declared), 4 * MIB, tooBig);
+      expect([refs.length, held]).toEqual([count, 0]);
+      expect(out.byteLength).toBe(size * count);
+      expect(firstDifference(out.subarray(size, 2 * size), pattern(size, 1))).toBe(-1);
+    }
   });
 
   it('large bodies at the cap (50 MiB and the multipart room) are read whole, declared or streamed in 64 KiB chunks', async () => {
