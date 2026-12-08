@@ -1,8 +1,8 @@
 // Storage copy plan (PHASE7_SPEC.md §4.18 storage-copy.mjs, §4.10.2): every object of the export's storage manifest
 // is copied to R2 `microns-storage` under the key the storage surface serves for its name: `<bucket>/<path>`, where
 // the path is the name with empty segments dropped (the surface's rule for a literal name, workers/shared
-// src/storage/compat/keys.ts literalObjectKey). A name the surface refuses, or two names that give the same key, are
-// not copied (counted, never printed).
+// src/storage/compat/keys.ts literalObjectKey). A name the surface refuses, a name the copy cannot send through
+// wrangler unchanged, or two names that give the same key, are not copied (counted, never printed).
 import { EXIT, ToolError } from './cli.mjs';
 
 export const R2_BUCKET = 'microns-storage';
@@ -13,10 +13,22 @@ export const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 
+// Characters an R2 key cannot carry through `wrangler r2 object put|get --remote`: wrangler appends the key to the
+// API request URL without encoding it, so `?` would start a query, `#` a fragment, and `%` an escape the API decodes.
+// Put and read-back use the same URL, so the read-back cannot detect the changed key: such names are refused instead.
+// A space or a non-ASCII character reaches the API percent-encoded by the URL parser (the bytes encodeURIComponent
+// gives, the form wrangler's KV commands send keys in), so it is kept; the URL parser trims a trailing space, so a key
+// that ends in one is refused.
+const NOT_SENDABLE = /[?#%]/;
+// wrangler splits `<bucket>/<key>` with a pattern whose `.` stops at a line terminator, so the key it uses (for put
+// and read-back alike) ends before a U+2028 or U+2029: a name with one is refused. CR and LF are control characters.
+const LINE_SEPARATOR = /[\u2028\u2029]/;
+
 /**
  * The storage key of an object name, as the storage surface derives it from a literal name: leading, trailing and
  * repeated slashes are dropped; an empty path, a `.` or `..` segment, a backslash, a control character or a key over
- * 1,024 bytes is refused. Bucket ids are the registry's form (lower case, digits and hyphens).
+ * 1,024 bytes is refused. A `?`, `#` or `%`, a U+2028 or U+2029, and a key that ends in a space, are refused too:
+ * wrangler cannot send them unchanged. Bucket ids are the registry's form (lower case, digits and hyphens).
  * @returns {{key: string, problem: null} | {key: null, problem: string}}
  */
 export function storageKey(bucket, name) {
@@ -27,7 +39,10 @@ export function storageKey(bucket, name) {
   if (!segments.length) return refuse('empty name');
   if (segments.some((s) => s === '.' || s === '..')) return refuse('. or .. segment');
   if (segments.some((s) => s.includes('\\') || CONTROL.test(s))) return refuse('control character or backslash');
+  if (segments.some((s) => NOT_SENDABLE.test(s))) return refuse('?, # or %');
+  if (segments.some((s) => LINE_SEPARATOR.test(s))) return refuse('line or paragraph separator');
   const key = `${bucket}/${segments.join('/')}`;
+  if (key.endsWith(' ')) return refuse('trailing space');
   if (Buffer.byteLength(key, 'utf8') > MAX_KEY_BYTES) return refuse('key longer than 1,024 bytes');
   return { key, problem: null };
 }

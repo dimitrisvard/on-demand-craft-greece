@@ -53,9 +53,23 @@ describe('filters', () => {
   it('operators, negation, in lists with quotes and escapes', () => {
     expect(parseCondition('t', 'eq.a.b')).toEqual({ kind: 'cond', column: 't', op: 'eq', negate: false, value: 'a.b' });
     expect(parseCondition('t', 'not.is.null')).toEqual({ kind: 'cond', column: 't', op: 'is', negate: true, value: 'null' });
-    expect(parseCondition('t', 'in.(a,"b,c","d\\"e",())')).toEqual({ kind: 'cond', column: 't', op: 'in', negate: false, value: ['a', 'b,c', 'd"e', '()'] });
+    expect(parseCondition('t', 'in.(a,"b,c","d\\"e","()")')).toEqual({ kind: 'cond', column: 't', op: 'in', negate: false, value: ['a', 'b,c', 'd"e', '()'] });
     expect(parseCondition('t', 'in.()')).toMatchObject({ value: [] });
     expect(parseCondition('t', 'cs.{a,b}')).toMatchObject({ op: 'cs', value: '{a,b}' });
+  });
+
+  it('in lists: a value is quoted only when it starts with " and its closing quote is followed by , or )', () => {
+    // A double quote after the first character is ordinary (postgrest-js quotes only values with , ( or )).
+    expect(parseCondition('t', 'in.(1/2" pipe)')).toMatchObject({ value: ['1/2" pipe'] });
+    expect(parseCondition('t', 'in.(a"b,c)')).toMatchObject({ value: ['a"b', 'c'] });
+    // A closing quote followed by anything else makes the whole value plain text.
+    expect(parseCondition('t', 'in.("a"b,c)')).toMatchObject({ value: ['"a"b', 'c'] });
+    expect(parseCondition('t', 'in.("ab)')).toMatchObject({ value: ['"ab'] });
+    // An unquoted ( is an ordinary character; the value runs to the next , or ).
+    expect(parseCondition('t', 'in.(a(b,c)')).toMatchObject({ value: ['a(b', 'c'] });
+    for (const bad of ['in.(a,())', 'in.(a', 'in.(a)b', 'in.("a",']) {
+      expect(code(() => parseCondition('t', bad))).toBe('PGRST100');
+    }
   });
 
   it.each(['cd.{a}', 'sl.(1,2)', 'sr.(1,2)', 'nxl.(1,2)', 'nxr.(1,2)', 'adj.(1,2)', 'fts.x', 'plfts.x', 'phfts.x', 'wfts.x', 'fts(english).x', 'match.x', 'imatch.x', 'isdistinct.x', 'like(any).{a}', 'like(all).{a}', 'nope.x', 'eq', 'in.a,b'])(
@@ -77,9 +91,45 @@ describe('filters', () => {
       { kind: 'cond', column: 't', op: 'eq', negate: false, value: 'a,b' },
       { kind: 'cond', column: 'i', op: 'in', negate: true, value: ['1', '2'] },
     ]);
-    for (const bad of ['(and(a.eq.1,b.eq.2))', '(or(a.eq.1))', '(not.and(a.eq.1))', 'a.eq.1', '()', '(a.eq.(x)', '(.eq.1)']) {
+    for (const bad of ['(and(a.eq.1,b.eq.2))', '(or(a.eq.1))', '(not.and(a.eq.1))', 'a.eq.1', '()', '(a.eq.x', '(a.eq.x)y', '(a.eq.1,)', '(.eq.1)', '(a.eq,b.eq.1)']) {
       expect(code(() => parseOr(bad))).toBe('PGRST100');
     }
+  });
+
+  it('or=: a single " inside search text is an ordinary character (two and three terms)', () => {
+    const two = parseOr('(title.ilike.%1/2" pipe%,body.ilike.%1/2" pipe%)');
+    expect(two.items).toEqual([
+      { kind: 'cond', column: 'title', op: 'ilike', negate: false, value: '%1/2" pipe%' },
+      { kind: 'cond', column: 'body', op: 'ilike', negate: false, value: '%1/2" pipe%' },
+    ]);
+    const three = parseOr('(name.ilike.%1/2"%,material_grade.ilike.%1/2"%,supplier.ilike.%1/2"%)');
+    expect(three.items.map((c) => (c as { column: string; value: unknown }).value)).toEqual(['%1/2"%', '%1/2"%', '%1/2"%']);
+    expect(three.items.map((c) => (c as { column: string }).column)).toEqual(['name', 'material_grade', 'supplier']);
+  });
+
+  it('or=: an unbalanced ( inside a term is an ordinary character; the value ends at the next , or )', () => {
+    expect(parseOr('(title.ilike.%bracket (open%,body.ilike.%bracket (open%)').items).toEqual([
+      { kind: 'cond', column: 'title', op: 'ilike', negate: false, value: '%bracket (open%' },
+      { kind: 'cond', column: 'body', op: 'ilike', negate: false, value: '%bracket (open%' },
+    ]);
+    expect(parseOr('(slug.eq.foo(bar,localized_slug.eq.foo(bar)').items).toMatchObject([{ value: 'foo(bar' }, { value: 'foo(bar' }]);
+    expect(parseOr('(a.eq.(x)').items).toMatchObject([{ column: 'a', value: '(x' }]);
+    // A ) inside the text ends the term, so balanced parentheses leave text after the list.
+    expect(code(() => parseOr('(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)'))).toBe('PGRST100');
+  });
+
+  it('or=: quoted values only when the closing quote is followed by , or ); {…} literals read whole; in lists', () => {
+    expect(parseOr('(t.eq."a"b,t.eq.c)').items).toMatchObject([{ value: '"a"b' }, { value: 'c' }]);
+    expect(parseOr('(t.eq."a\\"b",t.eq."c)d")').items).toMatchObject([{ value: 'a"b' }, { value: 'c)d' }]);
+    expect(parseOr('(ta.cs.{a,b},t.eq.x)').items).toEqual([
+      { kind: 'cond', column: 'ta', op: 'cs', negate: false, value: '{a,b}' },
+      { kind: 'cond', column: 't', op: 'eq', negate: false, value: 'x' },
+    ]);
+    expect(parseOr('(j.not.cs.{"k":"v,w"})').items).toMatchObject([{ op: 'cs', negate: true, value: '{"k":"v,w"}' }]);
+    expect(parseOr('(t.in.(a"b,"c,d"),i.eq.1)').items).toMatchObject([{ op: 'in', value: ['a"b', 'c,d'] }, { op: 'eq', value: '1' }]);
+    // Nested logic is recognised only at the start of a term; elsewhere and( is ordinary text.
+    expect(parseOr('(t.eq.and(x,i.eq.1)').items).toMatchObject([{ value: 'and(x' }, { value: '1' }]);
+    expect(code(() => parseOr('(ta.cs.{a}b)'))).toBe('PGRST100');
   });
 
   it('order terms', () => {

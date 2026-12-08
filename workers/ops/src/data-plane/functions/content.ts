@@ -13,7 +13,10 @@
 //                           of agent.content_daily, the live parser and 2,000-word guard; published with the
 //                           generation log, the title processed and the queue job completed -> {success: true, title,
 //                           article_id, …}; no title -> 200 {message: "No unprocessed titles found", scheduled_silo,
-//                           rotation_silo}; a failed generation marks the queue job failed -> 502 {error}
+//                           rotation_silo}; a failed generation marks the queue job failed -> 502 {error}; so does an
+//                           English slug that another article already has (checked before the model call and again by
+//                           the insert's unique key): 502 {error: SLUG_CONFLICT_MESSAGE}, run failed 'slug_conflict',
+//                           nothing published or logged, the title left unprocessed
 //   generate-sitemap        GET [?type=complete] -> sitemap-complete.xml (content/sitemap-xml.ts) written to R2
 //                           STORAGE_FILES key sitemaps/sitemap-complete.xml, every article URL upserted into
 //                           gsc_monitored_urls -> {success, stats: {type, urls, languages, articles,
@@ -207,33 +210,41 @@ async function claimQueueJob(db: Db): Promise<{ queueId: string; titleId: string
   return { queueId: row.queue_id, titleId: row.title_id };
 }
 
-/** publish: insert the English article (a new translation_id); 23505 on (slug, language) -> the existing row. */
+/** The answer when the English slug of the chosen title belongs to another article (run error SLUG_CONFLICT). */
+export const SLUG_CONFLICT_MESSAGE = 'An English article with this slug already exists (slug_conflict)';
+const SLUG_CONFLICT = 'slug_conflict';
+
+/** True when an English article already has this slug (the unique key articles (slug, language)). */
+async function englishSlugTaken(db: Db, slug: string): Promise<boolean> {
+  const rows = await db.select('articles', { columns: 'id', filters: [['slug', 'eq', slug], ['language', 'eq', 'en']], limit: 1 });
+  return rows.length > 0;
+}
+
+/**
+ * publish: insert the English article (a new translation_id). A 23505 on (slug, language) answers null: this
+ * synchronous call never takes over the existing row (that recovery belongs to the replayed Workflow step only), so
+ * the caller fails with SLUG_CONFLICT and the title stays unprocessed.
+ */
 async function publishEnglish(
   db: Db,
   newId: () => string,
   a: { title: string; slug: string; content: string; excerpt: string; meta_title: string; meta_description: string },
-): Promise<{ article_id: string; translation_id: string; slug: string }> {
+): Promise<{ article_id: string; translation_id: string; slug: string } | null> {
   const translationId = newId();
+  let rows: Array<{ id: string; translation_id: string | null; slug: string }>;
   try {
-    const rows = await db.insert<{ id: string; translation_id: string | null; slug: string }>(
+    rows = await db.insert<{ id: string; translation_id: string | null; slug: string }>(
       'articles',
       { ...a, language: 'en', status: 'published', translation_id: translationId },
       { returning: 'id,translation_id,slug' },
     );
-    const row = rows[0];
-    if (!row) throw new Error('article insert returned no row');
-    return { article_id: row.id, translation_id: row.translation_id ?? translationId, slug: row.slug ?? a.slug };
   } catch (e) {
-    if (!(e instanceof DbError && e.code === '23505')) throw e;
-    const existing = await db.select<{ id: string; translation_id: string | null; slug: string }>('articles', {
-      columns: 'id,translation_id,slug',
-      filters: [['slug', 'eq', a.slug], ['language', 'eq', 'en']],
-      limit: 1,
-    });
-    const row = existing[0];
-    if (!row || !row.translation_id) throw e;
-    return { article_id: row.id, translation_id: row.translation_id, slug: row.slug };
+    if (e instanceof DbError && e.code === '23505') return null;
+    throw e;
   }
+  const row = rows[0];
+  if (!row) throw new Error('article insert returned no row');
+  return { article_id: row.id, translation_id: row.translation_id ?? translationId, slug: row.slug ?? a.slug };
 }
 
 // ----- translate-article -----
@@ -369,9 +380,11 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       return jsonResponse(502, { error: message });
     };
 
-    // 3. generate
+    // 3. generate (only when the English slug is free: an article that cannot be inserted is never paid for)
+    const slug = generateSlug(chosen.title);
     let generated: { content: string; excerpt: string; metaTitle: string; metaDescription: string; words: number; model: string; neighbours: number };
     try {
+      if (await englishSlugTaken(db, slug)) return await fail(SLUG_CONFLICT, SLUG_CONFLICT_MESSAGE);
       const flag = snapshotFlag(await readFlag(env, CONTENT_FLAG));
       const neighbours = await fetchSiloNeighbors(db, chosen.silo_category ?? null, chosen.id);
       const { serviceIndex, quoteIndex } = await rotationIndices(db);
@@ -400,9 +413,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       throw e;
     }
 
-    // 4. publish
+    // 4. publish (a slug taken since the check above fails the same way: no log, title unprocessed, job released)
     try {
-      const slug = generateSlug(chosen.title);
       const published = await publishEnglish(db, () => fc.uuid(), {
         title: chosen.title,
         slug,
@@ -411,6 +423,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         meta_title: generated.metaTitle,
         meta_description: generated.metaDescription,
       });
+      if (!published) return await fail(SLUG_CONFLICT, SLUG_CONFLICT_MESSAGE);
       await db.insert('article_generation_logs', {
         summary_data: {
           title: chosen.title,

@@ -117,6 +117,13 @@ describe('operator × column kind (mini schema)', () => {
     expect((await restCall(fx.engine, SERVICE, 'GET', 'kinds', [['ia', 'cs.{x}']])).body.code).toBe('22P02');
   });
 
+  it('cs.{a,b} and cs.{"k":…} inside or=() are each one term', async () => {
+    const R5 = 'aaaa0000-0000-4000-8000-000000000005';
+    seed(fx.db, MINI_SCHEMA, 'kinds', [{ id: R5, ta: ['a', 'b'] }]);
+    expect(await ids('kinds', [['or', '(ta.cs.{a,b},t.eq.cherry)']])).toEqual([R3, R5]);
+    expect(await ids('kinds', [['or', '(ta.not.cs.{a,b},j.cs.{"k":1})']])).toEqual([R1, R2, R3]);
+  });
+
   it('json and arrays accept eq/neq only; in is refused on them', async () => {
     expect(await ids('kinds', [['ia', 'eq.{2}']])).toEqual([R2]);
     expect(await ids('kinds', [['j', 'neq.{"k":2}']])).toEqual([R1, R3]);
@@ -239,12 +246,57 @@ describe('the live or= strings (FE §2.4) on the full schema', () => {
     expect(await ids('customers', [['or', `(user_id.eq.${USER},email.ilike.nobody@example.invalid)`]])).toEqual([C1]);
   });
 
-  it('user text with , ( or ) changes the grammar as on PostgREST: an unparsable result → 400 PGRST100', async () => {
+  it('user text with , or ) changes the grammar as on PostgREST: an unparsable result → 400 PGRST100', async () => {
     const r = await restCall(fx.engine, SERVICE, 'GET', 'leads', [['or', '(title.ilike.%a,b%,body.ilike.%a,b%)']]);
     expect(r.status).toBe(400);
     expect(r.body.code).toBe('PGRST100');
-    const paren = await restCall(fx.engine, SERVICE, 'GET', 'leads', [['or', '(title.ilike.%(x%,body.ilike.%(x%)']]);
-    expect(paren.status).toBe(400);
-    expect(paren.body.code).toBe('PGRST100');
+    const closing = await restCall(fx.engine, SERVICE, 'GET', 'leads', [['or', '(title.ilike.%M8 (A2)%,body.ilike.%M8 (A2)%)']]);
+    expect(closing.status).toBe(400);
+    expect(closing.body.code).toBe('PGRST100');
+  });
+
+  it('an unbalanced ( in user text is an ordinary character inside or=()', async () => {
+    const L4 = 'b0000000-0000-4000-8000-000000000004';
+    seed(fx.db, SCHEMA, 'leads', [{ id: L4, title: 'Need a bracket (open type', body: null, source: 'reddit' }]);
+    expect(await ids('leads', [['or', '(title.ilike.%(x%,body.ilike.%(x%)']])).toEqual([]);
+    expect(await ids('leads', [['or', '(title.ilike.%bracket (open%,body.ilike.%bracket (open%)']])).toEqual([L4]);
+  });
+
+  it('LeadMonitorPage and catalogApi: a single " in the search text (two and three terms)', async () => {
+    const L4 = 'b0000000-0000-4000-8000-000000000004';
+    const L5 = 'b0000000-0000-4000-8000-000000000005';
+    const M3 = 'c0000000-0000-4000-8000-000000000003';
+    seed(fx.db, SCHEMA, 'leads', [
+      { id: L4, title: 'Need 1/2" pipe fittings', body: null, source: 'reddit' },
+      { id: L5, title: 'Fittings', body: 'about 40 m of 1/2" pipe', source: 'reddit' },
+    ]);
+    seed(fx.db, SCHEMA, 'catalog_materials', [{ id: M3, name: 'Sheet', material_grade: 'DC01', supplier: 'Pipes 1/2" Ltd', category_id: M2, form_factor: 'sheet' }]);
+    expect(await ids('leads', [['or', '(title.ilike.%1/2" pipe%,body.ilike.%1/2" pipe%)']])).toEqual([L4, L5]);
+    expect(await ids('catalog_materials', [['or', '(name.ilike.%1/2"%,material_grade.ilike.%1/2"%,supplier.ilike.%1/2"%)']])).toEqual([M3]);
+  });
+
+  it('an in() value with a " and no comma (sent unquoted by postgrest-js) is one value', async () => {
+    const L4 = 'b0000000-0000-4000-8000-000000000004';
+    seed(fx.db, SCHEMA, 'leads', [{ id: L4, title: 'x', body: null, source: 'reddit', author: 'a"b' }]);
+    seed(fx.db, SCHEMA, 'leads', [{ id: 'b0000000-0000-4000-8000-000000000005', title: 'y', body: null, source: 'reddit', author: 'c(d' }]);
+    expect(await ids('leads', [['author', 'in.(a"b,nobody)']])).toEqual([L4]);
+    expect(await ids('leads', [['author', 'in.(1/2" pipe)']])).toEqual([]);
+    expect(await ids('leads', [['or', '(author.in.(a"b),title.eq.Unrelated)']])).toEqual([L3, L4]);
+    // postgrest-js quotes a value holding , ( or ); the quoted form reads back whole.
+    expect(await ids('leads', [['author', 'in.("c(d",a"b)']])).toEqual([L4, 'b0000000-0000-4000-8000-000000000005']);
+  });
+
+  it('the SEO content-page lookup with a slug holding ( or " answers 200', async () => {
+    const P1 = 'f0000000-0000-4000-8000-000000000001';
+    const page = { title: 'T', meta_description: 'M', h1: 'H', lead_paragraph: 'L', language: 'en', status: 'published' };
+    const lookup = (slug: string) => [
+      ['or', `(slug.eq.${slug},localized_slug.eq.${slug})`],
+      ['language', 'eq.en'],
+      ['status', 'eq.published'],
+    ] as Array<[string, string]>;
+    expect(await ids('content_pages', lookup('foo(bar'))).toEqual([]);
+    expect(await ids('content_pages', lookup('foo"bar'))).toEqual([]);
+    seed(fx.db, SCHEMA, 'content_pages', [{ id: P1, slug: 'foo(bar', ...page }]);
+    expect(await ids('content_pages', lookup('foo(bar'))).toEqual([P1]);
   });
 });

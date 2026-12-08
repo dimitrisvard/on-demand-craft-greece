@@ -4,16 +4,19 @@
 // Steps
 //   1 POST only (405 {error: 'Method not allowed'}); staff only (roleGate 'STAFF'): 401 {error: 'Unauthorized'},
 //     403 {error: 'Staff access required'}.
-//   2 Body {to, subject, content}: all three non-empty strings (400 {error: 'Missing required fields: to, subject,
-//     content'}); `to` exactly one address (400 {error: 'Invalid recipient address'}); subject on one line of at most
-//     SUBJECT_MAX characters and content at most CONTENT_MAX_BYTES (400 {error: 'Invalid subject'} / 413).
-//   3 Resend through the ops mailer (mail-out/resend.ts): from = var AUTH_MAIL_FROM (fixed, never the caller's),
-//     reply_to = the caller's e-mail, the staff-authored HTML as given plus a plain-text alternative derived from it
-//     (htmlToText, linear in the body length), an Idempotency-Key per call. A refused or failed send answers 502
-//     {error: 'E-mail could not be sent'}; AUTH_MAIL_FROM or RESEND_API_KEY missing answers 503.
-//   4 user_emails row of the caller (folder 'sent', read, sent_at = the request time), written through the data
-//     engine as the service principal (F7-13: defaults and hooks come from the engine). A failed insert is logged and
-//     does not fail the answer (the mail has gone out), as the edge function did.
+//   2 Body of at most MAX_BODY_BYTES (413 {error: 'Request body too large'}) {to, subject, content}: all three
+//     non-empty strings (400 {error: 'Missing required fields: to, subject, content'}); `to` exactly one RFC 5322
+//     mailbox (mailboxAddress: `addr`, `Name <addr>` or `"Quoted, Name" <addr>`; no list, no control character; else
+//     400 {error: 'Invalid recipient address'}); subject on one line of at most SUBJECT_MAX characters (400 {error:
+//     'Invalid subject'}); content at most CONTENT_MAX_BYTES (413), so the sent row fits a D1 row.
+//   3 Resend through the ops mailer (mail-out/resend.ts): to = [the mailbox as given, display name included], from =
+//     var AUTH_MAIL_FROM (fixed, never the caller's), reply_to = the caller's e-mail, the staff-authored HTML as given
+//     plus a plain-text alternative derived from it (htmlToText, linear in the body length), an Idempotency-Key per
+//     call. A refused or failed send answers 502 {error: 'E-mail could not be sent'}; AUTH_MAIL_FROM or
+//     RESEND_API_KEY missing answers 503.
+//   4 user_emails row of the caller (recipient = the same mailbox, folder 'sent', read, sent_at = the request time),
+//     written through the data engine as the service principal (F7-13: defaults and hooks come from the engine). A
+//     failed insert is logged and does not fail the answer (the mail has gone out), as the edge function did.
 //   5 200 {success: true, message: 'Email sent successfully', id: <Resend id>}.
 // Rules
 //   - Unexpected failures answer 503 {error: 'Temporarily unavailable'} (never 500).
@@ -29,10 +32,18 @@ import type { MailerPort } from '../../ports/index';
 import { roleGate } from './auth-gate';
 import type { FnContext } from './registry';
 
-export const MAX_BODY_BYTES = 1024 * 1024;
-export const CONTENT_MAX_BYTES = 512 * 1024;
+/** D1's largest string, BLOB or row (bytes): the user_emails 'sent' row must fit in it. */
+export const D1_MAX_ROW_BYTES = 2_000_000;
+/** The HTML body: just under the D1 row, leaving room for the row's other columns (subject, addresses, times). */
+export const CONTENT_MAX_BYTES = 1_900_000;
+/** The request body: room for CONTENT_MAX_BYTES after JSON escaping (a quote, backslash or line end takes two bytes);
+ *  the /rest/v1 body cap. */
+export const MAX_BODY_BYTES = 4 * 1024 * 1024;
 export const SUBJECT_MAX = 998;
+/** An addr-spec (RFC 5321 path limit). */
 export const ADDRESS_MAX = 254;
+/** A whole mailbox: display name, angle brackets and addr-spec. */
+export const MAILBOX_MAX = 512;
 
 export const SEND_USER_EMAIL_ERRORS = Object.freeze({
   method: 'Method not allowed',
@@ -52,7 +63,7 @@ const ROLE_BODIES = Object.freeze({
   forbidden: { error: SEND_USER_EMAIL_ERRORS.forbidden },
 });
 
-/** One plain address: no display name, no list, no spaces or angle brackets. */
+/** One plain address (addr-spec): no display name, no list, no spaces or angle brackets. */
 const ADDRESS_RE = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/;
 
 export interface SendUserEmailDeps {
@@ -68,9 +79,47 @@ function log(event: string, fields: Record<string, string | number | boolean | u
   console.log(formatLogLine(LOG_PREFIX, event, fields));
 }
 
-/** True for exactly one plain e-mail address. */
+/** True for exactly one plain e-mail address (an addr-spec). */
 export function isSingleAddress(to: string): boolean {
   return to.length <= ADDRESS_MAX && ADDRESS_RE.test(to);
+}
+
+/** C0 controls (CR and LF among them), DEL, C1 controls and the Unicode line and paragraph separators. */
+// eslint-disable-next-line no-control-regex
+const MAILBOX_CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+/** RFC 5322 specials that may not stand unquoted in a display name ('.' is allowed, as obs-phrase does). */
+const PHRASE_SPECIALS: ReadonlySet<string> = new Set(['(', ')', '<', '>', '[', ']', ':', ';', '@', '\\', ',']);
+/** The angle address that ends a name-addr: '<' addr-spec '>' with nothing after it. */
+const ANGLE_ADDR_RE = /^<([^<>]*)>$/;
+
+/**
+ * The addr-spec of `to` when it is exactly one RFC 5322 mailbox, else null. Accepted: a plain address, or an
+ * optional display name followed by `<address>`, the display name being words of plain text and "quoted strings"
+ * (a backslash escapes the next character inside quotes). Refused: CR, LF and every other control character
+ * (MAILBOX_CONTROL_RE); a list separator or another special outside quotes, so `a <x@y>, b <z@y>` and `Doe, John
+ * <x@y>` are refused while `"Doe, John" <x@y>` is one mailbox; an unterminated quoted string; text after the
+ * closing '>'; a mailbox longer than MAILBOX_MAX; an address isSingleAddress refuses.
+ */
+export function mailboxAddress(to: string): string | null {
+  if (to.length === 0 || to.length > MAILBOX_MAX || MAILBOX_CONTROL_RE.test(to)) return null;
+  if (!to.includes('<')) return isSingleAddress(to) ? to : null;
+  let i = 0;
+  while (i < to.length) {
+    const c = to[i];
+    if (c === '<') break;
+    if (c === '"') {
+      i += 1;
+      while (i < to.length && to[i] !== '"') i += to[i] === '\\' ? 2 : 1;
+      if (i >= to.length) return null; // no closing quote
+      i += 1;
+      continue;
+    }
+    if (PHRASE_SPECIALS.has(c)) return null;
+    i += 1;
+  }
+  const angle = ANGLE_ADDR_RE.exec(to.slice(i));
+  if (!angle) return null;
+  return isSingleAddress(angle[1]) ? angle[1] : null;
 }
 
 const ENTITIES: Readonly<Record<string, string>> = Object.freeze({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' });
@@ -189,8 +238,10 @@ export async function handleSendUserEmail(request: Request, fc: FnContext, deps:
     if (typeof to !== 'string' || to.trim() === '' || typeof subject !== 'string' || subject === '' || typeof content !== 'string' || content === '') {
       return json(400, { error: SEND_USER_EMAIL_ERRORS.missing });
     }
+    // One mailbox, sent to Resend and stored in the sent row in the same form: as given (display name included),
+    // outer blanks trimmed.
     const recipient = to.trim();
-    if (!isSingleAddress(recipient)) return json(400, { error: SEND_USER_EMAIL_ERRORS.recipient });
+    if (mailboxAddress(recipient) === null) return json(400, { error: SEND_USER_EMAIL_ERRORS.recipient });
     // eslint-disable-next-line no-control-regex
     if (subject.length > SUBJECT_MAX || /[\u0000-\u001f\u007f]/.test(subject)) return json(400, { error: SEND_USER_EMAIL_ERRORS.subject });
     if (new TextEncoder().encode(content).byteLength > CONTENT_MAX_BYTES) return json(413, { error: SEND_USER_EMAIL_ERRORS.tooLarge });

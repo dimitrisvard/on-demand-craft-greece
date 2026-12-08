@@ -170,6 +170,19 @@ function arrayOperand(col: ColumnMeta, raw: string): string {
   return encodeOrFail({ ...col, maxLength: undefined }, items) as string;
 }
 
+/**
+ * True when every element of the bound array operand (`json_each(?) v`) is an element of `stored` (a json_each
+ * source over the column). Membership is a positive inner EXISTS, so a NULL element of the stored array is
+ * skipped instead of making the whole test NULL. For array columns an element equals another by value, and a
+ * NULL operand element is never contained (Postgres arrays). For json columns the JSON types must agree as well
+ * (integer and real count as one numeric type, so true is not 1 and false is not 0) and null matches null (jsonb).
+ */
+function everyElementIn(stored: string, json: boolean): string {
+  const kind = (a: string) => `(CASE WHEN ${a}.type IN ('integer', 'real') THEN 'number' ELSE ${a}.type END)`;
+  const match = json ? `${kind('e')} = ${kind('v')} AND e.value IS v.value` : 'e.value = v.value';
+  return `NOT EXISTS (SELECT 1 FROM json_each(?) v WHERE NOT EXISTS (SELECT 1 FROM ${stored} e WHERE ${match}))`;
+}
+
 type JsonOperand = { kind: 'array'; items: unknown[] } | { kind: 'object'; value: Record<string, unknown> };
 
 function jsonOperand(raw: string): JsonOperand {
@@ -201,12 +214,8 @@ function objectContainment(ref: string, value: Record<string, unknown>, path: st
     else if (typeof v === 'string') terms.push(frag(`json_type(${ref}, ?) = 'text' AND json_extract(${ref}, ?) = ?`, [p, p, v]));
     else if (Array.isArray(v)) {
       if (v.some((x) => x !== null && typeof x === 'object')) throw parseError('"failed to parse filter (cs)"', 'arrays of objects are not supported in cs');
-      terms.push(
-        frag(
-          `json_type(${ref}, ?) = 'array' AND NOT EXISTS (SELECT 1 FROM json_each(?) v WHERE v.value NOT IN (SELECT value FROM json_each(${ref}, ?)))`,
-          [p, JSON.stringify(v), p],
-        ),
-      );
+      // Parameters in text order: json_type's path, the operand (json_each(?) v), json_each's path.
+      terms.push(frag(`json_type(${ref}, ?) = 'array' AND ${everyElementIn(`json_each(${ref}, ?)`, true)}`, [p, JSON.stringify(v), p]));
     } else terms.push(objectContainment(ref, v as Record<string, unknown>, p));
   }
   return join(terms, ' AND ');
@@ -215,19 +224,15 @@ function objectContainment(ref: string, value: Record<string, unknown>, path: st
 function containsFrag(table: string, col: ColumnMeta, ref: string, raw: string): Frag {
   if (ARRAY_KINDS.has(col.kind)) {
     const arr = arrayOperand(col, raw);
-    return frag(
-      `CASE WHEN ${ref} IS NULL THEN NULL ELSE NOT EXISTS (SELECT 1 FROM json_each(?) v WHERE v.value NOT IN (SELECT value FROM json_each(${ref}))) END`,
-      [arr],
-    );
+    return frag(`CASE WHEN ${ref} IS NULL THEN NULL ELSE ${everyElementIn(`json_each(${ref})`, false)} END`, [arr]);
   }
   if (col.kind === 'json') {
     const operand = jsonOperand(raw);
     if (operand.kind === 'array') {
       if (operand.items.some((x) => x !== null && typeof x === 'object')) throw parseError('"failed to parse filter (cs)"', 'arrays of objects are not supported in cs');
-      return frag(
-        `CASE WHEN ${ref} IS NULL THEN NULL ELSE (json_type(${ref}) = 'array' AND NOT EXISTS (SELECT 1 FROM json_each(?) v WHERE v.value NOT IN (SELECT value FROM json_each(${ref})))) END`,
-        [JSON.stringify(operand.items)],
-      );
+      return frag(`CASE WHEN ${ref} IS NULL THEN NULL ELSE (json_type(${ref}) = 'array' AND ${everyElementIn(`json_each(${ref})`, true)}) END`, [
+        JSON.stringify(operand.items),
+      ]);
     }
     return cat(`CASE WHEN ${ref} IS NULL THEN NULL ELSE (`, objectContainment(ref, operand.value, '$'), ') END');
   }

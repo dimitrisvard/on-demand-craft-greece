@@ -184,7 +184,8 @@ describe('or=', () => {
   });
 
   it('an unparsable or → 400 PGRST100; nested logic refused', async () => {
-    expect((await get('kinds', [['or', '(t.eq.a,t.eq.(b)']])).body.code).toBe('PGRST100');
+    expect((await get('kinds', [['or', '(t.eq.a,t.eq.b']])).body.code).toBe('PGRST100');
+    expect((await get('kinds', [['or', '(t.eq.a,t.eq.(b))']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['or', '(and(t.eq.a,i.eq.1),i.eq.2)']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['and', '(t.eq.a,i.eq.1)']])).body.code).toBe('PGRST100');
     expect((await get('kinds', [['or', 't.eq.a']])).body.code).toBe('PGRST100');
@@ -215,6 +216,51 @@ describe('cs and ov', () => {
     expect(await ids([['j', 'cs.{"nested":{"k":"w"}}']])).toEqual([]);
     expect(await ids([['j', 'cs.{"tags":["b"]}']])).toEqual([K1]);
     expect(await ids([['j', 'cs.{}']])).toEqual([K1, K3]);
+  });
+
+  describe('containment skips NULL elements of the stored array, as Postgres does', () => {
+    const N1 = 'aaaa0000-0000-4000-8000-000000000011';
+    const N2 = 'aaaa0000-0000-4000-8000-000000000012';
+    const N3 = 'aaaa0000-0000-4000-8000-000000000013';
+    const N4 = 'aaaa0000-0000-4000-8000-000000000014';
+
+    it('text[]: a stored NULL element does not make every operand contained (cs and not.cs)', async () => {
+      seed(fx.db, MINI_SCHEMA, 'kinds', [{ id: N1, ta: ['cnc', null] }, { id: N2, ta: ['medical'] }]);
+      expect(await ids([['ta', 'cs.{medical}']])).toEqual([N2]);
+      expect(await ids([['ta', 'cs.{cnc}']])).toEqual([N1]);
+      expect(await ids([['ta', 'not.cs.{medical}']])).toEqual([K1, K2, K3, N1]);
+      // A NULL operand element is never contained, even in an array that holds a NULL.
+      expect(await ids([['ta', 'cs.{cnc,NULL}']])).toEqual([]);
+      expect(await ids([['ta', 'cs.{}']])).toEqual([K1, K2, K3, N1, N2]);
+    });
+
+    it('jsonb: a stored null element does not make every operand contained (cs and not.cs)', async () => {
+      seed(fx.db, MINI_SCHEMA, 'kinds', [{ id: N1, j: ['scraped', null] }, { id: N2, j: ['vip'] }]);
+      expect(await ids([['j', 'cs.{vip}']])).toEqual([N2]);
+      expect(await ids([['j', 'cs.["vip"]']])).toEqual([N2]);
+      expect(await ids([['j', 'not.cs.["_csv_only"]']])).toEqual([K1, K3, N1, N2]);
+      // A JSON null operand element matches a stored null, as jsonb containment does.
+      expect(await ids([['j', 'cs.[null]']])).toEqual([N1]);
+      expect(await ids([['j', 'cs.["scraped",null]']])).toEqual([N1]);
+      // The same rule inside an object operand's array.
+      seed(fx.db, MINI_SCHEMA, 'kinds', [{ id: N3, j: { tags: ['a', null] } }]);
+      expect(await ids([['j', 'cs.{"tags":["b"]}']])).toEqual([K1]);
+      expect(await ids([['j', 'cs.{"tags":[null]}']])).toEqual([N3]);
+    });
+
+    it('jsonb: true and false are not the numbers 1 and 0; integer and real are one numeric type', async () => {
+      seed(fx.db, MINI_SCHEMA, 'kinds', [{ id: N1, j: [1] }, { id: N2, j: [true] }, { id: N3, j: { tags: [0] } }]);
+      // A stored real (2.0, as data written by another client may hold it) equals the integer 2.
+      fx.db.db.prepare('INSERT INTO "kinds" ("id", "j") VALUES (?, ?)').run(N4, '[2.0]');
+      expect(await ids([['j', 'cs.[true]']])).toEqual([N2]);
+      expect(await ids([['j', 'cs.[1]']])).toEqual([N1]);
+      expect(await ids([['j', 'cs.[1.0]']])).toEqual([N1]);
+      expect(await ids([['j', 'cs.[2]']])).toEqual([N4]);
+      expect(await ids([['j', 'cs.["1"]']])).toEqual([]);
+      expect(await ids([['j', 'not.cs.[true]']])).toEqual([K1, K2, K3, N1, N3, N4]);
+      expect(await ids([['j', 'cs.{"tags":[false]}']])).toEqual([]);
+      expect(await ids([['j', 'cs.{"tags":[0]}']])).toEqual([N3]);
+    });
   });
 
   it('cs refusals: arrays of objects, keys with quotes, non-array operands, non-array columns', async () => {

@@ -6,7 +6,8 @@
 //     of 500 rows in one call, and DataError mapped to DbError(status, code).
 //   - "D1Db": the Db of the registered handlers (callDb(fc) = new D1Db(fc.engine), WP7-7), with hn-collector driven
 //     through handleFunctions. This suite is skipped while D1Db is the wave-0 stub and runs once it is implemented.
-// Paths: generate (queue job claimed and completed, run closed with usage), translate (one language synchronously),
+// Paths: generate (queue job claimed and completed, run closed with usage; a taken English slug, before the model call
+// and through the insert's unique key, fails with the job released), translate (one language synchronously),
 // sitemap (fake R2 and the gsc_monitored_urls merge, 501 URLs), hn-collector (agent_run_begin), reddit-collector
 // (ignore-duplicates: only new rows count), post-to-social-media (the hashtag run). Synthetic data only.
 
@@ -17,7 +18,7 @@ import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpe
 import { GENERATE_PROMPT_ID } from '../../../src/content/generate-en';
 import { TRANSLATE_PROMPT_ID } from '../../../src/content/translate';
 import { createCollectorFunctions } from '../../../src/data-plane/functions/collectors';
-import { createContentFunctions, SITEMAP_STORAGE_KEY } from '../../../src/data-plane/functions/content';
+import { createContentFunctions, SITEMAP_STORAGE_KEY, SLUG_CONFLICT_MESSAGE } from '../../../src/data-plane/functions/content';
 import type { FnContext, FnHandler } from '../../../src/data-plane/functions/registry';
 import { handleFunctions } from '../../../src/data-plane/functions/router';
 import { createSocialFunction } from '../../../src/data-plane/functions/social';
@@ -245,6 +246,40 @@ for (const suite of SUITES) {
       const run = (await rows('agent_runs'))[0];
       expect(run).toMatchObject({ agent: 'content_daily', trigger: 'dashboard', status: 'succeeded', llm_calls: 1, input_tokens: 5000, output_tokens: 9000 });
       expect(p5.textLlm.calls[0].meta).toMatchObject({ run_id: run.id });
+    });
+
+    it('generate-daily-article: an English slug that another article has -> 502 slug_conflict; job failed, title unprocessed, run failed', async () => {
+      const other = { id: id('a', 1), title: 'Five-Axis Strategies!', slug: 'five-axis-strategies', language: 'en', status: 'draft', translation_id: id('9', 1), content: '<p>Hand written.</p>' };
+      await seed('articles', [other]);
+      await seed('article_titles', [{ id: id('b', 1), title: 'Five axis strategies', silo_category: null, processed: false }]);
+      const queueId = (await engine.rpc('enqueue_next_article', {}, service, 'server')).value;
+      p5.textLlm.setScript((c) => okText(modelJson(articleHtml(2300, { seed: 3 })), { model: c.model }));
+      const a = await call(content().generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+      expect(a).toEqual({ status: 502, body: { error: SLUG_CONFLICT_MESSAGE } });
+      expect(p5.textLlm.calls).toEqual([]);
+      expect((await rows('article_generation_queue')).find((q) => q.id === queueId)).toMatchObject({ status: 'failed' });
+      expect((await rows('article_titles'))[0].processed).toBe(false);
+      expect(await rows('agent_runs')).toEqual([expect.objectContaining({ agent: 'content_daily', status: 'failed', error: 'slug_conflict' })]);
+      expect(await rows('article_generation_logs')).toEqual([]);
+      expect(await rows('articles')).toEqual([expect.objectContaining({ id: other.id, status: 'draft', content: other.content })]);
+    });
+
+    it('generate-daily-article: the slug taken while the model runs -> the insert unique key (23505) gives the same 502', async () => {
+      await seed('article_titles', [{ id: id('b', 1), title: 'Five axis strategies', silo_category: null, processed: false }]);
+      const queueId = (await engine.rpc('enqueue_next_article', {}, service, 'server')).value;
+      const other = { id: id('a', 2), title: 'Five axis strategies', slug: 'five-axis-strategies', language: 'en', status: 'draft', translation_id: id('9', 2), content: '<p>Hand written.</p>' };
+      p5.textLlm.setScript(async (c) => {
+        await seed('articles', [other]);
+        return okText(modelJson(articleHtml(2300, { seed: 3 })), { model: c.model, usage: { input_tokens: 5000, output_tokens: 9000, cost_usd: 0.15 } });
+      });
+      const a = await call(content().generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+      expect(a).toEqual({ status: 502, body: { error: SLUG_CONFLICT_MESSAGE } });
+      expect(p5.textLlm.calls).toHaveLength(1);
+      expect((await rows('article_generation_queue')).find((q) => q.id === queueId)).toMatchObject({ status: 'failed' });
+      expect((await rows('article_titles'))[0].processed).toBe(false);
+      expect((await rows('agent_runs'))[0]).toMatchObject({ status: 'failed', error: 'slug_conflict', llm_calls: 1, input_tokens: 5000, output_tokens: 9000 });
+      expect(await rows('article_generation_logs')).toEqual([]);
+      expect(await rows('articles')).toEqual([expect.objectContaining({ id: other.id, status: 'draft', content: other.content })]);
     });
 
     it('translate-article translates one language synchronously and stores it in the group', async () => {

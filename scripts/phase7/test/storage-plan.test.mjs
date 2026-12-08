@@ -1,8 +1,9 @@
 // storage-copy.mjs (PHASE7_SPEC.md §4.18, §4.10.2): every object of the export's storage manifest goes to R2
 // `microns-storage/<bucket>/<name>` with empty segments dropped (the key the storage surface serves for that name; a
-// name it refuses, or two names giving one key, are counted and not copied), downloaded with the source key, uploaded with
-// `wrangler r2 object put … --remote --jurisdiction eu`, read back and compared by SHA-256. Per bucket only counts,
-// bytes and a verdict are printed, never an object name. Fetch and wrangler are fakes: no network.
+// name it refuses, a name wrangler cannot send unchanged, or two names giving one key, are counted and not copied),
+// downloaded with the source key, uploaded with `wrangler r2 object put … --remote --jurisdiction eu`, read back and
+// compared by SHA-256. Per bucket only counts, bytes and a verdict are printed, never an object name. Fetch and
+// wrangler are fakes: no network.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -199,6 +200,49 @@ test('storage-copy.mjs: per-bucket counts and verdicts, invalid names reported a
   const io2 = collectIo();
   assert.equal(await call(storageMain, ['--in', dir, '--local', '--persist-to', join(dir, 'state')], { io: io2, env, run: fakeR2(), fetch: fakeSource(objects()) }), 0);
   assert.match(io2.lines.out.at(-1), /^storage copy done: buckets 4 all ok in /);
+});
+
+/** The key the R2 API reads when wrangler appends `key` unencoded to its request URL: the URL parser, then one decode. */
+const keyOnTheWire = (key) => decodeURIComponent(new URL(`https://api.example.invalid/objects/${key}`).pathname.slice('/objects/'.length));
+/** The key wrangler takes from its `<bucket>/<key>` argument (the pattern of `wrangler r2 object put|get`). */
+const keyWranglerReads = (objectPath) => /^(?<bucket>[^/]+)\/(?<key>.*)/.exec(objectPath).groups.key;
+
+test('storage keys: a name with ?, # or %, a U+2028 or U+2029, or a key that ends in a space, is refused and counted; spaces and non-ASCII names are copied under their own key', async (t) => {
+  const unsendable = ['quotes/a/b/part?1.step', 'quotes/a/b/part?2.step', 'x#y.dxf', '50%41.pdf'];
+  for (const name of unsendable) assert.equal(keyProblem('rfq-files', name), '?, # or %', name);
+  assert.equal(keyProblem('rfq-files', 'quotes/end.pdf '), 'trailing space');
+  assert.equal(keyProblem('rfq-files', 'quotes/end /'), 'trailing space', 'the end of the key, after empty segments are dropped');
+  const separators = ['quotes/a\u2028b.pdf', 'quotes/a\u2029b.pdf'];
+  for (const name of separators) assert.equal(keyProblem('rfq-files', name), 'line or paragraph separator', name);
+  // The reason for the rule: every refused name would reach the API as another key, every kept one as itself.
+  for (const name of [...unsendable, 'quotes/end.pdf ']) assert.notEqual(keyOnTheWire(`rfq-files/${name}`), `rfq-files/${name}`, name);
+  for (const name of separators) assert.notEqual(keyWranglerReads(`${R2_BUCKET}/rfq-files/${name}`), `rfq-files/${name}`, name);
+  for (const name of ['my part.step', 'quotes/a b/Ω drawing.pdf', ' lead/mid dle.pdf', 'Ä/ü .pdf', 'ends in a no-break space\u00a0', 'a+b;c=d[1]|^`{}"<>~!$&()*,:@.pdf']) {
+    const { key, problem } = storageKey('rfq-files', name);
+    assert.equal(problem, null, name);
+    assert.equal(keyWranglerReads(`${R2_BUCKET}/${key}`), key, name);
+    assert.equal(keyOnTheWire(key), key, name);
+  }
+
+  const at = (name) => ({ bucket: 'rfq-files', name, size: 4, mimetype: 'application/octet-stream', cache_control: null, updated_at: '2026-11-30T10:00:00+00:00' });
+  const list = [...unsendable, 'quotes/end.pdf ', 'my part.step'].map(at);
+  const { buckets, invalid, collisions } = storagePlan({ objects: list });
+  assert.deepEqual(Object.fromEntries(invalid), { 'rfq-files': 5 });
+  assert.equal(collisions.size, 0, 'two refused names are counted as refused, not as one shared key');
+  assert.deepEqual(buckets.get('rfq-files').map((i) => i.objectPath), [`${R2_BUCKET}/rfq-files/my part.step`]);
+
+  const dir = tempDir(t);
+  mkdirSync(join(dir, 'storage'), { recursive: true });
+  writeFileSync(join(dir, 'storage', 'manifest.json'), JSON.stringify({ objects: list }));
+  const run = fakeR2();
+  const io = collectIo();
+  const env = { P7_STORAGE_URL: ORIGIN, P7_STORAGE_KEY: plainKey() };
+  assert.equal(await call(storageMain, ['--in', dir, '--remote'], { io, env, run, fetch: fakeSource(list) }), EXIT.FAILED, 'a refused name fails the copy, so run.mjs final stops before the cutover marker');
+  assert.deepEqual(io.lines.err, ['rfq-files objects with a name that is not a valid storage key 5 (not copied)']);
+  assert.deepEqual(io.lines.out.slice(0, -1), ['rfq-files objects 1 bytes 4 ok']);
+  assert.match(io.lines.out.at(-1), /^storage copy done: buckets 1 MISMATCH 1 in /);
+  assert.deepEqual([...run.store.keys()], [`${R2_BUCKET}/rfq-files/my part.step`], 'only the sendable name is uploaded');
+  for (const v of ['part', 'x#y', '50%', 'end.pdf']) assert.ok(!io.text().includes(v), v);
 });
 
 test('storage-copy.mjs: source settings and options are checked before any download', async (t) => {

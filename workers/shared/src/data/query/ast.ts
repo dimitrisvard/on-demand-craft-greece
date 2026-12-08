@@ -30,8 +30,8 @@ export function isIdentifier(s: string): boolean {
 }
 
 /**
- * Splits `text` at `sep` outside double quotes and parentheses (the separators of select lists, or= terms and
- * in.() lists). Returns null when quotes or parentheses do not balance.
+ * Splits `text` at `sep` outside double quotes and parentheses (the separators of select, order and column
+ * lists; or= terms and in.() lists use the scanners below). Returns null when quotes or parentheses do not balance.
  */
 export function splitTopLevel(text: string, sep = ','): string[] | null {
   const out: string[] = [];
@@ -75,4 +75,51 @@ export function unquote(text: string): string {
 
 export function isQuoted(text: string): boolean {
   return text.length >= 2 && text.startsWith('"') && text.endsWith('"');
+}
+
+// ===== Value scanners of or=() terms and in.() lists (PostgREST's list grammar) =====
+//
+// A value is quoted only when it begins with `"` and its closing quote is followed by `,`, `)` or the end of the
+// text; a `{…}` value in an or= term is read whole up to the first `}`; any other value runs to the next `,` or
+// `)`, so `(` and a `"` after the first character are ordinary characters.
+
+/** A value read from `text` and the index just after it. */
+export interface Scanned {
+  value: string;
+  end: number;
+}
+
+/** A double-quoted value at `pos` (backslash escapes), or null when it does not count as quoted. */
+export function scanQuoted(text: string, pos: number): Scanned | null {
+  if (text[pos] !== '"') return null;
+  let value = '';
+  for (let i = pos + 1; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '\\') {
+      if (i + 1 >= text.length) return null;
+      value += text[i + 1];
+      i++;
+    } else if (ch === '"') {
+      const next = text[i + 1];
+      return next === undefined || next === ',' || next === ')' ? { value, end: i + 1 } : null;
+    } else value += ch;
+  }
+  return null;
+}
+
+/** A `{…}` value at `pos` up to the first `}` with no `{` inside, or null. */
+export function scanBraced(text: string, pos: number): Scanned | null {
+  if (text[pos] !== '{') return null;
+  for (let i = pos + 1; i < text.length; i++) {
+    if (text[i] === '}') return { value: text.slice(pos, i + 1), end: i + 1 };
+    if (text[i] === '{') return null;
+  }
+  return null;
+}
+
+/** Every character from `pos` up to the next `,` or `)` (or the end). */
+export function scanPlain(text: string, pos: number): Scanned {
+  let i = pos;
+  while (i < text.length && text[i] !== ',' && text[i] !== ')') i++;
+  return { value: text.slice(pos, i), end: i };
 }

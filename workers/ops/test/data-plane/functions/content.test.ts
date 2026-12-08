@@ -1,7 +1,8 @@
 // WP7-8a: fix-article-links, generate-daily-article, generate-sitemap and translate-article (PHASE7_SPEC.md §4.11
 // rows 7, 9, 11, 32) with a staff session over the Phase 5 content fakes (P5MemoryDb, FakeTextLlm, scripted sources,
 // fake R2 and queues): the contract bodies, the group and full link passes, the title choice (given title, queue job,
-// rotation silo, none), the published article and its run, the sitemap written to R2 with the public URL in the
+// rotation silo, none), the published article and its run, a taken English slug failing like any other generation
+// failure (never answered as published), the sitemap written to R2 with the public URL in the
 // answer, and the translate paths: synchronous languages, the Gemini overload answer, every language 3 at a time
 // within the 240 s budget with the rest queued.
 
@@ -10,7 +11,7 @@ import { GENERATE_PROMPT_ID, SILO_ROTATION, todaysSilo } from '../../../src/cont
 import { TARGET_LANGS } from '../../../src/content/languages';
 import { STATIC_URL_COUNT } from '../../../src/content/sitemap-xml';
 import { TRANSLATE_PROMPT_ID } from '../../../src/content/translate';
-import { closeOpenTables, createContentFunctions, SITEMAP_STORAGE_KEY, TRANSLATE_BUDGET_MS } from '../../../src/data-plane/functions/content';
+import { closeOpenTables, createContentFunctions, SITEMAP_STORAGE_KEY, SLUG_CONFLICT_MESSAGE, TRANSLATE_BUDGET_MS } from '../../../src/data-plane/functions/content';
 import type { FnHandler } from '../../../src/data-plane/functions/registry';
 import { failText, okText } from '../../../src/ports/p5-stub/index';
 import type { TranslationMessageV1 } from '../../../src/queues/messages';
@@ -186,6 +187,41 @@ describe('generate-daily-article', () => {
     expect(h.db.rows('article_titles')[0].processed).toBe(false);
     expect(h.db.rows('agent_runs')[0]).toMatchObject({ status: 'failed', error: 'llm_server' });
     expect(h.db.rows('articles')).toEqual([]);
+  });
+
+  it('an English slug that another article has -> 502 slug_conflict before any model call; job failed, title unprocessed, nothing logged', async () => {
+    scriptGenerate(h);
+    const other = { id: uuid('a', 1), title: 'Five-Axis Strategies!', slug: 'five-axis-strategies', language: 'en', status: 'draft', translation_id: uuid('1', 1), content: '<p>Hand written.</p>' };
+    h.db.seed('articles', [other]);
+    h.db.seed('article_titles', [{ id: uuid('b', 1), title: 'Five axis strategies', silo_category: null, processed: false, created_at: '2026-01-01T00:00:00Z' }]);
+    const queueId = await h.db.rpc<string>('enqueue_next_article', {});
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a).toEqual({ status: 502, body: { error: SLUG_CONFLICT_MESSAGE } });
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('article_generation_queue').find((q) => q.id === queueId)).toMatchObject({ status: 'failed', error_message: SLUG_CONFLICT_MESSAGE });
+    expect(h.db.rows('article_titles')[0].processed).toBe(false);
+    expect(h.db.rows('agent_runs')).toHaveLength(1);
+    expect(h.db.rows('agent_runs')[0]).toMatchObject({ status: 'failed', error: 'slug_conflict', llm_calls: 0 });
+    expect(h.db.rows('article_generation_logs')).toEqual([]);
+    expect(h.db.rows('articles')).toEqual([expect.objectContaining(other)]);
+  });
+
+  it('a slug taken while the model runs (23505 on insert) -> the same 502; the other article is never answered as published', async () => {
+    const other = { id: uuid('a', 2), title: 'Five axis strategies', slug: 'five-axis-strategies', language: 'en', status: 'draft', translation_id: uuid('1', 2), content: '<p>Hand written.</p>' };
+    h.p5.textLlm.setScript((call) => {
+      h.db.seed('articles', [other]); // written by someone else between the slug check and the insert
+      return okText(modelJson(ARTICLE), { model: call.model, usage: { input_tokens: 5000, output_tokens: 9000, cost_usd: 0.15 } });
+    });
+    h.db.seed('article_titles', [{ id: uuid('b', 1), title: 'Five axis strategies', silo_category: null, processed: false, created_at: '2026-01-01T00:00:00Z' }]);
+    const queueId = await h.db.rpc<string>('enqueue_next_article', {});
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a).toEqual({ status: 502, body: { error: SLUG_CONFLICT_MESSAGE } });
+    expect(h.p5.textLlm.calls).toHaveLength(1);
+    expect(h.db.rows('article_generation_queue').find((q) => q.id === queueId)).toMatchObject({ status: 'failed' });
+    expect(h.db.rows('article_titles')[0].processed).toBe(false);
+    expect(h.db.rows('agent_runs')[0]).toMatchObject({ status: 'failed', error: 'slug_conflict', llm_calls: 1, input_tokens: 5000, output_tokens: 9000 });
+    expect(h.db.rows('article_generation_logs')).toEqual([]);
+    expect(h.db.rows('articles')).toEqual([expect.objectContaining(other)]);
   });
 
   it('an article under 2,000 words is never published -> 502 with the length message', async () => {
