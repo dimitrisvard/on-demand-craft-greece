@@ -84,8 +84,38 @@ describe('redirect allow-list', () => {
   it('normalises path traversal and drops a fragment, so the Location is what was checked', async () => {
     const c = context();
     expect(await checkRedirect('https://www.micronshub.eu/a/../../reset-password#frag', c)).toBe('https://www.micronshub.eu/reset-password');
-    expect(await checkRedirect('https://WWW.MICRONSHUB.EU/%2e%2e/x', c)).toBe('https://www.micronshub.eu/x');
+    expect(await checkRedirect('https://WWW.MICRONSHUB.EU/%2e%2e/reset-password', c)).toBe('https://www.micronshub.eu/reset-password');
+    expect(await checkRedirect('https://www.micronshub.eu', c)).toBe('https://www.micronshub.eu/');
+    // The path rule applies to the normalised path.
+    expect(await checkRedirect('https://www.micronshub.eu/reset-password/../api/track', c)).toBeNull();
+    expect(await checkRedirect('https://WWW.MICRONSHUB.EU/%2e%2e/x', c)).toBeNull();
     expect(await checkRedirect('https://evil.example/..%2F@www.micronshub.eu/', c)).toBeNull();
+  });
+
+  it('accepts only the app pages /reset-password and / on an allowed host; the query may stay', async () => {
+    const c = context();
+    expect(await checkRedirect('https://www.micronshub.eu/?lang=de', c)).toBe('https://www.micronshub.eu/?lang=de');
+    expect(await checkRedirect('https://www.micronshub.eu/reset-password?lang=de', c)).toBe('https://www.micronshub.eu/reset-password?lang=de');
+    for (const host of ['https://www.micronshub.eu', 'https://acme.micronshub.eu', 'https://preview.microns.test', 'https://extra.example']) {
+      for (const path of [
+        '/api/marketing?action=track&type=click',
+        '/api/track?x=1',
+        '/api/',
+        '/auth/v1/verify?token=x&type=recovery',
+        '/rest/v1/customers',
+        '/storage/v1/object/public/x',
+        '/functions/v1/x',
+        '/realtime/v1/websocket',
+        '/__t2/data',
+        '/login',
+        '/customer/dashboard',
+        '/reset-password/',
+        '/Reset-Password',
+        '/reset-password.html',
+        '/%72eset-password',
+        '//www.micronshub.eu/',
+      ]) expect(await checkRedirect(`${host}${path}`, c), `${host}${path}`).toBeNull();
+    }
   });
 
   it('caches a tenant answer for 60 s; a failed lookup refuses and is not cached', async () => {
@@ -113,6 +143,8 @@ describe('redirect allow-list', () => {
     // Both hold.
     seams.allowed = true;
     for (const url of loopback) expect(await checkRedirect(url, context({ T2_DATA_ADMIN: '1' }, 'http://127.0.0.1:8787/auth/v1/recover'))).toBe(url);
+    // The path rule holds on loopback too.
+    expect(await checkRedirect('http://127.0.0.1:19001/api/track', context({ T2_DATA_ADMIN: '1' }, 'http://127.0.0.1:8787/auth/v1/recover'))).toBeNull();
     // Never another http host, never loopback without a port, never another T2 value.
     expect(await checkRedirect('http://www.micronshub.eu/', context({ T2_DATA_ADMIN: '1' }))).toBeNull();
     expect(await checkRedirect('http://localhost/reset-password', context({ T2_DATA_ADMIN: '1' }))).toBeNull();

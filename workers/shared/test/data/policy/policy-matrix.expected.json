@@ -489,7 +489,7 @@
       "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
       "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
       "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
-      "tenant_admin": { "S": ["tadm"], "I": ["self_linked", "self_unlinked_mail", "tadm_new"], "U": ["tadm"], "D": ["tadm"] },
+      "tenant_admin": { "S": ["tadm"], "I": ["self_linked", "self_unlinked_mail", "tadm_new", "tadm_linked_self"], "U": ["tadm"], "D": ["tadm"] },
       "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
     },
     "user_emails": {

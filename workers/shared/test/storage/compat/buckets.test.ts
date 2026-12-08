@@ -1,8 +1,10 @@
 // Bucket registry and the per-bucket rules × principal of the storage surface (PHASE7_SPEC.md §4.10.1).
 
-import { describe, expect, it, vi } from 'vitest';
-import type { DataEngine } from '../../../src/data/engine';
-import type { AuthContext, Condition, Logic, ReadQuery } from '../../../src/data/types';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEngine, type DataEngine } from '../../../src/data/engine';
+import { emptyContext } from '../../../src/data/policy/context';
+import type { AuthContext, Condition, DataPrincipal, Logic, ReadQuery } from '../../../src/data/types';
+import { createSqliteDriver, type SqliteD1 } from '../../helpers/sqlite-driver';
 import {
   BUCKET_REGISTRY_TIMESTAMP,
   engineStorageDeps,
@@ -99,18 +101,51 @@ describe('listBucketRows', () => {
 
 describe('fpathMatches', () => {
   const rfq = { id: '0f0e0d0c-0b0a-4909-8807-060504030201', rfq_number: 'RFQ-01122026-3' };
+  const other = { id: '1a1b1c1d-1e1f-4a2b-8c2d-2e2f30313233', rfq_number: 'RFQ-01122026-4' };
 
   it('accepts a path under the RFQ id or the RFQ number', () => {
-    expect(fpathMatches(`${rfq.id}/part/drawing.pdf`, rfq)).toBe(true);
-    expect(fpathMatches('RFQ-01122026-3/part-1/drawing.pdf', rfq)).toBe(true);
+    expect(fpathMatches(`${rfq.id}/part/drawing.pdf`, rfq, [])).toBe(true);
+    expect(fpathMatches('RFQ-01122026-3/part-1/drawing.pdf', rfq, [])).toBe(true);
+    // The RFQ itself among the holders of its number changes nothing.
+    expect(fpathMatches('RFQ-01122026-3/part-1/drawing.pdf', rfq, [rfq])).toBe(true);
   });
 
   it('refuses a path of another RFQ, a bare prefix and a longer number', () => {
-    expect(fpathMatches('RFQ-01122026-31/part-1/drawing.pdf', rfq)).toBe(false);
-    expect(fpathMatches('RFQ-01122026-3', rfq)).toBe(false);
-    expect(fpathMatches(`x/${rfq.id}/drawing.pdf`, rfq)).toBe(false);
-    expect(fpathMatches('drawing.pdf', { id: rfq.id, rfq_number: null })).toBe(false);
-    expect(fpathMatches('/drawing.pdf', { id: rfq.id, rfq_number: '' })).toBe(false);
+    expect(fpathMatches('RFQ-01122026-31/part-1/drawing.pdf', rfq, [])).toBe(false);
+    expect(fpathMatches('RFQ-01122026-3', rfq, [])).toBe(false);
+    expect(fpathMatches(`x/${rfq.id}/drawing.pdf`, rfq, [])).toBe(false);
+    expect(fpathMatches('drawing.pdf', { id: rfq.id, rfq_number: null }, [])).toBe(false);
+    expect(fpathMatches('/drawing.pdf', { id: rfq.id, rfq_number: '' }, [])).toBe(false);
+  });
+
+  it('a number counts only while it belongs to the RFQ alone; the id prefix always counts', () => {
+    const shared = { ...other, rfq_number: rfq.rfq_number };
+    expect(fpathMatches('RFQ-01122026-3/part-1/drawing.pdf', rfq, [rfq, shared])).toBe(false);
+    expect(fpathMatches(`${rfq.id}/part/drawing.pdf`, rfq, [rfq, shared])).toBe(true);
+    // A number equal to another RFQ's id, in any letter case, is no prefix.
+    for (const number of [other.id, other.id.toUpperCase()]) {
+      const mine = { id: rfq.id, rfq_number: number };
+      expect(fpathMatches(`${number}/part-9/model.step`, mine, [mine, other]), number).toBe(false);
+      expect(fpathMatches(`${number}/part-9/model.step`, mine, []), number).toBe(true);
+    }
+  });
+
+  it('a number is a prefix only as one whole first segment', () => {
+    const mine = { id: rfq.id, rfq_number: `${other.id}/part-9` };
+    expect(fpathMatches(`${other.id}/part-9/model.step`, mine, [])).toBe(false);
+  });
+
+  it('a path must stay under its prefix: no dot segment, no empty segment, no backslash', () => {
+    for (const path of [
+      `${rfq.id}/../${other.id}/a.pdf`,
+      'RFQ-01122026-3/./part-1/a.pdf',
+      'RFQ-01122026-3/part-1/..',
+      `${rfq.id}//a.pdf`,
+      'RFQ-01122026-3/part-1\\a.pdf',
+    ]) {
+      expect(fpathMatches(path, rfq, []), path).toBe(false);
+    }
+    expect(fpathMatches(`${rfq.id}/part/..drawing.v2.pdf`, rfq, [])).toBe(true);
   });
 });
 
@@ -234,18 +269,23 @@ interface Read { table: string; principal: string; where: ReadonlyArray<Conditio
 /**
  * An engine with the row rules this module relies on: rfq_files rows of a customer's own RFQs (MYRFQ), every row for
  * staff and service; rfqs for the service principal; tenants active for everyone, every tenant for super_admin and
- * service, its own for a tenant admin. Only `eq` and `in` filters, as the lookups send.
+ * service, its own for a tenant admin. Only `eq` and `in` filters, alone or under `or` / `and`, as the lookups send.
  */
-function engineWith(o: { files: Array<{ rfq_id: string; file_path: string }>; tenants?: Array<{ id: string; slug: string; is_active: boolean }> }): DataEngine & { reads: Read[] } {
+function engineWith(o: {
+  files: Array<{ rfq_id: string; file_path: string }>;
+  tenants?: Array<{ id: string; slug: string; is_active: boolean }>;
+  rfqs?: Array<{ id: string; rfq_number: string | null; customer_id: string }>;
+}): DataEngine & { reads: Read[] } {
   const reads: Read[] = [];
-  const rfqs = [RFQ_OWN, RFQ_OTHER];
-  const pass = (row: Record<string, unknown>, where: ReadonlyArray<Condition | Logic>) =>
-    where.every((w) => {
-      if (w.kind !== 'cond') throw new Error('plain conditions only');
-      if (w.op === 'eq') return row[w.column] === w.value;
-      if (w.op === 'in') return (w.value as readonly string[]).includes(row[w.column] as string);
-      throw new Error(`operator ${w.op}`);
-    });
+  const rfqs = o.rfqs ?? [RFQ_OWN, RFQ_OTHER];
+  const test = (row: Record<string, unknown>, w: Condition | Logic): boolean => {
+    if (w.kind !== 'cond') return w.kind === 'or' ? w.items.some((i) => test(row, i)) : w.items.every((i) => test(row, i));
+    if (w.negate) throw new Error('no negated filters');
+    if (w.op === 'eq') return row[w.column] === w.value;
+    if (w.op === 'in') return (w.value as readonly string[]).includes(row[w.column] as string);
+    throw new Error(`operator ${w.op}`);
+  };
+  const pass = (row: Record<string, unknown>, where: ReadonlyArray<Condition | Logic>) => where.every((w) => test(row, w));
   const engine = {
     reads,
     schema: { version: 'fake', tables: {} },
@@ -306,6 +346,38 @@ describe('rfqFileVisibleVia (FPATH on the shared lookup)', () => {
     expect(await storageAllowed(bucket('rfq-files'), 'read', CONTEXTS.staff, engineStorageDeps(e, CONTEXTS.staff, CONTEXTS.service), OTHER_PATH)).toBe(true);
   });
 
+  it('a path under an RFQ number is readable only while no other RFQ carries that number', async () => {
+    const shared = { ...RFQ_OTHER, rfq_number: RFQ_OWN.rfq_number };
+    const idPath = `${RFQ_OWN.id}/p/model.step`;
+    const files = [
+      { rfq_id: RFQ_OWN.id, file_path: OWN_PATH },
+      { rfq_id: RFQ_OWN.id, file_path: idPath },
+      { rfq_id: shared.id, file_path: OWN_PATH },
+    ];
+    const e = engineWith({ files, rfqs: [RFQ_OWN, shared] });
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, OWN_PATH)).toBe(false);
+    expect(await storageAllowed(bucket('rfq-files'), 'read', CONTEXTS.customer, engineStorageDeps(e, CONTEXTS.customer, CONTEXTS.service), OWN_PATH)).toBe(false);
+    // The other RFQ's customer is refused the same key; a key under the RFQ's id is still readable.
+    const otherCustomer = { ...CONTEXTS.customer, customerIds: [shared.customer_id] };
+    expect(await rfqFileVisibleVia(e, otherCustomer, CONTEXTS.service, OWN_PATH)).toBe(false);
+    expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, idPath)).toBe(true);
+    // Every RFQ read is the service principal's: by the rows' RFQ ids, then by the number.
+    expect(e.reads.filter((r) => r.table === 'rfqs').every((r) => r.principal === 'service')).toBe(true);
+    // Once the number is the RFQ's alone again, the key is readable.
+    const unique = engineWith({ files, rfqs: [RFQ_OWN, RFQ_OTHER] });
+    expect(await rfqFileVisibleVia(unique, CONTEXTS.customer, CONTEXTS.service, OWN_PATH)).toBe(true);
+  });
+
+  it('a number that is another RFQ\'s id, in any letter case, or that spans segments reaches no key of that RFQ', async () => {
+    const secret = `${RFQ_OTHER.id}/part-9/secret.step`;
+    for (const number of [RFQ_OTHER.id, RFQ_OTHER.id.toUpperCase(), `${RFQ_OTHER.id}/part-9`]) {
+      const mine = { ...RFQ_OWN, rfq_number: number };
+      const path = number === RFQ_OTHER.id.toUpperCase() ? `${number}/part-9/secret.step` : secret;
+      const e = engineWith({ files: [{ rfq_id: mine.id, file_path: path }, { rfq_id: RFQ_OTHER.id, file_path: secret }], rfqs: [mine, RFQ_OTHER] });
+      expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, path), number).toBe(false);
+    }
+  });
+
   it('a row the caller may not select, or no row, is not readable and asks no RFQ', async () => {
     const e = engineWith({ files: [{ rfq_id: RFQ_OTHER.id, file_path: OTHER_PATH }] });
     expect(await rfqFileVisibleVia(e, CONTEXTS.customer, CONTEXTS.service, OTHER_PATH)).toBe(false);
@@ -342,5 +414,68 @@ describe('tenantBucketsVisibleTo and engineStorageDeps', () => {
     expect(e.reads.length).toBe(1);
     // For the anonymous principal the inactive tenant has no id, so no rule can name it.
     expect(await engineStorageDeps(e, CONTEXTS.anon, CONTEXTS.service).tenantIdOfSlug('alpha')).toBeNull();
+  });
+});
+
+describe('rfqFileVisibleVia on the engine, the generated schema and the row policies', () => {
+  const X = '71717171-7171-4171-8171-717171717171';
+  const Y = '72727272-7272-4272-8272-727272727272';
+  const X_ROW = '81818181-8181-4181-8181-818181818181';
+  const Y_ROW = '82828282-8282-4282-8282-828282828282';
+  const A = '91919191-9191-4191-8191-919191919191';
+  const B = '92929292-9292-4292-8292-929292929292';
+  const NUMBER = 'RFQ-07122026-9';
+  const NUMBER_PATH = `${NUMBER}/part-1/drawing.pdf`;
+  const ID_PATH = `${A}/p/model.step`;
+  const B_PATH = `${B}/part-9/model.step`;
+  const SESSION_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+
+  let sql: SqliteD1;
+  let engine: DataEngine;
+  const service = emptyContext({ kind: 'service' }, '2026-12-07T10:00:00+00:00');
+  const asUser = (uid: string): DataPrincipal => ({ kind: 'user', uid, email: `${uid.slice(0, 4)}@example.test`, sessionId: SESSION_ID });
+  const visible = async (uid: string, path: string): Promise<boolean> => rfqFileVisibleVia(engine, await engine.context(asUser(uid)), service, path);
+  const setNumber = (id: string, n: string | null) => sql.driver.batch([{ sql: 'UPDATE rfqs SET rfq_number = ? WHERE id = ?', params: [n, id] }]);
+
+  beforeEach(() => {
+    sql = createSqliteDriver();
+    sql.exec(`
+      INSERT INTO auth_users (id, email, encrypted_password) VALUES ('${X}', 'x@example.test', 'x'), ('${Y}', 'y@example.test', 'x');
+      INSERT INTO user_roles (user_id, role) VALUES ('${X}', 'customer'), ('${Y}', 'customer');
+      INSERT INTO customers (id, user_id, email) VALUES ('${X_ROW}', '${X}', 'x@example.test'), ('${Y_ROW}', '${Y}', 'y@example.test');
+      INSERT INTO rfqs (id, company_name, customer_id, rfq_number) VALUES ('${A}', 'X Ltd', '${X_ROW}', '${NUMBER}'), ('${B}', 'Y Ltd', '${Y_ROW}', 'RFQ-07122026-7');
+      INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES
+        ('${A}', 'drawing.pdf', '${NUMBER_PATH}', 'application/pdf', 8),
+        ('${A}', 'model.step', '${ID_PATH}', 'application/step', 8),
+        ('${B}', 'model.step', '${B_PATH}', 'application/step', 8);
+    `);
+    engine = createEngine({ driver: sql.driver });
+  });
+
+  it('a number-prefixed key is readable while the number is its RFQ\'s alone, and not while another RFQ carries it', async () => {
+    expect(await visible(X, NUMBER_PATH)).toBe(true);
+    // Staff give another customer's RFQ the same number.
+    await setNumber(B, NUMBER);
+    expect(await visible(X, NUMBER_PATH)).toBe(false);
+    expect(await visible(Y, NUMBER_PATH)).toBe(false);
+    expect(await visible(X, ID_PATH)).toBe(true);
+    await setNumber(B, 'RFQ-07122026-7');
+    expect(await visible(X, NUMBER_PATH)).toBe(true);
+  });
+
+  it('a row whose RFQ number is another RFQ\'s id, in any letter case, does not make that RFQ\'s key readable', async () => {
+    const upper = B.toUpperCase();
+    // Rows that predate the rule (an imported row, say) are re-checked on every read.
+    await sql.driver.batch([{ sql: 'INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)', params: [
+      A, 'model.step', B_PATH, 'application/step', 8,
+      A, 'model.step', `${upper}/part-9/model.step`, 'application/step', 8,
+    ] }]);
+    expect(await visible(Y, B_PATH)).toBe(true);
+    await setNumber(A, B);
+    expect(await visible(X, B_PATH)).toBe(false);
+    await setNumber(A, upper);
+    expect(await visible(X, `${upper}/part-9/model.step`)).toBe(false);
+    await setNumber(A, `${B}/part-9`);
+    expect(await visible(X, B_PATH)).toBe(false);
   });
 });

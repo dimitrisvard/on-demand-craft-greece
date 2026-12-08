@@ -1,13 +1,16 @@
 // Review cases of the policy matrix (PHASE7_SPEC.md §5.3): embedded resources, column value guards, file keys under
-// their RFQ (no way out of the prefix, a number shared by two RFQs is no prefix), the public quote flow's status,
-// time and count limits, guard rollback, the two upsert checks, row ownership by account id and customer rows that
-// carry only the account's own address. Each case runs through the minimal harness and the /rest/v1 surface.
+// their RFQ (no way out of the prefix, a number shared by two RFQs or equal to another RFQ's id is no prefix), the
+// public quote flow's status, time and count limits, guard rollback, the two upsert checks, the update check on the
+// row under its key after the update, row ownership by account id (only staff change a customer row's account) and
+// customer rows that carry only the account's own address. Each case runs through the minimal harness and the
+// /rest/v1 surface.
 
 import { expect, it } from 'vitest';
 
 import type { DataPrincipal } from '../../../src/data/types';
 import { eq, type Outcome, type Row } from './harness/client';
 import { C, R, RFQ_NUMBER, seedCustomers, seedRfq } from './harness/scenarios';
+import type { TestDb } from './harness/sqlite';
 import { forEachVariant } from './harness/variants';
 import { EMAILS, fixedId, IDS, LONG_AGO, minutesAgo, newId, PERSONAS, put, type PersonaName } from './harness/world';
 
@@ -200,6 +203,35 @@ forEachVariant('file references under their RFQ', (world) => {
     expect(await client.insert(P('customer'), 'rfq_files', file(R.MINE, `${R.MINE}/p1/a.step`))).toMatchObject({ ok: true });
   });
 
+  it('an RFQ number is a key prefix only as one whole segment that is no other RFQ\'s id', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const ownRow = fixedId(36, 1);
+    const ownRfq = fixedId(36, 2);
+    // The tenant administrator's own customer row and RFQ; the administrator may set the RFQ's number.
+    put(t, 'customers', { id: ownRow, user_id: IDS.U_TADM, email: EMAILS.tenant_admin, company_name: 'Administrator Ltd' });
+    seedRfq(t, ownRfq, { customer_id: ownRow, rfq_number: 'RFQ-01112026-8' });
+    seedRfq(t, R.FOREIGN, { customer_id: C.FOREIGN, rfq_number: RFQ_NUMBER.FOREIGN });
+    const tadm = P('tenant_admin');
+    const upper = R.FOREIGN.toUpperCase();
+    const numbers: Array<[string, string]> = [
+      [R.FOREIGN, `${R.FOREIGN}/p1/a.step`],
+      [upper, `${upper}/p1/a.step`],
+      [`${R.FOREIGN}/p1`, `${R.FOREIGN}/p1/a.step`],
+    ];
+    for (const [number, path] of numbers) {
+      expect(await client.update(tadm, 'rfqs', { rfq_number: number }, [eq('id', ownRfq)]), number).toMatchObject({ ok: true });
+      expect(await client.insert(tadm, 'rfq_files', file(ownRfq, path)), path).toMatchObject(refused(403));
+    }
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 0 }]);
+
+    // A key under the RFQ's own id stays its key; a number that is one segment and the RFQ's alone is a prefix.
+    expect(await client.insert(tadm, 'rfq_files', file(ownRfq, `${ownRfq}/p1/a.step`))).toMatchObject({ ok: true });
+    expect(await client.update(tadm, 'rfqs', { rfq_number: 'RFQ-01112026-8' }, [eq('id', ownRfq)])).toMatchObject({ ok: true });
+    expect(await client.insert(tadm, 'rfq_files', file(ownRfq, 'RFQ-01112026-8/part-1/a.step'))).toMatchObject({ ok: true });
+    expect(t.run('SELECT count(*) AS n FROM rfq_files')).toEqual([{ n: 2 }]);
+  });
+
   it('a refused row rolls back the whole insert: no file of the batch is stored', async () => {
     const { t, client } = world();
     seedCustomers(t);
@@ -348,6 +380,70 @@ forEachVariant('customer rows', (world) => {
     expect(await client.insert(P('customer'), 'customers', { ...unlink, id: newId() }, { resolution: 'merge' })).toMatchObject({ ok: true });
   });
 
+  it('only staff change the account a customer row belongs to; a tenant administrator writes rows back unchanged', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const linked = fixedId(35, 1);
+    put(t, 'customers', { id: linked, user_id: IDS.U_X, tenant_id: IDS.T_OTHER, email: 'tenant-linked@example.test', company_name: 'Linked Ltd' });
+    const tadm = P('tenant_admin');
+    const accounts = () => t.run('SELECT id, user_id FROM customers WHERE id IN (?, ?) ORDER BY id', [C.TADM, linked]);
+    const before = accounts();
+    expect(before).toEqual([{ id: C.TADM, user_id: null }, { id: linked, user_id: IDS.U_X }]);
+
+    for (const uid of [IDS.U_TADM, IDS.U_Y, null]) {
+      expect(await client.update(tadm, 'customers', { user_id: uid }, [eq('id', linked)]), `linked row → ${uid}`).toMatchObject(refused(403));
+    }
+    for (const uid of [IDS.U_TADM, IDS.U_Y]) {
+      expect(await client.update(tadm, 'customers', { user_id: uid }, [eq('id', C.TADM)]), `unlinked row → ${uid}`).toMatchObject(refused(403));
+    }
+    // The same through an upsert by address.
+    const upsert = { onConflict: ['email'], resolution: 'merge' } as const;
+    expect(await client.insert(tadm, 'customers', { email: 'tenant-row@example.test', user_id: IDS.U_TADM, company_name: 'Tenant Ltd' }, upsert))
+      .toMatchObject(refused(403));
+    expect(accounts()).toEqual(before);
+
+    // The customers page's save sends the row back with its account unchanged.
+    expect(await client.update(tadm, 'customers', { user_id: IDS.U_X, company_name: 'Linked GmbH' }, [eq('id', linked)])).toMatchObject({ ok: true });
+    expect(await client.update(tadm, 'customers', { user_id: null, company_name: 'Tenant GmbH' }, [eq('id', C.TADM)])).toMatchObject({ ok: true });
+    expect(t.run('SELECT company_name FROM customers WHERE id IN (?, ?) ORDER BY id', [C.TADM, linked]))
+      .toEqual([{ company_name: 'Tenant GmbH' }, { company_name: 'Linked GmbH' }]);
+    expect(accounts()).toEqual(before);
+
+    // Staff may link a row to any account.
+    expect(await client.update(P('staff'), 'customers', { user_id: IDS.U_Y }, [eq('id', linked)])).toMatchObject({ ok: true });
+    expect(t.run('SELECT user_id FROM customers WHERE id = ?', [linked])).toEqual([{ user_id: IDS.U_Y }]);
+  });
+
+  it('a new customer row is linked to the caller\'s own account or to none, except for staff', async () => {
+    const { t, client } = world();
+    const tadm = P('tenant_admin');
+    const row = (values: Row): Row => ({ id: newId(), tenant_id: IDS.T_OTHER, company_name: 'Tenant customer', ...values });
+
+    expect(await client.insert(tadm, 'customers', row({ user_id: IDS.U_Y, email: 'tenant-a@example.test' })), 'another account').toMatchObject(refused(403));
+    expect(t.run('SELECT count(*) AS n FROM customers')).toEqual([{ n: 0 }]);
+    expect(await client.insert(tadm, 'customers', row({ user_id: IDS.U_TADM, email: 'tenant-b@example.test' })), 'own account').toMatchObject({ ok: true });
+    expect(await client.insert(tadm, 'customers', row({ user_id: null, email: 'tenant-c@example.test' })), 'unlinked').toMatchObject({ ok: true });
+    expect(await client.insert(tadm, 'customers', row({ email: 'tenant-d@example.test' })), 'no account given').toMatchObject({ ok: true });
+    expect(await client.insert(P('staff'), 'customers', row({ user_id: IDS.U_Y, email: 'tenant-e@example.test' })), 'staff').toMatchObject({ ok: true });
+    expect(t.run('SELECT email, user_id FROM customers ORDER BY email')).toEqual([
+      { email: 'tenant-b@example.test', user_id: IDS.U_TADM },
+      { email: 'tenant-c@example.test', user_id: null },
+      { email: 'tenant-d@example.test', user_id: null },
+      { email: 'tenant-e@example.test', user_id: IDS.U_Y },
+    ]);
+  });
+
+  it('a customer writes its own row back with its account unchanged and cannot hand it to another account', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const me = P('customer');
+    expect(await client.update(me, 'customers', { user_id: IDS.U_CUST, company_name: 'Own GmbH' }, [eq('id', C.OWN)])).toMatchObject({ ok: true });
+    for (const uid of [IDS.U_Y, null]) {
+      expect(await client.update(me, 'customers', { user_id: uid }, [eq('id', C.OWN)]), String(uid)).toMatchObject(refused(403));
+    }
+    expect(t.run('SELECT user_id, company_name FROM customers WHERE id = ?', [C.OWN])).toEqual([{ user_id: IDS.U_CUST, company_name: 'Own GmbH' }]);
+  });
+
   it('rows that carry the caller\'s e-mail address but no account or another account are invisible to it', async () => {
     const { t, client } = world();
     const unlinkedMail = fixedId(32, 1);
@@ -377,5 +473,142 @@ forEachVariant('customer rows', (world) => {
     const { t, client } = world();
     seedRfq(t, R.APPROVED_RECENT, { status: 'approved', created_at: LONG_AGO, rfq_number: RFQ_NUMBER.APPROVED_RECENT });
     expect(await client.insert(P('anon'), 'orders', { id: newId(), title: 'Late', rfq_id: R.APPROVED_RECENT, status: 'new', total_amount: 0 })).toMatchObject(refused(401));
+  });
+});
+
+/** A row a persona may update, and a patch that would put it outside that persona's update check. */
+interface KeyChange { persona: PersonaName; table: string; seed(t: TestDb): string; patch: Row }
+
+const KEY_CHANGES: Record<string, KeyChange> = {
+  'a tenant page moved to another tenant': {
+    persona: 'tenant_admin', table: 'tenant_pages', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => String(put(t, 'tenant_pages', { id: newId(), tenant_id: IDS.T_OTHER, slug: 'home', title: 'Home', is_published: true }).id),
+  },
+  'a tenant capability moved to another tenant': {
+    persona: 'tenant_admin', table: 'tenant_capabilities', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => {
+      put(t, 'capabilities_registry', { key: 'cap_k', label: 'K' });
+      return String(put(t, 'tenant_capabilities', { id: newId(), tenant_id: IDS.T_OTHER, capability: 'cap_k' }).id);
+    },
+  },
+  'a tenant quote field moved to another tenant': {
+    persona: 'tenant_admin', table: 'tenant_quote_fields', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => {
+      put(t, 'capabilities_registry', { key: 'cap_k', label: 'K' });
+      return String(put(t, 'tenant_quote_fields', { id: newId(), tenant_id: IDS.T_OTHER, capability: 'cap_k', field_key: 'f1' }).id);
+    },
+  },
+  'a product moved to another tenant': {
+    persona: 'tenant_admin', table: 'products', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => String(put(t, 'products', { id: newId(), name: 'Tenant product', tenant_id: IDS.T_OTHER }).id),
+  },
+  'a production partner moved to another tenant': {
+    persona: 'tenant_admin', table: 'production_partners', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => String(put(t, 'production_partners', { id: newId(), company_name: 'Tenant Works', contact_name: 'T', email: 'tenant-works@example.test', tenant_id: IDS.T_OTHER }).id),
+  },
+  'a customer row moved to another tenant': {
+    persona: 'tenant_admin', table: 'customers', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => {
+      seedCustomers(t);
+      return C.TADM;
+    },
+  },
+  'a customer row handed to another account': {
+    persona: 'customer', table: 'customers', patch: { user_id: IDS.U_Y },
+    seed: (t) => {
+      seedCustomers(t);
+      return C.OWN;
+    },
+  },
+  'an RFQ moved to another customer': {
+    persona: 'customer', table: 'rfqs', patch: { customer_id: C.FOREIGN },
+    seed: (t) => {
+      seedCustomers(t);
+      return String(seedRfq(t, R.MINE, { customer_id: C.OWN }).id);
+    },
+  },
+  'an RFQ moved to another tenant': {
+    persona: 'tenant_admin', table: 'rfqs', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => {
+      seedCustomers(t);
+      return String(seedRfq(t, R.TADM, { customer_id: C.TADM, tenant_id: IDS.T_OTHER }).id);
+    },
+  },
+  'an order handed to another partner': {
+    persona: 'partner', table: 'orders', patch: { partner_id: IDS.PP_OTHER },
+    seed: (t) => {
+      seedCustomers(t);
+      return String(put(t, 'orders', { id: newId(), title: 'Assigned', customer_id: C.FOREIGN, partner_id: IDS.PP_OWN, status: 'in_production' }).id);
+    },
+  },
+  'an order moved to another tenant': {
+    persona: 'tenant_admin', table: 'orders', patch: { tenant_id: IDS.T_DEF },
+    seed: (t) => {
+      seedCustomers(t);
+      return String(put(t, 'orders', { id: newId(), title: 'Tenant order', customer_id: C.TADM, tenant_id: IDS.T_OTHER, status: 'in_production' }).id);
+    },
+  },
+  'a customer profile handed to another account': {
+    persona: 'customer', table: 'customer_profiles', patch: { user_id: IDS.U_Y },
+    seed: (t) => String(put(t, 'customer_profiles', { id: newId(), user_id: IDS.U_CUST }).id),
+  },
+  'a stored e-mail handed to another account': {
+    persona: 'customer', table: 'user_emails', patch: { user_id: IDS.U_Y },
+    seed: (t) => String(put(t, 'user_emails', { id: newId(), user_id: IDS.U_CUST, sender: 'a@example.test', recipient: 'b@example.test' }).id),
+  },
+  'a catalogue material moved out of the default tenant': {
+    persona: 'staff', table: 'catalog_materials', patch: { tenant_id: IDS.T_OTHER },
+    seed: (t) => {
+      const category = fixedId(37, 1);
+      put(t, 'material_categories', { id: category, tenant_id: IDS.T_DEF, name: 'Sheets', slug: 'sheets', form_factor: 'sheet' });
+      return String(put(t, 'catalog_materials', { id: newId(), tenant_id: IDS.T_DEF, category_id: category, name: 'S235 sheet', material_grade: 'S235', form_factor: 'sheet' }).id);
+    },
+  },
+  'a material category moved out of the default tenant': {
+    persona: 'staff', table: 'material_categories', patch: { tenant_id: IDS.T_OTHER },
+    seed: (t) => String(put(t, 'material_categories', { id: newId(), tenant_id: IDS.T_DEF, name: 'Sheets', slug: 'sheets', form_factor: 'sheet' }).id),
+  },
+};
+
+forEachVariant('updates that change a row\'s primary key', (world) => {
+  for (const [name, c] of Object.entries(KEY_CHANGES)) {
+    it(`a PATCH must keep the row inside the caller's rules under its new key: ${name}`, async () => {
+      const { t, client } = world();
+      const id = c.seed(t);
+      const before = t.run(`SELECT * FROM ${c.table} WHERE id = ?`, [id]);
+      expect(before).toHaveLength(1);
+      // The control: the same change without a new key is refused.
+      expect(await client.update(P(c.persona), c.table, c.patch, [eq('id', id)]), 'same key').toMatchObject(refused(403));
+      const moved = newId();
+      expect(await client.update(P(c.persona), c.table, { id: moved, ...c.patch }, [eq('id', id)]), 'new key').toMatchObject(refused(403));
+      expect(t.run(`SELECT * FROM ${c.table} WHERE id = ?`, [id])).toEqual(before);
+      expect(t.run(`SELECT count(*) AS n FROM ${c.table} WHERE id = ?`, [moved])).toEqual([{ n: 0 }]);
+    });
+  }
+
+  it('a PATCH that gives a row a new key and keeps it inside the caller\'s rules is accepted', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    seedRfq(t, R.MINE, { customer_id: C.OWN, title: 'Mine' });
+    const page = String(put(t, 'tenant_pages', { id: newId(), tenant_id: IDS.T_OTHER, slug: 'home', title: 'Home', is_published: true }).id);
+    const rfq = newId();
+    const moved = newId();
+    expect(await client.update(P('customer'), 'rfqs', { id: rfq, title: 'Renamed' }, [eq('id', R.MINE)])).toMatchObject({ ok: true });
+    expect(await client.update(P('tenant_admin'), 'tenant_pages', { id: moved, tenant_id: IDS.T_OTHER }, [eq('id', page)])).toMatchObject({ ok: true });
+    expect(t.run('SELECT id, customer_id, title FROM rfqs')).toEqual([{ id: rfq, customer_id: C.OWN, title: 'Renamed' }]);
+    expect(t.run('SELECT id, tenant_id FROM tenant_pages')).toEqual([{ id: moved, tenant_id: IDS.T_OTHER }]);
+  });
+
+  it('an upsert by another unique key that changes the key of an existing row is checked on that row', async () => {
+    const { t, client } = world();
+    seedCustomers(t);
+    const before = t.run('SELECT * FROM customers WHERE id = ?', [C.TADM]);
+    const moved = newId();
+    const out = await client.insert(P('tenant_admin'), 'customers', { email: 'tenant-row@example.test', id: moved, tenant_id: IDS.T_DEF, company_name: 'Tenant Ltd' }, {
+      onConflict: ['email'], resolution: 'merge',
+    });
+    expect(out).toMatchObject(refused(403));
+    expect(t.run('SELECT * FROM customers WHERE id = ?', [C.TADM])).toEqual(before);
+    expect(t.run('SELECT count(*) AS n FROM customers WHERE id = ?', [moved])).toEqual([{ n: 0 }]);
   });
 });

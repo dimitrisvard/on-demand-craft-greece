@@ -13,9 +13,12 @@
 //     password is replaced by a value that no password matches. The new session lands on the stored redirect with
 //     `type=recovery`, so the opener chooses the password of the account. Whoever registered the address without
 //     holding the mailbox keeps no session and no usable password.
-//   - /verify consumes a token once: `UPDATE … SET used_at = ? WHERE token_sha256 = ? AND token_type = ? AND
-//     used_at IS NULL AND expires_at > ? RETURNING user_id, redirect_to`; every other statement of the batch
-//     depends on that consumption, so a token that is unknown, used, expired or of the other type writes nothing.
+//   - /verify consumes a token once, in one batch: the first statement creates the session only from a token row
+//     that is live at that point (`token_sha256 = ? AND token_type = ? AND used_at IS NULL AND expires_at > ?`, its
+//     user not deleted); the second consumes the token only for the user of that new session (`used_at IS NULL`,
+//     RETURNING user_id, redirect_to); every later statement depends on that new session row. So a token that is
+//     unknown, used (by anything, in any instant), expired or of the other type creates no session, links,
+//     revokes and changes nothing, and the answer is the error redirect.
 //   - Success: 303 to the redirect stored with the token (checked again; else `${SITE_ORIGIN}/`) with the session
 //     in the fragment and `type=recovery` (both token types: the opener sets a password next).
 //   - Failure: 303 with the otp_expired error fragment to the first of these that passes the check: the query
@@ -98,22 +101,22 @@ export async function handleVerify(_request: Request, url: URL, c: AuthCall): Pr
   const amr = type === 'recovery' ? 'recovery' : 'otp';
   const sessionId = c.uuid();
   const refresh = await newRefreshToken(c.secret);
-  // The session insert depends on this request's consumption (token_sha256 and used_at = now) and requires that no
-  // session of this user was created at the same instant with the same amr, so a second consumption attempt in the
-  // same millisecond creates nothing. Every later statement depends on that new session row (`owner`), so such an
-  // attempt also links, revokes and changes nothing.
+  // The batch is one transaction. Statement 0 creates the session only from a live token row of this type (unused,
+  // unexpired, its user not deleted); statement 1 then consumes that token for the user of the new session. Every
+  // later statement depends on the new session row (`owner`), so a token that is not live when the batch runs
+  // creates no session and links, revokes and changes nothing, whatever wrote its used_at and whenever.
   const owner = 'SELECT user_id FROM auth_sessions WHERE id = ?';
   const statements: SqlStatement[] = [
     {
-      sql: 'UPDATE auth_one_time_tokens SET used_at = ? WHERE token_sha256 = ? AND token_type = ? AND used_at IS NULL AND expires_at > ? '
-        + 'AND user_id IN (SELECT id FROM auth_users WHERE deleted_at IS NULL) RETURNING user_id, redirect_to',
-      params: [now, sha256, type, now],
+      sql: "INSERT INTO auth_sessions (id, user_id, created_at, refreshed_at, not_after, revoked_at, aal, amr) SELECT ?, t.user_id, ?, NULL, ?, NULL, 'aal1', ? "
+        + 'FROM auth_one_time_tokens t WHERE t.token_sha256 = ? AND t.token_type = ? AND t.used_at IS NULL AND t.expires_at > ? '
+        + 'AND t.user_id IN (SELECT id FROM auth_users WHERE deleted_at IS NULL) RETURNING id',
+      params: [sessionId, now, notAfter, amr, sha256, type, now],
     },
     {
-      sql: "INSERT INTO auth_sessions (id, user_id, created_at, refreshed_at, not_after, revoked_at, aal, amr) SELECT ?, t.user_id, ?, NULL, ?, NULL, 'aal1', ? "
-        + 'FROM auth_one_time_tokens t WHERE t.token_sha256 = ? AND t.used_at = ? '
-        + 'AND NOT EXISTS (SELECT 1 FROM auth_sessions s WHERE s.user_id = t.user_id AND s.created_at = ? AND s.amr = ?) RETURNING id',
-      params: [sessionId, now, notAfter, amr, sha256, now, now, amr],
+      sql: 'UPDATE auth_one_time_tokens SET used_at = ? WHERE token_sha256 = ? AND token_type = ? AND used_at IS NULL AND expires_at > ? '
+        + `AND user_id = (${owner}) RETURNING user_id, redirect_to`,
+      params: [now, sha256, type, now, sessionId],
     },
     {
       sql: 'INSERT INTO auth_refresh_tokens (id, token_sha256, session_id, user_id, parent_id, revoked_at, created_at) '
@@ -160,8 +163,8 @@ export async function handleVerify(_request: Request, url: URL, c: AuthCall): Pr
     const ids = revokedIds(results[revokeAt]?.rows);
     if (ids.length) c.sessions.invalidate(ids);
   }
-  const row = results[0]?.rows[0];
-  if (!row || typeof row.user_id !== 'string' || (results[1]?.rows.length ?? 0) === 0) return failure();
+  const row = results[1]?.rows[0];
+  if ((results[0]?.rows.length ?? 0) === 0 || !row || typeof row.user_id !== 'string') return failure();
   const user = await userById(c.driver, row.user_id);
   if (!user || user.deleted_at !== null) return failure();
 

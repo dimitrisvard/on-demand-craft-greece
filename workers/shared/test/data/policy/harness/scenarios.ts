@@ -415,6 +415,9 @@ export const SCENARIOS: readonly Scenario[] = [
       foreign_linked_own_mail: { id: newId(), user_id: IDS.U_Y, email: actor.email, company_name: 'Foreign, own address' },
       other_unlinked: { id: newId(), user_id: null, email: 'other-unlinked@example.test', company_name: 'Other' },
       tadm_new: { id: newId(), user_id: null, tenant_id: IDS.T_OTHER, email: 'tenant-new@example.test', company_name: 'Tenant new' },
+      // A row of the administered tenant linked to the acting account, or to another account (staff only).
+      tadm_linked_self: { id: newId(), user_id: actor.uid, tenant_id: IDS.T_OTHER, email: 'tenant-linked-self@example.test', company_name: 'Tenant, self' },
+      tadm_linked_foreign: { id: newId(), user_id: IDS.U_Y, tenant_id: IDS.T_OTHER, email: 'tenant-linked-foreign@example.test', company_name: 'Tenant, foreign' },
     }),
     touch: { company_name: 'touched' },
   }),

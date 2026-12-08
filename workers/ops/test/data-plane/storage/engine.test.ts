@@ -112,6 +112,21 @@ describe('storage on the engine and the row policies', () => {
     expect((await as({ kind: 'anon' }, 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(400);
   });
 
+  it('a key under an RFQ number is downloadable and signable only while no other RFQ carries that number', async () => {
+    const customer = user(U.customer, 'customer');
+    const sign = () => as(customer, 'POST', 'object/sign/rfq-files/RFQ-01122026-1/part-1/drawing.pdf', JSON.stringify({ expiresIn: 60 }), { 'content-type': 'application/json' });
+    expect((await as(customer, 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(200);
+    // Staff give another customer's RFQ the same number.
+    sql.exec(`UPDATE rfqs SET rfq_number = 'RFQ-01122026-1' WHERE id = '${RFQ_OTHER}'`);
+    expect((await as(customer, 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(400);
+    expect((await as(user(U.other, 'other'), 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(400);
+    expect((await sign()).status).toBe(400);
+    // A key under the RFQ's id stays readable.
+    expect((await as(customer, 'GET', `object/rfq-files/${RFQ_OWN}/part-2/model.step`)).status).toBe(200);
+    sql.exec(`UPDATE rfqs SET rfq_number = 'RFQ-01122026-2' WHERE id = '${RFQ_OTHER}'`);
+    expect((await sign()).status).toBe(200);
+  });
+
   it('a customer signs its own file and the signed URL works without auth', async () => {
     const r = await as(user(U.customer, 'customer'), 'POST', 'object/sign/rfq-files/RFQ-01122026-1/part-1/drawing.pdf', JSON.stringify({ expiresIn: 60 }), { 'content-type': 'application/json' });
     expect(r.status).toBe(200);

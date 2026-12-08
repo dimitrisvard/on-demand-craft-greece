@@ -16,10 +16,12 @@
 //
 // (*) a signed-in user may download or sign an object whose path equals the file_path of an rfq_files row that the
 // user may select and that starts with the id or the number of that row's RFQ (`fpathMatches`, the FPATH rule of
-// §4.6.1, checked again here). `engineStorageDeps` is the one implementation of these lookups on the engine.
+// §4.6.1, checked again here with the same clauses: a number prefix counts only while that number belongs to the RFQ
+// alone, so it is checked against the RFQs as they are at the time of the read). `engineStorageDeps` is the one
+// implementation of these lookups on the engine.
 
 import type { DataEngine } from '../../data/engine';
-import type { AuthContext, Condition, ReadQuery, SelectItem } from '../../data/types';
+import type { AuthContext, Condition, Logic, ReadQuery, SelectItem } from '../../data/types';
 
 export interface BucketRule {
   id: string;
@@ -40,7 +42,9 @@ export type StorageAction = 'read' | 'list' | 'upload' | 'overwrite' | 'delete';
 export interface StorageDeps {
   /**
    * True only when the principal may select an rfq_files row (§4.6.2) whose file_path equals `path` exactly AND
-   * `fpathMatches(path, <that row's RFQ>)` holds (the FPATH rule of §4.6.1); false otherwise.
+   * `fpathMatches(path, <that row's RFQ>, <every RFQ that carries that RFQ's number or has it as its id>)` holds (the
+   * FPATH rule of §4.6.1, including the clause that a number prefix counts only while the number belongs to that RFQ
+   * alone); false otherwise.
    */
   rfqFileVisible(path: string): Promise<boolean>;
   /** The id of the tenant with this slug when the principal may see that tenant (its bucket exists), else null. */
@@ -120,13 +124,41 @@ export function listBucketRows(tenantSlugs: ReadonlySet<string>): unknown[] {
   return [...FIXED_BUCKETS, ...tenants].map(bucketRow);
 }
 
+/** An RFQ as the FPATH rule sees it. */
+export interface FpathRfq {
+  id: string;
+  rfq_number: string | null;
+}
+
+/** No '.' or '..' segment, no empty segment and no backslash anywhere in the path. */
+function staysUnderPrefix(path: string): boolean {
+  const wrapped = `/${path}/`;
+  return !wrapped.includes('/../') && !wrapped.includes('/./') && !path.includes('//') && !path.includes('\\');
+}
+
+/** The RFQ's number when it can be a key prefix at all (one whole first segment) and `path` starts with it and '/'. */
+function numberPrefixOf(path: string, rfq: FpathRfq): string | null {
+  const n = rfq.rfq_number;
+  if (typeof n !== 'string' || n === '' || n.includes('/')) return null;
+  return path.startsWith(`${n}/`) ? n : null;
+}
+
 /**
- * The FPATH rule (§4.6.1): a stored path belongs to an RFQ only when it starts with that RFQ's id or its number,
- * followed by a slash (both upload paths build it so: `<rfq_id>/<part_id>/<name>`, `<rfq_number>/part-…/<name>`).
+ * The FPATH rule (§4.6.1), with the clauses of the SQL rule in data/policy/rules.ts: a stored path belongs to an RFQ
+ * only when it starts with that RFQ's id or its number, followed by a slash (both upload paths build it so:
+ * `<rfq_id>/<part_id>/<name>`, `<rfq_number>/part-…/<name>`), and stays under that prefix (no '.' or '..' segment,
+ * no empty segment, no backslash). A number counts only as the whole first segment (it holds no '/') and only while
+ * it belongs to this RFQ alone: `numberHolders` lists every RFQ that carries the same number or has it (in any letter
+ * case) as its id, and any RFQ there other than `rfq` itself means the number is no key prefix. So a number shared by
+ * two RFQs, or equal to another RFQ's id, never reaches another RFQ's files. Matching by id needs no holders.
  */
-export function fpathMatches(path: string, rfq: { id: string; rfq_number: string | null }): boolean {
+export function fpathMatches(path: string, rfq: FpathRfq, numberHolders: readonly FpathRfq[]): boolean {
+  if (!staysUnderPrefix(path)) return false;
   if (rfq.id !== '' && path.startsWith(`${rfq.id}/`)) return true;
-  return typeof rfq.rfq_number === 'string' && rfq.rfq_number !== '' && path.startsWith(`${rfq.rfq_number}/`);
+  const n = numberPrefixOf(path, rfq);
+  if (n === null) return false;
+  const asId = n.toLowerCase();
+  return !numberHolders.some((h) => h.id !== rfq.id && (h.rfq_number === n || h.id.toLowerCase() === asId));
 }
 
 /** The path lies under one of the bucket's upload prefixes (always true without prefixes). */
@@ -187,7 +219,7 @@ function columnItems(...names: string[]): SelectItem[] {
   return names.map((name) => ({ kind: 'column', name }));
 }
 
-function readQuery(select: SelectItem[], where: Condition[]): ReadQuery {
+function readQuery(select: SelectItem[], where: ReadonlyArray<Condition | Logic>): ReadQuery {
   return { select, where, order: [], limit: null, offset: null, count: false, single: false, head: false };
 }
 
@@ -195,6 +227,18 @@ function textOf(row: unknown, column: string): string | null {
   const v = row !== null && typeof row === 'object' ? (row as Record<string, unknown>)[column] : undefined;
   return typeof v === 'string' ? v : null;
 }
+
+function rfqsOf(rows: readonly unknown[]): FpathRfq[] {
+  const out: FpathRfq[] = [];
+  for (const row of rows) {
+    const id = textOf(row, 'id');
+    if (id !== null) out.push({ id, rfq_number: textOf(row, 'rfq_number') });
+  }
+  return out;
+}
+
+/** The text form of an id (8-4-4-4-12 hex digits), the only numbers that can equal an RFQ's id. */
+const ID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * slug → id of every tenant whose `tenant-<slug>` bucket exists for the principal of `ctx`: the tenants rows it may
@@ -217,7 +261,9 @@ export async function tenantBucketsVisibleTo(engine: DataEngine, ctx: AuthContex
  * `StorageDeps.rfqFileVisible` on the engine. The rfq_files rows whose file_path is exactly `path` are read under
  * `ctx` itself, so the row policies decide which rows the principal may select; the id and number of the RFQs of
  * those rows only are then read under `service`, and the answer is true only when one of those rows passes FPATH
- * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`).
+ * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`). When the path
+ * starts with one of those RFQs' numbers, the RFQs that carry that number or have it as their id are read under
+ * `service` too (id and number only), so the number counts only while it belongs to that RFQ alone.
  */
 export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string): Promise<boolean> {
   const where: Condition[] = [{ kind: 'cond', column: 'file_path', op: 'eq', negate: false, value: path }];
@@ -232,11 +278,20 @@ export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, se
   ];
   if (rfqIds.length === 0) return false;
   const byId: Condition[] = [{ kind: 'cond', column: 'id', op: 'in', negate: false, value: rfqIds }];
-  const rfqs = await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), byId), service);
-  return rfqs.rows.some((q) => {
-    const id = textOf(q, 'id');
-    return id !== null && rfqIds.includes(id) && fpathMatches(path, { id, rfq_number: textOf(q, 'rfq_number') });
-  });
+  const own = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), byId), service)).rows).filter((q) => rfqIds.includes(q.id));
+  // A path under one of the RFQs' ids needs no further read.
+  if (own.some((q) => fpathMatches(path, { id: q.id, rfq_number: null }, []))) return true;
+  const numbers = [...new Set(own.map((q) => numberPrefixOf(path, q)).filter((n): n is string => n !== null))];
+  let holders: FpathRfq[] = [];
+  if (numbers.length > 0) {
+    const ids = [...new Set(numbers.filter((n) => ID_SHAPE.test(n)).map((n) => n.toLowerCase()))];
+    const byNumber: Condition = { kind: 'cond', column: 'rfq_number', op: 'in', negate: false, value: numbers };
+    const holding: Array<Condition | Logic> = ids.length === 0
+      ? [byNumber]
+      : [{ kind: 'or', items: [byNumber, { kind: 'cond', column: 'id', op: 'in', negate: false, value: ids }] }];
+    holders = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), holding), service)).rows);
+  }
+  return own.some((q) => fpathMatches(path, q, holders));
 }
 
 /** The engine-backed lookups of one storage request, plus the caller's tenant map they share. */

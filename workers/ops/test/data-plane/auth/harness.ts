@@ -110,6 +110,33 @@ export interface Harness {
   call(method: string, pathAndQuery: string, init?: { body?: unknown; headers?: Record<string, string>; origin?: string }): Promise<Response>;
 }
 
+type Call = Harness['call'];
+
+/** A `call` of the surface with the given router options (the same request shape as Harness.call). */
+function callerFor(opts: () => AuthRouterOptions): Call {
+  return async (method, pathAndQuery, init = {}) => {
+    const origin = init.origin ?? 'https://www.micronshub.eu';
+    const headers: Record<string, string> = { apikey: 'microns-public-anon-key', ...init.headers };
+    let body: string | undefined;
+    if (init.body !== undefined) {
+      body = typeof init.body === 'string' ? init.body : JSON.stringify(init.body);
+      headers['content-type'] = 'application/json;charset=UTF-8';
+    }
+    const request = new Request(`${origin}/auth/v1/${pathAndQuery}`, { method, headers, body });
+    const path = new URL(request.url).pathname.slice('/auth/v1/'.length);
+    return handleAuth(request, path, opts());
+  };
+}
+
+/**
+ * Another isolate over the same D1: the same options with its own session checker (and so its own cache), as
+ * the ops app builds one checker per isolate.
+ */
+export function otherIsolate(h: Harness): Call {
+  const opts: AuthRouterOptions = { ...h.opts, sessions: d1SessionChecker(h.driver, { nowMs: () => h.clock.ms }) };
+  return callerFor(() => opts);
+}
+
 export function harness(o: { env?: Partial<DataPlaneEnv>; ctx?: TestCtx } = {}): Harness {
   const driver = new SqliteDriver();
   const clock = { ms: T0 };
@@ -126,20 +153,22 @@ export function harness(o: { env?: Partial<DataPlaneEnv>; ctx?: TestCtx } = {}):
   const opts: AuthRouterOptions = { env, ctx, driver, sessions, mailer, now: () => new Date(clock.ms), uuid: () => crypto.randomUUID() };
   const h: Harness = {
     driver, env, ctx, mailer, clock, opts,
-    async call(method, pathAndQuery, init = {}) {
-      const origin = init.origin ?? 'https://www.micronshub.eu';
-      const headers: Record<string, string> = { apikey: 'microns-public-anon-key', ...init.headers };
-      let body: string | undefined;
-      if (init.body !== undefined) {
-        body = typeof init.body === 'string' ? init.body : JSON.stringify(init.body);
-        headers['content-type'] = 'application/json;charset=UTF-8';
-      }
-      const request = new Request(`${origin}/auth/v1/${pathAndQuery}`, { method, headers, body });
-      const path = new URL(request.url).pathname.slice('/auth/v1/'.length);
-      return handleAuth(request, path, h.opts);
-    },
+    call: callerFor(() => h.opts),
   };
   return h;
+}
+
+/**
+ * Runs `action` once, just before the next driver.batch call is sent (the batch then runs on the state `action`
+ * left). Batches that `action` itself sends run normally.
+ */
+export function beforeNextBatch(h: Harness, action: () => Promise<void>): void {
+  const original = h.driver.batch.bind(h.driver);
+  h.driver.batch = async (stmts) => {
+    h.driver.batch = original;
+    await action();
+    return original(stmts);
+  };
 }
 
 export interface SeededUser { id: string; email: string; password: string }

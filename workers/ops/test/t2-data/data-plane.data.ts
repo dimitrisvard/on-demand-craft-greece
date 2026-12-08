@@ -105,6 +105,46 @@ describe.skipIf(!ENABLED)('the data plane in workerd (T2, profile data)', () => 
     expect((await customer.storage.from(`tenant-${TENANT_SLUG}`).upload('logo/other.png', PNG, { upsert: true, contentType: 'image/png' })).error).not.toBeNull();
   });
 
+  it('uploads sent without a declared length (a stream body): a storage-js form and a raw body are stored byte for byte', async () => {
+    const admin = await mint(u, 't2-data-tenant-admin-stream@example.test', ['tenant_admin'], TENANT_ID);
+    const image = new Uint8Array(300 * 1024);
+    image.set(PNG);
+    for (let i = PNG.byteLength; i < image.byteLength; i++) image[i] = (i * 31 + (i >>> 8)) & 0xff;
+    const boundary = 't2DataStreamBoundary';
+    const enc = new TextEncoder();
+    const head = enc.encode(`--${boundary}\r\nContent-Disposition: form-data; name="cacheControl"\r\n\r\n600\r\n--${boundary}\r\nContent-Disposition: form-data; name=""; filename="blob"\r\nContent-Type: image/png\r\n\r\n`);
+    const tail = enc.encode(`\r\n--${boundary}--\r\n`);
+    const form = new Uint8Array(head.byteLength + image.byteLength + tail.byteLength);
+    form.set(head, 0);
+    form.set(image, head.byteLength);
+    form.set(tail, head.byteLength + image.byteLength);
+    /** POST `body` as a stream of uneven chunks, so no Content-Length is declared. */
+    const send = (path: string, body: Uint8Array, contentType: string): Promise<Response> =>
+      fetch(`${u.site}/storage/v1/object/tenant-${TENANT_SLUG}/${path}`, {
+        method: 'POST',
+        headers: { apikey: PUBLIC_ANON_KEY, authorization: `Bearer ${admin.access_token}`, 'content-type': contentType, 'x-upsert': 'true' },
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            for (let at = 0, size = 1; at < body.byteLength; at += size, size = Math.min(size * 7, 64 * 1024)) controller.enqueue(body.slice(at, at + size));
+            controller.close();
+          },
+        }),
+        duplex: 'half',
+      } as RequestInit);
+    for (const [path, body, type] of [
+      ['logo/streamed-form.png', form, `multipart/form-data; boundary=${boundary}`],
+      ['logo/streamed-raw.png', image, 'image/png'],
+    ] as const) {
+      const up = await send(path, body, type);
+      expect([up.status, await up.text()]).toEqual([200, expect.stringContaining(`"Key":"tenant-${TENANT_SLUG}/${path}"`)]);
+      const res = await fetch(`${u.site}/storage/v1/object/public/tenant-${TENANT_SLUG}/${path}`);
+      expect(res.status).toBe(200);
+      const stored = new Uint8Array(await res.arrayBuffer());
+      expect(stored.byteLength).toBe(image.byteLength);
+      expect(stored.findIndex((b, i) => b !== image[i])).toBe(-1);
+    }
+  });
+
   it('a signed URL of an rfq-files object works without auth; a tampered token is refused', async () => {
     const staff = await siteClient(u, await mint(u, 't2-data-staff-files@example.test', ['sales_rep']));
     const path = `RFQ-01012030-${Math.floor(Math.random() * 1e6)}/part-1/drawing.pdf`;

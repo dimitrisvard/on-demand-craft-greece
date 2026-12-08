@@ -109,6 +109,26 @@ describe('recover', () => {
     }
   });
 
+  it('a redirect on an allowed host whose path is not /reset-password or / stores and leads to ${SITE_ORIGIN}/', async () => {
+    for (const redirect of [
+      'https://www.micronshub.eu/api/marketing?action=track&type=click',
+      'https://www.micronshub.eu/api/track',
+      'https://www.micronshub.eu/auth/v1/verify',
+      'https://www.micronshub.eu/storage/v1/object/public/x',
+      'https://acme.micronshub.eu/login',
+    ]) {
+      const h = harness();
+      h.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
+      await seedUser(h, { email: 'person@example.test' });
+      await recover(h, 'person@example.test', redirect);
+      await h.ctx.settle();
+      expect(h.driver.rows('SELECT redirect_to FROM auth_one_time_tokens'), redirect).toEqual([{ redirect_to: 'https://www.micronshub.eu/' }]);
+      const link = recoveryLink(h);
+      expect(link.startsWith('https://www.micronshub.eu/auth/v1/verify?'), redirect).toBe(true);
+      expect((await open(h, link)).headers.get('location')!.startsWith('https://www.micronshub.eu/#access_token='), redirect).toBe(true);
+    }
+  });
+
   it('is limited by ip:<ip> and mail:<email> (429 over_email_send_rate_limit)', async () => {
     const ipLimiter = new FakeLimiter(30);
     const mailLimiter = new FakeLimiter(1);
@@ -171,10 +191,13 @@ describe('verify type=recovery', () => {
     await h.ctx.settle();
     const link = recoveryLink(h);
     expect((await open(h, link)).status).toBe(303);
-    const login = encodeURIComponent('https://www.micronshub.eu/login');
-    expect((await open(h, link, `&redirect_to=${login}`)).headers.get('location')).toBe(`https://www.micronshub.eu/login${EXPIRED}`);
-    const foreign = encodeURIComponent('https://evil.example/x');
-    expect((await open(h, link, `&redirect_to=${foreign}`)).headers.get('location')).toBe(`https://acme.micronshub.eu/reset-password${EXPIRED}`);
+    const preview = encodeURIComponent('https://preview.microns.test/reset-password');
+    expect((await open(h, link, `&redirect_to=${preview}`)).headers.get('location')).toBe(`https://preview.microns.test/reset-password${EXPIRED}`);
+    // A query redirect_to that fails the check (foreign host, or a path that is not an app page) falls through.
+    for (const refused of ['https://other.example/x', 'https://www.micronshub.eu/login']) {
+      const query = `&redirect_to=${encodeURIComponent(refused)}`;
+      expect((await open(h, link, query)).headers.get('location'), refused).toBe(`https://acme.micronshub.eu/reset-password${EXPIRED}`);
+    }
     // The tenant was deactivated meanwhile: the stored redirect no longer passes the check.
     h.driver.exec("UPDATE tenants SET is_active = 0 WHERE slug = 'acme'");
     resetRedirectCache();
@@ -188,8 +211,8 @@ describe('verify type=recovery', () => {
     await h.ctx.settle();
     const link = recoveryLink(h);
     const token = new URL(link).searchParams.get('token')!;
-    const wrongType = await h.call('GET', `verify?token=${token}&type=link&redirect_to=${encodeURIComponent('https://www.micronshub.eu/login')}`);
-    expect(wrongType.headers.get('location')).toBe(`https://www.micronshub.eu/login${EXPIRED}`);
+    const wrongType = await h.call('GET', `verify?token=${token}&type=link&redirect_to=${encodeURIComponent('https://preview.microns.test/reset-password')}`);
+    expect(wrongType.headers.get('location')).toBe(`https://preview.microns.test/reset-password${EXPIRED}`);
     const other = await h.call('GET', `verify?token=${token}&type=magiclink&redirect_to=${encodeURIComponent('https://evil.example/x')}`);
     expect(other.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
     const unknown = await h.call('GET', `verify?token=${'A'.repeat(43)}&type=recovery`);
@@ -198,6 +221,21 @@ describe('verify type=recovery', () => {
     const expired = await open(h, link);
     expect(expired.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
     expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
+  });
+
+  it('the redirect stored with a token is checked again when it is opened, path included', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'person@example.test' });
+    await recover(h, user.email, 'https://www.micronshub.eu/reset-password');
+    await h.ctx.settle();
+    const link = recoveryLink(h);
+    // A stored redirect whose path the check does not accept.
+    h.driver.exec("UPDATE auth_one_time_tokens SET redirect_to = 'https://www.micronshub.eu/api/track?x=1'");
+    const opened = await open(h, link);
+    expect(opened.status).toBe(303);
+    expect(opened.headers.get('location')!.startsWith('https://www.micronshub.eu/#access_token=')).toBe(true);
+    // The error redirect of a used token falls back the same way.
+    expect((await open(h, link)).headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
   });
 
   it('a password change voids an older recovery link', async () => {

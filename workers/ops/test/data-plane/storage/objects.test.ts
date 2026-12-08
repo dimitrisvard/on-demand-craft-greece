@@ -40,13 +40,16 @@ describe('downloads from rfq-files', () => {
     expect(await r.text()).toBe('%PDF-own');
     const byId = await h.run('GET', `object/authenticated/rfq-files/${OWN_ID_PATH}`, { as: 'customer' });
     expect(byId.status).toBe(200);
-    // The row lookup runs under the customer's own context; the RFQ lookup as the service principal.
+    // The row lookup runs under the customer's own context; the RFQ lookups as the service principal. A key under
+    // an RFQ number also reads the RFQs that carry that number, since the number counts only while it is the RFQ's alone.
     expect(h.engine.calls.map((c) => [c.table, c.principal, c.uid])).toEqual([
       ['rfq_files', 'user', IDS.customerUser],
+      ['rfqs', 'service', null],
       ['rfqs', 'service', null],
       ['rfq_files', 'user', IDS.customerUser],
       ['rfqs', 'service', null],
     ]);
+    expect(h.engine.calls[2].where).toEqual([{ kind: 'cond', column: 'rfq_number', op: 'in', negate: false, value: [RFQ_OWN.rfq_number] }]);
   });
 
   it("files of other customers' RFQs are answered as missing", async () => {

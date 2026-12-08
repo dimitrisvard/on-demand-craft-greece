@@ -3,11 +3,14 @@
 // Service principal: one `UPDATE … WHERE <filters> RETURNING …`. Others: Phase A selects the keys (and the current
 // values of the guarded columns in the patch) of the rows the filters and the UPDATE using rule match; the guards
 // run on them; Phase B updates exactly those keys again under the filters and the using rule, with `r.<col> IS ?`
-// for the guarded columns, followed by the guard statement of the update check over the same keys. The table's
-// afterUpdate hook statements (hooks.ts contract) follow the UPDATE in the same batch, before the guard.
+// for the guarded columns, followed by the guard statement of the update check. The check looks at the rows as they
+// are after the UPDATE: a PATCH that sets primary-key columns must keep the row inside the caller's rules under its
+// new key, so the guard covers every Phase A key with the patch's key values applied (and each key as it was, so a
+// row the UPDATE did not reach is still checked). The table's afterUpdate hook statements (hooks.ts contract) follow
+// the UPDATE in the same batch, before the guard.
 
 import { pgError } from '../errors';
-import type { Condition, Logic, SqlStatement, WriteOptions, WriteResult } from '../types';
+import type { Condition, Logic, SqlStatement, SqlValue, TableMeta, WriteOptions, WriteResult } from '../types';
 import { andAll, encodeOrFail, findColumn, keyExpr, policy, policyTerm, whereFrag } from '../sql/build-read';
 import type { BuildContext } from '../sql/build-read';
 import { ROW_ALIAS, guardCleanup, returningFrag, rowKeyIn, updateStatement } from '../sql/build-write';
@@ -19,6 +22,24 @@ import type { WriteCore } from './defaults';
 
 export function missingWhere(command: 'UPDATE' | 'DELETE') {
   return pgError(400, '21000', `${command} requires a WHERE clause`);
+}
+
+/**
+ * The keys the update check covers: each Phase A key (`k`, a JSON array of the stored primary-key values) as it is
+ * after the UPDATE, i.e. with every primary-key column the patch sets replaced by the value the UPDATE binds, plus
+ * the key as it was. Without a key column in the patch these are the Phase A keys. A table without a primary key is
+ * keyed by rowid, which a patch cannot set.
+ */
+function keysAfterUpdate(meta: TableMeta, keys: readonly string[], patch: Record<string, unknown>): string[] {
+  const pk = meta.primaryKey;
+  const set = pk.map((c) => Object.prototype.hasOwnProperty.call(patch, c));
+  if (!set.some(Boolean)) return [...keys];
+  const out = new Set(keys);
+  for (const k of keys) {
+    const before = JSON.parse(k) as SqlValue[];
+    out.add(JSON.stringify(before.map((v, i) => (set[i] ? encodeOrFail(findColumn(meta, pk[i])!, patch[pk[i]]) : v))));
+  }
+  return [...out];
 }
 
 export async function runUpdate(
@@ -80,7 +101,7 @@ export async function runUpdate(
     const keys = found.rows.map((r) => String(r.k));
     const target = rowKeyIn(meta, keys);
     stmts = [updateStatement(meta, [...set.values()], andAll([target, filters, policyTerm(using), ...phaseBConditions(bc, meta, guards, body)]), returning), ...after];
-    const g = policyGuard(bc, meta, 'update_check', rowKeyIn(meta, keys));
+    const g = policyGuard(bc, meta, 'update_check', rowKeyIn(meta, keysAfterUpdate(meta, keys, body)));
     if (g) stmts.push(g, guardCleanup());
   }
   const results = await core.batch(stmts, { table, command: 'update', columns: [...set.keys()] }, bc);

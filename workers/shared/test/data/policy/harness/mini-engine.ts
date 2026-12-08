@@ -8,7 +8,8 @@
 //   one batch of INSERT … RETURNING, then a guard statement with the insert check over the new rows and one with the
 //   update check over the existing rows; M1 keep rule in DO UPDATE; M2 refusal.
 // - update: Phase A reads the rows the using rule allows and the guarded columns' stored values; guards; Phase B
-//   updates those rows with the pinned-value conditions, then the guard with the update check.
+//   updates those rows with the pinned-value conditions, then the guard with the update check over the rows by their
+//   keys after the update (the patch's primary-key values applied) and as they were.
 // - delete: DELETE … WHERE filters AND the delete rule.
 // - writes to a view: 400 55000 before any rule, for every principal (only tables are writable).
 
@@ -411,7 +412,10 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         const stmts: SqlStatement[] = [
           { sql: `UPDATE ${table} AS r SET ${sets.join(', ')} WHERE ${conds.join(' AND ')} RETURNING ${keyJsonSql(m, table)} AS k`, params },
         ];
-        const check = guardStatement(m, m.primaryKey, keys, compileRule(table, 'update_check', ctx, 'r'));
+        // The check covers each row under its key after the update (a patch may set primary-key columns) and as it was.
+        const after = keys.map((k) => m.primaryKey.map((c, i) => (c in patch ? encodeFor(columnMeta(m, c), patch[c]) : k[i])));
+        const checked = [...new Map([...keys, ...after].map((k) => [JSON.stringify(k), k])).values()];
+        const check = guardStatement(m, m.primaryKey, checked, compileRule(table, 'update_check', ctx, 'r'));
         if (check !== null) stmts.push(check, { sql: `DELETE FROM ${POLICY_GUARD_TABLE}`, params: [] });
         const results = await t.driver.batch(stmts);
         const updated = results[0].rows.map((row) => JSON.parse(String(row.k)) as SqlValue[]);

@@ -24,7 +24,9 @@ import { authError, authJson, AuthHttpError, authUnavailable, MSG } from './erro
 import { handleVerify } from './link';
 import { hashPassword, passwordProblem, verifyPassword } from './passwords';
 import { handleRecover } from './recovery';
-import { authenticateBearer, logout, passwordGrant, refreshGrant, revokedIds, revokeStatements, voidOneTimeTokensStatement } from './sessions';
+import {
+  authenticateBearer, batchForLiveSession, logout, passwordGrant, refreshGrant, revokedIds, revokeStatements, sessionNotFound, voidOneTimeTokensStatement,
+} from './sessions';
 import { handleSignup } from './signup';
 import { canonicalNow } from './tokens';
 import { isPlainObject, mergeMetadata, metadataInput, metadataText, normaliseEmail, parseMeta, userById, userJson } from './users';
@@ -109,8 +111,13 @@ async function getUser(request: Request, c: AuthCall): Promise<Response> {
   return authJson(200, userJson(user));
 }
 
+/**
+ * PUT /user changes the caller's account, so the session is read in D1 (not the per-isolate cache) and the batch
+ * applies only while that session is still live when it runs (batchForLiveSession); otherwise 403 session_not_found
+ * and nothing is written.
+ */
 async function updateUser(request: Request, c: AuthCall): Promise<Response> {
-  const auth = await authenticateBearer(request, c);
+  const auth = await authenticateBearer(request, c, { fresh: true });
   if (!auth.ok) return auth.response;
   const body = await readBody(request);
   const user = await userById(c.driver, auth.claims.sub);
@@ -147,7 +154,8 @@ async function updateUser(request: Request, c: AuthCall): Promise<Response> {
   }
 
   if (statements.length) {
-    const results = await c.driver.batch(statements);
+    const results = await batchForLiveSession(c, auth.claims, statements);
+    if (!results) return sessionNotFound();
     if (revokeAt >= 0) {
       const ids = revokedIds(results[revokeAt]?.rows);
       if (ids.length) c.sessions.invalidate(ids);

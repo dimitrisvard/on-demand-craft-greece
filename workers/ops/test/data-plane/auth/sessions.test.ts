@@ -152,8 +152,11 @@ describe('/user', () => {
     const response = await h.call('PUT', 'user', { headers: bearer(mine.access_token), body: { password: 'new-secret-pass' } });
     expect(response.status).toBe(200);
     expect(batch).toHaveBeenCalledTimes(1);
-    const writes = batch.mock.calls[0]![0].map((s) => s.sql.split(' SET ')[0]);
-    expect(writes).toEqual(['UPDATE auth_users', 'UPDATE auth_sessions', 'UPDATE auth_refresh_tokens', 'UPDATE auth_one_time_tokens']);
+    const writes = batch.mock.calls[0]![0].map((s) => s.sql.split(/ SET | SELECT /)[0]);
+    // The batch applies only while the caller's session is live: a guard first, its cleanup last.
+    expect(writes).toEqual([
+      'INSERT INTO _policy_guard (ok)', 'UPDATE auth_users', 'UPDATE auth_sessions', 'UPDATE auth_refresh_tokens', 'UPDATE auth_one_time_tokens', 'DELETE FROM _policy_guard',
+    ]);
 
     expect((await h.call('GET', 'user', { headers: bearer(mine.access_token) })).status).toBe(200);
     expect((await h.call('GET', 'user', { headers: bearer(other.access_token) })).status).toBe(403);

@@ -67,31 +67,41 @@ export function declaredLength(request: Request): number | null {
   return value !== null && /^\d{1,15}$/.test(value.trim()) ? Number(value.trim()) : null;
 }
 
-/** The body bytes, read until `cap`; one byte more throws `tooBig` (the rest is not read). */
+/** An ES2024 resizable ArrayBuffer (the ES2023 lib of this package does not declare one). */
+interface GrowableBuffer extends ArrayBuffer {
+  resize(byteLength: number): void;
+}
+const GrowableBuffer = ArrayBuffer as unknown as new (byteLength: number, options: { maxByteLength: number }) => GrowableBuffer;
+
+/**
+ * The body bytes, read until `cap`; one byte more throws `tooBig` (the rest is not read).
+ *
+ * A body is held once: each chunk is copied into the result as it arrives and no chunk is kept. With a declared
+ * Content-Length (at most `cap`) the result is allocated once at that length; more bytes than declared throw `tooBig`,
+ * fewer give a shorter view. Without one the result is a resizable ArrayBuffer grown to the bytes read, at most `cap`.
+ */
 export async function readCappedBytes(request: Request, cap: number, tooBig: () => StorageError): Promise<Uint8Array> {
   const declared = declaredLength(request);
   if (declared !== null && declared > cap) throw tooBig();
   if (request.body === null) return new Uint8Array(0);
+  const limit = declared ?? cap;
+  const growable = declared === null ? new GrowableBuffer(0, { maxByteLength: cap }) : null;
+  // On the growable buffer the view tracks its length.
+  const out = new Uint8Array(growable ?? new ArrayBuffer(limit));
   const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
+  let at = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    total += value.byteLength;
-    if (total > cap) {
+    if (value.byteLength > limit - at) {
       await reader.cancel().catch(() => {});
       throw tooBig();
     }
-    chunks.push(value);
+    growable?.resize(at + value.byteLength);
+    out.set(value, at);
+    at += value.byteLength;
   }
-  const out = new Uint8Array(total);
-  let at = 0;
-  for (const c of chunks) {
-    out.set(c, at);
-    at += c.byteLength;
-  }
-  return out;
+  return new Uint8Array(out.buffer, 0, at);
 }
 
 /** The JSON object of a request body; an empty body is `{}`; anything else that is not an object → 400. */

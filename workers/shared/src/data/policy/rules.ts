@@ -92,14 +92,17 @@ const ANONORD: SqlPred = (r, ctx, b) =>
  * FPATH: the stored file key starts with the referenced RFQ's id or its number, followed by '/' (the two upload
  * paths build `<rfq id>/<part>/<name>` and `<rfq number>/part-…/<name>`), and stays under that prefix: no '.' or
  * '..' segment, no empty segment and no backslash anywhere in the key (the segments the storage key rules refuse or
- * drop). A number counts only while no other RFQ carries the same number, so a copied number never reaches the keys
- * of another RFQ.
+ * drop). A number counts only as the key's whole first segment (it holds no '/') and only while it belongs to this
+ * RFQ alone: no other RFQ carries the same number, and no other RFQ has it (in any letter case) as its id. So a
+ * number copied from another RFQ, or set to another RFQ's id, never reaches the keys of another RFQ. The storage
+ * read rule (storage/compat/buckets.ts `fpathMatches`) applies the same clauses.
  */
 const FPATH: SqlPred = (r) =>
   `EXISTS (SELECT 1 FROM rfqs pol_fq WHERE pol_fq.id = ${r}.rfq_id AND (substr(${r}.file_path, 1, 37) = pol_fq.id || '/'` +
-  ` OR (pol_fq.rfq_number IS NOT NULL AND pol_fq.rfq_number <> ''` +
+  ` OR (pol_fq.rfq_number IS NOT NULL AND pol_fq.rfq_number <> '' AND instr(pol_fq.rfq_number, '/') = 0` +
   ` AND substr(${r}.file_path, 1, length(pol_fq.rfq_number) + 1) = pol_fq.rfq_number || '/'` +
-  ` AND NOT EXISTS (SELECT 1 FROM rfqs pol_fn WHERE pol_fn.rfq_number = pol_fq.rfq_number AND pol_fn.id <> pol_fq.id))))` +
+  ` AND NOT EXISTS (SELECT 1 FROM rfqs pol_fn WHERE pol_fn.rfq_number = pol_fq.rfq_number AND pol_fn.id <> pol_fq.id)` +
+  ` AND NOT EXISTS (SELECT 1 FROM rfqs pol_fi WHERE pol_fi.id = lower(pol_fq.rfq_number) AND pol_fi.id <> pol_fq.id))))` +
   ` AND instr('/' || ${r}.file_path || '/', '/../') = 0 AND instr('/' || ${r}.file_path || '/', '/./') = 0` +
   ` AND instr(${r}.file_path, '//') = 0 AND instr(${r}.file_path, '\\') = 0`;
 

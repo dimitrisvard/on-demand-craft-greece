@@ -7,9 +7,12 @@
 //       is not cached), or
 //   (c) exactly a host listed in the ops var AUTH_REDIRECT_HOSTS (comma list).
 // http://localhost:<port> and http://127.0.0.1:<port> are accepted only under the T2 runtime guard (§5.5: the var
-// T2_DATA_ADMIN = '1' and t2SeamsAllowed for the request). A raw value with control characters, white space or a
-// backslash is refused before parsing; the accepted URL is returned normalised and without a fragment, so the
-// Location header is exactly the URL that was checked. Anything else → null, and callers use `${SITE_ORIGIN}/`.
+// T2_DATA_ADMIN = '1' and t2SeamsAllowed for the request). On every accepted host the path must be exactly one of
+// REDIRECT_PATHS, the app pages that receive a session or an error in the fragment ('/reset-password', the page
+// the app sends as redirectTo and the page of the sign-up link, and '/', the fallback); the query may stay. A
+// raw value with control characters, white space or a backslash is refused before parsing; the accepted URL is
+// returned normalised and without a fragment, so the Location header is exactly the URL that was checked.
+// Anything else → null, and callers use `${SITE_ORIGIN}/`.
 
 import { DEFAULT_SITE_ORIGIN, REDIRECT_TENANT_CACHE_MS, RESERVED_SUBDOMAIN_LABELS } from '../../../../shared/src/data/constants';
 import { t2SeamsAllowed } from '../../../../shared/src/data/t2-bridge';
@@ -23,6 +26,8 @@ const MAX_REDIRECT_LENGTH = 2048;
 // C0 controls, space, DEL and backslash.
 const REFUSED_CHARS_RE = /[\u0000- \u007f\\]/;
 const LOOPBACK_HOSTS: readonly string[] = ['localhost', '127.0.0.1'];
+/** The only paths a redirect may name, compared after URL normalisation (exact, case-sensitive). */
+export const REDIRECT_PATHS: readonly string[] = ['/reset-password', '/'];
 
 export interface RedirectContext {
   env: DataPlaneEnv;
@@ -96,6 +101,7 @@ export async function checkRedirect(raw: unknown, c: RedirectContext): Promise<s
     return null;
   }
   if (url.username || url.password) return null;
+  if (!REDIRECT_PATHS.includes(url.pathname)) return null;
   url.hash = '';
   if (url.protocol === 'http:') return loopbackAllowed(url, c) ? url.href : null;
   if (url.protocol !== 'https:' || url.port !== '') return null;

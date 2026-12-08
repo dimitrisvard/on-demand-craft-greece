@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { verifyAccessToken } from '../../../../shared/src/auth/session-token';
 import { resetDummyHash } from '../../../src/data-plane/auth/passwords';
 import { resetRateLimitLog } from '../../../src/data-plane/auth/rate-limit';
-import { FakeLimiter, harness, ISSUER, seedUser, sessionRow, T0, TEST_SECRET } from './harness';
+import { beforeNextBatch, bearer, FakeLimiter, fragmentOf, harness, ISSUER, jwtPayload, seedUser, sessionRow, signIn, T0, TEST_SECRET } from './harness';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -96,6 +96,79 @@ describe('password grant', () => {
       expect(response.status).toBe(400);
       expect(await response.json()).toEqual({ code: 'validation_failed', error_code: 'validation_failed', msg: 'missing email or phone', message: 'missing email or phone' });
     }
+  });
+});
+
+describe('password grant: the session requires the hash the password was checked against', () => {
+  function counts(h: ReturnType<typeof harness>): Record<string, number> {
+    return {
+      sessions: h.driver.rows('SELECT * FROM auth_sessions').length,
+      refreshTokens: h.driver.rows('SELECT * FROM auth_refresh_tokens').length,
+    };
+  }
+
+  it('a password change committed after the check and before the batch leaves no session (400 invalid_credentials)', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'person@example.test', password: 'first-pass' });
+    const owner = await signIn(h, user.email, user.password);
+    h.clock.ms += 1_000;
+    const before = counts(h);
+    const signInBefore = h.driver.rows<{ last_sign_in_at: string }>('SELECT last_sign_in_at FROM auth_users WHERE id = ?', user.id)[0]!.last_sign_in_at;
+    beforeNextBatch(h, async () => {
+      expect((await h.call('PUT', 'user', { headers: bearer(owner.access_token), body: { password: 'second-pass' } })).status).toBe(200);
+    });
+    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'first-pass' } });
+    expect(grant.status).toBe(400);
+    expect(await grant.text()).toBe(INVALID);
+    expect(counts(h)).toEqual(before);
+    expect(h.driver.rows<{ last_sign_in_at: string }>('SELECT last_sign_in_at FROM auth_users WHERE id = ?', user.id)[0]!.last_sign_in_at).toBe(signInBefore);
+    expect((await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'second-pass' } })).status).toBe(200);
+  });
+
+  it('opening the sign-up link after the check and before the batch leaves only the link session', async () => {
+    const h = harness();
+    h.driver.exec("INSERT INTO customers (id, email, company_name, status) VALUES (?, 'holder@example.test', 'Earlier Ltd', 'lead')", crypto.randomUUID());
+    expect((await h.call('POST', 'signup', { body: { email: 'holder@example.test', password: 'registrant-pass' } })).status).toBe(200);
+    await h.ctx.settle();
+    const link = /https:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=link/.exec(h.mailer.sent.at(-1)!.text)![0];
+    let linkSession = '';
+    beforeNextBatch(h, async () => {
+      const opened = await h.call('GET', `verify${new URL(link).search}`);
+      expect(opened.status).toBe(303);
+      linkSession = jwtPayload(fragmentOf(opened.headers.get('location')!).get('access_token')!).session_id as string;
+    });
+    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: 'holder@example.test', password: 'registrant-pass' } });
+    expect(grant.status).toBe(400);
+    expect(await grant.text()).toBe(INVALID);
+    expect(h.driver.rows('SELECT id FROM auth_sessions WHERE revoked_at IS NULL')).toEqual([{ id: linkSession }]);
+    expect(h.driver.rows('SELECT session_id FROM auth_refresh_tokens WHERE revoked_at IS NULL')).toEqual([{ session_id: linkSession }]);
+  });
+
+  it('a rehash that no longer applies (the hash changed meanwhile) leaves no session and keeps the new hash', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'low@example.test', password: 'legacy-pass', cost: 6, prefix: '2a' });
+    const changed = await bcrypt.hash('changed-pass', 4);
+    beforeNextBatch(h, async () => {
+      h.driver.exec('UPDATE auth_users SET encrypted_password = ? WHERE id = ?', changed, user.id);
+    });
+    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } });
+    expect(grant.status).toBe(400);
+    expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
+    expect(h.driver.rows('SELECT * FROM auth_refresh_tokens')).toHaveLength(0);
+    expect(h.driver.rows('SELECT encrypted_password FROM auth_users WHERE id = ?', user.id)).toEqual([{ encrypted_password: changed }]);
+  });
+
+  it('a user deleted after the check and before the batch gets no session', async () => {
+    const h = harness();
+    const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
+    beforeNextBatch(h, async () => {
+      h.driver.exec("UPDATE auth_users SET deleted_at = '2026-12-06T10:00:00+00:00' WHERE id = ?", user.id);
+    });
+    const grant = await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } });
+    expect(grant.status).toBe(400);
+    expect(await grant.text()).toBe(INVALID);
+    expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
+    expect(h.driver.rows('SELECT * FROM auth_refresh_tokens')).toHaveLength(0);
   });
 });
 

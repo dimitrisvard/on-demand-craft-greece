@@ -10,8 +10,9 @@
 // A multipart body is parsed by storage/compat/multipart.ts, never by the platform FormData parser, so the part with
 // the empty name is read the same way in every runtime. The file is the part with the empty name, else the first
 // part with a filename; its type is the part's Content-Type (lower case; application/octet-stream when it has none).
-// `cacheControl` is read from a field part of that name; a `metadata` part is accepted and not stored. A malformed
-// body answers 400 InvalidRequest.
+// `cacheControl` is read from a field part of that name of at most 64 bytes; a `metadata` part is accepted and not
+// stored. A malformed body answers 400 InvalidRequest. The form is held in memory once (objects.ts readCappedBytes);
+// every part is a view into it.
 
 import { mediaTypeEssence } from '../../../../shared/src/storage/compat/headers';
 import type { BucketRule } from '../../../../shared/src/storage/compat/buckets';
@@ -24,6 +25,8 @@ const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 const DEFAULT_CACHE_SECONDS = '3600';
 const MAX_CONTENT_TYPE_LENGTH = 255;
+/** Longest `cacheControl` field that is read; a longer one is not a number of seconds and gives the default. */
+const MAX_CACHE_FIELD_BYTES = 64;
 const MEDIA_TYPE = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/;
 const UNREADABLE_MULTIPART = 'The multipart body could not be read';
 
@@ -67,10 +70,10 @@ function partType(part: MultipartPart): string {
   return /^[\x20-\x7e]+$/.test(type) ? type.toLowerCase() : type;
 }
 
-/** The `cacheControl` field: the first part of that name, when it is a field (no filename). */
+/** The `cacheControl` field: the first part of that name, when it is a field (no filename) of at most MAX_CACHE_FIELD_BYTES. */
 function cacheField(parts: readonly MultipartPart[]): string | undefined {
   const part = parts.find((p) => p.name === 'cacheControl');
-  return part !== undefined && part.filename === null ? partText(part) : undefined;
+  return part !== undefined && part.filename === null && part.body.byteLength <= MAX_CACHE_FIELD_BYTES ? partText(part) : undefined;
 }
 
 async function readBody(request: Request, maxBytes: number): Promise<UploadBody> {
@@ -90,7 +93,7 @@ async function readBody(request: Request, maxBytes: number): Promise<UploadBody>
     }
     const file = filePart(parts);
     if (file === null) throw invalidRequest('The request holds no file');
-    // The file content is a view into the form bytes; R2 stores exactly the view's bytes.
+    // The form is held once: the parts are views into the form bytes, and R2 stores exactly the file view's bytes.
     return { value: file.body, size: file.body.byteLength, contentType: partType(file), cacheSeconds: cacheSeconds(cacheField(parts)) };
   }
   const type = contentType.trim() || DEFAULT_CONTENT_TYPE;

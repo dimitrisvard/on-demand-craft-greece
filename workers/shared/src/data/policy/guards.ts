@@ -10,6 +10,9 @@
 //   prefix for either (FPATH, rules.ts), so an exempt principal does not reach another RFQ's files that way either.
 // - customers.email: insert free (the insert rule decides: a customer's new row carries the account's own address);
 //   update unchanged or the account's own e-mail address (case-insensitive). Exempt: staff, tenant_admin.
+// - customers.user_id: insert absent, null or the caller's own account id; update unchanged. Exempt: staff. A
+//   customer row belongs to the account in its user_id (F7-11), so only staff link a row to another account or move
+//   it between accounts; every other principal links rows to its own account only, and only when it creates them.
 // - orders.rfq_id, customer_id, tenant_id, total_amount, currency: insert free; update unchanged. Exempt: staff,
 //   tenant_admin.
 // - app_settings.is_secret: insert free; update unchanged or set to true (a protected row never becomes readable).
@@ -50,6 +53,10 @@ const ownEmailOnUpdate = (next: unknown, current: unknown, ctx: AuthContext): bo
   return typeof next === 'string' && typeof ctx.email === 'string' && ctx.email !== '' && next.toLowerCase() === ctx.email.toLowerCase();
 };
 
+/** Absent, null, or the caller's own account id. */
+const absentNullOrOwnAccount = (v: unknown, ctx: AuthContext): boolean =>
+  v === undefined || v === null || (typeof v === 'string' && typeof ctx.uid === 'string' && v.toLowerCase() === ctx.uid.toLowerCase());
+
 /** Unchanged, or true (protection is only ever switched on). */
 const protectOnlyOnUpdate = (next: unknown, current: unknown): boolean => {
   const n = boolOf(next);
@@ -59,6 +66,7 @@ const protectOnlyOnUpdate = (next: unknown, current: unknown): boolean => {
   return c !== undefined && c === n;
 };
 
+const STAFF_ONLY: readonly PolicyClass[] = Object.freeze(['staff'] as const);
 const STAFF_OR_TENANT_ADMIN: readonly PolicyClass[] = Object.freeze(['staff', 'tenant_admin'] as const);
 const NONE: readonly PolicyClass[] = Object.freeze([] as PolicyClass[]);
 
@@ -78,7 +86,10 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
     guard('r2_key', NONE, absentOrNull, 'unchanged'),
     guard('sha256', NONE, absentOrNull, 'unchanged'),
   ]),
-  customers: Object.freeze([guard('email', STAFF_OR_TENANT_ADMIN, 'free', ownEmailOnUpdate)]),
+  customers: Object.freeze([
+    guard('email', STAFF_OR_TENANT_ADMIN, 'free', ownEmailOnUpdate),
+    guard('user_id', STAFF_ONLY, absentNullOrOwnAccount, 'unchanged'),
+  ]),
   orders: Object.freeze([
     guard('customer_id', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('rfq_id', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),

@@ -45,7 +45,7 @@ describe('COLUMN_GUARDS', () => {
     expect(Object.fromEntries(Object.entries(COLUMN_GUARDS).map(([t, gs]) => [t, columnsOf(gs)]))).toEqual({
       rfqs: ['rfq_number', 'source', 'inbound_email_id'],
       rfq_files: ['source', 'r2_key', 'sha256'],
-      customers: ['email'],
+      customers: ['email', 'user_id'],
       orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id'],
       app_settings: ['is_secret'],
     });
@@ -67,8 +67,11 @@ describe('COLUMN_GUARDS', () => {
     expect(columnsOf(guardsFor('orders', PARTNER))).toEqual(['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id']);
     expect(guardsFor('orders', STAFF)).toEqual([]);
     expect(guardsFor('orders', TENANT_ADMIN)).toEqual([]);
-    expect(columnsOf(guardsFor('customers', CUSTOMER))).toEqual(['email']);
+    expect(columnsOf(guardsFor('customers', CUSTOMER))).toEqual(['email', 'user_id']);
+    expect(columnsOf(guardsFor('customers', PARTNER))).toEqual(['email', 'user_id']);
+    expect(columnsOf(guardsFor('customers', TENANT_ADMIN))).toEqual(['user_id']);
     expect(guardsFor('customers', STAFF)).toEqual([]);
+    expect(guardsFor('customers', ADMIN)).toEqual([]);
     expect(columnsOf(guardsFor('app_settings', ADMIN))).toEqual(['is_secret']);
     expect(guardsFor('articles', CUSTOMER)).toEqual([]);
     expect(guardsFor('__proto__', CUSTOMER)).toEqual([]);
@@ -91,6 +94,17 @@ describe('insert values', () => {
       const g = guardOf(table, column);
       expect([undefined, null, 'x', '', 0].map((v) => insertAllowed(g, v, CUSTOMER)), `${table}.${column}`).toEqual([true, true, false, false, false]);
     }
+  });
+
+  it('a new customer row is linked to no account or to the caller\'s own account only', () => {
+    const g = guardOf('customers', 'user_id');
+    const own = fixedId(60, 1);
+    for (const ctx of [CUSTOMER, TENANT_ADMIN]) {
+      expect([undefined, null, own, own.toUpperCase(), fixedId(60, 9), ''].map((v) => insertAllowed(g, v, ctx)))
+        .toEqual([true, true, true, true, false, false]);
+    }
+    expect(insertAllowed(g, fixedId(60, 9), ANON)).toBe(false);
+    expect(insertAllowed(g, null, ANON)).toBe(true);
   });
 
   it('the insert rules, not a guard, decide customer e-mails, order columns and the protection flag', () => {
@@ -126,6 +140,18 @@ describe('update values', () => {
     expect(updateAllowed(g, 'someone@example.test', 'stored@example.test', signedIn({ email: null }))).toBe(false);
   });
 
+  it('the account of a customer row stays as stored, also when the new value is the caller\'s own account', () => {
+    const g = guardOf('customers', 'user_id');
+    const own = fixedId(60, 1);
+    const other = fixedId(60, 9);
+    expect(updateAllowed(g, other, other, TENANT_ADMIN)).toBe(true);
+    expect(updateAllowed(g, null, null, TENANT_ADMIN)).toBe(true);
+    expect(updateAllowed(g, own, null, TENANT_ADMIN)).toBe(false);
+    expect(updateAllowed(g, own, other, TENANT_ADMIN)).toBe(false);
+    expect(updateAllowed(g, null, own, CUSTOMER)).toBe(false);
+    expect(updateAllowed(g, own, UNKNOWN_CURRENT, CUSTOMER)).toBe(false);
+  });
+
   it('protection of a setting may only be switched on', () => {
     const g = guardOf('app_settings', 'is_secret');
     expect(updateAllowed(g, true, 0, ADMIN)).toBe(true);
@@ -144,6 +170,8 @@ describe('update values', () => {
     expect(pinnedOnUpdate(guardOf('rfqs', 'source'), 'web', CUSTOMER)).toBe(true);
     expect(pinnedOnUpdate(guardOf('customers', 'email'), 'account@example.test', CUSTOMER)).toBe(false);
     expect(pinnedOnUpdate(guardOf('customers', 'email'), 'other@example.test', CUSTOMER)).toBe(true);
+    expect(pinnedOnUpdate(guardOf('customers', 'user_id'), fixedId(60, 1), TENANT_ADMIN)).toBe(true);
+    expect(pinnedOnUpdate(guardOf('customers', 'user_id'), null, TENANT_ADMIN)).toBe(true);
     expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), true, ADMIN)).toBe(false);
     expect(pinnedOnUpdate(guardOf('app_settings', 'is_secret'), false, ADMIN)).toBe(true);
   });
