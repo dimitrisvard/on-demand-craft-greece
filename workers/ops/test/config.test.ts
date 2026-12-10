@@ -69,7 +69,7 @@ const PHASE4_VARS = {
   CAD_BACKEND_DEFAULT: 'vps',
   MCP_HOSTNAME: 'mcp.micronshub.eu',
   MCP_ROUTE: '/mcp',
-  ACCESS_TEAM_DOMAIN: '<ACCESS_TEAM_DOMAIN>',
+  ACCESS_TEAM_DOMAIN: 'micronshub.cloudflareaccess.com',
   MCP_ACCESS_AUD: '<ACCESS_AUD_MCP>',
   SCRAPER_USER_AGENT: 'MicronsHubBot/1.0 (+https://www.micronshub.eu/en/contact)',
   SCRAPER_PERMITTED_HOSTS: '{}',
@@ -108,7 +108,8 @@ const PHASE5_VARS = {
   OUTBOUND_MAIL_PAUSED: 'false',
   OUTBOUND_MAIL_STOPPED: 'false',
   CAD_SLOTS: '3',
-  CAD_INPUT_HOSTS: '<CAD_INPUT_HOSTS>',
+  // R2 only: no legacy S3 host (legacy AWS is retired; a released bucket name must never be an allowed input host).
+  CAD_INPUT_HOSTS: 'eaace3c8134bd69372d1eaea25cb8fb7.eu.r2.cloudflarestorage.com',
   CAD_PROCESSING_TIMEOUT_S: '120',
   CAD_KEEP_WARM: 'off',
 } as const;
@@ -289,7 +290,7 @@ describe('Phase 4 additions (agent layer)', () => {
       { name: 'CAD_ROUTER', class_name: 'CadRouter' },
     ]));
     expect(config.migrations[0]).toEqual({ tag: 'v1', new_sqlite_classes: ['RfqThread', 'MaterialStock', 'CadRouter'] });
-    expect(config.kv_namespaces).toContainEqual({ binding: 'FLAGS', id: '<KV_ID_FLAGS>' });
+    expect(config.kv_namespaces).toContainEqual({ binding: 'FLAGS', id: 'f64c5a9c0b3b4887bf9ccc627ee03c32' });
     expect(config.r2_buckets).toContainEqual({ binding: 'PRIVATE_FILES', bucket_name: 'microns-private', jurisdiction: 'eu' });
     expect(config.vectorize).toContainEqual({ binding: 'QUOTES_INDEX', index_name: 'quotes-v1' });
     expect(config.ai).toEqual({ binding: 'AI' });
@@ -380,7 +381,7 @@ describe('Phase 5 additions (consolidated compute)', () => {
   });
 
   it('KV SEO_CACHE (same namespace as microns-site); no PUBLIC_FILES bucket, no Hyperdrive', () => {
-    expect(config.kv_namespaces).toContainEqual({ binding: 'SEO_CACHE', id: '<KV_ID_SEO_CACHE>' });
+    expect(config.kv_namespaces).toContainEqual({ binding: 'SEO_CACHE', id: 'c210af2e3c114ca59628f2ba4309923d' });
     expect(config.r2_buckets.map((b: { binding: string }) => b.binding)).not.toContain('PUBLIC_FILES');
     expect(config.hyperdrive).toBeUndefined();
   });
@@ -433,7 +434,7 @@ describe('Phase 5 additions (consolidated compute)', () => {
 // ----- Phase 7 (data plane, PHASE7_SPEC.md §4.1, §4.17) -----
 const PHASE7_VARS = {
   AUTH_MAIL_FROM: 'Microns Hub <info@micronshub.eu>',
-  AUTH_REDIRECT_HOSTS: 'www.micronshub.eu',
+  AUTH_REDIRECT_HOSTS: 'www.micronshub.eu,staging-microns-site.dimitrisvard.workers.dev,microns-site.dimitrisvard.workers.dev',
   DATA_CORS_ORIGINS: DEFAULT_DATA_CORS_ORIGINS,
 } as const;
 const PHASE7_SECRET_NAMES = [
@@ -447,8 +448,8 @@ const PHASE7_RATELIMITS = [
   { name: 'DATA_RATE_LIMIT_PUBLIC', namespace_id: '2007', simple: { limit: 10, period: 60 } },
 ];
 const STORAGE_FILES_BUCKET = { binding: 'STORAGE_FILES', bucket_name: 'microns-storage', jurisdiction: 'eu' };
-/** The placeholder until the owner pastes the id that `wrangler d1 create` prints (a UUID; not a secret). */
-const D1_ID = /^(<D1_ID_MICRONS_DB>|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+/** The id that `wrangler d1 create microns-db --jurisdiction eu` printed (hand-off D0-16; not a secret). */
+const D1_ID = 'bfed8eda-35bd-4c8a-8e37-aeba9a4c94de';
 const PROJECT_HOST = /\.supabase\.co([^m]|$)/;
 
 // Compile-time (Phase 7): every data-plane var, optional secret and binding is an optional field of DataPlaneEnv,
@@ -474,7 +475,7 @@ describe('Phase 7 additions (data plane)', () => {
     const [db] = config.d1_databases;
     expect(db).toMatchObject({ binding: 'DB', database_name: 'microns-db', migrations_dir: 'migrations' });
     expect(Object.keys(db).sort()).toEqual(['binding', 'database_id', 'database_name', 'migrations_dir']);
-    expect(db.database_id).toMatch(D1_ID);
+    expect(db.database_id).toBe(D1_ID);
     for (const file of ['0001_schema.sql', '0002_seed.sql']) expect(existsSync(path.join(OPS_DIR, db.migrations_dir, file)), file).toBe(true);
   });
 

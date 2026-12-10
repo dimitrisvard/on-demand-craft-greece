@@ -14,6 +14,7 @@ vi.mock('../src/api/track', () => ({ handleTrack: vi.fn() }));
 
 import opsIndexSource from '../../ops/src/index.ts?raw';
 import opsConfigText from '../../ops/wrangler.jsonc?raw';
+import mailConfigText from '../../mail/wrangler.jsonc?raw';
 import { handleEmails } from '../src/api/emails';
 import { handleFiles } from '../src/api/files';
 import { CATALOGUE_PATHS } from '../src/api/resolve';
@@ -26,6 +27,16 @@ import siteConfigText from '../wrangler.jsonc?raw';
 import { INTERNAL_DATA_ORIGIN, T2_ONLY_VARS } from '../../shared/src/data/constants';
 import type { SiteDataEnv } from '../src/data/env';
 import { MemoryKV, TestContext } from './helpers/kv';
+
+/** Public IDs of the Cloudflare account (hand-off D0-16, 2026-12-10); not secrets. */
+const REAL_IDS = {
+  d1MicronsDb: 'bfed8eda-35bd-4c8a-8e37-aeba9a4c94de',
+  kvSeoCache: 'c210af2e3c114ca59628f2ba4309923d',
+  kvFlags: 'f64c5a9c0b3b4887bf9ccc627ee03c32',
+  accountId: 'eaace3c8134bd69372d1eaea25cb8fb7',
+  accessTeamDomain: 'micronshub.cloudflareaccess.com',
+  accessAudPreview: 'a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0',
+} as const;
 
 const SITE = 'https://microns-site.example.workers.dev';
 const DUMMY = 'dummy-not-a-secret';
@@ -211,6 +222,7 @@ function parseJsonc(text: string): Record<string, any> {
 
 const site = parseJsonc(siteConfigText);
 const ops = parseJsonc(opsConfigText);
+const mail = parseJsonc(mailConfigText);
 
 // Phase 7: the storage surface's bucket (§4.17), next to the Phase 2 bucket.
 const STORAGE_FILES_BUCKET = { binding: 'STORAGE_FILES', bucket_name: 'microns-storage', jurisdiction: 'eu' };
@@ -288,7 +300,10 @@ describe('wrangler.jsonc, Env and the router agree', () => {
       routes: [],
     });
     expect(site.kv_namespaces.map((k: { binding: string }) => k.binding)).toEqual(['SEO_CACHE', 'FLAGS']);
-    for (const k of site.kv_namespaces) expect(k.id).toMatch(/^(<KV_ID_[A-Z_]+>|[0-9a-f]{32})$/);
+    expect(site.kv_namespaces).toEqual([
+      { binding: 'SEO_CACHE', id: REAL_IDS.kvSeoCache },
+      { binding: 'FLAGS', id: REAL_IDS.kvFlags },
+    ]);
     expect(site.vars).toMatchObject({
       SUPABASE_URL: 'https://data.microns.internal',
       SITE_ORIGIN: 'https://www.micronshub.eu',
@@ -326,7 +341,7 @@ describe('Phase 7 additions (data plane)', () => {
       expect(c.d1_databases).toHaveLength(1);
       expect(c.d1_databases[0]).toMatchObject(D1);
       expect(Object.keys(c.d1_databases[0]).sort()).toEqual(['binding', 'database_id', 'database_name']);
-      expect(c.d1_databases[0].database_id).toMatch(/^(<D1_ID_MICRONS_DB>|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
+      expect(c.d1_databases[0].database_id).toBe(REAL_IDS.d1MicronsDb);
     }
     expect(production.d1_databases).toEqual(site.d1_databases);
     expect(ops.d1_databases[0]).toMatchObject({ ...D1, database_id: site.d1_databases[0].database_id });
@@ -356,5 +371,36 @@ describe('Phase 7 additions (data plane)', () => {
         expect(c.secrets.required).not.toContain(name);
       }
     }
+  });
+});
+
+describe('Day 0 IDs (hand-off D0-16)', () => {
+  const production = site.env.production;
+
+  it('KV namespaces and the D1 database carry the real IDs in both blocks and on microns-ops and microns-mail', () => {
+    expect(production.kv_namespaces).toEqual(site.kv_namespaces);
+    expect(production.d1_databases[0].database_id).toBe(REAL_IDS.d1MicronsDb);
+    expect(ops.kv_namespaces).toEqual(expect.arrayContaining([
+      { binding: 'SEO_CACHE', id: REAL_IDS.kvSeoCache },
+      { binding: 'FLAGS', id: REAL_IDS.kvFlags },
+    ]));
+    expect(ops.d1_databases[0].database_id).toBe(REAL_IDS.d1MicronsDb);
+    expect(mail.d1_databases[0].database_id).toBe(REAL_IDS.d1MicronsDb);
+  });
+
+  it('account, Access and legacy bucket vars in both blocks; production adds the API audience', () => {
+    for (const c of [site, production]) {
+      expect(c.vars).toMatchObject({
+        R2_ACCOUNT_ID: REAL_IDS.accountId,
+        ACCESS_TEAM_DOMAIN: REAL_IDS.accessTeamDomain,
+        LEGACY_S3_REGION: 'eu-north-1',
+        LEGACY_S3_ARTICLES_BUCKET: 'odc-articles',
+        // Legacy AWS is retired: a name that only satisfies the required-name check; every legacy URL is signed
+        // with placeholder credentials and refused by S3.
+        LEGACY_S3_RFQ_BUCKET: 'legacy-rfq-retired',
+      });
+    }
+    expect(site.vars.ACCESS_AUD).toBe(REAL_IDS.accessAudPreview);
+    expect(production.vars.ACCESS_AUD).toBe(`${REAL_IDS.accessAudPreview},<ACCESS_AUD_API>`);
   });
 });

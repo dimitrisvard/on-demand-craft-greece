@@ -53,10 +53,10 @@
   // `wrangler dev --local` accepts the placeholders as they are (local namespaces are keyed by this string).
   "kv_namespaces": [
     // SEO row cache shared by all isolates, behind the per-isolate Map caches (src/seo/handler.ts).
-    { "binding": "SEO_CACHE", "id": "<KV_ID_SEO_CACHE>" },
+    { "binding": "SEO_CACHE", "id": "c210af2e3c114ca59628f2ba4309923d" },
     // Feature flags, JSON {"enabled": true|false, ...} per key: seo.strict_404, api.forward_to_vercel
     // (src/flags.ts, src/api/forward.ts). Set by hand until Phase 4 mirrors table feature_flags into it.
-    { "binding": "FLAGS", "id": "<KV_ID_FLAGS>" }
+    { "binding": "FLAGS", "id": "f64c5a9c0b3b4887bf9ccc627ee03c32" }
   ],
 
   // Phase 2: every /api endpoint except emails, s3 and marketing tracking runs in microns-ops, reached over RPC on
@@ -75,7 +75,7 @@
 
   // Phase 7: the shared D1 database (in-process reads of the SEO handler, the sitemap and the gates).
   "d1_databases": [
-    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
+    { "binding": "DB", "database_name": "microns-db", "database_id": "bfed8eda-35bd-4c8a-8e37-aeba9a4c94de" }
   ],
 
   // Phase 2: API rate limits (src/auth/rate-limit.ts). MAIL takes the mail keys, BULK idempotent reads and upload
@@ -113,15 +113,17 @@
     // A var in .dev.vars is ignored while secrets.required exists: use `wrangler dev --var API_FORWARD_TO_VERCEL:true`.
     "API_FORWARD_TO_VERCEL": "false",
     // R2 S3 API endpoint https://<R2_ACCOUNT_ID>.eu.r2.cloudflarestorage.com (presigned URLs, src/api/files.ts).
-    "R2_ACCOUNT_ID": "<CF_ACCOUNT_ID>",
-    // Legacy S3 store of files uploaded before the migration (read and delete; articles scope also upload).
+    "R2_ACCOUNT_ID": "eaace3c8134bd69372d1eaea25cb8fb7",
+    // Legacy S3 store of files uploaded before the migration (read and delete; articles scope also upload). Retired:
+    // the account is closed and LEGACY_AWS_* hold placeholders, so S3 refuses every legacy request. The RFQ bucket
+    // name only satisfies the required-name check.
     "LEGACY_S3_REGION": "eu-north-1",
-    "LEGACY_S3_RFQ_BUCKET": "<LEGACY_S3_RFQ_BUCKET>",
-    "LEGACY_S3_ARTICLES_BUCKET": "<LEGACY_S3_ARTICLES_BUCKET>",
+    "LEGACY_S3_RFQ_BUCKET": "legacy-rfq-retired",
+    "LEGACY_S3_ARTICLES_BUCKET": "odc-articles",
     // Cloudflare Access team domain (x.cloudflareaccess.com) and the audience tag(s) of the Access application in
     // front of the API, for machine callers with a service token.
-    "ACCESS_TEAM_DOMAIN": "<ACCESS_TEAM_DOMAIN>",
-    "ACCESS_AUD": "<ACCESS_AUD_PREVIEW>",
+    "ACCESS_TEAM_DOMAIN": "micronshub.cloudflareaccess.com",
+    "ACCESS_AUD": "a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0",
     // Gate mode per class, "<class>=report|enforce" comma list; a class not named enforces. The production value is
     // set by the Phase 3 runbook.
     "API_GATES_MODE": "recipient=report",
@@ -186,8 +188,8 @@
         { "pattern": "*.micronshub.eu/*", "zone_name": "micronshub.eu" }
       ],
       "kv_namespaces": [
-        { "binding": "SEO_CACHE", "id": "<KV_ID_SEO_CACHE>" },
-        { "binding": "FLAGS", "id": "<KV_ID_FLAGS>" }
+        { "binding": "SEO_CACHE", "id": "c210af2e3c114ca59628f2ba4309923d" },
+        { "binding": "FLAGS", "id": "f64c5a9c0b3b4887bf9ccc627ee03c32" }
       ],
       "services": [
         { "binding": "OPS", "service": "microns-ops", "entrypoint": "OpsApi" }
@@ -197,7 +199,7 @@
         { "binding": "STORAGE_FILES", "bucket_name": "microns-storage", "jurisdiction": "eu" }
       ],
       "d1_databases": [
-        { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
+        { "binding": "DB", "database_name": "microns-db", "database_id": "bfed8eda-35bd-4c8a-8e37-aeba9a4c94de" }
       ],
       "ratelimits": [
         { "name": "API_RATE_LIMIT", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
@@ -212,17 +214,17 @@
         "API_FORWARD_ORIGIN": "https://on-demand-craft-greece.vercel.app",
         "DIRECTORY_INDEX_EMULATION": "true",
         "API_FORWARD_TO_VERCEL": "false",
-        "R2_ACCOUNT_ID": "<CF_ACCOUNT_ID>",
+        "R2_ACCOUNT_ID": "eaace3c8134bd69372d1eaea25cb8fb7",
         "LEGACY_S3_REGION": "eu-north-1",
-        "LEGACY_S3_RFQ_BUCKET": "<LEGACY_S3_RFQ_BUCKET>",
-        "LEGACY_S3_ARTICLES_BUCKET": "<LEGACY_S3_ARTICLES_BUCKET>",
-        "ACCESS_TEAM_DOMAIN": "<ACCESS_TEAM_DOMAIN>",
+        "LEGACY_S3_RFQ_BUCKET": "legacy-rfq-retired",
+        "LEGACY_S3_ARTICLES_BUCKET": "odc-articles",
+        "ACCESS_TEAM_DOMAIN": "micronshub.cloudflareaccess.com",
         "PUBLIC_FILES_ORIGIN": "https://files.micronshub.eu",
 
         // ----- production values (the only vars allowed to differ from the top level) -----
         // Audiences of the preview Access app (the deployed version also answers on workers.dev) and of the
         // api.micronshub.eu Access app, comma list (src/auth/access.ts).
-        "ACCESS_AUD": "<ACCESS_AUD_PREVIEW>,<ACCESS_AUD_API>",
+        "ACCESS_AUD": "a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0,<ACCESS_AUD_API>",
         // Gate mode per class (Phase 2 D-16 default): both classes log and keep the current link and recipient
         // behaviour until the owner switches a class to "enforce".
         "API_GATES_MODE": "recipient=report,redirect=report",

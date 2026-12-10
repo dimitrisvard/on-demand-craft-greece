@@ -23,8 +23,8 @@
 // switch-over step.
 //
 // Phase 7 (data plane on D1 and R2) needs before the first deploy with this file: the D1 database microns-db
-// (`npx wrangler d1 create microns-db --jurisdiction eu`; its id pasted over <D1_ID_MICRONS_DB> here, in
-// workers/site/wrangler.jsonc (top level and env.production) and in workers/mail/wrangler.jsonc), the migrations of
+// (`npx wrangler d1 create microns-db --jurisdiction eu`; its id is set here, in
+// workers/site/wrangler.jsonc (top level and env.production) and in workers/mail/wrangler.jsonc; hand-off D0-16), the migrations of
 // ./migrations applied (`npx wrangler d1 migrations apply microns-db --remote`, from this folder; for `wrangler dev`
 // the local database is prepared with `npm run d1:local` here and in workers/site and workers/mail) and the R2 bucket
 // microns-storage (`npx wrangler r2 bucket create microns-storage -J eu`). SUPABASE_URL is the in-process origin: every
@@ -76,7 +76,7 @@
     "MCP_HOSTNAME": "mcp.micronshub.eu",
     "MCP_ROUTE": "/mcp",
     // Identifiers of the Access application in front of the MCP host (not secrets); set at deploy time.
-    "ACCESS_TEAM_DOMAIN": "<ACCESS_TEAM_DOMAIN>",
+    "ACCESS_TEAM_DOMAIN": "micronshub.cloudflareaccess.com",
     "MCP_ACCESS_AUD": "<ACCESS_AUD_MCP>",
     "SCRAPER_USER_AGENT": "MicronsHubBot/1.0 (+https://www.micronshub.eu/en/contact)",
     // JSON object host -> permission reference recorded by the owner; empty = no host is permitted.
@@ -94,14 +94,14 @@
     // CAD Container: CAD_SLOTS must equal containers[0].max_instances; CAD_INPUT_HOSTS = the exact presign hosts of
     // the RFQ storage (comma list), set at deploy time.
     "CAD_SLOTS": "3",
-    "CAD_INPUT_HOSTS": "<CAD_INPUT_HOSTS>",
+    "CAD_INPUT_HOSTS": "eaace3c8134bd69372d1eaea25cb8fb7.eu.r2.cloudflarestorage.com",
     "CAD_PROCESSING_TIMEOUT_S": "120",
     "CAD_KEEP_WARM": "off",
     // Phase 7 (data plane). Sender of the auth mails (recovery and link confirmation).
     "AUTH_MAIL_FROM": "Microns Hub <info@micronshub.eu>",
     // Exact hosts besides www and the active tenant hosts (checked in D1) that a redirect_to may name, comma list;
     // the owner appends the preview host.
-    "AUTH_REDIRECT_HOSTS": "www.micronshub.eu",
+    "AUTH_REDIRECT_HOSTS": "www.micronshub.eu,staging-microns-site.dimitrisvard.workers.dev,microns-site.dimitrisvard.workers.dev",
     // Origins that get CORS answers on the data plane, comma list ('*' matches one DNS label): the build-time
     // prerender, Vite dev and Vite preview. Browser calls in production are same-origin and need none.
     "DATA_CORS_ORIGINS": "http://localhost:19001,http://localhost:8080,http://localhost:4173"
@@ -110,14 +110,14 @@
   // One D1 database (jurisdiction eu, chosen at creation) for the site, ops and mail; its schema migrations live in
   // ./migrations (0001 and 0002 are never edited once applied to production; later changes are additive files).
   "d1_databases": [
-    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "microns-db", "database_id": "bfed8eda-35bd-4c8a-8e37-aeba9a4c94de", "migrations_dir": "migrations" }
   ],
   // ----- Phase 4: agent layer -----
   // Agent flags are read from the KV mirror of public.feature_flags (same namespace as microns-site).
   "kv_namespaces": [
-    { "binding": "FLAGS", "id": "<KV_ID_FLAGS>" },
+    { "binding": "FLAGS", "id": "f64c5a9c0b3b4887bf9ccc627ee03c32" },
     // Phase 5: the SEO cache of microns-site (same namespace), purged after publishing.
-    { "binding": "SEO_CACHE", "id": "<KV_ID_SEO_CACHE>" }
+    { "binding": "SEO_CACHE", "id": "c210af2e3c114ca59628f2ba4309923d" }
   ],
   // Raw mail, attachments, RFQ files, CAD outputs, quote and traveller PDFs (bucket created in Phase 2).
   "r2_buckets": [

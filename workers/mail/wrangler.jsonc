@@ -32,7 +32,7 @@
   },
   // Phase 7: the shared D1 database (migrations are applied from workers/ops).
   "d1_databases": [
-    { "binding": "DB", "database_name": "microns-db", "database_id": "<D1_ID_MICRONS_DB>" }
+    { "binding": "DB", "database_name": "microns-db", "database_id": "bfed8eda-35bd-4c8a-8e37-aeba9a4c94de" }
   ],
   "r2_buckets": [
     { "binding": "PRIVATE_FILES", "bucket_name": "microns-private", "jurisdiction": "eu" }

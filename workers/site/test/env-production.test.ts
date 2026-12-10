@@ -85,8 +85,11 @@ describe('wrangler.jsonc env.production (Phase 3 production config)', () => {
     const vars = prod.vars;
     expect(vars.API_MACHINE_HOSTS).toBe('api.micronshub.eu');
     expect(vars.API_GATES_MODE.split(',').sort()).toEqual(['recipient=report', 'redirect=report']);
-    expect(vars.ACCESS_AUD.split(',')).toHaveLength(2);
-    expect(vars.ACCESS_AUD.split(',')).toContain(top.vars.ACCESS_AUD);
+    // The preview audiences (workers.dev and Preview URLs apps) followed by the api.micronshub.eu audience.
+    const previewAuds = top.vars.ACCESS_AUD.split(',');
+    expect(previewAuds.length).toBeGreaterThanOrEqual(1);
+    expect(vars.ACCESS_AUD.split(',')).toHaveLength(previewAuds.length + 1);
+    expect(vars.ACCESS_AUD.split(',').slice(0, previewAuds.length)).toEqual(previewAuds);
     expect(vars.SEO_STRICT_404).toBe('false');
     expect(['legacy', 'r2']).toContain(vars.ARTICLES_STORE);
     expect(['parity', 'allowlist']).toContain(vars.API_CORS_MODE);
