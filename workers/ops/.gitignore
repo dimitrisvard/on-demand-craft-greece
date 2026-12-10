@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+# Phase 4: owner-only live eval recordings and eval reports (never committed)
+eval/recordings/
+eval/out/

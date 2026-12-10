@@ -1,0 +1,117 @@
+// flags.mjs (PHASE7_SPEC.md §4.18, F7-16, H-flags of §4.8): the six per-job flags go off and on through the revision
+// rule in SQL: a row whose `enabled` changes takes the next `_sequences('feature_flags_rev')` value, `kv_seed_pending`
+// 0 and a new `updated_at`; a row already in the wanted state and every other flag stay untouched.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { EXIT } from '../lib/cli.mjs';
+import { NOW_SQL, PER_JOB_FLAGS, flagStateSql, flagUpdateSql } from '../lib/flags-sql.mjs';
+import { main as flagsMain } from '../flags.mjs';
+import { DEFAULT_TENANT } from './fixtures/data.mjs';
+import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations } from './fixtures/helpers.mjs';
+
+const LOCAL = ['--database', 'microns-db', '--local'];
+const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
+const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
+
+test('the six per-job flags of the seed', () => {
+  assert.deepEqual([...PER_JOB_FLAGS].sort(), ['agent.content_daily', 'agent.growth.hn', 'agent.growth.reddit', 'agent.growth.tenders', 'agent.growth.xometry', 'agent.ops_digest']);
+  assert.match(flagStateSql(), /^SELECT "key", "tenant_id", "enabled", "rev" FROM "feature_flags" WHERE "key" IN \('agent\.growth\.reddit', /);
+});
+
+test('flag SQL: two statements per changed row (the revision, then the row); unchanged rows produce none', () => {
+  const rows = [
+    { key: 'agent.growth.hn', tenant_id: DEFAULT_TENANT, enabled: 1 },
+    { key: 'agent.ops_digest', tenant_id: DEFAULT_TENANT, enabled: 0 },
+  ];
+  const off = flagUpdateSql(rows, false);
+  assert.equal(off.length, 2);
+  const where = `"key" = 'agent.growth.hn' AND "tenant_id" = '${DEFAULT_TENANT}' AND "enabled" <> 0`;
+  assert.equal(off[0], `INSERT INTO "_sequences" ("name", "value") SELECT 'feature_flags_rev', (SELECT coalesce(max(f."rev"), 0) FROM "feature_flags" f) + 1 WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE ${where}) ON CONFLICT ("name") DO UPDATE SET "value" = max("_sequences"."value" + 1, excluded."value");`);
+  assert.equal(off[1], `UPDATE "feature_flags" SET "enabled" = 0, "rev" = (SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'), "kv_seed_pending" = 0, "updated_at" = ${NOW_SQL} WHERE ${where};`);
+  assert.equal(flagUpdateSql(rows, true).length, 2);
+  assert.deepEqual(flagUpdateSql([], true), []);
+  assert.throws(() => flagUpdateSql([{ key: 'agent.other', tenant_id: DEFAULT_TENANT, enabled: 1 }], false), /unexpected flag row/);
+  assert.throws(() => flagUpdateSql([{ key: 'agent.growth.hn', tenant_id: "x' OR 1=1 --", enabled: 1 }], false), /unexpected flag row/);
+});
+
+test('off then on: each changed row takes the next revision; repeating a state changes nothing; other flags untouched', async () => {
+  const db = await sqliteWithMigrations();
+  const run = sqliteRunner(db);
+  const before = flagRows(db);
+  assert.equal(before.length, 13);
+  assert.equal(seq(db), 13);
+  const others = before.filter((r) => !PER_JOB_FLAGS.includes(r.key));
+  assert.equal(others.length, 7);
+
+  let io = collectIo();
+  assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
+  assert.ok(io.lines.out.includes('flags off: rows changed 6'));
+  for (const k of PER_JOB_FLAGS) assert.ok(io.lines.out.includes(`flag ${k} off`), k);
+  let after = flagRows(db);
+  const jobs = after.filter((r) => PER_JOB_FLAGS.includes(r.key));
+  assert.ok(jobs.every((r) => r.enabled === 0 && r.kv_seed_pending === 0));
+  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [14, 15, 16, 17, 18, 19], 'one new revision per changed row');
+  assert.equal(seq(db), 19);
+  assert.ok(jobs.every((r) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?\+00:00$/.test(r.updated_at)), 'canonical now');
+  assert.deepEqual(after.filter((r) => !PER_JOB_FLAGS.includes(r.key)), others, 'other flags untouched');
+
+  io = collectIo();
+  assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
+  assert.ok(io.lines.out.includes('flags off: rows changed 0'));
+  assert.equal(seq(db), 19, 'no revision taken when nothing changes');
+  assert.deepEqual(flagRows(db), after);
+
+  // One flag on by hand (as the dashboard would), then all on: only the five others change.
+  db.exec("UPDATE \"feature_flags\" SET \"enabled\" = 1 WHERE \"key\" = 'agent.growth.hn'");
+  io = collectIo();
+  assert.equal(await call(flagsMain, ['on', ...LOCAL], { io, run }), 0);
+  assert.ok(io.lines.out.includes('flags on: rows changed 5'));
+  after = flagRows(db);
+  assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
+  assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
+  assert.equal(seq(db), 24);
+});
+
+test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
+  for (const [label, damage] of [
+    ['lagging counter', (db) => db.exec("UPDATE \"_sequences\" SET \"value\" = 3 WHERE \"name\" = 'feature_flags_rev'")],
+    ['missing counter row', (db) => db.exec("DELETE FROM \"_sequences\" WHERE \"name\" = 'feature_flags_rev'")],
+  ]) {
+    const db = await sqliteWithMigrations();
+    const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
+    assert.equal(top, 13, label);
+    damage(db);
+    const io = collectIo();
+    assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
+    assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
+    const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
+    assert.deepEqual(revs, [14, 15, 16, 17, 18, 19], label);
+    assert.equal(seq(db), 19, `${label}: the counter is at the last revision again`);
+  }
+});
+
+test('a missing flag row (seed not applied) fails after setting the others; a failing write prints its class only', async () => {
+  const db = await sqliteWithMigrations();
+  db.exec("DELETE FROM \"feature_flags\" WHERE \"key\" = 'agent.ops_digest'");
+  const io = collectIo();
+  assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), EXIT.FAILED);
+  assert.ok(io.lines.err.includes('flag agent.ops_digest missing (the seed migration has not run?)'));
+  assert.ok(io.lines.out.includes('flags off: rows changed 5'));
+
+  const state = PER_JOB_FLAGS.map((key) => ({ key, tenant_id: DEFAULT_TENANT, enabled: 1, rev: 1 }));
+  const run = fakeRunner((args) => (args.includes('--file')
+    ? { code: 1, stdout: '', stderr: 'ERROR CHECK constraint failed: feature_flags' }
+    : { code: 0, stdout: d1Json(state), stderr: '' }));
+  const io2 = collectIo();
+  assert.equal(await call(flagsMain, ['off', '--database', 'microns-db', '--remote'], { io: io2, run }), EXIT.FAILED);
+  assert.deepEqual(io2.lines.err, ['flags off FAILED CHECK']);
+  const file = run.calls.find((c) => c.args.includes('--file'));
+  assert.ok(file.args.includes('--remote') && file.content.startsWith('PRAGMA defer_foreign_keys = true;\n'));
+  assert.equal((file.content.match(/^UPDATE "feature_flags"/gm) ?? []).length, 6);
+});
+
+test('usage: off|on and a database are required; target options are checked', async () => {
+  for (const argv of [[], ['maybe', ...LOCAL], ['off', '--local'], ['off', '--database', 'microns-db'], ['off', '--database', 'microns-db', '--remote', '--persist-to', '/tmp/x'], ['off', 'on', ...LOCAL]]) {
+    assert.equal(await call(flagsMain, argv, { io: collectIo(), run: fakeRunner() }), EXIT.REFUSED, argv.join(' '));
+  }
+});

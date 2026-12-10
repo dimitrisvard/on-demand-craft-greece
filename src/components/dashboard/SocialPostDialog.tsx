@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Facebook, Linkedin, AlertTriangle, ExternalLink, Image as ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { useToast } from "@/components/ui/use-toast";
 
 interface SocialPostDialogProps {
@@ -161,7 +162,7 @@ const SocialPostDialog: React.FC<SocialPostDialogProps> = ({
       });
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/post-to-social-media`,
+        `${dataBaseUrl()}/functions/v1/post-to-social-media`,
         {
           method: "POST",
           headers: {

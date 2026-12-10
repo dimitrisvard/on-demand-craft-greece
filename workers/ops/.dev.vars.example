@@ -1,0 +1,31 @@
+# Template for workers/ops/.dev.vars (local `wrangler dev` only; the real file is gitignored).
+# Copy to .dev.vars and keep the dummy values unless a local test needs a real one. Only the names listed in
+# secrets.required of wrangler.jsonc are loaded; a var override here is ignored (use `wrangler dev --var`).
+# With these values every module-scope constructor succeeds while every write to Supabase, Resend, Telegram,
+# Google or Apollo fails with an authentication error.
+SUPABASE_SERVICE_ROLE_KEY=dummy-not-a-secret
+SUPABASE_ANON_KEY=dummy-not-a-secret
+RESEND_API_KEY=dummy-not-a-secret
+RESEND_WEBHOOK_SECRET=dummy-not-a-secret
+TELEGRAM_BOT_TOKEN=dummy-not-a-secret
+TELEGRAM_CHAT_ID=dummy-not-a-secret
+GOOGLE_CLIENT_ID=dummy-not-a-secret
+GOOGLE_CLIENT_SECRET=dummy-not-a-secret
+GOOGLE_REDIRECT_URI=dummy-not-a-secret
+APOLLO_API_KEY=dummy-not-a-secret
+# Phase 4 (agent layer): optional secrets, checked where they are used and not in secrets.required, so a plain
+# `wrangler dev` does not load them; the T2 profile 'agents' adds them to its generated config.
+AI_GATEWAY_TOKEN=dummy-not-a-secret
+CAD_UNFOLD_URL=dummy-not-a-secret
+CAD_SHARED_SECRET=dummy-not-a-secret
+AGENT_APPROVAL_SECRET=dummy-not-a-secret
+CAD_ACCESS_CLIENT_ID=dummy-not-a-secret
+CAD_ACCESS_CLIENT_SECRET=dummy-not-a-secret
+# Phase 7 (data plane): optional, checked where it is used and not in secrets.required, so a plain `wrangler dev`
+# does not load it (the auth surface then answers 503); the T2 profile 'data' sets its own value in its generated
+# config. SUPABASE_SERVICE_ROLE_KEY is the in-process service key from Phase 7: a value shorter than 32 characters,
+# such as the dummy above, never grants the service principal (locally the in-process server calls then run as the
+# anonymous principal); put a random local value of 32 or more characters in .dev.vars to exercise them.
+# The local D1 database starts empty: apply the migrations once with `npm run d1:local` (from this folder) before
+# `npm run dev`.
+AUTH_JWT_SECRET=dummy-not-a-secret

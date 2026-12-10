@@ -11,6 +11,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
+// The same-origin data plane has no Realtime events (its socket only answers join and heartbeat), so the open
+// folder is read again every 30 s while the tab is visible.
+const INBOX_POLL_MS = 30_000;
+
 const EmailInbox = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -24,9 +28,11 @@ const EmailInbox = () => {
   // Fetch emails from Supabase
   useEffect(() => {
     if (!user) return;
+    // Cleared on unmount and on a folder or user change: an answer that arrives later is dropped.
+    let active = true;
 
-    const fetchEmails = async () => {
-      setLoading(true);
+    const fetchEmails = async (background = false) => {
+      if (!background) setLoading(true);
       try {
         let query = supabase
           .from('user_emails')
@@ -40,6 +46,7 @@ const EmailInbox = () => {
         if (error) {
           throw error;
         }
+        if (!active) return;
 
         // Map DB data to UI Email type
         const mappedEmails: Email[] = (data || []).map((item: any) => ({
@@ -59,13 +66,16 @@ const EmailInbox = () => {
         setEmails(mappedEmails);
       } catch (error: any) {
         console.error('Error fetching emails:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to load emails.',
-          variant: 'destructive',
-        });
+        // A failed background poll is only logged; the next poll tries again.
+        if (active && !background) {
+          toast({
+            title: 'Error',
+            description: 'Failed to load emails.',
+            variant: 'destructive',
+          });
+        }
       } finally {
-        setLoading(false);
+        if (active && !background) setLoading(false);
       }
     };
 
@@ -85,7 +95,13 @@ const EmailInbox = () => {
       })
       .subscribe();
 
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') fetchEmails(true);
+    }, INBOX_POLL_MS);
+
     return () => {
+      active = false;
+      window.clearInterval(poll);
       subscription.unsubscribe();
     };
 

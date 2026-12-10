@@ -1,0 +1,16 @@
+{
+  "name": "microns-phase7-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Phase 7 data-move tools (docs/migration/specs/PHASE7_SPEC.md section 4.18). Own package so the Vercel build stays untouched.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

@@ -1,0 +1,6160 @@
+{
+ "description": "Server-side call shapes of the data plane (PHASE7_SPEC.md §5.4): every supabase-js .from()/.rpc() chain and every restRequest/serviceRest/userRest call of api/*.js, api/_lib/*.js, lib/inventory/*.js, workers/ops/src/mcp/**, workers/site/src/auth/**, workers/shared/src/auth/** (the site gate's remote token check), workers/ops/src/routes/{google-auth,marketing-webhook}.ts and workers/mail/src/db.ts, plus every raw fetch of a /rest/v1/, /storage/v1/ or /auth/v1/ URL in those files (scan 'url': the line holds the URL; api/sitemap.js reads through the legacy origin as anon, workers/mail/src/db.ts reads and writes inbound_emails). kind not_called: a URL in a function that no Worker calls (with the reason). caller: the Worker whose in-process seam runs the call when it is not ops. Shapes and code literals only. Generated from the sources; conditional filters come from `x = x.<filter>(...)` statements after the chain.",
+ "sources": [
+  "api/_lib/admin-auth.js",
+  "api/_lib/gsc-client.js",
+  "api/emails.js",
+  "api/funded-startups.js",
+  "api/gsc.js",
+  "api/marketing.js",
+  "api/notifications.js",
+  "api/s3.js",
+  "api/scan-directory.js",
+  "api/scrape-company-profile.js",
+  "api/scrape-website.js",
+  "api/sitemap.js",
+  "api/tender-scan.js",
+  "api/tenders.js",
+  "lib/inventory/consume-session.js",
+  "lib/inventory/cron-batch.js",
+  "lib/inventory/index.js",
+  "lib/inventory/remnant-qr.js",
+  "lib/inventory/stock-check.js",
+  "workers/mail/src/db.ts",
+  "workers/ops/src/mcp/audit.ts",
+  "workers/ops/src/mcp/auth.ts",
+  "workers/ops/src/mcp/context.ts",
+  "workers/ops/src/mcp/format.ts",
+  "workers/ops/src/mcp/gsc-client.d.ts",
+  "workers/ops/src/mcp/index.ts",
+  "workers/ops/src/mcp/inprocess.ts",
+  "workers/ops/src/mcp/prompts.ts",
+  "workers/ops/src/mcp/registry.ts",
+  "workers/ops/src/mcp/resources.ts",
+  "workers/ops/src/mcp/server.ts",
+  "workers/ops/src/mcp/tools/agents.ts",
+  "workers/ops/src/mcp/tools/companies.ts",
+  "workers/ops/src/mcp/tools/gsc.ts",
+  "workers/ops/src/mcp/tools/leads.ts",
+  "workers/ops/src/mcp/tools/orders.ts",
+  "workers/ops/src/mcp/tools/rfqs.ts",
+  "workers/ops/src/mcp/tools/startups.ts",
+  "workers/ops/src/mcp/tools/tenders.ts",
+  "workers/ops/src/routes/google-auth.ts",
+  "workers/ops/src/routes/marketing-webhook.ts",
+  "workers/shared/src/auth/access-jwt.ts",
+  "workers/shared/src/auth/postgrest.ts",
+  "workers/shared/src/auth/rate-limit.ts",
+  "workers/shared/src/auth/scrape-rules.ts",
+  "workers/shared/src/auth/session-token.ts",
+  "workers/shared/src/auth/supabase-jwt.ts",
+  "workers/shared/src/auth/svix.ts",
+  "workers/shared/src/auth/turnstile.ts",
+  "workers/site/src/auth/access.ts",
+  "workers/site/src/auth/agent-hmac.ts",
+  "workers/site/src/auth/body.ts",
+  "workers/site/src/auth/cad-compat.ts",
+  "workers/site/src/auth/constraints.ts",
+  "workers/site/src/auth/db.ts",
+  "workers/site/src/auth/gate.ts",
+  "workers/site/src/auth/policy.ts",
+  "workers/site/src/auth/rate-limit.ts",
+  "workers/site/src/auth/supabase-jwt.ts",
+  "workers/site/src/auth/tracking.ts",
+  "workers/site/src/auth/turnstile.ts"
+ ],
+ "calls": [
+  {
+   "id": "S001",
+   "file_line": "api/_lib/admin-auth.js:47",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "user_roles",
+   "operation": "select",
+   "select": "role",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S002",
+   "file_line": "api/_lib/gsc-client.js:51",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_config",
+   "operation": "select",
+   "select": "client_id, client_secret, refresh_token, service_account, site_url",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id",
+     "literal": 1
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S003",
+   "file_line": "api/_lib/gsc-client.js:258",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_inspection_cache",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "url"
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S004",
+   "file_line": "api/_lib/gsc-client.js:270",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_indexing_log",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "success"
+    },
+    {
+     "operator": "gte",
+     "column": "submitted_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S005",
+   "file_line": "api/_lib/gsc-client.js:289",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_indexing_log",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "url",
+     "action",
+     "status",
+     "error_message",
+     "submitted_by"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S006",
+   "file_line": "api/funded-startups.js:66",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    },
+    {
+     "operator": "gte",
+     "column": "hardware_confidence"
+    },
+    {
+     "operator": "cs",
+     "column": "industry_tags",
+     "conditional": true,
+     "operand": "array"
+    },
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "funding_stage",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "outreach_status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true,
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "funding_amount_millions",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "source_name",
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "article_title",
+       "operator": "ilike"
+      },
+      {
+       "column": "company_name",
+       "operator": "ilike"
+      }
+     ],
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "range"
+    }
+   ],
+   "count": {
+    "count": "exact",
+    "head": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "S007",
+   "file_line": "api/funded-startups.js:88",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S008",
+   "file_line": "api/funded-startups.js:99",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S009",
+   "file_line": "api/funded-startups.js:100",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S010",
+   "file_line": "api/funded-startups.js:101",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S011",
+   "file_line": "api/funded-startups.js:102",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "funding_stage",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S012",
+   "file_line": "api/funded-startups.js:103",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "country_code",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S013",
+   "file_line": "api/funded-startups.js:104",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "outreach_status",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S014",
+   "file_line": "api/funded-startups.js:109",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "discovered_at",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S015",
+   "file_line": "api/funded-startups.js:137",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_feeds",
+   "operation": "select",
+   "select": "id, name, feed_url, language, priority, is_active, last_fetched_at, last_item_count, error_count, last_error",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "priority",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S016",
+   "file_line": "api/funded-startups.js:149",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "company_name, country_code, funding_stage, funding_amount_millions, funding_currency, industry_tags, hardware_confidence, outreach_status, company_website, scraped_emails, article_title, source_name, source_url, discovered_at, notes",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    },
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true,
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 1000
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S017",
+   "file_line": "api/funded-startups.js:194",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S018",
+   "file_line": "api/funded-startups.js:530",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_feeds",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    },
+    {
+     "operator": "lte",
+     "column": "priority"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "priority",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S019",
+   "file_line": "api/funded-startups.js:544",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source_url"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S020",
+   "file_line": "api/funded-startups.js:558",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "source_name",
+     "source_url",
+     "article_title",
+     "article_excerpt",
+     "article_published_at",
+     "company_name",
+     "company_website",
+     "country_code",
+     "funding_amount_millions",
+     "funding_currency",
+     "funding_stage",
+     "industry_tags",
+     "is_hardware",
+     "hardware_confidence",
+     "matched_keywords"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "id,company_name,hardware_confidence,country_code,funding_stage,funding_amount_millions,funding_currency,industry_tags,matched_keywords,source_name,article_title,company_website"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S021",
+   "file_line": "api/funded-startups.js:584",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_feeds",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "last_fetched_at",
+     "last_item_count",
+     "error_count",
+     "last_error"
+    ],
+    "payload_literals": {
+     "error_count": 0,
+     "last_error": null
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S022",
+   "file_line": "api/funded-startups.js:589",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_feeds",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "error_count",
+     "last_error",
+     "last_fetched_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S023",
+   "file_line": "api/funded-startups.js:596",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_scan_logs",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "duration_ms",
+     "completed_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S024",
+   "file_line": "api/funded-startups.js:604",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funding_scan_logs",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "duration_ms",
+     "completed_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S025",
+   "file_line": "api/gsc.js:157",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_monitored_urls",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "language",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "priority",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S026",
+   "file_line": "api/gsc.js:167",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_monitored_urls",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "url",
+     "label",
+     "language",
+     "service_type",
+     "priority"
+    ],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "url"
+    },
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S027",
+   "file_line": "api/gsc.js:177",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_monitored_urls",
+   "operation": "delete",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "none",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S028",
+   "file_line": "api/marketing.js:89",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "subscriber_id, campaign_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S029",
+   "file_line": "api/marketing.js:98",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "subscriber_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "opened"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S030",
+   "file_line": "api/marketing.js:106",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "opened"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S031",
+   "file_line": "api/marketing.js:113",
+   "kind": "rpc",
+   "via": "supabase-js",
+   "principal": "service",
+   "function": "increment_analytics_opens",
+   "arg_keys": [
+    "p_campaign_id"
+   ],
+   "arg_literals": {},
+   "modifiers": []
+  },
+  {
+   "id": "S032",
+   "file_line": "api/marketing.js:115",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_analytics",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "opens",
+     "clicks",
+     "bounces"
+    ],
+    "payload_literals": {
+     "opens": 1,
+     "clicks": 0,
+     "bounces": 0
+    },
+    "options": {
+     "onConflict": "campaign_id",
+     "ignoreDuplicates": false
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S033",
+   "file_line": "api/marketing.js:139",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "subscriber_id, campaign_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S034",
+   "file_line": "api/marketing.js:148",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "subscriber_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "clicked"
+    },
+    {
+     "operator": "cs",
+     "column": "metadata",
+     "operand": "object",
+     "keys": [
+      "url"
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S035",
+   "file_line": "api/marketing.js:157",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "clicked"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S036",
+   "file_line": "api/marketing.js:165",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_analytics",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "opens",
+     "clicks",
+     "bounces"
+    ],
+    "payload_literals": {
+     "opens": 0,
+     "clicks": 1,
+     "bounces": 0
+    },
+    "options": {
+     "onConflict": "campaign_id"
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S037",
+   "file_line": "api/marketing.js:180",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "subscriber_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S038",
+   "file_line": "api/marketing.js:189",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_subscribers",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {
+     "status": "unsubscribed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S039",
+   "file_line": "api/marketing.js:193",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "unsubscribed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S040",
+   "file_line": "api/marketing.js:255",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "id, subscriber_id, campaign_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "resend_email_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S041",
+   "file_line": "api/marketing.js:269",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "resend_email_id",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "delivered"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S042",
+   "file_line": "api/marketing.js:280",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "resend_email_id",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "bounced"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S043",
+   "file_line": "api/marketing.js:293",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_subscribers",
+   "operation": "select",
+   "select": "bounce_count, email",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S044",
+   "file_line": "api/marketing.js:306",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_subscribers",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S045",
+   "file_line": "api/marketing.js:311",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_analytics",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "opens",
+     "clicks",
+     "bounces"
+    ],
+    "payload_literals": {
+     "opens": 0,
+     "clicks": 0,
+     "bounces": 1
+    },
+    "options": {
+     "onConflict": "campaign_id"
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S046",
+   "file_line": "api/marketing.js:321",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "resend_email_id",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "complained"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S047",
+   "file_line": "api/marketing.js:330",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_subscribers",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {
+     "status": "unsubscribed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S048",
+   "file_line": "api/marketing.js:338",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "subscriber_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "opened"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S049",
+   "file_line": "api/marketing.js:346",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "resend_email_id",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "opened"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S050",
+   "file_line": "api/marketing.js:358",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_events",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "campaign_id",
+     "subscriber_id",
+     "event_type",
+     "resend_email_id",
+     "metadata"
+    ],
+    "payload_literals": {
+     "event_type": "clicked"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S051",
+   "file_line": "api/marketing.js:496",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_sender_accounts",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "provider_config",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S052",
+   "file_line": "api/marketing.js:503",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_sender_accounts",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "email",
+     "display_name",
+     "provider",
+     "provider_config",
+     "is_active"
+    ],
+    "payload_literals": {
+     "provider": "google_workspace",
+     "is_active": true
+    },
+    "options": {
+     "onConflict": "email"
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S053",
+   "file_line": "api/marketing.js:550",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_sender_accounts",
+   "operation": "select",
+   "select": "provider_config",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S054",
+   "file_line": "api/marketing.js:578",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "marketing_sender_accounts",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "provider_config"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S055",
+   "file_line": "api/marketing.js:619",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "app_settings",
+   "operation": "select",
+   "select": "value",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "key",
+     "literal": "apollo_api_key"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S056",
+   "file_line": "api/tender-scan.js:101",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_connectors",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "last_error"
+    ],
+    "payload_literals": {
+     "last_error": null
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S057",
+   "file_line": "api/tender-scan.js:172",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "country_code,tender_reference",
+     "ignoreDuplicates": false
+    },
+    "select_after_write": true,
+    "returning_select": "id, discovered_at"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S058",
+   "file_line": "api/tender-scan.js:200",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_connectors",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "last_scan_at",
+     "last_scan_count",
+     "last_error"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S059",
+   "file_line": "api/tender-scan.js:210",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_scan_logs",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "duration_ms",
+     "completed_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S060",
+   "file_line": "api/tender-scan.js:236",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_scan_logs",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "duration_ms",
+     "completed_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S061",
+   "file_line": "api/tender-scan.js:243",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_connectors",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "last_error",
+     "last_scan_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S062",
+   "file_line": "api/tender-scan.js:261",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code"
+    },
+    {
+     "operator": "gte",
+     "column": "relevance_score",
+     "literal": 70
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "relevance_score",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 3
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S063",
+   "file_line": "api/tenders.js:58",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S064",
+   "file_line": "api/tenders.js:64",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true,
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "relevance_score",
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "lte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "cs",
+     "column": "cpv_codes",
+     "literal": [],
+     "conditional": true,
+     "operand": "array"
+    },
+    {
+     "operator": "gte",
+     "column": "submission_deadline",
+     "conditional": true
+    },
+    {
+     "operator": "lte",
+     "column": "submission_deadline",
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike"
+      },
+      {
+       "column": "description",
+       "operator": "ilike"
+      },
+      {
+       "column": "buyer_name",
+       "operator": "ilike"
+      }
+     ],
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": null,
+     "ascending": true
+    },
+    {
+     "method": "range"
+    }
+   ],
+   "count": {
+    "count": "exact",
+    "head": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "S065",
+   "file_line": "api/tenders.js:131",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S066",
+   "file_line": "api/tenders.js:178",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true,
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "relevance_score",
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "lte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike"
+      },
+      {
+       "column": "description",
+       "operator": "ilike"
+      }
+     ],
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "relevance_score",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 5000
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S067",
+   "file_line": "api/tenders.js:241",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S068",
+   "file_line": "api/tenders.js:242",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S069",
+   "file_line": "api/tenders.js:243",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S070",
+   "file_line": "api/tenders.js:244",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "submission_deadline"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S071",
+   "file_line": "api/tenders.js:245",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S072",
+   "file_line": "api/tenders.js:246",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "country_code, country_name",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S073",
+   "file_line": "api/tenders.js:247",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "status",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S074",
+   "file_line": "api/tenders.js:276",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_connectors",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "country_code",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S075",
+   "file_line": "api/tenders.js:277",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_scan_logs",
+   "operation": "select",
+   "select": "country_code, tenders_found, tenders_new, tenders_relevant, errors, duration_ms, completed_at",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "completed_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 100
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S076",
+   "file_line": "lib/inventory/consume-session.js:40",
+   "kind": "rpc",
+   "via": "supabase-js",
+   "principal": "service",
+   "function": "complete_nesting_session",
+   "arg_keys": [
+    "p_tenant_id",
+    "p_session_id",
+    "p_sheets",
+    "p_operator_notes",
+    "p_completed_by"
+   ],
+   "arg_literals": {},
+   "modifiers": []
+  },
+  {
+   "id": "S077",
+   "file_line": "lib/inventory/consume-session.js:55",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S078",
+   "file_line": "lib/inventory/consume-session.js:61",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S079",
+   "file_line": "lib/inventory/consume-session.js:83",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "remaining_area_mm2, origin",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "available"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S080",
+   "file_line": "lib/inventory/consume-session.js:97",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "resolved",
+     "literal": false
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "alert_sent",
+     "alert_sent_at",
+     "alert_channel"
+    ],
+    "payload_literals": {
+     "alert_sent": true,
+     "alert_channel": "telegram"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S081",
+   "file_line": "lib/inventory/consume-session.js:115",
+   "kind": "rpc",
+   "via": "supabase-js",
+   "principal": "service",
+   "function": "select_stock_for_session",
+   "arg_keys": [
+    "p_tenant_id",
+    "p_material_id",
+    "p_sheets_needed",
+    "p_min_width_mm",
+    "p_min_height_mm"
+   ],
+   "arg_literals": {},
+   "modifiers": []
+  },
+  {
+   "id": "S082",
+   "file_line": "lib/inventory/consume-session.js:143",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S083",
+   "file_line": "lib/inventory/consume-session.js:189",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "S084",
+   "file_line": "lib/inventory/consume-session.js:197",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_transactions",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "tenant_id",
+     "stock_item_id",
+     "type",
+     "area_change_mm2",
+     "quantity_change",
+     "reason",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "type": "receive"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S085",
+   "file_line": "lib/inventory/cron-batch.js:30",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inventory_settings",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "automation_level",
+     "literal": [
+      "semi_automatic",
+      "full_automatic"
+     ]
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S086",
+   "file_line": "lib/inventory/cron-batch.js:63",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    },
+    {
+     "operator": "eq",
+     "column": "category",
+     "literal": "sheet_metal"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S087",
+   "file_line": "lib/inventory/cron-batch.js:76",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "select",
+   "select": "material_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "session_date"
+    },
+    {
+     "operator": "in",
+     "column": "status",
+     "literal": [
+      "draft",
+      "ready"
+     ]
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S088",
+   "file_line": "lib/inventory/cron-batch.js:86",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_session_jobs",
+   "operation": "select",
+   "select": "order_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S089",
+   "file_line": "lib/inventory/cron-batch.js:105",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "available"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S090",
+   "file_line": "lib/inventory/cron-batch.js:116",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "tenant_id",
+     "material_id",
+     "batch_name",
+     "session_date",
+     "status"
+    ],
+    "payload_literals": {
+     "status": "draft"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S091",
+   "file_line": "lib/inventory/index.js:35",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "category",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true,
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S092",
+   "file_line": "lib/inventory/index.js:49",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S093",
+   "file_line": "lib/inventory/index.js:59",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S094",
+   "file_line": "lib/inventory/index.js:75",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "*, material:materials(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "origin",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S095",
+   "file_line": "lib/inventory/index.js:91",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S096",
+   "file_line": "lib/inventory/index.js:126",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S097",
+   "file_line": "lib/inventory/index.js:137",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S098",
+   "file_line": "lib/inventory/index.js:140",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_transactions",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "tenant_id",
+     "stock_item_id",
+     "type",
+     "area_change_mm2",
+     "quantity_change",
+     "reason",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "type": "adjust"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S099",
+   "file_line": "lib/inventory/index.js:159",
+   "kind": "rpc",
+   "via": "supabase-js",
+   "principal": "service",
+   "function": "get_stock_summary",
+   "arg_keys": [
+    "p_tenant_id"
+   ],
+   "arg_literals": {},
+   "modifiers": []
+  },
+  {
+   "id": "S100",
+   "file_line": "lib/inventory/index.js:169",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "*, material:materials(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "origin",
+     "literal": "remnant"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "available"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "remaining_area_mm2",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S101",
+   "file_line": "lib/inventory/index.js:187",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "*, material:materials(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "qr_code"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S102",
+   "file_line": "lib/inventory/index.js:205",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "select",
+   "select": "*, material:materials(*), jobs:nesting_session_jobs(*), sheets:nesting_session_sheets(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "material_id",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "session_date",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 50
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S103",
+   "file_line": "lib/inventory/index.js:222",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "tenant_id",
+     "material_id",
+     "batch_name",
+     "session_date",
+     "status"
+    ],
+    "payload_literals": {
+     "status": "draft"
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*, material:materials(*)"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S104",
+   "file_line": "lib/inventory/index.js:239",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S105",
+   "file_line": "lib/inventory/index.js:268",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_session_jobs",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "S106",
+   "file_line": "lib/inventory/index.js:273",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "total_part_area_mm2",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S107",
+   "file_line": "lib/inventory/index.js:291",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_session_jobs",
+   "operation": "delete",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "session_id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "none",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S108",
+   "file_line": "lib/inventory/index.js:307",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "nesting_sessions",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "in",
+     "column": "status",
+     "literal": [
+      "draft",
+      "ready"
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "status",
+     "updated_at"
+    ],
+    "payload_literals": {
+     "status": "cutting"
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S109",
+   "file_line": "lib/inventory/index.js:359",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "select",
+   "select": "*, material:materials(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "resolved",
+     "literal": false
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S110",
+   "file_line": "lib/inventory/index.js:380",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "resolved",
+     "resolved_at"
+    ],
+    "payload_literals": {
+     "resolved": true
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S111",
+   "file_line": "lib/inventory/index.js:398",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "*, material:materials(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S112",
+   "file_line": "lib/inventory/index.js:423",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inventory_settings",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S113",
+   "file_line": "lib/inventory/index.js:440",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inventory_settings",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S114",
+   "file_line": "lib/inventory/index.js:461",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_transactions",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "stock_item_id",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "nesting_session_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S115",
+   "file_line": "lib/inventory/stock-check.js:30",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "materials",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S116",
+   "file_line": "lib/inventory/stock-check.js:50",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "remaining_area_mm2",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "available"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S117",
+   "file_line": "lib/inventory/stock-check.js:60",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "stock_items",
+   "operation": "select",
+   "select": "remaining_quantity",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "available"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S118",
+   "file_line": "lib/inventory/stock-check.js:76",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "resolved",
+     "literal": false
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S119",
+   "file_line": "lib/inventory/stock-check.js:85",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "tenant_id",
+     "material_id",
+     "current_stock",
+     "threshold",
+     "base_unit"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S120",
+   "file_line": "lib/inventory/stock-check.js:97",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id"
+    },
+    {
+     "operator": "eq",
+     "column": "resolved",
+     "literal": false
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S121",
+   "file_line": "lib/inventory/stock-check.js:106",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "low_stock_alerts",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "resolved",
+     "resolved_at"
+    ],
+    "payload_literals": {
+     "resolved": true
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S122",
+   "file_line": "lib/inventory/stock-check.js:183",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inventory_settings",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S123",
+   "file_line": "workers/ops/src/mcp/prompts.ts:22",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S124",
+   "file_line": "workers/ops/src/mcp/prompts.ts:57",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    },
+    {
+     "operator": "in",
+     "column": "auto_score",
+     "literal": [
+      "high",
+      "medium"
+     ]
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "new"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "auto_score",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S125",
+   "file_line": "workers/ops/src/mcp/resources.ts:23",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "id, source, auto_score, status, title, discovered_at",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S126",
+   "file_line": "workers/ops/src/mcp/resources.ts:43",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_keywords",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "category",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S127",
+   "file_line": "workers/ops/src/mcp/resources.ts:54",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "monitored_subreddits",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "tier",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S128",
+   "file_line": "workers/ops/src/mcp/tools/agents.ts:45",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "agent_runs",
+   "operation": "select",
+   "select": "id,agent,started_at,updated_at,parked_reason,output",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "waiting_human"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "updated_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 100
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S129",
+   "file_line": "workers/ops/src/mcp/tools/agents.ts:78",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "agent_runs",
+   "operation": "select",
+   "select": "id,agent,trigger,status,parked_reason,started_at,finished_at,llm_calls,cost_cents,error",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "gte",
+     "column": "started_at"
+    },
+    {
+     "operator": "eq",
+     "column": "agent",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "started_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S130",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:198",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "outreach_status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "country",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "company_name",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S131",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:234",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "select",
+   "select": "id, company_name, website_url",
+   "filters": [
+    {
+     "operator": "not.is",
+     "column": "website_url",
+     "literal": null
+    },
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "literal": "pending"
+    },
+    {
+     "operator": "ilike",
+     "column": "country",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S132",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:236",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "select",
+   "select": "id, company_name, website_url",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    },
+    {
+     "operator": "not.is",
+     "column": "website_url",
+     "literal": null
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S133",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:259",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S134",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:262",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "email_scrape_status"
+    ],
+    "payload_literals": {
+     "email_scrape_status": "failed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S135",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:265",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "email_scrape_status"
+    ],
+    "payload_literals": {
+     "email_scrape_status": "failed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S136",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:290",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "company_leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S137",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:303",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "saved_searches",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S138",
+   "file_line": "workers/ops/src/mcp/tools/companies.ts:325",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "saved_searches",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S139",
+   "file_line": "workers/ops/src/mcp/tools/gsc.ts:167",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_monitored_urls",
+   "operation": "select",
+   "select": "url, label, language, service_type, priority",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "language",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "priority",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S140",
+   "file_line": "workers/ops/src/mcp/tools/gsc.ts:172",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "gsc_inspection_cache",
+   "operation": "select",
+   "select": "url, indexing_state, coverage_state, inspected_at",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "url"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S141",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:31",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "auto_score",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "cs",
+     "column": "industry_tags",
+     "conditional": true,
+     "operand": "array"
+    },
+    {
+     "operator": "cs",
+     "column": "matched_keywords",
+     "conditional": true,
+     "operand": "array"
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S142",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:54",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S143",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:55",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_activity",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "lead_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S144",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:101",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S145",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:103",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_activity",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "lead_id",
+     "action",
+     "new_value",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "action": "scored"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S146",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:119",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S147",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:121",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_activity",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "lead_id",
+     "action",
+     "new_value",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "action": "status_changed"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S148",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:141",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S149",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:143",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_activity",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "lead_id",
+     "action",
+     "new_value",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "action": "response_drafted"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S150",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:156",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "notes",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S151",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:160",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "notes",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S152",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:162",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_activity",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "lead_id",
+     "action",
+     "new_value",
+     "performed_by"
+    ],
+    "payload_literals": {
+     "action": "note_added"
+    },
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S153",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:179",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "source, auto_score, manual_score, status, discovered_at",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S154",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:180",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S155",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:232",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "leads",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike"
+      },
+      {
+       "column": "body",
+       "operator": "ilike"
+      }
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S156",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:252",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_keywords",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "category",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "weight",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S157",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:263",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_keywords",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "keyword",
+     "category",
+     "weight"
+    ],
+    "payload_literals": {
+     "weight": 2
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S158",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:269",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_keywords",
+   "operation": "delete",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "none",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S159",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:275",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "lead_keywords",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S160",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:314",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "monitored_subreddits",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "tier",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "subreddit",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S161",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:327",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "monitored_subreddits",
+   "operation": "insert",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "subreddit",
+     "tier",
+     "scan_interval_minutes"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*"
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "S162",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:333",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "monitored_subreddits",
+   "operation": "delete",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "none",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S163",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:339",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "monitored_subreddits",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S164",
+   "file_line": "workers/ops/src/mcp/tools/orders.ts:26",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "orders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S165",
+   "file_line": "workers/ops/src/mcp/tools/orders.ts:52",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "orders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S166",
+   "file_line": "workers/ops/src/mcp/tools/orders.ts:58",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "order_items",
+   "operation": "select",
+   "select": "product_name,description,quantity,unit_price,total_price",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "order_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 200
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S167",
+   "file_line": "workers/ops/src/mcp/tools/orders.ts:59",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "production_partners",
+   "operation": "select",
+   "select": "company_name,country",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "S168",
+   "file_line": "workers/ops/src/mcp/tools/orders.ts:86",
+   "kind": "rpc",
+   "via": "supabase-js",
+   "principal": "service",
+   "function": "get_stock_summary",
+   "arg_keys": [
+    "p_tenant_id"
+   ],
+   "arg_literals": {},
+   "modifiers": []
+  },
+  {
+   "id": "S169",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:31",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "rfqs",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S170",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:58",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "rfqs",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S171",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:64",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "rfq_files",
+   "operation": "select",
+   "select": "file_name,file_type,file_size,source",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 50
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S172",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:65",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "quote_workflows",
+   "operation": "select",
+   "select": "quote_version,status,total_amount,currency,approved_at,sent_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "quote_version",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S173",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:66",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inbound_emails",
+   "operation": "select",
+   "select": "id,subject,status,received_at,from_email",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "received_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 10
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S174",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:109",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "inbound_emails",
+   "operation": "select",
+   "select": "id,mailbox,kind,status,from_email,subject,received_at,rfq_id,parse_confidence",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "gte",
+     "column": "received_at"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "mailbox",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "received_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S175",
+   "file_line": "workers/ops/src/mcp/tools/rfqs.ts:134",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "quote_workflows",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    },
+    {
+     "operator": "eq",
+     "column": "quote_version",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S176",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:31",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    },
+    {
+     "operator": "gte",
+     "column": "hardware_confidence"
+    },
+    {
+     "operator": "cs",
+     "column": "industry_tags",
+     "conditional": true,
+     "operand": "array"
+    },
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "funding_stage",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "outreach_status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true,
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "funding_amount_millions",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S177",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:57",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S178",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:119",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S179",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:135",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S180",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:136",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S181",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:137",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S182",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:138",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "funding_stage",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S183",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:139",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "country_code",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_hardware",
+     "literal": true
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S184",
+   "file_line": "workers/ops/src/mcp/tools/startups.ts:140",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "funded_startups",
+   "operation": "select",
+   "select": "outreach_status",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S185",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:36",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true,
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "relevance_score",
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "lte",
+     "column": "estimated_value_eur",
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike"
+      },
+      {
+       "column": "description",
+       "operator": "ilike"
+      },
+      {
+       "column": "buyer_name",
+       "operator": "ilike"
+      }
+     ],
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "submission_deadline",
+     "conditional": true
+    },
+    {
+     "operator": "lte",
+     "column": "submission_deadline",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "relevance_score",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S186",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:64",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S187",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:121",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S188",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:124",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "ilike",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    },
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "S189",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:126",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S190",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:143",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S191",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:144",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S192",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:145",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "count": {
+    "count": "exact",
+    "head": true
+   },
+   "result_shape": "head"
+  },
+  {
+   "id": "S193",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:146",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "country_code, country_name",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_relevant",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S194",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:147",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "id, country_code, title, relevance_score, submission_deadline",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "relevance_score",
+     "literal": 70
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "new"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "relevance_score",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 5
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S195",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:167",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike"
+      },
+      {
+       "column": "description",
+       "operator": "ilike"
+      },
+      {
+       "column": "buyer_name",
+       "operator": "ilike"
+      }
+     ]
+    },
+    {
+     "operator": "gte",
+     "column": "relevance_score"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "relevance_score",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S196",
+   "file_line": "workers/ops/src/mcp/tools/tenders.ts:187",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tender_connectors",
+   "operation": "select",
+   "select": "country_code, country_name, portal_name, access_method, is_active, last_scan_at, last_scan_count, last_error, scan_frequency_hours",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "country_code",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S197",
+   "file_line": "workers/ops/src/routes/google-auth.ts:214",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?select=id&id=eq.{}&limit=1",
+   "method": "GET",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S198",
+   "file_line": "workers/ops/src/routes/google-auth.ts:285",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?id=eq.{}",
+   "method": "PATCH",
+   "prefer": "return=minimal",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "operation": "update",
+   "write": {
+    "payload_keys": [
+     "provider_config",
+     "updated_at"
+    ],
+    "options": {},
+    "payload_literals": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S199",
+   "file_line": "workers/ops/src/routes/google-auth.ts:290",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?on_conflict=email",
+   "method": "POST",
+   "prefer": "resolution=merge-duplicates,return=minimal",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "operation": "upsert",
+   "on_conflict": "email",
+   "write": {
+    "payload_keys": [
+     "email",
+     "display_name",
+     "provider",
+     "provider_config",
+     "is_active"
+    ],
+    "options": {
+     "onConflict": "email"
+    },
+    "payload_literals": {
+     "provider": "google_workspace",
+     "is_active": true
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S200",
+   "file_line": "workers/ops/src/routes/google-auth.ts:324",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?select=provider_config&id=eq.{}&limit=1",
+   "method": "GET",
+   "select": "provider_config",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S201",
+   "file_line": "workers/ops/src/routes/google-auth.ts:340",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?id=eq.{}",
+   "method": "PATCH",
+   "prefer": "return=minimal",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "operation": "update",
+   "write": {
+    "payload_keys": [
+     "provider_config"
+    ],
+    "options": {},
+    "payload_literals": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S202",
+   "file_line": "workers/ops/src/routes/marketing-webhook.ts:110",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_events",
+   "path": "marketing_events?select=id&event_type=eq.{}&resend_email_id=eq.{}&limit=1",
+   "method": "GET",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "event_type"
+    },
+    {
+     "operator": "eq",
+     "column": "resend_email_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S203",
+   "file_line": "workers/site/src/auth/db.ts:34",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S204",
+   "file_line": "workers/site/src/auth/db.ts:36",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S205",
+   "file_line": "workers/site/src/auth/db.ts:39",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S206",
+   "file_line": "workers/site/src/auth/db.ts:40",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S207",
+   "file_line": "workers/site/src/auth/db.ts:55",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,customer_id,created_at&rfq_number=eq.{}&limit=1",
+   "method": "GET",
+   "select": "id,customer_id,created_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_number"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S208",
+   "file_line": "workers/site/src/auth/db.ts:68",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "customers",
+   "path": "customers?select=email&id=eq.{}&limit=1",
+   "method": "GET",
+   "select": "email",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S209",
+   "file_line": "workers/site/src/auth/db.ts:89",
+   "via": "userRest",
+   "principal": "user",
+   "kind": "rpc",
+   "function": "my_rfq_ids",
+   "path": "rpc/my_rfq_ids",
+   "method": "POST",
+   "arg_keys": []
+  },
+  {
+   "id": "S210",
+   "file_line": "workers/site/src/auth/db.ts:125",
+   "via": "userRest",
+   "principal": "user",
+   "kind": "postgrest",
+   "table": "rfq_files",
+   "path": "rfq_files?select=rfq_id,file_path&file_path=eq.{}&limit=100",
+   "method": "GET",
+   "select": "rfq_id,file_path",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "file_path"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 100
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S226",
+   "file_line": "workers/site/src/auth/db.ts:133",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,rfq_number&id=in.({})",
+   "method": "GET",
+   "select": "id,rfq_number",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S227",
+   "file_line": "workers/site/src/auth/db.ts:142",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,rfq_number&rfq_number=ilike.{}",
+   "method": "GET",
+   "select": "id,rfq_number",
+   "filters": [
+    {
+     "operator": "ilike",
+     "column": "rfq_number"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S228",
+   "file_line": "workers/site/src/auth/db.ts:143",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,rfq_number&id=eq.{}",
+   "method": "GET",
+   "select": "id,rfq_number",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S229",
+   "file_line": "workers/site/src/auth/db.ts:145",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,rfq_number&rfq_number=eq.{}",
+   "method": "GET",
+   "select": "id,rfq_number",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_number"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S211",
+   "file_line": "workers/site/src/auth/db.ts:159",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "production_partners",
+   "path": "production_partners?select=id&active=eq.true&email=eq.{}&limit=1",
+   "method": "GET",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "active",
+     "literal": true
+    },
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S212",
+   "file_line": "workers/site/src/auth/tracking.ts:153",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_events",
+   "path": "marketing_events?select=id&id=eq.{}&campaign_id=eq.{}&event_type=eq.sent&limit=1",
+   "method": "GET",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S213",
+   "file_line": "workers/site/src/auth/tracking.ts:167",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_campaigns",
+   "path": "marketing_campaigns?select=body&id=eq.{}&limit=1",
+   "method": "GET",
+   "select": "body",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S214",
+   "file_line": "workers/mail/src/db.ts:58",
+   "kind": "postgrest",
+   "via": "fetch",
+   "call": "inboundEmailExists",
+   "principal": "service",
+   "table": "inbound_emails",
+   "path": "inbound_emails?select=id&tenant_id=eq.{}&message_id_sha256=eq.{}&limit=1",
+   "method": "GET",
+   "operation": "select",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "message_id_sha256"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "result_shape": "array",
+   "scan": "url",
+   "caller": "mail"
+  },
+  {
+   "id": "S215",
+   "file_line": "workers/mail/src/db.ts:85",
+   "kind": "postgrest",
+   "via": "fetch",
+   "call": "insertInboundEmail",
+   "principal": "service",
+   "table": "inbound_emails",
+   "path": "inbound_emails?on_conflict=tenant_id,message_id_sha256&select=id",
+   "method": "POST",
+   "prefer": "resolution=ignore-duplicates,return=representation",
+   "operation": "upsert",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "tenant_id,message_id_sha256",
+     "ignoreDuplicates": true
+    },
+    "select_after_write": true,
+    "returning_select": "id"
+   },
+   "result_shape": "array",
+   "scan": "url",
+   "caller": "mail"
+  },
+  {
+   "id": "S216",
+   "file_line": "api/sitemap.js:25",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-complete.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S217",
+   "file_line": "api/sitemap.js:186",
+   "kind": "postgrest",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "table": "articles",
+   "path": "articles?select=slug,language,updated_at,created_at,translation_id&status=eq.published&order=created_at.desc",
+   "method": "GET",
+   "operation": "select",
+   "select": "slug,language,updated_at,created_at,translation_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S218",
+   "file_line": "api/sitemap.js:210",
+   "kind": "postgrest",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "table": "content_pages",
+   "path": "content_pages?select=language,slug,localized_slug,updated_at&status=eq.published&slug=not.in.(home,blog)&order=slug,language",
+   "method": "GET",
+   "operation": "select",
+   "select": "language,slug,localized_slug,updated_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    },
+    {
+     "operator": "not.in",
+     "column": "slug",
+     "literal": [
+      "home",
+      "blog"
+     ]
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "slug",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "language",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "S219",
+   "file_line": "api/sitemap.js:317",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-index.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S220",
+   "file_line": "api/sitemap.js:342",
+   "kind": "storage",
+   "via": "fetch",
+   "scan": "url",
+   "principal": "anon",
+   "caller": "site",
+   "bucket": "sitemaps",
+   "path": "storage/v1/object/public/sitemaps/sitemap-{}.xml",
+   "method": "GET"
+  },
+  {
+   "id": "S221",
+   "file_line": "workers/shared/src/auth/postgrest.ts:55",
+   "kind": "wrapper_definition"
+  },
+  {
+   "id": "S222",
+   "file_line": "workers/shared/src/auth/postgrest.ts:79",
+   "kind": "wrapper_definition",
+   "scan": "url"
+  },
+  {
+   "id": "S223",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:162",
+   "kind": "auth",
+   "via": "fetch",
+   "scan": "url",
+   "call": "verifySupabaseJwt",
+   "principal": "user",
+   "caller": "site",
+   "path": "auth/v1/user",
+   "method": "GET"
+  },
+  {
+   "id": "S224",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:185",
+   "kind": "postgrest",
+   "via": "restRequest",
+   "principal": "user",
+   "caller": "site",
+   "table": "user_roles",
+   "path": "user_roles?select=role&user_id=eq.{}",
+   "method": "GET",
+   "operation": "select",
+   "select": "role",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S225",
+   "file_line": "workers/shared/src/auth/supabase-jwt.ts:305",
+   "kind": "not_called",
+   "scan": "url",
+   "reason": "verifySupabaseJwtWithJwks (the JWKS read) has no caller in the Workers",
+   "function": "verifySupabaseJwtWithJwks"
+  }
+ ]
+}

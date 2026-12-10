@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
+import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Plus, Pencil, Trash2, Check, Sparkles, FileText, Settings, Play, Loader2, RotateCcw, X } from "lucide-react";
@@ -238,7 +239,7 @@ const AutoBlogDashboard = () => {
       const accessToken = sessionData?.session?.access_token;
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-daily-article`,
+        `${dataBaseUrl()}/functions/v1/generate-daily-article`,
         {
           method: "POST",
           headers: {

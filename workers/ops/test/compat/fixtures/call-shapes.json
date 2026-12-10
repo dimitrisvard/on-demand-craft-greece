@@ -1,0 +1,7678 @@
+{
+ "_comment": "The live supabase-js calls of src/ (frontend-calls inventory, 2026-12-06), shape only: generated for the Phase 7 conformance suite (PHASE7_SPEC.md §5.4). Literals are the code constants of a call; no runtime value is recorded.",
+ "calls": [
+  {
+   "id": "F001",
+   "file_line": "src/components/customers/CustomerOrdersList.tsx:46",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "customer_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F002",
+   "file_line": "src/components/customers/CustomerRFQsList.tsx:46",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "customer_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F003",
+   "file_line": "src/components/customers/CustomerSearchAssign.tsx:81",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "company_name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F004",
+   "file_line": "src/components/customers/CustomerSearchAssign.tsx:105",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F005",
+   "file_line": "src/components/dashboard/DashboardOverview.tsx:100",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "production_partners",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F006",
+   "file_line": "src/components/dashboard/DashboardOverview.tsx:113",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "id,total_amount,total_with_vat,created_at,production_status",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "partner_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F007",
+   "file_line": "src/components/dashboard/DashboardOverview.tsx:131",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "customers",
+   "select": "id,created_at,company_name,email,first_name,last_name",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F008",
+   "file_line": "src/components/dashboard/DashboardOverview.tsx:132",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "rfqs",
+   "select": "id,created_at,title,status,company_name,rfq_number,customers(company_name)",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F009",
+   "file_line": "src/components/dashboard/DashboardOverview.tsx:133",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "id,total_amount,total_with_vat,created_at,production_status,status,title,customers(company_name)",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F010",
+   "file_line": "src/components/dashboard/ImpressumSettingsForm.tsx:101",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "impressum_settings",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    },
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F011",
+   "file_line": "src/components/dashboard/ImpressumSettingsForm.tsx:157",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "impressum_settings",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F012",
+   "file_line": "src/components/dashboard/ImpressumSettingsForm.tsx:163",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "impressum_settings",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "translations",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F013",
+   "file_line": "src/components/dashboard/ImpressumSettingsForm.tsx:187",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "impressum_settings",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "translations",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F014",
+   "file_line": "src/components/dashboard/ImpressumSettingsForm.tsx:193",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "impressum_settings",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "translations",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F015",
+   "file_line": "src/components/dashboard/SocialPostDialog.tsx:107",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "id, title, slug, excerpt, content, featured_image, language",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "translation_id"
+    },
+    {
+     "operator": "eq",
+     "column": "language",
+     "literal": "en"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F016",
+   "file_line": "src/components/dashboard/SocialPostDialog.tsx:154",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F017",
+   "file_line": "src/components/dashboard/marketing/AddSubscriberDialog.tsx:30",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "name",
+     "tags",
+     "status"
+    ],
+    "payload_literals": {
+     "status": "active"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F018",
+   "file_line": "src/components/dashboard/marketing/AnalyticsDashboard.tsx:18",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "id, name, created_at",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F019",
+   "file_line": "src/components/dashboard/marketing/AnalyticsDashboard.tsx:30",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": " sent_count, marketing_analytics ( opens, clicks, bounces ) ",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F020",
+   "file_line": "src/components/dashboard/marketing/AnalyticsDashboard.tsx:62",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_events",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "unsubscribed"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F021",
+   "file_line": "src/components/dashboard/marketing/AnalyticsDashboard.tsx:90",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_events",
+   "select": "event_type, created_at",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "event_type",
+     "literal": [
+      "opened",
+      "clicked"
+     ]
+    },
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "eq",
+     "column": "campaign_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F022",
+   "file_line": "src/components/dashboard/marketing/ApolloEnrichment.tsx:116",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "app_settings",
+   "select": "value",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "key",
+     "literal": "apollo_api_key"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F023",
+   "file_line": "src/components/dashboard/marketing/ApolloEnrichment.tsx:128",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "id, name, status",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F024",
+   "file_line": "src/components/dashboard/marketing/ApolloEnrichment.tsx:319",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "email",
+     "ignoreDuplicates": false
+    },
+    "select_after_write": true,
+    "returning_select": "id, email",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F025",
+   "file_line": "src/components/dashboard/marketing/ApolloEnrichment.tsx:340",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "staff",
+   "table": "marketing_campaign_recipients",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "campaign_id,subscriber_id",
+     "ignoreDuplicates": true
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F026",
+   "file_line": "src/components/dashboard/marketing/CampaignImportDialog.tsx:115",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "name",
+     "subject_a",
+     "body",
+     "status",
+     "target_tags"
+    ],
+    "payload_literals": {
+     "body": "csv_import",
+     "status": "draft",
+     "target_tags": []
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F027",
+   "file_line": "src/components/dashboard/marketing/CampaignImportDialog.tsx:133",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F028",
+   "file_line": "src/components/dashboard/marketing/CampaignImportDialog.tsx:142",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "name",
+     "status",
+     "tags"
+    ],
+    "payload_literals": {
+     "status": "active",
+     "tags": [
+      "_csv_only"
+     ]
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "id",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F029",
+   "file_line": "src/components/dashboard/marketing/CampaignImportDialog.tsx:179",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_campaign_recipients",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F030",
+   "file_line": "src/components/dashboard/marketing/CampaignProgress.tsx:28",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "sent_count, status",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F031",
+   "file_line": "src/components/dashboard/marketing/CampaignProgress.tsx:41",
+   "kind": "realtime",
+   "operation": "channel",
+   "auth_role": "staff",
+   "table": "marketing_campaigns"
+  },
+  {
+   "id": "F032",
+   "file_line": "src/components/dashboard/marketing/CampaignProgress.tsx:66",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "sent_count, status",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F033",
+   "file_line": "src/components/dashboard/marketing/CampaignProgress.tsx:77",
+   "kind": "realtime",
+   "operation": "removeChannel",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F034",
+   "file_line": "src/components/dashboard/marketing/CampaignTemplatesDialog.tsx:55",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_templates",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F035",
+   "file_line": "src/components/dashboard/marketing/CampaignTemplatesDialog.tsx:67",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "marketing_templates",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F036",
+   "file_line": "src/components/dashboard/marketing/CampaignTemplatesDialog.tsx:91",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_templates",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "name",
+     "subject",
+     "body",
+     "tags"
+    ],
+    "payload_literals": {
+     "tags": []
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F037",
+   "file_line": "src/components/dashboard/marketing/CampaignWizard.tsx:94",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": "id, email, display_name, provider, daily_limit, warmup_enabled, warmup_current_limit",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F038",
+   "file_line": "src/components/dashboard/marketing/CampaignWizard.tsx:107",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "tags",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F039",
+   "file_line": "src/components/dashboard/marketing/CampaignWizard.tsx:159",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "cs",
+     "column": "tags"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F040",
+   "file_line": "src/components/dashboard/marketing/CampaignWizard.tsx:180",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "id, tags",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F041",
+   "file_line": "src/components/dashboard/marketing/CampaignWizard.tsx:210",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "name",
+     "subject_a",
+     "subject_b",
+     "body",
+     "scheduled_at",
+     "status",
+     "target_tags",
+     "follow_up_config",
+     "sender_account_ids",
+     "ab_test_config"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F042",
+   "file_line": "src/components/dashboard/marketing/CampaignsTable.tsx:42",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "id, tags, status",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F043",
+   "file_line": "src/components/dashboard/marketing/CampaignsTable.tsx:46",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F044",
+   "file_line": "src/components/dashboard/marketing/CampaignsTable.tsx:80",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F045",
+   "file_line": "src/components/dashboard/marketing/EmailMarketingSettings.tsx:54",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_settings",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F046",
+   "file_line": "src/components/dashboard/marketing/EmailMarketingSettings.tsx:119",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "marketing_settings",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F047",
+   "file_line": "src/components/dashboard/marketing/EmailMarketingSettings.tsx:125",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_settings",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F048",
+   "file_line": "src/components/dashboard/marketing/EmailScraperView.tsx:102",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F049",
+   "file_line": "src/components/dashboard/marketing/EmailScraperView.tsx:113",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "name",
+     "tags",
+     "status"
+    ],
+    "payload_literals": {
+     "status": "active"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F050",
+   "file_line": "src/components/dashboard/marketing/FollowUpImportDialog.tsx:131",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F051",
+   "file_line": "src/components/dashboard/marketing/FollowUpImportDialog.tsx:162",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_campaign_recipients",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F052",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:90",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F053",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:105",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "display_name",
+     "provider",
+     "daily_limit",
+     "provider_config"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F054",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:133",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F055",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:149",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F056",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:161",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F057",
+   "file_line": "src/components/dashboard/marketing/SenderAccountsManager.tsx:176",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "marketing_sender_accounts",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "warmup_enabled"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F058",
+   "file_line": "src/components/dashboard/marketing/SubscribersTable.tsx:53",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "not.cs",
+     "column": "tags",
+     "literal": "[\"_csv_only\"]"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F059",
+   "file_line": "src/components/dashboard/marketing/SubscribersTable.tsx:94",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "email",
+     "ignoreDuplicates": false
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F060",
+   "file_line": "src/components/dashboard/marketing/SubscribersTable.tsx:118",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F067",
+   "file_line": "src/components/quote-form/MultiStepQuoteForm.tsx:154",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "customer_profiles",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F068",
+   "file_line": "src/components/quote-form/MultiStepQuoteForm.tsx:431",
+   "kind": "rpc",
+   "operation": "rpc",
+   "auth_role": "anon+customer",
+   "function": "create_public_rfq",
+   "arg_keys": [
+    "p_payload"
+   ]
+  },
+  {
+   "id": "F069",
+   "file_line": "src/components/quote-form/MultiStepQuoteForm.tsx:495",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "anon+customer",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "rfq_id",
+     "part_id",
+     "file_name",
+     "file_path",
+     "file_type",
+     "file_size"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F070",
+   "file_line": "src/components/quote-form/MultiStepQuoteForm.tsx:510",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "anon+customer",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "rfq_id",
+     "file_name",
+     "file_path",
+     "file_type",
+     "file_size"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F071",
+   "file_line": "src/components/quote-form/MultiStepQuoteForm.tsx:542",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "anon+customer",
+   "table": "orders",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "customer_id",
+     "rfq_id",
+     "status",
+     "total_amount",
+     "currency",
+     "title"
+    ],
+    "payload_literals": {
+     "status": "new",
+     "total_amount": 0,
+     "currency": "EUR"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F072",
+   "file_line": "src/components/rfq/RfqFileDownload.tsx:77",
+   "kind": "storage",
+   "operation": "storage.list",
+   "auth_role": "staff",
+   "bucket": "rfq-files",
+   "options": {
+    "limit": 100
+   }
+  },
+  {
+   "id": "F073",
+   "file_line": "src/components/rfq/RfqFileDownload.tsx:150",
+   "kind": "storage",
+   "operation": "storage.createSignedUrl",
+   "auth_role": "staff",
+   "bucket": "rfq-files",
+   "expires_in": 60
+  },
+  {
+   "id": "F077",
+   "file_line": "src/contexts/AuthContext.tsx:76",
+   "kind": "auth",
+   "operation": "auth.onAuthStateChange",
+   "auth_role": "any"
+  },
+  {
+   "id": "F078",
+   "file_line": "src/contexts/AuthContext.tsx:95",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "any"
+  },
+  {
+   "id": "F079",
+   "file_line": "src/contexts/AuthContext.tsx:114",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "authenticated",
+   "table": "user_roles",
+   "select": "role",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F080",
+   "file_line": "src/contexts/AuthContext.tsx:129",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "authenticated",
+   "table": "user_tenant_roles",
+   "select": "role, tenant_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F081",
+   "file_line": "src/contexts/AuthContext.tsx:145",
+   "kind": "auth",
+   "operation": "auth.signInWithPassword",
+   "auth_role": "anon"
+  },
+  {
+   "id": "F085",
+   "file_line": "src/contexts/AuthContext.tsx:219",
+   "kind": "auth",
+   "operation": "auth.signOut",
+   "auth_role": "authenticated"
+  },
+  {
+   "id": "F086",
+   "file_line": "src/contexts/AuthContext.tsx:227",
+   "kind": "auth",
+   "operation": "auth.resetPasswordForEmail",
+   "auth_role": "anon"
+  },
+  {
+   "id": "F088",
+   "file_line": "src/hooks/useContentPage.ts:87",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "content_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F089",
+   "file_line": "src/hooks/useContentPage.ts:96",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "content_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language",
+     "literal": "en"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F090",
+   "file_line": "src/lib/agentDb.ts:141",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "inbound_emails",
+   "select": "id, received_at, mailbox, source, from_name, from_email, subject, kind, status, parse_confidence, classification, auth_results, attachments, parsed, raw_r2_key, rfq_id, agent_run_id, error",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "mailbox",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "kind",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "received_at",
+     "ascending": false
+    },
+    {
+     "method": "range"
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F091",
+   "file_line": "src/lib/agentDb.ts:150",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "inbound_emails",
+   "select": "id, received_at, mailbox, source, from_name, from_email, subject, kind, status, parse_confidence, classification, auth_results, attachments, parsed, raw_r2_key, rfq_id, agent_run_id, error",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F092",
+   "file_line": "src/lib/agentDb.ts:155",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "inbound_emails",
+   "select": "body_excerpt",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F093",
+   "file_line": "src/lib/agentDb.ts:162",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "agent_runs",
+   "select": "id, agent, status, output, approval_token_sha256, updated_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "subject_type",
+     "literal": "inbound_email"
+    },
+    {
+     "operator": "eq",
+     "column": "subject_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "waiting_human"
+    },
+    {
+     "operator": "not.is",
+     "column": "approval_token_sha256",
+     "literal": null
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "updated_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F094",
+   "file_line": "src/lib/agentDb.ts:175",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "agent_runs",
+   "select": "id, agent, subject_type, subject_id, workflow_instance_id, started_at, updated_at, output, approval_token_sha256",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "waiting_human"
+    },
+    {
+     "operator": "not.is",
+     "column": "approval_token_sha256",
+     "literal": null
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "updated_at",
+     "ascending": true
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F095",
+   "file_line": "src/lib/agentDb.ts:185",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "quote_workflows",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F096",
+   "file_line": "src/lib/agentDb.ts:191",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "id, rfq_number, status, company_name, created_at",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "status"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F097",
+   "file_line": "src/lib/agentDb.ts:199",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "quote_workflows",
+   "select": "rfq_id, status",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "rfq_id"
+    },
+    {
+     "operator": "not.in",
+     "column": "status"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F098",
+   "file_line": "src/lib/agentDb.ts:211",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "feature_flags",
+   "select": "key, enabled, value, description, updated_at, updated_by, rev, kv_synced_rev, kv_seed_pending",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "key",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F099",
+   "file_line": "src/lib/agentDb.ts:216",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "agent_runs",
+   "select": "id, agent, trigger, status, parked_reason, started_at, finished_at, cost_cents, llm_calls, error, human_action, output",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "agent",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "started_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F101",
+   "file_line": "src/lib/service-pages.ts:52",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "service_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F102",
+   "file_line": "src/lib/service-pages.ts:62",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "service_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language",
+     "literal": "en"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F103",
+   "file_line": "src/lib/service-pages.ts:75",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "service_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    },
+    {
+     "operator": "neq",
+     "column": "slug",
+     "literal": "index"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "slug",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F104",
+   "file_line": "src/lib/service-pages.ts:88",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "service_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "language",
+     "literal": "en"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    },
+    {
+     "operator": "neq",
+     "column": "slug",
+     "literal": "index"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "slug",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F105",
+   "file_line": "src/lib/service-pages.ts:101",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "service_pages",
+   "select": "language, localized_slug",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F106",
+   "file_line": "src/pages/BlogIndex.tsx:45",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "articles",
+   "select": "id, title, slug, excerpt, featured_image, featured_image_alt, created_at, language",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F107",
+   "file_line": "src/pages/BlogPost.tsx:57",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "articles",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F108",
+   "file_line": "src/pages/BlogPost.tsx:70",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "articles",
+   "select": "language, slug",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "translation_id"
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "published"
+    },
+    {
+     "operator": "neq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F118",
+   "file_line": "src/pages/ImpressumPage.tsx:30",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "impressum_settings",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    },
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F119",
+   "file_line": "src/pages/Login.tsx:107",
+   "kind": "auth",
+   "operation": "auth.signUp",
+   "auth_role": "anon"
+  },
+  {
+   "id": "F120",
+   "file_line": "src/pages/Login.tsx:128",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "authenticated",
+   "table": "customer_profiles",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "user_id",
+     "company_name",
+     "phone",
+     "country",
+     "vat_number"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F121",
+   "file_line": "src/pages/Login.tsx:142",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "authenticated",
+   "table": "customers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "company_name",
+     "first_name",
+     "last_name",
+     "contact_name",
+     "phone",
+     "country",
+     "vat_tax_id",
+     "status",
+     "street_address",
+     "city",
+     "zip_code"
+    ],
+    "payload_literals": {
+     "status": "active",
+     "street_address": "",
+     "city": "",
+     "zip_code": ""
+    },
+    "options": {
+     "onConflict": "email"
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F122",
+   "file_line": "src/pages/Login.tsx:173",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "anon",
+   "table": "customers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "email",
+     "company_name",
+     "first_name",
+     "last_name",
+     "contact_name",
+     "phone",
+     "country",
+     "vat_tax_id",
+     "status",
+     "street_address",
+     "city",
+     "zip_code"
+    ],
+    "payload_literals": {
+     "status": "active",
+     "street_address": "",
+     "city": "",
+     "zip_code": ""
+    },
+    "options": {
+     "onConflict": "email"
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F123",
+   "file_line": "src/pages/OrderCalendarPage.tsx:39",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "*, customers(company_name)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "partner_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F124",
+   "file_line": "src/pages/OrderCalendarPage.tsx:46",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "production_partners",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F125",
+   "file_line": "src/pages/OrderDetailsPage.tsx:119",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "*, customers(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single",
+   "embedded_resources": true
+  },
+  {
+   "id": "F126",
+   "file_line": "src/pages/OrderDetailsPage.tsx:128",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "order_items",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "order_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F127",
+   "file_line": "src/pages/OrderDetailsPage.tsx:141",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "rfqs",
+   "select": "*, customers(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle",
+   "embedded_resources": true
+  },
+  {
+   "id": "F128",
+   "file_line": "src/pages/OrderDetailsPage.tsx:150",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "rfqs",
+   "select": "*, customers(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_number"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle",
+   "embedded_resources": true
+  },
+  {
+   "id": "F129",
+   "file_line": "src/pages/OrderDetailsPage.tsx:354",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff+partner_seller",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "part_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F130",
+   "file_line": "src/pages/OrderDetailsPage.tsx:403",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "production_partners",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "company_name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F131",
+   "file_line": "src/pages/OrderDetailsPage.tsx:427",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "rfq_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F132",
+   "file_line": "src/pages/OrderDetailsPage.tsx:439",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "rfqs",
+   "select": "rfq_number",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F133",
+   "file_line": "src/pages/OrderDetailsPage.tsx:464",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff+partner_seller",
+   "table": "order_items",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "order_id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F134",
+   "file_line": "src/pages/OrderDetailsPage.tsx:472",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F135",
+   "file_line": "src/pages/OrderDetailsPage.tsx:505",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": "id, created_at",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "lt",
+     "column": "created_at"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F136",
+   "file_line": "src/pages/OrderDetailsPage.tsx:1000",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "title",
+     "status",
+     "partner_id",
+     "start_date",
+     "delivery_date",
+     "total_amount",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F137",
+   "file_line": "src/pages/OrderDetailsPage.tsx:1068",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F138",
+   "file_line": "src/pages/OrderDetailsPage.tsx:1133",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F139",
+   "file_line": "src/pages/OrderDetailsPage.tsx:1415",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff+partner_seller",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "status",
+     "production_status"
+    ],
+    "payload_literals": {
+     "status": "completed",
+     "production_status": "completed"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F140",
+   "file_line": "src/pages/PartnerManagement.tsx:99",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F141",
+   "file_line": "src/pages/PartnerManagement.tsx:119",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "partner_ratings",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "partner_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F142",
+   "file_line": "src/pages/PartnerManagement.tsx:138",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "*, customers(company_name)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "partner_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F143",
+   "file_line": "src/pages/PartnerManagement.tsx:196",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "company_name",
+     "contact_name",
+     "email",
+     "phone",
+     "country",
+     "specializations",
+     "active",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F144",
+   "file_line": "src/pages/PartnerManagement.tsx:259",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "company_name",
+     "contact_name",
+     "email",
+     "phone",
+     "country",
+     "specializations",
+     "active"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F145",
+   "file_line": "src/pages/PartnerManagement.tsx:278",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F146",
+   "file_line": "src/pages/PartnerManagement.tsx:322",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "partner_ratings",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "partner_id",
+     "score",
+     "comment"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F147",
+   "file_line": "src/pages/ProductsPage.tsx:87",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "products",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F148",
+   "file_line": "src/pages/ProductsPage.tsx:131",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "products",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "name",
+     "description",
+     "sku",
+     "unit_price",
+     "currency",
+     "stock_quantity",
+     "min_stock_level",
+     "status",
+     "category"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F149",
+   "file_line": "src/pages/ProductsPage.tsx:175",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "products",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "name",
+     "description",
+     "sku",
+     "unit_price",
+     "currency",
+     "stock_quantity",
+     "min_stock_level",
+     "status",
+     "category",
+     "updated_at"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F150",
+   "file_line": "src/pages/ProductsPage.tsx:213",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "products",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F151",
+   "file_line": "src/pages/RFQPage.tsx:51",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F152",
+   "file_line": "src/pages/RFQPage.tsx:72",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "quote_files",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "quote_request_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F153",
+   "file_line": "src/pages/ResetPassword.tsx:48",
+   "kind": "auth",
+   "operation": "auth.onAuthStateChange",
+   "auth_role": "any"
+  },
+  {
+   "id": "F154",
+   "file_line": "src/pages/ResetPassword.tsx:61",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "any"
+  },
+  {
+   "id": "F155",
+   "file_line": "src/pages/ResetPassword.tsx:105",
+   "kind": "auth",
+   "operation": "auth.updateUser",
+   "auth_role": "any"
+  },
+  {
+   "id": "F156",
+   "file_line": "src/pages/RfqDetails.tsx:284",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "part_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F157",
+   "file_line": "src/pages/RfqDetails.tsx:351",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": " *, customers ( id, company_name, contact_name, first_name, last_name, email, phone, mobile, vat_tax_id, street_address, address, city, zip_code, country, position ) ",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single",
+   "embedded_resources": true
+  },
+  {
+   "id": "F158",
+   "file_line": "src/pages/RfqDetails.tsx:432",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F159",
+   "file_line": "src/pages/RfqDetails.tsx:447",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfq_items",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "id",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F160",
+   "file_line": "src/pages/RfqDetails.tsx:477",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": "id, company_name, contact_name, email, specializations",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "active",
+     "literal": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F161",
+   "file_line": "src/pages/RfqDetails.tsx:514",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "lt",
+     "column": "created_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F162",
+   "file_line": "src/pages/RfqDetails.tsx:524",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "title",
+     "po_number",
+     "from_rfq_number",
+     "customer_id",
+     "rfq_id",
+     "partner_id",
+     "currency",
+     "status",
+     "total_amount",
+     "delivery_date"
+    ],
+    "payload_literals": {
+     "currency": "EUR",
+     "status": "new"
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F163",
+   "file_line": "src/pages/RfqDetails.tsx:554",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "order_items",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F164",
+   "file_line": "src/pages/RfqDetails.tsx:608",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "customer_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F165",
+   "file_line": "src/pages/RfqDetails.tsx:657",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "parts_details",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F166",
+   "file_line": "src/pages/RfqDetails.tsx:685",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F167",
+   "file_line": "src/pages/RfqDetails.tsx:720",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "parts_details",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F168",
+   "file_line": "src/pages/RfqDetails.tsx:747",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F169",
+   "file_line": "src/pages/RfqDetails.tsx:798",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "parts_details",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F170",
+   "file_line": "src/pages/RfqDetails.tsx:811",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F171",
+   "file_line": "src/pages/RfqDetails.tsx:849",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F172",
+   "file_line": "src/pages/RfqDetails.tsx:881",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfq_files",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F173",
+   "file_line": "src/pages/RfqDetails.tsx:889",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F174",
+   "file_line": "src/pages/RfqDetails.tsx:898",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F175",
+   "file_line": "src/pages/RfqDetails.tsx:932",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "total_amount"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F176",
+   "file_line": "src/pages/RfqDetails.tsx:976",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F177",
+   "file_line": "src/pages/RfqDetails.tsx:1443",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F178",
+   "file_line": "src/pages/RfqDetails.tsx:1480",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "materials",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "category",
+     "literal": "sheet_metal"
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F179",
+   "file_line": "src/pages/RfqDetails.tsx:1549",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "rfq_id",
+     "part_id",
+     "file_name",
+     "file_path",
+     "file_type",
+     "file_size"
+    ],
+    "payload_literals": {
+     "file_type": "application/dxf"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F180",
+   "file_line": "src/pages/RfqDetails.tsx:2000",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "shipping_cost"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F181",
+   "file_line": "src/pages/RfqManagement.tsx:188",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "*, customers(company_name, email, phone, vat_tax_id)",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F182",
+   "file_line": "src/pages/RfqManagement.tsx:221",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": "id, company_name, email, first_name, last_name, contact_name, vat_tax_id",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "company_name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F183",
+   "file_line": "src/pages/RfqManagement.tsx:244",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "*, customers(company_name, email, phone, vat_tax_id), rfqs(customer_id, rfq_number, parts_details, customers(company_name, email, phone, vat_tax_id))",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F184",
+   "file_line": "src/pages/RfqManagement.tsx:275",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfq_files",
+   "select": "id, rfq_id, part_id, file_name, file_path",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F185",
+   "file_line": "src/pages/RfqManagement.tsx:413",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "title",
+     "company_name",
+     "customer_id",
+     "status",
+     "currency",
+     "due_date",
+     "version",
+     "total_amount"
+    ],
+    "payload_literals": {
+     "total_amount": 0
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F186",
+   "file_line": "src/pages/RfqManagement.tsx:433",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F187",
+   "file_line": "src/pages/RfqManagement.tsx:454",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "lt",
+     "column": "created_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F188",
+   "file_line": "src/pages/RfqManagement.tsx:465",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "*, customers(company_name)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single",
+   "embedded_resources": true
+  },
+  {
+   "id": "F189",
+   "file_line": "src/pages/RfqManagement.tsx:472",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "customer_id",
+     "rfq_id",
+     "status",
+     "total_amount",
+     "currency",
+     "title",
+     "po_number",
+     "from_rfq_number",
+     "start_date",
+     "delivery_date"
+    ],
+    "payload_literals": {
+     "status": "new"
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F190",
+   "file_line": "src/pages/RfqManagement.tsx:497",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "order_items",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F191",
+   "file_line": "src/pages/RfqManagement.tsx:508",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F192",
+   "file_line": "src/pages/RfqManagement.tsx:522",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "customer_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F193",
+   "file_line": "src/pages/RfqManagement.tsx:536",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "customer_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F194",
+   "file_line": "src/pages/RfqManagement.tsx:557",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "rfqs",
+   "select": "title",
+   "filters": [
+    {
+     "operator": "like",
+     "column": "title"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F195",
+   "file_line": "src/pages/customer/CheckoutPage.tsx:96",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F196",
+   "file_line": "src/pages/customer/CustomerDashboard.tsx:79",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "customer_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 5
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F197",
+   "file_line": "src/pages/customer/MyProjectsPage.tsx:58",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "customer_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F198",
+   "file_line": "src/pages/customer/MyProjectsPage.tsx:75",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "title"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F199",
+   "file_line": "src/pages/customer/MyProjectsPage.tsx:90",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F200",
+   "file_line": "src/pages/customer/PartConfigurationPage.tsx:118",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F201",
+   "file_line": "src/pages/customer/PartConfigurationPage.tsx:119",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfq_files",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F202",
+   "file_line": "src/pages/customer/PartConfigurationPage.tsx:283",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "parts_details"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F204",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:120",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F205",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:121",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "rfq_files",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F206",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:189",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "parts_details"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F207",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:206",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "parts_details"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F208",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:400",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {
+     "status": "approved"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F209",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:409",
+   "kind": "rpc",
+   "operation": "rpc",
+   "auth_role": "customer",
+   "function": "next_po_number",
+   "arg_keys": []
+  },
+  {
+   "id": "F210",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:422",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "customer",
+   "table": "orders",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "customer_id",
+     "rfq_id",
+     "status",
+     "total_amount",
+     "currency",
+     "title",
+     "po_number",
+     "from_rfq_number",
+     "start_date",
+     "delivery_date"
+    ],
+    "payload_literals": {
+     "status": "new"
+    },
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F211",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:448",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "customer",
+   "table": "order_items",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F212",
+   "file_line": "src/pages/customer/QuoteDetailPage.tsx:472",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "customer",
+   "table": "rfqs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "status"
+    ],
+    "payload_literals": {
+     "status": "rejected"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F213",
+   "file_line": "src/pages/dashboard/AnalyticsPage.tsx:118",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "orders",
+   "select": "created_at, total_amount, total_with_vat, status, production_status, material_costs, working_hours_costs",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "lte",
+     "column": "created_at"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F214",
+   "file_line": "src/pages/dashboard/AnalyticsPage.tsx:128",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": "created_at, status",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "created_at"
+    },
+    {
+     "operator": "lte",
+     "column": "created_at"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F215",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:86",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F216",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:108",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "article_generation_logs",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 20
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F217",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:131",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "silo_categories",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F218",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:161",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "silo_categories",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [
+     "name"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F219",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:189",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "silo_category"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "silo_category"
+    ],
+    "payload_literals": {
+     "silo_category": null
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F220",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:195",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "silo_categories",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F221",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:237",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F222",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:298",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F223",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:343",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "title",
+     "silo_category"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F224",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:375",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F225",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:400",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "article_titles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "processed",
+     "processed_at"
+    ],
+    "payload_literals": {
+     "processed": false,
+     "processed_at": null
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F226",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:431",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "article_generation_logs",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F227",
+   "file_line": "src/pages/dashboard/AutoBlogDashboard.tsx:436",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "article_generation_logs",
+   "select": null,
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F228",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:110",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F229",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:156",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "id, language, title",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "translation_id"
+    },
+    {
+     "operator": "neq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F230",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:171",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "translation_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F231",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:193",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "translation_id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "translation_id"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F232",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:240",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F233",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:319",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F234",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:505",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F235",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:601",
+   "kind": "auth",
+   "operation": "auth.getUser",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F236",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:675",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F237",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:683",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "translation_id"
+    },
+    {
+     "operator": "neq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "featured_image",
+     "featured_image_alt"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F238",
+   "file_line": "src/pages/dashboard/BlogEditor.tsx:699",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "array-literal (bulk -> ?columns=)",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F239",
+   "file_line": "src/pages/dashboard/BlogList.tsx:141",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "id, title, slug, language, status, created_at, author_id, translation_id, posted_to_facebook, posted_to_linkedin, facebook_post_id, linkedin_post_id, social_posted_at",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F240",
+   "file_line": "src/pages/dashboard/BlogList.tsx:170",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F241",
+   "file_line": "src/pages/dashboard/BlogList.tsx:202",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F242",
+   "file_line": "src/pages/dashboard/BlogList.tsx:225",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F243",
+   "file_line": "src/pages/dashboard/BlogList.tsx:273",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F244",
+   "file_line": "src/pages/dashboard/BlogList.tsx:399",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": null,
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F245",
+   "file_line": "src/pages/dashboard/BlogList.tsx:428",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "articles",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F246",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:227",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "outreach_status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "country",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "company_name",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "range"
+    }
+   ],
+   "result_shape": "array",
+   "count": {
+    "count": "exact",
+    "head": false
+   }
+  },
+  {
+   "id": "F247",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:253",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "saved_searches",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F248",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:268",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F249",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:269",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "not.is",
+     "column": "website_url",
+     "literal": null
+    },
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "literal": "scraped"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F250",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:270",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "literal": "pending"
+    },
+    {
+     "operator": "not.is",
+     "column": "website_url",
+     "literal": null
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F251",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:271",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "outreach_status",
+     "literal": [
+      "contacted",
+      "responded",
+      "converted"
+     ]
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F252",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:320",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "source,source_url",
+     "ignoreDuplicates": false
+    },
+    "select_after_write": true,
+    "returning_select": "id",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F253",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:350",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": "id, source_url, source",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source"
+    },
+    {
+     "operator": "is",
+     "column": "website_url",
+     "literal": null
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": null
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F254",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:383",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F255",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:414",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "scraped_emails",
+     "email_scrape_status",
+     "email_scraped_at",
+     "outreach_status"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F256",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:443",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "outreach_status"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F257",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:451",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "saved_searches",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "name",
+     "source",
+     "search_url",
+     "keyword",
+     "country",
+     "max_pages"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F258",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:487",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F259",
+   "file_line": "src/pages/dashboard/CompanyScannerPage.tsx:492",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "company_leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "outreach_status",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "email_scrape_status",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "country",
+     "conditional": true
+    },
+    {
+     "operator": "ilike",
+     "column": "company_name",
+     "conditional": true
+    },
+    {
+     "operator": "neq",
+     "column": "id",
+     "literal": "00000000-0000-0000-0000-000000000000",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F260",
+   "file_line": "src/pages/dashboard/CustomersPage.tsx:93",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F261",
+   "file_line": "src/pages/dashboard/CustomersPage.tsx:187",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F262",
+   "file_line": "src/pages/dashboard/CustomersPage.tsx:241",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F263",
+   "file_line": "src/pages/dashboard/CustomersPage.tsx:321",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "customers",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F267",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:32",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "user_emails",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "user_id"
+    },
+    {
+     "operator": "eq",
+     "column": "folder"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F268",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:76",
+   "kind": "realtime",
+   "operation": "channel",
+   "auth_role": "staff",
+   "table": "user_emails"
+  },
+  {
+   "id": "F269",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:150",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "user_emails",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "read"
+    ],
+    "payload_literals": {
+     "read": true
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F270",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:172",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "user_emails",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "starred"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F271",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:195",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "user_emails",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F272",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:205",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "user_emails",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "folder"
+    ],
+    "payload_literals": {
+     "folder": "trash"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F273",
+   "file_line": "src/pages/dashboard/EmailInbox.tsx:225",
+   "kind": "functions",
+   "operation": "functions.invoke",
+   "auth_role": "staff",
+   "function": "send-user-email"
+  },
+  {
+   "id": "F274",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:93",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "leads",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "source",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "auto_score",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "status",
+     "conditional": true
+    },
+    {
+     "operator": "cs",
+     "column": "industry_tags",
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "title",
+       "operator": "ilike",
+       "wildcards": true
+      },
+      {
+       "column": "body",
+       "operator": "ilike",
+       "wildcards": true
+      }
+     ],
+     "conditional": true
+    },
+    {
+     "operator": "gte",
+     "column": "discovered_at",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "discovered_at",
+     "ascending": false
+    },
+    {
+     "method": "range"
+    }
+   ],
+   "result_shape": "array",
+   "count": {
+    "count": "exact",
+    "head": false
+   }
+  },
+  {
+   "id": "F275",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:131",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "leads",
+   "select": "source, auto_score, status, discovered_at",
+   "filters": [
+    {
+     "operator": "gte",
+     "column": "discovered_at"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F276",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:147",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "leads",
+   "select": "id",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "head",
+   "count": {
+    "count": "exact",
+    "head": true
+   }
+  },
+  {
+   "id": "F277",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:167",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "lead_keywords",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "category",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "weight",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F278",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:173",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "monitored_subreddits",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "tier",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "subreddit",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F279",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:263",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "lead_keywords",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "keyword",
+     "category",
+     "weight",
+     "is_active"
+    ],
+    "payload_literals": {
+     "is_active": true
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F280",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:269",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "lead_keywords",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F281",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:274",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "lead_keywords",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F282",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:281",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "monitored_subreddits",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "subreddit",
+     "tier",
+     "scan_interval_minutes",
+     "is_active"
+    ],
+    "payload_literals": {
+     "is_active": true
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F283",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:292",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "monitored_subreddits",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F284",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:297",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "monitored_subreddits",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F285",
+   "file_line": "src/pages/dashboard/LeadMonitorPage.tsx:304",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "leads",
+   "select": null,
+   "filters": [
+    {
+     "operator": "neq",
+     "column": "id",
+     "literal": "00000000-0000-0000-0000-000000000000"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F299",
+   "file_line": "src/pages/dashboard/SeoConsolePage.tsx:60",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F300",
+   "file_line": "src/pages/dashboard/SeoConsolePage.tsx:656",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "gsc_monitored_urls",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "priority",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F301",
+   "file_line": "src/pages/dashboard/SeoConsolePage.tsx:668",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "gsc_inspection_cache",
+   "select": "url, indexing_state, coverage_state, last_crawl_time, canonical_google, inspected_at",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F302",
+   "file_line": "src/pages/dashboard/SeoConsolePage.tsx:681",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "gsc_latest_submissions",
+   "select": "url, submitted_at, submitted_by",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F303",
+   "file_line": "src/pages/dashboard/SettingsPage.tsx:86",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "app_settings",
+   "select": "key, value, description, is_secret",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "key"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F304",
+   "file_line": "src/pages/dashboard/SettingsPage.tsx:119",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "staff",
+   "table": "app_settings",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "key"
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F305",
+   "file_line": "src/pages/dashboard/SettingsPage.tsx:144",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F306",
+   "file_line": "src/pages/dashboard/XometryQueuePage.tsx:16",
+   "kind": "functions",
+   "operation": "functions.invoke",
+   "auth_role": "staff",
+   "function": "xometry-review"
+  },
+  {
+   "id": "F307",
+   "file_line": "src/pages/dashboard/marketing/CampaignDetailsPage.tsx:48",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaigns",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F308",
+   "file_line": "src/pages/dashboard/marketing/CampaignDetailsPage.tsx:65",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_analytics",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "maybeSingle"
+    }
+   ],
+   "result_shape": "maybeSingle"
+  },
+  {
+   "id": "F309",
+   "file_line": "src/pages/dashboard/marketing/CampaignDetailsPage.tsx:84",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_campaign_recipients",
+   "select": "custom_subject, custom_body, status, sent_at, marketing_subscribers(email, name)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "sequence_number",
+     "literal": 1
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F310",
+   "file_line": "src/pages/dashboard/marketing/CampaignDetailsPage.tsx:102",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_events",
+   "select": "subscriber_id, event_type, created_at, marketing_subscribers(email, name)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "campaign_id"
+    },
+    {
+     "operator": "eq",
+     "column": "event_type",
+     "literal": "sent"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F311",
+   "file_line": "src/pages/dashboard/marketing/CampaignDetailsPage.tsx:120",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "marketing_subscribers",
+   "select": "*",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F312",
+   "file_line": "src/pages/dashboard/tenants/TenantEditPage.tsx:159",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "super_admin"
+  },
+  {
+   "id": "F313",
+   "file_line": "src/pages/dashboard/tenants/TenantEditPage.tsx:162",
+   "kind": "auth",
+   "operation": "auth.signUp",
+   "auth_role": "super_admin"
+  },
+  {
+   "id": "F314",
+   "file_line": "src/pages/dashboard/tenants/TenantEditPage.tsx:178",
+   "kind": "auth",
+   "operation": "auth.setSession",
+   "auth_role": "super_admin"
+  },
+  {
+   "id": "F315",
+   "file_line": "src/pages/dashboard/tenants/TenantEditPage.tsx:187",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "super_admin",
+   "table": "user_tenant_roles",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "user_id",
+     "tenant_id",
+     "role"
+    ],
+    "payload_literals": {
+     "role": "tenant_admin"
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F316",
+   "file_line": "src/pages/partner/PartnerJobBoard.tsx:70",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "orders",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "status",
+     "literal": "new"
+    },
+    {
+     "operator": "is",
+     "column": "partner_id",
+     "literal": null
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F317",
+   "file_line": "src/pages/partner/PartnerJobBoard.tsx:87",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "rfqs",
+   "select": "id, title, parts_details, description",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F318",
+   "file_line": "src/pages/partner/PartnerOrderDetailPage.tsx:90",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "orders",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F319",
+   "file_line": "src/pages/partner/PartnerOrderDetailPage.tsx:105",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "rfqs",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F320",
+   "file_line": "src/pages/partner/PartnerOrderDetailPage.tsx:106",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "rfq_files",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F321",
+   "file_line": "src/pages/partner/PartnerOrdersPage.tsx:59",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "production_partners",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "ilike",
+     "column": "email"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F322",
+   "file_line": "src/pages/partner/PartnerOrdersPage.tsx:69",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "partner",
+   "table": "orders",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "partner_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F327",
+   "file_line": "src/utils/apiAuth.ts:27",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "any"
+  },
+  {
+   "id": "F328",
+   "file_line": "src/utils/campaignSend.ts:57",
+   "kind": "functions",
+   "operation": "functions.invoke",
+   "auth_role": "staff",
+   "function": "send-campaign"
+  },
+  {
+   "id": "F329",
+   "file_line": "src/utils/catalogApi.ts:21",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "material_categories",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "sort_order",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F330",
+   "file_line": "src/utils/catalogApi.ts:33",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "material_categories",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "slug"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F334",
+   "file_line": "src/utils/catalogApi.ts:64",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon+staff",
+   "table": "catalog_materials",
+   "select": "*, category:material_categories(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "category_id",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "material_grade",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "surface_finish",
+     "conditional": true
+    },
+    {
+     "operator": "gt",
+     "column": "stock_quantity",
+     "literal": 0,
+     "conditional": true
+    },
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "name",
+       "operator": "ilike",
+       "wildcards": true
+      },
+      {
+       "column": "material_grade",
+       "operator": "ilike",
+       "wildcards": true
+      },
+      {
+       "column": "supplier",
+       "operator": "ilike",
+       "wildcards": true
+      }
+     ],
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "material_grade",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F335",
+   "file_line": "src/utils/catalogApi.ts:104",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": "*, category:material_categories(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "category_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "material_grade",
+     "ascending": true
+    },
+    {
+     "method": "order",
+     "column": "name",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F337",
+   "file_line": "src/utils/catalogApi.ts:135",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F338",
+   "file_line": "src/utils/catalogApi.ts:136",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F339",
+   "file_line": "src/utils/catalogApi.ts:143",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F340",
+   "file_line": "src/utils/catalogApi.ts:157",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": "stock_quantity",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F341",
+   "file_line": "src/utils/catalogApi.ts:171",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "stock_quantity"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F342",
+   "file_line": "src/utils/catalogApi.ts:178",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "catalog_stock_log",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "tenant_id",
+     "material_id",
+     "change_type",
+     "quantity_before",
+     "quantity_change",
+     "quantity_after",
+     "reason"
+    ],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F343",
+   "file_line": "src/utils/catalogApi.ts:195",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_stock_log",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "material_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 50
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F344",
+   "file_line": "src/utils/catalogApi.ts:209",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "material_documents",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "material_id",
+     "conditional": true
+    },
+    {
+     "operator": "eq",
+     "column": "category_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F349",
+   "file_line": "src/utils/catalogApi.ts:263",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": "material_grade",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "category_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F350",
+   "file_line": "src/utils/catalogApi.ts:278",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": "surface_finish",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "not.is",
+     "column": "surface_finish",
+     "literal": null
+    },
+    {
+     "operator": "eq",
+     "column": "category_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F351",
+   "file_line": "src/utils/catalogApi.ts:299",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "id",
+    "unfiltered": false
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "F352",
+   "file_line": "src/utils/catalogApi.ts:313",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "catalog_materials",
+   "select": "category_id",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F362",
+   "file_line": "src/utils/fileStorage.ts:114",
+   "kind": "storage",
+   "operation": "storage.list",
+   "auth_role": "staff+partner_seller",
+   "bucket": "rfq-files"
+  },
+  {
+   "id": "F363",
+   "file_line": "src/utils/fileStorage.ts:128",
+   "kind": "storage",
+   "operation": "storage.download",
+   "auth_role": "staff+partner_seller",
+   "bucket": "rfq-files"
+  },
+  {
+   "id": "F364",
+   "file_line": "src/utils/fileStorage.ts:195",
+   "kind": "storage_admin",
+   "operation": "storage.listBuckets",
+   "auth_role": "staff+partner_seller",
+   "bucket": null
+  },
+  {
+   "id": "F365",
+   "file_line": "src/utils/fileStorage.ts:206",
+   "kind": "storage_admin",
+   "operation": "storage.createBucket",
+   "auth_role": "staff+partner_seller",
+   "bucket": "rfq-files",
+   "options": {
+    "public": true,
+    "fileSizeLimit": 52428800
+   }
+  },
+  {
+   "id": "F372",
+   "file_line": "src/utils/myCustomer.ts:7",
+   "kind": "auth",
+   "operation": "auth.getUser",
+   "auth_role": "customer"
+  },
+  {
+   "id": "F373",
+   "file_line": "src/utils/myCustomer.ts:17",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "customer",
+   "table": "customers",
+   "select": "id",
+   "filters": [
+    {
+     "operator": "or",
+     "terms": [
+      {
+       "column": "user_id",
+       "operator": "eq"
+      },
+      {
+       "column": "email",
+       "operator": "ilike",
+       "wildcards": false
+      }
+     ]
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F374",
+   "file_line": "src/utils/partnerAuthUtils.ts:6",
+   "kind": "auth",
+   "operation": "auth.getSession",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F375",
+   "file_line": "src/utils/partnerAuthUtils.ts:12",
+   "kind": "client_property",
+   "operation": "supabaseKey",
+   "auth_role": "staff"
+  },
+  {
+   "id": "F376",
+   "file_line": "src/utils/partnerNotificationUtils.ts:37",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "production_partners",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    },
+    {
+     "operator": "eq",
+     "column": "active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F377",
+   "file_line": "src/utils/partnerNotificationUtils.ts:61",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff",
+   "table": "order_items",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "order_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F378",
+   "file_line": "src/utils/rfqFileStorage.ts:48",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "customer+staff",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F379",
+   "file_line": "src/utils/rfqFileStorage.ts:76",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "staff+partner_seller",
+   "table": "rfq_files",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "rfq_id"
+    },
+    {
+     "operator": "eq",
+     "column": "part_id",
+     "conditional": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F380",
+   "file_line": "src/utils/rfqFileStorage.ts:171",
+   "kind": "postgrest",
+   "operation": "delete",
+   "auth_role": "customer+staff",
+   "table": "rfq_files",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": null,
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F382",
+   "file_line": "src/utils/serverManufacturingPdf.ts:113",
+   "kind": "functions",
+   "operation": "functions.invoke",
+   "auth_role": "staff+partner_seller",
+   "function": "generate-manufacturing-pdf"
+  },
+  {
+   "id": "F383",
+   "file_line": "src/utils/serverManufacturingPdf.ts:205",
+   "kind": "functions",
+   "operation": "functions.invoke",
+   "auth_role": "staff+partner_seller",
+   "function": "extract-flat-pattern"
+  },
+  {
+   "id": "F384",
+   "file_line": "src/utils/tenantApi.ts:69",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "tenant_capabilities",
+   "select": "*, capabilities_registry(*)",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array",
+   "embedded_resources": true
+  },
+  {
+   "id": "F385",
+   "file_line": "src/utils/tenantApi.ts:75",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "tenant_quote_fields",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F386",
+   "file_line": "src/utils/tenantApi.ts:81",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "quote_fields_registry",
+   "select": "*",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F387",
+   "file_line": "src/utils/tenantApi.ts:145",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "tenants",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F388",
+   "file_line": "src/utils/tenantApi.ts:167",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "tenants",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "custom_domain"
+    },
+    {
+     "operator": "eq",
+     "column": "is_active",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F389",
+   "file_line": "src/utils/tenantApi.ts:203",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "tenants",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "created_at",
+     "ascending": false
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F390",
+   "file_line": "src/utils/tenantApi.ts:212",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "tenants",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F391",
+   "file_line": "src/utils/tenantApi.ts:222",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "super_admin",
+   "table": "tenants",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F392",
+   "file_line": "src/utils/tenantApi.ts:230",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "capabilities_registry",
+   "select": "key, sort_order",
+   "filters": [],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F393",
+   "file_line": "src/utils/tenantApi.ts:241",
+   "kind": "postgrest",
+   "operation": "insert",
+   "auth_role": "super_admin",
+   "table": "tenant_capabilities",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F394",
+   "file_line": "src/utils/tenantApi.ts:249",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "super_admin",
+   "table": "tenants",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {},
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F395",
+   "file_line": "src/utils/tenantApi.ts:267",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "super_admin",
+   "table": "tenants",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "is_active"
+    ],
+    "payload_literals": {
+     "is_active": false
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F396",
+   "file_line": "src/utils/tenantApi.ts:277",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "capabilities_registry",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "sort_order",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F397",
+   "file_line": "src/utils/tenantApi.ts:286",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "tenant_capabilities",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "sort_order",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F398",
+   "file_line": "src/utils/tenantApi.ts:307",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "super_admin",
+   "table": "tenant_capabilities",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "tenant_id,capability"
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F399",
+   "file_line": "src/utils/tenantApi.ts:316",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "quote_fields_registry",
+   "select": "*",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "sort_order",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F400",
+   "file_line": "src/utils/tenantApi.ts:325",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "tenant_quote_fields",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "F401",
+   "file_line": "src/utils/tenantApi.ts:346",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "super_admin",
+   "table": "tenant_quote_fields",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "tenant_id,capability,field_key"
+    },
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F402",
+   "file_line": "src/utils/tenantApi.ts:355",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "super_admin",
+   "table": "tenant_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "slug",
+     "ascending": true
+    }
+   ],
+   "result_shape": "array"
+  },
+  {
+   "id": "F403",
+   "file_line": "src/utils/tenantApi.ts:365",
+   "kind": "postgrest",
+   "operation": "upsert",
+   "auth_role": "super_admin",
+   "table": "tenant_pages",
+   "select": null,
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "write": {
+    "payload_shape": "expression",
+    "payload_keys": [],
+    "payload_literals": {},
+    "options": {
+     "onConflict": "tenant_id,slug,language"
+    },
+    "select_after_write": true,
+    "returning_select": "*",
+    "unfiltered": false
+   },
+   "result_shape": "single"
+  },
+  {
+   "id": "F404",
+   "file_line": "src/utils/tenantApi.ts:375",
+   "kind": "postgrest",
+   "operation": "update",
+   "auth_role": "super_admin",
+   "table": "tenant_pages",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object-literal",
+    "payload_keys": [
+     "is_published"
+    ],
+    "payload_literals": {
+     "is_published": true
+    },
+    "options": {},
+    "select_after_write": false,
+    "returning_select": null,
+    "unfiltered": false
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "F405",
+   "file_line": "src/utils/tenantApi.ts:383",
+   "kind": "postgrest",
+   "operation": "select",
+   "auth_role": "anon",
+   "table": "tenant_pages",
+   "select": "*",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "tenant_id"
+    },
+    {
+     "operator": "eq",
+     "column": "slug"
+    },
+    {
+     "operator": "eq",
+     "column": "language"
+    },
+    {
+     "operator": "eq",
+     "column": "is_published",
+     "literal": true
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "single"
+    }
+   ],
+   "result_shape": "single"
+  },
+  {
+   "id": "F406",
+   "file_line": "src/utils/tenantApi.ts:401",
+   "kind": "storage_admin",
+   "operation": "storage.createBucket",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "options": {
+    "public": true,
+    "fileSizeLimit": 2097152
+   }
+  },
+  {
+   "id": "F407",
+   "file_line": "src/utils/tenantApi.ts:408",
+   "kind": "storage",
+   "operation": "storage.upload",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "options": {
+    "upsert": true
+   },
+   "path_prefix": "logo/"
+  },
+  {
+   "id": "F408",
+   "file_line": "src/utils/tenantApi.ts:413",
+   "kind": "storage",
+   "operation": "storage.getPublicUrl",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "path_prefix": "logo/"
+  },
+  {
+   "id": "F409",
+   "file_line": "src/utils/tenantApi.ts:423",
+   "kind": "storage_admin",
+   "operation": "storage.createBucket",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "options": {
+    "public": true,
+    "fileSizeLimit": 1048576
+   }
+  },
+  {
+   "id": "F410",
+   "file_line": "src/utils/tenantApi.ts:430",
+   "kind": "storage",
+   "operation": "storage.upload",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "options": {
+    "upsert": true
+   },
+   "path_prefix": "favicon/"
+  },
+  {
+   "id": "F411",
+   "file_line": "src/utils/tenantApi.ts:435",
+   "kind": "storage",
+   "operation": "storage.getPublicUrl",
+   "auth_role": "super_admin",
+   "bucket": "tenant-<slug>",
+   "path_prefix": "favicon/"
+  }
+ ]
+}

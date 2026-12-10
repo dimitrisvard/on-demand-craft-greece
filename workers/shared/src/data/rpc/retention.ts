@@ -1,0 +1,43 @@
+// agent_retention_purge (PHASE7_SPEC.md §4.7.2; agent layer, service only): inbound e-mails older than 24 months are
+// deleted and excerpts older than 90 days cleared; finished runs older than 13 months are deleted and their outputs
+// cleared after 90 days. Four statements in one batch; the counts are the rows each statement changed itself (the
+// foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
+
+import type { RpcSpec } from './registry';
+import { addMonths, DAY_MS, nowText, runBatch, timestampArg } from './util';
+
+const OPEN_RUN = `("status" = 'running' OR "status" = 'waiting_human')`;
+
+export const agentRetentionPurge: RpcSpec = {
+  name: 'agent_retention_purge',
+  args: { p_now: { kind: 'timestamptz', required: false } },
+  result: 'json',
+  callers: [],
+  async run(args, rc) {
+    const atText = args.p_now === undefined ? nowText(rc.now) : timestampArg(args.p_now);
+    // p_now NULL: every comparison is NULL, so nothing matches.
+    if (atText === null) return { runs_deleted: 0, emails_deleted: 0, excerpts_cleared: 0, run_outputs_cleared: 0 };
+    const at = new Date(Date.parse(atText));
+    const now = nowText(rc.now);
+    const before = (d: Date): string => nowText(d);
+    const [emails, excerpts, runs, outputs] = await runBatch(rc.driver, [
+      { sql: 'DELETE FROM "inbound_emails" WHERE "received_at" < ?', params: [before(addMonths(at, -24))] },
+      {
+        sql: 'UPDATE "inbound_emails" SET "body_excerpt" = NULL, "updated_at" = ? WHERE "body_excerpt" IS NOT NULL AND "received_at" < ?',
+        params: [now, before(new Date(at.getTime() - 90 * DAY_MS))],
+      },
+      { sql: `DELETE FROM "agent_runs" WHERE "started_at" < ? AND NOT ${OPEN_RUN}`, params: [before(addMonths(at, -13))] },
+      {
+        sql: `UPDATE "agent_runs" SET "output" = NULL, "updated_at" = ? WHERE "output" IS NOT NULL AND "started_at" < ? AND NOT ${OPEN_RUN}`,
+        params: [now, before(new Date(at.getTime() - 90 * DAY_MS))],
+      },
+    ]);
+    // jsonb key order (shorter keys first).
+    return {
+      runs_deleted: runs.changes,
+      emails_deleted: emails.changes,
+      excerpts_cleared: excerpts.changes,
+      run_outputs_cleared: outputs.changes,
+    };
+  },
+};

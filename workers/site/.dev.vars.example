@@ -1,0 +1,30 @@
+# Local secrets of microns-site for `wrangler dev` (copy to .dev.vars, which is gitignored; never commit values).
+# Only the names listed in secrets.required of wrangler.jsonc are loaded from .dev.vars; any other line is ignored
+# (vars are overridden with `wrangler dev --var NAME:value` instead).
+#
+# Dummy values let every module start; every write to Resend, R2 or S3 is then refused upstream.
+# SUPABASE_ANON_KEY: from Phase 7 the SEO pages and the sitemap read the local D1 database in-process as the anonymous
+# principal, so the dummy value works (production holds the public anon constant). Only test/fixtures/seo/record.mjs,
+# which re-records the SEO fixtures from the project, needs the project's public anon key (the Vercel env
+# VITE_SUPABASE_ANON_KEY) here.
+# The local D1 database starts empty: apply the migrations once with `npm run d1:local` (from this folder; with
+# `npm run dev:all` also from workers/ops) before `npm run dev`.
+# SUPABASE_SERVICE_ROLE_KEY is the in-process service key from Phase 7: a value shorter than 32 characters, such as
+# the dummy below, never grants the service principal; put a random local value of 32 or more characters here to
+# exercise the in-process service reads and writes.
+# TURNSTILE_SECRET_KEY: for a contact or quote form that passes locally, use Cloudflare's documented Turnstile test
+# secret (https://developers.cloudflare.com/turnstile/troubleshooting/testing/); it is accepted on localhost only.
+SUPABASE_ANON_KEY=dummy-not-a-secret
+SUPABASE_SERVICE_ROLE_KEY=dummy-not-a-secret
+RESEND_API_KEY=dummy-not-a-secret
+TURNSTILE_SECRET_KEY=dummy-not-a-secret
+R2_ACCESS_KEY_ID=dummy-not-a-secret
+R2_SECRET_ACCESS_KEY=dummy-not-a-secret
+LEGACY_AWS_ACCESS_KEY_ID=dummy-not-a-secret
+LEGACY_AWS_SECRET_ACCESS_KEY=dummy-not-a-secret
+# "<Access service token client id>=<machine name>" pairs, comma separated; names: collector, mcp.
+ACCESS_MACHINE_CLIENT_IDS=dummy-collector-client-id=collector,dummy-mcp-client-id=mcp
+# Phase 7 (data plane): optional, checked where it is used and not in secrets.required, so a plain `wrangler dev`
+# does not load it; without it the site forwards user-token work to microns-ops. The T2 profile 'data' sets its own
+# value in its generated config.
+AUTH_JWT_SECRET=dummy-not-a-secret
