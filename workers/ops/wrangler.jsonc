@@ -157,7 +157,7 @@
     {
       "name": "microns-cad",
       "class_name": "CadContainer",
-      "image": "registry.cloudflare.com/<CF_ACCOUNT_ID>/microns-cad:<IMAGE_TAG>",
+      "image": "registry.cloudflare.com/eaace3c8134bd69372d1eaea25cb8fb7/microns-cad:bc4a8c918ae2",
       "instance_type": "standard-1",
       "max_instances": 3
     }

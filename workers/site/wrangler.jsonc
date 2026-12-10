@@ -224,7 +224,7 @@
         // ----- production values (the only vars allowed to differ from the top level) -----
         // Audiences of the preview Access app (the deployed version also answers on workers.dev) and of the
         // api.micronshub.eu Access app, comma list (src/auth/access.ts).
-        "ACCESS_AUD": "a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0,<ACCESS_AUD_API>",
+        "ACCESS_AUD": "a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0,6b24f29b49662b2ed8cd2a8c33913fdd01b3004243a0150bb0202931b97da91b",
         // Gate mode per class (Phase 2 D-16 default): both classes log and keep the current link and recipient
         // behaviour until the owner switches a class to "enforce".
         "API_GATES_MODE": "recipient=report,redirect=report",

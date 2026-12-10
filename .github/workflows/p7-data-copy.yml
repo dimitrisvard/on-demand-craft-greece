@@ -1,0 +1,145 @@
+# Data copy Supabase -> Cloudflare (microns-db D1 + R2 microns-storage), fast track of 10 Dec 2026.
+#
+# Runs the Phase 7 tools of scripts/phase7 on a GitHub runner instead of an owner terminal (runbook D1-05, D3-03,
+# C7-03, C7-12): the owner's only computer sits behind a corporate network filter that blocks the D1 file import and
+# Vercel. The runner is ephemeral: the private export the tools write under $RUNNER_TEMP is deleted with the job, and
+# the tools print only counts, checksum verdicts and timings (no values, no personal data).
+#
+# Secrets
+#   environment "data-copy" (required reviewer: the owner; deployment branches: main only)
+#     P7_STORAGE_KEY   a Supabase secret or service_role key (storage copy reads the buckets with it)
+#     P7_SOURCE_DSN    optional: postgresql:// URI of the Supabase session pooler (port 5432; 6543 is refused by the
+#                      tool). When unset, the repository secret XB_DB_DSN is used: the xometry-scan workflow documents
+#                      it as exactly that session-pooler URI.
+#   repository
+#     CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   microns-ci (D1 Edit, Workers R2 Storage Edit, Workers KV Edit)
+#
+# Actions
+#   rehearsal  export -> transform -> import -> verify -> storage copy -> flags off   (fills microns-db for the preview)
+#   final      export -> transform -> import -> verify -> storage copy -> cutover marker, then the SEO_CACHE purge
+#   flags-off  the six per-job flags off (no scheduled job runs)
+#   flags-on   the six per-job flags on (after the cutover, C7-12)
+#
+# The Supabase root CA is public and pinned below by its SHA-256 fingerprint.
+
+name: Data copy (Supabase to microns-db)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to run"
+        type: choice
+        options: [rehearsal, final, flags-off, flags-on]
+        default: rehearsal
+      confirm:
+        description: "Type the action again to confirm"
+        required: true
+        type: string
+
+concurrency:
+  group: p7-data-copy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  SUPABASE_CA_URL: https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+  SUPABASE_CA_SHA256: "80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA"
+
+jobs:
+  copy:
+    name: ${{ inputs.action }} on microns-db
+    runs-on: ubuntu-latest
+    environment: data-copy
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Guard - confirmation and secrets
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          P7_SOURCE_DSN: ${{ secrets.P7_SOURCE_DSN || secrets.XB_DB_DSN }}
+          P7_STORAGE_KEY: ${{ secrets.P7_STORAGE_KEY }}
+        run: |
+          if [ "$ACTION" != "$CONFIRM" ]; then
+            echo "::error title=Not confirmed::Type the action ($ACTION) again in the confirm field. Nothing ran."
+            exit 1
+          fi
+          need="CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID"
+          case "$ACTION" in rehearsal|final) need="$need P7_SOURCE_DSN P7_STORAGE_KEY" ;; esac
+          missing=""
+          for name in $need; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing secrets::Set these secrets (data-copy environment or repository):$missing. Nothing ran."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            workers/ops/package-lock.json
+            scripts/phase7/package-lock.json
+
+      - name: Install workers/ops (wrangler) and scripts/phase7
+        run: |
+          npm --prefix workers/ops ci
+          npm --prefix scripts/phase7 ci
+
+      - name: Supabase root CA (public, pinned)
+        if: ${{ inputs.action == 'rehearsal' || inputs.action == 'final' }}
+        run: |
+          umask 077
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/supabase-ca.crt" "$SUPABASE_CA_URL"
+          fp="$(openssl x509 -in "$RUNNER_TEMP/supabase-ca.crt" -noout -fingerprint -sha256 | cut -d= -f2)"
+          if [ "$fp" != "$SUPABASE_CA_SHA256" ]; then
+            echo "::error title=CA fingerprint mismatch::The downloaded Supabase CA is not the pinned certificate. Nothing ran."
+            exit 1
+          fi
+
+      - name: Run ${{ inputs.action }}
+        working-directory: scripts/phase7
+        env:
+          ACTION: ${{ inputs.action }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          P7_SOURCE_DSN: ${{ secrets.P7_SOURCE_DSN || secrets.XB_DB_DSN }}
+          P7_STORAGE_KEY: ${{ secrets.P7_STORAGE_KEY }}
+          P7_STORAGE_URL: https://cfjrtmtaitwzggzpkhxi.supabase.co
+        run: |
+          umask 077
+          date -u
+          case "$ACTION" in
+            rehearsal|final)
+              export P7_SOURCE_CA="$RUNNER_TEMP/supabase-ca.crt"
+              node run.mjs "$ACTION" --out "$RUNNER_TEMP/p7-$ACTION"
+              ;;
+            flags-off) node flags.mjs off --database microns-db --remote ;;
+            flags-on) node flags.mjs on --database microns-db --remote ;;
+          esac
+          date -u
+
+      - name: Purge the SEO cache (final only)
+        if: ${{ inputs.action == 'final' }}
+        working-directory: scripts/phase7
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node purge-kv.mjs --binding SEO_CACHE --prefix seo:v1: --remote
+
+      - name: Remove the private export
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP"/p7-* "$RUNNER_TEMP/supabase-ca.crt"
