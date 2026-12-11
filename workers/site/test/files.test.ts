@@ -225,7 +225,10 @@ describe('responses equal api/s3.js (legacy store only, real handler through the
       const { oracle, mine } = await compare({ search: '?action=presign-upload', json: body }, { urls: true });
       const a = JSON.parse(oracle.text);
       const m = JSON.parse(mine.text);
-      expect(Object.keys(m)).toEqual(Object.keys(a));
+      // Rebuild Phase 1 (deliberate): rfq-scope answers add the same-origin fallbackUrl (src/api/direct-upload.ts).
+      const isRfq = body.scope !== 'articles';
+      expect(Object.keys(m)).toEqual(isRfq ? [...Object.keys(a), 'fallbackUrl'] : Object.keys(a));
+      if (isRfq) expect(m.fallbackUrl).toMatch(/^\/api\/upload\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
       expect(m.key).toBe(a.key);
       expect(m.publicUrl).toBe(a.publicUrl);
     }

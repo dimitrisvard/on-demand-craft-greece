@@ -51,7 +51,7 @@ function renderFromRows(
   list: ServicePageRow[],
 ): { bodyHtml: string; jsonLd: string[] } {
   const labels = labelsFor(lang);
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
   const crumbs = [
     { label: homeLabel, href: localizedPath(lang, 'homepage') },
     { label: indexRow.h1, href: localizedPath(lang, 'services-index') },
@@ -133,7 +133,7 @@ function renderFromI18nFallback(lang: Lang): { bodyHtml: string; jsonLd: string[
   const description = t(lang, 'seo_services_description',
     'Comprehensive manufacturing solutions including CNC machining, 3D printing, sheet metal fabrication, injection molding.');
   const ctaLabel = t(lang, 'seo_quote_title', 'Get a Manufacturing Quote');
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
 
   const crumbs = [
     { label: homeLabel, href: localizedPath(lang, 'homepage') },

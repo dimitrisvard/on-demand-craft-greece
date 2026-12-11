@@ -26,7 +26,7 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
     createdAt, updatedAt, blogIndexPath,
   } = input;
 
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
   const blogLabel = t(lang, 'blog_title', 'Blog');
   const crumbs = [
     { label: homeLabel, href: `/${lang}` },

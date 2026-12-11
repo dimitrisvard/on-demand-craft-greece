@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Facebook, Twitter, Linkedin, Instagram, FileText, Scale } from 'lucide-react';
+import { Phone, Mail, MapPin, FileText, Scale } from 'lucide-react';
+import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTenant } from '@/contexts/TenantContext';
@@ -8,7 +9,9 @@ const Footer = () => {
   const { t } = useTranslation();
   const { getLocalizedPath } = useLanguage();
   const { tenant } = useTenant();
-  
+  // Social icons only for real profiles. No tenant setting holds them yet, so none are shown (rebuild Phase 1, 1.4).
+  const socialLinks: Array<{ href: string; label: string; icon: React.ReactNode }> = [];
+
   return (
     <footer className="bg-white text-gray-800 border-t border-gray-200">
       <div className="container-custom pt-16 pb-8">
@@ -44,12 +47,13 @@ const Footer = () => {
             <p className="text-sm mt-4 text-gray-600">
               {tenant?.welcomeMessage || t('footer_company_desc', "Microns Hub is Greece's premier on-demand manufacturing platform, specializing in precision CNC machining, sheet metal fabrication and more.")}
             </p>
-            <div className="flex space-x-4 pt-2">
-              <SocialIcon icon={<Facebook size={18} />} />
-              <SocialIcon icon={<Twitter size={18} />} />
-              <SocialIcon icon={<Linkedin size={18} />} />
-              <SocialIcon icon={<Instagram size={18} />} />
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="flex space-x-4 pt-2">
+                {socialLinks.map((l) => (
+                  <SocialIcon key={l.label} href={l.href} label={l.label} icon={l.icon} />
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -59,7 +63,8 @@ const Footer = () => {
               <FooterLink to={getLocalizedPath('/services/sheet-metal')} label={t('footer_sheet_metal', 'Sheet Metal Fabrication')} />
               <FooterLink to={getLocalizedPath('/services/3d-printing')} label={t('footer_3d_printing', '3D Printing')} />
               <FooterLink to={getLocalizedPath('/services/injection-molding')} label={t('footer_injection_molding', 'Injection Molding')} />
-              <FooterLink to={getLocalizedPath('/services/surface-finish')} label={t('footer_surface_finishing', 'Surface Finishing')} />
+              <FooterLink to={getLocalizedPath('/services/surface-finishes')} label={t('footer_surface_finishing', 'Surface Finishing')} />
+              <FooterLink to={getLocalizedPath('/services/rapid-prototyping')} label={t('footer_rapid_prototyping', 'Rapid Prototyping')} />
             </ul>
           </div>
 
@@ -68,10 +73,8 @@ const Footer = () => {
             <ul className="space-y-3">
               <FooterLink to={getLocalizedPath('/about')} label={t('footer_about_us', 'About Us')} />
               <FooterLink to={getLocalizedPath('/education')} label={t('navbar_education', 'Education')} />
-              <FooterLink to={getLocalizedPath('/careers')} label={t('footer_careers', 'Careers')} />
               <FooterLink to={getLocalizedPath('/blog')} label={t('footer_blog', 'Blog')} />
-              <FooterLink to={getLocalizedPath('/terms')} label={t('footer_terms', 'Terms of Service')} />
-              <FooterLink to={getLocalizedPath('/privacy')} label={t('footer_privacy', 'Privacy Policy')} />
+              <FooterLink to={getLocalizedPath('/privacy-policy')} label={t('footer_privacy', 'Privacy Policy')} />
             </ul>
           </div>
 
@@ -112,8 +115,8 @@ const Footer = () => {
   );
 };
 
-const SocialIcon = ({ icon }: { icon: React.ReactNode }) => (
-  <a href="#" className="bg-gray-200 hover:bg-brand-accent hover:text-white p-2 rounded-full transition-colors text-gray-700">
+const SocialIcon = ({ icon, href, label }: { icon: React.ReactNode; href: string; label: string }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="bg-gray-200 hover:bg-brand-accent hover:text-white p-2 rounded-full transition-colors text-gray-700">
     {icon}
   </a>
 );

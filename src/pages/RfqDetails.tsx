@@ -14,6 +14,7 @@ import { getSignedUrl } from '@/utils/awsS3Storage';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -498,64 +499,26 @@ const RfqDetails = (props: RfqDetailsProps) => {
     setIsCreatingOrder(true);
     
     try {
-      // Get the due date (2 days from now)
+      // Decided on the server (order_create_from_rfq): one order per request, PO number, items, delivery date from the
+      // request's lead-time choice, request approved.
+      const { data: created, error: createError } = await (supabase as any).rpc('order_create_from_rfq', { p_rfq_id: rfq.id });
+      if (createError) throw createError;
+      const row = Array.isArray(created) ? created[0] : created;
+      if (!row?.order_id) throw new Error('The order could not be created.');
+      const orderData = [{ id: row.order_id as string }];
+      if (row.created === false) {
+        toast({ title: 'Order already exists', description: 'This request already has an order. Opening it.' });
+        setIsCreateOrderDialogOpen(false);
+        navigate(`/orders/${row.order_id}`);
+        return;
+      }
+      if (selectedPartnerId && selectedPartnerId !== 'none') {
+        const { error: partnerError } = await supabase.from('orders').update({ partner_id: selectedPartnerId }).eq('id', row.order_id);
+        if (partnerError) throw partnerError;
+      }
       const dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 2);
-      
-      // Generate PO number: PO-DDMMYYYY-N
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, '0');
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const year = now.getFullYear();
-      const dateStr = `${day}${month}${year}`;
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
-      const { data: todayOrders } = await supabase
-        .from('orders')
-        .select('id')
-        .gte('created_at', startOfDay)
-        .lt('created_at', endOfDay);
-      const seq = (todayOrders?.length || 0) + 1;
-      const poNumber = `PO-${dateStr}-${seq}`;
-      const rfqNumberVal = rfqNumber || (rfq as any).rfq_number || '';
+      dueDate.setDate(dueDate.getDate() + 14);
 
-      // Create the order
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert([
-          {
-            title: poNumber,
-            po_number: poNumber,
-            from_rfq_number: rfqNumberVal,
-            customer_id: rfq.customer_id,
-            rfq_id: rfq.id,
-            partner_id: selectedPartnerId && selectedPartnerId !== 'none' ? selectedPartnerId : null,
-            currency: 'EUR',
-            status: 'new',
-            total_amount: rfq.total_amount,
-            delivery_date: dueDate.toISOString()
-          }
-        ])
-        .select();
-        
-      if (orderError) throw orderError;
-      
-      // Create order items from RFQ items
-      const orderItems = rfqItems.map(item => ({
-        order_id: orderData[0].id,
-        product_name: item.product_name,
-        description: item.description,
-        quantity: item.quantity,
-        unit_price: item.unit_price,
-        total_price: item.total_price
-      }));
-      
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
-        
-      if (itemsError) throw itemsError;
-      
       // Send partner notification if a partner is assigned
       if (selectedPartnerId && selectedPartnerId !== 'none') {
         try {
@@ -2284,6 +2247,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           <div className="space-y-6">
             {/* Customer Information */}
             <div className="grid grid-cols-1 gap-6">
+              <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
               <Card className="h-fit">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg font-semibold">Customer Information</CardTitle>

@@ -77,7 +77,7 @@ const Navbar = () => {
         </Link>
 
         <div className="hidden xl:flex items-center space-x-1 text-sm font-medium">
-          <NavLink to={getLocalizedPath('/')} label={t('home_title', 'Home')} isActive={isRouteActive('/')} />
+          <NavLink to={getLocalizedPath('/')} label={t('home', 'Home')} isActive={isRouteActive('/')} />
           {user && isAdmin() && (
             <NavLink to="/dashboard" label="Dashboard" isActive={isRouteActive('/dashboard')} />
           )}
@@ -223,7 +223,7 @@ const Navbar = () => {
       {/* Mobile Menu */}
       <div className={`xl:hidden fixed top-[73px] left-0 right-0 bg-white shadow-lg transition-all duration-300 z-[60] ${isOpen ? 'max-h-[calc(100vh-73px)] opacity-100 overflow-y-auto' : 'max-h-0 opacity-0 overflow-hidden'}`}>
         <div className="container-custom py-4 flex flex-col space-y-4">
-          <MobileNavLink to={getLocalizedPath('/')} label={t('home_title', 'Home')} />
+          <MobileNavLink to={getLocalizedPath('/')} label={t('home', 'Home')} />
           {user && isAdmin() && (
             <MobileNavLink to="/dashboard" label="Dashboard" />
           )}

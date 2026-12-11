@@ -34,4 +34,6 @@ export interface DataPlaneEnv extends OpsEnv {
   // T2 only (generated configs); never in the production wrangler.jsonc, refused by the bundle check (G7-9)
   T2_DATA_ADMIN?: string;                                // '1' enables /__t2/data under the runtime guard (§5.5)
   T2_DATA_STUB_URL?: string;                             // stub server URL; used only when it is a loopback http URL
+  // Rebuild Phase 1: recipients of the new-request alert (comma list; default info@micronshub.eu)
+  RFQ_NOTIFY_TO?: string;
 }

@@ -161,7 +161,7 @@ ${lis}
 
 function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow): { bodyHtml: string; jsonLd: string[] } {
   const labels = labelsFor(lang);
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
   const servicesLabel = t(lang, 'seo_services_title', 'Services');
   const ctaLabel = t(lang, 'seo_quote_title', 'Get a Quote');
   const contactLabel = t(lang, 'seo_contact_title', 'Contact');
@@ -218,7 +218,7 @@ function renderFromI18nFallback(lang: Lang, serviceId: ServiceId): { bodyHtml: s
   const capabilitiesHeading = t(lang, 'service_capabilities_title', 'Capabilities');
   const relatedHeading = t(lang, 'services_section_title', 'Related Services');
   const ctaLabel = t(lang, 'seo_quote_title', 'Get a Quote');
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
   const servicesLabel = t(lang, 'seo_services_title', 'Services');
 
   const crumbs = [

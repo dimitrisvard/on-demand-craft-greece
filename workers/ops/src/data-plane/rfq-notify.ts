@@ -1,0 +1,291 @@
+// New-request notifications (docs/rebuild/PLAN.md Phase 1, item 2). When the quote form's create_public_rfq succeeds,
+// the data plane calls notifyNewRfq() through ctx.waitUntil, so the browser never sends or waits for these mails.
+//
+//   admin     one mail to RFQ_NOTIFY_TO (comma list; default info@micronshub.eu) with the request, its parts and the
+//             files the visitor attached, and one plain Telegram message when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
+//             are set
+//   customer  one confirmation to the request's contact e-mail: number, parts, files and what happens next
+//
+// Rules
+//   - Every mail carries an Idempotency-Key 'rfq-created:<id>:<recipient kind>', so a retry never sends twice.
+//   - A failure never reaches the visitor: it is logged with the RFQ id and the provider status only (no address,
+//     no name, no body), and the admin Telegram message says when the customer confirmation could not be sent.
+//   - The texts are built from the stored row; values are HTML-escaped in the HTML part.
+
+import type { SqlDriver } from '../../../shared/src/data/types';
+import { formatLogLine } from '../../../shared/src/http/log';
+import { LOG_PREFIX } from '../env';
+import type { MailerPort } from '../ports/index';
+
+export const DEFAULT_NOTIFY_TO = 'info@micronshub.eu';
+export const NOTIFY_FROM = 'Microns Hub <info@micronshub.eu>';
+export const TELEGRAM_API = 'https://api.telegram.org';
+export const SITE_ORIGIN = 'https://www.micronshub.eu';
+
+export interface NotifyEnv {
+  RFQ_NOTIFY_TO?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  TELEGRAM_API_BASE?: string;
+}
+
+export interface NotifyDeps {
+  env: NotifyEnv;
+  driver: SqlDriver;
+  mailer: MailerPort;
+  fetch?: typeof fetch;
+}
+
+/** Extra facts from the request body that the row does not keep (file names, page language). */
+export interface SubmitHints {
+  files?: string[];
+  language?: string;
+}
+
+export interface RfqForMail {
+  id: string;
+  rfq_number: string;
+  company_name: string;
+  contact_first_name: string | null;
+  contact_last_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  country: string | null;
+  delivery_speed: string | null;
+  description: string | null;
+  parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[] }>;
+}
+
+export interface NotifyResult {
+  admin: 'sent' | 'failed' | 'skipped';
+  customer: 'sent' | 'failed' | 'skipped';
+  telegram: 'sent' | 'failed' | 'skipped';
+}
+
+function log(event: string, fields: Record<string, string | number>): void {
+  console.log(formatLogLine(LOG_PREFIX, event, fields));
+}
+
+export function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function str(v: unknown): string | null {
+  return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
+}
+
+/** The parts of a stored parts_details value, in the shape the mails list them. */
+export function partsOf(raw: unknown): RfqForMail['parts'] {
+  let value = raw;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(value)) return [];
+  return value.map((p, i) => {
+    const part = p && typeof p === 'object' ? (p as Record<string, unknown>) : {};
+    const ov = part.original_values && typeof part.original_values === 'object' ? (part.original_values as Record<string, unknown>) : {};
+    const material = [str(ov.materialLabel) ?? str(ov.material), str(ov.materialSubtypeLabel)].filter(Boolean).join(' ');
+    const files = Array.isArray(ov.files) ? ov.files.filter((f): f is string => typeof f === 'string') : [];
+    const qty = typeof part.quantity === 'number' ? part.quantity : Number(part.quantity);
+    return {
+      name: str(part.product_name) ?? str(part.name) ?? `Part ${i + 1}`,
+      quantity: Number.isFinite(qty) ? qty : null,
+      process: str(ov.processLabel) ?? str(ov.process),
+      material: material || null,
+      files,
+    };
+  });
+}
+
+export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail | null> {
+  const r = await driver.all({
+    sql: 'SELECT "id", "rfq_number", "company_name", "contact_first_name", "contact_last_name", "contact_email", "contact_phone", '
+      + '"country", "delivery_speed", "description", "parts_details" FROM "rfqs" WHERE "id" = ?',
+    params: [id],
+  });
+  const row = r.rows[0];
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    rfq_number: String(row.rfq_number ?? ''),
+    company_name: String(row.company_name ?? ''),
+    contact_first_name: str(row.contact_first_name),
+    contact_last_name: str(row.contact_last_name),
+    contact_email: str(row.contact_email),
+    contact_phone: str(row.contact_phone),
+    country: str(row.country),
+    delivery_speed: str(row.delivery_speed),
+    description: str(row.description),
+    parts: partsOf(row.parts_details),
+  };
+}
+
+const SPEED_LABEL: Record<string, string> = { standard: 'Standard', express: 'Express', urgent: 'Urgent' };
+
+function contactName(r: RfqForMail): string {
+  return [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ') || 'there';
+}
+
+function partLines(r: RfqForMail, hints: SubmitHints): string[] {
+  const lines = r.parts.map((p, i) => {
+    const bits = [p.process, p.material, p.quantity !== null ? `qty ${p.quantity}` : null].filter(Boolean).join(', ');
+    const files = p.files.length ? ` (files: ${p.files.join(', ')})` : '';
+    return `${i + 1}. ${p.name}${bits ? ` - ${bits}` : ''}${files}`;
+  });
+  const listed = new Set(r.parts.flatMap((p) => p.files));
+  const extra = (hints.files ?? []).filter((f) => !listed.has(f));
+  if (extra.length) lines.push(`Files: ${extra.join(', ')}`);
+  return lines;
+}
+
+export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Parameters<MailerPort['send']>[0] {
+  const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
+  const lines = [
+    `New quote request ${r.rfq_number}`,
+    '',
+    `Company: ${r.company_name}`,
+    `Contact: ${contactName(r)}`,
+    `E-mail: ${r.contact_email ?? 'not given'}`,
+    `Phone: ${r.contact_phone ?? 'not given'}`,
+    `Country: ${r.country ?? 'not given'}`,
+    `Lead time: ${r.delivery_speed ? SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed : 'not chosen'}`,
+    `Language: ${hints.language ?? 'unknown'}`,
+    '',
+    'Parts:',
+    ...partLines(r, hints),
+    ...(r.description ? ['', 'Notes:', r.description] : []),
+    '',
+    `Open in the dashboard: ${link}`,
+  ];
+  const text = lines.join('\n');
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
+    + lines.map((l) => (l === '' ? '<br>' : `<div>${escapeHtml(l)}</div>`)).join('')
+    + `<p><a href="${escapeHtml(link)}" style="color:#007C7C">Open ${escapeHtml(r.rfq_number)} in the dashboard</a></p></div>`;
+  return {
+    from: NOTIFY_FROM,
+    to,
+    reply_to: r.contact_email ?? undefined,
+    subject: `New quote request ${r.rfq_number} - ${r.company_name}`,
+    text,
+    html,
+    idempotency_key: `rfq-created:${r.id}:admin`,
+  };
+}
+
+export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<MailerPort['send']>[0] | null {
+  if (!r.contact_email) return null;
+  const lines = [
+    `Hello ${contactName(r)},`,
+    '',
+    `Thank you for your request. We have received it under the number ${r.rfq_number}.`,
+    '',
+    'What you sent us:',
+    ...partLines(r, hints),
+    '',
+    'What happens next:',
+    '1. An engineer reviews your files and specifications.',
+    '2. We reply within one working day with a fixed price and lead time, or with questions if something is unclear.',
+    '3. You accept the quote and we start production.',
+    '',
+    `If a file is missing or you want to add notes, reply to this e-mail and mention ${r.rfq_number}.`,
+    '',
+    'Microns Hub',
+    SITE_ORIGIN,
+  ];
+  const text = lines.join('\n');
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
+    + lines.map((l) => (l === '' ? '<br>' : `<div>${escapeHtml(l)}</div>`)).join('') + '</div>';
+  return {
+    from: NOTIFY_FROM,
+    to: [r.contact_email],
+    reply_to: 'info@micronshub.eu',
+    subject: `We received your quote request ${r.rfq_number}`,
+    text,
+    html,
+    idempotency_key: `rfq-created:${r.id}:customer`,
+  };
+}
+
+async function sendTelegram(deps: NotifyDeps, text: string): Promise<'sent' | 'failed' | 'skipped'> {
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = deps.env;
+  if (!token || !chat) return 'skipped';
+  const base = (deps.env.TELEGRAM_API_BASE || TELEGRAM_API).replace(/\/+$/, '');
+  const fetchImpl = deps.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => fetch(i, init));
+  try {
+    const res = await fetchImpl(`${base}/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true }),
+    });
+    return res.ok ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Sends the admin alert, the customer confirmation and the Telegram message for one new RFQ. Never throws. */
+export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: SubmitHints = {}): Promise<NotifyResult> {
+  const result: NotifyResult = { admin: 'skipped', customer: 'skipped', telegram: 'skipped' };
+  let r: RfqForMail | null;
+  try {
+    r = await loadRfq(deps.driver, rfqId);
+  } catch {
+    log('rfq notify failed', { rfq_id: rfqId, step: 'load' });
+    return result;
+  }
+  if (!r) {
+    log('rfq notify failed', { rfq_id: rfqId, step: 'missing' });
+    return result;
+  }
+  const to = (deps.env.RFQ_NOTIFY_TO || DEFAULT_NOTIFY_TO).split(',').map((s) => s.trim()).filter(Boolean);
+
+  const send = async (kind: 'admin' | 'customer', mail: Parameters<MailerPort['send']>[0] | null): Promise<'sent' | 'failed' | 'skipped'> => {
+    if (!mail) return 'skipped';
+    try {
+      const out = await deps.mailer.send(mail);
+      if (out.ok) return 'sent';
+      log('rfq notify failed', { rfq_id: rfqId, step: kind, status: out.status });
+      return 'failed';
+    } catch {
+      log('rfq notify failed', { rfq_id: rfqId, step: kind, status: 'throw' });
+      return 'failed';
+    }
+  };
+
+  result.admin = await send('admin', adminMail(r, hints, to));
+  result.customer = await send('customer', customerMail(r, hints));
+
+  const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
+  const tg = [
+    `New quote request ${r.rfq_number}`,
+    `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
+    `${r.parts.length} part(s), ${fileCount} file(s)`,
+    r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
+    result.admin === 'failed' ? 'Admin e-mail could not be sent.' : null,
+    result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
+    `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
+  ].filter(Boolean).join('\n');
+  result.telegram = await sendTelegram(deps, tg);
+  log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
+  return result;
+}
+
+/** The RFQ id in a create_public_rfq answer ([{id, rfq_number, customer_id}]), or null. */
+export function rfqIdOfAnswer(body: unknown): string | null {
+  const row = Array.isArray(body) ? body[0] : body;
+  const id = row && typeof row === 'object' ? (row as Record<string, unknown>).id : null;
+  return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
+/** File names and language the form sent with the request (p_payload.parts[].original_values.files, p_payload.language). */
+export function hintsOfRequest(body: unknown): SubmitHints {
+  const payload = body && typeof body === 'object' ? (body as Record<string, unknown>).p_payload : null;
+  if (!payload || typeof payload !== 'object') return {};
+  const p = payload as Record<string, unknown>;
+  const language = typeof p.language === 'string' && /^[a-z]{2}$/.test(p.language) ? p.language : undefined;
+  return { language };
+}

@@ -43,14 +43,14 @@ export const services: ServiceItem[] = [
     iconName: "Settings",
     link: "/services/cnc-machining",
     delay: 0,
-    image: "/lovable-uploads/200d9297-1d4c-4f58-a7d0-492ec78f506b.png"
+    image: "/images/workshop/cnc-machining-hero-800.webp"
   },
   {
     id: "sheet-metal",
     iconName: "Layers",
     link: "/services/sheet-metal",
     delay: 100,
-    image: "/lovable-uploads/f6ea9e7f-263a-4ab2-a37b-8b5f4f41a537.png"
+    image: "/images/workshop/sheet-metal-hero-800.webp"
   },
   {
     id: "3d-printing",
@@ -64,21 +64,21 @@ export const services: ServiceItem[] = [
     iconName: "Factory",
     link: "/services/injection-molding",
     delay: 300,
-    image: "/lovable-uploads/b31d113f-4829-4150-b985-c71d1f99dd5f.png"
+    image: "/images/workshop/injection-molding-hero-800.webp"
   },
   {
     id: "surface-finishing",
     iconName: "Wrench",
     link: "/services/surface-finishing",
     delay: 400,
-    image: "/lovable-uploads/e4960d66-a6c4-46ae-ab67-f061530c38cb.png"
+    image: "/images/workshop/surface-finishes-hero-800.webp"
   },
   {
     id: "rapid-prototyping",
     iconName: "Clock",
     link: "/services/rapid-prototyping",
     delay: 500,
-    image: "/lovable-uploads/solidworks-rapid-prototyping.png"
+    image: "/images/workshop/rapid-prototyping-hero-800.webp"
   }
 ];
 

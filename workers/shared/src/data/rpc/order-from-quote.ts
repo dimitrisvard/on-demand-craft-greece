@@ -8,7 +8,7 @@
 // staff and customers may still create further orders for an RFQ (§4.3.6).
 
 import { roundNumeric } from '../codec';
-import type { RpcSpec } from './registry';
+import type { RpcContext, RpcSpec } from './registry';
 import { poNumberSql } from './po-number';
 import {
   columnMeta,
@@ -48,11 +48,27 @@ export const createOrderFromQuote: RpcSpec = {
   result: 'rows',
   callers: [],
   async run(args, rc) {
-    const schema = rc.engine.schema;
     const qwId = uuidArg(args.p_quote_workflow_id);
     const qw = (await runOne(rc.driver, { sql: 'SELECT "rfq_id", "tenant_id" FROM "quote_workflows" WHERE "id" = ?', params: [qwId] })).rows[0];
     if (!qw) raise(`create_order_from_quote: quote workflow ${qwId ?? ''} not found`);
-    const rfqId = qw.rfq_id;
+    return writeOrderFromRfq(rc, qw.rfq_id as string, qw.tenant_id ?? null);
+  },
+};
+
+export interface OrderWriteOptions {
+  /** Days from now to the order's delivery date (default 14, as the portal's Accept Quote). */
+  deliveryDays?: number;
+  /** Staff only: write a further order even when the RFQ already has one. */
+  allowAdditional?: boolean;
+}
+
+/**
+ * The order and its items for one RFQ, in one batch: the RFQ is approved, the order is inserted with its PO number
+ * computed inside the INSERT, and the items follow. Idempotent per (rfq_id, from_rfq_number) unless allowAdditional.
+ */
+export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFallback: SqlValue, o: OrderWriteOptions = {}): Promise<Array<Record<string, unknown>>> {
+    const schema = rc.engine.schema;
+    const qw = { tenant_id: tenantFallback };
     const rfqRow = (await runOne(rc.driver, { sql: 'SELECT * FROM "rfqs" WHERE "id" = ?', params: [rfqId] })).rows[0];
     const rfq = rfqRow ? decodeRow(schema, 'rfqs', rfqRow) : {};
     const rfqNo = typeof rfq.rfq_number === 'string' ? rfq.rfq_number : '';
@@ -62,7 +78,7 @@ export const createOrderFromQuote: RpcSpec = {
         + 'ORDER BY ("created_at" IS NULL), "created_at", "id" LIMIT 1',
       params: [rfqId, rfqNo],
     })).rows[0];
-    const before = await existingOrder();
+    const before = o.allowAdditional ? undefined : await existingOrder();
     if (before) return [{ order_id: before.id, po_number: before.po_number ?? null, created: false }];
 
     const parts = Array.isArray(rfq.parts_details) ? (rfq.parts_details as unknown[]) : [];
@@ -84,7 +100,10 @@ export const createOrderFromQuote: RpcSpec = {
 
     const now = nowText(rc.now);
     const orderId = rc.uuid();
-    const noOrder = 'NOT EXISTS (SELECT 1 FROM "orders" o WHERE o."rfq_id" = ? AND o."from_rfq_number" = ?)';
+    // With allowAdditional the guard is a tautology that still binds its two parameters.
+    const noOrder = o.allowAdditional
+      ? '(? IS NOT NULL OR ? IS NOT NULL OR 1)'
+      : 'NOT EXISTS (SELECT 1 FROM "orders" o WHERE o."rfq_id" = ? AND o."from_rfq_number" = ?)';
     const po = poNumberSql(rc.now);
     const statements = [
       {
@@ -96,7 +115,7 @@ export const createOrderFromQuote: RpcSpec = {
           + '"title", "po_number", "from_rfq_number", "start_date", "delivery_date", "tenant_id", "created_at", "updated_at") '
           + `SELECT ?, ?, ?, 'new', ?, ?, num.n, num.n, ?, ?, ?, ?, ?, ? FROM num WHERE ${noOrder} RETURNING "id", "po_number"`,
         params: [...po.params, orderId, (rfq.customer_id as SqlValue) ?? null, rfqId, total, currency, rfqNo, now,
-          nowText(new Date(rc.now.getTime() + 14 * DAY_MS)), (tenant as SqlValue) ?? null, now, now, rfqId, rfqNo],
+          nowText(new Date(rc.now.getTime() + (o.deliveryDays ?? 14) * DAY_MS)), (tenant as SqlValue) ?? null, now, now, rfqId, rfqNo],
       },
     ];
     if (items.length > 0) {
@@ -112,7 +131,7 @@ export const createOrderFromQuote: RpcSpec = {
     const results = await runBatch(rc.driver, statements);
     const inserted = results[1].rows[0];
     if (inserted) return [{ order_id: inserted.id, po_number: inserted.po_number, created: true }];
+    if (o.allowAdditional) return [];
     const after = await existingOrder();
     return after ? [{ order_id: after.id, po_number: after.po_number ?? null, created: false }] : [];
-  },
-};
+}

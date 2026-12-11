@@ -12,9 +12,6 @@ const StepReviewSubmit: React.FC<StepComponentProps> = ({ formikProps }) => {
   const { t } = useTranslation();
   const { getLocalizedPath } = useLanguage();
   
-  console.log('StepReviewSubmit render - values:', values);
-  console.log('StepReviewSubmit render - isSubmitting:', isSubmitting);
-  console.log('StepReviewSubmit render - errors:', errors);
   
   // Get all files from all parts
   const allFiles = values.parts.reduce((files: any[], part: any) => {
@@ -23,17 +20,12 @@ const StepReviewSubmit: React.FC<StepComponentProps> = ({ formikProps }) => {
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Submit button clicked');
-    console.log('Current form values:', values);
-    console.log('Terms accepted:', values.termsAccepted);
     
     if (!values.termsAccepted) {
-      console.log('Terms not accepted, preventing submission');
       setFieldValue('termsAccepted', false);
       return;
     }
     
-    console.log('Triggering form submission...');
     submitForm();
   };
   
@@ -199,13 +191,12 @@ const StepReviewSubmit: React.FC<StepComponentProps> = ({ formikProps }) => {
             id="termsAccepted" 
             checked={values.termsAccepted} 
             onCheckedChange={(checked) => {
-              console.log('Terms checkbox changed:', checked);
               setFieldValue('termsAccepted', checked);
             }}
           />
           <div>
             <Label htmlFor="termsAccepted" className="text-sm text-slate-200">
-              {t('quote_form_terms_conditions')} <a href={getLocalizedPath('/terms')} className="text-teal-600 hover:underline">{t('quote_form_terms_conditions_link')}</a> {t('quote_form_and')} <a href={getLocalizedPath('/privacy')} className="text-teal-600 hover:underline">{t('quote_form_privacy_policy')}</a> {t('quote_form_accept_contact')}
+              {t('quote_form_consent_prefix', 'I agree to be contacted about this request and accept the')}{' '}<a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="text-teal-300 underline">{t('quote_form_privacy_policy')}</a>.
             </Label>
             {touched.termsAccepted && errors.termsAccepted && (
               <p className="text-red-500 text-sm mt-1">{String(errors.termsAccepted)}</p>

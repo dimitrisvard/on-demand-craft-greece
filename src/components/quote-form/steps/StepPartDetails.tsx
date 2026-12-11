@@ -22,6 +22,8 @@ import { Canvas, useLoader, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 // @ts-expect-error: no types for STLLoader
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
+// @ts-expect-error: no types for OBJLoader
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
 // @ts-expect-error: no types for BufferGeometryUtils
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import {
@@ -36,6 +38,8 @@ import {
 import { getCatalogMaterials } from '@/utils/catalogApi';
 import type { CatalogMaterial } from '@/types/catalog';
 import { useTenant } from '@/contexts/TenantContext';
+import { fitCameraToBox } from '@/lib/cameraFit';
+import { Maximize2, Minimize2 } from 'lucide-react';
 
 // ── Darker material for embedded viewer ──
 const darkCadMaterial = new MeshPhongMaterial({
@@ -75,33 +79,61 @@ function loadOcct(): Promise<any> {
   return occtP;
 }
 
+type Dims = { x: number; y: number; z: number };
+
+/** Points the camera and the orbit controls at the origin (where the part has been moved) and fits it to the part. */
+function useFitCamera(size: Dims | null) {
+  const { camera, controls, size: viewport } = useThree() as any;
+  useEffect(() => {
+    if (!size) return;
+    const fit = fitCameraToBox(size, camera.fov ?? 40, viewport.width / Math.max(viewport.height, 1));
+    camera.position.set(...fit.position);
+    camera.near = fit.near;
+    camera.far = fit.far;
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    if (controls) {
+      controls.target.set(0, 0, 0);
+      controls.minDistance = fit.radius * 0.2;
+      controls.maxDistance = fit.distance * 6;
+      controls.update();
+    }
+  }, [size, camera, controls, viewport.width, viewport.height]);
+}
+
 // Inline STL viewer for embedded canvas
-function EmbeddedSTL({ url, onDims }: { url: string; onDims: (d: { x: number; y: number; z: number }) => void }) {
+function EmbeddedSTL({ url, onDims }: { url: string; onDims: (d: Dims) => void }) {
   const geometry = useLoader(STLLoader, url) as BufferGeometry;
-  const { camera } = useThree();
   const dims = useMemo(() => {
     geometry.computeBoundingBox(); geometry.center();
     const s = new Vector3(); geometry.boundingBox!.getSize(s);
     return { x: s.x, y: s.y, z: s.z };
   }, [geometry]);
-  useEffect(() => {
-    onDims(dims);
-    const max = Math.max(dims.x, dims.y, dims.z);
-    const d = max * 1.8;
-    camera.position.set(d, d * 0.7, d);
-    camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
-  }, [dims, camera, onDims]);
+  useEffect(() => { onDims(dims); }, [dims, onDims]);
+  useFitCamera(dims);
   return <mesh geometry={geometry} material={darkCadMaterial} />;
 }
 
+// Inline OBJ viewer (OBJ files were previously sent through the STL loader, which cannot read them)
+function EmbeddedOBJ({ url, onDims }: { url: string; onDims: (d: Dims) => void }) {
+  const object = useLoader(OBJLoader, url) as any;
+  const { dims, offset } = useMemo(() => {
+    object.traverse((child: any) => { if (child.isMesh) child.material = darkCadMaterial; });
+    const box = new Box3().setFromObject(object);
+    const c = new Vector3(), s = new Vector3();
+    box.getCenter(c); box.getSize(s);
+    return { dims: { x: s.x, y: s.y, z: s.z }, offset: [-c.x, -c.y, -c.z] as [number, number, number] };
+  }, [object]);
+  useEffect(() => { onDims(dims); }, [dims, onDims]);
+  useFitCamera(dims);
+  return <primitive object={object} position={offset} />;
+}
+
 // Inline STEP viewer for embedded canvas
-function EmbeddedSTEP({ url, onDims }: { url: string; onDims: (d: { x: number; y: number; z: number }) => void }) {
+function EmbeddedSTEP({ url, onDims, onError }: { url: string; onDims: (d: Dims) => void; onError: () => void }) {
   const [geoms, setGeoms] = useState<BufferGeometry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const { camera } = useThree();
-  const groupRef = useRef<any>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -119,27 +151,25 @@ function EmbeddedSTEP({ url, onDims }: { url: string; onDims: (d: { x: number; y
           if (m.index) g.setIndex(Array.from(m.index.array));
           return smoothGeo(g);
         }));
-      } catch { if (!cancelled) setError(true); }
+      } catch { if (!cancelled) { setError(true); onError(); } }
       finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, [url]);
-  useEffect(() => {
-    if (geoms.length === 0 || !groupRef.current) return;
+  }, [url, onError]);
+  const fit = useMemo(() => {
+    if (geoms.length === 0) return null;
     const box = new Box3();
     geoms.forEach(g => { g.computeBoundingBox(); if (g.boundingBox) box.union(g.boundingBox); });
     const center = new Vector3(), size = new Vector3();
     box.getCenter(center); box.getSize(size);
-    onDims({ x: size.x, y: size.y, z: size.z });
-    const max = Math.max(size.x, size.y, size.z);
-    const d = max * 1.8;
-    camera.position.set(d, d * 0.7, d);
-    camera.lookAt(center.x, center.y, center.z);
-    camera.updateProjectionMatrix();
-  }, [geoms, camera, onDims]);
-  if (loading || error || geoms.length === 0) return null;
+    return { dims: { x: size.x, y: size.y, z: size.z }, offset: [-center.x, -center.y, -center.z] as [number, number, number] };
+  }, [geoms]);
+  useEffect(() => { if (fit) onDims(fit.dims); }, [fit, onDims]);
+  useFitCamera(fit ? fit.dims : null);
+  if (loading || error || !fit) return null;
+  // The group is moved so the part's centre sits on the origin, where the camera and the controls look.
   return (
-    <group ref={groupRef}>
+    <group position={fit.offset}>
       {geoms.map((g, i) => <mesh key={i} geometry={g} material={darkCadMaterial} />)}
     </group>
   );
@@ -156,6 +186,10 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [dims, setDims] = useState<{ x: number; y: number; z: number } | null>(null);
   const [previewFileName, setPreviewFileName] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const onPreviewError = useCallback(() => setPreviewFailed(true), []);
 
   const first3DFile = useMemo(() => {
     if (!files || files.length === 0) return null;
@@ -173,6 +207,7 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
       URL.revokeObjectURL(blobUrl);
     }
     setDims(null);
+    setPreviewFailed(false);
     if (first3DFile) {
       const url = URL.createObjectURL(first3DFile);
       setBlobUrl(url);
@@ -215,19 +250,37 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
     );
   }
 
+  if (previewFailed) {
+    return (
+      <div className="h-full min-h-[200px] md:min-h-[320px] rounded bg-slate-800 border border-slate-600 flex flex-col items-center justify-center px-4 text-center">
+        <BoxIcon className="h-8 w-8 text-slate-500 mb-1.5" />
+        <span className="text-sm text-slate-300">{t('quote_preview_unavailable', 'Preview not available for this file')}</span>
+        <span className="text-xs text-slate-500 mt-1">{t('quote_preview_unavailable_desc', '{{name}} is still attached and an engineer will open it.', { name: previewFileName })}</span>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 min-h-0 rounded overflow-hidden bg-slate-800 border border-slate-600" style={{ minHeight: 180 }}>
+    <div className={expanded ? 'fixed inset-0 z-50 bg-slate-950/95 p-4 flex flex-col' : 'flex flex-col h-full'}>
+      <div
+        className="relative flex-1 min-h-0 rounded overflow-hidden bg-slate-800 border border-slate-600 w-full min-h-[240px] md:min-h-[320px]"
+      >
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="absolute right-2 top-2 z-10 rounded bg-slate-900/80 p-1.5 text-slate-200 hover:bg-slate-700 focus:outline focus:outline-2 focus:outline-[#00C4C4]"
+          aria-label={expanded ? t('quote_preview_close_large', 'Close the large preview') : t('quote_preview_open_large', 'Open a large preview')}
+        >
+          {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </button>
         <Suspense
           fallback={
-            <div className="flex items-center justify-center h-full w-full">
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-500 border-t-slate-300" />
-            </div>
+            <div className="flex items-center justify-center h-full w-full text-xs text-slate-400">{t('quote_preview_loading', 'Loading preview')}</div>
           }
         >
           <Canvas
-            camera={{ position: [5, 5, 5], fov: 40 }}
-            style={{ width: '100%', height: '100%', minHeight: 170 }}
+            camera={{ position: [5, 5, 5], fov: 40, near: 0.01, far: 100000 }}
+            style={{ width: '100%', height: '100%', minHeight: 240 }}
             gl={{ antialias: true, alpha: true }}
           >
             <ambientLight intensity={0.5} />
@@ -237,17 +290,17 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
               <EmbeddedSTL url={blobUrl} onDims={setDims} />
             )}
             {previewFileName && isViewableSTEP(previewFileName) && (
-              <EmbeddedSTEP url={blobUrl} onDims={setDims} />
+              <EmbeddedSTEP url={blobUrl} onDims={setDims} onError={onPreviewError} />
             )}
             {previewFileName && isViewableOBJ(previewFileName) && (
-              <EmbeddedSTL url={blobUrl} onDims={setDims} />
+              <EmbeddedOBJ url={blobUrl} onDims={setDims} />
             )}
-            <OrbitControls enableZoom={true} enablePan={true} />
+            <OrbitControls makeDefault enableZoom={true} enablePan={true} />
           </Canvas>
         </Suspense>
       </div>
       {dims && (
-        <div className="text-[10px] text-slate-400 text-center py-1">
+        <div className="text-xs text-slate-400 text-center py-1">
           {dims.x.toFixed(1)} &times; {dims.y.toFixed(1)} &times; {dims.z.toFixed(1)} mm
         </div>
       )}
@@ -392,7 +445,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
     });
   };
 
-  const acceptedFileTypes = ".stp,.step,.stl,.obj,.dxf,.pdf,.png,.jpg,.jpeg,.tiff";
+  const acceptedFileTypes = ".stp,.step,.igs,.iges,.stl,.obj,.3mf,.x_t,.x_b,.sldprt,.dxf,.dwg,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.zip";
 
   return (
     <div className="space-y-3">

@@ -58,7 +58,7 @@ export default function LKHeader({ onNavClick }: Props) {
 
         {/* Desktop buttons */}
         <div className="lk-header-actions">
-          <Link to="/el/quote" className="lk-btn lk-btn--primary lk-btn--sm">
+          <Link to="/en/quote" className="lk-btn lk-btn--primary lk-btn--sm">
             Ζητήστε Προσφορά
           </Link>
           {user ? (
@@ -66,7 +66,7 @@ export default function LKHeader({ onNavClick }: Props) {
               Ο Λογαριασμός Μου
             </Link>
           ) : (
-            <Link to="/el/login" className="lk-btn lk-btn--outline lk-btn--sm">
+            <Link to="/en/login" className="lk-btn lk-btn--outline lk-btn--sm">
               Σύνδεση / Εγγραφή
             </Link>
           )}
@@ -88,7 +88,7 @@ export default function LKHeader({ onNavClick }: Props) {
             {l.label}
           </a>
         ))}
-        <Link to="/el/quote" className="lk-btn lk-btn--primary" onClick={() => setMenuOpen(false)}>
+        <Link to="/en/quote" className="lk-btn lk-btn--primary" onClick={() => setMenuOpen(false)}>
           Ζητήστε Προσφορά
         </Link>
         {user ? (
@@ -96,7 +96,7 @@ export default function LKHeader({ onNavClick }: Props) {
             Ο Λογαριασμός Μου
           </Link>
         ) : (
-          <Link to="/el/login" className="lk-btn lk-btn--outline" onClick={() => setMenuOpen(false)}>
+          <Link to="/en/login" className="lk-btn lk-btn--outline" onClick={() => setMenuOpen(false)}>
             Σύνδεση / Εγγραφή
           </Link>
         )}

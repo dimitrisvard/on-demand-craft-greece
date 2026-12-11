@@ -30,7 +30,9 @@
     "cf:parity": "node scripts/seo-parity.mjs",
     "cf:smoke": "node tests/middleware/smoke.mjs",
     "cf:e2e": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/seo.spec.ts",
-    "cf:e2e:api": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/api.spec.ts"
+    "cf:e2e:api": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/api.spec.ts",
+    "test:node": "node --test tests/node/cameraFit.test.ts",
+    "check:i18n": "node scripts/rebuild/check-i18n.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",

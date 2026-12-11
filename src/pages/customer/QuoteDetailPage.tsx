@@ -387,6 +387,10 @@ export default function QuoteDetailPage() {
                   <p className="text-sm text-center text-muted-foreground py-2">
                     This quote has been {rfq.status === 'approved' ? 'accepted' : 'declined'}.
                   </p>
+                ) : (rfq.status !== 'sent' || !(subtotal > 0)) ? (
+                  <p className="text-sm text-center text-muted-foreground py-2">
+                    We are preparing your quote. You can accept it here as soon as it has a price.
+                  </p>
                 ) : (
                   <div className="flex flex-col gap-2">
                     <Button
@@ -396,58 +400,9 @@ export default function QuoteDetailPage() {
                       onClick={async () => {
                         try {
                           setActionLoading(true);
-                          const { error: statusError } = await supabase
-                            .from('rfqs')
-                            .update({ status: 'approved' })
-                            .eq('id', rfq.id);
-                          if (statusError) throw statusError;
-
-                          // Generate PO number server-side: under per-customer
-                          // RLS this client can no longer count today's orders
-                          // across all customers, so the sequence must come
-                          // from a SECURITY DEFINER function.
-                          const { data: poData, error: poError } = await (supabase as any).rpc('next_po_number');
-                          let poNumber: string = typeof poData === 'string' ? poData : '';
-                          if (poError || !poNumber) {
-                            const now = new Date();
-                            const day = String(now.getDate()).padStart(2, '0');
-                            const month = String(now.getMonth() + 1).padStart(2, '0');
-                            const dateStr = `${day}${month}${now.getFullYear()}`;
-                            poNumber = `PO-${dateStr}-${Date.now() % 1000}`;
-                          }
-
-                          const rfqNumber = rfq.rfq_number || '';
-
-                          const { data: orderData, error: orderError } = await supabase
-                            .from('orders')
-                            .insert({
-                              customer_id: rfq.customer_id,
-                              rfq_id: rfq.id,
-                              status: 'new',
-                              total_amount: total,
-                              currency: currency,
-                              title: poNumber,
-                              po_number: poNumber,
-                              from_rfq_number: rfqNumber,
-                              start_date: new Date().toISOString(),
-                              delivery_date: (rfq as any).delivery_date || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
-                            })
-                            .select();
-                          if (orderError) throw orderError;
-
-                          // Create order items from parts
-                          if (orderData && parts.length > 0) {
-                            const orderItems = parts.map((part) => ({
-                              order_id: orderData[0].id,
-                              product_name: part.product_name || '',
-                              description: part.description || '',
-                              quantity: part.quantity || 0,
-                              unit_price: part.unit_price || 0,
-                              total_price: part.total_price || 0,
-                            }));
-                            await supabase.from('order_items').insert(orderItems);
-                          }
-
+                          // Decided on the server (quote_accept): only a priced quote of this customer, one order.
+                          const { error: acceptError } = await (supabase as any).rpc('quote_accept', { p_rfq_id: rfq.id });
+                          if (acceptError) throw acceptError;
                           toast({ title: 'Quote accepted', description: 'Your order has been created successfully.' });
                           navigate('/customer/projects?tab=orders');
                         } catch (err: any) {

@@ -26,6 +26,7 @@
 // Every 500 is text/plain "Internal Server Error". (The task text asked for a fall-through in steps 2 and 4;
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
+import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
@@ -97,6 +98,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     // 3. /api/*.
     step = 'api';
+    // 3a. Same-origin RFQ upload fallback (src/api/direct-upload.ts): streamed, never buffered by the API router.
+    if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only
