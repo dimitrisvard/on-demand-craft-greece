@@ -76,7 +76,7 @@ const ImpressumPage = () => {
   const euTextParts = euDisputeRaw.split(euUrl);
 
   return (
-    <div className="min-h-screen pt-24 pb-16">
+    <div className="min-h-screen pt-10 pb-16">
       <SEOMeta
         title={`${t('impressum_title')} | Microns Hub`}
         description={t('impressum_title')}

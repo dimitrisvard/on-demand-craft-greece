@@ -52,7 +52,7 @@ const Services = () => {
   const faqSchema = indexContent?.faq ? generateFAQPageSchema(indexContent.faq) : null;
 
   return (
-    <div className="min-h-screen pt-16">
+    <div className="min-h-screen">
       <SEOMeta title={title} description={description} canonicalUrl={canonicalUrl} />
       <Helmet>
         {itemListSchema && (

@@ -39,14 +39,8 @@
     }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Supabase is on the LCP critical path (homepage content fetched from content_pages); preconnect saves ~100ms. -->
     <link rel="preconnect" href="https://cfjrtmtaitwzggzpkhxi.supabase.co" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    </noscript>
 
     <!-- Preload the homepage hero (LCP candidate) WebP. Browsers ignore this preload on
          pages that don't render the same image, so it's safe to keep in the global head. -->

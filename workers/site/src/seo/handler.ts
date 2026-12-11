@@ -257,16 +257,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
             image: DEFAULT_IMAGE,
           };
           seoSource = 'db';
-          const rendered = renderContentFromRow(route.lang, homeRow, 'home');
+          // Rebuild Phase 4: the body comes from the shared home copy (middleware/labels/homeLabels.ts) that
+          // the React home page renders too, so crawler HTML and visible page match. The row keeps title and
+          // description.
+          const rendered = renderHomepage(route.lang);
           bodyHtml = rendered.bodyHtml;
-          // Strip the self-referential breadcrumb that renderContentFromRow emits —
-          // Google flags single-item BreadcrumbList schemas on the home URL. Also
-          // swap in WebSite+SearchAction and Organization for the home route.
-          jsonLdBlocks = [
-            organizationSchema(),
-            websiteSchemaFromRow(homeRow),
-            ...rendered.jsonLd.filter((b) => !b.includes('"BreadcrumbList"')),
-          ];
+          jsonLdBlocks = [...rendered.jsonLd, websiteSchemaFromRow(homeRow)];
         } else {
           meta = getMeta(route);
           const rendered = renderHomepage(route.lang);

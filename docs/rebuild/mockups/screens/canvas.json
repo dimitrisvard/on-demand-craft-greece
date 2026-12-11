@@ -1,0 +1,322 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T18:30:37Z"
+ },
+ "title": "Microns Hub redesign mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 5641,
+   "title": "Home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Services.dc.html": {
+   "x": 1440,
+   "y": 0,
+   "w": 1360,
+   "h": 4069,
+   "title": "Capabilities",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ServiceCNC.dc.html": {
+   "x": 2880,
+   "y": 0,
+   "w": 1360,
+   "h": 6446,
+   "title": "Service page (CNC machining)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Material.dc.html": {
+   "x": 4320,
+   "y": 0,
+   "w": 1360,
+   "h": 3583,
+   "title": "Material page (new)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Industries.dc.html": {
+   "x": 5760,
+   "y": 0,
+   "w": 1360,
+   "h": 2594,
+   "title": "Industries",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OurWork.dc.html": {
+   "x": 7200,
+   "y": 0,
+   "w": 1360,
+   "h": 2998,
+   "title": "Our work",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "About.dc.html": {
+   "x": 8640,
+   "y": 0,
+   "w": 1360,
+   "h": 2877,
+   "title": "About",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Contact.dc.html": {
+   "x": 10080,
+   "y": 0,
+   "w": 1360,
+   "h": 1801,
+   "title": "Contact",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Blog.dc.html": {
+   "x": 11520,
+   "y": 0,
+   "w": 1360,
+   "h": 3137,
+   "title": "Blog and Education index",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Login.dc.html": {
+   "x": 12960,
+   "y": 0,
+   "w": 1360,
+   "h": 860,
+   "title": "Sign in",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "NotFound.dc.html": {
+   "x": 14400,
+   "y": 0,
+   "w": 1360,
+   "h": 1169,
+   "title": "Page not found (404)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Quote1.dc.html": {
+   "x": 0,
+   "y": 6966,
+   "w": 1360,
+   "h": 1322,
+   "title": "Quote step 1: parts",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Quote2.dc.html": {
+   "x": 1440,
+   "y": 6966,
+   "w": 1360,
+   "h": 1419,
+   "title": "Quote step 2: delivery and contact",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Quote3.dc.html": {
+   "x": 2880,
+   "y": 6966,
+   "w": 1360,
+   "h": 900,
+   "title": "Quote step 3: request sent",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PortalProjects.dc.html": {
+   "x": 4320,
+   "y": 6966,
+   "w": 1360,
+   "h": 1170,
+   "title": "Customer portal: projects",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PortalQuote.dc.html": {
+   "x": 5760,
+   "y": 6966,
+   "w": 1360,
+   "h": 1128,
+   "title": "Customer portal: quote",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminHome.dc.html": {
+   "x": 0,
+   "y": 8905,
+   "w": 1440,
+   "h": 1463,
+   "title": "Dashboard: home",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminRequests.dc.html": {
+   "x": 1520,
+   "y": 8905,
+   "w": 1440,
+   "h": 961,
+   "title": "Dashboard: requests and quotes",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminRequest.dc.html": {
+   "x": 3040,
+   "y": 8905,
+   "w": 1440,
+   "h": 1527,
+   "title": "Dashboard: request detail and pricing",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminOrders.dc.html": {
+   "x": 4560,
+   "y": 8905,
+   "w": 1440,
+   "h": 1238,
+   "title": "Dashboard: orders",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminOrder.dc.html": {
+   "x": 6080,
+   "y": 8905,
+   "w": 1440,
+   "h": 1560,
+   "title": "Dashboard: order detail",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminCustomers.dc.html": {
+   "x": 7600,
+   "y": 8905,
+   "w": 1440,
+   "h": 1401,
+   "title": "Dashboard: customers",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminAnalytics.dc.html": {
+   "x": 9120,
+   "y": 8905,
+   "w": 1440,
+   "h": 1361,
+   "title": "Dashboard: analytics",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminSystem.dc.html": {
+   "x": 10640,
+   "y": 8905,
+   "w": 1440,
+   "h": 1523,
+   "title": "Dashboard: settings and system health",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "MobileHome.dc.html": {
+   "x": 0,
+   "y": 10985,
+   "w": 390,
+   "h": 844,
+   "title": "Phone: home",
+   "is_interactive": true
+  },
+  "MobileMenu.dc.html": {
+   "x": 470,
+   "y": 10985,
+   "w": 390,
+   "h": 844,
+   "title": "Phone: menu open",
+   "is_interactive": true
+  },
+  "MobileQuote.dc.html": {
+   "x": 940,
+   "y": 10985,
+   "w": 390,
+   "h": 844,
+   "title": "Phone: quote, parts",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Services.dc.html",
+  "ServiceCNC.dc.html",
+  "Material.dc.html",
+  "Industries.dc.html",
+  "OurWork.dc.html",
+  "About.dc.html",
+  "Contact.dc.html",
+  "Blog.dc.html",
+  "Login.dc.html",
+  "NotFound.dc.html",
+  "Quote1.dc.html",
+  "Quote2.dc.html",
+  "Quote3.dc.html",
+  "PortalProjects.dc.html",
+  "PortalQuote.dc.html",
+  "AdminHome.dc.html",
+  "AdminRequests.dc.html",
+  "AdminRequest.dc.html",
+  "AdminOrders.dc.html",
+  "AdminOrder.dc.html",
+  "AdminCustomers.dc.html",
+  "AdminAnalytics.dc.html",
+  "AdminSystem.dc.html",
+  "MobileHome.dc.html",
+  "MobileMenu.dc.html",
+  "MobileQuote.dc.html"
+ ],
+ "notes": {
+  "t-site": {
+   "x": 0,
+   "y": -330,
+   "text": "Public site",
+   "kind": "title1",
+   "maxW": 15760
+  },
+  "t-quote": {
+   "x": 0,
+   "y": 6636,
+   "text": "Quote flow and customer portal",
+   "kind": "title1",
+   "maxW": 7120
+  },
+  "t-admin": {
+   "x": 0,
+   "y": 8575,
+   "text": "Admin dashboard",
+   "kind": "title1",
+   "maxW": 12080
+  },
+  "t-mobile": {
+   "x": 0,
+   "y": 10655,
+   "text": "Phone screens",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "legend": {
+   "x": -560,
+   "y": 0,
+   "w": 440,
+   "fill": "orange",
+   "size": "m",
+   "text": "Proposed redesign, not the live site.\n\nYellow [BRACKETS] = a fact to confirm before launch.\n\nGrey boxes = drop your own photo there.\n\nDashboard and portal screens show sample data."
+  }
+ },
+ "designSystems": []
+}

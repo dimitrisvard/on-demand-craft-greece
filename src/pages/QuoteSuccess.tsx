@@ -23,7 +23,7 @@ const QuoteSuccess = () => {
   const missing = state.missing ?? [];
 
   return (
-    <div className="min-h-screen pt-28 pb-16 bg-white">
+    <div className="min-h-screen pt-10 pb-16 bg-white">
       <div className="mx-auto max-w-2xl px-5">
         <h1 className="text-3xl md:text-4xl font-bold text-[#23282B] mb-3">
           {t('quote_success_title', 'Request received')}

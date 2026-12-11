@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    --background: 210 20% 96%;
+    --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 
     --card: 210 20% 99%;
@@ -14,10 +14,10 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 217 65% 35%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 200 10% 15%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 218 43% 43%;
+    --secondary: 197 9% 25%;
     --secondary-foreground: 210 40% 98%;
 
     --muted: 210 18% 93%;
@@ -29,11 +29,11 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214 20% 85%;
-    --input: 214 20% 85%;
-    --ring: 217 65% 35%;
+    --border: 195 7% 79%;
+    --input: 197 6% 57%;
+    --ring: 180 100% 24%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
     --sidebar-background: 217 50% 18%;
     --sidebar-foreground: 210 20% 90%;
@@ -83,7 +83,16 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Sofia Sans Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #007C7C;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 
   h1, h2, h3, h4, h5, h6 {

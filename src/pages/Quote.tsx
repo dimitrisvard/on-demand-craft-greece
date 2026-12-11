@@ -10,7 +10,7 @@ const Quote = () => {
   const { tenant } = useTenant();
 
   return (
-    <div className="min-h-screen pt-16">
+    <div className="min-h-screen">
       <SEOMeta
         title={`${t('seo_quote_title', 'Get Your Manufacturing Quote')} | ${tenant?.name || 'Microns Hub'}`}
         description={t('seo_quote_description', 'Upload your CAD files and get a detailed manufacturing quote within 24 hours. Our team of experts is ready to bring your designs to life.')}

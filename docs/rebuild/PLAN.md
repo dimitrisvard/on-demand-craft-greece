@@ -9,8 +9,8 @@ redesign, dashboard, content engine"). The site runs on Cloudflare (Workers `mic
 | 0 | Safety net: docs, i18n check, dead-code removal, image inventory | partly done (see PROGRESS.md) |
 | 1 | Stop losing quote requests | done except the items listed under "Deferred" in PROGRESS.md |
 | 2 | Technical SEO (real 404s, one head source, parity, titles, schema, sitemap, blog paging, headers, performance, popup, robots) | not started |
-| 3 | Design system and site shell | **blocked: mockups file missing** (`docs/rebuild/mockups/Microns Hub - Redesign Mockups.html`) |
-| 4 | Public templates and copy | blocked by Phase 3 and owner decisions M-07, M-09, M-16 |
+| 3 | Design system and site shell | **done (session 2)**: tokens, fonts, `src/design/` components, new header and footer, demo at `/dashboard/design`. Mockups in `docs/rebuild/mockups/` |
+| 4 | Public templates and copy | **home page done (session 2)**; other templates still to do; still waiting on owner decisions M-07, M-09, M-16 |
 | 5 | Quote flow v2 | not started |
 | 6 | Dashboard v2 | not started |
 | 7 | Content engine v2 | not started |

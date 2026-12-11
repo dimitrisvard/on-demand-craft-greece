@@ -102,7 +102,7 @@ const BlogPost = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <div className="pt-32 pb-16 container-custom mx-auto px-4">
+        <div className="pt-14 pb-16 container-custom mx-auto px-4">
           <div className="max-w-3xl mx-auto space-y-8">
             <div className="h-8 w-32 bg-gray-100 rounded animate-pulse" />
             <div className="h-12 w-3/4 bg-gray-100 rounded animate-pulse" />
@@ -160,7 +160,7 @@ const BlogPost = () => {
         </script>
       </Helmet>
       
-      <article className="pt-32 pb-16">
+      <article className="pt-14 pb-16">
         <div className="container-custom mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <Button 

@@ -71,7 +71,7 @@ export default function TenantLandingPage({ pageSlug = 'home' }: Props) {
       <Helmet>
         <title>{page.title} | {tenant?.name || 'Microns Hub'}</title>
       </Helmet>
-      <div className="pt-16">
+      <div>
         <TenantPageRenderer content={page.content} />
       </div>
     </>

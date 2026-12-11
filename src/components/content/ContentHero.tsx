@@ -35,7 +35,7 @@ const ContentHero: React.FC<ContentHeroProps> = ({
         <div className="absolute inset-0 bg-gradient-to-br from-brand-dark via-brand-primary/90 to-brand-primary z-0" />
       )}
 
-      <div className="container-custom relative z-10 text-white mt-16">
+      <div className="container-custom relative z-10 text-white mt-0">
         <div className="max-w-3xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-tight">
             {h1}

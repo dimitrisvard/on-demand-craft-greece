@@ -10,16 +10,17 @@ const bannerStyle: React.CSSProperties = {
   right: 0,
   bottom: 0,
   zIndex: 9999,
-  background: '#222',
-  color: '#f5f5f5',
+  background: '#23282B',
+  color: '#FFFFFF',
   padding: '24px 16px 20px 16px',
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'center',
-  boxShadow: '0 -2px 16px rgba(0,0,0,0.2)',
-  fontFamily: 'system-ui, sans-serif',
-  fontSize: '1rem',
+  borderTop: '1px solid #3A4246',
+  fontFamily: 'inherit',
+  fontSize: '15px',
+  lineHeight: 1.5,
 };
 
 const buttonStyle: React.CSSProperties = {
@@ -34,22 +35,27 @@ const buttonStyle: React.CSSProperties = {
 
 const acceptStyle: React.CSSProperties = {
   ...buttonStyle,
-  background: '#1976d2',
-  color: '#fff',
-  borderColor: '#1976d2',
+  background: '#FFFFFF',
+  color: '#23282B',
+  borderColor: '#FFFFFF',
+  fontWeight: 600,
 };
 
 const declineStyle: React.CSSProperties = {
   ...buttonStyle,
   background: 'transparent',
   color: '#fff',
-  border: '2px solid #fff',
+  border: '2px solid #FFFFFF',
+  fontWeight: 600,
 };
 
 const linkStyle: React.CSSProperties = {
-  color: '#90caf9',
+  color: '#FFFFFF',
   textDecoration: 'underline',
-  fontWeight: 500,
+  textDecorationColor: '#00C4C4',
+  textDecorationThickness: 2,
+  textUnderlineOffset: 3,
+  fontWeight: 600,
   marginLeft: 8,
   transition: 'color 0.2s',
 };
@@ -73,7 +79,7 @@ export const CookieConsentBanner: React.FC = () => {
   if (!visible) return null;
 
   return (
-    <div style={bannerStyle} role="dialog" aria-modal="true" aria-label="Cookie consent banner">
+    <div style={bannerStyle} role="dialog" aria-modal="false" aria-label="Cookie consent banner">
       <div style={{ flex: '1 1 320px', marginRight: 24, minWidth: 220, maxWidth: 600 }}>
         {t('cookie_consent_message')}
         {' '}
@@ -81,7 +87,7 @@ export const CookieConsentBanner: React.FC = () => {
         {' '}{t('for_more_information', 'for more information.')}
       </div>
       <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
-        <button style={acceptStyle} onClick={() => handleConsent('accepted')} autoFocus>{t('cookie_accept')}</button>
+        <button style={acceptStyle} onClick={() => handleConsent('accepted')}>{t('cookie_accept')}</button>
         <button style={declineStyle} onClick={() => handleConsent('declined')}>{t('cookie_decline')}</button>
       </div>
     </div>

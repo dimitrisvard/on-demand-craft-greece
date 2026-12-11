@@ -22,7 +22,7 @@ const ContactSuccess = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 pb-10">
+    <div className="min-h-screen pt-8 pb-10">
       <div className="container-custom max-w-2xl">
 
         {/* Success Message Box */}

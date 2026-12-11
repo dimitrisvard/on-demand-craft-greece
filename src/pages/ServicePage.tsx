@@ -251,7 +251,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   const faqSchema = generateFAQPageSchema(content.faq);
 
   return (
-    <div className="min-h-screen pt-16">
+    <div className="min-h-screen">
       <SEOMeta
         title={content.title}
         description={content.meta_description}

@@ -79,7 +79,7 @@ const BlogIndex = () => {
         </>
       ) : null}
 
-      <div className={showContentHero ? 'pt-16 pb-16 bg-white' : 'pt-24 pb-16'}>
+      <div className={showContentHero ? 'pt-4 pb-16 bg-white' : 'pt-10 pb-16'}>
         <div className="container-custom mx-auto px-4">
           {!showContentHero && (
             <div className="text-center mb-16">

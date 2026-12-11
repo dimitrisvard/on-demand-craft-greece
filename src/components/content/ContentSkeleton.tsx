@@ -2,9 +2,9 @@ import React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const ContentSkeleton: React.FC = () => (
-  <div className="min-h-screen pt-16">
+  <div className="min-h-screen">
     <section className="relative py-24 md:py-28 bg-gradient-to-br from-brand-dark via-brand-primary/90 to-brand-primary">
-      <div className="container-custom text-white mt-16">
+      <div className="container-custom text-white mt-0">
         <div className="max-w-3xl space-y-4">
           <Skeleton className="h-12 w-3/4 bg-white/20" />
           <Skeleton className="h-6 w-1/2 bg-white/10" />

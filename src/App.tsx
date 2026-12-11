@@ -6,8 +6,7 @@ import { usePageTracking } from './hooks/usePageTracking';
 import AuthProvider from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { TenantProvider, useTenant as useTenantCtx } from './contexts/TenantContext';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import QuotePopup from './components/quote-popup/QuotePopup';
@@ -58,6 +57,7 @@ const EmailMarketing = lazy(() => import('./pages/dashboard/EmailMarketing'));
 const EmailInbox = lazy(() => import('./pages/dashboard/EmailInbox'));
 const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'));
+const DesignSystemPage = lazy(() => import('./pages/dashboard/DesignSystemPage'));
 const QuotesPage = lazy(() => import('./pages/dashboard/QuotesPage'));
 const AutoBlogDashboard = lazy(() => import('./pages/dashboard/AutoBlogDashboard'));
 const LeadMonitorPage = lazy(() => import('./pages/dashboard/LeadMonitorPage'));
@@ -113,10 +113,15 @@ const queryClient = new QueryClient();
 // Component to conditionally render Navbar (hide when tenant has custom page)
 function ConditionalNavbar() {
   const { tenant, isTenantSubdomain, isCustomDomain } = useTenantCtx();
+  const location = useLocation();
   if ((isTenantSubdomain || isCustomDomain) && hasCustomPage(tenant?.slug)) {
     return null;
   }
-  return <Navbar />;
+  // The admin dashboard has its own shell; the public header is not drawn above it (rebuild Phase 3).
+  if (location.pathname.startsWith('/dashboard')) {
+    return null;
+  }
+  return <SiteHeader />;
 }
 
 // Component to conditionally render Footer (exclude dashboard routes + custom tenant pages)
@@ -146,7 +151,7 @@ function ConditionalFooter() {
     return null;
   }
 
-  return <Footer />;
+  return <SiteFooter />;
 }
 
 // Component to handle Google Analytics tracking
@@ -292,6 +297,7 @@ function AppContent() {
                 <Route path="/dashboard/email-marketing/*" element={<EmailMarketing />} />
                 <Route path="/dashboard/notifications" element={<NotificationsPage />} />
                 <Route path="/dashboard/settings" element={<SettingsPage />} />
+                <Route path="/dashboard/design" element={<DesignSystemPage />} />
                 <Route path="/dashboard/leads" element={<LeadMonitorPage />} />
                 <Route path="/dashboard/seo" element={<SeoConsolePage />} />
                 <Route path="/dashboard/company-scanner" element={<CompanyScannerPage />} />

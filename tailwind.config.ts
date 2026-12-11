@@ -63,14 +63,35 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
+                // Rebuild Phase 3 tokens (docs/rebuild/mockups). The old navy #1F4690 is retired:
+                // brand.primary now maps to graphite so older components follow the new palette.
+                mh: {
+                    sheet: "#FFFFFF",
+                    desk: "#EBF0F0",
+                    graphite: "#23282B",
+                    turq: "#00C4C4",     // annotation only (dimension lines, underlines, markers)
+                    teal: "#007C7C",     // turquoise for text and focus rings
+                    action: "#FF5722",   // starts or advances a quote; graphite text on it
+                    rule: "#C5CCCE",
+                    control: "#8A9498",
+                    muted: "#5A6367",
+                    ok: "#2F7D4F",
+                    warn: "#D08700",
+                    problem: "#C0362C",
+                    info: "#2B6CB0",
+                },
                 brand: {
-                    primary: "#1F4690", // Deep blue
-                    secondary: "#3A5BA0", // Medium blue
+                    primary: "#23282B", // graphite (was navy #1F4690)
+                    secondary: "#3A4246",
                     accent: "#FF5722", // Vibrant orange
                     dark: "#1D1D1D", // Dark gray/almost black
                     light: "#F5F7FA", // Light gray
                     muted: "#6C757D" // Medium gray
                 }
+			},
+			fontFamily: {
+				sans: ['"Sofia Sans Variable"', 'Bahnschrift', '"DIN Alternate"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+				display: ['"Sofia Sans Condensed Variable"', 'Bahnschrift', '"DIN Alternate"', '"Segoe UI"', 'system-ui', 'sans-serif'],
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

@@ -10,7 +10,7 @@ const QuoteRequestForm = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="container-custom pt-20 pb-10 min-h-screen">
+    <div className="container-custom pt-8 pb-10 min-h-screen">
       <h1 className="text-3xl font-bold mb-6">{t('quote_request_form_title')}</h1>
       
       <div className="bg-white shadow-md rounded-lg p-6">

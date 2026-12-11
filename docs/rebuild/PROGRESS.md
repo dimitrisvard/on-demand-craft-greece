@@ -2,6 +2,39 @@
 
 Read this first in every session. Newest entry on top.
 
+## Session 2: 11 December 2026 (Phase 3 design system and shell, Phase 4 home page)
+
+### Done
+- Mockups added from the owner's "Microns Hub redesign mockups" artifact: 27 screens in `docs/rebuild/mockups/screens/`, with an index at `docs/rebuild/mockups/Microns Hub - Redesign Mockups.html`.
+- Design tokens: Tailwind `mh` colours and new values for the shadcn CSS variables (white sheet, graphite primary, teal focus ring, 4 px control radius). Navy is retired from the brand colours. Global `:focus-visible` outline and a reduced-motion rule added.
+- Fonts: Sofia Sans and Sofia Sans Condensed, self-hosted through `@fontsource-variable` (latin and latin-ext). Google Fonts (Inter) removed from `index.html`.
+- `src/design/`: `design.css` and these components: MhButton, SectionHeading, DimensionLine, StatusMark, TitleBlock, TechnicalDrawing (inline SVG of a real bracket, with a single-view version below 600 px), HeroSheet, CapabilityList, ProcessSteps, PartGallery (greyscale workshop photos), FaqList (native `<details>`, so the content stays in the DOM), CtaBand, RuledLinks, SiteHeader (utility bar, menus, drawer below 1024 px, persistent "Get a quote" button), SiteFooter (five columns plus legal identifiers).
+- The old `Navbar.tsx` and `Footer.tsx` are deleted. The public header no longer shows on `/dashboard/*`. The old fixed-header padding is removed from public pages. In BlogPost only the spacing changed; the visible gap stays the same and the layout and typography are untouched (rule 2).
+- New home page (`src/pages/HomePage.tsx`) following the mockup: hero sheet, six processes, six real part photos, four steps, industries, guides (latest three articles), FAQ, CTA band. Tenant sites still get their own landing page.
+- Home copy lives in `middleware/labels/homeLabels.ts` and is used by both React and the Worker renderer (`middleware/renderers/homepage.ts`). The H1, H2s and FAQ in the crawler HTML now match the visible page (work order 2.3, home page only).
+- Cookie banner restyled to the tokens. It is no longer modal and no longer steals focus.
+- 97 new `mh_*` strings translated into all 14 languages.
+
+### Facts policy (rule 8)
+- `src/design/facts.ts` holds lead time, tolerance, response time and testimonials, all `null` or empty until the owner confirms them in `FACTS.md`. Title-block cells, the lead-time dimension line and the testimonials section render nothing while a value is missing. The mockup's yellow-bracketed values are not shipped.
+
+### Deviations from the mockups (and why)
+- No "Materials" menu yet: no material pages exist (Phase 4.4), and a menu entry must not lead to an empty page.
+- The industries list shows the 8 industries that already have translated labels.
+- Services index, service page, About, Contact, Our work, Education and Blog index still use their old bodies inside the new shell. They are next in Phase 4.
+
+### Verified
+- `npm run cf:typecheck:all`: clean.
+- workers vitest: shared 2,367, site 1,575 (including seo-parity between `middleware.ts` and the Worker handler), ops 3,496 (19 skipped). All pass.
+- Frontend helper tests: 261 pass.
+- `npx vite build`: OK.
+- `check:i18n`: missing English keys down from 69 to 47. All 47 remaining are in old components, not in this work.
+- Screenshots of `/en` at 1440 and 390 and `/de` at 1440, compared against the mockup.
+
+### Not verified locally
+- Pages that need database rows (service pages, articles) render without data here. Check them on production after the deploy.
+- The SEO parity baselines (`cf:parity`) need captures; the home H1 and H2s change on purpose with this release.
+
 ## Session 1: 11 December 2026 (Phase 0 partial, Phase 1, workshop photos)
 
 ### Done

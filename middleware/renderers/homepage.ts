@@ -1,60 +1,95 @@
-import { Lang, SITE_BASE } from '../types';
+import { Lang, SITE_BASE, ServiceId } from '../types';
 import { t } from '../i18n';
 import { localizedPath } from '../slugs';
-import { SERVICES, SERVICE_IDS, INDUSTRIES } from '../services';
-import { escapeHtml, renderServicesList, renderFooterLinks } from './common';
-import { organizationSchema, itemListSchema } from '../schema';
+import { SERVICE_IDS } from '../services';
+import { escapeHtml, renderFooterLinks } from './common';
+import { organizationSchema, itemListSchema, faqPageSchemaFromRow } from '../schema';
+import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
 
+// Navigation slugs of the six processes, in menu order, with the i18n keys the React header uses.
+const SERVICE_NAV: { id: ServiceId; key: string; label: string; descKey: string; desc: string }[] = [
+  { id: 'cnc-machining', key: 'mh_svc_cnc', label: 'CNC machining', descKey: 'mh_svc_cnc_desc', desc: 'Milled and turned parts in metals and plastics, from a single prototype to series.' },
+  { id: 'sheet-metal', key: 'mh_svc_sheet', label: 'Sheet metal', descKey: 'mh_svc_sheet_desc', desc: 'Laser cutting, bending and welding for brackets, enclosures and frames.' },
+  { id: '3d-printing', key: 'mh_svc_3dp', label: '3D printing', descKey: 'mh_svc_3dp_desc', desc: 'Functional prototypes and small batches in engineering plastics and metal.' },
+  { id: 'injection-molding', key: 'mh_svc_im', label: 'Injection molding', descKey: 'mh_svc_im_desc', desc: 'Tooling and molded plastic parts, from bridge tooling to production runs.' },
+  { id: 'surface-finishes', key: 'mh_svc_sf', label: 'Surface finishes', descKey: 'mh_svc_sf_desc', desc: 'Anodizing, powder coating, plating and polishing, applied before delivery.' },
+  { id: 'rapid-prototyping', key: 'mh_svc_rp', label: 'Rapid prototyping', descKey: 'mh_svc_rp_desc', desc: 'The fastest route from a first design to a part you can test.' },
+];
+
+/**
+ * Crawler HTML of the home page. Built from the same copy module as the React page
+ * (middleware/labels/homeLabels.ts), so H1, H2s and the FAQ match in every language. The guides section
+ * is React-only (it lists live articles); everything else is mirrored.
+ */
 export function renderHomepage(lang: Lang): { bodyHtml: string; jsonLd: string[] } {
-  const title = t(lang, 'home_title', 'Microns Hub — On-Demand Manufacturing');
-  const subtitle = t(lang, 'home_subtitle',
-    'Precision manufacturing delivered across Europe: CNC machining, sheet metal, 3D printing, injection molding.');
-  const servicesHeading = t(lang, 'services_section_title', 'Our Manufacturing Services');
-  const servicesIntro = t(lang, 'services_section_subtitle',
-    'We offer comprehensive manufacturing solutions to bring your designs to life with precision and quality.');
-  const industriesHeading = t(lang, 'industries_hero_title', 'Industries We Serve');
-  const industriesIntro = t(lang, 'industries_hero_desc',
-    'Our manufacturing expertise spans diverse industries from aerospace to consumer goods.');
-  const ctaLabel = t(lang, 'seo_quote_title', 'Get a Manufacturing Quote');
+  const c = homeCopy((k, d) => t(lang, k, d));
+  const tb = c.titleBlock;
+  const services = SERVICE_NAV.filter((s) => (SERVICE_IDS as readonly string[]).includes(s.id));
 
-  const industriesList = INDUSTRIES.map((ind) => {
-    const name = t(lang, `industry_${ind.translationKey}`, ind.id);
-    return `      <li>${escapeHtml(name)}</li>`;
-  }).join('\n');
+  const serviceRows = services.map((s) =>
+    `      <li><h3><a href="${localizedPath(lang, 'service-detail', s.id)}">${escapeHtml(t(lang, s.key, s.label))}</a></h3><p>${escapeHtml(t(lang, s.descKey, s.desc))}</p></li>`).join('\n');
+  const steps = c.steps.items.map((s) => `      <li><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.text)}</p></li>`).join('\n');
+  const industries = HOME_INDUSTRY_KEYS.map(([k, d]) => `      <li><a href="${localizedPath(lang, 'industries')}">${escapeHtml(t(lang, `industry_${k}`, d))}</a></li>`).join('\n');
+  const faq = c.faq.items.map((f) => `      <dt>${escapeHtml(f.q)}</dt>\n      <dd>${escapeHtml(f.a)}</dd>`).join('\n');
+  const quote = localizedPath(lang, 'quote');
 
   const bodyHtml = `
   <header>
-    <h1>${escapeHtml(title)}</h1>
-    <p>${escapeHtml(subtitle)}</p>
+    <h1>${escapeHtml(c.h1)}</h1>
+    <p>${escapeHtml(c.lead)}</p>
+    <p><a href="${quote}">${escapeHtml(c.ctaQuote)}</a> <a href="${localizedPath(lang, 'our-work')}">${escapeHtml(c.ctaWork)}</a></p>
+    <dl>
+      <dt>${escapeHtml(tb.drawnBy)}</dt><dd>${escapeHtml(tb.drawnByValue)}</dd>
+      <dt>${escapeHtml(tb.checkedBy)}</dt><dd>${escapeHtml(tb.checkedByValue)}</dd>
+      <dt>${escapeHtml(tb.madeIn)}</dt><dd>${escapeHtml(tb.madeInValue)}</dd>
+      <dt>${escapeHtml(tb.quantity)}</dt><dd>${escapeHtml(tb.quantityValue)}</dd>
+    </dl>
   </header>
   <section>
-    <h2>${escapeHtml(servicesHeading)}</h2>
-    <p>${escapeHtml(servicesIntro)}</p>
-${renderServicesList(lang)}
-  </section>
-  <section>
-    <h2>${escapeHtml(industriesHeading)}</h2>
-    <p>${escapeHtml(industriesIntro)}</p>
+    <h2>${escapeHtml(c.processes.title)}</h2>
+    <p>${escapeHtml(c.processes.intro)}</p>
     <ul>
-${industriesList}
+${serviceRows}
     </ul>
-    <p><a href="${localizedPath(lang, 'industries')}">${escapeHtml(industriesHeading)}</a></p>
+    <p><a href="${localizedPath(lang, 'services-index')}">${escapeHtml(c.processes.compare)}</a></p>
   </section>
   <section>
-    <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(ctaLabel)}</a></p>
+    <h2>${escapeHtml(c.parts.title)}</h2>
+    <p>${escapeHtml(c.parts.intro)}</p>
+    <p><a href="${localizedPath(lang, 'our-work')}">${escapeHtml(c.parts.more)}</a></p>
+  </section>
+  <section>
+    <h2>${escapeHtml(c.steps.title)}</h2>
+    <ol>
+${steps}
+    </ol>
+  </section>
+  <section>
+    <h2>${escapeHtml(c.industries.title)}</h2>
+    <p>${escapeHtml(c.industries.intro)}</p>
+    <ul>
+${industries}
+    </ul>
+  </section>
+  <section>
+    <h2>${escapeHtml(c.faq.title)}</h2>
+    <dl>
+${faq}
+    </dl>
+  </section>
+  <section>
+    <h2>${escapeHtml(c.cta.title)}</h2>
+    <p>${escapeHtml(c.cta.text)}</p>
+    <p><a href="${quote}">${escapeHtml(c.ctaQuote)}</a> <a href="${localizedPath(lang, 'contact')}">${escapeHtml(c.cta.engineer)}</a></p>
   </section>
 ${renderFooterLinks(lang)}
 `;
 
-  const itemList = itemListSchema(
-    SERVICE_IDS.map((id) => {
-      const svc = SERVICES[id];
-      return {
-        name: t(lang, `service_${svc.translationKey}_hero_title`, id),
-        url: `${SITE_BASE}${localizedPath(lang, 'service-detail', id)}`,
-      };
-    })
-  );
+  const itemList = itemListSchema(services.map((s) => ({
+    name: t(lang, s.key, s.label),
+    url: `${SITE_BASE}${localizedPath(lang, 'service-detail', s.id)}`,
+  })));
+  const faqLd = faqPageSchemaFromRow(c.faq.items.map((f) => ({ question: f.q, answer: f.a })));
 
-  return { bodyHtml, jsonLd: [organizationSchema(), itemList] };
+  return { bodyHtml, jsonLd: [organizationSchema(), itemList, ...(faqLd ? [faqLd] : [])] };
 }
