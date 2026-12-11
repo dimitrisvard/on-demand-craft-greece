@@ -57,6 +57,10 @@ Phase 0: `PLAN.md`, `FACTS.md`, `IMAGES.md`, this log, `scripts/rebuild/check-i1
 - `workers/site` vitest: 36 files, 1,575 tests pass (new: direct upload; presign parity test now
   expects the extra `fallbackUrl` key, on purpose).
 - `workers/ops` vitest: 178 files pass, 2 skipped, 3,496 tests (new: rfq-notify, app hook).
+- Frontend helper tests (`workers/site/node_modules/.bin/vitest run -c tests/frontend-api/vitest.config.mjs`):
+  17 files, 261 tests pass. Two tests that pinned the old browser-side Turnstile mail were replaced on purpose.
+- `npm run check:i18n` reports 48 keys used without an English entry (all pre-existing, they render their
+  inline default); not yet a build gate.
 - `npm run cf:typecheck:all` clean. `npx vite build` succeeds. `npm run test:node` 3/3.
 
 ### Not verified locally

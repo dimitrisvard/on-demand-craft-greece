@@ -58,16 +58,11 @@ describe('/api callers', () => {
     expect(page).toMatch(/to=\{`\/login\?returnTo=/);
   });
 
-  it('pass the quote form Turnstile token to the RFQ mail and keep the widget inside the form', () => {
+  it('leave request notifications to the server: the quote form sends no mail and waits on no Turnstile token (rebuild Phase 1)', () => {
     const form = readFileSync(join(repoRoot(), 'src/components/quote-form/MultiStepQuoteForm.tsx'), 'utf8');
-    expect(form).toMatch(/<TurnstileWidget ref=\{turnstileRef\} action="quote"/);
-    expect(form).toMatch(/turnstile \? \(\) => turnstile\.getToken\(\) : undefined\);/);
-    expect(form).toMatch(/finally \{\s*turnstile\?\.reset\(\);/);
-    const formStart = form.indexOf('<Form>');
-    const formEnd = form.indexOf('</Form>');
-    const widgetAt = form.indexOf('<TurnstileWidget ref=');
-    expect(widgetAt).toBeGreaterThan(formStart);
-    expect(widgetAt).toBeLessThan(formEnd);
+    expect(form).not.toMatch(/sendRFQEmails|\/api\/emails/);
+    expect(form).not.toMatch(/getToken\(\)/);
+    expect(form).toMatch(/rpc\('create_public_rfq'/);
   });
 
   it('open inventory labels through a button, not a plain link', () => {

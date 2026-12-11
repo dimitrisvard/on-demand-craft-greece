@@ -19,6 +19,13 @@ export class UploadError extends Error {
 
 /** One PUT with progress; resolves on 2xx, rejects with the HTTP status (0 for a network or CORS failure). */
 function putWithProgress(url: string, file: File, contentType: string, onProgress?: UploadProgress): Promise<void> {
+  if (!onProgress) {
+    // No progress wanted: plain fetch. Rejects with the HTTP status, or 0 when the request could not be sent.
+    return fetch(url, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file }).then(
+      (res) => (res.ok ? undefined : Promise.reject(res.status)),
+      () => Promise.reject(0),
+    );
+  }
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
