@@ -36,6 +36,8 @@ const REAL_IDS = {
   accountId: 'eaace3c8134bd69372d1eaea25cb8fb7',
   accessTeamDomain: 'micronshub.cloudflareaccess.com',
   accessAudPreview: 'a15bf2d77e99153d7fd8f2d3c82eaec55532f899086a36ad1a5f05138fd4b7d7,35ba7ea5be4550fce1fc53b5c7b051d9902dd66fb2f46ed539cca73622b6f6d0',
+  // microns-machine-api (api.micronshub.eu, Service Auth: microns-machine-mcp), created 2026-12-10 (D3-01).
+  accessAudApi: '6b24f29b49662b2ed8cd2a8c33913fdd01b3004243a0150bb0202931b97da91b',
 } as const;
 
 const SITE = 'https://microns-site.example.workers.dev';
@@ -401,6 +403,6 @@ describe('Day 0 IDs (hand-off D0-16)', () => {
       });
     }
     expect(site.vars.ACCESS_AUD).toBe(REAL_IDS.accessAudPreview);
-    expect(production.vars.ACCESS_AUD).toBe(`${REAL_IDS.accessAudPreview},<ACCESS_AUD_API>`);
+    expect(production.vars.ACCESS_AUD).toBe(`${REAL_IDS.accessAudPreview},${REAL_IDS.accessAudApi}`);
   });
 });
