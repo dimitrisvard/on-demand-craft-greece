@@ -215,7 +215,7 @@ export function renderContentFromRow(
 
   // Use the localized "Home" breadcrumb label via t() so non-EN pages don't
   // ship an English "Home" crumb next to localized section H2s.
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
   const crumbs = [
     { label: homeLabel, href: `/${lang}` },
     { label: row.h1, href: canonicalPath },

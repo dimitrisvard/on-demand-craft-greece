@@ -227,6 +227,12 @@ export function buildRfqWrite(
     ['due_date', dueDate],
     ['version', 1],
     ['description', enc('description', txt(payload, 'description'))],
+    // Rebuild Phase 1 (docs/rebuild/PLAN.md 1.6): the delivery choices and the consent are kept with the request.
+    ['delivery_speed', enc('delivery_speed', txt(payload, 'delivery_speed'))],
+    ['max_delivery_date', enc('max_delivery_date', txt(payload, 'max_delivery_date'))],
+    ['latest_offer_date', enc('latest_offer_date', txt(payload, 'latest_offer_date'))],
+    ['terms_accepted', enc('terms_accepted', boolText(txt(payload, 'terms_accepted')))],
+    ['internal_request_number', enc('internal_request_number', txt(payload, 'internal_request_number'))],
     ['created_at', now],
     ['updated_at', now],
   ];

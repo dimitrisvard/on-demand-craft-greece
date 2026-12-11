@@ -25,6 +25,7 @@ import { completeNestingSession } from './nesting';
 import { createOrderFromQuote } from './order-from-quote';
 import { nextPoNumber } from './po-number';
 import { createPublicRfq } from './public-rfq';
+import { orderCreateFromRfq, quoteAccept } from './quote-accept';
 import { agentRetentionPurge } from './retention';
 import { agentStaffForEmail } from './staff-for-email';
 import { stockCommit, stockHold, stockRelease } from './stock-holds';
@@ -51,6 +52,9 @@ const ALL: readonly RpcSpec[] = [
   createPublicRfq,
   nextPoNumber,
   myRfqIds,
+  // Rebuild Phase 1: quote acceptance and staff order creation decided on the server
+  quoteAccept,
+  orderCreateFromRfq,
   // §4.7.2: live functions (service only)
   completeNestingSession,
   enqueueNextArticle,

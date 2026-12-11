@@ -64,7 +64,7 @@ export function renderSimplePage(lang: Lang, type: SimpleType): { bodyHtml: stri
   const description = t(lang, spec.seoDescKey, '');
   const heroTitle = spec.heroTitleKey ? t(lang, spec.heroTitleKey, title) : title;
   const heroDesc = spec.heroDescKey ? t(lang, spec.heroDescKey, description) : description;
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
 
   const crumbs = [
     { label: homeLabel, href: localizedPath(lang, 'homepage') },

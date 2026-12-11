@@ -195,7 +195,6 @@ const MicronsMultiStepForm: React.FC = () => {
       }
       
       const rfqNumber = `RFQ-${formattedDate}-${sequenceNumber}`;
-      console.log('Generated RFQ number:', rfqNumber);
 
       // Note: Customer creation removed - RFQs will be created without customer assignment
       // Customer can be assigned later manually through admin interface
@@ -341,7 +340,6 @@ const MicronsMultiStepForm: React.FC = () => {
       
       // Send confirmation and notification emails
       try {
-        console.log('Sending RFQ confirmation and notification emails...');
         const emailResult = await sendRFQEmails({
           customerName: `${values.contact.firstName} ${values.contact.lastName}`,
           customerEmail: values.contact.email,
@@ -351,13 +349,11 @@ const MicronsMultiStepForm: React.FC = () => {
         });
         
         if (emailResult.confirmationSent) {
-          console.log('Confirmation email sent successfully');
         } else {
           console.warn('Failed to send confirmation email');
         }
         
         if (emailResult.notificationSent) {
-          console.log('Notification email sent successfully');
         } else {
           console.warn('Failed to send notification email');
         }

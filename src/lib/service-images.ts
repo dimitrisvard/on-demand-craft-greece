@@ -1,11 +1,16 @@
+// Hero image per service. Real workshop photos (public/lovable-uploads, converted to
+// WebP under public/images/workshop) replace the old stock pictures wherever one exists.
+// 3D printing has no workshop photo yet, so it keeps the previous picture (manual list M-14).
+const W = '/images/workshop';
+
 export const SERVICE_IMAGES: Record<string, string> = {
-  'cnc-machining':     '/lovable-uploads/200d9297-1d4c-4f58-a7d0-492ec78f506b.png',
-  'sheet-metal':       '/lovable-uploads/f6ea9e7f-263a-4ab2-a37b-8b5f4f41a537.png',
+  'cnc-machining':     `${W}/cnc-machining-hero-1600.webp`,
+  'sheet-metal':       `${W}/sheet-metal-hero-1600.webp`,
   '3d-printing':       '/lovable-uploads/59f13e48-0a66-4e3a-a3c3-e9db4fa53d08.png',
-  'injection-molding': '/lovable-uploads/b31d113f-4829-4150-b985-c71d1f99dd5f.png',
-  'surface-finishes':  '/lovable-uploads/e4960d66-a6c4-46ae-ab67-f061530c38cb.png',
-  'surface-finishing': '/lovable-uploads/e4960d66-a6c4-46ae-ab67-f061530c38cb.png',
-  'rapid-prototyping': '/lovable-uploads/solidworks-rapid-prototyping.png',
+  'injection-molding': `${W}/injection-molding-hero-1600.webp`,
+  'surface-finishes':  `${W}/surface-finishes-hero-1600.webp`,
+  'surface-finishing': `${W}/surface-finishes-hero-1600.webp`,
+  'rapid-prototyping': `${W}/rapid-prototyping-hero-800.webp`,
 };
 
 export function getServiceImage(slug: string | undefined | null): string | undefined {

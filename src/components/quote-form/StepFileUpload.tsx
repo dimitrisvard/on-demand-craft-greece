@@ -34,7 +34,6 @@ const StepFileUpload: React.FC<StepComponentProps> = ({ formikProps }) => {
   const handleFiles = (files: FileList) => {
     const newFiles = Array.from(files);
     setFieldValue('files', [...values.files, ...newFiles]);
-    console.log('Files uploaded:', files);
   };
 
   const removeFile = (index: number) => {

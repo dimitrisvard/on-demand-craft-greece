@@ -12,7 +12,7 @@ export function renderIndustries(lang: Lang): { bodyHtml: string; jsonLd: string
   const heroTitle = t(lang, 'industries_hero_title', title);
   const heroDesc = t(lang, 'industries_hero_desc', description);
   const ctaLabel = t(lang, 'seo_quote_title', 'Get a Manufacturing Quote');
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
 
   const crumbs = [
     { label: homeLabel, href: localizedPath(lang, 'homepage') },

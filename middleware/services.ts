@@ -19,7 +19,7 @@ export interface EdgeService {
 export const SERVICES: Record<ServiceId, EdgeService> = {
   'cnc-machining': {
     id: 'cnc-machining',
-    image: '/lovable-uploads/200d9297-1d4c-4f58-a7d0-492ec78f506b.png',
+    image: '/images/workshop/cnc-machining-hero-1600.webp',
     translationKey: 'cnc-machining',
     seoKeyBase: 'cnc',
     capabilities: [
@@ -33,7 +33,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
   },
   'sheet-metal': {
     id: 'sheet-metal',
-    image: '/lovable-uploads/f6ea9e7f-263a-4ab2-a37b-8b5f4f41a537.png',
+    image: '/images/workshop/sheet-metal-hero-1600.webp',
     translationKey: 'sheet-metal',
     seoKeyBase: 'sheet_metal',
     capabilities: [
@@ -61,7 +61,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
   },
   'injection-molding': {
     id: 'injection-molding',
-    image: '/lovable-uploads/b31d113f-4829-4150-b985-c71d1f99dd5f.png',
+    image: '/images/workshop/injection-molding-hero-1600.webp',
     translationKey: 'injection-molding',
     seoKeyBase: 'injection_molding',
     capabilities: [
@@ -75,7 +75,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
   },
   'surface-finishes': {
     id: 'surface-finishes',
-    image: '/lovable-uploads/e4960d66-a6c4-46ae-ab67-f061530c38cb.png',
+    image: '/images/workshop/surface-finishes-hero-1600.webp',
     translationKey: 'surface-finish',
     seoKeyBase: 'surface_finishes',
     capabilities: [
@@ -89,7 +89,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
   },
   'rapid-prototyping': {
     id: 'rapid-prototyping',
-    image: '/lovable-uploads/solidworks-rapid-prototyping.png',
+    image: '/images/workshop/rapid-prototyping-hero-800.webp',
     translationKey: 'rapid-prototyping',
     seoKeyBase: 'rapid_prototyping',
     capabilities: [

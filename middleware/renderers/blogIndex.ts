@@ -18,7 +18,7 @@ export async function renderBlogIndex(
   const title = t(lang, 'blog_title', 'Blog');
   const subtitle = t(lang, 'blog_subtitle',
     'Insights, news, and technical articles about manufacturing and engineering.');
-  const homeLabel = t(lang, 'home_title', 'Home');
+  const homeLabel = t(lang, 'home', 'Home');
 
   const crumbs = [
     { label: homeLabel, href: localizedPath(lang, 'homepage') },

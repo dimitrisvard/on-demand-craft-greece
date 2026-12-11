@@ -41,7 +41,6 @@ const StepFileUpload: React.FC<StepFileUploadProps> = ({ formikProps }) => {
           setFieldValue('files', [...values.files, ...validFiles]);
         } else {
           setFieldValue('files', [...values.files, ...fileList]);
-          console.log('Files added:', fileList);
         }
       } catch (error) {
         console.error('Error handling file upload:', error);
@@ -72,7 +71,6 @@ const StepFileUpload: React.FC<StepFileUploadProps> = ({ formikProps }) => {
           setFieldValue('additionalFiles', [...values.additionalFiles, ...validFiles]);
         } else {
           setFieldValue('additionalFiles', [...values.additionalFiles, ...fileList]);
-          console.log('Additional files added:', fileList);
         }
       } catch (error) {
         console.error('Error handling additional file upload:', error);

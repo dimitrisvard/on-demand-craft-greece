@@ -38,6 +38,7 @@ import { describeDataPath, logDataRequest } from './log';
 import { resolveDataPrincipal, sessionCheckerFor } from './principal';
 import { handleStorage } from './storage/router';
 import { handleT2Admin, t2FaultFor } from './t2-admin';
+import { hintsOfRequest, notifyNewRfq, rfqIdOfAnswer } from './rfq-notify';
 
 const notFound = (): Response => new Response(null, { status: 404 });
 
@@ -105,7 +106,13 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
 
   if (surface === REST_PREFIX) {
     if (!resolved.ok) return errorResponse(pgError(resolved.status, resolved.code, resolved.message));
-    return handleRest(request, rest, { engine, principal: resolved.principal, publicRpcAllowed: publicRpcLimiter(request, env) });
+    const isNewRfq = request.method.toUpperCase() === 'POST' && rest === NEW_RFQ_RPC_PATH;
+    const requestCopy = isNewRfq ? request.clone() : null;
+    const response = await handleRest(request, rest, { engine, principal: resolved.principal, publicRpcAllowed: publicRpcLimiter(request, env) });
+    if (requestCopy && response.status >= 200 && response.status < 300) {
+      ctx.waitUntil(notifyAfterCreate(env, driver, requestCopy, response.clone()));
+    }
+    return response;
   }
 
   if (surface === STORAGE_PREFIX) {
@@ -121,6 +128,27 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
   const principal: DataPrincipal = resolved.ok ? resolved.principal : { kind: 'anon' };
   const auth = principal.kind === 'user' ? await engine.context(principal) : null;
   return handleFunctions(request, rest, { env, ctx, principal, auth, engine, driver, sessions, now, uuid });
+}
+
+/** The REST path (after /rest/v1/) of the quote form's RPC; a 2xx answer starts the new-request notifications. */
+export const NEW_RFQ_RPC_PATH = 'rpc/create_public_rfq';
+
+/** Reads the new RFQ id from the answer and sends the notifications of src/data-plane/rfq-notify.ts. Never throws. */
+async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, request: Request, response: Response): Promise<void> {
+  try {
+    const id = rfqIdOfAnswer(await response.json());
+    if (!id) return;
+    let hints = {};
+    try {
+      hints = hintsOfRequest(await request.json());
+    } catch {
+      /* the RPC already accepted the body; hints are optional */
+    }
+    const mailer = resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE });
+    await notifyNewRfq({ env, driver, mailer }, id, hints);
+  } catch {
+    console.error(formatLogLine(LOG_PREFIX, 'rfq notify failed', { step: 'hook' }));
+  }
 }
 
 /** DATA_RATE_LIMIT_PUBLIC for the anonymous create_public_rfq, keyed by IP (F7-12); a missing binding allows. */

@@ -25,8 +25,6 @@ export const sendRFQEmails = async (
   getToken?: () => Promise<string | null>,
 ): Promise<{ confirmationSent: boolean; notificationSent: boolean }> => {
   try {
-    console.log('Sending RFQ emails via Vercel API...');
-    console.log('Email data:', data);
     
     const emailData = {
       name: data.customerName,
@@ -38,7 +36,6 @@ export const sendRFQEmails = async (
       phone: data.phone || 'Not provided'
     };
     
-    console.log('Prepared email data:', emailData);
     
     // Use the consolidated /api/emails endpoint with RFQ data
     const response = await fetchWithTurnstile('/api/emails', {
@@ -49,8 +46,6 @@ export const sendRFQEmails = async (
       body: JSON.stringify({ ...emailData, action: 'email' })
     }, getToken);
     
-    console.log('Response status:', response.status);
-    console.log('Response headers:', Object.fromEntries(response.headers.entries()));
 
     if (!response.ok) {
       let errorData;
@@ -73,7 +68,6 @@ export const sendRFQEmails = async (
       return { confirmationSent: false, notificationSent: false };
     }
     
-    console.log('Emails sent successfully:', result);
     
     return { confirmationSent: true, notificationSent: true };
   } catch (error) {

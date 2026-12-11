@@ -172,6 +172,37 @@ describe('public quote limiter (F7-12)', () => {
   });
 });
 
+describe('new-request notifications (rebuild Phase 1)', () => {
+  it('a successful create_public_rfq sends the admin alert and the customer confirmation after the answer', async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    vi.stubGlobal('fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url).endsWith('/emails')) sent.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify({ id: 'p1' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    });
+    const ctx = testContext();
+    const r = await handleDataPlane(new Request(`${BASE}/rest/v1/rpc/create_public_rfq`, {
+      method: 'POST',
+      headers: { ...anonHeaders, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_payload: { company_name: 'Example Ltd', contact_email: 'buyer@example.test', language: 'de', parts: [] } }),
+    }), env({ RESEND_API_KEY: 'k'.repeat(20) }), ctx);
+    expect(r.status).toBe(200);
+    await Promise.all((ctx as unknown as { pending: Promise<unknown>[] }).pending);
+    expect(sent.map((m) => m.to)).toEqual([['info@micronshub.eu'], ['buyer@example.test']]);
+    vi.unstubAllGlobals();
+  });
+
+  it('a refused create_public_rfq sends nothing', async () => {
+    const ctx = testContext();
+    const r = await handleDataPlane(new Request(`${BASE}/rest/v1/rpc/create_public_rfq`, {
+      method: 'POST',
+      headers: { ...anonHeaders, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_payload: { parts: [] } }),
+    }), env(), ctx);
+    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect((ctx as unknown as { pending: Promise<unknown>[] }).pending).toHaveLength(0);
+  });
+});
+
 describe('503 answers (§4.14)', () => {
   it('without the DB binding every surface answers its 503 body', async () => {
     const e = env({ DB: undefined });

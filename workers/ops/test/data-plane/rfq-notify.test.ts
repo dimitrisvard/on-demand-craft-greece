@@ -1,0 +1,109 @@
+// New-request notifications (src/data-plane/rfq-notify.ts). Every value is synthetic.
+
+import { describe, expect, it } from 'vitest';
+import type { SqlDriver } from '../../../shared/src/data/types';
+import type { MailerPort, OutboundMail } from '../../src/ports/index';
+import { adminMail, customerMail, escapeHtml, hintsOfRequest, notifyNewRfq, partsOf, rfqIdOfAnswer } from '../../src/data-plane/rfq-notify';
+
+const ID = 'a1000000-0000-4000-8000-000000000001';
+
+const ROW = {
+  id: ID,
+  rfq_number: 'RFQ-11122026-2',
+  company_name: 'Example <Parts> GmbH',
+  contact_first_name: 'Ada',
+  contact_last_name: 'Example',
+  contact_email: 'buyer@example.test',
+  contact_phone: '+49 000',
+  country: 'DE',
+  delivery_speed: 'express',
+  description: 'Deburr all edges',
+  parts_details: JSON.stringify([
+    { product_name: 'Part 1 RFQ-11122026-2-1', quantity: 4, original_values: { processLabel: 'CNC Milling', materialLabel: 'Aluminum', materialSubtypeLabel: '6082', files: ['bracket.step'] } },
+  ]),
+};
+
+function driverWith(row: Record<string, unknown> | null): SqlDriver {
+  return {
+    all: async () => ({ rows: row ? [row] : [], meta: {} } as never),
+    batch: async () => [],
+  };
+}
+
+function recordingMailer(fail: Partial<Record<'admin' | 'customer', boolean>> = {}): MailerPort & { sent: OutboundMail[] } {
+  const sent: OutboundMail[] = [];
+  return {
+    sent,
+    async send(m) {
+      sent.push(m);
+      const kind = m.idempotency_key.endsWith(':admin') ? 'admin' : 'customer';
+      return fail[kind] ? { ok: false, status: 500, retryable: true, message: 'x' } : { ok: true, provider_id: 'p1' };
+    },
+    async fetchMessageId() {
+      return null;
+    },
+  };
+}
+
+describe('rfq-notify', () => {
+  it('reads parts, processes, materials and file names from parts_details', () => {
+    expect(partsOf(ROW.parts_details)).toEqual([
+      { name: 'Part 1 RFQ-11122026-2-1', quantity: 4, process: 'CNC Milling', material: 'Aluminum 6082', files: ['bracket.step'] },
+    ]);
+    expect(partsOf('not json')).toEqual([]);
+    expect(partsOf(null)).toEqual([]);
+  });
+
+  it('sends the admin alert, the customer confirmation and the Telegram message once each', async () => {
+    const mailer = recordingMailer();
+    const calls: string[] = [];
+    const fetchImpl = (async (url: RequestInfo | URL) => {
+      calls.push(String(url));
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    const out = await notifyNewRfq(
+      { env: { TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1', RFQ_NOTIFY_TO: 'a@example.test, b@example.test' }, driver: driverWith(ROW), mailer, fetch: fetchImpl },
+      ID,
+      { language: 'de' },
+    );
+    expect(out).toEqual({ admin: 'sent', customer: 'sent', telegram: 'sent' });
+    expect(mailer.sent.map((m) => m.idempotency_key)).toEqual([`rfq-created:${ID}:admin`, `rfq-created:${ID}:customer`]);
+    expect(mailer.sent[0].to).toEqual(['a@example.test', 'b@example.test']);
+    expect(mailer.sent[0].reply_to).toBe('buyer@example.test');
+    expect(mailer.sent[0].text).toContain('bracket.step');
+    expect(mailer.sent[0].text).toContain('Lead time: Express');
+    expect(mailer.sent[0].html).toContain('Example &lt;Parts&gt; GmbH');
+    expect(mailer.sent[1].to).toEqual(['buyer@example.test']);
+    expect(mailer.sent[1].subject).toContain('RFQ-11122026-2');
+    expect(calls).toEqual(['https://api.telegram.org/bottok/sendMessage']);
+  });
+
+  it('reports failures without throwing and skips Telegram without a token', async () => {
+    const mailer = recordingMailer({ customer: true });
+    const out = await notifyNewRfq({ env: {}, driver: driverWith(ROW), mailer }, ID);
+    expect(out).toEqual({ admin: 'sent', customer: 'failed', telegram: 'skipped' });
+    expect(mailer.sent[0].to).toEqual(['info@micronshub.eu']);
+  });
+
+  it('does nothing for a missing row or a failing database', async () => {
+    const mailer = recordingMailer();
+    expect(await notifyNewRfq({ env: {}, driver: driverWith(null), mailer }, ID)).toEqual({ admin: 'skipped', customer: 'skipped', telegram: 'skipped' });
+    const broken: SqlDriver = { all: async () => { throw new Error('down'); }, batch: async () => [] };
+    expect((await notifyNewRfq({ env: {}, driver: broken, mailer }, ID)).admin).toBe('skipped');
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it('builds no customer mail without a contact address', () => {
+    const r = { id: ID, rfq_number: 'R', company_name: 'C', contact_first_name: null, contact_last_name: null, contact_email: null, contact_phone: null, country: null, delivery_speed: null, description: null, parts: [] };
+    expect(customerMail(r, {})).toBeNull();
+    expect(adminMail(r, { files: ['x.stl'] }, ['a@example.test']).text).toContain('Files: x.stl');
+  });
+
+  it('parses the RPC answer and the request hints', () => {
+    expect(rfqIdOfAnswer([{ id: ID, rfq_number: 'R' }])).toBe(ID);
+    expect(rfqIdOfAnswer({ id: 'nope' })).toBeNull();
+    expect(hintsOfRequest({ p_payload: { language: 'fr' } })).toEqual({ language: 'fr' });
+    expect(hintsOfRequest({ p_payload: { language: 'xx-yy' } })).toEqual({ language: undefined });
+    expect(escapeHtml('<a href="x">')).toBe('&lt;a href=&quot;x&quot;&gt;');
+  });
+});

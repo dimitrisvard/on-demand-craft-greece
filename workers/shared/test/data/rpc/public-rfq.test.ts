@@ -62,6 +62,21 @@ describe('create_public_rfq: the RFQ row', () => {
     ]);
   });
 
+  it('keeps the delivery choices, the consent and the internal reference with the request', async () => {
+    const w = await world();
+    const [r] = await asAnon(w, {
+      ...PAYLOAD, contact_email: 'speed.buyer@example.test', delivery_speed: 'express', max_delivery_date: '2027-01-15',
+      latest_offer_date: '2026-12-20', terms_accepted: true, internal_request_number: 'PO-77',
+    });
+    const row = w.rows('rfqs', '"id" = ?', r.id)[0];
+    expect(row).toMatchObject({
+      delivery_speed: 'express', max_delivery_date: '2027-01-15', latest_offer_date: '2026-12-20', terms_accepted: true,
+      internal_request_number: 'PO-77',
+    });
+    const [plain] = await asAnon(w, PAYLOAD);
+    expect(w.rows('rfqs', '"id" = ?', plain.id)[0]).toMatchObject({ delivery_speed: null, terms_accepted: null });
+  });
+
   it('numbers RFQ- and ORD- separately per UTC day, by the largest numeric suffix', async () => {
     const w = await world();
     w.exec(`INSERT INTO "rfqs" ("id", "company_name", "rfq_number") VALUES
@@ -303,7 +318,11 @@ describe('next_po_number and my_rfq_ids', () => {
 });
 
 describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
-  const ALLOWED: Record<string, readonly string[]> = { create_public_rfq: ['anon', 'signed_in'], next_po_number: ['signed_in'], my_rfq_ids: ['signed_in'] };
+  const ALLOWED: Record<string, readonly string[]> = {
+    create_public_rfq: ['anon', 'signed_in'], next_po_number: ['signed_in'], my_rfq_ids: ['signed_in'],
+    // Rebuild Phase 1 (deliberate): quote acceptance and staff order creation are RPCs.
+    quote_accept: ['signed_in'], order_create_from_rfq: ['signed_in'],
+  };
 
   it('registers every live and agent-layer function the spec ports, and no dropped one', () => {
     expect(Object.keys(RPCS).sort()).toEqual([
@@ -311,7 +330,7 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
       'create_email_rfq', 'create_order_from_quote', 'create_public_rfq', 'enqueue_next_article', 'feature_flags_kv_key',
       'feature_flags_kv_value', 'feature_flags_mark_synced', 'feature_flags_seed_from_kv', 'feature_flags_sync_batch',
       'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_rfq_ids', 'next_po_number',
-      'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
+      'order_create_from_rfq', 'quote_accept', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
     ]);
     for (const [name, spec] of Object.entries(RPCS)) {
       expect(spec.name).toBe(name);

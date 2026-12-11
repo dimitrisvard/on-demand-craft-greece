@@ -14,14 +14,12 @@ const StepCompanyInfo: React.FC<StepComponentProps> = ({ formikProps }) => {
   // Helper function to safely check if a nested field is touched
   const isTouched = (path: string) => {
     const result = get(touched, path);
-    console.log(`isTouched(${path}):`, result);
     return result;
   };
   
   // Helper function to safely get the error for a nested field
   const getError = (path: string) => {
     const result = get(errors, path);
-    console.log(`getError(${path}):`, result);
     return result;
   };
 

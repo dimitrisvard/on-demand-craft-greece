@@ -43,6 +43,7 @@ import {
 import type { FileConstraints } from '../auth/constraints';
 import { articlesStore, handleArticlesR2 } from './articles-store';
 import type { ResolvedApi } from './resolve';
+import { DIRECT_UPLOAD_PREFIX, signUploadClaim } from './direct-upload';
 
 export interface FilesEnv {
   PRIVATE_FILES: R2Bucket;
@@ -248,7 +249,16 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
     scope === 'rfq'
       ? await presignPut(s.r2, R2_RFQ_PREFIX + key, type, UPLOAD_EXPIRES_SEC, { contentLength })
       : await presignPut(s.legacy, key, type, UPLOAD_EXPIRES_SEC, { contentLength });
-  return handlerJson(200, { uploadUrl, key, publicUrl: publicUrlOf(s, key) });
+  if (scope !== 'rfq') return handlerJson(200, { uploadUrl, key, publicUrl: publicUrlOf(s, key) });
+  // Same-origin fallback for the case where the bucket's CORS rule refuses the site origin (src/api/direct-upload.ts).
+  const token = await signUploadClaim(s.env.R2_SECRET_ACCESS_KEY.trim(), {
+    k: key,
+    t: type,
+    l: contentLength ?? null,
+    e: Math.floor(Date.now() / 1000) + UPLOAD_EXPIRES_SEC,
+  });
+  const fallbackUrl = DIRECT_UPLOAD_PREFIX + token;
+  return handlerJson(200, { uploadUrl, key, publicUrl: publicUrlOf(s, key), fallbackUrl });
 }
 
 async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstraints): Promise<Response> {

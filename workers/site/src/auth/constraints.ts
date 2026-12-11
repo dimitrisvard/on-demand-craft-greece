@@ -28,6 +28,8 @@ export const MAX_DOWNLOAD_EXPIRES_SEC = 3600;
 /** File types a non-staff caller may upload. */
 export const UPLOAD_EXTENSIONS: readonly string[] = [
   'step', 'stp', 'iges', 'igs', 'stl', 'dxf', 'dwg', 'pdf', 'png', 'jpg', 'jpeg', 'zip', 'x_t', 'sldprt',
+  // Rebuild Phase 1: formats the quote form accepts or the site copy promises.
+  'obj', '3mf', 'tif', 'tiff', 'x_b', 'sldasm', 'ipt', 'iam', 'catpart', 'prt', 'jt',
 ];
 
 /** Largest upload a non-staff caller may declare: 200 MiB. */

@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadFileToS3 } from '@/utils/awsS3Storage';
+import { uploadRfqFile } from '@/utils/awsS3Storage';
 import StepCompanyInfo from './steps/StepCompanyInfo';
 import StepPartDetails from './steps/StepPartDetails';
 import StepDeliveryOptions from './steps/StepDeliveryOptions';
@@ -16,20 +16,17 @@ import { materialOptions, surfaceRoughnessOptions, toleranceOptions, surfaceTrea
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
-import { sendRFQEmails } from '@/utils/emailService';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { LogIn, UserPlus } from 'lucide-react';
-import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
+import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 
 const validationSchemas = [
-  // Step 1: Company & Contact Information
+  // Step 1: Company & Contact Information. Rebuild Phase 1: only what is needed to reply is required.
   Yup.object().shape({
     companyName: Yup.string().required('Company name is required'),
-    vatId: Yup.string().required('VAT ID is required'),
+    vatId: Yup.string(),
     address: Yup.object().shape({
-      street: Yup.string().required('Street address is required'),
-      city: Yup.string().required('City is required'),
-      zipCode: Yup.string().required('ZIP code is required'),
+      street: Yup.string(),
+      city: Yup.string(),
+      zipCode: Yup.string(),
       country: Yup.string().required('Country is required'),
     }),
     contact: Yup.object().shape({
@@ -37,7 +34,7 @@ const validationSchemas = [
       lastName: Yup.string().required('Last name is required'),
       position: Yup.string(),
       email: Yup.string().email('Invalid email').required('Email is required'),
-      phone: Yup.string().required('Phone number is required'),
+      phone: Yup.string(),
       mobile: Yup.string(),
     }),
   }),
@@ -136,14 +133,16 @@ interface MultiStepQuoteFormProps {
 const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false, skipCompanyStep = false }) => {
   const [currentStep, setCurrentStep] = useState(skipCompanyStep ? 1 : 0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const formTopRef = useRef<HTMLDivElement>(null);
+  // After the RFQ exists: the files being uploaded to it, and how to finish (see finishSubmission).
+  const [uploads, setUploads] = useState<UploadItem[] | null>(null);
+  const [submitted, setSubmitted] = useState<{ rfqId: string; rfqNumber: string; partCount: number } | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { getLocalizedPath } = useLanguage();
+  const { getLocalizedPath, currentLanguage } = useLanguage();
 
   // Pre-fill company info from customer profile when skipping company step
   useEffect(() => {
@@ -209,34 +208,6 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  // Restore a quote the visitor filled in before being asked to log in. The
-  // login/register flow navigates away and unmounts this form, so the values
-  // are stashed on submit-while-logged-out (see persistPendingQuote) and
-  // brought back here. File objects can't be serialized, so those must be
-  // re-attached — everything else is preserved.
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem('rfq_pending_quote');
-      if (!raw) return;
-      localStorage.removeItem('rfq_pending_quote');
-      const saved = JSON.parse(raw);
-      // Ignore stale drafts (older than 2h) so we don't resurrect abandoned data.
-      if (!saved || !saved.savedAt || Date.now() - saved.savedAt > 2 * 60 * 60 * 1000) return;
-      const { savedAt, _hadFiles, ...restored } = saved;
-      setPrefillValues((prev) => ({ ...(prev || {}), ...restored }));
-      toast({
-        title: 'Your quote details were restored',
-        description: _hadFiles
-          ? 'Please re-attach your file(s) and submit again.'
-          : 'Please review and submit again.',
-      });
-    } catch {
-      /* ignore corrupt/unavailable storage */
-    }
-    // Run once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const steps = [
     { title: t('quote_form_step_company_contact'), component: StepCompanyInfo },
     { title: t('quote_form_step_parts_files'), component: StepPartDetails },
@@ -244,35 +215,19 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     { title: t('quote_form_step_review_submit'), component: StepReviewSubmit },
   ];
 
+  const scrollToForm = () => {
+    const top = formTopRef.current?.getBoundingClientRect().top;
+    if (top === undefined) return;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 96), behavior: reduce ? 'auto' : 'smooth' });
+  };
+
   const handleNext = async (values: FormValues, setErrors: any, setTouched: any) => {
     try {
-      console.log('Validating step:', currentStep);
-      console.log('Current values:', values);
-      
-      // Validate the current step
       await validationSchemas[currentStep].validate(values, { abortEarly: false });
-      
-      console.log('Validation passed, moving to next step');
-      
-      // Scroll to top immediately before state change
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      
-      // Change step with a slight delay to ensure scroll position is reset
-      setTimeout(() => {
-        setCurrentStep((prev) => {
-          const nextStep = Math.min(prev + 1, steps.length - 1);
-          console.log('Setting step to:', nextStep);
-          return nextStep;
-        });
-        
-        // Ensure scroll is at top again after state update
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 50);
-      }, 50);
-      
+      setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+      setTimeout(scrollToForm, 0);
     } catch (err) {
-      console.error('Validation error:', err);
       if (err instanceof Yup.ValidationError) {
         const errors = err.inner.reduce((acc, error) => {
           if (error.path) {
@@ -288,8 +243,8 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
         }, {} as Record<string, boolean>));
 
         toast({
-          title: "Validation Error",
-          description: "Please check the form for errors",
+          title: t('quote_form_validation_title', 'Some fields need your attention'),
+          description: t('quote_form_validation_desc', 'Please check the highlighted fields.'),
           variant: "destructive"
         });
       }
@@ -301,43 +256,65 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     setCurrentStep((prev) => Math.max(prev - 1, minStep));
   };
 
-  // Persist the in-progress quote so it survives the login/register redirect.
-  // File objects are dropped (not serializable) but flagged so we can prompt
-  // the user to re-attach them after they return.
-  const persistPendingQuote = (values: FormValues) => {
+  const updateUpload = (id: string, patch: Partial<UploadItem>) =>
+    setUploads((prev) => (prev ? prev.map((u) => (u.id === id ? { ...u, ...patch } : u)) : prev));
+
+  /** Uploads one file to the RFQ and records it in rfq_files; never throws. */
+  const uploadOne = async (rfqId: string, item: UploadItem): Promise<boolean> => {
+    updateUpload(item.id, { status: 'uploading', progress: 0, error: undefined });
     try {
-      const parts = values.parts || [];
-      const serializable = {
-        ...values,
-        savedAt: Date.now(),
-        _hadFiles: parts.some((p) => Array.isArray(p?.files) && p.files.length > 0),
-        parts: parts.map((p) => ({ ...p, files: [] })),
-      };
-      localStorage.setItem('rfq_pending_quote', JSON.stringify(serializable));
-    } catch {
-      /* storage full/unavailable — non-fatal, we just can't preserve the draft */
+      const key = await uploadRfqFile(item.file, item.prefix, (f) => updateUpload(item.id, { progress: f }));
+      const { error: fileError } = await supabase.from('rfq_files').insert({
+        rfq_id: rfqId,
+        part_id: item.partId,
+        file_name: item.file.name,
+        file_path: key,
+        file_type: item.file.type,
+        file_size: item.file.size,
+      });
+      if (fileError) throw new Error('reference');
+      updateUpload(item.id, { status: 'done', progress: 1 });
+      return true;
+    } catch (err) {
+      const message = err instanceof Error && err.name === 'UploadError'
+        ? err.message
+        : t('quote_upload_failed_generic', 'The file could not be stored.');
+      updateUpload(item.id, { status: 'failed', error: message });
+      return false;
     }
   };
 
-  const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: any) => {
-    console.log('Formik handleSubmit called with values:', values);
+  const runUploads = async (rfqId: string, items: UploadItem[]) => {
+    for (const item of items) {
+      await uploadOne(rfqId, item);
+    }
+  };
 
-    // Check if user is logged in before allowing submission
-    if (!user) {
-      console.log('User not logged in, preserving draft and showing login dialog');
-      persistPendingQuote(values);
-      setShowLoginDialog(true);
-      setSubmitting(false);
+  /** Leaves the form: signed-in customers to their portal, everyone else to the success page. */
+  const finishSubmission = (
+    done: { rfqId: string; rfqNumber: string; partCount: number },
+    items: UploadItem[],
+  ) => {
+    const stored = items.filter((u) => u.status === 'done').map((u) => u.file.name);
+    const missing = items.filter((u) => u.status !== 'done').map((u) => u.file.name);
+    if (user) {
+      toast({
+        title: t('quote_success_title', 'Request received'),
+        description: `${done.rfqNumber}`,
+      });
+      navigate(getLocalizedPath(isOrder ? '/customer/projects?tab=orders' : '/customer/projects'));
       return;
     }
+    navigate(getLocalizedPath('/quote/success'), {
+      state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing },
+    });
+  };
 
+  const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: any) => {
     try {
-      console.log('Starting form submission...');
-
       // Validate all steps before submission (skip step 0 if company step is skipped)
       const startSchema = skipCompanyStep ? 1 : 0;
       for (let i = startSchema; i < validationSchemas.length; i++) {
-        console.log('Validating with schema:', i);
         await validationSchemas[i].validate(values, { abortEarly: false });
       }
 
@@ -421,6 +398,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             thickness: part.thickness,
             needsBending: part.needsBending,
             dimensions: (part as any)._dimensions || undefined,
+            files: (part.files || []).map((f: File) => f.name),
           }
         };
       });
@@ -444,13 +422,18 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           mobile: values.contact?.mobile,
           description: values.generalNotes,
           due_date: values.delivery.maxDeliveryDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          delivery_speed: values.delivery.speed || null,
+          max_delivery_date: values.delivery.maxDeliveryDate || null,
+          latest_offer_date: values.delivery.latestOfferDate || null,
+          terms_accepted: values.termsAccepted === true,
+          internal_request_number: values.internalRequestNumber || null,
+          language: currentLanguage,
           is_order: isOrder,
           parts: partsDetails,
         },
       });
 
       if (rfqError) {
-        console.error('Error creating RFQ:', rfqError);
         throw rfqError;
       }
 
@@ -459,82 +442,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         throw new Error('RFQ creation did not return an id');
       }
       const rfqNumber: string = rfqRow.rfq_number;
-      const rfqData = { id: rfqRow.id as string };
-      // create_public_rfq resolves (and, if needed, creates) the customer record
-      // and links it to the RFQ. Reuse that id so the order below is linked too.
+      const rfqId: string = rfqRow.id;
       const resolvedCustomerId: string | null = (rfqRow.customer_id as string) ?? null;
-      console.log('RFQ created:', rfqData, rfqNumber, 'customer:', resolvedCustomerId);
-
-      // Local copy of parts carrying the server-assigned rfq_id + product names,
-      // used below to associate uploaded files (rfq_files.part_id).
-      const updatedPartsDetails = partsDetails.map((part, index) => ({
-        ...part,
-        rfq_id: rfqData.id,
-        product_name: `Part ${index + 1} ${rfqNumber}-${index + 1}`
-      }));
-
-      // Upload files to S3 and save references in Supabase
-      for (let i = 0; i < values.parts.length; i++) {
-        const part = values.parts[i];
-        // Get the part ID from the updated parts details using type assertion
-        const partId = (updatedPartsDetails[i] as any).id;
-        
-        if (part.files && part.files.length > 0) {
-          for (const file of part.files) {
-            try {
-              console.log(`Uploading file for part: ${file.name}`);
-              // Use a cleaner folder structure for S3
-              // Format: RFQ-NUMBER/part-Part-NAME/filename
-              const partFolderName = `part-${part.name.replace(/\s+/g, '-')}`;
-              const filePath = await uploadFileToS3(file, `${rfqNumber}/${partFolderName}`);
-              
-              if (filePath) {
-                try {
-                  // Now we have the part_id column, so we can use it
-                  const { error: fileError } = await supabase
-                    .from('rfq_files')
-                    .insert({
-                      rfq_id: rfqData.id,
-                      part_id: partId,
-                      file_name: file.name,
-                      file_path: filePath,
-                      file_type: file.type,
-                      file_size: file.size
-                    });
-
-                  if (fileError) {
-                    // If error is about missing part_id column, try without it
-                    if (fileError.message && fileError.message.includes('part_id')) {
-                      console.warn('part_id column not found, saving file without part association:', fileError);
-                      const { error: retryError } = await supabase
-                        .from('rfq_files')
-                        .insert({
-                          rfq_id: rfqData.id,
-                          file_name: file.name,
-                          file_path: filePath,
-                          file_type: file.type,
-                          file_size: file.size
-                        });
-
-                      if (retryError) {
-                        console.error('Error saving file reference (second attempt):', retryError);
-                      }
-                    } else {
-                      console.error('Error saving file reference:', fileError);
-                    }
-                  } else {
-                    console.log('File uploaded and associated with part:', partId);
-                  }
-                } catch (err) {
-                  console.error('Error saving file reference:', err);
-                }
-              }
-            } catch (err) {
-              console.error('Error uploading file:', err);
-            }
-          }
-        }
-      }
 
       // If this is a direct order, also create a record in the orders table
       if (isOrder) {
@@ -543,7 +452,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           .insert([
             {
               customer_id: resolvedCustomerId,
-              rfq_id: rfqData.id,
+              rfq_id: rfqId,
               status: 'new',
               total_amount: 0,
               currency: 'EUR',
@@ -552,85 +461,44 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               delivery_date: values.delivery.maxDeliveryDate || null,
             }
           ]);
-
-        if (orderError) {
-          console.error('Error creating order:', orderError);
-          throw orderError;
-        }
-        console.log('Order record created for RFQ:', rfqData.id);
+        if (orderError) throw orderError;
       }
 
-      // Send confirmation and notification emails. The Turnstile token is read
-      // right before that request (after the uploads above), and the widget stays
-      // mounted until it has returned.
-      const turnstile = turnstileRef.current;
-      try {
-        console.log('Sending RFQ confirmation and notification emails...');
-        const emailResult = await sendRFQEmails({
-          customerName: `${values.contact.firstName} ${values.contact.lastName}`,
-          customerEmail: values.contact.email,
-          companyName: values.companyName,
-          rfqNumber: rfqNumber,
-          phone: values.contact.phone
-        }, turnstile ? () => turnstile.getToken() : undefined);
-        
-        if (emailResult.confirmationSent) {
-          console.log('Confirmation email sent successfully');
-        } else {
-          console.warn('Failed to send confirmation email');
-        }
-        
-        if (emailResult.notificationSent) {
-          console.log('Notification email sent successfully');
-        } else {
-          console.warn('Failed to send notification email');
-        }
-      } catch (emailError) {
-        console.error('Error sending emails:', emailError);
-        // Don't throw error here - we don't want email failures to break the form submission
-      } finally {
-        turnstile?.reset();
-      }
-
-      // Track the quote request submission
-      trackQuoteRequest({
-        value: 0, // No value available at this stage
-        currency: 'EUR',
-        partCount: values.parts.length,
-        industry: 'general' // Could be enhanced to track actual industry
-      });
-
-      // Track form submission success
+      trackQuoteRequest({ value: 0, currency: 'EUR', partCount: values.parts.length, industry: 'general' });
       trackFormSubmission('quote_request_form', true);
+      trackQuoteFormSubmitSuccess({ part_count: values.parts.length });
 
-      // Track Google Ads conversion for form submission success
-      trackQuoteFormSubmitSuccess({
-        part_count: values.parts.length,
+      // The request exists and the team has been notified by the server. Now the files: each one is uploaded with
+      // visible progress; a failure stays on screen with a retry until it is stored or the visitor goes on without it.
+      const items: UploadItem[] = [];
+      values.parts.forEach((part, i) => {
+        const partFolderName = `part-${part.name.replace(/\s+/g, '-')}`;
+        for (const file of part.files || []) {
+          items.push({
+            id: `${i}-${items.length}`,
+            file,
+            partId: partsDetails[i].id,
+            partName: part.name,
+            prefix: `${rfqNumber}/${partFolderName}`,
+            status: 'waiting',
+            progress: 0,
+          });
+        }
       });
-
-      // Show success message
-      toast({
-        title: "Success",
-        description: "Your quote request has been submitted successfully. We will contact you shortly.",
-      });
-
-      // Redirect after successful submission
-      if (isOrder) {
-        console.log('Redirecting to orders tab...');
-        navigate(getLocalizedPath('/customer/projects?tab=orders'));
-      } else {
-        console.log('Redirecting to customer projects...');
-        navigate(getLocalizedPath('/customer/projects'));
+      setSubmitted({ rfqId, rfqNumber, partCount: values.parts.length });
+      if (items.length === 0) {
+        finishSubmission({ rfqId, rfqNumber, partCount: values.parts.length }, []);
+        return;
       }
-
+      setUploads(items);
+      setTimeout(scrollToForm, 0);
+      await runUploads(rfqId, items);
     } catch (error) {
-      console.error('Submission error:', error);
       
       // Track form submission error
       trackFormSubmission('quote_request_form', false);
       
       if (error instanceof Yup.ValidationError) {
-        console.log('Validation error details:', error.inner);
         const errors = error.inner.reduce((acc, err) => {
           if (err.path) {
             acc[err.path] = err.message;
@@ -645,14 +513,17 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         }, {} as Record<string, boolean>));
 
         toast({
-          title: "Validation Error",
-          description: "Please check all form fields and try again",
+          title: t('quote_form_validation_title', 'Some fields need your attention'),
+          description: t('quote_form_validation_desc', 'Please check the highlighted fields.'),
           variant: "destructive"
         });
       } else {
+        const status = (error as { code?: string; status?: number })?.code;
         toast({
-          title: "Error",
-          description: "There was an error submitting your request. Please try again.",
+          title: t('quote_form_submit_error_title', 'Your request was not sent'),
+          description: status === 'PGRST429'
+            ? t('quote_form_submit_rate_limited', 'Too many requests from your network. Please wait a minute and try again.')
+            : t('quote_form_submit_error_desc', 'Nothing was saved. Please try again, or e-mail your files to info@micronshub.eu.'),
           variant: "destructive"
         });
       }
@@ -661,8 +532,21 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     }
   };
 
+  if (uploads && submitted) {
+    return (
+      <div ref={formTopRef} className="max-w-4xl mx-auto px-4 py-5">
+        <UploadProgressPanel
+          rfqNumber={submitted.rfqNumber}
+          items={uploads}
+          onRetry={(item) => uploadOne(submitted.rfqId, item)}
+          onFinish={() => finishSubmission(submitted, uploads)}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-5">
+    <div ref={formTopRef} className="max-w-4xl mx-auto px-4 py-5">
       {/* Dark header with stepper */}
       <div className="mb-5 bg-slate-900 rounded-xl border border-slate-700/60 p-4">
         <h2 className="text-lg font-bold text-slate-100 mb-3">{t('quote_form_request_quote')}</h2>
@@ -737,8 +621,6 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
                 })}
               </div>
 
-              <TurnstileWidget ref={turnstileRef} action="quote" className="mb-4 flex justify-center" />
-
               <div className="flex justify-between">
                 {currentStep > (skipCompanyStep ? 1 : 0) ? (
                   <Button
@@ -765,49 +647,6 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         }}
       </Formik>
 
-      {/* Login/Register Dialog */}
-      <Dialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-center">
-              {t('quote_form_login_required_title') !== 'quote_form_login_required_title'
-                ? t('quote_form_login_required_title')
-                : 'Account Required'}
-            </DialogTitle>
-            <DialogDescription className="text-center text-muted-foreground">
-              {t('quote_form_login_required_desc') !== 'quote_form_login_required_desc'
-                ? t('quote_form_login_required_desc')
-                : 'Please log in or create an account to submit your quote request. Your form data will be preserved.'}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3 mt-4">
-            <Button
-              onClick={() => {
-                setShowLoginDialog(false);
-                // Pass current location so login page can redirect back
-                const returnUrl = location.pathname + location.search;
-                navigate(getLocalizedPath('/login') + `?returnTo=${encodeURIComponent(returnUrl)}`);
-              }}
-              className="w-full gap-2"
-            >
-              <LogIn className="h-4 w-4" />
-              {t('quote_form_sign_in') !== 'quote_form_sign_in' ? t('quote_form_sign_in') : 'Sign In'}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setShowLoginDialog(false);
-                const returnUrl = location.pathname + location.search;
-                navigate(getLocalizedPath('/login') + `?returnTo=${encodeURIComponent(returnUrl)}&tab=register`);
-              }}
-              className="w-full gap-2"
-            >
-              <UserPlus className="h-4 w-4" />
-              {t('quote_form_create_account') !== 'quote_form_create_account' ? t('quote_form_create_account') : 'Create Account'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
