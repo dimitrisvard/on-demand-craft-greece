@@ -16,7 +16,7 @@ import { localizedPath, quoteRequestRedirectTarget } from '../../../middleware/s
 import { buildLlmsTxt } from '../../../middleware/llms';
 import { NOT_FOUND_COPY } from '../../../middleware/labels/notFoundLabels';
 import { articleSchema, contentPageSchemaFromRow, organizationSchema, serviceSchema, serviceSchemaFromRow, websiteSchemaFromRow, ORGANIZATION_ID } from '../../../middleware/schema';
-import { renderNotFound } from '../../../middleware/renderers/notFound';
+import { renderNotFound, notFoundLinks } from '../../../middleware/renderers/notFound';
 import { articleDocumentTitle, rowTitle, staticPageTitle } from '../../../middleware/titles';
 import { getMeta } from '../../../middleware/meta';
 import { t } from '../../../middleware/i18n';
@@ -137,6 +137,10 @@ describe('real 404s (seo.strict_404)', () => {
         expect(mw.outcome!.body, path).toBe(wk.outcome!.body);
       }
       expect((await runMiddleware('/en/login', { emptyForUnknown: true })).outcome).toBeNull();
+      // Review: a failed lookup (no anon key, so Supabase cannot be asked) is not a missing page: stay soft.
+      for (const path of ['/en/blog/zz-lookup-failed-article', '/en/education', '/en/privacy-policy']) {
+        expect((await runMiddleware(path, { emptyForUnknown: true, anonKey: null })).outcome, path).toBeNull();
+      }
       expect((await runMiddleware('/en/about.html', { emptyForUnknown: true })).outcome).toBeNull();
     } finally {
       if (saved === undefined) delete processEnv.SEO_STRICT_404;
@@ -149,6 +153,12 @@ describe('real 404s (seo.strict_404)', () => {
       const nf = renderNotFound(lang);
       expect(nf.bodyHtml).toContain(`<h1>${NOT_FOUND_COPY[lang].h1}</h1>`);
       expect(new Set(Object.values(NOT_FOUND_COPY[lang])).size).toBeGreaterThanOrEqual(6);
+      // Review: H2 of the popular-pages list (same as React NotFound), links to home, quote and five popular pages.
+      expect(nf.bodyHtml).toContain(`<h2 id="nf-popular">${NOT_FOUND_COPY[lang].listHeading}</h2>`);
+      expect((nf.bodyHtml.match(/<h2[ >]/g) ?? []).length).toBe(1);
+      const { home, quote, popular } = notFoundLinks(lang);
+      expect(popular).toHaveLength(5);
+      for (const href of [home, quote, ...popular.map((p) => p.href)]) expect(nf.bodyHtml).toContain(`href="${href}"`);
     }
   });
 });
@@ -205,6 +215,16 @@ describe('one source of head tags', () => {
       expect(src, name).not.toMatch(/rel="canonical"|hrefLang=|ld\+json|name="robots"/);
     }
     expect(servicePageSource).not.toContain('/en/services/${slug}');
+  });
+
+  it('review: meta descriptions without unconfirmed claims (quote time, platform positioning)', () => {
+    for (const lang of LANGUAGES) {
+      for (const type of ['quote', 'about'] as const) {
+        const d = getMeta({ lang, type, pathAfterLang: type }).description;
+        expect(d, `${lang} ${type}`).toBeTruthy();
+        expect(d, `${lang} ${type}`).not.toMatch(/24|platform|plattform|plateforme|plataforma|piattaforma|platforma/i);
+      }
+    }
   });
 
   it('titles: the shared helpers give the Worker title', () => {

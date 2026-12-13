@@ -20,7 +20,7 @@ export function buildLlmsTxt(): string {
     '> and surface finishing, from a single prototype to series production, for customers across Europe.',
     '',
     'Requests for quotation are sent through the quote form with a CAD file (STEP, STL, DXF, PDF and other formats);',
-    'an engineer reviews each request. The site is published in 14 languages.',
+    'each request is quoted individually. The site is published in 14 languages.',
     '',
   ];
   for (const lang of LANGUAGES) {

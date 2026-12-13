@@ -2,6 +2,7 @@ import { t } from './i18n';
 import { Lang, PageMeta, ParsedRoute, DEFAULT_IMAGE } from './types';
 import { SERVICES } from './services';
 import { BRAND, withBrand, staticPageTitle, serviceFallbackTitle } from './titles';
+import { QUOTE_DESCRIPTION, ABOUT_DESCRIPTION } from './labels/metaLabels';
 
 // Titles come from middleware/titles.ts, which the React pages use too (same string on client navigation).
 const tr = (lang: Lang) => (key: string, fallback: string) => t(lang, key, fallback);
@@ -38,7 +39,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
       return {
         title: staticPageTitle('homepage', tr(lang)),
         description: t(lang, 'home_subtitle',
-          'European on-demand manufacturing platform. CNC machining, sheet metal, 3D printing, injection molding.'),
+          'Direct manufacturer of custom parts: CNC machining, sheet metal, 3D printing, injection molding.'),
         ogType: 'website',
         image: DEFAULT_IMAGE,
       };
@@ -84,8 +85,8 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
     case 'about':
       return {
         title: staticPageTitle('about', tr(lang)),
-        description: t(lang, 'seo_about_description',
-          'Learn about Microns Hub, Europe\u2019s on-demand manufacturing platform.'),
+        // Not seo_about_description: it calls Microns Hub a "platform" with "state-of-the-art facilities" (unconfirmed).
+        description: ABOUT_DESCRIPTION[lang] ?? ABOUT_DESCRIPTION.en,
         ogType: 'website',
         image: DEFAULT_IMAGE,
       };
@@ -102,8 +103,8 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
     case 'quote':
       return {
         title: staticPageTitle('quote', tr(lang)),
-        description: t(lang, 'seo_quote_description',
-          'Upload your CAD files and get a detailed manufacturing quote within 24 hours.'),
+        // Not seo_quote_description: it promises a quote "within 24 hours" (unconfirmed, docs/rebuild/FACTS.md).
+        description: QUOTE_DESCRIPTION[lang] ?? QUOTE_DESCRIPTION.en,
         ogType: 'website',
         image: DEFAULT_IMAGE,
       };

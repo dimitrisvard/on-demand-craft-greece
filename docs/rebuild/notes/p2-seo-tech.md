@@ -131,3 +131,23 @@ Step `p2-seo-tech`, 13 December 2026. Branch `rebuild/p2-seo`.
   this should be reworded in the templates/copy step (not changed here: shared i18n key of the other lane).
 - No new i18n keys in this step (`scripts/rebuild/i18n-fragments/p2-seo-tech.json` is `{}`); the not-found copy
   is a per-language table shared by Worker and React.
+
+## Review (step `p2-seo-tech-review`, 13 December 2026)
+
+Adversarial review of this step; details and check results in `docs/rebuild/notes/p2-seo-tech-review.md`.
+
+Fixed:
+- `middleware.ts` (Vercel mirror) answered **404 for every article and for education / legal notice / privacy
+  policy when Supabase could not be asked** (no anon key, HTTP error, timeout) once `SEO_STRICT_404` is on. A
+  failed lookup now stays a soft answer, as on the Worker (`io.state.degraded`). Test added.
+- Not-found page did not follow the mockup (`NotFound.dc.html`): now H1 "This page does not exist", the two
+  buttons (home page, quote) and an H2 "Pages people look for" with services, CNC machining, industries, blog and
+  contact; no search field (there is no search route). Copy in `middleware/labels/notFoundLabels.ts` (14
+  languages), links shared by the Worker body and React (`notFoundLinks`), so H1 and H2 match. Test added.
+- The Worker's quote page meta description promised a quote "within 24 hours" and the about fallback called
+  Microns Hub a "platform" with "state-of-the-art facilities" (unconfirmed, rule 8). Both now come from
+  `middleware/labels/metaLabels.ts` (14 languages, neutral direct-manufacturer copy). Test added.
+- `public/llms.txt` claimed "an engineer reviews each request" (staffing claim, unconfirmed): reworded.
+- Language switch on an article went to `/{lang}/blog/<old-language slug>` and, with the redirect removed, ended
+  on the not-found page: `BlogPost.tsx` now follows the article's translation in the new language when it
+  exists (replace navigation), otherwise shows not-found.

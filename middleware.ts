@@ -101,6 +101,11 @@ const servicePageCache = new Map<string, { data: ServicePageRow | null; expires:
 const servicePageListCache = new Map<string, { data: ServicePageRow[]; expires: number }>();
 const contentPageCache = new Map<string, { data: ContentPageRow | null; expires: number }>();
 
+// Lookups whose last attempt failed (no anon key, HTTP error, exception, timeout), keyed like the caches. With
+// SEO_STRICT_404 on, a miss caused by a failed lookup must stay a soft answer, never a 404 (the Worker does the
+// same with io.state.degraded): a Supabase outage must not turn every article into a 404.
+const failedLookups = new Set<string>();
+
 // ─── Supabase Helpers ─────────────────────────────────────────────────────────
 
 function getAnonKey(): string {
@@ -117,7 +122,7 @@ async function fetchArticleMeta(lang: string, slug: string): Promise<ArticleMeta
   if (cached && cached.expires > Date.now()) return cached.data;
 
   const anonKey = getAnonKey();
-  if (!anonKey) return null;
+  if (!anonKey) { failedLookups.add(`art:${cacheKey}`); return null; }
 
   const selectFields = 'title,slug,meta_title,meta_description,excerpt,featured_image,featured_image_alt,language,created_at,updated_at,translation_id,content';
 
@@ -126,13 +131,15 @@ async function fetchArticleMeta(lang: string, slug: string): Promise<ArticleMeta
     const res = await fetch(url, {
       headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
     });
-    if (!res.ok) return null;
+    if (!res.ok) { failedLookups.add(`art:${cacheKey}`); return null; }
     const data = await res.json();
     const article = data?.[0] ?? null;
+    failedLookups.delete(`art:${cacheKey}`);
     const expiresIn = article ? CACHE_TTL : NEGATIVE_CACHE_TTL;
     articleCache.set(cacheKey, { data: article, expires: Date.now() + expiresIn });
     return article;
   } catch {
+    failedLookups.add(`art:${cacheKey}`);
     return null;
   }
 }
@@ -280,8 +287,9 @@ const CONTENT_PAGE_SELECT = [
 ].join(',');
 
 async function fetchContentPageRaw(lang: string, slug: string): Promise<ContentPageRow | null> {
+  const failKey = `cp:${lang}:${slug}`;
   const anonKey = getAnonKey();
-  if (!anonKey) return null;
+  if (!anonKey) { failedLookups.add(failKey); return null; }
   try {
     // Match either the canonical slug OR the language-specific localized_slug
     // so non-EN URLs (e.g. /fr/a-propos) resolve even when the route parser
@@ -295,9 +303,10 @@ async function fetchContentPageRaw(lang: string, slug: string): Promise<ContentP
     const res = await fetch(url, {
       headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
     });
-    if (!res.ok) return null;
+    if (!res.ok) { failedLookups.add(failKey); return null; }
     const data = await res.json();
     const row = data?.[0] ?? null;
+    failedLookups.delete(failKey);
     if (!row) return null;
     // Normalize content_pages.faq ({q, a}) to the {question, answer} shape used
     // by the existing faqPageSchemaFromRow helper and the renderer.
@@ -314,6 +323,7 @@ async function fetchContentPageRaw(lang: string, slug: string): Promise<ContentP
     row.sections = Array.isArray(row.sections) ? row.sections : [];
     return row as ContentPageRow;
   } catch {
+    failedLookups.add(failKey);
     return null;
   }
 }
@@ -323,10 +333,12 @@ export async function fetchContentPage(lang: string, slug: string): Promise<Cont
   const cached = contentPageCache.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.data;
 
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<ContentPageRow | null>(
-    (resolve) => setTimeout(() => resolve(null), SERVICE_FETCH_TIMEOUT_MS),
+    (resolve) => { timer = setTimeout(() => { failedLookups.add(cacheKey); resolve(null); }, SERVICE_FETCH_TIMEOUT_MS); },
   );
   const row = await Promise.race([fetchContentPageRaw(lang, slug), timeout]);
+  clearTimeout(timer);
   const expiresIn = row ? CACHE_TTL : NEGATIVE_CACHE_TTL;
   contentPageCache.set(cacheKey, { data: row, expires: Date.now() + expiresIn });
   return row;
@@ -633,6 +645,8 @@ export default async function middleware(request: Request): Promise<Response | u
           bodyHtml = rendered.bodyHtml;
           jsonLdBlocks = rendered.jsonLd;
         } else {
+          // A failed lookup is not a missing page: stay soft (React decides), as the Worker does.
+          if (failedLookups.has(`cp:${route.lang}:${requestedSlug}`)) return undefined;
           return notFound(url, originalHtml);
         }
       }
@@ -641,7 +655,11 @@ export default async function middleware(request: Request): Promise<Response | u
 
     case 'blog-article': {
       const article = await fetchArticleMeta(route.lang, route.blogSlug!);
-      if (!article) return notFound(url, originalHtml);
+      if (!article) {
+        // A failed lookup (Supabase down, no key) is not a missing article: stay soft, as the Worker does.
+        if (failedLookups.has(`art:${route.lang}:${route.blogSlug!}`)) return undefined;
+        return notFound(url, originalHtml);
+      }
 
       const title = article.meta_title || article.title;
       const description = article.meta_description || article.excerpt || '';

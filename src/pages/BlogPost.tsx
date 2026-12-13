@@ -49,6 +49,32 @@ const BlogPost = () => {
     }
   }, [slug, currentLang]);
 
+  // Slug of the published translation in `language` of the article that has `otherSlug` in some other language.
+  const findTranslation = async (otherSlug: string, language: string): Promise<string | null> => {
+    try {
+      const { data: source } = await supabase
+        .from('articles')
+        .select('translation_id')
+        .eq('slug', otherSlug)
+        .eq('status', 'published')
+        .not('translation_id', 'is', null)
+        .limit(1)
+        .maybeSingle();
+      if (!source?.translation_id) return null;
+      const { data: sibling } = await supabase
+        .from('articles')
+        .select('slug')
+        .eq('translation_id', source.translation_id)
+        .eq('language', language)
+        .eq('status', 'published')
+        .limit(1)
+        .maybeSingle();
+      return sibling?.slug && sibling.slug !== otherSlug ? sibling.slug : null;
+    } catch {
+      return null;
+    }
+  };
+
   const fetchArticle = async () => {
     try {
       setLoading(true);
@@ -62,7 +88,16 @@ const BlogPost = () => {
         .eq('status', 'published')
         .single();
 
-      if (error) throw error;
+      if (error || !currentArticle) {
+        // Language switch on an article keeps the old language's slug (/de/blog/<en-slug>): follow the same article's
+        // translation in this language when there is one, otherwise show not-found (review of rebuild Phase 2).
+        const translated = await findTranslation(slug!, currentLang);
+        if (translated) {
+          navigate(`/${currentLang}/${getBlogSlug(currentLang)}/${translated}`, { replace: true });
+          return;
+        }
+        throw error ?? new Error('Article not found');
+      }
       setArticle(currentArticle);
 
       setMissing(false);
