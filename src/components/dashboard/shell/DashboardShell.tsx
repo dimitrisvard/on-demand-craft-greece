@@ -1,7 +1,7 @@
 // One shell for every /dashboard/* route (rebuild Phase 6 items 1 and 2): sidebar, top bar with the command
 // palette, breadcrumbs and section tabs. App.tsx mounts it once as a layout route, so it stays in place while the
 // pages change; PersistentDashboardLayout inside a page then renders its children only (see ShellContext).
-import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -187,7 +187,32 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
   const access = useNavAccess();
   const nav = useMemo(() => visibleNav(access), [access.isPartner, access.isTenantAdmin, access.isStaff, access.growthTools]); // eslint-disable-line react-hooks/exhaustive-deps
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteOpen, setPaletteOpenState] = useState(false);
+  // Focus goes back to the control that opened the drawer or the palette when they close (WCAG 2.4.3).
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const rememberFocus = () => {
+    const el = document.activeElement;
+    returnFocus.current = el instanceof HTMLElement && el !== document.body ? el : null;
+  };
+  const restoreFocus = (e: Event) => {
+    const el = returnFocus.current;
+    returnFocus.current = null;
+    if (el && el.isConnected && el.offsetParent !== null) {
+      e.preventDefault();
+      el.focus();
+    }
+  };
+  const setPaletteOpen = useCallback((next: boolean | ((open: boolean) => boolean)) => {
+    setPaletteOpenState((open) => {
+      const value = typeof next === 'function' ? next(open) : next;
+      if (value && !open) rememberFocus();
+      return value;
+    });
+  }, []);
+  const openDrawer = () => {
+    rememberFocus();
+    setDrawerOpen(true);
+  };
   const [detailLabel, setDetailLabel] = useState<string | null>(null);
   const api = useMemo<ShellApi>(() => ({ setDetailLabel }), []);
 
@@ -204,7 +229,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
       e.preventDefault();
       setPaletteOpen((o) => !o);
     }
-  }, []);
+  }, [setPaletteOpen]);
   useEffect(() => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -251,7 +276,23 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
 
         {/* Drawer below 1024 px */}
         <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-          <SheetContent side="left" className="mh-dash flex w-[300px] max-w-[85vw] flex-col gap-0 bg-white p-3 shadow-none">
+          <SheetContent
+            side="left"
+            className="mh-dash mh-dash-aside flex w-[300px] max-w-[85vw] flex-col gap-0 p-3 shadow-none"
+            onOpenAutoFocus={(e) => {
+              // Start on the current menu entry (or the first one), never on the sign-out button.
+              const root = e.currentTarget as HTMLElement | null;
+              const target =
+                root?.querySelector<HTMLElement>('nav a[aria-current="page"]') ??
+                root?.querySelector<HTMLElement>('nav a[data-active="true"]') ??
+                root?.querySelector<HTMLElement>('nav a');
+              if (target) {
+                e.preventDefault();
+                target.focus();
+              }
+            }}
+            onCloseAutoFocus={restoreFocus}
+          >
             <SheetTitle className="sr-only">{t('dash_menu', 'Menu')}</SheetTitle>
             <SheetDescription className="sr-only">{t('dash_nav_label', 'Dashboard')}</SheetDescription>
             <Link to="/dashboard" className="inline-flex min-h-[52px] items-center px-2.5" aria-label={t('dash_home_link', 'Dashboard home')}>
@@ -269,7 +310,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="mh-dash-iconbtn inline-flex lg:hidden"
-              onClick={() => setDrawerOpen(true)}
+              onClick={openDrawer}
               aria-label={t('dash_menu_open', 'Open menu')}
               aria-expanded={drawerOpen}
             >
@@ -301,7 +342,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
           </main>
         </div>
 
-        <DashboardCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} nav={nav} searchCustomers={!access.isPartner} />
+        <DashboardCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onCloseAutoFocus={restoreFocus} nav={nav} searchCustomers={!access.isPartner} />
       </div>
     </ShellContext.Provider>
   );

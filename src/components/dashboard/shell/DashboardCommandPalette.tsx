@@ -15,11 +15,13 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   nav: NavGroup[];
   searchCustomers: boolean;
+  /** Called when the dialog closes, to return focus to the control that opened it. */
+  onCloseAutoFocus?: (e: Event) => void;
 }
 
 const KIND_ICON = { request: Inbox, order: Package, customer: Users } as const;
 
-export function DashboardCommandPalette({ open, onOpenChange, nav, searchCustomers }: Props) {
+export function DashboardCommandPalette({ open, onOpenChange, onCloseAutoFocus, nav, searchCustomers }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
@@ -83,13 +85,13 @@ export function DashboardCommandPalette({ open, onOpenChange, nav, searchCustome
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="mh-dash-palette overflow-hidden p-0 gap-0 w-[calc(100%-24px)] max-w-xl rounded-[4px] sm:rounded-[4px] border border-mh-rule shadow-none top-[12%] translate-y-0">
+      <DialogContent className="mh-dash-palette overflow-hidden p-0 gap-0 w-[calc(100%-24px)] max-w-xl rounded-[4px] sm:rounded-[4px] border border-mh-rule shadow-none top-[12%] translate-y-0" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogTitle className="sr-only">{t('dash_palette_title', 'Search the dashboard')}</DialogTitle>
         <DialogDescription className="sr-only">
           {t('dash_palette_help', 'Type a request or order number, a company or a customer name. Use the arrow keys and Enter to open a result.')}
         </DialogDescription>
         <CommandPrimitive shouldFilter={false} loop className="flex flex-col">
-          <div className="flex items-center gap-2 border-b border-mh-rule px-4">
+          <div className="flex items-center gap-2 border-b border-mh-rule px-4 focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-mh-teal">
             <Search className="h-4 w-4 shrink-0 text-mh-muted" aria-hidden="true" />
             <CommandPrimitive.Input
               value={term}

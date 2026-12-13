@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { LayoutGrid, Table2, ArrowLeft, Plus, Home, Menu, Package, X } from 'lucide-react';
+import { LayoutGrid, Table2, Plus, Package, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -195,18 +195,15 @@ export default function MaterialCatalogPage() {
   }, [materials, search, selectedGrade, selectedFinish, inStockOnly]);
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row">
       {/* Sidebar */}
       <CatalogSidebar categories={categories} loading={loadingCats} />
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0">
         {/* Top bar */}
-        <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between">
+        <div className="bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-sm text-slate-500 hover:text-slate-700">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
             <div>
               <h1 className="text-lg font-semibold text-slate-900">
                 {activeCategory ? activeCategory.name : 'All Materials'}
@@ -217,12 +214,6 @@ export default function MaterialCatalogPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/dashboard">
-              <Button size="sm" variant="default" className="h-8 text-xs gap-1.5 bg-brand-primary hover:bg-brand-secondary text-white">
-                <Menu className="h-3.5 w-3.5" />
-                Main Menu
-              </Button>
-            </Link>
             {/* View toggle */}
             <div className="bg-slate-100 rounded-md p-0.5 flex">
               <button
@@ -304,7 +295,7 @@ export default function MaterialCatalogPage() {
             )
           )}
         </div>
-      </main>
+      </div>
 
       {/* New Material Dialog */}
       <Dialog open={isNewMaterialOpen} onOpenChange={setIsNewMaterialOpen}>

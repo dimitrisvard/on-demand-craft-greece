@@ -17,7 +17,7 @@ export default function DesignSystemPage() {
   return (
     <div className="mh bg-white">
       <SiteHeader />
-      <main id="main">
+      <div id="main">
         <section className="mh-section"><div className="mh-wrap">
           <h1 className="mh-h1">Design system</h1>
           <p className="mh-intro">Components of the Microns Hub redesign. Reference: docs/rebuild/mockups.</p>
@@ -81,7 +81,7 @@ export default function DesignSystemPage() {
         </div></section>
 
         <CtaBand title="Have a drawing ready?" text="Sample sentence." actions={<><MhButton>Get a quote</MhButton><MhButton variant="outline">Talk to an engineer</MhButton></>} />
-      </main>
+      </div>
       <SiteFooter />
     </div>
   );

@@ -109,3 +109,22 @@ home, orders (due list), request detail (breadcrumb with RFQ number), inventory 
 - `workers/ops` cards still link `/rfq/<id>`; the redirect keeps them working; switch them to
   `/dashboard/requests/<id>` with the next ops change.
 - Material catalog keeps its own category sidebar inside the shell.
+
+## Review (p6-dashboard-shell-review)
+
+Adversarial review of this step; details in `docs/rebuild/notes/p6-dashboard-shell-review.md`.
+
+- FIXED: drawer and command palette did not return focus to the control that opened them (focus fell to
+  `<body>` after Esc); the drawer opened with focus on the Sign out button. Focus now starts on the current menu entry
+  and goes back to the opener on close.
+- FIXED: the palette input had no visible focus indicator (`outline-none`); the input row now shows the 2px teal outline.
+- FIXED: nested `<main>` landmarks inside the shell (MaterialCatalogPage, XometryQueuePage, DesignSystemPage).
+- FIXED: Material catalog at 390 px overflowed (page 537 px wide; its dark category sidebar was a fixed 256 px column);
+  it now stacks above the list below 1024 px. Its leftover "Main Menu" button (a second menu, Link around a Button) and
+  the nameless icon-only back links (catalog and Manage materials) are removed; the shell sidebar and tabs lead back.
+- FIXED: RfqDetails kept `pt-20` from the public-header era (80 px empty band under the shell top bar).
+- FIXED: drawer background was the pale ground instead of the white sidebar of the mockup.
+- FIXED: growth-tools flag read any tenant's `feature_flags` row; it now reads the platform row only.
+- OPEN (accepted): Content > Pages and Settings > System health have no page yet (listed above); tenant admins no
+  longer see Email Marketing unless they are also staff and the flag is on (more restrictive, not weaker); the cookie
+  banner overlays the dashboard; palette subtitles show raw status values from the database.

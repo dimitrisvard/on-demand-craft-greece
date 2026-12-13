@@ -1778,7 +1778,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   if (!rfq) {
     return (
-      <div className="p-6 pt-20">
+      <div className="p-6">
         <div className="flex items-center gap-4 mb-6">
           <Button 
             variant="outline" 
@@ -1817,7 +1817,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   return (
     <ErrorBoundary>
-      <div className="w-full max-w-none px-6 py-6 pt-20 space-y-6">
+      <div className="w-full max-w-none px-6 py-6 space-y-6">
         {apiUnauthorized && (
           <div role="alert" className="flex items-center justify-between gap-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <span>Your session has expired, so the last request was refused.</span>
