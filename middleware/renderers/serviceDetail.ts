@@ -4,7 +4,7 @@ import { localizedPath } from '../slugs';
 import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
-import { labelsFor, serviceDetailView, type ServiceDetailView } from '../labels/servicePageLabels';
+import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceDetailView } from '../labels/servicePageLabels';
 
 interface ServicePageRow {
   slug: string;
@@ -120,7 +120,8 @@ function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow): {
   const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row);
   const canonicalUrl = `${SITE_BASE}${localizedPath(lang, 'service-detail', serviceId)}`;
   const jsonLd: string[] = [
-    serviceSchemaFromRow(row, canonicalUrl, lang),
+    // Service JSON-LD description after the rule 8 filter (same text as the meta description).
+    serviceSchemaFromRow({ ...row, meta_description: serviceHeadMeta(serviceId, row, labelsFor(lang), (k, d) => t(lang, k, d))?.description ?? view.heroText }, canonicalUrl, lang),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
   ];
   const faqLd = faqPageSchemaFromRow(view.faq);

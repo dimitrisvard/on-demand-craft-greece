@@ -1,6 +1,7 @@
 import { t } from './i18n';
 import { Lang, PageMeta, ParsedRoute, DEFAULT_IMAGE } from './types';
 import { SERVICES } from './services';
+import { labelsFor, serviceHeadMeta } from './labels/servicePageLabels';
 
 const BRAND = 'Microns Hub';
 
@@ -27,12 +28,17 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
   const { lang, type } = route;
 
   if (servicePage && (type === 'services-index' || type === 'service-detail')) {
-    return {
-      title: withBrand(servicePage.title),
-      description: servicePage.meta_description,
-      ogType: 'website',
-      image: DEFAULT_IMAGE,
-    };
+    // Rule 8 filter on the row's title and description (shared with the React pages).
+    const head = serviceHeadMeta(type === 'services-index' ? 'index' : route.serviceId!, servicePage, labelsFor(lang),
+      (k, d) => t(lang, k, d));
+    if (head) {
+      return {
+        title: withBrand(head.title),
+        description: head.description,
+        ogType: 'website',
+        image: DEFAULT_IMAGE,
+      };
+    }
   }
 
   switch (type) {

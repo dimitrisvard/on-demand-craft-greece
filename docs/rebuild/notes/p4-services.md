@@ -122,3 +122,67 @@ existing keys (`mh_svc_*`, `mh_cta_*`, `mh_get_quote`, `mh_details`, `home`, `se
 - Merge `scripts/rebuild/i18n-fragments/p4-services.json` into the locale files (lane merge step).
 - The home copy still says "from one European supplier" (`mh_home_lead`): check against the
   direct-manufacturer positioning (home lane).
+
+## Review (adversarial review step, 13 December 2026)
+
+Checked the step against the brief, the routes, rule 8, i18n, parity, accessibility and the mockups, with the
+live `service_pages` rows (98 rows, read by GET) run through the view model in all 14 languages.
+
+### Fixed (commit "review fixes: p4-services")
+1. **Lead-time and "instant quote" claims still shipped in the head.** Row `title` and `meta_description`
+   ("CNC Machining Services | 3-5 Day Lead Time, EU Delivery", "Instant quote, 3–9 day EU delivery") went
+   unfiltered into `<title>`, the meta description and the Service JSON-LD, in React and in the Worker.
+   New `cleanTitle()` (claimFilter) drops title segments with a claim; new `serviceHeadMeta()`
+   (servicePageLabels) is used by `middleware/meta.ts` (Worker and Vercel), `src/pages/ServicePage.tsx`
+   and `src/pages/Services.tsx`, so both heads agree. Description falls back to the visible hero sentence /
+   index intro when nothing is left. The Service JSON-LD description uses the same filtered text.
+2. **Filter holes that leaked lead times in sv, da, nb and cs** (title, meta and body): genitive and compound
+   forms "3–5 dagars", "5 dages", "5-dagers", "3denní" were not caught. Added the forms. Abbreviations
+   before a number ("Ca. 4 Tage Aufpreis", "approx. 5 days") split a sentence and left "Ca." behind; the
+   sentence splitter now keeps them together. Competitor comparisons ("than ... North American
+   competitors") are now dropped too.
+3. **ItemList JSON-LD of the index differed between React and the Worker** (React used row titles with
+   lead-time text and non-localized `/de/services/<english slug>` URLs). Both now list the six processes
+   with their visible names and the localized URLs.
+4. **Finnish service URLs 404 on direct load** (`/fi/palvelut/cnc-työstö`, `/fi/palvelut/levytyöstö`):
+   the browser path is percent-encoded and `TranslatedRouteMatcher` translated it back without decoding.
+   Old bug, but the new canonical and hreflang point there, so it matters now. The path is decoded first.
+   All 98 hreflang targets of the seven templates were loaded locally: all render their H1, none 404.
+5. **InPageNav** re-subscribed its IntersectionObserver on every render (callers build a new items array);
+   now keyed on the section ids. Its focus outline was clipped by the horizontal scroll container; it is
+   now drawn inside the link (2px #007C7C still visible).
+6. Tests added in `workers/site/test/p4-services.test.ts` (5 tests: new filter forms, abbreviation, competitor,
+   title segments, head meta equal between `serviceHeadMeta` and `getMeta`). No existing test changed.
+
+### Verified, no change needed
+- Every brief item is done or listed under "Left for later" (silo articles: `articles` has no silo/category
+  column, checked by GET; finishes: no field; industry anchors: none yet).
+- Routes in `src/App.tsx`, `TranslatedRouteMatcher` and the Worker handler unchanged; renderer signatures
+  unchanged, seo-parity green.
+- H1 and ordered H2s come from one view model in React and the Worker; the visible page at
+  `/en/services/cnc-machining` shows the same H2 list as the crawler test.
+- i18n fragment: valid JSON, 6 keys, all 14 languages, no English left. Label module: all 14 languages
+  present; the few identical values are correct words (sv "Process", es/pt/sv "Material", fr "Applications").
+- Only own workshop photos; 3D printing shows a placeholder (M-14). No "supplier network" or marketplace
+  wording in the new copy ("same supplier" in row text means one manufacturer, left as is).
+- Visual: screenshots at 1440 and 390 of the CNC page and the index next to the mockups (local Vite with a
+  throwaway mock REST server fed with the live rows, not committed). Layout, spec block, in-page nav, tables
+  and ruled grids follow the mockups within the design rules (ruled lists instead of boxed cards).
+
+### Open
+- Row text still carries unconfirmed but non-time claims the filter cannot judge: work envelopes
+  (1,000 × 500 × 350 mm, 4 m press brake, 20 mm laser), "Free DFM review", "10,000+ pieces, no minimum order",
+  "40-60 % cheaper at quantity 500", best tolerance "H8". Owner action 1 and 6 above (row rewrite) covers them.
+- The static meta description of `index.html` stays next to the Helmet one in the browser (two
+  `meta[name=description]`): Phase 2 "one head source", other lane.
+- Sofia Sans Condensed does not load in the local Vite dev server (all pages, not this step); built site not
+  affected as far as can be seen from the bundle.
+- Index row cell "Typical materials" for surface finishes lists finishes; a better label needs a new key in 14
+  languages (taste, left).
+
+### Checks after the fixes
+- `cd workers/site && npx vitest run`: 37 files, 1,586 tests pass (5 new).
+- `npm --prefix workers/site run typecheck`: clean.
+- `npx tsc -p tsconfig.app.json --noEmit | grep -c "error TS"`: 77 (baseline), none in touched files.
+- `npx vite build`: OK. `npm run test:node`: 3/3 pass.
+- Frontend helper tests not run: nothing in `src/utils` or `src/lib` changed.

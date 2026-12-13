@@ -8,8 +8,9 @@ import { LANGUAGES, SERVICE_IDS, type Lang, type ServiceId } from '../../../midd
 import { t } from '../../../middleware/i18n';
 import { renderServiceDetail } from '../../../middleware/renderers/serviceDetail';
 import { renderServicesIndex } from '../../../middleware/renderers/servicesIndex';
-import { labelsFor, serviceDetailView, servicesIndexView, SERVICE_LINES, SERVICE_PAGE_LABELS } from '../../../middleware/labels/servicePageLabels';
-import { cleanFaq, dropClaimItems, hasUnconfirmedClaim, stripUnconfirmed } from '../../../middleware/labels/claimFilter';
+import { labelsFor, serviceDetailView, serviceHeadMeta, servicesIndexView, SERVICE_LINES, SERVICE_PAGE_LABELS } from '../../../middleware/labels/servicePageLabels';
+import { getMeta } from '../../../middleware/meta';
+import { cleanFaq, cleanTitle, dropClaimItems, hasUnconfirmedClaim, stripUnconfirmed } from '../../../middleware/labels/claimFilter';
 
 type Row = Parameters<typeof renderServiceDetail>[2] & object;
 
@@ -112,5 +113,42 @@ describe('services index: crawler HTML follows the shared view model', () => {
         expect(bodyHtml).not.toMatch(/working days|same working day/);
       }
     }
+  });
+});
+
+// Review fixes (p4-services review): Nordic and Czech lead-time forms, abbreviations before a number,
+// competitor comparisons, and the head title / description of both templates.
+describe('claim filter review fixes', () => {
+  it('catches genitive and compound lead-time forms', () => {
+    expect(hasUnconfirmedClaim('3–5 dagars ledtid, EU-leverans')).toBe(true);
+    expect(hasUnconfirmedClaim('3–5 dages leveringstid')).toBe(true);
+    expect(hasUnconfirmedClaim('5-dagers EU-levering')).toBe(true);
+    expect(hasUnconfirmedClaim('3denní prototypy')).toBe(true);
+    expect(hasUnconfirmedClaim('Toleranz H7 auf Bohrungen')).toBe(false);
+  });
+  it('keeps an abbreviation and its number in one sentence', () => {
+    expect(stripUnconfirmed('Eloxieren, Polieren. Ca. 4 Tage Aufpreis.')).toBe('Eloxieren, Polieren.');
+  });
+  it('drops competitor comparisons', () => {
+    expect(hasUnconfirmedClaim('Longer than the typical 3 m ceiling at North American competitors.')).toBe(true);
+  });
+  it('cleans title segments', () => {
+    expect(cleanTitle('CNC Machining Services | 3-5 Day Lead Time, EU Delivery | Microns Hub')).toBe('CNC Machining Services | Microns Hub');
+    expect(cleanTitle('3D Printing Services | FDM, SLA, SLS — 5 Day EU Delivery | Microns Hub')).toBe('3D Printing Services | FDM, SLA, SLS | Microns Hub');
+  });
+  it('head meta of React and Worker come from the same filtered function', () => {
+    const row = { title: 'CNC Machining Services | 3-5 Day Lead Time | Microns Hub', meta_description: 'Milling and turning. Prototypes in 5 days. Instant quote.' };
+    const tr = (k: string, d: string) => t('en', k, d);
+    const head = serviceHeadMeta('cnc-machining', row, labelsFor('en'), tr)!;
+    expect(head).toEqual({ title: 'CNC Machining Services | Microns Hub', description: 'Milling and turning.' });
+    const meta = getMeta({ lang: 'en', type: 'service-detail', serviceId: 'cnc-machining' } as Parameters<typeof getMeta>[0], row);
+    expect(meta.title).toBe(head.title);
+    expect(meta.description).toBe(head.description);
+    // Description with nothing left falls back to the visible hero sentence.
+    const empty = serviceHeadMeta('cnc-machining', { title: 'CNC', meta_description: 'Parts in 3 days.' }, labelsFor('en'), tr)!;
+    expect(empty.description).toBe(t('en', 'mh_svc_cnc_desc', ''));
+    const idx = getMeta({ lang: 'de', type: 'services-index' } as Parameters<typeof getMeta>[0], { title: 'Fertigung | Sofortangebot', meta_description: 'Lieferung in 3–9 Tagen.' });
+    expect(idx.title).toBe('Fertigung | Microns Hub');
+    expect(idx.description).toBe(labelsFor('de').indexIntro);
   });
 });

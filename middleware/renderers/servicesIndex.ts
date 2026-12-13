@@ -1,4 +1,4 @@
-import { Lang, ServiceId, SERVICE_IDS, SITE_BASE } from '../types';
+import { Lang, ServiceId, SITE_BASE } from '../types';
 import { t } from '../i18n';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
@@ -26,7 +26,8 @@ interface ServicePageRow {
 export function renderServicesIndex(
   lang: Lang,
   indexRow: ServicePageRow | null,
-  list: ServicePageRow[] = [],
+  // Kept for the handlers' call signature; the ItemList now comes from the six processes on the page.
+  _list: ServicePageRow[] = [],
 ): { bodyHtml: string; jsonLd: string[] } {
   const labels = labelsFor(lang);
   const view = servicesIndexView(indexRow, labels, (k, d) => t(lang, k, d));
@@ -86,10 +87,8 @@ ${blocks}
 ${renderFooterLinks(lang)}
 `;
 
-  const fromRows = list.filter((row) => SERVICE_IDS.includes(row.slug as ServiceId));
-  const listItems = fromRows.length
-    ? fromRows.map((row) => ({ name: row.h1, url: `${SITE_BASE}${href(row.slug)}` }))
-    : view.processes.map((p) => ({ name: p.name, url: `${SITE_BASE}${href(p.slug)}` }));
+  // ItemList from the six processes as shown on the page (same names and localized URLs as the React page).
+  const listItems = view.processes.map((p) => ({ name: p.name, url: `${SITE_BASE}${href(p.slug)}` }));
 
   const jsonLd: string[] = [
     itemListSchema(listItems),

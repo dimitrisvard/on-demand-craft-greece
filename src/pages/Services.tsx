@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useServicePage, useServicePageList } from '@/lib/service-pages';
-import { generateFAQPageSchema, generateServiceItemListSchema } from '@/lib/schema';
+import { useServicePage } from '@/lib/service-pages';
+import { generateFAQPageSchema } from '@/lib/schema';
 import { MhButton, SectionHeading, SpecTable, FaqList, CtaBand, Breadcrumbs } from '@/design';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
-import { labelsFor, servicesIndexView, type ServicesIndexSectionId } from '../../middleware/labels/servicePageLabels';
+import { labelsFor, servicesIndexView, serviceHeadMeta, type ServicesIndexSectionId } from '../../middleware/labels/servicePageLabels';
 import { localizedPath } from '../../middleware/slugs';
-import { LANGUAGES, type Lang } from '../../middleware/types';
+import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 
@@ -24,7 +24,6 @@ const Services = () => {
   const { currentLanguage, getLocalizedPath } = useLanguage();
   const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
   const { data: indexContent, isLoading } = useServicePage('index', currentLanguage);
-  const { data: services } = useServicePageList(currentLanguage);
   const labels = labelsFor(lang);
   const view = servicesIndexView(indexContent ?? null, labels, (k, d) => t(k, d));
 
@@ -43,12 +42,18 @@ const Services = () => {
   const servicePath = (slug: string) => getLocalizedPath(`/services/${slug}`);
   const details = t('mh_details', 'Details');
 
-  const itemListSchema = services?.length
-    ? generateServiceItemListSchema(
-        `${SITE_BASE_URL}/${currentLanguage}`,
-        services.map((s) => ({ slug: s.slug, title: s.title, meta_description: s.meta_description })),
-      )
-    : null;
+  // Same ItemList as the Worker renderer: the six processes with their visible names and localized URLs.
+  const itemListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: view.processes.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.name,
+      url: `${SITE_BASE_URL}${localizedPath(lang, 'service-detail', p.slug as ServiceId)}`,
+    })),
+  };
+  const head = serviceHeadMeta('index', indexContent, labels, (k, d) => t(k, d));
   const faqSchema = generateFAQPageSchema(view.faq);
 
   const sectionBody = (id: ServicesIndexSectionId): React.ReactNode => {
@@ -127,13 +132,13 @@ const Services = () => {
   return (
     <main id="main" className="mh">
       <SEOMeta
-        title={indexContent?.title || view.h1}
-        description={indexContent?.meta_description || view.intro}
+        title={head?.title || view.h1}
+        description={head?.description || view.intro}
         canonicalUrl={canonicalUrl}
         hreflangLinks={hreflangLinks}
       />
       <Helmet>
-        {itemListSchema && <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>}
+        <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
         {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
       </Helmet>
 

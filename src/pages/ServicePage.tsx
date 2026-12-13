@@ -9,7 +9,7 @@ import {
   MhButton, SectionHeading, SpecBlock, InPageNav, SpecTable, CapabilityGrid, FaqList, CtaBand, Breadcrumbs, CapabilityList,
 } from '@/design';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
-import { labelsFor, serviceDetailView, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
+import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
 import { localizedPath } from '../../middleware/slugs';
 import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
 
@@ -51,7 +51,11 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   const contact = getLocalizedPath('/contact');
   const photo = serviceHeroPhoto(slug);
   const alt = SERVICE_PHOTO_ALT[slug];
-  const serviceSchema = content ? generateServiceSchema(content, canonicalUrl) : null;
+  // Head text after the rule 8 filter, the same function middleware/meta.ts uses for the crawler head.
+  const head = serviceHeadMeta(slug, content, labels, (k, d) => t(k, d));
+  const serviceSchema = content
+    ? generateServiceSchema({ ...content, meta_description: head?.description ?? view.heroText }, canonicalUrl)
+    : null;
   const faqSchema = generateFAQPageSchema(view.faq);
 
   const sectionBody = (id: ServiceSectionId): React.ReactNode => {
@@ -112,8 +116,8 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   return (
     <main id="main" className="mh">
       <SEOMeta
-        title={content?.title || view.h1}
-        description={content?.meta_description || view.heroText}
+        title={head?.title || view.h1}
+        description={head?.description || view.heroText}
         canonicalUrl={canonicalUrl}
         hreflangLinks={hreflangLinks}
         ogImage={photo?.src}

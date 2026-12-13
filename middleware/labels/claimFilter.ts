@@ -25,14 +25,17 @@ const TIME_UNITS = [
   // pl
   'dzień', 'dni', 'dniach', 'tydzień', 'tygodnie', 'tygodni', 'tygodniach', 'godzin', 'godziny',
   // sv / da / nb
-  'dagar', 'arbetsdag', 'arbetsdagar', 'vecka', 'veckor', 'timmar', 'dage', 'arbejdsdag', 'arbejdsdage', 'uge', 'uger', 'timer',
-  'dager', 'virkedag', 'virkedager', 'uke', 'uker',
+  'dagar', 'dagars', 'arbetsdag', 'arbetsdagar', 'arbetsdagars', 'vecka', 'veckor', 'veckors', 'timmar', 'timmars',
+  'dage', 'dages', 'arbejdsdag', 'arbejdsdage', 'arbejdsdages', 'uge', 'uger', 'ugers', 'timer', 'timers',
+  'dager', 'dagers', 'virkedag', 'virkedager', 'virkedagers', 'uke', 'uker', 'ukers',
   // fi
   'päivä', 'päivää', 'päivässä', 'päivän', 'työpäivä', 'työpäivää', 'työpäivässä', 'työpäivän', 'viikko', 'viikkoa', 'viikossa', 'tuntia', 'tunnissa',
   // hu
   'nap', 'napon', 'napos', 'napot', 'munkanap', 'munkanapon', 'munkanapot', 'hét', 'hetet', 'héten', 'hetes', 'óra', 'órán',
   // cs
   'dny', 'dní', 'dnů', 'dnech', 'týden', 'týdny', 'týdnů', 'týdnech', 'hodin', 'hodiny',
+  // cs compounds written after the number ("3denní", "5denní dodání")
+  'denní', 'denního', 'denních', 'denním', 'týdenní', 'týdenních',
 ];
 
 const L = '\\p{L}';
@@ -52,6 +55,7 @@ const CLAIM_RES: RegExp[] = [
   /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection/iu,
   // competitor comparisons and price promises
   /xometry|proto\s?labs|sculpteo|(?<![\p{L}])hubs(?![\p{L}])|guarant|garant|gwaranc|takuu|záruk/iu,
+  /competitor|wettbewerber|konkurrent|concurrent|competidor|concorrent|konkurencj|kilpailij|versenytárs/iu,
   // instant or automatic prices (the quote is made by an engineer, see the home FAQ)
   /instant|quoting engine|sofort|automatisch|immédiat|instantan|istantane|natychmiast|välittöm|azonnal|okamžit|omedelbar|øyeblikkelig|umiddelbar|øjeblikkelig/iu,
   // example prices (not confirmed)
@@ -69,11 +73,22 @@ export function hasUnconfirmedClaim(sentence: string): boolean {
 
 /** Split text into sentences, keeping the punctuation. Decimal points ("0.1 mm") are not split points. */
 export function splitSentences(text: string): string[] {
-  return text
+  const parts = text
     .split(/(?<=[.!?])\s+(?=[\p{Lu}\d"„«(])/u)
     .map((s) => s.trim())
     .filter(Boolean);
+  // An abbreviation before a number is not a sentence end ("Ca. 4 Tage Aufpreis", "approx. 5 days"): glue the
+  // fragment to the next one so the whole claim is dropped together.
+  const out: string[] = [];
+  for (const p of parts) {
+    const prev = out[out.length - 1];
+    if (prev !== undefined && ABBREV_END_RE.test(prev)) out[out.length - 1] = `${prev} ${p}`;
+    else out.push(p);
+  }
+  return out;
 }
+
+const ABBREV_END_RE = /(?<![\p{L}])(?:ca|cca|approx|appr|aprox|env|ok|kb|ung|inkl|z\.\s?B|bzw|vgl|etc|nr|n)\.$/iu;
 
 /** Text with every sentence that carries an unconfirmed claim removed (empty string when nothing is left). */
 export function stripUnconfirmed(text: string | null | undefined): string {
@@ -95,4 +110,18 @@ export function dropClaimItems<T extends object>(items: T[] | null | undefined, 
     const v = it[f];
     return typeof v !== 'string' || !splitSentences(v).some(hasUnconfirmedClaim);
   }));
+}
+
+/**
+ * Page title from a row with every segment that carries a claim removed. Titles are built from segments
+ * separated by "|", "—" or "–" ("CNC Machining Services | 3-5 Day Lead Time, EU Delivery | Microns Hub").
+ * Returns an empty string when nothing is left.
+ */
+export function cleanTitle(title: string | null | undefined): string {
+  if (!title) return '';
+  return title
+    .split(/\s+[|—–]\s+/u)
+    .map((s) => s.trim())
+    .filter((s) => s && !hasUnconfirmedClaim(s))
+    .join(' | ');
 }

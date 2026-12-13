@@ -9,24 +9,26 @@ export interface InPageNavItem { id: string; label: string }
  */
 export function InPageNav({ items, label }: { items: InPageNavItem[]; label: string }) {
   const [current, setCurrent] = useState<string | null>(items[0]?.id ?? null);
+  // Callers build the items array on every render; observe again only when the section ids change.
+  const ids = items.map((it) => it.id).join('|');
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window) || !items.length) return;
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window) || !ids) return;
     const visible = new Map<string, number>();
     const observer = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) visible.set(e.target.id, e.boundingClientRect.top);
         else visible.delete(e.target.id);
       }
-      const first = items.find((it) => visible.has(it.id));
-      if (first) setCurrent(first.id);
+      const first = ids.split('|').find((id) => visible.has(id));
+      if (first) setCurrent(first);
     }, { rootMargin: '-60px 0px -55% 0px' });
-    for (const it of items) {
-      const el = document.getElementById(it.id);
+    for (const id of ids.split('|')) {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, [items]);
+  }, [ids]);
 
   if (items.length < 2) return null;
   return (
@@ -41,7 +43,7 @@ export function InPageNav({ items, label }: { items: InPageNavItem[]; label: str
                   href={`#${it.id}`}
                   aria-current={active ? 'location' : undefined}
                   onClick={() => setCurrent(it.id)}
-                  className={`inline-flex items-center min-h-[48px] px-3 text-[15px] font-semibold no-underline text-mh-graphite hover:text-mh-teal ${active ? 'shadow-[inset_0_-3px_0_#00C4C4]' : ''}`}
+                  className={`inline-flex items-center min-h-[48px] px-3 text-[15px] font-semibold no-underline text-mh-graphite hover:text-mh-teal focus-visible:[outline-offset:-2px] ${active ? 'shadow-[inset_0_-3px_0_#00C4C4]' : ''}`}
                 >
                   {it.label}
                 </a>

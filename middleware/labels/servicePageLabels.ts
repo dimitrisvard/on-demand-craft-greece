@@ -1,5 +1,5 @@
 import { Lang } from '../types.js';
-import { cleanFaq, dropClaimItems, stripUnconfirmed } from './claimFilter.js';
+import { cleanFaq, cleanTitle, dropClaimItems, stripUnconfirmed } from './claimFilter.js';
 
 /**
  * Section headings, table column headers, and short string literals surfaced
@@ -889,4 +889,25 @@ export function servicesIndexView(row: ServicesIndexRowLike | null, labels: Serv
     sections,
     cta: ctaCopy(t),
   };
+}
+
+/**
+ * Head title and description of a service template from its row, after the rule 8 filter: title segments and
+ * description sentences with unconfirmed claims (lead times, "instant quote", certifications ...) are dropped.
+ * Used by the React pages and by middleware/meta.ts (Worker and Vercel), so both heads agree. Returns null
+ * when there is no row or no title is left; callers then use their i18n fallback. The description falls back
+ * to the same neutral sentence the page shows (index intro, or the process summary).
+ */
+export function serviceHeadMeta(
+  slug: string,
+  row: { title?: string | null; meta_description?: string | null } | null | undefined,
+  labels: ServicePageLabels,
+  t: Translate,
+): { title: string; description: string } | null {
+  if (!row) return null;
+  const title = cleanTitle(row.title);
+  if (!title) return null;
+  const line = serviceLine(slug);
+  const fallback = slug === 'index' ? labels.indexIntro : line ? t(line.descKey, line.desc) : '';
+  return { title, description: stripUnconfirmed(row.meta_description) || fallback };
 }
