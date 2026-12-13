@@ -144,3 +144,34 @@ workers/ops and workers/shared were not touched.
   positioning it should say manufacturer.
 - `npm run check:i18n` lists the five new `quote_popup_*` keys as missing in English until the fragment
   is merged.
+
+## Review (adversarial review of this step)
+
+Checked every brief item against the code and a production build served by `vite preview`
+(Playwright, 1440 and 390 wide). Details in `docs/rebuild/notes/p2-perf-review.md`.
+
+- Locales: verified on the production build: `/en` loads one catalogue chunk, `/de` and `/fr/devis` load
+  their own plus English, `<html lang>` follows the language, no raw `mh_*` keys, no page errors. OK.
+- Route splitting: `/en` loads 20 small JS files, none with three.js; three.js (`BufferGeometryUtils-*`)
+  loads only on the quote route. Entry budget 173.8 KB gzip. Removing the Radix/lucide manual chunks
+  caused no runtime TDZ error on any page tried (home, services, blog, quote, dashboard, customer portal). OK.
+- opacity-0 entrance animations: none left on public pages (only hover overlays). OK.
+- Prerender + workflow "Check prerendered pages" logic: 210 routes, 0 missing, 0 shell copies; no Turnstile. OK.
+- FIXED: the quote card checked the cookie choice once, when the page loaded. On a first visit the banner is
+  answered later, so the card never appeared on the landing page (and never on an article read in one go).
+  The choice is now checked when the card would appear (timer re-checks every second; articles on scroll).
+- FIXED: the card title was an `<h2>`. A heading that appears late, outside the content, changes the page's
+  heading outline (H1/H2 parity with the crawler HTML). Now a `<p>` styled the same; the aside is still
+  labelled by it.
+- FIXED: the blog article hero image had no width/height (0-height box until load, full layout shift on the
+  likely LCP element). Now `width=1280 height=720` (16:9, as the blog cards) and `decoding="async"`;
+  with `h-auto` the real ratio takes over once loaded. Attributes only, no restyle.
+- FIXED (not this step, but it breaks the deploy workflow's "Checks" step): `tests/middleware/smoke.mjs`
+  still called `renderBlogIndex(lang, async () => [])`, the signature before p2-blog. It now passes
+  `{ ok: true, rows: [] }, 1`; all smoke tests pass.
+- FIXED (observed by this step, left open): the home lead said "from one European supplier" in all 14
+  languages. With the confirmed direct-manufacturer positioning it now says "manufacturer" (new key
+  `mh_home_lead_maker`, shared by React and Worker through `middleware/labels/homeLabels.ts`, so parity
+  holds; 14 languages in `scripts/rebuild/i18n-fragments/p2-perf-review.json`).
+- OPEN (accepted): service, services-index, industries and our-work images have no width/height. They sit in
+  fixed-height or aspect boxes (no layout shift), and the design lane rewrites those templates.

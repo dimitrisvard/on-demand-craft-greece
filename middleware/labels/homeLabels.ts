@@ -20,7 +20,8 @@ export const HOME_INDUSTRY_KEYS = [
 export function homeCopy(t: Translate) {
   return {
     h1: t('mh_home_h1', 'Custom parts, made to your drawing'),
-    lead: t('mh_home_lead', 'CNC machining, sheet metal, 3D printing and injection molding from one European supplier. Send a 3D model or a drawing. An engineer checks it and quotes it.'),
+    // Direct manufacturer (owner, 13 Dec 2026): "manufacturer", not "supplier". New key, see i18n fragment p2-perf-review.json.
+    lead: t('mh_home_lead_maker', 'CNC machining, sheet metal, 3D printing and injection molding from one European manufacturer. Send a 3D model or a drawing. An engineer checks it and quotes it.'),
     ctaQuote: t('mh_get_quote', 'Get a quote'),
     ctaWork: t('mh_home_cta_work', 'See what we make'),
     titleBlock: {

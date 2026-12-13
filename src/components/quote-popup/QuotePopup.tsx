@@ -65,9 +65,11 @@ export default function QuotePopup({ onDone }: { onDone: () => void }) {
       >
         <X aria-hidden="true" className="h-5 w-5" />
       </button>
-      <h2 id="mh-qp-title" className="mh-h3 pr-10 text-[22px]">
+      {/* Not a heading: the card appears late and outside the page's content, so it must not change
+          the page's heading outline (H1/H2 parity with the crawler HTML). The aside is labelled by it. */}
+      <p id="mh-qp-title" className="mh-h3 pr-10 text-[22px]">
         {t('quote_popup_title', 'Need a custom part made?')}
-      </h2>
+      </p>
       <p className="mh-small mt-3 mb-5">
         {t('quote_popup_body', 'Upload a CAD file or drawing and we will prepare a quote. No account needed.')}
       </p>

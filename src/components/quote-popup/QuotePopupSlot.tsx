@@ -39,19 +39,27 @@ export default function QuotePopupSlot() {
       if (!isPopupRoute(pathname)) setShow(false);
       return;
     }
-    if (!isPopupRoute(pathname) || !isDesktop() || !cookieChoiceMade()) return;
+    if (!isPopupRoute(pathname) || !isDesktop()) return;
     if (shownRecently(readLastShown(), Date.now())) return;
 
+    // The cookie choice is checked when the card would appear, not here: on a first visit the
+    // banner is answered after this effect ran, and the card should still be able to appear then.
     if (isArticlePath(pathname)) {
       const onScroll = () => {
         const doc = document.documentElement;
-        if (scrolledPastHalf(window.scrollY, window.innerHeight, doc.scrollHeight)) setShow(true);
+        if (scrolledPastHalf(window.scrollY, window.innerHeight, doc.scrollHeight) && cookieChoiceMade()) setShow(true);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       return () => window.removeEventListener('scroll', onScroll);
     }
 
-    const t = window.setTimeout(() => setShow(true), DELAY_MS);
+    // Timed pages: show after the delay, or once the banner is answered if that comes later.
+    let t = 0;
+    const tryShow = () => {
+      if (cookieChoiceMade()) setShow(true);
+      else t = window.setTimeout(tryShow, 1000);
+    };
+    t = window.setTimeout(tryShow, DELAY_MS);
     return () => window.clearTimeout(t);
   }, [pathname, show]);
 

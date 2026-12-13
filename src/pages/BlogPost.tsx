@@ -214,6 +214,9 @@ const BlogPost = () => {
                 <img 
                   src={heroImage} 
                   alt={article.featured_image_alt || article.title} 
+                  width={1280}
+                  height={720}
+                  decoding="async"
                   className="w-full h-auto object-cover"
                 />
               </div>
