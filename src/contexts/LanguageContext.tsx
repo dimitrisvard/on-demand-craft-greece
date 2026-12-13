@@ -188,6 +188,13 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
           cleanCurrentPath = reverseTranslateUrlPath(cleanCurrentPath, fromLanguage, tFromLanguage);
         }
         
+        // Material pages exist in English only (rebuild Phase 4.4): /{other}/materials is not a page, so
+        // switching away from them goes to the home page of the chosen language instead of a 404.
+        const plain = cleanCurrentPath.replace(/^\/+/, '');
+        if (lang !== 'en' && (plain === 'materials' || plain.startsWith('materials/'))) {
+          cleanCurrentPath = '/';
+        }
+
         // Step 3: Translate from English to new language
         if (lang !== 'en' && cleanCurrentPath !== '/') {
           const tToLanguage = getSlugT(lang);

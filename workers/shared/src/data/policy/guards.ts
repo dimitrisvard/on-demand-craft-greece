@@ -20,6 +20,13 @@
 // - orders.rfq_id, customer_id, tenant_id, total_amount, currency: insert free; update unchanged. Exempt: staff,
 //   tenant_admin.
 // - app_settings.is_secret: insert free; update unchanged or set to true (a protected row never becomes readable).
+// - rfqs.total_amount, rfqs.shipping_cost: insert absent, null or 0; update unchanged. rfqs.currency: insert free;
+//   update unchanged. rfqs.status: insert absent, null or 'draft'; update unchanged (a customer declines a quote
+//   through quote_decline and accepts it through quote_accept). rfqs.parts_details: insert without prices; update
+//   without prices, or unchanged (a write-back of the parts as read). "Without prices" means no part carries a
+//   unit_price, total_price, unitPrice, totalPrice or price other than absent, null, '' or 0. Exempt: staff,
+//   tenant_admin. Prices and the status of a request come from staff and the RPCs only (rebuild Phase 5, portal
+//   Edit Specs); quote_accept reads the price from parts_details.
 //
 // Values: an insert guard sees the value as sent (undefined = column absent). An update guard sees the value as sent
 // and the stored value (or UNKNOWN_CURRENT when the caller asks whether a value is allowed whatever is stored); the
@@ -75,6 +82,67 @@ const ownEmailOnUpdate = (next: unknown, current: unknown, ctx: AuthContext): bo
 const absentNullOrOwnAccount = (v: unknown, ctx: AuthContext): boolean =>
   v === undefined || v === null || (typeof v === 'string' && typeof ctx.uid === 'string' && v.toLowerCase() === ctx.uid.toLowerCase());
 
+const PRICE_KEYS = ['unit_price', 'total_price', 'unitPrice', 'totalPrice', 'price'] as const;
+
+/** Absent, null, '' or a number equal to 0 (also as text). */
+function noPrice(v: unknown): boolean {
+  if (v === undefined || v === null || v === '') return true;
+  if (typeof v === 'number') return v === 0;
+  if (typeof v === 'string') return v.trim() !== '' && Number(v) === 0;
+  return false;
+}
+
+function partsOf(v: unknown): unknown {
+  if (typeof v !== 'string') return v;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * True when a parts_details value carries no price: null/absent, or an array whose parts (objects) have no price key
+ * with a value other than absent, null, '' or 0. Anything that cannot be read as such counts as priced.
+ */
+export function partsWithoutPrices(v: unknown): boolean {
+  if (v === undefined || v === null) return true;
+  const parts = partsOf(v);
+  if (!Array.isArray(parts)) return false;
+  return parts.every((p) => {
+    if (p === null || typeof p !== 'object' || Array.isArray(p)) return false;
+    const rec = p as Record<string, unknown>;
+    return PRICE_KEYS.every((k) => noPrice(rec[k]));
+  });
+}
+
+function canonicalJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    const rec = v as Record<string, unknown>;
+    return `{${Object.keys(rec).sort().filter((k) => rec[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonicalJson(rec[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v) ?? 'null';
+}
+
+/** Insert: no prices. */
+const partsInsert = (v: unknown): boolean => partsWithoutPrices(v);
+
+/** Update: no prices (whatever is stored), or the stored parts unchanged. */
+const partsUpdate = (next: unknown, current: unknown): boolean => {
+  if (partsWithoutPrices(next)) return true;
+  if (current === UNKNOWN_CURRENT || current === undefined) return false;
+  const n = partsOf(next);
+  const c = partsOf(current);
+  return n !== undefined && c !== undefined && canonicalJson(n) === canonicalJson(c);
+};
+
+/** Absent, null or 0 (an amount a customer may write on a new request). */
+const absentNullOrZero = (v: unknown): boolean => v === undefined || noPrice(v);
+
+/** Absent, null or 'draft'. */
+const absentNullOrDraft = (v: unknown): boolean => v === undefined || v === null || v === 'draft';
+
 /** Unchanged, or true (protection is only ever switched on). */
 const protectOnlyOnUpdate = (next: unknown, current: unknown): boolean => {
   const n = boolOf(next);
@@ -96,7 +164,12 @@ function guard(column: string, exempt: readonly PolicyClass[], insert: ColumnGua
 export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = Object.freeze({
   rfqs: Object.freeze([
     guard('id', NONE, 'free', 'unchanged'),
+    guard('total_amount', STAFF_OR_TENANT_ADMIN, absentNullOrZero, 'unchanged'),
+    guard('currency', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('status', STAFF_OR_TENANT_ADMIN, absentNullOrDraft, 'unchanged'),
+    guard('parts_details', STAFF_OR_TENANT_ADMIN, partsInsert, partsUpdate),
     guard('rfq_number', STAFF_OR_TENANT_ADMIN, absentOrNull, 'unchanged'),
+    guard('shipping_cost', STAFF_OR_TENANT_ADMIN, absentNullOrZero, 'unchanged'),
     guard('source', NONE, sourceOnInsert, 'unchanged'),
     guard('inbound_email_id', NONE, absentOrNull, 'unchanged'),
   ]),

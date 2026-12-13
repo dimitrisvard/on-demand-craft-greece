@@ -1,6 +1,6 @@
 
 export const countries = [
-  // EU countries only
+  // EU countries, plus the other EEA countries (Norway is a site language; Switzerland/UK: owner decision). Stored value: the English name.
   { code: 'AT', name: 'Austria' },
   { code: 'BE', name: 'Belgium' },
   { code: 'BG', name: 'Bulgaria' },
@@ -27,5 +27,8 @@ export const countries = [
   { code: 'SK', name: 'Slovakia' },
   { code: 'SI', name: 'Slovenia' },
   { code: 'ES', name: 'Spain' },
-  { code: 'SE', name: 'Sweden' }
+  { code: 'SE', name: 'Sweden' },
+  { code: 'IS', name: 'Iceland' },
+  { code: 'LI', name: 'Liechtenstein' },
+  { code: 'NO', name: 'Norway' },
 ];

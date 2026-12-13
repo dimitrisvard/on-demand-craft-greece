@@ -1,0 +1,34 @@
+{
+  "mh_nav_materials": {
+    "en": "Materials",
+    "cs": "Materiály",
+    "da": "Materialer",
+    "de": "Werkstoffe",
+    "es": "Materiales",
+    "fi": "Materiaalit",
+    "fr": "Matériaux",
+    "hu": "Anyagok",
+    "it": "Materiali",
+    "nb": "Materialer",
+    "nl": "Materialen",
+    "pl": "Materiały",
+    "pt": "Materiais",
+    "sv": "Material"
+  },
+  "mh_nav_in_english": {
+    "en": "(in English)",
+    "cs": "(v angličtině)",
+    "da": "(på engelsk)",
+    "de": "(auf Englisch)",
+    "es": "(en inglés)",
+    "fi": "(englanniksi)",
+    "fr": "(en anglais)",
+    "hu": "(angol nyelven)",
+    "it": "(in inglese)",
+    "nb": "(på engelsk)",
+    "nl": "(in het Engels)",
+    "pl": "(po angielsku)",
+    "pt": "(em inglês)",
+    "sv": "(på engelska)"
+  }
+}

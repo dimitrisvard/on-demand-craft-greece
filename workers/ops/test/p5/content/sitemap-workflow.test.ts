@@ -14,7 +14,8 @@ import { dropAccepted, runSitemap, SITEMAP_R2_KEY, sitemapAlerts } from '../../.
 import * as oracle from '../../oracles/generate-sitemap.v19';
 import { FakeStep } from '../../helpers/fake-step';
 import { sitemapFixture } from './fixtures';
-import { contentHarness, HookedStep, runByKey, T0, uuid, type ContentHarness } from './helpers';
+import { ENGLISH_ONLY_PAGES, MATERIAL_PAGES_LASTMOD } from '../../../src/content/sitemap-xml';
+import { contentHarness, HookedStep, runByKey, T0, uuid, withEnglishOnlyPages, type ContentHarness } from './helpers';
 
 beforeAll(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -38,14 +39,18 @@ async function go(h: ContentHarness, params: { date: string; parent_run_id?: str
   return { r, step };
 }
 
+/** The deployed bytes for a v19 oracle output: the Phase 2 changes (sitemap-v20.ts), then the Phase 4.4 English-only material pages after the static pages. */
+function deployed(v19: string, rows: Parameters<typeof v20FromV19>[1]): string {
+  return withEnglishOnlyPages(v20FromV19(v19, rows), MATERIAL_PAGES_LASTMOD, STATIC_URL_COUNT);
+}
+
 async function liveXml(): Promise<string> {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(NOW));
   const rows = sortLikeLive(sitemapFixture().filter((r) => r.status === 'published'));
-  const xml = await oracle.generateSitemap(rows as never);
+  const v19 = await oracle.generateSitemap(rows as never);
   vi.useRealTimers();
-  // Rebuild Phase 2: the deliberate differences from version 19 (sitemap-v20.ts).
-  return v20FromV19(xml, rows);
+  return deployed(v19, rows);
 }
 
 describe('SitemapWorkflow', () => {
@@ -61,13 +66,13 @@ describe('SitemapWorkflow', () => {
     const copy = h.ports.bucket.objects.get(SITEMAP_R2_KEY)!;
     expect(new TextDecoder().decode(copy.bytes)).toBe(expected);
     expect(copy.httpMetadata).toEqual({ contentType: 'application/xml' });
-    expect(copy.customMetadata).toEqual({ sha256: sha, urls: '607', generated_at: new Date(NOW).toISOString() });
+    expect(copy.customMetadata).toEqual({ sha256: sha, urls: String(607 + ENGLISH_ONLY_PAGES.length), generated_at: new Date(NOW).toISOString() });
     const monitored = h.db.rows('gsc_monitored_urls');
     expect(monitored).toHaveLength(299);
     expect(monitored[0]).toMatchObject({ service_type: 'blog_article', priority: 5 });
     const run = runByKey(h, `content_daily.sitemap:${DAY}`)!;
     expect(run).toMatchObject({ agent: 'content_daily.sitemap', trigger: 'workflow', parent_run_id: parent, status: 'succeeded', workflow_name: 'sitemap', workflow_instance_id: `sitemap-${DAY}` });
-    expect(run.output).toEqual({ urls: 607, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
+    expect(run.output).toEqual({ urls: 607 + ENGLISH_ONLY_PAGES.length, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
     expect(h.p5.telegramText.messages).toEqual([]);
   });
 
@@ -108,7 +113,7 @@ describe('SitemapWorkflow', () => {
     expect(h.ports.bucket.objects.size).toBe(0);
     expect(h.db.rows('gsc_monitored_urls')).toEqual([]);
     const min = Math.ceil(STATIC_URL_COUNT + 0.95 * 2364);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, STATIC_URL_COUNT + 99, min)]);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, STATIC_URL_COUNT + ENGLISH_ONLY_PAGES.length + 99, min)]);
     expect(runByKey(h, `content_daily.sitemap:${DAY}`)).toMatchObject({ status: 'failed', error: 'sitemap_regression' });
   });
 
@@ -231,11 +236,11 @@ describe('SitemapWorkflow', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(NOW + 86_400_000));
     const rows = sortLikeLive(sitemapFixture().filter((r) => r.status === 'published'));
-    const nextDay = v20FromV19(await oracle.generateSitemap(rows as never), rows);
-    const missing = v20FromV19(await oracle.generateSitemap(rows.slice(1) as never), rows.slice(1));
+    const nextDay = deployed(await oracle.generateSitemap(rows as never), rows);
+    const missing = deployed(await oracle.generateSitemap(rows.slice(1) as never), rows.slice(1));
     // one article with another updated_at day (its <lastmod> differs; nothing else does)
     const shifted = rows.map((r, i) => (i === 0 ? { ...r, updated_at: '2026-08-30T10:00:00+00:00' } : r));
-    const otherLastmod = v20FromV19(await oracle.generateSitemap(shifted as never), shifted);
+    const otherLastmod = deployed(await oracle.generateSitemap(shifted as never), shifted);
     vi.useRealTimers();
     const dir = mkdtempSync(join(tmpdir(), 'c5-compare-'));
     const script = new URL('../../../../../scripts/phase5/compare-sitemap.mjs', import.meta.url).pathname;
@@ -254,7 +259,8 @@ describe('SitemapWorkflow', () => {
       writeFileSync(join(dir, 'c.xml'), missing);
       writeFileSync(join(dir, 'd.xml'), otherLastmod);
       const ok = execFileSync('node', [script, join(dir, 'a.xml'), join(dir, 'b.xml')], { encoding: 'utf8' });
-      // Since rebuild Phase 2 static lastmod no longer carries the generation day: the next day's build is identical.
+      // Since rebuild Phase 2 static lastmod no longer carries the generation day (and the English-only material pages
+      // have a fixed lastmod): the next day's build is identical.
       expect(ok).toContain('bytes: identical');
       expect(ok).toContain('entries differing in lastmod only: 0');
       expect(ok).toContain('RESULT: EQUIVALENT');

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   MhButton, SectionHeading, DimensionLine, StatusMark, TitleBlock, HeroSheet, CapabilityList, ProcessSteps,
   PartGallery, FaqList, CtaBand, RuledLinks, SiteHeader, SiteFooter,
+  SpecBlock, InPageNav, SpecTable, LeadTimeTable, Breadcrumbs, CapabilityGrid,
 } from '@/design';
 
 /**
@@ -16,7 +17,7 @@ export default function DesignSystemPage() {
   return (
     <div className="mh bg-white">
       <SiteHeader />
-      <main id="main">
+      <div id="main">
         <section className="mh-section"><div className="mh-wrap">
           <h1 className="mh-h1">Design system</h1>
           <p className="mh-intro">Components of the Microns Hub redesign. Reference: docs/rebuild/mockups.</p>
@@ -62,8 +63,25 @@ export default function DesignSystemPage() {
           <div><SectionHeading title="FAQ" /><FaqList items={[{ q: 'A question?', a: 'The answer stays in the DOM when closed.' }, { q: 'Second question?', a: 'Second answer.' }]} /></div>
         </div></section>
 
+        <section className="pb-16"><div className="mh-wrap space-y-12">
+          <div><SectionHeading title="Breadcrumbs" /><Breadcrumbs label="Breadcrumb" items={[{ label: 'Home', to: '/dashboard/design' }, { label: 'Services', to: '/dashboard/design' }, { label: 'Current page' }]} /></div>
+          <div><SectionHeading title="Spec block" intro="Service title block. The cell without a value is dropped." /><SpecBlock cells={[{ label: 'Processes', value: 'Sample: milling, turning' }, { label: 'Materials', value: 'Sample: aluminium, steel' }, { label: 'General tolerance', value: 'Sample value' }, { label: 'Unconfirmed', value: null }]} /></div>
+        </div></section>
+
+        <InPageNav label="On this page" items={[{ id: 'demo-a', label: 'Spec table' }, { id: 'demo-b', label: 'Capability grid' }, { id: 'demo-c', label: 'Lead-time table' }]} />
+
+        <section className="mh-section"><div className="mh-wrap space-y-12">
+          <div id="demo-a" className="scroll-mt-[48px]"><SectionHeading title="Spec table" intro="Sticky first column; ruled blocks below 768 px." />
+            <SpecTable caption="Sample table" columns={[{ key: 'material', header: 'Material' }, { key: 'grade', header: 'Grade' }, { key: 'uses', header: 'Common uses' }]}
+              rows={[{ id: 'a', material: 'Aluminium', grade: '6082-T6', uses: 'Sample use' }, { id: 'b', material: 'Stainless steel', grade: '1.4404 (316L)', uses: 'Sample use' }]} /></div>
+          <div id="demo-b" className="scroll-mt-[48px]"><SectionHeading title="Capability grid" /><CapabilityGrid items={[{ title: 'Milling', text: 'Sample text.' }, { title: 'Turning', text: 'Sample text.' }, { title: '5-axis machining', text: 'Sample text.' }]} /></div>
+          <div id="demo-c" className="scroll-mt-[48px]"><SectionHeading title="Lead-time table" intro="Renders nothing until the owner confirms lead times (M-09)." />
+            <LeadTimeTable headers={{ tier: 'Tier', quantity: 'Quantity', time: 'Working days' }} rows={[{ tier: 'Sample', quantity: 'Sample', time: 'Sample' }]} />
+            <p className="mh-small mh-muted m-0">(Empty on purpose while SITE_FACTS.leadTime is null.)</p></div>
+        </div></section>
+
         <CtaBand title="Have a drawing ready?" text="Sample sentence." actions={<><MhButton>Get a quote</MhButton><MhButton variant="outline">Talk to an engineer</MhButton></>} />
-      </main>
+      </div>
       <SiteFooter />
     </div>
   );

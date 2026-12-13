@@ -41,6 +41,8 @@ import { renderBlogIndex, paginationHeadLinks } from '../../../../middleware/ren
 import { renderBlogCategory, blogCategoryDescription } from '../../../../middleware/renderers/blogCategory';
 import { renderArticleFromRow } from '../../../../middleware/renderers/blogArticle';
 import { renderContentFromRow } from '../../../../middleware/renderers/contentPage';
+import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
+import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import {
   createCaches,
   fetchArticleMeta,
@@ -427,9 +429,11 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         const urlSegment = localizedContentSlug(route.lang, canonicalSlug, row?.localized_slug ?? alternates[route.lang] ?? null);
         canonicalPath = `/${route.lang}/${urlSegment}`;
         if (row) {
+          // Rule 8: title and description pass the same filter as the visible page (contentPageLabels).
+          const head = contentHeadMeta(canonicalSlug, row, route.lang);
           meta = {
-            title: row.title.includes('Microns Hub') ? row.title : `${row.title} | Microns Hub`,
-            description: row.meta_description,
+            title: head?.title ?? (row.title.includes('Microns Hub') ? row.title : `${row.title} | Microns Hub`),
+            description: head?.description ?? row.meta_description,
             ogType: 'website',
             image: DEFAULT_IMAGE,
           };
@@ -458,6 +462,19 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
             return softNotFound(env, url, route, shell, io.state.degraded);
           }
         }
+        break;
+      }
+
+      case 'materials-index':
+      case 'material-detail': {
+        // Rebuild Phase 4.4: static English-only pages from middleware/data/materials.ts (no Supabase lookup).
+        const rendered = renderMaterialRoute(route);
+        if (!rendered) return softNotFound(env, url, route, shell, io.state.degraded);
+        meta = rendered.meta;
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
         break;
       }
 

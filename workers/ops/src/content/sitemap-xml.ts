@@ -16,6 +16,8 @@
 //     (/{lang}/{blog}/category/<slug>, category-major) for every language that has at least one published article;
 //     lastmod = the newest article of the language, hreflang among those languages. Featured images on the dead
 //     Amazon S3 article bucket (any amazonaws host) are not listed.
+//   - Rebuild Phase 4.4: between the static pages and the blog category pages come the English-only material pages
+//     (ENGLISH_ONLY_PAGES), hreflang en + x-default only, lastmod MATERIAL_PAGES_LASTMOD (they have no row).
 //   - Article lastmod = the date part of updated_at, else created_at.
 //   - hreflang links come after <priority> (sitemap schema order); a group of one article has none.
 //   - The XML never leaves the step that builds it (6 MB against the 1 MiB step-result limit).
@@ -70,7 +72,30 @@ export const STATIC_PAGES: readonly PageDef[] = Object.freeze([
 /** Blog category slugs, English in every language (same list and order as middleware/types.ts BLOG_CATEGORIES). */
 export const BLOG_CATEGORY_SLUGS: readonly string[] = Object.freeze(['cnc-machining', 'casting', 'sheet-metal', 'injection-molding', 'materials-and-surfaces']);
 
-/** Number of static <url> entries (17 pages x 14 languages). */
+/**
+ * English-only pages (rebuild Phase 4.4, material pages): one <url> each, after the static pages, with hreflang en
+ * and x-default only (no reviewed translations exist). Copy of middleware/data/materialSlugs.ts MATERIAL_SLUGS;
+ * workers/site/test/p4-materials.test.ts fails when the two differ.
+ */
+export const MATERIAL_SITEMAP_SLUGS: readonly string[] = Object.freeze([
+  'aluminium-6061', 'aluminium-6082', 'aluminium-7075', 'stainless-steel-304', 'stainless-steel-316l',
+  'structural-steel-s235-s355', 'steel-c45', 'titanium-grade-5', 'brass-cuzn39pb3', 'copper-cu-etp',
+  'pom-acetal', 'peek', 'pa12-nylon',
+]);
+
+export const ENGLISH_ONLY_PAGES: readonly { path: string; priority: string; changefreq: string }[] = Object.freeze([
+  { path: '/en/materials', priority: '0.7', changefreq: 'monthly' },
+  ...MATERIAL_SITEMAP_SLUGS.map((slug) => ({ path: `/en/materials/${slug}`, priority: '0.6', changefreq: 'monthly' })),
+]);
+
+/**
+ * lastmod of the English-only material pages. They have no database row (the copy lives in
+ * middleware/data/materials.ts), and the build date is not a modification date (rebuild Phase 2 item 4), so this is
+ * the date the material copy last changed: bump it when middleware/data/materials.ts changes.
+ */
+export const MATERIAL_PAGES_LASTMOD = '2026-12-13';
+
+/** Number of static <url> entries (17 pages x 14 languages; the English-only pages are not counted). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
 
 /** Select list of the article read (id added by the paged reader). */
@@ -286,7 +311,7 @@ function buildBlogUrlEntry(siteUrl: string, article: SitemapArticle, siblings: r
 
 export interface SitemapBuild {
   xml: string;
-  /** <url> entries (static + blog categories + articles). */
+  /** <url> entries (static + English-only + blog categories + articles). */
   urls: number;
   /** Blog category <url> entries (5 per language with articles); not counted by the regression guard. */
   categoryUrls: number;
@@ -296,11 +321,33 @@ export interface SitemapBuild {
   orphans: number;
 }
 
+function buildEnglishOnlyEntry(siteUrl: string, page: { path: string; priority: string; changefreq: string }, lastmod: string): string {
+  const loc = escapeXml(encodeSitemapUrl(`${siteUrl}${page.path}`));
+  return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${loc}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>
+  </url>`;
+}
+
+/** The <url> entries of ENGLISH_ONLY_PAGES with the given lastmod (buildSitemapXml uses MATERIAL_PAGES_LASTMOD). */
+export function englishOnlyEntries(siteUrl: string, lastmod: string = MATERIAL_PAGES_LASTMOD): string[] {
+  return ENGLISH_ONLY_PAGES.map((page) => buildEnglishOnlyEntry(siteUrl, page, lastmod));
+}
+
 /**
  * The complete sitemap for rows in live query order; today = YYYY-MM-DD (UTC) of the generation, used only for an
  * article without dates. pageDates: lastmod of the static pages from their rows (pageDatesFromRows).
+ * englishOnly (default true) adds ENGLISH_ONLY_PAGES after the static pages (before the blog category pages); false
+ * leaves them out (the oracle tests, which compare with the generator v19 output plus the Phase 2 changes).
  */
-export function buildSitemapXml(articles: readonly SitemapArticle[], o: { siteUrl: string; today: string; pageDates?: PageDates }): SitemapBuild {
+export function buildSitemapXml(
+  articles: readonly SitemapArticle[],
+  o: { siteUrl: string; today: string; pageDates?: PageDates; englishOnly?: boolean },
+): SitemapBuild {
   const { siteUrl, today } = o;
   const pageDates = o.pageDates ?? {};
   // Blog index: the newest updated_at (else created_at) among the published articles of its language.
@@ -319,6 +366,9 @@ export function buildSitemapXml(articles: readonly SitemapArticle[], o: { siteUr
       const lastmod = page.key === 'blog' ? (newestArticle[lang] ?? null) : dateOf(pageDates[lang]?.[page.key]);
       staticEntries.push(buildStaticUrlEntry(siteUrl, lang, page, lastmod, hreflang));
     }
+  }
+  if (o.englishOnly !== false) {
+    staticEntries.push(...englishOnlyEntries(siteUrl, MATERIAL_PAGES_LASTMOD));
   }
 
   const categoryEntries = buildCategoryEntries(siteUrl, newestArticle, SITEMAP_LANGUAGES.filter((l) => hasArticles.has(l)));

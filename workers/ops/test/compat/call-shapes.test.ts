@@ -96,8 +96,31 @@ function expectShape(c: CallShape, data: unknown, count: number | null): void {
   if (c.count) expect(typeof count, `${c.id} count`).toBe('number');
 }
 
+/**
+ * Inventory shapes the platform now refuses on purpose (rebuild Phase 5): a customer's direct write of an RFQ status.
+ * The portal declines through quote_decline and accepts through quote_accept; the column guard on rfqs.status
+ * (shared policy/guards.ts) answers 42501 and the row keeps its status.
+ */
+const REFUSED_BY_DESIGN: Readonly<Record<string, string>> = {
+  F208: 'permission denied for column status',
+  F212: 'permission denied for column status',
+};
+
+describe('inventory shapes refused by design (rebuild Phase 5)', () => {
+  for (const c of POSTGREST.filter((x) => x.id in REFUSED_BY_DESIGN)) {
+    it(`${c.id} ${c.table} ${c.operation} as ${roleOf(c)} is refused`, async () => {
+      const r = await runPostgrest(world, c, roleOf(c));
+      expect(r.error?.code).toBe('42501');
+      expect(r.error?.message).toBe(REFUSED_BY_DESIGN[c.id]);
+      const key = meta(c.table!).primaryKey[0];
+      const stored = (await world.rows(c.table!)).find((row) => row[key] === r.target![key]);
+      expect(stored?.status).toBe(r.target!.status);
+    });
+  }
+});
+
 describe('every PostgREST call shape as its page role (supabase-js 2.101.1, in-process)', () => {
-  for (const c of POSTGREST) {
+  for (const c of POSTGREST.filter((x) => !(x.id in REFUSED_BY_DESIGN))) {
     const role = roleOf(c);
     it(`${c.id} ${c.table} ${c.operation} as ${role} (${c.file_line})`, async () => {
       const r = await runPostgrest(world, c, role);

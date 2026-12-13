@@ -188,7 +188,6 @@ describe('ContactForm', () => {
       (c.querySelector('#name') as HTMLInputElement).focus();
       typeInto(c.querySelector('#name') as HTMLInputElement, 'Ada Lovelace');
       typeInto(c.querySelector('#email') as HTMLInputElement, 'ada@example.com');
-      typeInto(c.querySelector('#subject') as HTMLSelectElement, 'technical');
       typeInto(c.querySelector('#message') as HTMLTextAreaElement, 'A long enough technical question about tolerances.');
     });
     return c;

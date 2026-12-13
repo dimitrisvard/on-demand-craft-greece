@@ -1,235 +1,180 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
-import CTASection from '@/components/CTASection';
-import MaterialsTable from '@/components/services/MaterialsTable';
-import ProcessSteps from '@/components/services/ProcessSteps';
-import FAQAccordion from '@/components/services/FAQAccordion';
-import LeadTimeTable from '@/components/services/LeadTimeTable';
-import Differentiators from '@/components/services/Differentiators';
-import NotFound from '@/pages/NotFound';
-import { rowTitle } from '../../middleware/titles';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useServicePage } from '@/lib/service-pages';
+import { withBrand, serviceFallbackTitle } from '../../middleware/titles';
 import {
-  useServicePage,
-  type ServicePageContent,
-  type Tolerance,
-  type Capability,
-  type Application,
-  type CrossLink,
-} from '@/lib/service-pages';
-import { SERVICE_IMAGES } from '@/lib/service-images';
+  MhButton, SectionHeading, SpecBlock, InPageNav, SpecTable, CapabilityGrid, FaqList, CtaBand, Breadcrumbs, CapabilityList,
+} from '@/design';
+import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
+import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
+import { materialHrefForRowName } from '../../middleware/data/materialSlugs';
+import { Link } from 'react-router-dom';
+import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
+// Sections on the desk ground. Tables stay on the white sheet (their sticky first column is white).
+const DESK_SECTIONS = new Set<ServiceSectionId>(['processes', 'questions']);
 
 interface ServicePageProps {
   slug: string;
 }
 
-const PageLoader = () => (
-  <div className="min-h-screen pt-16 flex items-center justify-center">
-    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary" />
-  </div>
-);
+/**
+ * Service page template (rebuild Phase 4.3, mockup "ServiceCNC"). The body comes from the shared view model
+ * in middleware/labels/servicePageLabels.ts, which the Worker renderer (middleware/renderers/serviceDetail.ts)
+ * uses too: H1, ordered H2s and section contents are the same in the visible page and the crawler HTML.
+ * Only values present in the service_pages row are shown (rule 8); lead times are not rendered (M-09).
+ */
+const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
+  const { t } = useTranslation();
+  const { currentLanguage, getLocalizedPath } = useLanguage();
+  const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
+  const { data: content, isLoading } = useServicePage(slug, currentLanguage);
+  const labels = labelsFor(lang);
+  const view = serviceDetailView(slug, content ?? null, labels, (k, d) => t(k, d));
 
-const CapabilitiesBlock: React.FC<{ items: Capability[] }> = ({ items }) => {
-  if (!items?.length) return null;
+  if (isLoading) {
+    return <main id="main" className="mh min-h-[70vh]" aria-busy="true" />;
+  }
+
+  const quote = getLocalizedPath('/quote');
+  const contact = getLocalizedPath('/contact');
+  const photo = serviceHeroPhoto(slug);
+  const alt = SERVICE_PHOTO_ALT[slug];
+  // Head text after the rule 8 filter, the same function middleware/meta.ts uses for the crawler head.
+  const head = serviceHeadMeta(slug, content, labels, (k, d) => t(k, d));
+
+  const sectionBody = (id: ServiceSectionId): React.ReactNode => {
+    switch (id) {
+      case 'overview':
+        return <p className="mh-lead m-0">{view.overview}</p>;
+      case 'processes':
+        return <CapabilityGrid items={view.capabilities.map((c) => ({ title: c.label, text: c.detail }))} />;
+      case 'materials':
+        return (
+          <SpecTable
+            caption={labels.materials}
+            columns={[
+              { key: 'material', header: labels.materialHeader },
+              { key: 'grade', header: labels.gradeHeader },
+              { key: 'properties', header: labels.propertiesHeader },
+              { key: 'uses', header: labels.commonUsesHeader },
+            ]}
+            rows={view.materials.map((m, i) => {
+              // Material pages exist in English only (Phase 4.4); the Worker renderer links the same rows.
+              const href = lang === 'en' ? materialHrefForRowName(m.material) : null;
+              return { id: `${m.material}-${i}`, ...m, material: href ? <Link to={href} className="mh-link">{m.material}</Link> : m.material };
+            })}
+          />
+        );
+      case 'tolerances':
+        return (
+          <SpecTable
+            caption={labels.tolerances}
+            columns={[
+              { key: 'spec', header: labels.specHeader },
+              { key: 'value', header: labels.valueHeader },
+              { key: 'notes', header: labels.notesHeader },
+            ]}
+            rows={view.tolerances.map((x, i) => ({ id: `${x.spec}-${i}`, ...x }))}
+          />
+        );
+      case 'applications':
+        return (
+          <>
+            <CapabilityGrid items={view.applications.map((a) => ({ title: a.name, text: a.description }))} />
+            <p className="mt-6 mb-0"><a href={getLocalizedPath('/industries')} className="mh-link">{labels.industriesLink}</a></p>
+          </>
+        );
+      case 'questions':
+        return <FaqList items={view.faq.map((f) => ({ q: f.question, a: f.answer }))} />;
+      case 'related':
+        return (
+          <>
+            <CapabilityList
+              linkLabel={t('mh_details', 'Details')}
+              items={view.related.map((r) => ({ to: getLocalizedPath(`/services/${r.slug}`), name: r.label, summary: r.description }))}
+            />
+            <p className="mt-6 mb-0"><a href={getLocalizedPath('/services')} className="mh-link">{labels.allServices}</a></p>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
-    <section className="py-16">
-      <div className="container-custom">
-        <h2 className="text-3xl md:text-4xl font-bold text-brand-dark mb-8">Capabilities</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {items.map((c, i) => (
-            <div
-              key={`${c.label}-${i}`}
-              className="border border-brand-dark/10 rounded-lg bg-white p-5"
-            >
-              <div className="font-semibold text-brand-dark">{c.label}</div>
-              <p className="mt-2 text-brand-dark/80 leading-relaxed">{c.detail}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+    <main id="main" className="mh">
+      <SEOMeta title={head?.title ? withBrand(head.title) : serviceFallbackTitle(slug as ServiceId, lang)} />
 
-const ApplicationsBlock: React.FC<{ items: Application[] }> = ({ items }) => {
-  if (!items?.length) return null;
-  return (
-    <section className="py-16 bg-brand-dark/5">
-      <div className="container-custom">
-        <h2 className="text-3xl md:text-4xl font-bold text-brand-dark mb-8">Applications</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((a, i) => (
-            <div
-              key={`${a.name}-${i}`}
-              className="border border-brand-dark/10 rounded-lg bg-white p-5"
-            >
-              <div className="font-semibold text-brand-dark">{a.name}</div>
-              <p className="mt-2 text-brand-dark/80 leading-relaxed">{a.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const TolerancesBlock: React.FC<{ items: Tolerance[] }> = ({ items }) => {
-  if (!items?.length) return null;
-  return (
-    <section className="py-16">
-      <div className="container-custom max-w-4xl">
-        <h2 className="text-3xl md:text-4xl font-bold text-brand-dark mb-8">
-          Tolerances &amp; Specifications
-        </h2>
-
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b-2 border-brand-dark/10">
-                <th className="py-3 px-4 font-semibold text-brand-dark">Spec</th>
-                <th className="py-3 px-4 font-semibold text-brand-dark">Value</th>
-                <th className="py-3 px-4 font-semibold text-brand-dark">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((t, i) => (
-                <tr key={`${t.spec}-${i}`} className="border-b border-brand-dark/10">
-                  <td className="py-3 px-4 font-medium">{t.spec}</td>
-                  <td className="py-3 px-4 text-brand-dark/80">{t.value}</td>
-                  <td className="py-3 px-4 text-brand-dark/80">{t.notes ?? ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="md:hidden space-y-4">
-          {items.map((t, i) => (
-            <div
-              key={`${t.spec}-${i}`}
-              className="border border-brand-dark/10 rounded-lg p-4 bg-white"
-            >
-              <div className="font-semibold text-brand-dark">{t.spec}</div>
-              <div className="mt-2 text-brand-dark">{t.value}</div>
-              {t.notes && <div className="mt-1 text-sm text-brand-dark/70">{t.notes}</div>}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const CrossLinksBlock: React.FC<{ items: CrossLink[]; lang: string }> = ({ items, lang }) => {
-  if (!items?.length) return null;
-  return (
-    <section className="py-16 bg-brand-dark/5">
-      <div className="container-custom">
-        <h2 className="text-3xl md:text-4xl font-bold text-brand-dark mb-8">Related Services</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {items.map((link) => (
-            <Link
-              key={link.slug}
-              to={`/${lang}/services/${link.slug}`}
-              className="group border border-brand-dark/10 rounded-lg bg-white p-5 hover:border-brand-primary transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div className="font-semibold text-brand-dark">{link.label}</div>
-                <ArrowRight
-                  size={18}
-                  className="text-brand-primary transition-transform group-hover:translate-x-1"
-                />
+      <section className="pt-6 pb-10 md:pb-14">
+        <div className="mh-wrap">
+          <Breadcrumbs
+            label={t('mh_breadcrumb', 'Breadcrumb')}
+            items={[
+              { label: t('home', 'Home'), to: getLocalizedPath('/') },
+              { label: t('seo_services_title', 'Services'), to: getLocalizedPath('/services') },
+              { label: view.h1 },
+            ]}
+          />
+          <div className={`grid gap-10 mt-8 ${photo ? 'lg:grid-cols-2 lg:items-center' : ''}`}>
+            <div className="min-w-0">
+              <h1 className="mh-h1 max-w-[18ch]">{view.h1}</h1>
+              {view.heroText && <p className="mh-lead mt-6 mb-0 max-w-[44ch]">{view.heroText}</p>}
+              <div className="flex flex-wrap gap-3 mt-8">
+                <MhButton to={quote}>{view.cta.quote}</MhButton>
+                <MhButton to={contact} variant="outline">{view.cta.engineer}</MhButton>
               </div>
-              <p className="mt-2 text-sm text-brand-dark/70 leading-relaxed">
-                {link.description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const Hero: React.FC<{ content: ServicePageContent; slug: string }> = ({ content, slug }) => {
-  const { getLocalizedPath } = useLanguage();
-  const heroImg = SERVICE_IMAGES[slug];
-  return (
-    <section className="relative bg-brand-dark text-white py-16 md:py-24">
-      <div className="container-custom">
-        <div className={`flex flex-col gap-10 ${heroImg ? 'md:flex-row md:items-center md:gap-12 lg:gap-16' : ''}`}>
-          <div className={`flex-1 ${heroImg ? 'md:max-w-xl' : 'max-w-3xl'}`}>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">{content.h1}</h1>
-            {content.tagline && (
-              <p className="text-xl md:text-2xl text-white/90 mb-6">{content.tagline}</p>
-            )}
-            {content.lead_paragraph && (
-              <p className="text-lg text-white/80 leading-relaxed mb-8">
-                {content.lead_paragraph}
-              </p>
-            )}
-            <div className="flex flex-wrap gap-4">
-              <Link
-                to={getLocalizedPath('/quote')}
-                className="btn-secondary inline-flex items-center"
-              >
-                Get a Quote <ArrowRight size={18} className="ml-2" />
-              </Link>
-              <Link
-                to={getLocalizedPath('/contact')}
-                className="btn-secondary bg-transparent border-white text-white hover:bg-white/10"
-              >
-                Contact Sales
-              </Link>
             </div>
-          </div>
-          {heroImg && (
-            <div className="md:flex-1 w-full">
-              <div className="rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-white/5">
+            {photo && (
+              <div className="aspect-[16/10] overflow-hidden">
                 <img
-                  src={heroImg}
-                  alt={content.h1}
+                  src={photo.src}
+                  srcSet={photo.srcSet}
+                  sizes="(min-width: 1024px) 600px, 100vw"
+                  width={photo.width}
+                  height={photo.height}
+                  alt={alt ? t(alt[0], alt[1]) : ''}
                   loading="eager"
-                  className="w-full h-72 sm:h-96 md:h-[28rem] lg:h-[32rem] object-cover"
+                  decoding="async"
+                  className="mh-photo"
                 />
               </div>
+            )}
+          </div>
+          {view.spec.length > 0 && (
+            <div className="mt-10">
+              <SpecBlock cells={view.spec} />
             </div>
           )}
         </div>
-      </div>
-    </section>
-  );
-};
+      </section>
 
-const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
-  const { currentLanguage } = useLanguage();
-  const { data: content, isLoading } = useServicePage(slug, currentLanguage);
+      <InPageNav label={labels.onThisPage} items={view.sections.map((s) => ({ id: s.id, label: s.title }))} />
 
-  if (isLoading) return <PageLoader />;
+      {view.sections.map((s) => (
+        <section
+          key={s.id}
+          id={s.id}
+          aria-labelledby={`h-${s.id}`}
+          className={`mh-section scroll-mt-[48px] ${DESK_SECTIONS.has(s.id) ? 'mh-desk' : ''}`}
+        >
+          <div className="mh-wrap">
+            <SectionHeading id={`h-${s.id}`} title={s.title} />
+            {sectionBody(s.id)}
+          </div>
+        </section>
+      ))}
 
-  // No row: the same not-found page as every unknown URL (the Worker answers 404 here when seo.strict_404 is on).
-  if (!content) return <NotFound />;
-
-  // Head tags (canonical, hreflang, JSON-LD) come from the Worker only (rebuild Phase 2 item 2); the client sets
-  // the same title the Worker sends.
-  return (
-    <div className="min-h-screen">
-      <SEOMeta title={rowTitle(content.title)} />
-
-      <Hero content={content} slug={slug} />
-      <CapabilitiesBlock items={content.capabilities} />
-      <MaterialsTable materials={content.materials} heading="Materials" />
-      <TolerancesBlock items={content.tolerances} />
-      <ProcessSteps steps={content.process_steps} heading="How It Works" />
-      <LeadTimeTable leadTimes={content.lead_times} heading="Lead Times" />
-      <ApplicationsBlock items={content.applications} />
-      <Differentiators items={content.differentiators} heading="Why Microns Hub" />
-      <FAQAccordion items={content.faq} heading="Frequently Asked Questions" />
-      <CrossLinksBlock items={content.cross_links} lang={currentLanguage} />
-      <CTASection />
-    </div>
+      <CtaBand
+        title={view.cta.title}
+        text={view.cta.text}
+        actions={<>
+          <MhButton to={quote}>{view.cta.quote}</MhButton>
+          <MhButton to={contact} variant="outline">{view.cta.engineer}</MhButton>
+        </>}
+      />
+    </main>
   );
 };
 

@@ -1,55 +1,22 @@
 import { Lang, SITE_BASE } from '../types';
 import { t } from '../i18n';
 import { localizedPath } from '../slugs';
-import { INDUSTRIES } from '../services';
-import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { itemListSchema, breadcrumbSchema } from '../schema';
+import { contentPageView } from '../labels/contentPageLabels';
+import { renderContentView } from './contentPage';
 
+/**
+ * Industries page without a content_pages row (REST failure or unpublished). Built from the same view model
+ * the React page renders with no row (middleware/labels/contentPageLabels.ts): H1, lead and one H2 per
+ * industry from the i18n keys, each with its anchor, then the closing band.
+ */
 export function renderIndustries(lang: Lang): { bodyHtml: string; jsonLd: string[] } {
-  const title = t(lang, 'seo_industries_title', 'Industries We Serve');
-  const description = t(lang, 'seo_industries_description',
-    'Manufacturing solutions for aerospace, automotive, medical, electronics, and more.');
-  const heroTitle = t(lang, 'industries_hero_title', title);
-  const heroDesc = t(lang, 'industries_hero_desc', description);
-  const ctaLabel = t(lang, 'seo_quote_title', 'Get a Manufacturing Quote');
-  const homeLabel = t(lang, 'home', 'Home');
-
-  const crumbs = [
-    { label: homeLabel, href: localizedPath(lang, 'homepage') },
-    { label: title, href: localizedPath(lang, 'industries') },
-  ];
-
-  const industryBlocks = INDUSTRIES.map((ind) => {
-    const name = t(lang, `industry_${ind.translationKey}`, ind.id);
-    const desc = t(lang, `industry_${ind.translationKey}_desc`, '');
-    return `    <article>
-      <h2>${escapeHtml(name)}</h2>
-      <p>${escapeHtml(desc)}</p>
-    </article>`;
-  }).join('\n');
-
-  const bodyHtml = `
-  <header>
-    <h1>${escapeHtml(heroTitle)}</h1>
-    <p>${escapeHtml(heroDesc)}</p>
-    <p>${escapeHtml(description)}</p>
-  </header>
-${renderBreadcrumbs(lang, crumbs)}
-  <section>
-${industryBlocks}
-  </section>
-  <section>
-    <p><a href="${localizedPath(lang, 'services-index')}">${escapeHtml(t(lang, 'seo_services_title', 'Manufacturing Services'))}</a></p>
-    <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(ctaLabel)}</a></p>
-  </section>
-${renderFooterLinks(lang)}
-`;
+  const self = localizedPath(lang, 'industries');
+  const view = contentPageView('industries', null, lang, (k, d) => t(lang, k, d));
+  const { bodyHtml, crumbs } = renderContentView(lang, view, self);
 
   const jsonLd = [
-    itemListSchema(INDUSTRIES.map((ind) => ({
-      name: t(lang, `industry_${ind.translationKey}`, ind.id),
-      url: `${SITE_BASE}${localizedPath(lang, 'industries')}#${ind.id}`,
-    }))),
+    itemListSchema(view.nav.map((n) => ({ name: n.title, url: `${SITE_BASE}${self}#${n.id}` }))),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
   ];
 

@@ -55,6 +55,10 @@ export interface PartDetails {
   thickness: string;
   needsBending: boolean;
   _dimensions?: { x: number; y: number; z: number };
+  /** Names of files from a restored draft (files themselves are never stored locally); shown until re-attached. */
+  draftFileNames?: string[];
+  /** Stable key for the list (not sent). */
+  uid?: string;
 }
 
 export interface StepComponentProps {

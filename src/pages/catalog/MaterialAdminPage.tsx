@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Pencil, Trash2, Upload, Download, Package } from 'lucide-react';
+import { Plus, Pencil, Trash2, Upload, Download, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -229,11 +228,8 @@ export default function MaterialAdminPage() {
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link to="/dashboard/materials" className="text-slate-400 hover:text-slate-600">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
           <div>
             <h1 className="text-lg font-semibold text-slate-900">Material Management</h1>
             <p className="text-xs text-slate-500">Add, edit, and manage raw material inventory</p>

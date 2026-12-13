@@ -38,6 +38,8 @@ export const materialOptions: MaterialOption[] = [
     label: 'Steel',
     subtypes: [
       { value: 'any', label: 'Any available steel grade' },
+      { value: 'dc01', label: 'Steel DC01 / 1.0330 (cold-rolled sheet)' },
+      { value: 'dx51d', label: 'Steel DX51D+Z / 1.0226 (galvanised sheet)' },
       { value: '1.0038', label: 'Steel 1.0038 / S235JR / 1.0037' },
       { value: '1.0577', label: 'Steel 1.0577 / S355J2 / St52' },
       { value: 'C35', label: 'Steel C35 / 1.0501' },
@@ -68,6 +70,7 @@ export const materialOptions: MaterialOption[] = [
       { value: 'pc', label: 'PC (Polycarbonate)' },
       { value: 'pp', label: 'Polypropylene (PP)' },
       { value: 'pe-uhmw', label: 'UHMW PE' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
     ],
   },
   {
@@ -75,6 +78,7 @@ export const materialOptions: MaterialOption[] = [
     label: 'POM',
     subtypes: [
       { value: 'delrin', label: 'POM / Delrin acetal' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
     ],
   },
   {
@@ -82,6 +86,7 @@ export const materialOptions: MaterialOption[] = [
     label: 'Copper',
     subtypes: [
       { value: 'e-cu', label: 'Copper E‑Cu57 / E‑Cu58 / Cu‑ETP / 2.0060 / 2.0065 / CW004A' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
     ],
   },
   {
@@ -89,6 +94,8 @@ export const materialOptions: MaterialOption[] = [
     label: 'Brass',
     subtypes: [
       { value: 'ms58', label: 'Brass Ms58 / 2.0401 / CuZn39Pb3 / CW614N' },
+      { value: 'cuzn37', label: 'Brass CuZn37 / 2.0321 / CW508L (sheet)' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
     ],
   },
   {
@@ -97,7 +104,28 @@ export const materialOptions: MaterialOption[] = [
     subtypes: [
       { value: 'grade2', label: 'Titan Grade 2 / 3.7035' },
       { value: 'grade5', label: 'Titan Grade 5 / 3.7164 / 3.7165 / Ti‑6Al‑4V' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
     ],
+  },
+  // Rebuild Phase 5 (quote form v2): 3D printing plastics and "not sure" as their own families.
+  {
+    value: '3dp-plastic',
+    label: 'Plastic for 3D printing',
+    subtypes: [
+      { value: 'pa12', label: 'PA 12 (SLS)' },
+      { value: 'resin', label: 'Standard resin (SLA)' },
+      { value: 'not-sure', label: 'Not sure, recommend one' },
+    ],
+  },
+  {
+    value: '3dp-metal',
+    label: 'Metal for 3D printing',
+    subtypes: [{ value: 'not-sure', label: 'Not sure, recommend one' }],
+  },
+  {
+    value: 'not-sure',
+    label: 'Not sure, recommend one',
+    subtypes: [{ value: 'not-sure', label: 'Not sure, recommend one' }],
   },
 ];
 
@@ -114,6 +142,7 @@ export const toleranceOptions = [
   { value: 'iso286-8', label: 'ISO 286 – grade 8' },
   { value: 'iso286-7', label: 'ISO 286 – grade 7' },
   { value: 'iso286-6', label: 'ISO 286 – grade 6' },
+  { value: 'drawing', label: 'As on the drawing' },
 ];
 
 export const surfaceTreatmentOptions = [

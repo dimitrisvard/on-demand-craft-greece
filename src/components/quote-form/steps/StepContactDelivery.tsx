@@ -1,0 +1,198 @@
+// Quote step 2, delivery and contact (rebuild Phase 5, mockup Quote2; replaces StepCompanyInfo and
+// StepDeliveryOptions). Required: e-mail, first and last name, country. Optional: company, phone, VAT ID and the
+// delivery address. Speed choices carry no days: the lead-time table is not confirmed (FACTS.md F-04..F-08, owner
+// item M-09). Signed-in customers (skipContact) see only the delivery part; their details come from their profile.
+import React from 'react';
+import { getIn } from 'formik';
+import { useTranslation } from 'react-i18next';
+import type { StepComponentProps } from '../types';
+import { countries } from '../countries';
+import { Field, controlClass, describedBy, FieldError } from '../fields';
+import { SPEED_VALUES, speedLabel, speedHint, fieldId, type Translate } from '../quoteOptions';
+
+interface Props extends StepComponentProps {
+  skipContact?: boolean;
+}
+
+/** Country names in the visitor's language; the stored value stays the English name the admin pages expect. */
+function countryOptions(lang: string) {
+  let names: Intl.DisplayNames | null = null;
+  try {
+    names = new Intl.DisplayNames([lang], { type: 'region' });
+  } catch {
+    names = null;
+  }
+  return countries
+    .map((c) => ({ value: c.name, label: names?.of(c.code) ?? c.name }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+}
+
+const toDateInput = (iso: string) => (iso ? iso.slice(0, 10) : '');
+const fromDateInput = (v: string) => (v ? new Date(`${v}T00:00:00Z`).toISOString() : '');
+const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+
+const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false }) => {
+  const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formikProps;
+  const { t, i18n } = useTranslation();
+  const tr = t as unknown as Translate;
+  const err = (path: string) => (getIn(touched, path) ? (getIn(errors, path) as string | undefined) : undefined);
+
+  const text = (path: string, label: string, opts: { required?: boolean; optional?: boolean; type?: string; autoComplete?: string; hint?: string; className?: string } = {}) => {
+    const id = fieldId(path);
+    const e = err(path);
+    return (
+      <Field id={id} label={label} required={opts.required} optional={opts.optional} hint={opts.hint} error={e} className={opts.className}>
+        <input
+          id={id}
+          name={path}
+          type={opts.type ?? 'text'}
+          autoComplete={opts.autoComplete}
+          value={(getIn(values, path) as string) ?? ''}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={!!e}
+          aria-required={opts.required || undefined}
+          aria-describedby={describedBy(id, opts.hint, e)}
+          className={controlClass(!!e)}
+        />
+      </Field>
+    );
+  };
+
+  const legend = 'mb-4 p-0 font-display text-[22px] font-bold leading-[1.2]';
+  const fieldset = 'm-0 min-w-0 border-0 border-t-[1.5px] border-mh-graphite p-0 pt-5';
+  const grid = 'grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]';
+  const speedError = err('delivery.speed');
+  const countryId = fieldId('address.country');
+  const countryError = err('address.country');
+
+  return (
+    <section aria-labelledby="q-step-title" className="flex flex-col gap-8">
+      <div className="flex flex-col gap-1.5">
+        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[32px] md:!text-[38px] outline-none">
+          {skipContact ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_quote_step_contact_title', 'Where should we send the quote?')}
+        </h2>
+        {!skipContact && (
+          <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-muted">
+            {t('mh_quote_step_contact_intro', 'No password and no account. We send the quote to your e-mail address.')}
+          </p>
+        )}
+      </div>
+
+      {!skipContact && (
+        <fieldset className={fieldset}>
+          <legend className={legend}>{t('mh_q_contact', 'Contact')}</legend>
+          <div className={grid}>
+            {text('contact.email', t('mh_q_email', 'Work e-mail'), { required: true, type: 'email', autoComplete: 'email' })}
+            {text('contact.firstName', t('mh_q_first_name', 'First name'), { required: true, autoComplete: 'given-name' })}
+            {text('contact.lastName', t('mh_q_last_name', 'Last name'), { required: true, autoComplete: 'family-name' })}
+            {text('companyName', t('mh_q_company', 'Company'), { optional: true, autoComplete: 'organization' })}
+            {text('contact.phone', t('mh_q_phone', 'Phone'), { optional: true, type: 'tel', autoComplete: 'tel' })}
+            {text('vatId', t('mh_q_vat', 'VAT number'), { optional: true, hint: t('mh_q_vat_hint', 'For business customers in the EU. VAT on the quote depends on your country and VAT ID.') })}
+          </div>
+        </fieldset>
+      )}
+
+      {!skipContact && (
+        <fieldset className={fieldset}>
+          <legend className={legend}>{t('mh_q_delivery_address', 'Delivery address')}</legend>
+          <p className="-mt-2 mb-4 text-[14px] text-mh-muted">{t('mh_q_address_hint', 'Only the country is needed for the quote. You can add the full address now or when you order.')}</p>
+          <div className={grid}>
+            <Field id={countryId} label={t('mh_q_country', 'Country')} required error={countryError}>
+              <select
+                id={countryId}
+                name="address.country"
+                autoComplete="country-name"
+                value={values.address.country}
+                onChange={(e) => setFieldValue('address.country', e.target.value)}
+                onBlur={handleBlur}
+                aria-invalid={!!countryError}
+                aria-required
+                aria-describedby={describedBy(countryId, undefined, countryError)}
+                className={controlClass(!!countryError)}
+              >
+                <option value="">{t('mh_q_choose', 'Choose')}</option>
+                {countryOptions(i18n.language || 'en').map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </Field>
+            {text('address.zipCode', t('mh_q_postal_code', 'Postal code'), { optional: true, autoComplete: 'postal-code' })}
+            {text('address.city', t('mh_q_city', 'City'), { optional: true, autoComplete: 'address-level2' })}
+            {text('address.street', t('mh_q_street', 'Street and number'), { optional: true, autoComplete: 'street-address' })}
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset className={fieldset}>
+        <legend className={legend}>{t('mh_q_speed_title', 'How fast do you need the parts?')}</legend>
+        <div className="grid gap-3 md:grid-cols-3" id={fieldId('delivery.speed')} tabIndex={-1}>
+          {SPEED_VALUES.map((s) => {
+            const checked = values.delivery.speed === s;
+            return (
+              <label
+                key={s}
+                className={`flex min-h-[72px] cursor-pointer items-start gap-3 rounded-[4px] bg-white p-4 ${checked ? 'border-2 border-mh-graphite' : 'border border-mh-control'}`}
+              >
+                <input
+                  type="radio"
+                  name="delivery.speed"
+                  value={s}
+                  checked={checked}
+                  onChange={() => setFieldValue('delivery.speed', s)}
+                  aria-describedby={`q-speed-${s}-hint${speedError ? ` ${fieldId('delivery.speed')}-error` : ''}`}
+                  className="mt-1 h-5 w-5 shrink-0 accent-[#23282B]"
+                />
+                <span className="flex flex-col">
+                  <span className="text-[16px] font-bold">{speedLabel(tr, s)}</span>
+                  <span id={`q-speed-${s}-hint`} className="text-[14px] text-mh-muted">{speedHint(tr, s)}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        <FieldError id={fieldId('delivery.speed')} error={speedError} />
+        <div className={`${grid} mt-4`}>
+          <Field id={fieldId('delivery.maxDeliveryDate')} label={t('mh_q_needed_by', 'Parts needed by')} optional>
+            <input
+              id={fieldId('delivery.maxDeliveryDate')}
+              type="date"
+              min={isoDay(2)}
+              value={toDateInput(values.delivery.maxDeliveryDate)}
+              onChange={(e) => setFieldValue('delivery.maxDeliveryDate', fromDateInput(e.target.value))}
+              className={controlClass(false)}
+            />
+          </Field>
+          <Field id={fieldId('delivery.latestOfferDate')} label={t('mh_q_quote_by', 'Quote needed by')} optional>
+            <input
+              id={fieldId('delivery.latestOfferDate')}
+              type="date"
+              min={isoDay(0)}
+              max={isoDay(30)}
+              value={toDateInput(values.delivery.latestOfferDate)}
+              onChange={(e) => setFieldValue('delivery.latestOfferDate', fromDateInput(e.target.value))}
+              className={controlClass(false)}
+            />
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className={fieldset}>
+        <legend className={legend}>{t('mh_q_more_title', 'Anything else we should know?')}</legend>
+        <div className={grid}>
+          <Field id={fieldId('generalNotes')} label={t('mh_q_general_notes', 'Notes for the whole request')} optional className="col-span-full">
+            <textarea
+              id={fieldId('generalNotes')}
+              name="generalNotes"
+              rows={3}
+              value={values.generalNotes}
+              onChange={handleChange}
+              className={`${controlClass(false)} resize-y`}
+            />
+          </Field>
+          {text('internalRequestNumber', t('mh_q_reference', 'Your reference or PO number'), { optional: true })}
+        </div>
+      </fieldset>
+    </section>
+  );
+};
+
+export default StepContactDelivery;

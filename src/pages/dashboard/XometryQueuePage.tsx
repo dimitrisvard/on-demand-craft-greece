@@ -96,7 +96,7 @@ const XometryQueuePage = () => {
 
   return (
     <PersistentDashboardLayout>
-      <main className="mx-auto max-w-screen-2xl p-6">
+      <div className="mx-auto max-w-screen-2xl p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold">Xometry counteroffer queue</h1>
@@ -129,7 +129,7 @@ const XometryQueuePage = () => {
             <OfferTable rows={rows ?? []} setRows={setRows} />
           </div>
         )}
-      </main>
+      </div>
     </PersistentDashboardLayout>
   );
 };

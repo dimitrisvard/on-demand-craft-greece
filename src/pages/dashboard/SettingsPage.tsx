@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PersistentDashboardLayout from '@/components/dashboard/PersistentDashboardLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -67,8 +68,19 @@ interface SitemapResult {
   };
 }
 
+const SETTINGS_TABS = ['account', 'integrations', 'seo', 'legal', 'notifications', 'security', 'appearance'] as const;
+
 const SettingsPage = () => {
   const { user } = useAuth();
+  // The tab follows ?tab= so the dashboard menu can open Account, Company and legal, Notifications, Integrations.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const tab = (SETTINGS_TABS as readonly string[]).includes(tabParam ?? '') ? (tabParam as string) : 'account';
+  const setTab = (v: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', v);
+    setSearchParams(next, { replace: true });
+  };
   const { toast } = useToast();
   const [generatingSitemap, setGeneratingSitemap] = useState(false);
   const [sitemapResult, setSitemapResult] = useState<SitemapResult | null>(null);
@@ -203,7 +215,7 @@ const SettingsPage = () => {
           <p className="text-muted-foreground">Manage your account settings and preferences.</p>
         </div>
 
-        <Tabs defaultValue="account" className="w-full">
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
           <TabsList className="flex w-full overflow-x-auto h-auto flex-wrap gap-1 justify-start">
             <TabsTrigger value="account" className="shrink-0">Account</TabsTrigger>
             <TabsTrigger value="integrations" className="shrink-0">Integrations</TabsTrigger>

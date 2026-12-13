@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Order, OrderItem, Partner } from "@/types/customer";
 import { BackToDashboardButton } from "@/components/dashboard/BackToDashboardButton";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { useDashboardCrumb } from "@/components/dashboard/shell/DashboardShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
@@ -75,6 +76,7 @@ export default function OrderDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState<Order | null>(null);
+  useDashboardCrumb(order?.po_number || null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [customer, setCustomer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -480,7 +482,7 @@ export default function OrderDetailsPage() {
         description: "Order deleted successfully",
       });
       
-      navigate('/orders');
+      navigate('/dashboard/orders');
     } catch (error: any) {
       console.error('Error deleting order:', error);
       toast({
@@ -1369,7 +1371,7 @@ export default function OrderDetailsPage() {
       <div className="flex justify-between items-center">
         <BackToDashboardButton />
         <div className="flex space-x-2">
-          <Button variant="outline" onClick={() => navigate('/rfq-management')}>
+          <Button variant="outline" onClick={() => navigate('/dashboard/requests')}>
             Back to RFQ & Orders
           </Button>
           <Button 

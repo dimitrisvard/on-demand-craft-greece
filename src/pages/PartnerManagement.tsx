@@ -381,7 +381,7 @@ export default function PartnerManagement() {
   }
 
   const viewOrderDetails = (orderId: string) => {
-    navigate(`/orders/${orderId}`);
+    navigate(`/dashboard/orders/${orderId}`);
   };
 
   const filteredPartners = partners.filter(partner => {

@@ -1,6 +1,5 @@
 // Shared navigation model for the public header and footer. Paths are language-neutral and go through
-// getLocalizedPath. Only pages that exist are listed (rebuild rule 1: no dead links); material pages
-// arrive in Phase 4, so "Materials" is not in the menu yet.
+// getLocalizedPath. Only pages that exist are listed (rebuild rule 1: no dead links).
 export const SERVICES_NAV = [
   { slug: 'cnc-machining', key: 'mh_svc_cnc', label: 'CNC machining', descKey: 'mh_svc_cnc_desc', desc: 'Milled and turned parts in metals and plastics, from a single prototype to series.' },
   { slug: 'sheet-metal', key: 'mh_svc_sheet', label: 'Sheet metal', descKey: 'mh_svc_sheet_desc', desc: 'Laser cutting, bending and welding for brackets, enclosures and frames.' },
@@ -20,3 +19,7 @@ export const COMPANY_NAV = [
   { path: '/our-work', key: 'mh_nav_our_work', label: 'Our work' },
   { path: '/contact', key: 'mh_nav_contact', label: 'Contact' },
 ] as const;
+
+// Material pages (Phase 4.4) exist in English only. The entry always links to the English page; from another
+// language the link carries hreflang="en" and a visually hidden "(in English)" note.
+export const MATERIALS_NAV = { href: '/en/materials', path: '/materials', key: 'mh_nav_materials', label: 'Materials' } as const;

@@ -1,0 +1,40 @@
+/* Dashboard shell (rebuild Phase 6). Classes that are shown or hidden with Tailwind breakpoints (lg:hidden, sm:hidden)
+   set no display here, because this file loads after the utilities. Mockups: docs/rebuild/mockups/screens/Admin*.dc.html.
+   White sidebar with hairline rule, pale desk ground, graphite active entry, 4px controls, no shadows. */
+.mh-dash { --mh-dash-ground: #F3F6F6; font-family: var(--mh-text); color: var(--mh-graphite); background: var(--mh-dash-ground); font-size: 15px; line-height: 1.5; }
+.mh-dash :where(h3.mh-h3, .mh-dash-h3) { font-family: var(--mh-text); font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: 0; }
+.mh-dash-h1 { font-family: var(--mh-display); font-weight: 700; font-size: 36px; line-height: 1.05; margin: 0; hyphens: auto; overflow-wrap: anywhere; }
+
+.mh-dash-aside { background: #fff; border-right: 1px solid var(--mh-rule); }
+.mh-dash-group { font-size: 13px; font-weight: 700; color: var(--mh-muted); padding: 16px 12px 6px; margin: 0; }
+.mh-dash-link { display: flex; align-items: center; gap: 10px; padding-inline: 12px; min-height: 44px; border-radius: 4px;
+  font-size: 15px; font-weight: 600; color: var(--mh-graphite); text-decoration: none; }
+.mh-dash-link:hover { background: var(--mh-desk); color: var(--mh-graphite); }
+.mh-dash-link[aria-current="page"], .mh-dash-link[data-active="true"] { background: var(--mh-graphite); color: #fff; font-weight: 700; }
+.mh-dash-link svg { flex-shrink: 0; }
+.mh-dash-sub { list-style: none; margin: 2px 0 6px; padding: 0 0 0 40px; }
+.mh-dash-sublink { display: flex; align-items: center; min-height: 40px; padding-inline: 10px; border-left: 2px solid var(--mh-rule);
+  font-size: 14px; font-weight: 600; color: var(--mh-muted); text-decoration: none; }
+.mh-dash-sublink:hover { color: var(--mh-graphite); border-left-color: var(--mh-control); }
+.mh-dash-sublink[aria-current="page"] { color: var(--mh-graphite); font-weight: 700; border-left-color: var(--mh-teal); }
+
+.mh-dash-top { background: #fff; border-bottom: 1px solid var(--mh-rule); }
+.mh-dash-search { display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; max-width: 486px; padding: 0 14px;
+  border: 1px solid var(--mh-control); border-radius: 4px; background: #fff; color: var(--mh-muted); font: 400 15px/1 var(--mh-text); cursor: pointer; text-align: left; }
+.mh-dash-search:hover { border-color: var(--mh-graphite); }
+.mh-dash-kbd { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--mh-muted); border: 1px solid var(--mh-rule); border-radius: 2px; padding: 2px 6px; }
+.mh-dash-iconbtn { align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--mh-graphite);
+  border-radius: 4px; background: #fff; color: var(--mh-graphite); cursor: pointer; }
+.mh-dash-iconbtn:hover { background: var(--mh-desk); }
+.mh-dash-avatar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--mh-desk); color: var(--mh-graphite); font-weight: 700; font-size: 14px; }
+
+.mh-dash-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mh-rule); overflow-x: auto; margin: 0 0 24px; padding: 0; list-style: none; }
+.mh-dash-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 600; color: var(--mh-muted);
+  text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.mh-dash-tab:hover { color: var(--mh-graphite); }
+.mh-dash-tab[aria-current="page"] { color: var(--mh-graphite); font-weight: 700; border-bottom-color: var(--mh-graphite); }
+
+.mh-dash-palette [cmdk-item] { min-height: 44px; }
+.mh-dash-palette [cmdk-item][data-selected="true"] { background: var(--mh-desk); color: var(--mh-graphite); }
+.mh-dash-palette [cmdk-group-heading] { font-size: 13px; font-weight: 700; color: var(--mh-muted); }

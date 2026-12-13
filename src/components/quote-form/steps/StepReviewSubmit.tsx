@@ -1,245 +1,171 @@
+// Quote step 3, check and send (rebuild Phase 5). Every choice with its visible label (never a raw value such as
+// sheet-metal or stainless-steel), the sheet thickness, and no flat VAT rate: VAT depends on the country and VAT ID.
+// The send button lives in the summary (QuoteSummary); the consent checkbox is here, next to what is being sent.
 import React from 'react';
-import { Check } from 'lucide-react';
-import { StepComponentProps } from '../types';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
+import type { StepComponentProps, PartDetails } from '../types';
+import { FieldError } from '../fields';
+import {
+  processLabel, materialLabel, gradeLabel, finishLabel, toleranceLabel, roughnessLabel, documentationLabel,
+  speedLabel, THICKNESS_PROCESSES, formatBytes, fieldId, type Translate,
+} from '../quoteOptions';
 
-const StepReviewSubmit: React.FC<StepComponentProps> = ({ formikProps }) => {
-  const { values, errors, touched, setFieldValue, isSubmitting, submitForm } = formikProps;
-  const { t } = useTranslation();
-  const { getLocalizedPath } = useLanguage();
-  
-  
-  // Get all files from all parts
-  const allFiles = values.parts.reduce((files: any[], part: any) => {
-    return [...files, ...(part.files || [])];
-  }, []);
-  
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!values.termsAccepted) {
-      setFieldValue('termsAccepted', false);
-      return;
-    }
-    
-    submitForm();
-  };
-  
+interface Props extends StepComponentProps {
+  skipContact?: boolean;
+  goToStep: (step: 'parts' | 'contact') => void;
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="space-y-8">
-      <h3 className="text-xl font-medium mb-6 text-slate-100">{t('quote_form_review_submit_title')}</h3>
-      
-      <div className="space-y-6">
-        <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-          <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_company_information')}</h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_company_name')}</p>
-              <p className="font-medium text-slate-200">{values.companyName}</p>
-            </div>
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_vat_tax_id')}</p>
-              <p className="font-medium text-slate-200">{values.vatId}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-          <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_address')}</h4>
-          <p className="font-medium text-slate-200">{values.address?.street}</p>
-          <p className="font-medium text-slate-200">
-            {values.address?.city}, {values.address?.zipCode}
-          </p>
-          <p className="font-medium text-slate-200">{values.address?.country}</p>
-        </div>
-        
-        <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-          <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_contact_person')}</h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_name')}</p>
-              <p className="font-medium text-slate-200">{values.contact?.firstName} {values.contact?.lastName}</p>
-            </div>
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_position')}</p>
-              <p className="font-medium text-slate-200">{values.contact?.position || '-'}</p>
-            </div>
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_email')}</p>
-              <p className="font-medium text-slate-200">{values.contact?.email}</p>
-            </div>
-            <div>
-              <p className="text-sm text-slate-400">{t('quote_form_phone')}</p>
-              <p className="font-medium text-slate-200">{values.contact?.phone}</p>
-            </div>
-            {values.contact?.mobile && (
-              <div>
-                <p className="text-sm text-slate-400">{t('quote_form_mobile')}</p>
-                <p className="font-medium text-slate-200">{values.contact?.mobile}</p>
-              </div>
-            )}
-          </div>
-        </div>
-        
-        {allFiles.length > 0 && (
-          <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-            <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_files')}</h4>
-            <p className="font-medium text-slate-200">{allFiles.length} {t('quote_form_files_uploaded_count')}</p>
-            <ul className="list-disc list-inside text-sm text-slate-300">
-              {allFiles.map((file: any, index: number) => (
-                <li key={index}>{file.name}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        
-        <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-          <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_parts')}</h4>
-          {values.parts.map((part: any, index: number) => (
-            <div key={index} className="border border-slate-600/50 rounded-md p-4 mb-4 last:mb-0">
-              <h5 className="font-medium text-lg mb-2 text-slate-200">{part.name} - Qty: {part.quantity}</h5>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-slate-400">{t('quote_form_process')}</p>
-                  <p className="font-medium text-slate-200">{part.process || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">{t('quote_form_material')}</p>
-                  <p className="font-medium text-slate-200">{part.material || '-'}{part.materialSubtype ? ` (${part.materialSubtype})` : ''}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">{t('quote_form_surface_roughness')}</p>
-                  <p className="font-medium text-slate-200">{part.surfaceRoughness || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">{t('quote_form_surface_treatment')}</p>
-                  <p className="font-medium text-slate-200">{part.surfaceTreatment && part.surfaceTreatment !== 'none' ? 
-                    (part.surfaceTreatment === 'other' ? `Other - ${part.surfaceTreatmentOther}` : part.surfaceTreatment) 
-                    : '-'}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">{t('quote_form_tolerance')}</p>
-                  <p className="font-medium text-slate-200">{part.tolerance || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">{t('quote_form_documentation')}</p>
-                  <p className="font-medium text-slate-200">{part.documentation || '-'}</p>
-                </div>
-                {part.comments && (
-                  <div className="col-span-2">
-                    <p className="text-slate-400">{t('quote_form_comments')}</p>
-                    <p className="font-medium text-slate-200">{part.comments}</p>
-                  </div>
-                )}
-                {part.files && part.files.length > 0 && (
-                  <div className="col-span-2">
-                    <p className="text-slate-400">{t('quote_form_files')} ({part.files.length}):</p>
-                    <ul className="list-disc list-inside">
-                      {part.files.map((file: any, fileIndex: number) => (
-                        <li key={fileIndex} className="text-slate-300">{file.name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-        
-        <div className="bg-slate-800/60 border border-slate-700/50 p-5 rounded-lg">
-          <h4 className="font-medium mb-3 text-slate-200">{t('quote_form_delivery_information')}</h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-slate-400 text-sm">{t('quote_form_delivery_speed')}</p>
-              <p className="font-medium text-slate-200">{values.delivery?.speed || 'Standard'}</p>
-            </div>
-            {values.delivery?.maxDeliveryDate && (
-              <div>
-                <p className="text-slate-400 text-sm">{t('quote_form_delivery_needed_by')}</p>
-                <p className="font-medium text-slate-200">{new Date(values.delivery.maxDeliveryDate).toLocaleDateString()}</p>
-              </div>
-            )}
-            {values.delivery?.latestOfferDate && (
-              <div>
-                <p className="text-slate-400 text-sm">{t('quote_form_quote_needed_by')}</p>
-                <p className="font-medium text-slate-200">{new Date(values.delivery.latestOfferDate).toLocaleDateString()}</p>
-              </div>
-            )}
-          </div>
-          {values.generalNotes && (
-            <div className="mt-3 pt-3 border-t border-slate-700">
-              <p className="text-slate-400 text-sm">{t('quote_form_general_notes')}</p>
-              <p className="font-medium whitespace-pre-line">{values.generalNotes}</p>
-            </div>
-          )}
-          {values.internalRequestNumber && (
-            <div className="mt-3">
-              <p className="text-slate-400 text-sm">{t('quote_form_internal_request_number')}</p>
-              <p className="font-medium text-slate-200">{values.internalRequestNumber}</p>
-            </div>
-          )}
-        </div>
-      </div>
-      
-      <div className="space-y-4 pt-6 border-t border-slate-700">
-        <div className="flex items-start space-x-2">
-          <Checkbox 
-            id="termsAccepted" 
-            checked={values.termsAccepted} 
-            onCheckedChange={(checked) => {
-              setFieldValue('termsAccepted', checked);
-            }}
-          />
-          <div>
-            <Label htmlFor="termsAccepted" className="text-sm text-slate-200">
-              {t('quote_form_consent_prefix', 'I agree to be contacted about this request and accept the')}{' '}<a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="text-teal-300 underline">{t('mh_consent_privacy_link', 'privacy policy')}</a>.
-            </Label>
-            {touched.termsAccepted && errors.termsAccepted && (
-              <p className="text-red-500 text-sm mt-1">{String(errors.termsAccepted)}</p>
-            )}
-          </div>
-        </div>
-        
-        <Button 
-          type="submit" 
-          onClick={handleSubmit}
-          disabled={isSubmitting || !values.termsAccepted}
-          className="w-full"
-        >
-          {isSubmitting ? (
-            <>
-              <svg 
-                className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" 
-                xmlns="http://www.w3.org/2000/svg" 
-                fill="none" 
-                viewBox="0 0 24 24"
-              >
-                <circle 
-                  className="opacity-25" 
-                  cx="12" 
-                  cy="12" 
-                  r="10" 
-                  stroke="currentColor" 
-                  strokeWidth="4"
-                />
-                <path 
-                  className="opacity-75" 
-                  fill="currentColor" 
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg>
-              {t('quote_form_processing')}
-            </>
-          ) : (
-            t('quote_form_submit')
-          )}
-        </Button>
-      </div>
+    <div className="grid gap-1 border-b border-mh-rule py-2.5 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-4">
+      <dt className="text-[14px] text-mh-muted">{label}</dt>
+      <dd className="m-0 min-w-0 text-[15px] [overflow-wrap:anywhere]">{value}</dd>
     </div>
+  );
+}
+
+export function partRows(t: Translate, part: PartDetails): Array<[string, string]> {
+  const rows: Array<[string, string]> = [
+    [t('mh_q_process', 'Process'), part.process ? processLabel(t, part.process) : '-'],
+    [t('mh_q_material', 'Material'), part.material ? materialLabel(t, part.material) : '-'],
+  ];
+  if (part.material && part.material !== 'not-sure' && part.materialSubtype) {
+    rows.push([t('mh_q_grade', 'Grade'), gradeLabel(t, part.material, part.materialSubtype)]);
+  }
+  if (THICKNESS_PROCESSES.includes(part.process) || part.thickness) {
+    rows.push([t('mh_q_thickness', 'Sheet thickness (mm)'), part.thickness ? `${part.thickness} mm` : '-']);
+  }
+  if (part.process === 'sheet-metal') {
+    rows.push([t('mh_q_bending_short', 'Bending'), part.needsBending ? t('mh_q_yes', 'Yes') : t('mh_q_no', 'No')]);
+  }
+  const finish = part.surfaceTreatment === 'other'
+    ? `${finishLabel(t, 'other')}: ${part.surfaceTreatmentOther}`
+    : finishLabel(t, part.surfaceTreatment || 'none');
+  rows.push([t('mh_q_finish', 'Finish'), finish]);
+  rows.push([t('mh_q_tolerance', 'Tolerance'), toleranceLabel(t, part.tolerance)]);
+  if (part.surfaceRoughness) rows.push([t('mh_q_roughness', 'Surface roughness'), roughnessLabel(t, part.surfaceRoughness)]);
+  if (part.documentation && part.documentation !== 'none') rows.push([t('mh_q_documentation', 'Documentation with the parts'), documentationLabel(t, part.documentation)]);
+  rows.push([t('mh_q_quantity', 'Quantity'), t('mh_q_pcs', '{{qty}} pcs', { qty: part.quantity })]);
+  if (part._dimensions) {
+    const d = part._dimensions;
+    rows.push([t('mh_q_detected_size', 'Detected size'), `${d.x.toFixed(1)} × ${d.y.toFixed(1)} × ${d.z.toFixed(1)} mm`]);
+  }
+  if (part.comments) rows.push([t('mh_q_notes', 'Notes for the engineer'), part.comments]);
+  return rows;
+}
+
+const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, goToStep }) => {
+  const { values, errors, touched, setFieldValue } = formikProps;
+  const { t, i18n } = useTranslation();
+  const tr = t as unknown as Translate;
+  const { getLocalizedPath } = useLanguage();
+  const consentError = touched.termsAccepted ? (errors.termsAccepted as string | undefined) : undefined;
+  const fmtDate = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString(i18n.language || 'en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    } catch {
+      return iso.slice(0, 10);
+    }
+  };
+  const sectionHead = 'flex items-center justify-between gap-4 border-b-[1.5px] border-mh-graphite pb-2';
+  const name = [values.contact.firstName, values.contact.lastName].filter(Boolean).join(' ');
+  const address = [values.address.street, [values.address.zipCode, values.address.city].filter(Boolean).join(' '), values.address.country].filter(Boolean).join(', ');
+
+  return (
+    <section aria-labelledby="q-step-title" className="flex flex-col gap-8">
+      <div className="flex flex-col gap-1.5">
+        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[32px] md:!text-[38px] outline-none">
+          {t('mh_quote_step_review_title', 'Check and send')}
+        </h2>
+        <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-muted">
+          {t('mh_quote_step_review_intro', 'An engineer checks the files and prices every part. Nothing is ordered until you accept a quote.')}
+        </p>
+      </div>
+
+      <div>
+        <div className={sectionHead}>
+          <h3 className="m-0 font-display text-[22px] font-bold">{t('mh_q_parts_heading', 'Parts ({{n}})', { n: values.parts.length })}</h3>
+          <button type="button" onClick={() => goToStep('parts')} className="mh-link min-h-[44px] bg-transparent text-[15px]">
+            {t('mh_q_edit_parts', 'Edit parts')}
+          </button>
+        </div>
+        {values.parts.map((part, i) => (
+          <div key={part.uid ?? i} className="pt-4">
+            <h4 className="m-0 text-[16px] font-bold [overflow-wrap:anywhere]">
+              {part.files[0]?.name ?? part.name}
+            </h4>
+            <dl className="m-0">
+              {partRows(tr, part).map(([label, value]) => <Row key={label} label={label} value={value} />)}
+              <Row
+                label={t('mh_q_files', 'Files')}
+                value={part.files.length
+                  ? part.files.map((f) => `${f.name} (${formatBytes(f.size)})`).join(', ')
+                  : t('mh_q_no_file', 'No file attached')}
+              />
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <div className={sectionHead}>
+          <h3 className="m-0 font-display text-[22px] font-bold">{skipContact ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_q_contact_delivery', 'Contact and delivery')}</h3>
+          <button type="button" onClick={() => goToStep('contact')} className="mh-link min-h-[44px] bg-transparent text-[15px]">
+            {t('mh_q_edit_contact', 'Edit details')}
+          </button>
+        </div>
+        <dl className="m-0">
+          {!skipContact && (
+            <>
+              <Row label={t('mh_q_name', 'Name')} value={name || '-'} />
+              <Row label={t('mh_q_email', 'Work e-mail')} value={values.contact.email || '-'} />
+              {values.companyName && <Row label={t('mh_q_company', 'Company')} value={values.companyName} />}
+              {values.contact.phone && <Row label={t('mh_q_phone', 'Phone')} value={values.contact.phone} />}
+              {values.vatId && <Row label={t('mh_q_vat', 'VAT number')} value={values.vatId} />}
+              <Row label={t('mh_q_delivery_address', 'Delivery address')} value={address || '-'} />
+            </>
+          )}
+          <Row label={t('mh_q_speed', 'Speed')} value={speedLabel(tr, values.delivery.speed)} />
+          {values.delivery.maxDeliveryDate && <Row label={t('mh_q_needed_by', 'Parts needed by')} value={fmtDate(values.delivery.maxDeliveryDate)} />}
+          {values.delivery.latestOfferDate && <Row label={t('mh_q_quote_by', 'Quote needed by')} value={fmtDate(values.delivery.latestOfferDate)} />}
+          {values.generalNotes && <Row label={t('mh_q_general_notes', 'Notes for the whole request')} value={<span className="whitespace-pre-line">{values.generalNotes}</span>} />}
+          {values.internalRequestNumber && <Row label={t('mh_q_reference', 'Your reference or PO number')} value={values.internalRequestNumber} />}
+        </dl>
+      </div>
+
+      <div>
+        <div className={sectionHead}>
+          <h3 className="m-0 font-display text-[22px] font-bold">{t('mh_q_price', 'Price')}</h3>
+        </div>
+        <dl className="m-0">
+          <Row label={t('mh_q_price', 'Price')} value={t('mh_q_price_after_review', 'After engineer review')} />
+          <Row label={t('mh_q_vat_label', 'VAT')} value={t('mh_q_vat_depends', 'VAT depends on your country and VAT ID')} />
+        </dl>
+      </div>
+
+      <div className="flex flex-col gap-2 border-t-[1.5px] border-mh-graphite pt-5">
+        <label htmlFor={fieldId('termsAccepted')} className="flex cursor-pointer items-start gap-3 text-[15px] leading-[1.5]">
+          <input
+            id={fieldId('termsAccepted')}
+            type="checkbox"
+            checked={values.termsAccepted}
+            onChange={(e) => setFieldValue('termsAccepted', e.target.checked)}
+            aria-invalid={!!consentError}
+            aria-describedby={consentError ? `${fieldId('termsAccepted')}-error` : undefined}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[#23282B]"
+          />
+          <span>
+            {t('mh_q_consent', 'I agree to be contacted about this request and accept the')}{' '}
+            <a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="mh-link">
+              {t('mh_q_privacy_policy', 'privacy policy')}
+              <span className="sr-only"> ({t('mh_q_opens_new_tab', 'opens in a new tab')})</span>
+            </a>.
+          </span>
+        </label>
+        <FieldError id={fieldId('termsAccepted')} error={consentError} />
+      </div>
+    </section>
   );
 };
 

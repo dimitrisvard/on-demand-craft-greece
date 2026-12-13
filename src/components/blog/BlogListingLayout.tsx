@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import {
   MhBreadcrumbs, BlogTopicNav, BlogFeatured, BlogArticleRows, BlogPagination, BlogSearch, CtaBand, MhButton, matchTitles,
-  type Crumb,
+  type BlogCrumb as Crumb,
 } from '@/design';
 import type { Lang } from '../../../middleware/types';
 import { localizedPath } from '../../../middleware/slugs';

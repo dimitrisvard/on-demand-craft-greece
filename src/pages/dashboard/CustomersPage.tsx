@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -36,7 +37,13 @@ const generateSimpleCustomerId = (): string => {
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([])
-  const [searchQuery, setSearchQuery] = useState("")
+  // ?q= comes from the dashboard command palette (a customer result opens this list filtered to it).
+  const [searchParams] = useSearchParams()
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "")
+  const qParam = searchParams.get("q")
+  useEffect(() => {
+    if (qParam !== null) setSearchQuery(qParam)
+  }, [qParam])
   const [loading, setLoading] = useState(true)
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)

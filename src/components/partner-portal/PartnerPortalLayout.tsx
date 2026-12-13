@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, Navigate } from 'react-router-dom';
-import { Briefcase, Package, Wallet, Calendar, ChevronRight } from 'lucide-react';
+import { Briefcase, Package, Wallet, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface PartnerPortalLayoutProps {
@@ -8,11 +8,11 @@ interface PartnerPortalLayoutProps {
   title?: string;
 }
 
+// The Calendar entry is gone with the admin calendar page (rebuild Phase 6); partners see due dates in My Orders.
 const portalNavItems = [
   { to: '/partner/jobs', label: 'Job Board', icon: Briefcase },
   { to: '/partner/orders', label: 'My Orders', icon: Package },
   { to: '/partner/finance', label: 'Finance', icon: Wallet },
-  { to: '/calendar', label: 'Calendar', icon: Calendar },
 ];
 
 const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayoutProps) => {

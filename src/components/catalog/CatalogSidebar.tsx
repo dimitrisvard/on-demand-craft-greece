@@ -21,7 +21,7 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
   const { categorySlug } = useParams<{ categorySlug: string }>();
 
   return (
-    <aside className="w-64 shrink-0 bg-slate-900 text-slate-200 min-h-[calc(100vh-64px)] border-r border-slate-800">
+    <aside className="w-full lg:w-64 shrink-0 bg-slate-900 text-slate-200 lg:min-h-[calc(100vh-64px)] border-b lg:border-b-0 lg:border-r border-slate-800">
       {/* Header */}
       <div className="px-4 py-5 border-b border-slate-800">
         <Link

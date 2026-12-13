@@ -370,7 +370,7 @@ describe('site files', () => {
   });
 
   it('robots.txt keeps the old rules and blocks the portals and the data plane', () => {
-    for (const rule of ['Disallow: /dashboard', 'Disallow: /api/', 'Disallow: /login', 'Sitemap: https://www.micronshub.eu/sitemap.xml',
+    for (const rule of ['Disallow: /dashboard', 'Disallow: /api/', 'Disallow: /login', 'Sitemap: https://www.micronshub.eu/sitemap-complete.xml',
       'Disallow: /customer', 'Disallow: /partner', 'Disallow: /rest/', 'Disallow: /auth/', 'Disallow: /storage/', 'Disallow: /functions/']) {
       expect(robotsTxt.split('\n')).toContain(rule);
     }
