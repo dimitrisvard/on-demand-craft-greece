@@ -406,8 +406,8 @@ describe('the sitemap, the remote token check and the seams themselves', () => {
       expect(res.status, fl).toBe(200);
       return (await res.json()) as Array<Record<string, unknown>>;
     };
-    expect((await get('api/sitemap.js:210')).map((r) => `${r.slug}/${r.language}`)).toEqual(['cnc-machining/de', 'cnc-machining/en']);
-    expect((await get('api/sitemap.js:186')).map((r) => r.slug)).toEqual(['compat-published']);
+    expect((await get('api/sitemap.js:209')).map((r) => `${r.slug}/${r.language}`)).toEqual(['cnc-machining/de', 'cnc-machining/en']);
+    expect((await get('api/sitemap.js:185')).map((r) => r.slug)).toEqual(['compat-published']);
     // the public sitemap objects of R2 on the same origin; an object that does not exist answers as Storage does
     // (400 with statusCode '404'), which api/sitemap.js treats as unavailable (!response.ok)
     const xml = sitemapObject('sitemap-complete.xml');

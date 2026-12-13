@@ -60,7 +60,7 @@ const BlogIndex = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEOMeta title={staticPageTitle('blog-index', (k, d) => t(k, d))} />
+      <SEOMeta title={staticPageTitle('blog-index', currentLang)} />
       
       {showContentHero ? (
         <>

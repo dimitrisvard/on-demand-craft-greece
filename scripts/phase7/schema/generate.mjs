@@ -21,6 +21,12 @@
 //   {"op": "create_index", "table": "<t>", "index": {"name", "unique", "keys": ["col", "col DESC", "<SQLite expr>"], "where"?}}
 //   {"op": "insert_rows", "table": "<t>", "rows": [{…}], "on_conflict"?: "nothing"}
 // Anything else (drop, rename, alter, a NOT NULL column without a literal default, an expression default) fails.
+//
+// Data-only migrations (rebuild, 13 Dec 2026): hand-written UPDATE/INSERT/DELETE files that change rows, never the
+// schema, are listed in data-migrations.json ({"migrations": {"000N_<name>.sql": "<description>"}}). They are not
+// produced by the generator, leave live-structure.json, schema.generated.ts and types.ts untouched, are applied by
+// `wrangler d1 migrations apply` like any other file, and take a number of the same sequence (change files skip it).
+// --check refuses a listed file that is missing or that contains a CREATE / ALTER / DROP statement.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +43,7 @@ export const FRONTEND_TYPES = 'src/integrations/supabase/types.ts';
 const CHANGE_FILE_RE = /^(\d{4})_([a-z0-9_]+)\.json$/;
 const MIGRATION_FILE_RE = /^\d{4}_[a-z0-9_]+\.sql$/;
 const BASE_MIGRATIONS = ['0001_schema.sql', '0002_seed.sql'];
+const DDL_LINE_RE = /^\s*(CREATE|ALTER|DROP|PRAGMA)\b/im;
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -48,7 +55,19 @@ function readJson(path) {
   }
 }
 
-/** Change files sorted by number; numbers start at 0003 and have no gap or duplicate. */
+/** Data-only migrations: {name: description}; names follow the migration file pattern and are not 0001/0002. */
+export function readDataMigrations(root) {
+  const path = join(root, SCHEMA_DIR, 'data-migrations.json');
+  if (!existsSync(path)) return {};
+  const f = readJson(path);
+  if (!f.migrations || typeof f.migrations !== 'object' || Array.isArray(f.migrations)) throw new SchemaError('data-migrations.json needs "migrations" (object of file name to description)');
+  for (const name of Object.keys(f.migrations)) {
+    if (!MIGRATION_FILE_RE.test(name) || BASE_MIGRATIONS.includes(name)) throw new SchemaError(`data-migrations.json: ${name} is not a 000N_<name>.sql file after 0002`);
+  }
+  return f.migrations;
+}
+
+/** Change files sorted by number; numbers start at 0003 and have no gap or duplicate (data-only migrations take theirs). */
 export function readChanges(root) {
   const dir = join(root, SCHEMA_DIR, 'changes');
   if (!existsSync(dir)) return [];
@@ -59,9 +78,13 @@ export function readChanges(root) {
     if (!m) throw new SchemaError(`change file ${file}: name must be 000N_<name>.json (lower case, digits, _)`);
     out.push({ file, number: Number(m[1]), name: m[2], body: readJson(join(dir, file)) });
   }
-  out.forEach((c, i) => {
-    if (c.number !== i + 3) throw new SchemaError(`change file ${c.file}: expected number ${String(i + 3).padStart(4, '0')} (numbers start at 0003, without gaps)`);
-  });
+  const taken = new Set(Object.keys(readDataMigrations(root)).map((n) => Number(n.slice(0, 4))));
+  let expected = 3;
+  for (const c of out) {
+    while (taken.has(expected)) expected++;
+    if (c.number !== expected) throw new SchemaError(`change file ${c.file}: expected number ${String(expected).padStart(4, '0')} (numbers start at 0003, without gaps; data-only migrations keep theirs)`);
+    expected++;
+  }
   return out;
 }
 
@@ -110,6 +133,7 @@ export function check(root = DEFAULT_ROOT) {
     else if (readFileSync(path, 'utf8') !== content) problems.push(`differs ${rel}`);
   }
   problems.push(...unexpectedMigrations(root, files));
+  problems.push(...dataMigrationProblems(root, files));
   problems.push(...frozenProblems(root, files));
   return problems;
 }
@@ -117,9 +141,22 @@ export function check(root = DEFAULT_ROOT) {
 function unexpectedMigrations(root, files) {
   const dir = join(root, MIGRATIONS_DIR);
   if (!existsSync(dir)) return [];
+  const data = readDataMigrations(root);
   return readdirSync(dir)
-    .filter((f) => f.endsWith('.sql') && !files.has(`${MIGRATIONS_DIR}/${f}`))
+    .filter((f) => f.endsWith('.sql') && !files.has(`${MIGRATIONS_DIR}/${f}`) && !Object.hasOwn(data, f))
     .map((f) => `unexpected ${MIGRATIONS_DIR}/${f} (no change file produces it)`);
+}
+
+function dataMigrationProblems(root, files) {
+  const out = [];
+  for (const name of Object.keys(readDataMigrations(root))) {
+    const rel = `${MIGRATIONS_DIR}/${name}`;
+    if (files.has(rel)) { out.push(`${rel} is listed in data-migrations.json but a change file also produces it`); continue; }
+    const path = join(root, rel);
+    if (!existsSync(path)) { out.push(`data migration ${rel} is missing`); continue; }
+    if (DDL_LINE_RE.test(readFileSync(path, 'utf8'))) out.push(`data migration ${rel} contains a schema statement (CREATE, ALTER, DROP or PRAGMA); use a change file`);
+  }
+  return out;
 }
 
 function frozenProblems(root, files) {
@@ -131,6 +168,7 @@ function frozenProblems(root, files) {
     const path = join(root, rel);
     if (!existsSync(path)) { out.push(`frozen ${rel} is missing`); continue; }
     if (sha256Hex(readFileSync(path, 'utf8')) !== frozen.sha256[name]) out.push(`frozen ${rel} changed on disk (SHA-256 differs from frozen.json)`);
+    if (Object.hasOwn(readDataMigrations(root), name)) continue; // hand-written data migration: the disk check above is enough
     const next = files.get(rel);
     if (next === undefined) out.push(`frozen ${rel} is no longer produced`);
     else if (sha256Hex(next) !== frozen.sha256[name]) out.push(`frozen ${rel} would change: add a change file (scripts/phase7/schema/changes/000N_<name>.json) instead of editing the inputs of a frozen migration`);

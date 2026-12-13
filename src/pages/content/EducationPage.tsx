@@ -9,7 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
-import { rowTitle } from '../../../middleware/titles';
+import { rowTitle, contentFallbackTitle } from '../../../middleware/titles';
+import i18n from '@/i18n';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import FaqAccordion from '@/components/content/FaqAccordion';
 import ContentSkeleton from '@/components/content/ContentSkeleton';
@@ -48,7 +49,7 @@ const EducationPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : 'Education & Research Partnerships | Microns Hub'} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : contentFallbackTitle('education', i18n.language)} />
 
       <section className="relative h-[85vh] min-h-[540px] flex items-center">
         <div

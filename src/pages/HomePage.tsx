@@ -43,7 +43,7 @@ export default function HomePage() {
 
   return (
     <main id="main" className="mh">
-      <SEOMeta title={home?.title ? rowTitle(home.title) : staticPageTitle('homepage', (k, d) => t(k, d))} />
+      <SEOMeta title={home?.title ? rowTitle(home.title) : staticPageTitle('homepage', currentLanguage)} />
 
       <HeroSheet
         title={c.h1}

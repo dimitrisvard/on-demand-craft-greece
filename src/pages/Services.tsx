@@ -31,7 +31,7 @@ const Services = () => {
   // Head tags come from the Worker only (rebuild Phase 2 item 2); the client sets the same title the Worker sends.
   const title = indexContent?.title
     ? rowTitle(indexContent.title)
-    : staticPageTitle('services-index', (k, d) => t(k, d));
+    : staticPageTitle('services-index', currentLanguage);
 
   return (
     <div className="min-h-screen">

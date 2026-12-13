@@ -1,11 +1,10 @@
 // Document titles shared by the Worker (middleware/meta.ts, workers/site/src/seo/handler.ts) and the React pages
 // (rebuild Phase 2 item 2: the Worker is the one source of head tags; React only sets document.title on client
-// navigation, and it must be the same string the Worker sends). No i18n import here: callers pass their own
-// translate function (middleware/i18n.ts t() on the Worker, i18next t() in React), both read the same
-// src/locales/<lang>/translation.json files and both fall back to English, then to the inline default.
-import { SERVICES } from './services';
+// navigation, and it must be the same string the Worker sends). Fallback titles come from the per-language table
+// middleware/labels/page-meta.json (Phase 2 item 4), not from the translation files, so the Worker and React agree
+// without a translation merge.
 import type { ServiceId } from './types';
-import { homeCopy, type Translate } from './labels/homeLabels';
+import { pageMetaTitle, type PageMetaId } from './labels/pageMetaLabels';
 
 export const BRAND = 'Microns Hub';
 
@@ -17,24 +16,28 @@ export type StaticTitleType =
   | 'homepage' | 'services-index' | 'industries' | 'blog-index'
   | 'about' | 'contact' | 'quote' | 'our-work';
 
-/** Title of a page that has no database row (or whose row is missing): i18n key plus English default. */
-export function staticPageTitle(type: StaticTitleType, t: Translate): string {
-  switch (type) {
-    case 'homepage': return withBrand(homeCopy(t).h1);
-    case 'services-index': return withBrand(t('seo_services_title', 'Manufacturing Services'));
-    case 'industries': return withBrand(t('seo_industries_title', 'Industries We Serve'));
-    case 'blog-index': return withBrand(t('blog_title', 'Blog'));
-    case 'about': return withBrand(t('seo_about_title', 'About Us'));
-    case 'contact': return withBrand(t('seo_contact_title', 'Contact Us'));
-    case 'quote': return withBrand(t('seo_quote_title', 'Get a Manufacturing Quote'));
-    case 'our-work': return withBrand(t('seo_our_work_title', 'Our Work'));
-  }
+const STATIC_TITLE_IDS: Record<StaticTitleType, PageMetaId> = {
+  'homepage': 'home', 'services-index': 'services-index', 'industries': 'industries', 'blog-index': 'blog',
+  'about': 'about', 'contact': 'contact', 'quote': 'quote', 'our-work': 'our-work',
+};
+
+/**
+ * Title of a page that has no database row (or whose row is missing). Same text as the row title written by
+ * workers/ops/migrations/0003_rebuild_meta_positioning.sql (middleware/labels/page-meta.json), so the fallback and
+ * the row agree; the blog index and the quote page have no row and always use it.
+ */
+export function staticPageTitle(type: StaticTitleType, lang: string): string {
+  return pageMetaTitle(STATIC_TITLE_IDS[type], lang);
 }
 
-/** Title of a service page without a service_pages row (i18n fallback). */
-export function serviceFallbackTitle(serviceId: ServiceId, t: Translate): string {
-  const svc = SERVICES[serviceId];
-  return withBrand(t(`seo_${svc.seoKeyBase}_title`, t(`service_${svc.translationKey}_hero_title`, svc.id)));
+/** Title of a content page (education, legal notice, privacy policy ...) whose row is missing. */
+export function contentFallbackTitle(slug: PageMetaId, lang: string): string {
+  return pageMetaTitle(slug, lang);
+}
+
+/** Title of a service page without a service_pages row. */
+export function serviceFallbackTitle(serviceId: ServiceId, lang: string): string {
+  return pageMetaTitle(serviceId, lang);
 }
 
 /** Title of a page backed by a content_pages or service_pages row: the row title with the brand appended once. */

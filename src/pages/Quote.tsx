@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/contexts/TenantContext';
 
 const Quote = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { tenant } = useTenant();
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={tenant?.name ? `${t('seo_quote_title', 'Get a Manufacturing Quote')} | ${tenant.name}` : staticPageTitle('quote', (k, d) => t(k, d))} />
+      <SEOMeta title={tenant?.name ? `${t('seo_quote_title', 'Get a Manufacturing Quote')} | ${tenant.name}` : staticPageTitle('quote', i18n.language)} />
       {/* Hero Section */}
       <section className="relative py-20 bg-gray-900">
         <div className="absolute inset-0 bg-cover bg-center opacity-50" style={{ 

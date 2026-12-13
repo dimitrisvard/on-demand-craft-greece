@@ -65,7 +65,7 @@ interface CaseStudyCard {
 }
 
 const OurWorkPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('our-work');
 
   if (isLoading) return <ContentSkeleton />;
@@ -83,7 +83,7 @@ const OurWorkPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('our-work', (k, d) => t(k, d))} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('our-work', i18n.language)} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 

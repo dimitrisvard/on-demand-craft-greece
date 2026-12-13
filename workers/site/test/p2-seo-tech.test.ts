@@ -19,7 +19,6 @@ import { articleSchema, contentPageSchemaFromRow, organizationSchema, serviceSch
 import { renderNotFound, notFoundLinks } from '../../../middleware/renderers/notFound';
 import { articleDocumentTitle, rowTitle, staticPageTitle } from '../../../middleware/titles';
 import { getMeta } from '../../../middleware/meta';
-import { t } from '../../../middleware/i18n';
 import { finalise, FILE_CONTENT_TYPES, SECURITY_HEADERS } from '../src/preview';
 import { parseRoute } from '../src/seo/handler';
 import { AssetsStub, CASES, runMiddleware, runWorker } from './helpers/seo-harness';
@@ -229,10 +228,9 @@ describe('one source of head tags', () => {
 
   it('titles: the shared helpers give the Worker title', () => {
     for (const lang of LANGUAGES) {
-      const tr = (k: string, d: string) => t(lang, k, d);
-      expect(getMeta({ lang, type: 'homepage', pathAfterLang: '' }).title).toBe(staticPageTitle('homepage', tr));
-      expect(getMeta({ lang, type: 'blog-index', pathAfterLang: 'blog' }).title).toBe(staticPageTitle('blog-index', tr));
-      expect(staticPageTitle('homepage', tr)).not.toContain('Welcome to');
+      expect(getMeta({ lang, type: 'homepage', pathAfterLang: '' }).title).toBe(staticPageTitle('homepage', lang));
+      expect(getMeta({ lang, type: 'blog-index', pathAfterLang: 'blog' }).title).toBe(staticPageTitle('blog-index', lang));
+      expect(staticPageTitle('homepage', lang)).not.toContain('Welcome to');
     }
     expect(rowTitle('CNC machining')).toBe('CNC machining | Microns Hub');
     expect(rowTitle('About Microns Hub')).toBe('About Microns Hub');

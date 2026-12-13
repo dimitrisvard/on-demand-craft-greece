@@ -1,6 +1,7 @@
 import React from 'react';
 import SEOMeta from '@/components/SEOMeta';
-import { rowTitle } from '../../../middleware/titles';
+import { rowTitle, contentFallbackTitle } from '../../../middleware/titles';
+import i18n from '@/i18n';
 import ContentHero from '@/components/content/ContentHero';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import ContentSkeleton from '@/components/content/ContentSkeleton';
@@ -14,7 +15,7 @@ const LegalNoticePage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : 'Legal Notice | Microns Hub'} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : contentFallbackTitle('legal-notice', i18n.language)} />
       <ContentHero
         h1={data?.h1 || 'Legal Notice'}
         tagline={data?.tagline}

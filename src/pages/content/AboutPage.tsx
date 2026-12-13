@@ -10,14 +10,14 @@ import { useContentPage } from '@/hooks/useContentPage';
 
 
 const AboutPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('about');
 
   if (isLoading) return <ContentSkeleton />;
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('about', (k, d) => t(k, d))} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('about', i18n.language)} />
       <ContentHero
         h1={data?.h1 || 'About Microns Hub'}
         tagline={data?.tagline}

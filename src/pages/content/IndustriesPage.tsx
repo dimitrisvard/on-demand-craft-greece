@@ -16,7 +16,7 @@ const FALLBACK_INDUSTRY_IMAGE =
   'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=1400&q=80';
 
 const IndustriesPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('industries');
 
   if (isLoading) return <ContentSkeleton />;
@@ -42,7 +42,7 @@ const IndustriesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('industries', (k, d) => t(k, d))} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('industries', i18n.language)} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 

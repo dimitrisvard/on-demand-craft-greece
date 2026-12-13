@@ -27,7 +27,7 @@ const InfoRow: React.FC<{
 );
 
 const ContactPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('contact');
 
   if (isLoading) return <ContentSkeleton />;
@@ -40,7 +40,7 @@ const ContactPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('contact', (k, d) => t(k, d))} />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('contact', i18n.language)} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 
