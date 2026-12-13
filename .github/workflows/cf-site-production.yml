@@ -13,6 +13,7 @@ name: Cloudflare production (microns-site)
 #           production API_MACHINE_HOSTS value (an upload of this workflow); then deploys it to 100 %. The deployed
 #           version serves microns-site.<subdomain>.workers.dev at once, and the zone routes once they exist and the
 #           records are proxied. Rollback: deploy again with the previous tagged version ID.
+#   release upload followed by deploy of that same version in one run (used by cf-deploy-main.yml on push to main).
 #   routes  creates the Workers Routes www.micronshub.eu/* and *.micronshub.eu/* of env.production (runbook S11).
 #           Inert while the zone records are DNS only. Re-running replaces the route list with the same list.
 #           Afterwards the owner lists the zone routes (2 to microns-site, plus the routes without a Worker of
@@ -41,6 +42,19 @@ on:
         type: string
       confirm:
         description: "Type production to confirm"
+        required: true
+        type: string
+  # Called by cf-deploy-main.yml on every push to main with action "release" (upload + deploy in one run).
+  workflow_call:
+    inputs:
+      action:
+        required: true
+        type: string
+      version_id:
+        required: false
+        type: string
+        default: ""
+      confirm:
         required: true
         type: string
 
@@ -75,6 +89,7 @@ jobs:
             echo "::error title=Not main::This workflow runs only from the main branch (dispatched from $GITHUB_REF)."; exit 1
           fi
           [ "$CONFIRM" = "production" ] || { echo "::error::Type production in the confirm input."; exit 1; }
+          case "$ACTION" in upload|deploy|release|routes) ;; *) echo "::error::Unknown action $ACTION."; exit 1;; esac
           if [ "$ACTION" = "deploy" ] && ! printf '%s' "$VERSION_ID" | grep -qE '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
             echo "::error::action deploy needs version_id (a version UUID printed by an upload run)."; exit 1
           fi
@@ -82,7 +97,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         with:
           node-version: 22
           cache: npm
@@ -93,7 +108,7 @@ jobs:
             scripts/seo-parity/package-lock.json
 
       - uses: actions/setup-node@v4
-        if: inputs.action != 'upload'
+        if: inputs.action != 'upload' && inputs.action != 'release'
         with:
           node-version: 22
           cache: npm
@@ -104,7 +119,7 @@ jobs:
 
       # ----- upload: the cf-preview.yml build and checks (keep both files in step) -----
       - name: Guard - real Turnstile site key and build secrets
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -123,7 +138,7 @@ jobs:
           node workers/site/scripts/check-production.mjs site-key
 
       - name: Guard - no Supabase host in a build after the Supabase pause
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         env:
           SUPABASE_PAUSED: ${{ vars.SUPABASE_PAUSED }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -140,7 +155,7 @@ jobs:
           echo "Build data source checked (SUPABASE_PAUSED=${SUPABASE_PAUSED:-unset})."
 
       - name: Install dependencies
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         run: |
           npm ci
           npm --prefix workers/site ci
@@ -148,7 +163,7 @@ jobs:
           npm --prefix scripts/seo-parity ci
 
       - name: Build site (vite build, as on Vercel)
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -166,7 +181,7 @@ jobs:
           fi
 
       - name: Check prerendered pages carry no Turnstile script or widget
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         run: |
           hits=$(grep -rlE --include='*.html' 'challenges\.cloudflare\.com|cf-turnstile' dist || true)
           if [ -n "$hits" ]; then
@@ -176,7 +191,7 @@ jobs:
           fi
 
       - name: Check prerendered pages (same set as the Vercel build)
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         env:
           DIST_DIR: dist
         run: |
@@ -206,7 +221,7 @@ jobs:
           NODE
 
       - name: Checks (smoke, typecheck, unit tests incl. env-production, Phase 3 tools)
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         run: |
           node tests/middleware/smoke.mjs
           npm --prefix workers/site run typecheck
@@ -214,7 +229,7 @@ jobs:
           node --test scripts/dns-parity/test/*.test.mjs scripts/phase3/test/*.test.mjs
 
       - name: Same Worker script as the preview configuration; bundle guard
-        if: inputs.action == 'upload'
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         working-directory: workers/site
         run: |
           # Only bindings, vars and routes may differ between the environments; the script must be byte-identical.
@@ -231,7 +246,8 @@ jobs:
           CLOUDFLARE_ENV=production npm run check-bundle -- --build
 
       - name: Upload production version (no traffic change)
-        if: inputs.action == 'upload'
+        id: upload
+        if: contains(fromJSON('["upload","release"]'), inputs.action)
         working-directory: workers/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -247,31 +263,32 @@ jobs:
             echo "Uploaded version ID: $(grep -iE 'version id' "$RUNNER_TEMP/upload.log" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1) (write it down: the rollback target of PHASE7_SPEC.md §9.4)"
             echo "Next: parity of the version preview URL against the baseline, then dispatch deploy with this version ID."
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "version_id=$(grep -iE 'version id' "$RUNNER_TEMP/upload.log" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1)" >> "$GITHUB_OUTPUT"
 
       # ----- deploy -----
       - name: Install Worker dependencies
-        if: inputs.action != 'upload'
+        if: inputs.action != 'upload' && inputs.action != 'release'
         working-directory: workers/site
         run: npm ci
 
       - name: Guard - the version is a tagged production upload
-        if: inputs.action == 'deploy'
+        if: inputs.action == 'deploy' || inputs.action == 'release'
         working-directory: workers/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          VERSION_ID: ${{ inputs.version_id }}
+          VERSION_ID: ${{ inputs.action == 'release' && steps.upload.outputs.version_id || inputs.version_id }}
         run: |
           npx wrangler versions view "$VERSION_ID" --env production --json > "$RUNNER_TEMP/version.json"
           node scripts/check-production.mjs version "$RUNNER_TEMP/version.json"
 
       - name: Deploy version to 100 %
-        if: inputs.action == 'deploy'
+        if: inputs.action == 'deploy' || inputs.action == 'release'
         working-directory: workers/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          VERSION_ID: ${{ inputs.version_id }}
+          VERSION_ID: ${{ inputs.action == 'release' && steps.upload.outputs.version_id || inputs.version_id }}
           RUN_MESSAGE: "cf-site-production deploy ${{ github.run_id }}"
         run: |
           npx wrangler versions deploy "$VERSION_ID@100%" --env production --yes --message "$RUN_MESSAGE"

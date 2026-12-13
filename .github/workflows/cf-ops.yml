@@ -31,6 +31,21 @@ on:
         required: true
         default: false
         type: boolean
+      migrate:
+        description: "Apply new D1 migrations (workers/ops/migrations) before the deploy"
+        required: false
+        default: false
+        type: boolean
+  # Called by cf-deploy-main.yml on every push to main (automatic deploy, owner request of 13 Dec 2026).
+  workflow_call:
+    inputs:
+      deploy:
+        required: true
+        type: boolean
+      migrate:
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -99,6 +114,16 @@ jobs:
       - name: Dry run bundle (metafile, qrcode check, size)
         working-directory: workers/ops
         run: npm run build:dry
+
+      - name: Apply new D1 migrations (additive files only; 0001 and 0002 are never edited)
+        if: ${{ inputs.deploy && inputs.migrate }}
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler d1 migrations list microns-db --remote | tee "$RUNNER_TEMP/migrations.txt"
+          npx wrangler d1 migrations apply microns-db --remote
 
       - name: Deploy microns-ops
         if: ${{ inputs.deploy }}
