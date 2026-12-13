@@ -6,8 +6,9 @@
           "https://www.micronshub.eu",
           "https://micronshub.eu",
           "https://*.micronshub.eu",
-          "https://microns-site.<WORKERS_SUBDOMAIN>.workers.dev",
-          "https://staging-microns-site.<WORKERS_SUBDOMAIN>.workers.dev",
+          "https://laserkritis.micronshub.eu",
+          "https://microns-site.dimitrisvard.workers.dev",
+          "https://staging-microns-site.dimitrisvard.workers.dev",
           "http://localhost:8080",
           "http://localhost:8787"
         ],
