@@ -47,6 +47,8 @@ import { blogCopy, blogCategoryCopy, blogCategoryTitle } from './middleware/labe
 import { pagedTitle, withBrand } from './middleware/titles';
 import { renderArticleFromRow } from './middleware/renderers/blogArticle';
 import { renderContentFromRow, ContentPageRow } from './middleware/renderers/contentPage';
+import { legalAliasRedirectTarget } from './middleware/legal';
+import { legalStaticDocument } from './middleware/renderers/legalPage';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -497,6 +499,9 @@ export default async function middleware(request: Request): Promise<Response | u
   // /{lang}/quote-request -> /{lang}/<quote slug>, 301, query kept (same answer as the Worker).
   const quoteTarget = quoteRequestRedirectTarget(url.pathname);
   if (quoteTarget) return new Response(null, { status: 301, headers: { Location: quoteTarget + url.search } });
+  // Old legal-notice addresses (/de/impressum, /fr/mentions-legales ...) -> the canonical URL, 301 (same as the Worker).
+  const legalTarget = legalAliasRedirectTarget(url.pathname);
+  if (legalTarget) return new Response(null, { status: 301, headers: { Location: legalTarget + url.search } });
   const route = parseRoute(url.pathname);
 
   if (!route || route.type === 'other') return notFound(url);
@@ -528,6 +533,7 @@ export default async function middleware(request: Request): Promise<Response | u
   // Diagnostic: 'db' when the body/meta came from Supabase, 'i18n' when the
   // renderer fell back, 'none' for routes that don't source from service_pages.
   let seoSource: 'db' | 'i18n' | 'none' = 'none';
+  let robots: string | undefined;
 
   switch (route.type) {
     case 'homepage': {
@@ -637,6 +643,19 @@ export default async function middleware(request: Request): Promise<Response | u
       const rendered = renderSimplePage(route.lang, route.type);
       bodyHtml = rendered.bodyHtml;
       jsonLdBlocks = rendered.jsonLd;
+      break;
+    }
+
+    case 'cookie-policy':
+    case 'terms': {
+      // Legal pages without a row (p4-misc-pages): copy from middleware/labels/legalLabels.ts, as React renders.
+      const doc = legalStaticDocument(route.lang, route.type);
+      meta = doc.meta;
+      canonicalPath = doc.canonicalPath;
+      hreflangTags = doc.hreflangTags;
+      bodyHtml = doc.bodyHtml;
+      jsonLdBlocks = doc.jsonLd;
+      robots = doc.robots;
       break;
     }
 
@@ -802,7 +821,7 @@ export default async function middleware(request: Request): Promise<Response | u
   jsonLdBlocks = [organizationSchema(), ...jsonLdBlocks];
 
   const modifiedHtml = rewriteHtml(originalHtml, {
-    meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml,
+    meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
   });
 
   return new Response(modifiedHtml, {

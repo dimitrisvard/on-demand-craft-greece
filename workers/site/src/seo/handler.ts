@@ -55,6 +55,8 @@ import {
   type SupabaseIo,
 } from './supabase';
 import { isClientRoute } from './clientRoutes';
+import { legalAliasRedirectTarget } from '../../../../middleware/legal';
+import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 
 // ─── URL Parsing (middleware.ts:334-346, verbatim) ────────────────────────────
 
@@ -234,6 +236,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     const url = new URL(request.url);
     const quoteTarget = quoteRequestRedirectTarget(url.pathname);
     if (quoteTarget) return quoteRequestRedirect(quoteTarget, url);
+    // Old legal-notice addresses (/de/impressum, /fr/mentions-legales ...) -> the canonical URL, 301 (p4-misc-pages).
+    const legalTarget = legalAliasRedirectTarget(url.pathname);
+    if (legalTarget) return quoteRequestRedirect(legalTarget, url);
     const route = parseRoute(url.pathname);
 
     if (!route || route.type === 'other') return softNotFound(env, url, route, null, false);
@@ -269,6 +274,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Diagnostic: 'db' when the body/meta came from Supabase, 'i18n' when the
     // renderer fell back, 'none' for routes that don't source from service_pages.
     let seoSource: 'db' | 'i18n' | 'none' = 'none';
+    let robots: string | undefined;
 
     switch (route.type) {
       case 'homepage': {
@@ -381,6 +387,19 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         const rendered = renderSimplePage(route.lang, route.type);
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
+        break;
+      }
+
+      case 'cookie-policy':
+      case 'terms': {
+        // Legal pages without a row (p4-misc-pages): copy from middleware/labels/legalLabels.ts, as React renders.
+        const doc = legalStaticDocument(route.lang, route.type);
+        meta = doc.meta;
+        canonicalPath = doc.canonicalPath;
+        hreflangTags = doc.hreflangTags;
+        bodyHtml = doc.bodyHtml;
+        jsonLdBlocks = doc.jsonLd;
+        robots = doc.robots;
         break;
       }
 
@@ -535,7 +554,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     jsonLdBlocks = [organizationSchema(), ...jsonLdBlocks];
 
     const modifiedHtml = rewriteHtml(originalHtml, {
-      meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml,
+      meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
     });
 
     return new Response(modifiedHtml, {

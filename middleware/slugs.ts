@@ -132,6 +132,12 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
     }
   }
 
+  // Legal pages without a content_pages row (rebuild Phase 4): the same English slug in every language
+  // (middleware/legal.ts). Before the content-page fall-through, so they never cost a REST lookup.
+  if (segs.length === 1 && (first === 'cookie-policy' || first === 'terms')) {
+    return { lang, type: first, pathAfterLang: first };
+  }
+
   // Accept the English canonical slugs for the DB-only content pages
   // (education / legal-notice / privacy-policy) across all 14 languages.
   // Localized variants populated in SLUGS above are handled by the block

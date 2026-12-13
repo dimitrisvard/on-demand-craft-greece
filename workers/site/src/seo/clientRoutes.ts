@@ -6,6 +6,7 @@
 
 import type { Lang } from '../../../../middleware/types';
 import { t } from '../../../../middleware/i18n';
+import { legalPageForSegment } from '../../../../middleware/legal';
 
 // Keys of ROUTE_MAP, src/components/TranslatedRouteMatcher.tsx:46-66 (English path -> page component).
 export const ROUTE_MAP_PATHS: readonly string[] = [
@@ -59,6 +60,9 @@ const CLIENT_PATHS = new Set<string>([...ROUTE_MAP_PATHS, ...APP_ONLY_PATHS]);
 // reverseTranslateUrlSlug, src/utils/urlSlugTranslator.ts:70-97. The client's t() reads the same
 // src/locales/<lang>/translation.json files as middleware/i18n.ts; every language has every url_slug_* key.
 export function reverseTranslateSlug(slug: string, lang: Lang): string {
+  // Canonical legal-page segments first, as reverseTranslateUrlSlug does (middleware/legal.ts).
+  const legal = legalPageForSegment(lang, slug);
+  if (legal) return legal;
   if (lang === 'en') return slug;
   for (const [englishSlug, key] of SLUG_TRANSLATION_KEYS) {
     if (t(lang, key, englishSlug) === slug) return englishSlug;

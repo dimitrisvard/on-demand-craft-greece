@@ -18,21 +18,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Lock, Mail } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { passwordProblem, recoveryLinkError, type ResetMode } from '@/utils/passwordRecovery';
+import { MhButton } from '@/design';
+import { passwordProblem, recoveryLinkError, MIN_PASSWORD_LENGTH, type ResetMode } from '@/utils/passwordRecovery';
+
+const inputCls = 'block w-full box-border min-h-[48px] px-3 py-2.5 border border-mh-control rounded-[4px] text-[16px] bg-white text-mh-graphite';
+const labelCls = 'flex flex-col gap-1.5 text-[14px] font-semibold text-mh-graphite';
+const submitCls = 'mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black';
+
+/** i18next interpolates when it is ready; the replace covers the default string before (and in unit tests). */
+function fill(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (m, k: string) => (k in vars ? vars[k] : m));
+}
 
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const { resetPassword, getDefaultRoute } = useAuth();
   const navigate = useNavigate();
   // Read once, before anything else can change the address bar.
   const [linkError, setLinkError] = useState<string | null>(() => recoveryLinkError(window.location.href));
+  // The helper returns English; the page shows the localized form of its two own messages.
+  const linkErrorText = (msg: string) => {
+    if (msg === 'This reset link has expired or has already been used.') return t('mh_auth_link_expired', msg);
+    if (msg === 'This reset link is not valid.') return t('mh_auth_link_invalid', msg);
+    return msg;
+  };
   // A failed link wins over a session that existed before it was opened (another tab, an earlier sign-in).
   const failedLink = useRef(linkError !== null);
   const [mode, setMode] = useState<ResetMode>('checking');
@@ -80,7 +92,7 @@ const ResetPassword = () => {
     setError(null);
     const address = email.trim();
     if (!address) {
-      setError('Please enter your e-mail address.');
+      setError(t('mh_auth_err_email', 'Please enter your e-mail address.'));
       return;
     }
     setBusy(true);
@@ -89,7 +101,7 @@ const ResetPassword = () => {
       setLinkError(null);
       setMode('sent');
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : 'The link could not be sent. Please try again.');
+      setError(err instanceof Error && err.message ? err.message : t('mh_auth_err_send', 'The link could not be sent. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -98,148 +110,114 @@ const ResetPassword = () => {
   const updatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     const problem = passwordProblem(password, confirm);
-    setError(problem);
+    setError(problem === null ? null : password.length < MIN_PASSWORD_LENGTH
+      ? fill(t('mh_auth_err_short', 'The password must have at least {{min}} characters.', { min: MIN_PASSWORD_LENGTH }), { min: String(MIN_PASSWORD_LENGTH) })
+      : t('mh_auth_err_mismatch', 'The passwords do not match.'));
     if (problem) return;
     setBusy(true);
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(updateError.message || 'The password could not be changed. Please try again.');
+        setError(updateError.message || t('mh_auth_err_change', 'The password could not be changed. Please try again.'));
         return;
       }
       setPassword('');
       setConfirm('');
       setMode('done');
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : 'The password could not be changed. Please try again.');
+      setError(err instanceof Error && err.message ? err.message : t('mh_auth_err_change', 'The password could not be changed. Please try again.'));
     } finally {
       setBusy(false);
     }
   };
 
+  const heading = mode === 'update' || mode === 'done'
+    ? t('mh_auth_new_password_title', 'Set a new password')
+    : t('mh_auth_reset_title', 'Reset your password');
+  const backLink = (
+    <Link to="/login" className="mh-link inline-flex items-center min-h-[44px]">{t('mh_auth_back_to_signin', 'Back to sign in')}</Link>
+  );
+  const errorBox = (testId: string, text: string) => (
+    <p role="alert" data-testid={testId} className="m-0 border-l-[3px] border-[#C0362C] pl-3 py-1 text-[15px]">{text}</p>
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
+    <main id="main" className="mh bg-mh-desk">
       <Helmet>
-        <title>Reset password | Microns Hub</title>
+        <title>{heading} | Microns Hub</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>{mode === 'update' || mode === 'done' ? 'Set a new password' : 'Reset your password'}</CardTitle>
-          <CardDescription>
-            {mode === 'update' && 'Choose a new password for your account.'}
-            {mode === 'done' && 'Your password has been changed.'}
-            {(mode === 'request' || mode === 'checking') && 'Enter the e-mail address of your account and we will send you a link.'}
-            {mode === 'sent' && 'Check your inbox.'}
-          </CardDescription>
-        </CardHeader>
-
-        {mode === 'checking' && (
-          <CardContent>
-            <p className="text-sm text-muted-foreground" role="status">Checking your reset link…</p>
-          </CardContent>
-        )}
-
-        {mode === 'request' && (
-          <form onSubmit={requestLink} noValidate>
-            <CardContent className="space-y-4">
-              {linkError && (
-                <Alert variant="destructive" data-testid="link-error">
-                  <AlertDescription>{linkError} Request a new link below.</AlertDescription>
-                </Alert>
-              )}
-              {error && (
-                <Alert variant="destructive" data-testid="form-error">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="reset-email">E-mail</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    id="reset-email"
-                    type="email"
-                    autoComplete="email"
-                    className="pl-10"
-                    value={email}
-                    onChange={(ev) => setEmail(ev.target.value)}
-                  />
-                </div>
-              </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-3">
-              <Button type="submit" className="w-full" disabled={busy}>
-                {busy ? 'Sending…' : 'Send reset link'}
-              </Button>
-              <Link to="/login" className="text-sm text-primary hover:underline">Back to sign in</Link>
-            </CardFooter>
-          </form>
-        )}
-
-        {mode === 'sent' && (
-          <CardContent className="space-y-4">
-            <p className="text-sm" data-testid="sent">
-              If an account exists for {email.trim()}, an e-mail with a reset link is on its way. The link can be used once.
+      <div className="mh-wrap py-12 md:py-16 flex justify-center">
+        <div className="bg-white border border-mh-rule p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[440px]">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{heading}</h1>
+            <p className="m-0 mh-muted">
+              {mode === 'update' && t('mh_auth_new_password_lead', 'Choose a new password for your account.')}
+              {mode === 'done' && t('mh_auth_password_changed', 'Your password has been changed.')}
+              {(mode === 'request' || mode === 'checking') && t('mh_auth_reset_lead', 'Enter the e-mail address of your account and we will send you a link.')}
+              {mode === 'sent' && t('mh_auth_check_inbox', 'Check your inbox')}
             </p>
-            <Link to="/login" className="text-sm text-primary hover:underline">Back to sign in</Link>
-          </CardContent>
-        )}
+          </div>
 
-        {mode === 'update' && (
-          <form onSubmit={updatePassword} noValidate>
-            <CardContent className="space-y-4">
-              {error && (
-                <Alert variant="destructive" data-testid="form-error">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="new-password">New password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    id="new-password"
-                    type="password"
-                    autoComplete="new-password"
-                    className="pl-10"
-                    value={password}
-                    onChange={(ev) => setPassword(ev.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirm-password">Repeat the new password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    id="confirm-password"
-                    type="password"
-                    autoComplete="new-password"
-                    className="pl-10"
-                    value={confirm}
-                    onChange={(ev) => setConfirm(ev.target.value)}
-                  />
-                </div>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button type="submit" className="w-full" disabled={busy}>
-                {busy ? 'Saving…' : 'Save new password'}
-              </Button>
-            </CardFooter>
-          </form>
-        )}
+          {mode === 'checking' && (
+            <p className="m-0 mh-muted" role="status">{t('mh_auth_checking_link', 'Checking your reset link…')}</p>
+          )}
 
-        {mode === 'done' && (
-          <CardFooter>
-            <Button className="w-full" onClick={() => navigate(getDefaultRoute())}>
-              Continue
-            </Button>
-          </CardFooter>
-        )}
-      </Card>
-    </div>
+          {mode === 'request' && (
+            <form onSubmit={requestLink} noValidate className="flex flex-col gap-5">
+              {linkError && errorBox('link-error', `${linkErrorText(linkError)} ${t('mh_auth_request_new_link', 'Request a new link below.')}`)}
+              {error && errorBox('form-error', error)}
+              <label className={labelCls} htmlFor="reset-email">
+                <span>{t('mh_auth_email', 'Work e-mail')}</span>
+                <input id="reset-email" type="email" autoComplete="email" className={inputCls} value={email} onChange={(ev) => setEmail(ev.target.value)} />
+              </label>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button type="submit" className={submitCls} disabled={busy}>
+                  {busy ? t('mh_auth_sending', 'Sending…') : t('mh_auth_send_link', 'Send reset link')}
+                </button>
+                {backLink}
+              </div>
+            </form>
+          )}
+
+          {mode === 'sent' && (
+            <>
+              <p className="m-0" data-testid="sent" role="status">
+                {fill(t('mh_auth_sent', 'If an account exists for {{email}}, an e-mail with a reset link is on its way. The link can be used once.', { email: email.trim() }), { email: email.trim() })}
+              </p>
+              <div>{backLink}</div>
+            </>
+          )}
+
+          {mode === 'update' && (
+            <form onSubmit={updatePassword} noValidate className="flex flex-col gap-5">
+              {error && errorBox('form-error', error)}
+              <label className={labelCls} htmlFor="new-password">
+                <span>{t('mh_auth_new_password', 'New password')}</span>
+                <input id="new-password" type="password" autoComplete="new-password" className={inputCls} value={password} onChange={(ev) => setPassword(ev.target.value)} />
+              </label>
+              <label className={labelCls} htmlFor="confirm-password">
+                <span>{t('mh_auth_repeat_new_password', 'Repeat the new password')}</span>
+                <input id="confirm-password" type="password" autoComplete="new-password" className={inputCls} value={confirm} onChange={(ev) => setConfirm(ev.target.value)} />
+              </label>
+              <div>
+                <button type="submit" className={submitCls} disabled={busy}>
+                  {busy ? t('mh_auth_saving', 'Saving…') : t('mh_auth_save_password', 'Save new password')}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {mode === 'done' && (
+            <div>
+              <MhButton variant="outline" className="!bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" onClick={() => navigate(getDefaultRoute())}>
+                {t('mh_auth_continue', 'Continue')}
+              </MhButton>
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
   );
 };
 

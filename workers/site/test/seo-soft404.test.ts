@@ -191,7 +191,8 @@ describe('seo.strict_404 on', () => {
   });
 
   it('real client routes keep null (SPA shell 200)', async () => {
-    for (const path of ['/en/login', '/de/login', '/fi/login', '/de/bildung', '/de/impressum', '/fr/mentions-legales', '/en/education', '/pl/legal-notice', '/en/privacy-policy']) {
+    // /de/impressum and /fr/mentions-legales answer 301 to /{lang}/legal-notice since p4-misc-pages (test/p4-misc-pages.test.ts).
+    for (const path of ['/en/login', '/de/login', '/fi/login', '/de/bildung', '/en/education', '/pl/legal-notice', '/en/privacy-policy']) {
       // No content_pages row for the path: the handler has no document, the client renders the page.
       const run = await runWorker(path, {
         emptyForUnknown: true,

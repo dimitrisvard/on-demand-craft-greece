@@ -50,6 +50,7 @@ const QuoteSuccess = lazy(() => import('./pages/QuoteSuccess'));
 const ContactSuccess = lazy(() => import('./pages/ContactSuccess'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const ImpressumPage = lazy(() => import('./pages/ImpressumPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
 const AnalyticsPage = lazy(() => import('./pages/dashboard/AnalyticsPage'));
 const BlogList = lazy(() => import('./pages/dashboard/BlogList'));
 const BlogEditor = lazy(() => import('./pages/dashboard/BlogEditor'));
@@ -223,6 +224,8 @@ function AppContent() {
                 <Route path="/:lang/education" element={<EducationPageDB />} />
                 <Route path="/:lang/legal-notice" element={<LegalNoticePageDB />} />
                 <Route path="/:lang/privacy-policy" element={<PrivacyPolicyPageDB />} />
+                <Route path="/:lang/cookie-policy" element={<CookiePolicy />} />
+                <Route path="/:lang/terms" element={<TermsPage />} />
                 
                 <Route path="/:lang/services/surface-finishes" element={<ServicePage slug="surface-finishes" />} />
                 <Route path="/:lang/services/sheet-metal" element={<ServicePage slug="sheet-metal" />} />

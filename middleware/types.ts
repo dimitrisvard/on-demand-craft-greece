@@ -21,6 +21,8 @@ export type PageType =
   | 'quote'
   | 'our-work'
   | 'content-page'
+  | 'cookie-policy'
+  | 'terms'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [

@@ -35,7 +35,7 @@ const lazyLocaleBackend: BackendModule = {
 // Routes that never carry a language prefix (same list as the LanguageProvider): the saved
 // preference decides the language there.
 const NON_LANGUAGE_PREFIXES = ['/dashboard', '/customer', '/partner', '/login', '/register', '/reset-password',
-  '/customers', '/partners', '/calendar', '/products', '/rfq', '/orders', '/cookie-policy'];
+  '/customers', '/partners', '/calendar', '/products', '/rfq', '/orders'];
 
 // The decision the LanguageProvider makes after the first render, taken before it so the right
 // catalogue is loaded first and no other language (or raw key) is painted.

@@ -61,7 +61,6 @@
     { "name": ".html suffix (S-09)", "path": "/en/about.html", "expect": "null" },
     { "name": "prerendered file path", "path": "/en/index.html", "expect": "null" },
     { "name": "login (client route)", "path": "/en/login", "expect": "null" },
-    { "name": "impressum de (client route, no row)", "path": "/de/impressum", "expect": "null" },
     { "name": "uppercase language (S-10)", "path": "/EN", "expect": "null" },
     { "name": "unsupported language (S-11)", "path": "/xx/about", "expect": "null" },
     { "name": "root", "path": "/", "expect": "null" }

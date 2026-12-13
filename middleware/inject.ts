@@ -24,10 +24,12 @@ export interface RewriteInput {
   hreflangTags: string;
   jsonLdBlocks?: string[];
   bodyHtml?: string;
+  /** robots meta content; default index,follow,max-image-preview:large,max-snippet:-1. */
+  robots?: string;
 }
 
 export function rewriteHtml(html: string, input: RewriteInput): string {
-  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml } = input;
+  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml, robots } = input;
   let result = html;
 
   result = result.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
@@ -56,10 +58,10 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
 
   const injections = [
     `<link rel="canonical" href="${SITE_BASE}${canonicalPath}" />`,
-    hreflangTags,
+    ...(hreflangTags ? [hreflangTags] : []),
     // Global robots directive. Shell has no <meta name="robots"> so injecting
     // here guarantees it lands on every SSR response.
-    `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />`,
+    `<meta name="robots" content="${robots ?? 'index,follow,max-image-preview:large,max-snippet:-1'}" />`,
     // Open Graph locale for the active language; the shell only sets og:url,
     // og:title etc., so og:locale is new to this injection pass.
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,

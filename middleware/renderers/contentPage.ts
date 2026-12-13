@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { labelsFor } from '../labels/servicePageLabels';
+import { legalCopy } from '../labels/legalLabels';
 
 interface ProseSection {
   type: 'prose';
@@ -179,14 +180,14 @@ ${blocks}
   </section>`;
 }
 
-function renderCrossLinks(lang: Lang, items: ContentPageRow['cross_links']): string {
+function renderCrossLinks(lang: Lang, items: ContentPageRow['cross_links'], heading?: string): string {
   if (!items?.length) return '';
   const labels = labelsFor(lang);
   const lis = items.map((l) =>
     `      <li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`
   ).join('\n');
   return `  <section>
-    <h2>${escapeHtml(labels.relatedServices)}</h2>
+    <h2>${escapeHtml(heading ?? labels.relatedServices)}</h2>
     <ul>
 ${lis}
     </ul>
@@ -214,7 +215,8 @@ export function renderContentFromRow(
   // urlPath: the page's canonical path as the handler computed it (localized segment); defaults to the English slug.
   const canonicalPath = urlPath ?? `/${lang}/${slug}`;
   // The legal pages render no FAQ in React, so neither the crawler body nor FAQPage data may carry one.
-  const faq = slug === 'legal-notice' || slug === 'privacy-policy' ? [] : row.faq;
+  const legal = slug === 'legal-notice' || slug === 'privacy-policy';
+  const faq = legal ? [] : row.faq;
   const canonicalUrl = `${SITE_BASE}${canonicalPath}`;
 
   // Use the localized "Home" breadcrumb label via t() so non-EN pages don't
@@ -234,7 +236,7 @@ export function renderContentFromRow(
 ${renderBreadcrumbs(lang, crumbs)}
 ${(row.sections || []).map(renderSection).join('\n')}
 ${renderFaq(lang, faq)}
-${renderCrossLinks(lang, row.cross_links)}
+${renderCrossLinks(lang, row.cross_links, legal ? legalCopy(lang).layout.relatedPages : undefined)}
 ${renderInternalLinks(row.internal_links)}
 ${renderFooterLinks(lang)}
 `;

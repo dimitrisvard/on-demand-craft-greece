@@ -75,6 +75,9 @@ describe('rfq-notify', () => {
     expect(mailer.sent[0].html).toContain('Example &lt;Parts&gt; GmbH');
     expect(mailer.sent[1].to).toEqual(['buyer@example.test']);
     expect(mailer.sent[1].subject).toContain('RFQ-11122026-2');
+    // No response-time or staffing promise until the owner confirms one (docs/rebuild/FACTS.md F-13).
+    expect(mailer.sent[1].text).toContain('We reply with a quote, or with questions if something is unclear.');
+    expect(mailer.sent[1].text).not.toMatch(/working day|24 hours|engineer/i);
     expect(calls).toEqual(['https://api.telegram.org/bottok/sendMessage']);
   });
 

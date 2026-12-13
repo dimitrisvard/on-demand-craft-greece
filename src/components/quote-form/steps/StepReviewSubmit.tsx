@@ -196,7 +196,7 @@ const StepReviewSubmit: React.FC<StepComponentProps> = ({ formikProps }) => {
           />
           <div>
             <Label htmlFor="termsAccepted" className="text-sm text-slate-200">
-              {t('quote_form_consent_prefix', 'I agree to be contacted about this request and accept the')}{' '}<a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="text-teal-300 underline">{t('quote_form_privacy_policy')}</a>.
+              {t('quote_form_consent_prefix', 'I agree to be contacted about this request and accept the')}{' '}<a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="text-teal-300 underline">{t('mh_consent_privacy_link', 'privacy policy')}</a>.
             </Label>
             {touched.termsAccepted && errors.termsAccepted && (
               <p className="text-red-500 text-sm mt-1">{String(errors.termsAccepted)}</p>

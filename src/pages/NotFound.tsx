@@ -26,7 +26,7 @@ const NotFound = () => {
 
   return (
     <main id="main" className="mh">
-      <SEOMeta title={withBrand(c.title)} />
+      <SEOMeta title={withBrand(c.title)} noindex />
       <section className="mh-section">
         <div className="mh-wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-20">
           <div>

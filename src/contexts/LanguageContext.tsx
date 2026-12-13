@@ -38,7 +38,6 @@ const NON_LANGUAGE_ROUTES = [
   '/products',
   '/rfq',
   '/orders',
-  '/cookie-policy'
 ];
 
 interface LanguageContextType {

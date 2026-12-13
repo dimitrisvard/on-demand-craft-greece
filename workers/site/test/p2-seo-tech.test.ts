@@ -215,8 +215,15 @@ describe('one source of head tags', () => {
 
   it('React adds no canonical, hreflang, robots or JSON-LD on Worker-rendered routes', () => {
     for (const [name, src] of [['SEOMeta', seoMetaSource], ['ServicePage', servicePageSource], ['Services', servicesSource], ['BlogPost', blogPostSource]] as const) {
-      expect(src, name).not.toMatch(/rel="canonical"|hrefLang=|ld\+json|name="robots"/);
+      expect(src, name).not.toMatch(/rel="canonical"|hrefLang=|ld\+json/);
     }
+    for (const [name, src] of [['ServicePage', servicePageSource], ['Services', servicesSource], ['BlogPost', blogPostSource]] as const) {
+      expect(src, name).not.toMatch(/name="robots"/);
+    }
+    // p4-misc-pages: SEOMeta changes the one robots tag in place, only behind the explicit `noindex` prop (not-found,
+    // terms placeholder, quote confirmation); it never adds a second tag and never touches indexable routes.
+    expect(seoMetaSource).toContain('useNoindex(noindex)');
+    expect(seoMetaSource).toContain("noindex = false");
     expect(servicePageSource).not.toContain('/en/services/${slug}');
   });
 
