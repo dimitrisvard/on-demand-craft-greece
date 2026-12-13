@@ -1,7 +1,9 @@
 import { Lang, SITE_BASE, ContentPageSlug } from '../types';
 import { t } from '../i18n';
+import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
+import { contentLabelsFor, contentPageView, contentHeadMeta, type ContentPageView, type ViewSection, type PhotoRef } from '../labels/contentPageLabels';
 import { labelsFor } from '../labels/servicePageLabels';
 
 interface ProseSection {
@@ -76,133 +78,130 @@ export interface ContentPageRow {
   } | null;
 }
 
-function renderProse(s: ProseSection): string {
-  const ps = s.paragraphs.map((p) => `    <p>${escapeHtml(p)}</p>`).join('\n');
-  // Emit the image as a semantic <figure> so screen readers and crawlers can
-  // associate it with the surrounding prose. Alt falls back to the section's
-  // h2 when image_alt is absent so we never ship empty alt text.
-  const figure = s.image_url
-    ? `    <figure><img src="${escapeHtml(s.image_url)}" alt="${escapeHtml(s.image_alt || s.h2 || '')}" loading="lazy" /></figure>\n`
-    : '';
-  return `  <section>
-    <h2>${escapeHtml(s.h2)}</h2>
-${figure}${ps}
-  </section>`;
+const e = escapeHtml;
+
+function img(p: PhotoRef | null, alt = ''): string {
+  return p ? `<img src="${e(p.src)}" alt="${e(alt)}" width="${p.width}" height="${p.height}" loading="lazy" />` : '';
 }
 
-function renderList(s: ListSection): string {
-  const items = s.items.map((i) => {
-    const term = i.term ? `      <dt>${escapeHtml(i.term)}</dt>\n` : '';
-    return `${term}      <dd>${escapeHtml(i.description)}</dd>`;
-  }).join('\n');
-  const intro = s.intro ? `    <p>${escapeHtml(s.intro)}</p>\n` : '';
-  return `  <section>
-    <h2>${escapeHtml(s.h2)}</h2>
-${intro}    <dl>
-${items}
-    </dl>
-  </section>`;
+function dlRows(rows: Array<{ label: string; value: string; href?: string }>): string {
+  return `    <dl>\n${rows.map((r) => `      <dt>${e(r.label)}</dt><dd>${r.href ? `<a href="${e(r.href)}">${e(r.value)}</a>` : e(r.value)}</dd>`).join('\n')}\n    </dl>`;
 }
 
-function renderTable(s: TableSection): string {
-  const thead = s.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
-  const tbody = s.rows.map((r) =>
-    `        <tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`
-  ).join('\n');
-  const intro = s.intro ? `    <p>${escapeHtml(s.intro)}</p>\n` : '';
-  return `  <section>
-    <h2>${escapeHtml(s.h2)}</h2>
-${intro}    <table>
-      <thead><tr>${thead}</tr></thead>
+function sectionInner(lang: Lang, s: ViewSection, quoteHref: string): string {
+  const L = contentLabelsFor(lang);
+  switch (s.kind) {
+    case 'prose':
+    case 'industry': {
+      const fig = s.photo ? `    <figure>${img(s.photo)}</figure>\n` : '';
+      const ps = s.paragraphs.map((p) => `    <p>${e(p)}</p>`).join('\n');
+      const link = s.kind === 'industry' ? `\n    <p><a href="${quoteHref}">${e(L.industryQuote)}</a></p>` : '';
+      return `${fig}${ps}${link}`;
+    }
+    case 'list': {
+      const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
+      if (s.ordered) {
+        return `${intro}    <ol>\n${s.items.map((it) => `      <li><h3>${e(it.term)}</h3><p>${e(it.description)}</p></li>`).join('\n')}\n    </ol>`;
+      }
+      return `${intro}    <dl>\n${s.items.map((it) => `${it.term ? `      <dt>${e(it.term)}</dt>\n` : ''}      <dd>${e(it.description)}</dd>`).join('\n')}\n    </dl>`;
+    }
+    case 'table': {
+      const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
+      return `${intro}    <table>
+      <thead><tr>${s.columns.map((c) => `<th>${e(c)}</th>`).join('')}</tr></thead>
       <tbody>
-${tbody}
+${s.rows.map((r) => `        <tr>${r.map((c) => `<td>${e(c)}</td>`).join('')}</tr>`).join('\n')}
       </tbody>
-    </table>
-  </section>`;
-}
-
-function renderGrid(s: GridSection): string {
-  const cards = s.cards.map((c) => {
-    const img = c.image_url
-      ? `        <img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.image_alt || c.title)}" loading="lazy" />\n`
-      : '';
-    const heading = c.href
-      ? `<a href="${escapeHtml(c.href)}">${escapeHtml(c.title)}</a>`
-      : escapeHtml(c.title);
-    const meta = c.meta ? `        <p><small>${escapeHtml(c.meta)}</small></p>\n` : '';
-    return `      <article>
-${img}        <h3>${heading}</h3>
-        <p>${escapeHtml(c.description)}</p>
-${meta}      </article>`;
-  }).join('\n');
-  const intro = s.intro ? `    <p>${escapeHtml(s.intro)}</p>\n` : '';
-  return `  <section>
-    <h2>${escapeHtml(s.h2)}</h2>
-${intro}    <div class="grid">
-${cards}
-    </div>
-  </section>`;
-}
-
-function renderCta(s: CtaSection): string {
-  return `  <section>
-    <h2>${escapeHtml(s.h2)}</h2>
-    <p>${escapeHtml(s.body)}</p>
-    <p><a href="${escapeHtml(s.button_href)}">${escapeHtml(s.button_label)}</a></p>
-  </section>`;
-}
-
-function renderSection(s: ContentSection): string {
-  switch (s.type) {
-    case 'prose': return renderProse(s);
-    case 'list':  return renderList(s);
-    case 'table': return renderTable(s);
-    case 'grid':
-    case 'cards': return renderGrid(s);
-    case 'cta':   return renderCta(s);
-    default: return '';
+    </table>`;
+    }
+    case 'cards': {
+      const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
+      return `${intro}    <ul>\n${s.cards.map((c) => {
+        const heading = c.href ? `<a href="${e(c.href)}">${e(c.title)}</a>` : e(c.title);
+        return `      <li>${img(c.photo)}<h3>${heading}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.meta ? `<p>${e(c.meta)}</p>` : ''}</li>`;
+      }).join('\n')}\n    </ul>`;
+    }
+    case 'cases': {
+      const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
+      return `${intro}    <p>${e(s.note)}</p>
+    <ul>
+${s.cases.map((c) => `      <li>${img(c.photo)}<h3>${e(c.title)}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.fields.length ? `<dl>${c.fields.map((f) => `${f.label ? `<dt>${e(f.label)}</dt>` : ''}<dd>${e(f.value)}</dd>`).join('')}</dl>` : ''}</li>`).join('\n')}
+    </ul>`;
+    }
+    case 'audience':
+      return `    <ul>\n${s.items.map((it) => `      <li><h3>${e(it.title)}</h3><p>${e(it.text)}</p></li>`).join('\n')}\n    </ul>`;
+    case 'where':
+    case 'who':
+      return `    <p>${e(s.text)}</p>`;
+    case 'company':
+    case 'direct':
+      return `${dlRows(s.rows)}\n    <p><a href="${e(s.mapHref)}" rel="noopener">${e(s.mapLabel)}</a></p>`;
+    case 'message':
+      return '';
+    case 'price':
+      return `    <p>${e(s.text)}</p>\n    <p><a href="${quoteHref}">${e(t(lang, 'mh_get_quote', 'Get a quote'))}</a></p>`;
+    case 'gallery':
+      return `    <ul>\n${s.items.map((g) => `      <li><figure>${img(g.photo, g.caption)}<figcaption>${e(g.caption)}</figcaption></figure></li>`).join('\n')}\n    </ul>`;
+    case 'faq':
+      return s.items.map((f) => `    <details>
+      <summary>${e(f.question)}</summary>
+      <p>${e(f.answer)}</p>
+    </details>`).join('\n');
+    case 'related':
+      return `    <ul>\n${s.links.map((l) => `      <li><a href="${e(l.href)}">${e(l.label)}</a></li>`).join('\n')}\n    </ul>`;
+    default:
+      return '';
   }
 }
 
-function renderFaq(lang: Lang, items: ContentPageRow['faq']): string {
-  if (!items?.length) return '';
-  const labels = labelsFor(lang);
-  const blocks = items.map((f) =>
-    `    <dt>${escapeHtml(f.question)}</dt>
-    <dd>${escapeHtml(f.answer)}</dd>`
-  ).join('\n');
-  return `  <section>
-    <h2>${escapeHtml(labels.faq)}</h2>
-    <dl>
-${blocks}
-    </dl>
+/**
+ * Crawler HTML of a content page from the shared view model (middleware/labels/contentPageLabels.ts), the
+ * same model the React pages render, so H1 and the ordered H2s match in every language. Used with a row
+ * (renderContentFromRow) and without one (simplePage.ts and industries.ts fallbacks).
+ */
+export function renderContentView(lang: Lang, view: ContentPageView, selfPath: string): { bodyHtml: string; crumbs: Array<{ label: string; href: string }> } {
+  const crumbs = [
+    { label: t(lang, 'home', 'Home'), href: localizedPath(lang, 'homepage') },
+    { label: view.h1, href: selfPath },
+  ];
+  const quoteHref = localizedPath(lang, 'quote');
+  const contactHref = localizedPath(lang, 'contact');
+  const nav = view.nav.length
+    ? `  <nav aria-label="${e(labelsFor(lang).onThisPage)}">
+    <ul>
+${view.nav.map((n) => `      <li><a href="#${e(n.id)}">${e(n.title)}</a></li>`).join('\n')}
+    </ul>
+  </nav>\n`
+    : '';
+  const blocks = view.sections.map((s) => {
+    const inner = sectionInner(lang, s, quoteHref);
+    return `  <section id="${e(s.id)}">
+    <h2>${e(s.title)}</h2>
+${inner}
   </section>`;
+  }).join('\n');
+  const cta = view.cta
+    ? `  <section>
+    <h2>${e(view.cta.title)}</h2>
+    <p>${e(view.cta.text)}</p>
+    <p><a href="${quoteHref}">${e(view.cta.quote)}</a> <a href="${contactHref}">${e(view.cta.engineer)}</a></p>
+  </section>\n`
+    : '';
+
+  const bodyHtml = `
+${renderBreadcrumbs(lang, crumbs)}
+  <header>
+    <h1>${e(view.h1)}</h1>
+${view.lead ? `    <p>${e(view.lead)}</p>\n` : ''}  </header>
+${nav}${blocks}
+${cta}${renderFooterLinks(lang)}
+`;
+  return { bodyHtml, crumbs };
 }
 
-function renderCrossLinks(lang: Lang, items: ContentPageRow['cross_links']): string {
-  if (!items?.length) return '';
-  const labels = labelsFor(lang);
-  const lis = items.map((l) =>
-    `      <li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`
-  ).join('\n');
-  return `  <section>
-    <h2>${escapeHtml(labels.relatedServices)}</h2>
-    <ul>
-${lis}
-    </ul>
-  </section>`;
-}
-
-function renderInternalLinks(items: ContentPageRow['internal_links']): string {
-  if (!items?.length) return '';
-  const lis = items.map((l) =>
-    `      <li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`
-  ).join('\n');
-  return `  <nav aria-label="page">
-    <ul>
-${lis}
-    </ul>
-  </nav>`;
+export function faqOf(view: ContentPageView): Array<{ question: string; answer: string }> {
+  const s = view.sections.find((x) => x.kind === 'faq');
+  return s && s.kind === 'faq' ? s.items : [];
 }
 
 export function renderContentFromRow(
@@ -212,34 +211,16 @@ export function renderContentFromRow(
 ): { bodyHtml: string; jsonLd: string[] } {
   const canonicalPath = `/${lang}/${slug}`;
   const canonicalUrl = `${SITE_BASE}${canonicalPath}`;
+  const view = contentPageView(slug, row, lang, (k, d) => t(lang, k, d));
+  const { bodyHtml, crumbs } = renderContentView(lang, view, canonicalPath);
 
-  // Use the localized "Home" breadcrumb label via t() so non-EN pages don't
-  // ship an English "Home" crumb next to localized section H2s.
-  const homeLabel = t(lang, 'home', 'Home');
-  const crumbs = [
-    { label: homeLabel, href: `/${lang}` },
-    { label: row.h1, href: canonicalPath },
-  ];
-
-  const bodyHtml = `
-  <header>
-    <h1>${escapeHtml(row.h1)}</h1>
-    ${row.tagline ? `<p><strong>${escapeHtml(row.tagline)}</strong></p>` : ''}
-    ${row.lead_paragraph ? `<p>${escapeHtml(row.lead_paragraph)}</p>` : ''}
-  </header>
-${renderBreadcrumbs(lang, crumbs)}
-${(row.sections || []).map(renderSection).join('\n')}
-${renderFaq(lang, row.faq)}
-${renderCrossLinks(lang, row.cross_links)}
-${renderInternalLinks(row.internal_links)}
-${renderFooterLinks(lang)}
-`;
-
+  // Name and description in the page JSON-LD follow the filtered head (rule 8), not the raw row.
+  const head = contentHeadMeta(slug, row, lang);
   const jsonLd: string[] = [
-    contentPageSchemaFromRow(row, canonicalUrl),
+    contentPageSchemaFromRow({ ...row, title: head?.title ?? row.title, meta_description: head?.description ?? row.meta_description }, canonicalUrl),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
   ];
-  const faqLd = faqPageSchemaFromRow(row.faq);
+  const faqLd = faqPageSchemaFromRow(faqOf(view));
   if (faqLd) jsonLd.push(faqLd);
 
   return { bodyHtml, jsonLd };

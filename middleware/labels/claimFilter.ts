@@ -48,8 +48,8 @@ const DIGIT_RE = /\d/;
 const CLAIM_RES: RegExp[] = [
   // supplier network / partners (contradicts the confirmed direct-manufacturer positioning)
   /partner|partenaire|parceir|kumppan|socios? de producción/iu,
-  /network|netzwerk|réseau|red de proveedores|rete di|netwerk|sieć|sieci(?![\p{L}])|rede de|nätverk|netværk|verkosto|nettverk|hálózat|síť|sít[ěi]/iu,
-  /marketplace|plattform|platform|plateforme|plataforma|piattaforma|platforma|platformu?/iu,
+  /network|netzwerk|réseau|red de proveedores|rete di|netwerk|sieć|siec(?:i|ią|iach|iami)(?![\p{L}])|rede de|nätverk|netværk|verkosto|nettverk|hálózat|síť|sít[ěi]/iu,
+  /marketplace|marktplatz|place de marché|marktplaats|marknadsplats|markedsplads|markedsplass|markkinapaikka|piactér|tržiště|plattform|platform|plateforme|plataforma|piattaforma|platforma|platformu?/iu,
   // certifications, certificates and inspection documents (FACTS F-09)
   /ISO\s*9001|ISO\s*13485|AS\s*9100|EN\s*9100|IATF|EN\s*10204|PPAP|ISO-standard/iu,
   /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection/iu,
@@ -61,7 +61,24 @@ const CLAIM_RES: RegExp[] = [
   // example prices (not confirmed)
   /€\s?\d|\d\s?€|(?<![\p{L}])EUR(?![\p{L}])/u,
   // reply-time promises without a number
-  /same (?:working )?day|within the (?:same )?working day|within hours|am selben (?:Werk)?tag|noch am selben Tag|le jour même|el mismo día|lo stesso giorno|dezelfde (?:werk)?dag|tego samego dnia|no mesmo dia|samma (?:arbets)?dag|samme (?:arbejds)?dag|samme (?:virke)?dag|saman päivän|ugyanazon a napon|tentýž den|týž den/iu,
+  // "the office is not a production facility" (contradicts the confirmed direct-manufacturer positioning)
+  /not a (?:production|manufacturing) (?:facility|site)|do(?:n['’]t| not) (?:cut metal|manufacture)|keine (?:Fertigungs|Produktions)stätte|n['’]est pas un site de (?:fabrication|production)|no es un (?:emplazamiento|centro) de (?:fabricación|producción)|non è un sito (?:di produzione|produttivo)|geen productie(?:site|locatie|faciliteit)|nie jest miejscem produkcji|não é uma unidade de produção|inte en produktionsanläggning|ikke en produktionsenhed|ikke en produksjonsenhet|ei ole tuotantotila|nem gyártóegység|není výrobní jednotka/iu,
+  /not production machinery|no production machines|keine Fertigungsmaschinen|pas de machines de production|no hay máquinas de producción|nessuna macchina di produzione|geen productiemachines|brak maszyn produkcyjnych|não tem máquinas de produção|inga produktionsmaskiner|ingen produktionsmaskiner|ingen produksjonsmaskiner|ei ole tuotantokoneita|nincsenek ott gyártógépek|nejsou tam žádné výrobní stroje/iu,
+  // supplier applications ("join our supplier network")
+  /supplier application|join (?:your|our) supplier|Lieferantenbewerbung|als Lieferant|candidat\p{L}* (?:comme )?fournisseur|como proveedor|candidatura (?:de )?(?:proveedor|fornitore|fornecedor)|come fornitore|als leverancier|leverancierskandidatuur|jako dostawca|zgłoszenie dostawcy|como fornecedor|som leverantör|leverantörsansökan|som leverandør|leverandøransøgning|leverandørsøknad|bli leverandør|toimittajaksi|toimittajahakemus|beszállítónak|beszállítói jelentkezés|jako dodavatel|žádost dodavatele/iu,
+  // percentages (order mix, surcharges, discounts: business figures, not confirmed)
+  /\d\s?%/u,
+  // office hours as clock ranges ("09:00–18:00"), unconfirmed
+  /\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}/u,
+  // "the next working day" / "within the working day" without a digit
+  /dans la journée|journée ouvrée|(?:next|following) (?:working|business) day|arbetsdagen efter|arbejdsdagen efter|virkedagen etter|(?:nächsten|folgenden) (?:Werk|Arbeits)tag|día (?:hábil|laborable) siguiente|giorno lavorativo successivo|volgende werkdag|następnego dnia roboczego|dia útil seguinte|seuraavana työpäivänä|következő munkanapon|následující pracovní den/iu,
+  // inspection documents not confirmed (FACTS: certificates and reports only if documents exist)
+  /AS\s?9102|(?<![\p{L}])CoC(?![\p{L}])|certificate of conformity/iu,
+  // "within a week" without a digit
+  /within (?:a|one) week|innerhalb einer Woche|sous une semaine|dans la semaine|en una semana|entro una settimana|binnen een week|w ciągu tygodnia|no prazo de uma semana|inom en vecka|inden for en uge|innen en uke|viikon kuluessa|egy héten belül|do týdne|během týdne/iu,
+  // "within one working day" and its translations (FACTS F-13), written without a digit
+  /one (?:working|business) day|eine[ms]? (?:Werk|Arbeits)tag|un jour ouvr|un día (?:hábil|laborable)|un giorno lavorativo|(?:één|een) werkdag|jednego dnia roboczego|jeden dzień roboczy|um dia útil|en arbetsdag|en arbejdsdag|en virkedag|yhden työpäivän|egy munkanap|jednoho pracovního dne|jeden pracovní den/iu,
+  /taggleich|derselbe (?:Werk|Arbeits)tag|le jour ouvré même|ten sam dzień|próprio dia|sama työpäivä|még aznap|t(?:en)?týž pracovní den|same[ -](?:working[ -])?day|within the (?:same )?working day|within hours|am selben (?:Werk)?tag|noch am selben Tag|le jour même|el mismo día|lo stesso giorno|dezelfde (?:werk)?dag|tego samego dnia|no mesmo dia|samma (?:arbets)?dag|samme (?:arbejds)?dag|samme (?:virke)?dag|saman päivän|ugyanazon a napon|tentýž den|týž den/iu,
 ];
 
 /** True when the sentence carries a claim the owner has not confirmed. */
@@ -82,7 +99,8 @@ export function splitSentences(text: string): string[] {
   const out: string[] = [];
   for (const p of parts) {
     const prev = out[out.length - 1];
-    if (prev !== undefined && ABBREV_END_RE.test(prev)) out[out.length - 1] = `${prev} ${p}`;
+    // An ordinal ("am 7. Werktag") is not a sentence end either.
+    if (prev !== undefined && (ABBREV_END_RE.test(prev) || /(?<![\d.,])\d{1,2}\.$/u.test(prev))) out[out.length - 1] = `${prev} ${p}`;
     else out.push(p);
   }
   return out;

@@ -37,6 +37,7 @@ import { renderSimplePage } from './middleware/renderers/simplePage';
 import { renderBlogIndex } from './middleware/renderers/blogIndex';
 import { renderArticleFromRow } from './middleware/renderers/blogArticle';
 import { renderContentFromRow, ContentPageRow } from './middleware/renderers/contentPage';
+import { contentHeadMeta } from './middleware/labels/contentPageLabels';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -551,9 +552,11 @@ export default async function middleware(request: Request): Promise<Response | u
       const urlSegment = localizedContentSlug(route.lang, canonicalSlug, row?.localized_slug ?? alternates[route.lang] ?? null);
       canonicalPath = `/${route.lang}/${urlSegment}`;
       if (row) {
+        // Rule 8: title and description pass the same filter as the visible page (contentPageLabels).
+        const head = contentHeadMeta(canonicalSlug, row, route.lang);
         meta = {
-          title: row.title.includes('Microns Hub') ? row.title : `${row.title} | Microns Hub`,
-          description: row.meta_description,
+          title: head?.title ?? (row.title.includes('Microns Hub') ? row.title : `${row.title} | Microns Hub`),
+          description: head?.description ?? row.meta_description,
           ogType: 'website',
           image: DEFAULT_IMAGE,
         };

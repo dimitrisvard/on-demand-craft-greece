@@ -1,80 +1,85 @@
 import React, { useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '@/hooks/use-toast';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { fetchWithTurnstile } from '@/utils/turnstile';
+import { MhButton } from '@/design';
 
-type SubjectValue =
-  | 'quote'
-  | 'technical'
-  | 'partnership'
-  | 'support'
-  | 'other';
+// Contact form (rebuild Phase 4, mockup Contact.dc.html): four fields (name, e-mail, message, optional file).
+// Submission path unchanged: POST /api/emails with action "email" through fetchWithTurnstile, so the gate keeps
+// its JSON / field-length / e-mail rules, the Turnstile check and the per-IP and per-recipient rate limits
+// (workers/site/src/auth/gate.ts, body.ts). The endpoint takes text fields only (no attachments): the chosen
+// file's name and size go into the message, and the person is asked to reply to the confirmation e-mail with
+// the file attached. No reply-time promise (FACTS F-13, unconfirmed).
 
 interface FormState {
   name: string;
-  company: string;
   email: string;
-  phone: string;
-  subject: SubjectValue | '';
   message: string;
   website: string;
 }
 
-const EMPTY: FormState = {
-  name: '',
-  company: '',
-  email: '',
-  phone: '',
-  subject: '',
-  message: '',
-  website: '',
-};
+const EMPTY: FormState = { name: '', email: '', message: '', website: '' };
 
 const MIN_MESSAGE = 20;
-const MAX_MESSAGE = 5000;
+/** The gate caps `message` at 5,000 characters; the file note needs room. */
+const MAX_MESSAGE = 4800;
 const MAILTO = 'info@micronshub.eu';
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
-function buildMailto(state: FormState): string {
-  const subjectLabel =
-    {
-      quote: 'Quote request',
-      technical: 'Technical question',
-      partnership: 'Partnership',
-      support: 'Support',
-      other: 'Other',
-    }[state.subject as SubjectValue] || 'Inquiry';
-
-  const subject = `${subjectLabel} — ${state.name || 'New inquiry'}`;
-  const lines = [
-    `Name: ${state.name}`,
-    state.company ? `Company: ${state.company}` : '',
-    `Email: ${state.email}`,
-    state.phone ? `Phone: ${state.phone}` : '',
-    '',
-    state.message,
-  ].filter(Boolean);
-  return `mailto:${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+function formatSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+export function messageWithFile(message: string, file: { name: string; size: number } | null): string {
+  if (!file) return message;
+  return `${message}\n\n[File chosen on the contact form, to follow by e-mail: ${file.name.slice(0, 120)} (${formatSize(file.size)})]`;
+}
+
+function buildMailto(state: FormState, file: File | null): string {
+  const subject = `Inquiry — ${state.name || 'New inquiry'}`;
+  const body = [`Name: ${state.name}`, `Email: ${state.email}`, '', messageWithFile(state.message, file)].join('\n');
+  return `mailto:${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+type FieldErrors = Partial<Record<'name' | 'email' | 'message', string>>;
+
+const inputCls =
+  'block w-full min-h-[48px] px-3 py-2.5 rounded-[4px] border border-mh-control bg-white text-[17px] text-mh-graphite ' +
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal aria-[invalid=true]:border-[#C0362C]';
+
 const ContactForm: React.FC = () => {
-  const { t } = useTranslation();
-  const { toast } = useToast();
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.language || 'en').split('-')[0];
   const [state, setState] = useState<FormState>(EMPTY);
+  const [file, setFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [sentFile, setSentFile] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
-  const onChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-  ) => {
+  // One contact form per page: plain ids (the form tests address the fields by id).
+  const id = (k: string) => k;
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setState((p) => ({ ...p, [name]: value }));
+    if (errors[name as keyof FieldErrors]) setErrors((p) => ({ ...p, [name]: undefined }));
   };
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const validate = (): FieldErrors => {
+    const next: FieldErrors = {};
+    if (!state.name.trim()) next.name = t('mh_contact_error_name', 'Please enter your name.') as string;
+    if (!EMAIL_RE.test(state.email.trim())) next.email = t('mh_contact_error_email', 'Please enter a valid e-mail address.') as string;
+    if (state.message.trim().length < MIN_MESSAGE) {
+      next.message = t('mh_contact_error_message', 'Please write at least {{min}} characters.', { min: MIN_MESSAGE }) as string;
+    }
+    return next;
+  };
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Honeypot: bots often fill every field. Real users never touch this one.
@@ -84,13 +89,11 @@ const ContactForm: React.FC = () => {
       return;
     }
 
-    if (state.message.trim().length < MIN_MESSAGE) {
-      setError(
-        t(
-          'contact_form_error_short_message',
-          `Please describe your inquiry in at least ${MIN_MESSAGE} characters.`,
-        ) as string,
-      );
+    const found = validate();
+    setErrors(found);
+    const firstBad = (['name', 'email', 'message'] as const).find((k) => found[k]);
+    if (firstBad) {
+      document.getElementById(id(firstBad))?.focus();
       return;
     }
 
@@ -106,12 +109,9 @@ const ContactForm: React.FC = () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: state.name,
-            company: state.company,
-            email: state.email,
-            phone: state.phone,
-            subject: state.subject,
-            message: state.message,
+            name: state.name.trim(),
+            email: state.email.trim(),
+            message: messageWithFile(state.message, file),
             action: 'email',
           }),
         },
@@ -119,33 +119,19 @@ const ContactForm: React.FC = () => {
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
+      setSentFile(file ? file.name : null);
       setSuccess(true);
       setState(EMPTY);
-      toast({
-        title: t('contact_form_success_title', 'Message sent') as string,
-        description: t(
-          'contact_form_success_desc',
-          "Thanks — we'll respond within one working day.",
-        ) as string,
-      });
+      setFile(null);
       try {
-        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.(
-          'event',
-          'contact_form_submit_success',
-        );
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'contact_form_submit_success');
       } catch {
         /* analytics optional */
       }
-    } catch (err) {
-      // Fall back to mailto so the user can still reach us.
-      const mailto = buildMailto(state);
-      setError(
-        t(
-          'contact_form_error_fallback',
-          "We couldn't send your message right now. Click here to email us directly.",
-        ) as string,
-      );
-      if (typeof window !== 'undefined') window.location.href = mailto;
+    } catch {
+      // Fall back to the visitor's mail program so the message still reaches us.
+      setError(t('mh_contact_error_send', 'The message could not be sent. Your e-mail program opens with the message so you can send it directly.') as string);
+      if (typeof window !== 'undefined') window.location.href = buildMailto(state, file);
     } finally {
       widget?.reset();
       setSubmitting(false);
@@ -154,224 +140,89 @@ const ContactForm: React.FC = () => {
 
   if (success) {
     return (
-      <div className="bg-white rounded-lg shadow-lg border border-gray-100 p-8 md:p-10">
-        <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 bg-brand-light p-3 rounded-full">
-            <CheckCircle2 className="h-6 w-6 text-brand-teal" />
-          </div>
-          <div>
-            <h3 className="text-2xl font-bold text-brand-dark mb-2">
-              {t('contact_form_success_title', 'Message sent')}
-            </h3>
-            <p className="text-brand-dark/80 leading-relaxed">
-              {t(
-                'contact_form_success_desc',
-                "Thanks — we'll respond within one working day.",
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={() => setSuccess(false)}
-              className="mt-6 text-brand-primary font-medium hover:underline"
-            >
-              {t('contact_form_send_another', 'Send another message')}
-            </button>
-          </div>
-        </div>
+      <div role="status" className="border-t-[1.5px] border-mh-graphite pt-6">
+        <p className="mh-status m-0 font-semibold" style={{ ['--mh-status' as string]: '#2F7D4F' } as React.CSSProperties}>
+          {t('mh_contact_success_title', 'Message sent')}
+        </p>
+        <p className="m-0 mt-3 text-[17px] leading-[28px]">{t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}</p>
+        {sentFile && (
+          <p className="m-0 mt-3 text-[17px] leading-[28px]">
+            {t('mh_contact_file_followup', 'Please reply to the confirmation e-mail and attach {{name}}.', { name: sentFile })}
+          </p>
+        )}
+        <button type="button" onClick={() => { setSuccess(false); setSentFile(null); }} className="mh-link mt-6 bg-transparent border-0 p-0 cursor-pointer text-[16px]">
+          {t('mh_contact_send_another', 'Send another message')}
+        </button>
       </div>
     );
   }
 
-  return (
-    <div className="bg-white rounded-lg shadow-lg border border-gray-100 p-8 md:p-10">
-      <h2 className="text-2xl md:text-3xl font-bold mb-6 text-brand-dark">
-        {t('contact_send_message', 'Send us a message')}
-      </h2>
+  const label = 'block font-semibold text-[16px] mb-1.5';
+  const errorText = (k: keyof FieldErrors) => errors[k] && (
+    <p id={id(`${k}-error`)} className="m-0 mt-1.5 mh-small text-[#C0362C]">{errors[k]}</p>
+  );
 
+  return (
+    <form onSubmit={onSubmit} noValidate className="relative grid gap-6">
       {error && (
-        <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-4 mb-6 text-sm text-red-700">
-          <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
-          <p>{error}</p>
-        </div>
+        <p role="alert" className="mh-status m-0" style={{ ['--mh-status' as string]: '#C0362C' } as React.CSSProperties}>{error}</p>
       )}
 
-      <form onSubmit={onSubmit} className="space-y-5" noValidate>
-        {/* Honeypot — visually hidden but reachable by bots */}
-        <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
-          <label>
-            Website
-            <input
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              value={state.website}
-              onChange={onChange}
-            />
-          </label>
-        </div>
+      {/* Honeypot: off-screen, hidden from assistive technology, skipped by the keyboard. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={state.website} onChange={onChange} />
+        </label>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-medium text-brand-dark mb-1"
-            >
-              {t('contact_form_name', 'Full name')} *
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              required
-              value={state.name}
-              onChange={onChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="company"
-              className="block text-sm font-medium text-brand-dark mb-1"
-            >
-              {t('contact_form_company', 'Company')}
-            </label>
-            <input
-              id="company"
-              name="company"
-              type="text"
-              value={state.company}
-              onChange={onChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent"
-            />
-          </div>
-        </div>
+      <div>
+        <label htmlFor={id('name')} className={label}>{t('contact_form_name', 'Full name')}</label>
+        <input id={id('name')} name="name" type="text" autoComplete="name" required maxLength={200}
+          value={state.name} onChange={onChange} className={inputCls}
+          aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? id('name-error') : undefined} />
+        {errorText('name')}
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-brand-dark mb-1"
-            >
-              {t('contact_form_email', 'Email')} *
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              value={state.email}
-              onChange={onChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="phone"
-              className="block text-sm font-medium text-brand-dark mb-1"
-            >
-              {t('contact_form_phone', 'Phone')}
-            </label>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              value={state.phone}
-              onChange={onChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent"
-            />
-          </div>
-        </div>
+      <div>
+        <label htmlFor={id('email')} className={label}>{t('contact_form_email', 'Email')}</label>
+        <input id={id('email')} name="email" type="email" autoComplete="email" required maxLength={254}
+          value={state.email} onChange={onChange} className={inputCls}
+          aria-invalid={errors.email ? true : undefined} aria-describedby={errors.email ? id('email-error') : undefined} />
+        {errorText('email')}
+      </div>
 
-        <div>
-          <label
-            htmlFor="subject"
-            className="block text-sm font-medium text-brand-dark mb-1"
-          >
-            {t('contact_form_subject', 'Subject')} *
-          </label>
-          <select
-            id="subject"
-            name="subject"
-            required
-            value={state.subject}
-            onChange={onChange}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent bg-white"
-          >
-            <option value="" disabled>
-              {t('contact_form_subject_placeholder', 'Select a subject')}
-            </option>
-            <option value="quote">
-              {t('contact_form_subject_quote', 'Quote request')}
-            </option>
-            <option value="technical">
-              {t('contact_form_subject_technical', 'Technical question')}
-            </option>
-            <option value="partnership">
-              {t('contact_form_subject_partnership', 'Partnership')}
-            </option>
-            <option value="support">
-              {t('contact_form_subject_support', 'Support')}
-            </option>
-            <option value="other">
-              {t('contact_form_subject_other', 'Other')}
-            </option>
-          </select>
-        </div>
+      <div>
+        <label htmlFor={id('message')} className={label}>{t('contact_form_message', 'Message')}</label>
+        <textarea id={id('message')} name="message" required minLength={MIN_MESSAGE} maxLength={MAX_MESSAGE} rows={6}
+          value={state.message} onChange={onChange} className={`${inputCls} resize-y`}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? id('message-error') : undefined} />
+        {errorText('message')}
+      </div>
 
-        <div>
-          <label
-            htmlFor="message"
-            className="block text-sm font-medium text-brand-dark mb-1"
-          >
-            {t('contact_form_message', 'Message')} *
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            required
-            minLength={MIN_MESSAGE}
-            maxLength={MAX_MESSAGE}
-            rows={6}
-            value={state.message}
-            onChange={onChange}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-primary focus:border-transparent resize-y"
-            placeholder={t(
-              'contact_form_message_placeholder',
-              'Tell us about your part, volume, tolerances, timeline…',
-            ) as string}
-          />
-          <p className="mt-1 text-xs text-brand-muted">
-            {state.message.length} / {MAX_MESSAGE}
-          </p>
-        </div>
-
-        <TurnstileWidget ref={turnstileRef} action="contact" />
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="btn-primary w-full text-lg font-bold py-3 inline-flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {submitting ? (
-            <>
-              <Loader2 size={18} className="animate-spin mr-2" />
-              {t('contact_form_sending', 'Sending…')}
-            </>
-          ) : (
-            t('contact_form_submit', 'Send message')
-          )}
-        </button>
-
-        <p className="text-xs text-brand-muted flex items-center">
-          <AlertCircle size={14} className="mr-1" />
-          {t(
-            'contact_form_response_time',
-            'We typically respond within one working day.',
-          )}
+      <div>
+        <label htmlFor={id('file')} className={label}>{t('mh_contact_file', 'Attach a file (optional)')}</label>
+        <input id={id('file')} name="file" type="file" aria-describedby={id('file-hint')}
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          className="block w-full text-[16px] file:mr-4 file:min-h-[40px] file:px-4 file:rounded-[4px] file:border-[1.5px] file:border-solid file:border-mh-graphite file:bg-white file:font-semibold file:text-mh-graphite file:cursor-pointer hover:file:bg-mh-desk focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal" />
+        <p id={id('file-hint')} className="m-0 mt-1.5 mh-small mh-muted">
+          {t('mh_contact_file_hint', 'Drawings, photos or models. After sending, reply to our confirmation e-mail with the file attached.')}
         </p>
-      </form>
-    </div>
+      </div>
+
+      <TurnstileWidget ref={turnstileRef} action="contact" />
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <MhButton type="submit" variant="outline" disabled={submitting}>
+          {submitting ? t('mh_contact_sending', 'Sending…') : t('contact_form_submit', 'Send message')}
+        </MhButton>
+        <p className="m-0 mh-small mh-muted">
+          {t('mh_contact_privacy', 'We use these details only to answer your message.')}{' '}
+          <a href={`/${lang}/privacy-policy`} className="mh-link font-normal">{t('mh_footer_privacy', 'Privacy policy')}</a>
+        </p>
+      </div>
+    </form>
   );
 };
 

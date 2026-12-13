@@ -3,6 +3,8 @@ import { t, tArray } from '../i18n';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { breadcrumbSchema } from '../schema';
+import { contentPageView } from '../labels/contentPageLabels';
+import { renderContentView } from './contentPage';
 
 type SimpleType = 'about' | 'contact' | 'quote' | 'our-work';
 
@@ -59,6 +61,13 @@ const SPECS: Record<SimpleType, PageSpec> = {
 };
 
 export function renderSimplePage(lang: Lang, type: SimpleType): { bodyHtml: string; jsonLd: string[] } {
+  // About, contact and our work without a content_pages row: the same view model the React pages render with
+  // no row, so H1 and H2s match (rebuild step p4-content-pages). The quote page keeps the paragraph renderer.
+  if (type !== 'quote') {
+    const view = contentPageView(type, null, lang, (k, d) => t(lang, k, d));
+    const { bodyHtml, crumbs } = renderContentView(lang, view, localizedPath(lang, type as PageType));
+    return { bodyHtml, jsonLd: [breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href })))] };
+  }
   const spec = SPECS[type];
   const title = t(lang, spec.seoTitleKey, type);
   const description = t(lang, spec.seoDescKey, '');
