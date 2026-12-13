@@ -3,6 +3,9 @@
 //   - X-Robots-Tag: noindex on preview hosts: *.workers.dev, localhost and PREVIEW_HOSTNAMES; never on a host in
 //     the production zone (ARCHITECTURE.md §6.2), whatever PREVIEW_HOSTNAMES says.
 //   - Strict-Transport-Security only when HSTS_VALUE is set and the host is the SITE_ORIGIN host (SEO_PARITY.md F8).
+//     HSTS_VALUE is unset by default: the owner sets it once every subdomain is confirmed on HTTPS (manual item).
+//   - Security headers (SECURITY_HEADERS) on every answer that does not set them itself; content types of
+//     /llms.txt and /manifest.webmanifest (FILE_CONTENT_TYPES).
 //   - HEAD: same status and headers as GET, empty body (H-28).
 //   - API_CORS_MODE (PLAN.md P6-4): "parity" (default, also when the var is absent or unknown) keeps the vercel.json
 //     CORS headers on /api/*; "allowlist" replaces them, after the parity rules, with the allow-list of
@@ -41,6 +44,24 @@ export const HEADER_RULES: ReadonlyArray<HeaderRule> = [
   { source: API_PATH, headers: API_CORS_HEADERS },                                                 // vercel.json:163-172
   { source: /^\/assets\/(.*\.js)$/, headers: [['Content-Type', 'application/javascript; charset=utf-8']] }, // vercel.json:173-178
   { source: /^\/assets\/(.*\.css)$/, headers: [['Content-Type', 'text/css; charset=utf-8']] },      // vercel.json:179-184
+];
+
+// Security headers on every answer (rebuild Phase 2 item 5), set only when the handler did not set its own (the
+// storage surface sends a sandboxing CSP per object, workers/shared/src/storage/compat/headers.ts). frame-ancestors
+// 'self' keeps the site's own iframes (quote PDF preview) working and stops framing by other origins; tenant
+// subdomains and custom domains are their own origin, so each may frame itself. HSTS stays behind HSTS_VALUE below.
+export const SECURITY_HEADERS: HeaderList = [
+  ['X-Content-Type-Options', 'nosniff'],
+  ['Referrer-Policy', 'strict-origin-when-cross-origin'],
+  ['Content-Security-Policy', "frame-ancestors 'self'"],
+  ['Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()'],
+];
+
+// Content types of the two site files whose extension the asset server may not map (rebuild Phase 2 item 6).
+// Applied to 200 answers only, so a missing file never claims these types.
+export const FILE_CONTENT_TYPES: ReadonlyArray<readonly [string, string]> = [
+  ['/llms.txt', 'text/plain; charset=utf-8'],
+  ['/manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
 ];
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -105,6 +126,15 @@ export function finalise(response: Response, request: Request, env: CorsModeEnv)
   for (const rule of HEADER_RULES) {
     if (!rule.source.test(url.pathname)) continue;
     for (const [name, value] of rule.headers) out.headers.set(name, value);
+  }
+
+  for (const [name, value] of SECURITY_HEADERS) {
+    if (!out.headers.has(name)) out.headers.set(name, value);
+  }
+  if (out.status === 200) {
+    for (const [path, type] of FILE_CONTENT_TYPES) {
+      if (url.pathname === path) out.headers.set('Content-Type', type);
+    }
   }
 
   // After the parity rules, so that allow-list mode also replaces the grants a handler or the Vercel forward set.

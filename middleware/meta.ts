@@ -1,12 +1,10 @@
 import { t } from './i18n';
 import { Lang, PageMeta, ParsedRoute, DEFAULT_IMAGE } from './types';
 import { SERVICES } from './services';
+import { BRAND, withBrand, staticPageTitle, serviceFallbackTitle } from './titles';
 
-const BRAND = 'Microns Hub';
-
-function withBrand(title: string): string {
-  return title.includes(BRAND) ? title : `${title} | ${BRAND}`;
-}
+// Titles come from middleware/titles.ts, which the React pages use too (same string on client navigation).
+const tr = (lang: Lang) => (key: string, fallback: string) => t(lang, key, fallback);
 
 interface ServicePageMetaOverride {
   title: string;
@@ -38,7 +36,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
   switch (type) {
     case 'homepage':
       return {
-        title: withBrand(t(lang, 'home_title', 'On-Demand Manufacturing Platform')),
+        title: staticPageTitle('homepage', tr(lang)),
         description: t(lang, 'home_subtitle',
           'European on-demand manufacturing platform. CNC machining, sheet metal, 3D printing, injection molding.'),
         ogType: 'website',
@@ -47,7 +45,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'services-index':
       return {
-        title: withBrand(t(lang, 'seo_services_title', 'Manufacturing Services')),
+        title: staticPageTitle('services-index', tr(lang)),
         description: t(lang, 'seo_services_description',
           'Comprehensive manufacturing solutions including CNC machining, 3D printing, sheet metal fabrication, injection molding, and more.'),
         ogType: 'website',
@@ -57,8 +55,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
     case 'service-detail': {
       const svc = SERVICES[route.serviceId!];
       return {
-        title: withBrand(t(lang, `seo_${svc.seoKeyBase}_title`,
-          t(lang, `service_${svc.translationKey}_hero_title`, svc.id))),
+        title: serviceFallbackTitle(route.serviceId!, tr(lang)),
         description: t(lang, `seo_${svc.seoKeyBase}_description`,
           t(lang, `service_${svc.translationKey}_hero_subtitle`, '')),
         ogType: 'website',
@@ -68,7 +65,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'industries':
       return {
-        title: withBrand(t(lang, 'seo_industries_title', 'Industries We Serve')),
+        title: staticPageTitle('industries', tr(lang)),
         description: t(lang, 'seo_industries_description',
           'Manufacturing solutions for aerospace, automotive, medical, electronics, and more.'),
         ogType: 'website',
@@ -77,7 +74,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'blog-index':
       return {
-        title: withBrand(t(lang, 'blog_title', 'Blog')),
+        title: staticPageTitle('blog-index', tr(lang)),
         description: t(lang, 'blog_subtitle',
           'Insights, news, and technical articles about manufacturing and engineering.'),
         ogType: 'website',
@@ -86,7 +83,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'about':
       return {
-        title: withBrand(t(lang, 'seo_about_title', 'About Us')),
+        title: staticPageTitle('about', tr(lang)),
         description: t(lang, 'seo_about_description',
           'Learn about Microns Hub, Europe\u2019s on-demand manufacturing platform.'),
         ogType: 'website',
@@ -95,7 +92,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'contact':
       return {
-        title: withBrand(t(lang, 'seo_contact_title', 'Contact Us')),
+        title: staticPageTitle('contact', tr(lang)),
         description: t(lang, 'seo_contact_description',
           'Get in touch with Microns Hub. Contact our team for manufacturing inquiries, quotes, and support.'),
         ogType: 'website',
@@ -104,7 +101,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'quote':
       return {
-        title: withBrand(t(lang, 'seo_quote_title', 'Get a Manufacturing Quote')),
+        title: staticPageTitle('quote', tr(lang)),
         description: t(lang, 'seo_quote_description',
           'Upload your CAD files and get a detailed manufacturing quote within 24 hours.'),
         ogType: 'website',
@@ -113,7 +110,7 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
 
     case 'our-work':
       return {
-        title: withBrand(t(lang, 'seo_our_work_title', 'Our Work')),
+        title: staticPageTitle('our-work', tr(lang)),
         description: t(lang, 'seo_our_work_description',
           'View our portfolio of manufacturing projects across CNC machining, sheet metal, injection molding, and more.'),
         ogType: 'website',

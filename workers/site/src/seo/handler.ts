@@ -23,10 +23,12 @@ import { getFlag } from '../flags';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
-import { resolvePageType, localizedPath, localizedContentSlug } from '../../../../middleware/slugs';
+import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedirectTarget } from '../../../../middleware/slugs';
 import { getMeta } from '../../../../middleware/meta';
-import { buildHreflangTags, rewriteHtml } from '../../../../middleware/inject';
-import { articleSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
+import { buildHreflangTags, rewriteHtml, rewriteNotFoundHtml } from '../../../../middleware/inject';
+import { articleSchema, breadcrumbSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
+import { t } from '../../../../middleware/i18n';
+import { renderNotFound } from '../../../../middleware/renderers/notFound';
 import { renderHomepage } from '../../../../middleware/renderers/homepage';
 import { renderServicesIndex } from '../../../../middleware/renderers/servicesIndex';
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
@@ -117,7 +119,7 @@ export function soft404Class(lang: Lang, segs: readonly string[], route: ParsedR
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-interface Shell {
+export interface Shell {
   html: string;
   headers: Headers;
 }
@@ -175,6 +177,25 @@ async function fetchShell(env: Env, url: URL): Promise<Shell | null> {
   }
 }
 
+// /{lang}/quote-request -> /{lang}/<quote slug>, 301, query string kept (rebuild Phase 2 item 4). Same answer as
+// middleware.ts.
+export function quoteRequestRedirect(target: string, url: URL): Response {
+  return new Response(null, { status: 301, headers: { Location: target + url.search } });
+}
+
+// The 404 document (seo.strict_404 on): the shell with the localized not-found body (links to services, quote,
+// blog, home), robots noindex, no canonical or hreflang. The shell's ETag and length no longer describe the body.
+export function notFoundResponse(doc: Shell, lang: Lang): Response {
+  const nf = renderNotFound(lang);
+  const headers = new Headers(doc.headers);
+  headers.delete('etag');
+  headers.delete('content-length');
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  headers.set('X-Robots-Tag', 'noindex');
+  return new Response(rewriteNotFoundHtml(doc.html, { lang, ...nf }), { status: 404, headers });
+}
+
 export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
   const caches = createCaches();
   const doFetch = options.fetch ?? ((input: string, init?: RequestInit) => fetch(input, init));
@@ -201,11 +222,13 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (await hasStaticFile(url, env)) return null;
     const doc = shell ?? (await fetchShell(env, url));
     if (!doc) return null;
-    return new Response(doc.html, { status: 404, headers: new Headers(doc.headers) });
+    return notFoundResponse(doc, lp.lang);
   }
 
   async function handleSeo(request: Request, env: Env, ctx: ExecutionContext): Promise<Response | null> {
     const url = new URL(request.url);
+    const quoteTarget = quoteRequestRedirectTarget(url.pathname);
+    if (quoteTarget) return quoteRequestRedirect(quoteTarget, url);
     const route = parseRoute(url.pathname);
 
     if (!route || route.type === 'other') return softNotFound(env, url, route, null, false);
@@ -364,7 +387,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           };
           hreflangTags = contentPageHreflang(canonicalSlug, alternates);
           seoSource = 'db';
-          const rendered = renderContentFromRow(route.lang, row, canonicalSlug);
+          const rendered = renderContentFromRow(route.lang, row, canonicalSlug, canonicalPath);
           bodyHtml = rendered.bodyHtml;
           jsonLdBlocks = rendered.jsonLd;
         } else {
@@ -432,11 +455,20 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         const canonicalUrl = `${SITE_BASE}${localizedPath(route.lang, 'blog-article', article.slug)}`;
         canonicalPath = localizedPath(route.lang, 'blog-article', article.slug);
         hreflangTags = hreflangParts.join('\n    ');
-        jsonLdBlocks = [articleSchema({
-          lang: route.lang, title, description,
-          createdAt: article.created_at, updatedAt: article.updated_at,
-          image, url: canonicalUrl,
-        })];
+        // Article headline = the article title (not the meta title); image only when the article has one; true
+        // dateModified; breadcrumb Home > Blog > article, as the visible breadcrumb.
+        jsonLdBlocks = [
+          articleSchema({
+            lang: route.lang, headline: article.title, description,
+            createdAt: article.created_at, updatedAt: article.updated_at,
+            image: article.featured_image, url: canonicalUrl,
+          }),
+          breadcrumbSchema(route.lang, [
+            { name: t(route.lang, 'home', 'Home'), path: localizedPath(route.lang, 'homepage') },
+            { name: t(route.lang, 'blog_title', 'Blog'), path: localizedPath(route.lang, 'blog-index') },
+            { name: article.title, path: canonicalPath },
+          ]),
+        ];
         meta = { title, description, ogType: 'article', image };
         bodyHtml = renderArticleFromRow({
           lang: route.lang,
@@ -455,6 +487,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       default:
         return softNotFound(env, url, route, shell, io.state.degraded);
     }
+
+    // Exactly one Organization node per page, first (rebuild Phase 2 item 3); the other nodes reference it by @id.
+    jsonLdBlocks = [organizationSchema(), ...jsonLdBlocks];
 
     const modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml,

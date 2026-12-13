@@ -9,13 +9,13 @@ import {
   Users,
 } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
+import { rowTitle } from '../../../middleware/titles';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import FaqAccordion from '@/components/content/FaqAccordion';
 import ContentSkeleton from '@/components/content/ContentSkeleton';
 import { useContentPage } from '@/hooks/useContentPage';
 import type { ContentPageSection } from '@/hooks/useContentPage';
 
-const SITE = 'https://www.micronshub.eu';
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?w=1600&q=80';
 
@@ -48,14 +48,7 @@ const EducationPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={data?.title || 'Education & Research Partnerships | Microns Hub'}
-        description={
-          data?.meta_description ||
-          'Educational pricing, NET30 terms, DFM review, and technical partnership for universities, Formula Student teams, and research labs.'
-        }
-        canonicalUrl={`${SITE}/en/education`}
-      />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : 'Education & Research Partnerships | Microns Hub'} />
 
       <section className="relative h-[85vh] min-h-[540px] flex items-center">
         <div

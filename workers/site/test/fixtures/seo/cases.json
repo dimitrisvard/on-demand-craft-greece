@@ -37,7 +37,6 @@
     { "name": "contact en + success (S-06 parent document)", "path": "/en/contact/success", "expect": "document" },
     { "name": "our work en", "path": "/en/our-work", "expect": "document" },
     { "name": "quote en", "path": "/en/quote", "expect": "document" },
-    { "name": "quote-request en (quote alias)", "path": "/en/quote-request", "expect": "document" },
     { "name": "quote pl (wycena)", "path": "/pl/wycena", "expect": "document" },
     { "name": "education en", "path": "/en/education", "expect": "document" },
     { "name": "education cs (localized vzdelavani)", "path": "/cs/vzdelavani", "expect": "document" },

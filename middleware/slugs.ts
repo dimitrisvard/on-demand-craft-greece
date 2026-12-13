@@ -203,3 +203,14 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     default: return `/${lang}`;
   }
 }
+
+const QUOTE_REQUEST_RE = /^\/(en|de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)\/quote-request\/?$/;
+
+/**
+ * Target of the 301 /{lang}/quote-request -> /{lang}/<quote slug> (rebuild Phase 2 item 4: the old form URL is
+ * dropped from the sitemap and folded into the quote page). null for every other path.
+ */
+export function quoteRequestRedirectTarget(pathname: string): string | null {
+  const m = pathname.match(QUOTE_REQUEST_RE);
+  return m ? localizedPath(m[1] as Lang, 'quote') : null;
+}

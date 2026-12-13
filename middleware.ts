@@ -25,10 +25,13 @@
  */
 
 import { LANGUAGES, Lang, PageMeta, ParsedRoute, SITE_BASE, DEFAULT_IMAGE, ContentPageSlug } from './middleware/types';
-import { resolvePageType, localizedPath, localizedContentSlug } from './middleware/slugs';
+import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedirectTarget } from './middleware/slugs';
 import { getMeta } from './middleware/meta';
-import { buildHreflangTags, rewriteHtml } from './middleware/inject';
+import { buildHreflangTags, rewriteHtml, rewriteNotFoundHtml } from './middleware/inject';
 import { articleSchema, contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow, websiteSchemaFromRow, organizationSchema } from './middleware/schema';
+import { t } from './middleware/i18n';
+import { renderNotFound } from './middleware/renderers/notFound';
+import { isClientRoute } from './workers/site/src/seo/clientRoutes';
 import { renderHomepage } from './middleware/renderers/homepage';
 import { renderServicesIndex } from './middleware/renderers/servicesIndex';
 import { renderServiceDetail } from './middleware/renderers/serviceDetail';
@@ -405,11 +408,59 @@ async function fetchContentPageAlternates(canonical: string): Promise<Record<str
 
 // ─── Middleware Entry Point ──────────────────────────────────────────────────
 
+// ─── Real 404s (seo.strict_404; mirror of workers/site/src/seo/handler.ts) ──────
+//
+// Vercel has no FLAGS namespace: the env var SEO_STRICT_404 ("true") is the switch, off by default. Off: undefined
+// (soft 404, the SPA shell with 200), as before. On: the same 404 document as the Worker for /{lang} paths the
+// React router has no page for. Conservative where the Worker can check more: a path whose last segment has a dot
+// (a possible real file) is never answered 404 here.
+function strict404(): boolean {
+  try {
+    return process.env.SEO_STRICT_404 === 'true';
+  } catch {
+    return false;
+  }
+}
+
+async function notFound(url: URL, shellHtml?: string): Promise<Response | undefined> {
+  if (!strict404()) return undefined;
+  const m = url.pathname.match(/^\/(en|de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)(\/(.*))?$/);
+  if (!m) return undefined;
+  const lang = m[1] as Lang;
+  const segs = (m[3] || '').replace(/\/$/, '').split('/').filter(Boolean).map((s) => {
+    try { return decodeURIComponent(s); } catch { return s; }
+  });
+  if (isClientRoute(lang, segs)) return undefined;
+  if ((segs[segs.length - 1] ?? '').includes('.')) return undefined;
+  let html = shellHtml;
+  if (html === undefined) {
+    try {
+      const res = await fetch(new URL('/index.html', url.origin), { headers: { Accept: 'text/html' } });
+      if (!res.ok) return undefined;
+      html = await res.text();
+    } catch {
+      return undefined;
+    }
+  }
+  const nf = renderNotFound(lang);
+  return new Response(rewriteNotFoundHtml(html, { lang, ...nf }), {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}
+
 export default async function middleware(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
+  // /{lang}/quote-request -> /{lang}/<quote slug>, 301, query kept (same answer as the Worker).
+  const quoteTarget = quoteRequestRedirectTarget(url.pathname);
+  if (quoteTarget) return new Response(null, { status: 301, headers: { Location: quoteTarget + url.search } });
   const route = parseRoute(url.pathname);
 
-  if (!route || route.type === 'other') return undefined;
+  if (!route || route.type === 'other') return notFound(url);
 
   // Every request gets the full SSR body injected into a hidden
   // <article id="seo-content"> sibling of <div id="root">. React hydrates into
@@ -559,7 +610,7 @@ export default async function middleware(request: Request): Promise<Response | u
         };
         hreflangTags = contentPageHreflang(canonicalSlug, alternates);
         seoSource = 'db';
-        const rendered = renderContentFromRow(route.lang, row, canonicalSlug);
+        const rendered = renderContentFromRow(route.lang, row, canonicalSlug, canonicalPath);
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
       } else {
@@ -582,7 +633,7 @@ export default async function middleware(request: Request): Promise<Response | u
           bodyHtml = rendered.bodyHtml;
           jsonLdBlocks = rendered.jsonLd;
         } else {
-          return undefined;
+          return notFound(url, originalHtml);
         }
       }
       break;
@@ -590,7 +641,7 @@ export default async function middleware(request: Request): Promise<Response | u
 
     case 'blog-article': {
       const article = await fetchArticleMeta(route.lang, route.blogSlug!);
-      if (!article) return undefined;
+      if (!article) return notFound(url, originalHtml);
 
       const title = article.meta_title || article.title;
       const description = article.meta_description || article.excerpt || '';
@@ -633,11 +684,20 @@ export default async function middleware(request: Request): Promise<Response | u
       const canonicalUrl = `${SITE_BASE}${localizedPath(route.lang, 'blog-article', article.slug)}`;
       canonicalPath = localizedPath(route.lang, 'blog-article', article.slug);
       hreflangTags = hreflangParts.join('\n    ');
-      jsonLdBlocks = [articleSchema({
-        lang: route.lang, title, description,
-        createdAt: article.created_at, updatedAt: article.updated_at,
-        image, url: canonicalUrl,
-      })];
+      // Article headline = the article title (not the meta title); image only when the article has one; true
+      // dateModified; breadcrumb Home > Blog > article, as the visible breadcrumb.
+      jsonLdBlocks = [
+        articleSchema({
+          lang: route.lang, headline: article.title, description,
+          createdAt: article.created_at, updatedAt: article.updated_at,
+          image: article.featured_image, url: canonicalUrl,
+        }),
+        breadcrumbSchema(route.lang, [
+          { name: t(route.lang, 'home', 'Home'), path: localizedPath(route.lang, 'homepage') },
+          { name: t(route.lang, 'blog_title', 'Blog'), path: localizedPath(route.lang, 'blog-index') },
+          { name: article.title, path: canonicalPath },
+        ]),
+      ];
       meta = { title, description, ogType: 'article', image };
       bodyHtml = renderArticleFromRow({
         lang: route.lang,
@@ -654,8 +714,11 @@ export default async function middleware(request: Request): Promise<Response | u
     }
 
     default:
-      return undefined;
+      return notFound(url, originalHtml);
   }
+
+  // Exactly one Organization node per page, first (rebuild Phase 2 item 3); the other nodes reference it by @id.
+  jsonLdBlocks = [organizationSchema(), ...jsonLdBlocks];
 
   const modifiedHtml = rewriteHtml(originalHtml, {
     meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml,

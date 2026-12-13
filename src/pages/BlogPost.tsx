@@ -3,11 +3,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
-import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import SEOMeta from "@/components/SEOMeta";
+import NotFound from "@/pages/NotFound";
+import { articleDocumentTitle } from "../../middleware/titles";
 
 interface Article {
   id: string;
@@ -33,7 +34,7 @@ const BlogPost = () => {
   const { i18n, t } = useTranslation();
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
-  const [hreflangLinks, setHreflangLinks] = useState<Array<{ lang: string; url: string }>>([]);
+  const [missing, setMissing] = useState(false);
   const currentLang = lang || i18n.language || 'en';
   
   // Get translated blog slug for current language
@@ -64,36 +65,14 @@ const BlogPost = () => {
       if (error) throw error;
       setArticle(currentArticle);
 
-      // 2. Fetch translations (siblings with same translation_id)
-      if (currentArticle?.translation_id) {
-        const { data: translations } = await supabase
-          .from('articles')
-          .select('language, slug')
-          .eq('translation_id', currentArticle.translation_id)
-          .eq('status', 'published')
-          .neq('id', currentArticle.id); // Exclude current article
-
-        if (translations) {
-          const baseUrl = 'https://www.micronshub.eu';
-          
-          // Create links for translations
-          const links = translations.map(t => ({
-            lang: t.language,
-            url: `${baseUrl}/${t.language}/${getBlogSlug(t.language)}/${t.slug}`
-          }));
-
-          // Add current article to the list as well (self-referencing hreflang is required)
-          links.push({
-            lang: currentLang,
-            url: `${baseUrl}/${currentLang}/${getBlogSlug(currentLang)}/${currentArticle.slug}`
-          });
-
-          setHreflangLinks(links);
-        }
-      }
+      setMissing(false);
+      // Head tags (hreflang, canonical, JSON-LD) come from the Worker only (rebuild Phase 2 item 2).
     } catch (error) {
       console.error('Error fetching article:', error);
-      navigate(`/${currentLang}/${getBlogSlug(currentLang)}`); // Redirect to index if not found
+      // A missing article shows the not-found page (the Worker answers 404 when seo.strict_404 is on); it no
+      // longer redirects to the blog index (rebuild Phase 2 item 1).
+      setArticle(null);
+      setMissing(true);
     } finally {
       setLoading(false);
     }
@@ -118,47 +97,12 @@ const BlogPost = () => {
     );
   }
 
+  if (missing) return <NotFound />;
   if (!article) return null;
-
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": article.title,
-    "image": article.featured_image ? [article.featured_image] : [],
-    "datePublished": article.created_at,
-    "dateModified": article.updated_at || article.created_at,
-    "author": [{
-        "@type": "Person",
-        "name": "MicronsHub Team",
-        "url": "https://www.micronshub.eu"
-    }],
-    "publisher": {
-        "@type": "Organization",
-        "name": "MicronsHub",
-        "logo": {
-            "@type": "ImageObject",
-            "url": "https://www.micronshub.eu/logo.png"
-        }
-    },
-    "description": article.meta_description || article.excerpt || ""
-  };
 
   return (
     <div className="min-h-screen bg-white">
-      <SEOMeta 
-        title={`${article.meta_title || article.title} | Microns Hub`}
-        description={article.meta_description || article.excerpt}
-        keywords={t('seo_keywords', 'CNC machining, 3D printing, manufacturing, Greece, precision parts, sheet metal, injection molding')}
-        ogImage={article.featured_image}
-        ogType="article"
-        hreflangLinks={hreflangLinks.length > 0 ? hreflangLinks : undefined}
-        disableDefaultHreflang={hreflangLinks.length > 0}
-      />
-      <Helmet>
-        <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
-        </script>
-      </Helmet>
+      <SEOMeta title={articleDocumentTitle(article)} />
       
       <article className="pt-14 pb-16">
         <div className="container-custom mx-auto px-4">

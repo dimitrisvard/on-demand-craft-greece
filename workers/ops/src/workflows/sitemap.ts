@@ -26,7 +26,7 @@ import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf } from '../content/flag';
 import { exactBuffer, selectAll } from '../content/paged';
-import { buildSitemapXml, monitoredUrlRows, SITEMAP_ARTICLE_COLUMNS, sortLikeLive, STATIC_URL_COUNT, type SitemapArticle } from '../content/sitemap-xml';
+import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_PAGE_COLUMNS, sortLikeLive, STATIC_URL_COUNT, type SitemapArticle, type SitemapPageRow } from '../content/sitemap-xml';
 import { LOG_PREFIX, type OpsEnv, type SitemapParams } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
@@ -81,6 +81,16 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** lastmod of the static pages: updated_at of their published content_pages / service_pages rows. */
+async function staticPageDates(db: Ports['db']): Promise<Record<string, Record<string, string>>> {
+  const filters: Array<[string, 'eq', string]> = [['status', 'eq', 'published']];
+  const [content, service] = await Promise.all([
+    selectAll<SitemapPageRow & { id: string }>(db, 'content_pages', { columns: SITEMAP_PAGE_COLUMNS, filters }),
+    selectAll<SitemapPageRow & { id: string }>(db, 'service_pages', { columns: SITEMAP_PAGE_COLUMNS, filters }),
+  ]);
+  return pageDatesFromRows(content, service);
+}
+
 async function publishedArticles(db: Ports['db']): Promise<SitemapArticle[]> {
   const rows = await selectAll<SitemapArticle & { id: string }>(db, 'articles', { columns: SITEMAP_ARTICLE_COLUMNS, filters: [['status', 'eq', 'published']] });
   return sortLikeLive(rows);
@@ -125,9 +135,9 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     const built = await run('build-upload', BUILD_UPLOAD_STEP, async () => {
       const live = snapshotFlag(await readFlag(env, CONTENT_FLAG));
       if (mustHalt(mode, live)) return null;
-      const articles = await publishedArticles(db);
+      const [articles, pageDates] = await Promise.all([publishedArticles(db), staticPageDates(db)]);
       const today = ports.clock.now().toISOString().split('T')[0];
-      const build = buildSitemapXml(articles, { siteUrl: env.SITE_ORIGIN.replace(/\/+$/, ''), today });
+      const build = buildSitemapXml(articles, { siteUrl: env.SITE_ORIGIN.replace(/\/+$/, ''), today, pageDates });
       const bytes = new TextEncoder().encode(build.xml);
       const sha256 = await sha256Hex(bytes);
       const generated_at = ports.clock.now().toISOString();

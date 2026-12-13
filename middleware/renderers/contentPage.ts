@@ -209,8 +209,12 @@ export function renderContentFromRow(
   lang: Lang,
   row: ContentPageRow,
   slug: ContentPageSlug,
+  urlPath?: string,
 ): { bodyHtml: string; jsonLd: string[] } {
-  const canonicalPath = `/${lang}/${slug}`;
+  // urlPath: the page's canonical path as the handler computed it (localized segment); defaults to the English slug.
+  const canonicalPath = urlPath ?? `/${lang}/${slug}`;
+  // The legal pages render no FAQ in React, so neither the crawler body nor FAQPage data may carry one.
+  const faq = slug === 'legal-notice' || slug === 'privacy-policy' ? [] : row.faq;
   const canonicalUrl = `${SITE_BASE}${canonicalPath}`;
 
   // Use the localized "Home" breadcrumb label via t() so non-EN pages don't
@@ -229,7 +233,7 @@ export function renderContentFromRow(
   </header>
 ${renderBreadcrumbs(lang, crumbs)}
 ${(row.sections || []).map(renderSection).join('\n')}
-${renderFaq(lang, row.faq)}
+${renderFaq(lang, faq)}
 ${renderCrossLinks(lang, row.cross_links)}
 ${renderInternalLinks(row.internal_links)}
 ${renderFooterLinks(lang)}
@@ -239,7 +243,7 @@ ${renderFooterLinks(lang)}
     contentPageSchemaFromRow(row, canonicalUrl),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
   ];
-  const faqLd = faqPageSchemaFromRow(row.faq);
+  const faqLd = faqPageSchemaFromRow(faq);
   if (faqLd) jsonLd.push(faqLd);
 
   return { bodyHtml, jsonLd };

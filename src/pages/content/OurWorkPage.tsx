@@ -1,5 +1,7 @@
 import React from 'react';
 import SEOMeta from '@/components/SEOMeta';
+import { useTranslation } from 'react-i18next';
+import { rowTitle, staticPageTitle } from '../../../middleware/titles';
 import ContentHero from '@/components/content/ContentHero';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import FaqAccordion from '@/components/content/FaqAccordion';
@@ -7,7 +9,6 @@ import ContentSkeleton from '@/components/content/ContentSkeleton';
 import PortfolioGallery from '@/components/our-work/PortfolioGallery';
 import { useContentPage } from '@/hooks/useContentPage';
 
-const SITE = 'https://www.micronshub.eu';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=1200&q=80';
@@ -64,6 +65,7 @@ interface CaseStudyCard {
 }
 
 const OurWorkPage: React.FC = () => {
+  const { t } = useTranslation();
   const { data, isLoading } = useContentPage('our-work');
 
   if (isLoading) return <ContentSkeleton />;
@@ -81,14 +83,7 @@ const OurWorkPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={data?.title || 'Our Work | Microns Hub'}
-        description={
-          data?.meta_description ||
-          'Real manufacturing projects delivered by Microns Hub: aerospace, automotive, medical, electronics, and more.'
-        }
-        canonicalUrl={`${SITE}/en/our-work`}
-      />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('our-work', (k, d) => t(k, d))} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 

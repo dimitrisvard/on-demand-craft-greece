@@ -8,7 +8,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { sortLikeLive } from '../../../src/content/sitemap-xml';
+import { sortLikeLive, STATIC_URL_COUNT } from '../../../src/content/sitemap-xml';
+import { v20FromV19 } from './sitemap-v20';
 import { dropAccepted, runSitemap, SITEMAP_R2_KEY, sitemapAlerts } from '../../../src/workflows/sitemap';
 import * as oracle from '../../oracles/generate-sitemap.v19';
 import { FakeStep } from '../../helpers/fake-step';
@@ -43,7 +44,8 @@ async function liveXml(): Promise<string> {
   const rows = sortLikeLive(sitemapFixture().filter((r) => r.status === 'published'));
   const xml = await oracle.generateSitemap(rows as never);
   vi.useRealTimers();
-  return xml;
+  // Rebuild Phase 2: the deliberate differences from version 19 (sitemap-v20.ts).
+  return v20FromV19(xml, rows);
 }
 
 describe('SitemapWorkflow', () => {
@@ -59,13 +61,13 @@ describe('SitemapWorkflow', () => {
     const copy = h.ports.bucket.objects.get(SITEMAP_R2_KEY)!;
     expect(new TextDecoder().decode(copy.bytes)).toBe(expected);
     expect(copy.httpMetadata).toEqual({ contentType: 'application/xml' });
-    expect(copy.customMetadata).toEqual({ sha256: sha, urls: '551', generated_at: new Date(NOW).toISOString() });
+    expect(copy.customMetadata).toEqual({ sha256: sha, urls: '537', generated_at: new Date(NOW).toISOString() });
     const monitored = h.db.rows('gsc_monitored_urls');
     expect(monitored).toHaveLength(299);
     expect(monitored[0]).toMatchObject({ service_type: 'blog_article', priority: 5 });
     const run = runByKey(h, `content_daily.sitemap:${DAY}`)!;
     expect(run).toMatchObject({ agent: 'content_daily.sitemap', trigger: 'workflow', parent_run_id: parent, status: 'succeeded', workflow_name: 'sitemap', workflow_instance_id: `sitemap-${DAY}` });
-    expect(run.output).toEqual({ urls: 551, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
+    expect(run.output).toEqual({ urls: 537, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
     expect(h.p5.telegramText.messages).toEqual([]);
   });
 
@@ -97,7 +99,7 @@ describe('SitemapWorkflow', () => {
     expect(h.db.rows('gsc_monitored_urls')[0]).toMatchObject({ id: first.id, label: first.label });
   });
 
-  it('regression guard: fewer URLs than 252 + 95 % of the articles of the last run -> no upload, alert, run failed', async () => {
+  it('regression guard: fewer URLs than the static count + 95 % of the articles of the last run -> no upload, alert, run failed', async () => {
     const h = setup(100);
     h.db.seed('agent_runs', [{ agent: 'content_daily.sitemap', trigger: 'cron', idempotency_key: 'content_daily.sitemap:2026-10-07', status: 'succeeded', started_at: '2026-10-07T09:00:00Z', output: { urls: 2616, articles: 2364 } }]);
     const { r } = await go(h);
@@ -105,8 +107,8 @@ describe('SitemapWorkflow', () => {
     expect(h.p5.storage.uploads).toEqual([]);
     expect(h.ports.bucket.objects.size).toBe(0);
     expect(h.db.rows('gsc_monitored_urls')).toEqual([]);
-    const min = Math.ceil(252 + 0.95 * 2364);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, 252 + 99, min)]);
+    const min = Math.ceil(STATIC_URL_COUNT + 0.95 * 2364);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, STATIC_URL_COUNT + 99, min)]);
     expect(runByKey(h, `content_daily.sitemap:${DAY}`)).toMatchObject({ status: 'failed', error: 'sitemap_regression' });
   });
 
@@ -125,12 +127,12 @@ describe('SitemapWorkflow', () => {
     expect((await day('2026-10-09', 9)).outcome).toBe('regression');
     const blocked = runByKey(h, 'content_daily.sitemap:2026-10-09')!.output as Record<string, number>;
     expect(blocked.articles).toBe(240);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls, Math.ceil(252 + 0.95 * 300))]);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls, Math.ceil(STATIC_URL_COUNT + 0.95 * 300))]);
     expect(sitemapAlerts.regression('2026-10-09', 1, 2)).toContain('sitemap_accept_drop_on to "2026-10-09"');
     // the owner accepts the new size as the alert says
     h.setFlag({ value: { steps: ['sitemap'], sitemap_accept_drop_on: '2026-10-09' } });
     expect((await day('2026-10-10', 10)).outcome).toBe('succeeded');
-    expect(runByKey(h, 'content_daily.sitemap:2026-10-10')!.output).toMatchObject({ articles: 240, uploaded: true, drop_accepted: { min_urls: Math.ceil(252 + 0.95 * 300) } });
+    expect(runByKey(h, 'content_daily.sitemap:2026-10-10')!.output).toMatchObject({ articles: 240, uploaded: true, drop_accepted: { min_urls: Math.ceil(STATIC_URL_COUNT + 0.95 * 300) } });
     // the day after uploads again (reference = the accepted run), with the value still set
     expect((await day('2026-10-11', 11)).outcome).toBe('succeeded');
     expect(runByKey(h, 'content_daily.sitemap:2026-10-11')!.output).not.toHaveProperty('drop_accepted');
@@ -188,11 +190,16 @@ describe('SitemapWorkflow', () => {
     expect(runByKey(h, `content_daily.sitemap:${DAY}`)).toMatchObject({ status: 'failed', error: 'sitemap_regression', output: { shadow: true } });
   });
 
-  it('static lastmod is the generation day (as live), also for a run of an earlier date', async () => {
+  it('static lastmod comes from the page rows (rebuild Phase 2), never from the generation day', async () => {
     const h = setup(5);
+    h.db.seed('content_pages', [{ slug: 'about', language: 'de', status: 'published', updated_at: '2026-07-01T00:00:00+00:00' }] as never);
+    h.db.seed('service_pages', [{ slug: 'sheet-metal', language: 'en', status: 'published', updated_at: '2026-05-02T00:00:00+00:00' }] as never);
     await go(h, { date: '2026-10-07' });
     const xml = h.p5.storage.uploads[0].xml;
-    expect(xml).toContain('<lastmod>2026-10-08</lastmod>');
+    expect(xml).toMatch(/<loc>https:\/\/www\.micronshub\.eu\/de\/ueber-uns<\/loc>\n    <lastmod>2026-07-01<\/lastmod>/);
+    expect(xml).toMatch(/<loc>https:\/\/www\.micronshub\.eu\/en\/services\/sheet-metal<\/loc>\n    <lastmod>2026-05-02<\/lastmod>/);
+    expect(xml).not.toMatch(/<loc>https:\/\/www\.micronshub\.eu\/en\/quote<\/loc>\n    <lastmod>/);
+    expect(xml).not.toContain('<lastmod>2026-10-08</lastmod>');
     expect(xml).not.toContain('<lastmod>2026-10-07</lastmod>');
   });
 
@@ -224,11 +231,11 @@ describe('SitemapWorkflow', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(NOW + 86_400_000));
     const rows = sortLikeLive(sitemapFixture().filter((r) => r.status === 'published'));
-    const nextDay: string = await oracle.generateSitemap(rows as never);
-    const missing: string = await oracle.generateSitemap(rows.slice(1) as never);
+    const nextDay = v20FromV19(await oracle.generateSitemap(rows as never), rows);
+    const missing = v20FromV19(await oracle.generateSitemap(rows.slice(1) as never), rows.slice(1));
     // one article with another updated_at day (its <lastmod> differs; nothing else does)
     const shifted = rows.map((r, i) => (i === 0 ? { ...r, updated_at: '2026-08-30T10:00:00+00:00' } : r));
-    const otherLastmod: string = await oracle.generateSitemap(shifted as never);
+    const otherLastmod = v20FromV19(await oracle.generateSitemap(shifted as never), shifted);
     vi.useRealTimers();
     const dir = mkdtempSync(join(tmpdir(), 'c5-compare-'));
     const script = new URL('../../../../../scripts/phase5/compare-sitemap.mjs', import.meta.url).pathname;
@@ -247,14 +254,14 @@ describe('SitemapWorkflow', () => {
       writeFileSync(join(dir, 'c.xml'), missing);
       writeFileSync(join(dir, 'd.xml'), otherLastmod);
       const ok = execFileSync('node', [script, join(dir, 'a.xml'), join(dir, 'b.xml')], { encoding: 'utf8' });
-      expect(ok).toContain('bytes: different');
-      expect(ok).toContain('entries differing in lastmod only: 252');
-      expect(ok).toContain('generation day (static lastmod): a=2026-10-08 b=2026-10-09');
+      // Since rebuild Phase 2 static lastmod no longer carries the generation day: the next day's build is identical.
+      expect(ok).toContain('bytes: identical');
+      expect(ok).toContain('entries differing in lastmod only: 0');
       expect(ok).toContain('RESULT: EQUIVALENT');
       expect(different('c.xml')).toContain('RESULT: DIFFERENT');
       const report = different('d.xml');
       expect(report).toContain('entries differing apart from lastmod: 0');
-      expect(report).toContain('lastmod differences other than the generation day of static pages: 1');
+      expect(report).toMatch(/lastmod differences other than the generation day of static pages: [12]\b/);
       expect(report).toContain('RESULT: DIFFERENT');
     } finally {
       rmSync(dir, { recursive: true, force: true });

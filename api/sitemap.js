@@ -83,7 +83,6 @@ const STATIC_PAGES = [
   { key: 'surface', path: (s) => '/' + s.services + '/' + s.surface, priority: '0.8', changefreq: 'weekly' },
   { key: 'rapid', path: (s) => '/' + s.services + '/' + s.rapid, priority: '0.8', changefreq: 'weekly' },
   { key: 'quote', path: (s) => '/' + s.quote, priority: '0.8', changefreq: 'weekly' },
-  { key: 'quoteRequest', path: () => '/quote-request', priority: '0.7', changefreq: 'weekly' },
   { key: 'blog', path: (s) => '/' + s.blog, priority: '0.8', changefreq: 'daily' },
 ];
 

@@ -69,24 +69,30 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
   }
   result = result.replace('</head>', `    ${injections.join('\n    ')}\n  </head>`);
 
-  if (bodyHtml) {
-    // Pattern B: SSR content sits OUTSIDE <div id="root">.
-    // IMPORTANT: Do NOT use the "hidden" HTML attribute here. The hidden attr
-    // tells crawlers (including Googlebot first-pass) to ignore the element,
-    // which defeats the entire purpose of SSR body injection. Instead we use
-    // a MutationObserver to hide the block via CSS once React renders into #root.
-    // For crawlers that don't execute JS, the SSR block remains fully visible
-    // and indexable.
-    // The observer script runs right after <body> opens, BEFORE the browser
-    // has parsed <div id="root"> further down in the body. An older version
-    // of this block looked up #root immediately and bailed with `if(!r)return;`
-    // because #root didn't exist yet — which meant the observer never attached
-    // and #seo-content stayed visible to real users forever. Defer attach()
-    // to DOMContentLoaded (or run immediately if parse is already done) so
-    // #root is guaranteed to exist when we reach for it. Handle the race
-    // where React mounted before the listener fires by checking
-    // r.children.length on first attempt and hiding immediately.
-    const block = `
+  if (bodyHtml) result = injectSeoBody(result, lang, bodyHtml);
+
+  return result;
+}
+
+/** Pattern B: the SSR body sits OUTSIDE <div id="root"> as <article id="seo-content">. */
+function injectSeoBody(html: string, lang: Lang, bodyHtml: string): string {
+  // Pattern B: SSR content sits OUTSIDE <div id="root">.
+  // IMPORTANT: Do NOT use the "hidden" HTML attribute here. The hidden attr
+  // tells crawlers (including Googlebot first-pass) to ignore the element,
+  // which defeats the entire purpose of SSR body injection. Instead we use
+  // a MutationObserver to hide the block via CSS once React renders into #root.
+  // For crawlers that don't execute JS, the SSR block remains fully visible
+  // and indexable.
+  // The observer script runs right after <body> opens, BEFORE the browser
+  // has parsed <div id="root"> further down in the body. An older version
+  // of this block looked up #root immediately and bailed with `if(!r)return;`
+  // because #root didn't exist yet — which meant the observer never attached
+  // and #seo-content stayed visible to real users forever. Defer attach()
+  // to DOMContentLoaded (or run immediately if parse is already done) so
+  // #root is guaranteed to exist when we reach for it. Handle the race
+  // where React mounted before the listener fires by checking
+  // r.children.length on first attempt and hiding immediately.
+  const block = `
     <article id="seo-content" lang="${lang}">
       ${bodyHtml}
     </article>
@@ -112,8 +118,21 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
       }
     })();
     </script>`;
-    result = result.replace(/(<body[^>]*>)/, `$1${block}`);
-  }
+  return html.replace(/(<body[^>]*>)/, `$1${block}`);
+}
 
-  return result;
+/**
+ * 404 document (seo.strict_404 on): language, title, description and the not-found body; robots noindex; no
+ * canonical, no hreflang and no structured data (a missing page has no alternates).
+ */
+export function rewriteNotFoundHtml(html: string, input: { lang: Lang; title: string; description: string; bodyHtml: string }): string {
+  let result = html;
+  result = result.replace(/<html\s+lang="[^"]*"/, `<html lang="${input.lang}"`);
+  result = result.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(input.title)}</title>`);
+  result = result.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="description" content="${escapeHtml(input.description)}" />`,
+  );
+  result = result.replace('</head>', `    <meta name="robots" content="noindex" />\n  </head>`);
+  return injectSeoBody(result, input.lang, input.bodyHtml);
 }

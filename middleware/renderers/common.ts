@@ -3,6 +3,7 @@ import { Lang } from '../types.js';
 import { t } from '../i18n.js';
 import { localizedPath } from '../slugs.js';
 import { SERVICES, SERVICE_IDS } from '../services.js';
+import { legalLine } from '../company.js';
 
 export { escapeHtml };
 
@@ -19,9 +20,8 @@ export function renderFooterLinks(lang: Lang): string {
   ];
   const lis = items.map((i) => `      <li><a href="${i.href}">${escapeHtml(i.label)}</a></li>`).join('\n');
   // Legal-entity line surfaces company identity to plain-curl / link-preview
-  // bots that don't execute the React Footer. Greek Ε.Ε. passes through
-  // escapeHtml unchanged — those codepoints are outside the replace set.
-  const legal = `  <p class="legal">MICRONS HUB DV Ε.Ε. · VAT: EL803129638 · GEMI: 190254227000 · Industrial Area, Street B, Number 4, 71601 Heraklion, Crete, Greece</p>`;
+  // bots that don't execute the React Footer (confirmed facts, middleware/company.ts).
+  const legal = `  <p class="legal">${escapeHtml(legalLine())}</p>`;
   return `  <nav aria-label="site">\n    <ul>\n${lis}\n    </ul>\n  </nav>\n${legal}`;
 }
 

@@ -6,6 +6,7 @@ import { Calendar, Clock, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import SEOMeta from "@/components/SEOMeta";
+import { staticPageTitle } from "../../middleware/titles";
 import ContentHero from "@/components/content/ContentHero";
 import SectionRenderer from "@/components/content/SectionRenderer";
 import FaqAccordion from "@/components/content/FaqAccordion";
@@ -59,12 +60,7 @@ const BlogIndex = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEOMeta 
-        title={`${t('blog_title', 'Latest Updates')} | Microns Hub`}
-        description={t('blog_subtitle', 'Latest news, updates, and insights from Microns Hub about manufacturing, engineering, and precision parts.')}
-        keywords={t('seo_keywords', 'CNC machining, 3D printing, manufacturing, Greece, precision parts, sheet metal, injection molding')}
-        ogType="website"
-      />
+      <SEOMeta title={staticPageTitle('blog-index', (k, d) => t(k, d))} />
       
       {showContentHero ? (
         <>
