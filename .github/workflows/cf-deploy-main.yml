@@ -1,0 +1,77 @@
+name: Deploy to Cloudflare on push to main
+
+# Owner request (13 Dec 2026): every change merged into main is deployed automatically, without dispatching the
+# workflows by hand. Order (ARCHITECTURE: the site reaches ops through a service binding, so ops goes first):
+#   1. microns-ops: only when workers/ops, workers/shared or the root api/lib code changed. New files in
+#      workers/ops/migrations are applied to D1 (microns-db) before the deploy.
+#   2. microns-site: upload + deploy of the same version (cf-site-production.yml, action "release"), with all
+#      the build guards and tests of the manual upload.
+# Pushes that only touch docs/ or Markdown deploy nothing. The manual workflows keep working for rollbacks
+# (cf-site-production.yml action deploy with an earlier version ID).
+#
+# The site job runs in the GitHub environment "production". If that environment still has a required reviewer,
+# every run waits for one approval click; to make it fully automatic remove the reviewer in
+# Settings -> Environments -> production (keep "Deployment branches: main").
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-deploy-main
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      ops: ${{ steps.diff.outputs.ops }}
+      migrate: ${{ steps.diff.outputs.migrate }}
+      site: ${{ steps.diff.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "ops=true" >> "$GITHUB_OUTPUT"; echo "migrate=true" >> "$GITHUB_OUTPUT"; echo "site=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          echo "$files"
+          ops=false; migrate=false; site=false
+          echo "$files" | grep -qE '^(workers/ops/|workers/shared/|api/|lib/|package-lock\.json$)' && ops=true
+          echo "$files" | grep -qE '^workers/ops/migrations/' && migrate=true
+          echo "$files" | grep -qvE '^(docs/|.*\.md$|workers/ops/|workers/mail/|\.github/workflows/(cf-ops|cf-mail|xometry|cad-image|p7-data-copy)\.yml$)' && site=true
+          echo "ops=$ops" >> "$GITHUB_OUTPUT"; echo "migrate=$migrate" >> "$GITHUB_OUTPUT"; echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "ops=$ops migrate=$migrate site=$site"
+
+  ops:
+    name: microns-ops
+    needs: changes
+    if: needs.changes.outputs.ops == 'true'
+    uses: ./.github/workflows/cf-ops.yml
+    with:
+      deploy: true
+      migrate: ${{ needs.changes.outputs.migrate == 'true' }}
+    secrets: inherit
+
+  site:
+    name: microns-site
+    needs: [changes, ops]
+    if: always() && needs.changes.outputs.site == 'true' && (needs.ops.result == 'success' || needs.ops.result == 'skipped')
+    uses: ./.github/workflows/cf-site-production.yml
+    with:
+      action: release
+      confirm: production
+    secrets: inherit

@@ -5,9 +5,8 @@ notification hook), then `microns-site`.
 
 ## Deploy
 
-1. GitHub > Actions > "cf-ops" > Run workflow on `main`, `deploy: true`. Approve the `production` environment.
-2. GitHub > Actions > "cf-site-production" > Run workflow, action `upload`. Note the printed version ID.
-3. Run it again with action `deploy`, that version ID and confirm `production`. Approve.
+Automatic since 13 Dec 2026: every push to `main` runs `.github/workflows/cf-deploy-main.yml` (ops first when its
+code changed, then the site). See `docs/rebuild/OWNER-TASKS.md` A1 to remove the approval click.
 
 Rollback: Cloudflare dashboard > Workers > microns-site / microns-ops > Deployments > roll back to the previous version.
 
