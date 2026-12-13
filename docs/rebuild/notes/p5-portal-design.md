@@ -138,3 +138,19 @@ The screenshots came from a scratch Playwright harness that mocks the Supabase e
 The owner also asked for automatic deploys after a push, all SEO-report fixes, and a detailed list of remaining tasks (R2, the open FACTS items). None of those belong to this portal step:
 - Auto-deploy: the deploy workflows still need a manual approval.
 - SEO-report items, R2 checks and FACTS F-02 to F-16: these go to the final task list.
+
+## Review
+An adversarial review was done; full notes are in docs/rebuild/notes/p5-portal-design-review.md.
+
+Fixed:
+- The portal H1 rendered at 64px because `.mh-h1` overrode the size utility. It now uses `!text-[clamp(32px,…,44px)]`.
+- A declined quote with a price showed "Price: after engineer review". It now shows the price.
+
+Open:
+- The PDF download endpoint.
+- The server-side expiry check.
+- The leftover server order path: `is_order` in `create_public_rfq`, and `ANONORD` / `CUSTOMER_ORDER_INSERT`.
+- My Projects reads offers for only the first 20 quotes.
+- The PartConfigurationPage form body.
+
+All checks are green.

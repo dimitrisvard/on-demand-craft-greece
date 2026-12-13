@@ -7,7 +7,7 @@ const MyFinancePage = () => {
   const { t } = useTranslation();
   return (
     <div>
-      <h1 className="mh-h1 text-[clamp(32px,3.6vw,44px)]">{t('mh_portal_finance_title', 'Invoices')}</h1>
+      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">{t('mh_portal_finance_title', 'Invoices')}</h1>
       <div className="mt-8 bg-white border border-mh-rule p-8">
         <p className="m-0">{t('mh_portal_finance_none', 'There are no invoices in your account.')}</p>
         <p className="m-0 mt-2 mh-muted">

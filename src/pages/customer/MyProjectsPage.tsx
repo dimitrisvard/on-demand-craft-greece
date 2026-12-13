@@ -122,7 +122,7 @@ export default function MyProjectsPage() {
 
   return (
     <div>
-      <h1 className="mh-h1 text-[clamp(32px,3.6vw,44px)]">{ordersView ? t('mh_portal_orders_title', 'Your orders') : t('mh_portal_projects_title', 'Your projects')}</h1>
+      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">{ordersView ? t('mh_portal_orders_title', 'Your orders') : t('mh_portal_projects_title', 'Your projects')}</h1>
       <p className="mh-intro mh-muted">{ordersView ? t('mh_portal_orders_lead', 'Every quote you accepted.') : t('mh_portal_projects_lead', 'Every request, quote and order in one place.')}</p>
 
       {!ordersView && ready && (

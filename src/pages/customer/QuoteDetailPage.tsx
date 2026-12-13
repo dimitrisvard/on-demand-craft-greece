@@ -117,8 +117,9 @@ export default function QuoteDetailPage() {
   const status = portalStatusOf(rfq, offer);
   const acceptable = canAccept(rfq, offer);
   const editable = canEditParts(rfq);
-  const priced = status === 'quote_ready' || status === 'expired' || (status === 'accepted' && quoteTotals(rfq).subtotal > 0);
   const totals = quoteTotals(rfq);
+  // A price is shown once one exists on a quoted request, also after it was accepted, declined or expired.
+  const priced = totals.subtotal > 0 && (status === 'quote_ready' || status === 'expired' || status === 'accepted' || status === 'declined');
   const currency = rfq.currency || 'EUR';
   const money = (n: number) => formatMoney(n, currency, lang);
   const name = requestName(rfq);
@@ -251,7 +252,7 @@ export default function QuoteDetailPage() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="mh-h1 text-[clamp(32px,4vw,44px)]">
+            <h1 className="mh-h1 !text-[clamp(32px,4vw,44px)]">
               {quoted ? t('mh_portal_quote_heading', 'Quote for {{name}}', { name }) : t('mh_portal_request_heading', 'Request {{name}}', { name })}
             </h1>
             <StatusMark tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusMark>

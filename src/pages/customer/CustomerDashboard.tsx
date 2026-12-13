@@ -45,7 +45,7 @@ const CustomerDashboard = () => {
 
   return (
     <div>
-      <h1 className="mh-h1 text-[clamp(32px,3.6vw,44px)]">
+      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">
         {firstName ? t('mh_portal_hello_name', 'Hello {{name}}', { name: firstName }) : t('mh_portal_hello', 'Your Microns Hub account')}
       </h1>
       <p className="mh-intro mh-muted">{t('mh_portal_overview_lead', 'Your requests, quotes and orders in one place.')}</p>
