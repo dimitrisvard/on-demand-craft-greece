@@ -44,6 +44,11 @@ export interface CallShape {
 const PAYLOAD_HINTS: Readonly<Record<string, { keys?: string[]; literals?: Record<string, unknown> }>> = {
   F025: { keys: ['campaign_id', 'subscriber_id', 'delay_days'], literals: { status: 'pending', sequence_number: 1 } },
   F051: { keys: ['campaign_id', 'subscriber_id', 'delay_days'], literals: { status: 'pending', sequence_number: 2 } },
+  // Rebuild Phase 5 (deliberate): the portal edits, duplicates and removes parts of a request without a price only;
+  // the rfqs guard refuses a customer's parts_details that carries prices (shared policy/guards.ts).
+  F202: { literals: { parts_details: [{ id: 'compat-part', product_name: 'bracket.step', description: 'Material: 6061', quantity: 3 }] } },
+  F206: { literals: { parts_details: [{ id: 'compat-part', product_name: 'bracket.step', quantity: 2 }, { id: 'compat-part', product_name: 'bracket.step', quantity: 2 }] } },
+  F207: { literals: { parts_details: [] as unknown[] } },
 };
 
 /**

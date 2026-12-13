@@ -21,6 +21,9 @@ import {
 } from '@/components/quote-form/constants/materialOptions';
 import type { RFQ, RfqItem } from '@/types/customer';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from 'react-i18next';
+import { CONTACT } from '@/design/facts';
+import { canEditParts, partsWithoutPrices, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -77,6 +80,7 @@ const partMarkingOptions = [
 export default function PartConfigurationPage() {
   const { quoteId, partIndex } = useParams<{ quoteId: string; partIndex: string }>();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [rfq, setRfq] = useState<RFQ | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -149,7 +153,7 @@ export default function PartConfigurationPage() {
 
       // Filter files for this part
       const allFiles = (filesRes.data as unknown as RfqFile[]) || [];
-      const partId = part?.part_id;
+      const partId = (part as { part_id?: string } | undefined)?.part_id;
       const filesForPart = partId
         ? allFiles.filter((f) => f.part_id === partId)
         : allFiles;
@@ -205,7 +209,7 @@ export default function PartConfigurationPage() {
   const uploadFiles = async (files: File[]) => {
     if (!quoteId) return;
     setUploading(true);
-    const partId = part?.part_id || undefined;
+    const partId = (part as { part_id?: string } | undefined)?.part_id || undefined;
     let successCount = 0;
     for (const file of files) {
       const result = await uploadRfqFile(file, quoteId, partId);
@@ -243,7 +247,8 @@ export default function PartConfigurationPage() {
     if (!rfq) return;
     try {
       setSaving(true);
-      const updatedParts = [...(rfq.parts_details || [])];
+      // Only an unpriced request reaches this point (canEditParts); prices are never sent from the browser.
+      const updatedParts = partsWithoutPrices((rfq.parts_details || []) as never) as unknown as RfqItem[];
       updatedParts[idx] = {
         ...updatedParts[idx],
         quantity,
@@ -298,6 +303,20 @@ export default function PartConfigurationPage() {
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         <div className="flex items-center justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  if (rfq && part && !canEditParts(rfq as unknown as PortalRfq)) {
+    const name = requestName(rfq as unknown as PortalRfq);
+    return (
+      <div className="bg-white border border-mh-rule p-8">
+        <h1 className="mh-h3">{t('mh_portal_locked_title', 'This part can no longer be changed here')}</h1>
+        <p className="mt-2 mh-muted">{t('mh_portal_locked_body', 'The request is priced or closed. Tell us what to change and we update the quote.')}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link to={`/customer/quotes/${rfq.id}`} className="mh-btn mh-btn-outline mh-btn-sm">{t('mh_portal_back_quote', 'Back to the quote')}</Link>
+          <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(t('mh_portal_change_subject', 'Change to {{name}}', { name }))}`} className="mh-btn mh-btn-outline mh-btn-sm">{t('mh_portal_request_change', 'Request a change')}</a>
         </div>
       </div>
     );

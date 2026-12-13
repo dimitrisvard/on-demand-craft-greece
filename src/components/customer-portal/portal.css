@@ -1,0 +1,11 @@
+/* Customer portal tables: undo the global !important table rules of src/styles/blog-content.css (striping, grey
+   header, boxed cells, left alignment), as SpecTable.css does for public pages. Scoped to .mh-portal-table. */
+table.mh-portal-table { margin: 0 !important; font-size: 15px; }
+table.mh-portal-table th, table.mh-portal-table td {
+  border: 0 !important; border-bottom: 1px solid var(--mh-rule) !important; padding: 14px 16px !important;
+  vertical-align: top !important; min-width: 0; color: var(--mh-graphite) !important; background-color: #fff !important;
+  white-space: normal; text-align: left !important;
+}
+table.mh-portal-table thead th { border-bottom: 1.5px solid var(--mh-graphite) !important; font-weight: 600 !important; vertical-align: bottom !important; }
+table.mh-portal-table th.mh-num, table.mh-portal-table td.mh-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.mh-portal-table tr, table.mh-portal-table tr:nth-child(even), table.mh-portal-table tr:nth-child(odd), table.mh-portal-table tr:hover { background-color: transparent !important; }

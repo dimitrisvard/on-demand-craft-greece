@@ -120,6 +120,10 @@ function ConditionalNavbar() {
   if (location.pathname.startsWith('/dashboard')) {
     return null;
   }
+  // The customer portal draws its own single navigation bar (rebuild Phase 5, CustomerPortalLayout).
+  if (location.pathname === '/customer' || location.pathname.startsWith('/customer/')) {
+    return null;
+  }
   return <SiteHeader />;
 }
 

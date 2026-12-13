@@ -26,6 +26,7 @@ import { createOrderFromQuote } from './order-from-quote';
 import { nextPoNumber } from './po-number';
 import { createPublicRfq } from './public-rfq';
 import { orderCreateFromRfq, quoteAccept } from './quote-accept';
+import { myQuoteOffer, quoteDecline } from './portal-quote';
 import { agentRetentionPurge } from './retention';
 import { agentStaffForEmail } from './staff-for-email';
 import { stockCommit, stockHold, stockRelease } from './stock-holds';
@@ -55,6 +56,9 @@ const ALL: readonly RpcSpec[] = [
   // Rebuild Phase 1: quote acceptance and staff order creation decided on the server
   quoteAccept,
   orderCreateFromRfq,
+  // Rebuild Phase 5: customer portal (decline a quote, read the e-mailed offer's dates)
+  quoteDecline,
+  myQuoteOffer,
   // §4.7.2: live functions (service only)
   completeNestingSession,
   enqueueNextArticle,

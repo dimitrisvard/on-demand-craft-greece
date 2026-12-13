@@ -324,6 +324,8 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
     create_public_rfq: ['anon', 'signed_in'], next_po_number: ['signed_in'], my_rfq_ids: ['signed_in'],
     // Rebuild Phase 1 (deliberate): quote acceptance and staff order creation are RPCs.
     quote_accept: ['signed_in'], order_create_from_rfq: ['signed_in'],
+    // Rebuild Phase 5 (deliberate): the portal declines a quote and reads the e-mailed offer's dates through RPCs.
+    quote_decline: ['signed_in'], my_quote_offer: ['signed_in'],
   };
 
   it('registers every live and agent-layer function the spec ports, and no dropped one', () => {
@@ -331,8 +333,8 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
       'agent_retention_purge', 'agent_run_begin', 'agent_run_claim_approval', 'agent_staff_for_email', 'complete_nesting_session',
       'create_email_rfq', 'create_order_from_quote', 'create_public_rfq', 'enqueue_next_article', 'feature_flags_kv_key',
       'feature_flags_kv_value', 'feature_flags_mark_synced', 'feature_flags_seed_from_kv', 'feature_flags_sync_batch',
-      'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_rfq_ids', 'next_po_number',
-      'order_create_from_rfq', 'quote_accept', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
+      'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_quote_offer', 'my_rfq_ids',
+      'next_po_number', 'order_create_from_rfq', 'quote_accept', 'quote_decline', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
     ]);
     for (const [name, spec] of Object.entries(RPCS)) {
       expect(spec.name).toBe(name);

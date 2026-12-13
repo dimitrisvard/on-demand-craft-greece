@@ -44,7 +44,7 @@ const columnsOf = (gs: readonly ColumnGuard[]): string[] => gs.map((g) => g.colu
 describe('COLUMN_GUARDS', () => {
   it('guards exactly the columns of the access model, each an existing column, in schema order', () => {
     expect(Object.fromEntries(Object.entries(COLUMN_GUARDS).map(([t, gs]) => [t, columnsOf(gs)]))).toEqual({
-      rfqs: ['id', 'rfq_number', 'source', 'inbound_email_id'],
+      rfqs: ['id', 'total_amount', 'currency', 'status', 'parts_details', 'rfq_number', 'shipping_cost', 'source', 'inbound_email_id'],
       rfq_files: ['source', 'r2_key', 'sha256'],
       customers: ['email', 'user_id'],
       orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id'],
@@ -60,8 +60,9 @@ describe('COLUMN_GUARDS', () => {
 
   it('bind every principal except the service principal and holders of an exempt class', () => {
     expect(guardsFor('rfqs', SERVICE)).toEqual([]);
-    expect(columnsOf(guardsFor('rfqs', ANON))).toEqual(['id', 'rfq_number', 'source', 'inbound_email_id']);
-    expect(columnsOf(guardsFor('rfqs', CUSTOMER))).toEqual(['id', 'rfq_number', 'source', 'inbound_email_id']);
+    const customerRfqGuards = ['id', 'total_amount', 'currency', 'status', 'parts_details', 'rfq_number', 'shipping_cost', 'source', 'inbound_email_id'];
+    expect(columnsOf(guardsFor('rfqs', ANON))).toEqual(customerRfqGuards);
+    expect(columnsOf(guardsFor('rfqs', CUSTOMER))).toEqual(customerRfqGuards);
     expect(columnsOf(guardsFor('rfqs', STAFF))).toEqual(['id', 'source', 'inbound_email_id']);
     expect(columnsOf(guardsFor('rfqs', ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);
     expect(columnsOf(guardsFor('rfqs', TENANT_ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);

@@ -1,21 +1,23 @@
+// Portal quote form (/customer/quote). /customer/order is kept as a URL but no longer places an "order" without a
+// price (rebuild Phase 5): an order exists only once a priced quote is accepted (quote_accept), so it opens the
+// quote form instead.
+import { Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Toaster } from '@/components/ui/toaster';
 import MultiStepQuoteForm from '@/components/quote-form/MultiStepQuoteForm';
-import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
 
 const CustomerQuotePage = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const isOrder = location.pathname.includes('/customer/order');
+  if (location.pathname.startsWith('/customer/order')) return <Navigate to="/customer/quote" replace />;
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">
-        {isOrder
-          ? t('customer_order_page_title', 'Place an Order')
-          : t('customer_quote_page_title', 'Request a Quote')}
-      </h1>
-      <MultiStepQuoteForm isOrder={isOrder} skipCompanyStep />
+    <div>
+      <h1 className="mh-h1 text-[clamp(32px,3.6vw,44px)]">{t('mh_portal_quote_title', 'Request a quote')}</h1>
+      <p className="mh-intro mh-muted">{t('mh_portal_quote_lead', 'Upload your parts. An engineer checks every request and prepares your quote.')}</p>
+      <div className="mt-8">
+        <MultiStepQuoteForm skipCompanyStep />
+      </div>
       <Toaster />
     </div>
   );

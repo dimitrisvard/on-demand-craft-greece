@@ -1,486 +1,263 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
-import { Plus, Eye, Copy, Trash2, FileText, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+// Portal projects list (/customer/projects, ?tab=orders; rebuild Phase 5, mockup PortalProjects). Every request with
+// its plain-word status (portalQuote.ts, one mapping), filter by status, a notice for a quote that is ready, and the
+// price only when one exists. Copying a request makes a new draft without prices; only drafts can be deleted.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Copy, Search, Tag, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getMyCustomerIds } from '@/utils/myCustomer';
 import { useToast } from '@/hooks/use-toast';
-import type { RFQ } from '@/types/customer';
+import { StatusMark } from '@/design/components/StatusMark';
+import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
+import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
+import {
+  STATUS_TONE, formatDay, formatMoney, hasPrice, partsOf, partsWithoutPrices, portalStatusOf, quoteTotals, requestName, statusLabel,
+  totalPieces, type PortalRfq, type PortalStatus, type QuoteOffer,
+} from '@/components/customer-portal/portalQuote';
 
-type RfqStatus = RFQ['status'];
+type Row = PortalRfq & Record<string, unknown>;
+type Filter = 'all' | PortalStatus;
 
-const STATUS_CONFIG: Record<RfqStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; className: string }> = {
-  draft: { label: 'Draft', variant: 'secondary', className: 'bg-gray-100 text-gray-700 hover:bg-gray-100' },
-  sent: { label: 'Quoted', variant: 'default', className: 'bg-blue-100 text-blue-700 hover:bg-blue-100' },
-  received: { label: 'Under Review', variant: 'default', className: 'bg-orange-100 text-orange-700 hover:bg-orange-100' },
-  approved: { label: 'Approved', variant: 'default', className: 'bg-green-100 text-green-700 hover:bg-green-100' },
-  rejected: { label: 'Rejected', variant: 'destructive', className: 'bg-red-100 text-red-700 hover:bg-red-100' },
-};
+const FILTERS: readonly PortalStatus[] = ['received', 'reviewing', 'quote_ready', 'accepted', 'declined', 'expired'];
+const PAGE = 20;
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+/** Columns a copy of a request keeps: the request's description, contact and delivery, never prices or status. */
+const COPY_COLUMNS = [
+  'company_name', 'customer_id', 'vat_id', 'address', 'city', 'zip_code', 'country', 'contact_first_name', 'contact_last_name',
+  'contact_position', 'contact_email', 'contact_phone', 'mobile', 'general_notes', 'description', 'delivery_speed', 'currency',
+] as const;
+
+/** Steps shown under a request on its way to an order. */
+const STEPS: readonly PortalStatus[] = ['received', 'reviewing', 'quote_ready', 'accepted'];
 
 export default function MyProjectsPage() {
-  const [rfqs, setRfqs] = useState<RFQ[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('quotes');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || 'en';
   const { toast } = useToast();
+  const [params, setParams] = useSearchParams();
+  const ordersView = params.get('tab') === 'orders';
+  const [rows, setRows] = useState<Row[]>([]);
+  const [offers, setOffers] = useState<Record<string, QuoteOffer>>({});
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchRfqs();
-  }, []);
-
-  // Reset to page 1 when tab, page size, or filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, pageSize, searchQuery, dateFrom, dateTo]);
-
-  const fetchRfqs = async () => {
+  const load = async () => {
     try {
       setLoading(true);
-      // Only this user's quotes: RLS also enforces this server-side, but the
-      // explicit filter keeps the page correct regardless of deploy order.
+      // Only this user's requests: the server enforces it too, the filter keeps the page right in any deploy order.
       const customerIds = await getMyCustomerIds();
       if (customerIds.length === 0) {
-        setRfqs([]);
+        setRows([]);
         return;
       }
-      const { data, error } = await supabase
-        .from('rfqs')
-        .select('*')
-        .in('customer_id', customerIds)
-        .order('created_at', { ascending: false });
-
+      const { data, error } = await supabase.from('rfqs').select('*').in('customer_id', customerIds).order('created_at', { ascending: false });
       if (error) throw error;
-      setRfqs((data as unknown as RFQ[]) || []);
-    } catch (err: any) {
-      toast({ title: 'Error loading projects', description: err.message, variant: 'destructive' });
+      const list = ((data as unknown as Row[]) || []);
+      setRows(list);
+      setOffers(await fetchQuoteOffers(list.filter((r) => r.status === 'sent' && hasPrice(r)).map((r) => r.id)));
+    } catch (err) {
+      toast({ title: t('mh_portal_load_failed', 'Your projects could not be loaded'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDuplicate = async (rfq: RFQ) => {
+  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setShown(PAGE); }, [filter, query, ordersView]);
+  useEffect(() => { if (ordersView) setFilter('all'); }, [ordersView]);
+
+  const withStatus = useMemo(() => rows.map((r) => ({ row: r, status: portalStatusOf(r, offers[r.id]) })), [rows, offers]);
+  const base = ordersView ? withStatus.filter((x) => x.status === 'accepted') : withStatus;
+  const counts = useMemo(() => {
+    const c: Record<PortalStatus, number> = { received: 0, reviewing: 0, quote_ready: 0, accepted: 0, declined: 0, expired: 0 };
+    for (const x of withStatus) c[x.status] += 1;
+    return c;
+  }, [withStatus]);
+  const visible = base.filter((x) => (filter === 'all' || x.status === filter) && (!query.trim() || `${x.row.rfq_number ?? ''} ${x.row.title ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())));
+  const ready = withStatus.find((x) => x.status === 'quote_ready');
+
+  const copyRequest = async (r: Row) => {
     try {
-      const { id, created_at, updated_at, rfq_number, ...rest } = rfq;
-      const { error } = await supabase.from('rfqs').insert({
-        ...rest,
-        title: `${rfq.title} (Copy)`,
-        status: 'draft',
-      });
+      const copy: Record<string, unknown> = { title: t('mh_portal_copy_title', '{{name}} (copy)', { name: requestName(r) }), status: 'draft' };
+      for (const k of COPY_COLUMNS) if (r[k] !== undefined && r[k] !== null) copy[k] = r[k];
+      copy.parts_details = partsWithoutPrices(partsOf(r));
+      const { error } = await supabase.from('rfqs').insert(copy as never);
       if (error) throw error;
-      toast({ title: 'Quote duplicated', description: 'A copy has been created as a draft.' });
-      fetchRfqs();
-    } catch (err: any) {
-      toast({ title: 'Error duplicating quote', description: err.message, variant: 'destructive' });
+      toast({ title: t('mh_portal_copied', 'Copy saved as a new draft') });
+      await load();
+    } catch (err) {
+      toast({ title: t('mh_portal_copy_failed', 'The request could not be copied'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const deleteDraft = async (id: string) => {
     try {
       const { error } = await supabase.from('rfqs').delete().eq('id', id);
       if (error) throw error;
-      setRfqs((prev) => prev.filter((r) => r.id !== id));
-      toast({ title: 'Quote deleted' });
-    } catch (err: any) {
-      toast({ title: 'Error deleting quote', description: err.message, variant: 'destructive' });
+      setRows((prev) => prev.filter((r) => r.id !== id));
+      toast({ title: t('mh_portal_deleted', 'Draft deleted') });
+    } catch (err) {
+      toast({ title: t('mh_portal_delete_failed', 'The draft could not be deleted'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
     } finally {
-      setDeleteConfirmId(null);
+      setConfirmDelete(null);
     }
   };
 
-  // Filter RFQs by tab, search, and date range
-  const filteredRfqs = useMemo(() => {
-    let result = rfqs.filter((rfq) => {
-      switch (activeTab) {
-        case 'quotes':
-          return ['draft', 'sent', 'received'].includes(rfq.status);
-        case 'orders':
-          return rfq.status === 'approved';
-        default:
-          return true;
-      }
-    });
-
-    // Search by PO number or RFQ number
-    if (searchQuery.trim()) {
-      const query = searchQuery.trim().toLowerCase();
-      result = result.filter((rfq) => {
-        const rfqNumber = (rfq.rfq_number || '').toLowerCase();
-        const title = (rfq.title || '').toLowerCase();
-        return rfqNumber.includes(query) || title.includes(query);
-      });
-    }
-
-    // Date range filter
-    if (dateFrom) {
-      const from = new Date(dateFrom);
-      result = result.filter((rfq) => new Date(rfq.created_at) >= from);
-    }
-    if (dateTo) {
-      const to = new Date(dateTo);
-      to.setHours(23, 59, 59, 999);
-      result = result.filter((rfq) => new Date(rfq.created_at) <= to);
-    }
-
-    // Sort by latest (created_at desc) - default
-    result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-    return result;
-  }, [rfqs, activeTab, searchQuery, dateFrom, dateTo]);
-
-  // Pagination
-  const totalItems = filteredRfqs.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const safePage = Math.min(currentPage, totalPages);
-  const paginatedRfqs = filteredRfqs.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-  const getManufacturingProcess = (rfq: RFQ): string | null => {
-    if (!rfq.parts_details || rfq.parts_details.length === 0) return null;
-    const first = rfq.parts_details[0];
-    return first.product_name || null;
-  };
-
-  const getPartsQtySummary = (rfq: RFQ): string | null => {
-    if (!rfq.parts_details || rfq.parts_details.length === 0) return null;
-    const partsCount = rfq.parts_details.length;
-    const totalQty = rfq.parts_details.reduce((sum, item) => sum + (item.quantity || 0), 0);
-    return `${partsCount} / ${totalQty}`;
-  };
-
-  const renderStatusBadge = (status: RfqStatus) => {
-    const config = STATUS_CONFIG[status];
-    return (
-      <Badge variant={config.variant} className={config.className}>
-        {config.label}
-      </Badge>
-    );
-  };
-
-  const renderOrderBadge = (rfq: RFQ) => {
-    // For the Orders tab, show production status badges
-    if (activeTab !== 'orders') return renderStatusBadge(rfq.status);
-
-    if (rfq.status === 'approved') {
-      return (
-        <Badge variant="default" className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">
-          In Production
-        </Badge>
-      );
-    }
-
-    // Fallback (for future completed status)
-    return (
-      <Badge variant="default" className="bg-green-100 text-green-700 hover:bg-green-100">
-        Completed
-      </Badge>
-    );
-  };
-
-  const renderEmptyState = () => (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="rounded-full bg-muted p-6 mb-6">
-        <FileText className="h-12 w-12 text-muted-foreground" />
-      </div>
-      <h3 className="text-xl font-semibold mb-2">No quotes yet</h3>
-      <p className="text-muted-foreground mb-6 max-w-md">
-        Get started by requesting a quote for your manufacturing project. Upload your CAD files and receive competitive pricing.
-      </p>
-      <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-        <Link to="/customer/quote">
-          <Plus className="mr-2 h-4 w-4" />
-          Start New Quote
-        </Link>
-      </Button>
-    </div>
+  const chip = (value: Filter, label: string, count: number) => (
+    <li key={value}>
+      <button
+        type="button"
+        aria-pressed={filter === value}
+        onClick={() => setFilter(value)}
+        className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[4px] border-[1.5px] font-semibold cursor-pointer ${filter === value ? 'bg-mh-graphite text-white border-mh-graphite' : 'bg-white text-mh-graphite border-mh-graphite hover:bg-mh-desk'}`}
+      >
+        {label}<span className="mh-figures font-normal">{count}</span>
+      </button>
+    </li>
   );
 
-  const renderQuoteCard = (rfq: RFQ) => {
-    const process = getManufacturingProcess(rfq);
-    const partsQty = getPartsQtySummary(rfq);
-    const isDeleteConfirm = deleteConfirmId === rfq.id;
+  return (
+    <div>
+      <h1 className="mh-h1 text-[clamp(32px,3.6vw,44px)]">{ordersView ? t('mh_portal_orders_title', 'Your orders') : t('mh_portal_projects_title', 'Your projects')}</h1>
+      <p className="mh-intro mh-muted">{ordersView ? t('mh_portal_orders_lead', 'Every quote you accepted.') : t('mh_portal_projects_lead', 'Every request, quote and order in one place.')}</p>
 
-    return (
-      <Card key={rfq.id} className="mb-3 transition-shadow hover:shadow-md">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {/* Left section: ID, date, status */}
-            <div className="flex-1 min-w-0 space-y-1">
-              <div className="flex items-center gap-3 flex-wrap">
-                <Link
-                  to={`/customer/quotes/${rfq.id}`}
-                  className="text-base font-semibold text-primary hover:underline truncate"
-                >
-                  {rfq.rfq_number || rfq.title || `Quote ${rfq.id.slice(0, 8)}`}
-                </Link>
-                {activeTab === 'orders' ? renderOrderBadge(rfq) : renderStatusBadge(rfq.status)}
-              </div>
-
-              <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                <span>
-                  Updated {rfq.updated_at ? format(new Date(rfq.updated_at), 'MMM dd, yyyy') : format(new Date(rfq.created_at), 'MMM dd, yyyy')}
-                </span>
-                {process && (
-                  <>
-                    <span className="hidden sm:inline">·</span>
-                    <span>{process}</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Right section: qty, total + actions */}
-            <div className="flex items-center gap-4 sm:gap-6 flex-shrink-0">
-              {partsQty && (
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Parts / Qty</p>
-                  <p className="text-sm font-medium">{partsQty}</p>
-                </div>
-              )}
-
-              <div className="text-right">
-                <p className="text-lg font-semibold">
-                  {new Intl.NumberFormat('de-DE', { style: 'currency', currency: rfq.currency || 'EUR' }).format(rfq.total_amount || 0)}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to={`/customer/quotes/${rfq.id}`}>
-                    <Eye className="h-4 w-4 mr-1" />
-                    <span className="hidden sm:inline">View Details</span>
-                  </Link>
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDuplicate(rfq)}
-                  title="Duplicate"
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-
-                {/* Only drafts can be deleted from the portal (matches RLS);
-                    quoted/approved RFQs are part of the order history. */}
-                {rfq.status === 'draft' && (isDeleteConfirm ? (
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleDelete(rfq.id)}
-                    >
-                      Confirm
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDeleteConfirmId(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDeleteConfirmId(rfq.id)}
-                    title="Delete"
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                ))}
-              </div>
+      {!ordersView && ready && (
+        <section className="mt-8 bg-white border-[1.5px] border-mh-graphite p-5 flex flex-wrap items-center justify-between gap-4" aria-labelledby="mh-portal-ready">
+          <div className="flex items-start gap-4 min-w-0">
+            <span className="w-11 h-11 shrink-0 rounded-full bg-mh-desk flex items-center justify-center" aria-hidden="true"><Tag className="w-5 h-5" /></span>
+            <div className="min-w-0">
+              <h2 id="mh-portal-ready" className="m-0 font-semibold text-[18px] [overflow-wrap:anywhere]">{t('mh_portal_ready_title', 'Your quote for {{name}} is ready', { name: requestName(ready.row) })}</h2>
+              <p className="m-0 mh-small mh-muted">
+                {offers[ready.row.id] ? `${t('mh_portal_valid_until_date', 'Valid until {{date}}.', { date: formatDay(offers[ready.row.id].valid_until, lang) })} ` : ''}
+                {t('mh_portal_ready_body', 'Accept it online to start production.')}
+              </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
-    );
-  };
+          <Link to={`/customer/quotes/${ready.row.id}`} className="mh-btn mh-btn-action">{t('mh_portal_review_quote', 'Review quote')}<span className="sr-only"> {requestName(ready.row)}</span></Link>
+        </section>
+      )}
 
-  const renderPagination = () => {
-    if (totalItems <= PAGE_SIZE_OPTIONS[0]) return null;
-
-    // Generate page numbers to display
-    const pages: (number | 'ellipsis')[] = [];
-    if (totalPages <= 7) {
-      for (let i = 1; i <= totalPages; i++) pages.push(i);
-    } else {
-      pages.push(1);
-      if (safePage > 3) pages.push('ellipsis');
-      for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) {
-        pages.push(i);
-      }
-      if (safePage < totalPages - 2) pages.push('ellipsis');
-      pages.push(totalPages);
-    }
-
-    return (
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Show</span>
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-            className="border rounded px-2 py-1 text-sm bg-background"
-          >
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-          <span>per page</span>
-          <span className="ml-2">
-            ({totalItems} total)
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-
-          {pages.map((page, idx) =>
-            page === 'ellipsis' ? (
-              <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground">
-                ...
-              </span>
-            ) : (
-              <Button
-                key={page}
-                variant={page === safePage ? 'default' : 'outline'}
-                size="sm"
-                className="min-w-[36px]"
-                onClick={() => setCurrentPage(page)}
-              >
-                {page}
-              </Button>
-            )
-          )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={safePage >= totalPages}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    );
-  };
-
-  const renderTabContent = () => {
-    if (loading) {
-      return (
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
-      );
-    }
-
-    if (paginatedRfqs.length === 0) {
-      return renderEmptyState();
-    }
-
-    return (
-      <>
-        {paginatedRfqs.map(renderQuoteCard)}
-        {renderPagination()}
-      </>
-    );
-  };
-
-  const quotesCount = rfqs.filter((r) => ['draft', 'sent', 'received'].includes(r.status)).length;
-  const ordersCount = rfqs.filter((r) => r.status === 'approved').length;
-
-  return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Page Header */}
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">My Projects</h1>
-        <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-          <Link to="/customer/quote">
-            <Plus className="mr-2 h-4 w-4" />
-            New Quote
-          </Link>
-        </Button>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        {!ordersView && (
+          <ul className="flex flex-wrap gap-2 list-none m-0 p-0" aria-label={t('mh_portal_filter_label', 'Show requests by status')}>
+            {chip('all', t('mh_portal_filter_all', 'All'), withStatus.length)}
+            {FILTERS.filter((s) => counts[s] > 0).map((s) => chip(s, statusLabel(s, t), counts[s]))}
+          </ul>
+        )}
+        <label className="relative block w-full sm:w-[280px]">
+          <span className="sr-only">{t('mh_portal_search', 'Search by request number')}</span>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mh-muted" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('mh_portal_search', 'Search by request number')}
+            className="w-full min-h-[44px] pl-9 pr-3 border border-mh-control rounded-[4px] bg-white text-[16px]"
+          />
+        </label>
       </div>
 
-      {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search by PO or RFQ number..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border rounded-md text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-muted-foreground whitespace-nowrap">From</label>
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="border rounded-md px-2 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          <label className="text-sm text-muted-foreground whitespace-nowrap">To</label>
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="border rounded-md px-2 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground whitespace-nowrap">Sort:</span>
-          <span className="text-sm font-medium">Latest</span>
-        </div>
+      <div className="mt-6" aria-live="polite">
+        {loading ? (
+          <p className="mh-muted" role="status">{t('mh_portal_loading', 'Loading')}</p>
+        ) : visible.length === 0 ? (
+          <div className="bg-white border border-mh-rule p-8">
+            <h2 className="m-0 font-semibold text-[20px]">
+              {rows.length === 0 ? t('mh_portal_empty_title', 'No requests yet') : ordersView ? t('mh_portal_empty_orders', 'No orders yet') : t('mh_portal_empty_filter', 'No requests match')}
+            </h2>
+            <p className="m-0 mt-2 mh-muted">{rows.length === 0 || ordersView ? t('mh_portal_empty_body', 'Upload your CAD files and an engineer prepares your quote.') : t('mh_portal_empty_filter_body', 'Change the filter or the search.')}</p>
+            {(rows.length === 0 || ordersView) && <Link to="/customer/quote" className="mh-btn mh-btn-action mh-btn-sm mt-4">{t('mh_portal_start_quote', 'Start a new quote')}</Link>}
+          </div>
+        ) : (
+          <ul className="list-none m-0 p-0 space-y-4">
+            {visible.slice(0, shown).map(({ row: r, status }) => {
+              const parts = partsOf(r);
+              const totals = quoteTotals(r);
+              const name = requestName(r);
+              const stepAt = STEPS.indexOf(status);
+              const summary = [
+                t('mh_portal_parts_count', { count: parts.length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' }),
+                totalPieces(r) > 0 ? t('mh_portal_pieces', { count: totalPieces(r), defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' }) : null,
+                r.created_at ? t('mh_portal_sent_on_lower', 'sent {{date}}', { date: formatDay(r.created_at, lang) }) : null,
+              ].filter(Boolean).join(', ');
+              return (
+                <li key={r.id} className={`bg-white ${status === 'quote_ready' ? 'border-[1.5px] border-mh-graphite' : 'border border-mh-rule'}`}>
+                  <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link to={`/customer/quotes/${r.id}`} className="font-display font-bold text-[22px] text-mh-graphite no-underline hover:text-mh-teal [overflow-wrap:anywhere]">{name}</Link>
+                        <StatusMark tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusMark>
+                      </div>
+                      <p className="m-0 mh-small mh-muted">{summary}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <div className="sm:text-right">
+                        {hasPrice(r) ? (
+                          <>
+                            <p className="m-0 font-bold text-[18px] mh-figures">{formatMoney(totals.net, r.currency, lang)}</p>
+                            <p className="m-0 mh-small mh-muted">{t('mh_portal_excl_vat', 'excl. VAT')}</p>
+                          </>
+                        ) : (
+                          <p className="m-0 mh-small mh-muted">{t('mh_portal_price_after', 'Price after review')}</p>
+                        )}
+                      </div>
+                      {status === 'quote_ready' ? (
+                        <Link to={`/customer/quotes/${r.id}`} className="mh-btn mh-btn-action mh-btn-sm">{t('mh_portal_review_quote', 'Review quote')}<span className="sr-only"> {name}</span></Link>
+                      ) : (
+                        <Link to={`/customer/quotes/${r.id}`} className="mh-btn mh-btn-outline mh-btn-sm">{t('mh_portal_view_request', 'View request')}<span className="sr-only"> {name}</span></Link>
+                      )}
+                    </div>
+                  </div>
+                  {stepAt >= 0 && (
+                    <ol className="list-none m-0 px-5 py-3 border-t border-mh-rule flex flex-wrap gap-x-6 gap-y-2 mh-small" aria-label={t('mh_portal_progress', 'Progress')}>
+                      {STEPS.map((s, i) => (
+                        <li key={s} className={`inline-flex items-center gap-2 ${i <= stepAt ? 'font-semibold' : 'mh-muted'}`} aria-current={i === stepAt ? 'step' : undefined}>
+                          <span aria-hidden="true" className={`w-4 h-4 border-[1.5px] inline-flex items-center justify-center ${i < stepAt ? 'bg-mh-graphite border-mh-graphite' : i === stepAt ? 'border-mh-graphite' : 'border-mh-control'}`}>
+                            {i === stepAt && <span className="w-2 h-2 bg-mh-turq" />}
+                          </span>
+                          {statusLabel(s, t)}
+                          {i < stepAt && <span className="sr-only"> ({t('mh_portal_step_done', 'done')})</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <div className="px-5 py-2 border-t border-mh-rule flex flex-wrap gap-x-5 mh-small">
+                    <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1 min-h-[40px]" onClick={() => void copyRequest(r)}>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />{t('mh_portal_copy_request', 'Copy as a new request')}<span className="sr-only"> {name}</span>
+                    </button>
+                    {r.status === 'draft' && (confirmDelete === r.id ? (
+                      <span className="inline-flex items-center gap-3">
+                        <span>{t('mh_portal_delete_confirm', 'Delete this draft?')}</span>
+                        <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer min-h-[40px]" onClick={() => void deleteDraft(r.id)}>{t('mh_portal_delete_yes', 'Yes, delete')}</button>
+                        <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer min-h-[40px]" onClick={() => setConfirmDelete(null)}>{t('mh_portal_cancel', 'Cancel')}</button>
+                      </span>
+                    ) : (
+                      <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1 min-h-[40px]" onClick={() => setConfirmDelete(r.id)}>
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('mh_portal_delete_draft', 'Delete draft')}<span className="sr-only"> {name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!loading && visible.length > shown && (
+          <button type="button" className="mh-btn mh-btn-outline mh-btn-sm mt-6" onClick={() => setShown((n) => n + PAGE)}>
+            {t('mh_portal_show_more', 'Show more')}
+          </button>
+        )}
       </div>
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="quotes">
-            Quotes
-            {quotesCount > 0 && (
-              <span className="ml-1.5 text-xs bg-muted-foreground/20 rounded-full px-2 py-0.5">
-                {quotesCount}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="orders">
-            Orders
-            {ordersCount > 0 && (
-              <span className="ml-1.5 text-xs bg-muted-foreground/20 rounded-full px-2 py-0.5">
-                {ordersCount}
-              </span>
-            )}
-          </TabsTrigger>
-        </TabsList>
+      {ordersView && params.get('tab') && (
+        <p className="mt-6"><button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer" onClick={() => setParams({})}>{t('mh_portal_all_projects', 'Show all projects')}</button></p>
+      )}
 
-        <TabsContent value="quotes">{renderTabContent()}</TabsContent>
-        <TabsContent value="orders">{renderTabContent()}</TabsContent>
-      </Tabs>
+      <PortalHelp />
     </div>
   );
 }
