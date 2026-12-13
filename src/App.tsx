@@ -53,6 +53,7 @@ const BlogList = lazy(() => import('./pages/dashboard/BlogList'));
 const BlogEditor = lazy(() => import('./pages/dashboard/BlogEditor'));
 const BlogIndex = lazy(() => import('./pages/BlogIndex'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
+const BlogCategory = lazy(() => import('./pages/BlogCategory'));
 const EmailMarketing = lazy(() => import('./pages/dashboard/EmailMarketing'));
 const EmailInbox = lazy(() => import('./pages/dashboard/EmailInbox'));
 const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage'));
@@ -177,12 +178,15 @@ function AppContent() {
                 {/* Blog routes - support both English and translated blog slugs */}
                 {/* English blog */}
                 <Route path="/:lang/blog" element={<BlogIndex />} />
+                <Route path="/:lang/blog/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blog/:slug" element={<BlogPost />} />
                 {/* Swedish/Norwegian blog (blogg) */}
                 <Route path="/:lang/blogg" element={<BlogIndex />} />
+                <Route path="/:lang/blogg/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blogg/:slug" element={<BlogPost />} />
                 {/* Finnish blog (blogi) */}
                 <Route path="/:lang/blogi" element={<BlogIndex />} />
+                <Route path="/:lang/blogi/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blogi/:slug" element={<BlogPost />} />
                 
                 {/* Static routes - support both English and translated slugs */}

@@ -37,7 +37,14 @@ import { renderServicesIndex } from './middleware/renderers/servicesIndex';
 import { renderServiceDetail } from './middleware/renderers/serviceDetail';
 import { renderIndustries } from './middleware/renderers/industries';
 import { renderSimplePage } from './middleware/renderers/simplePage';
-import { renderBlogIndex } from './middleware/renderers/blogIndex';
+import { renderBlogIndex, paginationHeadLinks } from './middleware/renderers/blogIndex';
+import { renderBlogCategory, blogCategoryDescription } from './middleware/renderers/blogCategory';
+import {
+  BLOG_EN_INDEX_QUERY, BLOG_LIST_QUERY, blogCategoryPath, blogIndexPath, classifyArticleSlug, englishIndexFromRows,
+  loadBlogData, parseBlogPage, relatedArticles, usableImage, type BlogListRow, type EnglishIndex,
+} from './middleware/blog';
+import { blogCopy, blogCategoryCopy, blogCategoryTitle } from './middleware/labels/blogLabels';
+import { pagedTitle, withBrand } from './middleware/titles';
 import { renderArticleFromRow } from './middleware/renderers/blogArticle';
 import { renderContentFromRow, ContentPageRow } from './middleware/renderers/contentPage';
 
@@ -63,12 +70,7 @@ interface ArticleMeta {
   content: string | null;
 }
 
-interface ArticleListItem {
-  title: string;
-  slug: string;
-  excerpt: string | null;
-  created_at: string;
-}
+type ArticleListItem = BlogListRow;
 
 type TranslationMap = Record<string, string>;
 
@@ -97,6 +99,7 @@ export interface ServicePageRow {
 const articleCache = new Map<string, { data: ArticleMeta | null; expires: number }>();
 const translationCache = new Map<string, { data: TranslationMap; expires: number }>();
 const listCache = new Map<string, { data: ArticleListItem[]; expires: number }>();
+const enIndexCache = new Map<string, { data: EnglishIndex; expires: number }>();
 const servicePageCache = new Map<string, { data: ServicePageRow | null; expires: number }>();
 const servicePageListCache = new Map<string, { data: ServicePageRow[]; expires: number }>();
 const contentPageCache = new Map<string, { data: ContentPageRow | null; expires: number }>();
@@ -167,25 +170,49 @@ async function fetchTranslationSlugs(translationId: string): Promise<Translation
   }
 }
 
-async function fetchRecentArticles(lang: string): Promise<ArticleListItem[]> {
+// Every published article of a language (blog index, category pages, related articles; rebuild Phase 2 item 8).
+// null on a failed lookup, so a page number is never answered 404 because Supabase could not be asked.
+async function fetchBlogList(lang: string): Promise<ArticleListItem[] | null> {
   const cacheKey = `list:${lang}`;
   const cached = listCache.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.data;
 
   const anonKey = getAnonKey();
-  if (!anonKey) return [];
+  if (!anonKey) return null;
 
   try {
-    const url = `${SUPABASE_URL}/rest/v1/articles?language=eq.${lang}&status=eq.published&select=title,slug,excerpt,created_at&order=created_at.desc&limit=10`;
+    const url = `${SUPABASE_URL}/rest/v1/articles?language=eq.${lang}&${BLOG_LIST_QUERY}`;
     const res = await fetch(url, {
       headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
     });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const rows: ArticleListItem[] = await res.json();
     listCache.set(cacheKey, { data: rows, expires: Date.now() + CACHE_TTL });
     return rows;
   } catch {
-    return [];
+    return null;
+  }
+}
+
+// translation_id -> English slug, for the categories of the other languages.
+async function fetchEnglishIndex(): Promise<EnglishIndex | null> {
+  const cached = enIndexCache.get('en');
+  if (cached && cached.expires > Date.now()) return cached.data;
+
+  const anonKey = getAnonKey();
+  if (!anonKey) return null;
+
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/articles?${BLOG_EN_INDEX_QUERY}`;
+    const res = await fetch(url, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    });
+    if (!res.ok) return null;
+    const index = englishIndexFromRows(await res.json());
+    enIndexCache.set('en', { data: index, expires: Date.now() + CACHE_TTL });
+    return index;
+  } catch {
+    return null;
   }
 }
 
@@ -567,11 +594,34 @@ export default async function middleware(request: Request): Promise<Response | u
       break;
     }
 
-    case 'blog-index': {
-      meta = getMeta(route);
-      canonicalPath = localizedPath(route.lang, 'blog-index');
-      hreflangTags = staticHreflangs((l) => localizedPath(l, 'blog-index'));
-      const rendered = await renderBlogIndex(route.lang, () => fetchRecentArticles(route.lang));
+    case 'blog-index':
+    case 'blog-category': {
+      // Rebuild Phase 2 item 8, same as the Worker: 18 per page (?page=N), self canonical, rel prev/next, hreflang on
+      // page 1 only; a page past the end of a list that was read is not found.
+      const { page } = parseBlogPage(url.search);
+      const lang = route.lang;
+      const data = await loadBlogData(lang, () => fetchBlogList(lang), () => fetchEnglishIndex());
+      const category = route.type === 'blog-category' ? route.blogCategory! : null;
+      const rendered = category
+        ? renderBlogCategory(lang, category, data, page)
+        : renderBlogIndex(lang, data, page);
+      if (rendered.outOfRange) return notFound(url, originalHtml);
+      const pathFor = (n: number) => (category ? blogCategoryPath(lang, category, n) : blogIndexPath(lang, n));
+      const pageWord = blogCopy(lang).page;
+      if (category) {
+        meta = {
+          title: pagedTitle(withBrand(blogCategoryTitle(lang, category)), page, pageWord),
+          description: blogCategoryDescription(lang, category),
+          ogType: 'website',
+          image: DEFAULT_IMAGE,
+        };
+      } else {
+        const base = getMeta(route);
+        meta = { ...base, title: pagedTitle(base.title, page, pageWord) };
+      }
+      canonicalPath = pathFor(page);
+      const alternates = page === 1 ? [staticHreflangs((l) => (category ? blogCategoryPath(l, category) : blogIndexPath(l)))] : [];
+      hreflangTags = [...alternates, ...paginationHeadLinks(page, rendered.pages, pathFor)].join('\n    ');
       bodyHtml = rendered.bodyHtml;
       jsonLdBlocks = rendered.jsonLd;
       break;
@@ -663,7 +713,9 @@ export default async function middleware(request: Request): Promise<Response | u
 
       const title = article.meta_title || article.title;
       const description = article.meta_description || article.excerpt || '';
-      const image = article.featured_image || DEFAULT_IMAGE;
+      // Never the dead article bucket (amazonaws) as share image or schema image (rebuild Phase 2 item 8).
+      const realImage = usableImage(article.featured_image);
+      const image = realImage || DEFAULT_IMAGE;
 
       // Build a map of language → article URL, driven by the translation_id
       // chain. Articles without a translation record only emit self.
@@ -674,8 +726,10 @@ export default async function middleware(request: Request): Promise<Response | u
       // already prevents duplicate-content; hreflang is strictly a targeting
       // hint, so the correct fallback is "omit".
       const hrefMap: Partial<Record<Lang, string>> = {};
+      let englishSlug: string | undefined = route.lang === 'en' ? article.slug : undefined;
       if (article.translation_id) {
         const translations = await fetchTranslationSlugs(article.translation_id);
+        englishSlug = englishSlug ?? translations.en;
         for (const l of LANGUAGES) {
           if (translations[l]) {
             hrefMap[l] = localizedPath(l, 'blog-article', translations[l]);
@@ -702,17 +756,23 @@ export default async function middleware(request: Request): Promise<Response | u
       const canonicalUrl = `${SITE_BASE}${localizedPath(route.lang, 'blog-article', article.slug)}`;
       canonicalPath = localizedPath(route.lang, 'blog-article', article.slug);
       hreflangTags = hreflangParts.join('\n    ');
-      // Article headline = the article title (not the meta title); image only when the article has one; true
-      // dateModified; breadcrumb Home > Blog > article, as the visible breadcrumb.
+      // Category from the English slug of the translation group; related articles = same-category neighbours.
+      const articleCategory = classifyArticleSlug(englishSlug ?? article.slug);
+      const blogData = await loadBlogData(route.lang, () => fetchBlogList(route.lang), () => fetchEnglishIndex());
+      const related = relatedArticles(blogData.rows, { slug: article.slug, category: articleCategory });
+      const categoryName = blogCategoryCopy(route.lang, articleCategory).name;
+      // Article headline = the article title (not the meta title); image only when the article has a usable one;
+      // true dateModified; breadcrumb Home > Blog > category > article, as the visible breadcrumb.
       jsonLdBlocks = [
         articleSchema({
           lang: route.lang, headline: article.title, description,
           createdAt: article.created_at, updatedAt: article.updated_at,
-          image: article.featured_image, url: canonicalUrl,
+          image: realImage, url: canonicalUrl, section: categoryName,
         }),
         breadcrumbSchema(route.lang, [
           { name: t(route.lang, 'home', 'Home'), path: localizedPath(route.lang, 'homepage') },
-          { name: t(route.lang, 'blog_title', 'Blog'), path: localizedPath(route.lang, 'blog-index') },
+          { name: blogCopy(route.lang).blog, path: localizedPath(route.lang, 'blog-index') },
+          { name: categoryName, path: blogCategoryPath(route.lang, articleCategory) },
           { name: article.title, path: canonicalPath },
         ]),
       ];
@@ -726,6 +786,8 @@ export default async function middleware(request: Request): Promise<Response | u
         createdAt: article.created_at,
         updatedAt: article.updated_at,
         blogIndexPath: localizedPath(route.lang, 'blog-index'),
+        category: articleCategory,
+        related,
       });
       seoSource = 'db';
       break;

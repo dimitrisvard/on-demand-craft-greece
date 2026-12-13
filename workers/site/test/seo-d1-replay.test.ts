@@ -184,7 +184,9 @@ describe('rows rebuilt from the recorded answers', () => {
     expect(SUPABASE_URL).toBe(LEGACY_DATA_ORIGINS[0]);
     const counts = db.rows("SELECT 'articles' AS t, count(*) AS n FROM articles UNION ALL SELECT 'content_pages', count(*) FROM content_pages UNION ALL SELECT 'service_pages', count(*) FROM service_pages");
     for (const { n } of counts) expect(Number(n)).toBeGreaterThan(0);
-    expect(Object.keys(REST)).toHaveLength(50);
+    // 53: the blog list URLs of rebuild Phase 2 item 8 (four languages and the English index) replace the two
+    // limit=10 lists.
+    expect(Object.keys(REST)).toHaveLength(53);
   });
 });
 

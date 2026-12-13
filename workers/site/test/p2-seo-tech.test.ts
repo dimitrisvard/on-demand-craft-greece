@@ -2,6 +2,7 @@
 // of head tags, structured data, the quote-request redirect, security headers, /llms.txt, the web manifest and
 // robots.txt.
 
+import { parseBlogPage } from '../../../middleware/blog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import repoIndexHtml from '../../../index.html?raw';
 import robotsTxt from '../../../public/robots.txt?raw';
@@ -189,9 +190,12 @@ describe('one source of head tags', () => {
       expect(h.match(/rel="canonical"/g)?.length, c.path).toBe(1);
       const langs = [...h.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(langs).size, `${c.path} duplicate hreflang`).toBe(langs.length);
-      expect(langs, c.path).toContain('x-default');
+      // page 2+ of a blog listing has no hreflang on purpose (rebuild Phase 2 item 8: page counts differ per language)
+      const paged = parseBlogPage(new URL(c.path, 'https://x').search).page > 1;
+      if (paged) expect(langs, c.path).toEqual([]);
+      else expect(langs, c.path).toContain('x-default');
       const route = parseRoute(new URL(c.path, 'https://x').pathname);
-      if (route?.type !== 'blog-article') expect(langs.length, c.path).toBe(15);
+      if (route?.type !== 'blog-article' && !paged) expect(langs.length, c.path).toBe(15);
       expect(h.match(/<meta name="robots"/g)?.length, c.path).toBe(1);
       const nodes = jsonLd(html);
       expect(nodes.filter((n) => n['@type'] === 'Organization').length, c.path).toBe(1);
@@ -290,7 +294,8 @@ describe('structured data', () => {
     const title = run.outcome!.body.match(/<h1>([^<]*)<\/h1>/)![1];
     expect(article.headline).toBe(title.replace(/&amp;/g, '&'));
     const crumbs = nodes.find((n) => n['@type'] === 'BreadcrumbList') as { itemListElement: unknown[] };
-    expect(crumbs.itemListElement).toHaveLength(3);
+    // Home > Blog > category > article (rebuild Phase 2 item 8 added the category level).
+    expect(crumbs.itemListElement).toHaveLength(4);
   });
 
   it('WebSite has no SearchAction; content pages point at the Organization instead of a second one', () => {

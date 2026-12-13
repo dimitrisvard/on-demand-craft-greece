@@ -58,7 +58,11 @@ describe('sitemap XML against the live builders', () => {
     expect(port.articles).toBe(300);
     // fixture coverage: orphans, groups, non-ASCII, the three special blog segments, an unknown language dropped
     expect(port.orphans).toBeGreaterThan(5);
-    expect(port.urls).toBe(238 + 299);
+    // 238 static, 5 blog category pages x 14 languages with articles (rebuild Phase 2 item 8), 299 articles
+    expect(port.categoryUrls).toBe(70);
+    expect(port.urls).toBe(238 + 70 + 299);
+    expect(port.xml).toContain(`<loc>${SITE}/sv/blogg/category/casting</loc>`);
+    expect(port.xml).toContain(`hreflang="fi" href="${SITE}/fi/blogi/category/sheet-metal"/>`);
     expect(port.xml).not.toContain('quote-request');
     expect(port.xml).toContain('/fi/palvelut/cnc-ty%C3%B6st%C3%B6');
     expect(port.xml).toContain('/sv/blogg/');
@@ -106,8 +110,22 @@ describe('sitemap XML against the live builders', () => {
     expect(entry(`${SITE}/en/blog`)).not.toContain('<lastmod>');
     expect(entry(`${SITE}/de/blog/a`)).toContain('<image:loc>https://www.micronshub.eu/storage/v1/object/public/a%20b.webp</image:loc>');
     expect(entry(`${SITE}/de/blog/b`)).not.toContain('<image:image>');
+    // blog category pages (rebuild Phase 2 item 8): only for languages with articles, lastmod of the newest article
+    expect(entry(`${SITE}/de/blog/category/casting`)).toContain('<lastmod>2026-09-05</lastmod>');
+    expect(entry(`${SITE}/de/blog/category/casting`)).not.toContain('hreflang');
+    expect(xml).not.toContain(`${SITE}/en/blog/category/`);
     expect(xml).not.toContain('2026-12-13');
     expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+  });
+
+  it('featured images on the dead amazonaws bucket are not listed', () => {
+    const rows = [
+      { slug: 'dead', language: 'en', updated_at: '2026-09-02T10:00:00+00:00', translation_id: null, featured_image: 'https://odc-articles.s3.eu-north-1.amazonaws.com/featured/x.jpg' },
+      { slug: 'live', language: 'en', updated_at: '2026-09-01T10:00:00+00:00', translation_id: null, featured_image: '/images/workshop/x.webp' },
+    ];
+    const { xml } = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-12-13' });
+    expect(xml).not.toContain('amazonaws');
+    expect(xml).toContain(`<image:loc>${SITE}/images/workshop/x.webp</image:loc>`);
   });
 
   it('encoders equal the live ones', () => {

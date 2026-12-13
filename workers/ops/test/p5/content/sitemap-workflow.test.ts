@@ -61,13 +61,13 @@ describe('SitemapWorkflow', () => {
     const copy = h.ports.bucket.objects.get(SITEMAP_R2_KEY)!;
     expect(new TextDecoder().decode(copy.bytes)).toBe(expected);
     expect(copy.httpMetadata).toEqual({ contentType: 'application/xml' });
-    expect(copy.customMetadata).toEqual({ sha256: sha, urls: '537', generated_at: new Date(NOW).toISOString() });
+    expect(copy.customMetadata).toEqual({ sha256: sha, urls: '607', generated_at: new Date(NOW).toISOString() });
     const monitored = h.db.rows('gsc_monitored_urls');
     expect(monitored).toHaveLength(299);
     expect(monitored[0]).toMatchObject({ service_type: 'blog_article', priority: 5 });
     const run = runByKey(h, `content_daily.sitemap:${DAY}`)!;
     expect(run).toMatchObject({ agent: 'content_daily.sitemap', trigger: 'workflow', parent_run_id: parent, status: 'succeeded', workflow_name: 'sitemap', workflow_instance_id: `sitemap-${DAY}` });
-    expect(run.output).toEqual({ urls: 537, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
+    expect(run.output).toEqual({ urls: 607, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
     expect(h.p5.telegramText.messages).toEqual([]);
   });
 
@@ -127,7 +127,7 @@ describe('SitemapWorkflow', () => {
     expect((await day('2026-10-09', 9)).outcome).toBe('regression');
     const blocked = runByKey(h, 'content_daily.sitemap:2026-10-09')!.output as Record<string, number>;
     expect(blocked.articles).toBe(240);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls, Math.ceil(STATIC_URL_COUNT + 0.95 * 300))]);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls - 5 * 14, Math.ceil(STATIC_URL_COUNT + 0.95 * 300))]);
     expect(sitemapAlerts.regression('2026-10-09', 1, 2)).toContain('sitemap_accept_drop_on to "2026-10-09"');
     // the owner accepts the new size as the alert says
     h.setFlag({ value: { steps: ['sitemap'], sitemap_accept_drop_on: '2026-10-09' } });

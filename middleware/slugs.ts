@@ -1,4 +1,4 @@
-import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug } from './types';
+import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
 // homepage arm (empty URL segment), so exclude it; 'blog' isn't in
@@ -113,9 +113,12 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
     return null; // unknown service slug under a services index
   }
 
-  // blog index vs blog article
+  // blog index vs category page vs blog article
   if (firstType === 'blog-index') {
     if (segs.length === 1) return { lang, type: 'blog-index', pathAfterLang: first };
+    if (segs.length === 3 && segs[1] === 'category' && (BLOG_CATEGORIES as readonly string[]).includes(segs[2])) {
+      return { lang, type: 'blog-category', blogCategory: segs[2] as BlogCategory, pathAfterLang: segs.join('/') };
+    }
     return { lang, type: 'blog-article', blogSlug: segs.slice(1).join('/'), pathAfterLang: segs.join('/') };
   }
 
@@ -195,6 +198,7 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'industries': return `/${lang}/${s.industries}`;
     case 'blog-index': return `/${lang}/${s.blog}`;
     case 'blog-article': return `/${lang}/${s.blog}/${extra || ''}`;
+    case 'blog-category': return `/${lang}/${s.blog}/category/${extra || ''}`;
     case 'about': return `/${lang}/${s.about}`;
     case 'contact': return `/${lang}/${s.contact}`;
     case 'quote': return `/${lang}/${s.quote}`;

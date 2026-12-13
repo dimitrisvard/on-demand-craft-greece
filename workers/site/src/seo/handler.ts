@@ -27,6 +27,9 @@ import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedir
 import { getMeta } from '../../../../middleware/meta';
 import { buildHreflangTags, rewriteHtml, rewriteNotFoundHtml } from '../../../../middleware/inject';
 import { articleSchema, breadcrumbSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
+import { blogIndexPath, blogCategoryPath, classifyArticleSlug, loadBlogData, parseBlogPage, relatedArticles, usableImage } from '../../../../middleware/blog';
+import { blogCopy, blogCategoryCopy, blogCategoryTitle } from '../../../../middleware/labels/blogLabels';
+import { pagedTitle, withBrand } from '../../../../middleware/titles';
 import { t } from '../../../../middleware/i18n';
 import { renderNotFound } from '../../../../middleware/renderers/notFound';
 import { renderHomepage } from '../../../../middleware/renderers/homepage';
@@ -34,15 +37,17 @@ import { renderServicesIndex } from '../../../../middleware/renderers/servicesIn
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
 import { renderIndustries } from '../../../../middleware/renderers/industries';
 import { renderSimplePage } from '../../../../middleware/renderers/simplePage';
-import { renderBlogIndex } from '../../../../middleware/renderers/blogIndex';
+import { renderBlogIndex, paginationHeadLinks } from '../../../../middleware/renderers/blogIndex';
+import { renderBlogCategory, blogCategoryDescription } from '../../../../middleware/renderers/blogCategory';
 import { renderArticleFromRow } from '../../../../middleware/renderers/blogArticle';
 import { renderContentFromRow } from '../../../../middleware/renderers/contentPage';
 import {
   createCaches,
   fetchArticleMeta,
+  fetchBlogList,
   fetchContentPage,
   fetchContentPageAlternates,
-  fetchRecentArticles,
+  fetchEnglishIndex,
   fetchServicePage,
   fetchServicePageList,
   fetchTranslationSlugs,
@@ -332,11 +337,35 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         break;
       }
 
-      case 'blog-index': {
-        meta = getMeta(route);
-        canonicalPath = localizedPath(route.lang, 'blog-index');
-        hreflangTags = staticHreflangs((l) => localizedPath(l, 'blog-index'));
-        const rendered = await renderBlogIndex(route.lang, () => fetchRecentArticles(caches, io, route.lang));
+      case 'blog-index':
+      case 'blog-category': {
+        // Rebuild Phase 2 item 8: 18 articles per page (?page=N), self canonical with ?page=N above page 1, rel
+        // prev/next, hreflang on page 1 only (the other languages have their own page counts). A page past the end
+        // of a list that was read is not found; page=1 and malformed values show page 1 with the plain canonical.
+        const { page } = parseBlogPage(url.search);
+        const lang = route.lang;
+        const data = await loadBlogData(lang, () => fetchBlogList(caches, io, lang), () => fetchEnglishIndex(caches, io));
+        const category = route.type === 'blog-category' ? route.blogCategory! : null;
+        const rendered = category
+          ? renderBlogCategory(lang, category, data, page)
+          : renderBlogIndex(lang, data, page);
+        if (rendered.outOfRange) return softNotFound(env, url, route, shell, io.state.degraded);
+        const pathFor = (n: number) => (category ? blogCategoryPath(lang, category, n) : blogIndexPath(lang, n));
+        const pageWord = blogCopy(lang).page;
+        if (category) {
+          meta = {
+            title: pagedTitle(withBrand(blogCategoryTitle(lang, category)), page, pageWord),
+            description: blogCategoryDescription(lang, category),
+            ogType: 'website',
+            image: DEFAULT_IMAGE,
+          };
+        } else {
+          const base = getMeta(route);
+          meta = { ...base, title: pagedTitle(base.title, page, pageWord) };
+        }
+        canonicalPath = pathFor(page);
+        const alternates = page === 1 ? [staticHreflangs((l) => (category ? blogCategoryPath(l, category) : blogIndexPath(l)))] : [];
+        hreflangTags = [...alternates, ...paginationHeadLinks(page, rendered.pages, pathFor)].join('\n    ');
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -419,7 +448,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
         const title = article.meta_title || article.title;
         const description = article.meta_description || article.excerpt || '';
-        const image = article.featured_image || DEFAULT_IMAGE;
+        // Never the dead article bucket (amazonaws) as share image or schema image (rebuild Phase 2 item 8).
+        const realImage = usableImage(article.featured_image);
+        const image = realImage || DEFAULT_IMAGE;
 
         // Build a map of language → article URL, driven by the translation_id
         // chain. Articles without a translation record only emit self.
@@ -427,8 +458,10 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         // omitted entirely (never pointed at the blog index), see
         // middleware.ts:607-612.
         const hrefMap: Partial<Record<Lang, string>> = {};
+        let englishSlug: string | undefined = route.lang === 'en' ? article.slug : undefined;
         if (article.translation_id) {
           const translations = await fetchTranslationSlugs(caches, io, article.translation_id);
+          englishSlug = englishSlug ?? translations.en;
           for (const l of LANGUAGES) {
             if (translations[l]) {
               hrefMap[l] = localizedPath(l, 'blog-article', translations[l]);
@@ -455,17 +488,24 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         const canonicalUrl = `${SITE_BASE}${localizedPath(route.lang, 'blog-article', article.slug)}`;
         canonicalPath = localizedPath(route.lang, 'blog-article', article.slug);
         hreflangTags = hreflangParts.join('\n    ');
-        // Article headline = the article title (not the meta title); image only when the article has one; true
-        // dateModified; breadcrumb Home > Blog > article, as the visible breadcrumb.
+        // Category from the English slug of the translation group (middleware/blog.ts); related articles are the
+        // same-category neighbours in this language's list (empty when the list could not be read).
+        const articleCategory = classifyArticleSlug(englishSlug ?? article.slug);
+        const blogData = await loadBlogData(route.lang, () => fetchBlogList(caches, io, route.lang), () => fetchEnglishIndex(caches, io));
+        const related = relatedArticles(blogData.rows, { slug: article.slug, category: articleCategory });
+        const categoryName = blogCategoryCopy(route.lang, articleCategory).name;
+        // Article headline = the article title (not the meta title); image only when the article has a usable one;
+        // true dateModified; breadcrumb Home > Blog > category > article, as the visible breadcrumb.
         jsonLdBlocks = [
           articleSchema({
             lang: route.lang, headline: article.title, description,
             createdAt: article.created_at, updatedAt: article.updated_at,
-            image: article.featured_image, url: canonicalUrl,
+            image: realImage, url: canonicalUrl, section: categoryName,
           }),
           breadcrumbSchema(route.lang, [
             { name: t(route.lang, 'home', 'Home'), path: localizedPath(route.lang, 'homepage') },
-            { name: t(route.lang, 'blog_title', 'Blog'), path: localizedPath(route.lang, 'blog-index') },
+            { name: blogCopy(route.lang).blog, path: localizedPath(route.lang, 'blog-index') },
+            { name: categoryName, path: blogCategoryPath(route.lang, articleCategory) },
             { name: article.title, path: canonicalPath },
           ]),
         ];
@@ -479,6 +519,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           createdAt: article.created_at,
           updatedAt: article.updated_at,
           blogIndexPath: localizedPath(route.lang, 'blog-index'),
+          category: articleCategory,
+          related,
         });
         seoSource = 'db';
         break;

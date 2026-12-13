@@ -12,6 +12,10 @@
 //     (content_pages / service_pages, passed in as pageDates; the blog index takes its newest article) and is
 //     left out when the page has no row, instead of the build date; an article with a real featured image gets an
 //     <image:image> entry, and each service page with a workshop photo gets that photo.
+//   - Rebuild Phase 2 item 8: after the static pages come the five blog category pages
+//     (/{lang}/{blog}/category/<slug>, category-major) for every language that has at least one published article;
+//     lastmod = the newest article of the language, hreflang among those languages. Featured images on the dead
+//     Amazon S3 article bucket (any amazonaws host) are not listed.
 //   - Article lastmod = the date part of updated_at, else created_at.
 //   - hreflang links come after <priority> (sitemap schema order); a group of one article has none.
 //   - The XML never leaves the step that builds it (6 MB against the 1 MiB step-result limit).
@@ -62,6 +66,9 @@ export const STATIC_PAGES: readonly PageDef[] = Object.freeze([
   { key: 'legalNotice', path: (s) => `/${s.legalNotice}`, priority: '0.3', changefreq: 'yearly' },
   { key: 'privacyPolicy', path: (s) => `/${s.privacyPolicy}`, priority: '0.3', changefreq: 'yearly' },
 ] satisfies PageDef[]);
+
+/** Blog category slugs, English in every language (same list and order as middleware/types.ts BLOG_CATEGORIES). */
+export const BLOG_CATEGORY_SLUGS: readonly string[] = Object.freeze(['cnc-machining', 'casting', 'sheet-metal', 'injection-molding', 'materials-and-surfaces']);
 
 /** Number of static <url> entries (17 pages x 14 languages). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
@@ -181,11 +188,21 @@ function dateOf(ts: string | null | undefined): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 }
 
-/** Absolute URL of a real image, or null (relative paths are resolved against the site; data: and blank ignored). */
+/** True for a URL on an amazonaws host (the suspended article bucket odc-articles.s3.eu-north-1.amazonaws.com). */
+export function isDeadImageHost(src: string): boolean {
+  try {
+    const host = new URL(src).hostname.toLowerCase();
+    return host === 'amazonaws.com' || host.endsWith('.amazonaws.com');
+  } catch {
+    return false;
+  }
+}
+
+/** Absolute URL of a real image, or null (relative paths are resolved against the site; data:, blank and the dead bucket ignored). */
 function imageUrl(siteUrl: string, src: string | null | undefined): string | null {
   const v = (src || '').trim();
   if (!v) return null;
-  if (/^https?:\/\//i.test(v)) return encodeSitemapUrl(v);
+  if (/^https?:\/\//i.test(v)) return isDeadImageHost(v) ? null : encodeSitemapUrl(v);
   if (v.startsWith('/')) return encodeSitemapUrl(`${siteUrl}${v}`);
   return null;
 }
@@ -204,6 +221,33 @@ function buildStaticUrlEntry(siteUrl: string, lang: string, page: PageDef, lastm
     <priority>${page.priority}</priority>
 ${hreflang}${image}
   </url>`;
+}
+
+/** Public URL of a blog category page. */
+export function categoryUrl(siteUrl: string, lang: string, category: string): string {
+  return encodeSitemapUrl(`${siteUrl}/${lang}/${SLUGS[lang]?.blog || 'blog'}/category/${category}`);
+}
+
+/** Category page entries: category-major, languages in SITEMAP_LANGUAGES order, only languages with articles. */
+function buildCategoryEntries(siteUrl: string, newestArticle: Readonly<Record<string, string>>, langs: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const category of BLOG_CATEGORY_SLUGS) {
+    const links = langs.length > 1
+      ? [
+        ...langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${escapeXml(categoryUrl(siteUrl, l, category))}"/>`),
+        ...(langs.includes('en') ? [`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(categoryUrl(siteUrl, 'en', category))}"/>`] : []),
+      ].join('\n')
+      : '';
+    for (const lang of langs) {
+      const lastmod = newestArticle[lang] ? `\n    <lastmod>${newestArticle[lang]}</lastmod>` : '';
+      out.push(`  <url>
+    <loc>${escapeXml(categoryUrl(siteUrl, lang, category))}</loc>${lastmod}
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>${links ? `\n${links}` : ''}
+  </url>`);
+    }
+  }
+  return out;
 }
 
 /** Public URL of a blog article (blog segment per language, non-ASCII percent-encoded). */
@@ -242,8 +286,10 @@ function buildBlogUrlEntry(siteUrl: string, article: SitemapArticle, siblings: r
 
 export interface SitemapBuild {
   xml: string;
-  /** <url> entries (static + articles). */
+  /** <url> entries (static + blog categories + articles). */
   urls: number;
+  /** Blog category <url> entries (5 per language with articles); not counted by the regression guard. */
+  categoryUrls: number;
   /** Rows read (every language, as the live stats count them). */
   articles: number;
   groups: number;
@@ -259,8 +305,10 @@ export function buildSitemapXml(articles: readonly SitemapArticle[], o: { siteUr
   const pageDates = o.pageDates ?? {};
   // Blog index: the newest updated_at (else created_at) among the published articles of its language.
   const newestArticle: Record<string, string> = {};
+  const hasArticles = new Set<string>();
   for (const article of articles) {
     const lang = (article.language || '').trim().toLowerCase();
+    hasArticles.add(lang);
     const day = dateOf(article.updated_at || article.created_at);
     if (day && (!newestArticle[lang] || day > newestArticle[lang])) newestArticle[lang] = day;
   }
@@ -272,6 +320,9 @@ export function buildSitemapXml(articles: readonly SitemapArticle[], o: { siteUr
       staticEntries.push(buildStaticUrlEntry(siteUrl, lang, page, lastmod, hreflang));
     }
   }
+
+  const categoryEntries = buildCategoryEntries(siteUrl, newestArticle, SITEMAP_LANGUAGES.filter((l) => hasArticles.has(l)));
+  for (const entry of categoryEntries) staticEntries.push(entry);
 
   const translationGroups = new Map<string, SitemapArticle[]>();
   const orphanArticles: SitemapArticle[] = [];
@@ -304,7 +355,7 @@ ${staticEntries.join('\n')}
 ${blogEntries.join('\n')}
 </urlset>`;
 
-  return { xml, urls: staticEntries.length + blogEntries.length, articles: articles.length, groups: translationGroups.size, orphans: orphanArticles.length };
+  return { xml, urls: staticEntries.length + blogEntries.length, categoryUrls: categoryEntries.length, articles: articles.length, groups: translationGroups.size, orphans: orphanArticles.length };
 }
 
 /** Number of <url> elements of an XML text (the live stats count). */

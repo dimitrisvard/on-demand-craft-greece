@@ -55,7 +55,7 @@ export interface SitemapResult {
 
 export const sitemapAlerts = {
   regression: (date: string, urls: number, min: number) =>
-    `Sitemap ${date}: ${urls} URLs, expected at least ${min}; not uploaded (the served sitemap is unchanged). ` +
+    `Sitemap ${date}: ${urls} page and article URLs, expected at least ${min}; not uploaded (the served sitemap is unchanged). ` +
     `If articles were unpublished on purpose, set sitemap_accept_drop_on to "${date}" in the value of agent.content_daily; the next run then uploads.`,
   failed: (date: string, step: string, code: string) => `Sitemap ${date}: run failed at step ${step} (${code}).`,
 };
@@ -142,6 +142,8 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
       const sha256 = await sha256Hex(bytes);
       const generated_at = ports.clock.now().toISOString();
       const summary = { urls: build.urls, articles: build.articles, bytes: bytes.length, sha256 };
+      // static pages + articles: what the regression guard compares (the blog category pages are left out)
+      const guarded = build.urls - build.categoryUrls;
 
       const previous = await db.select<{ id: string; idempotency_key: string | null; output: Record<string, unknown> | null }>('agent_runs', {
         columns: 'id,idempotency_key,output',
@@ -154,9 +156,10 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
       let accepted: number | null = null;
       if (prevArticles !== null) {
         const min = Math.ceil(STATIC_URL_COUNT + 0.95 * prevArticles);
-        if (build.urls < min) {
+        // the blog category pages (rebuild Phase 2 item 8) are left out, so the guard still measures static + articles
+        if (guarded < min) {
           if (!dropAccepted(live.sitemap_accept_drop_on, date, prev?.idempotency_key ?? null)) {
-            return { ...summary, regression: true as const, min, accepted, uploaded: false, shadow_key: null as string | null };
+            return { ...summary, guarded, regression: true as const, min, accepted, uploaded: false, shadow_key: null as string | null };
           }
           accepted = min;
         }
@@ -165,12 +168,12 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
       if (shadow) {
         const key = `phase5-shadow/sitemaps/${date}/${SITEMAP_OBJECT}`;
         await ports.blob.put(key, exactBuffer(bytes), { contentType: 'application/xml', sha256, meta: { urls: String(build.urls), generated_at } });
-        return { ...summary, regression: false as const, min: null, accepted, uploaded: false, shadow_key: key };
+        return { ...summary, guarded, regression: false as const, min: null, accepted, uploaded: false, shadow_key: key };
       }
       const up = await p5.storage.upload(SITEMAP_OBJECT, build.xml, { contentType: 'application/xml', cacheControl: '3600' });
       if (!up.ok) throw new Error(`upload_failed ${up.status}`);
       await ports.blob.put(SITEMAP_R2_KEY, exactBuffer(bytes), { contentType: 'application/xml', sha256, meta: { urls: String(build.urls), generated_at } });
-      return { ...summary, regression: false as const, min: null, accepted, uploaded: true, shadow_key: SITEMAP_R2_KEY };
+      return { ...summary, guarded, regression: false as const, min: null, accepted, uploaded: true, shadow_key: SITEMAP_R2_KEY };
     });
     if (!built) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off', halted_at: 'build-upload' } }, acc));
@@ -183,7 +186,7 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     if (built.regression) {
       if (!shadow) {
         await run('alert-regression', NOTIFY, async () => {
-          await p5.telegramText.send(sitemapAlerts.regression(date, built.urls, built.min ?? 0));
+          await p5.telegramText.send(sitemapAlerts.regression(date, built.guarded, built.min ?? 0));
           return true;
         });
       }

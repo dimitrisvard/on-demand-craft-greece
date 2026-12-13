@@ -49,3 +49,14 @@ export function rowTitle(title: string): string {
 export function articleDocumentTitle(article: { meta_title?: string | null; title: string }): string {
   return article.meta_title || article.title;
 }
+
+/**
+ * Title of page N of a paginated listing (blog index, blog category): " (Page N)" before the brand suffix, so every
+ * page of the listing has its own title. Page 1 keeps the plain title.
+ */
+export function pagedTitle(title: string, page: number, pageWord: string): string {
+  if (page <= 1) return title;
+  const suffix = ` | ${BRAND}`;
+  const marker = ` (${pageWord} ${page})`;
+  return title.endsWith(suffix) ? `${title.slice(0, -suffix.length)}${marker}${suffix}` : `${title}${marker}`;
+}

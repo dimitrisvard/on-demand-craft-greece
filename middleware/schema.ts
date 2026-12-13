@@ -222,6 +222,7 @@ export function articleSchema(params: {
   lang: Lang; headline: string; description: string;
   createdAt: string; updatedAt: string | null; image: string | null; url: string;
   authorName?: string | null;
+  section?: string | null;
 }): string {
   const out: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -235,6 +236,36 @@ export function articleSchema(params: {
     publisher: ORG_REF,
     mainEntityOfPage: params.url,
   };
+  if (params.section) out.articleSection = params.section;
   if (params.image && params.image !== DEFAULT_IMAGE && !/\/logo\d*\.png$/.test(params.image)) out.image = params.image;
   return JSON.stringify(out);
+}
+
+/**
+ * CollectionPage of a blog listing (index or category page, rebuild Phase 2 item 8): the page itself with its
+ * articles of this page as an ItemList, part of the site, published by the Organization.
+ */
+export function collectionPageSchema(params: {
+  lang: Lang; name: string; description: string; url: string;
+  items: { name: string; url: string }[];
+}): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: params.name,
+    description: params.description,
+    url: params.url,
+    inLanguage: params.lang,
+    isPartOf: { '@type': 'WebSite', name: 'Microns Hub', url: SITE_BASE },
+    publisher: ORG_REF,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: params.items.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        url: item.url,
+      })),
+    },
+  });
 }

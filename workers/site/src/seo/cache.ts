@@ -37,7 +37,7 @@
 
 import { LOG_PREFIX } from '../env';
 
-export type CacheKind = 'article' | 'translations' | 'list' | 'sp' | 'splist' | 'cp' | 'cpalt';
+export type CacheKind = 'article' | 'translations' | 'list' | 'enidx' | 'sp' | 'splist' | 'cp' | 'cpalt';
 
 export const KV_KEY_PREFIX = 'seo:v1';
 // Cloudflare KV: keys are at most 512 bytes; expirationTtl must be >= 60 s.
