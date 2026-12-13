@@ -1,0 +1,1227 @@
+{
+  "$comment": "Rebuild Phase 2 item 4: document title and meta description of every non-article page, 14 languages. Single source for the content_pages/service_pages rows (workers/ops/migrations/0003_rebuild_meta_positioning.sql) and for the fallbacks in middleware/meta.ts and middleware/titles.ts. Check with: node scripts/rebuild/validate-meta.mjs",
+  "home": {
+    "en": {
+      "primary": "Custom Parts Manufacturer",
+      "title": "Custom Parts Manufacturer: CNC and Sheet Metal | Microns Hub",
+      "description": "Microns Hub is a direct manufacturer of custom parts in Heraklion, Greece: CNC machining, sheet metal, 3D printing and injection molding for industry."
+    },
+    "de": {
+      "primary": "Hersteller von Teilen nach Maß",
+      "title": "Hersteller von Teilen nach Maß: CNC und Blech | Microns Hub",
+      "description": "Microns Hub ist ein direkter Hersteller von Teilen nach Maß in Heraklion, Griechenland: CNC-Bearbeitung, Blechbearbeitung, 3D-Druck und Spritzguss."
+    },
+    "fr": {
+      "primary": "Fabricant de pièces sur mesure",
+      "title": "Fabricant de pièces sur mesure : CNC, tôlerie | Microns Hub",
+      "description": "Microns Hub est un fabricant direct de pièces sur mesure à Héraklion, en Grèce : usinage CNC, tôlerie, impression 3D et moulage par injection."
+    },
+    "es": {
+      "primary": "Fabricante de piezas a medida",
+      "title": "Fabricante de piezas a medida: CNC y chapa | Microns Hub",
+      "description": "Microns Hub es un fabricante directo de piezas a medida en Heraklion, Grecia: mecanizado CNC, chapa metálica, impresión 3D y moldeo por inyección."
+    },
+    "it": {
+      "primary": "Produttore di parti su misura",
+      "title": "Produttore di parti su misura: CNC e lamiera | Microns Hub",
+      "description": "Microns Hub è un produttore diretto di parti su misura a Heraklion, in Grecia: lavorazione CNC, lamiera, stampa 3D e stampaggio a iniezione."
+    },
+    "nl": {
+      "primary": "Fabrikant van maatwerkonderdelen",
+      "title": "Fabrikant van maatwerkonderdelen: CNC en plaat | Microns Hub",
+      "description": "Microns Hub is een directe fabrikant van onderdelen op maat in Heraklion, Griekenland: CNC-bewerking, plaatbewerking, 3D-printen en spuitgieten."
+    },
+    "pl": {
+      "primary": "Producent części na zamówienie",
+      "title": "Producent części na zamówienie: CNC i blacha | Microns Hub",
+      "description": "Microns Hub to bezpośredni producent części na zamówienie w Heraklionie w Grecji: obróbka CNC, obróbka blach, druk 3D i formowanie wtryskowe dla przemysłu."
+    },
+    "pt": {
+      "primary": "Fabricante de peças por medida",
+      "title": "Fabricante de peças por medida: CNC e chapa | Microns Hub",
+      "description": "A Microns Hub é um fabricante direto de peças por medida em Heraklion, Grécia: maquinação CNC, chapa metálica, impressão 3D e moldagem por injeção."
+    },
+    "sv": {
+      "primary": "Tillverkare av specialdetaljer",
+      "title": "Tillverkare av specialdetaljer: CNC och plåt | Microns Hub",
+      "description": "Microns Hub är en direkt tillverkare av specialtillverkade detaljer i Heraklion, Grekland: CNC-bearbetning, plåtbearbetning, 3D-utskrift och formsprutning."
+    },
+    "da": {
+      "primary": "Producent af specialdele",
+      "title": "Producent af specialdele: CNC og pladearbejde | Microns Hub",
+      "description": "Microns Hub er en direkte producent af specialfremstillede dele i Heraklion, Grækenland: CNC-bearbejdning, pladearbejde, 3D-print og sprøjtestøbning."
+    },
+    "fi": {
+      "primary": "Mittatilausosien valmistaja",
+      "title": "Mittatilausosien valmistaja: CNC ja levytyö | Microns Hub",
+      "description": "Microns Hub on mittatilausosien suora valmistaja Heraklionissa, Kreikassa: CNC-koneistus, levytyö, 3D-tulostus ja ruiskuvalu teollisuudelle."
+    },
+    "nb": {
+      "primary": "Produsent av spesialdeler",
+      "title": "Produsent av spesialdeler: CNC og platearbeid | Microns Hub",
+      "description": "Microns Hub er en direkte produsent av spesialtilpassede deler i Heraklion, Hellas: CNC-maskinering, platearbeid, 3D-printing og sprøytestøping."
+    },
+    "hu": {
+      "primary": "Egyedi alkatrészgyártó",
+      "title": "Egyedi alkatrészgyártó: CNC és lemezgyártás | Microns Hub",
+      "description": "A Microns Hub egyedi alkatrészek közvetlen gyártója a görögországi Heraklionban: CNC megmunkálás, lemezmegmunkálás, 3D nyomtatás és fröccsöntés."
+    },
+    "cs": {
+      "primary": "Výrobce dílů na zakázku",
+      "title": "Výrobce dílů na zakázku: CNC a plechové díly | Microns Hub",
+      "description": "Microns Hub je přímý výrobce dílů na zakázku v Heraklionu v Řecku: CNC obrábění, zpracování plechu, 3D tisk a vstřikování plastů pro evropský průmysl."
+    }
+  },
+  "services-index": {
+    "en": {
+      "primary": "Manufacturing Services",
+      "title": "Manufacturing Services for Custom Parts | Microns Hub",
+      "description": "CNC machining, sheet metal fabrication, 3D printing, injection molding, rapid prototyping and surface finishing from one direct manufacturer in Greece."
+    },
+    "de": {
+      "primary": "Fertigungsdienstleistungen",
+      "title": "Fertigungsdienstleistungen für Teile nach Maß | Microns Hub",
+      "description": "CNC-Bearbeitung, Blechbearbeitung, 3D-Druck, Spritzguss, Rapid Prototyping und Oberflächenveredelung von einem direkten Hersteller in Griechenland."
+    },
+    "fr": {
+      "primary": "Services de fabrication",
+      "title": "Services de fabrication de pièces sur mesure | Microns Hub",
+      "description": "Usinage CNC, tôlerie, impression 3D, moulage par injection, prototypage rapide et traitement de surface, par un fabricant direct basé en Grèce."
+    },
+    "es": {
+      "primary": "Servicios de fabricación",
+      "title": "Servicios de fabricación de piezas a medida | Microns Hub",
+      "description": "Mecanizado CNC, chapa metálica, impresión 3D, moldeo por inyección, prototipado rápido y acabado superficial de un fabricante directo en Grecia."
+    },
+    "it": {
+      "primary": "Servizi di produzione",
+      "title": "Servizi di produzione di parti su misura | Microns Hub",
+      "description": "Lavorazione CNC, lamiera, stampa 3D, stampaggio a iniezione, prototipazione rapida e finitura superficiale da un produttore diretto in Grecia."
+    },
+    "nl": {
+      "primary": "Productiediensten",
+      "title": "Productiediensten voor onderdelen op maat | Microns Hub",
+      "description": "CNC-bewerking, plaatbewerking, 3D-printen, spuitgieten, rapid prototyping en oppervlaktebehandeling van één directe fabrikant in Griekenland."
+    },
+    "pl": {
+      "primary": "Usługi produkcyjne",
+      "title": "Usługi produkcyjne: części na zamówienie | Microns Hub",
+      "description": "Obróbka CNC, obróbka blach, druk 3D, formowanie wtryskowe, szybkie prototypowanie i obróbka powierzchni od jednego bezpośredniego producenta w Grecji."
+    },
+    "pt": {
+      "primary": "Serviços de fabrico",
+      "title": "Serviços de fabrico de peças por medida | Microns Hub",
+      "description": "Maquinação CNC, chapa metálica, impressão 3D, moldagem por injeção, prototipagem rápida e acabamento de superfície de um fabricante direto na Grécia."
+    },
+    "sv": {
+      "primary": "Tillverkningstjänster",
+      "title": "Tillverkningstjänster för specialdetaljer | Microns Hub",
+      "description": "CNC-bearbetning, plåtbearbetning, 3D-utskrift, formsprutning, snabb prototyptillverkning och ytbehandling från en direkt tillverkare i Grekland."
+    },
+    "da": {
+      "primary": "Produktionsydelser",
+      "title": "Produktionsydelser: specialfremstillede dele | Microns Hub",
+      "description": "CNC-bearbejdning, pladearbejde, 3D-print, sprøjtestøbning, hurtig prototypefremstilling og overfladebehandling fra én direkte producent i Grækenland."
+    },
+    "fi": {
+      "primary": "Valmistuspalvelut",
+      "title": "Valmistuspalvelut mittatilausosille Euroopassa | Microns Hub",
+      "description": "CNC-koneistus, levytyö, 3D-tulostus, ruiskuvalu, nopea prototyyppivalmistus ja pintakäsittely yhdeltä suoralta valmistajalta Kreikasta."
+    },
+    "nb": {
+      "primary": "Produksjonstjenester",
+      "title": "Produksjonstjenester for spesialdeler | Microns Hub",
+      "description": "CNC-maskinering, platearbeid, 3D-printing, sprøytestøping, rask prototyping og overflatebehandling fra én direkte produsent i Hellas."
+    },
+    "hu": {
+      "primary": "Gyártási szolgáltatások",
+      "title": "Gyártási szolgáltatások egyedi alkatrészekhez | Microns Hub",
+      "description": "CNC megmunkálás, lemezmegmunkálás, 3D nyomtatás, fröccsöntés, gyors prototípusgyártás és felületkezelés egyetlen közvetlen gyártótól Görögországból."
+    },
+    "cs": {
+      "primary": "Výrobní služby",
+      "title": "Výrobní služby pro zakázkovou výrobu dílů | Microns Hub",
+      "description": "CNC obrábění, zpracování plechu, 3D tisk, vstřikování plastů, rychlé prototypování a povrchové úpravy od jednoho přímého výrobce v Řecku."
+    }
+  },
+  "cnc-machining": {
+    "en": {
+      "primary": "CNC Machining Services",
+      "title": "CNC Machining Services: Milling and Turning | Microns Hub",
+      "description": "CNC machining from a direct manufacturer: 3-, 4- and 5-axis milling and turning in aluminum, steel, titanium and engineering plastics. Request a quote."
+    },
+    "de": {
+      "primary": "CNC-Bearbeitung",
+      "title": "CNC-Bearbeitung: Fräsen und Drehen nach Maß | Microns Hub",
+      "description": "CNC-Bearbeitung vom direkten Hersteller: 3-, 4- und 5-Achs-Fräsen und Drehen in Aluminium, Stahl, Titan und technischen Kunststoffen. Angebot anfragen."
+    },
+    "fr": {
+      "primary": "Usinage CNC",
+      "title": "Usinage CNC : fraisage et tournage sur mesure | Microns Hub",
+      "description": "Usinage CNC par un fabricant direct : fraisage 3, 4 et 5 axes et tournage en aluminium, acier, titane et plastiques techniques. Demandez un devis en ligne."
+    },
+    "es": {
+      "primary": "Mecanizado CNC",
+      "title": "Mecanizado CNC: fresado y torneado a medida | Microns Hub",
+      "description": "Mecanizado CNC de un fabricante directo: fresado de 3, 4 y 5 ejes y torneado en aluminio, acero, titanio y plásticos técnicos. Solicite presupuesto."
+    },
+    "it": {
+      "primary": "Lavorazione CNC",
+      "title": "Lavorazione CNC: fresatura e tornitura | Microns Hub",
+      "description": "Lavorazione CNC da un produttore diretto: fresatura a 3, 4 e 5 assi e tornitura in alluminio, acciaio, titanio e tecnopolimeri. Richiedi un preventivo."
+    },
+    "nl": {
+      "primary": "CNC-bewerking",
+      "title": "CNC-bewerking: frezen en draaien op maat | Microns Hub",
+      "description": "CNC-bewerking door een directe fabrikant: 3-, 4- en 5-assig frezen en draaien in aluminium, staal, titanium en kunststof. Vraag een offerte aan."
+    },
+    "pl": {
+      "primary": "Obróbka CNC",
+      "title": "Obróbka CNC: frezowanie i toczenie części | Microns Hub",
+      "description": "Obróbka CNC u bezpośredniego producenta: frezowanie 3-, 4- i 5-osiowe oraz toczenie w aluminium, stali, tytanie i tworzywach technicznych. Zamów wycenę."
+    },
+    "pt": {
+      "primary": "Maquinação CNC",
+      "title": "Maquinação CNC: fresagem e torneamento | Microns Hub",
+      "description": "Maquinação CNC de um fabricante direto: fresagem de 3, 4 e 5 eixos e torneamento em alumínio, aço, titânio e plásticos de engenharia. Peça um orçamento."
+    },
+    "sv": {
+      "primary": "CNC-bearbetning",
+      "title": "CNC-bearbetning: fräsning och svarvning | Microns Hub",
+      "description": "CNC-bearbetning från en direkt tillverkare: 3-, 4- och 5-axlig fräsning och svarvning i aluminium, stål, titan och tekniska plaster. Begär en offert."
+    },
+    "da": {
+      "primary": "CNC-bearbejdning",
+      "title": "CNC-bearbejdning: fræsning og drejning | Microns Hub",
+      "description": "CNC-bearbejdning fra en direkte producent: 3-, 4- og 5-akset fræsning og drejning i aluminium, stål, titanium og tekniske plasttyper. Bed om et tilbud."
+    },
+    "fi": {
+      "primary": "CNC-koneistus",
+      "title": "CNC-koneistus: jyrsintä ja sorvaus tilauksesta | Microns Hub",
+      "description": "CNC-koneistus suoralta valmistajalta: 3-, 4- ja 5-akselinen jyrsintä ja sorvaus alumiinista, teräksestä, titaanista ja muoveista. Pyydä tarjous."
+    },
+    "nb": {
+      "primary": "CNC-maskinering",
+      "title": "CNC-maskinering: fresing og dreiing på mål | Microns Hub",
+      "description": "CNC-maskinering fra en direkte produsent: 3-, 4- og 5-akset fresing og dreiing i aluminium, stål, titan og tekniske plaster. Be om et tilbud på nett i dag."
+    },
+    "hu": {
+      "primary": "CNC megmunkálás",
+      "title": "CNC megmunkálás: marás és esztergálás | Microns Hub",
+      "description": "CNC megmunkálás közvetlen gyártótól: 3, 4 és 5 tengelyes marás és esztergálás alumíniumból, acélból, titánból és műszaki műanyagokból. Kérjen ajánlatot."
+    },
+    "cs": {
+      "primary": "CNC obrábění",
+      "title": "CNC obrábění: frézování a soustružení | Microns Hub",
+      "description": "CNC obrábění od přímého výrobce: 3, 4 a 5osé frézování a soustružení z hliníku, oceli, titanu a technických plastů. Vyžádejte si nezávaznou nabídku online."
+    }
+  },
+  "sheet-metal": {
+    "en": {
+      "primary": "Sheet Metal Fabrication",
+      "title": "Sheet Metal Fabrication, Cutting and Bending | Microns Hub",
+      "description": "Sheet metal fabrication from a direct manufacturer: laser cutting, CNC bending, welding and hardware insertion for steel, stainless and aluminum parts."
+    },
+    "de": {
+      "primary": "Blechbearbeitung",
+      "title": "Blechbearbeitung: Laserschneiden und Kanten | Microns Hub",
+      "description": "Blechbearbeitung vom direkten Hersteller: Laserschneiden, CNC-Kanten, Schweißen und Einpressen von Verbindungselementen für Stahl, Edelstahl und Aluminium."
+    },
+    "fr": {
+      "primary": "Tôlerie",
+      "title": "Tôlerie : découpe laser et pliage sur mesure | Microns Hub",
+      "description": "Tôlerie par un fabricant direct : découpe laser, pliage CNC, soudage et sertissage d'inserts pour des pièces en acier, en acier inoxydable et en aluminium."
+    },
+    "es": {
+      "primary": "Chapa metálica",
+      "title": "Chapa metálica: corte láser y plegado a medida | Microns Hub",
+      "description": "Chapa metálica de un fabricante directo: corte láser, plegado CNC, soldadura e inserción de fijaciones en piezas de acero, acero inoxidable y aluminio."
+    },
+    "it": {
+      "primary": "Lavorazione lamiera",
+      "title": "Lavorazione lamiera: taglio laser e piegatura | Microns Hub",
+      "description": "Lamiera da un produttore diretto: taglio laser, piegatura CNC, saldatura e inserimento di elementi di fissaggio per parti in acciaio, inox e alluminio."
+    },
+    "nl": {
+      "primary": "Plaatbewerking",
+      "title": "Plaatbewerking: lasersnijden en zetten op maat | Microns Hub",
+      "description": "Plaatbewerking door een directe fabrikant: lasersnijden, CNC-zetten, lassen en inpersen van bevestigingsmiddelen voor staal, rvs en aluminium."
+    },
+    "pl": {
+      "primary": "Obróbka blach",
+      "title": "Obróbka blach: cięcie laserowe i gięcie CNC | Microns Hub",
+      "description": "Obróbka blach u bezpośredniego producenta: cięcie laserowe, gięcie CNC, spawanie i wciskanie elementów złącznych w stali, stali nierdzewnej i aluminium."
+    },
+    "pt": {
+      "primary": "Chapa metálica",
+      "title": "Chapa metálica: corte a laser e quinagem | Microns Hub",
+      "description": "Chapa metálica de um fabricante direto: corte a laser, quinagem CNC, soldadura e cravação de fixadores em peças de aço, aço inoxidável e alumínio."
+    },
+    "sv": {
+      "primary": "Plåtbearbetning",
+      "title": "Plåtbearbetning: laserskärning och bockning | Microns Hub",
+      "description": "Plåtbearbetning från en direkt tillverkare: laserskärning, CNC-bockning, svetsning och inpressning av fästelement i stål, rostfritt stål och aluminium."
+    },
+    "da": {
+      "primary": "Pladearbejde",
+      "title": "Pladearbejde: laserskæring og bukning på mål | Microns Hub",
+      "description": "Pladearbejde fra en direkte producent: laserskæring, CNC-bukning, svejsning og indpresning af befæstelseselementer i stål, rustfrit stål og aluminium."
+    },
+    "fi": {
+      "primary": "Levytyö",
+      "title": "Levytyö: laserleikkaus ja särmäys tilauksesta | Microns Hub",
+      "description": "Levytyöt suoralta valmistajalta: laserleikkaus, CNC-särmäys, hitsaus ja kiinnitystarvikkeiden puristus teräs-, rosteri- ja alumiiniosiin tilauksesta."
+    },
+    "nb": {
+      "primary": "Platearbeid",
+      "title": "Platearbeid: laserskjæring og bøying på mål | Microns Hub",
+      "description": "Platearbeid fra en direkte produsent: laserskjæring, CNC-bøying, sveising og innpressing av festeelementer for deler i stål, rustfritt stål og aluminium."
+    },
+    "hu": {
+      "primary": "Lemezmegmunkálás",
+      "title": "Lemezmegmunkálás: lézervágás és élhajlítás | Microns Hub",
+      "description": "Lemezmegmunkálás közvetlen gyártótól: lézervágás, CNC élhajlítás, hegesztés és kötőelemek besajtolása acél, rozsdamentes acél és alumínium alkatrészekhez."
+    },
+    "cs": {
+      "primary": "Zpracování plechu",
+      "title": "Zpracování plechu: laserové řezání a ohýbání | Microns Hub",
+      "description": "Zpracování plechu od přímého výrobce: laserové řezání, CNC ohýbání, svařování a zalisování spojovacích prvků pro díly z oceli, nerezové oceli a hliníku."
+    }
+  },
+  "3d-printing": {
+    "en": {
+      "primary": "3D Printing Services",
+      "title": "3D Printing Services: FDM, SLA and SLS Parts | Microns Hub",
+      "description": "Industrial 3D printing with FDM, SLA and SLS in engineering plastics and resins, for prototypes and end-use parts. Upload your STL or STEP file."
+    },
+    "de": {
+      "primary": "3D-Druck",
+      "title": "3D-Druck: FDM, SLA und SLS für Industrieteile | Microns Hub",
+      "description": "Industrieller 3D-Druck mit FDM, SLA und SLS in technischen Kunststoffen und Harzen für Prototypen und Endteile. Laden Sie Ihre STL- oder STEP-Datei hoch."
+    },
+    "fr": {
+      "primary": "Impression 3D",
+      "title": "Impression 3D : pièces FDM, SLA et SLS | Microns Hub",
+      "description": "Impression 3D industrielle en FDM, SLA et SLS, en plastiques techniques et résines, pour prototypes et pièces finales. Envoyez votre fichier STL ou STEP."
+    },
+    "es": {
+      "primary": "Impresión 3D",
+      "title": "Impresión 3D: piezas FDM, SLA y SLS a medida | Microns Hub",
+      "description": "Impresión 3D industrial con FDM, SLA y SLS en plásticos técnicos y resinas, para prototipos y piezas finales. Suba su archivo STL o STEP."
+    },
+    "it": {
+      "primary": "Stampa 3D",
+      "title": "Stampa 3D: parti FDM, SLA e SLS su misura | Microns Hub",
+      "description": "Stampa 3D industriale con FDM, SLA e SLS in tecnopolimeri e resine, per prototipi e parti finali. Carica il tuo file STL o STEP per ricevere un preventivo."
+    },
+    "nl": {
+      "primary": "3D-printen",
+      "title": "3D-printen: FDM-, SLA- en SLS-onderdelen | Microns Hub",
+      "description": "Industrieel 3D-printen met FDM, SLA en SLS in technische kunststoffen en harsen, voor prototypes en eindproducten. Upload uw STL- of STEP-bestand."
+    },
+    "pl": {
+      "primary": "Druk 3D",
+      "title": "Druk 3D: części FDM, SLA i SLS na zamówienie | Microns Hub",
+      "description": "Przemysłowy druk 3D w technologiach FDM, SLA i SLS z tworzyw technicznych i żywic, do prototypów i części końcowych. Prześlij plik STL lub STEP do wyceny."
+    },
+    "pt": {
+      "primary": "Impressão 3D",
+      "title": "Impressão 3D: peças FDM, SLA e SLS por medida | Microns Hub",
+      "description": "Impressão 3D industrial com FDM, SLA e SLS em plásticos de engenharia e resinas, para protótipos e peças finais. Carregue o seu ficheiro STL ou STEP."
+    },
+    "sv": {
+      "primary": "3D-utskrift",
+      "title": "3D-utskrift: FDM-, SLA- och SLS-detaljer | Microns Hub",
+      "description": "Industriell 3D-utskrift med FDM, SLA och SLS i tekniska plaster och hartser, för prototyper och slutprodukter. Ladda upp din STL- eller STEP-fil."
+    },
+    "da": {
+      "primary": "3D-print",
+      "title": "3D-print: FDM-, SLA- og SLS-dele efter mål | Microns Hub",
+      "description": "Industriel 3D-print med FDM, SLA og SLS i tekniske plasttyper og harpikser til prototyper og slutdele. Upload din STL- eller STEP-fil, og få et tilbud."
+    },
+    "fi": {
+      "primary": "3D-tulostus",
+      "title": "3D-tulostus: FDM-, SLA- ja SLS-tulosteet | Microns Hub",
+      "description": "Teollinen 3D-tulostus FDM-, SLA- ja SLS-tekniikoilla teknisistä muoveista ja hartseista prototyyppeihin ja loppukäyttöosiin. Lataa STL- tai STEP-tiedosto."
+    },
+    "nb": {
+      "primary": "3D-printing",
+      "title": "3D-printing: FDM-, SLA- og SLS-deler på mål | Microns Hub",
+      "description": "Industriell 3D-printing med FDM, SLA og SLS i tekniske plaster og harpikser, for prototyper og sluttdeler. Last opp STL- eller STEP-filen din."
+    },
+    "hu": {
+      "primary": "3D nyomtatás",
+      "title": "3D nyomtatás: FDM, SLA és SLS alkatrészek | Microns Hub",
+      "description": "Ipari 3D nyomtatás FDM, SLA és SLS technológiával műszaki műanyagokból és gyantákból, prototípusokhoz és végtermékekhez. Töltse fel STL vagy STEP fájlját."
+    },
+    "cs": {
+      "primary": "3D tisk",
+      "title": "3D tisk: díly FDM, SLA a SLS na zakázku | Microns Hub",
+      "description": "Průmyslový 3D tisk technologiemi FDM, SLA a SLS z technických plastů a pryskyřic pro prototypy i finální díly. Nahrajte soubor STL nebo STEP."
+    }
+  },
+  "injection-molding": {
+    "en": {
+      "primary": "Injection Molding Services",
+      "title": "Injection Molding Services: Tooling and Parts | Microns Hub",
+      "description": "Injection molding for low and mid-volume runs: prototype aluminum tools, production steel tools and thermoplastics such as ABS, PC, PP and nylon."
+    },
+    "de": {
+      "primary": "Spritzguss",
+      "title": "Spritzguss: Werkzeuge und Kunststoffteile | Microns Hub",
+      "description": "Spritzguss für Klein- und Mittelserien: Prototypwerkzeuge aus Aluminium, Serienwerkzeuge aus Stahl und Thermoplaste wie ABS, PC, PP und Polyamid."
+    },
+    "fr": {
+      "primary": "Moulage par injection",
+      "title": "Moulage par injection : outillage et pièces | Microns Hub",
+      "description": "Moulage par injection en petites et moyennes séries : moules prototypes en aluminium, moules de production en acier, thermoplastiques ABS, PC ou PP."
+    },
+    "es": {
+      "primary": "Moldeo por inyección",
+      "title": "Moldeo por inyección: moldes y piezas | Microns Hub",
+      "description": "Moldeo por inyección para series bajas y medias: moldes prototipo de aluminio, moldes de producción de acero y termoplásticos como ABS, PC, PP y nailon."
+    },
+    "it": {
+      "primary": "Stampaggio a iniezione",
+      "title": "Stampaggio a iniezione: stampi e componenti | Microns Hub",
+      "description": "Stampaggio a iniezione per piccole e medie serie: stampi prototipo in alluminio, stampi di produzione in acciaio e tecnopolimeri come ABS, PC, PP e nylon."
+    },
+    "nl": {
+      "primary": "Spuitgieten",
+      "title": "Spuitgieten: matrijzen en kunststof onderdelen | Microns Hub",
+      "description": "Spuitgieten voor kleine en middelgrote series: aluminium prototypematrijzen, stalen productiematrijzen en thermoplasten zoals ABS, PC, PP en nylon."
+    },
+    "pl": {
+      "primary": "Formowanie wtryskowe",
+      "title": "Formowanie wtryskowe: formy i części z tworzyw | Microns Hub",
+      "description": "Formowanie wtryskowe dla małych i średnich serii: prototypowe formy aluminiowe, produkcyjne formy stalowe i tworzywa, takie jak ABS, PC, PP i nylon."
+    },
+    "pt": {
+      "primary": "Moldagem por injeção",
+      "title": "Moldagem por injeção: moldes e peças plásticas | Microns Hub",
+      "description": "Moldagem por injeção para séries baixas e médias: moldes protótipo em alumínio, moldes de produção em aço e termoplásticos como ABS, PC, PP e nylon."
+    },
+    "sv": {
+      "primary": "Formsprutning",
+      "title": "Formsprutning: verktyg och plastdetaljer | Microns Hub",
+      "description": "Formsprutning för små och medelstora serier: prototypverktyg i aluminium, produktionsverktyg i stål och tekniska termoplaster som ABS, PC, PP och nylon."
+    },
+    "da": {
+      "primary": "Sprøjtestøbning",
+      "title": "Sprøjtestøbning: værktøjer og plastdele | Microns Hub",
+      "description": "Sprøjtestøbning til små og mellemstore serier: prototypeværktøjer i aluminium, produktionsværktøjer i stål og termoplaster som ABS, PC, PP og nylon."
+    },
+    "fi": {
+      "primary": "Ruiskuvalu",
+      "title": "Ruiskuvalu: muotit ja muoviosat tilauksesta | Microns Hub",
+      "description": "Ruiskuvalu pien- ja keskisuurille sarjoille: alumiiniset prototyyppimuotit, teräksiset tuotantomuotit ja tekniset kestomuovit, kuten ABS, PC, PP ja nailon."
+    },
+    "nb": {
+      "primary": "Sprøytestøping",
+      "title": "Sprøytestøping: verktøy og plastdeler på mål | Microns Hub",
+      "description": "Sprøytestøping for små og mellomstore serier: prototypeverktøy i aluminium, produksjonsverktøy i stål og tekniske termoplaster som ABS, PC, PP og nylon."
+    },
+    "hu": {
+      "primary": "Fröccsöntés",
+      "title": "Fröccsöntés: szerszámok és műanyag alkatrészek | Microns Hub",
+      "description": "Fröccsöntés kis és közepes sorozatokhoz: alumínium prototípus-szerszámok, acél gyártószerszámok és hőre lágyuló műanyagok, például ABS, PC, PP és nylon."
+    },
+    "cs": {
+      "primary": "Vstřikování plastů",
+      "title": "Vstřikování plastů: formy a plastové díly | Microns Hub",
+      "description": "Vstřikování plastů pro malé a střední série: prototypové hliníkové formy, výrobní ocelové formy a technické termoplasty, jako jsou ABS, PC, PP a polyamid."
+    }
+  },
+  "rapid-prototyping": {
+    "en": {
+      "primary": "Rapid Prototyping Services",
+      "title": "Rapid Prototyping Services for Custom Parts | Microns Hub",
+      "description": "Rapid prototyping with 3D printing, CNC machining, sheet metal and vacuum casting, with design-for-manufacturing feedback before your parts are produced."
+    },
+    "de": {
+      "primary": "Rapid Prototyping",
+      "title": "Rapid Prototyping für Teile nach Maß | Microns Hub",
+      "description": "Rapid Prototyping mit 3D-Druck, CNC-Bearbeitung, Blechbearbeitung und Vakuumguss, mit Feedback zur fertigungsgerechten Konstruktion vor der Herstellung."
+    },
+    "fr": {
+      "primary": "Prototypage rapide",
+      "title": "Prototypage rapide de pièces sur mesure | Microns Hub",
+      "description": "Prototypage rapide par impression 3D, usinage CNC, tôlerie et coulée sous vide, avec une analyse de fabricabilité avant la production de vos pièces."
+    },
+    "es": {
+      "primary": "Prototipado rápido",
+      "title": "Prototipado rápido de piezas a medida | Microns Hub",
+      "description": "Prototipado rápido con impresión 3D, mecanizado CNC, chapa metálica y colada al vacío, con revisión de fabricabilidad antes de producir sus piezas."
+    },
+    "it": {
+      "primary": "Prototipazione rapida",
+      "title": "Prototipazione rapida di parti su misura | Microns Hub",
+      "description": "Prototipazione rapida con stampa 3D, lavorazione CNC, lamiera e colata sotto vuoto, con analisi di producibilità prima della produzione dei tuoi pezzi."
+    },
+    "nl": {
+      "primary": "Rapid prototyping",
+      "title": "Rapid prototyping van onderdelen op maat | Microns Hub",
+      "description": "Rapid prototyping met 3D-printen, CNC-bewerking, plaatbewerking en vacuümgieten, met feedback op maakbaarheid voordat uw onderdelen worden geproduceerd."
+    },
+    "pl": {
+      "primary": "Szybkie prototypowanie",
+      "title": "Szybkie prototypowanie części na zamówienie | Microns Hub",
+      "description": "Szybkie prototypowanie z użyciem druku 3D, obróbki CNC, obróbki blach i odlewania próżniowego, z analizą wykonalności przed rozpoczęciem produkcji części."
+    },
+    "pt": {
+      "primary": "Prototipagem rápida",
+      "title": "Prototipagem rápida de peças por medida | Microns Hub",
+      "description": "Prototipagem rápida com impressão 3D, maquinação CNC, chapa metálica e vazamento a vácuo, com análise de fabricabilidade antes da produção das suas peças."
+    },
+    "sv": {
+      "primary": "Snabb prototyptillverkning",
+      "title": "Snabb prototyptillverkning av specialdetaljer | Microns Hub",
+      "description": "Snabb prototyptillverkning med 3D-utskrift, CNC-bearbetning, plåtbearbetning och vakuumgjutning, med tillverkningsanpassad granskning före produktion."
+    },
+    "da": {
+      "primary": "Hurtig prototypefremstilling",
+      "title": "Hurtig prototypefremstilling af specialdele | Microns Hub",
+      "description": "Hurtig prototypefremstilling med 3D-print, CNC-bearbejdning, pladearbejde og vakuumstøbning, med feedback på fremstillingsvenligt design før produktionen."
+    },
+    "fi": {
+      "primary": "Nopea prototyyppivalmistus",
+      "title": "Nopea prototyyppivalmistus mittatilausosille | Microns Hub",
+      "description": "Nopea prototyyppivalmistus 3D-tulostuksella, CNC-koneistuksella, levytyönä ja tyhjiövaluna sekä valmistettavuusarvio ennen osien valmistusta."
+    },
+    "nb": {
+      "primary": "Rask prototyping",
+      "title": "Rask prototyping av spesialtilpassede deler | Microns Hub",
+      "description": "Rask prototyping med 3D-printing, CNC-maskinering, platearbeid og vakuumstøping, med tilbakemelding på produksjonsvennlig design før delene produseres."
+    },
+    "hu": {
+      "primary": "Gyors prototípusgyártás",
+      "title": "Gyors prototípusgyártás egyedi alkatrészekhez | Microns Hub",
+      "description": "Gyors prototípusgyártás 3D nyomtatással, CNC megmunkálással, lemezmegmunkálással és vákuumöntéssel, gyárthatósági visszajelzéssel a gyártás előtt."
+    },
+    "cs": {
+      "primary": "Rychlé prototypování",
+      "title": "Rychlé prototypování dílů na zakázku | Microns Hub",
+      "description": "Rychlé prototypování pomocí 3D tisku, CNC obrábění, zpracování plechu a vakuového lití se zpětnou vazbou k vyrobitelnosti ještě před výrobou dílů."
+    }
+  },
+  "surface-finishes": {
+    "en": {
+      "primary": "Surface Finishing",
+      "title": "Surface Finishing: Anodizing, Powder Coating | Microns Hub",
+      "description": "Surface finishing for machined, fabricated and printed parts: anodizing, powder coating, electroless nickel, passivation, polishing and bead blasting."
+    },
+    "de": {
+      "primary": "Oberflächenveredelung",
+      "title": "Oberflächenveredelung: Eloxal und Pulverlack | Microns Hub",
+      "description": "Oberflächenveredelung für gefräste, gekantete und gedruckte Teile: Eloxieren, Pulverbeschichten, chemisch Nickel, Passivieren, Polieren und Strahlen."
+    },
+    "fr": {
+      "primary": "Traitement de surface",
+      "title": "Traitement de surface : anodisation, peinture | Microns Hub",
+      "description": "Traitement de surface des pièces usinées, en tôle ou imprimées : anodisation, peinture poudre, nickelage chimique, passivation, polissage et microbillage."
+    },
+    "es": {
+      "primary": "Acabado superficial",
+      "title": "Acabado superficial: anodizado y pintura | Microns Hub",
+      "description": "Acabado superficial para piezas mecanizadas, de chapa o impresas: anodizado, pintura en polvo, niquelado químico, pasivado, pulido y microgranallado."
+    },
+    "it": {
+      "primary": "Finiture superficiali",
+      "title": "Finiture superficiali: anodizzazione e vernici | Microns Hub",
+      "description": "Finiture superficiali per parti lavorate, in lamiera o stampate: anodizzazione, verniciatura a polvere, nichelatura chimica, passivazione e lucidatura."
+    },
+    "nl": {
+      "primary": "Oppervlaktebehandeling",
+      "title": "Oppervlaktebehandeling en anodiseren op maat | Microns Hub",
+      "description": "Oppervlaktebehandeling voor gefreesde, gezette en geprinte onderdelen: anodiseren, poedercoaten, chemisch vernikkelen, passiveren, polijsten en stralen."
+    },
+    "pl": {
+      "primary": "Obróbka powierzchni",
+      "title": "Obróbka powierzchni: anodowanie i malowanie | Microns Hub",
+      "description": "Obróbka powierzchni części frezowanych, blaszanych i drukowanych: anodowanie, malowanie proszkowe, niklowanie chemiczne, pasywacja i polerowanie."
+    },
+    "pt": {
+      "primary": "Acabamento de superfície",
+      "title": "Acabamento de superfície: anodização e pintura | Microns Hub",
+      "description": "Acabamento de superfície para peças maquinadas, em chapa ou impressas: anodização, pintura a pó, niquelagem química, passivação, polimento e granalhagem."
+    },
+    "sv": {
+      "primary": "Ytbehandling",
+      "title": "Ytbehandling: anodisering och pulverlackering | Microns Hub",
+      "description": "Ytbehandling av bearbetade, bockade och utskrivna detaljer: anodisering, pulverlackering, kemisk förnickling, passivering, polering och blästring."
+    },
+    "da": {
+      "primary": "Overfladebehandling",
+      "title": "Overfladebehandling: anodisering og pulverlak | Microns Hub",
+      "description": "Overfladebehandling af bearbejdede, bukkede og printede dele: anodisering, pulverlakering, kemisk fornikling, passivering, polering og glasperleblæsning."
+    },
+    "fi": {
+      "primary": "Pintakäsittely",
+      "title": "Pintakäsittely: anodisointi ja jauhemaalaus | Microns Hub",
+      "description": "Pintakäsittelyt koneistetuille, levytyönä tehdyille ja tulostetuille osille: anodisointi, jauhemaalaus, kemiallinen nikkelöinti, passivointi ja kiillotus."
+    },
+    "nb": {
+      "primary": "Overflatebehandling",
+      "title": "Overflatebehandling: anodisering og pulverlakk | Microns Hub",
+      "description": "Overflatebehandling av maskinerte, bøyde og printede deler: anodisering, pulverlakkering, kjemisk fornikling, passivering, polering og glassperleblåsing."
+    },
+    "hu": {
+      "primary": "Felületkezelés",
+      "title": "Felületkezelés: anodizálás és porfestés | Microns Hub",
+      "description": "Felületkezelés megmunkált, lemez és nyomtatott alkatrészekhez: anodizálás, porfestés, kémiai nikkelezés, passziválás, polírozás és üveggyöngy-szórás."
+    },
+    "cs": {
+      "primary": "Povrchové úpravy",
+      "title": "Povrchové úpravy: eloxování a lakování | Microns Hub",
+      "description": "Povrchové úpravy obráběných, plechových a tištěných dílů: eloxování, práškové lakování, chemické niklování, pasivace, leštění a tryskání."
+    }
+  },
+  "industries": {
+    "en": {
+      "primary": "Industries Served",
+      "title": "Industries Served: Aerospace, Medical, Energy | Microns Hub",
+      "description": "Custom parts for aerospace, automotive, medical devices, robotics, electronics, energy and research, with the documentation each sector needs."
+    },
+    "de": {
+      "primary": "Branchen",
+      "title": "Branchen: Luftfahrt, Medizintechnik, Automobil | Microns Hub",
+      "description": "Teile nach Maß für Luft- und Raumfahrt, Automobilbau, Medizintechnik, Robotik, Elektronik, Energie und Forschung, mit den Nachweisen jeder Branche."
+    },
+    "fr": {
+      "primary": "Secteurs",
+      "title": "Secteurs : aéronautique, médical, automobile | Microns Hub",
+      "description": "Pièces sur mesure pour l'aéronautique, l'automobile, le médical, la robotique, l'électronique, l'énergie et la recherche, avec la documentation requise."
+    },
+    "es": {
+      "primary": "Sectores",
+      "title": "Sectores: aeroespacial, médico y automoción | Microns Hub",
+      "description": "Piezas a medida para aeroespacial, automoción, dispositivos médicos, robótica, electrónica, energía e investigación, con la documentación de cada sector."
+    },
+    "it": {
+      "primary": "Settori",
+      "title": "Settori: aerospaziale, medicale e automotive | Microns Hub",
+      "description": "Parti su misura per aerospaziale, automotive, dispositivi medici, robotica, elettronica, energia e ricerca, con i documenti richiesti da ogni settore."
+    },
+    "nl": {
+      "primary": "Sectoren",
+      "title": "Sectoren: luchtvaart, medisch en automotive | Microns Hub",
+      "description": "Onderdelen voor luchtvaart, automotive, medische hulpmiddelen, robotica, elektronica, energie en onderzoek, met de documentatie die elke sector vraagt."
+    },
+    "pl": {
+      "primary": "Branże",
+      "title": "Branże: lotnictwo, medycyna i motoryzacja | Microns Hub",
+      "description": "Części na zamówienie dla lotnictwa, motoryzacji, wyrobów medycznych, robotyki, elektroniki, energetyki i nauki, z dokumentacją wymaganą w każdej branży."
+    },
+    "pt": {
+      "primary": "Setores",
+      "title": "Setores: aeroespacial, médico e automóvel | Microns Hub",
+      "description": "Peças por medida para aeroespacial, automóvel, dispositivos médicos, robótica, eletrónica, energia e investigação, com a documentação de cada setor."
+    },
+    "sv": {
+      "primary": "Branscher",
+      "title": "Branscher: flyg, medicinteknik och fordon | Microns Hub",
+      "description": "Specialdetaljer för flyg och rymd, fordon, medicinteknik, robotik, elektronik, energi och forskning, med den dokumentation varje bransch kräver."
+    },
+    "da": {
+      "primary": "Brancher",
+      "title": "Brancher: luftfart, medicoteknik og biler | Microns Hub",
+      "description": "Specialfremstillede dele til luftfart, bilindustri, medicoteknik, robotter, elektronik, energi og forskning med den dokumentation, hver branche kræver."
+    },
+    "fi": {
+      "primary": "Toimialat",
+      "title": "Toimialat: ilmailu, lääkintälaitteet ja autot | Microns Hub",
+      "description": "Mittatilausosat ilmailuun, autoteollisuuteen, lääkintälaitteisiin, robotiikkaan, elektroniikkaan, energiaan ja tutkimukseen toimialan vaatimin asiakirjoin."
+    },
+    "nb": {
+      "primary": "Bransjer",
+      "title": "Bransjer: luftfart, medisinsk teknologi og bil | Microns Hub",
+      "description": "Spesialtilpassede deler til luftfart, bilindustri, medisinsk utstyr, robotikk, elektronikk, energi og forskning, med dokumentasjonen hver bransje krever."
+    },
+    "hu": {
+      "primary": "Iparágak",
+      "title": "Iparágak: repülés, orvostechnika és autóipar | Microns Hub",
+      "description": "Egyedi alkatrészek a repülés, az autóipar, az orvostechnika, a robotika, az elektronika, az energetika és a kutatás számára, az előírt dokumentációval."
+    },
+    "cs": {
+      "primary": "Odvětví",
+      "title": "Odvětví: letectví, zdravotnictví a automotive | Microns Hub",
+      "description": "Díly na zakázku pro letectví, automobilový průmysl, zdravotnictví, robotiku, elektroniku, energetiku a výzkum, s dokumentací, kterou dané odvětví vyžaduje."
+    }
+  },
+  "about": {
+    "en": {
+      "primary": "About Us",
+      "title": "About Us: Direct Parts Manufacturer in Crete | Microns Hub",
+      "description": "Microns Hub is a direct manufacturer of custom parts in Heraklion, Crete, Greece, making CNC-machined, sheet metal, 3D-printed and injection-molded parts."
+    },
+    "de": {
+      "primary": "Über uns",
+      "title": "Über uns: direkter Teilehersteller auf Kreta | Microns Hub",
+      "description": "Microns Hub ist ein direkter Hersteller von Teilen nach Maß in Heraklion auf Kreta: CNC-Frästeile, Blechteile, 3D-Druckteile und Spritzgussteile."
+    },
+    "fr": {
+      "primary": "À propos",
+      "title": "À propos : fabricant direct de pièces en Crète | Microns Hub",
+      "description": "Microns Hub est un fabricant direct de pièces sur mesure à Héraklion, en Crète : pièces usinées CNC, pièces en tôle, impression 3D et pièces injectées."
+    },
+    "es": {
+      "primary": "Quiénes somos",
+      "title": "Quiénes somos: fabricante directo en Creta | Microns Hub",
+      "description": "Microns Hub es un fabricante directo de piezas a medida en Heraklion, Creta: piezas mecanizadas CNC, de chapa, impresas en 3D y moldeadas por inyección."
+    },
+    "it": {
+      "primary": "Chi siamo",
+      "title": "Chi siamo: produttore diretto di parti a Creta | Microns Hub",
+      "description": "Microns Hub è un produttore diretto di parti su misura a Heraklion, Creta: parti lavorate CNC, in lamiera, stampate in 3D e stampate a iniezione."
+    },
+    "nl": {
+      "primary": "Over ons",
+      "title": "Over ons: directe fabrikant van onderdelen | Microns Hub",
+      "description": "Microns Hub is een directe fabrikant van onderdelen op maat in Heraklion op Kreta: CNC-gefreesde, plaatwerk-, 3D-geprinte en spuitgegoten onderdelen."
+    },
+    "pl": {
+      "primary": "O nas",
+      "title": "O nas: bezpośredni producent części na Krecie | Microns Hub",
+      "description": "Microns Hub to bezpośredni producent części na zamówienie w Heraklionie na Krecie: części frezowane CNC, blaszane, drukowane 3D i formowane wtryskowo."
+    },
+    "pt": {
+      "primary": "Sobre nós",
+      "title": "Sobre nós: fabricante direto de peças em Creta | Microns Hub",
+      "description": "A Microns Hub é um fabricante direto de peças por medida em Heraklion, Creta: peças maquinadas CNC, em chapa, impressas em 3D e moldadas por injeção."
+    },
+    "sv": {
+      "primary": "Om oss",
+      "title": "Om oss: direkt tillverkare av delar på Kreta | Microns Hub",
+      "description": "Microns Hub är en direkt tillverkare av specialdetaljer i Heraklion på Kreta: CNC-bearbetade detaljer, plåtdetaljer, 3D-utskrift och formsprutning."
+    },
+    "da": {
+      "primary": "Om os",
+      "title": "Om os: direkte producent af dele på Kreta | Microns Hub",
+      "description": "Microns Hub er en direkte producent af specialfremstillede dele i Heraklion på Kreta: CNC-bearbejdede dele, pladedele, 3D-printede og sprøjtestøbte dele."
+    },
+    "fi": {
+      "primary": "Tietoa meistä",
+      "title": "Tietoa meistä: suora osavalmistaja Kreetalla | Microns Hub",
+      "description": "Microns Hub on mittatilausosien suora valmistaja Heraklionissa Kreetalla, Kreikassa: CNC-koneistetut osat, levyosat, 3D-tulosteet ja ruiskuvaletut osat."
+    },
+    "nb": {
+      "primary": "Om oss",
+      "title": "Om oss: direkte produsent av deler på Kreta | Microns Hub",
+      "description": "Microns Hub er en direkte produsent av spesialtilpassede deler i Heraklion på Kreta: CNC-maskinerte deler, platedeler, 3D-printede og sprøytestøpte deler."
+    },
+    "hu": {
+      "primary": "Rólunk",
+      "title": "Rólunk: közvetlen alkatrészgyártó Krétán | Microns Hub",
+      "description": "A Microns Hub egyedi alkatrészek közvetlen gyártója a krétai Heraklionban: CNC-megmunkált, lemez, 3D nyomtatott és fröccsöntött alkatrészek."
+    },
+    "cs": {
+      "primary": "O nás",
+      "title": "O nás: přímý výrobce dílů na zakázku na Krétě | Microns Hub",
+      "description": "Microns Hub je přímý výrobce dílů na zakázku v Heraklionu na Krétě v Řecku: CNC obráběné díly, plechové díly, 3D tištěné díly a vstřikované plastové díly."
+    }
+  },
+  "contact": {
+    "en": {
+      "primary": "Contact Us",
+      "title": "Contact Us: Quotes and Technical Questions | Microns Hub",
+      "description": "Contact Microns Hub in Heraklion, Greece, by email at info@micronshub.eu or by phone on +30 697 007 7401 for quotes, technical questions and order support."
+    },
+    "de": {
+      "primary": "Kontakt",
+      "title": "Kontakt: Angebote und technische Fragen | Microns Hub",
+      "description": "Kontaktieren Sie Microns Hub in Heraklion, Griechenland, per E-Mail an info@micronshub.eu oder unter +30 697 007 7401 für Angebote und technische Fragen."
+    },
+    "fr": {
+      "primary": "Contact",
+      "title": "Contact : devis et questions techniques | Microns Hub",
+      "description": "Contactez Microns Hub à Héraklion, en Grèce, par e-mail à info@micronshub.eu ou par téléphone au +30 697 007 7401 pour un devis ou une question technique."
+    },
+    "es": {
+      "primary": "Contacto",
+      "title": "Contacto: presupuestos y consultas técnicas | Microns Hub",
+      "description": "Contacte con Microns Hub en Heraklion, Grecia, en info@micronshub.eu o en el +30 697 007 7401 para presupuestos y consultas técnicas."
+    },
+    "it": {
+      "primary": "Contatti",
+      "title": "Contatti: preventivi e domande tecniche | Microns Hub",
+      "description": "Contatta Microns Hub a Heraklion, in Grecia, via e-mail a info@micronshub.eu o per telefono al +30 697 007 7401 per preventivi, domande tecniche e ordini."
+    },
+    "nl": {
+      "primary": "Contact",
+      "title": "Contact: offertes en technische vragen | Microns Hub",
+      "description": "Neem contact op met Microns Hub in Heraklion, Griekenland, via info@micronshub.eu of telefonisch op +30 697 007 7401 voor offertes en technische vragen."
+    },
+    "pl": {
+      "primary": "Kontakt",
+      "title": "Kontakt: wyceny i pytania techniczne | Microns Hub",
+      "description": "Skontaktuj się z Microns Hub w Heraklionie w Grecji: e-mail info@micronshub.eu lub telefon +30 697 007 7401 w sprawie wycen, pytań technicznych i zamówień."
+    },
+    "pt": {
+      "primary": "Contacto",
+      "title": "Contacto: orçamentos e questões técnicas | Microns Hub",
+      "description": "Contacte a Microns Hub em Heraklion, Grécia, por e-mail para info@micronshub.eu ou por telefone para +30 697 007 7401 para orçamentos e questões técnicas."
+    },
+    "sv": {
+      "primary": "Kontakt",
+      "title": "Kontakt: offerter och tekniska frågor | Microns Hub",
+      "description": "Kontakta Microns Hub i Heraklion, Grekland, via e-post på info@micronshub.eu eller per telefon på +30 697 007 7401 för offerter och tekniska frågor."
+    },
+    "da": {
+      "primary": "Kontakt",
+      "title": "Kontakt: tilbud og tekniske spørgsmål | Microns Hub",
+      "description": "Kontakt Microns Hub i Heraklion, Grækenland, på e-mail info@micronshub.eu eller telefon +30 697 007 7401 for tilbud, tekniske spørgsmål og ordresupport."
+    },
+    "fi": {
+      "primary": "Yhteystiedot",
+      "title": "Yhteystiedot: tarjoukset ja tekninen tuki | Microns Hub",
+      "description": "Ota yhteyttä Microns Hubiin Heraklionissa, Kreikassa: sähköposti info@micronshub.eu tai puhelin +30 697 007 7401, tarjoukset ja tekniset kysymykset."
+    },
+    "nb": {
+      "primary": "Kontakt",
+      "title": "Kontakt: tilbud og tekniske spørsmål | Microns Hub",
+      "description": "Kontakt Microns Hub i Heraklion, Hellas, på e-post info@micronshub.eu eller telefon +30 697 007 7401 for tilbud, tekniske spørsmål og bestillinger."
+    },
+    "hu": {
+      "primary": "Kapcsolat",
+      "title": "Kapcsolat: árajánlatok és műszaki kérdések | Microns Hub",
+      "description": "Lépjen kapcsolatba a Microns Hubbal Heraklionban, Görögországban: e-mail info@micronshub.eu, telefon +30 697 007 7401, árajánlatért és műszaki kérdésekben."
+    },
+    "cs": {
+      "primary": "Kontakt",
+      "title": "Kontakt: poptávky a technické dotazy | Microns Hub",
+      "description": "Kontaktujte Microns Hub v Heraklionu v Řecku e-mailem na info@micronshub.eu nebo telefonicky na +30 697 007 7401 ohledně nabídek a technických dotazů."
+    }
+  },
+  "our-work": {
+    "en": {
+      "primary": "Our Work",
+      "title": "Our Work: Custom Manufacturing Projects | Microns Hub",
+      "description": "Examples of manufacturing projects in CNC machining, sheet metal, 3D printing and injection molding, with the part, material and process behind each."
+    },
+    "de": {
+      "primary": "Unsere Arbeit",
+      "title": "Unsere Arbeit: Fertigungsprojekte nach Maß | Microns Hub",
+      "description": "Beispiele für Fertigungsprojekte nach Maß in CNC-Bearbeitung, Blechbearbeitung, 3D-Druck und Spritzguss, jeweils mit Bauteil, Werkstoff und Verfahren."
+    },
+    "fr": {
+      "primary": "Nos réalisations",
+      "title": "Nos réalisations : projets de fabrication | Microns Hub",
+      "description": "Exemples de projets de fabrication sur mesure en usinage CNC, tôlerie, impression 3D et moulage par injection, avec la pièce, le matériau et le procédé."
+    },
+    "es": {
+      "primary": "Nuestro trabajo",
+      "title": "Nuestro trabajo: proyectos de fabricación | Microns Hub",
+      "description": "Ejemplos de proyectos de fabricación en mecanizado CNC, chapa metálica, impresión 3D y moldeo por inyección, con la pieza, el material y el proceso."
+    },
+    "it": {
+      "primary": "I nostri lavori",
+      "title": "I nostri lavori: progetti di produzione | Microns Hub",
+      "description": "Esempi di progetti di produzione su misura in lavorazione CNC, lamiera, stampa 3D e stampaggio a iniezione, con il pezzo, il materiale e il processo."
+    },
+    "nl": {
+      "primary": "Ons werk",
+      "title": "Ons werk: productieprojecten op maat | Microns Hub",
+      "description": "Voorbeelden van productieprojecten op maat in CNC-bewerking, plaatbewerking, 3D-printen en spuitgieten, telkens met onderdeel, materiaal en proces."
+    },
+    "pl": {
+      "primary": "Nasze realizacje",
+      "title": "Nasze realizacje: projekty produkcyjne | Microns Hub",
+      "description": "Przykłady projektów produkcji na zamówienie w obróbce CNC, obróbce blach, druku 3D i formowaniu wtryskowym, wraz z opisem części, materiału i procesu."
+    },
+    "pt": {
+      "primary": "O nosso trabalho",
+      "title": "O nosso trabalho: projetos de fabrico | Microns Hub",
+      "description": "Exemplos de projetos de fabrico por medida em maquinação CNC, chapa metálica, impressão 3D e moldagem por injeção, com a peça, o material e o processo."
+    },
+    "sv": {
+      "primary": "Vårt arbete",
+      "title": "Vårt arbete: exempel på tillverkningsprojekt | Microns Hub",
+      "description": "Exempel på tillverkningsprojekt i CNC-bearbetning, plåtbearbetning, 3D-utskrift och formsprutning, med detalj, material och process för varje projekt."
+    },
+    "da": {
+      "primary": "Vores arbejde",
+      "title": "Vores arbejde: produktionsprojekter efter mål | Microns Hub",
+      "description": "Eksempler på produktionsprojekter i CNC-bearbejdning, pladearbejde, 3D-print og sprøjtestøbning med emnet, materialet og processen bag hvert projekt."
+    },
+    "fi": {
+      "primary": "Työmme",
+      "title": "Työmme: mittatilausvalmistuksen projektit | Microns Hub",
+      "description": "Esimerkkejä mittatilausvalmistuksen projekteista CNC-koneistuksessa, levytyössä, 3D-tulostuksessa ja ruiskuvalussa: osa, materiaali ja valmistusmenetelmä."
+    },
+    "nb": {
+      "primary": "Vårt arbeid",
+      "title": "Vårt arbeid: produksjonsprosjekter på mål | Microns Hub",
+      "description": "Eksempler på produksjonsprosjekter i CNC-maskinering, platearbeid, 3D-printing og sprøytestøping, med delen, materialet og prosessen bak hvert prosjekt."
+    },
+    "hu": {
+      "primary": "Munkáink",
+      "title": "Munkáink: egyedi gyártási projektek és példák | Microns Hub",
+      "description": "Példák egyedi gyártási projektekre CNC megmunkálás, lemezmegmunkálás, 3D nyomtatás és fröccsöntés területén, az alkatrésszel, az anyaggal és az eljárással."
+    },
+    "cs": {
+      "primary": "Naše práce",
+      "title": "Naše práce: projekty zakázkové výroby | Microns Hub",
+      "description": "Příklady projektů zakázkové výroby v CNC obrábění, zpracování plechu, 3D tisku a vstřikování plastů, vždy s popisem dílu, materiálu a použitého postupu."
+    }
+  },
+  "education": {
+    "en": {
+      "primary": "Education and Research",
+      "title": "Education and Research: Parts for Universities | Microns Hub",
+      "description": "Custom parts for universities, Formula Student teams, robotics clubs and labs, with educational pricing, purchase-order invoicing and no minimum order."
+    },
+    "de": {
+      "primary": "Bildung und Forschung",
+      "title": "Bildung und Forschung: Teile für Hochschulen | Microns Hub",
+      "description": "Teile nach Maß für Hochschulen, Formula-Student-Teams, Robotik-Clubs und Labore, mit Bildungspreisen, Rechnung auf Bestellung und ohne Mindestmenge."
+    },
+    "fr": {
+      "primary": "Éducation et recherche",
+      "title": "Éducation et recherche pour les universités | Microns Hub",
+      "description": "Pièces sur mesure pour universités, équipes Formula Student, clubs de robotique et laboratoires, avec tarifs éducatifs et facturation sur bon de commande."
+    },
+    "es": {
+      "primary": "Educación e investigación",
+      "title": "Educación e investigación para universidades | Microns Hub",
+      "description": "Piezas a medida para universidades, equipos de Formula Student, clubes de robótica y laboratorios, con precios educativos y sin pedido mínimo."
+    },
+    "it": {
+      "primary": "Istruzione e ricerca",
+      "title": "Istruzione e ricerca: parti per università | Microns Hub",
+      "description": "Parti su misura per università, team Formula Student, club di robotica e laboratori, con prezzi per l'istruzione, fatturazione su ordine e nessun minimo."
+    },
+    "nl": {
+      "primary": "Onderwijs en onderzoek",
+      "title": "Onderwijs en onderzoek voor universiteiten | Microns Hub",
+      "description": "Onderdelen op maat voor universiteiten, Formula Student-teams, roboticaclubs en labs, met onderwijstarieven, facturatie op inkooporder en geen minimum."
+    },
+    "pl": {
+      "primary": "Edukacja i badania",
+      "title": "Edukacja i badania: części dla uczelni | Microns Hub",
+      "description": "Części na zamówienie dla uczelni, zespołów Formula Student, kół robotyki i laboratoriów, z cenami edukacyjnymi, fakturą na zamówienie i bez minimum."
+    },
+    "pt": {
+      "primary": "Educação e investigação",
+      "title": "Educação e investigação para universidades | Microns Hub",
+      "description": "Peças por medida para universidades, equipas de Formula Student, clubes de robótica e laboratórios, com preços educativos, nota de encomenda e sem mínimos."
+    },
+    "sv": {
+      "primary": "Utbildning och forskning",
+      "title": "Utbildning och forskning för universitet | Microns Hub",
+      "description": "Specialdetaljer för universitet, Formula Student-lag, robotklubbar och labb, med utbildningspriser, fakturering mot inköpsorder och utan minsta order."
+    },
+    "da": {
+      "primary": "Uddannelse og forskning",
+      "title": "Uddannelse og forskning for universiteter | Microns Hub",
+      "description": "Specialdele til universiteter, Formula Student-hold, robotklubber og laboratorier med uddannelsespriser, fakturering mod indkøbsordre og uden minimum."
+    },
+    "fi": {
+      "primary": "Koulutus ja tutkimus",
+      "title": "Koulutus ja tutkimus: osat yliopistoille | Microns Hub",
+      "description": "Mittatilausosat yliopistoille, Formula Student -tiimeille, robotiikkakerhoille ja laboratorioille: koulutushinnat, laskutus tilauksesta, ei minimitilausta."
+    },
+    "nb": {
+      "primary": "Utdanning og forskning",
+      "title": "Utdanning og forskning for universiteter | Microns Hub",
+      "description": "Spesialdeler for universiteter, Formula Student-lag, robotklubber og laboratorier, med utdanningspriser, faktura mot innkjøpsordre og uten minimum."
+    },
+    "hu": {
+      "primary": "Oktatás és kutatás",
+      "title": "Oktatás és kutatás: alkatrészek egyetemeknek | Microns Hub",
+      "description": "Egyedi alkatrészek egyetemeknek, Formula Student csapatoknak, robotikai kluboknak és kutatólaboroknak, oktatási árakkal és minimális rendelés nélkül."
+    },
+    "cs": {
+      "primary": "Vzdělávání a výzkum",
+      "title": "Vzdělávání a výzkum: díly pro univerzity | Microns Hub",
+      "description": "Díly na zakázku pro univerzity, týmy Formula Student, robotické kluby a laboratoře, se vzdělávacími cenami, fakturací na objednávku a bez minima."
+    }
+  },
+  "blog": {
+    "en": {
+      "primary": "Manufacturing Blog",
+      "title": "Manufacturing Blog: CNC, Sheet Metal and More | Microns Hub",
+      "description": "Technical articles on CNC machining, sheet metal, 3D printing, injection molding and surface finishing, written for engineers and procurement teams."
+    },
+    "de": {
+      "primary": "Fertigungsblog",
+      "title": "Fertigungsblog: CNC, Blech, 3D-Druck und mehr | Microns Hub",
+      "description": "Fachartikel zu CNC-Bearbeitung, Blechbearbeitung, 3D-Druck, Spritzguss und Oberflächenveredelung, geschrieben für Konstrukteure und Einkaufsteams."
+    },
+    "fr": {
+      "primary": "Blog fabrication",
+      "title": "Blog fabrication : CNC, tôlerie, impression 3D | Microns Hub",
+      "description": "Articles techniques sur l'usinage CNC, la tôlerie, l'impression 3D, le moulage par injection et les traitements de surface, pour ingénieurs et acheteurs."
+    },
+    "es": {
+      "primary": "Blog de fabricación",
+      "title": "Blog de fabricación: CNC, chapa e impresión 3D | Microns Hub",
+      "description": "Artículos técnicos sobre mecanizado CNC, chapa metálica, impresión 3D, moldeo por inyección y acabados superficiales, para ingenieros y equipos de compras."
+    },
+    "it": {
+      "primary": "Blog di produzione",
+      "title": "Blog di produzione: CNC, lamiera e stampa 3D | Microns Hub",
+      "description": "Articoli tecnici su lavorazione CNC, lamiera, stampa 3D, stampaggio a iniezione e finiture superficiali, scritti per ingegneri e uffici acquisti in Europa."
+    },
+    "nl": {
+      "primary": "Productieblog",
+      "title": "Productieblog: CNC, plaatwerk en 3D-printen | Microns Hub",
+      "description": "Technische artikelen over CNC-bewerking, plaatbewerking, 3D-printen, spuitgieten en oppervlaktebehandeling, geschreven voor engineers en inkopers."
+    },
+    "pl": {
+      "primary": "Blog o produkcji",
+      "title": "Blog o produkcji: CNC, blachy i druk 3D | Microns Hub",
+      "description": "Artykuły techniczne o obróbce CNC, obróbce blach, druku 3D, formowaniu wtryskowym i obróbce powierzchni, pisane dla inżynierów i działów zakupów."
+    },
+    "pt": {
+      "primary": "Blog de fabrico",
+      "title": "Blog de fabrico: CNC, chapa e impressão 3D | Microns Hub",
+      "description": "Artigos técnicos sobre maquinação CNC, chapa metálica, impressão 3D, moldagem por injeção e acabamentos de superfície, para engenheiros e compradores."
+    },
+    "sv": {
+      "primary": "Tillverkningsblogg",
+      "title": "Tillverkningsblogg: CNC, plåt och 3D-utskrift | Microns Hub",
+      "description": "Tekniska artiklar om CNC-bearbetning, plåtbearbetning, 3D-utskrift, formsprutning och ytbehandling, skrivna för konstruktörer och inköpare i Europa."
+    },
+    "da": {
+      "primary": "Produktionsblog",
+      "title": "Produktionsblog: CNC, pladearbejde og 3D-print | Microns Hub",
+      "description": "Tekniske artikler om CNC-bearbejdning, pladearbejde, 3D-print, sprøjtestøbning og overfladebehandling, skrevet til ingeniører og indkøbere i Europa."
+    },
+    "fi": {
+      "primary": "Valmistusblogi",
+      "title": "Valmistusblogi: CNC, levytyö ja 3D-tulostus | Microns Hub",
+      "description": "Teknisiä artikkeleita CNC-koneistuksesta, levytyöstä, 3D-tulostuksesta, ruiskuvalusta ja pintakäsittelystä insinööreille ja hankintatiimeille."
+    },
+    "nb": {
+      "primary": "Produksjonsblogg",
+      "title": "Produksjonsblogg: CNC, plater og 3D-printing | Microns Hub",
+      "description": "Tekniske artikler om CNC-maskinering, platearbeid, 3D-printing, sprøytestøping og overflatebehandling, skrevet for ingeniører og innkjøpere i Europa."
+    },
+    "hu": {
+      "primary": "Gyártási blog",
+      "title": "Gyártási blog: CNC, lemez és 3D nyomtatás | Microns Hub",
+      "description": "Műszaki cikkek CNC megmunkálásról, lemezmegmunkálásról, 3D nyomtatásról, fröccsöntésről és felületkezelésről mérnököknek és beszerzőknek."
+    },
+    "cs": {
+      "primary": "Blog o výrobě",
+      "title": "Blog o výrobě: CNC, plechy a 3D tisk | Microns Hub",
+      "description": "Odborné články o CNC obrábění, zpracování plechu, 3D tisku, vstřikování plastů a povrchových úpravách, psané pro konstruktéry a nákupčí v Evropě."
+    }
+  },
+  "legal-notice": {
+    "en": {
+      "primary": "Legal Notice",
+      "title": "Legal Notice and Company Information | Microns Hub",
+      "description": "Legal notice of MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Greece: VAT EL803129638, GEMI 190254227000, email info@micronshub.eu."
+    },
+    "de": {
+      "primary": "Impressum",
+      "title": "Impressum und Angaben zum Unternehmen | Microns Hub",
+      "description": "Impressum: MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Griechenland, USt-IdNr. EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "fr": {
+      "primary": "Mentions légales",
+      "title": "Mentions légales et informations société | Microns Hub",
+      "description": "Mentions légales de MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Héraklion, Grèce : TVA EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "es": {
+      "primary": "Aviso legal",
+      "title": "Aviso legal e información de la empresa | Microns Hub",
+      "description": "Aviso legal de MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grecia: IVA EL803129638, GEMI 190254227000, correo info@micronshub.eu."
+    },
+    "it": {
+      "primary": "Note legali",
+      "title": "Note legali e informazioni sull'azienda | Microns Hub",
+      "description": "Note legali di MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grecia: partita IVA EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "nl": {
+      "primary": "Juridische informatie",
+      "title": "Juridische informatie en bedrijfsgegevens | Microns Hub",
+      "description": "Gegevens van MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Griekenland: btw EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "pl": {
+      "primary": "Nota prawna",
+      "title": "Nota prawna i informacje o przedsiębiorstwie | Microns Hub",
+      "description": "Nota prawna MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grecja: NIP UE EL803129638, GEMI 190254227000, e-mail info@micronshub.eu."
+    },
+    "pt": {
+      "primary": "Aviso legal",
+      "title": "Aviso legal e informações da empresa | Microns Hub",
+      "description": "Aviso legal da MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grécia: IVA EL803129638, GEMI 190254227000, e-mail info@micronshub.eu."
+    },
+    "sv": {
+      "primary": "Juridisk information",
+      "title": "Juridisk information och företagsuppgifter | Microns Hub",
+      "description": "Företagsuppgifter för MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grekland: moms EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "da": {
+      "primary": "Juridisk meddelelse",
+      "title": "Juridisk meddelelse og virksomhedsoplysninger | Microns Hub",
+      "description": "Oplysninger om MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Grækenland: moms EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "fi": {
+      "primary": "Oikeudellinen huomautus",
+      "title": "Oikeudellinen huomautus ja yritystiedot | Microns Hub",
+      "description": "MICRONS HUB DV Ε.Ε.:n oikeudelliset tiedot: Industrial Area, Street B 4, 71601 Heraklion, Kreikka, ALV EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "nb": {
+      "primary": "Juridisk informasjon",
+      "title": "Juridisk informasjon og selskapsopplysninger | Microns Hub",
+      "description": "Juridisk informasjon om MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Hellas: mva. EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "hu": {
+      "primary": "Jogi nyilatkozat",
+      "title": "Jogi nyilatkozat és a vállalkozás adatai | Microns Hub",
+      "description": "A MICRONS HUB DV Ε.Ε. adatai: Industrial Area, Street B 4, 71601 Heraklion, Görögország, uniós adószám EL803129638, GEMI 190254227000, info@micronshub.eu."
+    },
+    "cs": {
+      "primary": "Právní informace",
+      "title": "Právní informace a údaje o společnosti | Microns Hub",
+      "description": "Údaje o společnosti MICRONS HUB DV Ε.Ε., Industrial Area, Street B 4, 71601 Heraklion, Řecko: DIČ EL803129638, GEMI 190254227000, info@micronshub.eu."
+    }
+  },
+  "privacy-policy": {
+    "en": {
+      "primary": "Privacy Policy",
+      "title": "Privacy Policy and GDPR Data Protection | Microns Hub",
+      "description": "How MICRONS HUB DV Ε.Ε. processes personal data under the GDPR: what we collect, why, on which legal basis, how long we keep it and how to use your rights."
+    },
+    "de": {
+      "primary": "Datenschutzerklärung",
+      "title": "Datenschutzerklärung: Ihre Daten und die DSGVO | Microns Hub",
+      "description": "Wie die MICRONS HUB DV Ε.Ε. personenbezogene Daten nach der DSGVO verarbeitet: welche Daten, wozu, auf welcher Rechtsgrundlage, wie lange und Ihre Rechte."
+    },
+    "fr": {
+      "primary": "Politique de confidentialité",
+      "title": "Politique de confidentialité et RGPD | Microns Hub",
+      "description": "Comment MICRONS HUB DV Ε.Ε. traite vos données personnelles selon le RGPD : lesquelles, pourquoi, sur quelle base légale, combien de temps et vos droits."
+    },
+    "es": {
+      "primary": "Política de privacidad",
+      "title": "Política de privacidad y protección de datos | Microns Hub",
+      "description": "Cómo trata MICRONS HUB DV Ε.Ε. los datos personales según el RGPD: qué datos, para qué, con qué base jurídica, durante cuánto tiempo y sus derechos."
+    },
+    "it": {
+      "primary": "Informativa privacy",
+      "title": "Informativa privacy e protezione dei dati | Microns Hub",
+      "description": "Come MICRONS HUB DV Ε.Ε. tratta i dati personali secondo il GDPR: quali dati, perché, su quale base giuridica, per quanto tempo e i tuoi diritti."
+    },
+    "nl": {
+      "primary": "Privacybeleid",
+      "title": "Privacybeleid en gegevensbescherming (AVG) | Microns Hub",
+      "description": "Hoe MICRONS HUB DV Ε.Ε. persoonsgegevens verwerkt volgens de AVG: welke gegevens, waarom, op welke rechtsgrond, hoe lang en welke rechten u heeft."
+    },
+    "pl": {
+      "primary": "Polityka prywatności",
+      "title": "Polityka prywatności i ochrona danych (RODO) | Microns Hub",
+      "description": "Jak MICRONS HUB DV Ε.Ε. przetwarza dane osobowe zgodnie z RODO: jakie dane, w jakim celu, na jakiej podstawie prawnej, jak długo i jakie masz prawa."
+    },
+    "pt": {
+      "primary": "Política de privacidade",
+      "title": "Política de privacidade e proteção de dados | Microns Hub",
+      "description": "Como a MICRONS HUB DV Ε.Ε. trata dados pessoais segundo o RGPD: que dados, porquê, com que fundamento jurídico, durante quanto tempo e os seus direitos."
+    },
+    "sv": {
+      "primary": "Integritetspolicy",
+      "title": "Integritetspolicy och dataskydd enligt GDPR | Microns Hub",
+      "description": "Så behandlar MICRONS HUB DV Ε.Ε. personuppgifter enligt GDPR: vilka uppgifter, varför, med vilken rättslig grund, hur länge och vilka rättigheter du har."
+    },
+    "da": {
+      "primary": "Privatlivspolitik",
+      "title": "Privatlivspolitik og databeskyttelse (GDPR) | Microns Hub",
+      "description": "Sådan behandler MICRONS HUB DV Ε.Ε. personoplysninger efter GDPR: hvilke oplysninger, hvorfor, på hvilket retsgrundlag, hvor længe og dine rettigheder."
+    },
+    "fi": {
+      "primary": "Tietosuojaseloste",
+      "title": "Tietosuojaseloste ja GDPR-tietosuoja | Microns Hub",
+      "description": "Miten MICRONS HUB DV Ε.Ε. käsittelee henkilötietoja GDPR:n mukaisesti: mitä tietoja, miksi, millä oikeusperusteella, kuinka kauan ja sinun oikeutesi."
+    },
+    "nb": {
+      "primary": "Personvernerklæring",
+      "title": "Personvernerklæring og databeskyttelse | Microns Hub",
+      "description": "Slik behandler MICRONS HUB DV Ε.Ε. personopplysninger etter GDPR: hvilke opplysninger, hvorfor, på hvilket grunnlag, hvor lenge og dine rettigheter."
+    },
+    "hu": {
+      "primary": "Adatvédelmi tájékoztató",
+      "title": "Adatvédelmi tájékoztató és GDPR-adatkezelés | Microns Hub",
+      "description": "Hogyan kezeli a MICRONS HUB DV Ε.Ε. a személyes adatokat a GDPR szerint: milyen adatokat, miért, milyen jogalapon, meddig, és milyen jogai vannak Önnek."
+    },
+    "cs": {
+      "primary": "Zásady ochrany osobních údajů",
+      "title": "Zásady ochrany osobních údajů a GDPR | Microns Hub",
+      "description": "Jak MICRONS HUB DV Ε.Ε. zpracovává osobní údaje podle GDPR: jaké údaje, proč, na jakém právním základě, jak dlouho je uchováváme a jaká máte práva."
+    }
+  },
+  "quote": {
+    "en": {
+      "primary": "Request a Quote",
+      "title": "Request a Quote for Custom Manufactured Parts | Microns Hub",
+      "description": "Upload your CAD file or drawing and request a quote for custom parts: CNC machining, sheet metal, 3D printing and injection molding."
+    },
+    "de": {
+      "primary": "Angebot anfordern",
+      "title": "Angebot anfordern für Teile nach Maß | Microns Hub",
+      "description": "Laden Sie Ihre CAD-Datei oder Zeichnung hoch und fordern Sie ein Angebot für Teile nach Maß an: CNC-Bearbeitung, Blechbearbeitung, 3D-Druck und Spritzguss."
+    },
+    "fr": {
+      "primary": "Demander un devis",
+      "title": "Demander un devis pour des pièces sur mesure | Microns Hub",
+      "description": "Téléchargez votre fichier CAO ou votre plan et demandez un devis pour des pièces sur mesure : usinage CNC, tôlerie, impression 3D et moulage par injection."
+    },
+    "es": {
+      "primary": "Solicitar presupuesto",
+      "title": "Solicitar presupuesto de piezas a medida | Microns Hub",
+      "description": "Suba su archivo CAD o plano y solicite un presupuesto de piezas a medida: mecanizado CNC, chapa metálica, impresión 3D y moldeo por inyección."
+    },
+    "it": {
+      "primary": "Richiedi un preventivo",
+      "title": "Richiedi un preventivo per parti su misura | Microns Hub",
+      "description": "Carica il tuo file CAD o disegno e richiedi un preventivo per parti su misura: lavorazione CNC, lamiera, stampa 3D e stampaggio a iniezione."
+    },
+    "nl": {
+      "primary": "Offerte aanvragen",
+      "title": "Offerte aanvragen voor onderdelen op maat | Microns Hub",
+      "description": "Upload uw CAD-bestand of tekening en vraag een offerte aan voor onderdelen op maat: CNC-bewerking, plaatbewerking, 3D-printen en spuitgieten."
+    },
+    "pl": {
+      "primary": "Zapytanie ofertowe",
+      "title": "Zapytanie ofertowe na części na zamówienie | Microns Hub",
+      "description": "Prześlij plik CAD lub rysunek i poproś o wycenę części na zamówienie: obróbka CNC, obróbka blach, druk 3D i formowanie wtryskowe tworzyw."
+    },
+    "pt": {
+      "primary": "Pedir um orçamento",
+      "title": "Pedir um orçamento para peças por medida | Microns Hub",
+      "description": "Carregue o seu ficheiro CAD ou desenho e peça um orçamento para peças por medida: maquinação CNC, chapa metálica, impressão 3D e moldagem por injeção."
+    },
+    "sv": {
+      "primary": "Begär offert",
+      "title": "Begär offert på specialtillverkade detaljer | Microns Hub",
+      "description": "Ladda upp din CAD-fil eller ritning och begär offert på specialtillverkade detaljer: CNC-bearbetning, plåtbearbetning, 3D-utskrift och formsprutning."
+    },
+    "da": {
+      "primary": "Bed om tilbud",
+      "title": "Bed om tilbud på specialfremstillede dele | Microns Hub",
+      "description": "Upload din CAD-fil eller tegning, og bed om et tilbud på specialfremstillede dele: CNC-bearbejdning, pladearbejde, 3D-print og sprøjtestøbning."
+    },
+    "fi": {
+      "primary": "Pyydä tarjous",
+      "title": "Pyydä tarjous CNC-, levy- ja muoviosista | Microns Hub",
+      "description": "Lataa CAD-tiedosto tai piirustus ja pyydä tarjous mittatilausosista: CNC-koneistus, levytyö, 3D-tulostus ja ruiskuvalu suoraan valmistajalta."
+    },
+    "nb": {
+      "primary": "Be om tilbud",
+      "title": "Be om tilbud på spesialtilpassede deler | Microns Hub",
+      "description": "Last opp CAD-filen eller tegningen din og be om tilbud på spesialtilpassede deler: CNC-maskinering, platearbeid, 3D-printing og sprøytestøping."
+    },
+    "hu": {
+      "primary": "Árajánlatkérés",
+      "title": "Árajánlatkérés egyedi gyártású alkatrészekre | Microns Hub",
+      "description": "Töltse fel CAD-fájlját vagy rajzát, és kérjen árajánlatot egyedi alkatrészekre: CNC megmunkálás, lemezmegmunkálás, 3D nyomtatás és fröccsöntés."
+    },
+    "cs": {
+      "primary": "Nezávazná poptávka",
+      "title": "Nezávazná poptávka dílů vyráběných na zakázku | Microns Hub",
+      "description": "Nahrajte soubor CAD nebo výkres a vyžádejte si nabídku na díly na zakázku: CNC obrábění, zpracování plechu, 3D tisk a vstřikování plastů."
+    }
+  }
+}

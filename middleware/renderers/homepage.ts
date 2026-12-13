@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { localizedPath } from '../slugs';
 import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks } from './common';
-import { organizationSchema, itemListSchema, faqPageSchemaFromRow } from '../schema';
+import { itemListSchema, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
 
 // Navigation slugs of the six processes, in menu order, with the i18n keys the React header uses.
@@ -91,5 +91,7 @@ ${renderFooterLinks(lang)}
   })));
   const faqLd = faqPageSchemaFromRow(c.faq.items.map((f) => ({ question: f.q, answer: f.a })));
 
-  return { bodyHtml, jsonLd: [organizationSchema(), itemList, ...(faqLd ? [faqLd] : [])] };
+  // The Organization node is added by the handler on every page (one per page).
+  const crumbs = breadcrumbSchema(lang, [{ name: t(lang, 'home', 'Home'), path: localizedPath(lang, 'homepage') }]);
+  return { bodyHtml, jsonLd: [itemList, crumbs, ...(faqLd ? [faqLd] : [])] };
 }

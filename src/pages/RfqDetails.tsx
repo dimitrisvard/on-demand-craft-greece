@@ -62,6 +62,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 // import Breadcrumbs from '@/components/Breadcrumbs';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { BackToDashboardButton } from '@/components/dashboard/BackToDashboardButton';
+import { useDashboardCrumb } from '@/components/dashboard/shell/DashboardShell';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -69,7 +70,6 @@ import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
 import { type PartInfo } from '@/utils/technicalDrawingPdf';
 import { generateManufacturingPdfWithFallback, extractFlatPattern, type FlatPatternResponse } from '@/utils/serverManufacturingPdf';
 import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fetchWithAuth, useApiUnauthorized } from '@/utils/apiAuth';
 
 // Add QuoteFile interface
@@ -97,6 +97,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const apiUnauthorized = useApiUnauthorized();
   
   const [rfq, setRfq] = useState<any>(null);
+  useDashboardCrumb(rfq?.rfq_number || null);
   const [customer, setCustomer] = useState<any>(null);
   const [quoteFiles, setQuoteFiles] = useState<QuoteFile[]>([]);
   const [rfqItems, setRfqItems] = useState<any[]>([]);
@@ -509,7 +510,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       if (row.created === false) {
         toast({ title: 'Order already exists', description: 'This request already has an order. Opening it.' });
         setIsCreateOrderDialogOpen(false);
-        navigate(`/orders/${row.order_id}`);
+        navigate(`/dashboard/orders/${row.order_id}`);
         return;
       }
       if (selectedPartnerId && selectedPartnerId !== 'none') {
@@ -547,7 +548,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       setIsCreateOrderDialogOpen(false);
       
       // Navigate to the order page
-      navigate(`/orders/${orderData[0].id}`);
+      navigate(`/dashboard/orders/${orderData[0].id}`);
       
     } catch (error: any) {
       console.error("Error creating order:", error);
@@ -871,7 +872,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
         description: "RFQ deleted successfully",
       });
 
-      navigate('/rfq-management');
+      navigate('/dashboard/requests');
     } catch (error: any) {
       console.error("Delete error:", error);
       setIsDeletionError(true);
@@ -1777,12 +1778,12 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   if (!rfq) {
     return (
-      <div className="p-6 pt-20">
+      <div className="p-6">
         <div className="flex items-center gap-4 mb-6">
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={() => navigate('/rfq-management')}
+            onClick={() => navigate('/dashboard/requests')}
             className="flex items-center gap-2"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -1803,7 +1804,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           <CardContent className="p-6">
             <p>The requested RFQ could not be found. It may have been deleted or you may not have permission to view it.</p>
             <Button 
-              onClick={() => navigate('/rfq-management')} 
+              onClick={() => navigate('/dashboard/requests')} 
               className="mt-4"
             >
               Return to Quotes
@@ -1816,7 +1817,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   return (
     <ErrorBoundary>
-      <div className="w-full max-w-none px-6 py-6 pt-20 space-y-6">
+      <div className="w-full max-w-none px-6 py-6 space-y-6">
         {apiUnauthorized && (
           <div role="alert" className="flex items-center justify-between gap-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <span>Your session has expired, so the last request was refused.</span>
@@ -1832,7 +1833,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={() => navigate('/rfq-management')}
+            onClick={() => navigate('/dashboard/requests')}
             className="flex items-center gap-2"
           >
             <ChevronLeft className="h-4 w-4" />

@@ -8,7 +8,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { MhButton } from './Button';
 import { CONTACT } from '../facts';
-import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV } from '../nav';
+import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
 const LOGO_WEBP = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e-344.webp';
@@ -22,7 +22,7 @@ type MenuId = 'capabilities' | 'resources' | 'company' | null;
  */
 export function SiteHeader() {
   const { t } = useTranslation();
-  const { getLocalizedPath, getPathWithoutLanguage } = useLanguage();
+  const { getLocalizedPath, getPathWithoutLanguage, currentLanguage } = useLanguage();
   const { user, signOut, isAdmin, isPartner, isCustomer } = useAuth();
   const { tenant } = useTenant();
   const location = useLocation();
@@ -65,6 +65,15 @@ export function SiteHeader() {
       {label}
     </Link>
   );
+  // English-only material pages: same link in every language, marked as English when the page language differs.
+  const notEnglish = currentLanguage !== 'en';
+  const materialsLabel = (
+    <>
+      {t(MATERIALS_NAV.key, MATERIALS_NAV.label)}
+      {notEnglish && <span className="sr-only"> {t('mh_nav_in_english', '(in English)')}</span>}
+    </>
+  );
+  const materialsActive = location.pathname === MATERIALS_NAV.href || location.pathname.startsWith(`${MATERIALS_NAV.href}/`);
   const panelLink = (path: string, label: string, desc?: string) => (
     <li key={path} className="border-b border-mh-rule last:border-b-0">
       <Link to={getLocalizedPath(path)} className="block py-3 no-underline text-mh-graphite hover:text-mh-teal">
@@ -127,6 +136,9 @@ export function SiteHeader() {
                   </div>
                 )}
               </div>
+              <Link to={MATERIALS_NAV.href} hrefLang={notEnglish ? 'en' : undefined} className={`inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline ${materialsActive ? 'shadow-[inset_0_-2px_0_#00C4C4]' : ''}`} aria-current={materialsActive ? 'page' : undefined}>
+                {materialsLabel}
+              </Link>
               {topLink('/industries', t('mh_nav_industries', 'Industries'))}
               <div className="relative">
                 {menuButton('resources', t('mh_nav_resources', 'Resources'), RESOURCES_NAV.some((r) => active(r.path)))}
@@ -161,6 +173,11 @@ export function SiteHeader() {
               <ul className="mh-ruled mb-6">{SERVICES_NAV.map((s) => panelLink(`/services/${s.slug}`, t(s.key, s.label)))}
                 {panelLink('/services', t('mh_nav_all_capabilities', 'Compare all capabilities'))}</ul>
               <ul className="mh-ruled mb-6">
+                <li className="border-b border-mh-rule last:border-b-0">
+                  <Link to={MATERIALS_NAV.href} hrefLang={notEnglish ? 'en' : undefined} className="block py-3 no-underline text-mh-graphite hover:text-mh-teal">
+                    <span className="font-display font-bold text-[20px] leading-tight block">{materialsLabel}</span>
+                  </Link>
+                </li>
                 {panelLink('/industries', t('mh_nav_industries', 'Industries'))}
                 {RESOURCES_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
                 {COMPANY_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}

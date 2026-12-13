@@ -228,7 +228,7 @@ describe('TieredCache', () => {
   });
 
   it('every cache kind has its own stable shape, derived from its query', () => {
-    const kinds: CacheKind[] = ['article', 'translations', 'list', 'sp', 'splist', 'cp', 'cpalt'];
+    const kinds: CacheKind[] = ['article', 'translations', 'list', 'enidx', 'sp', 'splist', 'cp', 'cpalt'];
     const shapes = kinds.map((k) => cacheShape(k));
     expect(new Set(shapes).size).toBe(kinds.length);
     for (const s of shapes) expect(s).toMatch(/^[0-9a-f]{8}$/);
@@ -417,14 +417,17 @@ describe('handleSeo with KV SEO_CACHE', () => {
     expect(handler.caches.cp.peek(['en', 'zz-alias-0'])).toBeUndefined();
   });
 
-  it('article lookups use kinds article and translations', async () => {
+  it('article lookups use kinds article, translations and list; other languages add the English index', async () => {
+    // Rebuild Phase 2 item 8: an article reads its language's blog list for the related articles; a non-English
+    // listing also reads the English index (categories come from the English slug of the translation group).
     const run = await runWorker('/en/blog/spot-welding-vs-riveting-strength-comparisons-for-assembly');
     expect(run.seoCache.puts.map((p) => p.key).sort()).toEqual([
       'seo:v1:article:en:spot-welding-vs-riveting-strength-comparisons-for-assembly',
+      'seo:v1:list:en',
       'seo:v1:translations:f81bf596-49c9-4f8b-bf0a-6c73dd0e267c',
     ]);
     const list = await runWorker('/sv/blogg');
-    expect(list.seoCache.puts.map((p) => p.key)).toEqual(['seo:v1:list:sv']);
+    expect(list.seoCache.puts.map((p) => p.key).sort()).toEqual(['seo:v1:enidx:en', 'seo:v1:list:sv']);
   });
 
   it('a KV row is used before Supabase (Map -> KV -> Supabase)', async () => {
@@ -573,7 +576,8 @@ describe('KV reads cannot stretch the 2.5 s bound of middleware.ts', () => {
       const mw = await runMiddleware(p);
       const seoCache = new MemoryKV();
       seoCache.hangGet = true;
-      const wk = await runWorker(p, { seoCache, advance: async () => { await vi.advanceTimersByTimeAsync(2 * KV_GET_TIMEOUT_MS); } });
+      // Up to three KV reads in a row (article, translations, then list and English index together).
+      const wk = await runWorker(p, { seoCache, advance: async () => { await vi.advanceTimersByTimeAsync(4 * KV_GET_TIMEOUT_MS); } });
       expect(wk.outcome, p).toEqual(mw.outcome);
     }
   });

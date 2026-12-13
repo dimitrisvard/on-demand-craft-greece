@@ -66,7 +66,7 @@ async function handleContact(req, res) {
         </div>
         <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 20px 0;">
           <h3 style="color: #1e293b; margin-top: 0;">Dear ${name},</h3>
-          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will get back to you within 24 hours.</p>
+          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will answer you by e-mail. To send us a drawing or file, reply to this e-mail with it attached.</p>
           <div style="background: #f1f5f9; padding: 15px; border-radius: 6px; margin: 15px 0;">
             <p style="margin: 0;"><strong>Your message:</strong></p>
             <p style="margin: 10px 0 0 0; color: #475569;">${message}</p>
@@ -76,7 +76,7 @@ async function handleContact(req, res) {
           <h4 style="color: #1e40af; margin-top: 0;">What happens next?</h4>
           <ul style="color: #374151; padding-left: 20px;">
             <li>Our team will review your inquiry</li>
-            <li>We'll respond within 24 hours</li>
+            <li>We answer by e-mail</li>
             <li>If urgent, call us directly</li>
           </ul>
         </div>
@@ -168,7 +168,7 @@ async function handleEmail(req, res) {
         </div>
         <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 20px 0;">
           <h3 style="color: #1e293b; margin-top: 0;">Dear ${name},</h3>
-          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will get back to you within 24 hours.</p>
+          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will answer you by e-mail. To send us a drawing or file, reply to this e-mail with it attached.</p>
           <div style="background: #f1f5f9; padding: 15px; border-radius: 6px; margin: 15px 0;">
             <p style="margin: 0;"><strong>Your message:</strong></p>
             <p style="margin: 10px 0 0 0; color: #475569;">${message}</p>
@@ -178,7 +178,7 @@ async function handleEmail(req, res) {
           <h4 style="color: #1e40af; margin-top: 0;">What happens next?</h4>
           <ul style="color: #374151; padding-left: 20px;">
             <li>Our team will review your inquiry</li>
-            <li>We'll respond within 24 hours</li>
+            <li>We answer by e-mail</li>
             <li>If urgent, call us directly at +306970077401</li>
           </ul>
         </div>

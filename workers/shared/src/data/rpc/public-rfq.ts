@@ -113,6 +113,20 @@ function checkPublicPayload(payload: unknown): Record<string, unknown> {
   return p;
 }
 
+/**
+ * Quote form v2 (rebuild Phase 5): the company is optional for the visitor. Without one, the request (title, company
+ * column, a new customer row) carries the contact's name, or else the contact e-mail address. Only when all three are
+ * missing does the payload still fail with "company_name is required". Used by create_public_rfq only; the e-mail
+ * intake (buildRfqWrite through create_email_rfq) is unchanged.
+ */
+export function withCompanyFallback(payload: Record<string, unknown>): Record<string, unknown> {
+  if (nonEmpty(txt(payload, 'company_name')) !== null) return payload;
+  const name = [txt(payload, 'contact_first_name'), txt(payload, 'contact_last_name')]
+    .filter((x): x is string => x !== null).join(' ').trim();
+  const fallback = name !== '' ? name : nonEmpty(txt(payload, 'contact_email'));
+  return fallback === null ? payload : { ...payload, company_name: fallback };
+}
+
 /** The parts of the payload as the live function stores them: each part without rfq_id/product_name, plus both. */
 function partsOf(payload: Record<string, unknown>, rfqId: string): unknown[] {
   // COALESCE(p_payload->'parts', '[]'): only a missing key falls back; a JSON null or scalar fails as in SQL.
@@ -267,7 +281,7 @@ export const createPublicRfq: RpcSpec = {
   result: 'rows',
   callers: ['anon', 'signed_in'],
   async run(args, rc) {
-    const payload = checkPublicPayload(args.p_payload);
+    const payload = withCompanyFallback(checkPublicPayload(args.p_payload));
     const p = rc.ctx.principal;
     const mode: CustomerMode = p.kind === 'user'
       ? { kind: 'user', uid: p.uid, accountEmail: await accountEmail(rc, p.uid) }

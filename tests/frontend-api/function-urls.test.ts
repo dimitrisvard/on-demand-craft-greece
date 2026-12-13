@@ -314,7 +314,8 @@ function sitemapAnswer(): Response {
 
 async function generateSitemap(): Promise<string[]> {
   const { calls } = stubFetch(() => sitemapAnswer());
-  mounted = await render(createElement(SettingsPage));
+  // SettingsPage reads its tab from ?tab= (rebuild Phase 6), so it renders inside a router.
+  mounted = await render(createElement(MemoryRouter, { initialEntries: ['/dashboard/settings?tab=seo'] }, createElement(SettingsPage)));
   await click(buttonWithText(mounted.container, /Generate & Update Sitemap/));
   return calls.map((c) => c.url);
 }

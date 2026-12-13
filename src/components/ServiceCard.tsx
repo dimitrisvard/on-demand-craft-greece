@@ -25,8 +25,8 @@ const ServiceCard = ({ id, iconName, link, delay = 0, image }: ServiceCardProps)
 
   return (
     <div
-      className={`bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all opacity-0 animate-fade-in`}
-      style={{ animationDelay: `${delay}ms`, minWidth: 0 }}
+      className={`bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all`}
+      style={{ minWidth: 0 }}
     >
       <div className="aspect-[16/9] rounded-lg overflow-hidden bg-gray-100 shadow-md relative mb-4">
         <OptimizedImage

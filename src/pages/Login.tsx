@@ -1,17 +1,75 @@
+// Sign in and registration (docs/rebuild/mockups/screens/Login.dc.html), on the design system since p4-misc-pages.
+//
+// Behaviour is unchanged: password sign-in through AuthContext (returnTo honoured, otherwise AuthContext routes by
+// role), registration through supabase.auth.signUp with the customer_profiles / customers upserts, ?tab=register
+// opens the registration form. The mockup's "Email me a sign-in link" is not shown: the auth backend (microns-ops
+// /auth/v1, workers/ops/src/data-plane/auth/router.ts) has no magic-link or OTP grant, only password, refresh,
+// signup, recover and verify. The mockup's "Invite colleagues later" bullet is an unconfirmed offer and is left out.
 import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail, User, Building, Phone, Globe, Hash } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Label } from "@/components/ui/label";
+import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
+import { Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
+import { MhButton } from "@/design";
+import { legalPath } from "../../middleware/legal";
+
+const inputCls = "block w-full box-border min-h-[48px] px-3 py-2.5 border border-mh-control rounded-[4px] text-[16px] bg-white text-mh-graphite";
+const labelCls = "flex flex-col gap-1.5 text-[14px] font-semibold text-mh-graphite";
+
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5 text-mh-teal">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function PasswordInput({ id, value, onChange, autoComplete, show, onToggle, showLabel, hideLabel, describedBy }: {
+  id: string; value: string; onChange: (v: string) => void; autoComplete: string;
+  show: boolean; onToggle?: () => void; showLabel: string; hideLabel: string; describedBy?: string;
+}) {
+  return (
+    <span className="relative block">
+      <input
+        id={id}
+        type={show ? "text" : "password"}
+        className={`${inputCls} ${onToggle ? "pr-12" : ""}`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        aria-describedby={describedBy}
+        required
+      />
+      {onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={show ? hideLabel : showLabel}
+          aria-pressed={show}
+          className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 text-mh-muted hover:text-mh-graphite rounded-[4px]"
+        >
+          {show ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+        </button>
+      )}
+    </span>
+  );
+}
+
+function ErrorBox({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="m-0 border-l-[3px] border-[#C0362C] bg-white pl-3 py-1 text-[15px] text-mh-graphite">
+      {children}
+    </p>
+  );
+}
 
 const Login = () => {
+  const { t } = useTranslation();
+  const { currentLanguage, getLocalizedPath } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,7 +80,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const returnTo = searchParams.get('returnTo');
-  const defaultTab = searchParams.get('tab') || 'login';
+  const [mode, setMode] = useState<'login' | 'register'>(searchParams.get('tab') === 'register' ? 'register' : 'login');
 
   // Registration fields
   const [regFirstName, setRegFirstName] = useState("");
@@ -36,12 +94,16 @@ const Login = () => {
   const [regVatNumber, setRegVatNumber] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [regError, setRegError] = useState<string | null>(null);
+
+  const showLabel = t('mh_auth_show_password', 'Show password');
+  const hideLabel = t('mh_auth_hide_password', 'Hide password');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
     if (!email || !password) {
-      setLoginError("Please enter email and password.");
+      setLoginError(t('mh_auth_err_missing', 'Please enter your e-mail address and password.'));
       return;
     }
 
@@ -56,11 +118,12 @@ const Login = () => {
       // Otherwise navigation is handled by AuthContext based on user role
     } catch (error: any) {
       console.error('Login error:', error);
-      let description = error?.message || "Please check your credentials and try again.";
-      if (description.includes('Invalid login credentials')) {
-        description = "Invalid email or password. Please check your credentials and try again.";
-      } else if (description.includes('Email not confirmed')) {
-        description = "Your email is not verified yet. Please check your inbox for the verification link.";
+      const message: string = error?.message || '';
+      let description = t('mh_auth_err_generic', 'Sign-in failed. Please check your details and try again.');
+      if (message.includes('Invalid login credentials')) {
+        description = t('mh_auth_err_invalid', 'Invalid e-mail address or password. Please check your details and try again.');
+      } else if (message.includes('Email not confirmed')) {
+        description = t('mh_auth_err_unverified', 'Your e-mail address is not verified yet. Please open the verification link in your inbox.');
       }
       setLoginError(description);
     } finally {
@@ -68,35 +131,38 @@ const Login = () => {
     }
   };
 
-  const { signUp } = useAuth();
+  const saveCustomerRecord = async () => {
+    const contactName = `${regFirstName} ${regLastName}`.trim();
+    await supabase.from('customers').upsert({
+      email: regEmail,
+      company_name: regCompanyName || contactName,
+      first_name: regFirstName,
+      last_name: regLastName,
+      contact_name: contactName,
+      phone: regPhone || null,
+      country: regCountry || null,
+      vat_tax_id: regVatNumber || '',
+      status: 'active',
+      street_address: '',
+      city: '',
+      zip_code: '',
+    }, { onConflict: 'email' });
+  };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setRegError(null);
 
     if (!regFirstName || !regLastName || !regEmail || !regPassword) {
-      toast({
-        title: "Error",
-        description: "Please fill in all required fields",
-        variant: "destructive",
-      });
+      setRegError(t('mh_auth_err_required', 'Please fill in all required fields.'));
       return;
     }
-
-    if (regPassword !== regConfirmPassword) {
-      toast({
-        title: "Error",
-        description: "Passwords do not match",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (regPassword.length < 6) {
-      toast({
-        title: "Error",
-        description: "Password must be at least 6 characters",
-        variant: "destructive",
-      });
+      setRegError(t('mh_auth_err_short', 'The password must have at least {{min}} characters.', { min: 6 }).replace('{{min}}', '6'));
+      return;
+    }
+    if (regPassword !== regConfirmPassword) {
+      setRegError(t('mh_auth_err_mismatch', 'The passwords do not match.'));
       return;
     }
 
@@ -138,28 +204,14 @@ const Login = () => {
 
         // Also create entry in customers table so account appears in admin customers list
         try {
-          const contactName = `${regFirstName} ${regLastName}`.trim();
-          await supabase.from('customers').upsert({
-            email: regEmail,
-            company_name: regCompanyName || contactName,
-            first_name: regFirstName,
-            last_name: regLastName,
-            contact_name: contactName,
-            phone: regPhone || null,
-            country: regCountry || null,
-            vat_tax_id: regVatNumber || '',
-            status: 'active',
-            street_address: '',
-            city: '',
-            zip_code: '',
-          }, { onConflict: 'email' });
+          await saveCustomerRecord();
         } catch (customerError) {
           console.warn('Could not save to customers table:', customerError);
         }
 
         toast({
-          title: "Account created!",
-          description: "Welcome to Microns Hub. Redirecting to your dashboard...",
+          title: t('mh_auth_account_created', 'Account created'),
+          description: t('mh_auth_redirecting', 'Opening your portal.'),
         });
 
         // Small delay to let role assignment trigger complete
@@ -169,364 +221,172 @@ const Login = () => {
       } else if (data.user && !data.session) {
         // Email verification required - still create customer record
         try {
-          const contactName = `${regFirstName} ${regLastName}`.trim();
-          await supabase.from('customers').upsert({
-            email: regEmail,
-            company_name: regCompanyName || contactName,
-            first_name: regFirstName,
-            last_name: regLastName,
-            contact_name: contactName,
-            phone: regPhone || null,
-            country: regCountry || null,
-            vat_tax_id: regVatNumber || '',
-            status: 'active',
-            street_address: '',
-            city: '',
-            zip_code: '',
-          }, { onConflict: 'email' });
+          await saveCustomerRecord();
         } catch (customerError) {
           console.warn('Could not save to customers table:', customerError);
         }
-
         setRegistrationSuccess(true);
-        toast({
-          title: "Account created!",
-          description: "Please check your email to verify your account before logging in.",
-        });
       } else {
         // User already exists or other edge case
         setRegistrationSuccess(true);
-        toast({
-          title: "Check your email",
-          description: "If an account with this email exists, you'll receive a verification email. Otherwise, try signing in.",
-        });
       }
     } catch (error: any) {
       console.error('Registration error:', error);
-      const message = error?.message || "An error occurred during registration";
-      // Provide user-friendly messages for common errors
-      let description = message;
+      const message: string = error?.message || '';
+      let description = t('mh_auth_err_register', 'The account could not be created. Please try again.');
       if (message.includes('unexpected_failure') || error?.status === 500) {
-        description = "Server error during registration. Please try again in a moment or contact support.";
+        description = t('mh_auth_err_server', 'Server error. Please try again in a moment or contact us.');
       } else if (message.includes('already registered') || message.includes('already been registered')) {
-        description = "This email is already registered. Please sign in instead.";
+        description = t('mh_auth_err_exists', 'This e-mail address is already registered. Please sign in instead.');
       } else if (message.includes('rate limit') || message.includes('too many')) {
-        description = "Too many attempts. Please wait a moment and try again.";
+        description = t('mh_auth_err_rate', 'Too many attempts. Please wait a moment and try again.');
       }
-      toast({
-        title: "Registration failed",
-        description,
-        variant: "destructive",
-      });
+      setRegError(description);
     } finally {
       setLoading(false);
     }
   };
 
+  const switchTo = (next: 'login' | 'register') => {
+    setMode(next);
+    setLoginError(null);
+    setRegError(null);
+  };
+
+  const sheet = "bg-white border border-mh-rule p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[440px] flex-[1_1_380px]";
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-6">
-          <Link to="/">
-            <img
-              src="/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png"
-              alt="Microns Hub Logo"
-              className="h-10 mx-auto mb-4"
-            />
-          </Link>
-        </div>
+    <main id="main" className="mh bg-mh-desk">
+      <Helmet>
+        <title>{mode === 'register' ? t('mh_auth_register_title', 'Create an account') : t('mh_auth_signin_title', 'Sign in to your project space')} | Microns Hub</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="mh-wrap py-12 md:py-16 flex flex-wrap items-start justify-center gap-12">
+        {mode === 'login' ? (
+          <form onSubmit={handleLogin} className={sheet} noValidate>
+            <div className="flex flex-col gap-1.5">
+              <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_signin_title', 'Sign in to your project space')}</h1>
+              <p className="m-0 mh-muted">{t('mh_auth_signin_lead', 'See your quotes, accept them online and follow your orders.')}</p>
+            </div>
+            {loginError && <ErrorBox>{loginError}</ErrorBox>}
+            <label className={labelCls} htmlFor="login-email">
+              <span>{t('mh_auth_email', 'Work e-mail')}</span>
+              <input id="login-email" type="email" className={inputCls} placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+            </label>
+            <div className={labelCls}>
+              <label htmlFor="login-password">{t('mh_auth_password', 'Password')}</label>
+              <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" show={showPassword} onToggle={() => setShowPassword(!showPassword)} showLabel={showLabel} hideLabel={hideLabel} />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button type="submit" className="mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" disabled={loading}>
+                {loading ? t('mh_auth_signing_in', 'Signing in…') : t('mh_auth_signin', 'Sign in')}
+              </button>
+              <Link to="/reset-password" rel="nofollow" className="mh-link inline-flex items-center min-h-[44px]">
+                {t('mh_auth_forgot', 'Forgot your password?')}
+              </Link>
+            </div>
+            <p className="m-0 text-[15px] border-t border-mh-rule pt-4">
+              {t('mh_auth_no_account', 'No account yet?')}{' '}
+              <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer font-semibold text-[15px]" onClick={() => switchTo('register')}>
+                {t('mh_auth_create_account', 'Create an account')}
+              </button>
+            </p>
+          </form>
+        ) : registrationSuccess ? (
+          <div className={sheet} role="status">
+            <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_check_inbox', 'Check your inbox')}</h1>
+            <p className="m-0">
+              {t('mh_auth_check_inbox_text', 'If the address is new, we have sent a verification link to {{email}}. Open it to activate your account, and check the spam folder if it does not arrive.', { email: regEmail })
+                .replace('{{email}}', regEmail)}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <MhButton variant="outline" onClick={() => { setRegistrationSuccess(false); switchTo('login'); }}>
+                {t('mh_auth_signin', 'Sign in')}
+              </MhButton>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleRegister} className={sheet} noValidate>
+            <div className="flex flex-col gap-1.5">
+              <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_register_title', 'Create an account')}</h1>
+              <p className="m-0 mh-muted">{t('mh_auth_register_lead', 'Use the e-mail address of your quote requests, so you see them in your portal.')}</p>
+            </div>
+            {regError && <ErrorBox>{regError}</ErrorBox>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className={labelCls} htmlFor="reg-first-name">
+                <span>{t('mh_auth_first_name', 'First name')}</span>
+                <input id="reg-first-name" className={inputCls} value={regFirstName} onChange={(e) => setRegFirstName(e.target.value)} autoComplete="given-name" required />
+              </label>
+              <label className={labelCls} htmlFor="reg-last-name">
+                <span>{t('mh_auth_last_name', 'Last name')}</span>
+                <input id="reg-last-name" className={inputCls} value={regLastName} onChange={(e) => setRegLastName(e.target.value)} autoComplete="family-name" required />
+              </label>
+            </div>
+            <label className={labelCls} htmlFor="reg-email">
+              <span>{t('mh_auth_email', 'Work e-mail')}</span>
+              <input id="reg-email" type="email" className={inputCls} placeholder="name@company.com" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} autoComplete="email" required />
+            </label>
+            <div className={labelCls}>
+              <label htmlFor="reg-password">{t('mh_auth_password', 'Password')}</label>
+              <PasswordInput id="reg-password" value={regPassword} onChange={setRegPassword} autoComplete="new-password" show={showRegPassword} onToggle={() => setShowRegPassword(!showRegPassword)} showLabel={showLabel} hideLabel={hideLabel} describedBy="reg-password-hint" />
+              <span id="reg-password-hint" className="font-normal mh-muted">{t('mh_auth_password_hint', 'At least {{min}} characters', { min: 6 }).replace('{{min}}', '6')}</span>
+            </div>
+            <div className={labelCls}>
+              <label htmlFor="reg-confirm-password">{t('mh_auth_confirm_password', 'Repeat the password')}</label>
+              <PasswordInput id="reg-confirm-password" value={regConfirmPassword} onChange={setRegConfirmPassword} autoComplete="new-password" show={showRegPassword} showLabel={showLabel} hideLabel={hideLabel} />
+            </div>
+            <details className="border-t border-mh-rule pt-3">
+              <summary className="cursor-pointer font-semibold min-h-[44px] flex items-center">{t('mh_auth_company_details', 'Company details (optional)')}</summary>
+              <div className="flex flex-col gap-4 pt-3">
+                <label className={labelCls} htmlFor="reg-company">
+                  <span>{t('mh_auth_company', 'Company')}</span>
+                  <input id="reg-company" className={inputCls} value={regCompanyName} onChange={(e) => setRegCompanyName(e.target.value)} autoComplete="organization" />
+                </label>
+                <label className={labelCls} htmlFor="reg-vat">
+                  <span>{t('mh_auth_vat', 'VAT number')}</span>
+                  <input id="reg-vat" className={inputCls} placeholder="EL123456789" value={regVatNumber} onChange={(e) => setRegVatNumber(e.target.value)} />
+                </label>
+                <label className={labelCls} htmlFor="reg-phone">
+                  <span>{t('mh_auth_phone', 'Phone')}</span>
+                  <input id="reg-phone" type="tel" className={inputCls} value={regPhone} onChange={(e) => setRegPhone(e.target.value)} autoComplete="tel" />
+                </label>
+                <label className={labelCls} htmlFor="reg-country">
+                  <span>{t('mh_auth_country', 'Country')}</span>
+                  <input id="reg-country" className={inputCls} value={regCountry} onChange={(e) => setRegCountry(e.target.value)} autoComplete="country-name" />
+                </label>
+              </div>
+            </details>
+            <p className="m-0 text-[14px] mh-muted">
+              {t('mh_auth_register_consent', 'By creating an account you accept the')}{' '}
+              <Link to={legalPath(currentLanguage, 'privacy-policy')} className="mh-link">{t('mh_consent_privacy_link', 'privacy policy')}</Link>.
+            </p>
+            <div>
+              <button type="submit" className="mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" disabled={loading}>
+                {loading ? t('mh_auth_creating', 'Creating account…') : t('mh_auth_create', 'Create account')}
+              </button>
+            </div>
+            <p className="m-0 text-[15px] border-t border-mh-rule pt-4">
+              {t('mh_auth_have_account', 'Already have an account?')}{' '}
+              <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer font-semibold text-[15px]" onClick={() => switchTo('login')}>
+                {t('mh_auth_signin', 'Sign in')}
+              </button>
+            </p>
+          </form>
+        )}
 
-        <Card className="border-none shadow-lg">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center">Welcome to Microns Hub</CardTitle>
-            <CardDescription className="text-center">
-              Sign in to your account or create a new one
-            </CardDescription>
-          </CardHeader>
-
-          <Tabs defaultValue={defaultTab} className="w-full">
-            <TabsList className="grid grid-cols-2 w-full">
-              <TabsTrigger value="login">Sign In</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
-
-            {/* LOGIN TAB */}
-            <TabsContent value="login">
-              <form onSubmit={handleLogin}>
-                <CardContent className="space-y-4">
-                  {loginError && (
-                    <Alert variant="destructive">
-                      <AlertDescription>{loginError}</AlertDescription>
-                    </Alert>
-                  )}
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                      <Input
-                        id="login-email"
-                        type="email"
-                        placeholder="you@company.com"
-                        className="pl-10"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                      <Input
-                        id="login-password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
-                        className="pl-10"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-2.5"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-5 w-5 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        id="remember"
-                        className="rounded border-gray-300 text-primary focus:ring-primary"
-                      />
-                      <label htmlFor="remember" className="text-sm text-muted-foreground">
-                        Remember me
-                      </label>
-                    </div>
-                    <Link to="/reset-password" rel="nofollow" className="text-sm text-primary hover:underline">
-                      Forgot password?
-                    </Link>
-                  </div>
-                </CardContent>
-
-                <CardFooter>
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? "Signing in..." : "Sign In"}
-                  </Button>
-                </CardFooter>
-              </form>
-            </TabsContent>
-
-            {/* REGISTER TAB */}
-            <TabsContent value="register">
-              {registrationSuccess ? (
-                <CardContent className="py-8 text-center space-y-4">
-                  <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
-                    <Mail className="h-8 w-8 text-green-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-green-800">Account Created Successfully!</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                    We've sent a verification email to <strong>{regEmail}</strong>.
-                    Please check your inbox (and spam folder) and click the verification link to activate your account.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setRegistrationSuccess(false)}
-                    className="mt-4"
-                  >
-                    Back to Registration
-                  </Button>
-                </CardContent>
-              ) : (
-              <form onSubmit={handleRegister}>
-                <CardContent className="space-y-4">
-                  {/* Name fields */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label htmlFor="reg-first-name">First Name *</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          id="reg-first-name"
-                          placeholder="First name"
-                          className="pl-9"
-                          value={regFirstName}
-                          onChange={(e) => setRegFirstName(e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="reg-last-name">Last Name *</Label>
-                      <Input
-                        id="reg-last-name"
-                        placeholder="Last name"
-                        value={regLastName}
-                        onChange={(e) => setRegLastName(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Company Name */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-company">Company Name</Label>
-                    <div className="relative">
-                      <Building className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-company"
-                        placeholder="Your company (optional)"
-                        className="pl-9"
-                        value={regCompanyName}
-                        onChange={(e) => setRegCompanyName(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  {/* VAT Number */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-vat">VAT Number</Label>
-                    <div className="relative">
-                      <Hash className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-vat"
-                        placeholder="e.g., EL123456789"
-                        className="pl-9"
-                        value={regVatNumber}
-                        onChange={(e) => setRegVatNumber(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Email */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-email">Email *</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-email"
-                        type="email"
-                        placeholder="you@company.com"
-                        className="pl-9"
-                        value={regEmail}
-                        onChange={(e) => setRegEmail(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Phone */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-phone">Phone</Label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-phone"
-                        type="tel"
-                        placeholder="+30 697 007 7401"
-                        className="pl-9"
-                        value={regPhone}
-                        onChange={(e) => setRegPhone(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Country */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-country">Country</Label>
-                    <div className="relative">
-                      <Globe className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-country"
-                        placeholder="e.g., Greece"
-                        className="pl-9"
-                        value={regCountry}
-                        onChange={(e) => setRegCountry(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Password */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-password">Password *</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-password"
-                        type={showRegPassword ? "text" : "password"}
-                        placeholder="Min. 6 characters"
-                        className="pl-9"
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowRegPassword(!showRegPassword)}
-                        className="absolute right-3 top-2.5"
-                      >
-                        {showRegPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Confirm Password */}
-                  <div className="space-y-1">
-                    <Label htmlFor="reg-confirm-password">Confirm Password *</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="reg-confirm-password"
-                        type="password"
-                        placeholder="Confirm password"
-                        className="pl-9"
-                        value={regConfirmPassword}
-                        onChange={(e) => setRegConfirmPassword(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-muted-foreground">
-                    By creating an account, you agree to our{" "}
-                    <a href="/cookie-policy" className="text-primary hover:underline">Terms & Conditions</a>
-                    {" "}and{" "}
-                    <a href="/cookie-policy" className="text-primary hover:underline">Privacy Policy</a>.
-                  </p>
-                </CardContent>
-
-                <CardFooter>
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? "Creating account..." : "Create Account"}
-                  </Button>
-                </CardFooter>
-              </form>
-              )}
-            </TabsContent>
-          </Tabs>
-        </Card>
-
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          <Link to="/" className="text-primary hover:underline">
-            ← Back to Microns Hub
-          </Link>
-        </p>
+        <aside className="flex flex-col gap-4 flex-[1_1_320px] max-w-[420px] lg:pt-8" aria-labelledby="login-new">
+          <h2 id="login-new" className="m-0 text-[20px] leading-[1.3] font-bold">{t('mh_auth_new_title', 'New here? You do not need an account.')}</h2>
+          <p className="m-0 mh-muted">{t('mh_auth_new_text', 'Request a quote first, without signing in. Create an account later with the same e-mail address to see your quotes and orders in one place.')}</p>
+          <ul className="list-none m-0 p-0 flex flex-col gap-2.5 text-[15px]">
+            <li className="flex gap-2.5"><CheckIcon /><span>{t('mh_auth_benefit_upload', 'Upload files and send a request without signing in')}</span></li>
+            <li className="flex gap-2.5"><CheckIcon /><span>{t('mh_auth_benefit_one_place', 'With an account, your quotes and orders are in one place')}</span></li>
+          </ul>
+          <div>
+            <MhButton to={getLocalizedPath('/quote')}>{t('mh_get_quote', 'Get a quote')}</MhButton>
+          </div>
+        </aside>
       </div>
-    </div>
+    </main>
   );
 };
 

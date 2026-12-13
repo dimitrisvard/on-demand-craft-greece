@@ -3,6 +3,7 @@
 // migrations and holds the per-job flags off. Refused after the cutover marker and without --yes.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readdirSync } from 'node:fs';
 import { EXIT } from '../lib/cli.mjs';
 import { PER_JOB_FLAGS } from '../lib/flags-sql.mjs';
 import { markerWriteSql } from '../lib/state.mjs';
@@ -64,7 +65,10 @@ test('on a loaded database: every table dropped and re-created empty, the migrat
   assert.ok(io.lines.out.includes('reset-schema: migrations applied'));
   assert.ok(io.lines.out.includes('flags off: rows changed 6'));
   for (const t2 of ['customers', 'articles', 'auth_users', 'user_roles']) assert.equal(db.prepare(`SELECT count(*) AS n FROM "${t2}"`).get().n, 0, t2);
-  assert.deepEqual(db.prepare('SELECT "name" FROM "d1_migrations" ORDER BY "id"').all().map((r) => r.name), ['0001_schema.sql', '0002_seed.sql']);
+  // every migration file once more, in name order (0001 schema, 0002 seed, then the additive files such as 0003)
+  const migrationFiles = readdirSync(new URL('../../../workers/ops/migrations/', import.meta.url)).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
+  assert.deepEqual(migrationFiles.slice(0, 2), ['0001_schema.sql', '0002_seed.sql']);
+  assert.deepEqual(db.prepare('SELECT "name" FROM "d1_migrations" ORDER BY "id"').all().map((r) => r.name), migrationFiles);
   assert.equal(db.prepare('SELECT "value" FROM "_cf_KV"').get().value, 'v', 'system tables untouched');
   const flags = db.prepare('SELECT "key", "enabled" FROM "feature_flags"').all();
   assert.equal(flags.length, 13);

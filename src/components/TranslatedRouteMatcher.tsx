@@ -192,7 +192,11 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
   }
   
   // For non-English, reverse translate the current path to English
-  const englishPath = getEnglishPath(currentPath, lang);
+  // location.pathname is percent-encoded on a direct load ("/fi/palvelut/cnc-ty%C3%B6st%C3%B6"); the slug
+  // tables hold the decoded form, so decode before translating back (review fix p4-services).
+  let decodedPath = currentPath;
+  try { decodedPath = decodeURI(currentPath); } catch { /* keep the raw path on invalid encoding */ }
+  const englishPath = getEnglishPath(decodedPath, lang);
   
   // Check if reverse-translated path matches any known route
   const Component = ROUTE_MAP[englishPath];

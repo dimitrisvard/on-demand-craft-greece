@@ -127,7 +127,7 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
         <RowBadges row={row} />
         {row.rfq_id && (
           <div>
-            <Link to={`/rfq/${row.rfq_id}`} className="underline">
+            <Link to={`/dashboard/requests/${row.rfq_id}`} className="underline">
               Open the RFQ
             </Link>
           </div>
@@ -311,7 +311,7 @@ function InboxContent() {
                     </TableCell>
                     <TableCell>
                       {row.rfq_id && (
-                        <Link to={`/rfq/${row.rfq_id}`} className="underline text-sm" onClick={(e) => e.stopPropagation()}>
+                        <Link to={`/dashboard/requests/${row.rfq_id}`} className="underline text-sm" onClick={(e) => e.stopPropagation()}>
                           RFQ
                         </Link>
                       )}

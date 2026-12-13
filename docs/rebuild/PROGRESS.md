@@ -2,6 +2,55 @@
 
 Read this first in every session. Newest entry on top.
 
+## Session 3: 13 December 2026 (Phase 2 SEO, Phase 4 templates, Phase 5 and 6 redesign, automatic deploys)
+
+### Decided by the owner
+- Positioning (M-07): **direct manufacturer**. All new copy and migration 0003 use it; a claim filter
+  (`middleware/labels/claimFilter.ts`) hides "supplier network / partner" wording still left in database rows.
+
+### Done (two work lanes, each step reviewed by a second agent; step notes in `docs/rebuild/notes/`)
+- **Deploys:** `cf-deploy-main.yml` deploys on every push to main (ops first when its code changed, with D1
+  migrations; then the site). `auto-merge-claude.yml` merges `claude/*` branches through a pull request and starts it.
+  One-click R2 CORS workflow `cf-r2-cors.yml` (run by the owner on 13 Dec).
+- **Phase 2 technical SEO** (`notes/p2-seo-tech.md`): real localized 404 behind `seo.strict_404` (dry run over all
+  2,703 live sitemap URLs: none would 404); the Worker is the only source of canonical, hreflang, robots and JSON-LD,
+  React only sets the same title (`middleware/titles.ts`); one Organization with the legal facts, Service with
+  sub-processes, no SearchAction, BreadcrumbList everywhere, Article with real title, image and dates; sitemap
+  lastmod from rows, image entries, `/quote-request` 301 to `/quote`; security headers (HSTS waits for `HSTS_VALUE`);
+  `/llms.txt`, `/manifest.webmanifest`, icons; robots blocks portals and the data plane.
+- **Phase 2 titles and descriptions** (`notes/p2-seo-meta.md`): `middleware/labels/page-meta.json`, 14 languages,
+  checked by `scripts/rebuild/validate-meta.mjs` (238/238 pass); migration `0003_rebuild_meta_positioning.sql`
+  (UPDATEs only: 987 content_pages, 1,563 service_pages) writes them and the direct-manufacturer copy.
+- **Phase 2 blog** (`notes/p2-blog.md`): 18 per page with `?page=N`, five topic pages per language at
+  `/{lang}/blog/category/<slug>` (70 new URLs), title search, typographic cards instead of "No Image", article
+  breadcrumb and "Related articles" (BlogPost layout untouched, rule 2).
+- **Phase 2 performance** (`notes/p2-perf.md`): only the active locale is loaded, dashboard and portals split from the
+  public bundle (entry chunk about 130 KB gzip), no `opacity-0` content, quote popup is a small desktop card at most
+  once per 7 days, `lighthouserc.json` budget.
+- **Phase 4:** services index and six service pages, About, Contact (four-field form), Our work, Industries,
+  Education, 13 English material pages under `/en/materials`, not-found, sign-in pages, legal pages with cookie
+  policy and a `noindex` terms placeholder, quote success page. React and the Worker build each page from the same
+  view model, so H1 and H2s match in every language.
+- **Phase 5 (design part):** quote form restyled to the mockups; customer portal with plain status words, Accept only
+  when a price exists, one navigation bar.
+- **Phase 6 (shell part):** one dashboard shell, the work-order menu, command palette, old admin routes redirected,
+  growth tools behind `dashboard.growth_tools`, dead modules removed.
+- 525 new i18n keys merged into all 14 locale files.
+
+### Verified (after merging both lanes)
+- workers vitest: site 1,726, ops 3,499 (19 skipped), shared 2,381: all pass. Frontend helper tests 299, test:node 19: pass.
+- `npm run cf:typecheck:all` clean; root tsc 43 errors, all in files untouched by the rebuild (baseline was 77).
+- `npx vite build` OK. `node scripts/rebuild/check-i18n.mjs`: remaining English gaps are in old, unused components.
+
+### Merge decisions
+- robots.txt keeps `Sitemap: …/sitemap-complete.xml` from PR #6.
+- Legal pages keep the SEO lane's renderer (no FAQ, "Related pages" heading); the parity test applies the same rule.
+- The quote page meta description comes from the validated table (`page-meta.json`).
+
+### Not verified / left
+- SEO parity baselines (`cf:parity`) need re-capturing against the deployed site (titles, JSON-LD and shell changed on purpose).
+- Still to build: see the end of `OWNER-TASKS.md`.
+
 ## Session 2: 11 December 2026 (Phase 3 design system and shell, Phase 4 home page)
 
 ### Done

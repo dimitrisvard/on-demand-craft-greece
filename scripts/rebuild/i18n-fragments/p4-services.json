@@ -1,0 +1,38 @@
+{
+  "mh_breadcrumb": {
+    "en": "Breadcrumb", "cs": "Drobečková navigace", "da": "Brødkrummesti", "de": "Brotkrümelnavigation", "es": "Ruta de navegación",
+    "fi": "Murupolku", "fr": "Fil d'Ariane", "hu": "Morzsamenü", "it": "Percorso di navigazione", "nb": "Brødsmulesti",
+    "nl": "Kruimelpad", "pl": "Ścieżka nawigacji", "pt": "Caminho de navegação", "sv": "Brödsmulor"
+  },
+  "mh_svc_photo_cnc": {
+    "en": "Turned shaft with flanges", "cs": "Soustružený hřídel s přírubami", "da": "Drejet aksel med flanger", "de": "Gedrehte Welle mit Flanschen",
+    "es": "Eje torneado con bridas", "fi": "Sorvattu akseli laipoilla", "fr": "Arbre tourné avec brides", "hu": "Esztergált tengely karimákkal",
+    "it": "Albero tornito con flange", "nb": "Dreid aksel med flenser", "nl": "Gedraaide as met flenzen", "pl": "Toczony wał z kołnierzami",
+    "pt": "Veio torneado com flanges", "sv": "Svarvad axel med flänsar"
+  },
+  "mh_svc_photo_sheet": {
+    "en": "Welded stainless-steel trays made from sheet metal", "cs": "Svařované nerezové vany z plechu", "da": "Svejsede bakker i rustfrit stål, lavet af plade",
+    "de": "Geschweißte Edelstahlwannen aus Blech", "es": "Bandejas soldadas de acero inoxidable fabricadas en chapa", "fi": "Hitsatut ruostumattomasta teräslevystä tehdyt altaat",
+    "fr": "Bacs soudés en tôle d'acier inoxydable", "hu": "Hegesztett rozsdamentes acéllemez tálcák", "it": "Vaschette saldate in lamiera di acciaio inox",
+    "nb": "Sveisede brett i rustfri stålplate", "nl": "Gelaste bakken van roestvaststalen plaat", "pl": "Spawane tace z blachy nierdzewnej",
+    "pt": "Tabuleiros soldados em chapa de aço inoxidável", "sv": "Svetsade brickor i rostfri stålplåt"
+  },
+  "mh_svc_photo_im": {
+    "en": "Two halves of a bottle mould", "cs": "Dvě poloviny formy na lahve", "da": "To halvdele af en flaskeform", "de": "Zwei Hälften einer Flaschenform",
+    "es": "Dos mitades de un molde de botella", "fi": "Pullomuotin kaksi puoliskoa", "fr": "Deux moitiés d'un moule de bouteille", "hu": "Palackforma két fele",
+    "it": "Due metà di uno stampo per bottiglie", "nb": "To halvdeler av en flaskeform", "nl": "Twee helften van een flesmatrijs", "pl": "Dwie połówki formy do butelek",
+    "pt": "Duas metades de um molde de garrafa", "sv": "Två halvor av en flaskform"
+  },
+  "mh_svc_photo_sf": {
+    "en": "Polished stainless-steel blade", "cs": "Leštěná nerezová čepel", "da": "Poleret klinge i rustfrit stål", "de": "Polierte Edelstahlklinge",
+    "es": "Cuchilla pulida de acero inoxidable", "fi": "Kiillotettu ruostumattomasta teräksestä valmistettu terä", "fr": "Lame polie en acier inoxydable", "hu": "Polírozott rozsdamentes acélpenge",
+    "it": "Lama lucidata in acciaio inox", "nb": "Polert blad i rustfritt stål", "nl": "Gepolijst roestvaststalen mes", "pl": "Polerowane ostrze ze stali nierdzewnej",
+    "pt": "Lâmina polida em aço inoxidável", "sv": "Polerat blad i rostfritt stål"
+  },
+  "mh_svc_photo_rp": {
+    "en": "Machined POM prototype part", "cs": "Obráběný prototypový díl z POM", "da": "Bearbejdet prototypeemne i POM", "de": "Gefrästes Prototypteil aus POM",
+    "es": "Pieza prototipo mecanizada en POM", "fi": "Koneistettu POM-prototyyppiosa", "fr": "Pièce prototype usinée en POM", "hu": "Megmunkált POM prototípus alkatrész",
+    "it": "Pezzo prototipo lavorato in POM", "nb": "Maskinert prototypedel i POM", "nl": "Verspaand prototype-onderdeel van POM", "pl": "Obrabiana część prototypowa z POM",
+    "pt": "Peça protótipo maquinada em POM", "sv": "Bearbetad prototypdetalj i POM"
+  }
+}

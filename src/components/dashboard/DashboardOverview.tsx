@@ -296,13 +296,13 @@ const DashboardOverview = () => {
         {/* Quick Actions — admin only */}
         {!isProductionPartner && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => navigate("/customers")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
+            <button onClick={() => navigate("/dashboard/customers")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
               <Plus className="h-3.5 w-3.5" /> New Customer
             </button>
-            <button onClick={() => navigate("/rfq-management")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
+            <button onClick={() => navigate("/dashboard/requests")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
               <FileText className="h-3.5 w-3.5" /> Create Quote
             </button>
-            <button onClick={() => navigate("/rfq-management?tab=orders")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
+            <button onClick={() => navigate("/dashboard/orders")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
               <Package className="h-3.5 w-3.5" /> New Order
             </button>
           </div>
@@ -312,15 +312,15 @@ const DashboardOverview = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {!isProductionPartner && (
             <>
-              <StatCard title="Customers" value={stats.customers.total} sub={`${stats.customers.new} new`} icon={<Users className="h-5 w-5" />} color="blue" loading={isLoading} onClick={() => navigate("/customers")} />
-              <StatCard title="Quote Requests" value={stats.quotes.total} sub={`${stats.quotes.new} new`} icon={<FileText className="h-5 w-5" />} color="orange" loading={isLoading} onClick={() => navigate("/rfq-management")} />
-              <StatCard title="Revenue" value={formatCurrency(stats.revenue.total)} sub="This month" icon={<TrendingUp className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/orders")} />
+              <StatCard title="Customers" value={stats.customers.total} sub={`${stats.customers.new} new`} icon={<Users className="h-5 w-5" />} color="blue" loading={isLoading} onClick={() => navigate("/dashboard/customers")} />
+              <StatCard title="Quote Requests" value={stats.quotes.total} sub={`${stats.quotes.new} new`} icon={<FileText className="h-5 w-5" />} color="orange" loading={isLoading} onClick={() => navigate("/dashboard/requests")} />
+              <StatCard title="Revenue" value={formatCurrency(stats.revenue.total)} sub="This month" icon={<TrendingUp className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
             </>
           )}
-          <StatCard title="Orders" value={stats.orders.total} sub={`${stats.orders.new} new`} icon={<Package className="h-5 w-5" />} color="indigo" loading={isLoading} onClick={() => navigate("/orders")} />
-          <StatCard title="In Production" value={stats.productionOrders.inProduction} sub={`of ${stats.productionOrders.total} total`} icon={<Factory className="h-5 w-5" />} color="amber" loading={isLoading} onClick={() => navigate("/orders")} />
-          <StatCard title="Completed" value={stats.productionOrders.finished} sub="Finished orders" icon={<Package className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/orders")} />
-          <StatCard title="Total Costs" value={`€${stats.costs.total.toFixed(2)}`} sub="All time" icon={<DollarSign className="h-5 w-5" />} color="rose" loading={isLoading} onClick={() => navigate("/orders")} />
+          <StatCard title="Orders" value={stats.orders.total} sub={`${stats.orders.new} new`} icon={<Package className="h-5 w-5" />} color="indigo" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title="In Production" value={stats.productionOrders.inProduction} sub={`of ${stats.productionOrders.total} total`} icon={<Factory className="h-5 w-5" />} color="amber" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title="Completed" value={stats.productionOrders.finished} sub="Finished orders" icon={<Package className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title="Total Costs" value={`€${stats.costs.total.toFixed(2)}`} sub="All time" icon={<DollarSign className="h-5 w-5" />} color="rose" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
         </div>
 
         {/* Charts Row 1 */}

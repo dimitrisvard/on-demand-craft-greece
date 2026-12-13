@@ -146,8 +146,10 @@ describe('create_public_rfq: the RFQ row', () => {
   it('refuses a payload without a company, with too many parts, too large, or with parts that are not objects; nothing is written', async () => {
     const w = await world();
     const before = w.rows('rfqs').length + w.rows('customers').length;
-    expect(await attempt(() => asAnon(w, { contact_email: 'x@example.test' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
+    // Rebuild Phase 5: without a company, a contact name or e-mail stands in; with none of the three it still fails.
+    expect(await attempt(() => asAnon(w, { contact_phone: '+30 000' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
     expect(await attempt(() => asAnon(w, { company_name: '' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
+    expect(await attempt(() => asAnon(w, { contact_first_name: ' ', contact_last_name: '', contact_email: '' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
     expect(await attempt(() => asAnon(w, { ...PAYLOAD, parts: Array.from({ length: 51 }, () => ({ name: 'x' })) })))
       .toEqual({ error: { code: 'P0001', message: 'at most 50 parts are accepted' } });
     expect(await attempt(() => asAnon(w, { ...PAYLOAD, description: 'x'.repeat(256 * 1024) })))
@@ -322,6 +324,8 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
     create_public_rfq: ['anon', 'signed_in'], next_po_number: ['signed_in'], my_rfq_ids: ['signed_in'],
     // Rebuild Phase 1 (deliberate): quote acceptance and staff order creation are RPCs.
     quote_accept: ['signed_in'], order_create_from_rfq: ['signed_in'],
+    // Rebuild Phase 5 (deliberate): the portal declines a quote and reads the e-mailed offer's dates through RPCs.
+    quote_decline: ['signed_in'], my_quote_offer: ['signed_in'],
   };
 
   it('registers every live and agent-layer function the spec ports, and no dropped one', () => {
@@ -329,8 +333,8 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
       'agent_retention_purge', 'agent_run_begin', 'agent_run_claim_approval', 'agent_staff_for_email', 'complete_nesting_session',
       'create_email_rfq', 'create_order_from_quote', 'create_public_rfq', 'enqueue_next_article', 'feature_flags_kv_key',
       'feature_flags_kv_value', 'feature_flags_mark_synced', 'feature_flags_seed_from_kv', 'feature_flags_sync_batch',
-      'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_rfq_ids', 'next_po_number',
-      'order_create_from_rfq', 'quote_accept', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
+      'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_quote_offer', 'my_rfq_ids',
+      'next_po_number', 'order_create_from_rfq', 'quote_accept', 'quote_decline', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release',
     ]);
     for (const [name, spec] of Object.entries(RPCS)) {
       expect(spec.name).toBe(name);
@@ -367,5 +371,18 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
     expect(await attempt(() => w.rpc('increment_keyword_match_count', {}, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
     expect(await attempt(() => w.rpc('create_public_rfq', { p_payload: PAYLOAD, extra: 1 }, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
     expect(await attempt(() => w.rpc('create_public_rfq', {}, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
+  });
+});
+
+describe('create_public_rfq: company is optional for the quote form (rebuild Phase 5)', () => {
+  it('uses the contact name, then the e-mail address, as company and title when no company is given', async () => {
+    const w = await world();
+    const { company_name: _drop, ...noCompany } = PAYLOAD;
+    const [a] = await asAnon(w, { ...noCompany, company_name: '', contact_email: 'ada@example.test' });
+    expect(w.rows('rfqs', '"id" = ?', a.id)[0]).toMatchObject({ company_name: 'Ada Example', title: `${a.rfq_number} - Ada Example`, contact_email: 'ada@example.test' });
+    const [b] = await asAnon(w, { contact_email: 'only.mail@example.test', parts: [] });
+    expect(w.rows('rfqs', '"id" = ?', b.id)[0]).toMatchObject({ company_name: 'only.mail@example.test', title: `${b.rfq_number} - only.mail@example.test` });
+    const [c] = await asAnon(w, { ...PAYLOAD, contact_email: 'with.company@example.test' });
+    expect(w.rows('rfqs', '"id" = ?', c.id)[0].company_name).toBe('Example Parts GmbH');
   });
 });

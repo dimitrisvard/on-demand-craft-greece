@@ -66,7 +66,7 @@ import { submitIndexNow } from '../../content/indexnow';
 import { blogSegment, LANGUAGE_NAMES, TARGET_LANGS } from '../../content/languages';
 import { selectAll } from '../../content/paged';
 import { listKey, purgeSeoKeys, translationsKey } from '../../content/seo-purge';
-import { buildSitemapXml, monitoredUrlRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, sortLikeLive, type SitemapArticle } from '../../content/sitemap-xml';
+import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, SITEMAP_PAGE_COLUMNS, sortLikeLive, type SitemapArticle, type SitemapPageRow } from '../../content/sitemap-xml';
 import { TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
 import { DbError, type Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
@@ -472,7 +472,12 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const site = env.SITE_ORIGIN.replace(/\/+$/, '');
     const rows = await selectAll<SitemapArticle & { id: string }>(db, 'articles', { columns: SITEMAP_ARTICLE_COLUMNS, filters: [['status', 'eq', 'published']] });
     const articles = sortLikeLive(rows);
-    const build = buildSitemapXml(articles, { siteUrl: site, today: fc.now().toISOString().slice(0, 10) });
+    // lastmod of the static pages from their own rows (rebuild Phase 2 item 4).
+    const [contentRows, serviceRows] = await Promise.all([
+      selectAll<SitemapPageRow & { id: string }>(db, 'content_pages', { columns: SITEMAP_PAGE_COLUMNS, filters: [['status', 'eq', 'published']] }),
+      selectAll<SitemapPageRow & { id: string }>(db, 'service_pages', { columns: SITEMAP_PAGE_COLUMNS, filters: [['status', 'eq', 'published']] }),
+    ]);
+    const build = buildSitemapXml(articles, { siteUrl: site, today: fc.now().toISOString().slice(0, 10), pageDates: pageDatesFromRows(contentRows, serviceRows) });
     const publicUrl = `${site}/storage/v1/object/public/${SITEMAP_STORAGE_KEY}`;
 
     let uploaded: { filename: string; success: boolean; publicUrl: string | null; error?: string };

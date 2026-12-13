@@ -1,15 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Formik, Form } from 'formik';
+// Quote form v2 (rebuild Phase 5, step p5-quote-design; mockups Quote1, Quote2, MobileQuote). Three steps: parts,
+// delivery and contact, check and send. Phase 1 behaviour is kept as it was: anonymous submit through the
+// create_public_rfq RPC with the same payload, per-file upload with progress, retry and a failed state after the
+// request exists (UploadProgressPanel, uploadRfqFile), the success routing and the consent. New here: the draft
+// (values, never files) is kept in localStorage and restored, errors show next to their fields, focus moves to the
+// first one, and "Next" scrolls to the top of the form and focuses the step heading.
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
 import * as Yup from 'yup';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadRfqFile } from '@/utils/awsS3Storage';
-import StepCompanyInfo from './steps/StepCompanyInfo';
 import StepPartDetails from './steps/StepPartDetails';
-import StepDeliveryOptions from './steps/StepDeliveryOptions';
+import StepContactDelivery from './steps/StepContactDelivery';
 import StepReviewSubmit from './steps/StepReviewSubmit';
 import { FormValues } from './types';
 import { materialOptions, surfaceRoughnessOptions, toleranceOptions, surfaceTreatmentOptions } from './constants/materialOptions';
@@ -17,63 +21,12 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
-
-const validationSchemas = [
-  // Step 1: Company & Contact Information. Rebuild Phase 1: only what is needed to reply is required.
-  Yup.object().shape({
-    companyName: Yup.string().required('Company name is required'),
-    vatId: Yup.string(),
-    address: Yup.object().shape({
-      street: Yup.string(),
-      city: Yup.string(),
-      zipCode: Yup.string(),
-      country: Yup.string().required('Country is required'),
-    }),
-    contact: Yup.object().shape({
-      firstName: Yup.string().required('First name is required'),
-      lastName: Yup.string().required('Last name is required'),
-      position: Yup.string(),
-      email: Yup.string().email('Invalid email').required('Email is required'),
-      phone: Yup.string(),
-      mobile: Yup.string(),
-    }),
-  }),
-
-  // Step 2: Part Details & Files
-  Yup.object().shape({
-    parts: Yup.array().of(
-      Yup.object().shape({
-        name: Yup.string().required('Part name is required'),
-        quantity: Yup.number().min(1, 'Quantity must be at least 1').required('Quantity is required'),
-        process: Yup.string().required('Manufacturing process is required'),
-        material: Yup.string().required('Material is required'),
-        materialSubtype: Yup.string().required('Material grade is required'),
-        thickness: Yup.string().when('process', {
-          is: (val: string) => ['laser-cutting', 'sheet-metal', 'plasma-cutting'].includes(val),
-          then: (schema) => schema.required('Thickness is required for this process'),
-          otherwise: (schema) => schema,
-        }),
-      })
-    ).min(1, 'At least one part is required'),
-  }),
-
-  // Step 3: Delivery Options
-  Yup.object().shape({
-    delivery: Yup.object().shape({
-      speed: Yup.string().required('Delivery speed is required'),
-      maxDeliveryDate: Yup.string(),
-      latestOfferDate: Yup.string(),
-    }),
-  }),
-
-  // Step 4: Review & Submit
-  Yup.object().shape({
-    termsAccepted: Yup.boolean().oneOf([true], 'You must accept the terms and conditions'),
-  }),
-];
+import { QuoteSummary } from './QuoteSummary';
+import { buildSchemas, errorsFromYup, type StepKey } from './validation';
+import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
 
 const initialValues: FormValues = {
-  // Step 1: Company & Contact Information
+  // Contact (step 2)
   companyName: '',
   vatId: '',
   address: {
@@ -91,39 +44,54 @@ const initialValues: FormValues = {
     mobile: '',
   },
 
-  // Step 2: Part Details & Files
-  parts: [{
-    name: 'Part 1',
-    quantity: 1,
-    multiplier: 1,
-    files: [],
-    process: '',
-    material: '',
-    materialSubtype: '',
-    surfaceTreatment: '',
-    surfaceRoughness: '',
-    documentation: 'none',
-    comments: '',
-    userModifiedName: false,
-    tolerance: '',
-    surfaceTreatmentOther: '',
-    thickness: '',
-    needsBending: false,
-  }],
+  // Parts (step 1): empty until the first file is dropped or a part is added
+  parts: [],
   generalNotes: '',
   internalRequestNumber: '',
 
-  // Step 3: Delivery Options
+  // Delivery (step 2): standard is preselected; no days are promised for any speed
   delivery: {
-    speed: '',
+    speed: 'standard',
     maxDeliveryDate: '',
     latestOfferDate: '',
   },
 
-  // Step 4: Review & Submit
+  // Check and send (step 3)
   termsAccepted: false,
   captchaToken: '',
 };
+
+const DRAFT_KEY_PUBLIC = 'mh_quote_draft_v1';
+const DRAFT_KEY_PORTAL = 'mh_quote_draft_portal_v1';
+
+function readStorage(key: string): string | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Private mode or a full quota: the form still works, only the draft is not kept.
+  }
+}
+
+/** Saves the draft half a second after the last change. Renders nothing. */
+function DraftAutosave({ values, storageKey, enabled }: { values: FormValues; storageKey: string; enabled: boolean }) {
+  useEffect(() => {
+    if (!enabled) return;
+    const id = window.setTimeout(() => {
+      writeStorage(storageKey, draftHasContent(values) ? serializeDraft(values, Date.now()) : null);
+    }, 500);
+    return () => window.clearTimeout(id);
+  }, [values, storageKey, enabled]);
+  return null;
+}
 
 interface MultiStepQuoteFormProps {
   isOrder?: boolean;
@@ -131,7 +99,12 @@ interface MultiStepQuoteFormProps {
 }
 
 const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false, skipCompanyStep = false }) => {
-  const [currentStep, setCurrentStep] = useState(skipCompanyStep ? 1 : 0);
+  const { t } = useTranslation();
+  const tr = t as unknown as Translate;
+  const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
+  const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
+  const [formKey, setFormKey] = useState(0);
+  const [currentStep, setCurrentStep] = useState(0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
   const formTopRef = useRef<HTMLDivElement>(null);
   // After the RFQ exists: the files being uploaded to it, and how to finish (see finishSubmission).
@@ -140,8 +113,6 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const { toast } = useToast();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const { t } = useTranslation();
   const { getLocalizedPath, currentLanguage } = useLanguage();
 
   // Pre-fill company info from customer profile when skipping company step
@@ -149,11 +120,13 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     if (!skipCompanyStep || !user) return;
     const loadProfile = async () => {
       try {
-        const { data } = await supabase
+        const { data: row } = await supabase
           .from('customer_profiles')
           .select('*')
           .eq('user_id', user.id)
           .single();
+        // The generated row type lags behind the table (address, city, names): read the row loosely.
+        const data = row as Record<string, string | null> | null;
         if (data) {
           setPrefillValues({
             companyName: data.company_name || user.email || 'Customer',
@@ -208,53 +181,72 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  const steps = [
-    { title: t('quote_form_step_company_contact'), component: StepCompanyInfo },
-    { title: t('quote_form_step_parts_files'), component: StepPartDetails },
-    { title: t('quote_form_step_delivery'), component: StepDeliveryOptions },
-    { title: t('quote_form_step_review_submit'), component: StepReviewSubmit },
-  ];
+  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep }), [tr, skipCompanyStep]);
+  const stepKeys: StepKey[] = ['parts', 'contact', 'review'];
+  const stepTitles: Record<StepKey, string> = {
+    parts: t('mh_quote_stepper_parts', 'Parts'),
+    contact: skipCompanyStep ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_quote_stepper_contact', 'Delivery and contact'),
+    review: t('mh_quote_stepper_review', 'Check and send'),
+  };
+  const stepKey = stepKeys[currentStep];
+  const isLast = currentStep === stepKeys.length - 1;
 
-  const scrollToForm = () => {
+  const clearDraft = () => writeStorage(draftKey, null);
+
+  const formInitialValues = useMemo<FormValues>(() => {
+    const base = restored ?? initialValues;
+    return prefillValues ? { ...base, ...prefillValues } : base;
+  }, [restored, prefillValues]);
+
+  /** Scrolls to the top of the form (not the page) and moves focus to the step heading. */
+  const scrollToForm = (focusHeading = true) => {
     const top = formTopRef.current?.getBoundingClientRect().top;
     if (top === undefined) return;
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, window.scrollY + top - 96), behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 24), behavior: reduce ? 'auto' : 'smooth' });
+    if (focusHeading) document.getElementById('q-step-title')?.focus({ preventScroll: true });
   };
 
-  const handleNext = async (values: FormValues, setErrors: any, setTouched: any) => {
-    try {
-      await validationSchemas[currentStep].validate(values, { abortEarly: false });
-      setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-      setTimeout(scrollToForm, 0);
-    } catch (err) {
-      if (err instanceof Yup.ValidationError) {
-        const errors = err.inner.reduce((acc, error) => {
-          if (error.path) {
-            acc[error.path] = error.message;
-          }
-          return acc;
-        }, {} as Record<string, string>);
+  const goTo = (step: number) => {
+    setCurrentStep(step);
+    setTimeout(() => scrollToForm(), 0);
+  };
 
-        setErrors(errors);
-        setTouched(Object.keys(errors).reduce((acc, key) => {
-          acc[key] = true;
-          return acc;
-        }, {} as Record<string, boolean>));
-
-        toast({
-          title: t('quote_form_validation_title', 'Some fields need your attention'),
-          description: t('quote_form_validation_desc', 'Please check the highlighted fields.'),
-          variant: "destructive"
-        });
+  /** Shows a Yup error next to its fields and focuses the first one. */
+  const showErrors = (err: Yup.ValidationError, helpers: Pick<FormikHelpers<FormValues>, 'setErrors' | 'setTouched'>) => {
+    const { errors, touched, paths } = errorsFromYup(err);
+    helpers.setErrors(errors);
+    helpers.setTouched(touched as never, false);
+    toast({
+      title: t('quote_form_validation_title', 'Some fields need your attention'),
+      description: t('quote_form_validation_desc', 'Please check the highlighted fields.'),
+      variant: 'destructive',
+    });
+    setTimeout(() => {
+      // The first invalid field in page order (the schema order differs: the country comes before the e-mail).
+      const els = paths
+        .map((path) => document.getElementById(path === 'parts' ? 'q-browse' : fieldId(path)))
+        .filter((el): el is HTMLElement => !!el)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const first = els[0];
+      if (first) {
+        first.focus();
+        first.scrollIntoView({ block: 'center' });
       }
+    }, 0);
+  };
+
+  const handleNext = async (values: FormValues, helpers: Pick<FormikHelpers<FormValues>, 'setErrors' | 'setTouched'>) => {
+    try {
+      await schemas[stepKey].validate(values, { abortEarly: false });
+      helpers.setTouched({}, false);
+      goTo(Math.min(currentStep + 1, stepKeys.length - 1));
+    } catch (err) {
+      if (err instanceof Yup.ValidationError) showErrors(err, helpers);
     }
   };
 
-  const handleBack = () => {
-    const minStep = skipCompanyStep ? 1 : 0;
-    setCurrentStep((prev) => Math.max(prev - 1, minStep));
-  };
+  const handleBack = () => goTo(Math.max(currentStep - 1, 0));
 
   const updateUpload = (id: string, patch: Partial<UploadItem>) =>
     setUploads((prev) => (prev ? prev.map((u) => (u.id === id ? { ...u, ...patch } : u)) : prev));
@@ -309,13 +301,16 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing },
     });
   };
-
-  const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: any) => {
+  const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: FormikHelpers<FormValues>) => {
     try {
-      // Validate all steps before submission (skip step 0 if company step is skipped)
-      const startSchema = skipCompanyStep ? 1 : 0;
-      for (let i = startSchema; i < validationSchemas.length; i++) {
-        await validationSchemas[i].validate(values, { abortEarly: false });
+      // Validate every step before submission. A step with a problem is shown again with its errors.
+      for (let i = 0; i < stepKeys.length; i++) {
+        try {
+          await schemas[stepKeys[i]].validate(values, { abortEarly: false });
+        } catch (err) {
+          if (i !== currentStep) setCurrentStep(i);
+          throw err;
+        }
       }
 
       // RFQ number generation and RFQ creation now happen server-side inside the
@@ -333,7 +328,8 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
           { 'cnc-milling': 'CNC Milling', 'turning': 'Turning', 'laser-cutting': 'Laser Cutting', 
             '3d-printing': '3D Printing', 'injection-molding': 'Injection Molding', 
             'sheet-metal': 'Sheet Metal', 'die-casting': 'Die Casting', 
-            'vacuum-casting': 'Vacuum Casting', 'surface-treatments': 'Surface Treatments' }[part.process] || part.process 
+            'vacuum-casting': 'Vacuum Casting', 'surface-treatments': 'Surface Treatments',
+            'not-sure': 'Not sure, recommend one' }[part.process] || part.process 
           : '';
         
         const materialLabel = part.material ? 
@@ -408,7 +404,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       // form needs no direct access to the rfqs table under RLS.
       const { data: rpcResult, error: rfqError } = await (supabase as any).rpc('create_public_rfq', {
         p_payload: {
-          company_name: values.companyName,
+          company_name: values.companyName.trim(),
           vat_id: values.vatId,
           address: values.address?.street,
           city: values.address?.city,
@@ -463,7 +459,6 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           ]);
         if (orderError) throw orderError;
       }
-
       trackQuoteRequest({ value: 0, currency: 'EUR', partCount: values.parts.length, industry: 'general' });
       trackFormSubmission('quote_request_form', true);
       trackQuoteFormSubmitSuccess({ part_count: values.parts.length });
@@ -485,6 +480,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           });
         }
       });
+      clearDraft();
       setSubmitted({ rfqId, rfqNumber, partCount: values.parts.length });
       if (items.length === 0) {
         finishSubmission({ rfqId, rfqNumber, partCount: values.parts.length }, []);
@@ -494,29 +490,11 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       setTimeout(scrollToForm, 0);
       await runUploads(rfqId, items);
     } catch (error) {
-      
       // Track form submission error
       trackFormSubmission('quote_request_form', false);
-      
+
       if (error instanceof Yup.ValidationError) {
-        const errors = error.inner.reduce((acc, err) => {
-          if (err.path) {
-            acc[err.path] = err.message;
-          }
-          return acc;
-        }, {} as Record<string, string>);
-
-        setErrors(errors);
-        setTouched(Object.keys(errors).reduce((acc, key) => {
-          acc[key] = true;
-          return acc;
-        }, {} as Record<string, boolean>));
-
-        toast({
-          title: t('quote_form_validation_title', 'Some fields need your attention'),
-          description: t('quote_form_validation_desc', 'Please check the highlighted fields.'),
-          variant: "destructive"
-        });
+        showErrors(error, { setErrors, setTouched });
       } else {
         const status = (error as { code?: string; status?: number })?.code;
         toast({
@@ -534,7 +512,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
 
   if (uploads && submitted) {
     return (
-      <div ref={formTopRef} className="max-w-4xl mx-auto px-4 py-5">
+      <div ref={formTopRef} className="mx-auto max-w-3xl">
         <UploadProgressPanel
           rfqNumber={submitted.rfqNumber}
           items={uploads}
@@ -545,108 +523,115 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     );
   }
 
-  return (
-    <div ref={formTopRef} className="max-w-4xl mx-auto px-4 py-5">
-      {/* Dark header with stepper */}
-      <div className="mb-5 bg-slate-900 rounded-xl border border-slate-700/60 p-4">
-        <h2 className="text-lg font-bold text-slate-100 mb-3">{t('quote_form_request_quote')}</h2>
-        <div className="flex items-center gap-1">
-          {steps.map((step, index) => (
-            <React.Fragment key={index}>
-              <div className="flex items-center gap-1.5">
-                <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                    index === currentStep
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
-                      : index < currentStep
-                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/40'
-                      : 'bg-slate-800 text-slate-500 border border-slate-700'
-                  }`}
-                >
-                  {index < currentStep ? (
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : (
-                    index + 1
-                  )}
-                </div>
-                <span
-                  className={`text-xs hidden sm:inline ${
-                    index === currentStep
-                      ? 'text-blue-400 font-semibold'
-                      : index < currentStep
-                      ? 'text-blue-400/70'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  {step.title}
-                </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`flex-1 h-px mx-1 ${
-                    index < currentStep ? 'bg-blue-500/40' : 'bg-slate-700'
-                  }`}
-                />
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
+  const startOver = () => {
+    clearDraft();
+    setRestored(null);
+    setCurrentStep(0);
+    setFormKey((k) => k + 1);
+  };
 
-      {/* Form content */}
+  const renderStep = (formikProps: FormikProps<FormValues>) => {
+    switch (stepKey) {
+      case 'parts': return <StepPartDetails formikProps={formikProps} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+    }
+  };
+
+  const primaryLabel = (submitting: boolean) => {
+    if (submitting) return t('mh_q_sending', 'Sending your request');
+    if (stepKey === 'parts') return skipCompanyStep ? t('mh_q_continue_delivery_only', 'Continue to delivery') : t('mh_q_continue_contact', 'Continue to delivery and contact');
+    if (stepKey === 'contact') return t('mh_q_continue_review', 'Continue to check and send');
+    return t('mh_q_send', 'Send request');
+  };
+
+  return (
+    <div ref={formTopRef} className="scroll-mt-6">
       <Formik
-        initialValues={prefillValues ? { ...initialValues, ...prefillValues } : initialValues}
-        validationSchema={validationSchemas[currentStep]}
-        onSubmit={handleSubmit}
+        key={formKey}
+        initialValues={formInitialValues}
+        validationSchema={schemas[stepKey]}
+        onSubmit={(values, helpers) => (isLast ? handleSubmit(values, helpers) : (helpers.setSubmitting(false), handleNext(values, helpers)))}
         validateOnBlur={true}
         validateOnChange={true}
         enableReinitialize={true}
       >
         {(formikProps) => {
-          const { values, errors, touched, setErrors, setTouched, handleChange, handleBlur, setFieldValue, validateForm, isSubmitting, submitForm } = formikProps;
+          const { values, isSubmitting, submitForm, setErrors, setTouched } = formikProps;
+          // On the last step the consent is checked here first, so its error is announced and focused (Formik's own
+          // submit would stop silently on a validation error).
+          const onPrimary = async () => {
+            if (!isLast) return handleNext(values, { setErrors, setTouched });
+            try {
+              await schemas.review.validate(values, { abortEarly: false });
+            } catch (err) {
+              if (err instanceof Yup.ValidationError) showErrors(err, { setErrors, setTouched });
+              return;
+            }
+            return submitForm();
+          };
 
           return (
-            <Form>
-              <div className="bg-slate-900 rounded-xl border border-slate-700/60 p-4 mb-4">
-                {React.createElement(steps[currentStep].component, {
-                  formikProps: {
-                    ...formikProps,
-                    setFieldValue,
-                    validateForm,
-                    submitForm,
-                    isSubmitting,
-                  },
-                })}
-              </div>
+            <Form noValidate>
+              <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
 
-              <div className="flex justify-between">
-                {currentStep > (skipCompanyStep ? 1 : 0) ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleBack}
-                    className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100"
-                  >
-                    {t('quote_form_back')}
-                  </Button>
-                ) : <div />}
-                {currentStep < steps.length - 1 ? (
-                  <Button
-                    type="button"
-                    onClick={() => handleNext(values, setErrors, setTouched)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6"
-                  >
-                    {t('quote_form_next')}
-                  </Button>
-                ) : null}
+              <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6">
+                <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">
+                  {t('mh_quote_step_of', 'Step {{n}} of {{total}}', { n: currentStep + 1, total: stepKeys.length })}: {stepTitles[stepKey]}
+                </p>
+                <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+                  {stepKeys.map((k, i) => {
+                    const state = i === currentStep ? 'current' : i < currentStep ? 'done' : 'todo';
+                    return (
+                      <React.Fragment key={k}>
+                        {i > 0 && <li aria-hidden="true" className="hidden h-[1.5px] w-8 bg-mh-control sm:block" />}
+                        <li aria-current={state === 'current' ? 'step' : undefined} className={`inline-flex items-center gap-2 text-[15px] ${state === 'current' ? 'font-bold text-mh-graphite' : 'font-semibold text-mh-muted'}`}>
+                          <span aria-hidden="true" className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-[14px] font-bold ${
+                            state === 'current' ? 'bg-mh-graphite text-white' : state === 'done' ? 'border border-mh-graphite bg-white text-mh-graphite' : 'border border-mh-control bg-white text-mh-muted'
+                          }`}>{i + 1}</span>
+                          <span className={state === 'current' ? '' : 'sr-only sm:not-sr-only'}>
+                            {stepTitles[k]}
+                            {state === 'done' && <span className="sr-only"> ({t('mh_quote_step_done', 'done')})</span>}
+                          </span>
+                        </li>
+                      </React.Fragment>
+                    );
+                  })}
+                </ol>
+              </nav>
+
+              {restored && currentStep === 0 && (
+                <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-mh-info bg-white px-4 py-3 text-[15px]">
+                  <span>{t('mh_q_draft_restored', 'We restored your unfinished request. Files are not saved in a draft: please add them again.')}</span>
+                  <button type="button" onClick={startOver} className="mh-link min-h-[44px] bg-transparent">
+                    {t('mh_q_start_over', 'Start over')}
+                  </button>
+                </div>
+              )}
+
+              <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="flex min-w-0 flex-col gap-6">
+                  {renderStep(formikProps)}
+                  {currentStep > 0 && (
+                    <div className="flex flex-wrap items-center gap-3 border-t border-mh-rule pt-5">
+                      <button type="button" onClick={handleBack} className="mh-btn mh-btn-outline">
+                        {currentStep === 1 ? t('mh_q_back_parts', 'Back to parts') : t('mh_q_back', 'Back')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <QuoteSummary
+                  values={values}
+                  primaryLabel={primaryLabel(isSubmitting)}
+                  onPrimary={onPrimary}
+                  busy={isSubmitting}
+                  showSpeed={currentStep > 0}
+                />
               </div>
             </Form>
           );
         }}
       </Formik>
-
     </div>
   );
 };

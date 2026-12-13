@@ -1,4 +1,5 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import type { OutputChunk } from "rollup";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
@@ -47,6 +48,77 @@ function buildPrerenderRoutes(): string[] {
 		routes.push(`/${lang}/quote-request`);
 	}
 	return routes;
+}
+
+// Preload the two Latin font files the first screen needs (rebuild Phase 2, Lighthouse budget):
+// Sofia Sans for body text and Sofia Sans Condensed for headings. @fontsource emits them as hashed
+// assets, so the links are added after bundling. Other subsets (latin-ext, cyrillic, greek) load
+// on demand through unicode-range as before.
+const PRELOAD_FONTS = [
+	/^assets\/sofia-sans-latin-wght-normal-[\w-]+\.woff2$/,
+	/^assets\/sofia-sans-condensed-latin-wght-normal-[\w-]+\.woff2$/,
+];
+function preloadFontsPlugin(): Plugin {
+	return {
+		name: 'microns-preload-fonts',
+		apply: 'build',
+		transformIndexHtml: {
+			order: 'post',
+			handler(html, ctx) {
+				if (!ctx.bundle) return html;
+				const files = Object.keys(ctx.bundle);
+				const links = PRELOAD_FONTS
+					.map((re) => files.find((f) => re.test(f)))
+					.filter((f): f is string => Boolean(f))
+					.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/${f}" crossorigin>`);
+				if (links.length !== PRELOAD_FONTS.length) {
+					console.warn('[vite] font preload: expected font files not found in the bundle');
+				}
+				return html.replace('</title>', `</title>\n    ${links.join('\n    ')}`);
+			},
+		},
+	};
+}
+
+// Entry budget (rebuild Phase 2, item 11): the JavaScript every public page loads first (entry chunk
+// plus its static imports) must not contain locale catalogues, and should stay under 250 KB gzip.
+// A catalogue in the entry is a build error: it means something imports src/locales/*.json or
+// middleware/i18n.ts (all 14 languages) from code that the shell loads eagerly.
+const ENTRY_BUDGET_GZIP = 250 * 1024;
+function entryBudgetPlugin(): Plugin {
+	return {
+		name: 'microns-entry-budget',
+		apply: 'build',
+		async generateBundle(_options, bundle) {
+			const { gzipSync } = await import('node:zlib');
+			const chunks = Object.values(bundle).filter((c): c is OutputChunk => c.type === 'chunk');
+			const byName = new Map(chunks.map((c) => [c.fileName, c]));
+			const entry = chunks.find((c) => c.isEntry);
+			if (!entry) return;
+			const seen = new Set<string>();
+			const stack = [entry.fileName];
+			while (stack.length) {
+				const name = stack.pop()!;
+				if (seen.has(name)) continue;
+				seen.add(name);
+				for (const i of byName.get(name)?.imports ?? []) stack.push(i);
+			}
+			let gzip = 0;
+			const locales: string[] = [];
+			for (const name of seen) {
+				const c = byName.get(name);
+				if (!c) continue;
+				gzip += gzipSync(c.code).length;
+				locales.push(...Object.keys(c.modules).filter((id) => /[\\/]src[\\/]locales[\\/]/.test(id)));
+			}
+			const kb = (gzip / 1024).toFixed(1);
+			if (locales.length > 0) {
+				this.error(`Entry JavaScript contains ${locales.length} locale catalogue(s), e.g. ${locales[0]}. Load locales through src/i18n.ts only.`);
+			}
+			if (gzip > ENTRY_BUDGET_GZIP) this.warn(`Entry JavaScript is ${kb} KB gzip, over the 250 KB budget.`);
+			else console.log(`[entry budget] entry JavaScript ${kb} KB gzip (budget 250 KB)`);
+		},
+	};
 }
 
 // https://vitejs.dev/config/
@@ -129,22 +201,13 @@ export default defineConfig(async ({ mode }) => {
 					// helpers (@smithy/*, etc.) which then end up in a different chunk and
 					// produce TDZ errors like "can't access lexical declaration before
 					// initialization". Let Rollup auto-chunk those via dynamic imports.
+					// vendor-radix and vendor-icons were removed (rebuild Phase 2, item 11): grouping
+					// every Radix primitive and every lucide icon into one chunk made public pages
+					// download the dialogs, selects and icons of the dashboard. Rollup now places them
+					// with the lazy routes that use them.
 					manualChunks: {
 						'vendor-react': ['react', 'react-dom', 'react-router-dom'],
 						'vendor-i18n': ['i18next', 'react-i18next'],
-						'vendor-icons': ['lucide-react'],
-						'vendor-radix': [
-							'@radix-ui/react-dialog',
-							'@radix-ui/react-slot',
-							'@radix-ui/react-tooltip',
-							'@radix-ui/react-navigation-menu',
-							'@radix-ui/react-dropdown-menu',
-							'@radix-ui/react-popover',
-							'@radix-ui/react-select',
-							'@radix-ui/react-tabs',
-							'@radix-ui/react-toast',
-							'@radix-ui/react-accordion',
-						],
 					},
 				},
 			},
@@ -152,6 +215,8 @@ export default defineConfig(async ({ mode }) => {
 		plugins: [
 			react(),
 			mode === 'development' && componentTagger(),
+			preloadFontsPlugin(),
+			entryBudgetPlugin(),
 			// Prerender plugin: generates static HTML for all 210 routes at build time
 			// so crawlers (Googlebot, Bing, social preview fetchers) see full page content
 			// without needing to execute JavaScript.

@@ -49,6 +49,7 @@ export interface ContentPageRow {
   internal_links: ContentLink[];
   schema_type?: string | null;
   structured_data?: Record<string, unknown> | null;
+  updated_at?: string | null;
 }
 
 function normalizeFaq(raw: unknown): ContentFAQItem[] {

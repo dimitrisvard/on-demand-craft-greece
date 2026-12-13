@@ -5,6 +5,7 @@
  */
 
 import { TFunction } from 'i18next';
+import { LEGAL_PAGES, legalPageForSegment, legalSegment, type LegalPage } from '../../middleware/legal';
 
 // English slug to translation key mapping
 // This maps the English URL segment to the translation key that contains the translated slug
@@ -39,6 +40,11 @@ export function translateUrlSlug(
   language: string,
   t: TFunction
 ): string {
+  // Legal pages have one canonical segment per language (middleware/legal.ts), the one the crawler HTML declares.
+  if ((LEGAL_PAGES as readonly string[]).includes(englishSlug)) {
+    return legalSegment(language, englishSlug as LegalPage);
+  }
+
   // If English, return as-is
   if (language === 'en') {
     return englishSlug;
@@ -74,6 +80,18 @@ export function reverseTranslateUrlSlug(
   language: string,
   t: TFunction
 ): string {
+  // Canonical legal-page segments (/cs/pravni-informace, /cs/zasady-ochrany-osobnich-udaju, /{lang}/cookie-policy ...)
+  const legalPage = legalPageForSegment(language, slug);
+  if (legalPage) {
+    return legalPage;
+  }
+
+  // The old legal-notice segment 'impressum' in every language, English included: /impressum is sent to
+  // /en/impressum by the language provider on the client, and that must render the legal notice, not the 404.
+  if (slug === 'impressum') {
+    return 'legal-notice';
+  }
+
   // If English, return as-is
   if (language === 'en') {
     return slug;

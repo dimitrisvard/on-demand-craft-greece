@@ -1,0 +1,11 @@
+/* SpecTable: undo the global !important table rules of src/styles/blog-content.css (striping, grey header,
+   boxed cells), which are meant for article bodies. Higher specificity + !important, scoped to .mh-spec. */
+table.mh-spec { margin: 0 !important; font-size: 16px; }
+table.mh-spec th, table.mh-spec td {
+  border: 0 !important; border-bottom: 1px solid var(--mh-rule) !important; padding: 12px 24px 12px 0 !important;
+  vertical-align: top !important; min-width: 0; color: var(--mh-graphite) !important; background-color: #fff !important; white-space: normal;
+}
+table.mh-spec thead th { border-bottom: 1.5px solid var(--mh-graphite) !important; font-weight: 700 !important; vertical-align: bottom !important; font-size: 15px; }
+table.mh-spec tr, table.mh-spec tr:nth-child(even), table.mh-spec tr:nth-child(odd), table.mh-spec tr:hover { background-color: transparent !important; }
+table.mh-spec tbody th { font-weight: 600 !important; }
+table.mh-spec th:first-child { position: sticky; left: 0; z-index: 1; }

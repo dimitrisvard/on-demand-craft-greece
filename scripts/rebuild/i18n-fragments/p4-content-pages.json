@@ -1,0 +1,123 @@
+{
+  "mh_faq_title": {
+    "en": "Frequently asked questions", "cs": "Často kladené otázky", "da": "Ofte stillede spørgsmål", "de": "Häufig gestellte Fragen",
+    "es": "Preguntas frecuentes", "fi": "Usein kysytyt kysymykset", "fr": "Questions fréquentes", "hu": "Gyakran ismételt kérdések",
+    "it": "Domande frequenti", "nb": "Ofte stilte spørsmål", "nl": "Veelgestelde vragen", "pl": "Najczęściej zadawane pytania",
+    "pt": "Perguntas frequentes", "sv": "Vanliga frågor"
+  },
+  "mh_contact_error_name": {
+    "en": "Please enter your name.", "cs": "Zadejte prosím své jméno.", "da": "Skriv venligst dit navn.", "de": "Bitte geben Sie Ihren Namen ein.",
+    "es": "Introduzca su nombre.", "fi": "Kirjoita nimesi.", "fr": "Veuillez saisir votre nom.", "hu": "Kérjük, adja meg a nevét.",
+    "it": "Inserite il vostro nome.", "nb": "Skriv inn navnet ditt.", "nl": "Vul uw naam in.", "pl": "Podaj swoje imię i nazwisko.",
+    "pt": "Indique o seu nome.", "sv": "Ange ditt namn."
+  },
+  "mh_contact_error_email": {
+    "en": "Please enter a valid e-mail address.", "cs": "Zadejte prosím platnou e-mailovou adresu.", "da": "Skriv venligst en gyldig e-mailadresse.",
+    "de": "Bitte geben Sie eine gültige E-Mail-Adresse ein.", "es": "Introduzca una dirección de correo electrónico válida.",
+    "fi": "Kirjoita kelvollinen sähköpostiosoite.", "fr": "Veuillez saisir une adresse e-mail valide.", "hu": "Kérjük, adjon meg egy érvényes e-mail-címet.",
+    "it": "Inserite un indirizzo e-mail valido.", "nb": "Skriv inn en gyldig e-postadresse.", "nl": "Vul een geldig e-mailadres in.",
+    "pl": "Podaj prawidłowy adres e-mail.", "pt": "Indique um endereço de e-mail válido.", "sv": "Ange en giltig e-postadress."
+  },
+  "mh_contact_error_message": {
+    "en": "Please write at least {{min}} characters.", "cs": "Napište prosím alespoň {{min}} znaků.", "da": "Skriv venligst mindst {{min}} tegn.",
+    "de": "Bitte schreiben Sie mindestens {{min}} Zeichen.", "es": "Escriba al menos {{min}} caracteres.", "fi": "Kirjoita vähintään {{min}} merkkiä.",
+    "fr": "Veuillez écrire au moins {{min}} caractères.", "hu": "Kérjük, írjon legalább {{min}} karaktert.", "it": "Scrivete almeno {{min}} caratteri.",
+    "nb": "Skriv minst {{min}} tegn.", "nl": "Schrijf minstens {{min}} tekens.", "pl": "Napisz co najmniej {{min}} znaków.",
+    "pt": "Escreva pelo menos {{min}} caracteres.", "sv": "Skriv minst {{min}} tecken."
+  },
+  "mh_contact_error_send": {
+    "en": "The message could not be sent. Your e-mail program opens with the message so you can send it directly.",
+    "cs": "Zprávu se nepodařilo odeslat. Otevře se váš e-mailový program se zprávou, abyste ji mohli odeslat přímo.",
+    "da": "Beskeden kunne ikke sendes. Dit e-mailprogram åbner med beskeden, så du kan sende den direkte.",
+    "de": "Die Nachricht konnte nicht gesendet werden. Ihr E-Mail-Programm öffnet sich mit der Nachricht, damit Sie sie direkt senden können.",
+    "es": "No se pudo enviar el mensaje. Su programa de correo se abre con el mensaje para que pueda enviarlo directamente.",
+    "fi": "Viestiä ei voitu lähettää. Sähköpostiohjelmasi avautuu viestin kanssa, jotta voit lähettää sen suoraan.",
+    "fr": "Le message n’a pas pu être envoyé. Votre logiciel de messagerie s’ouvre avec le message pour que vous puissiez l’envoyer directement.",
+    "hu": "Az üzenetet nem sikerült elküldeni. Megnyílik a levelezőprogramja az üzenettel, így közvetlenül elküldheti.",
+    "it": "Non è stato possibile inviare il messaggio. Il vostro programma di posta si apre con il messaggio, così potete inviarlo direttamente.",
+    "nb": "Meldingen kunne ikke sendes. E-postprogrammet ditt åpnes med meldingen, slik at du kan sende den direkte.",
+    "nl": "Het bericht kon niet worden verzonden. Uw e-mailprogramma opent met het bericht, zodat u het rechtstreeks kunt versturen.",
+    "pl": "Nie udało się wysłać wiadomości. Otworzy się Twój program pocztowy z wiadomością, aby można było wysłać ją bezpośrednio.",
+    "pt": "Não foi possível enviar a mensagem. O seu programa de e-mail abre com a mensagem para que a possa enviar diretamente.",
+    "sv": "Meddelandet kunde inte skickas. Ditt e-postprogram öppnas med meddelandet så att du kan skicka det direkt."
+  },
+  "mh_contact_success_title": {
+    "en": "Message sent", "cs": "Zpráva odeslána", "da": "Besked sendt", "de": "Nachricht gesendet", "es": "Mensaje enviado", "fi": "Viesti lähetetty",
+    "fr": "Message envoyé", "hu": "Üzenet elküldve", "it": "Messaggio inviato", "nb": "Melding sendt", "nl": "Bericht verzonden",
+    "pl": "Wiadomość wysłana", "pt": "Mensagem enviada", "sv": "Meddelandet har skickats"
+  },
+  "mh_contact_success_text": {
+    "en": "Thank you. Your message has reached us, and we answer by e-mail.",
+    "cs": "Děkujeme. Vaše zpráva k nám dorazila a odpovíme e-mailem.",
+    "da": "Tak. Din besked er nået frem til os, og vi svarer på e-mail.",
+    "de": "Vielen Dank. Ihre Nachricht ist bei uns angekommen, und wir antworten per E-Mail.",
+    "es": "Gracias. Su mensaje nos ha llegado y le responderemos por correo electrónico.",
+    "fi": "Kiitos. Viestisi on tullut perille, ja vastaamme sähköpostitse.",
+    "fr": "Merci. Votre message nous est parvenu et nous répondons par e-mail.",
+    "hu": "Köszönjük. Üzenete megérkezett hozzánk, és e-mailben válaszolunk.",
+    "it": "Grazie. Il vostro messaggio ci è arrivato e risponderemo via e-mail.",
+    "nb": "Takk. Meldingen din har kommet fram til oss, og vi svarer på e-post.",
+    "nl": "Dank u. Uw bericht is bij ons aangekomen en we antwoorden per e-mail.",
+    "pl": "Dziękujemy. Twoja wiadomość do nas dotarła, odpowiemy e-mailem.",
+    "pt": "Obrigado. A sua mensagem chegou até nós e respondemos por e-mail.",
+    "sv": "Tack. Ditt meddelande har kommit fram till oss, och vi svarar via e-post."
+  },
+  "mh_contact_file_followup": {
+    "en": "Please reply to the confirmation e-mail and attach {{name}}.",
+    "cs": "Odpovězte prosím na potvrzovací e-mail a přiložte {{name}}.",
+    "da": "Svar venligst på bekræftelsesmailen, og vedhæft {{name}}.",
+    "de": "Bitte antworten Sie auf die Bestätigungs-E-Mail und hängen Sie {{name}} an.",
+    "es": "Responda al correo de confirmación y adjunte {{name}}.",
+    "fi": "Vastaa vahvistussähköpostiin ja liitä mukaan {{name}}.",
+    "fr": "Veuillez répondre à l’e-mail de confirmation en joignant {{name}}.",
+    "hu": "Kérjük, válaszoljon a visszaigazoló e-mailre, és csatolja ezt: {{name}}.",
+    "it": "Rispondete all’e-mail di conferma allegando {{name}}.",
+    "nb": "Svar på bekreftelsese-posten og legg ved {{name}}.",
+    "nl": "Beantwoord de bevestigingsmail en voeg {{name}} toe als bijlage.",
+    "pl": "Odpowiedz na e-mail potwierdzający i dołącz {{name}}.",
+    "pt": "Responda ao e-mail de confirmação e anexe {{name}}.",
+    "sv": "Svara på bekräftelsemejlet och bifoga {{name}}."
+  },
+  "mh_contact_send_another": {
+    "en": "Send another message", "cs": "Poslat další zprávu", "da": "Send en ny besked", "de": "Weitere Nachricht senden",
+    "es": "Enviar otro mensaje", "fi": "Lähetä uusi viesti", "fr": "Envoyer un autre message", "hu": "Újabb üzenet küldése",
+    "it": "Invia un altro messaggio", "nb": "Send en ny melding", "nl": "Nog een bericht sturen", "pl": "Wyślij kolejną wiadomość",
+    "pt": "Enviar outra mensagem", "sv": "Skicka ett nytt meddelande"
+  },
+  "mh_contact_file": {
+    "en": "Attach a file (optional)", "cs": "Přiložit soubor (nepovinné)", "da": "Vedhæft en fil (valgfrit)", "de": "Datei anhängen (optional)",
+    "es": "Adjuntar un archivo (opcional)", "fi": "Liitä tiedosto (valinnainen)", "fr": "Joindre un fichier (facultatif)", "hu": "Fájl csatolása (nem kötelező)",
+    "it": "Allega un file (facoltativo)", "nb": "Legg ved en fil (valgfritt)", "nl": "Bestand bijvoegen (optioneel)", "pl": "Dołącz plik (opcjonalnie)",
+    "pt": "Anexar um ficheiro (opcional)", "sv": "Bifoga en fil (valfritt)"
+  },
+  "mh_contact_file_hint": {
+    "en": "Drawings, photos or models. After sending, reply to our confirmation e-mail with the file attached.",
+    "cs": "Výkresy, fotografie nebo modely. Po odeslání odpovězte na náš potvrzovací e-mail s přiloženým souborem.",
+    "da": "Tegninger, fotos eller modeller. Når du har sendt, svarer du på vores bekræftelsesmail med filen vedhæftet.",
+    "de": "Zeichnungen, Fotos oder Modelle. Antworten Sie nach dem Senden auf unsere Bestätigungs-E-Mail und hängen Sie die Datei an.",
+    "es": "Planos, fotos o modelos. Después de enviar, responda a nuestro correo de confirmación con el archivo adjunto.",
+    "fi": "Piirustuksia, valokuvia tai malleja. Lähettämisen jälkeen vastaa vahvistussähköpostiimme ja liitä tiedosto mukaan.",
+    "fr": "Plans, photos ou modèles. Après l’envoi, répondez à notre e-mail de confirmation en joignant le fichier.",
+    "hu": "Rajzok, fotók vagy modellek. Küldés után válaszoljon visszaigazoló e-mailünkre, és csatolja a fájlt.",
+    "it": "Disegni, foto o modelli. Dopo l’invio, rispondete alla nostra e-mail di conferma allegando il file.",
+    "nb": "Tegninger, bilder eller modeller. Etter at du har sendt, svarer du på bekreftelsese-posten vår med filen vedlagt.",
+    "nl": "Tekeningen, foto’s of modellen. Beantwoord na het verzenden onze bevestigingsmail met het bestand als bijlage.",
+    "pl": "Rysunki, zdjęcia lub modele. Po wysłaniu odpowiedz na nasz e-mail potwierdzający z załączonym plikiem.",
+    "pt": "Desenhos, fotos ou modelos. Depois de enviar, responda ao nosso e-mail de confirmação com o ficheiro em anexo.",
+    "sv": "Ritningar, foton eller modeller. När du har skickat svarar du på vårt bekräftelsemejl med filen bifogad."
+  },
+  "mh_contact_sending": {
+    "en": "Sending…", "cs": "Odesílání…", "da": "Sender…", "de": "Wird gesendet…", "es": "Enviando…", "fi": "Lähetetään…",
+    "fr": "Envoi en cours…", "hu": "Küldés…", "it": "Invio in corso…", "nb": "Sender…", "nl": "Bezig met verzenden…", "pl": "Wysyłanie…",
+    "pt": "A enviar…", "sv": "Skickar…"
+  },
+  "mh_contact_privacy": {
+    "en": "We use these details only to answer your message.", "cs": "Tyto údaje použijeme pouze k odpovědi na vaši zprávu.",
+    "da": "Vi bruger kun disse oplysninger til at besvare din besked.", "de": "Wir verwenden diese Angaben nur, um Ihre Nachricht zu beantworten.",
+    "es": "Usamos estos datos solo para responder a su mensaje.", "fi": "Käytämme näitä tietoja vain viestiisi vastaamiseen.",
+    "fr": "Nous utilisons ces informations uniquement pour répondre à votre message.", "hu": "Ezeket az adatokat csak az üzenetére adott válaszhoz használjuk.",
+    "it": "Usiamo questi dati solo per rispondere al vostro messaggio.", "nb": "Vi bruker disse opplysningene bare til å svare på meldingen din.",
+    "nl": "We gebruiken deze gegevens alleen om uw bericht te beantwoorden.", "pl": "Używamy tych danych wyłącznie, aby odpowiedzieć na Twoją wiadomość.",
+    "pt": "Usamos estes dados apenas para responder à sua mensagem.", "sv": "Vi använder uppgifterna bara för att svara på ditt meddelande."
+  }
+}
