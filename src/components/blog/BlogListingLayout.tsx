@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import {
@@ -38,6 +38,13 @@ export function BlogListingLayout(p: Props) {
   const h = homeCopy((k, d) => t(k, d));
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+
+  // ScrollToTop only reacts to the path; a ?page=N change keeps the path, so go to the top here (not on first render).
+  const firstPage = useRef(true);
+  useEffect(() => {
+    if (firstPage.current) { firstPage.current = false; return; }
+    window.scrollTo(0, 0);
+  }, [p.page]);
 
   const slice = useMemo(() => (p.rows ? pageSlice(p.rows, p.page) : []), [p.rows, p.page]);
   const matches = useMemo(() => (p.rows && searching ? matchTitles(p.rows, query) : []), [p.rows, query, searching]);

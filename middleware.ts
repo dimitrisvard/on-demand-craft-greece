@@ -757,8 +757,9 @@ export default async function middleware(request: Request): Promise<Response | u
       canonicalPath = localizedPath(route.lang, 'blog-article', article.slug);
       hreflangTags = hreflangParts.join('\n    ');
       // Category from the English slug of the translation group; related articles = same-category neighbours.
-      const articleCategory = classifyArticleSlug(englishSlug ?? article.slug);
       const blogData = await loadBlogData(route.lang, () => fetchBlogList(route.lang), () => fetchEnglishIndex());
+      // The list row's category first (the same value React shows), the classifier when the list has no row.
+      const articleCategory = blogData.rows.find((r) => r.slug === article.slug)?.category ?? classifyArticleSlug(englishSlug ?? article.slug);
       const related = relatedArticles(blogData.rows, { slug: article.slug, category: articleCategory });
       const categoryName = blogCategoryCopy(route.lang, articleCategory).name;
       // Article headline = the article title (not the meta title); image only when the article has a usable one;

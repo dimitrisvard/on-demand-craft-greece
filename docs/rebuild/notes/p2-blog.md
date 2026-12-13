@@ -111,3 +111,39 @@ BlogPost additions. Branch `rebuild/p2-seo`.
 - Search covers titles only, client side, over the whole listing (all pages). While searching, pagination and the featured card are hidden.
 - The mockup's "Education" band and its author/date/read-time line (yellow, unconfirmed) were not built. Dates are not shown on cards.
 - `/{lang}/{blog}?page=N` with a non-canonical value (`page=1`, `page=01`, junk) shows page 1, with the canonical set to the plain address. There is no redirect.
+
+## Review (p2-blog-review, 13 Dec 2026)
+
+An adversarial review of the step above. Details are in `docs/rebuild/notes/p2-blog-review.md`.
+
+**Fixed** (commit "review fixes: p2-blog"):
+- Pagination did not scroll to the top. The shared `ScrollToTop` only reacts to the path, and `?page=N` keeps the path, so clicking "Next page" at the bottom of the list left the reader at the bottom of the new page. `BlogListingLayout` now scrolls to the top whenever the page number changes (not on the first render).
+- The featured card's typographic tile repeated the article title right beside the H2 (one above the other at 390). Now:
+  - the tile shows the topic name only;
+  - below `sm`, with no usable image, the tile is hidden, so the newest article starts at about 660 px on a phone.
+- On a phone the topic navigation scrolls sideways (`overflow-x:auto`), and that clipped the 2px focus outline. The list now has 4px of inner padding below `sm`.
+- The search box was missing the magnifier icon that the mockup shows. It is now a decorative `lucide` icon (`aria-hidden`), and the label is unchanged.
+- In BlogPost, the "Topic:" category link was told apart from the muted text around it by colour only (WCAG 1.4.1). It is now underlined.
+- The article's category in the Worker and `middleware.ts` now comes from the article's own row in the language list first. This is the same value React uses. The classifier is used only when the list has no row. Before, the Worker classified the slug from `fetchTranslationSlugs`, which can include unpublished English rows, while React used the published-only index. The two could then show different breadcrumbs and related lists.
+
+**Checked and in order:**
+- Every item of the brief is done, or listed as not done in the notes above.
+- Old URLs still work. The routes in `App.tsx` and the `resolvePageType` order are unchanged for articles. `/blog/category` alone, and an unknown `/blog/category/x`, still go to the article lookup or a 404.
+- No invented facts:
+  - the category introductions are engineering descriptions only;
+  - no "supplier network" or "marketplace" wording;
+  - no images other than an article's own non-amazonaws image.
+- The `p2-blog.json` fragment is valid JSON, and all 7 keys have all 14 languages with no untranslated English.
+- `SEOMeta` sets only the title.
+- The DOM H1/H2 match the Worker on the index, page 2, category (en, sv) and an article.
+- Pagination, search, keyboard order and reduced motion behave as intended.
+
+**Open** (not fixed, with the reason):
+- The topic order differs from the mockup:
+  - the mockup has CNC, sheet metal, molding, casting, materials;
+  - the code follows `BLOG_CATEGORIES`, which is in the content engine's silo order and is also used for the sitemap order.
+  
+  This is cosmetic. Changing it would reorder the sitemap and its byte-compared oracle.
+- On a phone the topic chips scroll sideways, where the mockup wraps them onto 5 lines. This was kept on purpose, so that articles start in the first screen.
+- The breadcrumb separator is "/" where the mockup uses a chevron. This is cosmetic.
+- If an article is missing from its language list (more than 1000 articles, or a failed list read), React shows no category crumb, while the Worker still shows one from the classifier. The H1 and H2 are not affected.

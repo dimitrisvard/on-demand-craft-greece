@@ -490,8 +490,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         hreflangTags = hreflangParts.join('\n    ');
         // Category from the English slug of the translation group (middleware/blog.ts); related articles are the
         // same-category neighbours in this language's list (empty when the list could not be read).
-        const articleCategory = classifyArticleSlug(englishSlug ?? article.slug);
         const blogData = await loadBlogData(route.lang, () => fetchBlogList(caches, io, route.lang), () => fetchEnglishIndex(caches, io));
+        // The list row's category first (the same value React shows), the classifier when the list has no row.
+        const articleCategory = blogData.rows.find((r) => r.slug === article.slug)?.category ?? classifyArticleSlug(englishSlug ?? article.slug);
         const related = relatedArticles(blogData.rows, { slug: article.slug, category: articleCategory });
         const categoryName = blogCategoryCopy(route.lang, articleCategory).name;
         // Article headline = the article title (not the meta title); image only when the article has a usable one;

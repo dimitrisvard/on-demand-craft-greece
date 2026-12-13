@@ -199,7 +199,7 @@ const BlogPost = () => {
               </div>
               {category && categoryName && (
                 <p className="text-sm text-muted-foreground">
-                  {copy.topic}: <Link to={blogCategoryPath(listLang, category)} className="text-primary hover:underline">{categoryName}</Link>
+                  {copy.topic}: <Link to={blogCategoryPath(listLang, category)} className="text-primary underline underline-offset-4">{categoryName}</Link>
                 </p>
               )}
 

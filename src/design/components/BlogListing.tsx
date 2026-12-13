@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Search as SearchIcon } from 'lucide-react';
 import type { Lang } from '../../../middleware/types';
 import {
   BLOG_CATEGORIES, blogArticlePath, blogCategoryPath, blogIndexPath, pageNumbers, usableImage,
@@ -42,7 +43,7 @@ export function BlogTopicNav({ lang, current }: { lang: Lang; current: BlogCateg
   ];
   return (
     <nav aria-label={c.topics}>
-      <ul className="list-none m-0 p-0 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      <ul className="list-none -m-1 p-1 flex gap-2 overflow-x-auto sm:m-0 sm:p-0 sm:flex-wrap sm:overflow-visible">
         {items.map((i) => (
           <li key={i.to} className="shrink-0">
             <Link
@@ -66,10 +67,12 @@ function ArticleVisual({ row, lang, large = false }: { row: CategorisedRow; lang
   if (img) {
     return <img src={img} alt="" loading="lazy" className={`block w-full h-full object-cover ${large ? '' : 'aspect-video'}`} />;
   }
+  // The large tile shows the topic only: the title is the H2 right beside (or below) it.
   return (
-    <div aria-hidden="true" className={`mh-desk w-full h-full flex flex-col justify-between border-l-[3px] border-l-mh-teal ${large ? 'p-8 gap-6' : 'p-2'}`}>
-      {large && <span className="font-display font-bold text-[clamp(26px,2.6vw,36px)] leading-[1.05] text-mh-graphite [hyphens:auto] [overflow-wrap:anywhere]">{row.title}</span>}
-      <span className={`${large ? 'text-[15px]' : 'text-[12px] leading-[15px]'} font-semibold text-mh-muted`}>{silo}</span>
+    <div aria-hidden="true" className={`mh-desk w-full h-full flex flex-col justify-end border-l-[3px] border-l-mh-teal ${large ? 'p-8' : 'p-2'}`}>
+      <span className={large
+        ? 'font-display font-bold text-[clamp(26px,2.6vw,36px)] leading-[1.05] text-mh-graphite [hyphens:auto] [overflow-wrap:anywhere]'
+        : 'text-[12px] leading-[15px] font-semibold text-mh-muted'}>{silo}</span>
     </div>
   );
 }
@@ -79,7 +82,7 @@ export function BlogFeatured({ lang, row }: { lang: Lang; row: CategorisedRow })
   const c = blogCopy(lang);
   return (
     <Link to={blogArticlePath(lang, row.slug)} className="flex flex-wrap no-underline text-mh-graphite border-[1.5px] border-mh-graphite group">
-      <div className="flex-[1_1_420px] min-h-[240px] lg:min-h-[320px]"><ArticleVisual row={row} lang={lang} large /></div>
+      <div className={`flex-[1_1_420px] min-h-[240px] lg:min-h-[320px] ${usableImage(row.featured_image) ? '' : 'hidden sm:block'}`}><ArticleVisual row={row} lang={lang} large /></div>
       <div className="flex-[1_1_420px] min-w-0 flex flex-col gap-4 p-6 sm:p-9">
         <p className="m-0 text-[15px] font-bold">{c.latest}, {blogCategoryCopy(lang, row.category).name}</p>
         <h2 className="mh-h2 group-hover:text-mh-teal">{row.title}</h2>
@@ -139,15 +142,16 @@ export function BlogPagination({ lang, page, pages, pathFor }: { lang: Lang; pag
 /** Search box over the article titles of the listing (client side). */
 export function BlogSearch({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
   return (
-    <div className="flex-[1_1_280px] max-w-[380px]">
+    <div className="relative flex-[1_1_280px] max-w-[380px]">
       <label htmlFor="blog-search" className="sr-only">{label}</label>
+      <SearchIcon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-mh-muted" />
       <input
         id="blog-search"
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full min-h-[48px] px-3 rounded-[4px] border border-mh-control bg-white text-[16px] text-mh-graphite placeholder:text-mh-muted"
+        className="w-full min-h-[48px] pl-10 pr-3 rounded-[4px] border border-mh-control bg-white text-[16px] text-mh-graphite placeholder:text-mh-muted"
       />
     </div>
   );
