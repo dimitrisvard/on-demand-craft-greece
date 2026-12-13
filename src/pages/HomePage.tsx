@@ -6,6 +6,7 @@ import { useContentPage } from '@/hooks/useContentPage';
 import { supabase } from '@/integrations/supabase/client';
 import { translateUrlSlug } from '@/utils/urlSlugTranslator';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../../middleware/labels/homeLabels';
+import { rowTitle, staticPageTitle } from '../../middleware/titles';
 import {
   HeroSheet, MhButton, SectionHeading, CapabilityList, PartGallery, ProcessSteps, DimensionLine,
   RuledLinks, FaqList, CtaBand, SITE_FACTS, CONTACT,
@@ -42,11 +43,7 @@ export default function HomePage() {
 
   return (
     <main id="main" className="mh">
-      <SEOMeta
-        title={home?.title || c.h1}
-        description={home?.meta_description || c.lead}
-        ogImage="/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png"
-      />
+      <SEOMeta title={home?.title ? rowTitle(home.title) : staticPageTitle('homepage', currentLanguage)} />
 
       <HeroSheet
         title={c.h1}

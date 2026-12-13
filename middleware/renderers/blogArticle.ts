@@ -1,6 +1,8 @@
 import { Lang } from '../types';
 import { t } from '../i18n';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
+import { blogArticlePath, blogCategoryPath, usableImage, type BlogCategory, type CategorisedRow } from '../blog';
+import { blogCategoryCopy, blogCopy } from '../labels/blogLabels';
 
 interface RenderArticleInput {
   lang: Lang;
@@ -11,6 +13,11 @@ interface RenderArticleInput {
   createdAt: string;
   updatedAt: string;
   blogIndexPath: string;
+  // Rebuild Phase 2 item 8: the article's category (breadcrumb and topic link), same-category neighbours (Related
+  // articles) and the author's name when the row has one. React (src/pages/BlogPost.tsx) shows the same.
+  category?: BlogCategory | null;
+  related?: readonly CategorisedRow[];
+  authorName?: string | null;
 }
 
 /**
@@ -23,14 +30,16 @@ interface RenderArticleInput {
 export function renderArticleFromRow(input: RenderArticleInput): string {
   const {
     lang, title, content, featuredImage, featuredImageAlt,
-    createdAt, updatedAt, blogIndexPath,
+    createdAt, updatedAt, blogIndexPath, category = null, related = [], authorName = null,
   } = input;
 
   const homeLabel = t(lang, 'home', 'Home');
-  const blogLabel = t(lang, 'blog_title', 'Blog');
+  const copy = blogCopy(lang);
+  const categoryName = category ? blogCategoryCopy(lang, category).name : null;
   const crumbs = [
     { label: homeLabel, href: `/${lang}` },
-    { label: blogLabel, href: blogIndexPath },
+    { label: copy.blog, href: blogIndexPath },
+    ...(category && categoryName ? [{ label: categoryName, href: blogCategoryPath(lang, category) }] : []),
     { label: title, href: '#' },
   ];
 
@@ -38,14 +47,29 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
   const modifiedIso = updatedAt || createdAt || '';
   const publishedDisplay = publishedIso ? escapeHtml(publishedIso.slice(0, 10)) : '';
 
-  const hero = featuredImage
+  // Never the dead article bucket (amazonaws): no image rather than a broken one.
+  const image = usableImage(featuredImage);
+  const hero = image
     ? `  <figure>
-    <img src="${escapeHtml(featuredImage)}" alt="${escapeHtml(featuredImageAlt || title)}" />
+    <img src="${escapeHtml(image)}" alt="${escapeHtml(featuredImageAlt || title)}" />
   </figure>`
     : '';
 
+  const author = authorName ? `${escapeHtml(copy.writtenBy)} ${escapeHtml(authorName)}, ` : '';
   const byline = publishedDisplay
-    ? `  <p><time datetime="${escapeHtml(publishedIso)}">${publishedDisplay}</time></p>`
+    ? `  <p>${author}<time datetime="${escapeHtml(publishedIso)}">${publishedDisplay}</time></p>`
+    : (author ? `  <p>${author.replace(/, $/, '')}</p>` : '');
+  const topicLine = category && categoryName
+    ? `  <p>${escapeHtml(copy.topic)}: <a href="${blogCategoryPath(lang, category)}">${escapeHtml(categoryName)}</a></p>`
+    : '';
+  const relatedHtml = related.length > 0
+    ? `    <section>
+      <h2>${escapeHtml(copy.related)}</h2>
+      <ul>
+${related.map((r) => `        <li><a href="${blogArticlePath(lang, r.slug)}">${escapeHtml(r.title)}</a></li>`).join('\n')}
+      </ul>
+    </section>
+`
     : '';
 
   // article.content is already HTML from the DB. Inject as-is.
@@ -56,13 +80,14 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
     <header>
       <h1>${escapeHtml(title)}</h1>
 ${byline}
+${topicLine}
     </header>
 ${renderBreadcrumbs(lang, crumbs)}
 ${hero}
     <div>
 ${body}
     </div>
-    <footer>
+${relatedHtml}    <footer>
       <p><a href="${blogIndexPath}">&larr; ${escapeHtml(t(lang, 'blog_back_to_blog', 'Back to Blog'))}</a></p>
       <p><time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(modifiedIso.slice(0, 10))}</time></p>
     </footer>

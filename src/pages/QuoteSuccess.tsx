@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackUserInteraction } from '@/utils/analytics';
+import { MhButton, StatusMark } from '@/design';
 
 interface SuccessState {
   rfqNumber?: string;
@@ -14,6 +16,8 @@ interface SuccessState {
 /**
  * After an anonymous request (rebuild Phase 1, item 4): the number, what was received, what happens next and how to
  * send a missing file. Conversion events are sent by the form itself, once, when the request is created.
+ * Design system since p4-misc-pages; no response-time or staffing promise (docs/rebuild/FACTS.md F-13).
+ * noindex: a confirmation page has nothing to rank for.
  */
 const QuoteSuccess = () => {
   const { t } = useTranslation();
@@ -21,87 +25,95 @@ const QuoteSuccess = () => {
   const state = (useLocation().state ?? {}) as SuccessState;
   const stored = state.stored ?? [];
   const missing = state.missing ?? [];
+  const title = t('mh_quote_success_title', 'Request received');
+
+  const steps = [
+    t('mh_quote_success_step_review', 'We review your request, files and specifications.'),
+    t('mh_quote_success_step_reply', 'We reply with a quote, or with questions if something is unclear.'),
+    t('quote_success_step_accept', 'You accept the quote and we start production.'),
+  ];
 
   return (
-    <div className="min-h-screen pt-10 pb-16 bg-white">
-      <div className="mx-auto max-w-2xl px-5">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#23282B] mb-3">
-          {t('quote_success_title', 'Request received')}
-        </h1>
-        {state.rfqNumber ? (
-          <p className="text-lg text-[#23282B] mb-6">
-            {t('quote_success_number', 'Your request number is {{number}}. We have sent a confirmation to your e-mail address.', { number: state.rfqNumber })}
+    <main id="main" className="mh">
+      <SEOMeta title={`${title} | Microns Hub`} noindex />
+      <div className="mh-wrap pt-12 pb-20 md:pt-16 md:pb-24">
+        <div className="max-w-[68ch]">
+          <h1 className="mh-h1">{title}</h1>
+          <p className="mh-lead mt-6 mb-0" role="status">
+            {state.rfqNumber
+              ? t('quote_success_number', 'Your request number is {{number}}. We have sent a confirmation to your e-mail address.', { number: state.rfqNumber })
+              : t('mh_quote_success_message', 'Thank you for your request. We have received it and will review it.')}
           </p>
-        ) : (
-          <p className="text-lg text-[#23282B] mb-6">{t('quote_success_message')}</p>
-        )}
 
-        {stored.length || missing.length ? (
-          <div className="border-y border-[#C5CCCE] py-4 mb-6">
-            <h2 className="text-base font-semibold text-[#23282B] mb-2">{t('quote_success_files', 'Files')}</h2>
-            <ul className="space-y-1 text-[15px]">
-              {stored.map((name) => (
-                <li key={`s-${name}`} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-block w-[9px] h-[9px] bg-[#2F7D4F]" />
-                  <span>{name}</span>
-                  <span className="text-[#5A6367]">{t('quote_upload_state_done', 'Stored')}</span>
+          {stored.length || missing.length ? (
+            <section className="mt-10" aria-labelledby="qs-files">
+              <h2 id="qs-files" className="mh-h3 mb-4">{t('quote_success_files', 'Files')}</h2>
+              <ul className="list-none m-0 p-0 border-t-[1.5px] border-mh-graphite">
+                {stored.map((name) => (
+                  <li key={`s-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 border-b border-mh-rule">
+                    <span className="break-all">{name}</span>
+                    <StatusMark tone="ok">{t('quote_upload_state_done', 'Stored')}</StatusMark>
+                  </li>
+                ))}
+                {missing.map((name) => (
+                  <li key={`m-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 border-b border-mh-rule">
+                    <span className="break-all">{name}</span>
+                    <StatusMark tone="problem">{t('quote_success_not_received', 'Not received')}</StatusMark>
+                  </li>
+                ))}
+              </ul>
+              {missing.length ? (
+                <p className="mt-4 mb-0">
+                  {t('quote_success_missing_help', 'Please reply to the confirmation e-mail with the missing files attached, or send them to info@micronshub.eu with your request number.')}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          <section className="mt-12" aria-labelledby="qs-next">
+            <h2 id="qs-next" className="mh-h3">{t('quote_success_what_next', 'What happens next?')}</h2>
+            <ol className="list-none mt-4 mb-0 p-0">
+              {steps.map((s, i) => (
+                <li key={i} className="flex gap-5 border-t-[1.5px] border-mh-graphite py-4">
+                  <span className="font-display font-bold text-[32px] leading-none w-6 shrink-0" aria-hidden="true">{i + 1}</span>
+                  <span className="pt-1">{s}</span>
                 </li>
               ))}
-              {missing.map((name) => (
-                <li key={`m-${name}`} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-block w-[9px] h-[9px] bg-[#C0362C]" />
-                  <span>{name}</span>
-                  <span className="text-[#5A6367]">{t('quote_success_not_received', 'Not received')}</span>
-                </li>
-              ))}
-            </ul>
-            {missing.length ? (
-              <p className="mt-3 text-[15px] text-[#23282B]">
-                {t('quote_success_missing_help', 'Please reply to the confirmation e-mail with the missing files attached, or send them to info@micronshub.eu with your request number.')}
-              </p>
-            ) : null}
+            </ol>
+          </section>
+
+          <section className="mt-10 border-t-[1.5px] border-mh-graphite pt-6" aria-labelledby="qs-track">
+            <h2 id="qs-track" className="font-bold text-[18px] m-0 mb-2">{t('quote_success_track_title', 'Track this request online')}</h2>
+            <p className="m-0 mb-3 mh-muted">
+              {t('quote_success_track_desc', 'Create an account with the same e-mail address to see the quote and its status in your portal.')}
+            </p>
+            <Link
+              to={`${getLocalizedPath('/login')}?tab=register`}
+              onClick={() => trackUserInteraction('click', 'quote_success_create_account')}
+              className="mh-link"
+            >
+              {t('quote_form_create_account', 'Create an account')}
+            </Link>
+          </section>
+
+          <div className="mt-12 flex flex-wrap gap-3">
+            <MhButton
+              to={getLocalizedPath('/quote')}
+              onClick={() => trackUserInteraction('click', 'quote_success_submit_another')}
+            >
+              {t('mh_quote_success_submit_another', 'Send another request')}
+            </MhButton>
+            <MhButton
+              variant="outline"
+              to={getLocalizedPath('/')}
+              onClick={() => trackUserInteraction('click', 'quote_success_return_home')}
+            >
+              {t('mh_quote_success_return_home', 'Go to the home page')}
+            </MhButton>
           </div>
-        ) : null}
-
-        <h2 className="text-xl font-semibold text-[#23282B] mb-3">{t('quote_success_what_next', 'What happens next?')}</h2>
-        <ol className="list-decimal pl-5 space-y-2 text-[17px] leading-[27px] text-[#23282B] mb-8">
-          <li>{t('quote_success_step_review', 'An engineer reviews your files and specifications.')}</li>
-          <li>{t('quote_success_step_reply', 'We reply within one working day with a fixed price and lead time, or with questions.')}</li>
-          <li>{t('quote_success_step_accept', 'You accept the quote and we start production.')}</li>
-        </ol>
-
-        <div className="border border-[#C5CCCE] p-5 mb-8">
-          <h2 className="text-base font-semibold text-[#23282B] mb-1">{t('quote_success_track_title', 'Track this request online')}</h2>
-          <p className="text-[15px] text-[#5A6367] mb-3">
-            {t('quote_success_track_desc', 'Create an account with the same e-mail address to see the quote and its status in your portal.')}
-          </p>
-          <Link
-            to={`${getLocalizedPath('/login')}?tab=register`}
-            onClick={() => trackUserInteraction('click', 'quote_success_create_account')}
-            className="text-[#23282B] font-semibold underline decoration-[#00C4C4] decoration-2 underline-offset-4"
-          >
-            {t('quote_form_create_account', 'Create an account')}
-          </Link>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link
-            to={getLocalizedPath('/quote')}
-            onClick={() => trackUserInteraction('click', 'quote_success_submit_another')}
-            className="inline-flex justify-center items-center px-5 py-3 rounded bg-[#FF5722] text-[#23282B] font-semibold focus:outline focus:outline-2 focus:outline-[#007C7C]"
-          >
-            {t('quote_success_submit_another')}
-          </Link>
-          <Link
-            to={getLocalizedPath('/')}
-            onClick={() => trackUserInteraction('click', 'quote_success_return_home')}
-            className="inline-flex justify-center items-center px-5 py-3 rounded border border-[#8A9498] text-[#23282B] font-semibold focus:outline focus:outline-2 focus:outline-[#007C7C]"
-          >
-            {t('quote_success_return_home')}
-          </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

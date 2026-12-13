@@ -1,13 +1,14 @@
 import React from 'react';
 import { Mail, MapPin, Phone, Clock, Zap } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
+import { useTranslation } from 'react-i18next';
+import { rowTitle, staticPageTitle } from '../../../middleware/titles';
 import ContentHero from '@/components/content/ContentHero';
 import FaqAccordion from '@/components/content/FaqAccordion';
 import ContentSkeleton from '@/components/content/ContentSkeleton';
 import ContactForm from '@/components/contact/ContactForm';
 import { useContentPage } from '@/hooks/useContentPage';
 
-const SITE = 'https://www.micronshub.eu';
 
 const InfoRow: React.FC<{
   icon: React.ReactNode;
@@ -26,6 +27,7 @@ const InfoRow: React.FC<{
 );
 
 const ContactPage: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('contact');
 
   if (isLoading) return <ContentSkeleton />;
@@ -38,14 +40,7 @@ const ContactPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={data?.title || 'Contact | Microns Hub'}
-        description={
-          data?.meta_description ||
-          'Contact the Microns Hub engineering team for CNC machining, sheet metal, 3D printing, and injection molding inquiries.'
-        }
-        canonicalUrl={`${SITE}/en/contact`}
-      />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('contact', i18n.language)} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 

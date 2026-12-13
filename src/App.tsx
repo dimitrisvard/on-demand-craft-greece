@@ -9,14 +9,16 @@ import { TenantProvider, useTenant as useTenantCtx } from './contexts/TenantCont
 import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
-import QuotePopup from './components/quote-popup/QuotePopup';
+import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
 import SEORedirects from './components/SEORedirects';
-import CustomerPortalLayout from './components/customer-portal/CustomerPortalLayout';
-import PartnerPortalLayout from './components/partner-portal/PartnerPortalLayout';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
 
-// Lazy load pages to reduce initial bundle size
+// Lazy load pages to reduce initial bundle size. The portal layouts are lazy
+// too, so public pages do not download the customer and partner portal shells (rebuild Phase 2).
+// The quote popup is loaded by QuotePopupSlot only when it is about to appear.
+const CustomerPortalLayout = lazy(() => import('./components/customer-portal/CustomerPortalLayout'));
+const PartnerPortalLayout = lazy(() => import('./components/partner-portal/PartnerPortalLayout'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
@@ -48,11 +50,13 @@ const QuoteSuccess = lazy(() => import('./pages/QuoteSuccess'));
 const ContactSuccess = lazy(() => import('./pages/ContactSuccess'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const ImpressumPage = lazy(() => import('./pages/ImpressumPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
 const AnalyticsPage = lazy(() => import('./pages/dashboard/AnalyticsPage'));
 const BlogList = lazy(() => import('./pages/dashboard/BlogList'));
 const BlogEditor = lazy(() => import('./pages/dashboard/BlogEditor'));
 const BlogIndex = lazy(() => import('./pages/BlogIndex'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
+const BlogCategory = lazy(() => import('./pages/BlogCategory'));
 const EmailMarketing = lazy(() => import('./pages/dashboard/EmailMarketing'));
 const EmailInbox = lazy(() => import('./pages/dashboard/EmailInbox'));
 const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage'));
@@ -177,12 +181,15 @@ function AppContent() {
                 {/* Blog routes - support both English and translated blog slugs */}
                 {/* English blog */}
                 <Route path="/:lang/blog" element={<BlogIndex />} />
+                <Route path="/:lang/blog/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blog/:slug" element={<BlogPost />} />
                 {/* Swedish/Norwegian blog (blogg) */}
                 <Route path="/:lang/blogg" element={<BlogIndex />} />
+                <Route path="/:lang/blogg/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blogg/:slug" element={<BlogPost />} />
                 {/* Finnish blog (blogi) */}
                 <Route path="/:lang/blogi" element={<BlogIndex />} />
+                <Route path="/:lang/blogi/category/:category" element={<BlogCategory />} />
                 <Route path="/:lang/blogi/:slug" element={<BlogPost />} />
                 
                 {/* Static routes - support both English and translated slugs */}
@@ -217,6 +224,8 @@ function AppContent() {
                 <Route path="/:lang/education" element={<EducationPageDB />} />
                 <Route path="/:lang/legal-notice" element={<LegalNoticePageDB />} />
                 <Route path="/:lang/privacy-policy" element={<PrivacyPolicyPageDB />} />
+                <Route path="/:lang/cookie-policy" element={<CookiePolicy />} />
+                <Route path="/:lang/terms" element={<TermsPage />} />
                 
                 <Route path="/:lang/services/surface-finishes" element={<ServicePage slug="surface-finishes" />} />
                 <Route path="/:lang/services/sheet-metal" element={<ServicePage slug="sheet-metal" />} />
@@ -332,7 +341,7 @@ function AppContent() {
               </Routes>
             </Suspense>
           <CookieConsentBanner />
-          <QuotePopup />
+          <QuotePopupSlot />
           <ConditionalFooter />
         </AuthProvider>
       </LanguageProvider>

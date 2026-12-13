@@ -1,0 +1,130 @@
+# Microns Hub
+
+> Microns Hub is a direct manufacturer of custom parts, based in Heraklion, Greece. It makes parts to the
+> customer's 3D model or drawing with CNC machining, sheet metal fabrication, 3D printing, injection molding
+> and surface finishing, from a single prototype to series production, for customers across Europe.
+
+Requests for quotation are sent through the quote form with a CAD file (STEP, STL, DXF, PDF and other formats);
+each request is quoted individually. The site is published in 14 languages.
+
+## English (en)
+
+- [Home](https://www.micronshub.eu/en)
+- [Manufacturing services](https://www.micronshub.eu/en/services)
+- [Request a quote](https://www.micronshub.eu/en/quote)
+- [Engineering guides (blog)](https://www.micronshub.eu/en/blog)
+- [Contact](https://www.micronshub.eu/en/contact)
+
+## Deutsch (de)
+
+- [Home](https://www.micronshub.eu/de)
+- [Manufacturing services](https://www.micronshub.eu/de/dienstleistungen)
+- [Request a quote](https://www.micronshub.eu/de/angebot)
+- [Engineering guides (blog)](https://www.micronshub.eu/de/blog)
+- [Contact](https://www.micronshub.eu/de/kontakt)
+
+## Français (fr)
+
+- [Home](https://www.micronshub.eu/fr)
+- [Manufacturing services](https://www.micronshub.eu/fr/services)
+- [Request a quote](https://www.micronshub.eu/fr/devis)
+- [Engineering guides (blog)](https://www.micronshub.eu/fr/blog)
+- [Contact](https://www.micronshub.eu/fr/contact)
+
+## Español (es)
+
+- [Home](https://www.micronshub.eu/es)
+- [Manufacturing services](https://www.micronshub.eu/es/servicios)
+- [Request a quote](https://www.micronshub.eu/es/cotizacion)
+- [Engineering guides (blog)](https://www.micronshub.eu/es/blog)
+- [Contact](https://www.micronshub.eu/es/contacto)
+
+## Italiano (it)
+
+- [Home](https://www.micronshub.eu/it)
+- [Manufacturing services](https://www.micronshub.eu/it/servizi)
+- [Request a quote](https://www.micronshub.eu/it/preventivo)
+- [Engineering guides (blog)](https://www.micronshub.eu/it/blog)
+- [Contact](https://www.micronshub.eu/it/contatto)
+
+## Nederlands (nl)
+
+- [Home](https://www.micronshub.eu/nl)
+- [Manufacturing services](https://www.micronshub.eu/nl/diensten)
+- [Request a quote](https://www.micronshub.eu/nl/offerte)
+- [Engineering guides (blog)](https://www.micronshub.eu/nl/blog)
+- [Contact](https://www.micronshub.eu/nl/contact)
+
+## Polski (pl)
+
+- [Home](https://www.micronshub.eu/pl)
+- [Manufacturing services](https://www.micronshub.eu/pl/uslugi)
+- [Request a quote](https://www.micronshub.eu/pl/wycena)
+- [Engineering guides (blog)](https://www.micronshub.eu/pl/blog)
+- [Contact](https://www.micronshub.eu/pl/kontakt)
+
+## Português (pt)
+
+- [Home](https://www.micronshub.eu/pt)
+- [Manufacturing services](https://www.micronshub.eu/pt/servicos)
+- [Request a quote](https://www.micronshub.eu/pt/orcamento)
+- [Engineering guides (blog)](https://www.micronshub.eu/pt/blog)
+- [Contact](https://www.micronshub.eu/pt/contato)
+
+## Svenska (sv)
+
+- [Home](https://www.micronshub.eu/sv)
+- [Manufacturing services](https://www.micronshub.eu/sv/tjanster)
+- [Request a quote](https://www.micronshub.eu/sv/offert)
+- [Engineering guides (blog)](https://www.micronshub.eu/sv/blogg)
+- [Contact](https://www.micronshub.eu/sv/kontakt)
+
+## Dansk (da)
+
+- [Home](https://www.micronshub.eu/da)
+- [Manufacturing services](https://www.micronshub.eu/da/tjenester)
+- [Request a quote](https://www.micronshub.eu/da/tilbud)
+- [Engineering guides (blog)](https://www.micronshub.eu/da/blog)
+- [Contact](https://www.micronshub.eu/da/kontakt)
+
+## Suomi (fi)
+
+- [Home](https://www.micronshub.eu/fi)
+- [Manufacturing services](https://www.micronshub.eu/fi/palvelut)
+- [Request a quote](https://www.micronshub.eu/fi/tarjous)
+- [Engineering guides (blog)](https://www.micronshub.eu/fi/blogi)
+- [Contact](https://www.micronshub.eu/fi/yhteys)
+
+## Norsk bokmål (nb)
+
+- [Home](https://www.micronshub.eu/nb)
+- [Manufacturing services](https://www.micronshub.eu/nb/tjenester)
+- [Request a quote](https://www.micronshub.eu/nb/tilbud)
+- [Engineering guides (blog)](https://www.micronshub.eu/nb/blogg)
+- [Contact](https://www.micronshub.eu/nb/kontakt)
+
+## Magyar (hu)
+
+- [Home](https://www.micronshub.eu/hu)
+- [Manufacturing services](https://www.micronshub.eu/hu/szolgaltatasok)
+- [Request a quote](https://www.micronshub.eu/hu/ajanlat)
+- [Engineering guides (blog)](https://www.micronshub.eu/hu/blog)
+- [Contact](https://www.micronshub.eu/hu/kapcsolat)
+
+## Čeština (cs)
+
+- [Home](https://www.micronshub.eu/cs)
+- [Manufacturing services](https://www.micronshub.eu/cs/sluzby)
+- [Request a quote](https://www.micronshub.eu/cs/nabidka)
+- [Engineering guides (blog)](https://www.micronshub.eu/cs/blog)
+- [Contact](https://www.micronshub.eu/cs/kontakt)
+
+## Contact
+
+- Company: MICRONS HUB DV Ε.Ε.
+- Address: Industrial Area, Street B 4, 71601 Heraklion, Crete, Greece
+- VAT: EL803129638
+- GEMI: 190254227000
+- Phone: +30 697 007 7401
+- E-mail: info@micronshub.eu
+- Sitemap: https://www.micronshub.eu/sitemap.xml

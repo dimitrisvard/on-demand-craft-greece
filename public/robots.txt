@@ -33,6 +33,16 @@ Disallow: /reset-password
 Disallow: /api/
 Disallow: /admin/
 
+# Customer and partner portals, data plane (rebuild Phase 2 item 7)
+Disallow: /customer
+Disallow: /partner
+Disallow: /rest/
+Disallow: /auth/
+Disallow: /storage/
+# Public images (article and service pictures) stay crawlable; the longer rule wins.
+Allow: /storage/v1/object/public/
+Disallow: /functions/
+
 # Sitemap location
 # Points at the urlset Google already reads every day (Search Console: Success, 2,703 URLs).
 # /sitemap.xml still serves a sitemap index for the same file, but Search Console has kept a stuck

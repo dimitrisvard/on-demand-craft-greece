@@ -1207,6 +1207,60 @@ test('--check fails when a frozen migration changes on disk or would change by r
   }
 });
 
+test('a data-only migration listed in data-migrations.json passes --check, keeps its number and is frozen by its disk SHA', () => {
+  const root = tempRoot();
+  try {
+    const mig = (f) => join(root, 'workers/ops/migrations', f);
+    const listPath = join(root, 'scripts/phase7/schema/data-migrations.json');
+    const dataSql = "UPDATE content_pages SET title = 'x' WHERE slug = 'home' AND title = 'y';\n";
+    writeFileSync(mig('0003_data.sql'), dataSql);
+    let r = runCli(root, '--check');
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /unexpected workers\/ops\/migrations\/0003_data\.sql/);
+    writeFileSync(listPath, JSON.stringify({ migrations: { '0003_data.sql': 'sample data fix' } }));
+    r = runCli(root, '--check');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.deepEqual(check(root), []);
+    // the next schema change file takes 0004
+    writeFileSync(join(root, 'scripts/phase7/schema/changes/0003_sample.json'), JSON.stringify(SAMPLE_CHANGE));
+    assert.match(runCli(root).stderr, /expected number 0004/);
+    rmSync(join(root, 'scripts/phase7/schema/changes/0003_sample.json'));
+    writeFileSync(join(root, 'scripts/phase7/schema/changes/0004_sample.json'), JSON.stringify(SAMPLE_CHANGE));
+    r = runCli(root);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(existsSync(mig('0004_sample.sql')));
+    assert.equal(readFileSync(mig('0003_data.sql'), 'utf8'), dataSql, 'the generator never rewrites a data migration');
+    assert.equal(runCli(root, '--check').status, 0);
+    // frozen by its SHA on disk
+    assert.equal(runCli(root, '--freeze').status, 0);
+    assert.ok(JSON.parse(readFileSync(join(root, 'scripts/phase7/schema/frozen.json'), 'utf8')).frozen.includes('0003_data.sql'));
+    writeFileSync(mig('0003_data.sql'), `${dataSql}-- edited\n`);
+    r = runCli(root, '--check');
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /frozen workers\/ops\/migrations\/0003_data\.sql changed on disk/);
+    writeFileSync(mig('0003_data.sql'), dataSql);
+    assert.equal(runCli(root, '--check').status, 0);
+    // a schema statement or a missing file is refused
+    writeFileSync(mig('0003_data.sql'), 'ALTER TABLE content_pages ADD COLUMN x text;\n');
+    assert.match(runCli(root, '--check').stdout, /contains a schema statement/);
+    rmSync(mig('0003_data.sql'));
+    assert.match(runCli(root, '--check').stdout, /data migration workers\/ops\/migrations\/0003_data\.sql is missing/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the committed data-only migrations hold no schema statement and stay under the D1 statement limit', () => {
+  const list = JSON.parse(readFileSync(join(SCHEMA_DIR, 'data-migrations.json'), 'utf8')).migrations;
+  for (const name of Object.keys(list)) {
+    const text = readFileSync(join(SCHEMA_DIR, '../../../workers/ops/migrations', name), 'utf8');
+    assert.doesNotMatch(text, /^\s*(CREATE|ALTER|DROP|PRAGMA|BEGIN|COMMIT)\b/im, name);
+    const statements = splitStatements(text);
+    assert.ok(statements.length > 0, name);
+    for (const st of statements) assert.ok(Buffer.byteLength(st) < 100_000, `${name}: statement over 100 KB`);
+  }
+});
+
 test('a NULLS NOT DISTINCT key without its null variant, or a variant of the wrong shape, fails the generator', () => {
   const root = tempRoot();
   try {

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -10,22 +9,17 @@ import ProcessSteps from '@/components/services/ProcessSteps';
 import FAQAccordion from '@/components/services/FAQAccordion';
 import LeadTimeTable from '@/components/services/LeadTimeTable';
 import Differentiators from '@/components/services/Differentiators';
+import NotFound from '@/pages/NotFound';
+import { rowTitle } from '../../middleware/titles';
 import {
   useServicePage,
-  useHreflangAlternates,
   type ServicePageContent,
   type Tolerance,
   type Capability,
   type Application,
   type CrossLink,
 } from '@/lib/service-pages';
-import {
-  generateServiceSchema,
-  generateFAQPageSchema,
-} from '@/lib/schema';
 import { SERVICE_IMAGES } from '@/lib/service-images';
-
-const SITE_BASE_URL = 'https://www.micronshub.eu';
 
 interface ServicePageProps {
   slug: string;
@@ -210,60 +204,19 @@ const Hero: React.FC<{ content: ServicePageContent; slug: string }> = ({ content
 };
 
 const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
-  const { currentLanguage, supportedLanguages } = useLanguage();
+  const { currentLanguage } = useLanguage();
   const { data: content, isLoading } = useServicePage(slug, currentLanguage);
-  const { data: alternates } = useHreflangAlternates(slug, !!content);
 
   if (isLoading) return <PageLoader />;
 
-  if (!content) {
-    return (
-      <div className="min-h-screen pt-16 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold text-brand-dark">Service not found</h1>
-          <Link
-            to={`/${currentLanguage}/services`}
-            className="mt-4 inline-block text-brand-primary underline"
-          >
-            Browse all services
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  // No row: the same not-found page as every unknown URL (the Worker answers 404 here when seo.strict_404 is on).
+  if (!content) return <NotFound />;
 
-  const canonicalUrl = `${SITE_BASE_URL}/en/services/${slug}`;
-
-  const hreflangLinks = (() => {
-    const byLang = new Map<string, string | null>();
-    (alternates ?? []).forEach((a) => byLang.set(a.language, a.localized_slug));
-
-    const links = Object.keys(supportedLanguages).map((lang) => {
-      const localized = byLang.get(lang);
-      const segment = lang === 'en' ? slug : (localized ?? slug);
-      return { lang, url: `${SITE_BASE_URL}/${lang}/services/${segment}` };
-    });
-    links.push({ lang: 'x-default', url: canonicalUrl });
-    return links;
-  })();
-
-  const serviceSchema = generateServiceSchema(content, canonicalUrl);
-  const faqSchema = generateFAQPageSchema(content.faq);
-
+  // Head tags (canonical, hreflang, JSON-LD) come from the Worker only (rebuild Phase 2 item 2); the client sets
+  // the same title the Worker sends.
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={content.title}
-        description={content.meta_description}
-        canonicalUrl={canonicalUrl}
-        hreflangLinks={hreflangLinks}
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        {faqSchema && (
-          <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        )}
-      </Helmet>
+      <SEOMeta title={rowTitle(content.title)} />
 
       <Hero content={content} slug={slug} />
       <CapabilitiesBlock items={content.capabilities} />

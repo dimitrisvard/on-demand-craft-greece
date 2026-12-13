@@ -10,7 +10,8 @@ import { t } from '../../../middleware/i18n';
 import { APP_ONLY_PATHS, ROUTE_MAP_PATHS, SLUG_TRANSLATION_KEYS, englishPath, isClientRoute } from '../src/seo/clientRoutes';
 import { FLAG_READ_TIMEOUT_MS, createSeoHandler, parseRoute, soft404Class } from '../src/seo/handler';
 import { MemoryKV } from './helpers/kv';
-import { AssetsStub, SHELL, SHELL_HEADERS, runWorker } from './helpers/seo-harness';
+import { NOT_FOUND_COPY } from '../../../middleware/labels/notFoundLabels';
+import { AssetsStub, runWorker } from './helpers/seo-harness';
 
 const ARTICLE = 'spot-welding-vs-riveting-strength-comparisons-for-assembly';
 
@@ -31,7 +32,6 @@ function flagsWith(enabled: boolean | null): MemoryKV {
   return kv;
 }
 
-const SORTED_SHELL_HEADERS = Object.entries(SHELL_HEADERS).sort((a, b) => a[0].localeCompare(b[0]));
 
 let logs: MockInstance<(...args: unknown[]) => void>;
 let errors: MockInstance<(...args: unknown[]) => void>;
@@ -167,8 +167,18 @@ describe('seo.strict_404 on', () => {
         });
         expect(run.outcome, path).not.toBeNull();
         expect(run.outcome!.status, path).toBe(404);
-        expect(run.outcome!.body === SHELL, path).toBe(true);
-        expect(run.outcome!.headers, path).toEqual(SORTED_SHELL_HEADERS);
+        // Rebuild Phase 2 item 1 (changed on purpose): the shell now carries the localized not-found body and
+        // robots noindex instead of the bare shell; the shell's ETag no longer describes the body.
+        const lang = path.split('/')[1] as 'en' | 'fi';
+        expect(run.outcome!.body, path).toContain(`<html lang="${lang}"`);
+        expect(run.outcome!.body, path).toContain('<meta name="robots" content="noindex" />');
+        expect(run.outcome!.body, path).toContain(`<h1>${NOT_FOUND_COPY[lang].h1}</h1>`);
+        expect(run.outcome!.body, path).not.toContain('rel="canonical"');
+        expect(run.outcome!.headers, path).toEqual([
+          ['cache-control', 'public, max-age=0, must-revalidate'],
+          ['content-type', 'text/html; charset=utf-8'],
+          ['x-robots-tag', 'noindex'],
+        ]);
         expect(run.fixture.shellFetches, path).toEqual([]);
         expect(would404Lines()).toEqual([]);
       }
@@ -181,7 +191,8 @@ describe('seo.strict_404 on', () => {
   });
 
   it('real client routes keep null (SPA shell 200)', async () => {
-    for (const path of ['/en/login', '/de/login', '/fi/login', '/de/bildung', '/de/impressum', '/fr/mentions-legales', '/en/education', '/pl/legal-notice', '/en/privacy-policy']) {
+    // /de/impressum and /fr/mentions-legales answer 301 to /{lang}/legal-notice since p4-misc-pages (test/p4-misc-pages.test.ts).
+    for (const path of ['/en/login', '/de/login', '/fi/login', '/de/bildung', '/en/education', '/pl/legal-notice', '/en/privacy-policy']) {
       // No content_pages row for the path: the handler has no document, the client renders the page.
       const run = await runWorker(path, {
         emptyForUnknown: true,
@@ -193,7 +204,7 @@ describe('seo.strict_404 on', () => {
   });
 
   it('paths with a parent document (S-06, S-07) and documents are unchanged', async () => {
-    for (const path of ['/en/about/zz-parity-404', '/fi/meista/zz-parity-404', '/en/services/cnc-machining/zz', '/en/contact/success', '/en/quote-request']) {
+    for (const path of ['/en/about/zz-parity-404', '/fi/meista/zz-parity-404', '/en/services/cnc-machining/zz', '/en/contact/success']) {
       const run = await runWorker(path, { emptyForUnknown: true, flags: flagsWith(true) });
       expect(run.outcome?.status, path).toBe(200);
       expect(run.outcome?.headers.some(([k]) => k === 'x-seo-source'), path).toBe(true);

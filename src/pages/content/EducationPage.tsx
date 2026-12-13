@@ -9,13 +9,14 @@ import {
   Users,
 } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
+import { rowTitle, contentFallbackTitle } from '../../../middleware/titles';
+import i18n from '@/i18n';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import FaqAccordion from '@/components/content/FaqAccordion';
 import ContentSkeleton from '@/components/content/ContentSkeleton';
 import { useContentPage } from '@/hooks/useContentPage';
 import type { ContentPageSection } from '@/hooks/useContentPage';
 
-const SITE = 'https://www.micronshub.eu';
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?w=1600&q=80';
 
@@ -48,14 +49,7 @@ const EducationPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={data?.title || 'Education & Research Partnerships | Microns Hub'}
-        description={
-          data?.meta_description ||
-          'Educational pricing, NET30 terms, DFM review, and technical partnership for universities, Formula Student teams, and research labs.'
-        }
-        canonicalUrl={`${SITE}/en/education`}
-      />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : contentFallbackTitle('education', i18n.language)} />
 
       <section className="relative h-[85vh] min-h-[540px] flex items-center">
         <div
@@ -104,8 +98,7 @@ const EducationPage: React.FC = () => {
                 return (
                   <article
                     key={i}
-                    className="bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all flex flex-col opacity-0 animate-fade-in"
-                    style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'forwards' }}
+                    className="bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all flex flex-col"
                   >
                     <div className="bg-brand-light inline-flex p-3 rounded-lg text-brand-teal mb-4 self-start">
                       <Icon size={28} />

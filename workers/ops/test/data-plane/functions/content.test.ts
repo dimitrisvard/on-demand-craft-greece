@@ -253,7 +253,7 @@ describe('generate-sitemap', () => {
     expect(a.body).toEqual({
       success: true,
       message: 'Sitemap generated and saved successfully',
-      stats: { type: 'complete', urls: STATIC_URL_COUNT + 2, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
+      stats: { type: 'complete', urls: STATIC_URL_COUNT + 5 * 2 + 2 /* + 5 blog category pages for each of the 2 languages with articles */, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
       storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: true, publicUrl }], publicUrls: { sitemap: publicUrl } },
       sitemap: xml,
     });

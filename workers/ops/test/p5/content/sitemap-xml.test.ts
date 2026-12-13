@@ -11,6 +11,7 @@ import {
   escapeXml,
   instantKey,
   monitoredUrlRows,
+  pageDatesFromRows,
   SITEMAP_LANGUAGES,
   SLUGS,
   sortLikeLive,
@@ -21,6 +22,7 @@ import * as oracle from '../../oracles/generate-sitemap.v19';
 import { fakeSupabase } from '../../oracles/fake-supabase';
 import { sitemapFixture } from './fixtures';
 import { SITE } from './helpers';
+import { v20FromV19 } from './sitemap-v20';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -30,14 +32,18 @@ function published() {
   return sitemapFixture().filter((r) => r.status === 'published');
 }
 
+// Since rebuild Phase 2 the output differs from version 19 on purpose (sitemap-v20.ts lists how); everything else
+// stays byte-equal.
 describe('sitemap XML against the live builders', () => {
-  it('tables and constants are the live ones', () => {
+  it('tables and constants are the live ones, minus /quote-request', () => {
     expect(SITEMAP_LANGUAGES).toEqual(oracle.LANGUAGES);
     expect(SLUGS).toEqual(oracle.SLUGS);
     expect(STATIC_PAGES.map((p) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)])).toEqual(
-      oracle.STATIC_PAGES.map((p: { key: string; priority: string; changefreq: string; path: (s: Record<string, string>) => string }) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)]),
+      oracle.STATIC_PAGES
+        .filter((p: { key: string }) => p.key !== 'quoteRequest')
+        .map((p: { key: string; priority: string; changefreq: string; path: (s: Record<string, string>) => string }) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)]),
     );
-    expect(STATIC_URL_COUNT).toBe(252);
+    expect(STATIC_URL_COUNT).toBe(238);
   });
 
   it('300-article fixture: byte-equal XML (rows in live order, the same day)', async () => {
@@ -45,14 +51,19 @@ describe('sitemap XML against the live builders', () => {
     vi.setSystemTime(new Date('2026-10-08T09:00:04Z'));
     const rows = sortLikeLive(published());
     expect(rows.length).toBe(300);
-    const expected: string = await oracle.generateSitemap(rows as never);
+    const expected = v20FromV19(await oracle.generateSitemap(rows as never), rows);
     const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
     expect(port.xml).toBe(expected);
     expect(port.urls).toBe(countUrlElements(expected));
     expect(port.articles).toBe(300);
     // fixture coverage: orphans, groups, non-ASCII, the three special blog segments, an unknown language dropped
     expect(port.orphans).toBeGreaterThan(5);
-    expect(port.urls).toBe(252 + 299);
+    // 238 static, 5 blog category pages x 14 languages with articles (rebuild Phase 2 item 8), 299 articles
+    expect(port.categoryUrls).toBe(70);
+    expect(port.urls).toBe(238 + 70 + 299);
+    expect(port.xml).toContain(`<loc>${SITE}/sv/blogg/category/casting</loc>`);
+    expect(port.xml).toContain(`hreflang="fi" href="${SITE}/fi/blogi/category/sheet-metal"/>`);
+    expect(port.xml).not.toContain('quote-request');
     expect(port.xml).toContain('/fi/palvelut/cnc-ty%C3%B6st%C3%B6');
     expect(port.xml).toContain('/sv/blogg/');
     expect(port.xml).toContain('/nb/blogg/');
@@ -65,15 +76,56 @@ describe('sitemap XML against the live builders', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-08T09:00:00Z'));
     const rows = sortLikeLive(published()).reverse();
-    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' }).xml).toBe(await oracle.generateSitemap(rows as never));
+    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' }).xml).toBe(v20FromV19(await oracle.generateSitemap(rows as never), rows));
   });
 
   it('empty article list: static pages only, byte-equal', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01' });
-    expect(port.xml).toBe(await oracle.generateSitemap([]));
-    expect(port.urls).toBe(252);
+    expect(port.xml).toBe(v20FromV19(await oracle.generateSitemap([]), []));
+    expect(port.urls).toBe(238);
+    expect(port.xml).not.toContain('<lastmod>');
+  });
+
+  it('static lastmod from each page row, blog index from its newest article, none without a row; images where real', () => {
+    const rows = [
+      { slug: 'a', language: 'de', updated_at: '2026-09-02T10:00:00+00:00', translation_id: null, featured_image: 'https://www.micronshub.eu/storage/v1/object/public/a b.webp' },
+      { slug: 'b', language: 'de', updated_at: '2026-09-05T10:00:00+00:00', translation_id: null, featured_image: null },
+    ];
+    const pageDates = pageDatesFromRows(
+      [{ slug: 'about', language: 'de', updated_at: '2026-07-01T00:00:00+00:00' }, { slug: 'home', language: ' EN ', updated_at: '2026-06-01T00:00:00+00:00' }, { slug: 'about', language: 'xx', updated_at: '2026-01-01' }],
+      [{ slug: 'cnc-machining', language: 'de', updated_at: '2026-08-01T00:00:00+00:00' }, { slug: 'index', language: 'de', updated_at: null }],
+    );
+    expect(pageDates).toEqual({ de: { about: '2026-07-01T00:00:00+00:00', cnc: '2026-08-01T00:00:00+00:00' }, en: { home: '2026-06-01T00:00:00+00:00' } });
+    const { xml } = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-12-13', pageDates });
+    const entry = (loc: string) => xml.split('  <url>').find((b) => b.includes(`<loc>${loc}</loc>`))!;
+    expect(entry(`${SITE}/de/ueber-uns`)).toContain('<lastmod>2026-07-01</lastmod>');
+    expect(entry(`${SITE}/en`)).toContain('<lastmod>2026-06-01</lastmod>');
+    expect(entry(`${SITE}/de/dienstleistungen/cnc-bearbeitung`)).toContain('<lastmod>2026-08-01</lastmod>');
+    expect(entry(`${SITE}/de/dienstleistungen/cnc-bearbeitung`)).toContain(`<image:loc>${SITE}/images/workshop/cnc-machining-hero-1600.webp</image:loc>`);
+    expect(entry(`${SITE}/de/dienstleistungen`)).not.toContain('<lastmod>');
+    expect(entry(`${SITE}/de/angebot`)).not.toContain('<lastmod>');
+    expect(entry(`${SITE}/de/blog`)).toContain('<lastmod>2026-09-05</lastmod>');
+    expect(entry(`${SITE}/en/blog`)).not.toContain('<lastmod>');
+    expect(entry(`${SITE}/de/blog/a`)).toContain('<image:loc>https://www.micronshub.eu/storage/v1/object/public/a%20b.webp</image:loc>');
+    expect(entry(`${SITE}/de/blog/b`)).not.toContain('<image:image>');
+    // blog category pages (rebuild Phase 2 item 8): only for languages with articles, lastmod of the newest article
+    expect(entry(`${SITE}/de/blog/category/casting`)).toContain('<lastmod>2026-09-05</lastmod>');
+    expect(entry(`${SITE}/de/blog/category/casting`)).not.toContain('hreflang');
+    expect(xml).not.toContain(`${SITE}/en/blog/category/`);
+    expect(xml).not.toContain('2026-12-13');
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+  });
+
+  it('featured images on the dead amazonaws bucket are not listed', () => {
+    const rows = [
+      { slug: 'dead', language: 'en', updated_at: '2026-09-02T10:00:00+00:00', translation_id: null, featured_image: 'https://odc-articles.s3.eu-north-1.amazonaws.com/featured/x.jpg' },
+      { slug: 'live', language: 'en', updated_at: '2026-09-01T10:00:00+00:00', translation_id: null, featured_image: '/images/workshop/x.webp' },
+    ];
+    const { xml } = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-12-13' });
+    expect(xml).not.toContain('amazonaws');
+    expect(xml).toContain(`<image:loc>${SITE}/images/workshop/x.webp</image:loc>`);
   });
 
   it('encoders equal the live ones', () => {

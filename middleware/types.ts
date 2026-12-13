@@ -4,6 +4,10 @@ export type Lang = typeof LANGUAGES[number];
 export const SERVICE_IDS = ['cnc-machining', 'sheet-metal', '3d-printing', 'injection-molding', 'surface-finishes', 'rapid-prototyping'] as const;
 export type ServiceId = typeof SERVICE_IDS[number];
 
+// Blog category slugs (rebuild Phase 2 item 8), English in every language; logic in ./blog.ts.
+export const BLOG_CATEGORIES = ['cnc-machining', 'casting', 'sheet-metal', 'injection-molding', 'materials-and-surfaces'] as const;
+export type BlogCategory = typeof BLOG_CATEGORIES[number];
+
 export type PageType =
   | 'homepage'
   | 'services-index'
@@ -11,11 +15,14 @@ export type PageType =
   | 'industries'
   | 'blog-index'
   | 'blog-article'
+  | 'blog-category'
   | 'about'
   | 'contact'
   | 'quote'
   | 'our-work'
   | 'content-page'
+  | 'cookie-policy'
+  | 'terms'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [
@@ -50,6 +57,7 @@ export interface ParsedRoute {
   type: PageType;
   serviceId?: ServiceId;
   blogSlug?: string;
+  blogCategory?: BlogCategory;
   contentSlug?: ContentPageSlug;
   pathAfterLang: string;
 }

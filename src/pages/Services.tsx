@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
@@ -11,16 +10,13 @@ import {
   useServicePage,
   useServicePageList,
 } from '@/lib/service-pages';
-import {
-  generateFAQPageSchema,
-  generateServiceItemListSchema,
-} from '@/lib/schema';
+import { useTranslation } from 'react-i18next';
+import { rowTitle, staticPageTitle } from '../../middleware/titles';
 import { SERVICE_IMAGES } from '@/lib/service-images';
-
-const SITE_BASE_URL = 'https://www.micronshub.eu';
 
 const Services = () => {
   const { currentLanguage } = useLanguage();
+  const { t } = useTranslation();
   const { data: indexContent, isLoading: loadingIndex } = useServicePage('index', currentLanguage);
   const { data: services, isLoading: loadingList } = useServicePageList(currentLanguage);
 
@@ -32,36 +28,14 @@ const Services = () => {
     );
   }
 
-  const canonicalUrl = `${SITE_BASE_URL}/en/services`;
-  const title = indexContent?.title ?? 'Manufacturing Services | Microns Hub';
-  const description =
-    indexContent?.meta_description ??
-    'CNC machining, 3D printing, sheet metal, injection molding, rapid prototyping, and surface finishes on demand.';
-
-  const itemListSchema = services
-    ? generateServiceItemListSchema(
-        `${SITE_BASE_URL}/${currentLanguage}`,
-        services.map((s) => ({
-          slug: s.slug,
-          title: s.title,
-          meta_description: s.meta_description,
-        })),
-      )
-    : null;
-
-  const faqSchema = indexContent?.faq ? generateFAQPageSchema(indexContent.faq) : null;
+  // Head tags come from the Worker only (rebuild Phase 2 item 2); the client sets the same title the Worker sends.
+  const title = indexContent?.title
+    ? rowTitle(indexContent.title)
+    : staticPageTitle('services-index', currentLanguage);
 
   return (
     <div className="min-h-screen">
-      <SEOMeta title={title} description={description} canonicalUrl={canonicalUrl} />
-      <Helmet>
-        {itemListSchema && (
-          <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
-        )}
-        {faqSchema && (
-          <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        )}
-      </Helmet>
+      <SEOMeta title={title} />
 
       {indexContent && (
         <section className="relative bg-brand-dark text-white py-20 md:py-28">

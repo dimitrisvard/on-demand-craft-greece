@@ -6,13 +6,15 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CONTACT } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV } from '../nav';
+import { legalCopy } from '../../../middleware/labels/legalLabels';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
 
 /** Footer on the desk ground: identity, capabilities, resources, company, legal, language. */
 export function SiteFooter() {
   const { t } = useTranslation();
-  const { getLocalizedPath } = useLanguage();
+  const { getLocalizedPath, currentLanguage } = useLanguage();
+  const legal = legalCopy(currentLanguage);
   const { tenant, isTenantSubdomain, isCustomDomain } = useTenant();
   const year = new Date().getFullYear();
   const email = tenant?.contactEmail || CONTACT.email;
@@ -21,7 +23,7 @@ export function SiteFooter() {
   const col = (title: string, links: { path: string; label: string }[]) => (
     <div>
       <h2 className="mh-small font-semibold mh-muted m-0 mb-3">{title}</h2>
-      <ul className="list-none m-0 p-0 space-y-2">
+      <ul className="list-none m-0 p-0 space-y-2 min-w-0 hyphens-auto [overflow-wrap:anywhere]">
         {links.map((l) => (
           <li key={l.path}><Link to={getLocalizedPath(l.path)} className="text-mh-graphite no-underline hover:text-mh-teal hover:underline">{l.label}</Link></li>
         ))}
@@ -46,6 +48,8 @@ export function SiteFooter() {
           {col(t('mh_footer_legal', 'Legal'), [
             { path: '/legal-notice', label: t('mh_footer_legal_notice', 'Legal notice') },
             { path: '/privacy-policy', label: t('mh_footer_privacy', 'Privacy policy') },
+            { path: '/cookie-policy', label: legal.cookie.title },
+            { path: '/terms', label: legal.terms.title },
           ])}
         </div>
         <div className="mt-12 pt-5 border-t-[1.5px] border-mh-graphite flex flex-wrap items-center justify-between gap-4 mh-small">

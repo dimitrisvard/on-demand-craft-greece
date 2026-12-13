@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
+import { useTranslation } from 'react-i18next';
+import { rowTitle, staticPageTitle } from '../../../middleware/titles';
 import ContentHero from '@/components/content/ContentHero';
 import SectionRenderer from '@/components/content/SectionRenderer';
 import FaqAccordion from '@/components/content/FaqAccordion';
@@ -9,12 +11,12 @@ import ContentSkeleton from '@/components/content/ContentSkeleton';
 import { useContentPage } from '@/hooks/useContentPage';
 import type { ContentPageSection } from '@/hooks/useContentPage';
 
-const SITE = 'https://www.micronshub.eu';
 
 const FALLBACK_INDUSTRY_IMAGE =
   'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=1400&q=80';
 
 const IndustriesPage: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useContentPage('industries');
 
   if (isLoading) return <ContentSkeleton />;
@@ -40,14 +42,7 @@ const IndustriesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOMeta
-        title={data?.title || 'Industries We Serve | Microns Hub'}
-        description={
-          data?.meta_description ||
-          'Manufacturing for aerospace, automotive, medical, electronics, energy, robotics, and more.'
-        }
-        canonicalUrl={`${SITE}/en/industries`}
-      />
+      <SEOMeta title={data?.title ? rowTitle(data.title) : staticPageTitle('industries', i18n.language)} />
 
       <ContentHero h1={h1} tagline={tagline} lead={lead} />
 

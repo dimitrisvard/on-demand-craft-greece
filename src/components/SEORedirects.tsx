@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateUrlPath } from '../utils/urlSlugTranslator';
+import { getSlugT } from '../i18n';
 
 // Map of old bad URLs to new correct URLs
 // Format: { 'old-path': 'new-path' }
@@ -179,7 +180,7 @@ const SEORedirects: React.FC = () => {
     }
     
     // Get translation function for the detected language
-    const tForLang = i18n.getFixedT(detectedLang);
+    const tForLang = getSlugT(detectedLang);
     const redirectPath = getRedirectPathWithTranslation(location.pathname, tForLang, detectedLang);
     
     if (redirectPath && redirectPath !== location.pathname) {

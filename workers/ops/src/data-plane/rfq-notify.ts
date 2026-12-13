@@ -187,8 +187,9 @@ export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<Mail
     ...partLines(r, hints),
     '',
     'What happens next:',
-    '1. An engineer reviews your files and specifications.',
-    '2. We reply within one working day with a fixed price and lead time, or with questions if something is unclear.',
+    // No response-time or staffing promise until the owner confirms one (docs/rebuild/FACTS.md F-13).
+    '1. We review your request, files and specifications.',
+    '2. We reply with a quote, or with questions if something is unclear.',
     '3. You accept the quote and we start production.',
     '',
     `If a file is missing or you want to add notes, reply to this e-mail and mention ${r.rfq_number}.`,

@@ -13,6 +13,7 @@
 // read runs INSIDE the same 2.5 s budget, so the answer time of middleware.ts holds whatever KV does.
 
 import type { ContentPageRow } from '../../../../middleware/renderers/contentPage';
+import { BLOG_EN_INDEX_QUERY, BLOG_LIST_QUERY, englishIndexFromRows, type BlogListRow, type EnglishIndex } from '../../../../middleware/blog';
 import { TieredCache, fingerprint, type CacheHit, type CacheIo, type CacheKind } from './cache';
 
 export const CACHE_TTL = 60 * 60 * 1000; // 1 hour (middleware.ts:44)
@@ -36,12 +37,8 @@ export interface ArticleMeta {
   content: string | null;
 }
 
-export interface ArticleListItem {
-  title: string;
-  slug: string;
-  excerpt: string | null;
-  created_at: string;
-}
+// The blog list rows (rebuild Phase 2 item 8): every published article of a language, newest first.
+export type ArticleListItem = BlogListRow;
 
 export type TranslationMap = Record<string, string>;
 
@@ -74,8 +71,9 @@ export type { ContentPageRow };
 const ARTICLE_SELECT = 'title,slug,meta_title,meta_description,excerpt,featured_image,featured_image_alt,language,created_at,updated_at,translation_id,content';
 // middleware.ts:145
 const TRANSLATIONS_SELECT = 'language,slug';
-// middleware.ts:168
-const LIST_QUERY = 'status=eq.published&select=title,slug,excerpt,created_at&order=created_at.desc&limit=10';
+// middleware.ts fetchBlogList / fetchEnglishIndex (shared query strings in middleware/blog.ts)
+const LIST_QUERY = BLOG_LIST_QUERY;
+const EN_INDEX_QUERY = BLOG_EN_INDEX_QUERY;
 // middleware.ts:182-187
 const SERVICE_PAGE_SELECT = [
   'slug', 'language', 'localized_slug',
@@ -101,6 +99,7 @@ const SHAPE_SOURCES: Record<CacheKind, string> = {
   article: `articles|${ARTICLE_SELECT}|limit=1`,
   translations: `articles|${TRANSLATIONS_SELECT}`,
   list: `articles|${LIST_QUERY}`,
+  enidx: `articles|${EN_INDEX_QUERY}|index`,
   sp: `service_pages|${SERVICE_PAGE_SELECT}|limit=1`,
   splist: `service_pages|slug=neq.index|${SERVICE_PAGE_SELECT}|order=slug`,
   cp: `content_pages|${CONTENT_PAGE_SELECT}|limit=1|normalised:faq{question,answer},cross_links[],internal_links[],sections[]`,
@@ -121,6 +120,7 @@ export interface SeoCaches {
   article: TieredCache<ArticleMeta | null>;
   translations: TieredCache<TranslationMap>;
   list: TieredCache<ArticleListItem[]>;
+  enidx: TieredCache<EnglishIndex>;
   sp: TieredCache<ServicePageRow | null>;
   splist: TieredCache<ServicePageRow[]>;
   cp: TieredCache<ContentPageRow | null>;
@@ -132,6 +132,7 @@ export function createCaches(): SeoCaches {
     article: new TieredCache('article', { shape: cacheShape('article'), maxEntries: ARTICLE_MAP_MAX_ENTRIES }),
     translations: new TieredCache('translations', { shape: cacheShape('translations') }),
     list: new TieredCache('list', { shape: cacheShape('list') }),
+    enidx: new TieredCache('enidx', { shape: cacheShape('enidx') }),
     sp: new TieredCache('sp', { shape: cacheShape('sp') }),
     splist: new TieredCache('splist', { shape: cacheShape('splist') }),
     cp: new TieredCache('cp', { shape: cacheShape('cp') }),
@@ -256,24 +257,61 @@ export async function fetchTranslationSlugs(c: SeoCaches, io: SupabaseIo, transl
   }
 }
 
-// middleware.ts:160-180
-export async function fetchRecentArticles(c: SeoCaches, io: SupabaseIo, lang: string): Promise<ArticleListItem[]> {
+// middleware.ts fetchBlogList: every published article of a language for the blog index, the category pages and
+// the related articles (rebuild Phase 2 item 8). null on a failed lookup (the request is marked degraded, so the
+// strict-404 path never answers 404 for a page number it could not check); found lists are cached for CACHE_TTL.
+export async function fetchBlogList(c: SeoCaches, io: SupabaseIo, lang: string): Promise<ArticleListItem[] | null> {
   const parts = [lang];
   const cached = await c.list.get(parts, io);
   if (cached) return cached.data;
 
   const anonKey = io.anonKey;
-  if (!anonKey) return [];
+  if (!anonKey) {
+    io.state.degraded = true;
+    return null;
+  }
 
   try {
     const url = `${io.supabaseUrl}/rest/v1/articles?language=eq.${lang}&${LIST_QUERY}`;
     const res = await io.fetch(url, { headers: authHeaders(anonKey) });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      io.state.degraded = true;
+      return null;
+    }
     const rows = (await res.json()) as ArticleListItem[];
     c.list.set(parts, rows, CACHE_TTL, io);
     return rows;
   } catch {
-    return [];
+    io.state.degraded = true;
+    return null;
+  }
+}
+
+// middleware.ts fetchEnglishIndex: translation_id -> English slug, for the categories of the other languages.
+export async function fetchEnglishIndex(c: SeoCaches, io: SupabaseIo): Promise<EnglishIndex | null> {
+  const parts = ['en'];
+  const cached = await c.enidx.get(parts, io);
+  if (cached) return cached.data;
+
+  const anonKey = io.anonKey;
+  if (!anonKey) {
+    io.state.degraded = true;
+    return null;
+  }
+
+  try {
+    const url = `${io.supabaseUrl}/rest/v1/articles?${EN_INDEX_QUERY}`;
+    const res = await io.fetch(url, { headers: authHeaders(anonKey) });
+    if (!res.ok) {
+      io.state.degraded = true;
+      return null;
+    }
+    const index = englishIndexFromRows((await res.json()) as { translation_id: string | null; slug: string }[]);
+    c.enidx.set(parts, index, CACHE_TTL, io);
+    return index;
+  } catch {
+    io.state.degraded = true;
+    return null;
   }
 }
 

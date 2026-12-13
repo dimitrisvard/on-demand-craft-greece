@@ -168,7 +168,7 @@ for (const lang of ALL_LANGS) {
 
 console.log('\n=== renderBlogIndex (all 14 langs) ===');
 for (const lang of ALL_LANGS) {
-  const r = await blog.renderBlogIndex(lang, async () => []);
+  const r = blog.renderBlogIndex(lang, { ok: true, rows: [] }, 1);
   assert(r.bodyHtml.includes('<h1>'), `${lang} blog-index has h1`);
   assert(noMojibake(r.bodyHtml), `${lang} blog-index body is clean UTF-8`);
   for (const js of r.jsonLd) JSON.parse(js);
