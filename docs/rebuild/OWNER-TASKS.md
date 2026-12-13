@@ -1,6 +1,6 @@
 # What is left for the owner (Dimitris)
 
-Last updated: 13 December 2026. Items are in order of importance. Each one says what to do, where, and what it unlocks.
+Last updated: 13 December 2026 (after the SEO and redesign release). Items are in order of importance. Each one says what to do, where, and what it unlocks.
 Code work that is still open is listed at the end ("Still to build").
 
 ---
@@ -27,7 +27,9 @@ The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 
 Cloudflare dashboard → My Profile → API Tokens → edit the token → add the two permissions → Save. The token value stays the same.
 
-### A3. R2 upload settings (manual item M-01)
+### A3. R2 upload settings (manual item M-01) — done 13 Dec (you ran the one-click workflow; it succeeded)
+Left for reference and for the check below.
+
 Without this, CAD files still upload (through the slower same-origin fallback added in Phase 1), but the fast
 direct upload fails its CORS check. The exact origins are now in `workers/site/r2/cors.private.json` and
 `cors.public.json` (www, bare domain, all subdomains, laserkritis, the two workers.dev hosts, localhost).
@@ -65,25 +67,48 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 | B11 | **Cost examples.** Three worked examples per service (part, material, quantity, price range). | Service page "What drives the cost" |
 | B12 | **Part photos.** A photo of 3D printed parts (none exists, M-14), and captions for the best photos: process, material, tolerance, finish. | Service pages, Our work, part gallery |
 | B13 | **Terms and conditions text (M-16).** | `/{lang}/terms` (now a "being prepared" page, not indexed), quote consent line |
-| B14 | **VAT rule for non-EU customers.** (Greece 24%, EU business with a VAT ID: reverse charge.) | Customer quote page |
+| B14 | **VAT rule for non-EU customers.** (Greece 24%, EU business with a VAT ID: reverse charge.) Also confirm that "24% Greek VAT" may be shown in the portal (the quote PDF still says "to be confirmed"), and whether the quote form should list Switzerland, the UK or other non-EEA countries. | Customer quote page, portal, quote form country list |
+| B15 | **Capabilities still stated in the page rows.** 4 m press brake; 5-axis CNC and its work envelope (1,000 x 500 x 350 mm, 450 mm turning); laser cutting up to 20 mm; waterjet/plasma and Type III anodizing sent to specialist partners; "material certificates, CoC and PPAP with every order at no extra charge". Keep, correct or remove each. | Service pages, spec blocks, material pages |
+| B16 | **Case studies on Our work.** Are they real, and may their numbers be published? | Our work (numbers stay hidden until yes) |
+| B17 | **Metal 3D printing.** Do you offer it? | Quote form material list for 3D printing |
+| B18 | **Article author.** Which real person is shown as author on the blog (name, photo, short bio)? | "Written by" line and author data on all articles |
+| B19 | **Competitor comparisons** ("most marketplace competitors …", "40–60 % cheaper") in the service rows: keep or drop? | Service pages |
+| B20 | **Material pages data.** Read the 13 pages under /en/materials: values marked "typical", the price level compared with 6061, and the processes listed per material. Translate later, or keep English only? | Material pages |
+
+### B-legal. Legal texts (only you can approve these)
+- **Privacy policy:** the processor list still names Vercel and Supabase. It should name Cloudflare (hosting, database,
+  file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and
+  phone, is kept in the visitor's browser for up to 30 days. Send me "approved" and I will write the change in all 14 languages.
+- **Legal notice section 2 and privacy section 5** were rewritten to describe Microns Hub as the manufacturer (the old text
+  said "intermediation service that does not produce parts"). Please read them in English.
+- **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)
+  and that Google tags load in restricted mode before consent.
+- **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
+  the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
 ---
 
 ## C. Switches to turn on after checking (each is one database flag or setting)
 
-- **C1 `seo.strict_404` (M-21):** unknown URLs answer a real 404 instead of a soft 200. Before switching, read the list
-  of URLs that would start answering 404 in `docs/rebuild/notes/p2-seo-tech.md`.
+- **C1 `seo.strict_404` (M-21):** unknown URLs answer a real 404 instead of a soft 200. A dry run over all 2,703 URLs of
+  the live sitemap found none that would 404; the ones that would are junk such as `/en/careers`, `/en/search`,
+  `/en/services/surface-finish`. To switch on: Cloudflare dashboard → Storage → KV → the `FLAGS` namespace → add key
+  `seo.strict_404` with value `{"enabled": true}`. To switch off, delete the key. (Or tell me "turn on 404s" and I add it.)
 - **C2 HSTS:** only after confirming every subdomain (www, laserkritis, files, mcp, any custom domain) works on HTTPS.
-  The setting is named in `docs/rebuild/notes/p2-seo-tech.md`.
-- **C3 `dashboard.growth_tools`:** turn on only if you still want Lead Feed, Company Scanner, Tender Monitor,
-  Funded Startups, Email Marketing and Xometry Queue in the menu.
+  Then set the Worker variable `HSTS_VALUE` on `microns-site` to `max-age=31536000` (Workers → microns-site → Settings →
+  Variables). Leave out `includeSubDomains` and `preload` unless you are sure; they are hard to undo.
+- **C3 `dashboard.growth_tools`:** only if you still want Lead Feed, Company Scanner, Tender Monitor, Funded Startups,
+  Email Marketing and Xometry Queue in the menu. D1 console:
+  `INSERT INTO feature_flags (key, enabled, value, description) VALUES ('dashboard.growth_tools', 1, '{}', 'Show the growth tools');`
 
 ## D. After each deploy (5 minutes)
 
 1. Open https://www.micronshub.eu/en/quote **signed out**, add a STEP file, submit. Expect the success page with a request number.
 2. Two e-mails arrive: the admin alert to info@micronshub.eu and the customer confirmation.
 3. In the dashboard the request shows the file, the speed and the "Submitted with this request" card.
-4. Google Search Console → Sitemaps → resubmit `https://www.micronshub.eu/sitemap.xml` (after the SEO release).
+4. Google Search Console → Sitemaps → resubmit `https://www.micronshub.eu/sitemap-complete.xml` after this release
+   (70 new blog topic pages and 14 material URLs; the 14 `/quote-request` URLs will show as "Page with redirect", which is expected).
+5. Open a service page and the About page in German and check that the text says "manufacturer", not "partner network".
 
 ## E. Data clean-up (later, a script lists rows before deleting)
 Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's TEST request and order (RFQ-11122026-1).
@@ -92,6 +117,10 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 
 ## Still to build (code; I continue with these)
 
+- **Page rows:** once B1, B2, B15, B16 and B19 are answered, one migration rewrites the service and content rows in all
+  14 languages (the claim filter hides the unconfirmed parts until then).
+- **Article images:** move the 54 images from the suspended S3 bucket to R2 and give every article a generated image.
+- **SEO parity baselines:** re-capture against the deployed site.
 - **Phase 1 leftovers:** Turnstile verification on the server for anonymous requests; database flags `files_missing`,
   `notified_at` and `notify_error` shown in the dashboard; customer e-mails in the customer's language; the
   "System health" button (presign + upload + download + delete test).
