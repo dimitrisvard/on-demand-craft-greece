@@ -34,4 +34,8 @@ Disallow: /api/
 Disallow: /admin/
 
 # Sitemap location
-Sitemap: https://www.micronshub.eu/sitemap.xml
+# Points at the urlset Google already reads every day (Search Console: Success, 2,703 URLs).
+# /sitemap.xml still serves a sitemap index for the same file, but Search Console has kept a stuck
+# "couldn't fetch" record for that URL since before the Cloudflare move, although Googlebot gets 200 OK
+# application/xml there (URL Inspection live test, 13 Dec 2026). See docs/rebuild/notes/sitemap-gsc.md.
+Sitemap: https://www.micronshub.eu/sitemap-complete.xml
