@@ -107,3 +107,24 @@ filled, contact, contact errors, review, consent error, restored draft at 1440 a
 - Outside this step (relayed user request): automatic deploy on push (deploy
   workflows still need manual approval), remaining SEO report items, R2 checks and
   open FACTS items F-02..F-16 belong to other steps / the final task list.
+
+## Review (p5-quote-design-review)
+
+Adversarial review of commit bf0ab01. Details in `docs/rebuild/notes/p5-quote-design-review.md`.
+
+Fixed:
+- Portal form (`/customer/quote`, `skipCompanyStep`): step 2 validated the hidden contact fields; a profile without a
+  last name blocked the customer with an error they could not see. The contact schema now checks only the delivery
+  when the contact is skipped (`buildSchemas(t, { skipContact })`), with a test.
+- Focus after a failed "Continue" went to the first error in schema order (country before e-mail); it now goes to
+  the first invalid field in page order.
+- Country list (required field) had EU only, so a visitor from Norway (a site language) could not send a request.
+  Norway, Iceland and Liechtenstein added. Switzerland and the UK are an owner decision.
+- Privacy policy link opens a new tab: screen readers are now told so (new key `mh_q_opens_new_tab`, 14 languages in
+  `scripts/rebuild/i18n-fragments/p5-quote-design-review.json`).
+
+Checked and fine: routes unchanged (`/quote`, `/:lang/quote`, success, portal); upload/payload/consent/camera-fit
+logic unchanged; server allow-list covers every accepted extension; H1/H2 parity Worker vs React (React shows
+"Upload your parts" then "Questions about quotes", as the Worker); 202 fragment keys complete in 14 languages; no
+lead time, reply time or unconfirmed claim; no photos; 3D printing offers plastics + "not sure" only; review shows
+human labels, sheet thickness and the VAT note; bottom sheet works at 390; no horizontal overflow at 1440/390.

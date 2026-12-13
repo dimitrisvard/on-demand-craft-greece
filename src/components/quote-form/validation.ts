@@ -8,7 +8,11 @@ import { THICKNESS_PROCESSES, type Translate } from './quoteOptions';
 
 export type StepKey = 'parts' | 'contact' | 'review';
 
-export function buildSchemas(t: Translate): Record<StepKey, Yup.AnyObjectSchema> {
+/**
+ * skipContact: signed-in customers (portal) see only the delivery part of step 2; their contact comes from the profile
+ * prefill, which can lack a last name. Validating fields they cannot see would block them with an invisible error.
+ */
+export function buildSchemas(t: Translate, opts: { skipContact?: boolean } = {}): Record<StepKey, Yup.AnyObjectSchema> {
   const parts = Yup.object().shape({
     parts: Yup.array()
       .of(
@@ -37,7 +41,13 @@ export function buildSchemas(t: Translate): Record<StepKey, Yup.AnyObjectSchema>
       .min(1, t('mh_q_err_no_parts', 'Add at least one part: drop a file or add a part without a file.')),
   });
 
-  const contact = Yup.object().shape({
+  const delivery = Yup.object().shape({
+    speed: Yup.string().required(t('mh_q_err_speed', 'Choose how fast you need the parts.')),
+    maxDeliveryDate: Yup.string(),
+    latestOfferDate: Yup.string(),
+  });
+
+  const contact = opts.skipContact ? Yup.object().shape({ delivery }) : Yup.object().shape({
     companyName: Yup.string(),
     vatId: Yup.string(),
     address: Yup.object().shape({
@@ -55,11 +65,7 @@ export function buildSchemas(t: Translate): Record<StepKey, Yup.AnyObjectSchema>
         .required(t('mh_q_err_email', 'Enter your e-mail address. We send the quote there.')),
       phone: Yup.string(),
     }),
-    delivery: Yup.object().shape({
-      speed: Yup.string().required(t('mh_q_err_speed', 'Choose how fast you need the parts.')),
-      maxDeliveryDate: Yup.string(),
-      latestOfferDate: Yup.string(),
-    }),
+    delivery,
   });
 
   const review = Yup.object().shape({

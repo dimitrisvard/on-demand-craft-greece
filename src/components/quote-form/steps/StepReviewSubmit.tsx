@@ -159,6 +159,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
             {t('mh_q_consent', 'I agree to be contacted about this request and accept the')}{' '}
             <a href={getLocalizedPath('/privacy-policy')} target="_blank" rel="noopener" className="mh-link">
               {t('mh_q_privacy_policy', 'privacy policy')}
+              <span className="sr-only"> ({t('mh_q_opens_new_tab', 'opens in a new tab')})</span>
             </a>.
           </span>
         </label>

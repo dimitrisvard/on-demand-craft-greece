@@ -128,6 +128,13 @@ describe('validation per step', () => {
     await expect(schemas.parts.validate({ ...base, parts: [{ ...part, thickness: '2', quantity: 0 }] })).rejects.toThrow(/quantity/);
   });
 
+  it('portal (skipContact): step 2 checks only the delivery, not the hidden contact fields', async () => {
+    const portal = buildSchemas(t, { skipContact: true });
+    const noLastName = { ...base, address: { ...base.address, country: 'GR' }, contact: { ...base.contact, firstName: 'Customer', email: 'c@example.test' } };
+    await expect(portal.contact.validate(noLastName)).resolves.toBeTruthy();
+    await expect(portal.contact.validate({ ...noLastName, delivery: { ...base.delivery, speed: '' } })).rejects.toThrow(/how fast/);
+  });
+
   it('review step: consent required', async () => {
     await expect(schemas.review.validate(base)).rejects.toThrow(/privacy policy/);
     await expect(schemas.review.validate({ ...base, termsAccepted: true })).resolves.toBeTruthy();

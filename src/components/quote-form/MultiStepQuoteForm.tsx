@@ -181,7 +181,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  const schemas = useMemo(() => buildSchemas(tr), [tr]);
+  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep }), [tr, skipCompanyStep]);
   const stepKeys: StepKey[] = ['parts', 'contact', 'review'];
   const stepTitles: Record<StepKey, string> = {
     parts: t('mh_quote_stepper_parts', 'Parts'),
@@ -223,13 +223,15 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       variant: 'destructive',
     });
     setTimeout(() => {
-      for (const path of paths) {
-        const el = document.getElementById(path === 'parts' ? 'q-browse' : fieldId(path));
-        if (el) {
-          el.focus();
-          el.scrollIntoView({ block: 'center' });
-          return;
-        }
+      // The first invalid field in page order (the schema order differs: the country comes before the e-mail).
+      const els = paths
+        .map((path) => document.getElementById(path === 'parts' ? 'q-browse' : fieldId(path)))
+        .filter((el): el is HTMLElement => !!el)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const first = els[0];
+      if (first) {
+        first.focus();
+        first.scrollIntoView({ block: 'center' });
       }
     }, 0);
   };
