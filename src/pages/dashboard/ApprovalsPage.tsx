@@ -35,8 +35,17 @@ const RFQS_KEY = ['agent-rfqs-without-quote'] as const;
 const PENDING_POLL_MS = 30_000;
 
 function ApprovalsContent() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const runParam = params.get('run');
+  // ?tab=switches opens the agent switches (menu: Settings, Automation flags).
+  const tabParam = params.get('tab');
+  const tab = tabParam === 'switches' || tabParam === 'activity' ? tabParam : 'pending';
+  const setTab = (v: string) => {
+    const next = new URLSearchParams(params);
+    if (v === 'pending') next.delete('tab');
+    else next.set('tab', v);
+    setParams(next, { replace: true });
+  };
   const queryClient = useQueryClient();
   const apiUnauthorized = useApiUnauthorized();
   const probe = useAgentApi();
@@ -104,7 +113,7 @@ function ApprovalsContent() {
 
       {apiUnauthorized ? <SignInAgain /> : <ApiStateNotice probe={probe.data} loading={probe.isLoading} />}
 
-      <Tabs defaultValue="pending">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="pending">Pending</TabsTrigger>
           <TabsTrigger value="switches">Agent switches</TabsTrigger>
@@ -149,7 +158,7 @@ function ApprovalsContent() {
                       {rfqs.data.map((rfq) => (
                         <TableRow key={rfq.id}>
                           <TableCell>
-                            <Link to={`/rfq/${rfq.id}`} className="underline">
+                            <Link to={`/dashboard/requests/${rfq.id}`} className="underline">
                               {rfq.rfq_number ?? rfq.id.slice(0, 8)}
                             </Link>
                           </TableCell>

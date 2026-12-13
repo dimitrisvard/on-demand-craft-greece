@@ -17,7 +17,6 @@ import {
   UserPlus,
   FileText,
   Package,
-  Calendar,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -28,7 +27,6 @@ import {
   Layers,
   Weight,
   Box,
-  ArrowLeft,
   Sparkles,
   X,
 } from "lucide-react";
@@ -58,6 +56,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 
 type RfqStatus = "draft" | "sent" | "received" | "approved" | "rejected";
@@ -96,7 +96,12 @@ function formatCurrency(amount: number, currency: string = 'EUR'): string {
   return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(amount);
 }
 
-export default function RfqManagement() {
+/**
+ * Requests and quotes (/dashboard/requests) and Orders (/dashboard/orders): one page, two menu entries. The tab
+ * follows the URL, so each entry has its own address and the old ?tab=orders link is redirected (dashboardNav.ts).
+ */
+export default function RfqManagement({ section = 'requests' }: { section?: 'requests' | 'orders' } = {}) {
+  const { t } = useTranslation();
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [rfqItems, setRfqItems] = useState<RfqItem[]>([]);
@@ -113,7 +118,7 @@ export default function RfqManagement() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [statusFilter, setStatusFilter] = useState<RfqStatus | "all">("all");
-  const [mainTab, setMainTab] = useState<"rfqs" | "orders">("rfqs");
+  const mainTab: "rfqs" | "orders" = section === 'orders' ? 'orders' : 'rfqs';
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -418,7 +423,7 @@ export default function RfqManagement() {
       toast({ title: "Success", description: "RFQ created successfully" });
 
       if (data && data.length > 0) {
-        navigate(`/rfq/${data[0].id}`);
+        navigate(`/dashboard/requests/${data[0].id}`);
       } else {
         fetchRfqs();
         setIsRfqDialogOpen(false);
@@ -668,7 +673,7 @@ export default function RfqManagement() {
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <Link
-                  to={`/rfq/${rfq.id}`}
+                  to={`/dashboard/requests/${rfq.id}`}
                   className="text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline truncate"
                 >
                   {rfq.rfq_number || rfq.title || `RFQ ${rfq.id.slice(0, 8)}`}
@@ -732,7 +737,7 @@ export default function RfqManagement() {
                   </Button>
                 )}
                 <Button variant="ghost" size="sm" asChild>
-                  <Link to={`/rfq/${rfq.id}`}>
+                  <Link to={`/dashboard/requests/${rfq.id}`}>
                     <Eye className="h-4 w-4 mr-1" />
                     <span className="hidden sm:inline">View</span>
                   </Link>
@@ -936,7 +941,7 @@ export default function RfqManagement() {
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-3 flex-wrap">
                 <Link
-                  to={`/orders/${order.id}`}
+                  to={`/dashboard/orders/${order.id}`}
                   className="text-base font-semibold text-primary hover:underline truncate font-mono"
                 >
                   {orderId}
@@ -1024,7 +1029,7 @@ export default function RfqManagement() {
                   </Button>
                 )}
                 <Button variant="ghost" size="sm" asChild>
-                  <Link to={`/orders/${order.id}`}>
+                  <Link to={`/dashboard/orders/${order.id}`}>
                     <Eye className="h-4 w-4 mr-1" />
                     <span className="hidden sm:inline">View</span>
                   </Link>
@@ -1037,7 +1042,7 @@ export default function RfqManagement() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => navigate(`/orders/${order.id}`)}>
+                    <DropdownMenuItem onClick={() => navigate(`/dashboard/orders/${order.id}`)}>
                       <Eye className="mr-2 h-4 w-4" /> View Details
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => { setSelectedOrder(order); setIsOrderCustomerAssignDialogOpen(true); }}>
@@ -1219,14 +1224,17 @@ export default function RfqManagement() {
     <PersistentDashboardLayout>
       <div className="min-h-screen bg-slate-50">
         {/* Top bar — materials section style */}
-        <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-16 z-10">
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-sm text-slate-500 hover:text-slate-700">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">RFQ & Orders</h1>
-              <p className="text-xs text-slate-500">Manage requests for quotation and production orders</p>
+              <h1 className="text-lg font-semibold text-slate-900">
+                {mainTab === 'orders' ? t('dash_nav_orders', 'Orders') : t('dash_nav_requests', 'Requests and quotes')}
+              </h1>
+              <p className="text-xs text-slate-500">
+                {mainTab === 'orders'
+                  ? t('dash_orders_lead', 'Production orders, their customers and delivery dates.')
+                  : t('dash_requests_lead', 'Requests for quotation and the quotes sent for them.')}
+              </p>
             </div>
           </div>
           <Button onClick={handleOpenCreateRfq} size="sm" className="gap-1.5">
@@ -1259,7 +1267,8 @@ export default function RfqManagement() {
           </div>
 
           {/* Tabs */}
-          <Tabs value={mainTab} onValueChange={(v) => setMainTab(v as "rfqs" | "orders")}>
+          {mainTab === 'orders' && <DueThisWeekList orders={orders} />}
+          <Tabs value={mainTab} onValueChange={(v) => navigate(v === 'orders' ? '/dashboard/orders' : '/dashboard/requests')}>
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <TabsList className="bg-slate-100">
                 <TabsTrigger value="rfqs">
@@ -1295,12 +1304,6 @@ export default function RfqManagement() {
                 </div>
               )}
 
-              {/* Calendar link for orders */}
-              {mainTab === 'orders' && (
-                <Button variant="outline" size="sm" className="text-xs gap-1" onClick={() => navigate('/calendar')}>
-                  <Calendar className="h-3.5 w-3.5" /> Calendar
-                </Button>
-              )}
             </div>
 
             <div className="mt-4">

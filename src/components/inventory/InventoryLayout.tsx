@@ -4,6 +4,7 @@ import { Package, Layers, ScanLine, Settings, AlertTriangle, ClipboardList } fro
 import { cn } from '@/lib/utils';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { Toaster } from '@/components/ui/toaster';
+import { useInDashboardShell } from '@/components/dashboard/shell/DashboardShell';
 
 const navItems = [
   { path: '/dashboard/inventory', label: 'Dashboard', icon: Package },
@@ -17,15 +18,21 @@ const navItems = [
 export default function InventoryLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const apiUnauthorized = useApiUnauthorized();
+  const inShell = useInDashboardShell();
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="border-b bg-white px-6 py-3">
         <div className="flex items-center gap-6 overflow-x-auto">
-          <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
-            ← Dashboard
-          </Link>
-          <div className="h-4 w-px bg-gray-300" />
+          {/* Inside the dashboard shell the sidebar and breadcrumb lead back; the old back link is not drawn. */}
+          {!inShell && (
+            <>
+              <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                Dashboard
+              </Link>
+              <div className="h-4 w-px bg-gray-300" />
+            </>
+          )}
           {navItems.map(item => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path ||

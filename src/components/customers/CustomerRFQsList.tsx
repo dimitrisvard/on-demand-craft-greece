@@ -79,7 +79,7 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
   };
 
   const handleViewRFQ = (rfqId: string) => {
-    navigate(`/rfq/${rfqId}`);
+    navigate(`/dashboard/requests/${rfqId}`);
     if (!embedded) {
       onClose();
     }

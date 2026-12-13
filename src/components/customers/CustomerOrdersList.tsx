@@ -85,7 +85,7 @@ export const CustomerOrdersList = ({ customerId, isOpen, onClose, embedded = fal
   };
 
   const handleViewOrder = (orderId: string) => {
-    navigate(`/orders/${orderId}`);
+    navigate(`/dashboard/orders/${orderId}`);
     if (!embedded) {
       onClose();
     }

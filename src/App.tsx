@@ -15,16 +15,18 @@ import SEORedirects from './components/SEORedirects';
 import CustomerPortalLayout from './components/customer-portal/CustomerPortalLayout';
 import PartnerPortalLayout from './components/partner-portal/PartnerPortalLayout';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
+import LegacyDashboardRedirect from './components/dashboard/shell/LegacyDashboardRedirect';
+import { LEGACY_DASHBOARD_ROUTES } from './components/dashboard/shell/dashboardNav';
 
 // Lazy load pages to reduce initial bundle size
+// The dashboard shell (sidebar, top bar, command palette) wraps every /dashboard/* route; public visitors never load it.
+const DashboardShell = lazy(() => import('./components/dashboard/shell/DashboardShell'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const CustomersPage = lazy(() => import('./pages/dashboard/CustomersPage'));
 const PartnerManagement = lazy(() => import('./pages/PartnerManagement'));
-const OrderCalendarPage = lazy(() => import('./pages/OrderCalendarPage'));
 const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage'));
-const RFQPage = lazy(() => import('./pages/RFQPage'));
 const QuoteRequestForm = lazy(() => import('./pages/QuoteRequestForm'));
 const Index = lazy(() => import('./pages/Index'));
 const Quote = lazy(() => import('./pages/Quote'));
@@ -42,10 +44,8 @@ const IndustriesPageDB = lazy(() => import('./pages/content/IndustriesPage'));
 const AboutPageDB = lazy(() => import('./pages/content/AboutPage'));
 const LegalNoticePageDB = lazy(() => import('./pages/content/LegalNoticePage'));
 const PrivacyPolicyPageDB = lazy(() => import('./pages/content/PrivacyPolicyPage'));
-const OrdersPage = lazy(() => import('./pages/dashboard/OrdersPage'));
 const RfqDetails = lazy(() => import('./pages/RfqDetails'));
 const RfqManagement = lazy(() => import('./pages/RfqManagement'));
-const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const QuoteSuccess = lazy(() => import('./pages/QuoteSuccess'));
 const ContactSuccess = lazy(() => import('./pages/ContactSuccess'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
@@ -56,11 +56,8 @@ const BlogEditor = lazy(() => import('./pages/dashboard/BlogEditor'));
 const BlogIndex = lazy(() => import('./pages/BlogIndex'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const EmailMarketing = lazy(() => import('./pages/dashboard/EmailMarketing'));
-const EmailInbox = lazy(() => import('./pages/dashboard/EmailInbox'));
-const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'));
 const DesignSystemPage = lazy(() => import('./pages/dashboard/DesignSystemPage'));
-const QuotesPage = lazy(() => import('./pages/dashboard/QuotesPage'));
 const AutoBlogDashboard = lazy(() => import('./pages/dashboard/AutoBlogDashboard'));
 const LeadMonitorPage = lazy(() => import('./pages/dashboard/LeadMonitorPage'));
 const SeoConsolePage = lazy(() => import('./pages/dashboard/SeoConsolePage'));
@@ -276,59 +273,54 @@ function AppContent() {
                 <Route path="/partner/orders/:id" element={<PartnerPortalLayout><PartnerOrderDetailPage /></PartnerPortalLayout>} />
                 <Route path="/partner/finance" element={<PartnerPortalLayout><PartnerFinancePage /></PartnerPortalLayout>} />
 
-                {/* Dashboard routes (language-agnostic) */}
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/customers" element={<CustomersPage />} />
-                <Route path="/partners" element={<PartnerManagement />} />
-                <Route path="/calendar" element={<OrderCalendarPage />} />
-                <Route path="/products" element={<ProductsPage />} />
-                <Route path="/rfq" element={<RFQPage />} />
-                <Route path="/rfq/:id" element={<RfqDetails />} />
-                <Route path="/rfq-details/:id" element={<RfqDetails />} />
-                <Route path="/rfq-management" element={<RfqManagement />} />
-                <Route path="/orders/:id" element={<OrderDetailsPage />} />
-                
-                <Route path="/orders" element={<RfqManagement />} />
-                <Route path="/dashboard/orders" element={<RfqManagement />} />
-                <Route path="/dashboard/customers" element={<CustomersPage />} />
-                <Route path="/dashboard/quotes" element={<RfqManagement />} />
-                <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
-                <Route path="/dashboard/blog" element={<BlogList />} />
-                <Route path="/dashboard/blog/new" element={<BlogEditor />} />
-                <Route path="/dashboard/blog/edit/:id" element={<BlogEditor />} />
-                <Route path="/dashboard/auto-blog" element={<AutoBlogDashboard />} />
-                <Route path="/dashboard/email-inbox" element={<EmailInbox />} />
-                <Route path="/dashboard/email-marketing" element={<EmailMarketing />} />
-                <Route path="/dashboard/email-marketing/*" element={<EmailMarketing />} />
-                <Route path="/dashboard/notifications" element={<NotificationsPage />} />
-                <Route path="/dashboard/settings" element={<SettingsPage />} />
-                <Route path="/dashboard/design" element={<DesignSystemPage />} />
-                <Route path="/dashboard/leads" element={<LeadMonitorPage />} />
-                <Route path="/dashboard/seo" element={<SeoConsolePage />} />
-                <Route path="/dashboard/company-scanner" element={<CompanyScannerPage />} />
-                <Route path="/dashboard/tenders" element={<TenderMonitorPage />} />
-                <Route path="/dashboard/funded-startups" element={<FundedStartupsPage />} />
-                <Route path="/dashboard/xometry" element={<XometryQueuePage />} />
-                <Route path="/dashboard/rfq-inbox" element={<RfqInboxPage />} />
-                <Route path="/dashboard/approvals" element={<ApprovalsPage />} />
+                {/* Old admin URLs: redirected to their /dashboard/* path, deep links kept (rebuild Phase 6). */}
+                {LEGACY_DASHBOARD_ROUTES.map((path) => (
+                  <Route key={path} path={path} element={<LegacyDashboardRedirect />} />
+                ))}
 
-                {/* Material Catalog */}
-                <Route path="/dashboard/materials" element={<MaterialCatalogPage />} />
-                <Route path="/dashboard/materials/admin" element={<MaterialAdminPage />} />
-                <Route path="/dashboard/materials/:categorySlug" element={<MaterialCatalogPage />} />
+                {/* Dashboard: one shell for every /dashboard/* route (language-agnostic). */}
+                <Route element={<DashboardShell />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/dashboard/requests" element={<RfqManagement section="requests" />} />
+                  <Route path="/dashboard/requests/:id" element={<RfqDetails />} />
+                  <Route path="/dashboard/orders" element={<RfqManagement section="orders" />} />
+                  <Route path="/dashboard/orders/:id" element={<OrderDetailsPage />} />
+                  <Route path="/dashboard/customers" element={<CustomersPage />} />
+                  <Route path="/dashboard/suppliers" element={<PartnerManagement />} />
+                  <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
+                  <Route path="/dashboard/blog" element={<BlogList />} />
+                  <Route path="/dashboard/blog/new" element={<BlogEditor />} />
+                  <Route path="/dashboard/blog/edit/:id" element={<BlogEditor />} />
+                  <Route path="/dashboard/auto-blog" element={<AutoBlogDashboard />} />
+                  <Route path="/dashboard/email-marketing" element={<EmailMarketing />} />
+                  <Route path="/dashboard/email-marketing/*" element={<EmailMarketing />} />
+                  <Route path="/dashboard/settings" element={<SettingsPage />} />
+                  <Route path="/dashboard/design" element={<DesignSystemPage />} />
+                  <Route path="/dashboard/leads" element={<LeadMonitorPage />} />
+                  <Route path="/dashboard/seo" element={<SeoConsolePage />} />
+                  <Route path="/dashboard/company-scanner" element={<CompanyScannerPage />} />
+                  <Route path="/dashboard/tenders" element={<TenderMonitorPage />} />
+                  <Route path="/dashboard/funded-startups" element={<FundedStartupsPage />} />
+                  <Route path="/dashboard/xometry" element={<XometryQueuePage />} />
+                  <Route path="/dashboard/rfq-inbox" element={<RfqInboxPage />} />
+                  <Route path="/dashboard/approvals" element={<ApprovalsPage />} />
 
-                {/* Inventory Management */}
-                <Route path="/dashboard/inventory" element={<InventoryDashboard />} />
-                <Route path="/dashboard/inventory/receive" element={<StockReceive />} />
-                <Route path="/dashboard/inventory/sessions" element={<NestingSessionManager />} />
-                <Route path="/dashboard/inventory/scan" element={<QRScanner />} />
-                <Route path="/dashboard/inventory/scan/:qrCode" element={<QRScanner />} />
-                <Route path="/dashboard/inventory/alerts" element={<InventoryAlerts />} />
-                <Route path="/dashboard/inventory/settings" element={<InventorySettingsPage />} />
+                  {/* Materials and pricing: material catalog and inventory, one menu entry with tabs */}
+                  <Route path="/dashboard/materials" element={<MaterialCatalogPage />} />
+                  <Route path="/dashboard/materials/admin" element={<MaterialAdminPage />} />
+                  <Route path="/dashboard/materials/:categorySlug" element={<MaterialCatalogPage />} />
+                  <Route path="/dashboard/inventory" element={<InventoryDashboard />} />
+                  <Route path="/dashboard/inventory/receive" element={<StockReceive />} />
+                  <Route path="/dashboard/inventory/sessions" element={<NestingSessionManager />} />
+                  <Route path="/dashboard/inventory/scan" element={<QRScanner />} />
+                  <Route path="/dashboard/inventory/scan/:qrCode" element={<QRScanner />} />
+                  <Route path="/dashboard/inventory/alerts" element={<InventoryAlerts />} />
+                  <Route path="/dashboard/inventory/settings" element={<InventorySettingsPage />} />
 
-                {/* Multi-Tenant Management */}
-                <Route path="/dashboard/tenants" element={<TenantsListPage />} />
-                <Route path="/dashboard/tenants/:id" element={<TenantEditPage />} />
+                  {/* Multi-Tenant Management */}
+                  <Route path="/dashboard/tenants" element={<TenantsListPage />} />
+                  <Route path="/dashboard/tenants/:id" element={<TenantEditPage />} />
+                </Route>
 
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
                 {/* Legacy impressum route without language prefix - for backward compatibility */}
