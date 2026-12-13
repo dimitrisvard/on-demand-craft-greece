@@ -2,6 +2,7 @@ import { t } from './i18n';
 import { Lang, PageMeta, ParsedRoute, DEFAULT_IMAGE } from './types';
 import { SERVICES } from './services';
 import { labelsFor, serviceHeadMeta } from './labels/servicePageLabels';
+import { quotePageCopy } from './labels/quoteLabels';
 
 const BRAND = 'Microns Hub';
 
@@ -111,8 +112,8 @@ export function getMeta(route: ParsedRoute, servicePage?: ServicePageMetaOverrid
     case 'quote':
       return {
         title: withBrand(t(lang, 'seo_quote_title', 'Get a Manufacturing Quote')),
-        description: t(lang, 'seo_quote_description',
-          'Upload your CAD files and get a detailed manufacturing quote within 24 hours.'),
+        // Rebuild p5-quote-design: the old description promised a reply "within 24 hours" (not confirmed, rule 8).
+        description: quotePageCopy((k, d) => t(lang, k, d)).seoDescription,
         ogType: 'website',
         image: DEFAULT_IMAGE,
       };

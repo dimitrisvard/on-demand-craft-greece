@@ -146,8 +146,10 @@ describe('create_public_rfq: the RFQ row', () => {
   it('refuses a payload without a company, with too many parts, too large, or with parts that are not objects; nothing is written', async () => {
     const w = await world();
     const before = w.rows('rfqs').length + w.rows('customers').length;
-    expect(await attempt(() => asAnon(w, { contact_email: 'x@example.test' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
+    // Rebuild Phase 5: without a company, a contact name or e-mail stands in; with none of the three it still fails.
+    expect(await attempt(() => asAnon(w, { contact_phone: '+30 000' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
     expect(await attempt(() => asAnon(w, { company_name: '' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
+    expect(await attempt(() => asAnon(w, { contact_first_name: ' ', contact_last_name: '', contact_email: '' }))).toEqual({ error: { code: 'P0001', message: 'company_name is required' } });
     expect(await attempt(() => asAnon(w, { ...PAYLOAD, parts: Array.from({ length: 51 }, () => ({ name: 'x' })) })))
       .toEqual({ error: { code: 'P0001', message: 'at most 50 parts are accepted' } });
     expect(await attempt(() => asAnon(w, { ...PAYLOAD, description: 'x'.repeat(256 * 1024) })))
@@ -367,5 +369,18 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
     expect(await attempt(() => w.rpc('increment_keyword_match_count', {}, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
     expect(await attempt(() => w.rpc('create_public_rfq', { p_payload: PAYLOAD, extra: 1 }, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
     expect(await attempt(() => w.rpc('create_public_rfq', {}, w.ctx(ANON), 'rest'))).toMatchObject({ error: { code: 'PGRST202' } });
+  });
+});
+
+describe('create_public_rfq: company is optional for the quote form (rebuild Phase 5)', () => {
+  it('uses the contact name, then the e-mail address, as company and title when no company is given', async () => {
+    const w = await world();
+    const { company_name: _drop, ...noCompany } = PAYLOAD;
+    const [a] = await asAnon(w, { ...noCompany, company_name: '', contact_email: 'ada@example.test' });
+    expect(w.rows('rfqs', '"id" = ?', a.id)[0]).toMatchObject({ company_name: 'Ada Example', title: `${a.rfq_number} - Ada Example`, contact_email: 'ada@example.test' });
+    const [b] = await asAnon(w, { contact_email: 'only.mail@example.test', parts: [] });
+    expect(w.rows('rfqs', '"id" = ?', b.id)[0]).toMatchObject({ company_name: 'only.mail@example.test', title: `${b.rfq_number} - only.mail@example.test` });
+    const [c] = await asAnon(w, { ...PAYLOAD, contact_email: 'with.company@example.test' });
+    expect(w.rows('rfqs', '"id" = ?', c.id)[0].company_name).toBe('Example Parts GmbH');
   });
 });
