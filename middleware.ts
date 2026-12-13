@@ -38,6 +38,7 @@ import { renderBlogIndex } from './middleware/renderers/blogIndex';
 import { renderArticleFromRow } from './middleware/renderers/blogArticle';
 import { renderContentFromRow, ContentPageRow } from './middleware/renderers/contentPage';
 import { contentHeadMeta } from './middleware/labels/contentPageLabels';
+import { renderMaterialRoute } from './middleware/renderers/materials';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -588,6 +589,19 @@ export default async function middleware(request: Request): Promise<Response | u
           return undefined;
         }
       }
+      break;
+    }
+
+    case 'materials-index':
+    case 'material-detail': {
+      // Rebuild Phase 4.4: static English-only pages from middleware/data/materials.ts (no Supabase lookup).
+      const rendered = renderMaterialRoute(route);
+      if (!rendered) return undefined;
+      meta = rendered.meta;
+      canonicalPath = rendered.canonicalPath;
+      hreflangTags = rendered.hreflangTags;
+      bodyHtml = rendered.bodyHtml;
+      jsonLdBlocks = rendered.jsonLd;
       break;
     }
 

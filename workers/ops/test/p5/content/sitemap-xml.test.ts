@@ -16,11 +16,13 @@ import {
   sortLikeLive,
   STATIC_PAGES,
   STATIC_URL_COUNT,
+  ENGLISH_ONLY_PAGES,
+  MATERIAL_SITEMAP_SLUGS,
 } from '../../../src/content/sitemap-xml';
 import * as oracle from '../../oracles/generate-sitemap.v19';
 import { fakeSupabase } from '../../oracles/fake-supabase';
 import { sitemapFixture } from './fixtures';
-import { SITE } from './helpers';
+import { SITE, withEnglishOnlyPages } from './helpers';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -46,7 +48,7 @@ describe('sitemap XML against the live builders', () => {
     const rows = sortLikeLive(published());
     expect(rows.length).toBe(300);
     const expected: string = await oracle.generateSitemap(rows as never);
-    const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
+    const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', englishOnly: false });
     expect(port.xml).toBe(expected);
     expect(port.urls).toBe(countUrlElements(expected));
     expect(port.articles).toBe(300);
@@ -65,15 +67,33 @@ describe('sitemap XML against the live builders', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-08T09:00:00Z'));
     const rows = sortLikeLive(published()).reverse();
-    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' }).xml).toBe(await oracle.generateSitemap(rows as never));
+    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', englishOnly: false }).xml).toBe(await oracle.generateSitemap(rows as never));
   });
 
   it('empty article list: static pages only, byte-equal', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
-    const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01' });
+    const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01', englishOnly: false });
     expect(port.xml).toBe(await oracle.generateSitemap([]));
     expect(port.urls).toBe(252);
+  });
+
+  it('default output: the v19 bytes plus the English-only material pages after the static pages', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-08T09:00:04Z'));
+    const rows = sortLikeLive(published());
+    const expected = withEnglishOnlyPages(await oracle.generateSitemap(rows as never), '2026-10-08');
+    const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
+    expect(port.xml).toBe(expected);
+    expect(port.urls).toBe(252 + ENGLISH_ONLY_PAGES.length + 299);
+    expect(ENGLISH_ONLY_PAGES.length).toBe(1 + MATERIAL_SITEMAP_SLUGS.length);
+    // English only: no other language, hreflang en + x-default only
+    expect(port.xml).toContain('<loc>https://www.micronshub.eu/en/materials/aluminium-6061</loc>');
+    expect(port.xml).not.toMatch(/\/(de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)\/materials/);
+    const entry = port.xml.slice(port.xml.indexOf('<loc>https://www.micronshub.eu/en/materials</loc>'));
+    const block = entry.slice(0, entry.indexOf('</url>'));
+    expect(block.match(/hreflang="/g)).toHaveLength(2);
+    expect(block).toContain('hreflang="x-default"');
   });
 
   it('encoders equal the live ones', () => {

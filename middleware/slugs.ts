@@ -1,3 +1,4 @@
+import { isMaterialSlug, MATERIALS_LANG, MATERIALS_SEGMENT } from './data/materialSlugs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
@@ -103,6 +104,16 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
   }
   const first = segs[0];
   const rev = REVERSE[lang];
+
+  // Material pages (Phase 4.4) exist in English only. Other languages keep today's behaviour for /materials
+  // (the content-page fall-through below, which finds no row). An unknown material slug is not a document.
+  if (lang === MATERIALS_LANG && first === MATERIALS_SEGMENT) {
+    if (segs.length === 1) return { lang, type: 'materials-index', pathAfterLang: first };
+    if (segs.length === 2 && isMaterialSlug(segs[1])) {
+      return { lang, type: 'material-detail', materialSlug: segs[1], pathAfterLang: `${first}/${segs[1]}` };
+    }
+    return null;
+  }
   const firstType = rev.pageType[first];
 
   // services index vs service detail
@@ -200,6 +211,9 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'quote': return `/${lang}/${s.quote}`;
     case 'our-work': return `/${lang}/${s.ourWork}`;
     case 'content-page': return `/${lang}/${extra || ''}`;
+    // English only: the material pages have no other language versions.
+    case 'materials-index': return `/${MATERIALS_LANG}/${MATERIALS_SEGMENT}`;
+    case 'material-detail': return `/${MATERIALS_LANG}/${MATERIALS_SEGMENT}/${extra || ''}`;
     default: return `/${lang}`;
   }
 }

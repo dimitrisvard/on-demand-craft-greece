@@ -4,6 +4,7 @@ import { localizedPath } from '../slugs';
 import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
+import { materialHrefForRowName } from '../data/materialSlugs';
 import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceDetailView } from '../labels/servicePageLabels';
 
 interface ServicePageRow {
@@ -24,6 +25,12 @@ interface ServicePageRow {
   faq: Array<{ question: string; answer: string }>;
   differentiators: Array<{ title: string; description: string }>;
   cross_links: Array<{ slug: string; label: string; description: string }>;
+}
+
+// Material pages exist in English only (Phase 4.4): link the row name there when it matches, as the React page does.
+function materialCell(lang: Lang, name: string): string {
+  const href = lang === 'en' ? materialHrefForRowName(name) : null;
+  return href ? `<a href="${href}">${escapeHtml(name)}</a>` : escapeHtml(name);
 }
 
 const sectionTag = (id: string, title: string, inner: string) => `  <section id="${id}">
@@ -63,7 +70,7 @@ function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null
         blocks.push(sectionTag(sec.id, sec.title, `    <table>
       <thead><tr><th>${escapeHtml(labels.materialHeader)}</th><th>${escapeHtml(labels.gradeHeader)}</th><th>${escapeHtml(labels.propertiesHeader)}</th><th>${escapeHtml(labels.commonUsesHeader)}</th></tr></thead>
       <tbody>
-${view.materials.map((m) => `        <tr><td>${escapeHtml(m.material)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
+${view.materials.map((m) => `        <tr><td>${materialCell(lang, m.material)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
       </tbody>
     </table>`));
         break;

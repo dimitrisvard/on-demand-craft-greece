@@ -30,6 +30,8 @@ const Index = lazy(() => import('./pages/Index'));
 const Quote = lazy(() => import('./pages/Quote'));
 const Services = lazy(() => import('./pages/Services'));
 const ServicePage = lazy(() => import('./pages/ServicePage'));
+const MaterialsIndex = lazy(() => import('./pages/MaterialsIndex'));
+const MaterialPage = lazy(() => import('./pages/MaterialPage'));
 // Content-pages-backed pages. Used for every language now that content_pages
 // is seeded in all 14 languages — useContentPage keys off i18n.language so
 // the same component renders the correct localized row.
@@ -195,6 +197,9 @@ function AppContent() {
                 
                 {/* Explicit /en routes — DB-backed ContentPage-style components.
                     Declared before /:lang/ so React Router matches them first. */}
+                {/* Material pages (Phase 4.4): English only, no other language routes */}
+                <Route path="/en/materials" element={<MaterialsIndex />} />
+                <Route path="/en/materials/:slug" element={<MaterialPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />
                 <Route path="/en/about" element={<AboutPageDB />} />

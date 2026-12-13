@@ -59,6 +59,22 @@ export const STATIC_PAGES: readonly PageDef[] = Object.freeze([
   { key: 'privacyPolicy', path: (s) => `/${s.privacyPolicy}`, priority: '0.3', changefreq: 'yearly' },
 ] satisfies PageDef[]);
 
+/**
+ * English-only pages (rebuild Phase 4.4, material pages): one <url> each, after the static pages, with hreflang en
+ * and x-default only (no reviewed translations exist). Copy of middleware/data/materialSlugs.ts MATERIAL_SLUGS;
+ * workers/site/test/p4-materials.test.ts fails when the two differ.
+ */
+export const MATERIAL_SITEMAP_SLUGS: readonly string[] = Object.freeze([
+  'aluminium-6061', 'aluminium-6082', 'aluminium-7075', 'stainless-steel-304', 'stainless-steel-316l',
+  'structural-steel-s235-s355', 'steel-c45', 'titanium-grade-5', 'brass-cuzn39pb3', 'copper-cu-etp',
+  'pom-acetal', 'peek', 'pa12-nylon',
+]);
+
+export const ENGLISH_ONLY_PAGES: readonly { path: string; priority: string; changefreq: string }[] = Object.freeze([
+  { path: '/en/materials', priority: '0.7', changefreq: 'monthly' },
+  ...MATERIAL_SITEMAP_SLUGS.map((slug) => ({ path: `/en/materials/${slug}`, priority: '0.6', changefreq: 'monthly' })),
+]);
+
 /** Number of static <url> entries (18 pages x 14 languages). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
 
@@ -170,13 +186,40 @@ export interface SitemapBuild {
   orphans: number;
 }
 
-/** The complete sitemap for rows in live query order; today = YYYY-MM-DD (UTC) of the generation. */
-export function buildSitemapXml(articles: readonly SitemapArticle[], o: { siteUrl: string; today: string }): SitemapBuild {
+function buildEnglishOnlyEntry(siteUrl: string, page: { path: string; priority: string; changefreq: string }, today: string): string {
+  const loc = escapeXml(encodeSitemapUrl(`${siteUrl}${page.path}`));
+  return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${loc}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>
+  </url>`;
+}
+
+/** The <url> entries of ENGLISH_ONLY_PAGES for one generation day. */
+export function englishOnlyEntries(siteUrl: string, today: string): string[] {
+  return ENGLISH_ONLY_PAGES.map((page) => buildEnglishOnlyEntry(siteUrl, page, today));
+}
+
+/**
+ * The complete sitemap for rows in live query order; today = YYYY-MM-DD (UTC) of the generation.
+ * englishOnly (default true) adds ENGLISH_ONLY_PAGES after the static pages; false gives the generator v19 output
+ * byte for byte (the oracle tests).
+ */
+export function buildSitemapXml(
+  articles: readonly SitemapArticle[],
+  o: { siteUrl: string; today: string; englishOnly?: boolean },
+): SitemapBuild {
   const { siteUrl, today } = o;
   const staticEntries: string[] = [];
   for (const page of STATIC_PAGES) {
     const hreflang = buildStaticPageHreflang(siteUrl, page);
     for (const lang of SITEMAP_LANGUAGES) staticEntries.push(buildStaticUrlEntry(siteUrl, lang, page, today, hreflang));
+  }
+  if (o.englishOnly !== false) {
+    staticEntries.push(...englishOnlyEntries(siteUrl, today));
   }
 
   const translationGroups = new Map<string, SitemapArticle[]>();

@@ -11,6 +11,8 @@ import {
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
 import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
 import { localizedPath } from '../../middleware/slugs';
+import { materialHrefForRowName } from '../../middleware/data/materialSlugs';
+import { Link } from 'react-router-dom';
 import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
@@ -74,7 +76,11 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
               { key: 'properties', header: labels.propertiesHeader },
               { key: 'uses', header: labels.commonUsesHeader },
             ]}
-            rows={view.materials.map((m, i) => ({ id: `${m.material}-${i}`, ...m }))}
+            rows={view.materials.map((m, i) => {
+              // Material pages exist in English only (Phase 4.4); the Worker renderer links the same rows.
+              const href = lang === 'en' ? materialHrefForRowName(m.material) : null;
+              return { id: `${m.material}-${i}`, ...m, material: href ? <Link to={href} className="mh-link">{m.material}</Link> : m.material };
+            })}
           />
         );
       case 'tolerances':

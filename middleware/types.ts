@@ -16,6 +16,9 @@ export type PageType =
   | 'quote'
   | 'our-work'
   | 'content-page'
+  // Rebuild Phase 4.4: English only (/en/materials, /en/materials/<slug>).
+  | 'materials-index'
+  | 'material-detail'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [
@@ -51,6 +54,7 @@ export interface ParsedRoute {
   serviceId?: ServiceId;
   blogSlug?: string;
   contentSlug?: ContentPageSlug;
+  materialSlug?: string;
   pathAfterLang: string;
 }
 

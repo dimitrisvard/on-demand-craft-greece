@@ -1,0 +1,195 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import SEOMeta from '@/components/SEOMeta';
+import NotFound from './NotFound';
+import {
+  Breadcrumbs, SectionHeading, SpecBlock, SpecTable, InPageNav, CapabilityGrid, FaqList, CtaBand, MhButton, RuledLinks,
+} from '@/design';
+import { materialLabels, materialView, type MaterialSectionId } from '../../middleware/labels/materialLabels';
+import { localizedPath } from '../../middleware/slugs';
+
+const SITE_BASE_URL = 'https://www.micronshub.eu';
+// Sections on the desk ground; tables stay on the white sheet (their sticky first column is white).
+const DESK_SECTIONS = new Set<MaterialSectionId>(['processing', 'applications', 'questions']);
+
+/**
+ * Material page (rebuild Phase 4.4, mockup "Material", English only). Body from the shared view model in
+ * middleware/labels/materialLabels.ts, which the Worker renderer (middleware/renderers/materials.ts) also uses:
+ * H1, ordered H2s and contents match the crawler HTML. Data: middleware/data/materials.ts.
+ */
+const MaterialPage: React.FC = () => {
+  const { t } = useTranslation();
+  const { slug = '' } = useParams<{ slug: string }>();
+  const view = materialView(slug);
+  if (!view) return <NotFound />;
+  const l = materialLabels();
+  const m = view.material;
+  const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
+  const quote = localizedPath('en', 'quote');
+  const contact = localizedPath('en', 'contact');
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: view.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${SITE_BASE_URL}${c.href}` })),
+  };
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: m.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+
+  const body = (id: MaterialSectionId): React.ReactNode => {
+    switch (id) {
+      case 'properties':
+        return (
+          <>
+            <SpecTable
+              caption={l.properties}
+              columns={[
+                { key: 'label', header: l.propertyHeader },
+                { key: 'value', header: l.valueHeader },
+                { key: 'basis', header: l.basisHeader },
+              ]}
+              rows={view.properties.map((p) => ({ id: p.id, label: p.label, value: p.value, basis: p.basis }))}
+            />
+            <p className="mh-small mh-muted mt-4 mb-0 max-w-[70ch]">{l.propertiesNote}</p>
+          </>
+        );
+      case 'designations':
+        return (
+          <SpecTable
+            caption={l.designations}
+            columns={[{ key: 'system', header: l.systemHeader }, { key: 'value', header: l.designationHeader }]}
+            rows={m.designations.map((d) => ({ id: d.system, system: d.system, value: d.value }))}
+          />
+        );
+      case 'processing':
+        return (
+          <div className="grid gap-10 lg:grid-cols-2">
+            <ul className="mh-ruled m-0 p-0 list-none border-t-[1.5px] border-mh-graphite">
+              {m.processingNotes.map((n) => <li key={n} className="py-4 text-[17px] leading-[28px]">{n}</li>)}
+            </ul>
+            <div>
+              <h3 className="mh-h3 m-0">{l.typicalTolerances}</h3>
+              <p className="mt-3 mb-8 text-[17px] leading-[28px]">{m.tolerances}</p>
+              <h3 className="mh-h3 m-0">{l.processesUsed}</h3>
+              <ul className="list-none m-0 mt-3 p-0 flex flex-wrap gap-x-6 gap-y-2">
+                {view.processes.map((p) => (
+                  <li key={p.id}><Link to={localizedPath('en', 'service-detail', p.id)} className="mh-link">{p.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        );
+      case 'finishes':
+        return <CapabilityGrid items={m.finishes.map((f) => ({ title: f.name, text: f.note }))} />;
+      case 'applications':
+        return <CapabilityGrid items={m.applications.map((a) => ({ title: a.name, text: a.text }))} />;
+      case 'design':
+        return (
+          <ul className="mh-ruled m-0 p-0 list-none border-t-[1.5px] border-mh-graphite max-w-[80ch]">
+            {m.designNotes.map((n) => <li key={n} className="py-4 text-[17px] leading-[28px]">{n}</li>)}
+          </ul>
+        );
+      case 'compare':
+        return (
+          <>
+            <p className="mh-intro mt-0 mb-6">{l.compareIntro}</p>
+            <SpecTable
+              caption={l.compare}
+              columns={[
+                { key: 'name', header: l.gradeHeader },
+                { key: 'tensile', header: l.tensileHeader },
+                { key: 'density', header: l.densityHeader },
+                { key: 'rating', header: l.ratingHeader },
+                { key: 'corrosion', header: l.corrosionHeader },
+                { key: 'price', header: l.priceHeader },
+              ]}
+              rows={view.compare.map((c) => ({
+                id: c.slug,
+                name: c.href ? <Link to={c.href} className="mh-link">{c.name}</Link> : c.name,
+                tensile: c.tensile,
+                density: c.density,
+                rating: c.rating,
+                corrosion: c.corrosion,
+                price: c.price,
+              }))}
+            />
+          </>
+        );
+      case 'questions':
+        return <FaqList items={m.faq.map((f) => ({ q: f.q, a: f.a }))} />;
+      case 'others':
+        return (
+          <>
+            <RuledLinks columns={2} items={view.others.map((o) => ({ to: o.href, label: o.name, meta: o.family }))} />
+            <p className="mt-6 mb-0"><Link to={view.crumbs[1].href} className="mh-link">{l.allMaterials}</Link></p>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <main id="main" className="mh">
+      <SEOMeta
+        title={view.title}
+        description={view.description}
+        canonicalUrl={canonicalUrl}
+        hreflangLinks={[{ lang: 'en', url: canonicalUrl }, { lang: 'x-default', url: canonicalUrl }]}
+      />
+      <Helmet>
+        <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
+      </Helmet>
+
+      <section className="pt-6 pb-10 md:pb-14">
+        <div className="mh-wrap">
+          <Breadcrumbs
+            label={t('mh_breadcrumb', 'Breadcrumb')}
+            items={view.crumbs.map((c, i) => ({ label: c.label, to: i < view.crumbs.length - 1 ? c.href : undefined }))}
+          />
+          <h1 className="mh-h1 mt-8 max-w-[20ch]">{view.h1}</h1>
+          <p className="mh-lead mt-6 mb-0 max-w-[60ch]">{view.lead}</p>
+          <div className="flex flex-wrap gap-3 mt-8">
+            <MhButton to={quote}>{view.quoteLabel}</MhButton>
+          </div>
+          <div className="mt-10">
+            <SpecBlock cells={view.spec} label={m.name} />
+          </div>
+        </div>
+      </section>
+
+      <InPageNav label={l.onThisPage} items={view.sections.map((s) => ({ id: s.id, label: s.title }))} />
+
+      {view.sections.map((s) => (
+        <section
+          key={s.id}
+          id={s.id}
+          aria-labelledby={`h-${s.id}`}
+          className={`mh-section scroll-mt-[48px] ${DESK_SECTIONS.has(s.id) ? 'mh-desk' : ''}`}
+        >
+          <div className="mh-wrap">
+            <SectionHeading id={`h-${s.id}`} title={s.title} />
+            {body(s.id)}
+          </div>
+        </section>
+      ))}
+
+      <CtaBand
+        title={view.ctaTitle}
+        text={view.ctaText}
+        actions={<>
+          <MhButton to={quote}>{l.quote}</MhButton>
+          <MhButton to={contact} variant="outline">{l.engineer}</MhButton>
+        </>}
+      />
+    </main>
+  );
+};
+
+export default MaterialPage;
