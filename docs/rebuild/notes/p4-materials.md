@@ -110,3 +110,59 @@ Visual check (local Vite with Playwright) at 1440 and 390 px:
 - `api/sitemap.js` (the Vercel fallback sitemap) does not list the material pages. Only the ops generator does,
   as briefed.
 - Merge `p4-materials.json` into the locale files (lane merge step).
+
+## Review (adversarial review step, 13 December 2026)
+
+Checked: every brief item, routes in `src/App.tsx`, `middleware/slugs.ts` and the Worker handler, live
+`/en/materials` (no earlier page or content row existed there, so no public URL was replaced), every number in
+`middleware/data/materials.ts` against the named standards and common typical data, rule-8 wording, the i18n
+fragment, head tags and H1/H2 parity, and screenshots at 1440 and 390 px compared with `Material.dc.html`.
+
+### Fixed
+- **Corrosion column said "Difficult".** The Rating type was reused for corrosion resistance, so S235/S355 and C45
+  showed "Corrosion resistance: Difficult". There is now a separate `CorrosionRating` (Excellent/Good/Fair/Poor),
+  and both steels use "Poor".
+- **Availability promises.** The POM condition said "homopolymer POM-H on request" and the PEEK condition said
+  "glass- and carbon-filled grades on request". Both are unconfirmed offers, so the wording is now neutral ("is the
+  alternative" / "are the alternatives").
+- **Language switcher on the material pages led to a 404.** On `/en/materials...`, picking another language
+  went to `/de/materials/...`, which is not a page. `LanguageContext.setLanguage` now goes to the home page of the
+  chosen language. Verified in the browser: `/en/materials/steel-c45` to Deutsch now ends on `/de`
+  (before: `/de/materials/steel-c45`).
+- Test added (`p4-materials.test.ts`): corrosion values come from the allowed set, and there is no
+  "on request" / "in stock" wording.
+
+### Verified, no change needed
+- All 13 grades have properties with units and basis, 3 applications, 3 FAQs, design notes, processes linked to
+  service pages and tolerances phrased as general practice. Title and description lengths are inside the limits.
+- Spot-checked numbers are correct, for example: EN 10088-3 (304/316L Rp0.2 190/200, Rm 500–700), EN 10025-2
+  (S235/S355 bands), EN 10083-2 C45 (+N 620/340, +QT 700–850/490), ASTM B348 Gr 5 (895/828/10 %), 6082-T6 per
+  EN 755-2 (310/260), Werkstoff numbers, UNS numbers.
+- The plastics have no separate yield row. Their tensile value is the stress at yield (ISO 527), which is the
+  right convention. This deviates from the brief's property list, but it is correct.
+- Hreflang is en + x-default only, BreadcrumbList is present (with FAQPage on detail pages and ItemList on the
+  index), and middleware.ts and the Worker give byte-equal output. Unknown slugs and other languages give no
+  document. Visible H1/H2 (Playwright) equal the crawler HTML. There is no horizontal overflow at 390 px.
+- `p4-materials.json` is valid with 14 languages per key. This review added no new keys, so there is no
+  `p4-materials-review.json`.
+- No banned images and no "supplier network" or "marketplace" wording.
+
+### Open
+- The index table shows "about 870 °C" as the maximum service temperature for 304/316L. That value is the scaling
+  limit in air; the basis is given on the detail page but not in the index cell. It is correct, but a reader could
+  compare it with aluminium's 150 °C. It could get a short qualifier later (owner or editor decision).
+- From other languages, the "(in English)" note on the Materials nav link is for screen readers only. Sighted
+  users see the translated label and land on an English page. Making it visible is a design choice.
+- The mockup's "Parts in this material" photo strip and its 39-material catalogue are still not built. There is
+  no confirmed photo-to-material mapping, and the mockup marks the list as an example.
+- `api/sitemap.js` (the Vercel fallback) still has no material URLs. That was out of scope.
+
+### Review checks
+| Check | Result |
+|---|---|
+| `cd workers/site && npx vitest run` | 39 files, 1,652 tests pass (+1 review test) |
+| `npm --prefix workers/site run typecheck` | clean |
+| `workers/ops` vitest `test/p5/content` (sitemap) | 10 files, 143 tests pass (ops not touched in review) |
+| `npx tsc -p tsconfig.app.json --noEmit \| grep -c "error TS"` | 77 (baseline), none in touched files |
+| `npx vite build` | OK |
+| `npm run test:node` | 3/3 |

@@ -169,6 +169,11 @@ describe('data sanity', () => {
     const text = JSON.stringify(MATERIALS);
     expect(text).not.toMatch(/working days?|within \d+ (hours|days)|supplier network|marketplace|ISO 9001|no markups?/i);
   });
+
+  it('review: corrosion uses resistance wording and no availability promises', () => {
+    for (const m of MATERIALS) expect(['Excellent', 'Good', 'Fair', 'Poor']).toContain(m.corrosion);
+    expect(JSON.stringify(MATERIALS)).not.toMatch(/on request|in stock|we stock/i);
+  });
 });
 
 describe('links from the service pages', () => {

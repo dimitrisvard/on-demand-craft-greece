@@ -52,6 +52,7 @@ export interface MaterialProperty {
 }
 
 export type Rating = 'Excellent' | 'Good' | 'Fair' | 'Difficult';
+export type CorrosionRating = 'Excellent' | 'Good' | 'Fair' | 'Poor';
 export type PriceLevel = 'Low' | 'Low to medium' | 'Medium' | 'Medium to high' | 'High';
 
 export interface Material {
@@ -78,7 +79,7 @@ export interface Material {
   priceNote: string;
   processes: ServiceId[];
   /** Qualitative corrosion resistance, for the comparison table. */
-  corrosion: Rating;
+  corrosion: CorrosionRating;
   applications: Array<{ name: string; text: string }>;
   designNotes: string[];
   faq: Array<{ q: string; a: string }>;
@@ -437,7 +438,7 @@ export const MATERIALS: readonly Material[] = [
     price: 'Low',
     priceNote: 'The lowest material cost of the metals here; laser cutting and bending are fast.',
     processes: ['sheet-metal', 'cnc-machining', 'surface-finishes'],
-    corrosion: 'Difficult',
+    corrosion: 'Poor',
     applications: [
       { name: 'Frames, base plates and weldments', text: 'Machine frames and stands welded from plate, tube and sections.' },
       { name: 'Brackets and machine guards', text: 'Laser-cut and bent sheet parts, powder coated.' },
@@ -497,7 +498,7 @@ export const MATERIALS: readonly Material[] = [
     price: 'Low',
     priceNote: 'Low material cost; machining is fast in the normalized condition.',
     processes: ['cnc-machining', 'surface-finishes'],
-    corrosion: 'Difficult',
+    corrosion: 'Poor',
     applications: [
       { name: 'Shafts, axles and pins', text: 'Turned and ground parts, often with induction-hardened bearing or wear surfaces.' },
       { name: 'Gears and sprockets', text: 'Moderately loaded gears and chain wheels, surface hardened.' },
@@ -700,7 +701,7 @@ export const MATERIALS: readonly Material[] = [
     family: 'plastics',
     name: 'POM (acetal)',
     shortName: 'POM',
-    condition: 'Unfilled copolymer (POM-C) unless stated; homopolymer POM-H on request',
+    condition: 'Unfilled copolymer (POM-C) unless stated; homopolymer POM-H is the alternative',
     title: 'POM (acetal) for machined parts: properties | Microns Hub',
     description: 'POM acetal (POM-C and POM-H): strength, density, temperature limits and friction, machining and tolerance notes, food-contact grades, gears and bushings.',
     lead: 'A stiff, low-friction engineering plastic that machines like a metal and keeps its dimensions well. The usual choice for gears, bushings, guides and precise plastic parts.',
@@ -757,7 +758,7 @@ export const MATERIALS: readonly Material[] = [
     family: 'plastics',
     name: 'PEEK',
     shortName: 'PEEK',
-    condition: 'Unfilled, extruded stock, unless stated; glass- and carbon-filled grades on request',
+    condition: 'Unfilled, extruded stock, unless stated; glass- and carbon-filled grades are the alternatives',
     title: 'PEEK for machined parts: properties and notes | Microns Hub',
     description: 'PEEK high-performance plastic: strength, temperature limit, chemical resistance, density, machining and annealing notes, filled grades and sterilization.',
     lead: 'A high-performance thermoplastic that keeps its strength up to about 250 °C, resists almost all chemicals and can be sterilized. Expensive, so used where cheaper plastics fail.',
