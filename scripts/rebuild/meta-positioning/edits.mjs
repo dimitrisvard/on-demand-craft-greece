@@ -15,6 +15,7 @@
 // `byLang` (sentences only) gives explicit sentence positions for a language whose translation is structured
 // differently from English: { lang: { count, drop: [index], replace: { index: text } } }; count is checked.
 import { T, LOCAL } from './texts.mjs';
+import { R } from './texts-review.mjs';
 
 const ALL_SERVICES = ['index', 'cnc-machining', 'sheet-metal', '3d-printing', 'injection-molding', 'rapid-prototyping', 'surface-finishes'];
 
@@ -173,8 +174,54 @@ export const EDITS = [
     ['service_pages', 'injection-molding', 'faq', '$[5].answer', 'DFM feedback is returned within'],
     ['service_pages', 'rapid-prototyping', 'process_steps', '$[2].description', 'Multi-process assemblies get'],
     ['service_pages', 'rapid-prototyping', 'faq', '$[3].answer', 'Feedback is returned within'],
-    ['service_pages', 'rapid-prototyping', 'faq', '$[6].answer', 'A typical iteration cycle'],
+    ['service_pages', 'rapid-prototyping', 'faq', '$[6].answer', 'We support rapid iteration', 'A typical iteration cycle'],
     ['service_pages', 'surface-finishes', 'faq', '$[2].answer', 'Custom RAL on anodize'],
+  ].map(([table, slug, field, path, ...drop]) => ({ table, slug, field, path, op: 'sentences', drop })),
+
+  // ---------- review of p2-seo-meta: lead-time and response-time promises the step left in rendered copy (M-09 open,
+  // FACTS.md F-04/F-05/F-13). Whole elements that only state a lead time are removed; sentences are dropped; single
+  // sentences are rewritten without a time (texts-review.mjs).
+  { table: 'service_pages', slug: 'index', field: 'differentiators', path: '$[1]', op: 'remove', guard: '.title' },
+  { table: 'service_pages', slug: 'cnc-machining', field: 'differentiators', path: '$[1]', op: 'remove', guard: '.title' },
+  { table: 'service_pages', slug: 'sheet-metal', field: 'differentiators', path: '$[1]', op: 'remove', guard: '.title' },
+  { table: 'service_pages', slug: '3d-printing', field: 'differentiators', path: '$[2]', op: 'remove', guard: '.title' },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'differentiators', path: '$[2]', op: 'remove', guard: '.title' },
+  { table: 'service_pages', slug: '3d-printing', field: 'capabilities', path: '$[12]', op: 'remove', guard: '.label' },
+  { table: 'content_pages', slug: 'about', field: 'sections', path: '$[3].rows[9]', op: 'remove', guard: '[0]' },
+  { table: 'content_pages', slug: 'about', field: 'sections', path: '$[4].items[2]', op: 'remove', guard: '.term' },
+  { table: 'content_pages', slug: 'our-work', field: 'sections', path: '$[1].rows[1]', op: 'remove', guard: '[0]' },
+  { table: 'content_pages', slug: 'our-work', field: 'sections', path: '$[1].rows[2]', op: 'remove', guard: '[0]' },
+  { table: 'content_pages', slug: 'industries', field: 'tagline', path: '$', op: 'cut', sep: ' — ' },
+  { table: 'service_pages', slug: 'index', field: 'cross_links', path: '$[4].description', op: 'cut', sep: ' — ' },
+  { table: 'service_pages', slug: 'cnc-machining', field: 'cross_links', path: '$[2].description', op: 'cut', sep: ' — ' },
+  { table: 'service_pages', slug: 'sheet-metal', field: 'cross_links', path: '$[1].description', op: 'cut', sep: ' — ' },
+  { table: 'service_pages', slug: 'cnc-machining', field: 'cross_links', path: '$[1].description', op: 'set', text: R.CNC_XL_3D },
+  { table: 'service_pages', slug: 'sheet-metal', field: 'cross_links', path: '$[2].description', op: 'set', text: R.SM_XL_RP },
+  { table: 'service_pages', slug: '3d-printing', field: 'applications', path: '$[0].description', op: 'set', text: R.P3D_APP0 },
+  { table: 'service_pages', slug: 'sheet-metal', field: 'process_steps', path: '$[4].title', op: 'set', text: R.SM_PS4_TITLE },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'process_steps', path: '$[1].description', op: 'set', text: R.RP_PS1 },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'capabilities', path: '$[1].detail', op: 'set', text: R.RP_CAP1 },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'capabilities', path: '$[2].detail', op: 'set', text: R.RP_CAP2 },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'capabilities', path: '$[3].detail', op: 'set', text: R.RP_CAP3 },
+  { table: 'service_pages', slug: 'rapid-prototyping', field: 'capabilities', path: '$[6].detail', op: 'set', text: R.RP_CAP6 },
+  { table: 'service_pages', slug: 'injection-molding', field: 'process_steps', path: '$[2].description', op: 'set', text: R.IM_PS2 },
+  { table: 'service_pages', slug: 'injection-molding', field: 'process_steps', path: '$[4].description', op: 'set', text: R.IM_PS4 },
+  { table: 'service_pages', slug: 'injection-molding', field: 'process_steps', path: '$[0].description', op: 'sentences', replace: { 'Your assigned engineer analyzes': R.IM_PS0 } },
+  { table: 'content_pages', slug: 'education', field: 'sections', path: '$[7].items[1].description', op: 'sentences', replace: { 'We confirm the educational context': R.EDU_ACT },
+    byLang: { nb: { count: 2, drop: [1] }, hu: { count: 2, drop: [1] }, cs: { count: 2, drop: [1] } } }, // nb/hu/cs: other wording, drop "typical processing time: 1-2 working days"
+  { table: 'content_pages', slug: 'education', field: 'sections', path: '$[5].cards[3].description', op: 'sentences', replace: { 'Aluminum 6061 CNC and sheet metal': R.EDU_CARD3 },
+    byLang: { nb: { count: 3, drop: [2] }, hu: { count: 3, drop: [2] }, cs: { count: 3, drop: [2] } } }, // nb/hu/cs: other card text, drop "typical lead time 5 days"
+  ...[
+    ['service_pages', 'index', 'cross_links', '$[2].description', 'Parts shipping in 5'],
+    ['service_pages', 'index', 'cross_links', '$[5].description', 'Added to any part for about 4'],
+    ['service_pages', 'cnc-machining', 'faq', '$[5].answer', 'Your engineer reviews the part'],
+    ['service_pages', '3d-printing', 'faq', '$[6].answer', 'Your assigned engineer reviews your file'],
+    ['service_pages', 'injection-molding', 'faq', '$[0].answer', 'Exact pricing depends'],
+    ['service_pages', 'rapid-prototyping', 'faq', '$[0].answer', 'Form and fit', 'Ergonomics and appearance', 'Functional mechanical testing', 'Small production-like batch', 'Sheet metal enclosures or chassis'],
+    ['service_pages', 'rapid-prototyping', 'process_steps', '$[4].description', 'Sheet metal in 3 days'],
+    ['service_pages', 'rapid-prototyping', 'capabilities', '$[4].detail', '10 working days.'],
+    ['service_pages', 'rapid-prototyping', 'applications', '$[1].description', 'Typically 1–3 days'],
+    ['content_pages', 'education', 'sections', '$[1].paragraphs[0]', 'For RoboCup and Eurobot teams approaching'],
   ].map(([table, slug, field, path, ...drop]) => ({ table, slug, field, path, op: 'sentences', drop })),
 
   ...ALL_SERVICES.map((slug) => ({ table: 'service_pages', slug, field: 'tagline', path: '$', op: 'cut', sep: ' — ' })),

@@ -106,3 +106,14 @@ test('0003 migration: every page-meta title and description of a row-backed page
     assert.match(l, /^UPDATE (content_pages|service_pages) SET .* WHERE slug = '[^']+' AND language = '[a-z]{2}' AND .+;$/);
   }
 });
+
+test('positioning copy: every new text has all 14 languages and states no lead time or response time', async () => {
+  const { T } = await import('./meta-positioning/texts.mjs');
+  const { R } = await import('./meta-positioning/texts-review.mjs');
+  const time = /\b\d+\s*(–|-)?\s*\d*\s*(working )?(days?|weeks?|hours?)\b|working day|same[- ]day/i;
+  for (const [key, byLang] of Object.entries({ ...T, ...R })) {
+    if (key === 'BLOG_META') continue; // the blog body is rendered in English only
+    for (const lang of LANGUAGES) assert.equal(typeof byLang[lang], 'string', `${key}/${lang}`);
+    assert.doesNotMatch(byLang.en, time, key);
+  }
+});

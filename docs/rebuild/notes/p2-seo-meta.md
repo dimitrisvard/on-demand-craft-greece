@@ -126,3 +126,26 @@ Local migration test, using row snapshots from the public REST (GET) and a scrat
 - **Blog rows in other languages** keep the old body. Only English is rendered.
 - **Tolerance statements** ("±0.01 mm", "ISO 2768-f") stay as engineering reference data. They are not promises, but should be reviewed together with M-09.
 - **The about page** still names the founder and says "material certificates with every order"; both need owner confirmation. (The 40/60 prototype/production split in its FAQ was rewritten without numbers.)
+
+## Review (13 Dec 2026, step p2-seo-meta-review)
+
+Adversarial review of this step. The full record is in `docs/rebuild/notes/p2-seo-meta-review.md`.
+
+- **Done as briefed:** the validator, the 238-entry table, the fallbacks in middleware and React, the PHASE7 data-migration handling and the local migration test. All of these were re-checked.
+- **Re-checked:** 0003 regenerated from a fresh REST snapshot is byte-identical to the committed file.
+- **Gap, now FIXED: lead-time and response-time promises still on rendered pages.** Brief item 4 covers unconfirmed FACTS claims (F-04/F-05/F-13), but many were left in place. Examples:
+  - differentiators "5-day prototype lead time, published and held" and "Fastest lead time"
+  - the about "Realistic lead times" item and "Standard lead time" row
+  - our-work "Lead time, prototype/production" rows
+  - cross-link descriptions "in about 4 working days"
+  - "feedback within the same working day" in FAQs
+  - rapid-prototyping capability, process-step and FAQ day counts
+  - injection-molding tool and batch weeks/days
+  - the education rush track and "same working day" activation
+
+  All of them are now removed, dropped or rewritten without a time in all 14 languages: 532 more guarded statements. The new copy is in `scripts/rebuild/meta-positioning/texts-review.mjs`.
+- **Pre-existing defect, now FIXED: doubled apostrophes.** The live fr and it service_pages rows contain 270 doubled apostrophes ("d''un", "jusqu''à"), which are visible on the pages. 0003 now repairs them in a last step: 65 guarded `replace()` statements.
+- **Still open:**
+  - the case-study numbers on our-work, which need owner data
+  - competitor comparisons ("most marketplace competitors ...")
+  - the remaining capability claims listed above under Owner actions
