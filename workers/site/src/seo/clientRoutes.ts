@@ -63,6 +63,7 @@ export function reverseTranslateSlug(slug: string, lang: Lang): string {
   // Canonical legal-page segments first, as reverseTranslateUrlSlug does (middleware/legal.ts).
   const legal = legalPageForSegment(lang, slug);
   if (legal) return legal;
+  if (slug === 'impressum') return 'legal-notice';
   if (lang === 'en') return slug;
   for (const [englishSlug, key] of SLUG_TRANSLATION_KEYS) {
     if (t(lang, key, englishSlug) === slug) return englishSlug;

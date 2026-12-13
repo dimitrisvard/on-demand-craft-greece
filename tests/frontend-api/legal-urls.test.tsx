@@ -29,6 +29,8 @@ describe('legal page URLs in the client', () => {
     expect(reverseTranslateUrlPath('/impressum', 'de', tFor('de'))).toBe('/legal-notice');
     expect(reverseTranslateUrlPath('/mentions-legales', 'fr', tFor('fr'))).toBe('/legal-notice');
     expect(reverseTranslateUrlPath('/legal-notice', 'de', tFor('de'))).toBe('/legal-notice');
+    // /impressum -> /en/impressum (language provider): the legal notice, not the 404 (review fix).
+    expect(reverseTranslateUrlPath('/impressum', 'en', tFor('en'))).toBe('/legal-notice');
   });
 });
 

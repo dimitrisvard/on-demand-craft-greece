@@ -89,7 +89,7 @@ export function LegalTable({ caption, columns, rows, codeFirst = false }: {
             <tr key={i}>
               {r.map((cell, j) => (
                 <td key={j} className="!border-0 !border-b !border-solid !border-mh-rule !min-w-0 !px-0 !pr-4 !py-3 !align-top">
-                  {j === 0 && codeFirst ? <code className="text-[14px] break-all">{cell}</code> : cell}
+                  {j === 0 && codeFirst ? <code className="text-[14px] [overflow-wrap:anywhere] sm:whitespace-nowrap">{cell}</code> : cell}
                 </td>
               ))}
             </tr>

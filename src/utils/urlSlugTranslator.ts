@@ -86,6 +86,12 @@ export function reverseTranslateUrlSlug(
     return legalPage;
   }
 
+  // The old legal-notice segment 'impressum' in every language, English included: /impressum is sent to
+  // /en/impressum by the language provider on the client, and that must render the legal notice, not the 404.
+  if (slug === 'impressum') {
+    return 'legal-notice';
+  }
+
   // If English, return as-is
   if (language === 'en') {
     return slug;

@@ -101,14 +101,14 @@ const QuoteSuccess = () => {
               to={getLocalizedPath('/quote')}
               onClick={() => trackUserInteraction('click', 'quote_success_submit_another')}
             >
-              {t('quote_success_submit_another', 'Submit another quote')}
+              {t('mh_quote_success_submit_another', 'Send another request')}
             </MhButton>
             <MhButton
               variant="outline"
               to={getLocalizedPath('/')}
               onClick={() => trackUserInteraction('click', 'quote_success_return_home')}
             >
-              {t('quote_success_return_home', 'Return to home')}
+              {t('mh_quote_success_return_home', 'Go to the home page')}
             </MhButton>
           </div>
         </div>

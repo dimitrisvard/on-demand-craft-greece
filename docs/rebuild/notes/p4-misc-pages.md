@@ -121,3 +121,9 @@
 - The user asked about automatic deployment on push. That is outside this step and is for the orchestrator. Today
   pushes auto-merge, but deploys are manual workflows (cf-ops.yml and cf-site-production.yml, with production
   approval).
+
+## Review
+Reviewed and fixed in "review fixes: p4-misc-pages"; details in docs/rebuild/notes/p4-misc-pages-review.md.
+Fixed: /impressum without a language showed the 404 page on the client; quote-success strings were untranslated or
+badly translated (new keys in p4-misc-pages-review.json); cookie names wrapped mid-word at desktop width. Open: the
+old terms_url domain in offer/order documents (it was already there before the step).
