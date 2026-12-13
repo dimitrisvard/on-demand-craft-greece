@@ -1,0 +1,116 @@
+// Rebuild step p4-services: services index and service page templates.
+// The React pages (src/pages/Services.tsx, src/pages/ServicePage.tsx) and the Worker renderers build their
+// body from the same view model (middleware/labels/servicePageLabels.ts). These tests pin the crawler HTML to
+// that model in all 14 languages (H1 and ordered H2s, work order 2.3) and pin the rule 8 filter.
+import { describe, expect, it } from 'vitest';
+import rest from './fixtures/seo/rest.json';
+import { LANGUAGES, SERVICE_IDS, type Lang, type ServiceId } from '../../../middleware/types';
+import { t } from '../../../middleware/i18n';
+import { renderServiceDetail } from '../../../middleware/renderers/serviceDetail';
+import { renderServicesIndex } from '../../../middleware/renderers/servicesIndex';
+import { labelsFor, serviceDetailView, servicesIndexView, SERVICE_LINES, SERVICE_PAGE_LABELS } from '../../../middleware/labels/servicePageLabels';
+import { cleanFaq, dropClaimItems, hasUnconfirmedClaim, stripUnconfirmed } from '../../../middleware/labels/claimFilter';
+
+type Row = Parameters<typeof renderServiceDetail>[2] & object;
+
+const restRows = Object.entries(rest as Record<string, unknown>)
+  .filter(([url]) => url.includes('/rest/v1/service_pages?'))
+  .flatMap(([, v]) => (Array.isArray(v) ? v : [v])) as Array<Record<string, unknown>>;
+const cncEn = restRows.find((r) => r.slug === 'cnc-machining' && r.language === 'en') as unknown as NonNullable<Row>;
+
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const tagTexts = (html: string, tag: string) => [...html.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))]
+  .map((m) => decode(m[1].replace(/<[^>]+>/g, '').trim()));
+
+const sampleRow = {
+  slug: 'cnc-machining', language: 'en', localized_slug: null, title: 'T', meta_description: 'M',
+  h1: 'CNC machining service', tagline: 'Prototypes in 5 working days', lead_paragraph:
+    'We mill and turn parts up to 1,000 mm. Prototype parts ship in 5 working days. Our partner network holds ISO 9001.',
+  capabilities: [{ label: '3-axis milling', detail: 'Plates and housings.' }, { label: 'Swiss turning', detail: 'Available through partners.' }],
+  applications: [{ name: 'Enclosures', description: 'Aluminium housings.' }],
+  materials: [{ material: 'Aluminium', grade: '6082-T6', properties: 'Light. Matches Protolabs.', uses: 'Housings' }],
+  tolerances: [{ spec: 'General tolerance', value: 'ISO 2768-m', notes: 'Default.' }],
+  process_steps: [{ step: 1, title: 'Upload', description: 'Send CAD.' }],
+  lead_times: [{ tier: 'Prototype', quantity_range: '1-5', working_days: '5 days' }],
+  faq: [{ question: 'How fast?', answer: 'Prototypes ship in 3 working days.' }, { question: 'Formats?', answer: 'STEP is best. We reply within the same working day.' }],
+  differentiators: [{ title: 'Price guarantee via producer network', description: 'x' }],
+  cross_links: [{ slug: 'sheet-metal', label: 'Sheet', description: 'Flat parts.' }, { slug: 'zz-unknown', label: 'Gone', description: 'x' }],
+};
+
+describe('claim filter (rule 8)', () => {
+  it('drops lead-time, network, certification, competitor and reply-time sentences in several languages', () => {
+    for (const s of [
+      'Prototype parts ship in 5 working days.', 'Prototypen in 5 Werktagen.', 'Livraison en 3 jours ouvrés.',
+      'We work with a supplier network.', 'Wir arbeiten mit Partnern.', 'ISO 9001:2015 certified.', 'EN 10204 3.1 certificates.',
+      'Cheaper than Xometry.', 'We reply within the same working day.', 'Toimitus 5 työpäivässä.', 'Dodání do 5 dnů.',
+      'For standard geometries you get an instant price.', 'A part that costs €80 at quantity 1.',
+    ]) expect(hasUnconfirmedClaim(s), s).toBe(true);
+    for (const s of ['Standard tolerance is ISO 2768-m.', 'Milling up to 1,000 × 500 × 350 mm.', 'Fine finish Ra 0.8 µm.', 'Turning up to 450 mm diameter.'])
+      expect(hasUnconfirmedClaim(s), s).toBe(false);
+  });
+
+  it('keeps the clean sentences of a paragraph and drops whole items that carry a claim', () => {
+    expect(stripUnconfirmed(sampleRow.lead_paragraph)).toBe('We mill and turn parts up to 1,000 mm.');
+    expect(dropClaimItems(sampleRow.capabilities, ['label', 'detail']).map((c) => c.label)).toEqual(['3-axis milling']);
+    expect(cleanFaq(sampleRow.faq)).toEqual([{ question: 'Formats?', answer: 'STEP is best.' }]);
+  });
+});
+
+describe('service page: crawler HTML follows the shared view model', () => {
+  it('renders only confirmed sections, in order, and no lead times, steps or differentiators', () => {
+    const { bodyHtml, jsonLd } = renderServiceDetail('en', 'cnc-machining', sampleRow);
+    expect(tagTexts(bodyHtml, 'h1')).toEqual(['CNC machining service']);
+    expect(tagTexts(bodyHtml, 'h2')).toEqual(['Overview', 'Capabilities', 'Materials', 'Tolerances and specifications', 'Applications', 'Frequently asked questions', 'Related services', 'Have a drawing ready?']);
+    for (const banned of ['5 working days', 'Lead times', 'How it works', 'Why Microns Hub', 'partner', 'network', 'Protolabs', 'Swiss turning', 'zz-unknown'])
+      expect(bodyHtml.toLowerCase()).not.toContain(banned.toLowerCase());
+    expect(bodyHtml).toContain('href="/en/services/sheet-metal"');
+    expect(bodyHtml).toContain('href="/en/industries"');
+    expect(bodyHtml).toContain('href="/en/quote"');
+    expect(bodyHtml).toContain('<dt>Processes</dt><dd>3-axis milling</dd>');
+    const faqLd = jsonLd.map((j) => JSON.parse(j)).find((j) => j['@type'] === 'FAQPage');
+    expect(faqLd.mainEntity).toHaveLength(1);
+  });
+
+  it('H1 and ordered H2s equal the React page model in all 14 languages (fixture row and no row)', () => {
+    for (const lang of LANGUAGES) {
+      for (const id of SERVICE_IDS) {
+        for (const row of [id === 'cnc-machining' && lang === 'en' ? cncEn : { ...sampleRow, slug: id }, null]) {
+          const view = serviceDetailView(id, row, labelsFor(lang), (k, d) => t(lang, k, d));
+          const { bodyHtml } = renderServiceDetail(lang, id as ServiceId, row as never);
+          expect(tagTexts(bodyHtml, 'h1'), `${lang} ${id}`).toEqual([view.h1]);
+          expect(tagTexts(bodyHtml, 'h2'), `${lang} ${id}`).toEqual([...view.sections.map((s) => s.title), view.cta.title]);
+        }
+      }
+    }
+  });
+
+  it('section headings are translated in every language', () => {
+    for (const lang of LANGUAGES.filter((l) => l !== 'en')) {
+      const l = SERVICE_PAGE_LABELS[lang as Lang];
+      for (const key of ['overview', 'capabilities', 'materials', 'tolerances', 'applications', 'faqTitle', 'relatedTitle', 'indexProcesses', 'selectionTitle', 'chooseTitle'] as const) {
+        expect(l[key], `${lang}.${key}`).toBeTruthy();
+      }
+      // Sentences cannot coincide with English (single words like "Applications" can).
+      for (const key of ['faqTitle', 'relatedTitle', 'indexProcesses', 'selectionTitle', 'chooseTitle', 'chooseText', 'indexIntro'] as const)
+        expect(l[key], `${lang}.${key}`).not.toBe(SERVICE_PAGE_LABELS.en[key]);
+      for (const s of SERVICE_LINES) expect(l.selection[s.slug].bestFor).not.toBe(SERVICE_PAGE_LABELS.en.selection[s.slug].bestFor);
+    }
+  });
+});
+
+describe('services index: crawler HTML follows the shared view model', () => {
+  it('renders processes, selection table, choose paragraph, filtered FAQ and CTA in every language', () => {
+    const indexRow = { slug: 'index', language: 'en', title: 'T', meta_description: 'M', h1: 'Manufacturing services', tagline: '', lead_paragraph: '', differentiators: [], faq: sampleRow.faq };
+    for (const lang of LANGUAGES) {
+      for (const row of [indexRow, null]) {
+        const view = servicesIndexView(row, labelsFor(lang), (k, d) => t(lang, k, d));
+        const { bodyHtml } = renderServicesIndex(lang, row as never, []);
+        expect(tagTexts(bodyHtml, 'h1'), lang).toEqual([view.h1]);
+        expect(tagTexts(bodyHtml, 'h2'), lang).toEqual([...view.sections.map((s) => s.title), view.cta.title]);
+        expect(tagTexts(bodyHtml, 'h3'), lang).toEqual(view.processes.map((p) => p.name));
+        expect((bodyHtml.match(/<tr><td>/g) ?? []).length, lang).toBe(6);
+        expect(bodyHtml).not.toMatch(/working days|same working day/);
+      }
+    }
+  });
+});

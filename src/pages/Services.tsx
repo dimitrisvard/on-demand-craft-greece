@@ -1,144 +1,171 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
-import CTASection from '@/components/CTASection';
-import FAQAccordion from '@/components/services/FAQAccordion';
-import Differentiators from '@/components/services/Differentiators';
 import { useLanguage } from '@/contexts/LanguageContext';
-import {
-  useServicePage,
-  useServicePageList,
-} from '@/lib/service-pages';
-import {
-  generateFAQPageSchema,
-  generateServiceItemListSchema,
-} from '@/lib/schema';
-import { SERVICE_IMAGES } from '@/lib/service-images';
+import { useServicePage, useServicePageList } from '@/lib/service-pages';
+import { generateFAQPageSchema, generateServiceItemListSchema } from '@/lib/schema';
+import { MhButton, SectionHeading, SpecTable, FaqList, CtaBand, Breadcrumbs } from '@/design';
+import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
+import { labelsFor, servicesIndexView, type ServicesIndexSectionId } from '../../middleware/labels/servicePageLabels';
+import { localizedPath } from '../../middleware/slugs';
+import { LANGUAGES, type Lang } from '../../middleware/types';
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 
+/**
+ * Services index (rebuild Phase 4.2, mockup "Services"). Built from the shared view model in
+ * middleware/labels/servicePageLabels.ts, which the Worker renderer (middleware/renderers/servicesIndex.ts)
+ * uses too, so H1, ordered H2s, the selection table and the FAQ match the crawler HTML in every language.
+ */
 const Services = () => {
-  const { currentLanguage } = useLanguage();
-  const { data: indexContent, isLoading: loadingIndex } = useServicePage('index', currentLanguage);
-  const { data: services, isLoading: loadingList } = useServicePageList(currentLanguage);
+  const { t } = useTranslation();
+  const { currentLanguage, getLocalizedPath } = useLanguage();
+  const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
+  const { data: indexContent, isLoading } = useServicePage('index', currentLanguage);
+  const { data: services } = useServicePageList(currentLanguage);
+  const labels = labelsFor(lang);
+  const view = servicesIndexView(indexContent ?? null, labels, (k, d) => t(k, d));
 
-  if (loadingIndex || loadingList) {
-    return (
-      <div className="min-h-screen pt-16 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary" />
-      </div>
-    );
+  const canonicalUrl = `${SITE_BASE_URL}${localizedPath(lang, 'services-index')}`;
+  const hreflangLinks = [
+    ...LANGUAGES.map((l) => ({ lang: l as string, url: `${SITE_BASE_URL}${localizedPath(l, 'services-index')}` })),
+    { lang: 'x-default', url: `${SITE_BASE_URL}${localizedPath('en', 'services-index')}` },
+  ];
+
+  if (isLoading) {
+    return <main id="main" className="mh min-h-[70vh]" aria-busy="true" />;
   }
 
-  const canonicalUrl = `${SITE_BASE_URL}/en/services`;
-  const title = indexContent?.title ?? 'Manufacturing Services | Microns Hub';
-  const description =
-    indexContent?.meta_description ??
-    'CNC machining, 3D printing, sheet metal, injection molding, rapid prototyping, and surface finishes on demand.';
+  const quote = getLocalizedPath('/quote');
+  const contact = getLocalizedPath('/contact');
+  const servicePath = (slug: string) => getLocalizedPath(`/services/${slug}`);
+  const details = t('mh_details', 'Details');
 
-  const itemListSchema = services
+  const itemListSchema = services?.length
     ? generateServiceItemListSchema(
         `${SITE_BASE_URL}/${currentLanguage}`,
-        services.map((s) => ({
-          slug: s.slug,
-          title: s.title,
-          meta_description: s.meta_description,
-        })),
+        services.map((s) => ({ slug: s.slug, title: s.title, meta_description: s.meta_description })),
       )
     : null;
+  const faqSchema = generateFAQPageSchema(view.faq);
 
-  const faqSchema = indexContent?.faq ? generateFAQPageSchema(indexContent.faq) : null;
-
-  return (
-    <div className="min-h-screen">
-      <SEOMeta title={title} description={description} canonicalUrl={canonicalUrl} />
-      <Helmet>
-        {itemListSchema && (
-          <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
-        )}
-        {faqSchema && (
-          <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        )}
-      </Helmet>
-
-      {indexContent && (
-        <section className="relative bg-brand-dark text-white py-20 md:py-28">
-          <div className="container-custom max-w-4xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">{indexContent.h1}</h1>
-            {indexContent.tagline && (
-              <p className="text-xl md:text-2xl text-white/90 mb-6">{indexContent.tagline}</p>
-            )}
-            {indexContent.lead_paragraph && (
-              <p className="text-lg text-white/80 leading-relaxed">
-                {indexContent.lead_paragraph}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      <section className="py-16">
-        <div className="container-custom">
-          <h2 className="text-3xl md:text-4xl font-bold text-brand-dark mb-10">
-            Our Services
-          </h2>
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {(services ?? []).map((s) => {
-              const img = SERVICE_IMAGES[s.slug];
+  const sectionBody = (id: ServicesIndexSectionId): React.ReactNode => {
+    switch (id) {
+      case 'processes':
+        return (
+          <ul className="mh-ruled">
+            {view.processes.map((p) => {
+              const photo = serviceHeroPhoto(p.slug);
+              const alt = SERVICE_PHOTO_ALT[p.slug];
               return (
-                <Link
-                  key={s.slug}
-                  to={`/${currentLanguage}/services/${s.localized_slug ?? s.slug}`}
-                  className="group bg-white rounded-xl border border-brand-dark/10 shadow-sm hover:shadow-xl hover:border-brand-primary transition-all overflow-hidden flex flex-col"
-                >
-                  {img && (
-                    <div className="aspect-[16/10] overflow-hidden bg-brand-light">
-                      <img
-                        src={img}
-                        alt={s.h1}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-xl font-semibold text-brand-dark mb-3">{s.h1}</h3>
-                    {s.tagline && (
-                      <p className="text-brand-dark/70 mb-4">{s.tagline}</p>
+                <li key={p.slug} className="grid gap-6 py-8 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr_auto] lg:gap-10">
+                  <div className="aspect-[4/3] overflow-hidden">
+                    {photo ? (
+                      <img src={photo.src.replace('-1600.', '-800.')} width={800} height={500} alt={alt ? t(alt[0], alt[1]) : ''}
+                        loading="lazy" decoding="async" className="mh-photo" />
+                    ) : (
+                      <div className="mh-placeholder w-full h-full font-display text-[22px] font-bold" aria-hidden="true">{p.name}</div>
                     )}
-                    <p className="text-sm text-brand-dark/70 leading-relaxed flex-1">
-                      {s.meta_description}
-                    </p>
-                    <span className="mt-4 inline-flex items-center text-brand-primary font-medium">
-                      Learn more
-                      <ArrowRight
-                        size={16}
-                        className="ml-2 transition-transform group-hover:translate-x-1"
-                      />
-                    </span>
                   </div>
-                </Link>
+                  <div className="min-w-0">
+                    <h3 className="mh-h3 m-0"><Link to={servicePath(p.slug)} className="text-mh-graphite no-underline hover:text-mh-teal">{p.name}</Link></h3>
+                    <p className="m-0 mt-3 text-[17px]">{p.summary}</p>
+                    <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-3 m-0 mt-5">
+                      <div><dt className="mh-small mh-muted">{labels.selectionBestFor}</dt><dd className="m-0 mt-0.5 font-semibold text-[15px]">{p.bestFor}</dd></div>
+                      <div><dt className="mh-small mh-muted">{labels.selectionMaterials}</dt><dd className="m-0 mt-0.5 font-semibold text-[15px]">{p.materials}</dd></div>
+                    </dl>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-start-2 lg:col-start-auto lg:flex-col lg:items-end lg:justify-start">
+                    <MhButton to={servicePath(p.slug)} variant="outline" size="sm" className="lg:w-full">
+                      <span aria-hidden="true">{details}</span><span className="sr-only">{`${details}: ${p.name}`}</span>
+                    </MhButton>
+                    <Link to={quote} className="mh-link text-[16px]">{view.cta.quote}</Link>
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
+        );
+      case 'selection':
+        return (
+          <>
+            <SpecTable
+              caption={labels.selectionTitle}
+              columns={[
+                { key: 'process', header: labels.selectionProcess },
+                { key: 'bestFor', header: labels.selectionBestFor },
+                { key: 'materials', header: labels.selectionMaterials },
+              ]}
+              rows={view.processes.map((p) => ({
+                id: p.slug,
+                process: <Link to={servicePath(p.slug)} className="mh-link">{p.name}</Link>,
+                bestFor: p.bestFor,
+                materials: p.materials,
+              }))}
+            />
+          </>
+        );
+      case 'choose':
+        return (
+          <>
+            <p className="mh-lead m-0">{labels.chooseText}</p>
+            <div className="flex flex-wrap gap-3 mt-8">
+              <MhButton to={quote}>{view.cta.quote}</MhButton>
+              <MhButton to={getLocalizedPath('/industries')} variant="outline">{labels.industriesLink}</MhButton>
+            </div>
+          </>
+        );
+      case 'questions':
+        return <FaqList items={view.faq.map((f) => ({ q: f.question, a: f.answer }))} />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <main id="main" className="mh">
+      <SEOMeta
+        title={indexContent?.title || view.h1}
+        description={indexContent?.meta_description || view.intro}
+        canonicalUrl={canonicalUrl}
+        hreflangLinks={hreflangLinks}
+      />
+      <Helmet>
+        {itemListSchema && <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>}
+        {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
+      </Helmet>
+
+      <section className="pt-6 pb-12 md:pb-16 border-b border-mh-rule">
+        <div className="mh-wrap">
+          <Breadcrumbs
+            label={t('mh_breadcrumb', 'Breadcrumb')}
+            items={[{ label: t('home', 'Home'), to: getLocalizedPath('/') }, { label: view.h1 }]}
+          />
+          <div className="mt-8"><h1 className="mh-h1 max-w-[20ch]">{view.h1}</h1></div>
+          <p className="mh-lead mt-6 mb-0">{view.intro}</p>
         </div>
       </section>
 
-      {indexContent?.differentiators?.length > 0 && (
-        <Differentiators
-          items={indexContent.differentiators}
-          heading="Why Microns Hub"
-        />
-      )}
+      {view.sections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`h-${s.id}`} className={`mh-section ${s.id === 'choose' ? 'mh-desk' : ''}`}>
+          <div className="mh-wrap">
+            <SectionHeading id={`h-${s.id}`} title={s.title} intro={s.id === 'selection' ? labels.selectionIntro : undefined} />
+            {sectionBody(s.id)}
+          </div>
+        </section>
+      ))}
 
-      {indexContent?.faq?.length > 0 && (
-        <FAQAccordion items={indexContent.faq} heading="Frequently Asked Questions" />
-      )}
-
-      <CTASection />
-    </div>
+      <CtaBand
+        title={view.cta.title}
+        text={view.cta.text}
+        actions={<>
+          <MhButton to={quote}>{view.cta.quote}</MhButton>
+          <MhButton to={contact} variant="outline">{view.cta.engineer}</MhButton>
+        </>}
+      />
+    </main>
   );
 };
 

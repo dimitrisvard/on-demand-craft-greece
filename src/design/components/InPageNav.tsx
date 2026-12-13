@@ -1,0 +1,55 @@
+import React, { useEffect, useState } from 'react';
+
+export interface InPageNavItem { id: string; label: string }
+
+/**
+ * Sticky in-page navigation for long templates. Plain anchor links (keyboard and screen-reader friendly,
+ * no JavaScript needed to jump); the link of the section in view gets aria-current="location" and the
+ * turquoise underline. Scrolls horizontally on narrow screens instead of wrapping.
+ */
+export function InPageNav({ items, label }: { items: InPageNavItem[]; label: string }) {
+  const [current, setCurrent] = useState<string | null>(items[0]?.id ?? null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window) || !items.length) return;
+    const visible = new Map<string, number>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.set(e.target.id, e.boundingClientRect.top);
+        else visible.delete(e.target.id);
+      }
+      const first = items.find((it) => visible.has(it.id));
+      if (first) setCurrent(first.id);
+    }, { rootMargin: '-60px 0px -55% 0px' });
+    for (const it of items) {
+      const el = document.getElementById(it.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [items]);
+
+  if (items.length < 2) return null;
+  return (
+    <nav aria-label={label} className="mh-inpage sticky top-[var(--mh-sticky-top,0px)] z-40 bg-white border-b-[1.5px] border-mh-graphite">
+      <div className="mh-wrap">
+        <ul className="flex gap-1 overflow-x-auto list-none m-0 p-0 [scrollbar-width:thin]">
+          {items.map((it) => {
+            const active = current === it.id;
+            return (
+              <li key={it.id} className="shrink-0">
+                <a
+                  href={`#${it.id}`}
+                  aria-current={active ? 'location' : undefined}
+                  onClick={() => setCurrent(it.id)}
+                  className={`inline-flex items-center min-h-[48px] px-3 text-[15px] font-semibold no-underline text-mh-graphite hover:text-mh-teal ${active ? 'shadow-[inset_0_-3px_0_#00C4C4]' : ''}`}
+                >
+                  {it.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}
