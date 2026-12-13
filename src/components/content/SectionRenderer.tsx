@@ -180,7 +180,7 @@ function body(s: ViewSection, c: Ctx): React.ReactNode {
       return (
         <>
           <RuledRows rows={s.rows} stacked={s.kind === 'direct'} />
-          <p className="m-0 mt-5"><a href={s.mapHref} className="mh-link" rel="noopener noreferrer" target="_blank">{s.mapLabel}</a></p>
+          <p className="m-0 mt-5"><a href={s.mapHref} className="mh-link" rel="noopener noreferrer">{s.mapLabel}</a></p>
         </>
       );
     case 'message':

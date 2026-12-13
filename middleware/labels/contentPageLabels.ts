@@ -1,5 +1,5 @@
 import { Lang } from '../types.js';
-import { cleanFaq, cleanTitle, hasUnconfirmedClaim, splitSentences, stripUnconfirmed } from './claimFilter.js';
+import { cleanTitle, hasUnconfirmedClaim, splitSentences } from './claimFilter.js';
 import { labelsFor as serviceLabelsFor } from './servicePageLabels.js';
 
 /**
@@ -46,6 +46,40 @@ export const OSM_URL = `https://www.openstreetmap.org/search?query=${encodeURICo
  * "case-study numbers"). While this is false the Our work cards show title, process, material and finish only.
  */
 export const CASE_FIGURES_CONFIRMED = false;
+
+// ---------------------------------------------------------------------------------------------------------
+// Extra rule 8 patterns for the marketing content pages (about, contact, our work, industries, education).
+// The rows promise things FACTS lists as unconfirmed or that only the owner can offer: tolerances as promises
+// (ISO 2768 classes, ± values), payment terms (NET30/60), discounts, special prices and sponsorship, a free DFM
+// review, and market or volume figures ("11 industries", "more than 20 countries", "largest markets"). The
+// shared claimFilter (also used by the service pages, where tolerance tables are reference data) stays as is;
+// these patterns apply to content pages only. Sentences that match are dropped in both renderers.
+// ---------------------------------------------------------------------------------------------------------
+
+const FREE_WORDS = 'free|kostenlos|gratuit|gratis|gratuito|grátis|bezpłatn|darmow|kostnadsfri|ilmai|ingyenes|zdarma|bezplatn|vederlagsfri|uden beregning';
+
+export const CONTENT_CLAIM_RES: RegExp[] = [
+  // tolerance promises
+  /ISO\s?2768|±\s?\d/iu,
+  // payment terms
+  /NET\s?-?[36]0|Zahlungsziel|échéance\s+\d|(?<![\p{L}])(?:30|60)\s?\/\s?(?:30|60)(?![\p{L}\d])/iu,
+  // discounts, special prices, sponsorship
+  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár/iu,
+  // a free DFM review
+  new RegExp(`(?:${FREE_WORDS})\\p{L}*[^.!?]{0,40}DFM|DFM[^.!?]{0,40}(?:${FREE_WORDS})`, 'iu'),
+  // market, volume and count figures
+  /largest markets|highest-volume|more than \d+|mehr als \d+|plus de \d+|más de \d+|più di \d+|meer dan \d+|ponad \d+|mais de \d+|över \d+|over \d+|yli \d+|több mint \d+|více než \d+|\d+\s+(?:[\p{L}-]+\s+){0,2}(?:industries|Branchen|secteurs|sectores|settori|sectoren|branż|setores|branscher|brancher|bransjer|toimialaa|iparág|odvětv)/iu,
+];
+
+const contentClaim = (sentence: string): boolean => hasUnconfirmedClaim(sentence) || CONTENT_CLAIM_RES.some((re) => re.test(sentence));
+
+/** Row text of a marketing content page without the sentences that carry an unconfirmed claim. */
+export function stripContentClaims(text: string | null | undefined): string {
+  if (!text) return '';
+  return splitSentences(text).filter((s) => !contentClaim(s)).join(' ');
+}
+
+const hasContentClaim = (text: string | null | undefined): boolean => !!text && splitSentences(text).some(contentClaim);
 
 // ---------------------------------------------------------------------------------------------------------
 // Labels (14 languages). Shared by React and the Worker, so headings are identical in both.
@@ -653,8 +687,8 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
   const L = contentLabelsFor(lang);
   const S = serviceLabelsFor(lang);
   const legal = LEGAL_SLUGS.has(slug);
-  const strip = (s: string | null | undefined) => (legal ? (s ?? '').trim() : stripUnconfirmed(s));
-  const claim = (s: string | null | undefined) => !legal && !!s && splitSentences(s).some(hasUnconfirmedClaim);
+  const strip = (s: string | null | undefined) => (legal ? (s ?? '').trim() : stripContentClaims(s));
+  const claim = (s: string | null | undefined) => !legal && hasContentClaim(s);
 
   const fb = contentFallback(slug, t);
   // The H1 is the page name and is not filtered ("Education & Research Partnerships" is not a claim).
@@ -750,6 +784,9 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
       case 'table': {
         // Our work: the summary table is case-study figures (quantities, ranges), unconfirmed (FACTS).
         if (slug === 'our-work' && !CASE_FIGURES_CONFIRMED) return;
+        // About: the row's "company facts" table repeats the confirmed legal block below (and words the legal form
+        // differently from it). The legal block from FACTS is the one source.
+        if (slug === 'about' && (s.rows ?? []).some((r) => Array.isArray(r) && r.some((c) => typeof c === 'string' && (c.includes(COMPANY.gemi) || c.includes(COMPANY.vat))))) return;
         const columns = s.columns ?? [];
         if (columns.some((c) => claim(c))) return;
         const rows = (s.rows ?? []).filter((r) => Array.isArray(r) && !r.some((c) => claim(c)));
@@ -827,7 +864,12 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
   }
 
   // An answer cut down to a bare "Yes." says nothing: drop items with less than 20 characters left.
-  const faq = legal ? faqItems(row) : cleanFaq(faqItems(row)).filter((f) => f.answer.length >= 20);
+  const faq = legal
+    ? faqItems(row)
+    : faqItems(row)
+      .filter((f) => !hasContentClaim(f.question))
+      .map((f) => ({ ...f, answer: stripContentClaims(f.answer) }))
+      .filter((f) => f.answer.length >= 20);
   if (faq.length) sections.push({ kind: 'faq', id: 'questions', title: S.faqTitle, items: faq });
 
   if (slug !== 'contact' && !legal) {
@@ -878,16 +920,18 @@ export function contentHeadMeta(
 ): { title: string; description: string } | null {
   if (!row) return null;
   const legal = LEGAL_SLUGS.has(slug);
-  const rawTitle = legal ? (row.title ?? '') : cleanTitle(row.title);
+  const rawTitle = legal
+    ? (row.title ?? '')
+    : cleanTitle(row.title).split(' | ').filter((seg) => seg && !hasContentClaim(seg)).join(' | ');
   const base = rawTitle || row.h1 || '';
   if (!base) return null;
   const title = base.includes('Microns Hub') ? base : `${base} | Microns Hub`;
   const L = contentLabelsFor(lang);
   const description = legal
     ? (row.meta_description ?? '')
-    : stripUnconfirmed(row.meta_description)
+    : stripContentClaims(row.meta_description)
       || (slug === 'contact' ? L.contactLead : '')
-      || stripUnconfirmed(row.lead_paragraph) || stripUnconfirmed(row.tagline)
+      || stripContentClaims(row.lead_paragraph) || stripContentClaims(row.tagline)
       || (slug === 'about' ? L.aboutLead : '');
   return { title, description };
 }

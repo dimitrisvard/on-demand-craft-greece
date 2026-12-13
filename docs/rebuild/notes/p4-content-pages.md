@@ -74,3 +74,15 @@ New React keys: `scripts/rebuild/i18n-fragments/p4-content-pages.json` (13 keys 
 - Home page industry links should point to the new `/industries#<anchor>` ids (home lane).
 - The Education/legal fallback H1 (used only when no row exists) is English only.
 - Breadcrumbs in `renderContentFromRow` use the canonical English slug path.
+
+## Review
+Reviewed in `p4-content-pages-review` (see docs/rebuild/notes/p4-content-pages-review.md).
+
+**Fixed:**
+- Unconfirmed tolerance promises, NET30/60 terms, discounts and sponsorship, "free DFM review", and market/volume figures were still visible on the content pages. A content-page-only filter now removes them.
+- The duplicate "Company Facts" table on the about page is gone. It had a wrong legal form.
+- The breadcrumb and schema URLs used the English slug on localized pages. They now use the localized slug.
+- The OSM link opened a new tab without saying so. It no longer does.
+- The contact confirmation e-mail promised a reply "within 24 hours". The promise is removed.
+
+**Open:** the legal notice and privacy policy still describe a broker or supplier network, which contradicts the direct-manufacturer fact (owner action). Claims without keywords remain in the rows (owner rewrite). Contact file upload is still to do.

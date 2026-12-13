@@ -8,10 +8,12 @@ import rest from './fixtures/seo/rest.json';
 import { LANGUAGES, type ContentPageSlug, type Lang } from '../../../middleware/types';
 import { t } from '../../../middleware/i18n';
 import { renderContentFromRow, type ContentPageRow } from '../../../middleware/renderers/contentPage';
+import { localizedContentSlug } from '../../../middleware/slugs';
 import { renderSimplePage } from '../../../middleware/renderers/simplePage';
 import { renderIndustries } from '../../../middleware/renderers/industries';
 import {
   CONTENT_PAGE_LABELS, COMPANY, OSM_URL, contentHeadMeta, contentPageH2s, contentPageView, parseMeta,
+  CONTENT_CLAIM_RES, stripContentClaims,
 } from '../../../middleware/labels/contentPageLabels';
 import { hasUnconfirmedClaim, stripUnconfirmed } from '../../../middleware/labels/claimFilter';
 
@@ -174,6 +176,71 @@ describe('content page labels', () => {
       expect(L.whoText.includes('{name}'), `${lang}.whoText`).toBe(true);
       if (lang !== 'en') expect(L.whereText, lang).not.toBe(CONTENT_PAGE_LABELS.en.whereText);
       for (const k of keys) expect(hasUnconfirmedClaim(L[k]), `${lang}.${k}`).toBe(false);
+    }
+  });
+});
+
+// Review fixes (p4-content-pages-review): content-page-only rule 8 patterns, one company-details source on the
+// about page, breadcrumbs on the localized URL.
+describe('content pages: review fixes', () => {
+  const contentClaim = (x: string) => hasUnconfirmedClaim(x) || CONTENT_CLAIM_RES.some((re) => re.test(x));
+
+  it('drops tolerance promises, payment terms, discounts, sponsorship, free DFM review and market figures', () => {
+    for (const x of [
+      'We handle tolerances to ISO 2768-f and H7/h6 fits on bearing seats.', 'Cross tolerance ±0,05 mm.',
+      'PO with NET30/NET60 invoicing.', 'Zahlungsziel 30/60 für institutionelle Rechnungsstellung.',
+      'Formula Student teams get educational pricing on all orders.', 'Sponsorship arrangements are available.',
+      'Wir bieten Sonderkonditionen für Forschungslabore.', 'Nous proposons des tarifs préférentiels.',
+      'Objemové slevy od 25 ks.', 'Upload a CAD file for a free DFM review and quote.',
+      'Bezplatné DFM komentáře.', 'Our customers span 11 manufacturing-intensive industries.',
+      'Microns Hub fertigt für Teams aus 11 fertigungsintensiven Branchen.', 'Across more than 20 European countries.',
+      'Spain is one of our largest markets by volume.', 'This is our highest-volume segment by part count.',
+    ]) expect(contentClaim(x), x).toBe(true);
+    for (const x of [
+      'Microns Hub is a direct manufacturer.', 'Typical parts: structural brackets and avionics housings.',
+      'Standard materials include aluminium 6061-T6 and titanium Grade 5.', 'Weight-reduction pocketing.',
+      'Every quote is owned by a mechanical engineer who flags DFM issues.', 'No minimum order quantity.',
+    ]) expect(contentClaim(x), x).toBe(false);
+    expect(stripContentClaims('Typical parts: brackets. We handle tolerances to ISO 2768-f. Aluminium is common.'))
+      .toBe('Typical parts: brackets. Aluminium is common.');
+  });
+
+  it('marketing pages carry none of these claims (all recorded rows, head included)', () => {
+    for (const row of rows.filter((r) => !['legal-notice', 'privacy-policy', 'home'].includes(r.slug))) {
+      const lang = row.language as Lang;
+      const view = contentPageView(row.slug, row, lang, tr(lang));
+      const texts: string[] = [view.lead, ...contentPageH2s(view)];
+      for (const sec of view.sections) {
+        if (sec.kind === 'prose' || sec.kind === 'industry') texts.push(...sec.paragraphs);
+        if (sec.kind === 'list') texts.push(...sec.items.flatMap((i) => [i.term, i.description]));
+        if (sec.kind === 'cards') texts.push(...sec.cards.flatMap((c) => [c.title, c.description, c.meta]));
+        if (sec.kind === 'audience') texts.push(...sec.items.map((i) => i.text));
+        if (sec.kind === 'faq') texts.push(...sec.items.flatMap((i) => [i.question, i.answer]));
+        if (sec.kind === 'table') texts.push(...sec.rows.flat());
+      }
+      const head = contentHeadMeta(row.slug, row, lang);
+      if (head) texts.push(head.title, head.description);
+      for (const text of texts.filter(Boolean)) {
+        for (const sentence of text.split(/(?<=[.!?])\s+/)) expect(contentClaim(sentence), `${row.slug}/${lang}: ${sentence}`).toBe(false);
+      }
+    }
+  });
+
+  it('about: the row\'s company-facts table gives way to the confirmed company details block', () => {
+    const about = rows.find((r) => r.slug === 'about' && r.language === 'en')!;
+    const view = contentPageView('about', about, 'en', tr('en'));
+    expect(view.sections.filter((x) => x.kind === 'table').some((x) => x.kind === 'table' && x.rows.flat().join(' ').includes(COMPANY.gemi))).toBe(false);
+    expect(view.sections.filter((x) => x.kind === 'company')).toHaveLength(1);
+  });
+
+  it('breadcrumb JSON-LD points at the localized page URL', () => {
+    for (const row of rows.filter((r) => r.language !== 'en' && r.slug !== 'home')) {
+      const lang = row.language as Lang;
+      const { jsonLd } = renderContentFromRow(lang, row, row.slug as ContentPageSlug);
+      const path = `/${lang}/${localizedContentSlug(lang, row.slug as ContentPageSlug, row.localized_slug ?? null)}`;
+      const crumbLd = jsonLd.find((j) => j.includes('BreadcrumbList'))!;
+      expect(crumbLd, `${row.slug}/${lang}`).toContain(`${path}"`);
+      if (path !== `/${lang}/${row.slug}`) expect(crumbLd, `${row.slug}/${lang}`).not.toContain(`/${lang}/${row.slug}"`);
     }
   });
 });

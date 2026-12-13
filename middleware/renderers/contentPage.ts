@@ -1,6 +1,6 @@
 import { Lang, SITE_BASE, ContentPageSlug } from '../types';
 import { t } from '../i18n';
-import { localizedPath } from '../slugs';
+import { localizedContentSlug, localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { contentLabelsFor, contentPageView, contentHeadMeta, type ContentPageView, type ViewSection, type PhotoRef } from '../labels/contentPageLabels';
@@ -209,7 +209,8 @@ export function renderContentFromRow(
   row: ContentPageRow,
   slug: ContentPageSlug,
 ): { bodyHtml: string; jsonLd: string[] } {
-  const canonicalPath = `/${lang}/${slug}`;
+  // The page's own localized URL (e.g. /de/ueber-uns), the same path the SEO handler uses as canonical.
+  const canonicalPath = `/${lang}/${localizedContentSlug(lang, slug, row.localized_slug ?? null)}`;
   const canonicalUrl = `${SITE_BASE}${canonicalPath}`;
   const view = contentPageView(slug, row, lang, (k, d) => t(lang, k, d));
   const { bodyHtml, crumbs } = renderContentView(lang, view, canonicalPath);
