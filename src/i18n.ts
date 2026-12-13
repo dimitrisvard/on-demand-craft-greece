@@ -1,44 +1,104 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule, type ReadCallback, type TFunction } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from './locales/en/translation.json';
-import de from './locales/de/translation.json';
-import fr from './locales/fr/translation.json';
-import it from './locales/it/translation.json';
-import pl from './locales/pl/translation.json';
-import pt from './locales/pt/translation.json';
-import es from './locales/es/translation.json';
-import nl from './locales/nl/translation.json';
-import cs from './locales/cs/translation.json';
-import hu from './locales/hu/translation.json';
-import sv from './locales/sv/translation.json';
-import nb from './locales/nb/translation.json';
-import fi from './locales/fi/translation.json';
-import da from './locales/da/translation.json';
+import { URL_SLUGS } from './i18n-url-slugs';
 
-const resources = {
-  en: { translation: en },
-  de: { translation: de },
-  fr: { translation: fr },
-  it: { translation: it },
-  pl: { translation: pl },
-  pt: { translation: pt },
-  es: { translation: es },
-  nl: { translation: nl },
-  cs: { translation: cs },
-  hu: { translation: hu },
-  sv: { translation: sv },
-  nb: { translation: nb },
-  fi: { translation: fi },
-  da: { translation: da },
+// Locales are loaded on demand (rebuild Phase 2, item 10). Each language is its own chunk
+// (`import.meta.glob` without `eager`), so a visitor downloads only the active language plus
+// English, the fallback. Before this, all 14 catalogues (about 2.3 MB of JSON) sat in the
+// entry chunk on every page.
+export const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+const loaders = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*/translation.json');
+
+export function isLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value);
+}
+
+export function loadLocale(lang: string): Promise<Record<string, unknown>> {
+  const load = loaders[`./locales/${lang}/translation.json`];
+  if (!load) return Promise.reject(new Error(`No locale for ${lang}`));
+  return load().then((m) => m.default);
+}
+
+const lazyLocaleBackend: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(language: string, _namespace: string, callback: ReadCallback) {
+    loadLocale(language).then(
+      (data) => callback(null, data as never),
+      (err) => callback(err, false),
+    );
+  },
 };
 
-i18n
+// Routes that never carry a language prefix (same list as the LanguageProvider): the saved
+// preference decides the language there.
+const NON_LANGUAGE_PREFIXES = ['/dashboard', '/customer', '/partner', '/login', '/register', '/reset-password',
+  '/customers', '/partners', '/calendar', '/products', '/rfq', '/orders', '/cookie-policy'];
+
+// The decision the LanguageProvider makes after the first render, taken before it so the right
+// catalogue is loaded first and no other language (or raw key) is painted.
+export function detectInitialLanguage(pathname: string, saved: string | null): Language {
+  const first = pathname.split('/')[1];
+  const isNonLanguageRoute = NON_LANGUAGE_PREFIXES.some((p) => pathname.startsWith(p));
+  if (!isNonLanguageRoute && isLanguage(first)) return first;
+  if (isLanguage(saved)) return saved;
+  return 'en';
+}
+
+function readSavedLanguage(): string | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage.getItem('preferred-language') : null;
+  } catch {
+    return null;
+  }
+}
+
+const initialLanguage: Language =
+  typeof window !== 'undefined' ? detectInitialLanguage(window.location.pathname, readSavedLanguage()) : 'en';
+
+// Resolves once the active language and English are loaded; main.tsx waits for it before the
+// first render. Later language switches keep showing the current language until the new
+// catalogue has arrived (i18next only switches after loading), so nothing suspends.
+export const i18nReady: Promise<unknown> = i18n
+  .use(lazyLocaleBackend)
   .use(initReactI18next)
   .init({
-    resources,
-    lng: 'en',
+    lng: initialLanguage,
     fallbackLng: 'en',
+    supportedLngs: [...LANGUAGES],
+    load: 'languageOnly',
+    ns: ['translation'],
+    defaultNS: 'translation',
     interpolation: { escapeValue: false },
+    react: { useSuspense: false },
+  })
+  .catch((err) => {
+    // A failed chunk load must not leave the page blank: render with the inline English defaults.
+    console.error('[i18n] locale load failed', err);
   });
 
-export default i18n; 
+// Keep <html lang> in step with the visible language (WCAG 3.1.1); the shell ships lang="en".
+i18n.on('languageChanged', (lng) => {
+  if (typeof document !== 'undefined' && isLanguage(lng)) document.documentElement.lang = lng;
+});
+if (typeof document !== 'undefined') document.documentElement.lang = initialLanguage;
+
+/**
+ * Translation function for URL slugs (`url_slug_*` keys) of any language, loaded or not.
+ * Use it instead of `i18n.getFixedT(lang)` when building or reversing a URL in another language
+ * (language switcher, redirects, alternates): that catalogue may not be downloaded yet.
+ */
+export function getSlugT(lang: string): TFunction {
+  const table = URL_SLUGS[lang] ?? {};
+  const fn = (key: string | string[], options?: { defaultValue?: string } | string) => {
+    const k = Array.isArray(key) ? key[0] : key;
+    if (table[k]) return table[k];
+    if (typeof options === 'string') return options;
+    return options?.defaultValue ?? k;
+  };
+  return fn as unknown as TFunction;
+}
+
+export default i18n;

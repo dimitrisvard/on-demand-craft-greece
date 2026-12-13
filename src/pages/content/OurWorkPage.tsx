@@ -99,8 +99,7 @@ const OurWorkPage: React.FC = () => {
                 return (
                   <article
                     key={i}
-                    className="bg-white rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all overflow-hidden flex flex-col opacity-0 animate-fade-in"
-                    style={{ animationDelay: `${i * 60}ms`, animationFillMode: 'forwards' }}
+                    className="bg-white rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all overflow-hidden flex flex-col"
                   >
                     <div className="aspect-[16/9] overflow-hidden bg-gray-100">
                       <img

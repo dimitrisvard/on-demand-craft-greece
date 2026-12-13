@@ -1,0 +1,65 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import {
+  DESKTOP_QUERY, LAST_SHOWN_KEY, isArticlePath, isPopupRoute, scrolledPastHalf, shownRecently,
+} from './quotePopupRules';
+
+// Loaded only when the card is about to appear, so mobile visitors and excluded routes never
+// download it.
+const QuotePopup = lazy(() => import('./QuotePopup'));
+
+const DELAY_MS = 5500;
+
+function readLastShown(): string | null {
+  try { return localStorage.getItem(LAST_SHOWN_KEY); } catch { return null; }
+}
+
+// The cookie banner sits along the bottom edge: wait until it has been answered.
+function cookieChoiceMade(): boolean {
+  try { return localStorage.getItem('cookie_consent_choice') !== null; } catch { return false; }
+}
+
+function isDesktop(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+/**
+ * Decides whether the quote card may appear: desktop (>= 1024 px) only, at most once per seven
+ * days, never on the quote flow, legal pages or dashboard and portal routes, and on an article
+ * only after the reader scrolled past half of it.
+ */
+export default function QuotePopupSlot() {
+  const { pathname } = useLocation();
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    // Leaving for an excluded route (for example the quote page) ends this showing for good:
+    // the seven-day timestamp was written when the card appeared.
+    if (show) {
+      if (!isPopupRoute(pathname)) setShow(false);
+      return;
+    }
+    if (!isPopupRoute(pathname) || !isDesktop() || !cookieChoiceMade()) return;
+    if (shownRecently(readLastShown(), Date.now())) return;
+
+    if (isArticlePath(pathname)) {
+      const onScroll = () => {
+        const doc = document.documentElement;
+        if (scrolledPastHalf(window.scrollY, window.innerHeight, doc.scrollHeight)) setShow(true);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onScroll);
+    }
+
+    const t = window.setTimeout(() => setShow(true), DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [pathname, show]);
+
+  if (!show || !isPopupRoute(pathname)) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <QuotePopup onDone={() => setShow(false)} />
+    </Suspense>
+  );
+}

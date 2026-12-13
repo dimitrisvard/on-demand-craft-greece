@@ -14,7 +14,7 @@ export function PartGallery({ items }: { items: GalleryItem[] }) {
             <figure className="m-0">
               <div className="aspect-[4/3] overflow-hidden">
                 {p ? (
-                  <img src={p.src} alt={it.caption} width={p.width} height={p.height} loading="lazy" decoding="async" className="mh-photo" />
+                  <img src={p.src} srcSet={p.srcSet} sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw" alt={it.caption} width={p.width} height={p.height} loading="lazy" decoding="async" className="mh-photo" />
                 ) : (
                   <div className="mh-placeholder w-full h-full">{it.caption}</div>
                 )}

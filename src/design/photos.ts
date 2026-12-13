@@ -1,7 +1,9 @@
-// Real workshop photos, 800 px WebP copies of public/lovable-uploads (see docs/rebuild/IMAGES.md).
+// Real workshop photos, 800 px (and 400 px, scripts/rebuild/make-workshop-400.py) WebP copies of public/lovable-uploads (see docs/rebuild/IMAGES.md).
 // Only Microns Hub's own photos are listed here; brand logos and stock pictures are not.
 export interface WorkshopPhoto {
   src: string;
+  /** 400 w and 800 w WebP (rebuild Phase 2, item 4); just the 800 px file when the photo is narrower than 400 px. */
+  srcSet: string;
   original: string;
   width: number;
   height: number;
@@ -10,6 +12,9 @@ export interface WorkshopPhoto {
 
 const P = (name: string, width: number, height: number, process: WorkshopPhoto['process'], ext = 'jpg'): WorkshopPhoto => ({
   src: `/images/workshop/${name}-800.webp`,
+  srcSet: width > 400
+    ? `/images/workshop/${name}-400.webp 400w, /images/workshop/${name}-800.webp ${width}w`
+    : `/images/workshop/${name}-800.webp ${width}w`,
   original: `/lovable-uploads/${name}.${ext}`,
   width,
   height,

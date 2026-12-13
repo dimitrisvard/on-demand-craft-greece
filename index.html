@@ -34,13 +34,9 @@
     <!-- Supabase is on the LCP critical path (homepage content fetched from content_pages); preconnect saves ~100ms. -->
     <link rel="preconnect" href="https://cfjrtmtaitwzggzpkhxi.supabase.co" crossorigin>
 
-    <!-- Preload the homepage hero (LCP candidate) WebP. Browsers ignore this preload on
-         pages that don't render the same image, so it's safe to keep in the global head. -->
-    <link rel="preload" as="image" type="image/webp"
-          href="/lovable-uploads/b17e4baa-4be2-4892-a725-5871867d3dc3-1600.webp"
-          imagesrcset="/lovable-uploads/b17e4baa-4be2-4892-a725-5871867d3dc3-800.webp 800w, /lovable-uploads/b17e4baa-4be2-4892-a725-5871867d3dc3-1600.webp 1600w"
-          imagesizes="100vw"
-          fetchpriority="high">
+    <!-- The old homepage hero preload (b17e4baa…-1600.webp) was removed in rebuild Phase 2: the redesigned
+         home page does not show that picture, so every page downloaded an unused 1600 px image while the
+         real first-screen content waited. The two first-screen font files are preloaded by vite.config.ts. -->
 
     <!-- Defer Google Tag Manager until the page is interactive so it doesn't block the
          main thread during render (it was eating ~820ms of CPU per Lighthouse). -->

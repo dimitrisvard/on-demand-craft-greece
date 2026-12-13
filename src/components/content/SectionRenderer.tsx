@@ -190,8 +190,7 @@ const GridSection: React.FC<{ s: ContentPageSection; alt: boolean }> = ({
             return (
               <article
                 key={i}
-                className="bg-white rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all opacity-0 animate-fade-in flex flex-col overflow-hidden"
-                style={{ animationDelay: `${i * 60}ms`, animationFillMode: 'forwards' }}
+                className="bg-white rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all flex flex-col overflow-hidden"
               >
                 {c.image_url && (
                   <div className="aspect-[16/9] overflow-hidden bg-gray-100">

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateUrlPath, reverseTranslateUrlPath } from '@/utils/urlSlugTranslator';
+import { getSlugT } from '@/i18n';
 
 // Supported languages
 export const SUPPORTED_LANGUAGES = {
@@ -64,8 +65,11 @@ interface LanguageProviderProps {
 }
 
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
-  const [currentLanguage, setCurrentLanguage] = useState(DEFAULT_LANGUAGE);
   const { i18n, t } = useTranslation();
+  // Start from the language src/i18n.ts already loaded for this URL, so the first render does not
+  // switch to English and back (which would also need the English catalogue first).
+  const [currentLanguage, setCurrentLanguage] = useState<string>(() =>
+    SUPPORTED_LANGUAGES[i18n.language as keyof typeof SUPPORTED_LANGUAGES] ? i18n.language : DEFAULT_LANGUAGE);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -157,7 +161,15 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   }, [currentLanguage, i18n]);
 
   const setLanguage = (lang: string) => {
-    if (SUPPORTED_LANGUAGES[lang as keyof typeof SUPPORTED_LANGUAGES]) {
+    if (!SUPPORTED_LANGUAGES[lang as keyof typeof SUPPORTED_LANGUAGES]) return;
+    // Locales are loaded on demand (src/i18n.ts): fetch the new catalogue first, then switch,
+    // so the page never shows the new URL with the old (or no) text.
+    const apply = () => switchLanguage(lang);
+    i18n.loadLanguages(lang).then(apply, apply);
+  };
+
+  const switchLanguage = (lang: string) => {
+    {
       // Get the current language from URL before changing
       const pathSegments = location.pathname.split('/');
       const currentLangFromUrl = pathSegments[1];
@@ -173,13 +185,13 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         
         // Step 2: Reverse-translate from current language to English
         if (fromLanguage !== 'en' && cleanCurrentPath !== '/') {
-          const tFromLanguage = i18n.getFixedT(fromLanguage);
+          const tFromLanguage = getSlugT(fromLanguage);
           cleanCurrentPath = reverseTranslateUrlPath(cleanCurrentPath, fromLanguage, tFromLanguage);
         }
         
         // Step 3: Translate from English to new language
         if (lang !== 'en' && cleanCurrentPath !== '/') {
-          const tToLanguage = i18n.getFixedT(lang);
+          const tToLanguage = getSlugT(lang);
           cleanCurrentPath = translateUrlPath(cleanCurrentPath, lang, tToLanguage);
         }
         
@@ -212,7 +224,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     // Routes in App.tsx currently use English paths, so this will cause routing issues
     // until routes are updated to handle both English and translated slugs
     if (effectiveLanguage !== 'en' && cleanPathValue !== '/') {
-      const tForLanguage = i18n.getFixedT(effectiveLanguage);
+      const tForLanguage = getSlugT(effectiveLanguage);
       cleanPathValue = translateUrlPath(cleanPathValue, effectiveLanguage, tForLanguage);
     }
     
@@ -228,7 +240,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     
     // If not English, reverse translate to English using source language's translations
     if (language !== 'en' && cleanPathValue !== '/') {
-      const tForLanguage = i18n.getFixedT(language);
+      const tForLanguage = getSlugT(language);
       cleanPathValue = reverseTranslateUrlPath(cleanPathValue, language, tForLanguage);
     }
     

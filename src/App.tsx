@@ -9,14 +9,16 @@ import { TenantProvider, useTenant as useTenantCtx } from './contexts/TenantCont
 import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
-import QuotePopup from './components/quote-popup/QuotePopup';
+import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
 import SEORedirects from './components/SEORedirects';
-import CustomerPortalLayout from './components/customer-portal/CustomerPortalLayout';
-import PartnerPortalLayout from './components/partner-portal/PartnerPortalLayout';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
 
-// Lazy load pages to reduce initial bundle size
+// Lazy load pages to reduce initial bundle size. The portal layouts are lazy
+// too, so public pages do not download the customer and partner portal shells (rebuild Phase 2).
+// The quote popup is loaded by QuotePopupSlot only when it is about to appear.
+const CustomerPortalLayout = lazy(() => import('./components/customer-portal/CustomerPortalLayout'));
+const PartnerPortalLayout = lazy(() => import('./components/partner-portal/PartnerPortalLayout'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
@@ -336,7 +338,7 @@ function AppContent() {
               </Routes>
             </Suspense>
           <CookieConsentBanner />
-          <QuotePopup />
+          <QuotePopupSlot />
           <ConditionalFooter />
         </AuthProvider>
       </LanguageProvider>

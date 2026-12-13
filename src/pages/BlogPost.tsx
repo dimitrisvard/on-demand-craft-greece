@@ -6,6 +6,7 @@ import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
+import { getSlugT } from "@/i18n";
 import SEOMeta from "@/components/SEOMeta";
 import NotFound from "@/pages/NotFound";
 import { articleDocumentTitle } from "../../middleware/titles";
@@ -47,7 +48,7 @@ const BlogPost = () => {
   
   // Get translated blog slug for current language
   const getBlogSlug = (langCode: string) => {
-    const tForLang = i18n.getFixedT(langCode);
+    const tForLang = getSlugT(langCode);
     return translateUrlSlug('blog', langCode, tForLang);
   };
 

@@ -40,7 +40,7 @@ const QuoteSection: React.FC<QuoteSectionProps> = ({ benefits }) => {
               {t('quote_section_button', 'Get Your Quote Now')} <ArrowRight size={20} className="ml-2" />
             </Link>
             
-            <div className="flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-900 px-6 py-3 rounded-xl border border-blue-200 shadow-md animate-fade-in">
+            <div className="flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-900 px-6 py-3 rounded-xl border border-blue-200 shadow-md">
               <ShieldCheck size={24} className="text-blue-600 shrink-0" />
               <div className="flex flex-col items-start">
                 <span className="text-base font-bold">Made in EU 🇪🇺 | Tax-Free Shipping within Europe</span>

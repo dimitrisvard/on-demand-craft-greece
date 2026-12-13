@@ -98,8 +98,7 @@ const EducationPage: React.FC = () => {
                 return (
                   <article
                     key={i}
-                    className="bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all flex flex-col opacity-0 animate-fade-in"
-                    style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'forwards' }}
+                    className="bg-white p-6 rounded-lg shadow-lg border border-gray-100 hover:shadow-xl transition-all flex flex-col"
                   >
                     <div className="bg-brand-light inline-flex p-3 rounded-lg text-brand-teal mb-4 self-start">
                       <Icon size={28} />

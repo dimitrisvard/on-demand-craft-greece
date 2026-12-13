@@ -65,7 +65,9 @@ function ArticleVisual({ row, lang, large = false }: { row: CategorisedRow; lang
   const img = usableImage(row.featured_image);
   const silo = blogCategoryCopy(lang, row.category).name;
   if (img) {
-    return <img src={img} alt="" loading="lazy" className={`block w-full h-full object-cover ${large ? '' : 'aspect-video'}`} />;
+    // width/height reserve a 16:9 box before the picture arrives (no layout shift); CSS sizes it.
+    return <img src={img} alt="" width={large ? 1280 : 640} height={large ? 720 : 360} loading="lazy" decoding="async"
+      className={`block w-full h-full object-cover ${large ? '' : 'aspect-video'}`} />;
   }
   // The large tile shows the topic only: the title is the H2 right beside (or below) it.
   return (
