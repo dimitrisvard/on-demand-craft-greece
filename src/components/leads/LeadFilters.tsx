@@ -75,9 +75,9 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All Scores</SelectItem>
-          <SelectItem value="high">🔴 High</SelectItem>
-          <SelectItem value="medium">🟡 Medium</SelectItem>
-          <SelectItem value="low">🟢 Low</SelectItem>
+          <SelectItem value="high"><span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full bg-[#DC2626] align-middle" />High</SelectItem>
+          <SelectItem value="medium"><span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full bg-[#D97706] align-middle" />Medium</SelectItem>
+          <SelectItem value="low"><span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full bg-[#059669] align-middle" />Low</SelectItem>
           <SelectItem value="unscored">Unscored</SelectItem>
         </SelectContent>
       </Select>

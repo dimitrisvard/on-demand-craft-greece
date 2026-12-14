@@ -28,6 +28,13 @@ import {
   CheckCircle,
   Circle,
   Building,
+  AlertTriangle,
+  XCircle,
+  Hourglass,
+  Star,
+  PencilLine,
+  Eye,
+  X,
 } from "lucide-react";
 import type { Tender, TenderFilters, TenderStats, TenderConnector } from "@/types/tenders";
 import { fetchWithAuth, downloadWithAuth } from "@/utils/apiAuth";
@@ -303,13 +310,14 @@ export default function TenderMonitorPage() {
   };
 
   const getHealthIcon = (health: string) => {
+    const cls = "h-4 w-4";
     switch (health) {
-      case "healthy": return "✅";
-      case "warning": return "⚠️";
-      case "error": return "❌";
-      case "stale": return "🕐";
-      case "never_scanned": return "⏳";
-      default: return "⭕";
+      case "healthy": return <CheckCircle className={cls} aria-label="Healthy" />;
+      case "warning": return <AlertTriangle className={cls} aria-label="Warning" />;
+      case "error": return <XCircle className={cls} aria-label="Error" />;
+      case "stale": return <Clock className={cls} aria-label="Stale" />;
+      case "never_scanned": return <Hourglass className={cls} aria-label="Never scanned" />;
+      default: return <Circle className={cls} aria-label="Unknown" />;
     }
   };
 
@@ -371,7 +379,7 @@ export default function TenderMonitorPage() {
               {selectedMapCountry && (
                 <Button variant="ghost" size="sm" className="h-5 text-xs ml-auto"
                   onClick={() => setSelectedMapCountry(null)}>
-                  Clear filter ✕
+                  Clear filter <X aria-hidden="true" className="ml-1 h-3 w-3" />
                 </Button>
               )}
             </CardTitle>
@@ -432,7 +440,9 @@ export default function TenderMonitorPage() {
               </svg>
             </div>
             <p className="text-xs text-mh-muted mt-2 text-center">
-              🟢 &gt;10 relevant | 🟡 1-10 relevant | ⚫ none — Click a country to filter
+              <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-full bg-[#047857] align-middle" />&gt;10 relevant
+              <span aria-hidden="true" className="ml-3 mr-1 inline-block h-2 w-2 rounded-full bg-[#B45309] align-middle" />1-10 relevant
+              <span aria-hidden="true" className="ml-3 mr-1 inline-block h-2 w-2 rounded-full bg-[#94A3B8] align-middle" />none — Click a country to filter
             </p>
           </CardContent>
         </Card>
@@ -628,7 +638,7 @@ export default function TenderMonitorPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className={getHealthColor(health)}>{getHealthIcon(health)}</span>
+                      <span className={`inline-flex ${getHealthColor(health)}`}>{getHealthIcon(health)}</span>
                       <Button
                         variant="ghost" size="sm"
                         className="h-8 rounded-lg px-2.5 text-xs font-bold text-mh-teal hover:bg-mh-tint"
@@ -786,19 +796,19 @@ function TenderRow({ tender, expanded, onToggle, onStatusChange, getScoreBadge }
               {tender.status !== "interested" && (
                 <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold text-mh-ok border-[#A7F3D0]"
                   onClick={() => onStatusChange(tender.id, "interested")}>
-                  ⭐ Interested
+                  <Star aria-hidden="true" className="mr-1 h-3 w-3" />Interested
                 </Button>
               )}
               {tender.status !== "bidding" && (
                 <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold text-[#5B21B6] border-[#DDD6FE]"
                   onClick={() => onStatusChange(tender.id, "bidding")}>
-                  📝 Bidding
+                  <PencilLine aria-hidden="true" className="mr-1 h-3 w-3" />Bidding
                 </Button>
               )}
               {tender.status !== "reviewed" && (
                 <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold"
                   onClick={() => onStatusChange(tender.id, "reviewed")}>
-                  👁 Reviewed
+                  <Eye aria-hidden="true" className="mr-1 h-3 w-3" />Reviewed
                 </Button>
               )}
               {tender.status !== "not_relevant" && (

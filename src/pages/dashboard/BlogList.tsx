@@ -254,7 +254,7 @@ const BlogList = () => {
       const indexNowStatus = result.indexing?.indexnow ? "✓" : "✗";
 
       toast({
-        title: "✅ Translation Successful",
+        title: "Translation Successful",
         description: `Article translated to ${successfulTranslations}/${totalLanguages} languages and published. IndexNow: ${indexNowStatus}`,
       });
 
@@ -263,7 +263,7 @@ const BlogList = () => {
     } catch (error: any) {
       console.error("Translation error:", error);
       toast({
-        title: "❌ Translation Failed",
+        title: "Translation Failed",
         description: error.message || "Failed to translate article. Please try again.",
         variant: "destructive",
       });
@@ -303,12 +303,12 @@ const BlogList = () => {
       if (result.storage?.uploaded?.[0]?.success) {
         const publicUrl = result.storage.uploaded[0].publicUrl || `${dataBaseUrl()}/storage/v1/object/public/sitemaps/sitemap-complete.xml`;
         toast({
-          title: "✅ Sitemap Generated Successfully",
+          title: "Sitemap Generated Successfully",
           description: `Generated sitemap with ${result.stats.urls} URLs across ${result.stats.languages} languages. ${result.stats.articles} articles included.`,
         });
       } else {
         toast({
-          title: "❌ Sitemap Generation Failed",
+          title: "Sitemap Generation Failed",
           description: result.error || "Failed to generate and save sitemap.",
           variant: "destructive",
         });
@@ -323,7 +323,7 @@ const BlogList = () => {
     } catch (error: any) {
       console.error("Sitemap error:", error);
       toast({
-        title: "❌ Sitemap Generation Failed",
+        title: "Sitemap Generation Failed",
         description: error.message || "Failed to generate sitemap. Please try again.",
         variant: "destructive",
       });

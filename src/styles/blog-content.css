@@ -342,3 +342,62 @@ table caption {
     pointer-events: none;
 }
 
+
+/* Article quotes, code and rules (Trust & Authority theme).
+   Colours, borders and spacing only: no widths, no table selectors. */
+.prose blockquote {
+    border-left: 4px solid #0369A1;
+    background-color: #F0F9FF;
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    color: #334155;
+    font-style: normal;
+    font-weight: 500;
+    quotes: none;
+}
+
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+    content: none;
+}
+
+.prose blockquote > :first-child { margin-top: 0; }
+.prose blockquote > :last-child { margin-bottom: 0 !important; }
+
+.prose :not(pre) > code {
+    font-family: var(--mh-mono, "Fira Code Variable", ui-monospace, monospace);
+    font-size: 0.875em;
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 0.1em 0.35em;
+    overflow-wrap: anywhere;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+    content: none;
+}
+
+.prose pre {
+    font-family: var(--mh-mono, "Fira Code Variable", ui-monospace, monospace);
+    background-color: #0F172A;
+    color: #E2E8F0;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.prose pre code {
+    font-family: inherit;
+    color: inherit;
+    background: transparent;
+}
+
+.prose hr {
+    border-color: #E2E8F0;
+}
