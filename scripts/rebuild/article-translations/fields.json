@@ -1,0 +1,111 @@
+{
+  "_about": "New values for articles rows (step fix-articles, 14 Dec 2026). Keyed by row id. 'content' names an HTML file in this folder (one tag per line; the generator joins the lines). Old values, the guards of the migration, are in old-values.json (read-only snapshot of the live rows).",
+  "rows": {
+    "0cc0be77-f81e-4768-a87a-9d08aade6eef": {
+      "language": "fi",
+      "slug": "flash-prevention-clamp-tonnage-calculation-for-your-part-size",
+      "full": true,
+      "title": "Purseen estäminen: sulkuvoiman laskeminen kappaleen koon mukaan",
+      "meta_title": "Purseen estäminen: sulkuvoiman laskenta | Microns Hub",
+      "meta_description": "Laske ruiskuvalun sulkuvoima oikein ja estä purseet. Opas käy läpi projisoidun pinta-alan, materiaalikertoimet, varmuusmarginaalit ja koneen valinnan.",
+      "excerpt": "Näin mitoitat ruiskuvalun sulkuvoiman purseiden estämiseksi: projisoitu pinta-ala, materiaalikohtaiset painekertoimet ja oikea varmuusmarginaali.",
+      "content": "fi--flash-prevention-clamp-tonnage-calculation-for-your-part-size.html"
+    },
+    "79fecb3e-39ff-4ee2-87f6-30b58b68e7e4": {
+      "language": "sv",
+      "slug": "knit-line-strength-designa-runt-svaga-punkter-i-delar-med-flera-portar",
+      "full": true,
+      "title": "Svetslinjer: så konstruerar du runt svaga punkter i detaljer med flera ingjutningspunkter",
+      "meta_title": "Svetslinjer vid flera ingjutningspunkter | Microns Hub",
+      "meta_description": "Så får du starkare svetslinjer i formsprutade detaljer med flera ingjutningspunkter. Guiden går igenom konstruktion, materialval och processparametrar.",
+      "excerpt": "Svetslinjer försvagar formsprutade detaljer med flera ingjutningspunkter. Så ger rätt konstruktion, materialval och processparametrar starkare svetslinjer.",
+      "content": "sv--knit-line-strength-designa-runt-svaga-punkter-i-delar-med-flera-portar.html"
+    },
+    "31cedda7-9243-4838-a85b-676fd4ef9be8": {
+      "language": "de",
+      "slug": "knit-line-strength-design-around-weak-points-in-multi-gate-parts",
+      "full": true,
+      "title": "Bindenähte: Schwachstellen bei Spritzgussteilen mit mehreren Anschnitten beherrschen",
+      "meta_title": "Bindenähte bei mehreren Anschnitten: Leitfaden | Microns Hub",
+      "meta_description": "So erhöhen Sie die Festigkeit von Bindenähten in Spritzgussteilen mit mehreren Anschnitten: Konstruktion, Werkstoffwahl und Prozessparameter im Überblick.",
+      "excerpt": "Bindenähte schwächen Spritzgussteile mit mehreren Anschnitten. Erfahren Sie, wie Konstruktion, Werkstoffwahl und Prozessführung die Nahtfestigkeit erhöhen.",
+      "content": "de--knit-line-strength-design-around-weak-points-in-multi-gate-parts.html"
+    },
+    "e129f5ad-0779-4b32-ba93-de48edbce411": {
+      "language": "es",
+      "slug": "pretratamiento-superficies-fundicion-porosas-plating-pintura",
+      "meta_title": "Recubrimiento galvánico y pintura de fundición porosa"
+    },
+    "c6f8d21d-12eb-43db-a0ad-e364c6beef4f": {
+      "language": "de",
+      "slug": "nylon-12-vs-peek-untertage-temperatur-chemie",
+      "excerpt": "PEEK hält 250 °C und H₂S stand, während Nylon 12 über 120 °C versagt. Trotz 8- bis 12-fach höherer Kosten lohnt sich PEEK oft durch die längere Lebensdauer."
+    },
+    "93285712-fab0-49bd-b0a4-8d603b73ce17": {
+      "language": "es",
+      "slug": "nylon-12-vs-peek-para-operaciones-subterraneas-en-petroleo-y-gas-limites-de-temperatura-y-quimicos",
+      "excerpt": "El PEEK resiste 250 °C y el H₂S, mientras que el Nylon 12 falla por encima de 120 °C. Aunque cuesta de 8 a 12 veces más, su mayor vida útil suele compensar."
+    },
+    "71a7fb51-e85b-47ed-a67e-eee9986cd14d": {
+      "language": "fr",
+      "slug": "nylon-12-vs-peek-fond-de-puits-limites-temperature-chimiques",
+      "excerpt": "Le PEEK résiste à 250 °C et à l'H₂S, là où le Nylon 12 cède au-delà de 120 °C. Malgré un coût 8 à 12 fois plus élevé, sa longévité le rend souvent rentable."
+    },
+    "462207ed-5e2e-43f6-8b69-e19ae7303ec4": {
+      "language": "it",
+      "slug": "nylon-12-vs-peek-downhole-limiti-temperatura-chimici",
+      "excerpt": "Il PEEK resiste a 250 °C e all'H₂S, mentre il Nylon 12 cede oltre i 120 °C. Costa da 8 a 12 volte di più, ma dura più a lungo e spesso ripaga l'investimento."
+    },
+    "098a5739-9de1-4375-a936-b158555a974d": {
+      "language": "pt",
+      "slug": "nylon-12-vs-peek-para-oleo-e-gas-subterraneo-limites-de-temperatura-e-quimicos",
+      "excerpt": "O PEEK resiste a 250 °C e ao H₂S, enquanto o Nylon 12 falha acima de 120 °C. Embora custe 8 a 12 vezes mais, a maior vida útil costuma compensar o investimento."
+    },
+    "14c279a2-b0d2-462c-8685-c574d1118890": {
+      "language": "de",
+      "slug": "in-mold-labeling-iml-dekoration-ohne-sekundaerverfahren",
+      "meta_description": "IML erspart Sekundärverfahren, erreicht 15-25 N/cm Haftung und senkt die Fertigungszeit um 40-60 %. Der Leitfaden erklärt Prozessparameter und Werkstoffe."
+    },
+    "f11b8789-3a20-4048-861c-370bef38643b": {
+      "language": "es",
+      "slug": "etiquetado-en-molde-iml-decoracion-sin-operaciones-secundarias",
+      "meta_description": "El IML elimina operaciones secundarias, logra una adhesión de 15-25 N/cm y reduce el tiempo de producción un 40-60 %. Parámetros, materiales y fallos."
+    },
+    "d43e21e3-9b69-459e-8f0e-791ceee80a33": {
+      "language": "fr",
+      "slug": "marquage-dans-le-moule-iml-decoration-sans-operations-secondaires",
+      "meta_description": "L'IML supprime les opérations secondaires, atteint 15-25 N/cm d'adhérence et réduit le temps de production de 40 à 60 %. Paramètres, matériaux et défauts."
+    },
+    "2d79fe82-5a0b-46d8-8c38-4a1b600e03d2": {
+      "language": "it",
+      "slug": "in-mold-labeling-iml-decorazione-senza-operazioni-secondarie",
+      "meta_description": "L'IML elimina le operazioni secondarie, raggiunge 15-25 N/cm di adesione e riduce i tempi di produzione del 40-60%. Parametri, materiali e difetti tipici."
+    },
+    "66558f88-c325-46c1-b933-94a4859af92a": {
+      "language": "nb",
+      "slug": "in-mold-labeling-iml-dekorering-uten-sekundare-operasjoner",
+      "meta_description": "IML fjerner sekundære operasjoner, gir 15-25 N/cm heft og kutter produksjonstiden med 40-60 %. Guiden dekker prosessparametere, materialer og feilsøking."
+    },
+    "4c3bb9e3-ffd7-4308-870a-d6da5ff338f7": {
+      "language": "pt",
+      "slug": "in-mold-labeling-iml-decoracao-sem-operacoes-secundarias",
+      "meta_description": "O IML elimina operações secundárias, atinge adesão de 15-25 N/cm e reduz o tempo de produção em 40-60%. Parâmetros de processo, materiais e falhas comuns."
+    },
+    "c77ff6ec-c9f2-41d2-a1e0-dc83311ebde7": {
+      "language": "es",
+      "slug": "fundicion-en-molde-de-cascara-acabado-superficial-vs-arena-verde",
+      "excerpt": "La fundición en cáscara da superficies de Ra 3,2-6,3 µm y tolerancias CT5-CT6, frente a Ra 12,5-25 µm en arena verde, y recorta el sobreespesor de mecanizado."
+    },
+    "9819734b-521f-4c9b-8023-57eaebc0fc23": {
+      "language": "pt",
+      "slug": "fundicao-em-concha-acabamento-superficial-vs-areia-verde",
+      "excerpt": "A fundição em concha obtém superfícies Ra 3,2-6,3 µm e tolerâncias CT5-CT6, contra Ra 12,5-25 µm na areia verde, o que reduz muito o sobremetal de usinagem."
+    },
+    "0e6b9388-1efa-458b-acaa-80a7f0fba55b": {
+      "language": "nl",
+      "slug": "cnc-bewerkingskosten-7-ontwerpwijzigingen-om-de-onderdeelprijs-met-30-procent-te-verlagen",
+      "meta_description": "Verlaag de CNC-bewerkingskosten met 30% door slimmer te ontwerpen: met passende toleranties, een betere materiaalkeuze en het samenvoegen van functies.",
+      "excerpt": "Zeven beproefde ontwerpwijzigingen die de CNC-bewerkingskosten met 30% verlagen: slimmere toleranties, een betere materiaalkeuze en functieconsolidatie."
+    }
+  }
+}
