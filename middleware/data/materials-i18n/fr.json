@@ -1,0 +1,1210 @@
+{
+  "lang": "fr",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Accueil",
+    "materials": "Matériaux",
+    "onThisPage": "Sur cette page",
+    "gradeHeader": "Nuance",
+    "designationHeader": "Désignation",
+    "densityHeader": "Masse volumique",
+    "tensileHeader": "Résistance à la traction",
+    "maxTempHeader": "Température de service max.",
+    "ratingHeader": "Usinabilité",
+    "priceHeader": "Prix relatif",
+    "corrosionHeader": "Résistance à la corrosion",
+    "properties": "Propriétés",
+    "propertyHeader": "Propriété",
+    "valueHeader": "Valeur",
+    "basisHeader": "Base",
+    "propertiesNote": "Valeurs de référence avec leur base, arrondies. Elles dépendent de la forme du demi-produit, des dimensions et de l'état ; pour dimensionner, référez-vous à la norme du matériau et au certificat de contrôle du lot.",
+    "designations": "Normes et désignations",
+    "systemHeader": "Système",
+    "processingTitle": {
+      "machinability": "Usinabilité et tolérances",
+      "printability": "Imprimabilité et tolérances"
+    },
+    "processingLabel": {
+      "machinability": "Usinabilité",
+      "printability": "Imprimabilité"
+    },
+    "ratingPrintability": "{rating} (imprimabilité)",
+    "typicalTolerances": "Tolérances courantes",
+    "processesUsed": "Procédés pour ce matériau",
+    "finishes": "Finitions",
+    "applications": "Applications typiques",
+    "designNotes": "Conseils de conception",
+    "compare": "Comparaison avec des nuances proches",
+    "compareIntro": "Les valeurs clés côte à côte. La base des chiffres figure sur chaque page.",
+    "thisPage": "cette page",
+    "questions": "Questions fréquentes",
+    "others": "Autres matériaux",
+    "allMaterials": "Tous les matériaux",
+    "familyCell": "Famille",
+    "conditionCell": "État",
+    "priceCell": "Prix relatif (par rapport au 6061)",
+    "processesCell": "Procédés",
+    "ctaTitle": "Besoin d'une pièce en {name} ?",
+    "ctaText": "Envoyez votre plan avec le matériau souhaité. Un ingénieur le vérifie et revient vers vous avec un prix et une date de livraison. Aucun compte nécessaire.",
+    "quote": "Demander un devis",
+    "engineer": "Parler à un ingénieur",
+    "quoteIn": "Demander un devis pour une pièce en {name}",
+    "valueWords": {
+      "about": "env.",
+      "annealed": "recuit",
+      "halfHard": "demi-dur",
+      "to": "à",
+      "orMore": "ou plus"
+    },
+    "rating": {
+      "excellent": "Excellente",
+      "good": "Bonne",
+      "fair": "Moyenne",
+      "difficult": "Difficile"
+    },
+    "corrosion": {
+      "excellent": "Excellente",
+      "good": "Bonne",
+      "fair": "Moyenne",
+      "poor": "Faible"
+    },
+    "price": {
+      "low": "Faible",
+      "low-medium": "Faible à moyen",
+      "medium": "Moyen",
+      "medium-high": "Moyen à élevé",
+      "high": "Élevé"
+    },
+    "property": {
+      "density": "Masse volumique",
+      "tensile": "Résistance à la traction",
+      "yield": "Limite d'élasticité (à 0,2 %)",
+      "elongation": "Allongement à la rupture",
+      "modulus": "Module d'élasticité",
+      "hardness": "Dureté",
+      "thermal": "Conductivité thermique",
+      "electrical": "Conductivité électrique",
+      "maxTemp": "Température maximale de service"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (numérique)",
+      "en-chemical": "EN (chimique)",
+      "werkstoff": "Numéro de matériau (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "ASTM la plus proche",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Grades",
+      "impact-grades": "Qualités de résilience",
+      "process": "Procédé",
+      "related": "Nuance apparentée",
+      "types": "Types",
+      "common-names": "Noms courants"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Alliages d'aluminium",
+        "intro": "Légers, rapides à usiner et faciles à anodiser. Le choix par défaut pour les boîtiers, les supports et les montages."
+      },
+      "stainless-steel": {
+        "label": "Aciers inoxydables",
+        "intro": "Nuances austénitiques pour la résistance à la corrosion, le contact alimentaire et les pièces qui restent propres sans revêtement."
+      },
+      "steel": {
+        "label": "Aciers au carbone et de construction",
+        "intro": "Faible coût matière et grande rigidité pour les châssis, les arbres et les pièces de machines. Ils ont besoin d'un revêtement contre la rouille."
+      },
+      "titanium": {
+        "label": "Titane",
+        "intro": "Résistance élevée pour un faible poids et excellente tenue à la corrosion, au prix d'un coût matière et d'usinage élevé."
+      },
+      "copper-alloys": {
+        "label": "Cuivre et laiton",
+        "intro": "Le laiton pour des pièces décolletées rapides et précises ; le cuivre pur lorsque la conductivité électrique ou thermique compte."
+      },
+      "plastics": {
+        "label": "Plastiques techniques",
+        "intro": "Pièces plastiques usinées ou imprimées en 3D : faible frottement, isolation électrique et légèreté."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "Usinage CNC",
+      "sheet-metal": "Tôlerie",
+      "3d-printing": "Impression 3D",
+      "injection-molding": "Moulage par injection",
+      "surface-finishes": "Traitements de surface",
+      "rapid-prototyping": "Prototypage rapide"
+    }
+  },
+  "index": {
+    "metaTitle": "Matériaux pour CNC, tôlerie et impression 3D | Microns Hub",
+    "metaDescription": "Aluminium, aciers inoxydables et au carbone, titane, laiton, cuivre et plastiques techniques : désignations, propriétés clés et procédés par nuance.",
+    "h1": "Matériaux pour pièces sur mesure",
+    "lead": "Les métaux et plastiques courants avec leurs désignations normalisées, leurs propriétés clés et les procédés que nous utilisons pour chacun. Choisissez une famille, comparez les nuances, puis ouvrez une page pour les données complètes, les conseils de conception et les questions.",
+    "readingTitle": "Comment lire ces valeurs",
+    "readingText": [
+      "Chaque valeur indique sa base : un minimum tiré de la norme de matériau citée, ou une valeur typique pour l'état indiqué. Les valeurs sont arrondies et dépendent de la forme du demi-produit, des dimensions et de l'état métallurgique.",
+      "Ce sont des données de référence pour choisir et comparer des matériaux, non des valeurs garanties pour votre pièce. Pour dimensionner, référez-vous à la norme du matériau et au certificat de contrôle du lot."
+    ],
+    "ctaTitle": "Besoin d'une autre nuance ?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Aluminium 6061-T6 : propriétés et usinage | Microns Hub",
+      "metaDescription": "Aluminium EN AW-6061-T6 : masse volumique, résistance, dureté et données thermiques, notes d'usinage et d'anodisation, tolérances et conseils CNC.",
+      "lead": "L'alliage d'aluminium à durcissement structural d'usage général : facile à usiner, bon rapport résistance/poids et anodisation propre. Le choix habituel pour les boîtiers, les plaques et les supports usinés.",
+      "condition": "T6 (mis en solution, trempé et revenu) ; T651 désigne la plaque détensionnée par traction",
+      "designations": {
+        "astm": "B221 (barres et profilés filés), B209 (tôles et plaques)"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "typique, T6",
+        "yield": "typique, T6",
+        "elongation": "typique, T6",
+        "modulus": "typique",
+        "hardness": "typique, T6",
+        "thermal": "typique, T6, 20 °C",
+        "maxTemp": "au-delà, la résistance diminue en cas d'exposition prolongée"
+      },
+      "processingNotes": [
+        "À l'état T6, il forme des copeaux courts et s'usine proprement à grande vitesse de broche. Les états doux O et T4 collent et forment une arête rapportée sur l'outil.",
+        "Les plaques épaisses renferment des contraintes résiduelles qui peuvent déformer les pièces minces après enlèvement de matière. La plaque T651, détensionnée par traction, limite cet effet, ce qui compte pour les pièces longues, minces ou à poches profondes.",
+        "Des parois fraisées minces d'environ 1 mm sont réalisables si la pièce est bien soutenue ; en dessous, les vibrations et la déformation deviennent la limite."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 6061 sont couramment tenues à ±0,05 mm, et certaines caractéristiques comme les portées de roulement à ±0,01 à ±0,02 mm moyennant un surcoût. Ne placez des tolérances serrées que là où la fonction l'exige.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Traces d'outil visibles ; arêtes ébavurées."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Surface mate et régulière qui masque les traces d'outil ; souvent réalisé avant l'anodisation."
+        },
+        {
+          "name": "Anodisé (type II)",
+          "note": "Incolore ou teinté, le noir étant le plus courant. Prend très bien la couleur."
+        },
+        {
+          "name": "Anodisation dure (type III)",
+          "note": "Couche épaisse et résistante à l'usure, gris foncé à noire."
+        },
+        {
+          "name": "Conversion chimique",
+          "note": "Protection anticorrosion mince qui conserve la conductivité électrique de la surface."
+        },
+        {
+          "name": "Thermolaquage",
+          "note": "Revêtement épais et coloré pour les coffrets et les châssis."
+        }
+      ],
+      "priceNote": "Nuance de référence de cette comparaison : l'aluminium d'usinage le plus courant.",
+      "applications": [
+        {
+          "name": "Boîtiers et coffrets",
+          "text": "Usinés dans la masse pour l'électronique, l'optique et l'instrumentation, souvent anodisés noir ou incolore."
+        },
+        {
+          "name": "Supports, plaques et montages",
+          "text": "Léger, assez rigide pour la plupart des montages et rapide à usiner en petites quantités."
+        },
+        {
+          "name": "Pièces d'automatisation et de robotique",
+          "text": "Châssis, plaques d'adaptation et pièces de préhenseur lorsque le poids compte."
+        }
+      ],
+      "designNotes": [
+        "Les angles intérieurs des poches fraisées prennent le rayon de la fraise. Prévoyez un rayon d'au moins un tiers environ de la profondeur de la poche, ou indiquez le rayon dont vous avez besoin.",
+        "La couche d'anodisation croît en partie vers l'intérieur et en partie vers l'extérieur de la surface. Une couche de type II mesure de l'ordre de 5 à 25 µm ; épargnez les filetages et les ajustements ou cotez-les après anodisation.",
+        "Le soudage supprime l'essentiel de la résistance T6 dans la zone affectée thermiquement. Éloignez les soudures des zones fortement sollicitées ou prévoyez un nouveau traitement thermique.",
+        "La tôle à l'état T6 se fissure sur les plis serrés. Pour les pièces pliées à petits rayons, le 5052 ou un état plus doux convient mieux."
+      ],
+      "faq": [
+        {
+          "q": "6061 ou 6082 : lequel faut-il spécifier ?",
+          "a": "Ce sont deux alliages Al-Mg-Si de résistance comparable à l'état T6. Le 6061 est le choix habituel en Amérique du Nord et pour les plaques ; le 6082 est l'alliage de structure le plus courant en Europe et il est souvent plus facile à trouver en barres aux dimensions européennes. Pour la plupart des pièces usinées, l'un ou l'autre convient : autoriser les deux sur le plan peut donc réduire le coût."
+        },
+        {
+          "q": "Le 6061 peut-il être anodisé en couleur ?",
+          "a": "Oui. L'anodisation sulfurique de type II prend bien les colorants sur le 6061 ; le noir est la couleur la plus courante. Les teintes peuvent varier légèrement d'un lot à l'autre et entre barre et plaque : convenez d'une plage de couleur si l'aspect compte."
+        },
+        {
+          "q": "Le 6061 peut-il remplacer l'acier dans une pièce ?",
+          "a": "Pour la rigidité, rarement : son module vaut environ un tiers de celui de l'acier (environ 69 GPa contre environ 210 GPa), si bien qu'une pièce de même forme fléchit environ trois fois plus. Pour le rapport résistance/poids, souvent : avec environ un tiers de la masse volumique, une section plus grande en 6061-T6 peut supporter des charges comparables à celles d'une pièce en acier doux, pour un poids inférieur."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Aluminium 6082-T6 : propriétés et usinage | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, l'aluminium de structure courant en Europe : résistance, masse volumique, données thermiques, usinage, soudage, anodisation et tolérances.",
+      "lead": "L'alliage d'aluminium de structure le plus utilisé en Europe. Proche du 6061, avec une résistance un peu plus élevée dans les fortes sections, une bonne tenue à la corrosion et une large disponibilité en barres et en plaques.",
+      "condition": "T6 (mis en solution, trempé et revenu) ; T651 désigne la plaque ou la barre détensionnée par traction",
+      "designations": {},
+      "basis": {
+        "density": "typique",
+        "tensile": "min., EN 755-2, barre filée T6 (la plupart des dimensions)",
+        "yield": "min., EN 755-2, barre filée T6 (la plupart des dimensions)",
+        "elongation": "typique, T6",
+        "modulus": "typique",
+        "hardness": "typique, T6",
+        "thermal": "typique, T6, 20 °C",
+        "maxTemp": "au-delà, la résistance diminue en cas d'exposition prolongée"
+      },
+      "processingNotes": [
+        "À l'état T6, il s'usine à peu près comme le 6061. Les copeaux sont plus longs qu'avec les alliages de décolletage comme le 6026 ; le fractionnement du copeau compte donc en tournage.",
+        "Des outils carbure affûtés et polis et un arrosage abondant donnent le meilleur état de surface ; l'état doux O colle et n'est pas utilisé pour les pièces usinées.",
+        "Largement stocké en Europe en barres rondes, carrées et plates, ce qui favorise le coût matière et la disponibilité."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 6082 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Traces d'outil visibles ; arêtes ébavurées."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Surface mate et régulière ; habituel avant une anodisation d'aspect."
+        },
+        {
+          "name": "Anodisé (type II)",
+          "note": "Bons résultats. La couche superficielle des profilés filés peut présenter des stries après une anodisation décorative : usinez donc les faces visibles."
+        },
+        {
+          "name": "Anodisation dure (type III)",
+          "note": "Couche résistante à l'usure pour les pièces de glissement."
+        },
+        {
+          "name": "Thermolaquage",
+          "note": "Pour les châssis et les pièces de structure."
+        }
+      ],
+      "priceNote": "Proche du 6061 ; en barres aux dimensions européennes, souvent l'aluminium de structure le moins cher.",
+      "applications": [
+        {
+          "name": "Châssis et pièces de machines",
+          "text": "Éléments de structure, plaques de base et protecteurs qui demandent une résistance moyenne pour un faible poids."
+        },
+        {
+          "name": "Gabarits, montages et plaques d'outillage",
+          "text": "Plaques usinées avec alésages et taraudages pour les montages d'assemblage et de contrôle."
+        },
+        {
+          "name": "Ferrures pour le transport et le nautisme",
+          "text": "Supports et ferrures lorsque la tenue à la corrosion et la soudabilité comptent."
+        }
+      ],
+      "designNotes": [
+        "Le soudage (MIG ou TIG) fonctionne bien, mais la zone affectée thermiquement perd une grande partie de la résistance T6. Dimensionnez les assemblages soudés pour cette résistance réduite.",
+        "Prévoyez des rayons de pliage généreux pour la tôle et la plaque à l'état T6 ; les plis serrés se fissurent à l'extérieur.",
+        "Pour les poches profondes ou les pièces longues et minces, demandez de la matière T651 afin de limiter la déformation après usinage."
+      ],
+      "faq": [
+        {
+          "q": "Le 6082 est-il identique au 6061 ?",
+          "a": "Non, mais ils sont proches. Le 6082 contient davantage de silicium et de manganèse, ce qui donne un grain plus fin et une résistance un peu plus élevée dans les sections épaisses. Le 6061 contient un peu de cuivre et il est plus répandu en Amérique du Nord. Dans la plupart des pièces usinées, ils sont interchangeables."
+        },
+        {
+          "q": "Quelle est la différence entre le 6082-T6 et le 6082-T651 ?",
+          "a": "Le T651 est un état T6 dont la matière a été étirée après la mise en solution pour relâcher les contraintes internes. Il se déforme moins lorsqu'on enlève beaucoup de matière, ce qui compte pour les plaques minces et les poches profondes."
+        },
+        {
+          "q": "Le 6082 peut-il être soudé ?",
+          "a": "Oui, en MIG ou en TIG avec un fil d'apport 4043 ou 5356, les choix habituels pour les alliages 6xxx. Attendez-vous à ce que la zone affectée thermiquement perde une grande partie de la résistance T6, sauf si la pièce subit un nouveau traitement thermique."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Aluminium 7075-T6 : propriétés et usinage | Microns Hub",
+      "metaDescription": "Aluminium haute résistance EN AW-7075-T6 : résistance, masse volumique, dureté, données thermiques, usinage, anodisation, limites de soudage et tolérances.",
+      "lead": "Un alliage d'aluminium à haute résistance, dont la limite d'élasticité atteint presque le double de celle du 6061-T6. Il s'usine très bien, mais ne se soude pas par fusion et doit être protégé contre la corrosion.",
+      "condition": "T6 (mis en solution, trempé et revenu) ; plaque T651 ; T73 pour la tenue à la corrosion sous contrainte",
+      "designations": {
+        "astm": "B209 (plaques), B211 (barres), B221 (profilés filés)"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "typique, T6",
+        "yield": "typique, T6",
+        "elongation": "typique, T6",
+        "modulus": "typique",
+        "hardness": "typique, T6",
+        "thermal": "typique, T6, 20 °C",
+        "maxTemp": "au-delà, la résistance diminue en cas d'exposition prolongée"
+      },
+      "processingNotes": [
+        "Plus dur que les alliages 6xxx, il forme donc des copeaux courts et donne de beaux états de surface. L'usure des outils est légèrement plus élevée.",
+        "La plaque T6 épaisse renferme de fortes contraintes résiduelles. La plaque T651 ou T7351 est le meilleur brut pour les pièces à poches profondes.",
+        "Apprécié pour les pièces à parois minces fortement chargées, car sa résistance élevée autorise des sections plus fines."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 7075 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Bel état de surface directement en sortie de machine."
+        },
+        {
+          "name": "Anodisé (type II)",
+          "note": "Bonne protection ; l'anodisation incolore peut paraître un peu plus sombre ou plus jaune que sur le 6061."
+        },
+        {
+          "name": "Anodisation dure (type III)",
+          "note": "Courante pour les surfaces d'usure ; elle réduit quelque peu la tenue en fatigue."
+        },
+        {
+          "name": "Conversion chimique",
+          "note": "Protection anticorrosion qui conserve le contact électrique."
+        }
+      ],
+      "priceNote": "La matière coûte nettement plus cher que le 6061 ; le temps d'usinage est comparable.",
+      "applications": [
+        {
+          "name": "Supports et ferrures fortement chargés",
+          "text": "Pièces de structure de type aéronautique, pour lesquelles la résistance rapportée au poids est l'exigence principale."
+        },
+        {
+          "name": "Moules et plaques d'outillage",
+          "text": "Outillages en aluminium pour moules de prototypes et de petites séries et pour outils de formage."
+        },
+        {
+          "name": "Pièces pour le sport, les drones et la robotique",
+          "text": "Pièces minces, rigides et résistantes telles que châssis, bras et brides."
+        }
+      ],
+      "designNotes": [
+        "Le 7075 ne convient pas au soudage par fusion (fissuration à chaud). Utilisez des assemblages vissés ou collés.",
+        "À l'état T6, il est sensible à la corrosion sous contrainte dans le sens travers. Pour les pièces soumises à une contrainte de traction permanente en air humide ou salin, envisagez le T73 ou le T7351.",
+        "Protégez-le toujours par anodisation ou par un revêtement, et isolez-le de l'acier et du cuivre pour éviter la corrosion galvanique."
+      ],
+      "faq": [
+        {
+          "q": "Le 7075 peut-il être soudé ?",
+          "a": "Pas avec le soudage par fusion classique : il se fissure à la solidification et la zone soudée perd sa résistance. Concevez plutôt les pièces en 7075 pour des vis, des rivets ou un collage."
+        },
+        {
+          "q": "Faut-il choisir le 7075-T6 ou le 7075-T73 ?",
+          "a": "Le T73 est un état sur-revenu : une résistance inférieure d'environ 10 à 15 % à celle du T6, mais une bien meilleure tenue à la corrosion sous contrainte. Choisissez le T73 ou le T7351 pour les pièces sous charge permanente en milieu corrosif."
+        },
+        {
+          "q": "Pourquoi choisir le 7075 plutôt que le 6061 ?",
+          "a": "Lorsque la pièce doit être plus fine ou plus légère pour la même charge. Le 7075-T6 a une limite d'élasticité environ 1,8 fois supérieure à celle du 6061-T6. Si la résistance n'est pas le facteur limitant, le 6061 est moins cher, plus facile à anodiser de façon homogène et soudable."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Acier inoxydable 1.4301 (304)",
+      "shortName": "1.4301 (304)",
+      "metaTitle": "Acier inoxydable 1.4301 (304) : propriétés | Microns Hub",
+      "metaDescription": "Acier inoxydable 1.4301 / AISI 304 : résistance selon EN 10088, masse volumique, données thermiques, usinage et finitions, quand préférer le 316L.",
+      "lead": "L'acier inoxydable austénitique standard : bonne résistance à la corrosion en atmosphère normale, facile à former et à souder, et adapté au contact alimentaire. Plus difficile à usiner que l'acier au carbone.",
+      "condition": "Hypertrempé (+AT)",
+      "designations": {
+        "astm": "A276 (barres), A240 (tôles et plaques)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, barre, hypertrempé",
+        "yield": "min., EN 10088-3, barre, hypertrempé",
+        "elongation": "min., EN 10088-3, barre, hypertrempé",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, hypertrempé",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "limite d'oxydation à l'air, service intermittent ; les limites pour les pièces porteuses sont plus basses"
+      },
+      "processingNotes": [
+        "L'acier inoxydable austénitique s'écrouit : l'outil doit couper, pas frotter. Des outils affûtés, des avances régulières et un arrosage abondant évitent une couche superficielle durcie.",
+        "Les copeaux sont longs et filants et demandent des brise-copeaux. Lorsque les exigences de corrosion le permettent, le 1.4305 (303) est l'alternative à usinabilité améliorée.",
+        "La faible conductivité thermique maintient la chaleur à l'arête de coupe : les vitesses de coupe sont donc plus basses que pour l'acier au carbone et l'usinage prend plus de temps."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en acier inoxydable austénitique sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sont possibles sur certaines caractéristiques moyennant un surcoût, en raison de l'écrouissage et d'une coupe plus lente.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Brillant, avec de fines traces d'outil."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Aspect satiné uniforme ; les billes de verre gardent la surface exempte de fer."
+        },
+        {
+          "name": "Brossé ou poli",
+          "note": "Grain brossé ou poli miroir pour les pièces visibles."
+        },
+        {
+          "name": "Passivation",
+          "note": "Élimine le fer libre laissé par l'usinage et restaure la couche passive (par exemple selon ASTM A967)."
+        },
+        {
+          "name": "Électropolissage",
+          "note": "Surface lisse et propre, facile à maintenir hygiénique."
+        }
+      ],
+      "priceNote": "Coût matière plus élevé que l'aluminium et temps d'usinage nettement plus long.",
+      "applications": [
+        {
+          "name": "Équipements pour l'alimentaire et les boissons",
+          "text": "Raccords usinés, arbres et pièces de tôlerie nettoyés fréquemment."
+        },
+        {
+          "name": "Coffrets, capots et panneaux",
+          "text": "Pièces de tôle découpées au laser et pliées, qui restent présentables sans peinture."
+        },
+        {
+          "name": "Quincaillerie pour le bâtiment et les biens de consommation",
+          "text": "Poignées, supports et fixations pour l'intérieur et pour un usage extérieur normal."
+        }
+      ],
+      "designNotes": [
+        "Les chlorures (sel, sel de déneigement, eau de piscine) provoquent des piqûres sur le 304. Pour le bord de mer ou une exposition aux chlorures, choisissez le 1.4404 (316L).",
+        "Pour les fortes sections soudées, le 1.4307 (304L) à bas carbone évite la précipitation de carbures aux joints de grains près de la soudure.",
+        "Les filetages en inox grippent facilement. Utilisez une pâte antigrippante, ou associez des matériaux ou des duretés différents pour la vis et l'écrou."
+      ],
+      "faq": [
+        {
+          "q": "Faut-il utiliser le 304 ou le 316L ?",
+          "a": "Utilisez le 304 en intérieur et à l'air extérieur normal. Utilisez le 316L lorsque la pièce rencontre des chlorures : air marin, eau salée, sel de déneigement, piscines ou nombreux produits de nettoyage. Le molybdène du 316L apporte une bien meilleure résistance à la corrosion par piqûres."
+        },
+        {
+          "q": "L'acier inoxydable 304 est-il magnétique ?",
+          "a": "À l'état hypertrempé, il est pratiquement amagnétique. La déformation à froid, comme le pliage, l'emboutissage profond ou un usinage lourd, peut le rendre légèrement magnétique. Si une pièce doit rester amagnétique, indiquez-le sur le plan."
+        },
+        {
+          "q": "Le 1.4301 peut-il rouiller ?",
+          "a": "Il peut présenter des taches brunes lorsque des particules de fer provenant des outils ou d'autres pièces en acier adhèrent à la surface, ou lorsque des chlorures l'attaquent. La passivation après usinage élimine le fer libre et restaure la couche protectrice."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Acier inoxydable 1.4404 (316L)",
+      "shortName": "1.4404 (316L)",
+      "metaTitle": "Acier inoxydable 1.4404 (316L) : propriétés | Microns Hub",
+      "metaDescription": "Acier inoxydable 1.4404 / AISI 316L : résistance selon EN 10088, masse volumique, données thermiques, tenue aux chlorures, usinage, finitions et soudage.",
+      "lead": "Acier inoxydable austénitique au molybdène, à bas carbone. Meilleure tenue aux chlorures et à de nombreux produits chimiques que le 304, et soudable sans sensibilisation. La nuance habituelle pour les pièces marines, chimiques et médicales.",
+      "condition": "Hypertrempé (+AT)",
+      "designations": {
+        "astm": "A276 (barres), A240 (tôles et plaques)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, barre, hypertrempé",
+        "yield": "min., EN 10088-3, barre, hypertrempé",
+        "elongation": "min., EN 10088-3, barre, hypertrempé",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, hypertrempé",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "limite d'oxydation à l'air, service intermittent ; les limites pour les pièces porteuses sont plus basses"
+      },
+      "processingNotes": [
+        "Il s'usine comme le 304 mais colle un peu plus : des outils affûtés, un angle de coupe positif, une avance constante et un bon arrosage évitent l'écrouissage et les arêtes rapportées.",
+        "Les copeaux sont longs et tenaces ; des brise-copeaux et des cycles interrompus permettent de les maîtriser en tournage et en perçage.",
+        "Les bavures sont tenaces et demandent un ébavurage soigné, en particulier aux intersections de perçages."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 316L sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sur certaines caractéristiques coûtent plus cher en raison de la coupe lente et de l'écrouissage.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Brillant, avec de fines traces d'outil."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Aspect satiné uniforme, aux billes de verre."
+        },
+        {
+          "name": "Brossé ou poli",
+          "note": "Pour les surfaces visibles et hygiéniques."
+        },
+        {
+          "name": "Passivation",
+          "note": "Élimine le fer libre après usinage (par exemple selon ASTM A967)."
+        },
+        {
+          "name": "Électropolissage",
+          "note": "La finition habituelle pour les pièces pharmaceutiques, alimentaires et de laboratoire."
+        }
+      ],
+      "priceNote": "Le molybdène et le nickel le rendent plus cher que le 304 ; le temps d'usinage est comparable ou légèrement plus long.",
+      "applications": [
+        {
+          "name": "Accastillage marin et côtier",
+          "text": "Raccords, supports et fixations exposés à l'air marin et aux embruns."
+        },
+        {
+          "name": "Pièces de procédés chimiques et pharmaceutiques",
+          "text": "Collecteurs, brides et corps en contact avec les fluides de procédé et les produits de nettoyage."
+        },
+        {
+          "name": "Composants médicaux et de laboratoire",
+          "text": "Pièces d'instruments et montages (les implants utilisent des nuances spécifiques telles que l'ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Son indice de résistance à la piqûre (PREN) est d'environ 24, contre environ 18 à 20 pour le 304. L'immersion complète en eau de mer et les interstices étroits peuvent tout de même provoquer de la corrosion ; le duplex 1.4462 est l'étape suivante.",
+        "Le carbone est limité à 0,030 % : les soudures n'ont donc pas besoin d'un recuit pour éviter la corrosion intergranulaire.",
+        "Évitez les interstices qui retiennent le liquide (recouvrements serrés, filetages non étanchés) sur les pièces exposées aux chlorures."
+      ],
+      "faq": [
+        {
+          "q": "Que signifie le L de 316L ?",
+          "a": "Low carbon, bas carbone : 0,030 % au maximum, contre 0,07 % pour le 316 (1.4401). Le bas carbone empêche la formation de carbures de chrome près des soudures, si bien que le matériau conserve sa résistance à la corrosion après soudage."
+        },
+        {
+          "q": "Le 316L convient-il à l'eau de mer ?",
+          "a": "Pour l'air marin, les embruns et un mouillage occasionnel, oui. En immersion permanente en eau de mer, surtout avec des interstices ou de l'eau stagnante, le 316L peut se piquer ; le duplex (1.4462) ou les nuances super-austénitiques y sont un choix plus sûr."
+        },
+        {
+          "q": "Les pièces en 316L peuvent-elles être électropolies ?",
+          "a": "Oui, et c'est courant pour les pièces alimentaires, pharmaceutiques et médicales. L'électropolissage lisse la surface, élimine les particules incrustées et rend la pièce plus facile à nettoyer."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Aciers de construction S235 et S355",
+      "shortName": "S235 ou S355",
+      "metaTitle": "Aciers de construction S235 et S355 : données | Microns Hub",
+      "metaDescription": "Aciers de construction S235 et S355 selon EN 10025-2 : limite d'élasticité, résistance à la traction, qualités JR à J2, soudabilité et revêtements.",
+      "lead": "Aciers de construction non alliés pour châssis, plaques et ensembles soudés. Peu coûteux, très rigides et faciles à souder, à découper au laser et à plier. Le S355 offre une limite d'élasticité supérieure d'environ 50 % à celle du S235. Tous deux ont besoin d'un revêtement contre la rouille.",
+      "condition": "Brut de laminage ou normalisé (+AR / +N), selon EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (proche du S235), A572 Grade 50 (proche du S355)",
+        "impact-grades": "JR, J0, J2 (et K2 pour le S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, épaisseur 3 à 100 mm",
+        "yield": "limite supérieure d'élasticité min., EN 10025-2, épaisseur jusqu'à 16 mm",
+        "elongation": "min., EN 10025-2, sens long, épaisseur 3 à 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typique ; non spécifiée par EN 10025-2",
+        "thermal": "typique, 20 °C",
+        "maxTemp": "limite d'élasticité conservée jusqu'à environ 400 °C (EN 1993-1-2) ; la rigidité diminue à partir de 100 °C"
+      },
+      "processingNotes": [
+        "Se découpe proprement au laser et se plie bien, ce qui fait de ces nuances le standard des pièces en tôle et en plaque. La calamine des tôles laminées à chaud est éliminée là où les surfaces doivent être propres.",
+        "S'usine bien ; le S235 est plus doux et peut coller à faible vitesse de coupe, le S355 donne un meilleur état de surface.",
+        "Soudable avec tous les procédés courants ; les fortes sections en S355 peuvent demander un préchauffage, selon le carbone équivalent."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. Pour les pièces découpées au laser et pliées, EN ISO 9013 (coupage thermique) et ISO 2768 sont les références habituelles. Les cotes usinées dans ces aciers sont couramment tenues à ±0,05 mm en pratique générale.",
+      "finishes": [
+        {
+          "name": "Thermolaquage",
+          "note": "La finition habituelle pour les châssis, les protecteurs et les coffrets."
+        },
+        {
+          "name": "Zingage électrolytique",
+          "note": "Couche de zinc mince pour les petites pièces et la visserie."
+        },
+        {
+          "name": "Galvanisation à chaud",
+          "note": "Revêtement de zinc épais selon EN ISO 1461 pour les structures extérieures."
+        },
+        {
+          "name": "Peinture liquide",
+          "note": "Primaire et couche de finition pour les grands ensembles soudés."
+        }
+      ],
+      "priceNote": "Le coût matière le plus bas des métaux présentés ici ; la découpe laser et le pliage sont rapides.",
+      "applications": [
+        {
+          "name": "Châssis, plaques de base et ensembles soudés",
+          "text": "Bâtis de machines et supports soudés à partir de tôles, de tubes et de profilés."
+        },
+        {
+          "name": "Supports et protecteurs de machines",
+          "text": "Pièces de tôle découpées au laser et pliées, thermolaquées."
+        },
+        {
+          "name": "Plaques de fixation et entretoises",
+          "text": "Pièces plates avec perçages et taraudages, lorsque la rigidité compte plus que le poids."
+        }
+      ],
+      "designNotes": [
+        "La qualité de résilience indique la température de l'essai Charpy pour 27 J : JR à +20 °C, J0 à 0 °C, J2 à −20 °C. Choisissez J2 pour les pièces utilisées en extérieur sous climat froid.",
+        "La galvanisation à chaud exige des trous d'évent et de vidange dans les profils fermés et peut déformer la tôle mince ; le zingage électrolytique ou le thermolaquage conviennent mieux aux pièces minces.",
+        "Pour le service à haute température, les aciers pour appareils à pression selon EN 10028 ont des caractéristiques spécifiées à température élevée."
+      ],
+      "faq": [
+        {
+          "q": "Faut-il choisir le S235 ou le S355 ?",
+          "a": "Le S355 offre une limite d'élasticité supérieure d'environ 50 % pour un faible surcoût : il permet donc des tôles plus minces ou des sections plus petites dans les pièces chargées. Pour les supports et capots non structurels, le S235 suffit et se forme un peu plus facilement."
+        },
+        {
+          "q": "Que signifient JR, J0 et J2 ?",
+          "a": "Ce sont des qualités de résilience de la norme EN 10025-2 : l'acier absorbe au moins 27 J lors d'un essai Charpy à entaille en V à +20 °C (JR), 0 °C (J0) ou −20 °C (J2). Une température d'essai plus basse signifie une meilleure ténacité par temps froid."
+        },
+        {
+          "q": "L'acier de construction a-t-il besoin d'un revêtement ?",
+          "a": "Oui. Sans protection, il rouille vite en extérieur et lentement en intérieur. Le thermolaquage, le zingage, la galvanisation à chaud ou la peinture sont les options habituelles, choisies selon l'environnement et la taille de la pièce."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Acier au carbone C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Acier au carbone C45 (1.0503) : propriétés | Microns Hub",
+      "metaDescription": "Acier mi-dur C45 / 1.0503 : résistance à l'état normalisé et à l'état trempé et revenu, trempe, usinage et conseils de conception pour arbres et pièces.",
+      "lead": "Un acier de construction mécanique à teneur moyenne en carbone pour arbres, axes et pièces de machines. Plus résistant que l'acier de construction, durcissable en surface par induction ou à la flamme, et facile à usiner à l'état normalisé.",
+      "condition": "Normalisé (+N) ou trempé et revenu (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, anciennement EN 10083-2)",
+        "en-chemical": "C45 ; C45E (1.1191) à teneur en soufre contrôlée",
+        "aisi-sae": "1045 (équivalent proche)",
+        "uns": "G10450 (équivalent proche)"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "min. pour +N, plage pour +QT ; EN 10083-2, diamètre jusqu'à 16 mm",
+        "yield": "min., EN 10083-2, diamètre jusqu'à 16 mm",
+        "elongation": "min., EN 10083-2, +N et +QT, diamètre jusqu'à 16 mm",
+        "modulus": "typique",
+        "hardness": "typique, +N",
+        "thermal": "typique, 20 °C",
+        "maxTemp": "comportement général des aciers au carbone ; la résistance diminue au-delà, et les propriétés à l'état +QT changent au-dessus de la température de revenu"
+      },
+      "processingNotes": [
+        "S'usine bien à l'état normalisé. La barre trempée et revenue est plus dure et plus lente à couper, mais évite un traitement thermique après usinage.",
+        "Pour les arbres et axes trempés, la séquence habituelle est l'ébauche, la trempe par induction ou à la flamme, puis la rectification des diamètres fonctionnels.",
+        "La barre étirée à froid (+C) offre des tolérances de brut serrées et une bonne surface pour les petites pièces tournées."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les diamètres tournés en C45 sont couramment tenus à ±0,02 à ±0,05 mm ; les ajustements ISO tels que h6 ou k6 sur les portées de roulement sont normalement rectifiés après trempe.",
+      "finishes": [
+        {
+          "name": "Brunissage",
+          "note": "Fine couche noire offrant une légère protection anticorrosion lorsqu'elle est huilée."
+        },
+        {
+          "name": "Zingage",
+          "note": "Protection anticorrosion pour les petites pièces ; attention à la fragilisation par l'hydrogène sur les pièces trempées."
+        },
+        {
+          "name": "Trempe par induction ou à la flamme",
+          "note": "Une couche superficielle dure et résistante à l'usure sur un cœur tenace."
+        },
+        {
+          "name": "Nitrocarburation",
+          "note": "Fine couche dure qui améliore la résistance à l'usure et à la corrosion."
+        },
+        {
+          "name": "Thermolaquage ou peinture",
+          "note": "Pour les surfaces non fonctionnelles des pièces de machines."
+        }
+      ],
+      "priceNote": "Faible coût matière ; l'usinage est rapide à l'état normalisé.",
+      "applications": [
+        {
+          "name": "Arbres, essieux et axes",
+          "text": "Pièces tournées et rectifiées, souvent avec des portées de roulement ou des surfaces d'usure trempées par induction."
+        },
+        {
+          "name": "Engrenages et pignons à chaîne",
+          "text": "Engrenages et roues à chaîne moyennement chargés, trempés superficiellement."
+        },
+        {
+          "name": "Pièces de machines et de montages",
+          "text": "Brides, pions de centrage, douilles et leviers."
+        }
+      ],
+      "designNotes": [
+        "Avec 0,42 à 0,50 % de carbone, il n'est soudable que sous conditions : un préchauffage et un refroidissement contrôlé sont nécessaires pour éviter les fissures.",
+        "La trempe à cœur est limitée aux petites sections. Pour des diamètres plus grands ou une résistance plus élevée, le 42CrMo4 (1.7225) trempe plus en profondeur.",
+        "Le C45 non protégé rouille ; spécifiez une finition ou un film d'huile pour le stockage."
+      ],
+      "faq": [
+        {
+          "q": "C45 ou 42CrMo4 : lequel utiliser ?",
+          "a": "Le C45 est moins cher et convient aux pièces moyennement chargées et aux arbres trempés superficiellement. Le 42CrMo4 (1.7225) est un acier au chrome-molybdène qui atteint une résistance plus élevée et trempe à cœur sur de plus fortes sections : il convient donc aux arbres et engrenages fortement chargés."
+        },
+        {
+          "q": "Le C45 peut-il être trempé ?",
+          "a": "Oui. La trempe par induction ou à la flamme donne une surface dure, typiquement environ 55 HRC, sur un cœur tenace. La trempe à cœur suivie d'un revenu n'est efficace que sur de petits diamètres, car le C45 a une faible trempabilité."
+        },
+        {
+          "q": "Le C45 est-il identique à l'AISI 1045 ?",
+          "a": "Ce sont des équivalents proches, de teneurs en carbone et en manganèse presque identiques, et ils sont souvent utilisés indifféremment. Les exigences mécaniques diffèrent d'une norme à l'autre : indiquez donc la norme sur le plan."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titane grade 5 (Ti-6Al-4V)",
+      "shortName": "titane grade 5",
+      "metaTitle": "Titane grade 5 (Ti-6Al-4V) : propriétés | Microns Hub",
+      "metaDescription": "Titane grade 5 / Ti-6Al-4V / 3.7165 : résistance ASTM B348, masse volumique, données thermiques, difficultés d'usinage, finitions et choix du grade.",
+      "lead": "L'alliage de titane le plus utilisé : résistance élevée pour à peine plus de la moitié de la masse volumique de l'acier, excellente tenue à la corrosion et bonne biocompatibilité. Matière chère et usinage lent.",
+      "condition": "Recuit",
+      "designations": {
+        "astm": "B348 Grade 5 (barres), B265 Grade 5 (tôles et plaques)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) pour les implants"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "min., ASTM B348, recuit",
+        "yield": "min., ASTM B348, recuit",
+        "elongation": "min., ASTM B348, recuit",
+        "modulus": "typique",
+        "hardness": "typique, recuit",
+        "thermal": "typique, 20 °C",
+        "maxTemp": "limite supérieure typique pour un usage sous charge"
+      },
+      "processingNotes": [
+        "La très faible conductivité thermique maintient la chaleur à l'arête de coupe : les vitesses de coupe sont donc basses et les outils s'usent vite.",
+        "Le faible module laisse les parois minces fléchir devant l'outil et vibrer ; un bridage rigide et des outils affûtés sont indispensables.",
+        "Les copeaux fins et les poussières de titane peuvent s'enflammer. L'usinage se fait sous arrosage, dans un poste de travail tenu propre."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. Les cotes tolérancées en titane sont couramment tenues à ±0,05 mm en pratique générale d'usinage ; des tolérances plus serrées sont possibles mais ajoutent un coût important en raison de la coupe lente.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Surface fine, légèrement grise."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Aspect mat uniforme."
+        },
+        {
+          "name": "Anodisation du titane",
+          "note": "Couleur obtenue par l'épaisseur d'oxyde, sans colorant (AMS 2488 type III), ou couche antigrippage (type II)."
+        },
+        {
+          "name": "Polissage",
+          "note": "Pour les surfaces visibles et les portées d'étanchéité."
+        }
+      ],
+      "priceNote": "Un coût matière plusieurs fois supérieur à celui de l'aluminium, et un temps d'usinage plusieurs fois plus long.",
+      "applications": [
+        {
+          "name": "Supports et fixations aéronautiques",
+          "text": "Pièces légères fortement chargées, exposées en outre à la chaleur ou à des milieux corrosifs."
+        },
+        {
+          "name": "Instruments médicaux et dentaires",
+          "text": "Instruments et pièces de dispositifs ; les implants utilisent le grade ELI et une chaîne d'approvisionnement documentée."
+        },
+        {
+          "name": "Pièces pour le sport automobile et les vélos haut de gamme",
+          "text": "Pièces légères, résistantes et endurantes en fatigue, telles que porte-moyeux, biellettes et fixations."
+        }
+      ],
+      "designNotes": [
+        "Sa rigidité n'est que d'environ la moitié de celle de l'acier. Vérifiez la flèche, et pas seulement la résistance, lorsque vous remplacez une pièce en acier.",
+        "Les filetages en titane grippent. Utilisez des pâtes antigrippantes, des filetages anodisés ou des matériaux différents pour les pièces en contact.",
+        "Indiquez sur le plan si vous avez besoin d'un certificat de réception 3.1 selon EN 10204 pour la matière."
+      ],
+      "faq": [
+        {
+          "q": "Titane grade 5 ou grade 2 ?",
+          "a": "Le grade 2 est du titane commercialement pur : plus facile à usiner et à former, avec une tenue à la corrosion encore meilleure, mais une résistance bien plus faible (environ 345 MPa de résistance minimale à la traction contre 895 MPa pour le grade 5). Choisissez le grade 2 pour les pièces exposées à la corrosion et peu chargées, et le grade 5 pour les pièces chargées."
+        },
+        {
+          "q": "Pourquoi l'usinage du titane coûte-t-il cher ?",
+          "a": "Les vitesses de coupe ne sont qu'une fraction de celles de l'aluminium, car la chaleur reste sur l'outil ; les outils s'usent plus vite et les détails minces demandent un bridage soigné. De plus, la matière elle-même coûte plusieurs fois plus cher que l'aluminium."
+        },
+        {
+          "q": "Le titane grade 5 est-il biocompatible ?",
+          "a": "Le Ti-6Al-4V est largement utilisé dans les dispositifs médicaux. Pour les implants, la variante ELI à très faible teneur en interstitiels (grade 23, ASTM F136) et une chaîne d'approvisionnement documentée et certifiée sont normalement exigées."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Laiton CuZn39Pb3 (CW614N)",
+      "shortName": "laiton CW614N",
+      "metaTitle": "Laiton CuZn39Pb3 (CW614N) : propriétés | Microns Hub",
+      "metaDescription": "Laiton de décolletage CuZn39Pb3 / CW614N : résistance, masse volumique, conductivité, raisons de son usinage rapide, teneur en plomb, RoHS et eau potable.",
+      "lead": "Le laiton de décolletage standard. Sa teneur en plomb fragmente les copeaux en petits morceaux : c'est l'un des métaux les plus rapides et les plus précis à tourner et à fraiser. Le plomb limite son emploi dans les pièces pour eau potable.",
+      "condition": "Barre selon EN 12164, typiquement R430 à R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 barres, EN 12168 barres creuses)",
+        "uns": "C38500 (équivalent le plus proche)"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "min., état R430, EN 12164",
+        "yield": "typique, R430",
+        "elongation": "typique, R430",
+        "modulus": "typique",
+        "hardness": "typique, R430",
+        "thermal": "typique, 20 °C",
+        "maxTemp": "limite pratique pour les pièces chargées"
+      },
+      "processingNotes": [
+        "L'un des métaux les plus faciles à usiner : le plomb (2,5 à 3,5 %) fragmente les copeaux en petits morceaux, d'où des temps de cycle courts et une longue durée de vie des outils.",
+        "Les petits diamètres, les filetages fins et les arêtes vives sortent proprement, ce qui explique son emploi pour les pièces décolletées de précision.",
+        "Le laiton est tendre ; les pièces doivent être serrées avec ménagement et protégées des chocs après usinage."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les pièces tournées en laiton sont couramment tenues à ±0,02 à ±0,05 mm, et plus serré sur certains diamètres, car le matériau se coupe très proprement.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Surface brillante ; ternit avec le temps."
+        },
+        {
+          "name": "Polissage",
+          "note": "Poli brillant pour les pièces décoratives."
+        },
+        {
+          "name": "Nickelage ou chromage",
+          "note": "Surface dure qui ne ternit pas, pour les pièces visibles et sanitaires."
+        },
+        {
+          "name": "Vernis incolore",
+          "note": "Conserve la couleur brillante en intérieur."
+        }
+      ],
+      "priceNote": "Coût matière plus élevé que l'aluminium ; les temps de cycle courts le compensent souvent pour les pièces tournées.",
+      "applications": [
+        {
+          "name": "Raccords et connecteurs",
+          "text": "Raccords pneumatiques et hydrauliques, adaptateurs filetés et coupleurs."
+        },
+        {
+          "name": "Pièces de vannes et d'instruments",
+          "text": "Petites pièces tournées précises, avec filetages fins et alésages."
+        },
+        {
+          "name": "Quincaillerie électrique et décorative",
+          "text": "Bornes, contacts, boutons et plaques signalétiques."
+        }
+      ],
+      "designNotes": [
+        "Le laiton au plomb n'est pas le bon choix pour les pièces en contact avec l'eau potable ; on y utilise des laitons à faible teneur en plomb ou sans plomb, comme le CW724R.",
+        "Une eau à forte teneur en chlorures peut provoquer une dézincification. Le laiton résistant à la dézincification (par exemple le CW602N) est l'alternative.",
+        "Le laiton sous contrainte de traction peut se fissurer en atmosphère ammoniacale (corrosion sous contrainte). Un recuit de détente réduit ce risque."
+      ],
+      "faq": [
+        {
+          "q": "Le CW614N peut-il servir pour des pièces en contact avec l'eau potable ?",
+          "a": "En général non : sa teneur en plomb dépasse les limites applicables aux matériaux en contact avec l'eau potable dans l'UE et sur de nombreux autres marchés. Les laitons à faible teneur en plomb ou sans plomb, comme le CW724R, sont les alternatives habituelles. Vérifiez les règles de votre marché."
+        },
+        {
+          "q": "Le CW614N est-il conforme à la directive RoHS ?",
+          "a": "Il relève de l'exemption RoHS 6(c), qui autorise jusqu'à 4 % de plomb en poids dans les alliages de cuivre. Vérifiez que l'exemption s'applique toujours à votre catégorie de produit et à vos échéances."
+        },
+        {
+          "q": "Quelle est la différence entre le CW614N et le C36000 ?",
+          "a": "Le C36000 (free-cutting brass) correspond au CuZn36Pb3 (CW603N). Le CW614N est plus proche du C38500. Ce sont deux laitons de décolletage au plomb, interchangeables pour de nombreuses pièces tournées."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Cuivre Cu-ETP (CW004A)",
+      "shortName": "cuivre Cu-ETP",
+      "metaTitle": "Cuivre Cu-ETP (CW004A) : propriétés, usinage | Microns Hub",
+      "metaDescription": "Cuivre électrolytique Cu-ETP / CW004A : conductivité électrique et thermique, résistance selon l'état, usinage et fragilisation par l'hydrogène.",
+      "lead": "Cuivre électrolytique contenant de l'oxygène (tough pitch) : le cuivre standard à haute conductivité pour les barres omnibus, les contacts et les dissipateurs thermiques. Une conductivité électrique d'environ 100 % IACS, mais un métal tendre, plus difficile à usiner proprement que le laiton.",
+      "condition": "Recuit (doux) à demi-dur ; barres selon EN 13601, tôles selon EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 barres, EN 1652 tôles)"
+      },
+      "basis": {
+        "density": "typique",
+        "tensile": "typique, selon l'état",
+        "yield": "typique, selon l'état",
+        "elongation": "typique",
+        "modulus": "typique",
+        "hardness": "typique",
+        "thermal": "typique, 20 °C",
+        "electrical": "typique, recuit (environ 100 % IACS)",
+        "maxTemp": "les états écrouis s'adoucissent au-delà"
+      },
+      "processingNotes": [
+        "Tendre et ductile : il colle, forme de longs copeaux et adhère à l'outil. Des outils affûtés à grand angle de coupe positif et des vitesses de coupe élevées donnent les meilleurs résultats.",
+        "Les bavures se forment facilement ; spécifiez les cassages d'angle sur le plan là où ils comptent.",
+        "Pour de nombreuses petites pièces tournées, le cuivre au tellure CuTeP (CW118C) s'usine bien mieux, avec une faible perte de conductivité seulement."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en cuivre pur sont couramment tenues à ±0,05 mm ; les tolérances très serrées sont plus difficiles à obtenir qu'avec le laiton, car le matériau se déforme sous les efforts de serrage et de coupe.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Brillant ; s'oxyde et fonce avec le temps."
+        },
+        {
+          "name": "Étamage",
+          "note": "Surface de contact soudable et stable pour les barres omnibus et les connecteurs."
+        },
+        {
+          "name": "Argenture",
+          "note": "Faible résistance de contact pour les contacts à fort courant."
+        },
+        {
+          "name": "Nickelage",
+          "note": "Surface dure et résistante à la corrosion."
+        }
+      ],
+      "priceNote": "Le cuivre est plus cher que le laiton et l'aluminium, et son usinage est plus lent que celui du laiton.",
+      "applications": [
+        {
+          "name": "Barres omnibus et connecteurs électriques",
+          "text": "Pièces conductrices de courant découpées, pliées et usinées."
+        },
+        {
+          "name": "Dissipateurs et répartiteurs de chaleur",
+          "text": "Pièces pour lesquelles la conductivité thermique compte plus que le poids."
+        },
+        {
+          "name": "Pièces de mise à la terre, RF et de blindage",
+          "text": "Blocs de mise à la terre, composants RF et pièces de blindage."
+        }
+      ],
+      "designNotes": [
+        "Le Cu-ETP contient un peu d'oxygène et se fragilise lorsqu'il est chauffé en atmosphère contenant de l'hydrogène. Pour les pièces brasées ou soudées, on utilise le Cu-OF sans oxygène (CW008A) ou le Cu-DHP désoxydé (CW024A).",
+        "Les états doux se plient facilement mais se marquent et se rayent ; la matière demi-dure garde mieux sa forme sur les pièces usinées.",
+        "L'aluminium est un conducteur plus léger et moins cher (environ 60 % de la conductivité du cuivre) lorsque la place n'est pas limitée."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP ou Cu-OF ?",
+          "a": "Les deux conduisent aussi bien l'électricité. Le Cu-OF (sans oxygène) est nécessaire lorsque la pièce est brasée, soudée ou recuite en atmosphère contenant de l'hydrogène, ou utilisée sous vide. Pour les barres omnibus et les pièces usinées ordinaires, le Cu-ETP est le choix standard, moins coûteux."
+        },
+        {
+          "q": "Pourquoi le cuivre est-il plus difficile à usiner que le laiton ?",
+          "a": "Le cuivre pur est tendre et ductile : il colle et forme de longs copeaux au lieu de se fragmenter proprement. Le laiton contient du zinc et généralement du plomb, qui donnent des copeaux courts et des surfaces nettes."
+        },
+        {
+          "q": "Les pièces en cuivre peuvent-elles recevoir un revêtement électrolytique ?",
+          "a": "Oui. L'étamage et l'argenture sont courants sur les contacts électriques et les barres omnibus ; le nickelage donne une surface dure et résistante à la corrosion."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (acétal)",
+      "shortName": "POM",
+      "metaTitle": "POM (acétal) pour pièces usinées : propriétés | Microns Hub",
+      "metaDescription": "POM acétal (POM-C et POM-H) : résistance, masse volumique, limites de température, frottement, usinage et tolérances, grades alimentaires, engrenages.",
+      "lead": "Un plastique technique rigide et à faible frottement, qui s'usine comme un métal et garde bien ses cotes. Le choix habituel pour les engrenages, les bagues, les guides et les pièces plastiques précises.",
+      "condition": "Copolymère non chargé (POM-C) sauf indication contraire ; l'homopolymère POM-H est l'alternative",
+      "designations": {
+        "types": "POM-C (copolymère), POM-H (homopolymère)",
+        "common-names": "Acétal, polyoxyméthylène ; Delrin est le nom commercial d'un homopolymère"
+      },
+      "basis": {
+        "density": "typique, POM-C (ISO 1183)",
+        "tensile": "typique, POM-C, contrainte au seuil d'écoulement (ISO 527)",
+        "elongation": "typique, POM-C (ISO 527)",
+        "modulus": "typique, POM-C, module en traction (ISO 527)",
+        "hardness": "typique",
+        "thermal": "typique",
+        "maxTemp": "service continu, POM-C ; environ 140 °C en pointe"
+      },
+      "processingNotes": [
+        "S'usine proprement avec des outils affûtés, généralement sans arrosage, et donne une surface lisse dès la sortie de machine.",
+        "La faible reprise d'humidité garde les cotes usinées stables, contrairement au polyamide.",
+        "La dilatation thermique est environ dix fois celle de l'acier : une pièce de 100 mm s'allonge d'environ 0,1 mm pour une hausse de 10 °C. Les tolérances serrées se mesurent à température ambiante."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale, les pièces usinées en POM sont couramment tenues à ±0,05 à ±0,1 mm ; des valeurs plus serrées sont possibles sur de petits détails, mais elles dépendent de la température et des contraintes internes.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "Surface lisse, légèrement brillante ; la finition habituelle."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Aspect mat pour les pièces visibles."
+        },
+        {
+          "name": "Marquage laser",
+          "note": "Références et logos sans encre."
+        },
+        {
+          "name": "Peinture et collage",
+          "note": "Mauvaise adhérence sans traitement de surface spécial ; à éviter si possible."
+        }
+      ],
+      "priceNote": "Parmi les plastiques techniques les moins chers, et rapide à usiner.",
+      "applications": [
+        {
+          "name": "Engrenages, cames et bagues",
+          "text": "Faible frottement et bonne résistance à l'usure sans lubrification."
+        },
+        {
+          "name": "Clips et encliquetages",
+          "text": "Pièces moulées qui demandent de la rigidité et un retour élastique."
+        },
+        {
+          "name": "Pièces pour l'alimentaire et le convoyage",
+          "text": "Guides, étoiles et bandes d'usure ; des grades pour contact alimentaire sont disponibles."
+        }
+      ],
+      "designNotes": [
+        "Les barres et plaques extrudées épaisses peuvent présenter une porosité le long de l'axe. Éloignez les portées d'étanchéité du centre des bruts épais, ou demandez un grade sans porosité.",
+        "Le POM est attaqué par les acides forts et se dégrade au soleil, sauf s'il est stabilisé aux UV.",
+        "Gardez une épaisseur de paroi régulière et ajoutez des rayons dans les angles intérieurs pour réduire les contraintes et le gauchissement."
+      ],
+      "faq": [
+        {
+          "q": "POM-C ou POM-H ?",
+          "a": "Le POM-H (homopolymère) est un peu plus rigide, plus résistant et plus dur. Le POM-C (copolymère) résiste mieux à l'eau chaude et aux bases, et présente moins de porosité axiale dans les bruts épais. Pour la plupart des pièces usinées, le POM-C est le choix par défaut."
+        },
+        {
+          "q": "Le POM convient-il au contact alimentaire ?",
+          "a": "Il existe des grades pour contact alimentaire conformes au règlement (UE) n° 10/2011 et aux règles de la FDA. Si la pièce touche des aliments, indiquez-le sur le plan afin qu'un grade conforme, avec sa documentation, soit utilisé."
+        },
+        {
+          "q": "Les pièces en POM peuvent-elles être collées ou peintes ?",
+          "a": "Difficilement : son énergie de surface est faible, si bien que les colles et les peintures tiennent mal sans prétraitement spécial. Prévoyez plutôt des encliquetages, des vis ou des emmanchements serrés."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK pour pièces usinées : propriétés | Microns Hub",
+      "metaDescription": "Plastique haute performance PEEK : résistance, limite de température, tenue chimique, masse volumique, usinage et recuit, grades chargés et stérilisation.",
+      "lead": "Un thermoplastique haute performance qui conserve sa résistance jusqu'à environ 250 °C, résiste à presque tous les produits chimiques et peut être stérilisé. Coûteux, il s'emploie là où les plastiques moins chers échouent.",
+      "condition": "Non chargé, demi-produit extrudé, sauf indication contraire ; les grades chargés verre et carbone sont les alternatives",
+      "designations": {
+        "iso-1043-1": "PEEK (polyétheréthercétone)",
+        "grades": "Non chargé ; chargé 30 % fibres de verre (GF30) ; chargé 30 % fibres de carbone (CF30) ; grades pour paliers"
+      },
+      "basis": {
+        "density": "typique, non chargé (ISO 1183)",
+        "tensile": "typique, non chargé, contrainte au seuil d'écoulement (ISO 527)",
+        "elongation": "typique, non chargé (ISO 527)",
+        "modulus": "typique, non chargé, module en traction",
+        "hardness": "typique",
+        "thermal": "typique, non chargé",
+        "maxTemp": "service continu, non chargé ; transition vitreuse à environ 143 °C"
+      },
+      "processingNotes": [
+        "S'usine bien avec des outils carbure affûtés. Il faut éviter l'échauffement, car il provoque des contraintes internes et des fissures.",
+        "Les grades chargés verre et carbone sont abrasifs et usent rapidement les outils.",
+        "Pour les tolérances serrées, le brut est recuit avant usinage, et parfois entre l'ébauche et la finition, afin de relâcher les contraintes."
+      ],
+      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale, les pièces usinées en PEEK sont couramment tenues à ±0,05 mm ; des valeurs plus serrées sur de petits détails exigent un brut recuit.",
+      "finishes": [
+        {
+          "name": "Brut d'usinage",
+          "note": "La finition habituelle ; lisse et légèrement mate."
+        },
+        {
+          "name": "Microbillé",
+          "note": "Surface mate uniforme."
+        },
+        {
+          "name": "Recuit",
+          "note": "Traitement thermique qui relâche les contraintes d'usinage pour les pièces aux cotes critiques."
+        }
+      ],
+      "priceNote": "La matière coûte plusieurs fois le prix du POM ; le temps d'usinage est comparable.",
+      "applications": [
+        {
+          "name": "Joints, paliers et bagues d'usure",
+          "text": "Pièces de glissement à haute température ou en milieu agressif."
+        },
+        {
+          "name": "Isolants et connecteurs électriques",
+          "text": "Pièces isolantes qui doivent garder leur forme à chaud."
+        },
+        {
+          "name": "Pièces pour le médical, l'alimentaire et les semi-conducteurs",
+          "text": "Composants stérilisés ou nettoyés avec des produits chimiques agressifs."
+        }
+      ],
+      "designNotes": [
+        "Au-dessus de la transition vitreuse (environ 143 °C), la rigidité chute nettement ; les grades chargés carbone ou verre en conservent davantage.",
+        "N'utilisez le PEEK que là où le POM, le PA ou le PET échouent en température ou face aux produits chimiques : le coût matière est bien plus élevé.",
+        "Spécifiez sur le plan les grades médicaux ou pour contact alimentaire s'ils sont nécessaires ; ils sont livrés avec leur propre documentation."
+      ],
+      "faq": [
+        {
+          "q": "PEEK non chargé, chargé verre ou chargé carbone ?",
+          "a": "Le PEEK non chargé est le plus tenace et convient aux joints et aux isolants. Le grade chargé verre (GF30) est plus rigide et plus stable dimensionnellement. Le grade chargé carbone (CF30) est encore plus rigide, s'use moins et conduit un peu la chaleur, mais ce n'est pas un isolant électrique."
+        },
+        {
+          "q": "Le PEEK peut-il être stérilisé ?",
+          "a": "Oui. Le PEEK supporte des passages répétés à l'autoclave à vapeur, le rayonnement gamma et l'oxyde d'éthylène, ce qui explique son emploi pour les pièces de dispositifs médicaux."
+        },
+        {
+          "q": "Le PEEK vaut-il son prix par rapport au POM ?",
+          "a": "Seulement si la pièce en a besoin : températures continues supérieures à environ 100 °C, vapeur, produits chimiques agressifs ou stérilisation. En deçà, le POM offre une qualité d'usinage comparable pour une fraction du coût matière."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (polyamide 12) pour l'impression 3D SLS",
+      "shortName": "PA12",
+      "metaTitle": "PA12 pour impression 3D SLS : propriétés | Microns Hub",
+      "metaDescription": "Polyamide PA12 pour l'impression 3D SLS : résistance, masse volumique et tenue en température typiques, règles de conception et options de finition.",
+      "lead": "Le matériau standard du frittage sélectif par laser (SLS). Des pièces plastiques tenaces et fonctionnelles, sans supports, adaptées aux prototypes, aux formes complexes et aux petites séries.",
+      "condition": "Fritté au laser (SLS), poudre non chargée ; valeurs dans le plan de fabrication (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamide 12)",
+        "process": "Frittage sélectif par laser (SLS), fusion sur lit de poudre de polymères (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typique, pièce frittée (PA12 massif : environ 1,01)",
+        "tensile": "typique, SLS, direction XY",
+        "elongation": "typique, SLS, direction XY ; plus faible en Z",
+        "modulus": "typique, SLS, direction XY",
+        "hardness": "typique, SLS",
+        "thermal": "typique, PA12",
+        "maxTemp": "service continu typique sous charge ; fond à environ 178 °C"
+      },
+      "processingNotes": [
+        "Le lit de poudre soutient la pièce pendant l'impression : les contre-dépouilles, les canaux internes et les pièces imbriquées n'ont donc pas besoin de supports.",
+        "Les pièces sont un peu moins résistantes et moins ductiles dans la direction de fabrication (Z) que dans le plan ; orientez les chemins d'effort dans le plan lorsque c'est possible.",
+        "Les pièces creuses ont besoin de trous d'évacuation, d'au moins 5 mm de diamètre environ, pour retirer la poudre non frittée."
+      ],
+      "tolerances": "En pratique générale SLS, les cotes sont tenues à environ ±0,3 mm ou ±0,3 % de la cote, la plus grande des deux valeurs étant retenue. Les grandes surfaces planes peuvent gauchir ; des nervures et une épaisseur de paroi régulière aident. Les ajustements et filetages qui demandent des tolérances plus serrées sont usinés ou équipés d'inserts après impression.",
+      "finishes": [
+        {
+          "name": "Brut d'impression",
+          "note": "Surface légèrement granuleuse, mate, blanche à grise."
+        },
+        {
+          "name": "Microbillé ou tribofini",
+          "note": "Surface plus lisse et plus uniforme."
+        },
+        {
+          "name": "Teint en noir",
+          "note": "Couleur dans toute la couche superficielle ; masque les rayures."
+        },
+        {
+          "name": "Peint ou étanché",
+          "note": "Mise à la teinte, ou étanchéification pour les pièces étanches aux liquides."
+        }
+      ],
+      "priceNote": "Le prix dépend du volume de la pièce et de la hauteur de fabrication plutôt que du temps d'usinage ; économique pour les petites pièces complexes.",
+      "applications": [
+        {
+          "name": "Prototypes fonctionnels",
+          "text": "Boîtiers et assemblages à encliquetage testés avant la fabrication de l'outillage d'injection."
+        },
+        {
+          "name": "Conduits, clips et supports en petite série",
+          "text": "Formes complexes dans des quantités pour lesquelles un moule n'est pas rentable."
+        },
+        {
+          "name": "Gabarits, montages et préhenseurs",
+          "text": "Outillages légers, de forme sur mesure, pour l'assemblage et l'automatisation."
+        }
+      ],
+      "designNotes": [
+        "Prévoyez des parois d'au moins 0,8 à 1 mm environ ; des parois plus épaisses réduisent le gauchissement et améliorent l'étanchéité.",
+        "Laissez un jeu d'au moins 0,5 mm environ entre les pièces mobiles imprimées assemblées, afin que la poudre puisse être retirée.",
+        "Utilisez des inserts filetés pour les vis serrées plus de quelques fois."
+      ],
+      "faq": [
+        {
+          "q": "Que vaut le PA12 SLS face au polyamide moulé par injection ?",
+          "a": "Les pièces SLS atteignent une grande partie de la résistance du PA12 moulé dans le plan de fabrication, mais elles sont moins ductiles et légèrement poreuses. Pour les prototypes et les petites séries, cela suffit généralement ; pour les grandes séries ou les pièces fortement sollicitées, le moulage par injection offre de meilleures propriétés pour un coût unitaire inférieur."
+        },
+        {
+          "q": "Le PA12 SLS est-il étanche à l'eau ?",
+          "a": "Pas de façon fiable à l'état brut d'impression : le matériau est légèrement poreux. Des parois plus épaisses aident, et une imprégnation ou une couche d'étanchéité rend les pièces étanches aux liquides."
+        },
+        {
+          "q": "Les pièces en PA12 peuvent-elles être colorées ?",
+          "a": "Oui. La teinture en noir est l'option courante et colore la couche superficielle ; la peinture permet d'autres couleurs. Les pièces brutes sont blanches à gris clair."
+        }
+      ]
+    }
+  }
+}

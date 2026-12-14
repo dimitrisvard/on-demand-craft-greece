@@ -142,8 +142,9 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
       const sha256 = await sha256Hex(bytes);
       const generated_at = ports.clock.now().toISOString();
       const summary = { urls: build.urls, articles: build.articles, bytes: bytes.length, sha256 };
-      // static pages + articles: what the regression guard compares (the blog category pages are left out)
-      const guarded = build.urls - build.categoryUrls;
+      // static pages + articles: what the regression guard compares. The blog category pages and the material
+      // pages are left out: their number grows with every language added, which would hide a drop in articles.
+      const guarded = build.urls - build.categoryUrls - build.materialUrls;
 
       const previous = await db.select<{ id: string; idempotency_key: string | null; output: Record<string, unknown> | null }>('agent_runs', {
         columns: 'id,idempotency_key,output',

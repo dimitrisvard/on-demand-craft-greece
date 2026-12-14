@@ -1,13 +1,15 @@
-import { SITE_BASE, DEFAULT_IMAGE, type PageMeta, type ParsedRoute } from '../types';
+import { SITE_BASE, DEFAULT_IMAGE, type Lang, type PageMeta, type ParsedRoute } from '../types';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { breadcrumbSchema, faqPageSchemaFromRow, itemListSchema } from '../schema';
-import { materialLabels, materialsIndexView, materialView, type MaterialView } from '../labels/materialLabels';
+import { materialsIndexView, materialView, type MaterialLabels, type MaterialView } from '../labels/materialLabels';
+import { materialsText } from '../data/materials-i18n';
 
 /**
- * Crawler HTML and head of the material pages (rebuild Phase 4.4), from the view model the React pages use
- * (middleware/labels/materialLabels.ts): same H1, same ordered H2s. English only: hreflang lists en and
- * x-default, nothing else. Used by both middleware.ts and workers/site/src/seo/handler.ts.
+ * Crawler HTML and head of the material pages, from the view model the React pages use
+ * (middleware/labels/materialLabels.ts): same H1, same ordered H2s, in the language of the URL. hreflang lists
+ * the languages that have material pages (materialLanguages()) and x-default (English); canonical is the page
+ * itself. Used by both middleware.ts and workers/site/src/seo/handler.ts.
  */
 export interface MaterialRender {
   meta: PageMeta;
@@ -19,12 +21,9 @@ export interface MaterialRender {
 
 const e = escapeHtml;
 
-/** The two hreflang links of an English-only page (no reviewed translations exist). */
-export function englishOnlyHreflang(path: string): string {
-  return [
-    `<link rel="alternate" hreflang="en" href="${SITE_BASE}${path}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${SITE_BASE}${path}" />`,
-  ].join('\n    ');
+/** hreflang links of a material page: the languages that have material pages, then x-default. */
+export function materialHreflang(alternates: Array<{ lang: string; path: string }>): string {
+  return alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${SITE_BASE}${a.path}" />`).join('\n    ');
 }
 
 const section = (id: string, title: string, inner: string) => `  <section id="${id}">
@@ -41,20 +40,20 @@ ${rows.map((r) => `        <tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c
     </table>`;
 }
 
-function ctaBlock(title: string, text: string): string {
-  const l = materialLabels();
+function ctaBlock(lang: Lang, l: MaterialLabels, title: string, text: string): string {
   return `  <section>
     <h2>${e(title)}</h2>
     <p>${e(text)}</p>
-    <p><a href="${localizedPath('en', 'quote')}">${e(l.quote)}</a> <a href="${localizedPath('en', 'contact')}">${e(l.engineer)}</a></p>
+    <p><a href="${localizedPath(lang, 'quote')}">${e(l.quote)}</a> <a href="${localizedPath(lang, 'contact')}">${e(l.engineer)}</a></p>
   </section>`;
 }
 
-export function renderMaterialsIndex(): MaterialRender {
-  const l = materialLabels();
-  const view = materialsIndexView();
+export function renderMaterialsIndex(lang: Lang = 'en'): MaterialRender | null {
+  const view = materialsIndexView(lang, materialsText(lang));
+  if (!view) return null;
+  const l = view.labels;
   const blocks = view.sections.map((s) => {
-    if (s.id === 'reading') return section(s.id, s.title, l.readingText.map((p) => `    <p>${e(p)}</p>`).join('\n'));
+    if (s.id === 'reading') return section(s.id, s.title, view.readingText.map((p) => `    <p>${e(p)}</p>`).join('\n'));
     return section(s.id, s.title, `    <p>${e(s.intro ?? '')}</p>
 ${table(
     [l.gradeHeader, l.designationHeader, l.densityHeader, l.tensileHeader, l.maxTempHeader, l.ratingHeader],
@@ -62,31 +61,32 @@ ${table(
   )}`);
   });
   const bodyHtml = `
-${renderBreadcrumbs('en', view.crumbs)}
+${renderBreadcrumbs(lang, view.crumbs)}
   <header>
     <h1>${e(view.h1)}</h1>
     <p>${e(view.lead)}</p>
   </header>
 ${blocks.join('\n')}
-${ctaBlock(view.ctaTitle, view.ctaText)}
-${renderFooterLinks('en')}
+${ctaBlock(lang, l, view.ctaTitle, view.ctaText)}
+${renderFooterLinks(lang)}
 `;
   const items = view.sections.flatMap((s) => s.rows ?? []).map((r) => ({ name: r.name, url: `${SITE_BASE}${r.href}` }));
   return {
     meta: { title: view.title, description: view.description, ogType: 'website', image: DEFAULT_IMAGE },
     canonicalPath: view.canonicalPath,
-    hreflangTags: englishOnlyHreflang(view.canonicalPath),
+    hreflangTags: materialHreflang(view.alternates),
     bodyHtml,
     jsonLd: [
-      breadcrumbSchema('en', view.crumbs.map((c) => ({ name: c.label, path: c.href }))),
+      breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href }))),
       itemListSchema(items),
     ],
   };
 }
 
 function detailBody(view: MaterialView): string {
-  const l = materialLabels();
-  const m = view.material;
+  const l = view.labels;
+  const lang = view.lang as Lang;
+  const m = view.text;
   const blocks: string[] = [];
   for (const s of view.sections) {
     switch (s.id) {
@@ -95,7 +95,7 @@ function detailBody(view: MaterialView): string {
     <p>${e(l.propertiesNote)}</p>`));
         break;
       case 'designations':
-        blocks.push(section(s.id, s.title, table([l.systemHeader, l.designationHeader], m.designations.map((d) => [e(d.system), e(d.value)]))));
+        blocks.push(section(s.id, s.title, table([l.systemHeader, l.designationHeader], view.designations.map((d) => [e(d.system), e(d.value)]))));
         break;
       case 'processing':
         blocks.push(section(s.id, s.title, `    <ul>
@@ -105,7 +105,7 @@ ${m.processingNotes.map((n) => `      <li>${e(n)}</li>`).join('\n')}
     <p>${e(m.tolerances)}</p>
     <h3>${e(l.processesUsed)}</h3>
     <ul>
-${view.processes.map((p) => `      <li><a href="${localizedPath('en', 'service-detail', p.id)}">${e(p.label)}</a></li>`).join('\n')}
+${view.processes.map((p) => `      <li><a href="${localizedPath(lang, 'service-detail', p.id)}">${e(p.label)}</a></li>`).join('\n')}
     </ul>`));
         break;
       case 'finishes':
@@ -146,40 +146,40 @@ ${view.others.map((o) => `      <li><a href="${o.href}">${e(o.name)}</a></li>`).
   }
   const spec = view.spec.map((c) => `      <dt>${e(c.label)}</dt><dd>${e(c.value)}</dd>`).join('\n');
   return `
-${renderBreadcrumbs('en', view.crumbs)}
+${renderBreadcrumbs(lang, view.crumbs)}
   <header>
     <h1>${e(view.h1)}</h1>
     <p>${e(view.lead)}</p>
-    <p><a href="${localizedPath('en', 'quote')}">${e(view.quoteLabel)}</a></p>
+    <p><a href="${localizedPath(lang, 'quote')}">${e(view.quoteLabel)}</a></p>
     <dl>
 ${spec}
     </dl>
   </header>
 ${blocks.join('\n')}
-${ctaBlock(view.ctaTitle, view.ctaText)}
-${renderFooterLinks('en')}
+${ctaBlock(lang, l, view.ctaTitle, view.ctaText)}
+${renderFooterLinks(lang)}
 `;
 }
 
-export function renderMaterialDetail(slug: string): MaterialRender | null {
-  const view = materialView(slug);
+export function renderMaterialDetail(slug: string, lang: Lang = 'en'): MaterialRender | null {
+  const view = materialView(slug, lang, materialsText(lang));
   if (!view) return null;
-  const faq = faqPageSchemaFromRow(view.material.faq.map((f) => ({ question: f.q, answer: f.a })));
-  const jsonLd = [breadcrumbSchema('en', view.crumbs.map((c) => ({ name: c.label, path: c.href })))];
+  const faq = faqPageSchemaFromRow(view.text.faq.map((f) => ({ question: f.q, answer: f.a })));
+  const jsonLd = [breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href })))];
   if (faq) jsonLd.push(faq);
   return {
     meta: { title: view.title, description: view.description, ogType: 'website', image: DEFAULT_IMAGE },
     canonicalPath: view.canonicalPath,
-    hreflangTags: englishOnlyHreflang(view.canonicalPath),
+    hreflangTags: materialHreflang(view.alternates),
     bodyHtml: detailBody(view),
     jsonLd,
   };
 }
 
-/** Both handlers call this for the two material route types; null means "no document" (unknown slug). */
+/** Both handlers call this for the two material route types; null means "no document" (unknown slug, or a
+ *  language without material pages). */
 export function renderMaterialRoute(route: ParsedRoute): MaterialRender | null {
-  if (route.lang !== 'en') return null;
-  if (route.type === 'materials-index') return renderMaterialsIndex();
-  if (route.type === 'material-detail') return renderMaterialDetail(route.materialSlug ?? '');
+  if (route.type === 'materials-index') return renderMaterialsIndex(route.lang);
+  if (route.type === 'material-detail') return renderMaterialDetail(route.materialSlug ?? '', route.lang);
   return null;
 }

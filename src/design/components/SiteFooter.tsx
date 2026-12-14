@@ -6,6 +6,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CONTACT } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
+import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 import { legalCopy } from '../../../middleware/labels/legalLabels';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
@@ -20,7 +21,7 @@ export function SiteFooter() {
   const email = tenant?.contactEmail || CONTACT.email;
   const phone = tenant?.contactPhone || CONTACT.phoneDisplay;
 
-  // `href` is a finished path (the English-only material pages); `path` goes through getLocalizedPath.
+  // `href` is a finished path (the material pages); `path` goes through getLocalizedPath.
   const col = (title: string, links: { path: string; label: string; href?: string; hrefLang?: string; note?: string }[]) => (
     <div>
       <h2 className="mh-small font-semibold mh-muted m-0 mb-3">{title}</h2>
@@ -35,10 +36,11 @@ export function SiteFooter() {
       </ul>
     </div>
   );
-  const notEnglish = currentLanguage !== 'en';
+  // Material pages: in the page language when it has them, else the English pages, marked as English.
+  const notEnglish = materialsLangFor(currentLanguage) !== currentLanguage;
   const materialsLink = {
     path: MATERIALS_NAV.path,
-    href: MATERIALS_NAV.href,
+    href: materialsIndexPath(currentLanguage),
     label: t(MATERIALS_NAV.key, MATERIALS_NAV.label),
     hrefLang: notEnglish ? 'en' : undefined,
     note: notEnglish ? t('mh_nav_in_english', '(in English)') : undefined,
