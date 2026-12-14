@@ -222,7 +222,7 @@
       ],
       "designNotes": [
         "Binnenhoeken van gefreesde kamers krijgen de radius van de frees. Houd een radius aan van ten minste ongeveer een derde van de kamerdiepte, of geef de benodigde radius op.",
-        "Een anodiseerlaag groeit deels in en deels uit het oppervlak. Een laag van type II is in de orde van 5 tot 25 µm dik; dek schroefdraad en passingen af of bemaat ze als maat na het anodiseren.",
+        "Een anodiseerlaag groeit deels in en deels uit het oppervlak. Een laag van type II is in de orde van 5 tot 25 µm dik; dek schroefdraad en passingen af of bemaat ze voor de toestand na het anodiseren.",
         "Lassen doet het grootste deel van de T6-sterkte in de warmtebeïnvloede zone teniet. Houd lassen weg van zwaar belaste zones of voorzie een nieuwe warmtebehandeling.",
         "Plaat in T6 scheurt bij scherpe buigingen. Voor gezette plaatdelen met kleine radii is 5052 of een zachtere toestand de betere keuze."
       ],
@@ -327,7 +327,7 @@
       "shortName": "7075",
       "metaTitle": "Aluminium 7075-T6: eigenschappen en verspanen | Microns Hub",
       "metaDescription": "Hoogvast aluminium EN AW-7075-T6: sterkte, dichtheid, hardheid en thermische gegevens, verspanen en anodiseren, beperkingen bij lassen en toleranties.",
-      "lead": "Een hoogvaste aluminiumlegering met bijna de dubbele rekgrens van 6061-T6. Zeer goed te verspanen, maar niet te smeltlassen en bescherming tegen corrosie is nodig.",
+      "lead": "Een hoogvaste aluminiumlegering met bijna de dubbele rekgrens van 6061-T6. Laat zich zeer goed verspanen, maar is niet smeltlasbaar en heeft bescherming tegen corrosie nodig.",
       "condition": "T6 (oplosgegloeid en kunstmatig verouderd); plaat in T651; T73 voor bestendigheid tegen spanningscorrosie",
       "designations": {
         "astm": "B209 (plaat), B211 (staf), B221 (extrusieprofielen)"
@@ -897,7 +897,7 @@
       "name": "Koper Cu-ETP (CW004A)",
       "shortName": "koper Cu-ETP",
       "metaTitle": "Koper Cu-ETP (CW004A): eigenschappen en keuze | Microns Hub",
-      "metaDescription": "Elektrolytisch koper Cu-ETP / CW004A: elektrische geleidbaarheid en warmtegeleiding, sterkte per toestand, verspanen, galvaniseren en waterstofbrosheid.",
+      "metaDescription": "Elektrolytisch koper Cu-ETP / CW004A: elektrische geleidbaarheid en warmtegeleiding, sterkte per toestand, verspanen, metaallagen en waterstofbrosheid.",
       "lead": "Elektrolytisch taai koper: het standaardkoper met hoge geleidbaarheid voor stroomrails, contacten en koellichamen. Een elektrische geleidbaarheid van ongeveer 100 % IACS, maar zacht en lastiger schoon te verspanen dan messing.",
       "condition": "Zachtgegloeid tot halfhard; staf volgens EN 13601, plaat volgens EN 1652",
       "designations": {

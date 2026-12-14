@@ -222,7 +222,7 @@
       ],
       "designNotes": [
         "Os cantos interiores das cavidades fresadas ficam com o raio da fresa. Preveja um raio de, pelo menos, cerca de um terço da profundidade da cavidade, ou indique o raio de que precisa.",
-        "A camada de anodização cresce em parte para dentro e em parte para fora da superfície. Uma camada de Tipo II tem uma espessura da ordem de 5 a 25 µm; proteja roscas e ajustamentos com máscara ou cote-os já após anodização.",
+        "A camada de anodização cresce em parte para dentro e em parte para fora da superfície. Uma camada de Tipo II tem uma espessura da ordem de 5 a 25 µm; proteja roscas e ajustamentos com máscara ou cote-os para o estado após a anodização.",
         "A soldadura elimina a maior parte da resistência do estado T6 na zona termicamente afetada. Mantenha as soldaduras afastadas das zonas mais solicitadas ou preveja um novo tratamento térmico.",
         "A chapa em T6 fissura em dobras apertadas. Para peças de chapa quinadas com raios pequenos, a liga 5052 ou um estado mais macio é a melhor opção."
       ],
