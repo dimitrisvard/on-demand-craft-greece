@@ -59,7 +59,7 @@ const AddSubscriberDialog = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
           <UserPlus className="mr-2 h-4 w-4" /> Add Subscriber
         </Button>
       </DialogTrigger>
@@ -84,8 +84,8 @@ const AddSubscriberDialog = () => {
             <Input id="tags" value={tags} onChange={e => setTags(e.target.value)} placeholder="newsletter, customer, 2024" />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="button" variant="outline" className="h-10 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={mutation.isPending} className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
               {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Add Subscriber
             </Button>

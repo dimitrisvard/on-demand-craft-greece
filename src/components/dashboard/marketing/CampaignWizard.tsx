@@ -395,8 +395,8 @@ const CampaignWizard = () => {
                                         render={({ field }) => (
                                             <div className="space-y-2">
                                                 {senderAccounts.map((account) => (
-                                                    <div key={account.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-mh-rule bg-white">
-                                                        <div className="flex items-center space-x-2">
+                                                    <div key={account.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-mh-rule bg-white">
+                                                        <div className="flex min-w-0 items-center space-x-2">
                                                             <Checkbox
                                                                 id={`sender-${account.id}`}
                                                                 checked={(field.value || []).includes(account.id)}
@@ -411,15 +411,15 @@ const CampaignWizard = () => {
                                                             />
                                                             <Label htmlFor={`sender-${account.id}`} className="cursor-pointer">
                                                                 <span className="font-semibold text-mh-graphite">{account.display_name}</span>
-                                                                <span className="text-mh-muted text-xs ml-1">({account.email})</span>
+                                                                <span className="font-mono text-mh-muted text-xs ml-1 break-all">({account.email})</span>
                                                             </Label>
                                                         </div>
-                                                        <div className="flex items-center gap-2">
+                                                        <div className="flex flex-wrap items-center gap-2">
                                                             <Badge variant={account.provider === 'google_workspace' ? 'default' : 'secondary'} className={account.provider === 'google_workspace' ? "rounded-full border-transparent bg-mh-tint text-xs font-bold text-mh-teal hover:bg-mh-tint" : "rounded-full border-transparent bg-mh-desk text-xs font-bold text-mh-slate hover:bg-mh-desk"}>
                                                                 {account.provider === 'google_workspace' ? 'Google' : 'Resend'}
                                                             </Badge>
                                                             {account.warmup_enabled && (
-                                                                <Badge variant="outline" className="text-xs">
+                                                                <Badge variant="outline" className="rounded-full border-[#FDE68A] bg-[#FFFBEB] text-xs font-bold text-[#92400E]">
                                                                     Warmup: {account.warmup_current_limit}/day
                                                                 </Badge>
                                                             )}

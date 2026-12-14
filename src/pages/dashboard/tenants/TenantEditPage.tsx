@@ -357,7 +357,7 @@ export default function TenantEditPage() {
                         onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
                         placeholder="acme"
                         disabled={!isNew}
-                        className="max-w-48"
+                        className="h-10 max-w-48 rounded-lg"
                       />
                       <span className="font-mono text-mh-muted text-sm">.micronshub.eu</span>
                     </div>
@@ -380,7 +380,7 @@ export default function TenantEditPage() {
                       onCheckedChange={(checked) => setForm((prev) => ({ ...prev, is_active: checked }))}
                     />
                     <Label className="font-semibold text-mh-graphite">Active</Label>
-                    <Badge variant={form.is_active ? 'default' : 'secondary'}>
+                    <Badge variant={form.is_active ? 'default' : 'secondary'} className={`gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${form.is_active ? 'bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]' : 'bg-mh-desk text-mh-slate hover:bg-mh-desk'}`}>
                       {form.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                   </div>
@@ -613,12 +613,12 @@ export default function TenantEditPage() {
               <CardContent className="space-y-4 p-4 sm:p-5">
                 <div>
                   <Label className="font-semibold text-mh-graphite">Custom Domain</Label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Input
                       value={form.custom_domain || ''}
                       onChange={(e) => setForm((prev) => ({ ...prev, custom_domain: e.target.value.toLowerCase().trim() || null }))}
                       placeholder="www.laserkritis.gr"
-                      className="max-w-sm"
+                      className="h-10 min-w-[220px] flex-1 rounded-lg sm:max-w-sm"
                     />
                     {form.custom_domain && (
                       <Badge variant={form.domain_verified ? 'default' : 'outline'} className={`gap-1 rounded-full font-bold ${form.domain_verified ? "border-transparent bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]" : "border-transparent bg-[#FFFBEB] text-[#92400E]"}`}>
