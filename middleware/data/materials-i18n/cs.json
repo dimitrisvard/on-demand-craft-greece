@@ -262,7 +262,7 @@
       "processingNotes": [
         "Ve stavu T6 se obrábí podobně jako 6061. Třísky jsou delší než u automatových slitin, jako je 6026, proto je při soustružení důležité lámání třísky.",
         "Nejlepší povrch dávají ostré leštěné nástroje ze slinutého karbidu a dostatek chladicí kapaliny; měkký stav O je mazlavý a pro obráběné díly se nepoužívá.",
-        "V Evropě běžně skladem jako kulatina, čtyřhran a plochá tyč, což pomáhá ceně materiálu i dostupnosti."
+        "V Evropě se běžně dodává jako kulatina, čtyřhran a plochá tyč, což snižuje cenu materiálu a usnadňuje jeho zajištění."
       ],
       "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 6082 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
       "finishes": [
@@ -795,7 +795,7 @@
       ],
       "designNotes": [
         "Jeho tuhost je jen cca poloviční oproti oceli. Při náhradě ocelového dílu kontrolujte průhyb, nejen pevnost.",
-        "Titanové závity se zadírají. Použijte mazivo proti zadírání, eloxované závity nebo protikusy z jiného materiálu.",
+        "Titanové závity se zadírají. Použijte mazivo proti zadírání, anodicky oxidované závity nebo protikusy z jiného materiálu.",
         "Pokud potřebujete pro materiál inspekční certifikát 3.1 podle EN 10204, uveďte to na výkresu."
       ],
       "faq": [
@@ -1025,7 +1025,7 @@
         },
         {
           "name": "Západky a spony",
-          "text": "Lisované díly, které potřebují tuhost a pružnost."
+          "text": "Vstřikované díly, které potřebují tuhost a pružnost."
         },
         {
           "name": "Díly pro potravinářství a dopravníky",

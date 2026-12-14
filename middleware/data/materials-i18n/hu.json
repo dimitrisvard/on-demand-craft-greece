@@ -262,7 +262,7 @@
       "processingNotes": [
         "T6 állapotban a 6061-hez hasonlóan forgácsolható. A forgács hosszabb, mint az automataötvözeteknél, például a 6026-nál, ezért esztergáláskor fontos a forgácstörés.",
         "A legjobb felületet éles, polírozott keményfém szerszámok és bőséges hűtés adják; a lágy O állapot kenődik, forgácsolt alkatrészekhez nem használják.",
-        "Európában köracél-, négyzet- és laposrúdként széles körben raktáron van, ami az anyagköltségnek és a beszerezhetőségnek is kedvez."
+        "Európában kör-, négyzet- és laposrúdként széles körben kapható, ami az anyagköltségnek és a beszerezhetőségnek is kedvez."
       ],
       "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6082-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
       "finishes": [
