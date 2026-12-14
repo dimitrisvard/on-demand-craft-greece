@@ -2,4 +2,4 @@
 // middleware/data/materials-i18n/<lang>.json, in site language order. Do not edit by hand; add or finish a
 // language file and run the script. Material pages are routed, linked, listed in hreflang and in the sitemap for
 // these languages only. Kept apart from the texts so the router and the header can read it without loading them.
-export const MATERIAL_LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt'] as const;
+export const MATERIAL_LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'hu', 'cs'] as const;

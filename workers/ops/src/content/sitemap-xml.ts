@@ -86,7 +86,7 @@ export const MATERIAL_SITEMAP_SLUGS: readonly string[] = Object.freeze([
   'pom-acetal', 'peek', 'pa12-nylon',
 ]);
 
-export const MATERIAL_SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pt']);
+export const MATERIAL_SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'hu', 'cs']);
 
 /** Material pages without the language prefix: the index, then one page per slug. */
 export const MATERIAL_PAGES: readonly { path: string; priority: string; changefreq: string }[] = Object.freeze([

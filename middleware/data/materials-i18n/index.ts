@@ -8,7 +8,10 @@ import fr from './fr.json';
 import es from './es.json';
 import it from './it.json';
 import nl from './nl.json';
+import pl from './pl.json';
 import pt from './pt.json';
+import hu from './hu.json';
+import cs from './cs.json';
 
 const TEXTS: Record<string, MaterialsText> = {
   en: en as unknown as MaterialsText,
@@ -17,7 +20,10 @@ const TEXTS: Record<string, MaterialsText> = {
   es: es as unknown as MaterialsText,
   it: it as unknown as MaterialsText,
   nl: nl as unknown as MaterialsText,
+  pl: pl as unknown as MaterialsText,
   pt: pt as unknown as MaterialsText,
+  hu: hu as unknown as MaterialsText,
+  cs: cs as unknown as MaterialsText,
 };
 
 /** The material texts of a language; English when the language has no complete file. */
