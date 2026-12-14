@@ -10,6 +10,7 @@ import { toast } from '@/hooks/use-toast';
 import InventoryLayout from '@/components/inventory/InventoryLayout';
 import { getMaterials, createMaterial, receiveStock } from '@/utils/inventoryApi';
 import type { Material, MaterialCategory, BaseUnit } from '@/types/inventory';
+import { CARD, CARD_HEAD, CARD_TITLE, PAGE_H1 } from '@/components/dashboard/orders/opsStyles';
 
 const CATEGORIES: { value: MaterialCategory; label: string }[] = [
   { value: 'sheet_metal', label: 'Sheet Metal' },
@@ -112,15 +113,15 @@ export default function StockReceive() {
 
   return (
     <InventoryLayout>
-      <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-2xl font-bold">Receive Stock</h1>
+      <div className="max-w-2xl space-y-5">
+        <h1 className={PAGE_H1}>Receive Stock</h1>
 
         {/* Material Selection */}
-        <Card>
-          <CardHeader>
-            <CardTitle>1. Select Material</CardTitle>
+        <Card className={`${CARD} shadow-none`}>
+          <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+            <CardTitle className={CARD_TITLE}>1. Select Material</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-4">
             {!showNewMaterial ? (
               <>
                 <div className="space-y-2">
@@ -138,14 +139,14 @@ export default function StockReceive() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => setShowNewMaterial(true)}>
+                <Button variant="outline" size="sm" className="min-h-[40px] rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-teal hover:bg-mh-tint hover:text-[#075985]" onClick={() => setShowNewMaterial(true)}>
                   + Create New Material
                 </Button>
               </>
             ) : (
-              <div className="space-y-3 border rounded-lg p-4 bg-gray-50">
-                <p className="font-medium">New Material</p>
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3 rounded-lg border border-mh-rule bg-mh-paper p-4">
+                <p className="m-0 text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">New Material</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <Label>Name *</Label>
                     <Input value={newMaterial.name} onChange={e => setNewMaterial(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Aluminum 5052" />
@@ -190,8 +191,8 @@ export default function StockReceive() {
                   </div>
                 </div>
                 <div className="flex gap-2 pt-2">
-                  <Button size="sm" onClick={handleCreateMaterial} disabled={!newMaterial.name}>Create Material</Button>
-                  <Button size="sm" variant="outline" onClick={() => setShowNewMaterial(false)}>Cancel</Button>
+                  <Button size="sm" className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={handleCreateMaterial} disabled={!newMaterial.name}>Create Material</Button>
+                  <Button size="sm" variant="outline" className="min-h-[40px] rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-graphite hover:bg-mh-paper" onClick={() => setShowNewMaterial(false)}>Cancel</Button>
                 </div>
               </div>
             )}
@@ -200,12 +201,12 @@ export default function StockReceive() {
 
         {/* Receive Details */}
         {selectedMaterialId && (
-          <Card>
-            <CardHeader>
-              <CardTitle>2. Stock Details</CardTitle>
+          <Card className={`${CARD} shadow-none`}>
+            <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+              <CardTitle className={CARD_TITLE}>2. Stock Details</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="space-y-4 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label>Quantity {isSheet ? '(sheets)' : `(${selectedMaterial?.base_unit || 'units'})`}</Label>
                   <Input type="number" min="1" value={receiveForm.quantity} onChange={e => setReceiveForm(p => ({ ...p, quantity: e.target.value }))} />
@@ -217,7 +218,7 @@ export default function StockReceive() {
               </div>
 
               {isSheet && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Label>Sheet Width (mm)</Label>
                     <Input type="number" value={receiveForm.widthMm} onChange={e => setReceiveForm(p => ({ ...p, widthMm: e.target.value }))} />
@@ -229,7 +230,7 @@ export default function StockReceive() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label>Batch / Heat Number</Label>
                   <Input value={receiveForm.batchNumber} onChange={e => setReceiveForm(p => ({ ...p, batchNumber: e.target.value }))} placeholder="Optional" />
@@ -246,7 +247,7 @@ export default function StockReceive() {
               </div>
 
               {isSheet && receiveForm.quantity && receiveForm.widthMm && receiveForm.heightMm && (
-                <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+                <div className="rounded-lg border border-sky-200 bg-[#EFF6FF] p-3 text-sm text-mh-teal [&_strong]:font-mono [&_strong]:font-semibold">
                   Will create <strong>{receiveForm.quantity}</strong> stock items, each{' '}
                   <strong>{receiveForm.widthMm} × {receiveForm.heightMm}mm</strong> ={' '}
                   <strong>{((parseFloat(receiveForm.widthMm) * parseFloat(receiveForm.heightMm)) / 1_000_000).toFixed(2)} m²</strong> per sheet.
@@ -254,7 +255,7 @@ export default function StockReceive() {
                 </div>
               )}
 
-              <Button onClick={handleReceive} disabled={submitting} className="w-full">
+              <Button onClick={handleReceive} disabled={submitting} className="w-full min-h-[44px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]">
                 {submitting ? 'Receiving...' : 'Receive Stock'}
               </Button>
             </CardContent>

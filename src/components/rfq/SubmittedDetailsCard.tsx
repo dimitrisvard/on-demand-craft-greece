@@ -84,27 +84,27 @@ const SubmittedDetailsCard: React.FC<Props> = ({ rfq, customer, onCustomerUpdate
 
   if (!rfq) return null;
   return (
-    <Card className="h-fit">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-semibold">Submitted with this request</CardTitle>
+    <Card className="h-fit rounded-[10px] border-mh-rule shadow-none">
+      <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+        <CardTitle className="text-[15px] font-bold text-mh-graphite">Submitted with this request</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 px-4 pt-3">
         {missing.length > 0 && (
-          <div className="border-l-4 border-[#C0362C] bg-red-50 p-3 text-sm" role="alert">
-            <p className="font-semibold text-[#C0362C]">Files not received</p>
-            <p className="text-gray-800">The visitor attached {missing.join(', ')}, but {missing.length === 1 ? 'it was' : 'they were'} not stored. Ask the customer to send {missing.length === 1 ? 'it' : 'them'} again.</p>
+          <div className="rounded-lg border border-red-200 border-l-4 border-l-[#B91C1C] bg-[#FEF2F2] p-3 text-sm" role="alert">
+            <p className="font-semibold text-[#B91C1C]">Files not received</p>
+            <p className="text-mh-graphite">The visitor attached {missing.join(', ')}, but {missing.length === 1 ? 'it was' : 'they were'} not stored. Ask the customer to send {missing.length === 1 ? 'it' : 'them'} again.</p>
           </div>
         )}
-        <dl className="divide-y divide-gray-100">
+        <dl className="divide-y divide-mh-rule">
           {FIELDS.map((f) => {
             const value = norm(rfq[f.rfq]);
             const differs = differences.some((d) => d.rfq === f.rfq);
             return (
               <div key={f.rfq} className="py-2 grid grid-cols-3 gap-2 text-sm">
-                <dt className="text-gray-600">{f.label}</dt>
-                <dd className={`col-span-2 ${differs ? 'font-semibold text-[#9a6700]' : 'text-gray-900'}`}>
-                  {value || <span className="text-gray-400">not given</span>}
-                  {differs && <span className="block text-xs font-normal text-gray-600">Customer record: {norm(customer?.[f.customer]) || 'empty'}</span>}
+                <dt className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{f.label}</dt>
+                <dd className={`col-span-2 [overflow-wrap:anywhere] ${differs ? 'font-semibold text-[#92400E]' : 'text-mh-graphite'}`}>
+                  {value || <span className="text-slate-500">not given</span>}
+                  {differs && <span className="block text-xs font-normal text-mh-muted">Customer record: {norm(customer?.[f.customer]) || 'empty'}</span>}
                 </dd>
               </div>
             );

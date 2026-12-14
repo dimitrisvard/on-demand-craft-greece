@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Trash2, Download, Loader2 } from 'lucide-react';
+import { Box, FileText, Trash2, Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { getRfqFiles, deleteRfqFile, downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
@@ -157,15 +157,15 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
 
   const getFileIcon = (fileType: string) => {
     // Here you could add different icons based on file type
-    return <FileText className="h-5 w-5 text-blue-500" />;
+    return <FileText className="h-5 w-5 text-mh-teal" aria-hidden="true" />;
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-4 border rounded-md">
+      <div className="flex items-center justify-center rounded-[10px] border border-mh-rule bg-white p-4" role="status">
         <div className="flex flex-col items-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          <span className="mt-2 text-sm">Loading files...</span>
+          <Loader2 className="h-6 w-6 animate-spin text-mh-teal motion-reduce:animate-none" aria-hidden="true" />
+          <span className="mt-2 text-sm text-mh-muted">Loading files...</span>
         </div>
       </div>
     );
@@ -173,31 +173,31 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
 
   if (files.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-6 border rounded-md bg-gray-50">
-        <FileText className="h-12 w-12 text-gray-400 mb-2" />
-        <p className="text-gray-500">No files found</p>
+      <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-mh-rule-strong bg-white p-6">
+        <span className="mb-2 grid h-11 w-11 place-items-center rounded-[10px] bg-mh-tint text-mh-teal"><FileText className="h-5 w-5" aria-hidden="true" /></span>
+        <p className="text-sm text-mh-muted">No files found</p>
       </div>
     );
   }
 
   return (
     <ErrorBoundary>
-      <div className="border rounded-md">
-        <ul className="divide-y">
+      <div className="overflow-hidden rounded-[10px] border border-mh-rule bg-white">
+        <ul className="divide-y divide-mh-rule">
           {files.map((file) => (
-            <li key={file.id} className="flex items-center justify-between p-4">
-              <div className="flex items-center space-x-3">
-                <div className="bg-gray-100 p-2 rounded-md">
+            <li key={file.id} className="flex min-h-[44px] items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-mh-paper">
+              <div className="flex min-w-0 items-center space-x-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint">
                   {getFileIcon(file.file_type)}
                 </div>
-                <div>
-                  <p className="font-medium text-sm">{file.file_name}</p>
-                  <p className="text-xs text-gray-500">
+                <div className="min-w-0">
+                  <p className="font-mono text-[13px] font-medium text-mh-graphite [overflow-wrap:anywhere]">{file.file_name}</p>
+                  <p className="font-mono text-xs text-mh-muted tabular-nums">
                     {formatFileSize(file.file_size)} • {new Date(file.created_at).toLocaleDateString()}
                   </p>
                 </div>
               </div>
-              <div className="flex space-x-2">
+              <div className="flex shrink-0 space-x-2">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -221,7 +221,7 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
                     onClick={() => handleOpen3DViewer(file)}
                     className="h-8 w-8 ml-1"
                   >
-                    <span role="img" aria-label="3D">🧊</span>
+                    <Box className="h-4 w-4" role="img" aria-label="3D" />
                   </Button>
                 )}
                 
@@ -230,7 +230,7 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
                   size="sm"
                   onClick={() => handleDelete(file)}
                   disabled={!!deletingFileId}
-                  className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                  className="h-8 w-8 p-0 text-red-700 hover:text-red-800"
                 >
                   {deletingFileId === file.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

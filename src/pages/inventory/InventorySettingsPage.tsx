@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import InventoryLayout from '@/components/inventory/InventoryLayout';
 import { getInventorySettings, updateInventorySettings } from '@/utils/inventoryApi';
 import type { InventorySettings, AutomationLevel } from '@/types/inventory';
+import { CARD, CARD_HEAD, CARD_TITLE, PAGE_H1 } from '@/components/dashboard/orders/opsStyles';
 
 export default function InventorySettingsPage() {
   const [settings, setSettings] = useState<InventorySettings | null>(null);
@@ -53,7 +54,7 @@ export default function InventorySettingsPage() {
     return (
       <InventoryLayout>
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-mh-rule border-t-mh-teal motion-reduce:animate-none" />
         </div>
       </InventoryLayout>
     );
@@ -61,15 +62,15 @@ export default function InventorySettingsPage() {
 
   return (
     <InventoryLayout>
-      <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-2xl font-bold">Inventory Settings</h1>
+      <div className="max-w-2xl space-y-5">
+        <h1 className={PAGE_H1}>Inventory Settings</h1>
 
         {/* Automation Level */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Automation Level</CardTitle>
+        <Card className={`${CARD} shadow-none`}>
+          <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+            <CardTitle className={CARD_TITLE}>Automation Level</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-4">
             <Select
               value={settings.automation_level}
               onValueChange={v => setSettings(s => s ? { ...s, automation_level: v as AutomationLevel } : s)}
@@ -81,17 +82,18 @@ export default function InventorySettingsPage() {
                 <SelectItem value="full_automatic">Full Automatic — Auto-batch + auto-remnants</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-sm text-gray-500">
+            <p className="m-0 text-sm text-mh-muted">
               {settings.automation_level === 'manual' && 'Operator manually creates sessions, drags jobs, and makes all decisions.'}
               {settings.automation_level === 'semi_automatic' && 'System auto-creates sessions at end of day. Operator reviews and completes.'}
               {settings.automation_level === 'full_automatic' && 'Fully automated batching. Auto-creates remnants for high utilization sessions.'}
             </p>
 
             {settings.automation_level !== 'manual' && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label>Auto-batch Time</Label>
                   <Input
+                    className="font-mono"
                     type="time" value={settings.auto_batch_time}
                     onChange={e => setSettings(s => s ? { ...s, auto_batch_time: e.target.value } : s)}
                   />
@@ -110,12 +112,12 @@ export default function InventorySettingsPage() {
         </Card>
 
         {/* Default Sheet Size */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Default Sheet Size</CardTitle>
+        <Card className={`${CARD} shadow-none`}>
+          <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+            <CardTitle className={CARD_TITLE}>Default Sheet Size</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label>Width (mm)</Label>
                 <Input
@@ -137,12 +139,12 @@ export default function InventorySettingsPage() {
         </Card>
 
         {/* Nesting Thresholds */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Nesting Thresholds</CardTitle>
+        <Card className={`${CARD} shadow-none`}>
+          <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+            <CardTitle className={CARD_TITLE}>Nesting Thresholds</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <CardContent className="space-y-4 p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label>Auto-scrap Utilization (%)</Label>
                 <Input
@@ -150,7 +152,7 @@ export default function InventorySettingsPage() {
                   value={settings.auto_scrap_threshold_utilization}
                   onChange={e => setSettings(s => s ? { ...s, auto_scrap_threshold_utilization: parseFloat(e.target.value) } : s)}
                 />
-                <p className="text-xs text-gray-500">Above this %, leftover is auto-scrapped</p>
+                <p className="m-0 text-xs text-mh-muted">Above this %, leftover is auto-scrapped</p>
               </div>
               <div className="space-y-1">
                 <Label>Max Remnant Depth</Label>
@@ -159,22 +161,22 @@ export default function InventorySettingsPage() {
                   value={settings.max_remnant_depth}
                   onChange={e => setSettings(s => s ? { ...s, max_remnant_depth: parseInt(e.target.value) } : s)}
                 />
-                <p className="text-xs text-gray-500">Max levels of remnant-of-remnant</p>
+                <p className="m-0 text-xs text-mh-muted">Max levels of remnant-of-remnant</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Notifications */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Notifications</CardTitle>
+        <Card className={`${CARD} shadow-none`}>
+          <CardHeader className={`${CARD_HEAD} flex-row space-y-0`}>
+            <CardTitle className={CARD_TITLE}>Notifications</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
+          <CardContent className="space-y-4 p-4">
+            <div className="flex min-h-[44px] items-center justify-between gap-4">
               <div>
                 <Label>Telegram Alerts</Label>
-                <p className="text-xs text-gray-500">Low stock and session completion notifications</p>
+                <p className="m-0 text-xs text-mh-muted">Low stock and session completion notifications</p>
               </div>
               <Switch
                 checked={settings.send_telegram_alerts}
@@ -182,7 +184,7 @@ export default function InventorySettingsPage() {
               />
             </div>
             {settings.send_telegram_alerts && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label>Bot Token</Label>
                   <Input
@@ -201,10 +203,10 @@ export default function InventorySettingsPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-2 border-t">
+            <div className="flex min-h-[44px] items-center justify-between gap-4 border-t border-mh-rule pt-3">
               <div>
                 <Label>Email Alerts</Label>
-                <p className="text-xs text-gray-500">Send alerts via email</p>
+                <p className="m-0 text-xs text-mh-muted">Send alerts via email</p>
               </div>
               <Switch
                 checked={settings.send_email_alerts}
@@ -224,7 +226,7 @@ export default function InventorySettingsPage() {
           </CardContent>
         </Card>
 
-        <Button onClick={handleSave} disabled={saving} className="w-full">
+        <Button onClick={handleSave} disabled={saving} className="w-full min-h-[44px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]">
           {saving ? 'Saving...' : 'Save Settings'}
         </Button>
       </div>

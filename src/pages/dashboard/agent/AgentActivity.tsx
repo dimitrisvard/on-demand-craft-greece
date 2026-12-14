@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { agentQueries, agentRetry, isNotInstalled } from '@/lib/agentDb';
 import type { AgentRunRow } from '@/types/agent';
 import { NotInstalled } from './NotInstalled';
+import { CARD, MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 
 /** Agents written by Phase 4 (agent_runs.agent); 'all' shows every agent. */
 const AGENTS = ['all', 'rfq_intake', 'quote', 'post_order', 'post_order.stock', 'quote.reply_poller', 'cad', 'mcp', 'flags', 'eval', 'growth.scrapers'] as const;
@@ -19,11 +20,11 @@ function costText(run: AgentRunRow): string {
   return Number.isFinite(cents) && cents > 0 ? `$${(cents / 100).toFixed(4)}` : '-';
 }
 
-function statusVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-  if (status === 'failed') return 'destructive';
-  if (status === 'waiting_human') return 'default';
-  if (status === 'succeeded') return 'secondary';
-  return 'outline';
+function statusTone(status: string): PillTone {
+  if (status === 'failed') return 'red';
+  if (status === 'waiting_human') return 'amber';
+  if (status === 'succeeded') return 'green';
+  return 'slate';
 }
 
 function compactJson(value: unknown): string {
@@ -43,7 +44,7 @@ export function AgentActivity() {
   return (
     <div className="space-y-3">
       <Select value={agent} onValueChange={(v) => setAgent(v as (typeof AGENTS)[number])}>
-        <SelectTrigger className="w-56" aria-label="Agent">
+        <SelectTrigger className="h-10 w-56 rounded-lg border-mh-control bg-white" aria-label="Agent">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -54,48 +55,50 @@ export function AgentActivity() {
           ))}
         </SelectContent>
       </Select>
-      {runs.isLoading && <Skeleton className="h-48 w-full" />}
-      {runs.isError && (isNotInstalled(runs.error) ? <NotInstalled /> : <p className="text-sm text-destructive">The activity could not be loaded.</p>)}
+      {runs.isLoading && <Skeleton className="h-48 w-full rounded-[10px]" />}
+      {runs.isError && (isNotInstalled(runs.error) ? <NotInstalled /> : <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The activity could not be loaded.</p>)}
       {runs.data && (
-        <Table data-testid="agent-activity">
+        <div className={`${CARD} overflow-hidden`}>
+        <Table data-testid="agent-activity" className={TABLE}>
           <TableHeader>
             <TableRow>
-              <TableHead>Started</TableHead>
-              <TableHead>Agent</TableHead>
-              <TableHead>Trigger</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">LLM calls</TableHead>
-              <TableHead className="text-right">Cost</TableHead>
-              <TableHead>Error</TableHead>
-              <TableHead>Output</TableHead>
+              <TableHead className={TH}>Started</TableHead>
+              <TableHead className={TH}>Agent</TableHead>
+              <TableHead className={TH}>Trigger</TableHead>
+              <TableHead className={TH}>Status</TableHead>
+              <TableHead className={`${TH} ${NUM_TH}`}>LLM calls</TableHead>
+              <TableHead className={`${TH} ${NUM_TH}`}>Cost</TableHead>
+              <TableHead className={TH}>Error</TableHead>
+              <TableHead className={TH}>Output</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {runs.data.map((run) => (
               <TableRow key={run.id}>
-                <TableCell className="whitespace-nowrap text-xs">{run.started_at ? new Date(run.started_at).toLocaleString() : ''}</TableCell>
-                <TableCell className="font-mono text-xs">{run.agent}</TableCell>
-                <TableCell className="text-xs">{run.trigger}</TableCell>
-                <TableCell>
-                  <Badge variant={statusVariant(run.status)}>{run.parked_reason ? `${run.status} (${run.parked_reason})` : run.status}</Badge>
+                <TableCell className={`${TD} ${MONO} whitespace-nowrap text-[12.5px]`}>{run.started_at ? new Date(run.started_at).toLocaleString() : ''}</TableCell>
+                <TableCell className={`${TD} font-mono text-xs text-mh-graphite`}>{run.agent}</TableCell>
+                <TableCell className={`${TD} text-xs`}>{run.trigger}</TableCell>
+                <TableCell className={TD}>
+                  <Badge className={pill(statusTone(run.status))}>{run.parked_reason ? `${run.status} (${run.parked_reason})` : run.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">{run.llm_calls ?? 0}</TableCell>
-                <TableCell className="text-right">{costText(run)}</TableCell>
-                <TableCell className="max-w-[12rem] break-words text-xs">{run.error ?? ''}</TableCell>
-                <TableCell className="max-w-[24rem]">
-                  <code className="block break-all text-xs">{compactJson(run.output)}</code>
+                <TableCell className={`${TD} ${NUM_TD}`}>{run.llm_calls ?? 0}</TableCell>
+                <TableCell className={`${TD} ${NUM_TD}`}>{costText(run)}</TableCell>
+                <TableCell className={`${TD} max-w-[12rem] break-words text-xs text-[#B91C1C]`}>{run.error ?? ''}</TableCell>
+                <TableCell className={`${TD} min-w-[14rem] max-w-[24rem]`}>
+                  <code className="block break-all font-mono text-xs text-mh-muted">{compactJson(run.output)}</code>
                 </TableCell>
               </TableRow>
             ))}
             {runs.data.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-sm text-muted-foreground">
+                <TableCell colSpan={8} className={`${TD} !py-10 !text-center text-sm text-mh-muted`}>
                   No runs yet.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
+        </div>
       )}
     </div>
   );

@@ -21,14 +21,14 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
   const { categorySlug } = useParams<{ categorySlug: string }>();
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-slate-900 text-slate-200 lg:min-h-[calc(100vh-64px)] border-b lg:border-b-0 lg:border-r border-slate-800">
+    <aside className="flex w-full shrink-0 flex-col overflow-hidden rounded-[10px] border border-mh-rule bg-white text-mh-slate lg:sticky lg:top-24 lg:w-64">
       {/* Header */}
-      <div className="px-4 py-5 border-b border-slate-800">
+      <div className="px-4 py-4 border-b border-mh-rule">
         <Link
           to="/dashboard/materials"
-          className="flex items-center gap-2 text-white font-semibold text-sm tracking-wide uppercase"
+          className="flex items-center gap-2.5 text-mh-graphite font-bold text-[13px] tracking-[0.05em] uppercase"
         >
-          <Package className="h-5 w-5 text-orange-400" />
+          <span className="grid h-[30px] w-[30px] place-items-center rounded-lg bg-mh-tint text-mh-teal"><Package className="h-4 w-4" aria-hidden="true" /></span>
           Material Catalog
         </Link>
       </div>
@@ -36,7 +36,7 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
       {/* Category Navigation */}
       <nav className="py-2">
         <div className="px-4 py-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-mh-muted">
             Categories
           </span>
         </div>
@@ -44,7 +44,7 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
         {loading ? (
           <div className="px-4 space-y-2">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-9 bg-slate-800 rounded animate-pulse" />
+              <div key={i} className="h-9 bg-mh-desk rounded-lg animate-pulse motion-reduce:animate-none" />
             ))}
           </div>
         ) : (
@@ -54,13 +54,13 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
               <Link
                 to="/dashboard/materials"
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors',
+                  'flex min-h-[40px] items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
                   !categorySlug
-                    ? 'bg-slate-800 text-white font-medium'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-mh-tint text-mh-teal shadow-[inset_3px_0_0_#0369A1]'
+                    : 'text-mh-slate hover:text-mh-graphite hover:bg-mh-desk'
                 )}
               >
-                <Package className="h-4 w-4 shrink-0" />
+                <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">All Materials</span>
               </Link>
             </li>
@@ -74,22 +74,22 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
                   <Link
                     to={`/dashboard/materials/${cat.slug}`}
                     className={cn(
-                      'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors group',
+                      'flex min-h-[40px] items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors group',
                       isActive
-                        ? 'bg-orange-500/15 text-orange-400 font-medium border-l-2 border-orange-400 -ml-0.5 pl-[10px]'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                        ? 'bg-mh-tint text-mh-teal shadow-[inset_3px_0_0_#0369A1]'
+                        : 'text-mh-slate hover:text-mh-graphite hover:bg-mh-desk'
                     )}
                   >
-                    <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-orange-400' : 'text-slate-500 group-hover:text-slate-300')} />
+                    <Icon aria-hidden="true" className={cn('h-4 w-4 shrink-0', isActive ? 'text-mh-teal' : 'text-slate-500 group-hover:text-mh-graphite')} />
                     <span className="truncate flex-1">{cat.name}</span>
                     {cat.material_count !== undefined && cat.material_count > 0 && (
                       <Badge
                         variant="secondary"
                         className={cn(
-                          'text-[10px] px-1.5 py-0 h-5 min-w-[20px] justify-center',
+                          'h-5 min-w-[20px] justify-center rounded-full border-0 px-1.5 py-0 font-mono text-[11px] font-semibold',
                           isActive
-                            ? 'bg-orange-500/20 text-orange-300 border-orange-500/30'
-                            : 'bg-slate-800 text-slate-500 border-slate-700'
+                            ? 'bg-white text-mh-teal hover:bg-white'
+                            : 'bg-mh-desk text-mh-slate hover:bg-mh-desk'
                         )}
                       >
                         {cat.material_count}
@@ -104,10 +104,10 @@ export default function CatalogSidebar({ categories, loading }: CatalogSidebarPr
       </nav>
 
       {/* Footer info */}
-      <div className="mt-auto px-4 py-4 border-t border-slate-800">
+      <div className="mt-auto px-4 py-3 border-t border-mh-rule">
         <Link
           to="/dashboard/materials/admin"
-          className="text-xs text-slate-500 hover:text-orange-400 transition-colors"
+          className="text-[13px] font-bold text-mh-teal hover:text-[#075985] hover:underline transition-colors"
         >
           Manage Materials →
         </Link>

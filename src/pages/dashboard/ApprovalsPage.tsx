@@ -29,6 +29,7 @@ import { AgentActivity } from './agent/AgentActivity';
 import { AgentSwitches } from './agent/AgentSwitches';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
+import { CARD, CARD_TITLE, ICON_TILE, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 const PENDING_KEY = ['agent-pending-approvals'] as const;
 const RFQS_KEY = ['agent-rfqs-without-quote'] as const;
@@ -94,18 +95,18 @@ function ApprovalsContent() {
   }, [highlighted]);
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-4">
+      <div className={PAGE_HEAD}>
         <div>
-          <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <ClipboardCheck className="h-6 w-6" />
+          <h1 className={`${PAGE_H1} flex items-center gap-3`}>
+            <span className={ICON_TILE}><ClipboardCheck className="h-5 w-5" aria-hidden="true" /></span>
             Approvals
           </h1>
-          <p className="text-sm text-muted-foreground">Agent cards waiting for a decision, agent switches and activity.</p>
+          <p className={PAGE_LEAD}>Agent cards waiting for a decision, agent switches and activity.</p>
         </div>
         {api?.status.principal === 'ADMIN' && (
           <Button variant="outline" size="sm" disabled={start.isPending} onClick={() => start.mutate({ v: 1, kind: 'test_card' })} data-testid="send-test-card">
-            <Send className="h-4 w-4 mr-2" />
+            <Send className="h-4 w-4 mr-2" aria-hidden="true" />
             Send test card
           </Button>
         )}
@@ -114,18 +115,18 @@ function ApprovalsContent() {
       {apiUnauthorized ? <SignInAgain /> : <ApiStateNotice probe={probe.data} loading={probe.isLoading} />}
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="h-auto rounded-lg border border-mh-rule-strong bg-white p-[3px]">
           <TabsTrigger value="pending">Pending</TabsTrigger>
           <TabsTrigger value="switches">Agent switches</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pending" className="space-y-4">
-          {pending.isLoading && <Skeleton className="h-40 w-full" />}
+          {pending.isLoading && <Skeleton className="h-40 w-full rounded-[10px]" />}
           {notInstalled && <NotInstalled />}
-          {pending.isError && !notInstalled && <p className="text-sm text-destructive">The pending approvals could not be loaded.</p>}
-          {runParam && pending.isSuccess && !highlighted && <p className="text-sm text-muted-foreground">The linked card is not waiting any more (decided, or replaced by a reminder).</p>}
-          {pending.data && pending.data.length === 0 && <p className="text-sm text-muted-foreground" data-testid="no-pending">Nothing is waiting for a decision.</p>}
+          {pending.isError && !notInstalled && <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The pending approvals could not be loaded.</p>}
+          {runParam && pending.isSuccess && !highlighted && <p className="text-sm text-mh-muted">The linked card is not waiting any more (decided, or replaced by a reminder).</p>}
+          {pending.data && pending.data.length === 0 && <p className="rounded-[10px] border border-dashed border-mh-rule-strong bg-white px-4 py-8 text-center text-sm text-mh-muted" data-testid="no-pending">Nothing is waiting for a decision.</p>}
           <div className="grid gap-4 lg:grid-cols-2">
             {(pending.data ?? []).map((run) => (
               <div key={run.id} ref={run.id === highlighted ? highlightRef : undefined}>
@@ -135,36 +136,36 @@ function ApprovalsContent() {
           </div>
 
           {pending.isSuccess && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">RFQs without a quote</CardTitle>
-                <CardDescription>Draft or received RFQs that have no running quote.</CardDescription>
+            <Card className={`${CARD} overflow-hidden shadow-none`}>
+              <CardHeader className="space-y-0.5 border-b border-mh-rule px-4 py-3.5">
+                <CardTitle className={CARD_TITLE}>RFQs without a quote</CardTitle>
+                <CardDescription className="text-[12.5px] text-mh-muted">Draft or received RFQs that have no running quote.</CardDescription>
               </CardHeader>
-              <CardContent>
-                {rfqs.isLoading && <Skeleton className="h-20 w-full" />}
-                {rfqs.isError && <p className="text-sm text-destructive">The RFQs could not be loaded.</p>}
-                {rfqs.data && rfqs.data.length === 0 && <p className="text-sm text-muted-foreground">None.</p>}
+              <CardContent className="p-0">
+                {rfqs.isLoading && <Skeleton className="m-4 h-20" />}
+                {rfqs.isError && <p className="px-4 py-3 text-sm text-[#B91C1C]">The RFQs could not be loaded.</p>}
+                {rfqs.data && rfqs.data.length === 0 && <p className="px-4 py-4 text-sm text-mh-muted">None.</p>}
                 {rfqs.data && rfqs.data.length > 0 && (
-                  <Table>
+                  <Table className={TABLE}>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>RFQ</TableHead>
-                        <TableHead>Company</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead />
+                        <TableHead className={TH}>RFQ</TableHead>
+                        <TableHead className={TH}>Company</TableHead>
+                        <TableHead className={TH}>Status</TableHead>
+                        <TableHead className={TH} />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {rfqs.data.map((rfq) => (
                         <TableRow key={rfq.id}>
-                          <TableCell>
-                            <Link to={`/dashboard/requests/${rfq.id}`} className="underline">
+                          <TableCell className={TD}>
+                            <Link to={`/dashboard/requests/${rfq.id}`} className="font-mono text-[13px] font-semibold text-mh-teal hover:text-[#075985] hover:underline">
                               {rfq.rfq_number ?? rfq.id.slice(0, 8)}
                             </Link>
                           </TableCell>
-                          <TableCell>{rfq.company_name ?? ''}</TableCell>
-                          <TableCell>{rfq.status ?? ''}</TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className={TD}>{rfq.company_name ?? ''}</TableCell>
+                          <TableCell className={TD}>{rfq.status ? <span className={pill(rfq.status === 'received' ? 'amber' : 'slate')}>{rfq.status}</span> : ''}</TableCell>
+                          <TableCell className={`${TD} !text-right`}>
                             <Button size="sm" disabled={!api || start.isPending} onClick={() => start.mutate({ v: 1, kind: 'quote', rfq_id: rfq.id })}>
                               Start quote
                             </Button>
@@ -197,9 +198,9 @@ export default function ApprovalsPage() {
   if (loading) {
     return (
       <PersistentDashboardLayout>
-        <div className="p-6">
+        <div>
           <Skeleton className="h-8 w-64 mb-4" />
-          <Skeleton className="h-[400px] w-full" />
+          <Skeleton className="h-[400px] w-full rounded-[10px]" />
         </div>
       </PersistentDashboardLayout>
     );

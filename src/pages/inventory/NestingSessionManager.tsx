@@ -19,13 +19,14 @@ import {
 import { getCatalogMaterials } from '@/utils/catalogApi';
 import type { CatalogMaterial } from '@/types/catalog';
 import type { NestingSession, Material, SessionStatus } from '@/types/inventory';
+import { CARD, CARD_TITLE, MONO, NUM_TD, NUM_TH, PAGE_H1, PAGE_HEAD, SPINNER, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 const STATUS_COLORS: Record<SessionStatus, string> = {
-  draft: 'bg-gray-100 text-gray-800',
-  ready: 'bg-blue-100 text-blue-800',
-  cutting: 'bg-yellow-100 text-yellow-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
+  draft: pill('slate'),
+  ready: pill('blue'),
+  cutting: pill('amber'),
+  completed: pill('green'),
+  cancelled: pill('red'),
 };
 
 function formatArea(mm2: number): string {
@@ -178,8 +179,8 @@ export default function NestingSessionManager() {
   if (loading) {
     return (
       <InventoryLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="flex items-center justify-center h-64" role="status">
+          <div className={SPINNER} />
         </div>
       </InventoryLayout>
     );
@@ -191,70 +192,71 @@ export default function NestingSessionManager() {
   return (
     <InventoryLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Nesting Sessions</h1>
-          <Button onClick={() => setShowCreate(true)}>
-            <Plus className="h-4 w-4 mr-2" />
+        <div className={PAGE_HEAD}>
+          <h1 className={PAGE_H1}>Nesting Sessions</h1>
+          <Button className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={() => setShowCreate(true)}>
+            <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
             New Session
           </Button>
         </div>
 
         {/* Active Sessions */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold">Active Sessions</h2>
+        <div className="space-y-3">
+          <h2 className="m-0 text-[15px] font-bold text-mh-graphite">Active Sessions</h2>
           {activeSessions.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-gray-500">
-                <Layers className="h-10 w-10 mx-auto mb-3 opacity-50" />
-                <p>No active sessions. Create one to start batching jobs.</p>
+            <Card className="rounded-[10px] border-dashed border-mh-rule-strong shadow-none">
+              <CardContent className="flex flex-col items-center px-6 py-12 text-center text-mh-muted">
+                <span className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-mh-tint text-mh-teal"><Layers className="h-6 w-6" aria-hidden="true" /></span>
+                <p className="m-0">No active sessions. Create one to start batching jobs.</p>
               </CardContent>
             </Card>
           ) : (
             <div className="grid gap-4">
               {activeSessions.map(session => (
-                <Card key={session.id}>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base">
+                <Card key={session.id} className={`${CARD} min-w-0 shadow-none`}>
+                  <CardHeader className="space-y-1 border-b border-mh-rule p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <CardTitle className={CARD_TITLE}>
                         {session.batch_name || getMaterialName(session.material_id)}
                       </CardTitle>
                       <div className="flex items-center gap-2">
                         <Badge className={STATUS_COLORS[session.status]}>
                           {session.status}
                         </Badge>
-                        <span className="text-sm text-gray-500">{session.session_date}</span>
+                        <span className={`${MONO} text-[13px] text-mh-muted`}>{session.session_date}</span>
                       </div>
                     </div>
-                    <p className="text-sm text-gray-500">{getMaterialName(session.material_id)}</p>
+                    <p className="m-0 text-sm text-mh-muted">{getMaterialName(session.material_id)}</p>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4">
                     {/* Jobs list */}
                     {session.jobs && session.jobs.length > 0 ? (
-                      <Table>
+                      <div className="overflow-hidden rounded-lg border border-mh-rule">
+                      <Table className={TABLE}>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Part</TableHead>
-                            <TableHead className="text-right">Qty</TableHead>
-                            <TableHead className="text-right">Part Area</TableHead>
-                            <TableHead className="text-right">Total Area</TableHead>
-                            <TableHead className="w-10" />
+                            <TableHead className={TH}>Part</TableHead>
+                            <TableHead className={`${TH} ${NUM_TH}`}>Qty</TableHead>
+                            <TableHead className={`${TH} ${NUM_TH}`}>Part Area</TableHead>
+                            <TableHead className={`${TH} ${NUM_TH}`}>Total Area</TableHead>
+                            <TableHead className={`${TH} w-10`} />
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {session.jobs.map(job => (
                             <TableRow key={job.id}>
-                              <TableCell className="font-medium">{job.part_name}</TableCell>
-                              <TableCell className="text-right">{job.quantity}</TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className={`${TD} font-semibold text-mh-graphite`}>{job.part_name}</TableCell>
+                              <TableCell className={`${TD} ${NUM_TD}`}>{job.quantity}</TableCell>
+                              <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap`}>
                                 {job.part_area_mm2 ? `${formatArea(job.part_area_mm2)} m²` : '—'}
                               </TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap`}>
                                 {job.total_area_mm2 ? `${formatArea(job.total_area_mm2)} m²` : '—'}
                               </TableCell>
-                              <TableCell>
+                              <TableCell className={`${TD} !text-right`}>
                                 {session.status === 'draft' && (
                                   <Button
-                                    variant="ghost" size="sm"
+                                    variant="ghost" size="sm" className="h-8 w-8 rounded-lg p-0 text-red-700 hover:bg-red-50 hover:text-red-800"
                                     onClick={() => handleRemoveJob(session.id, job.id)}
                                   >
                                     <Trash2 className="h-3 w-3" />
@@ -265,14 +267,15 @@ export default function NestingSessionManager() {
                           ))}
                         </TableBody>
                       </Table>
+                      </div>
                     ) : (
-                      <p className="text-sm text-gray-400 py-2">No jobs added yet</p>
+                      <p className="m-0 rounded-lg border border-dashed border-mh-rule-strong px-3 py-3 text-sm text-mh-muted">No jobs added yet</p>
                     )}
 
                     {/* Session stats */}
                     {session.total_part_area_mm2 && (
                       <div className="mt-3 space-y-2">
-                        <div className="flex flex-wrap gap-4 text-sm text-gray-600">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-mh-muted [&_strong]:font-mono [&_strong]:font-semibold [&_strong]:text-mh-graphite">
                           <span>Total area: <strong>{formatArea(session.total_part_area_mm2)} m²</strong></span>
                           {session.total_sheets_needed && (
                             <span>Sheets needed: <strong>{session.total_sheets_needed}</strong></span>
@@ -287,22 +290,22 @@ export default function NestingSessionManager() {
                           const costInfo = getSheetCostInfo(session);
                           if (!costInfo.weightKg && !costInfo.totalPrice) return null;
                           return (
-                            <div className="flex flex-wrap gap-3 items-center p-2 rounded-md bg-blue-50 border border-blue-200 text-sm">
-                              <Info className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                            <div className="flex flex-wrap gap-3 items-center rounded-lg border border-sky-200 bg-[#EFF6FF] px-3 py-2 text-sm [&_strong]:font-mono">
+                              <Info className="h-4 w-4 text-mh-teal flex-shrink-0" aria-hidden="true" />
                               {costInfo.weightKg !== null && (
-                                <span className="flex items-center gap-1 text-gray-700">
-                                  <Weight className="h-3.5 w-3.5 text-gray-400" />
+                                <span className="flex items-center gap-1 text-mh-slate">
+                                  <Weight className="h-3.5 w-3.5 text-mh-muted" aria-hidden="true" />
                                   Weight: <strong>{costInfo.weightKg.toFixed(2)} kg</strong>
                                 </span>
                               )}
                               {costInfo.pricePerKg !== null && (
-                                <span className="text-gray-500">
+                                <span className="font-mono text-mh-muted">
                                   @ {new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(costInfo.pricePerKg)}/kg
                                 </span>
                               )}
                               {costInfo.totalPrice !== null && (
-                                <span className="flex items-center gap-1 text-gray-700 font-semibold">
-                                  <DollarSign className="h-3.5 w-3.5 text-green-600" />
+                                <span className="flex items-center gap-1 text-mh-slate font-semibold">
+                                  <DollarSign className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                                   Material cost: {new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(costInfo.totalPrice)}
                                 </span>
                               )}
@@ -313,33 +316,33 @@ export default function NestingSessionManager() {
                     )}
 
                     {/* Action buttons */}
-                    <div className="mt-4 flex gap-2">
+                    <div className="mt-4 flex flex-wrap gap-2">
                       {session.status === 'draft' && (
                         <>
-                          <Button size="sm" variant="outline" onClick={() => setShowAddJob(session.id)}>
+                          <Button size="sm" variant="outline" className="min-h-[40px] rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-graphite hover:bg-mh-paper" onClick={() => setShowAddJob(session.id)}>
                             <Plus className="h-3 w-3 mr-1" />
                             Add Job
                           </Button>
-                          <Button size="sm" onClick={() => handleStartCutting(session.id)}>
+                          <Button size="sm" className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={() => handleStartCutting(session.id)}>
                             <Play className="h-3 w-3 mr-1" />
                             Start Cutting
                           </Button>
                         </>
                       )}
                       {session.status === 'ready' && (
-                        <Button size="sm" onClick={() => handleStartCutting(session.id)}>
+                        <Button size="sm" className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={() => handleStartCutting(session.id)}>
                           <Play className="h-3 w-3 mr-1" />
                           Start Cutting
                         </Button>
                       )}
                       {session.status === 'cutting' && (
-                        <Button size="sm" onClick={() => setCompletingSession(session)}>
+                        <Button size="sm" className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={() => setCompletingSession(session)}>
                           <CheckCircle className="h-3 w-3 mr-1" />
                           Complete Session
                         </Button>
                       )}
                       {(session.status === 'draft' || session.status === 'ready') && (
-                        <Button size="sm" variant="outline" onClick={() => setCompletingSession(session)}>
+                        <Button size="sm" variant="outline" className="min-h-[40px] rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-graphite hover:bg-mh-paper" onClick={() => setCompletingSession(session)}>
                           <ArrowRight className="h-3 w-3 mr-1" />
                           Quick Complete
                         </Button>
@@ -354,34 +357,34 @@ export default function NestingSessionManager() {
 
         {/* Completed Sessions */}
         {completedSessions.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Completed Sessions</h2>
-            <Card>
-              <CardContent className="pt-4">
-                <Table>
+          <div className="space-y-3">
+            <h2 className="m-0 text-[15px] font-bold text-mh-graphite">Completed Sessions</h2>
+            <Card className={`${CARD} overflow-hidden shadow-none`}>
+              <CardContent className="p-0">
+                <Table className={TABLE}>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Session</TableHead>
-                      <TableHead>Material</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">Sheets Used</TableHead>
-                      <TableHead className="text-right">Utilization</TableHead>
-                      <TableHead>Completed By</TableHead>
+                      <TableHead className={TH}>Session</TableHead>
+                      <TableHead className={TH}>Material</TableHead>
+                      <TableHead className={TH}>Date</TableHead>
+                      <TableHead className={`${TH} ${NUM_TH}`}>Sheets Used</TableHead>
+                      <TableHead className={`${TH} ${NUM_TH}`}>Utilization</TableHead>
+                      <TableHead className={TH}>Completed By</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {completedSessions.slice(0, 20).map(s => (
                       <TableRow key={s.id}>
-                        <TableCell className="font-medium">
+                        <TableCell className={`${TD} font-semibold text-mh-graphite`}>
                           {s.batch_name || s.id.slice(0, 8)}
                         </TableCell>
-                        <TableCell>{getMaterialName(s.material_id)}</TableCell>
-                        <TableCell>{s.session_date}</TableCell>
-                        <TableCell className="text-right">{s.actual_sheets_used || '—'}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className={TD}>{getMaterialName(s.material_id)}</TableCell>
+                        <TableCell className={`${TD} ${MONO} whitespace-nowrap`}>{s.session_date}</TableCell>
+                        <TableCell className={`${TD} ${NUM_TD}`}>{s.actual_sheets_used || '—'}</TableCell>
+                        <TableCell className={`${TD} ${NUM_TD}`}>
                           {s.actual_utilization ? `${s.actual_utilization}%` : s.avg_utilization ? `${s.avg_utilization}%` : '—'}
                         </TableCell>
-                        <TableCell>{s.completed_by || '—'}</TableCell>
+                        <TableCell className={TD}>{s.completed_by || '—'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -423,7 +426,7 @@ export default function NestingSessionManager() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
-            <Button onClick={handleCreateSession} disabled={!createForm.material_id}>Create</Button>
+            <Button className="bg-mh-action text-white hover:bg-[#075985]" onClick={handleCreateSession} disabled={!createForm.material_id}>Create</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -443,7 +446,7 @@ export default function NestingSessionManager() {
               <Label>Part Name *</Label>
               <Input value={jobForm.partName} onChange={e => setJobForm(p => ({ ...p, partName: e.target.value }))} placeholder="e.g. Bracket A" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>Quantity</Label>
                 <Input type="number" min="1" value={jobForm.quantity} onChange={e => setJobForm(p => ({ ...p, quantity: e.target.value }))} />
@@ -456,7 +459,7 @@ export default function NestingSessionManager() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAddJob(null)}>Cancel</Button>
-            <Button onClick={() => showAddJob && handleAddJob(showAddJob)} disabled={!jobForm.orderId || !jobForm.partName}>
+            <Button className="bg-mh-action text-white hover:bg-[#075985]" onClick={() => showAddJob && handleAddJob(showAddJob)} disabled={!jobForm.orderId || !jobForm.partName}>
               Add Job
             </Button>
           </DialogFooter>

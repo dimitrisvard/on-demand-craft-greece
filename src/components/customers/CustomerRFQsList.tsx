@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { FileText, Download, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { EMPTY, ICON_TILE, MONO, NUM_TD, NUM_TH, SPINNER, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 interface CustomerRFQsListProps {
   customerId: string;
@@ -66,15 +67,15 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'new':
-        return <Badge className="bg-blue-100 text-blue-800">New</Badge>;
+        return <Badge className={pill('blue')}>New</Badge>;
       case 'in_progress':
-        return <Badge className="bg-yellow-100 text-yellow-800">In Progress</Badge>;
+        return <Badge className={pill('violet')}>In Progress</Badge>;
       case 'approved':
-        return <Badge className="bg-green-100 text-green-800">Approved</Badge>;
+        return <Badge className={pill('green')}>Approved</Badge>;
       case 'rejected':
-        return <Badge className="bg-red-100 text-red-800">Rejected</Badge>;
+        return <Badge className={pill('red')}>Rejected</Badge>;
       default:
-        return <Badge>{status}</Badge>;
+        return <Badge className={pill('slate')}>{status}</Badge>;
     }
   };
 
@@ -89,38 +90,39 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
     return (
       <div className="space-y-4">
         {loading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <div className="flex justify-center py-8" role="status">
+            <div className={SPINNER}></div>
           </div>
         ) : rfqs.length === 0 ? (
-          <div className="text-center py-8">
-            <FileText className="mx-auto h-12 w-12 text-gray-400" />
-            <p className="mt-2 text-lg font-medium">No RFQs found for this customer</p>
-            <p className="text-sm text-gray-500">This customer hasn't created any quote requests yet.</p>
+          <div className={EMPTY}>
+            <span className={`${ICON_TILE} mb-3 h-12 w-12`}><FileText className="h-6 w-6" aria-hidden="true" /></span>
+            <p className="text-base font-bold text-mh-graphite">No RFQs found for this customer</p>
+            <p className="mt-1 text-sm text-mh-muted">This customer hasn't created any quote requests yet.</p>
           </div>
         ) : (
-          <Table>
+          <div className="overflow-hidden rounded-[10px] border border-mh-rule">
+          <Table className={TABLE}>
             <TableHeader>
               <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={TH}>Title</TableHead>
+                <TableHead className={TH}>Date</TableHead>
+                <TableHead className={TH}>Status</TableHead>
+                <TableHead className={`${TH} ${NUM_TH}`}>Amount</TableHead>
+                <TableHead className={`${TH} !text-right`}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rfqs.map((rfq) => (
                 <TableRow key={rfq.id}>
-                  <TableCell className="font-medium">{rfq.title}</TableCell>
-                  <TableCell>
+                  <TableCell className={`${TD} font-semibold text-mh-graphite`}>{rfq.title}</TableCell>
+                  <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>
                     {rfq.created_at ? format(new Date(rfq.created_at), 'MMM d, yyyy') : '-'}
                   </TableCell>
-                  <TableCell>{getStatusBadge(rfq.status)}</TableCell>
-                  <TableCell>
+                  <TableCell className={TD}>{getStatusBadge(rfq.status)}</TableCell>
+                  <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap`}>
                     {rfq.total_amount ? `${rfq.total_amount} ${rfq.currency}` : '-'}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className={`${TD} !text-right`}>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -135,6 +137,7 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
       </div>
     );
@@ -148,38 +151,39 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
         </DialogHeader>
 
         {loading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <div className="flex justify-center py-8" role="status">
+            <div className={SPINNER}></div>
           </div>
         ) : rfqs.length === 0 ? (
-          <div className="text-center py-8">
-            <FileText className="mx-auto h-12 w-12 text-gray-400" />
-            <p className="mt-2 text-lg font-medium">No RFQs found for this customer</p>
-            <p className="text-sm text-gray-500">This customer hasn't created any quote requests yet.</p>
+          <div className={EMPTY}>
+            <span className={`${ICON_TILE} mb-3 h-12 w-12`}><FileText className="h-6 w-6" aria-hidden="true" /></span>
+            <p className="text-base font-bold text-mh-graphite">No RFQs found for this customer</p>
+            <p className="mt-1 text-sm text-mh-muted">This customer hasn't created any quote requests yet.</p>
           </div>
         ) : (
-          <Table>
+          <div className="overflow-hidden rounded-[10px] border border-mh-rule">
+          <Table className={TABLE}>
             <TableHeader>
               <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={TH}>Title</TableHead>
+                <TableHead className={TH}>Date</TableHead>
+                <TableHead className={TH}>Status</TableHead>
+                <TableHead className={`${TH} ${NUM_TH}`}>Amount</TableHead>
+                <TableHead className={`${TH} !text-right`}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rfqs.map((rfq) => (
                 <TableRow key={rfq.id}>
-                  <TableCell className="font-medium">{rfq.title}</TableCell>
-                  <TableCell>
+                  <TableCell className={`${TD} font-semibold text-mh-graphite`}>{rfq.title}</TableCell>
+                  <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>
                     {rfq.created_at ? format(new Date(rfq.created_at), 'MMM d, yyyy') : '-'}
                   </TableCell>
-                  <TableCell>{getStatusBadge(rfq.status)}</TableCell>
-                  <TableCell>
+                  <TableCell className={TD}>{getStatusBadge(rfq.status)}</TableCell>
+                  <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap`}>
                     {rfq.total_amount ? `${rfq.total_amount} ${rfq.currency}` : '-'}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className={`${TD} !text-right`}>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -194,6 +198,7 @@ export const CustomerRFQsList = ({ customerId, isOpen, onClose, embedded = false
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
 
         <div className="flex justify-end mt-4">

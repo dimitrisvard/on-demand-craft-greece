@@ -21,6 +21,7 @@ import {
 } from '@/utils/catalogApi';
 import { formatDimensions, DIMENSION_FIELDS, FORM_FACTOR_LABELS } from '@/types/catalog';
 import type { MaterialCategory, CatalogMaterial, CatalogFormFactor, CatalogStockUnit, StockChangeType } from '@/types/catalog';
+import { CARD, NUM_TD, NUM_TH, PAGE_H1, PAGE_HEAD, PAGE_LEAD, SPINNER, TABLE, TD, TH } from '@/components/dashboard/orders/opsStyles';
 
 // ─── Empty form state ───────────────────────────────────────────────────────
 
@@ -226,90 +227,90 @@ export default function MaterialAdminPage() {
   // ─── Render ─────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div className={PAGE_HEAD}>
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">Material Management</h1>
-            <p className="text-xs text-slate-500">Add, edit, and manage raw material inventory</p>
+            <h1 className={PAGE_H1}>Material Management</h1>
+            <p className={PAGE_LEAD}>Add, edit, and manage raw material inventory</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setImportDialogOpen(true)} className="gap-1 text-xs h-8">
-            <Upload className="h-3 w-3" /> Import CSV
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setImportDialogOpen(true)} className="gap-1.5 min-h-[40px] rounded-lg border-mh-rule-strong bg-white px-3.5 text-[13.5px] font-semibold text-mh-graphite hover:bg-mh-paper">
+            <Upload className="h-4 w-4" aria-hidden="true" /> Import CSV
           </Button>
-          <Button size="sm" onClick={openCreate} className="gap-1 text-xs h-8 bg-slate-800 hover:bg-slate-700">
-            <Plus className="h-3 w-3" /> Add Material
+          <Button size="sm" onClick={openCreate} className="gap-1.5 min-h-[40px] rounded-lg bg-mh-action px-3.5 text-[13.5px] font-semibold text-white hover:bg-[#075985]">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Add Material
           </Button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="p-6">
+      <div>
         {loading ? (
-          <div className="flex justify-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="flex justify-center py-16" role="status">
+            <div className={SPINNER} />
           </div>
         ) : (
-          <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-            <Table>
+          <div className={`${CARD} overflow-hidden`}>
+            <Table className={TABLE}>
               <TableHeader>
-                <TableRow className="bg-slate-50">
-                  <TableHead className="text-xs">Name</TableHead>
-                  <TableHead className="text-xs">Grade</TableHead>
-                  <TableHead className="text-xs">Category</TableHead>
-                  <TableHead className="text-xs">Dimensions</TableHead>
-                  <TableHead className="text-xs text-right">Stock</TableHead>
-                  <TableHead className="text-xs text-right">Price/Unit</TableHead>
-                  <TableHead className="text-xs text-right">Price/kg</TableHead>
-                  <TableHead className="text-xs text-center">Available</TableHead>
-                  <TableHead className="text-xs text-right">Actions</TableHead>
+                <TableRow>
+                  <TableHead className={TH}>Name</TableHead>
+                  <TableHead className={TH}>Grade</TableHead>
+                  <TableHead className={TH}>Category</TableHead>
+                  <TableHead className={TH}>Dimensions</TableHead>
+                  <TableHead className={`${TH} ${NUM_TH}`}>Stock</TableHead>
+                  <TableHead className={`${TH} ${NUM_TH}`}>Price/Unit</TableHead>
+                  <TableHead className={`${TH} ${NUM_TH}`}>Price/kg</TableHead>
+                  <TableHead className={`${TH} !text-center`}>Available</TableHead>
+                  <TableHead className={`${TH} ${NUM_TH}`}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {materials.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-12 text-slate-400">
+                    <TableCell colSpan={9} className={`${TD} !py-12 !text-center text-mh-muted`}>
                       No materials yet. Click "Add Material" to get started.
                     </TableCell>
                   </TableRow>
                 ) : materials.map(mat => (
-                  <TableRow key={mat.id} className="hover:bg-slate-50">
-                    <TableCell className="text-sm font-medium">{mat.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="font-mono text-xs">{mat.material_grade}</Badge>
+                  <TableRow key={mat.id}>
+                    <TableCell className={`${TD} font-semibold text-mh-graphite`}>{mat.name}</TableCell>
+                    <TableCell className={TD}>
+                      <Badge variant="outline" className="whitespace-nowrap rounded-md border-mh-rule-strong bg-white font-mono text-xs font-medium text-mh-graphite">{mat.material_grade}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">{mat.category?.name || '—'}</TableCell>
-                    <TableCell className="text-xs font-mono text-slate-600">
+                    <TableCell className={`${TD} text-[13px] text-mh-muted`}>{mat.category?.name || '—'}</TableCell>
+                    <TableCell className={`${TD} whitespace-nowrap text-xs font-mono text-mh-slate`}>
                       {formatDimensions(mat.dimensions, mat.form_factor)}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <button onClick={() => openStockAdjust(mat)} className="hover:underline">
-                        <span className="text-sm font-medium">{mat.stock_quantity}</span>
-                        <span className="text-[10px] text-slate-400 ml-1">{mat.stock_unit}</span>
+                    <TableCell className={`${TD} ${NUM_TD}`}>
+                      <button onClick={() => openStockAdjust(mat)} className="inline-flex min-h-[32px] items-center whitespace-nowrap rounded-md px-1.5 text-mh-teal hover:bg-mh-tint hover:text-[#075985]">
+                        <span className="text-sm font-semibold">{mat.stock_quantity}</span>
+                        <span className="text-[11px] text-mh-muted ml-1">{mat.stock_unit}</span>
                       </button>
                     </TableCell>
-                    <TableCell className="text-right text-sm">
+                    <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap text-[13px] text-mh-graphite`}>
                       {mat.price_per_unit
                         ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(mat.price_per_unit)
                         : '—'}
                     </TableCell>
-                    <TableCell className="text-right text-sm">
+                    <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap text-[13px] text-mh-graphite`}>
                       {(mat as any).price_per_kg
                         ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format((mat as any).price_per_kg) + '/kg'
                         : '—'}
                     </TableCell>
-                    <TableCell className="text-center">
-                      <span className={`inline-block h-2 w-2 rounded-full ${mat.is_available ? 'bg-emerald-500' : 'bg-red-400'}`} />
+                    <TableCell className={`${TD} !text-center`}>
+                      <span className={`inline-block h-2 w-2 rounded-full ${mat.is_available ? 'bg-[#047857]' : 'bg-[#B91C1C]'}`} />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className={`${TD} !text-right`}>
                       <div className="flex items-center justify-end gap-1">
-                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(mat)}>
-                          <Pencil className="h-3 w-3" />
+                        <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => openEdit(mat)}>
+                          <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-600" onClick={() => handleDelete(mat.id)}>
-                          <Trash2 className="h-3 w-3" />
+                        <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-red-700 hover:bg-red-50 hover:text-red-800" onClick={() => handleDelete(mat.id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </TableCell>
@@ -330,7 +331,7 @@ export default function MaterialAdminPage() {
 
           <div className="space-y-4 py-2">
             {/* Row 1 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label className="text-xs">Name *</Label>
                 <Input
@@ -352,7 +353,7 @@ export default function MaterialAdminPage() {
             </div>
 
             {/* Row 2 — Form factor + Category */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label className="text-xs">Form Factor *</Label>
                 <Select
@@ -385,16 +386,16 @@ export default function MaterialAdminPage() {
 
             {/* Dynamic dimension fields */}
             <div>
-              <Label className="text-xs font-semibold">Dimensions</Label>
-              <div className="grid grid-cols-3 gap-3 mt-1">
+              <Label className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Dimensions</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-1">
                 {dimFields.map(f => (
                   <div key={f.key}>
-                    <Label className="text-[11px] text-slate-500">{f.label} {f.unit && `(${f.unit})`}</Label>
+                    <Label className="text-[11px] text-mh-muted">{f.label} {f.unit && `(${f.unit})`}</Label>
                     <Input
                       type={f.unit ? 'number' : 'text'}
                       value={currentDims[f.key] ?? ''}
                       onChange={e => setDimField(f.key, e.target.value)}
-                      className="mt-0.5 h-8 text-sm"
+                      className="mt-0.5 h-9 font-mono text-sm"
                     />
                   </div>
                 ))}
@@ -402,7 +403,7 @@ export default function MaterialAdminPage() {
             </div>
 
             {/* Row 3 — Specs */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <Label className="text-xs">Surface Finish</Label>
                 <Input
@@ -433,7 +434,7 @@ export default function MaterialAdminPage() {
             </div>
 
             {/* Row 4 — Stock & pricing */}
-            <div className="grid grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
                 <Label className="text-xs">Stock Qty</Label>
                 <Input
@@ -491,7 +492,7 @@ export default function MaterialAdminPage() {
             </div>
 
             {/* Row 5 — Supplier & location */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <Label className="text-xs">Supplier</Label>
                 <Input
@@ -520,7 +521,7 @@ export default function MaterialAdminPage() {
             </div>
 
             {/* Row 6 — Weight & toggles */}
-            <div className="grid grid-cols-3 gap-4 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
               <div>
                 <Label className="text-xs">Weight per Unit (kg)</Label>
                 <Input
@@ -562,7 +563,7 @@ export default function MaterialAdminPage() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="bg-slate-800 hover:bg-slate-700">
+            <Button onClick={handleSave} disabled={saving} className="bg-mh-action text-white hover:bg-[#075985]">
               {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
             </Button>
           </DialogFooter>
@@ -576,8 +577,8 @@ export default function MaterialAdminPage() {
             <DialogTitle>Adjust Stock — {stockTarget?.name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="text-center text-2xl font-bold text-slate-800">
-              {stockTarget?.stock_quantity} <span className="text-sm font-normal text-slate-400">{stockTarget?.stock_unit}</span>
+            <div className="text-center font-mono text-2xl font-semibold tabular-nums text-mh-graphite">
+              {stockTarget?.stock_quantity} <span className="text-sm font-normal text-mh-muted">{stockTarget?.stock_unit}</span>
             </div>
             <div>
               <Label className="text-xs">Change Type</Label>
@@ -615,7 +616,7 @@ export default function MaterialAdminPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStockDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleStockAdjust} className="bg-slate-800 hover:bg-slate-700">Apply</Button>
+            <Button onClick={handleStockAdjust} className="bg-mh-action text-white hover:bg-[#075985]">Apply</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -627,8 +628,8 @@ export default function MaterialAdminPage() {
             <DialogTitle>Import Materials from CSV</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <p className="text-sm text-slate-500">
-              Upload a CSV file with columns: <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">name, material_grade, form_factor, category_id, dimensions (JSON), surface_finish, stock_quantity, stock_unit, price_per_unit, supplier, location</code>
+            <p className="text-sm text-mh-muted">
+              Upload a CSV file with columns: <code className="font-mono text-xs text-mh-graphite bg-mh-desk px-1 py-0.5 rounded [overflow-wrap:anywhere]">name, material_grade, form_factor, category_id, dimensions (JSON), surface_finish, stock_quantity, stock_unit, price_per_unit, supplier, location</code>
             </p>
             <Input type="file" accept=".csv" onChange={handleCSVImport} />
           </div>

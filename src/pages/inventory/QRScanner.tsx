@@ -9,6 +9,7 @@ import InventoryLayout from '@/components/inventory/InventoryLayout';
 import { scanStockQr, adjustStock, getLabelUrl } from '@/utils/inventoryApi';
 import { openWithAuth } from '@/utils/apiAuth';
 import type { StockItem } from '@/types/inventory';
+import { CARD, CARD_TITLE, DT, MONO, PAGE_H1, TAG, pill } from '@/components/dashboard/orders/opsStyles';
 
 export default function QRScanner() {
   const [scanning, setScanning] = useState(false);
@@ -126,12 +127,12 @@ export default function QRScanner() {
 
   return (
     <InventoryLayout>
-      <div className="max-w-lg mx-auto space-y-6">
-        <h1 className="text-2xl font-bold">QR Scanner</h1>
+      <div className="max-w-lg space-y-5">
+        <h1 className={PAGE_H1}>QR Scanner</h1>
 
         {/* Camera scanner */}
-        <Card>
-          <CardContent className="pt-4">
+        <Card className={`${CARD} shadow-none`}>
+          <CardContent className="p-4">
             {scanning ? (
               <div className="relative">
                 <video
@@ -145,27 +146,28 @@ export default function QRScanner() {
                 </div>
                 <Button
                   variant="secondary" size="sm"
-                  className="absolute top-2 right-2"
+                  className="absolute top-2 right-2 h-10 w-10 rounded-lg p-0"
                   onClick={stopCamera}
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
             ) : (
-              <Button onClick={startCamera} className="w-full" variant="outline">
-                <Camera className="h-4 w-4 mr-2" />
+              <Button onClick={startCamera} className="w-full min-h-[96px] flex-col gap-2 rounded-[10px] border-2 border-dashed border-mh-rule-strong bg-mh-paper font-semibold text-mh-graphite hover:border-mh-teal hover:bg-mh-tint hover:text-mh-teal" variant="outline">
+                <Camera className="h-5 w-5" aria-hidden="true" />
                 Open Camera Scanner
               </Button>
             )}
 
             <div className="mt-4 flex gap-2">
               <Input
+                className="h-10 rounded-lg border-mh-control font-mono placeholder:font-sans"
                 value={manualCode}
                 onChange={e => setManualCode(e.target.value)}
                 placeholder="Enter QR code manually..."
                 onKeyDown={e => e.key === 'Enter' && handleLookup(manualCode)}
               />
-              <Button onClick={() => handleLookup(manualCode)} disabled={!manualCode.trim() || loading}>
+              <Button className="min-h-[40px] rounded-lg bg-mh-action font-semibold text-white hover:bg-[#075985]" onClick={() => handleLookup(manualCode)} disabled={!manualCode.trim() || loading}>
                 {loading ? '...' : 'Look Up'}
               </Button>
             </div>
@@ -174,23 +176,23 @@ export default function QRScanner() {
 
         {/* Scanned Item Details */}
         {scannedItem && (
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">
+          <Card className={`${CARD} shadow-none`}>
+            <CardHeader className="border-b border-mh-rule p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className={CARD_TITLE}>
                   {scannedItem.material?.name || 'Unknown Material'}
                   {scannedItem.material?.thickness_mm ? ` — ${scannedItem.material.thickness_mm}mm` : ''}
                 </CardTitle>
-                <Badge variant={scannedItem.origin === 'remnant' ? 'outline' : 'secondary'}>
+                <Badge variant={scannedItem.origin === 'remnant' ? 'outline' : 'secondary'} className={scannedItem.origin === 'remnant' ? pill('violet') : TAG}>
                   {scannedItem.origin}
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <CardContent className="space-y-3 p-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm [&_p]:m-0">
                 <div>
-                  <p className="text-gray-500">Dimensions</p>
-                  <p className="font-medium">
+                  <p className={DT}>Dimensions</p>
+                  <p className={`${MONO} mt-0.5 font-medium text-mh-graphite`}>
                     {scannedItem.width_mm && scannedItem.height_mm
                       ? `${scannedItem.width_mm} × ${scannedItem.height_mm} mm`
                       : '—'
@@ -198,8 +200,8 @@ export default function QRScanner() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-500">Remaining Area</p>
-                  <p className="font-medium">
+                  <p className={DT}>Remaining Area</p>
+                  <p className={`${MONO} mt-0.5 font-medium text-mh-graphite`}>
                     {scannedItem.remaining_area_mm2
                       ? `${(scannedItem.remaining_area_mm2 / 1_000_000).toFixed(3)} m²`
                       : '—'
@@ -207,41 +209,41 @@ export default function QRScanner() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-500">Status</p>
-                  <Badge variant={scannedItem.status === 'available' ? 'secondary' : 'destructive'}>
+                  <p className={DT}>Status</p>
+                  <Badge variant={scannedItem.status === 'available' ? 'secondary' : 'destructive'} className={`mt-1 ${pill(scannedItem.status === 'available' ? 'green' : 'red')}`}>
                     {scannedItem.status}
                   </Badge>
                 </div>
                 <div>
-                  <p className="text-gray-500">Location</p>
-                  <p className="font-medium">{scannedItem.location || '—'}</p>
+                  <p className={DT}>Location</p>
+                  <p className="mt-0.5 font-medium text-mh-graphite">{scannedItem.location || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">QR Code</p>
-                  <p className="font-mono text-xs">{scannedItem.qr_code}</p>
+                  <p className={DT}>QR Code</p>
+                  <p className="mt-0.5 font-mono text-xs text-mh-graphite [overflow-wrap:anywhere]">{scannedItem.qr_code}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">Received</p>
-                  <p className="font-medium">{scannedItem.received_date || '—'}</p>
+                  <p className={DT}>Received</p>
+                  <p className={`${MONO} mt-0.5 font-medium text-mh-graphite`}>{scannedItem.received_date || '—'}</p>
                 </div>
                 {scannedItem.material?.grade && (
                   <div>
-                    <p className="text-gray-500">Grade</p>
-                    <p className="font-medium">{scannedItem.material.grade}</p>
+                    <p className={DT}>Grade</p>
+                    <p className="mt-0.5 font-mono font-medium text-mh-graphite">{scannedItem.material.grade}</p>
                   </div>
                 )}
                 {scannedItem.notes && (
                   <div className="col-span-2">
-                    <p className="text-gray-500">Notes</p>
-                    <p className="text-sm">{scannedItem.notes}</p>
+                    <p className={DT}>Notes</p>
+                    <p className="mt-0.5 text-sm text-mh-slate">{scannedItem.notes}</p>
                   </div>
                 )}
               </div>
 
-              <div className="flex gap-2 pt-2 border-t">
+              <div className="flex gap-2 border-t border-mh-rule pt-3">
                 <Button
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 min-h-[40px] rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-graphite hover:bg-mh-paper"
                   size="sm"
                   onClick={() => { void openWithAuth(getLabelUrl(scannedItem.id), `label-${scannedItem.id}.pdf`); }}
                 >
@@ -249,7 +251,7 @@ export default function QRScanner() {
                   Print Label
                 </Button>
                 {scannedItem.status === 'available' && (
-                  <Button variant="destructive" size="sm" onClick={handleScrap}>
+                  <Button variant="destructive" size="sm" className="min-h-[40px] rounded-lg bg-[#B91C1C] font-semibold text-white hover:bg-[#991B1B]" onClick={handleScrap}>
                     <Trash2 className="h-3 w-3 mr-1" />
                     Scrap
                   </Button>

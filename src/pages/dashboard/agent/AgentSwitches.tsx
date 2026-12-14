@@ -21,6 +21,7 @@ import { agentQueries, agentRetry, isNotInstalled } from '@/lib/agentDb';
 import { FLAG_EDIT_KEY_RE, type FeatureFlagRow, type FlagEditBody, type FlagMode } from '@/types/agent';
 import { describeAgentError, type AgentApiClient } from '@/utils/agentApi';
 import { NotInstalled } from './NotInstalled';
+import { CARD, MONO, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 export const FLAGS_QUERY_KEY = ['agent-flags'] as const;
 
@@ -28,9 +29,9 @@ const NO_AUTO = new Set(['agent.quote', 'agent.post_order']);
 const MODES: readonly FlagMode[] = ['shadow', 'assist', 'auto'];
 
 function syncBadge(row: FeatureFlagRow) {
-  if (row.kv_seed_pending) return <Badge variant="outline">seed pending</Badge>;
-  if (row.kv_synced_rev === row.rev) return <Badge variant="secondary">in KV</Badge>;
-  return <Badge variant="outline">pending</Badge>;
+  if (row.kv_seed_pending) return <Badge className={pill('amber')}>seed pending</Badge>;
+  if (row.kv_synced_rev === row.rev) return <Badge className={pill('green')}>in KV</Badge>;
+  return <Badge className={pill('slate')}>pending</Badge>;
 }
 
 function modeOf(row: FeatureFlagRow): FlagMode | null {
@@ -58,9 +59,9 @@ export function AgentSwitches({ api }: { api: AgentApiClient | null }) {
     },
   });
 
-  if (flags.isLoading) return <Skeleton className="h-48 w-full" />;
+  if (flags.isLoading) return <Skeleton className="h-48 w-full rounded-[10px]" />;
   if (flags.isError) {
-    return isNotInstalled(flags.error) ? <NotInstalled /> : <p className="text-sm text-destructive">The switches could not be loaded.</p>;
+    return isNotInstalled(flags.error) ? <NotInstalled /> : <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The switches could not be loaded.</p>;
   }
 
   const send = (row: FeatureFlagRow, change: Partial<Pick<FlagEditBody, 'enabled' | 'mode' | 'writes'>>) => {
@@ -72,16 +73,17 @@ export function AgentSwitches({ api }: { api: AgentApiClient | null }) {
 
   return (
     <div className="space-y-2">
-      {!api?.canEditFlags && <p className="text-sm text-muted-foreground">Read-only: only an admin can change agent switches, and only while the agent API is available.</p>}
-      <Table data-testid="agent-switches">
+      {!api?.canEditFlags && <p className="text-sm text-mh-muted">Read-only: only an admin can change agent switches, and only while the agent API is available.</p>}
+      <div className={`${CARD} overflow-hidden`}>
+      <Table data-testid="agent-switches" className={TABLE}>
         <TableHeader>
           <TableRow>
-            <TableHead>Flag</TableHead>
-            <TableHead>On</TableHead>
-            <TableHead>Mode</TableHead>
-            <TableHead>Writes</TableHead>
-            <TableHead>Sync</TableHead>
-            <TableHead>Updated</TableHead>
+            <TableHead className={TH}>Flag</TableHead>
+            <TableHead className={TH}>On</TableHead>
+            <TableHead className={TH}>Mode</TableHead>
+            <TableHead className={TH}>Writes</TableHead>
+            <TableHead className={TH}>Sync</TableHead>
+            <TableHead className={TH}>Updated</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -91,18 +93,18 @@ export function AgentSwitches({ api }: { api: AgentApiClient | null }) {
             const mode = modeOf(row);
             return (
               <TableRow key={row.key} data-flag={row.key}>
-                <TableCell>
-                  <div className="font-mono text-sm">{row.key}</div>
-                  {row.description && <div className="text-xs text-muted-foreground">{row.description}</div>}
-                  {infrastructure && <div className="text-xs text-muted-foreground">Infrastructure flag, changed by the owner</div>}
+                <TableCell className={TD}>
+                  <div className="font-mono text-[13px] font-semibold text-mh-graphite">{row.key}</div>
+                  {row.description && <div className="text-xs text-mh-muted">{row.description}</div>}
+                  {infrastructure && <div className="text-xs text-mh-muted">Infrastructure flag, changed by the owner</div>}
                 </TableCell>
-                <TableCell>
+                <TableCell className={TD}>
                   <Switch aria-label={`${row.key} enabled`} checked={row.enabled} disabled={!editable} onCheckedChange={(checked) => send(row, { enabled: checked })} />
                 </TableCell>
-                <TableCell>
+                <TableCell className={TD}>
                   {mode ? (
                     <Select value={mode} disabled={!editable} onValueChange={(v) => send(row, { mode: v as FlagMode })}>
-                      <SelectTrigger className="w-28" aria-label={`${row.key} mode`}>
+                      <SelectTrigger className="h-9 w-28 rounded-lg border-mh-control" aria-label={`${row.key} mode`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -114,23 +116,24 @@ export function AgentSwitches({ api }: { api: AgentApiClient | null }) {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <span className="text-muted-foreground">-</span>
+                    <span className="text-mh-muted">-</span>
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className={TD}>
                   {row.key === 'mcp.remote' ? (
                     <Switch aria-label="mcp.remote writes" checked={row.value?.writes === true} disabled={!editable} onCheckedChange={(checked) => send(row, { writes: checked })} />
                   ) : (
-                    <span className="text-muted-foreground">-</span>
+                    <span className="text-mh-muted">-</span>
                   )}
                 </TableCell>
-                <TableCell>{syncBadge(row)}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{row.updated_at ? new Date(row.updated_at).toLocaleString() : ''}</TableCell>
+                <TableCell className={TD}>{syncBadge(row)}</TableCell>
+                <TableCell className={`${TD} ${MONO} whitespace-nowrap text-xs text-mh-muted`}>{row.updated_at ? new Date(row.updated_at).toLocaleString() : ''}</TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
