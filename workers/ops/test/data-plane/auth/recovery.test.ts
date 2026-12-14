@@ -147,7 +147,7 @@ describe('recover', () => {
     await seedUser(h, { email: 'de@example.test', meta: { language: 'fr' } });
     await recover(h, 'de@example.test', 'https://www.micronshub.eu/reset-password?lang=de');
     await h.ctx.settle();
-    expect(h.mailer.sent.at(-1)!.subject).toBe('Passwort für Ihr Microns Hub Konto zurücksetzen');
+    expect(h.mailer.sent.at(-1)!.subject).toBe('Passwort für Ihr Konto bei Microns Hub zurücksetzen');
     expect(h.mailer.sent.at(-1)!.html).toContain('<html lang="de">');
     expect(recoveryLink(h).startsWith('https://www.micronshub.eu/auth/v1/verify?token=')).toBe(true);
 

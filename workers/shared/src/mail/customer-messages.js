@@ -221,15 +221,15 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       date: 'Datum',
     },
     password_reset: {
-      subject: 'Passwort für Ihr Microns Hub Konto zurücksetzen',
-      intro: 'Wir haben eine Anfrage erhalten, das Passwort Ihres Microns Hub Kontos zurückzusetzen.',
+      subject: 'Passwort für Ihr Konto bei Microns Hub zurücksetzen',
+      intro: 'Wir haben eine Anfrage erhalten, das Passwort Ihres Kontos bei Microns Hub zurückzusetzen.',
       action: 'Öffnen Sie diesen Link innerhalb einer Stunde, um ein neues Passwort festzulegen:',
       button: 'Neues Passwort festlegen',
       outro: 'Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren; Ihr Passwort bleibt unverändert.',
     },
     account_link: {
       subject: 'Bestätigen Sie Ihre E-Mail-Adresse, um Ihre früheren Anfragen zu sehen',
-      intro: 'Mit dieser E-Mail-Adresse, die wir bereits von früheren Anfragen kennen, wurde ein neues Microns Hub Konto registriert.',
+      intro: 'Mit dieser E-Mail-Adresse, die wir bereits von früheren Anfragen kennen, wurde ein neues Konto bei Microns Hub registriert.',
       action: 'Öffnen Sie diesen Link innerhalb von 24 Stunden, um die Adresse zu bestätigen und diese Anfragen in Ihrem Konto zu sehen:',
       next: 'Anschließend legen Sie das Passwort des Kontos fest. Alle anderen Anmeldungen des Kontos werden beendet, und das bei der Registrierung angegebene Passwort gilt nicht mehr.',
       button: 'E-Mail-Adresse bestätigen',
@@ -399,7 +399,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
   hu: {
     common: { hello: 'Tisztelt {name}!', hello_anon: 'Tisztelt Ügyfelünk!', regards: 'Üdvözlettel' },
     rfq_received: {
-      subject: 'Megkaptuk {number} számú ajánlatkérését',
+      subject: 'Megkaptuk ajánlatkérését ({number})',
       thanks: 'Köszönjük megkeresését. Ajánlatkérését {number} számon rögzítettük.',
       sent_heading: 'Az Ön által küldött adatok:',
       quantity: 'mennyiség: {qty}',
@@ -422,8 +422,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next3: 'Sürgős esetben hívjon minket a {phone} telefonszámon.',
     },
     quote_sent: {
-      subject: '{number} számú árajánlata a Microns Hubtól',
-      intro: 'Köszönjük ajánlatkérését. Mellékelten küldjük {number} számú árajánlatunkat PDF formátumban.',
+      subject: 'A Microns Hub árajánlata: {number}',
+      intro: 'Köszönjük ajánlatkérését. Mellékelten PDF formátumban küldjük árajánlatunkat ({number}).',
       accept: 'Az árajánlat elfogadásához vagy módosítás kéréséhez egyszerűen válaszoljon erre az e-mailre.',
       questions: 'Ha kérdése van az árajánlattal kapcsolatban, szívesen segítünk.',
       details: 'Részletek',
@@ -652,8 +652,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       outro: 'Jeśli to nie Państwo wysłali tę prośbę, można zignorować tę wiadomość; hasło pozostanie bez zmian.',
     },
     account_link: {
-      subject: 'Potwierdź adres e-mail, aby zobaczyć wcześniejsze zapytania',
-      intro: 'Na ten adres e-mail, znany nam już z wcześniejszych zapytań, zarejestrowano nowe konto Microns Hub.',
+      subject: 'Prosimy potwierdzić adres e-mail, aby zobaczyć wcześniejsze zapytania',
+      intro: 'Z użyciem tego adresu e-mail, znanego nam już z wcześniejszych zapytań, zarejestrowano nowe konto Microns Hub.',
       action: 'Prosimy otworzyć ten link w ciągu 24 godzin, aby potwierdzić adres i zobaczyć te zapytania na koncie:',
       next: 'Następnie ustawią Państwo hasło do konta. Wszystkie inne sesje konta zostaną zakończone, a hasło podane przy rejestracji przestanie działać.',
       button: 'Potwierdź mój adres e-mail',
