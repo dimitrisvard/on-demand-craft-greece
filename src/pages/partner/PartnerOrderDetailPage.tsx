@@ -52,7 +52,7 @@ function parseSpecsFromDescription(description: string): ParsedSpecs {
 
 // Status pills of the redesign: tinted background, dot and word.
 const statusColorMap: Record<string, string> = {
-  new: 'bg-white text-[#334155] hover:bg-white ring-1 ring-inset ring-[#CBD5E1]',
+  new: 'bg-white text-[#334155] hover:bg-white ring-1 ring-inset ring-[#cbd5e1]',
   in_progress: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]',
   completed: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5]',
   cancelled: 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEF2F2]',

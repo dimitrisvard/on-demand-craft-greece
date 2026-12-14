@@ -534,7 +534,7 @@ interface StatCardProps {
   last?: boolean;
 }
 
-const MONO = "'Fira Code Variable', 'Fira Code', ui-monospace, Menlo, Consolas, monospace";
+const MONO = "var(--mh-mono)";
 
 const StatCard = ({ title, value, sub, icon, loading, onClick, wide, last }: StatCardProps) => {
   const span = `${last ? "col-span-12" : "col-span-6"} ${last ? "md:col-span-12" : "md:col-span-4"} ${wide ? "xl:col-span-4" : "xl:col-span-3"}`;

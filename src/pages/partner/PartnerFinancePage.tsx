@@ -26,10 +26,10 @@ interface TransactionRecord {
 }
 
 const typeBadgeVariants: Record<TransactionRecord['type'], string> = {
-  invoice: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE] rounded-full shadow-none',
-  credit_note: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB] rounded-full shadow-none',
-  payout: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5] rounded-full shadow-none',
-  prepayment: 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF] rounded-full shadow-none',
+  invoice: 'bg-[#e0f2fe] text-[#0369a1] hover:bg-[#e0f2fe] rounded-full shadow-none',
+  credit_note: 'bg-[#fffbeb] text-[#92400e] hover:bg-[#fffbeb] rounded-full shadow-none',
+  payout: 'bg-[#ecfdf5] text-[#047857] hover:bg-[#ecfdf5] rounded-full shadow-none',
+  prepayment: 'bg-[#f5f3ff] text-[#5b21b6] hover:bg-[#f5f3ff] rounded-full shadow-none',
 };
 
 const PartnerFinancePage: React.FC = () => {
