@@ -23,10 +23,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { MhButton } from '@/design';
 import { passwordProblem, recoveryLinkError, MIN_PASSWORD_LENGTH, type ResetMode } from '@/utils/passwordRecovery';
+import { HeroGrid } from '@/components/content/HeroGrid';
 
-const inputCls = 'block w-full box-border min-h-[48px] px-3 py-2.5 border border-mh-control rounded-[4px] text-[16px] bg-white text-mh-graphite';
+// Redesign 14 Dec 2026: centred white card on the paper ground, 8px controls, blue focus, blue main action.
+const inputCls = 'block w-full box-border min-h-[48px] px-3.5 py-2.5 border border-mh-control rounded-[8px] text-[16px] bg-white text-mh-graphite transition-[border-color,box-shadow] duration-200 hover:border-mh-slate focus:outline-none focus:border-mh-teal focus:shadow-[0_0_0_3px_rgba(3,105,161,0.22)]';
 const labelCls = 'flex flex-col gap-1.5 text-[14px] font-semibold text-mh-graphite';
-const submitCls = 'mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black';
+const submitCls = 'mh-btn mh-btn-action disabled:opacity-60 disabled:cursor-not-allowed';
 
 /** i18next interpolates when it is ready; the replace covers the default string before (and in unit tests). */
 function fill(text: string, vars: Record<string, string>): string {
@@ -148,19 +150,20 @@ const ResetPassword = () => {
     <Link to="/login" className="mh-link inline-flex items-center min-h-[44px]">{t('mh_auth_back_to_signin', 'Back to sign in')}</Link>
   );
   const errorBox = (testId: string, text: string) => (
-    <p role="alert" data-testid={testId} className="m-0 border-l-[3px] border-[#C0362C] pl-3 py-1 text-[15px]">{text}</p>
+    <p role="alert" data-testid={testId} className="m-0 rounded-[8px] border border-[#FECACA] border-l-[3px] border-l-[#B42318] bg-[#FEF2F2] px-3.5 py-2.5 text-[15px] text-[#7F1D1D]">{text}</p>
   );
 
   return (
-    <main id="main" className="mh bg-mh-desk">
+    <main id="main" className="mh relative overflow-hidden bg-mh-paper">
+      <HeroGrid />
       <Helmet>
         <title>{heading} | Microns Hub</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="mh-wrap py-12 md:py-16 flex justify-center">
-        <div className="bg-white border border-mh-rule p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[440px]">
+      <div className="mh-wrap relative py-12 md:py-20 flex justify-center">
+        <div className="mh-card shadow-[0_18px_40px_-20px_rgba(15,23,42,0.25)] p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[460px]">
           <div className="flex flex-col gap-1.5">
-            <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{heading}</h1>
+            <h1 className="mh-h1 !text-[32px] !leading-[1.1]">{heading}</h1>
             <p className="m-0 mh-muted">
               {mode === 'update' && t('mh_auth_new_password_lead', 'Choose a new password for your account.')}
               {mode === 'done' && t('mh_auth_password_changed', 'Your password has been changed.')}
@@ -220,7 +223,7 @@ const ResetPassword = () => {
 
           {mode === 'done' && (
             <div>
-              <MhButton variant="outline" className="!bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" onClick={() => navigate(getDefaultRoute())}>
+              <MhButton onClick={() => navigate(getDefaultRoute())}>
                 {t('mh_auth_continue', 'Continue')}
               </MhButton>
             </div>

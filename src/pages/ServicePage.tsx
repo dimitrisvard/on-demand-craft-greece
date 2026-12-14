@@ -12,6 +12,7 @@ import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } 
 import { materialHrefForRowName } from '../../middleware/data/materialSlugs';
 import { Link } from 'react-router-dom';
 import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
+import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 // Sections on the desk ground. Tables stay on the white sheet (their sticky first column is white).
 const DESK_SECTIONS = new Set<ServiceSectionId>(['processes', 'questions']);
 
@@ -107,8 +108,9 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
     <main id="main" className="mh">
       <SEOMeta title={head?.title ? withBrand(head.title) : serviceFallbackTitle(slug as ServiceId, lang)} />
 
-      <section className="pt-6 pb-10 md:pb-14">
-        <div className="mh-wrap">
+      <section className={HERO_CLS}>
+        <HeroGrid />
+        <div className="mh-wrap relative pt-6 pb-12 md:pb-16">
           <Breadcrumbs
             label={t('mh_breadcrumb', 'Breadcrumb')}
             items={[
@@ -117,17 +119,17 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
               { label: view.h1 },
             ]}
           />
-          <div className={`grid gap-10 mt-8 ${photo ? 'lg:grid-cols-2 lg:items-center' : ''}`}>
+          <div className={`grid gap-10 mt-8 md:mt-10 ${photo ? 'lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''}`}>
             <div className="min-w-0">
               <h1 className="mh-h1 max-w-[18ch]">{view.h1}</h1>
-              {view.heroText && <p className="mh-lead mt-6 mb-0 max-w-[44ch]">{view.heroText}</p>}
+              {view.heroText && <p className="mh-lead mt-5 mb-0 max-w-[50ch]">{view.heroText}</p>}
               <div className="flex flex-wrap gap-3 mt-8">
                 <MhButton to={quote}>{view.cta.quote}</MhButton>
                 <MhButton to={contact} variant="outline">{view.cta.engineer}</MhButton>
               </div>
             </div>
             {photo && (
-              <div className="aspect-[16/10] overflow-hidden">
+              <div className="aspect-[16/10] overflow-hidden rounded-[16px] border border-mh-rule shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)]">
                 <img
                   src={photo.src}
                   srcSet={photo.srcSet}
@@ -137,7 +139,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
                   alt={alt ? t(alt[0], alt[1]) : ''}
                   loading="eager"
                   decoding="async"
-                  className="mh-photo"
+                  className="mh-photo !rounded-none"
                 />
               </div>
             )}

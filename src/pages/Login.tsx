@@ -16,13 +16,16 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { MhButton } from "@/design";
 import { legalPath } from "../../middleware/legal";
+import { HeroGrid } from "@/components/content/HeroGrid";
 
-const inputCls = "block w-full box-border min-h-[48px] px-3 py-2.5 border border-mh-control rounded-[4px] text-[16px] bg-white text-mh-graphite";
+// Redesign 14 Dec 2026: 8px controls with a control-grey border, blue border and ring on focus.
+const inputCls = "block w-full box-border min-h-[48px] px-3.5 py-2.5 border border-mh-control rounded-[8px] text-[16px] bg-white text-mh-graphite transition-[border-color,box-shadow] duration-200 hover:border-mh-slate focus:outline-none focus:border-mh-teal focus:shadow-[0_0_0_3px_rgba(3,105,161,0.22)]";
 const labelCls = "flex flex-col gap-1.5 text-[14px] font-semibold text-mh-graphite";
+const submitCls = "mh-btn mh-btn-action disabled:opacity-60 disabled:cursor-not-allowed";
 
 function CheckIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5 text-mh-teal">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5 p-[3px] box-content rounded-full bg-white text-mh-ok">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
@@ -50,7 +53,7 @@ function PasswordInput({ id, value, onChange, autoComplete, show, onToggle, show
           onClick={onToggle}
           aria-label={show ? hideLabel : showLabel}
           aria-pressed={show}
-          className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 text-mh-muted hover:text-mh-graphite rounded-[4px]"
+          className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 text-mh-muted hover:text-mh-graphite rounded-[6px] transition-colors"
         >
           {show ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -61,7 +64,7 @@ function PasswordInput({ id, value, onChange, autoComplete, show, onToggle, show
 
 function ErrorBox({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="m-0 border-l-[3px] border-[#C0362C] bg-white pl-3 py-1 text-[15px] text-mh-graphite">
+    <p role="alert" className="m-0 rounded-[8px] border border-[#FECACA] border-l-[3px] border-l-[#B42318] bg-[#FEF2F2] px-3.5 py-2.5 text-[15px] text-[#7F1D1D]">
       {children}
     </p>
   );
@@ -253,19 +256,20 @@ const Login = () => {
     setRegError(null);
   };
 
-  const sheet = "bg-white border border-mh-rule p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[440px] flex-[1_1_380px]";
+  const sheet = "mh-card shadow-[0_18px_40px_-20px_rgba(15,23,42,0.25)] p-6 sm:p-8 flex flex-col gap-5 box-border w-full max-w-[460px] flex-[1_1_380px]";
 
   return (
-    <main id="main" className="mh bg-mh-desk">
+    <main id="main" className="mh relative overflow-hidden bg-mh-paper">
+      <HeroGrid />
       <Helmet>
         <title>{mode === 'register' ? t('mh_auth_register_title', 'Create an account') : t('mh_auth_signin_title', 'Sign in to your project space')} | Microns Hub</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="mh-wrap py-12 md:py-16 flex flex-wrap items-start justify-center gap-12">
+      <div className="mh-wrap relative py-12 md:py-20 flex flex-wrap items-start justify-center gap-10 lg:gap-14">
         {mode === 'login' ? (
           <form onSubmit={handleLogin} className={sheet} noValidate>
             <div className="flex flex-col gap-1.5">
-              <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_signin_title', 'Sign in to your project space')}</h1>
+              <h1 className="mh-h1 !text-[32px] !leading-[1.1]">{t('mh_auth_signin_title', 'Sign in to your project space')}</h1>
               <p className="m-0 mh-muted">{t('mh_auth_signin_lead', 'See your quotes, accept them online and follow your orders.')}</p>
             </div>
             {loginError && <ErrorBox>{loginError}</ErrorBox>}
@@ -278,7 +282,7 @@ const Login = () => {
               <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" show={showPassword} onToggle={() => setShowPassword(!showPassword)} showLabel={showLabel} hideLabel={hideLabel} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <button type="submit" className="mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" disabled={loading}>
+              <button type="submit" className={submitCls} disabled={loading}>
                 {loading ? t('mh_auth_signing_in', 'Signing in…') : t('mh_auth_signin', 'Sign in')}
               </button>
               <Link to="/reset-password" rel="nofollow" className="mh-link inline-flex items-center min-h-[44px]">
@@ -294,7 +298,7 @@ const Login = () => {
           </form>
         ) : registrationSuccess ? (
           <div className={sheet} role="status">
-            <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_check_inbox', 'Check your inbox')}</h1>
+            <h1 className="mh-h1 !text-[32px] !leading-[1.1]">{t('mh_auth_check_inbox', 'Check your inbox')}</h1>
             <p className="m-0">
               {t('mh_auth_check_inbox_text', 'If the address is new, we have sent a verification link to {{email}}. Open it to activate your account, and check the spam folder if it does not arrive.', { email: regEmail })
                 .replace('{{email}}', regEmail)}
@@ -308,7 +312,7 @@ const Login = () => {
         ) : (
           <form onSubmit={handleRegister} className={sheet} noValidate>
             <div className="flex flex-col gap-1.5">
-              <h1 className="mh-h1 !text-[36px] !leading-[1.05]">{t('mh_auth_register_title', 'Create an account')}</h1>
+              <h1 className="mh-h1 !text-[32px] !leading-[1.1]">{t('mh_auth_register_title', 'Create an account')}</h1>
               <p className="m-0 mh-muted">{t('mh_auth_register_lead', 'Use the e-mail address of your quote requests, so you see them in your portal.')}</p>
             </div>
             {regError && <ErrorBox>{regError}</ErrorBox>}
@@ -361,7 +365,7 @@ const Login = () => {
               <Link to={legalPath(currentLanguage, 'privacy-policy')} className="mh-link">{t('mh_consent_privacy_link', 'privacy policy')}</Link>.
             </p>
             <div>
-              <button type="submit" className="mh-btn mh-btn-outline !bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black" disabled={loading}>
+              <button type="submit" className={submitCls} disabled={loading}>
                 {loading ? t('mh_auth_creating', 'Creating account…') : t('mh_auth_create', 'Create account')}
               </button>
             </div>
@@ -374,10 +378,10 @@ const Login = () => {
           </form>
         )}
 
-        <aside className="flex flex-col gap-4 flex-[1_1_320px] max-w-[420px] lg:pt-8" aria-labelledby="login-new">
-          <h2 id="login-new" className="m-0 text-[20px] leading-[1.3] font-bold">{t('mh_auth_new_title', 'New here? You do not need an account.')}</h2>
-          <p className="m-0 mh-muted">{t('mh_auth_new_text', 'Request a quote first, without signing in. Create an account later with the same e-mail address to see your quotes and orders in one place.')}</p>
-          <ul className="list-none m-0 p-0 flex flex-col gap-2.5 text-[15px]">
+        <aside className="flex flex-col gap-4 flex-[1_1_320px] max-w-[420px] rounded-[10px] border border-[#BAE6FD] bg-mh-tint/50 p-6 sm:p-8 box-border" aria-labelledby="login-new">
+          <h2 id="login-new" className="m-0 text-[20px] leading-[1.3] font-extrabold tracking-[-0.01em] text-mh-graphite">{t('mh_auth_new_title', 'New here? You do not need an account.')}</h2>
+          <p className="m-0 text-mh-slate">{t('mh_auth_new_text', 'Request a quote first, without signing in. Create an account later with the same e-mail address to see your quotes and orders in one place.')}</p>
+          <ul className="list-none m-0 p-0 flex flex-col gap-3 text-[15px] text-mh-graphite font-medium">
             <li className="flex gap-2.5"><CheckIcon /><span>{t('mh_auth_benefit_upload', 'Upload files and send a request without signing in')}</span></li>
             <li className="flex gap-2.5"><CheckIcon /><span>{t('mh_auth_benefit_one_place', 'With an account, your quotes and orders are in one place')}</span></li>
           </ul>
