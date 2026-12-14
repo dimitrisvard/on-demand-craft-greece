@@ -87,6 +87,15 @@ const ResetPassword = () => {
     };
   }, []);
 
+  // Server messages are English; show the text of the page language instead (i18n-public-audit).
+  const messageOf = (err: unknown): string => (err && typeof err === 'object' && 'message' in err ? String((err as { message?: unknown }).message ?? '') : '').toLowerCase();
+  const isRateLimit = (err: unknown): boolean => /rate limit|too many|security purposes/.test(messageOf(err));
+  const changeErrorText = (err: unknown): string => {
+    if (isRateLimit(err)) return t('mh_auth_err_rate', 'Too many attempts. Please wait a moment and try again.');
+    if (/different from the old/.test(messageOf(err))) return t('mh_auth_err_same_password', 'The new password must be different from the old one.');
+    return t('mh_auth_err_change', 'The password could not be changed. Please try again.');
+  };
+
   const requestLink = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -101,7 +110,8 @@ const ResetPassword = () => {
       setLinkError(null);
       setMode('sent');
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('mh_auth_err_send', 'The link could not be sent. Please try again.'));
+      // The server's own message is English; the visitor gets the text of the page language (i18n-public-audit).
+      setError(isRateLimit(err) ? t('mh_auth_err_rate', 'Too many attempts. Please wait a moment and try again.') : t('mh_auth_err_send', 'The link could not be sent. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -118,14 +128,14 @@ const ResetPassword = () => {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(updateError.message || t('mh_auth_err_change', 'The password could not be changed. Please try again.'));
+        setError(changeErrorText(updateError));
         return;
       }
       setPassword('');
       setConfirm('');
       setMode('done');
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('mh_auth_err_change', 'The password could not be changed. Please try again.'));
+      setError(changeErrorText(err));
     } finally {
       setBusy(false);
     }

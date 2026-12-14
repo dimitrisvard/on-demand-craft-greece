@@ -170,6 +170,30 @@ describe('migration 0004 generator', () => {
     expect(gen.looksEnglish('Learn the process and its limits with your team')).toBe(true);
   });
 
+  it('looksEnglish with the row language also finds English that has only common function words (review)', () => {
+    const missed = 'Expert guide on controlling wall thickness uniformity to prevent warpage in large flat injection molded parts. Design principles, cooling optimization.';
+    expect(gen.looksEnglish(missed)).toBe(false);
+    for (const lang of LANGUAGES.filter((l) => l !== 'en')) expect(gen.looksEnglish(missed, lang), lang).toBe(true);
+    // words shared with the row language do not count
+    expect(gen.looksEnglish('De behuizing is in twee delen of in een stuk te maken, en dat is voor de montage van belang.', 'nl')).toBe(false);
+    expect(gen.looksEnglish('Varmeafledning er flaskehalsen i cyklustiden, og køling udgør 60-80% for de fleste emner i dag.', 'da')).toBe(false);
+    expect(gen.looksEnglish('Il design del pannello in lamiera è critico per la produzione e per il montaggio in serie.', 'it')).toBe(false);
+    expect(gen.looksEnglish('Suunnittelu on tärkein vaihe, ja se on tehtävä ennen muotin valmistusta.', 'fi')).toBe(false);
+  });
+
+  it('translates the English titles of translated articles and reports the ones it cannot', () => {
+    const body = '<p>' + 'Az expandált lemez és a perforált lemez közötti választás meghatározza a védőburkolat tömegét és merevségét. '.repeat(2) + '</p>';
+    const [key, fix] = Object.entries(gen.TITLE_FIXES as Record<string, [string, string]>).find(([k]) => k.startsWith('hu/'))!;
+    const plan = gen.planArticles([
+      { slug: key.slice(3), language: 'hu', title: fix[0], excerpt: 'Magyar kivonat a cikkhez.', meta_description: 'Magyar leírás a cikkhez.', content: body },
+      { slug: 'masik', language: 'hu', title: 'How to choose the right material for your part', excerpt: 'Magyar kivonat.', meta_description: 'Magyar leírás.', content: body },
+    ]);
+    expect(plan.statements).toHaveLength(1);
+    expect(plan.statements[0]).toContain(`SET title = '${fix[1]}'`);
+    expect(plan.statements[0]).toContain(`AND title = '${fix[0]}';`);
+    expect(plan.skipped.join('\n')).toContain('articles/hu/masik: the title is English');
+  });
+
   it('the committed migration is data-only, guarded and within the D1 statement size', async () => {
     const fs = (await import(/* @vite-ignore */ NODE_FS)) as { readFileSync(p: URL, e: string): string };
     const text = fs.readFileSync(MIGRATION_URL, 'utf8');
@@ -182,10 +206,13 @@ describe('migration 0004 generator', () => {
       expect(new TextEncoder().encode(line).length).toBeLessThan(100_000);
     }
     // nothing English is written into a non-English article
+    // (review: the row language is passed, so the wider check with English function words applies; titles too)
     for (const line of lines.filter((l) => l.startsWith('UPDATE articles'))) {
-      const m = line.match(/SET (?:excerpt|meta_description) = '((?:[^']|'')*)'/);
+      const m = line.match(/SET (?:excerpt|meta_description|title) = '((?:[^']|'')*)'/);
+      const lang = line.match(/ AND language = '([a-z]{2})' AND /);
       expect(m, line.slice(0, 80)).not.toBeNull();
-      expect(gen.looksEnglish(m![1]), m![1]).toBe(false);
+      expect(lang, line.slice(0, 80)).not.toBeNull();
+      expect(gen.looksEnglish(m![1], lang![1]), m![1]).toBe(false);
     }
   });
 });
@@ -204,5 +231,35 @@ describe('company address in the page language', () => {
       const direct = view.sections.find((s) => s.kind === 'direct');
       expect(direct && 'rows' in direct && direct.rows.some((r) => r.value === companyAddress((k, d) => translate(lang, k, d))), lang).toBe(true);
     }
+  });
+});
+
+// Review of the step: the two fragments the lead merges are complete, and the brass note says brass.
+describe('i18n fragments of the step', () => {
+  const read = async (name: string) => {
+    const fs = (await import(/* @vite-ignore */ NODE_FS)) as { readFileSync(p: URL, e: string): string };
+    const url = new URL(`../../../scripts/rebuild/i18n-fragments/${name}`, (import.meta as unknown as { url: string }).url);
+    return JSON.parse(fs.readFileSync(url, 'utf8')) as Record<string, Record<string, string>>;
+  };
+  const placeholders = (s: string) => (s.match(/\{\{?\w+\}?\}/g) ?? []).sort().join(',');
+
+  for (const name of ['i18n-public-audit.json', 'i18n-public-audit-review.json']) {
+    it(`${name}: every key has the 14 languages, a text, and the placeholders of the English text`, async () => {
+      const fragment = await read(name);
+      expect(Object.keys(fragment).length).toBeGreaterThan(0);
+      for (const [key, values] of Object.entries(fragment)) {
+        expect(Object.keys(values).sort(), key).toEqual([...LANGUAGES].sort());
+        for (const lang of LANGUAGES) {
+          expect(values[lang].trim().length, `${key} ${lang}`).toBeGreaterThan(0);
+          expect(values[lang], `${key} ${lang}`).not.toMatch(/TODO|FIXME/);
+          expect(placeholders(values[lang]), `${key} ${lang}`).toBe(placeholders(values.en));
+        }
+      }
+    });
+  }
+
+  it('the free-cutting note is only used for brass and never says steel', async () => {
+    const note = (await read('i18n-public-audit.json')).mh_q_note_free_cutting;
+    for (const lang of LANGUAGES) expect(note[lang], lang).not.toMatch(/stahl|stål|staal|stal\b|ocel|acél|teräs|acciaio|acier|acero|aço/i);
   });
 });

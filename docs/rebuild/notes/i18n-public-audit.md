@@ -68,22 +68,23 @@ language, by design. What was wrong inside the rows:
 
 | Language | Dead links in rows | Other | English article excerpt / meta description |
 |---|---|---|---|
-| cs | 47 | 2 localized slugs | 4 |
-| da | 66 | | 3 |
-| de | 33 | | 41 |
-| es | 62 | "Oil & Gas" table cell | 70 |
-| fi | 61 | | 16 |
-| fr | 60 | "Oil & Gas" table cell | 49 |
-| hu | 47 | postal address "Crete, Greece" in 4 places | 18 |
-| it | 53 | | 27 |
-| nb | 45 | | 10 |
-| nl | 62 | | 2 |
-| pl | 42 | | 10 |
-| pt | 58 | | 55 |
-| sv | 42 | | 25 |
+| cs | 47 | 2 localized slugs | 7 |
+| da | 66 | | 6 |
+| de | 33 | | 84 |
+| es | 62 | "Oil & Gas" table cell | 155 |
+| fi | 61 | | 36 |
+| fr | 60 | "Oil & Gas" table cell | 124 |
+| hu | 47 | postal address "Crete, Greece" in 4 places | 32 |
+| it | 53 | | 68 |
+| nb | 45 | | 25 |
+| nl | 62 | | 4 |
+| pl | 42 | | 15 |
+| pt | 58 | | 122 |
+| sv | 42 | | 52 |
 
 `workers/ops/migrations/0004_rebuild_i18n_rows.sql` fixes these: 2 slug updates, 684 guarded `json_set` updates
-(678 links, 6 texts) and 330 article updates. Article excerpts and meta descriptions are not newly written: they
+(678 links, 6 texts) and 730 article updates (330 before the review; the check for English text was widened
+and two English titles were translated, see `i18n-public-audit-review.md`). Article excerpts and meta descriptions are not newly written: they
 are the opening sentences of the article's own translated text, cut at a sentence end (240 / 155 characters).
 Every statement only applies while the old value is still there, so it is safe to run twice. Generator:
 `scripts/rebuild/build-i18n-rows-migration.mjs` (`--live` reads the site, `--rows <dir>` reads a snapshot).
@@ -104,9 +105,9 @@ The migration is listed in `scripts/phase7/schema/data-migrations.json`.
 - **Migration 0004 not applied** (no production writes in this step). Apply it together with the deploy: until
   then `/cs/prumysl` keeps a canonical that now redirects.
 - **Articles with English text**: fi `flash-prevention-clamp-tonnage-calculation-for-your-part-size` and
-  sv `knit-line-strength-designa-runt-svaga-punkter-i-delar-med-flera-portar` have an English body; three titles are
-  English (hu `expanded-metal-vs-perforated-sheet…`, es "Plating and Painting Cast Surfaces…", the fi article
-  above). Article bodies were out of scope; they need a translation or to be unpublished.
+  sv `knit-line-strength-designa-runt-svaga-punkter-i-delar-med-flera-portar` have an English body, and the fi one an English
+  title. (The English titles of hu `expanded-metal-vs-perforated-sheet…` and es "Plating and Painting Cast
+  Surfaces…" are translated by migration 0004 since the review.) Article bodies were out of scope; they need a translation or to be unpublished.
 - **`/{lang}/login`, `/reset-password`, unknown addresses**: the Worker sends the English shell (lang="en",
   English title and description) and React then shows the translated page. Visitors see the right language;
   crawlers see English. A fix means a Worker document for these routes or `seo.strict_404`, which is a routing
@@ -125,7 +126,7 @@ The migration is listed in `scripts/phase7/schema/data-migrations.json`.
 
 ## For the owner to decide
 
-1. Translate or unpublish the two English articles (fi, sv) and fix the three English article titles.
+1. Translate or unpublish the two English articles (fi, sv).
 2. Whether `/{lang}/login` and unknown addresses should get a translated Worker document (crawler-only issue).
 3. Whether the registered address should be shown translated in the legal identifier line (now: as registered).
 4. Delete the unused old translation keys listed above, so they cannot come back on a page.
@@ -141,10 +142,10 @@ and migration).
 | cs | industry names ("lék", "automobil", "Aerospace"), "Zprávy" as message label, canonical of industries / our work, `about_hero_title` English | nothing known |
 | da | cookie banner unreadable, cookie buttons, industry names, "Nyheder" as message label, quote toast | nothing known |
 | de | "Unsere Arbeitsmappe" (Worker footer link), 41 English article descriptions | nothing known |
-| es | cookie link "Guía de cookies", industry names ("medicamento"), "Noticias", "Oil & Gas" | 1 English article title |
+| es | cookie link "Guía de cookies", industry names ("medicamento"), "Noticias", "Oil & Gas" | nothing known |
 | fi | cookie banner pronoun and buttons, industry names ("lääke", "Ilmailu-"), "Uutiset" | 1 English article (body and title) |
 | fr | cookie banner pronoun, "Ligne directrice des cookies", "Nouvelles", "Partie", "Oil & Gas" | nothing known |
-| hu | contact form and quote toast English, address "Crete, Greece" in rows | 1 English article title |
+| hu | contact form and quote toast English, address "Crete, Greece" in rows | nothing known |
 | it | "Cookie policy" title, cookie buttons and pronoun, "Notizia", industry names ("medicinale") | nothing known |
 | nb | contact form and quote toast English | nothing known |
 | nl | cookie banner unreadable, "Koekjesrichtlijn", "Nieuws", "geneesmiddel", "auto", "Deel" | nothing known |

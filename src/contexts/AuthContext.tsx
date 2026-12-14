@@ -3,6 +3,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import i18n from '@/i18n';
 import type { TenantRole } from '@/types/tenant';
 
 type UserRole = 'admin' | 'sales_rep' | 'production_manager' | 'customer' | 'supplier' | 'accountant' | 'partner_seller';
@@ -210,8 +211,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     }
 
     toast({
-      title: "Account created",
-      description: "Please check your email to verify your account.",
+      title: i18n.t('mh_auth_account_created', 'Account created'),
+      description: i18n.t('mh_auth_toast_verify', 'Please check your e-mail to verify your account.'),
     });
   };
 
@@ -233,8 +234,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     }
 
     toast({
-      title: "Password reset email sent",
-      description: "Please check your email to reset your password.",
+      title: i18n.t('mh_auth_check_inbox', 'Check your inbox'),
+      description: i18n.t('mh_auth_toast_reset_text', 'Please check your e-mail to reset your password.'),
     });
   };
 
@@ -253,8 +254,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     }
 
     toast({
-      title: "Profile updated",
-      description: "Your profile information has been updated.",
+      title: i18n.t('mh_auth_toast_profile_title', 'Profile updated'),
+      description: i18n.t('mh_auth_toast_profile_text', 'Your profile details have been updated.'),
     });
   };
 

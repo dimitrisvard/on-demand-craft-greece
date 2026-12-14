@@ -142,11 +142,71 @@ export function planRows(tables, slugs, aliases) {
 const ENGLISH_WORDS = new Set(['the', 'and', 'with', 'your', 'our', 'you', 'this', 'that', 'which', 'their', 'are', 'from',
   'learn', 'discover', 'covering', 'including', 'comprehensive']);
 
-export function looksEnglish(text) {
-  const words = (text || '').toLowerCase().match(/[a-z']+/g) || [];
-  if (words.length < 3) return false;
-  return new Set(words.filter((w) => ENGLISH_WORDS.has(w))).size >= 2;
+// Review of the step: the short list above missed about half of the English excerpts and descriptions ("Expert guide
+// on controlling wall thickness uniformity to prevent warpage in large flat injection molded parts." has one listed
+// word). With the language of the row known, common English function words count too, minus the ones that are also
+// words of that language (Dutch "of", "is", "in"; Danish "for", "to" ...), and they must outweigh the row
+// language's own function words.
+const ENGLISH_FUNCTION_WORDS = new Set(('the and of to for with your our you this that which their are is from on in by or an '
+  + 'how when what why while between through into about these can will should must than each both without using learn '
+  + 'discover covering including comprehensive be as at it its not').split(' '));
+const ENGLISH_BLURB_WORDS = new Set(('technical comparison comparing analysis strength wear properties covers costs '
+  + 'resistance selection capacity materials thermal solderability').split(' '));
+const NATIVE_FUNCTION_WORDS = Object.fromEntries(Object.entries({
+  de: 'der die das und für mit von zu den dem ein eine bei ist sind wie auf im zur zum des nicht oder sich wird werden',
+  fr: 'le la les des et pour avec du une un dans sur est sont qui que au aux par en ne pas ou se ces',
+  es: 'el la los las de y para con del una un en es son que por se al como su sus más o',
+  it: 'il la le di e per con del della un una che è sono da nel nella dei delle gli lo si come più o',
+  nl: 'de het een van en voor met zijn bij op te die dat wordt worden naar om ook niet of aan uit is in',
+  pl: 'i w z na do się jest są dla oraz przez od po przy jak nie to że lub czy',
+  pt: 'o a os as de e para com do da um uma em que é são por no na dos das se como mais ou',
+  sv: 'och av för med till en ett det är som på den i att de om vid inte eller kan',
+  da: 'og af for med til en et det er som på den i at de om ved ikke eller kan',
+  nb: 'og av for med til en et det er som på den i å de om ved ikke eller kan',
+  fi: 'ja on ei että tai kun sekä myös ovat joka mutta kuin jos voi',
+  hu: 'a az és egy hogy is nem vagy meg de mint van azt ezt még csak',
+  cs: 'a v na se pro je že s z do o i jako nebo při které jsou ale k',
+}).map(([lang, words]) => [lang, new Set(words.split(' '))]));
+
+/**
+ * True when the text is English. Without `lang` only the unambiguous words count (two different ones). With the
+ * language of the row, English function words that are not words of that language count as well.
+ */
+export function looksEnglish(text, lang) {
+  const ascii = (text || '').toLowerCase().match(/[a-z']+/g) || [];
+  if (ascii.length < 3) return false;
+  if (new Set(ascii.filter((w) => ENGLISH_WORDS.has(w))).size >= 2) return true;
+  const native = NATIVE_FUNCTION_WORDS[lang];
+  if (!native) return false;
+  // whole words only: the "a" of "A356" is not a word
+  const words = (text || '').toLowerCase().match(/(?<![\p{L}\p{N}])[\p{L}']+(?![\p{L}\p{N}])/gu) || [];
+  if (words.length < 4) return false;
+  let english = 0;
+  let own = 0;
+  const different = new Set();
+  for (const w of words) {
+    if (native.has(w)) own++;
+    else if (ENGLISH_FUNCTION_WORDS.has(w)) { english++; different.add(w); }
+  }
+  if (different.size >= 2 && english >= Math.max(2, words.length * 0.08) && english > own * 1.5) return true;
+  // Danish and Norwegian share "for" and "to" with English, and "A356" reads as the Portuguese "a": the usual
+  // words of these blurbs decide then (three different ones, or two and an English function word).
+  const blurb = new Set(words.filter((w) => ENGLISH_BLURB_WORDS.has(w))).size;
+  return blurb >= 3 || (blurb >= 2 && different.size >= 1);
 }
+
+// Titles that are still English on a translated article (the text of the article is translated). Translated by
+// hand; the two articles whose whole text is English (fi, sv) are left for the owner.
+export const TITLE_FIXES = {
+  'es/pretratamiento-superficies-fundicion-porosas-plating-pintura': [
+    'Plating and Painting Cast Surfaces: Pre-Treatment for Porous Substrates',
+    'Recubrimiento galvánico y pintura de superficies de fundición: pretratamiento de sustratos porosos',
+  ],
+  'hu/expanded-metal-vs-perforated-sheet-strength-weight-guards-screens': [
+    'Expanded Metal vs. Perforated Sheet: Strength-to-Weight for Guards and Screens',
+    'Expandált lemez vagy perforált lemez: szilárdság-tömeg arány védőburkolatokhoz és rácsokhoz',
+  ],
+};
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
 const decode = (s) => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
@@ -200,15 +260,23 @@ export function planArticles(articles) {
   const skipped = [];
   for (const a of [...articles].sort((x, y) => (x.language + x.slug).localeCompare(y.language + y.slug))) {
     if (a.language === 'en' || !LANGUAGES.includes(a.language)) continue;
-    const fields = ['excerpt', 'meta_description'].filter((k) => looksEnglish(a[k]));
-    if (!fields.length && !looksEnglish(a.title)) continue;
+    const english = (text) => looksEnglish(text, a.language);
+    const fields = ['excerpt', 'meta_description'].filter((k) => english(a[k]));
+    if (!fields.length && !english(a.title)) continue;
     const ps = paragraphs(a.content);
     const head = ps.slice(0, 8);
-    if (!head.length || head.filter(looksEnglish).length / head.length > 0.5) {
+    if (!head.length || head.filter(english).length / head.length > 0.5) {
       skipped.push(`articles/${a.language}/${a.slug}: the article text itself is English ("${a.title}")`);
       continue;
     }
-    const first = ps.find((p) => !looksEnglish(p));
+    const titleFix = TITLE_FIXES[`${a.language}/${a.slug}`];
+    if (titleFix && a.title === titleFix[0]) {
+      statements.push(`UPDATE articles SET title = ${sql(titleFix[1])}, updated_at = ${NOW} WHERE slug = ${sql(a.slug)} AND language = ${sql(a.language)} AND title = ${sql(a.title)};`);
+      review.push(`articles/${a.language}/${a.slug} title:\n    - ${a.title}\n    + ${titleFix[1]}`);
+    } else if (english(a.title)) {
+      skipped.push(`articles/${a.language}/${a.slug}: the title is English and has no translation in TITLE_FIXES ("${a.title}")`);
+    }
+    const first = ps.find((p) => !english(p));
     for (const k of fields) {
       const next = k === 'excerpt' ? opening(first, EXCERPT_LIMIT, 80) : opening(first, DESCRIPTION_LIMIT, 90);
       statements.push(`UPDATE articles SET ${k} = ${sql(next)}, updated_at = ${NOW} WHERE slug = ${sql(a.slug)} AND language = ${sql(a.language)} AND ${k} = ${sql(a[k])};`);
@@ -264,6 +332,7 @@ export function buildMigration(rows) {
     '--      on the not-found page): rewritten to the real address of the same page (middleware/data/rowLinkAliases.json).',
     '--   3. articles.excerpt / meta_description still in English on translated articles: replaced by the opening',
     "--      sentence(s) of the article's own translated text (excerpt up to 240 characters, description up to 155).",
+    '--      Two article titles that were still English are translated by hand (TITLE_FIXES in the generator).',
     '-- Every statement is guarded by the value it replaces, so the file is safe to re-run and skips rows edited since.',
     `-- ${slugFixes.length} localized_slug updates, ${linkFixes.length} link updates, ${arts.statements.length} article updates.`,
   ];
