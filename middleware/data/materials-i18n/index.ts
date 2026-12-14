@@ -6,12 +6,18 @@ import en from './en.json';
 import de from './de.json';
 import fr from './fr.json';
 import es from './es.json';
+import it from './it.json';
+import nl from './nl.json';
+import pt from './pt.json';
 
 const TEXTS: Record<string, MaterialsText> = {
   en: en as unknown as MaterialsText,
   de: de as unknown as MaterialsText,
   fr: fr as unknown as MaterialsText,
   es: es as unknown as MaterialsText,
+  it: it as unknown as MaterialsText,
+  nl: nl as unknown as MaterialsText,
+  pt: pt as unknown as MaterialsText,
 };
 
 /** The material texts of a language; English when the language has no complete file. */
