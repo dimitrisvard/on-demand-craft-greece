@@ -2,6 +2,23 @@
 
 Read this first in every session. Newest entry on top.
 
+## Session 4: 14 December 2026 (owner feedback on the look; all-languages pass started)
+
+### Done (design, owner's requests)
+- Links: no coloured underline. `.mh-link` is teal bold text; a plain underline shows on hover and keyboard focus only.
+  Header and in-page navigation mark the current item with teal text / a graphite tab instead of an underline.
+- Logo: 46 px high in the header (38 px on phones), 42 px in the footer, larger in the dashboard.
+- Language menu: restyled to the tokens (square, graphite border, teal square on the current language); it now sits
+  above the sticky header (it was drawn behind it) and opens upwards in the footer. Escape closes it.
+- Less white: new page ground `--mh-paper #F4F6F5`, deeper desk `#E2E9E9`, darker rules and muted text, body weight 450,
+  white kept for sheets, tables, header and panels. Dashboard ground `#E6ECEC` so the white panels stand out.
+- Workshop photos are shown in colour (slightly desaturated) instead of greyscale. This departs from the mockups on
+  the owner's request for more colour; one line in `src/design/design.css` (`.mh-photo`) reverts it.
+
+### Running
+- Workflow "all languages end to end": material pages in 14 languages, live crawl of every public page in 13
+  languages, portal and dashboard shell, customer e-mails. Notes will land in `docs/rebuild/notes/i18n-*.md`.
+
 ## Session 3: 13 December 2026 (Phase 2 SEO, Phase 4 templates, Phase 5 and 6 redesign, automatic deploys)
 
 ### Decided by the owner

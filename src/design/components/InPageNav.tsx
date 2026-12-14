@@ -43,7 +43,7 @@ export function InPageNav({ items, label }: { items: InPageNavItem[]; label: str
                   href={`#${it.id}`}
                   aria-current={active ? 'location' : undefined}
                   onClick={() => setCurrent(it.id)}
-                  className={`inline-flex items-center min-h-[48px] px-3 text-[15px] font-semibold no-underline text-mh-graphite hover:text-mh-teal focus-visible:[outline-offset:-2px] ${active ? 'shadow-[inset_0_-3px_0_#00C4C4]' : ''}`}
+                  className={`inline-flex items-center min-h-[48px] px-3 text-[15px] font-semibold no-underline text-mh-graphite hover:text-mh-teal focus-visible:[outline-offset:-2px] ${active ? 'bg-mh-graphite !text-white' : ''}`}
                 >
                   {it.label}
                 </a>

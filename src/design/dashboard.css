@@ -1,7 +1,7 @@
 /* Dashboard shell (rebuild Phase 6). Classes that are shown or hidden with Tailwind breakpoints (lg:hidden, sm:hidden)
    set no display here, because this file loads after the utilities. Mockups: docs/rebuild/mockups/screens/Admin*.dc.html.
    White sidebar with hairline rule, pale desk ground, graphite active entry, 4px controls, no shadows. */
-.mh-dash { --mh-dash-ground: #F3F6F6; font-family: var(--mh-text); color: var(--mh-graphite); background: var(--mh-dash-ground); font-size: 15px; line-height: 1.5; }
+.mh-dash { --mh-dash-ground: #E6ECEC; font-family: var(--mh-text); color: var(--mh-graphite); background: var(--mh-dash-ground); font-size: 15px; line-height: 1.5; }
 .mh-dash :where(h3.mh-h3, .mh-dash-h3) { font-family: var(--mh-text); font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: 0; }
 .mh-dash-h1 { font-family: var(--mh-display); font-weight: 700; font-size: 36px; line-height: 1.05; margin: 0; hyphens: auto; overflow-wrap: anywhere; }
 

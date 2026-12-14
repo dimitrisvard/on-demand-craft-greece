@@ -52,7 +52,7 @@ export function SiteHeader() {
   const menuButton = (id: Exclude<MenuId, null>, label: string, isActive: boolean) => (
     <button
       type="button"
-      className={`inline-flex items-center gap-1 min-h-[44px] px-3 font-semibold text-[16px] bg-transparent border-0 cursor-pointer ${isActive ? 'shadow-[inset_0_-2px_0_#00C4C4]' : ''}`}
+      className={`inline-flex items-center gap-1 min-h-[44px] px-3 font-semibold text-[16px] bg-transparent border-0 cursor-pointer ${isActive ? '!text-mh-teal' : ''}`}
       aria-expanded={open === id}
       aria-controls={`mh-menu-${id}`}
       onClick={() => setOpen(open === id ? null : id)}
@@ -61,7 +61,7 @@ export function SiteHeader() {
     </button>
   );
   const topLink = (path: string, label: string) => (
-    <Link to={getLocalizedPath(path)} className={`inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline ${active(path) ? 'shadow-[inset_0_-2px_0_#00C4C4]' : ''}`} aria-current={active(path) ? 'page' : undefined}>
+    <Link to={getLocalizedPath(path)} className={`inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline ${active(path) ? '!text-mh-teal' : ''}`} aria-current={active(path) ? 'page' : undefined}>
       {label}
     </Link>
   );
@@ -86,7 +86,7 @@ export function SiteHeader() {
   return (
     <div className="mh">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-white focus:p-3">{t('mh_skip_to_content', 'Skip to content')}</a>
-      <div className="bg-mh-desk mh-small">
+      <div className="relative z-[60] bg-mh-desk mh-small">
         <div className="mh-wrap flex flex-wrap items-center justify-between gap-x-6 min-h-[44px]">
           <div className="flex items-center gap-x-6">
             <a href={phone.href} className="inline-flex items-center gap-1.5 text-mh-graphite no-underline min-h-[44px]"><Phone className="w-[15px] h-[15px]" aria-hidden="true" />{phone.display}</a>
@@ -110,16 +110,16 @@ export function SiteHeader() {
       </div>
 
       <header ref={navRef} className="sticky top-0 z-50 bg-white border-b-2 border-mh-graphite">
-        <div className="mh-wrap flex items-center justify-between gap-6 min-h-[76px]">
+        <div className="mh-wrap flex items-center justify-between gap-6 min-h-[86px]">
           <div className="flex items-center gap-6">
             <Link to={getLocalizedPath('/')} className="shrink-0" aria-label={tenant?.name || 'Microns Hub'}>
               {tenant?.logoUrl ? (
-                <img src={tenant.logoUrl} alt="" width={150} height={35} className="h-[35px] w-auto" />
+                <img src={tenant.logoUrl} alt="" width={197} height={46} className="h-[38px] sm:h-[46px] w-auto" />
               ) : (
                 <picture>
                   <source type="image/webp" srcSet={LOGO_WEBP} />
                   {/* @ts-expect-error fetchpriority is valid HTML */}
-                  <img src={LOGO} alt="" width={150} height={35} className="h-[35px] w-auto" fetchpriority="high" />
+                  <img src={LOGO} alt="" width={197} height={46} className="h-[38px] sm:h-[46px] w-auto" fetchpriority="high" />
                 </picture>
               )}
             </Link>
@@ -127,7 +127,7 @@ export function SiteHeader() {
               <div className="relative">
                 {menuButton('capabilities', t('mh_nav_capabilities', 'Capabilities'), active('/services'))}
                 {open === 'capabilities' && (
-                  <div id="mh-menu-capabilities" className="absolute left-0 top-full mt-[18px] w-[640px] bg-white border-[1.5px] border-mh-graphite p-6 grid grid-cols-2 gap-x-8">
+                  <div id="mh-menu-capabilities" className="absolute left-0 top-full mt-[23px] w-[640px] bg-white border-[1.5px] border-mh-graphite p-6 grid grid-cols-2 gap-x-8">
                     <ul className="list-none m-0 p-0">{SERVICES_NAV.slice(0, 3).map((s) => panelLink(`/services/${s.slug}`, t(s.key, s.label), t(s.descKey, s.desc)))}</ul>
                     <ul className="list-none m-0 p-0">{SERVICES_NAV.slice(3).map((s) => panelLink(`/services/${s.slug}`, t(s.key, s.label), t(s.descKey, s.desc)))}</ul>
                     <div className="col-span-2 pt-4 mt-2 border-t-[1.5px] border-mh-graphite">
@@ -136,14 +136,14 @@ export function SiteHeader() {
                   </div>
                 )}
               </div>
-              <Link to={MATERIALS_NAV.href} hrefLang={notEnglish ? 'en' : undefined} className={`inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline ${materialsActive ? 'shadow-[inset_0_-2px_0_#00C4C4]' : ''}`} aria-current={materialsActive ? 'page' : undefined}>
+              <Link to={MATERIALS_NAV.href} hrefLang={notEnglish ? 'en' : undefined} className={`inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline ${materialsActive ? '!text-mh-teal' : ''}`} aria-current={materialsActive ? 'page' : undefined}>
                 {materialsLabel}
               </Link>
               {topLink('/industries', t('mh_nav_industries', 'Industries'))}
               <div className="relative">
                 {menuButton('resources', t('mh_nav_resources', 'Resources'), RESOURCES_NAV.some((r) => active(r.path)))}
                 {open === 'resources' && (
-                  <ul id="mh-menu-resources" className="absolute left-0 top-full mt-[18px] w-[280px] bg-white border-[1.5px] border-mh-graphite px-6 py-2 list-none m-0">
+                  <ul id="mh-menu-resources" className="absolute left-0 top-full mt-[23px] w-[280px] bg-white border-[1.5px] border-mh-graphite px-6 py-2 list-none m-0">
                     {RESOURCES_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
                   </ul>
                 )}
@@ -151,7 +151,7 @@ export function SiteHeader() {
               <div className="relative">
                 {menuButton('company', t('mh_nav_company', 'Company'), COMPANY_NAV.some((r) => active(r.path)))}
                 {open === 'company' && (
-                  <ul id="mh-menu-company" className="absolute left-0 top-full mt-[18px] w-[280px] bg-white border-[1.5px] border-mh-graphite px-6 py-2 list-none m-0">
+                  <ul id="mh-menu-company" className="absolute left-0 top-full mt-[23px] w-[280px] bg-white border-[1.5px] border-mh-graphite px-6 py-2 list-none m-0">
                     {COMPANY_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
                   </ul>
                 )}
@@ -167,7 +167,7 @@ export function SiteHeader() {
         </div>
 
         {drawer && (
-          <div id="mh-drawer" className="lg:hidden fixed inset-x-0 top-[78px] bottom-0 bg-white overflow-y-auto border-t border-mh-rule">
+          <div id="mh-drawer" className="lg:hidden fixed inset-x-0 top-[88px] bottom-0 bg-white overflow-y-auto border-t border-mh-rule">
             <div className="mh-wrap py-6">
               <p className="mh-small mh-muted m-0 mb-1">{t('mh_nav_capabilities', 'Capabilities')}</p>
               <ul className="mh-ruled mb-6">{SERVICES_NAV.map((s) => panelLink(`/services/${s.slug}`, t(s.key, s.label)))}

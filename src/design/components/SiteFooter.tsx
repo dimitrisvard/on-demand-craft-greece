@@ -49,7 +49,7 @@ export function SiteFooter() {
       <div className="mh-wrap pt-16 pb-8">
         <div className="grid gap-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-2 md:col-span-3 lg:col-span-1 mh-small">
-            <img src={tenant?.logoUrl || LOGO} alt={tenant?.name || 'Microns Hub'} width={150} height={35} className="h-[35px] w-auto mb-4" loading="lazy" />
+            <img src={tenant?.logoUrl || LOGO} alt={tenant?.name || 'Microns Hub'} width={180} height={42} className="h-[42px] w-auto mb-4" loading="lazy" />
             <p className="m-0 mb-4 max-w-[34ch]">{t('mh_footer_tagline', 'Custom parts, made to your drawing: CNC machining, sheet metal, 3D printing and injection molding.')}</p>
             <p className="m-0"><a href={`mailto:${email}`} className="text-mh-graphite no-underline hover:underline">{email}</a></p>
             <p className="m-0">{phone}</p>
@@ -70,7 +70,7 @@ export function SiteFooter() {
             <p className="m-0">{t('mh_footer_rights', '© {{year}} Microns Hub. All rights reserved.', { year })}</p>
             {!(isTenantSubdomain || isCustomDomain) && <p className="m-0 mh-muted">MICRONS HUB DV Ε.Ε., VAT EL803129638, GEMI 190254227000, Industrial Area, Street B 4, 71601 Heraklion, Greece</p>}
           </div>
-          <LanguageSwitcher />
+          <LanguageSwitcher placement="top" />
         </div>
       </div>
     </footer>
