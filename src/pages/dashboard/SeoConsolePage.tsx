@@ -47,6 +47,18 @@ import { SUPPORTED_LANGUAGES } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 
+// Redesign: underline tabs as in the dashboard shell.
+const TABS_LIST = "h-auto max-w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0";
+const TAB_CLASS = "min-h-[44px] rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
+// Redesign chart styling: light grid, Fira Code ticks, white tooltip card.
+const CHART_TICK = { fontSize: 11, fill: "#475569", fontFamily: "var(--mh-mono)" };
+const CHART_TOOLTIP = { borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "0 6px 20px -12px rgba(15,23,42,.35)", fontSize: 12 };
+
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 // ----- helpers --------------------------------------------------------------
 
 function todayIso(offsetDays = 0): string {
@@ -216,7 +228,7 @@ function OverviewTab({ preset }: { preset: RangePreset }) {
   if (error) {
     return (
       <Card>
-        <CardContent className="p-6 text-sm text-red-600 flex items-center gap-2">
+        <CardContent className="p-6 text-sm text-mh-problem flex items-center gap-2">
           <AlertCircle className="h-4 w-4" />
           Failed to load GSC data: {(error as Error).message}
         </CardContent>
@@ -226,7 +238,7 @@ function OverviewTab({ preset }: { preset: RangePreset }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Clicks" current={cur?.clicks} previous={prv?.clicks} loading={isLoading} />
         <StatCard
           label="Impressions"
@@ -252,25 +264,25 @@ function OverviewTab({ preset }: { preset: RangePreset }) {
       </div>
 
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Clicks & Impressions over time</CardTitle>
+        <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+          <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Clicks & Impressions over time</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {isLoading ? (
             <Skeleton className="h-[300px] w-full" />
           ) : chartData.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">No data for this period.</p>
+            <p className="text-sm text-mh-muted py-8 text-center">No data for this period.</p>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Line yAxisId="left" type="monotone" dataKey="clicks" stroke="#1F4690" strokeWidth={2} />
-                <Line yAxisId="right" type="monotone" dataKey="impressions" stroke="#f59e0b" strokeWidth={2} />
+                <CartesianGrid stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="date" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="left" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="right" orientation="right" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={CHART_TOOLTIP} />
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "#475569" }} />
+                <Line yAxisId="left" type="monotone" dataKey="clicks" stroke="#0369A1" strokeWidth={2.5} dot={false} />
+                <Line yAxisId="right" type="monotone" dataKey="impressions" stroke="#94A3B8" strokeWidth={2} strokeDasharray="5 4" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           )}
@@ -301,16 +313,16 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4">
-        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">{label}</div>
         {loading ? (
-          <Skeleton className="h-8 w-24 mt-1" />
+          <Skeleton className="h-8 w-24 mt-2.5" />
         ) : (
           <>
-            <div className="text-2xl font-semibold">{formatter(current)}</div>
+            <div className="mt-2.5 font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{formatter(current)}</div>
             {previous !== undefined && previous !== 0 && (
               <div
-                className={`text-xs flex items-center gap-1 mt-1 ${
-                  good ? 'text-emerald-600' : 'text-red-600'
+                className={`mt-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${
+                  good ? 'bg-[#ECFDF5] text-mh-ok' : 'bg-[#FEF2F2] text-mh-problem'
                 }`}
               >
                 {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -361,26 +373,26 @@ function TopQueriesTab({ preset }: { preset: RangePreset }) {
 
   return (
     <Card>
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm">Top queries (last {preset})</CardTitle>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-mh-rule px-4 py-3 sm:px-5">
+        <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Top queries (last {preset})</CardTitle>
         <div className="flex items-center gap-2">
           <Input
             placeholder="Filter…"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="h-8 w-48"
+            className="h-10 w-48 rounded-lg"
           />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 sm:p-5">
         {isLoading ? (
           <Skeleton className="h-[400px] w-full" />
         ) : error ? (
-          <p className="text-sm text-red-600">{(error as Error).message}</p>
+          <p className="text-sm text-mh-problem">{(error as Error).message}</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">No queries found.</p>
+          <p className="text-sm text-mh-muted py-6 text-center">No queries found.</p>
         ) : (
-          <Table>
+          <Table className={DASH_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>Query</TableHead>
@@ -402,10 +414,10 @@ function TopQueriesTab({ preset }: { preset: RangePreset }) {
               {rows.map((r) => (
                 <TableRow key={r.keys?.[0]}>
                   <TableCell className="max-w-md truncate">{r.keys?.[0]}</TableCell>
-                  <TableCell>{formatNumber(r.clicks)}</TableCell>
-                  <TableCell>{formatNumber(r.impressions)}</TableCell>
-                  <TableCell>{pct(r.ctr)}</TableCell>
-                  <TableCell>{r.position?.toFixed(1)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.clicks)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.impressions)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{pct(r.ctr)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{r.position?.toFixed(1)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -428,13 +440,13 @@ function SortableHead({
   children: React.ReactNode;
 }) {
   return (
-    <TableHead>
+    <TableHead className="!text-right">
       <button
-        className={`flex items-center gap-1 ${current === sortKey ? 'font-semibold' : ''}`}
+        className={`ml-auto flex min-h-[32px] items-center gap-1 uppercase ${current === sortKey ? 'text-mh-graphite' : ''}`}
         onClick={() => setSort(sortKey)}
       >
         {children}
-        <ArrowUpDown className="h-3 w-3 opacity-50" />
+        <ArrowUpDown className="h-3 w-3 opacity-60" aria-hidden="true" />
       </button>
     </TableHead>
   );
@@ -480,10 +492,10 @@ function TopPagesTab({ preset }: { preset: RangePreset }) {
 
   return (
     <Card>
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
-        <CardTitle className="text-sm">Top pages (last {preset})</CardTitle>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-mh-rule px-4 py-3 sm:px-5">
+        <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Top pages (last {preset})</CardTitle>
         <Select value={languageFilter} onValueChange={setLanguageFilter}>
-          <SelectTrigger className="h-8 w-[180px]">
+          <SelectTrigger className="h-10 w-[180px] rounded-lg">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -496,22 +508,22 @@ function TopPagesTab({ preset }: { preset: RangePreset }) {
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 sm:p-5">
         {isLoading ? (
           <Skeleton className="h-[400px] w-full" />
         ) : error ? (
-          <p className="text-sm text-red-600">{(error as Error).message}</p>
+          <p className="text-sm text-mh-problem">{(error as Error).message}</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">No pages found.</p>
+          <p className="text-sm text-mh-muted py-6 text-center">No pages found.</p>
         ) : (
-          <Table>
+          <Table className={DASH_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>Page</TableHead>
-                <TableHead>Clicks</TableHead>
-                <TableHead>Impressions</TableHead>
-                <TableHead>CTR</TableHead>
-                <TableHead>Position</TableHead>
+                <TableHead className="!text-right">Clicks</TableHead>
+                <TableHead className="!text-right">Impressions</TableHead>
+                <TableHead className="!text-right">CTR</TableHead>
+                <TableHead className="!text-right">Position</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -528,10 +540,10 @@ function TopPagesTab({ preset }: { preset: RangePreset }) {
                     <TableCell className="max-w-md truncate font-mono text-xs" title={url}>
                       {path}
                     </TableCell>
-                    <TableCell>{formatNumber(r.clicks)}</TableCell>
-                    <TableCell>{formatNumber(r.impressions)}</TableCell>
-                    <TableCell>{pct(r.ctr)}</TableCell>
-                    <TableCell>{r.position?.toFixed(1)}</TableCell>
+                    <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.clicks)}</TableCell>
+                    <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.impressions)}</TableCell>
+                    <TableCell className="!text-right font-mono tabular-nums">{pct(r.ctr)}</TableCell>
+                    <TableCell className="!text-right font-mono tabular-nums">{r.position?.toFixed(1)}</TableCell>
                   </TableRow>
                 );
               })}
@@ -578,24 +590,24 @@ function CountriesTab({ preset }: { preset: RangePreset }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Clicks by target country</CardTitle>
+        <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+          <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Clicks by target country</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {isLoading ? (
             <Skeleton className="h-[300px] w-full" />
           ) : error ? (
-            <p className="text-sm text-red-600">{(error as Error).message}</p>
+            <p className="text-sm text-mh-problem">{(error as Error).message}</p>
           ) : chartData.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">No country data.</p>
+            <p className="text-sm text-mh-muted py-6 text-center">No country data.</p>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                <XAxis dataKey="country" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="clicks" fill="#1F4690" radius={[4, 4, 0, 0]} />
+                <CartesianGrid stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="country" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                <YAxis tick={CHART_TICK} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={CHART_TOOLTIP} />
+                <Bar dataKey="clicks" fill="#0369A1" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -603,28 +615,28 @@ function CountriesTab({ preset }: { preset: RangePreset }) {
       </Card>
 
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">All countries</CardTitle>
+        <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+          <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">All countries</CardTitle>
         </CardHeader>
-        <CardContent>
-          <Table>
+        <CardContent className="p-4 sm:p-5">
+          <Table className={DASH_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>Country</TableHead>
-                <TableHead>Clicks</TableHead>
-                <TableHead>Impressions</TableHead>
-                <TableHead>CTR</TableHead>
-                <TableHead>Position</TableHead>
+                <TableHead className="!text-right">Clicks</TableHead>
+                <TableHead className="!text-right">Impressions</TableHead>
+                <TableHead className="!text-right">CTR</TableHead>
+                <TableHead className="!text-right">Position</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.slice(0, 50).map((r) => (
                 <TableRow key={r.keys?.[0]}>
                   <TableCell className="uppercase">{r.keys?.[0]}</TableCell>
-                  <TableCell>{formatNumber(r.clicks)}</TableCell>
-                  <TableCell>{formatNumber(r.impressions)}</TableCell>
-                  <TableCell>{pct(r.ctr)}</TableCell>
-                  <TableCell>{r.position?.toFixed(1)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.clicks)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{formatNumber(r.impressions)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{pct(r.ctr)}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{r.position?.toFixed(1)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -840,25 +852,25 @@ function IndexStatusTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Indexing quota today</div>
-            <div className="text-2xl font-semibold">
+            <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Indexing quota today</div>
+            <div className="mt-2.5 font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">
               {quota.data ? `${quota.data.used} / ${quota.data.limit}` : '—'}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Monitored URLs</div>
-            <div className="text-2xl font-semibold">{monitored.data?.length || 0}</div>
+            <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Monitored URLs</div>
+            <div className="mt-2.5 font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{monitored.data?.length || 0}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Indexed (cached)</div>
-            <div className="text-2xl font-semibold">
+            <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Indexed (cached)</div>
+            <div className="mt-2.5 font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">
               {cache.data
                 ? [...cache.data.values()].filter((r) => r.indexing_state === 'PASS').length
                 : 0}
@@ -867,8 +879,8 @@ function IndexStatusTab() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Submitted for indexing</div>
-            <div className="text-2xl font-semibold">
+            <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Submitted for indexing</div>
+            <div className="mt-2.5 font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">
               {submissions.data ? submissions.data.size : 0}
             </div>
           </CardContent>
@@ -876,8 +888,8 @@ function IndexStatusTab() {
       </div>
 
       <Card>
-        <CardHeader className="pb-2 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm">Monitored URLs</CardTitle>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-mh-rule px-4 py-3 sm:px-5">
+          <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Monitored URLs</CardTitle>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={inspectAll} disabled={!!bulkProgress}>
               {bulkProgress ? (
@@ -906,13 +918,13 @@ function IndexStatusTab() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <Input
               placeholder="https://www.micronshub.eu/en/services/cnc-machining"
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
-              className="h-8"
+              className="h-10 rounded-lg"
             />
             <Button
               size="sm"
@@ -929,17 +941,17 @@ function IndexStatusTab() {
           {/* Search, filter, and select-N toolbar */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mh-muted" aria-hidden="true" />
               <Input
                 placeholder="Search URL or language…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 pl-7"
+                className="h-10 rounded-lg pl-9"
               />
             </div>
 
             <Select value={submissionFilter} onValueChange={(v) => setSubmissionFilter(v as any)}>
-              <SelectTrigger className="h-8 w-[180px]">
+              <SelectTrigger className="h-10 w-[180px] rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -955,7 +967,7 @@ function IndexStatusTab() {
                 placeholder="N"
                 value={selectNInput}
                 onChange={(e) => setSelectNInput(e.target.value)}
-                className="h-8 w-20"
+                className="h-10 w-20 rounded-lg font-mono"
                 min={1}
               />
               <Button size="sm" variant="outline" onClick={selectFirstN}>
@@ -967,7 +979,7 @@ function IndexStatusTab() {
           {monitored.isLoading ? (
             <Skeleton className="h-[300px] w-full" />
           ) : (
-            <Table>
+            <Table className={DASH_TABLE}>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10 text-xs">#</TableHead>
@@ -992,7 +1004,7 @@ function IndexStatusTab() {
                   const sub = submissions.data?.get(m.url);
                   return (
                     <TableRow key={m.id}>
-                      <TableCell className="text-xs text-muted-foreground">{idx + 1}</TableCell>
+                      <TableCell className="font-mono text-xs text-mh-muted">{idx + 1}</TableCell>
                       <TableCell>
                         <Checkbox
                           checked={selected.has(m.url)}
@@ -1003,7 +1015,7 @@ function IndexStatusTab() {
                         {m.url.replace('https://www.micronshub.eu', '')}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="uppercase">
+                        <Badge variant="outline" className="rounded-full border-mh-rule font-mono uppercase">
                           {m.language || '—'}
                         </Badge>
                       </TableCell>
@@ -1011,23 +1023,24 @@ function IndexStatusTab() {
                         {c?.indexing_state ? (
                           <Badge
                             variant={c.indexing_state === 'PASS' ? 'default' : 'destructive'}
+                            className={`gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${c.indexing_state === 'PASS' ? 'bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]' : 'bg-[#FEF2F2] text-mh-problem hover:bg-[#FEF2F2]'}`}
                           >
                             {c.indexing_state}
                           </Badge>
                         ) : (
-                          <span className="text-muted-foreground text-xs">—</span>
+                          <span className="text-mh-muted text-xs">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs">
+                      <TableCell className="font-mono text-xs">
                         {sub ? (
-                          <span className="text-emerald-600">
+                          <span className="text-mh-ok">
                             {new Date(sub.submitted_at).toLocaleDateString()}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-mh-muted">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="font-mono text-xs text-mh-muted">
                         {c?.last_crawl_time
                           ? new Date(c.last_crawl_time).toLocaleDateString()
                           : '—'}
@@ -1047,7 +1060,7 @@ function IndexStatusTab() {
                             variant="ghost"
                             onClick={() => deleteUrl.mutate(m.id)}
                           >
-                            <Trash2 className="h-3 w-3 text-red-500" />
+                            <Trash2 className="h-3 w-3 text-mh-problem" />
                           </Button>
                         </div>
                       </TableCell>
@@ -1099,16 +1112,16 @@ function SitemapsTab() {
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Sitemaps</CardTitle>
+      <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+        <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Sitemaps</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-3">
           <Input
             placeholder="https://www.micronshub.eu/sitemap.xml"
             value={feedpath}
             onChange={(e) => setFeedpath(e.target.value)}
-            className="h-8"
+            className="h-10 rounded-lg"
           />
           <Button size="sm" onClick={() => feedpath && submit.mutate(feedpath)} disabled={!feedpath || submit.isPending}>
             <Plus className="h-3 w-3 mr-1" />
@@ -1118,16 +1131,16 @@ function SitemapsTab() {
         {isLoading ? (
           <Skeleton className="h-[200px] w-full" />
         ) : error ? (
-          <p className="text-sm text-red-600">{(error as Error).message}</p>
+          <p className="text-sm text-mh-problem">{(error as Error).message}</p>
         ) : (
-          <Table>
+          <Table className={DASH_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>Path</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Last submitted</TableHead>
-                <TableHead>Errors</TableHead>
-                <TableHead>Warnings</TableHead>
+                <TableHead className="!text-right">Errors</TableHead>
+                <TableHead className="!text-right">Warnings</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -1136,18 +1149,18 @@ function SitemapsTab() {
                 <TableRow key={s.path}>
                   <TableCell className="max-w-md truncate font-mono text-xs">{s.path}</TableCell>
                   <TableCell>{s.type || 'sitemap'}</TableCell>
-                  <TableCell className="text-xs">
+                  <TableCell className="font-mono text-xs">
                     {s.lastSubmitted ? new Date(s.lastSubmitted).toLocaleDateString() : '—'}
                   </TableCell>
-                  <TableCell>{s.errors || 0}</TableCell>
-                  <TableCell>{s.warnings || 0}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{s.errors || 0}</TableCell>
+                  <TableCell className="!text-right font-mono tabular-nums">{s.warnings || 0}</TableCell>
                   <TableCell>
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => remove.mutate(s.path)}
                     >
-                      <Trash2 className="h-3 w-3 text-red-500" />
+                      <Trash2 className="h-3 w-3 text-mh-problem" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -1184,19 +1197,19 @@ export default function SeoConsolePage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="p-4 md:p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
-              <Globe className="h-6 w-6" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Globe className="h-5 w-5" /></span>
               SEO Console
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-1 text-mh-muted">
               Google Search Console dashboard for micronshub.eu
             </p>
           </div>
           <Select value={preset} onValueChange={(v) => setPreset(v as RangePreset)}>
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="h-10 w-[140px] rounded-lg bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1208,13 +1221,13 @@ export default function SeoConsolePage() {
         </div>
 
         <Tabs defaultValue="overview">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="queries">Top queries</TabsTrigger>
-            <TabsTrigger value="pages">Top pages</TabsTrigger>
-            <TabsTrigger value="countries">Countries</TabsTrigger>
-            <TabsTrigger value="index">Index status</TabsTrigger>
-            <TabsTrigger value="sitemaps">Sitemaps</TabsTrigger>
+          <TabsList className={TABS_LIST}>
+            <TabsTrigger value="overview" className={TAB_CLASS}>Overview</TabsTrigger>
+            <TabsTrigger value="queries" className={TAB_CLASS}>Top queries</TabsTrigger>
+            <TabsTrigger value="pages" className={TAB_CLASS}>Top pages</TabsTrigger>
+            <TabsTrigger value="countries" className={TAB_CLASS}>Countries</TabsTrigger>
+            <TabsTrigger value="index" className={TAB_CLASS}>Index status</TabsTrigger>
+            <TabsTrigger value="sitemaps" className={TAB_CLASS}>Sitemaps</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-4">
             <OverviewTab preset={preset} />

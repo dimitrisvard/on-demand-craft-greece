@@ -42,6 +42,9 @@ const LANGUAGES = [
   { code: 'nb', name: 'Norwegian' }
 ];
 
+// Redesign: secondary buttons in the editor chrome (white, slate border, navy text).
+const EDITOR_GHOST_BTN = "h-10 rounded-lg border-mh-rule-strong bg-white font-bold text-mh-graphite hover:border-mh-graphite hover:bg-white";
+
 const BlogEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -936,7 +939,7 @@ const BlogEditor = () => {
     return (
       <PersistentDashboardLayout>
         <div className="flex items-center justify-center h-96">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <Loader2 className="h-8 w-8 animate-spin text-mh-teal" />
         </div>
       </PersistentDashboardLayout>
     );
@@ -944,21 +947,21 @@ const BlogEditor = () => {
 
   return (
     <PersistentDashboardLayout>
-      <div className="max-w-5xl mx-auto space-y-6 animate-fade-in pb-10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={() => navigate('/dashboard/blog')}>
+      <div className="max-w-5xl mx-auto space-y-4 animate-fade-in pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="icon" className="h-10 w-10 rounded-lg border-mh-rule-strong bg-white text-mh-graphite hover:border-mh-graphite hover:bg-white" onClick={() => navigate('/dashboard/blog')}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-bold">{id ? 'Edit Article' : 'New Article'}</h1>
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">{id ? 'Edit Article' : 'New Article'}</h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {id && formData.status === 'published' && formData.slug && (
               <>
                 <Button
                   variant="outline"
                   onClick={handleOpenSocialDialog}
-                  className="flex items-center gap-2"
+                  className={`flex items-center gap-2 ${EDITOR_GHOST_BTN}`}
                 >
                   <Share2 className="h-4 w-4" />
                   {socialStatus.posted_to_facebook || socialStatus.posted_to_linkedin ? 'Re-share' : 'Post to Social'}
@@ -966,7 +969,7 @@ const BlogEditor = () => {
                 <Button
                   variant="outline"
                   onClick={() => window.open(`/${formData.language}/blog/${formData.slug}`, '_blank', 'noopener,noreferrer')}
-                  className="flex items-center gap-2"
+                  className={`flex items-center gap-2 ${EDITOR_GHOST_BTN}`}
                 >
                   <ExternalLink className="h-4 w-4" />
                   View Article
@@ -977,7 +980,7 @@ const BlogEditor = () => {
               variant="outline" 
               onClick={() => handleSave()}
               disabled={saving}
-              className="flex items-center gap-2"
+              className={`flex items-center gap-2 ${EDITOR_GHOST_BTN}`}
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -990,12 +993,14 @@ const BlogEditor = () => {
               variant="outline" 
               onClick={() => handleSave('draft')}
               disabled={saving}
+              className={EDITOR_GHOST_BTN}
             >
               Save as Draft
             </Button>
             <Button 
               onClick={() => handleSave('published')}
               disabled={saving}
+              className="h-10 rounded-lg bg-mh-teal px-5 font-bold text-white hover:bg-[#075985]"
             >
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Publish
@@ -1003,11 +1008,11 @@ const BlogEditor = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Main Editor Column */}
-          <div className="lg:col-span-2 space-y-6">
-            <Card>
-              <CardContent className="p-6 space-y-4">
+          <div className="lg:col-span-2 space-y-4">
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardContent className="p-5 space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="title">Article Title</Label>
                   <Input 
@@ -1026,7 +1031,7 @@ const BlogEditor = () => {
                       variant="ghost" 
                       size="sm" 
                       onClick={toggleSourceView}
-                      className="h-8 gap-2 text-xs text-muted-foreground hover:text-primary"
+                      className="h-8 gap-2 rounded-lg text-xs font-semibold text-mh-muted hover:bg-mh-tint hover:text-mh-teal"
                       title={isSourceView ? "Switch to Visual Editor" : "Switch to HTML Source View"}
                     >
                       {isSourceView ? (
@@ -1077,11 +1082,11 @@ const BlogEditor = () => {
             </Card>
 
             {/* SEO Section */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">SEO Settings</CardTitle>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule px-5 py-3.5">
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">SEO Settings</CardTitle>
               </CardHeader>
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-5 space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="meta_title">Meta Title</Label>
                   <Input 
@@ -1107,11 +1112,11 @@ const BlogEditor = () => {
 
           {/* Sidebar Settings Column */}
           <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Publishing Settings</CardTitle>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule px-5 py-3.5">
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Publishing Settings</CardTitle>
               </CardHeader>
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-5 space-y-4">
                 <div className="space-y-2">
                   <Label>Language</Label>
                   <Select 
@@ -1129,7 +1134,7 @@ const BlogEditor = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-mh-muted">
                     This article will only appear on the /{formData.language}/blog path.
                   </p>
                 </div>
@@ -1143,7 +1148,7 @@ const BlogEditor = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 text-xs"
+                          className="h-8 rounded-lg text-xs font-semibold"
                           disabled={fixingLinks || !id}
                           onClick={handleFixLinks}
                           title="Fix blog post links in all translations of this article and automatically save them"
@@ -1158,7 +1163,7 @@ const BlogEditor = () => {
                       )}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm" className="h-7 text-xs" disabled={generatingTranslations || !id}>
+                          <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold" disabled={generatingTranslations || !id}>
                             {generatingTranslations ? (
                               <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                             ) : (
@@ -1171,7 +1176,7 @@ const BlogEditor = () => {
                           <DropdownMenuLabel>Create Translation</DropdownMenuLabel>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={handleCreateAllTranslations}>
-                            <Sparkles className="h-4 w-4 mr-2 text-yellow-500" />
+                            <Sparkles className="h-4 w-4 mr-2 text-mh-warn" />
                             <span>Generate All ({LANGUAGES.length - 1 - availableTranslations.length})</span>
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
@@ -1184,9 +1189,9 @@ const BlogEditor = () => {
                                   disabled={exists}
                                   onClick={() => handleCreateTranslation(lang.code)}
                                 >
-                                  <span className="w-6 uppercase text-xs text-muted-foreground">{lang.code}</span>
+                                  <span className="w-6 uppercase text-xs text-mh-muted">{lang.code}</span>
                                   <span className={exists ? "line-through opacity-50" : ""}>{lang.name}</span>
-                                  {exists && <span className="ml-auto text-xs text-muted-foreground">(Exists)</span>}
+                                  {exists && <span className="ml-auto text-xs text-mh-muted">(Exists)</span>}
                                 </DropdownMenuItem>
                               );
                             })}
@@ -1217,12 +1222,12 @@ const BlogEditor = () => {
                           {entries.map(([code, entry]) => {
                             const styles =
                               entry.status === 'translating'
-                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                ? 'bg-mh-tint text-mh-teal border-[#BAE6FD]'
                                 : entry.status === 'overloaded'
-                                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                  ? 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]'
                                   : entry.status === 'failed'
-                                    ? 'bg-red-50 text-red-700 border-red-200'
-                                    : 'bg-slate-50 text-slate-600 border-slate-200';
+                                    ? 'bg-[#FEF2F2] text-mh-problem border-[#FECACA]'
+                                    : 'bg-mh-paper text-mh-slate border-mh-rule';
                             const label =
                               entry.status === 'translating'
                                 ? 'translating'
@@ -1234,13 +1239,13 @@ const BlogEditor = () => {
                             return (
                               <span
                                 key={code}
-                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] ${styles}`}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${styles}`}
                                 title={entry.error || undefined}
                               >
                                 {entry.status === 'translating' && (
                                   <Loader2 className="h-2.5 w-2.5 animate-spin" />
                                 )}
-                                <span className="font-medium uppercase">{code}</span>
+                                <span className="font-mono font-semibold uppercase">{code}</span>
                                 <span className="opacity-70">{label}</span>
                               </span>
                             );
@@ -1250,7 +1255,7 @@ const BlogEditor = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-6 text-xs"
+                            className="h-8 rounded-lg text-xs font-semibold"
                             onClick={handleRetryFailedTranslations}
                           >
                             Retry failed ({retryable.length})
@@ -1263,9 +1268,9 @@ const BlogEditor = () => {
                   <div className="text-sm space-y-2 mb-2">
                     {availableTranslations.length > 0 ? (
                       availableTranslations.map(t => (
-                        <div key={t.id} className="flex items-center gap-2 p-2 bg-slate-50 rounded border">
-                          <Globe className="h-3 w-3 text-muted-foreground" />
-                          <span className="font-medium uppercase text-xs">{t.language}</span>
+                        <div key={t.id} className="flex items-center gap-2 rounded-lg border border-mh-rule bg-mh-paper p-2">
+                          <Globe className="h-3 w-3 text-mh-muted" />
+                          <span className="font-mono font-semibold uppercase text-xs text-mh-graphite">{t.language}</span>
                           <span className="truncate flex-1">{t.title}</span>
                           <Button 
                             variant="ghost" 
@@ -1282,7 +1287,7 @@ const BlogEditor = () => {
                         </div>
                       ))
                     ) : (
-                      <p className="text-muted-foreground italic">No linked translations</p>
+                      <p className="text-mh-muted italic">No linked translations</p>
                     )}
                   </div>
                   
@@ -1294,14 +1299,14 @@ const BlogEditor = () => {
                       to a new language but keeps the link.
                    */}
                    <div className="pt-2 border-t">
-                     <p className="text-xs text-muted-foreground mb-2">
+                     <p className="text-xs text-mh-muted mb-2">
                        To link translations, ensure they share the same Translation ID in the database.
                      </p>
                      <div className="flex items-center gap-2">
                        <Input 
                          value={formData.translation_id} 
                          readOnly 
-                         className="font-mono text-xs h-8 bg-slate-50"
+                         className="font-mono text-xs h-9 rounded-lg bg-mh-paper"
                          title="Translation Group ID"
                        />
                        <Button 
@@ -1316,7 +1321,7 @@ const BlogEditor = () => {
                          <Save className="h-3 w-3" /> 
                        </Button>
                      </div>
-                     <p className="text-[10px] text-muted-foreground mt-1">
+                     <p className="text-[10px] text-mh-muted mt-1">
                        Copy this ID to other articles' "Translation ID" field in Supabase to link them.
                      </p>
                    </div>
@@ -1329,7 +1334,7 @@ const BlogEditor = () => {
                     value={formData.slug}
                     onChange={(e) => handleChange('slug', e.target.value)}
                   />
-                  <p className="text-xs text-muted-foreground break-all">
+                  <p className="text-xs text-mh-muted break-all">
                     Preview: .../{formData.language}/blog/{formData.slug}
                   </p>
                 </div>
@@ -1353,7 +1358,7 @@ const BlogEditor = () => {
                     </Button>
                   </div>
                   {formData.featured_image && (
-                    <div className="mt-2 relative aspect-video rounded-md overflow-hidden border">
+                    <div className="mt-2 relative aspect-video rounded-lg overflow-hidden border border-mh-rule">
                       <img 
                         src={formData.featured_image} 
                         alt="Featured" 
@@ -1370,7 +1375,7 @@ const BlogEditor = () => {
                     value={formData.featured_image_alt}
                     onChange={(e) => handleChange('featured_image_alt', e.target.value)}
                   />
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-mh-muted">
                     Important for SEO. Describe the image in the article's language.
                   </p>
                 </div>

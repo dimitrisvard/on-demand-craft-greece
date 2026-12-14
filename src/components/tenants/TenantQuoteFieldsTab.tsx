@@ -100,17 +100,17 @@ export default function TenantQuoteFieldsTab({ capRegistry, tenantCaps, fieldReg
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Quote Form Field Configuration</CardTitle>
-        <p className="text-sm text-muted-foreground">
+    <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+      <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+        <CardTitle className="text-base font-bold text-mh-graphite">Quote Form Field Configuration</CardTitle>
+        <p className="text-sm text-mh-muted">
           Configure which fields appear in the quote form for each capability.
         </p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 sm:p-5">
         <div className="mb-6">
           <Select value={selectedCap} onValueChange={setSelectedCap}>
-            <SelectTrigger className="w-64">
+            <SelectTrigger className="h-10 w-full rounded-lg sm:w-64">
               <SelectValue placeholder="Select capability" />
             </SelectTrigger>
             <SelectContent>
@@ -124,12 +124,12 @@ export default function TenantQuoteFieldsTab({ capRegistry, tenantCaps, fieldReg
         </div>
 
         {localFields.length === 0 ? (
-          <p className="text-muted-foreground text-sm py-4">
+          <p className="text-mh-muted text-sm py-4">
             {selectedCap ? 'No fields defined for this capability' : 'Select a capability to configure fields'}
           </p>
         ) : (
           <div className="space-y-2">
-            <div className="grid grid-cols-[1fr_80px_80px_60px] gap-4 px-3 py-2 text-sm font-medium text-muted-foreground">
+            <div className="grid grid-cols-[1fr_52px_60px_52px] gap-2 sm:grid-cols-[1fr_80px_80px_60px] sm:gap-4 px-3 py-2 text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">
               <span>Field</span>
               <span className="text-center">Visible</span>
               <span className="text-center">Required</span>
@@ -138,11 +138,11 @@ export default function TenantQuoteFieldsTab({ capRegistry, tenantCaps, fieldReg
             {localFields.map((field) => (
               <div
                 key={field.field_key}
-                className="grid grid-cols-[1fr_80px_80px_60px] gap-4 items-center p-3 rounded-lg border bg-card"
+                className="grid grid-cols-[1fr_52px_60px_52px] gap-2 sm:grid-cols-[1fr_80px_80px_60px] sm:gap-4 items-center p-3 rounded-lg border border-mh-rule bg-white"
               >
                 <div>
-                  <p className="font-medium">{field.label}</p>
-                  <p className="text-xs text-muted-foreground font-mono">{field.field_key}</p>
+                  <p className="font-semibold text-mh-graphite">{field.label}</p>
+                  <p className="text-xs text-mh-muted font-mono">{field.field_key}</p>
                 </div>
                 <div className="flex justify-center">
                   <Switch
@@ -156,15 +156,15 @@ export default function TenantQuoteFieldsTab({ capRegistry, tenantCaps, fieldReg
                     disabled={!field.is_visible}
                     className={`p-1 rounded ${
                       field.is_required
-                        ? 'text-amber-500'
-                        : 'text-muted-foreground/30 hover:text-muted-foreground/50'
+                        ? 'text-mh-warn'
+                        : 'text-mh-rule-strong hover:text-mh-control'
                     } ${!field.is_visible ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <Star className="h-5 w-5" fill={field.is_required ? 'currentColor' : 'none'} />
                   </button>
                 </div>
                 <div className="flex justify-center">
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="rounded-md border-mh-rule bg-mh-paper font-mono text-xs text-mh-slate">
                     {field.field_type}
                   </Badge>
                 </div>
@@ -174,7 +174,7 @@ export default function TenantQuoteFieldsTab({ capRegistry, tenantCaps, fieldReg
         )}
 
         <div className="flex justify-end mt-6">
-          <Button onClick={handleSave} disabled={saving || localFields.length === 0} className="gap-2">
+          <Button onClick={handleSave} disabled={saving || localFields.length === 0} className="h-10 gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
             <Save className="h-4 w-4" />
             {saving ? 'Saving...' : 'Save Field Configuration'}
           </Button>

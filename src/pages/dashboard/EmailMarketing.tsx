@@ -10,12 +10,12 @@ import SubscribersTable from '@/components/dashboard/marketing/SubscribersTable'
 
 // Placeholder components - will be implemented in subsequent steps
 const SubscribersView = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Subscribers</CardTitle>
+  <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+    <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+      <CardTitle className="text-base font-bold text-mh-graphite">Subscribers</CardTitle>
       <CardDescription>Manage your email list and subscribers.</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent className="bg-mh-paper p-3 sm:p-4">
       <SubscribersTable />
     </CardContent>
   </Card>
@@ -27,14 +27,14 @@ const CampaignsList = () => {
   const navigate = useNavigate();
   return (
     <div className="space-y-4">
-        <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold tracking-tight">Campaigns</h2>
-            <Button onClick={() => navigate('/dashboard/email-marketing/campaigns/new')}>
+        <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="text-lg font-bold text-mh-graphite">Campaigns</h2>
+            <Button className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]" onClick={() => navigate('/dashboard/email-marketing/campaigns/new')}>
                 <Plus className="mr-2 h-4 w-4" /> New Campaign
             </Button>
         </div>
-      <Card>
-        <CardContent className="pt-6">
+      <Card className="border-0 bg-transparent shadow-none">
+        <CardContent className="p-0">
           <CampaignsTable />
         </CardContent>
       </Card>
@@ -45,12 +45,12 @@ const CampaignsList = () => {
 import AnalyticsDashboard from '@/components/dashboard/marketing/AnalyticsDashboard';
 
 const AnalyticsView = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Analytics Dashboard</CardTitle>
+  <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+    <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+      <CardTitle className="text-base font-bold text-mh-graphite">Analytics Dashboard</CardTitle>
       <CardDescription>View performance metrics for your campaigns.</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent className="bg-mh-paper p-3 sm:p-5">
       <AnalyticsDashboard />
     </CardContent>
   </Card>
@@ -64,7 +64,7 @@ import EmailMarketingSettings from '@/components/dashboard/marketing/EmailMarket
 
 const SettingsView = () => (
     <div className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight">Settings</h2>
+        <h2 className="text-lg font-bold text-mh-graphite">Settings</h2>
         <EmailMarketingSettings />
     </div>
 );
@@ -72,6 +72,10 @@ const SettingsView = () => (
 import CampaignDetailsPage from './marketing/CampaignDetailsPage';
 import EmailScraperView from '@/components/dashboard/marketing/EmailScraperView';
 import ApolloEnrichment from '@/components/dashboard/marketing/ApolloEnrichment';
+
+// Redesign: underline tabs as in the dashboard shell.
+const TABS_LIST = "h-auto max-w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0";
+const TAB_CLASS = "min-h-[44px] rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
 
 const EmailMarketing = () => {
   const location = useLocation();
@@ -122,30 +126,30 @@ const EmailMarketing = () => {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold tracking-tight">Email Marketing Hub</h1>
-            <p className="text-muted-foreground">Manage campaigns, subscribers, and track performance.</p>
+      <div className="space-y-4">
+        <div className="flex flex-col gap-0.5">
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">Email Marketing Hub</h1>
+            <p className="text-sm text-mh-muted">Manage campaigns, subscribers, and track performance.</p>
         </div>
 
         <Tabs value={getActiveTab()} onValueChange={handleTabChange} className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="overview" className="flex items-center gap-2">
+          <TabsList className={TABS_LIST}>
+            <TabsTrigger value="overview" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <Mail className="h-4 w-4" /> Campaigns
             </TabsTrigger>
-            <TabsTrigger value="subscribers" className="flex items-center gap-2">
+            <TabsTrigger value="subscribers" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <Users className="h-4 w-4" /> Subscribers
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
+            <TabsTrigger value="analytics" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <BarChart2 className="h-4 w-4" /> Analytics
             </TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center gap-2">
+            <TabsTrigger value="settings" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <LayoutTemplate className="h-4 w-4" /> Settings
             </TabsTrigger>
-            <TabsTrigger value="scraper" className="flex items-center gap-2">
+            <TabsTrigger value="scraper" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <Globe className="h-4 w-4" /> Email Scraper
             </TabsTrigger>
-            <TabsTrigger value="apollo" className="flex items-center gap-2">
+            <TabsTrigger value="apollo" className={`flex items-center gap-2 ${TAB_CLASS}`}>
               <Zap className="h-4 w-4" /> Apollo Enrichment
             </TabsTrigger>
           </TabsList>

@@ -281,31 +281,31 @@ const CampaignWizard = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-6">
+    <div className="max-w-5xl mx-auto py-2 sm:py-6">
       <div className="mb-8">
         <div className="flex justify-between items-center mb-4">
-            <h1 className="text-2xl font-bold">Create Campaign</h1>
-            <Button variant="outline" onClick={() => navigate('/dashboard/email-marketing')}>Cancel</Button>
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">Create Campaign</h1>
+            <Button variant="outline" className="h-10 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => navigate('/dashboard/email-marketing')}>Cancel</Button>
         </div>
         {/* Progress Bar */}
         <div className="flex justify-between relative">
-            <div className="absolute top-1/2 left-0 w-full h-0.5 bg-secondary -z-10 -translate-y-1/2" />
+            <div className="absolute top-4 left-0 w-full h-0.5 bg-mh-rule -z-10 -translate-y-1/2" />
             {steps.map((step, index) => (
-                <div key={step.id} className={cn("flex flex-col items-center bg-background px-2", index <= currentStep ? "text-primary" : "text-muted-foreground")}>
-                    <div className={cn("w-8 h-8 rounded-full flex items-center justify-center border-2 mb-2 bg-background transition-colors", 
-                        index <= currentStep ? "border-primary text-primary" : "border-muted-foreground text-muted-foreground",
-                        index === currentStep && "ring-2 ring-primary ring-offset-2"
+                <div key={step.id} className={cn("flex flex-col items-center px-1 sm:px-2", index <= currentStep ? "text-mh-teal" : "text-mh-muted")}>
+                    <div className={cn("w-8 h-8 rounded-full flex items-center justify-center border-2 mb-2 bg-white font-mono text-sm font-semibold transition-colors", 
+                        index < currentStep ? "border-mh-teal bg-mh-teal text-white" : index === currentStep ? "border-mh-teal text-mh-teal" : "border-mh-rule-strong text-mh-muted",
+                        index === currentStep && "ring-2 ring-mh-tint ring-offset-2"
                     )}>
                         {index + 1}
                     </div>
-                    <span className="text-xs font-medium">{step.title}</span>
+                    <span className="text-center text-xs font-semibold">{step.title}</span>
                 </div>
             ))}
         </div>
       </div>
 
-      <Card>
-        <CardContent className="pt-6">
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
+        <CardContent className="p-4 pt-5 sm:p-6">
             <form onSubmit={handleSubmit(onSubmit, (errors) => console.error("Validation Errors:", errors))}>
                 {/* Step 1: Details */}
                 {currentStep === 0 && (
@@ -313,14 +313,14 @@ const CampaignWizard = () => {
                         <div className="space-y-2">
                             <Label htmlFor="name">Campaign Name</Label>
                             <Input id="name" placeholder="e.g. Monthly Newsletter - January" {...register('name')} />
-                            {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+                            {errors.name && <p className="text-sm text-mh-problem">{errors.name.message}</p>}
                         </div>
 
-                        <div className="space-y-4 border p-4 rounded-lg">
+                        <div className="space-y-4 border border-mh-rule p-4 rounded-lg">
                             <div className="flex items-center justify-between">
                                 <Label htmlFor="ab-switch" className="flex flex-col gap-1">
                                     <span>A/B Testing</span>
-                                    <span className="font-normal text-muted-foreground text-xs">Test two subject lines to optimize open rates</span>
+                                    <span className="font-normal text-mh-muted text-xs">Test two subject lines to optimize open rates</span>
                                 </Label>
                                 <Controller
                                     name="ab_enabled"
@@ -338,7 +338,7 @@ const CampaignWizard = () => {
                             <div className="space-y-2">
                                 <Label htmlFor="subject_a">Subject Line {abEnabled && '(Variant A)'}</Label>
                                 <Input id="subject_a" placeholder="Enter subject line..." {...register('subject_a')} />
-                                {errors.subject_a && <p className="text-sm text-destructive">{errors.subject_a.message}</p>}
+                                {errors.subject_a && <p className="text-sm text-mh-problem">{errors.subject_a.message}</p>}
                             </div>
 
                             {abEnabled && (
@@ -374,19 +374,19 @@ const CampaignWizard = () => {
                         </div>
 
                         {/* Sender Accounts Selection */}
-                        <div className="space-y-3 border p-4 rounded-lg">
+                        <div className="space-y-3 border border-mh-rule p-4 rounded-lg">
                             <div className="flex items-center gap-2">
-                                <Mail className="w-4 h-4 text-muted-foreground" />
+                                <Mail className="w-4 h-4 text-mh-muted" />
                                 <Label className="font-medium">Sender Accounts (Inbox Rotation)</Label>
                             </div>
                             {!senderAccounts || senderAccounts.length === 0 ? (
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-xs text-mh-muted">
                                     No sender accounts configured. Go to Settings → Sender Accounts to add accounts for inbox rotation.
                                     The default account (info@micronshub.eu) will be used.
                                 </p>
                             ) : (
                                 <div className="space-y-2">
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-mh-muted">
                                         Select accounts to rotate sending. Leave all unselected to use default account.
                                     </p>
                                     <Controller
@@ -395,8 +395,8 @@ const CampaignWizard = () => {
                                         render={({ field }) => (
                                             <div className="space-y-2">
                                                 {senderAccounts.map((account) => (
-                                                    <div key={account.id} className="flex items-center justify-between p-2 rounded border">
-                                                        <div className="flex items-center space-x-2">
+                                                    <div key={account.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-mh-rule bg-white">
+                                                        <div className="flex min-w-0 items-center space-x-2">
                                                             <Checkbox
                                                                 id={`sender-${account.id}`}
                                                                 checked={(field.value || []).includes(account.id)}
@@ -410,16 +410,16 @@ const CampaignWizard = () => {
                                                                 }}
                                                             />
                                                             <Label htmlFor={`sender-${account.id}`} className="cursor-pointer">
-                                                                <span className="font-medium">{account.display_name}</span>
-                                                                <span className="text-muted-foreground text-xs ml-1">({account.email})</span>
+                                                                <span className="font-semibold text-mh-graphite">{account.display_name}</span>
+                                                                <span className="font-mono text-mh-muted text-xs ml-1 break-all">({account.email})</span>
                                                             </Label>
                                                         </div>
-                                                        <div className="flex items-center gap-2">
-                                                            <Badge variant={account.provider === 'google_workspace' ? 'default' : 'secondary'} className="text-xs">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <Badge variant={account.provider === 'google_workspace' ? 'default' : 'secondary'} className={account.provider === 'google_workspace' ? "rounded-full border-transparent bg-mh-tint text-xs font-bold text-mh-teal hover:bg-mh-tint" : "rounded-full border-transparent bg-mh-desk text-xs font-bold text-mh-slate hover:bg-mh-desk"}>
                                                                 {account.provider === 'google_workspace' ? 'Google' : 'Resend'}
                                                             </Badge>
                                                             {account.warmup_enabled && (
-                                                                <Badge variant="outline" className="text-xs">
+                                                                <Badge variant="outline" className="rounded-full border-[#FDE68A] bg-[#FFFBEB] text-xs font-bold text-[#92400E]">
                                                                     Warmup: {account.warmup_current_limit}/day
                                                                 </Badge>
                                                             )}
@@ -427,7 +427,7 @@ const CampaignWizard = () => {
                                                     </div>
                                                 ))}
                                                 {(field.value || []).length > 1 && (
-                                                    <p className="text-xs text-muted-foreground pt-1">
+                                                    <p className="text-xs text-mh-muted pt-1">
                                                         {(field.value || []).length} accounts selected — recipients will be distributed using round-robin rotation.
                                                     </p>
                                                 )}
@@ -456,9 +456,9 @@ const CampaignWizard = () => {
                                         currentBody={watch('body')}
                                         mode="browse"
                                     />
-                                    <Button type="button" variant="outline" size="sm" onClick={() => insertPlaceholder('name')}>+ Name</Button>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => insertPlaceholder('company')}>+ Company</Button>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => {
+                                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => insertPlaceholder('name')}>+ Name</Button>
+                                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => insertPlaceholder('company')}>+ Company</Button>
+                                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => {
                                         const current = watch('body');
                                         setValue('body', current + ' {Hi|Hello|Hey} ');
                                         toast.info('Added spintax example — variants separated by |');
@@ -488,37 +488,37 @@ const CampaignWizard = () => {
                                     </div>
                                 )}
                             />
-                             {errors.body && <p className="text-sm text-destructive mt-2">{errors.body.message}</p>}
+                             {errors.body && <p className="text-sm text-mh-problem mt-2">{errors.body.message}</p>}
                         </div>
                         
                         <Separator />
 
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-lg font-medium">Follow-up Emails</h3>
-                                <Button type="button" variant="outline" size="sm" onClick={() => appendFollowUp({ delay_days: 1, subject: '', body: '' })}>
+                                <h3 className="text-lg font-bold text-mh-graphite">Follow-up Emails</h3>
+                                <Button type="button" variant="outline" size="sm" className="h-9 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => appendFollowUp({ delay_days: 1, subject: '', body: '' })}>
                                     <Plus className="w-4 h-4 mr-2" /> Add Follow-up
                                 </Button>
                             </div>
                             
                             {followUpFields.length === 0 && (
-                                <p className="text-sm text-muted-foreground italic">No follow-up emails configured. Add one to create a sequence.</p>
+                                <p className="text-sm text-mh-muted italic">No follow-up emails configured. Add one to create a sequence.</p>
                             )}
 
                             {followUpFields.map((field, index) => (
-                                <Card key={field.id} className="relative">
+                                <Card key={field.id} className="relative rounded-[10px] border-mh-rule shadow-none">
                                     <Button 
                                         type="button" 
                                         variant="ghost" 
                                         size="icon" 
-                                        className="absolute right-2 top-2 text-destructive hover:bg-destructive/10"
+                                        className="absolute right-2 top-2 text-mh-problem hover:bg-[#FEF2F2]"
                                         onClick={() => removeFollowUp(index)}
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </Button>
                                     <CardHeader className="pb-2">
-                                        <CardTitle className="text-base flex items-center gap-2">
-                                            <Clock className="w-4 h-4" /> Follow-up #{index + 1}
+                                        <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+                                            <Clock className="w-4 h-4 text-mh-teal" /> Follow-up #{index + 1}
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
@@ -531,7 +531,7 @@ const CampaignWizard = () => {
                                                     {...register(`follow_up_config.${index}.delay_days`, { valueAsNumber: true })} 
                                                 />
                                             </div>
-                                            <span className="text-sm text-muted-foreground">days from previous email</span>
+                                            <span className="text-sm text-mh-muted">days from previous email</span>
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Subject</Label>
@@ -561,12 +561,12 @@ const CampaignWizard = () => {
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                          <div className="space-y-4">
                             <div className="flex items-center gap-2">
-                                <Users className="w-5 h-5" />
-                                <h3 className="text-lg font-medium">Select Audience</h3>
+                                <Users className="w-5 h-5 text-mh-teal" />
+                                <h3 className="text-lg font-bold text-mh-graphite">Select Audience</h3>
                             </div>
-                            <p className="text-muted-foreground">Select the lists (tags) you want to target with this campaign.</p>
+                            <p className="text-mh-muted">Select the lists (tags) you want to target with this campaign.</p>
                             
-                            <Card>
+                            <Card className="rounded-[10px] border-mh-rule shadow-none">
                                 <CardContent className="pt-6">
                                     <ScrollArea className="h-[300px] pr-4">
                                         <div className="space-y-4">
@@ -599,19 +599,19 @@ const CampaignWizard = () => {
                                                         />
                                                         <Label htmlFor={`tag-${tag}`}>{tag}</Label>
                                                     </div>
-                                                    <span className="text-xs text-muted-foreground">
+                                                    <span className="text-xs text-mh-muted">
                                                         ({tagStats?.stats[tag] || 0})
                                                     </span>
                                                 </div>
                                             ))) : (
-                                                <p className="text-sm text-muted-foreground italic pl-6">
+                                                <p className="text-sm text-mh-muted italic pl-6">
                                                     No lists (tags) found. Create lists by importing CSVs with a list name.
                                                 </p>
                                             )}
                                         </div>
                                     </ScrollArea>
                                 </CardContent>
-                                <CardFooter className="bg-muted/50 text-sm text-muted-foreground">
+                                <CardFooter className="border-t border-mh-rule bg-mh-paper py-3 text-sm text-mh-muted">
                                     {watch('target_tags').length === 0 
                                         ? "Targeting all subscribers." 
                                         : `Targeting subscribers with tags: ${watch('target_tags').join(', ')}`}
@@ -627,41 +627,41 @@ const CampaignWizard = () => {
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="space-y-2">
                                 <Label>Review Details</Label>
-                                <div className="p-4 border rounded-lg space-y-2 text-sm">
+                                <div className="p-4 border border-mh-rule rounded-lg space-y-2 text-sm">
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Name:</span>
-                                        <span className="font-medium">{watch('name')}</span>
+                                        <span className="text-mh-muted">Name:</span>
+                                        <span className="font-semibold text-mh-graphite">{watch('name')}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Audience:</span>
+                                        <span className="text-mh-muted">Audience:</span>
                                         <div className="text-right">
                                             <span className="font-medium block">
                                                 {watch('target_tags').length === 0 ? 'All Subscribers' : watch('target_tags').join(', ')}
                                             </span>
-                                            <span className="text-xs text-muted-foreground block">
+                                            <span className="text-xs text-mh-muted block">
                                                 ~{recipientCountValue} recipients
                                             </span>
                                         </div>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Follow-ups:</span>
-                                        <span className="font-medium">{followUpFields.length} configured</span>
+                                        <span className="text-mh-muted">Follow-ups:</span>
+                                        <span className="font-semibold text-mh-graphite">{followUpFields.length} configured</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Subject A:</span>
-                                        <span className="font-medium">{watch('subject_a')}</span>
+                                        <span className="text-mh-muted">Subject A:</span>
+                                        <span className="font-semibold text-mh-graphite">{watch('subject_a')}</span>
                                     </div>
                                     {watch('ab_enabled') && (
                                          <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Subject B:</span>
-                                            <span className="font-medium">{watch('subject_b')}</span>
+                                            <span className="text-mh-muted">Subject B:</span>
+                                            <span className="font-semibold text-mh-graphite">{watch('subject_b')}</span>
                                         </div>
                                     )}
                                 </div>
                             </div>
                              <div className="space-y-2">
                                 <Label>Sending Options</Label>
-                                <div className="p-4 border rounded-lg space-y-4">
+                                <div className="p-4 border border-mh-rule rounded-lg space-y-4">
                                      <div className="flex flex-col space-y-2">
                                         <Label>Schedule Send (Optional)</Label>
                                         <Popover>
@@ -669,8 +669,8 @@ const CampaignWizard = () => {
                                                 <Button
                                                     variant={"outline"}
                                                     className={cn(
-                                                        "w-full justify-start text-left font-normal",
-                                                        !scheduledDate && "text-muted-foreground"
+                                                        "h-10 w-full justify-start rounded-lg text-left font-normal",
+                                                        !scheduledDate && "text-mh-muted"
                                                     )}
                                                 >
                                                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -710,7 +710,7 @@ const CampaignWizard = () => {
                                      <div className="flex items-center justify-between">
                                         <Label htmlFor="smart-sending" className="flex flex-col gap-1 cursor-pointer">
                                             <span>Smart Sending</span>
-                                            <span className="font-normal text-muted-foreground text-xs">Optimize send time for each user</span>
+                                            <span className="font-normal text-mh-muted text-xs">Optimize send time for each user</span>
                                         </Label>
                                         <Controller
                                             name="smart_sending"
@@ -730,17 +730,17 @@ const CampaignWizard = () => {
                     </div>
                 )}
 
-                <div className="flex justify-between pt-8 border-t mt-8">
-                    <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 0}>
+                <div className="flex justify-between gap-3 pt-6 border-t border-mh-rule mt-8">
+                    <Button type="button" variant="outline" className="h-10 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={prevStep} disabled={currentStep === 0}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back
                     </Button>
                     
                     {currentStep < steps.length - 1 ? (
-                        <Button type="button" onClick={nextStep}>
+                        <Button type="button" className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]" onClick={nextStep}>
                             Next <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                     ) : (
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="submit" className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]" disabled={isSubmitting}>
                             {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                             {watch('scheduled_at') ? 'Schedule Campaign' : 'Save as Draft'}
                         </Button>

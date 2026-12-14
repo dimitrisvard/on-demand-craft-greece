@@ -208,8 +208,8 @@ const ImpressumSettingsForm = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
-        <span className="ml-2 text-muted-foreground">Loading legal notice settings…</span>
+        <RefreshCw className="h-6 w-6 animate-spin text-mh-muted" />
+        <span className="ml-2 text-mh-muted">Loading legal notice settings…</span>
       </div>
     );
   }
@@ -217,17 +217,17 @@ const ImpressumSettingsForm = () => {
   return (
     <div className="space-y-6">
       {/* ── Universal fields ─────────────────────────────────────── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5" />
+      <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+        <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+          <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Building2 className="h-4 w-4" /></span>
             {t('impressum_operator', 'Company & Contact')}
           </CardTitle>
           <CardDescription>
             {t('impressum_section5', 'Information displayed in the legal notice — applies to all languages.')}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           <Form {...universalForm}>
             <form
               onSubmit={universalForm.handleSubmit((values) => universalMutation.mutate(values))}
@@ -240,7 +240,7 @@ const ImpressumSettingsForm = () => {
                   name="operator_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('impressum_operator', 'Website Operator')}</FormLabel>
+                      <FormLabel className="font-semibold text-mh-graphite">{t('impressum_operator', 'Website Operator')}</FormLabel>
                       <FormControl>
                         <Input placeholder="Full name" {...field} />
                       </FormControl>
@@ -255,7 +255,7 @@ const ImpressumSettingsForm = () => {
                   name="company_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('impressum_acting_under', 'Acting Under')}</FormLabel>
+                      <FormLabel className="font-semibold text-mh-graphite">{t('impressum_acting_under', 'Acting Under')}</FormLabel>
                       <FormControl>
                         <Input placeholder="Company name" {...field} />
                       </FormControl>
@@ -267,8 +267,8 @@ const ImpressumSettingsForm = () => {
 
               {/* Address */}
               <div className="space-y-2">
-                <p className="text-sm font-medium flex items-center gap-1">
-                  <MapPin className="h-4 w-4" />
+                <p className="text-sm font-semibold text-mh-graphite flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-mh-teal" />
                   {t('impressum_address', 'Address')}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -277,7 +277,7 @@ const ImpressumSettingsForm = () => {
                     name="address_street"
                     render={({ field }) => (
                       <FormItem className="md:col-span-2">
-                        <FormLabel className="text-xs text-muted-foreground">Street</FormLabel>
+                        <FormLabel className="text-xs font-semibold text-mh-muted">Street</FormLabel>
                         <FormControl>
                           <Input placeholder="Street address" {...field} />
                         </FormControl>
@@ -290,7 +290,7 @@ const ImpressumSettingsForm = () => {
                     name="address_zip_city"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs text-muted-foreground">ZIP / City</FormLabel>
+                        <FormLabel className="text-xs font-semibold text-mh-muted">ZIP / City</FormLabel>
                         <FormControl>
                           <Input placeholder="ZIP / City" {...field} />
                         </FormControl>
@@ -304,7 +304,7 @@ const ImpressumSettingsForm = () => {
                   name="address_country"
                   render={({ field }) => (
                     <FormItem className="max-w-xs">
-                      <FormLabel className="text-xs text-muted-foreground">Country</FormLabel>
+                      <FormLabel className="text-xs font-semibold text-mh-muted">Country</FormLabel>
                       <FormControl>
                         <Input placeholder="Country" {...field} />
                       </FormControl>
@@ -321,8 +321,8 @@ const ImpressumSettingsForm = () => {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-1">
-                        <Phone className="h-3.5 w-3.5" />
+                      <FormLabel className="flex items-center gap-1.5 font-semibold text-mh-graphite">
+                        <Phone className="h-3.5 w-3.5 text-mh-teal" />
                         {t('impressum_phone', 'Phone')}
                       </FormLabel>
                       <FormControl>
@@ -337,8 +337,8 @@ const ImpressumSettingsForm = () => {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-1">
-                        <Mail className="h-3.5 w-3.5" />
+                      <FormLabel className="flex items-center gap-1.5 font-semibold text-mh-graphite">
+                        <Mail className="h-3.5 w-3.5 text-mh-teal" />
                         {t('impressum_email', 'E-Mail')}
                       </FormLabel>
                       <FormControl>
@@ -350,7 +350,7 @@ const ImpressumSettingsForm = () => {
                 />
               </div>
 
-              <Button type="submit" disabled={universalMutation.isPending}>
+              <Button type="submit" disabled={universalMutation.isPending} className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                 {universalMutation.isPending ? (
                   <>
                     <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -369,20 +369,20 @@ const ImpressumSettingsForm = () => {
       </Card>
 
       {/* ── Per-language translated details ──────────────────────── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
+      <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+        <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+          <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Globe className="h-4 w-4" /></span>
             {t('impressum_legal_form', 'Legal Details')} — Translations
           </CardTitle>
           <CardDescription>
             Edit the translated legal details shown on the legal notice page per language.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {/* Language selector */}
           <div className="mb-6">
-            <label className="text-sm font-medium mb-1 block">Select Language</label>
+            <label className="text-sm font-semibold text-mh-graphite mb-1.5 block">Select Language</label>
             <Select
               value={selectedLang}
               onValueChange={(val) => {
@@ -393,7 +393,7 @@ const ImpressumSettingsForm = () => {
                 );
               }}
             >
-              <SelectTrigger className="w-52">
+              <SelectTrigger className="h-10 w-52 rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -417,8 +417,8 @@ const ImpressumSettingsForm = () => {
                 name="legal_form_detail"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-1">
-                      <FileText className="h-3.5 w-3.5" />
+                    <FormLabel className="flex items-center gap-1.5 font-semibold text-mh-graphite">
+                      <FileText className="h-3.5 w-3.5 text-mh-teal" />
                       {t('impressum_legal_form', 'Legal Form')}
                     </FormLabel>
                     <FormControl>
@@ -435,7 +435,7 @@ const ImpressumSettingsForm = () => {
                 name="register_detail"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('impressum_register_entry', 'Register Entry')}</FormLabel>
+                    <FormLabel className="font-semibold text-mh-graphite">{t('impressum_register_entry', 'Register Entry')}</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={2}
@@ -454,7 +454,7 @@ const ImpressumSettingsForm = () => {
                 name="vat_detail"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('impressum_vat_id', 'VAT ID')}</FormLabel>
+                    <FormLabel className="font-semibold text-mh-graphite">{t('impressum_vat_id', 'VAT ID')}</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={2}
@@ -473,7 +473,7 @@ const ImpressumSettingsForm = () => {
                 name="eu_dispute_text"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('impressum_eu_dispute', 'EU Dispute Resolution')}</FormLabel>
+                    <FormLabel className="font-semibold text-mh-graphite">{t('impressum_eu_dispute', 'EU Dispute Resolution')}</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={3}
@@ -492,7 +492,7 @@ const ImpressumSettingsForm = () => {
                 name="consumer_dispute_text"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('impressum_consumer_dispute', 'Consumer Dispute Resolution')}</FormLabel>
+                    <FormLabel className="font-semibold text-mh-graphite">{t('impressum_consumer_dispute', 'Consumer Dispute Resolution')}</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={2}
@@ -505,7 +505,7 @@ const ImpressumSettingsForm = () => {
                 )}
               />
 
-              <Button type="submit" disabled={translationMutation.isPending}>
+              <Button type="submit" disabled={translationMutation.isPending} className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                 {translationMutation.isPending ? (
                   <>
                     <RefreshCw className="h-4 w-4 mr-2 animate-spin" />

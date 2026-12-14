@@ -148,34 +148,34 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
   return (
     <div className="space-y-6">
       {/* AI Generation Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
+      <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+        <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+          <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-mh-teal" />
             AI Landing Page Generator
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-mh-muted">
             Configure options below and generate 4 branded pages (Homepage, About, Services, Contact).
             Each page uses 8-12 section types with your tenant's brand colors.
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 p-4 sm:p-5">
           {/* Row 1: Core info */}
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <Label>Company Description *</Label>
+              <Label className="font-semibold text-mh-graphite">Company Description *</Label>
               <Textarea value={genForm.description} onChange={(e) => set('description', e.target.value)}
                 placeholder="We are a precision CNC manufacturing company specializing in aerospace and automotive parts..."
                 rows={3} />
             </div>
             <div>
-              <Label>Target Audience</Label>
+              <Label className="font-semibold text-mh-graphite">Target Audience</Label>
               <Textarea value={genForm.audience} onChange={(e) => set('audience', e.target.value)}
                 placeholder="Mechanical engineers, procurement managers at automotive OEMs..."
                 rows={3} />
             </div>
             <div>
-              <Label>Key Selling Points</Label>
+              <Label className="font-semibold text-mh-graphite">Key Selling Points</Label>
               <Textarea value={genForm.selling_points} onChange={(e) => set('selling_points', e.target.value)}
                 placeholder="ISO 9001 certified, 5-axis CNC, 48h express delivery, 15+ materials..."
                 rows={3} />
@@ -183,18 +183,18 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Years Experience</Label>
+                  <Label className="font-semibold text-mh-graphite">Years Experience</Label>
                   <Input value={genForm.years_experience} onChange={(e) => set('years_experience', e.target.value)}
                     placeholder="10" type="number" />
                 </div>
                 <div>
-                  <Label>Team Size</Label>
+                  <Label className="font-semibold text-mh-graphite">Team Size</Label>
                   <Input value={genForm.team_size} onChange={(e) => set('team_size', e.target.value)}
                     placeholder="25" type="number" />
                 </div>
               </div>
               <div>
-                <Label>Video URL (YouTube/Vimeo embed)</Label>
+                <Label className="font-semibold text-mh-graphite">Video URL (YouTube/Vimeo embed)</Label>
                 <Input value={genForm.video_url} onChange={(e) => set('video_url', e.target.value)}
                   placeholder="https://www.youtube.com/embed/..." />
               </div>
@@ -204,9 +204,9 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
           {/* Row 2: Style & Tone */}
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <Label>Visual Style</Label>
+              <Label className="font-semibold text-mh-graphite">Visual Style</Label>
               <Select value={genForm.style} onValueChange={(v: any) => set('style', v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="modern">Modern (gradient hero, clean cards)</SelectItem>
                   <SelectItem value="classic">Classic (solid colors, bordered stats)</SelectItem>
@@ -215,9 +215,9 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
               </Select>
             </div>
             <div>
-              <Label>Tone</Label>
+              <Label className="font-semibold text-mh-graphite">Tone</Label>
               <Select value={genForm.tone} onValueChange={(v: any) => set('tone', v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="professional">Professional</SelectItem>
                   <SelectItem value="friendly">Friendly</SelectItem>
@@ -226,9 +226,9 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
               </Select>
             </div>
             <div>
-              <Label>Language</Label>
+              <Label className="font-semibold text-mh-graphite">Language</Label>
               <Select value={genForm.language} onValueChange={(v) => set('language', v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="en">English</SelectItem>
                   <SelectItem value="de">German</SelectItem>
@@ -243,7 +243,7 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
 
           {/* Row 3: Section toggles */}
           <div>
-            <Label className="mb-3 block">Include Sections</Label>
+            <Label className="mb-3 block font-semibold text-mh-graphite">Include Sections</Label>
             <div className="flex flex-wrap gap-6">
               <SwitchField label="Process Timeline" checked={genForm.include_timeline} onChange={(v) => set('include_timeline', v)} />
               <SwitchField label="Testimonials" checked={genForm.include_testimonials} onChange={(v) => set('include_testimonials', v)} />
@@ -253,7 +253,7 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
             </div>
           </div>
 
-          <Button onClick={handleGenerate} disabled={generating} className="gap-2">
+          <Button onClick={handleGenerate} disabled={generating} className="h-10 gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
             <Sparkles className="h-4 w-4" />
             {generating ? 'Generating 4 pages...' : 'Generate Landing Pages'}
           </Button>
@@ -261,46 +261,46 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
       </Card>
 
       {/* Generated Pages */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Layers className="h-5 w-5" /> Generated Pages
+      <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+        <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+          <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+            <Layers className="h-5 w-5 text-mh-teal" /> Generated Pages
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {loading ? (
             <div className="flex justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mh-teal" />
             </div>
           ) : pages.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">
+            <p className="text-mh-muted text-center py-8">
               No pages yet. Use the generator above to create branded landing pages.
             </p>
           ) : (
             <div className="space-y-2">
               {pages.map((page) => (
-                <div key={page.id} className="flex items-center justify-between p-3 rounded-lg border">
+                <div key={page.id} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-mh-rule bg-white hover:border-mh-rule-strong hover:bg-mh-paper transition-colors">
                   <div className="flex items-center gap-3">
                     <div>
-                      <p className="font-medium">{page.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-semibold text-mh-graphite">{page.title}</p>
+                      <p className="font-mono text-xs text-mh-muted">
                         /{page.slug} · v{page.version} · {page.language.toUpperCase()} ·{' '}
                         {(page.content as TenantPageContent).sections?.length || 0} sections
                       </p>
                     </div>
-                    <Badge variant={page.is_published ? 'default' : 'outline'}>
+                    <Badge variant={page.is_published ? 'default' : 'outline'} className={`gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${page.is_published ? 'bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]' : 'bg-mh-desk text-mh-slate hover:bg-mh-desk'}`}>
                       {page.is_published ? 'Published' : 'Draft'}
                     </Badge>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setPreviewPage(page)} className="gap-1">
+                    <Button variant="outline" size="sm" onClick={() => setPreviewPage(page)} className="h-8 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                       <Eye className="h-3 w-3" /> Preview
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setEditPage(page); setEditJson(JSON.stringify(page.content, null, 2)); }} className="gap-1">
+                    <Button variant="outline" size="sm" onClick={() => { setEditPage(page); setEditJson(JSON.stringify(page.content, null, 2)); }} className="h-8 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                       <Pencil className="h-3 w-3" /> Edit
                     </Button>
                     {!page.is_published && (
-                      <Button variant="outline" size="sm" onClick={() => handlePublish(page.id)} className="gap-1">
+                      <Button variant="outline" size="sm" onClick={() => handlePublish(page.id)} className="h-8 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                         <Globe className="h-3 w-3" /> Publish
                       </Button>
                     )}
@@ -315,7 +315,7 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
       {/* Preview Dialog */}
       <Dialog open={!!previewPage} onOpenChange={() => setPreviewPage(null)}>
         <DialogContent className="max-w-[95vw] max-h-[90vh] p-0">
-          <DialogHeader className="p-4 border-b">
+          <DialogHeader className="p-4 border-b border-mh-rule">
             <DialogTitle>Preview: {previewPage?.title}</DialogTitle>
           </DialogHeader>
           <div className="overflow-auto max-h-[80vh]">
@@ -332,11 +332,11 @@ export default function TenantPagesTab({ tenantId, tenantName }: Props) {
           </DialogHeader>
           <div className="overflow-auto max-h-[60vh]">
             <Textarea value={editJson} onChange={(e) => setEditJson(e.target.value)}
-              className="font-mono text-xs min-h-[400px]" />
+              className="rounded-lg font-mono text-xs min-h-[400px]" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditPage(null)}>Cancel</Button>
-            <Button onClick={handleEditSave}>Save Changes</Button>
+            <Button variant="outline" className="h-10 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite" onClick={() => setEditPage(null)}>Cancel</Button>
+            <Button className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]" onClick={handleEditSave}>Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

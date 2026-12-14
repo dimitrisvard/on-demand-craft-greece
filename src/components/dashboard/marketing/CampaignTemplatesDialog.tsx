@@ -123,8 +123,8 @@ const CampaignTemplatesDialog = ({
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <LayoutTemplate className="w-5 h-5" /> Campaign Templates
+          <DialogTitle className="flex items-center gap-2 font-bold text-mh-graphite">
+            <LayoutTemplate className="w-5 h-5 text-mh-teal" /> Campaign Templates
           </DialogTitle>
           <DialogDescription>
             Save and reuse email templates across campaigns.
@@ -134,8 +134,8 @@ const CampaignTemplatesDialog = ({
         <div className="flex-1 overflow-hidden space-y-4">
           {/* Save current as template */}
           {(mode === 'save' || mode === 'browse') && currentSubject && currentBody && (
-            <div className="p-3 border rounded-lg space-y-3 bg-muted/30">
-              <p className="text-sm font-medium flex items-center gap-2">
+            <div className="p-3 border border-mh-rule rounded-lg space-y-3 bg-mh-paper">
+              <p className="text-sm font-semibold text-mh-graphite flex items-center gap-2">
                 <Save className="w-4 h-4" /> Save Current as Template
               </p>
               <div className="flex gap-2">
@@ -160,14 +160,14 @@ const CampaignTemplatesDialog = ({
           <Separator />
 
           <div>
-            <Label className="mb-3 block">Saved Templates</Label>
+            <Label className="mb-3 block font-semibold text-mh-graphite">Saved Templates</Label>
             {isLoading ? (
               <div className="flex justify-center py-6">
                 <Loader2 className="w-6 h-6 animate-spin" />
               </div>
             ) : !templates || templates.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground text-sm">
-                <LayoutTemplate className="w-8 h-8 mx-auto mb-2 opacity-30" />
+              <div className="text-center py-8 text-mh-muted text-sm">
+                <LayoutTemplate className="w-8 h-8 mx-auto mb-2 text-mh-control" />
                 <p>No templates saved yet.</p>
               </div>
             ) : (
@@ -176,12 +176,12 @@ const CampaignTemplatesDialog = ({
                   {templates.map((template) => (
                     <div
                       key={template.id}
-                      className="border rounded-lg p-3 hover:border-primary transition-colors"
+                      className="border border-mh-rule bg-white rounded-lg p-3 hover:border-mh-teal transition-colors"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{template.name}</p>
-                          <p className="text-xs text-muted-foreground truncate mt-0.5">
+                          <p className="font-semibold text-sm text-mh-graphite truncate">{template.name}</p>
+                          <p className="text-xs text-mh-muted truncate mt-0.5">
                             Subject: {template.subject}
                           </p>
                         </div>
@@ -204,7 +204,7 @@ const CampaignTemplatesDialog = ({
                               }
                             }}
                           >
-                            <Trash2 className="w-4 h-4 text-destructive" />
+                            <Trash2 className="w-4 h-4 text-mh-problem" />
                           </Button>
                         </div>
                       </div>

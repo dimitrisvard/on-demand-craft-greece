@@ -42,21 +42,21 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
     filters.days_back !== 7;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-mh-rule bg-white p-3">
       {/* Search */}
-      <div className="relative flex-1 min-w-48">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="relative basis-full sm:basis-auto sm:flex-1 sm:min-w-48">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mh-muted" aria-hidden="true" />
         <Input
           placeholder="Search leads..."
           value={filters.search}
           onChange={(e) => update({ search: e.target.value })}
-          className="pl-9 h-9 text-sm"
+          className="pl-9 h-10 rounded-lg text-sm"
         />
       </div>
 
       {/* Source */}
       <Select value={filters.source} onValueChange={(v) => update({ source: v })}>
-        <SelectTrigger className="w-36 h-9 text-sm">
+        <SelectTrigger className="h-10 w-[calc(50%-4px)] rounded-lg text-sm sm:w-36">
           <SelectValue placeholder="Source" />
         </SelectTrigger>
         <SelectContent>
@@ -70,7 +70,7 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
 
       {/* Score */}
       <Select value={filters.score} onValueChange={(v) => update({ score: v })}>
-        <SelectTrigger className="w-36 h-9 text-sm">
+        <SelectTrigger className="h-10 w-[calc(50%-4px)] rounded-lg text-sm sm:w-36">
           <SelectValue placeholder="Score" />
         </SelectTrigger>
         <SelectContent>
@@ -84,7 +84,7 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
 
       {/* Status */}
       <Select value={filters.status} onValueChange={(v) => update({ status: v })}>
-        <SelectTrigger className="w-36 h-9 text-sm">
+        <SelectTrigger className="h-10 w-[calc(50%-4px)] rounded-lg text-sm sm:w-36">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -100,7 +100,7 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
 
       {/* Industry */}
       <Select value={filters.industry || "all"} onValueChange={(v) => update({ industry: v === "all" ? "" : v })}>
-        <SelectTrigger className="w-40 h-9 text-sm">
+        <SelectTrigger className="h-10 w-[calc(50%-4px)] rounded-lg text-sm sm:w-40">
           <SelectValue placeholder="Industry" />
         </SelectTrigger>
         <SelectContent>
@@ -115,7 +115,7 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
 
       {/* Time range */}
       <Select value={String(filters.days_back)} onValueChange={(v) => update({ days_back: parseInt(v) })}>
-        <SelectTrigger className="w-36 h-9 text-sm">
+        <SelectTrigger className="h-10 w-[calc(50%-4px)] rounded-lg text-sm sm:w-36">
           <SelectValue placeholder="Time range" />
         </SelectTrigger>
         <SelectContent>
@@ -129,7 +129,7 @@ export default function LeadFiltersPanel({ filters, onChange }: LeadFiltersProps
 
       {/* Reset */}
       {hasActiveFilters && (
-        <Button variant="ghost" size="sm" onClick={reset} className="h-9 px-2 text-muted-foreground">
+        <Button variant="ghost" size="sm" onClick={reset} className="h-10 px-2 text-mh-muted hover:text-mh-graphite">
           <X className="h-4 w-4 mr-1" />
           Reset
         </Button>

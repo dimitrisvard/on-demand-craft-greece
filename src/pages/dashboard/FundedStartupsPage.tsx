@@ -46,23 +46,23 @@ const COUNTRY_FLAGS: Record<string, string> = {
 };
 
 const STAGE_COLORS: Record<string, string> = {
-  "pre-seed": "bg-purple-100 text-purple-800",
-  "seed": "bg-blue-100 text-blue-800",
-  "series-a": "bg-green-100 text-green-800",
-  "series-b": "bg-yellow-100 text-yellow-800",
-  "series-c": "bg-orange-100 text-orange-800",
-  "grant": "bg-teal-100 text-teal-800",
-  "bridge": "bg-gray-100 text-gray-700",
-  "ipo": "bg-red-100 text-red-800",
-  "unknown": "bg-gray-100 text-gray-500",
+  "pre-seed": "bg-[#F5F3FF] text-[#5B21B6]",
+  "seed": "bg-mh-tint text-mh-teal",
+  "series-a": "bg-[#ECFDF5] text-mh-ok",
+  "series-b": "bg-[#FFFBEB] text-[#92400E]",
+  "series-c": "bg-[#FFFBEB] text-mh-warn",
+  "grant": "bg-mh-tint text-mh-teal",
+  "bridge": "bg-mh-desk text-mh-slate",
+  "ipo": "bg-[#FEF2F2] text-[#991B1B]",
+  "unknown": "bg-mh-desk text-mh-muted",
 };
 
 const OUTREACH_COLORS: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800",
-  researched: "bg-purple-100 text-purple-800",
-  contacted: "bg-yellow-100 text-yellow-800",
-  responded: "bg-green-100 text-green-800",
-  not_relevant: "bg-gray-100 text-gray-500",
+  new: "bg-mh-tint text-mh-teal",
+  researched: "bg-[#F5F3FF] text-[#5B21B6]",
+  contacted: "bg-[#FFFBEB] text-[#92400E]",
+  responded: "bg-[#ECFDF5] text-mh-ok",
+  not_relevant: "bg-mh-desk text-mh-muted",
 };
 
 const INDUSTRIES = [
@@ -114,11 +114,11 @@ const PAGE_SIZE = 30;
 // ─── Confidence badge ──────────────────────────────────────────
 function ConfidenceBadge({ score }: { score: number }) {
   const color =
-    score >= 70 ? "bg-green-100 text-green-800" :
-    score >= 40 ? "bg-yellow-100 text-yellow-800" :
-    "bg-orange-100 text-orange-700";
+    score >= 70 ? "bg-[#ECFDF5] text-mh-ok" :
+    score >= 40 ? "bg-[#FFFBEB] text-[#92400E]" :
+    "bg-[#FFFBEB] text-mh-warn";
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${color}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {score}/100
     </span>
   );
@@ -155,31 +155,32 @@ function StartupCard({
   };
 
   return (
-    <Card className="border border-border hover:border-primary/30 transition-colors">
+    <Card className="rounded-[10px] border border-mh-rule shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)]">
       <CardContent className="p-4">
         {/* Header row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <span className="text-lg">{flag}</span>
-              <h3 className="font-semibold text-foreground truncate">
-                {startup.company_name || <span className="text-muted-foreground italic">Unknown company</span>}
+              <h3 className="truncate text-[15px] font-bold text-mh-graphite">
+                {startup.company_name || <span className="text-mh-muted italic">Unknown company</span>}
               </h3>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${stageClass}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${stageClass}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                 {startup.funding_stage || "unknown"}
               </span>
-              <span className="text-sm font-semibold text-emerald-700">
+              <span className="font-mono text-sm font-semibold text-mh-ok">
                 {amount}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground line-clamp-2">{startup.article_title}</p>
+            <p className="line-clamp-2 text-sm text-mh-slate">{startup.article_title}</p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <ConfidenceBadge score={startup.hardware_confidence} />
             <button
               onClick={() => setExpanded(!expanded)}
-              className="p-1 hover:bg-accent rounded"
+              className="grid h-8 w-8 place-items-center rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite"
             >
               {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
@@ -189,18 +190,18 @@ function StartupCard({
         {/* Industry tags + meta */}
         <div className="flex items-center gap-2 flex-wrap mt-2">
           {(startup.industry_tags || []).slice(0, 4).map(tag => (
-            <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+            <Badge key={tag} variant="secondary" className="rounded-full bg-mh-desk text-xs font-semibold text-mh-slate hover:bg-mh-desk">{tag}</Badge>
           ))}
-          <span className="text-xs text-muted-foreground ml-auto">{startup.source_name} · {discoveredDate}</span>
+          <span className="ml-auto font-mono text-xs text-mh-muted">{startup.source_name} · {discoveredDate}</span>
         </div>
 
         {/* Outreach status selector */}
-        <div className="flex items-center gap-2 mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Select
             value={startup.outreach_status}
             onValueChange={(val) => onUpdateStatus(startup.id, val)}
           >
-            <SelectTrigger className="h-7 w-36 text-xs">
+            <SelectTrigger className="h-9 w-40 rounded-lg text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -217,7 +218,7 @@ function StartupCard({
               href={startup.company_website}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-primary hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-mh-teal hover:underline"
             >
               <Globe className="h-3 w-3" />
               Website
@@ -228,14 +229,14 @@ function StartupCard({
             href={startup.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            className="flex items-center gap-1 text-xs font-semibold text-mh-muted hover:text-mh-graphite"
           >
             <ExternalLink className="h-3 w-3" />
             Article
           </a>
 
           {(startup.scraped_emails || []).length > 0 && (
-            <span className="flex items-center gap-1 text-xs text-green-700">
+            <span className="flex items-center gap-1 text-xs text-mh-ok">
               <Mail className="h-3 w-3" />
               {startup.scraped_emails.length} email{startup.scraped_emails.length > 1 ? "s" : ""}
             </span>
@@ -244,32 +245,32 @@ function StartupCard({
 
         {/* Expanded details */}
         {expanded && (
-          <div className="mt-4 space-y-3 border-t pt-3">
+          <div className="mt-4 space-y-3 border-t border-mh-rule pt-3">
             {startup.article_excerpt && (
-              <p className="text-sm text-muted-foreground">{startup.article_excerpt}</p>
+              <p className="text-sm text-mh-slate">{startup.article_excerpt}</p>
             )}
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-              <div><span className="text-muted-foreground">Country:</span> {COUNTRY_FLAGS[startup.country_code || "EU"]} {startup.country_code}</div>
-              <div><span className="text-muted-foreground">Stage:</span> {startup.funding_stage}</div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-mh-slate">
+              <div><span className="font-semibold text-mh-muted">Country:</span> {COUNTRY_FLAGS[startup.country_code || "EU"]} {startup.country_code}</div>
+              <div><span className="font-semibold text-mh-muted">Stage:</span> {startup.funding_stage}</div>
               {startup.company_website && (
                 <div className="col-span-2">
-                  <span className="text-muted-foreground">Website:</span>{" "}
-                  <a href={startup.company_website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  <span className="font-semibold text-mh-muted">Website:</span>{" "}
+                  <a href={startup.company_website} target="_blank" rel="noopener noreferrer" className="text-mh-teal hover:underline">
                     {startup.company_website}
                   </a>
                 </div>
               )}
               {(startup.scraped_emails || []).length > 0 && (
                 <div className="col-span-2">
-                  <span className="text-muted-foreground">Emails:</span>{" "}
+                  <span className="font-semibold text-mh-muted">Emails:</span>{" "}
                   {startup.scraped_emails.join(", ")}
                 </div>
               )}
             </div>
 
             {(startup.matched_keywords || []).length > 0 && (
-              <div className="text-xs text-muted-foreground">
+              <div className="text-xs text-mh-muted">
                 <span className="font-medium">Matched: </span>
                 {startup.matched_keywords.slice(0, 10).join(", ")}
               </div>
@@ -281,7 +282,7 @@ function StartupCard({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add notes…"
-                className="w-full text-sm border rounded px-2 py-1 resize-none h-16 bg-background"
+                className="h-16 w-full resize-none rounded-lg border border-mh-control bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mh-teal"
               />
               <Button size="sm" variant="outline" onClick={handleSaveNotes} disabled={saving}>
                 {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
@@ -299,31 +300,31 @@ function StartupCard({
 function StatsBar({ stats }: { stats: FundedStartupStats | null }) {
   if (!stats) return null;
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <Card>
-        <CardContent className="p-4">
-          <div className="text-2xl font-bold">{stats.total_all_time}</div>
-          <div className="text-xs text-muted-foreground">Total found</div>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
+        <CardContent className="flex flex-col-reverse gap-2 p-4">
+          <div className="font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{stats.total_all_time}</div>
+          <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Total found</div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent className="p-4">
-          <div className="text-2xl font-bold text-blue-600">{stats.period_total}</div>
-          <div className="text-xs text-muted-foreground">This period</div>
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
+        <CardContent className="flex flex-col-reverse gap-2 p-4">
+          <div className="font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-teal">{stats.period_total}</div>
+          <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">This period</div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent className="p-4">
-          <div className="text-2xl font-bold text-green-600">{stats.period_hardware}</div>
-          <div className="text-xs text-muted-foreground">Hardware companies</div>
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
+        <CardContent className="flex flex-col-reverse gap-2 p-4">
+          <div className="font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-ok">{stats.period_hardware}</div>
+          <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Hardware companies</div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent className="p-4">
-          <div className="text-2xl font-bold text-yellow-600">
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
+        <CardContent className="flex flex-col-reverse gap-2 p-4">
+          <div className="font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-warn">
             {stats.by_outreach?.contacted || 0}
           </div>
-          <div className="text-xs text-muted-foreground">Contacted</div>
+          <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">Contacted</div>
         </CardContent>
       </Card>
     </div>
@@ -340,24 +341,24 @@ function FeedHealthPanel({ feeds }: { feeds: FundingFeed[] }) {
           ? Math.round((Date.now() - new Date(feed.last_fetched_at).getTime()) / 60000)
           : null;
         return (
-          <div key={feed.id} className="flex items-center gap-3 text-sm py-1 border-b last:border-0">
-            <span className={hasError ? "text-red-500" : "text-green-500"}>
+          <div key={feed.id} className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-mh-rule py-1.5 text-sm last:border-0">
+            <span className={hasError ? "text-mh-problem" : "text-mh-ok"}>
               {hasError ? <XCircle className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
             </span>
-            <span className="font-medium w-36 truncate">{feed.name}</span>
-            <span className="text-muted-foreground text-xs">
+            <span className="w-36 truncate font-semibold text-mh-graphite">{feed.name}</span>
+            <span className="font-mono text-mh-muted text-xs">
               {fetchedAgo !== null ? `${fetchedAgo}m ago` : "never"}
             </span>
-            <span className="text-xs text-muted-foreground">{feed.last_item_count || 0} items</span>
+            <span className="font-mono text-xs text-mh-muted">{feed.last_item_count || 0} items</span>
             {hasError && (
-              <span className="text-xs text-red-500 truncate max-w-xs" title={feed.last_error || ""}>
+              <span className="text-xs text-mh-problem truncate max-w-xs" title={feed.last_error || ""}>
                 {feed.last_error?.substring(0, 60)}
               </span>
             )}
-            <span className={`ml-auto text-xs px-1.5 py-0.5 rounded ${feed.language === 'en' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>
+            <span className={`ml-auto rounded-full px-2 py-0.5 font-mono text-xs font-semibold ${feed.language === 'en' ? 'bg-mh-tint text-mh-teal' : 'bg-mh-desk text-mh-slate'}`}>
               {feed.language}
             </span>
-            <span className={`text-xs px-1.5 py-0.5 rounded bg-gray-100`}>P{feed.priority}</span>
+            <span className={`rounded-full bg-mh-desk px-2 py-0.5 font-mono text-xs font-semibold text-mh-slate`}>P{feed.priority}</span>
           </div>
         );
       })}
@@ -514,38 +515,39 @@ export default function FundedStartupsPage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-6xl mx-auto space-y-4">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Rocket className="h-6 w-6 text-primary" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Rocket className="h-5 w-5" /></span>
               Funded Startup Scanner
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="mt-1 text-mh-muted">
               European hardware startups that just raised funding — potential manufacturing leads
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
+              className="h-10 rounded-lg font-bold"
               onClick={() => { fetchStartups(true); fetchStats(); fetchFeeds(); }}
               disabled={loading}
             >
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <Button variant="outline" size="sm" onClick={() => triggerScan(1)} disabled={scanning}>
+            <Button variant="outline" size="sm" className="h-10 rounded-lg font-bold" onClick={() => triggerScan(1)} disabled={scanning}>
               {scanning ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Radio className="h-4 w-4 mr-1" />}
               Scan P1
             </Button>
-            <Button variant="outline" size="sm" onClick={() => triggerScan(2)} disabled={scanning}>
+            <Button variant="outline" size="sm" className="h-10 rounded-lg font-bold" onClick={() => triggerScan(2)} disabled={scanning}>
               {scanning ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Radio className="h-4 w-4 mr-1" />}
               Scan P1+2
             </Button>
-            <Button variant="outline" size="sm" onClick={handleExport}>
+            <Button variant="outline" size="sm" className="h-10 rounded-lg font-bold" onClick={handleExport}>
               <Download className="h-4 w-4 mr-1" />
               Export CSV
             </Button>
@@ -554,7 +556,7 @@ export default function FundedStartupsPage() {
 
         {/* Scan result banner */}
         {scanResult && (
-          <div className={`px-4 py-2 rounded-md text-sm ${scanResult.startsWith("✅") ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+          <div className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${scanResult.startsWith("✅") ? "bg-[#ECFDF5] text-mh-ok" : "bg-[#FEF2F2] text-[#991B1B]"}`}>
             {scanResult}
           </div>
         )}
@@ -566,13 +568,13 @@ export default function FundedStartupsPage() {
         <div>
           <button
             onClick={() => setShowFeeds(!showFeeds)}
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="flex min-h-[40px] items-center gap-1 text-sm font-semibold text-mh-muted hover:text-mh-graphite"
           >
             {showFeeds ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             Feed health ({feeds.length} feeds)
           </button>
           {showFeeds && (
-            <Card className="mt-2">
+            <Card className="mt-2 rounded-[10px] border-mh-rule shadow-none">
               <CardContent className="p-4">
                 <FeedHealthPanel feeds={feeds} />
               </CardContent>
@@ -581,42 +583,42 @@ export default function FundedStartupsPage() {
         </div>
 
         {/* Filters */}
-        <Card>
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
           <CardContent className="p-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mh-muted" aria-hidden="true" />
                 <Input
                   placeholder="Search company / title…"
                   value={filters.search}
                   onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
-                  className="pl-8 h-9 text-sm"
+                  className="h-10 rounded-lg pl-9 text-sm"
                 />
               </div>
 
               <Select value={filters.industry} onValueChange={v => setFilters(f => ({ ...f, industry: v }))}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Industry" /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue placeholder="Industry" /></SelectTrigger>
                 <SelectContent>
                   {INDUSTRIES.map(i => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
                 </SelectContent>
               </Select>
 
               <Select value={filters.country} onValueChange={v => setFilters(f => ({ ...f, country: v }))}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Country" /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue placeholder="Country" /></SelectTrigger>
                 <SelectContent>
                   {COUNTRIES.map(c => <SelectItem key={c.code} value={c.code}>{COUNTRY_FLAGS[c.code] || ""} {c.name}</SelectItem>)}
                 </SelectContent>
               </Select>
 
               <Select value={filters.stage} onValueChange={v => setFilters(f => ({ ...f, stage: v }))}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Stage" /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue placeholder="Stage" /></SelectTrigger>
                 <SelectContent>
                   {STAGES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                 </SelectContent>
               </Select>
 
               <Select value={filters.outreach_status} onValueChange={v => setFilters(f => ({ ...f, outreach_status: v }))}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Outreach status" /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue placeholder="Outreach status" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All statuses</SelectItem>
                   <SelectItem value="new">🆕 New</SelectItem>
@@ -631,7 +633,7 @@ export default function FundedStartupsPage() {
                 value={String(filters.min_confidence)}
                 onValueChange={v => setFilters(f => ({ ...f, min_confidence: parseInt(v, 10) }))}
               >
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Min confidence" /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue placeholder="Min confidence" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">Any confidence</SelectItem>
                   <SelectItem value="30">30+ (hardware likely)</SelectItem>
@@ -644,7 +646,7 @@ export default function FundedStartupsPage() {
                 value={String(filters.days_back)}
                 onValueChange={v => setFilters(f => ({ ...f, days_back: parseInt(v, 10) }))}
               >
-                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="7">Last 7 days</SelectItem>
                   <SelectItem value="14">Last 14 days</SelectItem>
@@ -653,12 +655,12 @@ export default function FundedStartupsPage() {
                 </SelectContent>
               </Select>
 
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <label className="flex min-h-[40px] items-center gap-2 text-sm font-semibold text-mh-slate cursor-pointer">
                 <input
                   type="checkbox"
                   checked={filters.is_hardware === true}
                   onChange={e => setFilters(f => ({ ...f, is_hardware: e.target.checked ? true : null }))}
-                  className="rounded"
+                  className="h-4 w-4 rounded accent-mh-teal"
                 />
                 Hardware only
               </label>
@@ -667,14 +669,14 @@ export default function FundedStartupsPage() {
         </Card>
 
         {/* Results count */}
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between font-mono text-sm text-mh-muted">
           <span>{total.toLocaleString()} startups found</span>
           {totalPages > 1 && <span>Page {page + 1} of {totalPages}</span>}
         </div>
 
         {/* Error */}
         {error && (
-          <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded">
+          <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-mh-problem">
             <AlertCircle className="h-4 w-4" />
             {error}
           </div>
@@ -683,14 +685,14 @@ export default function FundedStartupsPage() {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <Loader2 className="h-8 w-8 animate-spin text-mh-teal" />
           </div>
         )}
 
         {/* Startup cards */}
         {!loading && startups.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <Rocket className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <div className="rounded-[10px] border border-mh-rule bg-white py-12 text-center text-mh-muted">
+            <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Rocket className="h-6 w-6" /></span>
             <p>No funded startups found matching your filters.</p>
             <p className="text-sm mt-1">Try running a scan or adjusting the filters.</p>
           </div>
@@ -720,7 +722,7 @@ export default function FundedStartupsPage() {
             >
               Previous
             </Button>
-            <span className="text-sm text-muted-foreground">
+            <span className="font-mono text-sm text-mh-muted">
               {page + 1} / {totalPages}
             </span>
             <Button

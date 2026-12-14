@@ -19,6 +19,19 @@ import CampaignProgress from './CampaignProgress';
 import CampaignImportDialog from './CampaignImportDialog';
 import { campaignSendMessage, startCampaignSend } from '@/utils/campaignSend';
 
+// Redesign status pills: tinted background + dot + the existing word.
+const PILL = "gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-['']";
+const PILL_OK = `${PILL} bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]`;
+const PILL_BAD = `${PILL} bg-[#FEF2F2] text-mh-problem hover:bg-[#FEF2F2]`;
+const PILL_WARN = `${PILL} bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]`;
+const PILL_INFO = `${PILL} bg-mh-tint text-mh-teal hover:bg-mh-tint`;
+const PILL_NEUTRAL = `${PILL} bg-mh-desk text-mh-slate hover:bg-mh-desk`;
+const CAMPAIGN_STATUS_PILL: Record<string, string> = { sent: PILL_OK, draft: PILL_NEUTRAL, scheduled: PILL_INFO, sending: PILL_WARN };
+
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 interface Campaign {
   id: string;
   name: string;
@@ -108,7 +121,7 @@ const CampaignsTable = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-mh-teal" />
       </div>
     );
   }
@@ -128,8 +141,8 @@ const CampaignsTable = () => {
       <div className="flex justify-end">
         <CampaignImportDialog onImported={() => queryClient.invalidateQueries({ queryKey: ['campaigns'] })} />
       </div>
-      <div className="rounded-md border">
-      <Table>
+      <div className="overflow-hidden rounded-[10px] border border-mh-rule bg-white">
+      <Table className={DASH_TABLE}>
         <TableHeader>
           <TableRow>
             <TableHead className="w-[50px]">#</TableHead>
@@ -138,21 +151,21 @@ const CampaignsTable = () => {
             <TableHead>Status</TableHead>
             <TableHead>Scheduled / Sent</TableHead>
             <TableHead>Stats</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="!text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {campaigns?.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+              <TableCell colSpan={7} className="text-center py-8 text-mh-muted">
                 No campaigns found. Create your first one!
               </TableCell>
             </TableRow>
           ) : (
             campaigns?.map((campaign, idx) => (
               <TableRow key={campaign.id}>
-                <TableCell className="text-muted-foreground text-sm">{idx + 1}</TableCell>
-                <TableCell className="font-medium">{campaign.name}</TableCell>
+                <TableCell className="font-mono text-mh-muted text-sm">{idx + 1}</TableCell>
+                <TableCell className="font-semibold !text-mh-graphite">{campaign.name}</TableCell>
                 <TableCell className="max-w-[200px] truncate" title={campaign.subject_a}>
                     {campaign.subject_a}
                 </TableCell>
@@ -165,23 +178,23 @@ const CampaignsTable = () => {
                             status={campaign.status}
                         />
                     ) : (
-                        <Badge variant={getStatusColor(campaign.status) as any}>
+                        <Badge variant={getStatusColor(campaign.status) as any} className={CAMPAIGN_STATUS_PILL[campaign.status] ?? PILL_NEUTRAL}>
                             {campaign.status}
                         </Badge>
                     )}
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap font-mono text-xs">
                     {campaign.scheduled_at 
                         ? format(new Date(campaign.scheduled_at), 'PPP p') 
                         : (campaign.status === 'sent' ? 'Completed' : '-')}
                 </TableCell>
                 <TableCell>
-                    <div className="flex flex-col text-xs">
+                    <div className="flex flex-col font-mono text-xs">
                         <span>{campaign.sent_count} Sent</span>
                         {/* Can add Open/Click rates here later */}
                     </div>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="!text-right">
                   <div className="flex justify-end gap-2">
                     <Button 
                         variant="ghost" 
@@ -216,7 +229,7 @@ const CampaignsTable = () => {
                             }
                         }}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-mh-problem" />
                     </Button>
                   </div>
                 </TableCell>

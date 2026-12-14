@@ -83,18 +83,18 @@ const CampaignProgress: React.FC<CampaignProgressProps> = ({
   const percentage = totalRecipients > 0 ? Math.min(100, Math.round((sentCount / totalRecipients) * 100)) : 0;
 
   if (currentStatus === 'draft' || currentStatus === 'scheduled') {
-      return <Badge variant="outline">{currentStatus}</Badge>;
+      return <Badge variant="outline" className="rounded-full border-mh-rule bg-mh-desk font-bold text-mh-slate">{currentStatus}</Badge>;
   }
 
   return (
     <div className="w-full space-y-2">
       <div className="flex justify-between text-xs mb-1">
         <div className="flex items-center gap-2">
-            {currentStatus === 'sending' && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
-            {currentStatus === 'sent' && <CheckCircle2 className="h-3 w-3 text-green-500" />}
+            {currentStatus === 'sending' && <Loader2 className="h-3 w-3 animate-spin text-mh-teal" />}
+            {currentStatus === 'sent' && <CheckCircle2 className="h-3 w-3 text-mh-ok" />}
             <span className="capitalize font-medium">{currentStatus}</span>
         </div>
-        <span className="text-muted-foreground">
+        <span className="font-mono tabular-nums text-mh-muted">
           {sentCount} / {totalRecipients} ({percentage}%)
         </span>
       </div>
