@@ -204,8 +204,8 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
 
   if (firstDxfFile) {
     return (
-      <div className="h-full min-h-[200px] bg-[#F3F6F6] flex flex-col items-center justify-center px-4 text-center">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5A6367" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <div className="h-full min-h-[200px] bg-mh-desk flex flex-col items-center justify-center px-4 text-center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0369A1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
           <line x1="16" y1="13" x2="8" y2="13"/>
@@ -219,8 +219,8 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
 
   if (!first3DFile || !blobUrl) {
     return (
-      <div className="h-full min-h-[200px] bg-[#F3F6F6] flex flex-col items-center justify-center px-4 text-center">
-        <BoxIcon className="h-8 w-8 text-mh-muted mb-2" aria-hidden="true" />
+      <div className="h-full min-h-[200px] bg-mh-desk flex flex-col items-center justify-center px-4 text-center">
+        <BoxIcon className="h-8 w-8 text-mh-teal mb-2" aria-hidden="true" />
         <span className="text-sm text-mh-muted">{t('mh_q_preview_none', 'No 3D preview for this file type. An engineer opens the file.')}</span>
       </div>
     );
@@ -228,8 +228,8 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
 
   if (previewFailed) {
     return (
-      <div className="h-full min-h-[200px] md:min-h-[280px] bg-[#F3F6F6] flex flex-col items-center justify-center px-4 text-center">
-        <BoxIcon className="h-8 w-8 text-mh-muted mb-2" aria-hidden="true" />
+      <div className="h-full min-h-[200px] md:min-h-[280px] bg-mh-desk flex flex-col items-center justify-center px-4 text-center">
+        <BoxIcon className="h-8 w-8 text-mh-teal mb-2" aria-hidden="true" />
         <span className="text-sm font-semibold">{t('quote_preview_unavailable', 'Preview not available for this file')}</span>
         <span className="text-sm text-mh-muted mt-1">{t('quote_preview_unavailable_desc', '{{name}} is still attached and an engineer will open it.', { name: previewFileName })}</span>
       </div>
@@ -238,11 +238,11 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
 
   return (
     <div className={expanded ? 'fixed inset-0 z-50 bg-white p-4 flex flex-col' : 'flex flex-col h-full'}>
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-[#F3F6F6] w-full min-h-[240px] md:min-h-[280px]">
+      <div className="relative flex-1 min-h-0 overflow-hidden bg-mh-desk w-full min-h-[240px] md:min-h-[280px]">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-mh-control bg-white text-mh-graphite hover:bg-mh-desk"
+          className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[8px] border border-mh-rule-strong bg-white text-mh-slate transition-colors duration-150 hover:border-mh-teal hover:text-mh-teal"
           aria-label={expanded ? t('quote_preview_close_large', 'Close the large preview') : t('quote_preview_open_large', 'Open a large preview')}
         >
           {expanded ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
@@ -278,7 +278,7 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
       <div className="flex items-center justify-between gap-2 border-t border-mh-rule px-3 py-2 text-[13px]">
         <span className="text-mh-muted">{t('mh_q_preview_hint', 'Drag to rotate, scroll to zoom')}</span>
         {sizeLine && (
-          <span className="font-semibold mh-figures">
+          <span className="font-mono font-semibold text-mh-graphite">
             <span className="sr-only">{t('mh_q_detected_size', 'Detected size')}: </span>{sizeLine}
           </span>
         )}

@@ -6,6 +6,7 @@
 // first one, and "Next" scrolls to the top of the form and focuses the step heading.
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
+import { Check } from 'lucide-react';
 import * as Yup from 'yup';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -577,20 +578,20 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             <Form noValidate>
               <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
 
-              <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6">
+              <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6 rounded-[10px] border border-mh-rule bg-white px-4 py-3 sm:px-5">
                 <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">
                   {t('mh_quote_step_of', 'Step {{n}} of {{total}}', { n: currentStep + 1, total: stepKeys.length })}: {stepTitles[stepKey]}
                 </p>
-                <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+                <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 sm:gap-3">
                   {stepKeys.map((k, i) => {
                     const state = i === currentStep ? 'current' : i < currentStep ? 'done' : 'todo';
                     return (
                       <React.Fragment key={k}>
-                        {i > 0 && <li aria-hidden="true" className="hidden h-[1.5px] w-8 bg-mh-control sm:block" />}
+                        {i > 0 && <li aria-hidden="true" className={`hidden h-[2px] w-10 rounded-full sm:block ${i <= currentStep ? 'bg-mh-teal' : 'bg-mh-rule-strong'}`} />}
                         <li aria-current={state === 'current' ? 'step' : undefined} className={`inline-flex items-center gap-2 text-[15px] ${state === 'current' ? 'font-bold text-mh-graphite' : 'font-semibold text-mh-muted'}`}>
-                          <span aria-hidden="true" className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-[14px] font-bold ${
-                            state === 'current' ? 'bg-mh-graphite text-white' : state === 'done' ? 'border border-mh-graphite bg-white text-mh-graphite' : 'border border-mh-control bg-white text-mh-muted'
-                          }`}>{i + 1}</span>
+                          <span aria-hidden="true" className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-[14px] font-semibold ${
+                            state === 'current' ? 'bg-mh-graphite text-white ring-4 ring-mh-tint' : state === 'done' ? 'bg-mh-teal text-white' : 'border border-mh-rule-strong bg-white text-mh-muted'
+                          }`}>{state === 'done' ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}</span>
                           <span className={state === 'current' ? '' : 'sr-only sm:not-sr-only'}>
                             {stepTitles[k]}
                             {state === 'done' && <span className="sr-only"> ({t('mh_quote_step_done', 'done')})</span>}
@@ -603,7 +604,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               </nav>
 
               {restored && currentStep === 0 && (
-                <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-mh-info bg-white px-4 py-3 text-[15px]">
+                <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#BAE6FD] border-l-4 border-l-mh-info bg-[#F0F9FF] px-4 py-3 text-[15px] text-mh-slate">
                   <span>{t('mh_q_draft_restored', 'We restored your unfinished request. Files are not saved in a draft: please add them again.')}</span>
                   <button type="button" onClick={startOver} className="mh-link min-h-[44px] bg-transparent">
                     {t('mh_q_start_over', 'Start over')}
@@ -611,11 +612,11 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
                 </div>
               )}
 
-              <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="flex min-w-0 flex-col gap-6">
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+                <div className="-mx-5 flex min-w-0 flex-col gap-6 border-y border-mh-rule bg-white px-5 py-6 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6 md:p-8">
                   {renderStep(formikProps)}
                   {currentStep > 0 && (
-                    <div className="flex flex-wrap items-center gap-3 border-t border-mh-rule pt-5">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-mh-rule pt-6">
                       <button type="button" onClick={handleBack} className="mh-btn mh-btn-outline">
                         {currentStep === 1 ? t('mh_q_back_parts', 'Back to parts') : t('mh_q_back', 'Back')}
                       </button>

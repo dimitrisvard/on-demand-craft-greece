@@ -19,9 +19,9 @@ interface Props extends StepComponentProps {
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="grid gap-1 border-b border-mh-rule py-2.5 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-4">
+    <div className="grid gap-1 border-b border-mh-rule py-2.5 last:border-b-0 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-4">
       <dt className="text-[14px] text-mh-muted">{label}</dt>
-      <dd className="m-0 min-w-0 text-[15px] [overflow-wrap:anywhere]">{value}</dd>
+      <dd className="m-0 min-w-0 text-[15px] text-mh-graphite [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }
@@ -69,7 +69,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
       return iso.slice(0, 10);
     }
   };
-  const sectionHead = 'flex items-center justify-between gap-4 border-b-[1.5px] border-mh-graphite pb-2';
+  const sectionHead = 'flex items-center justify-between gap-4 border-b border-mh-rule pb-2';
   const name = [values.contact.firstName, values.contact.lastName].filter(Boolean).join(' ');
   // The stored country is the English name (the admin pages expect it); the summary shows it in the visitor's language.
   const countryName = (stored: string) => {
@@ -86,24 +86,24 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
   return (
     <section aria-labelledby="q-step-title" className="flex flex-col gap-8">
       <div className="flex flex-col gap-1.5">
-        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[32px] md:!text-[38px] outline-none">
+        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[28px] md:!text-[34px] outline-none">
           {t('mh_quote_step_review_title', 'Check and send')}
         </h2>
-        <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-muted">
+        <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-slate">
           {t('mh_quote_step_review_intro', 'An engineer checks the files and prices every part. Nothing is ordered until you accept a quote.')}
         </p>
       </div>
 
       <div>
         <div className={sectionHead}>
-          <h3 className="m-0 font-display text-[22px] font-bold">{t('mh_q_parts_heading', 'Parts ({{n}})', { n: values.parts.length })}</h3>
+          <h3 className="m-0 font-display text-[19px] font-extrabold tracking-[-0.01em] text-mh-graphite">{t('mh_q_parts_heading', 'Parts ({{n}})', { n: values.parts.length })}</h3>
           <button type="button" onClick={() => goToStep('parts')} className="mh-link min-h-[44px] bg-transparent text-[15px]">
             {t('mh_q_edit_parts', 'Edit parts')}
           </button>
         </div>
         {values.parts.map((part, i) => (
-          <div key={part.uid ?? i} className="pt-4">
-            <h4 className="m-0 text-[16px] font-bold [overflow-wrap:anywhere]">
+          <div key={part.uid ?? i} className="mt-4 rounded-[10px] border border-mh-rule px-4 pt-3">
+            <h4 className={`m-0 text-[15px] text-mh-graphite [overflow-wrap:anywhere] ${part.files[0] ? 'font-mono font-semibold' : 'font-bold'}`}>
               {part.files[0]?.name ?? part.name}
             </h4>
             <dl className="m-0">
@@ -121,7 +121,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
 
       <div>
         <div className={sectionHead}>
-          <h3 className="m-0 font-display text-[22px] font-bold">{skipContact ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_q_contact_delivery', 'Contact and delivery')}</h3>
+          <h3 className="m-0 font-display text-[19px] font-extrabold tracking-[-0.01em] text-mh-graphite">{skipContact ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_q_contact_delivery', 'Contact and delivery')}</h3>
           <button type="button" onClick={() => goToStep('contact')} className="mh-link min-h-[44px] bg-transparent text-[15px]">
             {t('mh_q_edit_contact', 'Edit details')}
           </button>
@@ -147,7 +147,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
 
       <div>
         <div className={sectionHead}>
-          <h3 className="m-0 font-display text-[22px] font-bold">{t('mh_q_price', 'Price')}</h3>
+          <h3 className="m-0 font-display text-[19px] font-extrabold tracking-[-0.01em] text-mh-graphite">{t('mh_q_price', 'Price')}</h3>
         </div>
         <dl className="m-0">
           <Row label={t('mh_q_price', 'Price')} value={t('mh_q_price_after_review', 'After engineer review')} />
@@ -155,7 +155,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
         </dl>
       </div>
 
-      <div className="flex flex-col gap-2 border-t-[1.5px] border-mh-graphite pt-5">
+      <div className="flex flex-col gap-2 rounded-[10px] border border-mh-rule bg-mh-paper p-4">
         <label htmlFor={fieldId('termsAccepted')} className="flex cursor-pointer items-start gap-3 text-[15px] leading-[1.5]">
           <input
             id={fieldId('termsAccepted')}
@@ -164,7 +164,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
             onChange={(e) => setFieldValue('termsAccepted', e.target.checked)}
             aria-invalid={!!consentError}
             aria-describedby={consentError ? `${fieldId('termsAccepted')}-error` : undefined}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[#23282B]"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[#0369A1]"
           />
           <span>
             {t('mh_q_consent', 'I agree to be contacted about this request and accept the')}{' '}

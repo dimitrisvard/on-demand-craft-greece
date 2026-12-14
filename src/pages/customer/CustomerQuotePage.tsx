@@ -13,9 +13,9 @@ const CustomerQuotePage = () => {
 
   return (
     <div>
-      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">{t('mh_portal_quote_title', 'Request a quote')}</h1>
-      <p className="mh-intro mh-muted">{t('mh_portal_quote_lead', 'Upload your parts. An engineer checks every request and prepares your quote.')}</p>
-      <div className="mt-8">
+      <h1 className="mh-h1 !text-[clamp(28px,3vw,36px)]">{t('mh_portal_quote_title', 'Request a quote')}</h1>
+      <p className="mh-intro !mt-2 !text-[16px] mh-muted">{t('mh_portal_quote_lead', 'Upload your parts. An engineer checks every request and prepares your quote.')}</p>
+      <div className="mt-6">
         <MultiStepQuoteForm skipCompanyStep />
       </div>
       <Toaster />

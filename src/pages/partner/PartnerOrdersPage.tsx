@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Package, Search, Clock, ArrowRight, CheckCircle2, Truck, AlertCircle } from 'lucide-react';
+import { Package, Search, Clock, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
@@ -27,12 +27,14 @@ type OrderRow = {
 
 type SortOption = 'latest' | 'price_high' | 'price_low' | 'deadline';
 
+// Status pills of the redesign: tinted background, a dot and the word (colour is never the only signal).
+const dot = <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />;
 const statusConfig: Record<string, { color: string; icon: React.ReactNode }> = {
-  new: { color: 'bg-blue-100 text-blue-800', icon: <AlertCircle className="h-3.5 w-3.5" /> },
-  in_progress: { color: 'bg-amber-100 text-amber-800', icon: <Clock className="h-3.5 w-3.5" /> },
-  production: { color: 'bg-purple-100 text-purple-800', icon: <Package className="h-3.5 w-3.5" /> },
-  shipped: { color: 'bg-cyan-100 text-cyan-800', icon: <Truck className="h-3.5 w-3.5" /> },
-  completed: { color: 'bg-green-100 text-green-800', icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
+  new: { color: 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]', icon: dot },
+  in_progress: { color: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]', icon: dot },
+  production: { color: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]', icon: dot },
+  shipped: { color: 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF]', icon: dot },
+  completed: { color: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5]', icon: dot },
 };
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -133,44 +135,44 @@ export default function PartnerOrdersPage() {
     setCurrentPage(1);
   }, [searchQuery, sortBy, statusFilter, pageSize]);
 
-  const getStatus = (status: string) => ({ ...(statusConfig[status] || { color: 'bg-gray-100 text-gray-800', icon: null }), label: orderStatusLabel(tr, status) });
+  const getStatus = (status: string) => ({ ...(statusConfig[status] || { color: 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]', icon: dot }), label: orderStatusLabel(tr, status) });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mh-desk">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Package className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('mh_pp_nav_orders', 'My orders')}</h1>
+        <div className="mb-6">
+          <div className="flex items-center gap-3 mb-1">
+            <span aria-hidden="true" className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-mh-tint text-mh-teal"><Package className="h-5 w-5" /></span>
+            <h1 className="text-[26px] md:text-[28px] font-extrabold tracking-[-0.02em] text-mh-graphite">{t('mh_pp_nav_orders', 'My orders')}</h1>
           </div>
-          <p className="text-muted-foreground">{t('mh_pp_orders_lead', 'The manufacturing orders you accepted.')}</p>
+          <p className="text-mh-muted">{t('mh_pp_orders_lead', 'The manufacturing orders you accepted.')}</p>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <Card>
-            <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">{t('dash_nav_orders', 'Orders')}</p>
-              <p className="text-2xl font-bold">{orders.length}</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4">
+              <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{t('dash_nav_orders', 'Orders')}</p>
+              <p className="mt-2 font-mono text-[24px] font-semibold leading-[1.1] text-mh-graphite">{orders.length}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">{t('mh_pp_status_in_progress', 'In progress')}</p>
-              <p className="text-2xl font-bold text-amber-600">{orders.filter(o => o.status === 'in_progress' || o.status === 'production').length}</p>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4">
+              <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{t('mh_pp_status_in_progress', 'In progress')}</p>
+              <p className="mt-2 font-mono text-[24px] font-semibold leading-[1.1] text-mh-graphite">{orders.filter(o => o.status === 'in_progress' || o.status === 'production').length}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">{t('mh_pp_status_completed', 'Completed')}</p>
-              <p className="text-2xl font-bold text-green-600">{orders.filter(o => o.status === 'completed').length}</p>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4">
+              <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{t('mh_pp_status_completed', 'Completed')}</p>
+              <p className="mt-2 font-mono text-[24px] font-semibold leading-[1.1] text-mh-graphite">{orders.filter(o => o.status === 'completed').length}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">{t('mh_pp_orders_value', 'Total value')}</p>
-              <p className="text-2xl font-bold">{formatMoney(orders.reduce((s, o) => s + (o.total_amount || 0), 0), 'EUR', lang)}</p>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4">
+              <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{t('mh_pp_orders_value', 'Total value')}</p>
+              <p className="mt-2 font-mono text-[20px] md:text-[24px] font-semibold leading-[1.1] text-mh-graphite [overflow-wrap:anywhere]">{formatMoney(orders.reduce((s, o) => s + (o.total_amount || 0), 0), 'EUR', lang)}</p>
             </CardContent>
           </Card>
         </div>
@@ -216,22 +218,22 @@ export default function PartnerOrdersPage() {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-2 border-mh-rule border-t-mh-teal" />
           </div>
         )}
 
         {/* Empty State */}
         {!loading && filtered.length === 0 && (
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardContent className="py-16 text-center">
-              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <Package className="h-10 w-10 text-mh-control mx-auto mb-4" aria-hidden="true" />
               <p className="text-lg text-muted-foreground mb-4">
                 {orders.length === 0
                   ? t('mh_pp_orders_empty', 'You have not accepted any orders yet.')
                   : t('mh_pp_orders_no_match', 'No orders match your filters.')}
               </p>
               {orders.length === 0 && (
-                <Button onClick={() => navigate('/partner/jobs')} className="gap-2">
+                <Button onClick={() => navigate('/partner/jobs')} className="gap-2 bg-mh-action hover:bg-mh-action-hover text-white">
                   {t('mh_pp_browse_jobs', 'Open the job board')} <ArrowRight className="h-4 w-4" />
                 </Button>
               )}
@@ -247,29 +249,29 @@ export default function PartnerOrdersPage() {
               return (
                 <Card
                   key={order.id}
-                  className="hover:shadow-md transition-shadow cursor-pointer"
+                  className="rounded-[10px] border-mh-rule shadow-none cursor-pointer transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)]"
                   onClick={() => navigate(`/partner/orders/${order.id}`)}
                 >
-                  <CardContent className="p-4 sm:p-6">
+                  <CardContent className="p-4 sm:p-5">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="font-mono text-sm font-semibold text-muted-foreground">
+                          <span className="font-mono text-[13px] font-semibold text-mh-teal">
                             {formatOrderId(order.id)}
                           </span>
-                          <Badge className={`${status.color} border-0 gap-1`}>
+                          <Badge className={`${status.color} border-0 gap-1.5 rounded-full font-bold shadow-none`}>
                             {status.icon}
                             {status.label}
                           </Badge>
                         </div>
-                        <h3 className="font-semibold text-gray-900 truncate">{order.title}</h3>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                        <h3 className="font-bold text-mh-graphite truncate">{order.title}</h3>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] mh-figures text-mh-muted mt-1">
                           {order.created_at && (
                             <span>{t('mh_pp_created_on', 'Created: {{date}}', { date: formatDay(order.created_at, lang) })}</span>
                           )}
                           {order.delivery_date && (
                             <span className="flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" />
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                               {t('mh_pp_due_on', 'Due: {{date}}', { date: formatDay(order.delivery_date, lang) })}
                             </span>
                           )}
@@ -277,11 +279,11 @@ export default function PartnerOrdersPage() {
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
-                          <p className="text-xl font-bold text-gray-900">
+                          <p className="font-mono text-[20px] font-semibold text-mh-graphite">
                             {formatMoney(order.total_amount || 0, order.currency, lang)}
                           </p>
                         </div>
-                        <ArrowRight className="h-5 w-5 text-muted-foreground hidden sm:block" />
+                        <ArrowRight className="h-5 w-5 text-mh-control hidden sm:block" aria-hidden="true" />
                       </div>
                     </div>
                   </CardContent>
@@ -312,7 +314,7 @@ export default function PartnerOrdersPage() {
               <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
                 {t('mh_pp_previous', 'Previous')}
               </Button>
-              <span className="px-3 text-sm text-muted-foreground">
+              <span className="px-3 font-mono text-sm text-mh-muted">
                 {currentPage} / {totalPages}
               </span>
               <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>

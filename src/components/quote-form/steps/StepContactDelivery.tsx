@@ -59,8 +59,8 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
     );
   };
 
-  const legend = 'mb-4 p-0 font-display text-[22px] font-bold leading-[1.2]';
-  const fieldset = 'm-0 min-w-0 border-0 border-t-[1.5px] border-mh-graphite p-0 pt-5';
+  const legend = 'mb-4 p-0 font-display text-[19px] font-extrabold leading-[1.25] tracking-[-0.01em] text-mh-graphite';
+  const fieldset = 'm-0 min-w-0 border-0 border-t border-mh-rule p-0 pt-6';
   const grid = 'grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]';
   const speedError = err('delivery.speed');
   const countryId = fieldId('address.country');
@@ -69,11 +69,11 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
   return (
     <section aria-labelledby="q-step-title" className="flex flex-col gap-8">
       <div className="flex flex-col gap-1.5">
-        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[32px] md:!text-[38px] outline-none">
+        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[28px] md:!text-[34px] outline-none">
           {skipContact ? t('mh_quote_step_delivery_title', 'Delivery') : t('mh_quote_step_contact_title', 'Where should we send the quote?')}
         </h2>
         {!skipContact && (
-          <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-muted">
+          <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-slate">
             {t('mh_quote_step_contact_intro', 'No password and no account. We send the quote to your e-mail address.')}
           </p>
         )}
@@ -130,7 +130,7 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
             return (
               <label
                 key={s}
-                className={`flex min-h-[72px] cursor-pointer items-start gap-3 rounded-[4px] bg-white p-4 ${checked ? 'border-2 border-mh-graphite' : 'border border-mh-control'}`}
+                className={`flex min-h-[72px] cursor-pointer items-start gap-3 rounded-[10px] p-4 transition-colors duration-150 ${checked ? 'border-2 border-mh-teal bg-[#F0F9FF]' : 'border border-mh-rule-strong bg-white hover:border-mh-teal'}`}
               >
                 <input
                   type="radio"
@@ -139,10 +139,10 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
                   checked={checked}
                   onChange={() => setFieldValue('delivery.speed', s)}
                   aria-describedby={`q-speed-${s}-hint${speedError ? ` ${fieldId('delivery.speed')}-error` : ''}`}
-                  className="mt-1 h-5 w-5 shrink-0 accent-[#23282B]"
+                  className="mt-1 h-5 w-5 shrink-0 accent-[#0369A1]"
                 />
                 <span className="flex flex-col">
-                  <span className="text-[16px] font-bold">{speedLabel(tr, s)}</span>
+                  <span className="text-[16px] font-bold text-mh-graphite">{speedLabel(tr, s)}</span>
                   <span id={`q-speed-${s}-hint`} className="text-[14px] text-mh-muted">{speedHint(tr, s)}</span>
                 </span>
               </label>

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Banknote, Clock, Wallet, Search, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/components/customer-portal/portalQuote';
+import '@/components/customer-portal/portal.css';
 
 interface BalanceRecord {
   orderId: string;
@@ -25,10 +26,10 @@ interface TransactionRecord {
 }
 
 const typeBadgeVariants: Record<TransactionRecord['type'], string> = {
-  invoice: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
-  credit_note: 'bg-orange-100 text-orange-800 hover:bg-orange-100',
-  payout: 'bg-green-100 text-green-800 hover:bg-green-100',
-  prepayment: 'bg-purple-100 text-purple-800 hover:bg-purple-100',
+  invoice: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE] rounded-full shadow-none',
+  credit_note: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB] rounded-full shadow-none',
+  payout: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5] rounded-full shadow-none',
+  prepayment: 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF] rounded-full shadow-none',
 };
 
 const PartnerFinancePage: React.FC = () => {
@@ -55,32 +56,32 @@ const PartnerFinancePage: React.FC = () => {
       title: t('mh_pp_fin_prepayments', 'Prepayments'),
       value: zero,
       icon: Banknote,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
+      color: 'text-mh-teal',
+      bgColor: 'bg-mh-tint',
     },
     {
       id: 'unpaid',
       title: t('mh_pp_fin_unpaid', 'Not paid yet'),
       value: zero,
       icon: Clock,
-      color: 'text-amber-600',
-      bgColor: 'bg-amber-50',
+      color: 'text-mh-teal',
+      bgColor: 'bg-mh-tint',
     },
     {
       id: 'balance',
       title: t('mh_pp_fin_balance', 'Balance'),
       value: zero,
       icon: Wallet,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
+      color: 'text-mh-teal',
+      bgColor: 'bg-mh-tint',
     },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('mh_pp_nav_finance', 'Finance')}</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-[26px] md:text-[28px] font-extrabold tracking-[-0.02em] text-mh-graphite">{t('mh_pp_nav_finance', 'Finance')}</h1>
+        <p className="text-mh-muted">
           {t('mh_pp_fin_lead', 'Your earnings, invoices and payments.')}
         </p>
       </div>
@@ -88,14 +89,14 @@ const PartnerFinancePage: React.FC = () => {
       {/* Summary Header Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {summaryCards.map((card) => (
-          <Card key={card.id}>
-            <CardContent className="flex items-center gap-4 p-6">
-              <div className={`rounded-lg p-3 ${card.bgColor}`}>
-                <card.icon className={`h-6 w-6 ${card.color}`} />
+          <Card key={card.id} className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="flex items-center gap-4 p-4 md:p-5">
+              <div className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] ${card.bgColor}`} aria-hidden="true">
+                <card.icon className={`h-5 w-5 ${card.color}`} />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{card.title}</p>
-                <p className="text-2xl font-bold">{card.value}</p>
+                <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{card.title}</p>
+                <p className="mt-1 font-mono text-[24px] font-semibold leading-[1.1] text-mh-graphite">{card.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -132,33 +133,33 @@ const PartnerFinancePage: React.FC = () => {
             </Button>
           </div>
 
-          <Card>
-            <Table>
+          <Card className="rounded-[10px] border-mh-rule shadow-none overflow-hidden">
+            <Table className="mh-portal-table">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('mh_pp_fin_col_order', 'Order number')}</TableHead>
                   <TableHead>{t('mh_pp_fin_col_total', 'Order total')}</TableHead>
                   <TableHead>{t('mh_portal_status_title', 'Status')}</TableHead>
-                  <TableHead className="text-right">{t('mh_pp_fin_balance', 'Balance')}</TableHead>
+                  <TableHead className="mh-num">{t('mh_pp_fin_balance', 'Balance')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {balanceRecords.length > 0 ? (
                   balanceRecords.map((record) => (
                     <TableRow key={record.orderId}>
-                      <TableCell className="font-medium">{record.orderId}</TableCell>
-                      <TableCell>{record.orderTotal}</TableCell>
+                      <TableCell className="font-mono font-semibold">{record.orderId}</TableCell>
+                      <TableCell className="font-mono">{record.orderTotal}</TableCell>
                       <TableCell>
                         <Badge variant="outline">{record.status}</Badge>
                       </TableCell>
-                      <TableCell className="text-right">{record.balance}</TableCell>
+                      <TableCell className="mh-num">{record.balance}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
                     <TableCell colSpan={4} className="h-48">
                       <div className="flex flex-col items-center justify-center text-center">
-                        <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                        <FileText className="h-10 w-10 text-mh-control mb-3" aria-hidden="true" />
                         <p className="text-muted-foreground">
                           {t('mh_pp_fin_empty', 'No financial records yet. Your balance appears here after your first completed job.')}
                         </p>
@@ -173,8 +174,8 @@ const PartnerFinancePage: React.FC = () => {
 
         {/* Transactions Tab */}
         <TabsContent value="transactions" className="space-y-4">
-          <Card>
-            <Table>
+          <Card className="rounded-[10px] border-mh-rule shadow-none overflow-hidden">
+            <Table className="mh-portal-table">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('mh_pp_fin_col_date', 'Date')}</TableHead>
@@ -188,14 +189,14 @@ const PartnerFinancePage: React.FC = () => {
                 {transactionRecords.length > 0 ? (
                   transactionRecords.map((record, index) => (
                     <TableRow key={index}>
-                      <TableCell>{record.date}</TableCell>
+                      <TableCell className="font-mono">{record.date}</TableCell>
                       <TableCell>
                         <Badge className={typeBadgeVariants[record.type]}>
                           {typeLabel(record.type)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-medium">{record.reference}</TableCell>
-                      <TableCell>{record.amount}</TableCell>
+                      <TableCell className="font-mono font-semibold">{record.reference}</TableCell>
+                      <TableCell className="font-mono">{record.amount}</TableCell>
                       <TableCell>
                         <Badge variant="outline">{record.status}</Badge>
                       </TableCell>
@@ -205,7 +206,7 @@ const PartnerFinancePage: React.FC = () => {
                   <TableRow>
                     <TableCell colSpan={5} className="h-48">
                       <div className="flex flex-col items-center justify-center text-center">
-                        <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                        <FileText className="h-10 w-10 text-mh-control mb-3" aria-hidden="true" />
                         <p className="text-muted-foreground">{t('mh_pp_fin_no_transactions', 'No transactions yet.')}</p>
                       </div>
                     </TableCell>

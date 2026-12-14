@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackUserInteraction } from '@/utils/analytics';
-import { MhButton, StatusMark } from '@/design';
+import { CheckCircle2 } from 'lucide-react';
+import { MhButton } from '@/design';
+import { StatusPill } from '@/components/customer-portal/StatusPill';
 
 interface SuccessState {
   rfqNumber?: string;
@@ -34,12 +36,15 @@ const QuoteSuccess = () => {
   ];
 
   return (
-    <main id="main" className="mh">
+    <main id="main" className="mh bg-mh-paper">
       <SEOMeta title={`${title} | Microns Hub`} noindex />
-      <div className="mh-wrap pt-12 pb-20 md:pt-16 md:pb-24">
-        <div className="max-w-[68ch]">
+      <div className="mh-wrap pt-10 pb-20 md:pt-14 md:pb-24">
+        <div className="max-w-[780px] rounded-[10px] border border-mh-rule bg-white p-6 md:p-10">
+          <span aria-hidden="true" className="mb-5 inline-flex h-[46px] w-[46px] items-center justify-center rounded-[10px] bg-[#ECFDF5] text-[#047857]">
+            <CheckCircle2 className="h-6 w-6" />
+          </span>
           <h1 className="mh-h1">{title}</h1>
-          <p className="mh-lead mt-6 mb-0" role="status">
+          <p className="mh-lead mt-5 mb-0" role="status">
             {state.rfqNumber
               ? t('quote_success_number', 'Your request number is {{number}}. We have sent a confirmation to your e-mail address.', { number: state.rfqNumber })
               : t('mh_quote_success_message', 'Thank you for your request. We have received it and will review it.')}
@@ -48,17 +53,17 @@ const QuoteSuccess = () => {
           {stored.length || missing.length ? (
             <section className="mt-10" aria-labelledby="qs-files">
               <h2 id="qs-files" className="mh-h3 mb-4">{t('quote_success_files', 'Files')}</h2>
-              <ul className="list-none m-0 p-0 border-t-[1.5px] border-mh-graphite">
+              <ul className="list-none m-0 p-0 overflow-hidden rounded-[10px] border border-mh-rule divide-y divide-mh-rule">
                 {stored.map((name) => (
-                  <li key={`s-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 border-b border-mh-rule">
-                    <span className="break-all">{name}</span>
-                    <StatusMark tone="ok">{t('quote_upload_state_done', 'Stored')}</StatusMark>
+                  <li key={`s-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
+                    <span className="break-all font-mono text-[14px] text-mh-graphite">{name}</span>
+                    <StatusPill tone="ok">{t('quote_upload_state_done', 'Stored')}</StatusPill>
                   </li>
                 ))}
                 {missing.map((name) => (
-                  <li key={`m-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 border-b border-mh-rule">
-                    <span className="break-all">{name}</span>
-                    <StatusMark tone="problem">{t('quote_success_not_received', 'Not received')}</StatusMark>
+                  <li key={`m-${name}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
+                    <span className="break-all font-mono text-[14px] text-mh-graphite">{name}</span>
+                    <StatusPill tone="problem">{t('quote_success_not_received', 'Not received')}</StatusPill>
                   </li>
                 ))}
               </ul>
@@ -72,18 +77,18 @@ const QuoteSuccess = () => {
 
           <section className="mt-12" aria-labelledby="qs-next">
             <h2 id="qs-next" className="mh-h3">{t('quote_success_what_next', 'What happens next?')}</h2>
-            <ol className="list-none mt-4 mb-0 p-0">
+            <ol className="list-none mt-4 mb-0 p-0 flex flex-col gap-3">
               {steps.map((s, i) => (
-                <li key={i} className="flex gap-5 border-t-[1.5px] border-mh-graphite py-4">
-                  <span className="font-display font-bold text-[32px] leading-none w-6 shrink-0" aria-hidden="true">{i + 1}</span>
-                  <span className="pt-1">{s}</span>
+                <li key={i} className="flex items-start gap-4 rounded-[10px] border border-mh-rule bg-mh-paper p-4">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mh-tint font-mono text-[14px] font-semibold text-mh-teal" aria-hidden="true">{i + 1}</span>
+                  <span className="pt-1.5 text-mh-slate">{s}</span>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section className="mt-10 border-t-[1.5px] border-mh-graphite pt-6" aria-labelledby="qs-track">
-            <h2 id="qs-track" className="font-bold text-[18px] m-0 mb-2">{t('quote_success_track_title', 'Track this request online')}</h2>
+          <section className="mt-10 rounded-[10px] border border-[#BAE6FD] bg-[#F0F9FF] p-5 md:p-6" aria-labelledby="qs-track">
+            <h2 id="qs-track" className="font-extrabold text-[18px] tracking-[-0.01em] text-mh-graphite m-0 mb-2">{t('quote_success_track_title', 'Track this request online')}</h2>
             <p className="m-0 mb-3 mh-muted">
               {t('quote_success_track_desc', 'Create an account with the same e-mail address to see the quote and its status in your portal.')}
             </p>
@@ -96,7 +101,7 @@ const QuoteSuccess = () => {
             </Link>
           </section>
 
-          <div className="mt-12 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-mh-rule pt-8">
             <MhButton
               to={getLocalizedPath('/quote')}
               onClick={() => trackUserInteraction('click', 'quote_success_submit_another')}
