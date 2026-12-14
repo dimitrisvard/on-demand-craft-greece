@@ -10,6 +10,7 @@ import { DEFAULT_FOLLOW_UP_DAYS, followUpDays, quoteLanguage } from '../../src/w
 import type { QuoteStatus } from '../../src/db/repos/quote-workflows';
 import type { PricingV1 } from '../../src/pricing/types';
 import { checkList, sorted } from '../helpers/check-lists';
+import { pdfText } from '../helpers/pdf-text';
 import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger, assertNoSecretsLogged } from '../helpers/recorders';
 import type { FakeQueue } from '../helpers/agent-env';
@@ -501,6 +502,30 @@ describe('revision', () => {
     expect(h.workflow.instances.get(INSTANCE)?.calls.map((c) => c.method)).toEqual(['terminate']);
     const rows = h.ports.db.rows('quote_workflows');
     expect(rows.map((r) => [r.quote_version, r.status])).toEqual([[1, 'cancelled'], [2, 'expired']]);
+  });
+});
+
+describe('offer PDF language (rebuild step fix-pdf)', () => {
+  const sentPdfText = async (h: QuoteHarness) => pdfText(new Uint8Array(Buffer.from(h.ports.mailer.sent[0].attachments?.[0].content_base64 ?? '', 'base64')));
+
+  it('a request from Germany without a stored language gets the German offer (country)', async () => {
+    const h = harness();
+    await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve' }] } });
+    const lines = (await sentPdfText(h)).split('\n');
+    expect(lines).toContain('ANGEBOT');
+    expect(lines).toContain('21 Arbeitstage');
+    expect(lines).toContain('Mit freundlichen Grüßen');
+  });
+
+  it('the language the quote form stored with the parts wins over the country', async () => {
+    const h = harness();
+    const rfq = h.ports.db.tables.rfqs.find((r) => r.id === RFQ_ID) as Record<string, unknown>;
+    for (const p of rfq.parts_details as Array<{ original_values: Record<string, unknown> }>) p.original_values.language = 'fr';
+    await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve' }] } });
+    const text = await sentPdfText(h);
+    expect(text.split('\n')).toContain('OFFRE');
+    expect(text.split('\n')).toContain('21 jours ouvrés');
+    expect(text.replace(/\n/g, ' ')).toContain('https://www.micronshub.eu/fr/terms');
   });
 });
 

@@ -11,10 +11,26 @@
 //   - VAT: customers outside Greece get the template's intra-Community notice and 'VAT (0%)'; customers in Greece get
 //     'VAT 24 %: to be confirmed' and no intra-Community notice (no tax amount is computed here).
 //   - Every text is drawn as plain text (no HTML); the customer's own contact data appears only in BILL TO.
+//   - Language (rebuild step fix-pdf, owner 14 Dec 2026): every static text comes from the offer PDF catalogue
+//     (workers/shared/src/mail/quote-pdf-messages.ts) in `language` (the customer e-mails' resolver: the language
+//     stored with the request, then the country's, then English). The delivery time stays 21 working days, the VAT
+//     notices are faithful translations of the English text, each language has its own closing and the terms link
+//     is https://www.micronshub.eu/{lang}/terms. Customer data (names, part names, descriptions) is printed as given.
 
 import { sha256hex } from '../agents/ids';
 import { round2 } from '../pricing/calc';
 import type { PricingV1 } from '../pricing/types';
+import type { CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
+import {
+  DELIVERY_WORKING_DAYS,
+  quotePdfConditions,
+  quotePdfLanguage,
+  quotePdfTermsUrl,
+  quotePdfText,
+  type QuotePdfKey,
+  type QuotePdfVars,
+} from '../../../shared/src/mail/quote-pdf-messages';
+import type { PDFFont } from 'pdf-lib';
 import {
   COLORS,
   MM,
@@ -31,30 +47,27 @@ import {
   saveDocument,
   textWidth,
   type Cursor,
+  type FooterColumn,
+  type TableColumn,
 } from './layout';
 
 export const VALIDITY_DAYS = 14;
 const DAY_MS = 86_400_000;
 
-/** Conditions printed today (src/pages/RfqDetails.tsx:1089-1094). */
+/**
+ * Conditions of the offer in English, as the cover e-mail prompt reads them (quote.ts coverContent). The PDF prints
+ * them in its own language (quotePdfConditions); owner 14 Dec 2026: keep 21 working days.
+ */
 export const DEFAULT_CONDITIONS = Object.freeze({
-  delivery_time: '21 working days',
+  delivery_time: `${DELIVERY_WORKING_DAYS} working days`,
   shipping_terms: 'CIP',
   payment_terms: '14 days net',
   validity_days: '14 days',
 });
 
-/** Footer notes and terms link of the template (src/pages/RfqDetails.tsx:1095-1099). */
-export const DEFAULT_FOOTER_NOTES: readonly string[] = Object.freeze([
-  'This offer is subject to our general terms and conditions.',
-  'All prices are net, plus VAT where applicable.',
-]);
-export const TERMS_URL = 'https://microns-hub.com/terms';
-
-const INTRA_COMMUNITY_NOTICE =
-  'This offer is issued as an intra-Community supply at 0% VAT, conditional on the buyer providing a valid VAT identification number prior to invoicing. All prices shown are net prices. For any clarification regarding this offer, please contact us at +30 697 007 7401 or info@micronshub.eu.';
-const GREEK_VAT_NOTICE =
-  'Greek VAT at the applicable rate is added to the net prices of this offer; the VAT amount will be confirmed before invoicing. For any clarification regarding this offer, please contact us at +30 697 007 7401 or info@micronshub.eu.';
+/** Phone number printed in the VAT notices. */
+const CONTACT_PHONE = '+30 697 007 7401';
+const SELLER_VAT_ID = 'EL803129638';
 
 export interface QuotePdfLine {
   pos: number;
@@ -85,7 +98,11 @@ export interface QuotePdfInput {
   shipping: number | null;
   total_net: number | null;
   vat_mode: PricingV1['vat']['mode'];
+  /** Language of the static texts (one of the 14 site languages; anything else prints English). */
+  language?: string | null;
+  /** Condition values as printed; default: the standard conditions in `language`. */
   conditions?: typeof DEFAULT_CONDITIONS;
+  /** Footer notes as printed; default: the standard notes in `language`. */
   footer_notes?: readonly string[];
 }
 
@@ -117,8 +134,8 @@ function descriptionText(d: string): string {
     .join('\n');
 }
 
-/** The PDF lines of a pricing: one per quote line, plus the minimum-order surcharge when there is one. */
-export function pdfLines(pricing: PricingV1): QuotePdfLine[] {
+/** The PDF lines of a pricing: one per quote line, plus the minimum-order surcharge when there is one (in `language`). */
+export function pdfLines(pricing: PricingV1, language?: string | null): QuotePdfLine[] {
   const lines: QuotePdfLine[] = pricing.lines.map((l, i) => ({
     pos: i + 1,
     product_name: l.product_name,
@@ -130,12 +147,35 @@ export function pdfLines(pricing: PricingV1): QuotePdfLine[] {
     note: l.override?.note ?? null,
   }));
   if (pricing.min_order_surcharge !== null && pricing.min_order_surcharge > 0) {
-    lines.push({ pos: lines.length + 1, product_name: 'Minimum order surcharge', description: 'Minimum order value', files: [], qty: 1, unit_price: pricing.min_order_surcharge, total: pricing.min_order_surcharge });
+    lines.push({ pos: lines.length + 1, product_name: quotePdfText(language, 'surcharge_name'), description: quotePdfText(language, 'surcharge_desc'), files: [], qty: 1, unit_price: pricing.min_order_surcharge, total: pricing.min_order_surcharge });
   }
   return lines;
 }
 
-function drawHeader(c: Awaited<ReturnType<typeof createDocument>>, at: Cursor): Cursor {
+/** Seller lines under the name in the header, in `lang`. */
+function sellerLines(lang: CustomerLanguage): string[] {
+  const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
+  return [SELLER.lines[0], t('seller_city'), t('tel', { phone: CONTACT_PHONE }), SELLER.lines[3], t('vat_id', { id: SELLER_VAT_ID })];
+}
+
+/** SUPPLIED BY lines, in `lang`. */
+function sellerContact(lang: CustomerLanguage): string[] {
+  const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
+  return [t('seller_attn', { name: SELLER.signature }), t('role'), SELLER.contact[2], t('seller_city'), t('tel', { phone: CONTACT_PHONE }), SELLER.contact[5]];
+}
+
+/** Footer band columns, in `lang` (company name, address, bank, IBAN and SWIFT are not translated). */
+export function footerColumns(lang: CustomerLanguage): FooterColumn[] {
+  const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
+  return [
+    { title: t('f_company'), lines: [SELLER.name, 'Industrial Area Street B No. 4', t('footer_city')] },
+    { title: t('f_register'), lines: [t('country'), t('vat_id', { id: SELLER_VAT_ID }), 'GEMI: 169893827000'] },
+    { title: t('f_management'), lines: [SELLER.signature, t('role'), 'info@micronshub.eu'] },
+    { title: t('f_bank'), lines: ['National Bank of Greece', 'GR49 0110 2040 0000 2040 0891 170', 'SWIFT/BIC: ETHNGRAA'] },
+  ];
+}
+
+function drawHeader(c: Awaited<ReturnType<typeof createDocument>>, at: Cursor, lang: CustomerLanguage): Cursor {
   const box = contentBox();
   const top = at.y;
   let logoBottom = top;
@@ -147,7 +187,7 @@ function drawHeader(c: Awaited<ReturnType<typeof createDocument>>, at: Cursor): 
   let y = top - 4 * MM;
   const name = SELLER.name;
   at.page.drawText(name, { x: box.right - textWidth(c.fonts.bold, name, 11.5), y, size: 11.5, font: c.fonts.bold, color: COLORS.dark });
-  for (const line of SELLER.lines) {
+  for (const line of sellerLines(lang)) {
     y -= 3.9 * MM;
     const text = fitText(c.fonts.regular, line, 8.5, 90 * MM);
     at.page.drawText(text, { x: box.right - textWidth(c.fonts.regular, text, 8.5), y, size: 8.5, font: c.fonts.regular, color: COLORS.greyText });
@@ -157,87 +197,112 @@ function drawHeader(c: Awaited<ReturnType<typeof createDocument>>, at: Cursor): 
   return { page: at.page, y: bottom - 4 * MM };
 }
 
+const TABLE_LABEL_SIZE = 8.5;
+const CELL_PAD_MM = 1.6;
+
+/**
+ * Column widths so that no word of a header label is broken: a column narrower than its longest label word plus
+ * padding grows, and the flexible column (DESCRIPTION) gives the room back. The English labels fit the template
+ * widths, so the English table is unchanged; longer words (MENGE, EINZELPREIS, MNOŽSTVÍ ...) get their room.
+ */
+export function widenForLabels(font: PDFFont, columns: TableColumn[], flexible: number): TableColumn[] {
+  const out = columns.map((col) => ({ ...col }));
+  for (const [i, col] of out.entries()) {
+    if (i === flexible) continue;
+    const longest = Math.max(...col.label.split(/\s+/).map((w) => textWidth(font, w, TABLE_LABEL_SIZE)));
+    const needed = Math.ceil((longest / MM + 2 * CELL_PAD_MM + 0.5) * 2) / 2;
+    if (needed > col.width_mm) {
+      out[flexible].width_mm -= needed - col.width_mm;
+      col.width_mm = needed;
+    }
+  }
+  return out;
+}
+
 /** Renders the offer PDF. */
 export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
-  const conditions = i.conditions ?? DEFAULT_CONDITIONS;
-  const c = await createDocument({ title: `Offer ${i.offer_no}`, date: i.date });
+  const lang = quotePdfLanguage(i.language);
+  const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
+  const conditions = i.conditions ?? quotePdfConditions(lang);
+  const c = await createDocument({ title: t('doc_title', { no: i.offer_no }), date: i.date, footer: footerColumns(lang) });
   const box = contentBox();
-  let at = drawHeader(c, addPage(c));
+  let at = drawHeader(c, addPage(c), lang);
 
   // OFFER title and meta box
   const titleTop = at.y;
-  at.page.drawText('OFFER', { x: box.left, y: titleTop - 10 * MM, size: 26, font: c.fonts.bold, color: COLORS.dark });
-  at.page.drawText('Quotation for manufactured parts', { x: box.left, y: titleTop - 16 * MM, size: 10, font: c.fonts.bold, color: COLORS.teal });
+  at.page.drawText(fitText(c.fonts.bold, t('title'), 26, 100 * MM), { x: box.left, y: titleTop - 10 * MM, size: 26, font: c.fonts.bold, color: COLORS.dark });
+  at.page.drawText(fitText(c.fonts.bold, t('subtitle'), 10, 95 * MM), { x: box.left, y: titleTop - 16 * MM, size: 10, font: c.fonts.bold, color: COLORS.teal });
   const validUntil = new Date(i.date.getTime() + VALIDITY_DAYS * DAY_MS);
   at = drawKeyValueBox(c, at, [
-    { label: 'OFFER NO.', value: i.offer_no },
-    { label: 'DATE', value: isoDate(i.date) },
-    { label: 'INQUIRY DATE', value: isoDate(i.inquiry_date) },
-    { label: 'VALID UNTIL', value: isoDate(validUntil) },
+    { label: t('offer_no'), value: i.offer_no },
+    { label: t('date'), value: isoDate(i.date) },
+    { label: t('inquiry_date'), value: isoDate(i.inquiry_date) },
+    { label: t('valid_until'), value: isoDate(validUntil) },
   ], { width_mm: 78, row_mm: 5.6 });
   at = { page: at.page, y: Math.min(at.y, titleTop - 20 * MM) };
 
   // BILL TO / SUPPLIED BY
-  const greetingName = (i.buyer.name ?? '').trim() || 'Sir/Madam';
-  const buyerTitle = (i.buyer.company ?? '').trim() || greetingName;
+  const name = (i.buyer.name ?? '').trim();
+  const company = (i.buyer.company ?? '').trim();
+  const buyerTitle = company || name || t('customer_anon');
   const billTo = [buyerTitle];
-  if (i.buyer.name?.trim() && i.buyer.company?.trim()) billTo.push(`Attn: ${greetingName}`);
+  if (name && company) billTo.push(t('attn', { name }));
   billTo.push(...i.buyer.address_lines.map((l) => l.trim()).filter(Boolean));
   if (i.buyer.country?.trim()) billTo.push(i.buyer.country.trim());
-  if (i.buyer.phone?.trim()) billTo.push(`Tel: ${i.buyer.phone.trim()}`);
+  if (i.buyer.phone?.trim()) billTo.push(t('tel', { phone: i.buyer.phone.trim() }));
   if (i.buyer.email?.trim()) billTo.push(i.buyer.email.trim());
   const half = (box.width / MM - 6) / 2;
-  const left = drawInfoBox(c, at, { title: 'BILL TO', lines: billTo, width_mm: half, size: 8.5 });
-  const right = drawInfoBox(c, at, { title: 'SUPPLIED BY', lines: ['Microns Hub DV E.E.', ...SELLER.contact], x_mm: half + 6, width_mm: half, tinted: true, size: 8.5 });
+  const left = drawInfoBox(c, at, { title: t('bill_to'), lines: billTo, width_mm: half, size: 8.5 });
+  const right = drawInfoBox(c, at, { title: t('supplied_by'), lines: ['Microns Hub DV E.E.', ...sellerContact(lang)], x_mm: half + 6, width_mm: half, tinted: true, size: 8.5 });
   at = left.cursor.y < right.cursor.y ? left.cursor : right.cursor;
 
   // Greeting
-  at = drawParagraph(c, at, `Dear ${greetingName},`);
-  at = drawParagraph(c, at, `Thank you for your inquiry of ${isoDate(i.inquiry_date)}. We are pleased to submit the following quotation for the parts listed in your request.`);
+  at = drawParagraph(c, at, name ? t('dear', { name }) : t('dear_anon'));
+  at = drawParagraph(c, at, t('intro', { date: isoDate(i.inquiry_date) }));
   at = gap(c, at, 1);
 
   // Lines
   at = drawTable(c, at, {
-    columns: [
+    columns: widenForLabels(c.fonts.bold, [
       { label: '#', width_mm: 8 },
-      { label: 'PART', width_mm: 28 },
-      { label: 'DESCRIPTION', width_mm: 56 },
-      { label: 'FILES', width_mm: 32 },
-      { label: 'QTY', width_mm: 12, align: 'right' },
-      { label: 'UNIT PRICE', width_mm: 22, align: 'right' },
-      { label: 'TOTAL', width_mm: 22, align: 'right' },
-    ],
+      { label: t('col_part'), width_mm: 28 },
+      { label: t('col_description'), width_mm: 56 },
+      { label: t('col_files'), width_mm: 32 },
+      { label: t('col_qty'), width_mm: 12, align: 'right' },
+      { label: t('col_unit_price'), width_mm: 22, align: 'right' },
+      { label: t('col_total'), width_mm: 22, align: 'right' },
+    ], 2),
     rows: i.lines.map((l) => [
       String(l.pos),
       l.product_name,
       descriptionText(l.description),
       l.files.length ? l.files.join('\n') : '-',
       String(l.qty),
-      l.unit_price === null ? 'on request' : money(l.unit_price),
+      l.unit_price === null ? t('on_request') : money(l.unit_price),
       money(l.total),
     ]),
     boldColumns: [1, 5, 6],
   });
-  for (const l of i.lines.filter((x) => x.note)) at = drawParagraph(c, at, `Note (${l.pos}): ${l.note}`, { size: 8.5, color: COLORS.greyText });
+  for (const l of i.lines.filter((x) => x.note)) at = drawParagraph(c, at, t('note', { pos: l.pos, note: l.note }), { size: 8.5, color: COLORS.greyText });
 
   // Totals
-  const vatRow = i.vat_mode === 'to_be_confirmed' ? { label: 'VAT 24 %:', value: 'to be confirmed' } : { label: 'VAT (0%):', value: money(0) };
+  const vatRow = i.vat_mode === 'to_be_confirmed' ? { label: t('vat_greek'), value: t('vat_tbc') } : { label: t('vat_zero'), value: money(0) };
   at = drawKeyValueBox(c, at, [
-    { label: 'Subtotal:', value: money(i.subtotal) },
-    { label: 'Shipping Cost:', value: i.shipping === null ? 'on request' : money(i.shipping) },
+    { label: t('subtotal'), value: money(i.subtotal) },
+    { label: t('shipping'), value: i.shipping === null ? t('on_request') : money(i.shipping) },
     vatRow,
-    { label: 'TOTAL (EUR, net):', value: money(i.total_net), highlight: true },
+    { label: t('total_net'), value: money(i.total_net), highlight: true },
   ], { width_mm: 90, row_mm: 5.8 });
-  at = drawParagraph(c, at, 'Note on pricing: All prices are in EUR, net of VAT.', { size: 8.5, color: COLORS.greyText });
+  at = drawParagraph(c, at, `${t('pricing_note_label')} ${t('pricing_note')}`, { size: 8.5, color: COLORS.greyText });
   at = gap(c, at, 1);
 
   // Conditions
   at = drawTable(c, at, {
     columns: [
-      { label: 'DELIVERY TIME', width_mm: 45 },
-      { label: 'INCOTERMS', width_mm: 45 },
-      { label: 'PAYMENT TERMS', width_mm: 45 },
-      { label: 'OFFER VALIDITY', width_mm: 45 },
+      { label: t('delivery_time'), width_mm: 45 },
+      { label: t('incoterms'), width_mm: 45 },
+      { label: t('payment_terms'), width_mm: 45 },
+      { label: t('offer_validity'), width_mm: 45 },
     ],
     rows: [[conditions.delivery_time, conditions.shipping_terms, conditions.payment_terms, conditions.validity_days]],
     boldColumns: [0, 1, 2, 3],
@@ -245,15 +310,16 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
 
   // VAT notice
   at = drawInfoBox(c, at, i.vat_mode === 'to_be_confirmed'
-    ? { title: 'VAT', lines: [GREEK_VAT_NOTICE], tinted: true, size: 8.5 }
-    : { title: 'Intra-Community Supply (0% VAT)', lines: [INTRA_COMMUNITY_NOTICE], tinted: true, size: 8.5 }).cursor;
+    ? { title: t('vat_gr_title'), lines: [t('vat_gr_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }
+    : { title: t('vat_ic_title'), lines: [t('vat_ic_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }).cursor;
 
   // Closing
-  at = drawParagraph(c, at, `We look forward to working with ${buyerTitle} and remain at your disposal for any technical or commercial questions regarding this quotation.`);
-  at = drawParagraph(c, at, 'Mit freundlichen Grüßen,');
+  at = drawParagraph(c, at, company || name ? t('closing', { company: buyerTitle }) : t('closing_anon'));
+  at = drawParagraph(c, at, t('regards'));
   at = drawParagraph(c, at, SELLER.signature, { bold: true });
-  at = drawParagraph(c, at, SELLER.signature_title, { size: 8.5, color: COLORS.greyText });
-  drawParagraph(c, at, [...(i.footer_notes ?? DEFAULT_FOOTER_NOTES), `Terms: ${TERMS_URL}`].join(' '), { size: 7, color: COLORS.greyText });
+  at = drawParagraph(c, at, t('signature_title', { role: t('role') }), { size: 8.5, color: COLORS.greyText });
+  const notes = i.footer_notes ?? [t('footer_terms'), t('footer_net')];
+  drawParagraph(c, at, [...notes, t('terms', { url: quotePdfTermsUrl(lang) })].join(' '), { size: 7, color: COLORS.greyText });
 
   const bytes = await saveDocument(c);
   return { bytes, pages: c.doc.getPageCount(), sha256: await sha256hex(bytes) };

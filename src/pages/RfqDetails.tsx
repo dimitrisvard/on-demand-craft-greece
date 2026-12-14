@@ -67,6 +67,9 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
+// The offer PDF goes to the customer, so it is printed in the customer's language (rebuild step fix-pdf); the
+// dashboard screens around it stay English (owner, 14 Dec 2026).
+import { OFFER_PDF_DARK, offerPdfDefaults, offerPdfHtml, offerPdfLanguage } from '@/utils/offerPdfHtml';
 import { type PartInfo } from '@/utils/technicalDrawingPdf';
 import { generateManufacturingPdfWithFallback, extractFlatPattern, type FlatPatternResponse } from '@/utils/serverManufacturingPdf';
 import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
@@ -997,7 +1000,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
     };
 
     try {
-    // Prepare the data structure as per requirements
+    // The offer goes to the customer in the language of the e-mail it is attached to (api/emails.js rfq-pdf): the
+    // language stored with the request's parts, else the country's, else English (rebuild step fix-pdf).
+    const lang = offerPdfLanguage(rfq as unknown as { parts_details?: unknown; country?: string | null }, pdfCustomer.country);
     const data = {
       seller: {
         company_name: 'MICRONS HUB DV Ε.Ε.',
@@ -1050,262 +1055,20 @@ const RfqDetails = (props: RfqDetailsProps) => {
       vat_rate: 0,
       vat_amount: 0,
       total_price: rfq.total_amount || 0,
-      conditions: {
-        delivery_time: '21 working days',
-        shipping_terms: 'CIP',
-        payment_terms: '14 days net',
-        validity_days: '14 days',
-      },
-      footer_notes: rfq.footer_notes || [
-        'This offer is subject to our general terms and conditions.',
-        'All prices are net, plus VAT where applicable.'
-      ],
-      terms_url: 'https://microns-hub.com/terms',
+      // Conditions (21 working days, owner 14 Dec 2026), footer notes and terms link in the offer's language.
+      ...offerPdfDefaults(lang, rfq.footer_notes),
     };
-
-    // Brand palette (matches scripts/generate_offer_pdf.py reference)
-    const TEAL = '#1FB8B8';
-    const TEAL_LIGHT = '#E6F7F7';
-    const DARK = '#2A2A2A';
-    const GREY_TXT = '#555555';
-    const GREY_LINE = '#D8D8D8';
-    const GREY_BG = '#F5F7F8';
-
-    const inquiryDate = data.inquiry_date ? new Date(data.inquiry_date) : new Date(data.date);
-    const inquiryDateStr = format(inquiryDate, 'yyyy-MM-dd');
-    const dateStr = format(new Date(data.date), 'yyyy-MM-dd');
-    const validUntilStr = format(
-      new Date(inquiryDate.getTime() + 14 * 24 * 60 * 60 * 1000),
-      'yyyy-MM-dd'
-    );
-    const greetingName = (data.buyer.name || '').trim() || 'Sir/Madam';
-    const buyerCompanyOrName = (data.buyer.company || '').trim() || greetingName;
-    const buyerAddress = data.buyer.address_lines.filter(Boolean).join('<br/>');
-    const contactPhone = data.contact_partner.phone ? `Tel: ${data.contact_partner.phone}<br/>` : '';
-    const contactEmail = data.contact_partner.email || '';
 
     // Create a container for html2canvas rendering
     const container = document.createElement('div');
     container.style.width = '800px';
     container.style.fontFamily = 'Helvetica, Arial, sans-serif';
     container.style.fontSize = '12px';
-    container.style.color = DARK;
+    container.style.color = OFFER_PDF_DARK;
     container.style.background = '#fff';
     container.style.padding = '0';
 
-    const logoHtml = `<img src='/logo.png' style="width:200px;height:auto;display:block;" />`;
-
-    container.innerHTML = `
-      <!-- Top accent bar -->
-      <div style="height:10px;background:${TEAL};"></div>
-      <div style="height:2px;background:${DARK};"></div>
-
-      <div style="padding:24px 32px 0 32px;">
-        <!-- Header: logo left, company right -->
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          ${logoHtml}
-          <div style="text-align:right;">
-            <div style="font-size:15px;font-weight:bold;color:${DARK};">MICRONS HUB DV E.E.</div>
-            <div style="font-size:10.5px;color:${GREY_TXT};line-height:1.5;margin-top:4px;">
-              Industrial Area Street B, No. 4<br/>
-              71601 Heraklion, Crete, Greece<br/>
-              Tel: +30 697 007 7401<br/>
-              info@micronshub.eu &middot; www.micronshub.eu<br/>
-              VAT ID: EL803129638
-            </div>
-          </div>
-        </div>
-
-        <!-- Teal divider -->
-        <div style="height:2px;background:${TEAL};margin:14px 0 18px 0;"></div>
-
-        <!-- OFFER title + meta box -->
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div>
-            <div style="font-size:34px;font-weight:bold;color:${DARK};line-height:1;">OFFER</div>
-            <div style="font-size:12px;font-weight:bold;color:${TEAL};margin-top:6px;">Quotation for manufactured parts</div>
-          </div>
-          <table style="border-collapse:collapse;background:${GREY_BG};border:1px solid ${GREY_LINE};font-size:11px;">
-            <tr>
-              <td style="padding:4px 12px;text-align:right;color:${GREY_TXT};font-weight:bold;font-size:9px;border-bottom:1px solid ${GREY_LINE};">OFFER NO.</td>
-              <td style="padding:4px 12px;text-align:right;color:${DARK};font-weight:bold;border-bottom:1px solid ${GREY_LINE};">${data.receipt_no || ''}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 12px;text-align:right;color:${GREY_TXT};font-weight:bold;font-size:9px;border-bottom:1px solid ${GREY_LINE};">DATE</td>
-              <td style="padding:4px 12px;text-align:right;color:${DARK};font-weight:bold;border-bottom:1px solid ${GREY_LINE};">${dateStr}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 12px;text-align:right;color:${GREY_TXT};font-weight:bold;font-size:9px;border-bottom:1px solid ${GREY_LINE};">INQUIRY DATE</td>
-              <td style="padding:4px 12px;text-align:right;color:${DARK};font-weight:bold;border-bottom:1px solid ${GREY_LINE};">${inquiryDateStr}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 12px;text-align:right;color:${GREY_TXT};font-weight:bold;font-size:9px;">VALID UNTIL</td>
-              <td style="padding:4px 12px;text-align:right;color:${DARK};font-weight:bold;">${validUntilStr}</td>
-            </tr>
-          </table>
-        </div>
-
-        <!-- Buyer + Supplier blocks -->
-        <div style="display:flex;gap:14px;margin-top:18px;">
-          <div style="flex:1;background:${GREY_BG};border:1px solid ${GREY_LINE};padding:12px 16px;">
-            <div style="font-size:10px;font-weight:bold;color:${TEAL};margin-bottom:6px;letter-spacing:0.5px;">BILL TO</div>
-            <div style="font-size:13px;font-weight:bold;color:${DARK};margin-bottom:4px;">${buyerCompanyOrName}</div>
-            <div style="font-size:11px;color:${DARK};line-height:1.5;">
-              ${data.buyer.name && data.buyer.company ? `Attn: ${greetingName}<br/>` : ''}
-              ${buyerAddress ? `${buyerAddress}<br/>` : ''}
-              ${data.buyer.country ? `${data.buyer.country}<br/>` : ''}
-              ${contactPhone}
-              ${contactEmail}
-            </div>
-          </div>
-          <div style="flex:1;background:${TEAL_LIGHT};border:1px solid ${TEAL};padding:12px 16px;">
-            <div style="font-size:10px;font-weight:bold;color:${TEAL};margin-bottom:6px;letter-spacing:0.5px;">SUPPLIED BY</div>
-            <div style="font-size:13px;font-weight:bold;color:${DARK};margin-bottom:4px;">Microns Hub DV E.E.</div>
-            <div style="font-size:11px;color:${DARK};line-height:1.5;">
-              Attn: Mr. Dimitris Vardalachakis<br/>
-              Founder &amp; Managing Director<br/>
-              Industrial Area Street B, No. 4<br/>
-              71601 Heraklion, Crete, Greece<br/>
-              Tel: +30 697 007 7401<br/>
-              info@micronshub.eu
-            </div>
-          </div>
-        </div>
-
-        <!-- Intro -->
-        <div style="margin-top:18px;font-size:11.5px;color:${DARK};line-height:1.5;">
-          <div>Dear ${greetingName},</div>
-          <div style="margin-top:6px;">Thank you for your inquiry of ${inquiryDateStr}. We are pleased to submit the following quotation for the parts listed in your request.</div>
-        </div>
-
-        <!-- Items table -->
-        <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:11px;">
-          <thead>
-            <tr style="background:${DARK};color:#fff;">
-              <th style="padding:8px 6px;text-align:center;font-weight:bold;width:32px;">#</th>
-              <th style="padding:8px 6px;text-align:left;font-weight:bold;">PART</th>
-              <th style="padding:8px 6px;text-align:left;font-weight:bold;">DESCRIPTION</th>
-              <th style="padding:8px 6px;text-align:left;font-weight:bold;">FILES</th>
-              <th style="padding:8px 6px;text-align:center;font-weight:bold;border-left:2px solid ${TEAL};">QTY</th>
-              <th style="padding:8px 6px;text-align:center;font-weight:bold;">UNIT PRICE</th>
-              <th style="padding:8px 6px;text-align:center;font-weight:bold;">TOTAL</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${data.items.map((item, idx) => `
-              <tr style="${idx % 2 === 1 ? `background:${GREY_BG};` : 'background:#fff;'}border-bottom:1px solid ${GREY_LINE};">
-                <td style="padding:6px;text-align:center;color:${DARK};">${idx + 1}</td>
-                <td style="padding:6px;color:${DARK};font-weight:bold;">${item.product_name || ''}</td>
-                <td style="padding:6px;color:${DARK};white-space:pre-line;">${item.description || ''}</td>
-                <td style="padding:6px;color:${GREY_TXT};font-size:9.5px;white-space:pre-line;">${item.files && item.files.length > 0 ? item.files.join('<br/>') : '-'}</td>
-                <td style="padding:6px;text-align:center;color:${DARK};background:${TEAL_LIGHT};border-left:2px solid ${TEAL};">${item.quantity}</td>
-                <td style="padding:6px;text-align:center;color:${DARK};background:${TEAL_LIGHT};font-weight:bold;">${item.unit_price.toFixed(2)}</td>
-                <td style="padding:6px;text-align:center;color:${DARK};background:${TEAL_LIGHT};font-weight:bold;">${item.total_price.toFixed(2)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-
-        ${data.items.filter(i => i.notes).length > 0 ? `
-          <div style="margin-top:6px;font-size:10px;color:${GREY_TXT};line-height:1.4;">
-            ${data.items.filter(i => i.notes).map(i => `<div>Note: ${i.notes}</div>`).join('')}
-          </div>
-        ` : ''}
-
-        <!-- Totals -->
-        <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-          <table style="font-size:11px;border-collapse:collapse;min-width:280px;background:${GREY_BG};border:1px solid ${GREY_LINE};">
-            <tr>
-              <td style="padding:6px 14px;color:${DARK};">Shipping Cost:</td>
-              <td style="padding:6px 14px;text-align:right;color:${DARK};">${data.shipping_cost.toFixed(2)}</td>
-            </tr>
-            <tr style="border-top:1px solid ${GREY_LINE};">
-              <td style="padding:6px 14px;color:${DARK};">VAT (${data.vat_rate}%):</td>
-              <td style="padding:6px 14px;text-align:right;color:${DARK};">${data.vat_amount.toFixed(2)}</td>
-            </tr>
-            <tr style="background:${TEAL};color:#fff;font-weight:bold;font-size:12px;">
-              <td style="padding:8px 14px;">TOTAL:</td>
-              <td style="padding:8px 14px;text-align:right;">${data.total_price.toFixed(2)}</td>
-            </tr>
-          </table>
-        </div>
-        <div style="clear:both;"></div>
-
-        <div style="margin-top:10px;font-size:10px;color:${GREY_TXT};line-height:1.5;">
-          <b>Note on pricing:</b> All prices are in EUR, net of VAT.
-        </div>
-
-        <!-- Conditions strip -->
-        <table style="width:100%;border-collapse:collapse;margin-top:14px;background:${GREY_BG};border:1px solid ${GREY_LINE};">
-          <tr>
-            <td style="padding:8px 14px;border-right:1px solid ${GREY_LINE};width:25%;">
-              <div style="font-size:9px;font-weight:bold;color:${TEAL};letter-spacing:0.5px;">DELIVERY TIME</div>
-              <div style="font-size:12px;font-weight:bold;color:${DARK};margin-top:2px;">${data.conditions.delivery_time}</div>
-            </td>
-            <td style="padding:8px 14px;border-right:1px solid ${GREY_LINE};width:25%;">
-              <div style="font-size:9px;font-weight:bold;color:${TEAL};letter-spacing:0.5px;">INCOTERMS</div>
-              <div style="font-size:12px;font-weight:bold;color:${DARK};margin-top:2px;">${data.conditions.shipping_terms}</div>
-            </td>
-            <td style="padding:8px 14px;border-right:1px solid ${GREY_LINE};width:25%;">
-              <div style="font-size:9px;font-weight:bold;color:${TEAL};letter-spacing:0.5px;">PAYMENT TERMS</div>
-              <div style="font-size:12px;font-weight:bold;color:${DARK};margin-top:2px;">${data.conditions.payment_terms}</div>
-            </td>
-            <td style="padding:8px 14px;width:25%;">
-              <div style="font-size:9px;font-weight:bold;color:${TEAL};letter-spacing:0.5px;">OFFER VALIDITY</div>
-              <div style="font-size:12px;font-weight:bold;color:${DARK};margin-top:2px;">${data.conditions.validity_days}</div>
-            </td>
-          </tr>
-        </table>
-
-        <!-- Intra-community supply notice -->
-        <div style="margin-top:14px;background:${TEAL_LIGHT};border:1px solid ${TEAL};padding:10px 14px;font-size:10.5px;color:${GREY_TXT};line-height:1.5;">
-          <b>Intra-Community Supply (0% VAT):</b> This offer is issued as an intra-Community supply at 0% VAT, conditional on the buyer providing a valid VAT identification number prior to invoicing. All prices shown are net prices. For any clarification regarding this offer, please contact us at <b>+30 697 007 7401</b> or <b>info@micronshub.eu</b>.
-        </div>
-
-        <!-- Closing -->
-        <div style="margin-top:18px;font-size:11px;color:${DARK};line-height:1.5;">
-          We look forward to working with ${buyerCompanyOrName} and remain at your disposal for any technical or commercial questions regarding this quotation.
-        </div>
-        <div style="margin-top:10px;font-size:11px;color:${DARK};">Mit freundlichen Gr&uuml;&szlig;en,</div>
-        <div style="margin-top:2px;font-size:12px;font-weight:bold;color:${DARK};">Dimitris Vardalachakis</div>
-        <div style="font-size:10px;color:${GREY_TXT};">Founder &amp; Managing Director, Microns Hub DV E.E.</div>
-
-        <div style="height:20px;"></div>
-      </div>
-
-      <!-- Footer band -->
-      <div style="height:2px;background:${TEAL};"></div>
-      <div style="background:${DARK};color:#fff;padding:14px 32px;font-size:9px;line-height:1.5;">
-        <table style="width:100%;border-collapse:collapse;">
-          <tr style="vertical-align:top;">
-            <td style="width:25%;padding-right:10px;">
-              <div style="font-size:8px;font-weight:bold;color:${TEAL};margin-bottom:4px;letter-spacing:0.5px;">COMPANY</div>
-              <div>MICRONS HUB DV E.E.</div>
-              <div>Industrial Area Street B No. 4</div>
-              <div>71601 Heraklion, Greece</div>
-            </td>
-            <td style="width:25%;padding-right:10px;">
-              <div style="font-size:8px;font-weight:bold;color:${TEAL};margin-bottom:4px;letter-spacing:0.5px;">TRADE REGISTER</div>
-              <div>Greece</div>
-              <div>VAT ID: EL803129638</div>
-              <div>GEMI: 169893827000</div>
-            </td>
-            <td style="width:25%;padding-right:10px;">
-              <div style="font-size:8px;font-weight:bold;color:${TEAL};margin-bottom:4px;letter-spacing:0.5px;">MANAGEMENT</div>
-              <div>Dimitris Vardalachakis</div>
-              <div>Founder &amp; Managing Director</div>
-              <div>info@micronshub.eu</div>
-            </td>
-            <td style="width:25%;">
-              <div style="font-size:8px;font-weight:bold;color:${TEAL};margin-bottom:4px;letter-spacing:0.5px;">BANK ACCOUNT</div>
-              <div>National Bank of Greece</div>
-              <div>GR49 0110 2040 0000 2040 0891 170</div>
-              <div>SWIFT/BIC: ETHNGRAA</div>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
+    container.innerHTML = offerPdfHtml(lang, data);
 
     // Use html2canvas to render the container, then jsPDF to create a multi-page PDF
     document.body.appendChild(container);
