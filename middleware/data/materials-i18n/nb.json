@@ -108,7 +108,7 @@
     "family": {
       "aluminium": {
         "label": "Aluminiumslegeringer",
-        "intro": "Lette, raske å maskinere og enkle å anodisere. Standardvalget for kapslinger, braketter og festeanordninger."
+        "intro": "Lette, raske å maskinere og enkle å anodisere. Standardvalget for kapslinger, braketter og fiksturer."
       },
       "stainless-steel": {
         "label": "Rustfrie stål",
@@ -212,8 +212,8 @@
           "text": "Frest ut av massivt materiale for elektronikk, optikk og instrumenter, ofte svart- eller klaranodisert."
         },
         {
-          "name": "Braketter, plater og festeanordninger",
-          "text": "Lette, stive nok for de fleste festeanordninger og raske å maskinere i små antall."
+          "name": "Braketter, plater og fiksturer",
+          "text": "Lette, stive nok for de fleste fiksturer og raske å maskinere i små antall."
         },
         {
           "name": "Deler for automasjon og robotikk",
@@ -294,7 +294,7 @@
           "text": "Bærende deler, bunnplater og vern som trenger moderat fasthet ved lav vekt."
         },
         {
-          "name": "Jigger, festeanordninger og verktøyplater",
+          "name": "Jigger, fiksturer og verktøyplater",
           "text": "Maskinerte plater med boringer og gjenger for monterings- og kontrollfiksturer."
         },
         {
@@ -1148,7 +1148,7 @@
         "maxTemp": "typisk kontinuerlig bruk under last; smelter ved ca. 178 °C"
       },
       "processingNotes": [
-        "Pulversengen støtter delen under printingen, så undersnitt, innvendige kanaler og sammenkoblede deler trenger ingen støttestrukturer.",
+        "Pulverbedet støtter delen under printingen, så undersnitt, innvendige kanaler og sammenkoblede deler trenger ingen støttestrukturer.",
         "Delene er litt svakere og mindre seige i byggeretningen (Z) enn i byggeplanet; legg lastveiene i planet der det er mulig.",
         "Hule deler trenger utløpshull på minst ca. 5 mm i diameter for å fjerne usintret pulver."
       ],

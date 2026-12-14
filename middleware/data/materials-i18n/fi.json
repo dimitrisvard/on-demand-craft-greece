@@ -44,11 +44,11 @@
     "conditionCell": "Tila",
     "priceCell": "Suhteellinen hinta (verrattuna 6061:een)",
     "processesCell": "Menetelmät",
-    "ctaTitle": "Tarvitsetko osan materiaalista {name}?",
+    "ctaTitle": "Tarvitsetko osan, jonka materiaali on {name}?",
     "ctaText": "Lähetä piirustuksesi ja kerro tarvitsemasi materiaali. Insinööri tarkistaa sen ja palaa hinnan ja toimituspäivän kanssa. Tiliä ei tarvita.",
     "quote": "Pyydä tarjous",
     "engineer": "Puhu insinöörin kanssa",
-    "quoteIn": "Pyydä tarjous: osa materiaalista {name}",
+    "quoteIn": "Pyydä tarjous osasta, jonka materiaali on {name}",
     "valueWords": {
       "about": "noin",
       "annealed": "hehkutettu",
