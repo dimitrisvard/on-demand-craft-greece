@@ -96,7 +96,7 @@ import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
 import { quoteIdempotencyKey, quoteMessageId, replyHeaders, withBrackets } from '../mail-out/mime-ids';
 import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
-import { languageOfParts } from '../../../shared/src/mail/customer-messages.js';
+import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
 import { calculateQuote, reprice } from '../pricing/calc';
@@ -935,16 +935,20 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     const renderStore = async (pr: PricingV1): Promise<{ pdf_sha256: string; pages: number }> => {
       const contact = await readContact(db, rfqId);
       const name = [contact.first_name, contact.last_name].filter(Boolean).join(' ') || null;
+      // The offer PDF is in the customer's language, by the customer e-mails' resolver: the intake language (e-mail
+      // requests), the language the quote form stored with the parts, the country's, English (rebuild step fix-pdf).
+      const language = requestLanguage({ language: await intakeLanguage(db, snap.inbound_email_id), partsDetails: snap.parts, country: snap.country ?? contact.country });
       const pdf = await renderQuotePdf({
         offer_no: offerNo,
         date: quoteDate,
         inquiry_date: new Date(snap.inquiry_date),
         buyer: { company: contact.company, name, address_lines: contact.address_lines, country: contact.country, phone: contact.phone, email: contact.email },
-        lines: pdfLines(pr),
+        lines: pdfLines(pr, language),
         subtotal: pr.subtotal + (pr.min_order_surcharge ?? 0),
         shipping: pr.shipping,
         total_net: pr.total_net,
         vat_mode: pr.vat.mode,
+        language,
       });
       await ports.blob.put(quotePdfKey(rfqId, version), pdf.bytes.buffer.slice(pdf.bytes.byteOffset, pdf.bytes.byteOffset + pdf.bytes.byteLength) as ArrayBuffer, { contentType: 'application/pdf', sha256: pdf.sha256 });
       return { pdf_sha256: pdf.sha256, pages: pdf.pages };
