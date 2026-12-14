@@ -11,8 +11,9 @@ import {
  */
 export default function DesignSystemPage() {
   const swatches: [string, string][] = [
-    ['Sheet', '#FFFFFF'], ['Paper (page ground)', '#F4F6F5'], ['Desk', '#E2E9E9'], ['Graphite', '#23282B'], ['Turquoise (annotation)', '#00C4C4'],
-    ['Teal (text, focus)', '#007C7C'], ['Action', '#FF5722'], ['Rule', '#B7C1C4'], ['Control border', '#8A9498'], ['Muted text', '#5A6367'],
+    ['Navy (ink, dark bands)', '#0F172A'], ['Slate (body text)', '#334155'], ['Muted text', '#475569'], ['Paper (page ground)', '#F8FAFC'],
+    ['Desk (dashboard ground)', '#F1F5F9'], ['Sheet (cards)', '#FFFFFF'], ['Blue (links, focus, actions)', '#0369A1'], ['Tint (icon tiles)', '#E0F2FE'],
+    ['Rule', '#E2E8F0'], ['Rule strong', '#CBD5E1'], ['Control border', '#7C8BA0'], ['Sky (accents on navy)', '#38BDF8'],
   ];
   return (
     <div className="mh bg-white">
@@ -25,9 +26,9 @@ export default function DesignSystemPage() {
 
         <section className="pb-16"><div className="mh-wrap">
           <SectionHeading title="Colour" />
-          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 list-none m-0 p-0">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 list-none m-0 p-0">
             {swatches.map(([n, c]) => (
-              <li key={c}><div className="h-16 border border-mh-rule" style={{ background: c }} /><p className="mh-small m-0 mt-2">{n}<br /><span className="mh-muted">{c}</span></p></li>
+              <li key={c}><div className="h-16 rounded-[10px] border border-mh-rule" style={{ background: c }} /><p className="mh-small m-0 mt-2">{n}<br /><span className="mh-muted font-mono">{c}</span></p></li>
             ))}
           </ul>
         </div></section>
@@ -40,6 +41,8 @@ export default function DesignSystemPage() {
           <p className="mh-h3 m-0">Sub-heading</p>
           <p className="m-0">Body text, 17/27. Maximum line length about 68 characters, with tabular figures in specifications: 104 ±0.1 mm.</p>
           <p className="mh-small m-0">Small text, 14/21.</p>
+          <p className="m-0 font-sans font-extrabold tracking-[-0.02em]">Plus Jakarta Sans 800: headings and interface. 400 to 800 for text.</p>
+          <p className="m-0 font-mono">Fira Code: figures, IDs, dates, money, specs. 0123456789 · 104 ±0.1 mm</p>
           <p className="m-0"><a href="#main" className="mh-link">A text link</a></p>
         </div></section>
 
