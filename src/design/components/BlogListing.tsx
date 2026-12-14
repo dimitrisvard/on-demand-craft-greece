@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Search as SearchIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, Search as SearchIcon } from 'lucide-react';
 import type { Lang } from '../../../middleware/types';
 import {
   BLOG_CATEGORIES, blogArticlePath, blogCategoryPath, blogIndexPath, pageNumbers, usableImage,
@@ -18,14 +18,14 @@ export interface Crumb { label: string; to: string }
 export function MhBreadcrumbs({ items, label }: { items: Crumb[]; label: string }) {
   return (
     <nav aria-label={label}>
-      <ol className="list-none m-0 p-0 flex flex-wrap items-center gap-x-2 text-[15px]">
+      <ol className="list-none m-0 p-0 flex flex-wrap items-center gap-x-1.5 text-[14px] text-mh-muted">
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
-            <li key={c.to} className="inline-flex items-center gap-2 min-h-[44px]">
+            <li key={c.to} className="inline-flex items-center gap-1.5 min-h-[44px]">
               {last
                 ? <span aria-current="page" className="font-semibold text-mh-graphite">{c.label}</span>
-                : <><Link to={c.to} className="text-mh-muted no-underline hover:text-mh-teal hover:underline underline-offset-4">{c.label}</Link><span aria-hidden="true" className="text-mh-muted">/</span></>}
+                : <><Link to={c.to} className="text-mh-muted no-underline transition-colors duration-200 hover:text-mh-teal hover:underline underline-offset-4">{c.label}</Link><ChevronRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-[#64748B]" /></>}
             </li>
           );
         })}
