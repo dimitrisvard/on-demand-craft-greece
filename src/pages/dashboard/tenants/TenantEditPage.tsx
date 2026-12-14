@@ -29,6 +29,8 @@ import TenantCapabilitiesTab from '@/components/tenants/TenantCapabilitiesTab';
 import TenantQuoteFieldsTab from '@/components/tenants/TenantQuoteFieldsTab';
 import TenantPagesTab from '@/components/tenants/TenantPagesTab';
 
+const TAB_CLASS = "min-h-[44px] shrink-0 gap-1.5 rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
 export default function TenantEditPage() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === 'new';
@@ -289,7 +291,7 @@ export default function TenantEditPage() {
     return (
       <PersistentDashboardLayout>
         <div className="flex justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mh-teal" />
         </div>
       </PersistentDashboardLayout>
     );
@@ -297,18 +299,18 @@ export default function TenantEditPage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard/tenants')}>
+          <Button variant="ghost" size="sm" className="h-9 shrink-0 rounded-lg font-semibold text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => navigate('/dashboard/tenants')}>
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
               {isNew ? 'Create New Tenant' : `Edit: ${form.name}`}
             </h1>
             {!isNew && (
-              <p className="text-muted-foreground text-sm">
+              <p className="font-mono text-mh-muted text-[13px]">
                 {form.slug}.micronshub.eu
               </p>
             )}
@@ -316,17 +318,17 @@ export default function TenantEditPage() {
         </div>
 
         <Tabs defaultValue="general">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="general" className="gap-1">
+          <TabsList className="flex h-auto w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0">
+            <TabsTrigger value="general" className={TAB_CLASS}>
               <Globe className="h-4 w-4" /> General
             </TabsTrigger>
-            <TabsTrigger value="capabilities" className="gap-1" disabled={isNew}>
+            <TabsTrigger value="capabilities" className={TAB_CLASS} disabled={isNew}>
               <Settings2 className="h-4 w-4" /> Capabilities
             </TabsTrigger>
-            <TabsTrigger value="fields" className="gap-1" disabled={isNew}>
+            <TabsTrigger value="fields" className={TAB_CLASS} disabled={isNew}>
               <FileText className="h-4 w-4" /> Quote Fields
             </TabsTrigger>
-            <TabsTrigger value="pages" className="gap-1" disabled={isNew}>
+            <TabsTrigger value="pages" className={TAB_CLASS} disabled={isNew}>
               <Sparkles className="h-4 w-4" /> AI Pages
             </TabsTrigger>
           </TabsList>
@@ -334,13 +336,13 @@ export default function TenantEditPage() {
           {/* Tab 1: General Info */}
           <TabsContent value="general">
             <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Basic Information</CardTitle>
+              <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                  <CardTitle className="text-base font-bold text-mh-graphite">Basic Information</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 p-4 sm:p-5">
                   <div>
-                    <Label>Tenant Name *</Label>
+                    <Label className="font-semibold text-mh-graphite">Tenant Name *</Label>
                     <Input
                       value={form.name}
                       onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
@@ -348,7 +350,7 @@ export default function TenantEditPage() {
                     />
                   </div>
                   <div>
-                    <Label>Subdomain Slug *</Label>
+                    <Label className="font-semibold text-mh-graphite">Subdomain Slug *</Label>
                     <div className="flex items-center gap-1">
                       <Input
                         value={form.slug}
@@ -357,14 +359,14 @@ export default function TenantEditPage() {
                         disabled={!isNew}
                         className="max-w-48"
                       />
-                      <span className="text-muted-foreground text-sm">.micronshub.eu</span>
+                      <span className="font-mono text-mh-muted text-sm">.micronshub.eu</span>
                     </div>
                     {!isNew && (
-                      <p className="text-xs text-muted-foreground mt-1">Slug cannot be changed after creation</p>
+                      <p className="text-xs text-mh-muted mt-1">Slug cannot be changed after creation</p>
                     )}
                   </div>
                   <div>
-                    <Label>Welcome Message</Label>
+                    <Label className="font-semibold text-mh-graphite">Welcome Message</Label>
                     <Textarea
                       value={form.welcome_message || ''}
                       onChange={(e) => setForm((prev) => ({ ...prev, welcome_message: e.target.value || null }))}
@@ -377,7 +379,7 @@ export default function TenantEditPage() {
                       checked={form.is_active}
                       onCheckedChange={(checked) => setForm((prev) => ({ ...prev, is_active: checked }))}
                     />
-                    <Label>Active</Label>
+                    <Label className="font-semibold text-mh-graphite">Active</Label>
                     <Badge variant={form.is_active ? 'default' : 'secondary'}>
                       {form.is_active ? 'Active' : 'Inactive'}
                     </Badge>
@@ -385,13 +387,13 @@ export default function TenantEditPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Contact Details</CardTitle>
+              <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                  <CardTitle className="text-base font-bold text-mh-graphite">Contact Details</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 p-4 sm:p-5">
                   <div>
-                    <Label>Contact Email</Label>
+                    <Label className="font-semibold text-mh-graphite">Contact Email</Label>
                     <Input
                       type="email"
                       value={form.contact_email || ''}
@@ -400,7 +402,7 @@ export default function TenantEditPage() {
                     />
                   </div>
                   <div>
-                    <Label>Contact Phone</Label>
+                    <Label className="font-semibold text-mh-graphite">Contact Phone</Label>
                     <Input
                       value={form.contact_phone || ''}
                       onChange={(e) => setForm((prev) => ({ ...prev, contact_phone: e.target.value || null }))}
@@ -408,7 +410,7 @@ export default function TenantEditPage() {
                     />
                   </div>
                   <div>
-                    <Label>Address</Label>
+                    <Label className="font-semibold text-mh-graphite">Address</Label>
                     <Textarea
                       value={form.address || ''}
                       onChange={(e) => setForm((prev) => ({ ...prev, address: e.target.value || null }))}
@@ -417,7 +419,7 @@ export default function TenantEditPage() {
                     />
                   </div>
                   <div>
-                    <Label>Website</Label>
+                    <Label className="font-semibold text-mh-graphite">Website</Label>
                     <Input
                       value={form.website || ''}
                       onChange={(e) => setForm((prev) => ({ ...prev, website: e.target.value || null }))}
@@ -429,21 +431,21 @@ export default function TenantEditPage() {
 
               {/* Admin Credentials - Only shown for new tenants */}
               {isNew && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Lock className="h-5 w-5" /> Tenant Admin Account
+                <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+                  <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                    <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+                      <Lock className="h-5 w-5 text-mh-teal" /> Tenant Admin Account
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
+                  <CardContent className="space-y-4 p-4 sm:p-5">
+                    <p className="text-sm text-mh-muted">
                       Create a login account for the tenant administrator. They will have access to the dashboard
                       (Management, Operations, System) but not to Lead Monitor or Content sections.
                     </p>
                     <div>
-                      <Label>Admin Email</Label>
+                      <Label className="font-semibold text-mh-graphite">Admin Email</Label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Mail className="absolute left-3 top-2.5 h-4 w-4 text-mh-muted" />
                         <Input
                           type="email"
                           value={adminEmail}
@@ -454,9 +456,9 @@ export default function TenantEditPage() {
                       </div>
                     </div>
                     <div>
-                      <Label>Admin Password</Label>
+                      <Label className="font-semibold text-mh-graphite">Admin Password</Label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Lock className="absolute left-3 top-2.5 h-4 w-4 text-mh-muted" />
                         <Input
                           type={showAdminPassword ? 'text' : 'password'}
                           value={adminPassword}
@@ -470,13 +472,13 @@ export default function TenantEditPage() {
                           className="absolute right-3 top-2.5"
                         >
                           {showAdminPassword ? (
-                            <EyeOff className="h-4 w-4 text-muted-foreground" />
+                            <EyeOff className="h-4 w-4 text-mh-muted" />
                           ) : (
-                            <Eye className="h-4 w-4 text-muted-foreground" />
+                            <Eye className="h-4 w-4 text-mh-muted" />
                           )}
                         </button>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-mh-muted mt-1">
                         Password must be at least 6 characters
                       </p>
                     </div>
@@ -484,70 +486,70 @@ export default function TenantEditPage() {
                 </Card>
               )}
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Palette className="h-5 w-5" /> Branding
+              <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                  <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+                    <Palette className="h-5 w-5 text-mh-teal" /> Branding
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                <CardContent className="space-y-4 p-4 sm:p-5">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <Label>Primary Color</Label>
+                      <Label className="font-semibold text-mh-graphite">Primary Color</Label>
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
                           value={form.primary_color || '#2563EB'}
                           onChange={(e) => setForm((prev) => ({ ...prev, primary_color: e.target.value }))}
-                          className="w-10 h-10 rounded border cursor-pointer"
+                          className="w-10 h-10 shrink-0 rounded-lg border border-mh-rule cursor-pointer"
                         />
                         <Input
                           value={form.primary_color || '#2563EB'}
                           onChange={(e) => setForm((prev) => ({ ...prev, primary_color: e.target.value }))}
-                          className="font-mono text-sm"
+                          className="h-10 rounded-lg font-mono text-sm"
                         />
                       </div>
                     </div>
                     <div>
-                      <Label>Secondary Color</Label>
+                      <Label className="font-semibold text-mh-graphite">Secondary Color</Label>
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
                           value={form.secondary_color || '#1E40AF'}
                           onChange={(e) => setForm((prev) => ({ ...prev, secondary_color: e.target.value }))}
-                          className="w-10 h-10 rounded border cursor-pointer"
+                          className="w-10 h-10 shrink-0 rounded-lg border border-mh-rule cursor-pointer"
                         />
                         <Input
                           value={form.secondary_color || '#1E40AF'}
                           onChange={(e) => setForm((prev) => ({ ...prev, secondary_color: e.target.value }))}
-                          className="font-mono text-sm"
+                          className="h-10 rounded-lg font-mono text-sm"
                         />
                       </div>
                     </div>
                   </div>
                   <div>
-                    <Label>Logo</Label>
+                    <Label className="font-semibold text-mh-graphite">Logo</Label>
                     <div className="flex items-center gap-4">
                       {form.logo_url && (
-                        <img src={form.logo_url} alt="Logo" className="h-12 object-contain rounded border p-1" />
+                        <img src={form.logo_url} alt="Logo" className="h-12 object-contain rounded-lg border border-mh-rule p-1" />
                       )}
                       <label className="cursor-pointer">
-                        <div className="flex items-center gap-2 px-3 py-2 border rounded-md hover:bg-muted text-sm">
+                        <div className="flex h-10 items-center gap-2 px-3 border border-mh-rule-strong rounded-lg bg-white font-semibold text-mh-graphite hover:bg-mh-desk text-sm">
                           <Upload className="h-4 w-4" /> Upload Logo
                         </div>
                         <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={handleLogoUpload} className="hidden" />
                       </label>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">PNG, SVG, or WebP. Max 2MB.</p>
+                    <p className="text-xs text-mh-muted mt-1">PNG, SVG, or WebP. Max 2MB.</p>
                   </div>
                   <div>
-                    <Label>Favicon</Label>
+                    <Label className="font-semibold text-mh-graphite">Favicon</Label>
                     <div className="flex items-center gap-4">
                       {form.favicon_url && (
-                        <img src={form.favicon_url} alt="Favicon" className="h-8 w-8 object-contain rounded border p-1" />
+                        <img src={form.favicon_url} alt="Favicon" className="h-8 w-8 object-contain rounded-lg border border-mh-rule p-1" />
                       )}
                       <label className="cursor-pointer">
-                        <div className="flex items-center gap-2 px-3 py-2 border rounded-md hover:bg-muted text-sm">
+                        <div className="flex h-10 items-center gap-2 px-3 border border-mh-rule-strong rounded-lg bg-white font-semibold text-mh-graphite hover:bg-mh-desk text-sm">
                           <Upload className="h-4 w-4" /> Upload Favicon
                         </div>
                         <input type="file" accept="image/png,image/x-icon,image/svg+xml" onChange={handleFaviconUpload} className="hidden" />
@@ -557,13 +559,13 @@ export default function TenantEditPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Preview</CardTitle>
+              <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                  <CardTitle className="text-base font-bold text-mh-graphite">Preview</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 sm:p-5">
                   <div
-                    className="rounded-lg border p-6 space-y-3"
+                    className="rounded-lg border border-mh-rule p-6 space-y-3"
                     style={{ borderColor: form.primary_color || '#2563EB' }}
                   >
                     <div className="flex items-center gap-3">
@@ -579,7 +581,7 @@ export default function TenantEditPage() {
                       )}
                       <span className="font-semibold">{form.name || 'Tenant Name'}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-mh-muted">
                       {form.welcome_message || 'Welcome message preview'}
                     </p>
                     <div className="flex gap-2">
@@ -602,15 +604,15 @@ export default function TenantEditPage() {
             </div>
 
             {/* Custom Domain — full width below the 2-col grid */}
-            <Card className="mt-6">
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Link2 className="h-5 w-5" /> Custom Domain
+            <Card className="mt-6 overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+                  <Link2 className="h-5 w-5 text-mh-teal" /> Custom Domain
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 <div>
-                  <Label>Custom Domain</Label>
+                  <Label className="font-semibold text-mh-graphite">Custom Domain</Label>
                   <div className="flex items-center gap-2">
                     <Input
                       value={form.custom_domain || ''}
@@ -619,7 +621,7 @@ export default function TenantEditPage() {
                       className="max-w-sm"
                     />
                     {form.custom_domain && (
-                      <Badge variant={form.domain_verified ? 'default' : 'outline'} className="gap-1">
+                      <Badge variant={form.domain_verified ? 'default' : 'outline'} className={`gap-1 rounded-full font-bold ${form.domain_verified ? "border-transparent bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]" : "border-transparent bg-[#FFFBEB] text-[#92400E]"}`}>
                         {form.domain_verified
                           ? <><CheckCircle2 className="h-3 w-3" /> Verified</>
                           : <><AlertCircle className="h-3 w-3" /> Pending</>}
@@ -648,14 +650,14 @@ export default function TenantEditPage() {
                             setDomainChecking(false);
                           }
                         }}
-                        className="gap-1"
+                        className="h-10 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite"
                       >
                         {domainChecking ? <Loader2 className="h-3 w-3 animate-spin" /> : <Globe className="h-3 w-3" />}
                         Check DNS
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-mh-muted mt-1">
                     Optional. Allows this tenant to be accessed via their own domain instead of {form.slug || 'slug'}.micronshub.eu
                   </p>
                 </div>
@@ -667,7 +669,7 @@ export default function TenantEditPage() {
             </Card>
 
             <div className="flex justify-end mt-6">
-              <Button onClick={handleSave} disabled={saving} className="gap-2">
+              <Button onClick={handleSave} disabled={saving} className="h-10 gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                 <Save className="h-4 w-4" />
                 {saving ? 'Saving...' : isNew ? 'Create Tenant' : 'Save Changes'}
               </Button>

@@ -48,12 +48,17 @@ async function leadsApiHeaders(extra: Record<string, string> = {}): Promise<Reco
 
 const PAGE_SIZE = 30;
 
+// Redesign: chart ticks in Fira Code on the slate palette, white tooltip card, underline tabs.
+const CHART_TICK = { fontSize: 11, fill: "#475569", fontFamily: "var(--mh-mono)" };
+const CHART_TOOLTIP = { borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "0 6px 20px -12px rgba(15,23,42,.35)", fontSize: 12 };
+const TAB_CLASS = "flex min-h-[44px] items-center gap-1.5 rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
 const SCORE_COLORS: Record<string, string> = {
-  high: "#ef4444",
-  medium: "#f59e0b",
-  low: "#22c55e",
-  unscored: "#94a3b8",
-  noise: "#cbd5e1",
+  high: "#B91C1C",
+  medium: "#B45309",
+  low: "#047857",
+  unscored: "#94A3B8",
+  noise: "#CBD5E1",
 };
 
 export default function LeadMonitorPage() {
@@ -323,7 +328,7 @@ export default function LeadMonitorPage() {
   const scoreChartData = Object.entries(stats?.by_score || {}).map(([score, count]) => ({
     name: score.charAt(0).toUpperCase() + score.slice(1),
     value: count,
-    color: SCORE_COLORS[score] || "#94a3b8",
+    color: SCORE_COLORS[score] || "#94A3B8",
   }));
 
   const sourceChartData = Object.entries(stats?.by_source || {}).map(([source, count]) => ({
@@ -335,22 +340,23 @@ export default function LeadMonitorPage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6 max-w-7xl mx-auto">
+      <div className="space-y-4 max-w-7xl mx-auto">
         {/* Page Header */}
-        <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-end justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Radio className="h-6 w-6 text-brand-primary" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Radio className="h-5 w-5" /></span>
               Lead Monitor
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="mt-1 text-mh-muted">
               Scanning Reddit, Hacker News, and forums for manufacturing leads
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
+              className="h-10 rounded-lg font-bold"
               onClick={() => { fetchLeads(true); fetchStats(); }}
               disabled={loading}
             >
@@ -359,7 +365,7 @@ export default function LeadMonitorPage() {
             </Button>
             {confirmClear ? (
               <div className="flex items-center gap-1">
-                <span className="text-xs text-muted-foreground">Delete all leads?</span>
+                <span className="text-xs font-semibold text-mh-problem">Delete all leads?</span>
                 <Button
                   size="sm"
                   variant="destructive"
@@ -379,7 +385,7 @@ export default function LeadMonitorPage() {
                 size="sm"
                 onClick={() => setConfirmClear(true)}
                 disabled={total === 0}
-                className="text-red-600 hover:text-red-700 hover:border-red-300"
+                className="h-10 rounded-lg font-bold text-mh-problem hover:bg-[#FEF2F2] hover:text-mh-problem hover:border-[#FECACA]"
               >
                 <Trash2 className="h-4 w-4 mr-1.5" />
                 Clear Leads
@@ -389,7 +395,7 @@ export default function LeadMonitorPage() {
               size="sm"
               onClick={triggerCollection}
               disabled={collecting || scanningSubreddit}
-              className="bg-brand-primary hover:bg-brand-primary/90"
+              className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]"
             >
               {collecting ? (
                 <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
@@ -401,7 +407,7 @@ export default function LeadMonitorPage() {
             {/* Targeted subreddit scan */}
             <div className="flex items-center gap-1.5">
               <Select value={selectedSubreddit} onValueChange={setSelectedSubreddit}>
-                <SelectTrigger className="h-8 w-44 text-xs">
+                <SelectTrigger className="h-10 w-44 rounded-lg text-xs">
                   <SelectValue placeholder="Pick subreddit…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -410,7 +416,7 @@ export default function LeadMonitorPage() {
                     .sort((a, b) => a.tier - b.tier || a.subreddit.localeCompare(b.subreddit))
                     .map((s) => (
                       <SelectItem key={s.subreddit} value={s.subreddit} className="text-xs">
-                        r/{s.subreddit} <span className="text-muted-foreground ml-1">T{s.tier}</span>
+                        r/{s.subreddit} <span className="text-mh-muted ml-1">T{s.tier}</span>
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -420,7 +426,7 @@ export default function LeadMonitorPage() {
                 variant="outline"
                 onClick={triggerSubredditScan}
                 disabled={!selectedSubreddit || scanningSubreddit || collecting}
-                className="h-8 text-xs px-2.5"
+                className="h-10 rounded-lg text-xs font-bold px-3"
               >
                 {scanningSubreddit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                 <span className="ml-1">Scan</span>
@@ -428,7 +434,7 @@ export default function LeadMonitorPage() {
             </div>
           </div>
           {scanResult && (
-            <p className="text-xs mt-1 text-right text-muted-foreground">{scanResult}</p>
+            <p className="text-xs mt-1 text-right text-mh-muted">{scanResult}</p>
           )}
         </div>
 
@@ -437,21 +443,21 @@ export default function LeadMonitorPage() {
 
         {/* Main Tabs */}
         <Tabs defaultValue="feed">
-          <TabsList className="mb-4">
-            <TabsTrigger value="feed" className="flex items-center gap-1.5">
+          <TabsList className="mb-4 h-auto max-w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0">
+            <TabsTrigger value="feed" className={TAB_CLASS}>
               <AlertCircle className="h-4 w-4" />
               Lead Feed
               {total > 0 && (
-                <Badge className="ml-1 text-xs" variant="secondary">
+                <Badge className="ml-1 rounded-full bg-mh-tint font-mono text-xs text-mh-teal hover:bg-mh-tint" variant="secondary">
                   {total}
                 </Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-1.5">
+            <TabsTrigger value="analytics" className={TAB_CLASS}>
               <BarChart3 className="h-4 w-4" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center gap-1.5">
+            <TabsTrigger value="settings" className={TAB_CLASS}>
               <Settings2 className="h-4 w-4" />
               Settings
             </TabsTrigger>
@@ -463,19 +469,19 @@ export default function LeadMonitorPage() {
 
             {loading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <Loader2 className="h-8 w-8 animate-spin text-mh-teal" aria-hidden="true" />
               </div>
             ) : leads.length === 0 ? (
-              <Card>
+              <Card className="rounded-[10px] border-mh-rule shadow-none">
                 <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                  <Radio className="h-12 w-12 text-muted-foreground mb-4 opacity-30" />
-                  <h3 className="font-medium text-lg mb-1">No leads found</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm">
+                  <span className="mb-4 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Radio className="h-6 w-6" /></span>
+                  <h3 className="mb-1 text-lg font-bold text-mh-graphite">No leads found</h3>
+                  <p className="text-sm text-mh-muted max-w-sm">
                     {filters.source !== "all" || filters.score !== "all" || filters.search
                       ? "Try adjusting your filters or broadening your search."
                       : "Click 'Collect Now' to start scanning for leads, or wait for the scheduled collection to run."}
                   </p>
-                  <Button className="mt-4" onClick={triggerCollection} disabled={collecting}>
+                  <Button className="mt-4 h-11 rounded-lg bg-mh-teal px-5 font-bold text-white hover:bg-[#075985]" onClick={triggerCollection} disabled={collecting}>
                     {collecting ? (
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
@@ -487,8 +493,8 @@ export default function LeadMonitorPage() {
               </Card>
             ) : (
               <>
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-mh-muted">
+                  <span className="font-mono">
                     Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, total)} of {total} leads
                   </span>
                   <div className="flex items-center gap-2">
@@ -500,7 +506,7 @@ export default function LeadMonitorPage() {
                     >
                       ← Prev
                     </Button>
-                    <span>
+                    <span className="font-mono">
                       Page {page + 1} / {totalPages}
                     </span>
                     <Button
@@ -525,7 +531,7 @@ export default function LeadMonitorPage() {
                   <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                     ← Previous
                   </Button>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="font-mono text-sm text-mh-muted">
                     Page {page + 1} of {totalPages}
                   </span>
                   <Button
@@ -545,23 +551,23 @@ export default function LeadMonitorPage() {
           <TabsContent value="analytics" className="space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Lead Volume Chart */}
-              <Card>
+              <Card className="rounded-[10px] border-mh-rule shadow-none">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">Lead Volume — Last 7 Days</CardTitle>
+                  <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Lead Volume — Last 7 Days</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={200}>
                     <LineChart data={dailyVolumeData}>
-                      <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
+                      <CartesianGrid stroke="#E2E8F0" vertical={false} />
+                      <XAxis dataKey="date" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                      <YAxis tick={CHART_TICK} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={CHART_TOOLTIP} />
                       <Line
                         type="monotone"
                         dataKey="leads"
-                        stroke="#1F4690"
+                        stroke="#0369A1"
                         strokeWidth={2}
-                        dot={{ r: 3 }}
+                        dot={{ r: 3, fill: "#FFFFFF", strokeWidth: 2 }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -569,9 +575,9 @@ export default function LeadMonitorPage() {
               </Card>
 
               {/* Score Distribution */}
-              <Card>
+              <Card className="rounded-[10px] border-mh-rule shadow-none">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">Score Distribution</CardTitle>
+                  <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Score Distribution</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={200}>
@@ -590,35 +596,35 @@ export default function LeadMonitorPage() {
                           <Cell key={i} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip />
-                      <Legend />
+                      <Tooltip contentStyle={CHART_TOOLTIP} />
+                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "#475569" }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
 
               {/* Leads by Source */}
-              <Card>
+              <Card className="rounded-[10px] border-mh-rule shadow-none">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">Leads by Source</CardTitle>
+                  <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Leads by Source</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={sourceChartData}>
-                      <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="leads" fill="#1F4690" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid stroke="#E2E8F0" vertical={false} />
+                      <XAxis dataKey="name" tick={CHART_TICK} axisLine={false} tickLine={false} />
+                      <YAxis tick={CHART_TICK} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={CHART_TOOLTIP} />
+                      <Bar dataKey="leads" fill="#0369A1" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
 
               {/* Status Breakdown */}
-              <Card>
+              <Card className="rounded-[10px] border-mh-rule shadow-none">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">Status Breakdown — Last 7 Days</CardTitle>
+                  <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Status Breakdown — Last 7 Days</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2 mt-2">
@@ -628,14 +634,14 @@ export default function LeadMonitorPage() {
                         : 0;
                       return (
                         <div key={status} className="flex items-center gap-2">
-                          <span className="text-sm w-24 capitalize text-muted-foreground">{status}</span>
-                          <div className="flex-1 bg-gray-100 rounded-full h-2">
+                          <span className="text-sm w-24 capitalize text-mh-slate">{status}</span>
+                          <div className="flex-1 bg-mh-desk rounded-full h-2">
                             <div
-                              className="bg-brand-primary h-2 rounded-full"
+                              className="bg-mh-teal h-2 rounded-full"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="text-sm font-medium w-8 text-right">{count}</span>
+                          <span className="font-mono text-sm font-medium w-8 text-right text-mh-graphite tabular-nums">{count}</span>
                         </div>
                       );
                     })}
@@ -645,9 +651,9 @@ export default function LeadMonitorPage() {
             </div>
 
             {/* Top keywords */}
-            <Card>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Top Keywords by Match Count</CardTitle>
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Top Keywords by Match Count</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
@@ -658,16 +664,16 @@ export default function LeadMonitorPage() {
                     .map((kw) => (
                       <div
                         key={kw.id}
-                        className="flex items-center justify-between px-2 py-1 bg-gray-50 rounded border text-xs"
+                        className="flex items-center justify-between rounded-lg border border-mh-rule bg-mh-paper px-2.5 py-1.5 text-xs text-mh-slate"
                       >
                         <span className="truncate">{kw.keyword}</span>
-                        <Badge variant="outline" className="ml-1 text-xs shrink-0">
+                        <Badge variant="outline" className="ml-1 shrink-0 rounded-full border-mh-rule bg-white font-mono text-xs">
                           {kw.match_count}
                         </Badge>
                       </div>
                     ))}
                   {keywords.filter((k) => k.match_count > 0).length === 0 && (
-                    <p className="text-sm text-muted-foreground col-span-4">
+                    <p className="text-sm text-mh-muted col-span-4">
                       No keyword match data yet. Run the collectors to populate this.
                     </p>
                   )}
@@ -692,24 +698,24 @@ export default function LeadMonitorPage() {
             />
 
             {/* Setup guide */}
-            <Card>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Setup & Configuration</CardTitle>
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Setup & Configuration</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
+              <CardContent className="space-y-3 text-sm text-mh-slate">
                 <div>
-                  <h4 className="font-medium text-foreground mb-1">Required Environment Variables</h4>
-                  <div className="bg-gray-50 rounded p-3 font-mono text-xs space-y-1">
-                    <div>REDDIT_CLIENT_ID=<span className="text-muted-foreground">your reddit app client id</span></div>
-                    <div>REDDIT_CLIENT_SECRET=<span className="text-muted-foreground">your reddit app secret</span></div>
+                  <h4 className="mb-1 font-bold text-mh-graphite">Required Environment Variables</h4>
+                  <div className="space-y-1 overflow-x-auto rounded-lg border border-mh-rule bg-mh-paper p-3 font-mono text-xs">
+                    <div>REDDIT_CLIENT_ID=<span className="text-mh-muted">your reddit app client id</span></div>
+                    <div>REDDIT_CLIENT_SECRET=<span className="text-mh-muted">your reddit app secret</span></div>
                     <div>REDDIT_USER_AGENT=MicronsHubLeadMonitor/1.0</div>
-                    <div>TELEGRAM_BOT_TOKEN=<span className="text-muted-foreground">from @BotFather</span></div>
-                    <div>TELEGRAM_CHAT_ID=<span className="text-muted-foreground">your channel/group chat id</span></div>
-                    <div>MCP_AUTH_TOKEN=<span className="text-muted-foreground">random secure token</span></div>
+                    <div>TELEGRAM_BOT_TOKEN=<span className="text-mh-muted">from @BotFather</span></div>
+                    <div>TELEGRAM_CHAT_ID=<span className="text-mh-muted">your channel/group chat id</span></div>
+                    <div>MCP_AUTH_TOKEN=<span className="text-mh-muted">random secure token</span></div>
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-1">Reddit App Setup</h4>
+                  <h4 className="mb-1 font-bold text-mh-graphite">Reddit App Setup</h4>
                   <ol className="list-decimal list-inside space-y-0.5 text-xs">
                     <li>Go to reddit.com/prefs/apps</li>
                     <li>Create a new "script" app</li>
@@ -718,7 +724,7 @@ export default function LeadMonitorPage() {
                   </ol>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-1">Telegram Bot Setup</h4>
+                  <h4 className="mb-1 font-bold text-mh-graphite">Telegram Bot Setup</h4>
                   <ol className="list-decimal list-inside space-y-0.5 text-xs">
                     <li>Message @BotFather on Telegram</li>
                     <li>Send /newbot and follow instructions</li>
@@ -728,15 +734,15 @@ export default function LeadMonitorPage() {
                   </ol>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-1">Scheduled Collection (Supabase Cron)</h4>
+                  <h4 className="mb-1 font-bold text-mh-graphite">Scheduled Collection (Supabase Cron)</h4>
                   <p className="text-xs mb-1">Add these to Supabase Dashboard → Database → Extensions → pg_cron:</p>
-                  <div className="bg-gray-50 rounded p-3 font-mono text-xs space-y-1">
-                    <div className="text-muted-foreground">-- Tier 1 (every 15 min)</div>
+                  <div className="space-y-1 overflow-x-auto rounded-lg border border-mh-rule bg-mh-paper p-3 font-mono text-xs">
+                    <div className="text-mh-muted">-- Tier 1 (every 15 min)</div>
                     <div>{"SELECT cron.schedule('reddit-tier1', '*/15 * * * *', $$SELECT net.http_post(url:='<SUPABASE_URL>/functions/v1/reddit-collector?tier=1', headers:='{\"Authorization\":\"Bearer <SERVICE_KEY>\"}'::jsonb) $$);"}</div>
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-1">MCP Server</h4>
+                  <h4 className="mb-1 font-bold text-mh-graphite">MCP Server</h4>
                   <p className="text-xs">
                     The MCP server is located at <code>mcp-server/</code> in the project root.
                     Run it with <code>node mcp-server/build/index.js</code> or use the npm script.

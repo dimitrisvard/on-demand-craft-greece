@@ -28,6 +28,22 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+// Redesign status pills: tinted background + dot + the existing word.
+const PILL = "gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-['']";
+const PILL_OK = `${PILL} bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]`;
+const PILL_BAD = `${PILL} bg-[#FEF2F2] text-mh-problem hover:bg-[#FEF2F2]`;
+const PILL_WARN = `${PILL} bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]`;
+const PILL_INFO = `${PILL} bg-mh-tint text-mh-teal hover:bg-mh-tint`;
+const PILL_NEUTRAL = `${PILL} bg-mh-desk text-mh-slate hover:bg-mh-desk`;
+
+// Redesign: underline tabs as in the dashboard shell.
+const TABS_LIST = "h-auto max-w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0";
+const TAB_CLASS = "min-h-[44px] rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 interface ArticleTitle {
   id: string;
   title: string;
@@ -483,21 +499,21 @@ const AutoBlogDashboard = () => {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="space-y-4 animate-fade-in">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-              <Sparkles className="h-6 w-6" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Sparkles className="h-5 w-5" /></span>
               Auto-Blog Dashboard
             </h1>
-            <p className="text-muted-foreground">
+            <p className="mt-1 text-mh-muted">
               Manage article titles and view automated generation reports.
             </p>
           </div>
           <Button 
             onClick={handleGenerateArticleNow} 
             disabled={isGenerating}
-            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+            className="h-10 rounded-lg bg-mh-teal px-5 font-bold text-white hover:bg-[#075985]"
           >
             {isGenerating ? (
               <>
@@ -514,20 +530,20 @@ const AutoBlogDashboard = () => {
         </div>
 
         <Tabs defaultValue="titles" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="titles">Title Manager</TabsTrigger>
-            <TabsTrigger value="logs">Daily Generation Summary</TabsTrigger>
+          <TabsList className={TABS_LIST}>
+            <TabsTrigger value="titles" className={TAB_CLASS}>Title Manager</TabsTrigger>
+            <TabsTrigger value="logs" className={TAB_CLASS}>Daily Generation Summary</TabsTrigger>
           </TabsList>
 
           <TabsContent value="titles" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Add New Title</CardTitle>
-                <CardDescription>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Add New Title</CardTitle>
+                <CardDescription className="text-[13px] text-[#64748B]">
                   Add article titles to the queue for automated generation.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="space-y-2">
                   <Label htmlFor="title">Article Title</Label>
                   <Input
@@ -546,7 +562,7 @@ const AutoBlogDashboard = () => {
                   <Label htmlFor="silo">Silo Category (Optional)</Label>
                   <div className="flex gap-2">
                     <Select value={newSiloCategory || "none"} onValueChange={(value) => setNewSiloCategory(value === "none" ? "" : value)}>
-                      <SelectTrigger id="silo" className="flex-1">
+                      <SelectTrigger id="silo" className="h-10 flex-1 rounded-lg">
                         <SelectValue placeholder="Select silo category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -562,50 +578,50 @@ const AutoBlogDashboard = () => {
                       type="button"
                       variant="outline"
                       onClick={() => setIsCategoryDialogOpen(true)}
-                      className="flex items-center gap-2"
+                      className="flex h-10 items-center gap-2 rounded-lg font-bold"
                     >
                       <Settings className="h-4 w-4" />
                       Manage
                     </Button>
                   </div>
                 </div>
-                <Button onClick={handleAddTitle} className="flex items-center gap-2">
+                <Button onClick={handleAddTitle} className="flex h-10 items-center gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                   <Plus className="h-4 w-4" />
                   Add Title
                 </Button>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Article Titles</CardTitle>
-                <CardDescription>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Article Titles</CardTitle>
+                <CardDescription className="text-[13px] text-[#64748B]">
                   Manage your article title queue. Processed titles are shown in gray.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <Table>
+              <CardContent className="p-0">
+                <Table className={DASH_TABLE}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Title</TableHead>
                       <TableHead>Silo Category</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Processed At</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="!text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {loading ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={5} className="text-center py-8 text-mh-muted">
                           Loading titles...
                         </TableCell>
                       </TableRow>
                     ) : titles.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={5} className="text-center py-8 text-mh-muted">
                           <div className="flex flex-col items-center justify-center">
-                            <FileText className="h-12 w-12 mb-2 opacity-20" />
+                            <span className="mb-3 grid h-11 w-11 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><FileText className="h-5 w-5" /></span>
                             <p>No titles found. Add your first title above.</p>
                           </div>
                         </TableCell>
@@ -616,7 +632,7 @@ const AutoBlogDashboard = () => {
                           key={title.id}
                           className={title.processed ? "opacity-60" : ""}
                         >
-                          <TableCell className="font-medium">
+                          <TableCell className="font-semibold !text-mh-graphite">
                             {editingId === title.id ? (
                               <Input
                                 value={editTitle}
@@ -626,7 +642,7 @@ const AutoBlogDashboard = () => {
                             ) : (
                               <div className="flex items-center gap-2">
                                 {title.processed && (
-                                  <Check className="h-4 w-4 text-green-500" />
+                                  <Check className="h-4 w-4 text-mh-ok" />
                                 )}
                                 {title.title}
                               </div>
@@ -652,25 +668,26 @@ const AutoBlogDashboard = () => {
                               </Select>
                             ) : (
                               title.silo_category ? (
-                                <Badge variant="outline">{title.silo_category}</Badge>
+                                <Badge variant="outline" className="rounded-full border-mh-rule bg-white font-semibold">{title.silo_category}</Badge>
                               ) : (
-                                <span className="text-muted-foreground">—</span>
+                                <span className="text-mh-muted">—</span>
                               )
                             )}
                           </TableCell>
                           <TableCell>
                             <Badge
                               variant={title.processed ? "secondary" : "default"}
+                              className={title.processed ? PILL_NEUTRAL : PILL_INFO}
                             >
                               {title.processed ? "Processed" : "Pending"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
+                          <TableCell className="whitespace-nowrap font-mono text-mh-muted text-sm">
                             {title.processed_at
                               ? format(new Date(title.processed_at), "MMM dd, yyyy HH:mm")
                               : "—"}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="!text-right">
                             {editingId === title.id ? (
                               <div className="flex justify-end gap-2">
                                 <Button
@@ -698,7 +715,7 @@ const AutoBlogDashboard = () => {
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                    className="text-mh-teal hover:text-[#075985] hover:bg-mh-tint"
                                     onClick={() => handleResetTitleStatus(title.id)}
                                     title="Reset to Pending"
                                   >
@@ -717,7 +734,7 @@ const AutoBlogDashboard = () => {
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                      className="text-mh-problem hover:text-mh-problem hover:bg-[#FEF2F2]"
                                       onClick={() => handleDelete(title.id)}
                                       title="Delete"
                                     >
@@ -738,12 +755,12 @@ const AutoBlogDashboard = () => {
           </TabsContent>
 
           <TabsContent value="logs" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <CardTitle>Daily Generation Summary</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Daily Generation Summary</CardTitle>
+                    <CardDescription className="text-[13px] text-[#64748B]">
                       Recent automated article generation runs and their status.
                     </CardDescription>
                   </div>
@@ -752,7 +769,7 @@ const AutoBlogDashboard = () => {
                       variant="outline"
                       size="sm"
                       onClick={handleClearLogs}
-                      className="flex items-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="flex items-center gap-2 text-mh-problem hover:text-mh-problem hover:bg-[#FEF2F2]"
                     >
                       <X className="h-4 w-4" />
                       Clear History
@@ -760,8 +777,8 @@ const AutoBlogDashboard = () => {
                   )}
                 </div>
               </CardHeader>
-              <CardContent>
-                <Table>
+              <CardContent className="p-0">
+                <Table className={DASH_TABLE}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Date</TableHead>
@@ -774,15 +791,15 @@ const AutoBlogDashboard = () => {
                   <TableBody>
                     {logsLoading ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={5} className="text-center py-8 text-mh-muted">
                           Loading logs...
                         </TableCell>
                       </TableRow>
                     ) : logs.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={5} className="text-center py-8 text-mh-muted">
                           <div className="flex flex-col items-center justify-center">
-                            <FileText className="h-12 w-12 mb-2 opacity-20" />
+                            <span className="mb-3 grid h-11 w-11 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><FileText className="h-5 w-5" /></span>
                             <p>No generation logs found yet.</p>
                           </div>
                         </TableCell>
@@ -799,10 +816,10 @@ const AutoBlogDashboard = () => {
 
                         return (
                           <TableRow key={log.id}>
-                            <TableCell className="text-muted-foreground text-sm">
+                            <TableCell className="whitespace-nowrap font-mono text-mh-muted text-sm">
                               {format(new Date(log.created_at), "MMM dd, yyyy HH:mm")}
                             </TableCell>
-                            <TableCell className="font-medium">
+                            <TableCell className="font-semibold !text-mh-graphite">
                               {log.summary_data.title || "N/A"}
                             </TableCell>
                             <TableCell>
@@ -811,13 +828,13 @@ const AutoBlogDashboard = () => {
                                   <Badge
                                     key={lang}
                                     variant={data.success ? "default" : "destructive"}
-                                    className="text-xs"
+                                    className={`font-mono text-xs ${data.success ? PILL_OK : PILL_BAD}`}
                                   >
                                     {getLanguageFlag(lang)} {lang.toUpperCase()}
                                   </Badge>
                                 ))}
                                 {translationCount === 0 && (
-                                  <span className="text-muted-foreground text-sm">None</span>
+                                  <span className="text-mh-muted text-sm">None</span>
                                 )}
                               </div>
                             </TableCell>
@@ -825,13 +842,13 @@ const AutoBlogDashboard = () => {
                               <div className="flex gap-2">
                                 <Badge
                                   variant={indexing.google ? "default" : "secondary"}
-                                  className="text-xs"
+                                  className={`text-xs ${indexing.google ? PILL_OK : PILL_NEUTRAL}`}
                                 >
                                   Google {indexing.google ? "✓" : "—"}
                                 </Badge>
                                 <Badge
                                   variant={indexing.indexnow ? "default" : "secondary"}
-                                  className="text-xs"
+                                  className={`text-xs ${indexing.indexnow ? PILL_OK : PILL_NEUTRAL}`}
                                 >
                                   IndexNow {indexing.indexnow ? "✓" : "—"}
                                 </Badge>
@@ -839,11 +856,11 @@ const AutoBlogDashboard = () => {
                             </TableCell>
                             <TableCell>
                               {hasErrors ? (
-                                <Badge variant="destructive">Errors</Badge>
+                                <Badge variant="destructive" className={PILL_BAD}>Errors</Badge>
                               ) : successCount === translationCount && translationCount > 0 ? (
-                                <Badge variant="default">Success</Badge>
+                                <Badge variant="default" className={PILL_OK}>Success</Badge>
                               ) : (
-                                <Badge variant="secondary">Partial</Badge>
+                                <Badge variant="secondary" className={PILL_WARN}>Partial</Badge>
                               )}
                             </TableCell>
                           </TableRow>
@@ -881,7 +898,7 @@ const AutoBlogDashboard = () => {
                       }
                     }}
                   />
-                  <Button onClick={handleCreateCategory} className="flex items-center gap-2">
+                  <Button onClick={handleCreateCategory} className="flex items-center gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                     <Plus className="h-4 w-4" />
                     Add
                   </Button>
@@ -890,21 +907,21 @@ const AutoBlogDashboard = () => {
               <div className="space-y-2">
                 <Label>Existing Categories</Label>
                 {categoriesLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading categories...</p>
+                  <p className="text-sm text-mh-muted">Loading categories...</p>
                 ) : siloCategories.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No categories yet. Create your first one above.</p>
+                  <p className="text-sm text-mh-muted">No categories yet. Create your first one above.</p>
                 ) : (
-                  <div className="border rounded-md divide-y">
+                  <div className="divide-y divide-mh-rule rounded-lg border border-mh-rule">
                     {siloCategories.map((category) => (
                       <div
                         key={category.id}
-                        className="flex items-center justify-between p-3 hover:bg-muted/50"
+                        className="flex items-center justify-between p-3 hover:bg-mh-paper"
                       >
-                        <span className="font-medium">{category.name}</span>
+                        <span className="font-semibold text-mh-graphite">{category.name}</span>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          className="text-mh-problem hover:text-mh-problem hover:bg-[#FEF2F2]"
                           onClick={() => handleDeleteCategory(category.id, category.name)}
                         >
                           <Trash2 className="h-4 w-4" />

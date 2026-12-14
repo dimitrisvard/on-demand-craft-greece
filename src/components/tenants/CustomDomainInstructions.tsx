@@ -16,16 +16,16 @@ export const DOMAIN_NOT_REACHABLE =
 export function CustomDomainInstructions({ slug, customDomain }: Props) {
   const subdomain = `${slug || 'slug'}.${TENANT_ROOT_DOMAIN}`;
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-4 text-sm space-y-3" data-testid="custom-domain-instructions">
-      <p className="font-semibold text-amber-800">Custom domain setup</p>
-      <ol className="list-decimal list-inside space-y-2 text-amber-900">
+    <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-4 text-sm space-y-3" data-testid="custom-domain-instructions">
+      <p className="font-semibold text-[#92400E]">Custom domain setup</p>
+      <ol className="list-decimal list-inside space-y-2 text-[#92400E]">
         <li>
           <strong>Works now without DNS changes:</strong>{' '}
-          <code className="bg-amber-100 px-1 rounded">https://{subdomain}</code>
+          <code className="rounded border border-[#FDE68A] bg-white px-1 font-mono text-[13px]">https://{subdomain}</code>
         </li>
         <li>
           <strong>Request the custom domain:</strong> a custom domain is not self-service. Ask the Microns Hub team to
-          connect <code className="bg-amber-100 px-1 rounded">{customDomain}</code> on the hosting platform. Saving it
+          connect <code className="rounded border border-[#FDE68A] bg-white px-1 font-mono text-[13px]">{customDomain}</code> on the hosting platform. Saving it
           here only records the request.
         </li>
         <li>

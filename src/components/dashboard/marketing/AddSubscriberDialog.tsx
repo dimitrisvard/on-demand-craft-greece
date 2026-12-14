@@ -76,7 +76,7 @@ const AddSubscriberDialog = () => {
             <Input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="John Doe" />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email Address <span className="text-destructive">*</span></Label>
+            <Label htmlFor="email">Email Address <span className="text-mh-problem">*</span></Label>
             <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="john@example.com" required />
           </div>
           <div className="grid gap-2">
