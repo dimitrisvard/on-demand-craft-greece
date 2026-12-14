@@ -30,6 +30,13 @@ export interface DocContext {
   /** Document date (also its creation and modification date). */
   date: Date;
   title: string;
+  /** Footer band columns (default FOOTER_COLUMNS, English; the offer PDF passes its language's columns). */
+  footer: ReadonlyArray<FooterColumn>;
+}
+
+export interface FooterColumn {
+  title: string;
+  lines: readonly string[];
 }
 
 /** A position on a page; y counts down from the top margin. */
@@ -70,7 +77,7 @@ export const SELLER = Object.freeze({
 });
 
 /** Footer band columns of the offer template (printed on every page). */
-export const FOOTER_COLUMNS: ReadonlyArray<{ title: string; lines: readonly string[] }> = Object.freeze([
+export const FOOTER_COLUMNS: ReadonlyArray<FooterColumn> = Object.freeze([
   { title: 'COMPANY', lines: ['MICRONS HUB DV E.E.', 'Industrial Area Street B No. 4', '71601 Heraklion, Greece'] },
   { title: 'TRADE REGISTER', lines: ['Greece', 'VAT ID: EL803129638', 'GEMI: 169893827000'] },
   { title: 'MANAGEMENT', lines: ['Dimitris Vardalachakis', 'Founder & Managing Director', 'info@micronshub.eu'] },
@@ -93,7 +100,7 @@ export function contentBox(): { left: number; right: number; top: number; bottom
 }
 
 /** A new document with the embedded fonts and logo. */
-export async function createDocument(o: { title: string; date: Date }): Promise<DocContext> {
+export async function createDocument(o: { title: string; date: Date; footer?: ReadonlyArray<FooterColumn> }): Promise<DocContext> {
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.setTitle(pdfSafe(o.title).replace(/\n/g, ' '));
   doc.setAuthor('Microns Hub');
@@ -103,18 +110,18 @@ export async function createDocument(o: { title: string; date: Date }): Promise<
   doc.setModificationDate(o.date);
   const fonts = await embedFonts(doc);
   const logo = await embedLogo(doc);
-  return { doc, fonts, logo, date: o.date, title: o.title };
+  return { doc, fonts, logo, date: o.date, title: o.title, footer: o.footer ?? FOOTER_COLUMNS };
 }
 
 function drawFooter(c: DocContext, page: PDFPage): void {
   const width = A4_PORTRAIT.width;
   page.drawRectangle({ x: 0, y: 0, width, height: FOOTER_MM * MM, color: COLORS.dark });
   page.drawRectangle({ x: 0, y: FOOTER_MM * MM, width, height: 0.7 * MM, color: COLORS.teal });
-  const colWidth = (width - 2 * MARGIN_MM * MM) / FOOTER_COLUMNS.length;
-  FOOTER_COLUMNS.forEach((col, i) => {
+  const colWidth = (width - 2 * MARGIN_MM * MM) / c.footer.length;
+  c.footer.forEach((col, i) => {
     const x = MARGIN_MM * MM + i * colWidth;
     let y = FOOTER_MM * MM - 6 * MM;
-    page.drawText(col.title, { x, y, size: 6.5, font: c.fonts.bold, color: COLORS.teal });
+    page.drawText(fitText(c.fonts.bold, col.title, 6.5, colWidth - 2 * MM), { x, y, size: 6.5, font: c.fonts.bold, color: COLORS.teal });
     for (const line of col.lines) {
       y -= 3.6 * MM;
       page.drawText(fitText(c.fonts.regular, line, 7, colWidth - 2 * MM), { x, y, size: 7, font: c.fonts.regular, color: COLORS.white });

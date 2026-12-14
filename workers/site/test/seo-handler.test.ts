@@ -36,7 +36,7 @@ function probePaths(): string[] {
     '/en/blog/', '/en/blog//x', '/cs/vzdelavani/', '/en/zz-parity-404/zz', '/fi/zz/zz/zz', '/fi/blogi/zz-parity-404',
     '/en/quote-request', '/de/quote-request', '/en/quote/success', '/de/angebot/success', '/en/home', '/en/blog-x',
     '/en/index.html', '/fi/palvelut/index.html', '/en/about.html', '/pt/', '/nb/blogg/x', '/sv/blog/x',
-    '/en/services/cnc-machining/zz/zz', '/hu/szolgaltatasok/frccsnyomas', '/en/a%20b', '/en/%41bout',
+    '/en/services/cnc-machining/zz/zz', '/hu/szolgaltatasok/frccsnyomas', '/pl/uslugi/obrobka-bluzy', '/en/a%20b', '/en/%41bout',
   ];
   for (const p of extras) paths.add(p);
   for (const lang of LANGUAGES) {

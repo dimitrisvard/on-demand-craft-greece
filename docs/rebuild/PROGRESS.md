@@ -203,3 +203,13 @@ Phase 0: `PLAN.md`, `FACTS.md`, `IMAGES.md`, this log, `scripts/rebuild/check-i1
 - **Phase 3 is blocked**: `docs/rebuild/mockups/Microns Hub - Redesign Mockups.html` is not in the repository.
 - M-07 positioning (manufacturer vs. supplier network), M-09 lead-time table, M-16 terms text, FACTS.md.
 - The Google Maps key that was in `src/pages/Contact.tsx` is in git history: rotate or restrict it.
+
+## Session 5 (14 Dec 2026): owner fixes 1–3
+
+- Articles: migration `0005_rebuild_article_translations.sql` translates the English-only fi/sv/de articles and the
+  English hu/es/fi titles, excerpts and descriptions (generator `scripts/rebuild/build-article-translations-migration.mjs`).
+- Slugs: `/pl/uslugi/obrobka-blach`, `/hu/szolgaltatasok/froccsontes`; old addresses 301 (`RENAMED_SERVICE_SLUGS` in
+  `middleware/slugs.ts`), migration `0006_rebuild_fix_service_slugs.sql`.
+- Offer PDF in 14 languages (`workers/shared/src/mail/quote-pdf-messages.ts`), "21 working days" kept, English closing,
+  terms link to `/{lang}/terms`; the cover e-mail now uses the same language (`coverLanguage` in `workflows/quote.ts`, test added).
+- Verified: cf:test:all (2521 / 2143 / 3560), cf:typecheck, tsc 43 (baseline), test:node 43, validate-meta 238/238, vite build.

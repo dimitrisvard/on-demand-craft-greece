@@ -76,11 +76,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 | B20 | **Material pages data.** Read the 13 pages under /en/materials: values marked "typical", the price level compared with 6061, and the processes listed per material. Translate later, or keep English only? | Material pages |
 
 ### B-lang. Language decisions (from the 14 Dec language pass)
-- Two blog articles are fully in English inside other languages (Finnish "flash-prevention-clamp-tonnage…", Swedish
-  "knit-line-strength…"), and three article titles are English (Hungarian, Spanish, Finnish): translate or unpublish?
-- Two live service addresses are misspelled: `/pl/uslugi/obrobka-bluzy` ("bluza" is a sweatshirt; should be "blach") and
-  `/hu/szolgaltatasok/frccsnyomas` (missing "ö"). Fix with a 301 redirect from the old address?
-- Offer PDF is English only. To translate it: approve the VAT notice per language, and confirm or remove "21 working days".
+- Done 14 Dec: the Finnish and Swedish (and a German) English-only articles are translated, plus the three English
+  titles. `/pl/uslugi/obrobka-bluzy` and `/hu/szolgaltatasok/frccsnyomas` moved to `obrobka-blach` and `froccsontes`
+  with permanent redirects. The offer PDF and its cover e-mail come in the customer's language; "21 working days" kept.
+- **New, needs you:** the source article on clamp tonnage says "2-8 tons per cm²"; the usual figure is 0.2–0.8 t/cm².
+  Confirm and I correct it in every language.
+- 12 more articles are partly in English (list in `docs/rebuild/notes/fix-articles.md`): translate them too?
+- Customers outside the EU (Norway, Switzerland, UK) get the intra-EU VAT notice on the PDF. Send an approved export
+  wording; the dashboard PDF also shows the intra-EU notice for Greek customers until then.
+- A native speaker should read the VAT notices on the translated PDF.
+- Some older articles still promise a reply "within 24 hours" in boilerplate; part of the article repair (Phase 7).
 - Material pages in 13 languages are careful engineering translations but not yet read by native speakers.
 - Customers get no e-mail today for "quote accepted", "order created" or order status changes. Add them?
 
