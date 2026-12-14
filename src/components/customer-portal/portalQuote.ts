@@ -161,6 +161,7 @@ const EU_MEMBERS: ReadonlySet<string> = new Set([
 ]);
 
 /** English names (the stored value of the quote form) and common spellings of the EU member states. */
+/* i18n-ignore-start (lookup table of stored values, never shown) */
 const EU_NAMES: Readonly<Record<string, string>> = {
   austria: 'AT', belgium: 'BE', bulgaria: 'BG', croatia: 'HR', cyprus: 'CY', 'czech republic': 'CZ', czechia: 'CZ',
   denmark: 'DK', estonia: 'EE', finland: 'FI', france: 'FR', germany: 'DE', greece: 'GR', hellas: 'GR', ellada: 'GR',
@@ -168,6 +169,7 @@ const EU_NAMES: Readonly<Record<string, string>> = {
   malta: 'MT', netherlands: 'NL', 'the netherlands': 'NL', poland: 'PL', portugal: 'PT', romania: 'RO', slovakia: 'SK',
   slovenia: 'SI', spain: 'ES', sweden: 'SE',
 };
+/* i18n-ignore-end */
 
 /** ISO code of an EU member state from a stored country (code or name), or null. Greece also as EL / GRC. */
 export function euCountryCode(country: string | null | undefined): string | null {
@@ -246,6 +248,19 @@ export function formatDay(iso: string | null | undefined, lang: string): string 
   } catch {
     return d.toISOString().slice(0, 10);
   }
+}
+
+/**
+ * The language a signed-in customer gets when the browser has no saved choice (for example a new device opened
+ * from an e-mail): the language saved with the newest request that has one. Null: keep the current language.
+ */
+export function requestLanguage(rows: ReadonlyArray<{ language?: string | null; created_at?: string | null }>, supported: readonly string[]): string | null {
+  const sorted = [...rows].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
+  for (const r of sorted) {
+    const lang = String(r.language ?? '').trim().toLowerCase().slice(0, 2);
+    if (lang && supported.includes(lang)) return lang;
+  }
+  return null;
 }
 
 /** Name of a request in lists and headings. */

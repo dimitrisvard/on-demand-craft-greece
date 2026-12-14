@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { Suspense, useState, useMemo, useRef, useEffect } from 'react';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
 import { OrbitControls, Environment } from '@react-three/drei';
@@ -113,7 +114,7 @@ function loadOcct(): Promise<any> {
         }, 100);
         setTimeout(() => { clearInterval(check); reject(new Error('occt-import-js timeout')); }, 15000);
       };
-      script.onerror = () => reject(new Error('Failed to load occt-import-js.js'));
+      script.onerror = () => reject(new Error('occt-import-js.js did not load')); // i18n-ignore (logged, not shown)
       document.head.appendChild(script);
     });
   }
@@ -191,13 +192,13 @@ function StepModel({
       try {
         const occt = await loadOcct();
         const response = await fetch(url);
-        if (!response.ok) throw new Error('Failed to fetch');
+        if (!response.ok) throw new Error('fetch');
         const buffer = await response.arrayBuffer();
         const result = occt.ReadStepFile(new Uint8Array(buffer), {
           linearDeflection: 0.001,
           linearDeflectionType: 'bounding_box_ratio',
         });
-        if (!result.success) throw new Error('Parse failed');
+        if (!result.success) throw new Error('parse');
         if (cancelled) return;
 
         const geoms = (result.meshes || []).map((mesh: any) => {
@@ -350,6 +351,7 @@ function ThumbnailCanvas({
 
 export default function PartThumbnail3D({ fileUrl, fileName, className, size = 200, onMetrics }: PartThumbnail3DProps) {
   const [dimensions, setDimensions] = useState<{ x: number; y: number; z: number } | null>(null);
+  const { t } = useTranslation();
 
   // Unsupported files get a static placeholder
   if (!isSupported(fileName)) {
@@ -367,7 +369,7 @@ export default function PartThumbnail3D({ fileUrl, fileName, className, size = 2
             <line x1="16" y1="13" x2="8" y2="13"/>
             <line x1="16" y1="17" x2="8" y2="17"/>
           </svg>
-          <span className="text-[10px] text-slate-500 mt-1.5 font-medium">2D Drawing</span>
+          <span className="text-[10px] text-slate-500 mt-1.5 font-medium">{t('mh_3d_2d_drawing', '2D drawing')}</span>
           <span className="text-[9px] text-slate-400 truncate max-w-[130px] px-2">{fileName}</span>
         </div>
       </div>

@@ -8,7 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ArrowLeft, Download, FileText, Package, ChevronDown, Printer } from 'lucide-react';
-import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import type { Order, RFQ, RfqItem } from '@/types/customer';
 
@@ -62,15 +64,15 @@ const productionStatusColorMap: Record<string, string> = {
   completed: 'bg-green-100 text-green-800',
 };
 
-const formatStatusLabel = (status: string) =>
-  status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-
 const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp|dxf)$/i.test(name);
 const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
 const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
 
 export default function PartnerOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const tr = t as unknown as Translate;
+  const lang = i18n.language || 'en';
   const [order, setOrder] = useState<Order | null>(null);
   const [rfq, setRfq] = useState<RFQ | null>(null);
   const [files, setFiles] = useState<RfqFile[]>([]);
@@ -132,9 +134,9 @@ export default function PartnerOrderDetailPage() {
       <div className="p-4 sm:p-6">
         <Link to="/partner/orders" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="h-4 w-4" />
-          Back to My Orders
+          {t('mh_pp_back_orders', 'Back to my orders')}
         </Link>
-        <p className="text-muted-foreground">Order not found.</p>
+        <p className="text-muted-foreground">{t('mh_pp_order_not_found', 'Order not found.')}</p>
       </div>
     );
   }
@@ -162,7 +164,7 @@ export default function PartnerOrderDetailPage() {
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to My Orders
+          {t('mh_pp_back_orders', 'Back to my orders')}
         </Link>
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -176,17 +178,17 @@ export default function PartnerOrderDetailPage() {
           <Badge
             className={`text-xs px-3 py-1 ${statusColorMap[order.status] ?? 'bg-gray-100 text-gray-800'}`}
           >
-            {formatStatusLabel(order.status)}
+            {orderStatusLabel(tr, order.status)}
           </Badge>
         </div>
 
         {/* Internal reference */}
         <div className="mt-4 max-w-sm">
-          <label className="text-sm font-medium text-muted-foreground mb-1 block">
-            Your own number (internal reference)
+          <label htmlFor="pp-own-reference" className="text-sm font-medium text-muted-foreground mb-1 block">
+            {t('mh_pp_own_reference', 'Your own reference number')}
           </label>
           <Input
-            placeholder="Enter your internal reference..."
+            id="pp-own-reference"
             value={ownReference}
             onChange={(e) => setOwnReference(e.target.value)}
           />
@@ -199,35 +201,35 @@ export default function PartnerOrderDetailPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">Total Price</p>
+            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_total_price', 'Total price')}</p>
             <p className="text-lg font-semibold">
-              {new Intl.NumberFormat('de-DE', { style: 'currency', currency: order.currency || 'EUR' }).format(order.total_amount || 0)}
+              {formatMoney(order.total_amount || 0, order.currency, lang)}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">Quantity</p>
-            <p className="text-lg font-semibold">{totalPieces} parts</p>
+            <p className="text-xs text-muted-foreground mb-1">{t('mh_q_quantity', 'Quantity')}</p>
+            <p className="text-lg font-semibold">{t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">Delivery Date</p>
+            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_delivery_date', 'Delivery date')}</p>
             <p className="text-lg font-semibold">
               {order.delivery_date
-                ? format(new Date(order.delivery_date), 'dd MMM yyyy')
-                : 'TBD'}
+                ? formatDay(order.delivery_date, lang)
+                : t('mh_pp_tbd', 'To be agreed')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">Production</p>
+            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_production', 'Production')}</p>
             <Badge
               className={`text-xs ${productionStatusColorMap[order.production_status ?? ''] ?? 'bg-gray-100 text-gray-800'}`}
             >
-              {formatStatusLabel(order.production_status ?? 'pending')}
+              {orderStatusLabel(tr, order.production_status ?? 'pending')}
             </Badge>
           </CardContent>
         </Card>
@@ -240,7 +242,7 @@ export default function PartnerOrderDetailPage() {
             <CollapsibleTrigger className="flex items-center justify-between w-full">
               <CardTitle className="text-base flex items-center gap-2">
                 <Printer className="h-4 w-4" />
-                Production Documents
+                {t('mh_pp_docs', 'Production documents')}
               </CardTitle>
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${productionOpen ? 'rotate-180' : ''}`}
@@ -251,15 +253,15 @@ export default function PartnerOrderDetailPage() {
             <CardContent className="pt-2 flex flex-wrap gap-3">
               <Button variant="outline" size="sm" className="gap-2">
                 <Download className="h-4 w-4" />
-                Production Order (PDF)
+                {t('mh_pp_doc_order', 'Production order (PDF)')}
               </Button>
               <Button variant="outline" size="sm" className="gap-2">
                 <FileText className="h-4 w-4" />
-                PO Tech Details (PDF)
+                {t('mh_pp_doc_tech', 'Technical details (PDF)')}
               </Button>
               <Button variant="outline" size="sm" className="gap-2">
                 <Package className="h-4 w-4" />
-                Labels for Marking Parts
+                {t('mh_pp_doc_labels', 'Labels for marking the parts')}
               </Button>
             </CardContent>
           </CollapsibleContent>
@@ -270,17 +272,18 @@ export default function PartnerOrderDetailPage() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <h2 className="text-lg font-semibold">
-            Parts ({parts.length} parts, {totalPieces} pcs)
+            {t('mh_pp_parts_heading', 'Parts')}{' '}
+            ({t('mh_portal_parts_count', { count: parts.length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' })}, {t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })})
           </h2>
           <Button variant="outline" size="sm" className="gap-2">
             <Download className="h-4 w-4" />
-            Download ZIP - All Part Files
+            {t('mh_pp_download_zip', 'Download all part files (ZIP)')}
           </Button>
         </div>
 
         {parts.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            No parts details available for this order.
+            {t('mh_pp_no_parts', 'This order has no part details.')}
           </p>
         )}
 
