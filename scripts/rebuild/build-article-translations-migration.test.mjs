@@ -103,6 +103,7 @@ test('the checks catch English text, a lost number, a changed link and a value o
   assert.match(bad({ excerpt: 'Learn how to calculate the clamp tonnage for your injection molded part and avoid flash with this guide.' }).join('\n'), /looks English/);
   assert.match(bad({ content: fi.next.content.replace('15 000 mm²', '16 000 mm²') }).join('\n'), /numbers differ/);
   assert.match(bad({ content: fi.next.content.replace('href="/fi/palvelut"', 'href="/en/services"') }).join('\n'), /structure differs/);
+  assert.match(bad({ content: fi.next.content.replace('Tarvitsetko korkeaa tarkkuutta? <a', 'Tarvitsetko korkeaa tarkkuutta?<a') }).join('\n'), /missing space/);
   assert.match(bad({ meta_title: 'Liian lyhyt' }).join('\n'), /characters, wanted 45-60/);
   assert.match(bad({ excerpt: fi.next.excerpt.replace(/\.$/, '') }).join('\n'), /complete sentence/);
   assert.deepEqual(LIMITS.meta_description, [130, 155]);
