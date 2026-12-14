@@ -1,0 +1,1210 @@
+{
+  "lang": "fi",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Etusivu",
+    "materials": "Materiaalit",
+    "onThisPage": "Tällä sivulla",
+    "gradeHeader": "Materiaali",
+    "designationHeader": "Merkintä",
+    "densityHeader": "Tiheys",
+    "tensileHeader": "Murtolujuus",
+    "maxTempHeader": "Suurin käyttölämpötila",
+    "ratingHeader": "Koneistettavuus",
+    "priceHeader": "Suhteellinen hinta",
+    "corrosionHeader": "Korroosionkestävyys",
+    "properties": "Ominaisuudet",
+    "propertyHeader": "Ominaisuus",
+    "valueHeader": "Arvo",
+    "basisHeader": "Peruste",
+    "propertiesNote": "Ohjearvoja perusteineen, pyöristettyinä. Ne riippuvat tuotemuodosta, mitoista ja toimitustilasta; mitoita materiaalistandardin ja erän ainestodistuksen mukaan.",
+    "designations": "Standardit ja merkinnät",
+    "systemHeader": "Järjestelmä",
+    "processingTitle": {
+      "machinability": "Koneistettavuus ja toleranssit",
+      "printability": "Tulostettavuus ja toleranssit"
+    },
+    "processingLabel": {
+      "machinability": "Koneistettavuus",
+      "printability": "Tulostettavuus"
+    },
+    "ratingPrintability": "{rating} (tulostettavuus)",
+    "typicalTolerances": "Tyypilliset toleranssit",
+    "processesUsed": "Valmistusmenetelmät tälle materiaalille",
+    "finishes": "Pintakäsittelyt",
+    "applications": "Tyypilliset käyttökohteet",
+    "designNotes": "Suunnitteluohjeet",
+    "compare": "Vertailu samankaltaisiin materiaaleihin",
+    "compareIntro": "Tärkeimmät arvot rinnakkain. Lukujen perusteet löytyvät kunkin materiaalin omalta sivulta.",
+    "thisPage": "tämä sivu",
+    "questions": "Usein kysyttyä",
+    "others": "Muut materiaalit",
+    "allMaterials": "Kaikki materiaalit",
+    "familyCell": "Materiaaliryhmä",
+    "conditionCell": "Tila",
+    "priceCell": "Suhteellinen hinta (verrattuna 6061:een)",
+    "processesCell": "Menetelmät",
+    "ctaTitle": "Tarvitsetko osan materiaalista {name}?",
+    "ctaText": "Lähetä piirustuksesi ja kerro tarvitsemasi materiaali. Insinööri tarkistaa sen ja palaa hinnan ja toimituspäivän kanssa. Tiliä ei tarvita.",
+    "quote": "Pyydä tarjous",
+    "engineer": "Puhu insinöörin kanssa",
+    "quoteIn": "Pyydä tarjous: osa materiaalista {name}",
+    "valueWords": {
+      "about": "noin",
+      "annealed": "hehkutettu",
+      "halfHard": "puolikova",
+      "to": "–",
+      "orMore": "tai enemmän"
+    },
+    "rating": {
+      "excellent": "Erinomainen",
+      "good": "Hyvä",
+      "fair": "Kohtalainen",
+      "difficult": "Vaikea"
+    },
+    "corrosion": {
+      "excellent": "Erinomainen",
+      "good": "Hyvä",
+      "fair": "Kohtalainen",
+      "poor": "Heikko"
+    },
+    "price": {
+      "low": "Matala",
+      "low-medium": "Matalasta keskitasoon",
+      "medium": "Keskitaso",
+      "medium-high": "Keskitasosta korkeaan",
+      "high": "Korkea"
+    },
+    "property": {
+      "density": "Tiheys",
+      "tensile": "Murtolujuus",
+      "yield": "Myötöraja (Rp0,2)",
+      "elongation": "Murtovenymä",
+      "modulus": "Kimmokerroin",
+      "hardness": "Kovuus",
+      "thermal": "Lämmönjohtavuus",
+      "electrical": "Sähkönjohtavuus",
+      "maxTemp": "Suurin käyttölämpötila"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (numero)",
+      "en-chemical": "EN (kemiallinen merkintä)",
+      "werkstoff": "Werkstoff-numero (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Lähin ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Laadut",
+      "impact-grades": "Iskusitkeysluokat",
+      "process": "Menetelmä",
+      "related": "Lähisukuiset",
+      "types": "Tyypit",
+      "common-names": "Yleiset nimet"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Alumiiniseokset",
+        "intro": "Kevyitä, nopeita koneistaa ja helppoja anodisoida. Perusvalinta koteloihin, kiinnikkeisiin ja kiinnittimiin."
+      },
+      "stainless-steel": {
+        "label": "Ruostumattomat teräkset",
+        "intro": "Austeniittiset laadut korroosionkestävyyteen, elintarvikekosketukseen ja osiin, jotka pysyvät siisteinä ilman pinnoitetta."
+      },
+      "steel": {
+        "label": "Hiili- ja rakenneteräkset",
+        "intro": "Edullinen materiaali ja suuri jäykkyys runkoihin, akseleihin ja koneenosiin. Ne tarvitsevat ruostesuojauksen."
+      },
+      "titanium": {
+        "label": "Titaani",
+        "intro": "Suuri lujuus pienellä painolla ja erinomainen korroosionkestävyys, mutta korkea materiaali- ja koneistushinta."
+      },
+      "copper-alloys": {
+        "label": "Kupari ja messinki",
+        "intro": "Messinki nopeisiin ja tarkkoihin sorvattuihin osiin; puhdas kupari, kun sähkön- tai lämmönjohtavuus ratkaisee."
+      },
+      "plastics": {
+        "label": "Tekniset muovit",
+        "intro": "Koneistetut tai 3D-tulostetut muoviosat: pieni kitka, sähköeristys ja keveys."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC-koneistus",
+      "sheet-metal": "Ohutlevytyöt",
+      "3d-printing": "3D-tulostus",
+      "injection-molding": "Ruiskuvalu",
+      "surface-finishes": "Pintakäsittelyt",
+      "rapid-prototyping": "Nopea prototypointi"
+    }
+  },
+  "index": {
+    "metaTitle": "Materiaalit koneistukseen ja 3D-tulostukseen | Microns Hub",
+    "metaDescription": "Alumiini, ruostumaton teräs, hiiliteräs, titaani, messinki, kupari ja tekniset muovit esitellään täällä merkintöineen, ominaisuuksineen ja menetelmineen.",
+    "h1": "Materiaalit asiakaskohtaisiin osiin",
+    "lead": "Yleiset metallit ja muovit standardimerkintöineen, tärkeimmät ominaisuudet ja menetelmät, joilla niitä työstämme. Valitse materiaaliryhmä, vertaa laatuja ja avaa sitten sivu, jolla ovat kaikki tiedot, suunnitteluohjeet ja kysymykset.",
+    "readingTitle": "Näin luet arvoja",
+    "readingText": [
+      "Jokaisen arvon peruste on kerrottu: joko mainitun materiaalistandardin vähimmäisarvo tai tyypillinen arvo ilmoitetussa tilassa. Arvot on pyöristetty, ja ne riippuvat tuotemuodosta, mitoista ja toimitustilasta.",
+      "Ne ovat vertailutietoja materiaalien valintaan ja vertailuun, eivät taattuja arvoja osallesi. Mitoita materiaalistandardin ja erän ainestodistuksen mukaan."
+    ],
+    "ctaTitle": "Tarvitsetko jonkin muun materiaalin?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Alumiini 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Alumiini 6061-T6: ominaisuudet ja koneistus | Microns Hub",
+      "metaDescription": "Tältä sivulta löydät alumiinin EN AW-6061-T6 tiheyden, lujuuden, kovuuden ja lämpötiedot sekä ohjeet koneistukseen, anodisointiin ja toleransseihin.",
+      "lead": "Monikäyttöinen lämpökäsiteltävä alumiiniseos: helppo koneistaa, hyvä lujuus-painosuhde ja siisti anodisoitu pinta. Tavallinen valinta koneistettuihin koteloihin, levyihin ja kiinnikkeisiin.",
+      "condition": "T6 (liuotushehkutettu ja keinovanhennettu); T651 on jännityksistä vapautettu levy",
+      "designations": {
+        "astm": "B221 (pursotettu tanko), B209 (ohut- ja paksulevy)"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "tyypillinen, T6",
+        "yield": "tyypillinen, T6",
+        "elongation": "tyypillinen, T6",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, T6",
+        "thermal": "tyypillinen, T6, 20 °C",
+        "maxTemp": "lujuus heikkenee pitkäaikaisessa käytössä tämän yläpuolella"
+      },
+      "processingNotes": [
+        "T6-tilassa se muodostaa lyhyitä lastuja ja koneistuu puhtaasti suurilla karanopeuksilla. Pehmeät tilat O ja T4 tahraavat ja muodostavat kertymäsärmän terään.",
+        "Paksussa levyssä on jäännösjännityksiä, jotka voivat taivuttaa ohuita osia, kun ainetta poistetaan. Venytetyssä T651-levyssä ne ovat pieniä, millä on merkitystä pitkissä, ohuissa tai syvätaskuisissa osissa.",
+        "Noin 1 mm:n ohuet jyrsityt seinämät onnistuvat, kun osa on hyvin tuettu; sitä ohuemmissa värinä ja muodonmuutos tulevat rajaksi."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 6061:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat, kuten laakeripaikat, ±0,01–±0,02 mm:n tarkkuudessa lisähintaan. Merkitse tiukat toleranssit vain sinne, missä toiminta niitä vaatii.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Työstöjäljet näkyvät; reunat purseenpoistettu."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen matta pinta, joka peittää työstöjäljet; tehdään usein ennen anodisointia."
+        },
+        {
+          "name": "Anodisoitu (tyyppi II)",
+          "note": "Kirkas tai värjätty, yleisimmin musta. Ottaa värin erittäin hyvin."
+        },
+        {
+          "name": "Kova-anodisoitu (tyyppi III)",
+          "note": "Paksu, kulutusta kestävä kerros, väriltään tummanharmaasta mustaan."
+        },
+        {
+          "name": "Kemiallinen konversiopinnoite",
+          "note": "Ohut korroosiosuoja, joka säilyttää pinnan sähkönjohtavuuden."
+        },
+        {
+          "name": "Jauhemaalaus",
+          "note": "Paksu, värillinen pinnoite koteloihin ja runkoihin."
+        }
+      ],
+      "priceNote": "Vertailun perusmateriaali: yleisin koneistettava alumiini.",
+      "applications": [
+        {
+          "name": "Kotelot ja kuoret",
+          "text": "Jyrsitään umpiaihiosta elektroniikkaan, optiikkaan ja mittalaitteisiin, usein musta- tai kirkasanodisoituna."
+        },
+        {
+          "name": "Kiinnikkeet, levyt ja kiinnittimet",
+          "text": "Kevyitä, riittävän jäykkiä useimpiin kiinnittimiin ja nopeita koneistaa pieninä määrinä."
+        },
+        {
+          "name": "Automaation ja robotiikan osat",
+          "text": "Rungot, sovitinlevyt ja tarttujien osat, joissa paino ratkaisee."
+        }
+      ],
+      "designNotes": [
+        "Jyrsittyjen taskujen sisänurkkiin jää jyrsimen säde. Varaa säteeksi vähintään noin kolmasosa taskun syvyydestä tai ilmoita tarvitsemasi säde.",
+        "Anodisointikerros kasvaa osin pinnan sisään ja osin sen päälle. Tyypin II kerros on suuruusluokaltaan 5–25 µm paksu; suojaa kierteet ja sovitteet tai mitoita ne anodisoinnin jälkeisinä.",
+        "Hitsaus poistaa suurimman osan T6-lujuudesta lämpövaikutusvyöhykkeeltä. Sijoita hitsit kauas voimakkaasti kuormitetuista kohdista tai suunnittele uusi lämpökäsittely.",
+        "T6-levy halkeaa tiukoissa taivutuksissa. Pienisäteisiin särmättyihin levyosiin 5052 tai pehmeämpi tila on parempi valinta."
+      ],
+      "faq": [
+        {
+          "q": "6061 vai 6082: kumpi kannattaa määrittää?",
+          "a": "Molemmat ovat Al-Mg-Si-seoksia, joiden lujuus T6-tilassa on samaa luokkaa. 6061 on tavallinen valinta Pohjois-Amerikassa ja levyinä; 6082 on Euroopan yleisin rakenneseos, ja sitä on usein helpompi saada tankona eurooppalaisissa mitoissa. Useimpiin koneistettuihin osiin kumpi tahansa sopii, joten molempien salliminen piirustuksessa voi säästää kustannuksia."
+        },
+        {
+          "q": "Voiko 6061:n anodisoida värilliseksi?",
+          "a": "Kyllä. Tyypin II rikkihappoanodisointi ottaa värin hyvin 6061:een; musta on yleisin väri. Sävy voi vaihdella hieman erien välillä sekä tangon ja levyn välillä, joten sovi värialueesta, jos ulkonäöllä on merkitystä."
+        },
+        {
+          "q": "Voiko 6061 korvata teräksen osassa?",
+          "a": "Jäykkyyden osalta harvoin: sen kimmokerroin on noin kolmasosa teräksen kimmokertoimesta (noin 69 GPa vs. noin 210 GPa), joten samanmuotoinen osa taipuu noin kolme kertaa enemmän. Lujuus-painosuhteen osalta usein: koska tiheys on noin kolmasosa, suurempi 6061-T6-poikkileikkaus voi kantaa samanlaisia kuormia kuin seostamattomasta teräksestä tehty osa, pienemmällä painolla."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Alumiini 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Alumiini 6082-T6: ominaisuudet ja koneistus | Microns Hub",
+      "metaDescription": "EN AW-6082-T6 on Euroopan yleisin rakennealumiini. Sivulla on sen lujuus, tiheys ja lämpötiedot sekä ohjeet koneistukseen, hitsaukseen ja anodisointiin.",
+      "lead": "Euroopan käytetyin rakennealumiiniseos. Samankaltainen kuin 6061, mutta hieman lujempi paksuissa poikkileikkauksissa, hyvin korroosiota kestävä ja laajasti saatavilla tankoina ja levyinä.",
+      "condition": "T6 (liuotushehkutettu ja keinovanhennettu); T651 on jännityksistä vapautettu levy tai tanko",
+      "designations": {},
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "väh., EN 755-2, T6 pursotettu tanko (useimmat mitat)",
+        "yield": "väh., EN 755-2, T6 pursotettu tanko (useimmat mitat)",
+        "elongation": "tyypillinen, T6",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, T6",
+        "thermal": "tyypillinen, T6, 20 °C",
+        "maxTemp": "lujuus heikkenee pitkäaikaisessa käytössä tämän yläpuolella"
+      },
+      "processingNotes": [
+        "T6-tilassa se koneistuu pitkälti kuten 6061. Lastut ovat pidempiä kuin automaattiseoksissa, kuten 6026, joten lastunmurto on tärkeää sorvauksessa.",
+        "Terävät, kiillotetut kovametalliterät ja runsas leikkuuneste antavat parhaan pinnan; pehmeä O-tila on tahmea, eikä sitä käytetä koneistettaviin osiin.",
+        "Laajasti varastoitu Euroopassa pyörö-, neliö- ja lattatankona, mikä pitää materiaalikustannukset ja saatavuuden hyvinä."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 6082:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Työstöjäljet näkyvät; reunat purseenpoistettu."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen matta pinta; tavallinen ennen koristeanodisointia."
+        },
+        {
+          "name": "Anodisoitu (tyyppi II)",
+          "note": "Hyvä tulos. Pursotettujen profiilien pintakerroksessa voi näkyä raitoja koristeanodisoinnin jälkeen, joten koneista näkyvät pinnat."
+        },
+        {
+          "name": "Kova-anodisoitu (tyyppi III)",
+          "note": "Kulutusta kestävä kerros liukuviin osiin."
+        },
+        {
+          "name": "Jauhemaalaus",
+          "note": "Runkoihin ja kantaviin osiin."
+        }
+      ],
+      "priceNote": "Samaa luokkaa kuin 6061; eurooppalaisissa tankomitoissa usein edullisin rakennealumiini.",
+      "applications": [
+        {
+          "name": "Rungot ja koneenosat",
+          "text": "Kantavat osat, pohjalevyt ja suojukset, joilta vaaditaan kohtuullista lujuutta pienellä painolla."
+        },
+        {
+          "name": "Jigit, kiinnittimet ja työkalulevyt",
+          "text": "Koneistetut levyt rei'illä ja kierteillä kokoonpano- ja tarkastuskiinnittimiin."
+        },
+        {
+          "name": "Liikenteen ja meriympäristön helat",
+          "text": "Kiinnikkeet ja helat, joissa hyvä korroosionkestävyys ja hitsattavuus ovat tärkeitä."
+        }
+      ],
+      "designNotes": [
+        "Hitsaus (MIG tai TIG) onnistuu hyvin, mutta lämpövaikutusvyöhyke menettää suuren osan T6-lujuudesta. Mitoita hitsausliitokset alentuneen lujuuden mukaan.",
+        "Käytä T6-levyille väljiä taivutussäteitä; tiukat taivutukset halkeavat ulkopinnalta.",
+        "Syviin taskuihin tai pitkiin ohuisiin osiin kannattaa pyytää T651-materiaalia, jotta muodonmuutos koneistuksen jälkeen jää pieneksi."
+      ],
+      "faq": [
+        {
+          "q": "Onko 6082 sama kuin 6061?",
+          "a": "Ei, mutta ne ovat lähellä toisiaan. 6082:ssa on enemmän piitä ja mangaania, mikä antaa hienomman raerakenteen ja hieman suuremman lujuuden paksummissa poikkileikkauksissa. 6061 sisältää hieman kuparia ja on yleisempi Pohjois-Amerikassa. Useimmissa koneistetuissa osissa ne ovat keskenään vaihdettavissa."
+        },
+        {
+          "q": "Mitä eroa on 6082-T6:lla ja 6082-T651:llä?",
+          "a": "T651 on T6-materiaalia, jota on venytetty liuotushehkutuksen jälkeen sisäisten jännitysten poistamiseksi. Se vääntyy vähemmän, kun ainetta poistetaan paljon, millä on merkitystä ohuissa levyissä ja syvissä taskuissa."
+        },
+        {
+          "q": "Voiko 6082:ta hitsata?",
+          "a": "Kyllä, MIG- tai TIG-hitsauksella ja lisäainelangalla 4043 tai 5356, jotka ovat 6xxx-seosten tavalliset valinnat. Lämpövaikutusvyöhyke menettää suuren osan T6-lujuudesta, ellei osaa lämpökäsitellä uudelleen."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Alumiini 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Alumiini 7075-T6: ominaisuudet ja koneistus | Microns Hub",
+      "metaDescription": "Tältä sivulta löydät lujan alumiinin EN AW-7075-T6 lujuuden, tiheyden, kovuuden ja lämpötiedot sekä ohjeet koneistukseen, anodisointiin ja hitsaukseen.",
+      "lead": "Luja alumiiniseos, jonka myötöraja on lähes kaksinkertainen 6061-T6:een verrattuna. Koneistuu erittäin hyvin, mutta sitä ei voi sulahitsata ja se tarvitsee korroosiosuojauksen.",
+      "condition": "T6 (liuotushehkutettu ja keinovanhennettu); T651-levy; T73 jännityskorroosion kestoon",
+      "designations": {
+        "astm": "B209 (levy), B211 (tanko), B221 (pursotteet)"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "tyypillinen, T6",
+        "yield": "tyypillinen, T6",
+        "elongation": "tyypillinen, T6",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, T6",
+        "thermal": "tyypillinen, T6, 20 °C",
+        "maxTemp": "lujuus heikkenee pitkäaikaisessa käytössä tämän yläpuolella"
+      },
+      "processingNotes": [
+        "Kovempi kuin 6xxx-seokset, joten se muodostaa lyhyitä lastuja ja antaa hienon pinnan. Terien kuluminen on hieman suurempaa.",
+        "Paksussa T6-levyssä on suuret jäännösjännitykset. T651- tai T7351-levy on parempi aihio syvätaskuisiin osiin.",
+        "Suosittu ohutseinäisissä, voimakkaasti kuormitetuissa osissa, koska suuri lujuus sallii ohuemmat poikkileikkaukset."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 7075:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Hieno pinta suoraan koneesta."
+        },
+        {
+          "name": "Anodisoitu (tyyppi II)",
+          "note": "Hyvä suoja; kirkasanodisointi voi näyttää hieman tummemmalta tai kellertävämmältä kuin 6061:ssä."
+        },
+        {
+          "name": "Kova-anodisoitu (tyyppi III)",
+          "note": "Yleinen kulutuspinnoissa; heikentää väsymislujuutta jonkin verran."
+        },
+        {
+          "name": "Kemiallinen konversiopinnoite",
+          "note": "Korroosiosuoja, joka säilyttää sähköisen kontaktin."
+        }
+      ],
+      "priceNote": "Materiaali maksaa selvästi enemmän kuin 6061; koneistusaika on samaa luokkaa.",
+      "applications": [
+        {
+          "name": "Voimakkaasti kuormitetut kiinnikkeet ja helat",
+          "text": "Ilmailutyyppiset kantavat osat, joissa lujuus painoon nähden on päävaatimus."
+        },
+        {
+          "name": "Muotit ja työkalulevyt",
+          "text": "Alumiinityökalut prototyyppi- ja piensarjamuotteihin sekä muovaustyökaluihin."
+        },
+        {
+          "name": "Urheilun, droonien ja robotiikan osat",
+          "text": "Ohuet, jäykät ja lujat osat, kuten rungot, varret ja puristimet."
+        }
+      ],
+      "designNotes": [
+        "7075 ei sovellu sulahitsaukseen (kuumahalkeilu). Käytä ruuvi- tai liimaliitoksia.",
+        "T6-tilassa se on herkkä jännityskorroosiolle poikittain valssaussuuntaan nähden. Jos osa on jatkuvan vetojännityksen alaisena kosteassa tai suolaisessa ilmassa, harkitse tilaa T73 tai T7351.",
+        "Suojaa se aina anodisoinnilla tai pinnoitteella ja eristä se teräksestä ja kuparista galvaanisen korroosion välttämiseksi."
+      ],
+      "faq": [
+        {
+          "q": "Voiko 7075:tä hitsata?",
+          "a": "Ei tavanomaisella sulahitsauksella: se halkeaa jähmettyessään, ja hitsialue menettää lujuutensa. Suunnittele 7075-osat sen sijaan ruuveille, niiteille tai liimaukselle."
+        },
+        {
+          "q": "Kumpi kannattaa valita, 7075-T6 vai 7075-T73?",
+          "a": "T73 on ylivanhennettu: lujuus on noin 10–15 % pienempi kuin T6:ssa, mutta jännityskorroosion kesto on paljon parempi. Valitse T73 tai T7351 osiin, jotka ovat jatkuvan kuormituksen alaisena syövyttävissä ympäristöissä."
+        },
+        {
+          "q": "Miksi valita 7075 eikä 6061?",
+          "a": "Kun osan on oltava ohuempi tai kevyempi samalla kuormalla. 7075-T6:n myötöraja on noin 1,8-kertainen 6061-T6:een verrattuna. Jos lujuus ei ole rajoite, 6061 on edullisempi, helpompi anodisoida tasaisesti ja hitsattava."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Ruostumaton teräs 1.4301 (304)",
+      "shortName": "1.4301 (304)",
+      "metaTitle": "Ruostumaton teräs 1.4301 (304): ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on ruostumattoman teräksen 1.4301 (AISI 304) EN 10088 -lujuusarvot, tiheys ja lämpötiedot sekä koneistusohjeet ja milloin valita 316L.",
+      "lead": "Tavallinen austeniittinen ruostumaton teräs: hyvä korroosionkestävyys tavallisessa ilmastossa, helppo muovata ja hitsata ja sopii elintarvikekosketukseen. Sitkeämpi koneistaa kuin hiiliteräs.",
+      "condition": "Liuotushehkutettu (+AT)",
+      "designations": {
+        "astm": "A276 (tanko), A240 (ohut- ja paksulevy)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, tanko, liuotushehkutettu",
+        "yield": "väh., EN 10088-3, tanko, liuotushehkutettu",
+        "elongation": "väh., EN 10088-3, tanko, liuotushehkutettu",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "enint., EN 10088-3, liuotushehkutettu",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "hilseilyraja ilmassa, jaksottainen käyttö; kantavien osien rajat ovat alempana"
+      },
+      "processingNotes": [
+        "Austeniittinen ruostumaton teräs muokkauslujittuu: terän on leikattava, ei hangattava. Terävät terät, tasainen syöttö ja runsas leikkuuneste estävät kovettuneen pintakerroksen syntymisen.",
+        "Lastut ovat pitkiä ja sitkeitä ja vaativat lastunmurtajia. Kun korroosiovaatimukset sallivat, 1.4305 (303) on automaattiterästyyppinen vaihtoehto.",
+        "Pieni lämmönjohtavuus pitää lämmön terässä, joten lastuamisnopeudet ovat pienempiä kuin hiiliteräksellä ja koneistus kestää kauemmin."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä austeniittisen ruostumattoman teräksen toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia valituissa mitoissa lisähintaan muokkauslujittumisen ja hitaamman lastuamisen vuoksi.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Kirkas, hienot työstöjäljet."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen satiinipinta; lasikuulat pitävät pinnan vapaana raudasta."
+        },
+        {
+          "name": "Harjattu tai kiillotettu",
+          "note": "Harjattu kuvio tai peilikiillotus näkyviin osiin."
+        },
+        {
+          "name": "Passivointi",
+          "note": "Poistaa koneistuksesta jääneen vapaan raudan ja palauttaa passiivikerroksen (esimerkiksi ASTM A967:n mukaan)."
+        },
+        {
+          "name": "Sähkökiillotus",
+          "note": "Sileä, puhdas pinta, joka on helppo pitää hygieenisenä."
+        }
+      ],
+      "priceNote": "Materiaali on kalliimpaa kuin alumiini, ja koneistusaika on selvästi pidempi.",
+      "applications": [
+        {
+          "name": "Elintarvike- ja juomateollisuuden laitteet",
+          "text": "Koneistetut liittimet, akselit ja ohutlevyosat, joita pestään usein."
+        },
+        {
+          "name": "Kotelot, kannet ja paneelit",
+          "text": "Laserleikatut ja särmätyt ohutlevyosat, jotka pysyvät siisteinä ilman maalia."
+        },
+        {
+          "name": "Rakennusten ja kuluttajatuotteiden helat",
+          "text": "Kahvat, kiinnikkeet ja kiinnitystarvikkeet sisäkäyttöön ja tavalliseen ulkoilmaan."
+        }
+      ],
+      "designNotes": [
+        "Kloridit (suola, tiesuola, uima-allasvesi) aiheuttavat 304:lle pistekorroosiota. Rannikolle tai kloridirasitukseen valitse 1.4404 (316L).",
+        "Paksuissa hitsatuissa poikkileikkauksissa niukkahiilinen 1.4307 (304L) välttää karbidien erkautumisen raerajoille hitsin vieressä.",
+        "Ruostumattomat kierteet leikkautuvat helposti kiinni. Käytä asennustahnaa tai yhdistä ruuviin ja mutteriin eri materiaaleja tai kovuuksia."
+      ],
+      "faq": [
+        {
+          "q": "Kumpi kannattaa valita, 304 vai 316L?",
+          "a": "Käytä 304:ää sisätiloissa ja tavallisessa ulkoilmassa. Käytä 316L:ää, kun osa altistuu klorideille: meri-ilmalle, suolavedelle, tiesuolalle, uima-altaille tai monille pesukemikaaleille. 316L:n molybdeeni parantaa pistekorroosion kestoa selvästi."
+        },
+        {
+          "q": "Onko ruostumaton teräs 304 magneettinen?",
+          "a": "Hehkutetussa tilassa se on käytännössä epämagneettinen. Kylmämuokkaus, kuten taivutus, syvävetäminen tai raskas lastuava työstö, voi tehdä siitä hieman magneettisen. Jos osan on pysyttävä epämagneettisena, merkitse se piirustukseen."
+        },
+        {
+          "q": "Voiko 1.4301 ruostua?",
+          "a": "Siihen voi tulla ruskeita täpliä, kun työkaluista tai muista teräsosista peräisin olevia rautahiukkasia tarttuu pintaan tai kun kloridit syövyttävät sitä. Passivointi koneistuksen jälkeen poistaa vapaan raudan ja palauttaa suojakerroksen."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Ruostumaton teräs 1.4404 (316L)",
+      "shortName": "1.4404 (316L)",
+      "metaTitle": "Ruostumaton teräs 1.4404 (316L): ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on haponkestävän teräksen 1.4404 (316L) EN 10088 -lujuusarvot, tiheys, lämpötiedot ja kloridinkesto sekä koneistus- ja hitsausohjeet.",
+      "lead": "Molybdeeniseosteinen, niukkahiilinen austeniittinen ruostumaton teräs, arkikielessä haponkestävä teräs. Kestää klorideja ja monia kemikaaleja paremmin kuin 304 ja on hitsattavissa ilman herkistymistä. Tavallinen laatu meri-, kemian- ja lääkintäsovellusten osiin.",
+      "condition": "Liuotushehkutettu (+AT)",
+      "designations": {
+        "astm": "A276 (tanko), A240 (ohut- ja paksulevy)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, tanko, liuotushehkutettu",
+        "yield": "väh., EN 10088-3, tanko, liuotushehkutettu",
+        "elongation": "väh., EN 10088-3, tanko, liuotushehkutettu",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "enint., EN 10088-3, liuotushehkutettu",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "hilseilyraja ilmassa, jaksottainen käyttö; kantavien osien rajat ovat alempana"
+      },
+      "processingNotes": [
+        "Koneistuu kuten 304, mutta on hieman tahmeampi: terävät terät, positiivinen rintakulma, tasainen syöttö ja hyvä leikkuuneste estävät muokkauslujittumisen ja kertymäsärmän.",
+        "Lastut ovat pitkiä ja sitkeitä; lastunmurtajat ja katkotut työkierrot pitävät ne hallinnassa sorvauksessa ja porauksessa.",
+        "Purseet ovat sitkeitä ja vaativat huolellista purseenpoistoa, erityisesti risteävissä rei'issä."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 316L:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit valituissa mitoissa maksavat enemmän hitaan lastuamisen ja muokkauslujittumisen vuoksi.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Kirkas, hienot työstöjäljet."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen satiinipinta lasikuulilla."
+        },
+        {
+          "name": "Harjattu tai kiillotettu",
+          "note": "Näkyviin ja hygieenisiin pintoihin."
+        },
+        {
+          "name": "Passivointi",
+          "note": "Poistaa vapaan raudan koneistuksen jälkeen (esimerkiksi ASTM A967:n mukaan)."
+        },
+        {
+          "name": "Sähkökiillotus",
+          "note": "Tavallinen pinta lääke-, elintarvike- ja laboratorio-osissa."
+        }
+      ],
+      "priceNote": "Molybdeeni ja nikkeli tekevät siitä kalliimman kuin 304; koneistusaika on sama tai hieman pidempi.",
+      "applications": [
+        {
+          "name": "Meri- ja rannikkoympäristön helat",
+          "text": "Liittimet, kiinnikkeet ja kiinnitystarvikkeet, jotka altistuvat meri-ilmalle ja roiskeille."
+        },
+        {
+          "name": "Kemian- ja lääketeollisuuden prosessiosat",
+          "text": "Jakotukit, laipat ja rungot, jotka ovat kosketuksissa prosessiaineiden ja pesuaineiden kanssa."
+        },
+        {
+          "name": "Lääkintä- ja laboratoriokomponentit",
+          "text": "Instrumenttien osat ja kiinnittimet (implantteihin käytetään erityisiä implanttilaatuja, kuten ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Sen pistekorroosioindeksi (PREN) on noin 24, kun 304:llä se on noin 18–20. Jatkuva upotus meriveteen ja ahtaat raot voivat silti aiheuttaa korroosiota; duplex 1.4462 on seuraava porras.",
+        "Hiilipitoisuus on rajattu 0,030 %:iin, joten hitsejä ei tarvitse hehkuttaa raerajakorroosion välttämiseksi.",
+        "Vältä nestettä kerääviä rakoja (tiiviit limitykset, tiivistämättömät kierteet) osissa, jotka altistuvat klorideille."
+      ],
+      "faq": [
+        {
+          "q": "Mitä L tarkoittaa merkinnässä 316L?",
+          "a": "Matalaa hiilipitoisuutta (low carbon): enintään 0,030 %, kun 316:lla (1.4401) raja on 0,07 %. Matala hiilipitoisuus estää kromikarbidien muodostumisen hitsien viereen, joten materiaali säilyttää korroosionkestävyytensä hitsauksen jälkeen."
+        },
+        {
+          "q": "Sopiiko 316L meriveteen?",
+          "a": "Meri-ilmaan, roiskeisiin ja satunnaiseen kastumiseen kyllä. Jatkuvasti meriveteen upotettuna, erityisesti rakojen tai seisovan veden kanssa, 316L voi saada pistekorroosiota; duplex (1.4462) tai superausteniittiset laadut ovat silloin turvallisempi valinta."
+        },
+        {
+          "q": "Voiko 316L-osia sähkökiillottaa?",
+          "a": "Kyllä, ja se on yleistä elintarvike-, lääke- ja lääkintäosissa. Sähkökiillotus tasoittaa pinnan, poistaa siihen tarttuneet hiukkaset ja tekee osasta helpomman puhdistaa."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Rakenneteräs S235 ja S355",
+      "shortName": "S235 tai S355",
+      "metaTitle": "Rakenneteräs S235 ja S355: ominaisuudet | Microns Hub",
+      "metaDescription": "Rakenneterästen S235 ja S355 (EN 10025-2) sivulla on myötöraja, murtolujuus, iskusitkeysluokat JR–J2, hitsattavuus ja pinnoitusvaihtoehdot.",
+      "lead": "Seostamattomat rakenneteräkset runkoihin, levyihin ja hitsattuihin rakenteisiin. Edullisia, jäykkiä ja helppoja hitsata, laserleikata ja särmätä. S355:n myötöraja on noin 50 % suurempi kuin S235:n. Molemmat tarvitsevat ruostesuojauksen.",
+      "condition": "Valssattu tai normalisoitu (+AR / +N), EN 10025-2:n mukaan",
+      "designations": {
+        "astm-closest": "A36 (lähellä S235:tä), A572 Grade 50 (lähellä S355:tä)",
+        "impact-grades": "JR, J0, J2 (ja K2 S355:lle)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, paksuus 3–100 mm",
+        "yield": "väh. ylempi myötöraja, EN 10025-2, paksuus enintään 16 mm",
+        "elongation": "väh., EN 10025-2, pitkittäin, paksuus 3–40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "tyypillinen; EN 10025-2 ei määritä",
+        "thermal": "tyypillinen, 20 °C",
+        "maxTemp": "myötöraja säilyy noin 400 °C:seen asti (EN 1993-1-2); jäykkyys alkaa laskea 100 °C:sta"
+      },
+      "processingNotes": [
+        "Laserleikkautuu puhtaasti ja särmäytyy hyvin, minkä vuoksi nämä laadut ovat ohut- ja paksulevyosien vakiomateriaali. Kuumavalssatun levyn valssihilse poistetaan, kun pintojen on oltava puhtaita.",
+        "Koneistuu hyvin; S235 on pehmeämpi ja voi tahrata pienillä lastuamisnopeuksilla, S355 antaa paremman pinnan.",
+        "Hitsattavissa kaikilla tavallisilla menetelmillä; paksut S355-poikkileikkaukset voivat vaatia esilämmityksen hiiliekvivalentista riippuen."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Laserleikatuissa ja särmätyissä osissa tavalliset viitteet ovat EN ISO 9013 (termiset leikkausmenetelmät) ja ISO 2768. Näiden terästen koneistetut mitat pidetään yleisessä käytännössä yleensä ±0,05 mm:n tarkkuudessa.",
+      "finishes": [
+        {
+          "name": "Jauhemaalaus",
+          "note": "Tavallinen pinta runkoihin, suojuksiin ja koteloihin."
+        },
+        {
+          "name": "Sähkösinkitys",
+          "note": "Ohut sinkkikerros pienosiin ja kiinnitystarvikkeisiin."
+        },
+        {
+          "name": "Kuumasinkitys",
+          "note": "Paksu sinkkipinnoite EN ISO 1461:n mukaan ulkorakenteisiin."
+        },
+        {
+          "name": "Märkämaalaus",
+          "note": "Pohja- ja pintamaali suuriin hitsattuihin rakenteisiin."
+        }
+      ],
+      "priceNote": "Täällä esitellyistä metalleista edullisin materiaali; laserleikkaus ja särmäys ovat nopeita.",
+      "applications": [
+        {
+          "name": "Rungot, pohjalevyt ja hitsatut rakenteet",
+          "text": "Konerungot ja telineet, jotka on hitsattu levystä, putkesta ja profiileista."
+        },
+        {
+          "name": "Kiinnikkeet ja konesuojukset",
+          "text": "Laserleikatut ja särmätyt ohutlevyosat, jauhemaalattuina."
+        },
+        {
+          "name": "Asennuslevyt ja välikappaleet",
+          "text": "Litteät osat rei'illä ja kierteillä, kun jäykkyys on painoa tärkeämpi."
+        }
+      ],
+      "designNotes": [
+        "Iskusitkeysluokka ilmoittaa Charpy-kokeen lämpötilan 27 J:n iskuenergialle: JR +20 °C:ssa, J0 0 °C:ssa, J2 −20 °C:ssa. Valitse J2 osiin, joita käytetään ulkona kylmässä ilmastossa.",
+        "Kuumasinkitys vaatii suljettuihin profiileihin ilmanpoisto- ja valutusreiät ja voi vääntää ohutta levyä; sähkösinkitys tai jauhemaalaus sopii ohuille osille paremmin.",
+        "Korkean lämpötilan käyttöön painelaiteteräksillä EN 10028:n mukaan on määritetyt ominaisuudet korotetuissa lämpötiloissa."
+      ],
+      "faq": [
+        {
+          "q": "Kumpi kannattaa valita, S235 vai S355?",
+          "a": "S355:n myötöraja on noin 50 % suurempi pienellä lisähinnalla, joten se sallii ohuemman levyn tai pienemmät poikkileikkaukset kuormitetuissa osissa. Ei-kantaviin kiinnikkeisiin ja kansiin S235 riittää, ja se on hieman helpompi muovata."
+        },
+        {
+          "q": "Mitä JR, J0 ja J2 tarkoittavat?",
+          "a": "Ne ovat EN 10025-2:n iskusitkeysluokkia: teräs absorboi vähintään 27 J Charpy V -iskukokeessa lämpötilassa +20 °C (JR), 0 °C (J0) tai −20 °C (J2). Alempi koelämpötila tarkoittaa parempaa sitkeyttä kylmässä."
+        },
+        {
+          "q": "Tarvitseeko rakenneteräs pinnoitteen?",
+          "a": "Kyllä. Ilman suojausta se ruostuu nopeasti ulkona ja hitaasti sisällä. Jauhemaalaus, sähkösinkitys, kuumasinkitys tai maalaus ovat tavalliset vaihtoehdot, ja valinta tehdään ympäristön ja osan koon mukaan."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Hiiliteräs C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Hiiliteräs C45 (1.0503): ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on hiiliteräksen C45 (1.0503) lujuus normalisoituna ja nuorrutettuna sekä ohjeet karkaisuun, koneistukseen ja akseleiden suunnitteluun.",
+      "lead": "Keskihiilinen nuorrutusteräs akseleihin, tappeihin ja koneenosiin. Lujempi kuin rakenneteräs, pintakarkaistavissa induktio- tai liekkikarkaisulla ja helppo koneistaa normalisoituna.",
+      "condition": "Normalisoitu (+N) tai nuorrutettu (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, aiemmin EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191), jossa rikkipitoisuus on rajattu",
+        "aisi-sae": "1045 (lähes vastaava)",
+        "uns": "G10450 (lähes vastaava)"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "väh. tilassa +N, vaihteluväli tilassa +QT; EN 10083-2, halkaisija enintään 16 mm",
+        "yield": "väh., EN 10083-2, halkaisija enintään 16 mm",
+        "elongation": "väh., EN 10083-2, +N ja +QT, halkaisija enintään 16 mm",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, +N",
+        "thermal": "tyypillinen, 20 °C",
+        "maxTemp": "hiiliterästen yleinen käyttäytyminen; lujuus laskee tämän yläpuolella, ja +QT-ominaisuudet muuttuvat päästölämpötilan yläpuolella"
+      },
+      "processingNotes": [
+        "Koneistuu hyvin normalisoituna. Nuorrutettu tanko on kovempi ja hitaampi lastuta, mutta koneistuksen jälkeistä lämpökäsittelyä ei tarvita.",
+        "Karkaistuissa akseleissa ja tapeissa tavallinen järjestys on rouhinta, induktio- tai liekkikarkaisu ja sitten toimintahalkaisijoiden hionta.",
+        "Kylmävedetty tanko (+C) antaa tiukat aihiotoleranssit ja hyvän pinnan pieniin sorvattuihin osiin."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä C45:n sorvatut halkaisijat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa; ISO-sovitteet, kuten h6 tai k6, hiotaan laakeripaikoissa yleensä karkaisun jälkeen.",
+      "finishes": [
+        {
+          "name": "Mustaoksidointi (brunistus)",
+          "note": "Ohut musta kerros, joka öljyttynä antaa kevyen korroosiosuojan."
+        },
+        {
+          "name": "Sähkösinkitys",
+          "note": "Korroosiosuoja pieniin osiin; huomioi vetyhauraus karkaistuissa osissa."
+        },
+        {
+          "name": "Induktio- tai liekkikarkaisu",
+          "note": "Kova, kulutusta kestävä pintakerros sitkeän sydämen päällä."
+        },
+        {
+          "name": "Nitrokarburointi",
+          "note": "Ohut kova kerros, joka parantaa kulumis- ja korroosionkestävyyttä."
+        },
+        {
+          "name": "Jauhemaalaus tai maalaus",
+          "note": "Koneenosien toiminnallisesti merkityksettömille pinnoille."
+        }
+      ],
+      "priceNote": "Edullinen materiaali; koneistus on nopeaa normalisoidussa tilassa.",
+      "applications": [
+        {
+          "name": "Akselit ja tapit",
+          "text": "Sorvatut ja hiotut osat, usein induktiokarkaistuilla laakeri- tai kulutuspinnoilla."
+        },
+        {
+          "name": "Hammaspyörät ja ketjupyörät",
+          "text": "Kohtuullisesti kuormitetut hammas- ja ketjupyörät pintakarkaistuina."
+        },
+        {
+          "name": "Kone- ja kiinnitinosat",
+          "text": "Kiristimet, paikoitustapit, holkit ja vivut."
+        }
+      ],
+      "designNotes": [
+        "Hiilipitoisuudella 0,42–0,50 % se on vain ehdollisesti hitsattava: esilämmitys ja hallittu jäähtyminen ovat tarpeen halkeamien välttämiseksi.",
+        "Läpikarkaisu rajoittuu pieniin poikkileikkauksiin. Suurempiin halkaisijoihin tai suurempaan lujuuteen 42CrMo4 (1.7225) karkenee syvemmälle.",
+        "Suojaamaton C45 ruostuu; määritä pintakäsittely tai öljykalvo varastointia varten."
+      ],
+      "faq": [
+        {
+          "q": "C45 vai 42CrMo4: kumpaa kannattaa käyttää?",
+          "a": "C45 on edullisempi ja riittää kohtuullisesti kuormitettuihin osiin ja pintakarkaistuihin akseleihin. 42CrMo4 (1.7225) on kromi-molybdeeniteräs, joka saavuttaa suuremman lujuuden ja karkenee läpi suuremmissa poikkileikkauksissa, joten se sopii voimakkaasti kuormitettuihin akseleihin ja hammaspyöriin."
+        },
+        {
+          "q": "Voiko C45:tä karkaista?",
+          "a": "Kyllä. Induktio- tai liekkikarkaisu antaa kovan pinnan, tyypillisesti noin 55 HRC, sitkeän sydämen päälle. Läpikarkaisu nuorruttamalla on tehokasta vain pienissä halkaisijoissa, koska C45:n karkenevuus on heikko."
+        },
+        {
+          "q": "Onko C45 sama kuin AISI 1045?",
+          "a": "Ne ovat lähes vastaavat, ja niiden hiili- ja mangaanipitoisuus on lähes sama, joten niitä käytetään usein ristiin. Mekaaniset vaatimukset eroavat standardien välillä, joten merkitse standardi piirustukseen."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titaani grade 5 (Ti-6Al-4V)",
+      "shortName": "titaani grade 5",
+      "metaTitle": "Titaani grade 5 (Ti-6Al-4V): ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on titaanin grade 5 (Ti-6Al-4V, 3.7165) ASTM B348 -lujuus, tiheys ja lämpötiedot sekä syyt sen vaikeaan koneistettavuuteen ja pintakäsittelyt.",
+      "lead": "Käytetyin titaaniseos: suuri lujuus vain hieman yli puolet teräksen tiheydestä, erinomainen korroosionkestävyys ja hyvä bioyhteensopivuus. Kallis materiaali ja hidas koneistaa.",
+      "condition": "Hehkutettu",
+      "designations": {
+        "astm": "B348 Grade 5 (tanko), B265 Grade 5 (ohut- ja paksulevy)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) implantteihin"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "väh., ASTM B348, hehkutettu",
+        "yield": "väh., ASTM B348, hehkutettu",
+        "elongation": "väh., ASTM B348, hehkutettu",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, hehkutettu",
+        "thermal": "tyypillinen, 20 °C",
+        "maxTemp": "tyypillinen yläraja kantavassa käytössä"
+      },
+      "processingNotes": [
+        "Hyvin pieni lämmönjohtavuus pitää lämmön terässä, joten lastuamisnopeudet ovat pieniä ja terät kuluvat nopeasti.",
+        "Pieni kimmokerroin saa ohuet seinämät joustamaan terän edestä ja värähtelemään; jäykkä kiinnitys ja terävät terät ovat välttämättömiä.",
+        "Hienot titaanilastut ja -pöly voivat syttyä. Koneistuksessa käytetään leikkuunestettä ja pidetään työpiste siistinä."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Titaanin toleroidut mitat pidetään yleisessä koneistuskäytännössä yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia, mutta ne nostavat hintaa merkittävästi hitaan lastuamisen vuoksi.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Hieno, hieman harmaa pinta."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen matta pinta."
+        },
+        {
+          "name": "Titaanin anodisointi",
+          "note": "Väri oksidikerroksen paksuudesta ilman väriaineita (AMS 2488 tyyppi III) tai kiinnileikkautumista estävä kerros (tyyppi II)."
+        },
+        {
+          "name": "Kiillotus",
+          "note": "Näkyviin pintoihin ja tiivistepintoihin."
+        }
+      ],
+      "priceNote": "Materiaali maksaa moninkertaisesti alumiiniin verrattuna, ja koneistus kestää useita kertoja kauemmin.",
+      "applications": [
+        {
+          "name": "Ilmailun kiinnikkeet ja kiinnitystarvikkeet",
+          "text": "Voimakkaasti kuormitetut, kevyet osat, jotka altistuvat myös lämmölle tai syövyttäville aineille."
+        },
+        {
+          "name": "Lääketieteen ja hammashoidon instrumentit",
+          "text": "Instrumentit ja laitteiden osat; implantteihin käytetään ELI-laatua ja dokumentoitua toimitusketjua."
+        },
+        {
+          "name": "Moottoriurheilun ja huippupyörien osat",
+          "text": "Kevyet, lujat ja väsymistä kestävät osat, kuten pystytuet, nivelvarret ja kiinnitystarvikkeet."
+        }
+      ],
+      "designNotes": [
+        "Sen jäykkyys on vain noin puolet teräksen jäykkyydestä. Tarkista taipuma, ei pelkkää lujuutta, kun korvaat teräsosan.",
+        "Titaanikierteet leikkautuvat kiinni. Käytä asennustahnaa, anodisoituja kierteitä tai eri materiaaleja vastinpareissa.",
+        "Merkitse piirustukseen, jos tarvitset materiaalista EN 10204 3.1 -ainestodistuksen."
+      ],
+      "faq": [
+        {
+          "q": "Titaani grade 5 vai grade 2?",
+          "a": "Grade 2 on kaupallisesti puhdasta titaania: helpompi koneistaa ja muovata ja vielä korroosionkestävämpi, mutta paljon heikompi (murtolujuus vähintään noin 345 MPa, kun grade 5:llä 895 MPa). Valitse grade 2 vähän kuormitettuihin korroosiota kestäviin osiin ja grade 5 kuormitettuihin osiin."
+        },
+        {
+          "q": "Miksi titaanin koneistus on kallista?",
+          "a": "Lastuamisnopeudet ovat murto-osa alumiinin nopeuksista, koska lämpö jää terään, terät kuluvat nopeammin ja ohuet muodot vaativat huolellisen kiinnityksen. Lisäksi itse materiaali maksaa moninkertaisesti alumiiniin verrattuna."
+        },
+        {
+          "q": "Onko titaani grade 5 bioyhteensopiva?",
+          "a": "Ti-6Al-4V on laajasti käytössä lääkinnällisissä laitteissa. Implantteihin vaaditaan yleensä erittäin matalan välisijapitoisuuden versio (grade 23, ASTM F136) sekä dokumentoitu ja sertifioitu toimitusketju."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Messinki CuZn39Pb3 (CW614N)",
+      "shortName": "messinki CW614N",
+      "metaTitle": "Messinki CuZn39Pb3 (CW614N): ominaisuudet | Microns Hub",
+      "metaDescription": "Automaattimessingin CuZn39Pb3 (CW614N) sivulla on lujuus, tiheys ja johtavuus, syy sen nopeaan koneistukseen sekä tiedot lyijystä ja RoHS:stä.",
+      "lead": "Tavallinen automaattimessinki. Lyijy katkaisee lastut pieniksi paloiksi, joten se on yksi nopeimmista ja tarkimmista sorvattavista ja jyrsittävistä metalleista. Lyijy rajoittaa sen käyttöä juomavesiosissa.",
+      "condition": "Tanko EN 12164:n mukaan, tyypillisesti R430–R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 tanko, EN 12168 onttotanko)",
+        "uns": "C38500 (lähin vastine)"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "väh., tila R430, EN 12164",
+        "yield": "tyypillinen, R430",
+        "elongation": "tyypillinen, R430",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen, R430",
+        "thermal": "tyypillinen, 20 °C",
+        "maxTemp": "käytännön raja kuormitetuille osille"
+      },
+      "processingNotes": [
+        "Yksi helpoimmin koneistettavista metalleista: lyijy (2,5–3,5 %) katkaisee lastut pieniksi paloiksi, joten työkierrot ovat lyhyitä ja terien käyttöikä pitkä.",
+        "Pienet halkaisijat, hienot kierteet ja terävät reunat syntyvät siististi, minkä vuoksi sitä käytetään tarkkuussorvattuihin osiin.",
+        "Messinki on pehmeää; osat on kiinnitettävä varovasti ja suojattava kolhuilta koneistuksen jälkeen."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä sorvatut messinkiosat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa ja valitut halkaisijat tätäkin tarkempina, koska materiaali lastuuntuu niin puhtaasti.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Kirkas pinta; tummuu ajan myötä."
+        },
+        {
+          "name": "Kiillotus",
+          "note": "Korkea kiilto koristeosiin."
+        },
+        {
+          "name": "Nikkelöinti tai kromaus",
+          "note": "Kova, tummumaton pinta näkyviin osiin ja saniteettiosiin."
+        },
+        {
+          "name": "Kirkaslakkaus",
+          "note": "Säilyttää kirkkaan värin sisätiloissa."
+        }
+      ],
+      "priceNote": "Materiaali on kalliimpaa kuin alumiini; lyhyet työkierrot usein kompensoivat sen sorvatuissa osissa.",
+      "applications": [
+        {
+          "name": "Liittimet ja liitoskappaleet",
+          "text": "Paineilma- ja hydrauliikkaliittimet, kierteelliset sovitteet ja liitosholkit."
+        },
+        {
+          "name": "Venttiilien ja mittalaitteiden osat",
+          "text": "Pienet, tarkat sorvatut osat hienoilla kierteillä ja porauksilla."
+        },
+        {
+          "name": "Sähkö- ja koristeosat",
+          "text": "Liitinnavat, koskettimet, nupit ja nimikilvet."
+        }
+      ],
+      "designNotes": [
+        "Lyijypitoinen messinki ei ole oikea valinta juomavesiosiin; niissä käytetään vähälyijyisiä tai lyijyttömiä messinkejä, kuten CW724R.",
+        "Kloridipitoinen vesi voi aiheuttaa sinkinkatoa. Sinkinkatoa kestävä messinki (esimerkiksi CW602N) on vaihtoehto.",
+        "Vetojännityksen alainen messinki voi haljeta ammoniakkia sisältävässä ilmassa (jännityskorroosiohalkeilu). Jännityksenpoistohehkutus pienentää riskiä."
+      ],
+      "faq": [
+        {
+          "q": "Voiko CW614N:ää käyttää juomavesiosiin?",
+          "a": "Yleensä ei: sen lyijypitoisuus ylittää rajat, jotka koskevat juomaveden kanssa kosketuksiin joutuvia materiaaleja EU:ssa ja monilla muilla markkinoilla. Vähälyijyiset tai lyijyttömät messingit, kuten CW724R, ovat tavalliset vaihtoehdot. Tarkista omien markkinoidesi säännöt."
+        },
+        {
+          "q": "Täyttääkö CW614N RoHS-vaatimukset?",
+          "a": "Se perustuu RoHS-poikkeukseen 6(c), joka sallii kupariseoksissa enintään 4 painoprosenttia lyijyä. Tarkista, että poikkeus on yhä voimassa tuoteluokallesi ja aikatauluillesi."
+        },
+        {
+          "q": "Mitä eroa on CW614N:llä ja C36000:lla?",
+          "a": "C36000 (automaattimessinki) vastaa laatua CuZn36Pb3 (CW603N). CW614N on lähempänä laatua C38500. Molemmat ovat lyijypitoisia automaattimessinkejä, ja ne ovat vaihdettavissa monissa sorvatuissa osissa."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Kupari Cu-ETP (CW004A)",
+      "shortName": "kupari Cu-ETP",
+      "metaTitle": "Kupari Cu-ETP (CW004A): tiedot ja koneistus | Microns Hub",
+      "metaDescription": "Kuparin Cu-ETP (CW004A) sivulla on sähkön- ja lämmönjohtavuus, lujuus tiloittain sekä ohjeet koneistukseen, pinnoitukseen ja vetyhaurauden välttämiseen.",
+      "lead": "Elektrolyyttinen sitkeä kupari: suuren johtavuuden peruskupari virtakiskoihin, koskettimiin ja jäähdytyselementteihin. Sähkönjohtavuus noin 100 % IACS, mutta pehmeä ja vaikeampi koneistaa siististi kuin messinki.",
+      "condition": "Hehkutettu (pehmeä) – puolikova; tanko EN 13601:n mukaan, levy EN 1652:n mukaan",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 tanko, EN 1652 levy)"
+      },
+      "basis": {
+        "density": "tyypillinen",
+        "tensile": "tyypillinen, riippuu tilasta",
+        "yield": "tyypillinen, riippuu tilasta",
+        "elongation": "tyypillinen",
+        "modulus": "tyypillinen",
+        "hardness": "tyypillinen",
+        "thermal": "tyypillinen, 20 °C",
+        "electrical": "tyypillinen, hehkutettu (noin 100 % IACS)",
+        "maxTemp": "kylmämuokatut tilat pehmenevät tämän yläpuolella"
+      },
+      "processingNotes": [
+        "Pehmeä ja sitkeä: se tahraa, muodostaa pitkiä lastuja ja kertymäsärmää terään. Terävät terät, suuri positiivinen rintakulma ja suuret lastuamisnopeudet antavat parhaan tuloksen.",
+        "Purseita syntyy helposti; merkitse särmien viisteet piirustukseen, missä niillä on merkitystä.",
+        "Moniin pieniin sorvattuihin osiin telluurikupari CuTeP (CW118C) koneistuu paljon paremmin, ja johtavuus heikkenee vain vähän."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä puhtaan kuparin toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; erittäin tiukat toleranssit ovat vaikeampia kuin messingissä, koska materiaali muotoutuu kiinnitys- ja lastuamisvoimien vaikutuksesta.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Kirkas; hapettuu ja tummuu ajan myötä."
+        },
+        {
+          "name": "Tinaus",
+          "note": "Juotettava, vakaa kosketuspinta virtakiskoihin ja liittimiin."
+        },
+        {
+          "name": "Hopeointi",
+          "note": "Pieni kosketusresistanssi suurvirtakoskettimiin."
+        },
+        {
+          "name": "Nikkelöinti",
+          "note": "Kova, korroosiota kestävä pinta."
+        }
+      ],
+      "priceNote": "Kupari on kalliimpaa kuin messinki ja alumiini, ja koneistus on hitaampaa kuin messingin.",
+      "applications": [
+        {
+          "name": "Virtakiskot ja sähköliitokset",
+          "text": "Leikatut, taivutetut ja koneistetut virtaa johtavat osat."
+        },
+        {
+          "name": "Jäähdytyselementit ja lämmönlevittimet",
+          "text": "Osat, joissa lämmönjohtavuus on painoa tärkeämpää."
+        },
+        {
+          "name": "Maadoitus-, RF- ja suojausosat",
+          "text": "Maadoituskappaleet, RF-komponentit ja häiriösuojauksen osat."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP sisältää hieman happea ja haurastuu, kun sitä kuumennetaan vetyä sisältävässä kaasukehässä. Kovajuotettaviin tai hitsattaviin osiin käytetään hapetonta Cu-OF:ää (CW008A) tai fosforideoksidoitua Cu-DHP:tä (CW024A).",
+        "Pehmeät tilat taipuvat helposti, mutta kolhiintuvat ja naarmuuntuvat; puolikova materiaali pitää muotonsa paremmin koneistetuissa osissa.",
+        "Alumiini on kevyempi ja edullisempi johdin (noin 60 % kuparin johtavuudesta), kun tilaa ei ole rajoitetusti."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP vai Cu-OF?",
+          "a": "Molemmat johtavat sähköä yhtä hyvin. Cu-OF (hapeton) tarvitaan, kun osa kovajuotetaan, hitsataan tai hehkutetaan vetyä sisältävässä kaasukehässä tai kun sitä käytetään tyhjiössä. Tavallisiin virtakiskoihin ja koneistettuihin osiin Cu-ETP on vakiovalinta ja edullisempi."
+        },
+        {
+          "q": "Miksi kupari on vaikeampi koneistaa kuin messinki?",
+          "a": "Puhdas kupari on pehmeää ja sitkeää, joten se tahraa ja muodostaa pitkiä lastuja sen sijaan, että katkeaisi siististi. Messinki sisältää sinkkiä ja yleensä lyijyä, jotka tekevät lastuista lyhyitä ja pinnoista puhtaita."
+        },
+        {
+          "q": "Voiko kupariosia pinnoittaa?",
+          "a": "Kyllä. Tinaus ja hopeointi ovat yleisiä sähkökoskettimissa ja virtakiskoissa; nikkelöinti antaa kovan, korroosiota kestävän pinnan."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (asetaali)",
+      "shortName": "POM",
+      "metaTitle": "POM (asetaali) CNC-osiin: ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on POM-C:n ja POM-H:n lujuus, tiheys, lämpötilarajat ja kitka sekä ohjeet koneistukseen ja toleransseihin ja tiedot elintarvikelaaduista.",
+      "lead": "Jäykkä ja vähäkitkainen tekninen muovi, joka koneistuu kuin metalli ja pitää mittansa hyvin. Tavallinen valinta hammaspyöriin, holkkeihin, johteisiin ja tarkkoihin muoviosiin.",
+      "condition": "Täyttämätön kopolymeeri (POM-C), ellei toisin mainita; homopolymeeri POM-H on vaihtoehto",
+      "designations": {
+        "types": "POM-C (kopolymeeri), POM-H (homopolymeeri)",
+        "common-names": "Asetaali, polyoksimetyleeni; Delrin on erään homopolymeerin kauppanimi"
+      },
+      "basis": {
+        "density": "tyypillinen, POM-C (ISO 1183)",
+        "tensile": "tyypillinen, POM-C, myötöjännitys (ISO 527)",
+        "elongation": "tyypillinen, POM-C (ISO 527)",
+        "modulus": "tyypillinen, POM-C, vetokimmomoduuli (ISO 527)",
+        "hardness": "tyypillinen",
+        "thermal": "tyypillinen",
+        "maxTemp": "jatkuva käyttö, POM-C; lyhytaikaisesti noin 140 °C"
+      },
+      "processingNotes": [
+        "Koneistuu siististi terävillä terillä, yleensä ilman leikkuunestettä, ja antaa sileän pinnan suoraan koneesta.",
+        "Vähäinen kosteudenotto pitää koneistetut mitat vakaina toisin kuin nailonilla.",
+        "Lämpölaajeneminen on noin kymmenkertainen teräkseen verrattuna: 100 mm:n osa kasvaa noin 0,1 mm, kun lämpötila nousee 10 °C. Tiukat toleranssit mitataan huoneenlämmössä."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä käytännössä koneistetut POM-osat pidetään yleensä ±0,05–±0,1 mm:n tarkkuudessa; tiukemmat arvot ovat mahdollisia pienissä muodoissa, mutta lämpötila ja sisäiset jännitykset vaikuttavat niihin.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Sileä, hieman kiiltävä pinta; tavallisin vaihtoehto."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Matta ulkonäkö näkyviin osiin."
+        },
+        {
+          "name": "Lasermerkintä",
+          "note": "Osanumerot ja logot ilman mustetta."
+        },
+        {
+          "name": "Maalaus ja liimaus",
+          "note": "Heikko tarttuvuus ilman erityistä pintakäsittelyä; vältä, jos mahdollista."
+        }
+      ],
+      "priceNote": "Edullisimpia teknisiä muoveja ja nopea koneistaa.",
+      "applications": [
+        {
+          "name": "Hammaspyörät, nokat ja holkit",
+          "text": "Pieni kitka ja hyvä kulumiskestävyys ilman voitelua."
+        },
+        {
+          "name": "Napsautusliitokset ja klipsit",
+          "text": "Ruiskuvaletut osat, joilta vaaditaan jäykkyyttä ja joustavuutta."
+        },
+        {
+          "name": "Elintarvike- ja kuljetinosat",
+          "text": "Johteet, tähtipyörät ja kulutuslistat; elintarvikekosketukseen sopivia laatuja on saatavilla."
+        }
+      ],
+      "designNotes": [
+        "Paksuissa pursotetuissa tangoissa ja levyissä voi olla huokoisuutta keskilinjalla. Sijoita tiivistepinnat pois paksun aihion keskeltä tai pyydä huokosetonta laatua.",
+        "Vahvat hapot syövyttävät POM:ia, ja auringonvalo hajottaa sen, ellei se ole UV-stabiloitu.",
+        "Pidä seinämänpaksuus tasaisena ja pyöristä sisänurkat jännitysten ja vääntymisen vähentämiseksi."
+      ],
+      "faq": [
+        {
+          "q": "POM-C vai POM-H?",
+          "a": "POM-H (homopolymeeri) on hieman jäykempi, lujempi ja kovempi. POM-C (kopolymeeri) kestää paremmin kuumaa vettä ja emäksiä, ja sen keskilinjan huokoisuus paksuissa aihioissa on vähäisempää. Useimpiin koneistettuihin osiin POM-C on vakiovalinta."
+        },
+        {
+          "q": "Onko POM elintarvikekelpoinen?",
+          "a": "Saatavilla on elintarvikekosketukseen tarkoitettuja laatuja, jotka täyttävät EU-asetuksen 10/2011 ja FDA:n vaatimukset. Jos osa koskettaa elintarvikkeita, merkitse se piirustukseen, jotta käytetään vaatimukset täyttävää ja dokumentoitua laatua."
+        },
+        {
+          "q": "Voiko POM-osia liimata tai maalata?",
+          "a": "Vain vaivalloisesti: sen pintaenergia on pieni, joten liimat ja maalit tarttuvat huonosti ilman erityistä esikäsittelyä. Suunnittele sen sijaan napsautusliitoksia, ruuveja tai puristussovitteita."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK CNC-osiin: ominaisuudet ja ohjeet | Microns Hub",
+      "metaDescription": "Sivulla on PEEK-erikoismuovin lujuus, lämpötilaraja, kemikaalinkesto ja tiheys sekä ohjeet koneistukseen, hehkutukseen ja sterilointiin.",
+      "lead": "Huipputekninen kestomuovi, joka säilyttää lujuutensa noin 250 °C:seen asti, kestää lähes kaikkia kemikaaleja ja on steriloitavissa. Kallis, joten sitä käytetään, kun edullisemmat muovit eivät riitä.",
+      "condition": "Täyttämätön, pursotettu aihio, ellei toisin mainita; lasi- ja hiilikuitutäytteiset laadut ovat vaihtoehdot",
+      "designations": {
+        "iso-1043-1": "PEEK (polyeetterieetteriketoni)",
+        "grades": "Täyttämätön; 30 % lasikuitutäytteinen (GF30); 30 % hiilikuitutäytteinen (CF30); laakerilaadut"
+      },
+      "basis": {
+        "density": "tyypillinen, täyttämätön (ISO 1183)",
+        "tensile": "tyypillinen, täyttämätön, myötöjännitys (ISO 527)",
+        "elongation": "tyypillinen, täyttämätön (ISO 527)",
+        "modulus": "tyypillinen, täyttämätön, vetokimmomoduuli",
+        "hardness": "tyypillinen",
+        "thermal": "tyypillinen, täyttämätön",
+        "maxTemp": "jatkuva käyttö, täyttämätön; lasisiirtymä noin 143 °C:ssa"
+      },
+      "processingNotes": [
+        "Koneistuu hyvin terävillä kovametalliterillä. Lämmön kertymistä on vältettävä, koska se aiheuttaa sisäisiä jännityksiä ja halkeamia.",
+        "Lasi- ja hiilikuitutäytteiset laadut ovat hiovia ja kuluttavat teriä nopeasti.",
+        "Tiukkoja toleransseja varten aihio hehkutetaan ennen koneistusta ja joskus rouhinnan ja viimeistelyn välillä jännitysten poistamiseksi."
+      ],
+      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä käytännössä koneistetut PEEK-osat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat arvot pienissä muodoissa vaativat hehkutetun aihion.",
+      "finishes": [
+        {
+          "name": "Koneistettu pinta",
+          "note": "Tavallisin vaihtoehto; sileä ja hieman matta."
+        },
+        {
+          "name": "Lasikuulapuhallettu",
+          "note": "Tasainen matta pinta."
+        },
+        {
+          "name": "Hehkutettu",
+          "note": "Lämpökäsittely, joka poistaa koneistusjännitykset mittakriittisistä osista."
+        }
+      ],
+      "priceNote": "Materiaali maksaa moninkertaisesti POM:iin verrattuna; koneistusaika on samaa luokkaa.",
+      "applications": [
+        {
+          "name": "Tiivisteet, laakerit ja kulutusrenkaat",
+          "text": "Liukuvat osat korkeissa lämpötiloissa tai aggressiivisissa aineissa."
+        },
+        {
+          "name": "Sähköeristimet ja liittimet",
+          "text": "Eristävät osat, joiden on pidettävä muotonsa kuumana."
+        },
+        {
+          "name": "Lääkintä-, elintarvike- ja puolijohdeosat",
+          "text": "Komponentit, jotka steriloidaan tai puhdistetaan voimakkailla kemikaaleilla."
+        }
+      ],
+      "designNotes": [
+        "Lasisiirtymälämpötilan (noin 143 °C) yläpuolella jäykkyys laskee selvästi; hiili- tai lasikuitutäytteiset laadut säilyttävät siitä enemmän.",
+        "Käytä PEEKiä vain, kun POM, PA tai PET eivät kestä lämpötilaa tai kemikaaleja: materiaali on paljon kalliimpaa.",
+        "Merkitse lääkintä- tai elintarvikelaadut piirustukseen, jos niitä tarvitaan; niiden mukana tulee oma dokumentaatio."
+      ],
+      "faq": [
+        {
+          "q": "Täyttämätön, lasikuitu- vai hiilikuitutäytteinen PEEK?",
+          "a": "Täyttämätön PEEK on sitkein ja sopii tiivisteisiin ja eristimiin. Lasikuitutäytteinen (GF30) on jäykempi ja mittapysyvämpi. Hiilikuitutäytteinen (CF30) on vielä jäykempi, kuluu vähemmän ja johtaa jonkin verran lämpöä, mutta se ei ole sähköeriste."
+        },
+        {
+          "q": "Voiko PEEKin steriloida?",
+          "a": "Kyllä. PEEK kestää toistuvan höyryautoklavoinnin, gammasäteilyn ja etyleenioksidin, minkä vuoksi sitä käytetään lääkinnällisten laitteiden osissa."
+        },
+        {
+          "q": "Onko PEEK hintansa arvoinen POM:iin verrattuna?",
+          "a": "Vain, kun osa sitä vaatii: jatkuvat lämpötilat yli noin 100 °C, höyry, aggressiiviset kemikaalit tai sterilointi. Sitä alemmissa olosuhteissa POM antaa samanlaisen koneistuslaadun murto-osalla materiaalikustannuksista."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (nailon 12) SLS-3D-tulostukseen",
+      "shortName": "PA12",
+      "metaTitle": "PA12-nailon SLS-3D-tulostukseen: ominaisuudet | Microns Hub",
+      "metaDescription": "Sivulla on SLS-3D-tulostettavan PA12-nailonin tyypillinen lujuus, tiheys ja lämpötiedot sekä seinämien, reikien ja jauheenpoiston suunnittelusäännöt.",
+      "lead": "Selektiivisen lasersintrauksen (SLS) vakiomateriaali. Sitkeitä, toiminnallisia muoviosia ilman tukirakenteita prototyyppeihin, monimutkaisiin muotoihin ja piensarjoihin.",
+      "condition": "Lasersintrattu (SLS), täyttämätön jauhe; arvot rakennustasossa (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamidi 12)",
+        "process": "Selektiivinen lasersintraus (SLS), polymeerien jauhepetisulatus (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "tyypillinen, sintrattu osa (umpinainen PA12 noin 1,01)",
+        "tensile": "tyypillinen, SLS, XY-suunta",
+        "elongation": "tyypillinen, SLS, XY-suunta; pienempi Z-suunnassa",
+        "modulus": "tyypillinen, SLS, XY-suunta",
+        "hardness": "tyypillinen, SLS",
+        "thermal": "tyypillinen, PA12",
+        "maxTemp": "tyypillinen jatkuva käyttö kuormitettuna; sulaa noin 178 °C:ssa"
+      },
+      "processingNotes": [
+        "Jauhepeti tukee osaa tulostuksen aikana, joten alileikkaukset, sisäiset kanavat ja toisiinsa lomittuvat osat eivät tarvitse tukirakenteita.",
+        "Osat ovat hieman heikompia ja vähemmän sitkeitä rakennussuunnassa (Z) kuin rakennustasossa; suuntaa kuormituspolut tasoon aina kun mahdollista.",
+        "Onttoihin osiin tarvitaan halkaisijaltaan vähintään noin 5 mm:n poistoaukot sintraamattoman jauheen poistamiseksi."
+      ],
+      "tolerances": "Yleisessä SLS-käytännössä mitat pidetään noin ±0,3 mm:n tai ±0,3 %:n tarkkuudessa mitasta sen mukaan, kumpi on suurempi. Suuret tasomaiset pinnat voivat vääntyä; rivat ja tasainen seinämänpaksuus auttavat. Tiukempia toleransseja vaativat sovitteet ja kierteet koneistetaan tai niihin asennetaan inserttejä tulostuksen jälkeen.",
+      "finishes": [
+        {
+          "name": "Tulostettu pinta",
+          "note": "Hieman rakeinen, matta valkoinen tai harmaa pinta."
+        },
+        {
+          "name": "Puhallettu tai rumputettu",
+          "note": "Sileämpi ja tasaisempi pinta."
+        },
+        {
+          "name": "Mustaksi värjätty",
+          "note": "Väri koko pintakerroksessa; peittää naarmut."
+        },
+        {
+          "name": "Maalattu tai tiivistetty",
+          "note": "Värisävyn sovitus tai tiivistys nestetiiviisiin osiin."
+        }
+      ],
+      "priceNote": "Hinta määräytyy osan tilavuuden ja rakennuskorkeuden eikä koneistusajan mukaan; tehokas pienissä, monimutkaisissa osissa.",
+      "applications": [
+        {
+          "name": "Toiminnalliset prototyypit",
+          "text": "Kotelot ja napsautuskokoonpanot, jotka testataan ennen ruiskuvalumuotin valmistusta."
+        },
+        {
+          "name": "Kanavat, klipsit ja kiinnikkeet piensarjoina",
+          "text": "Monimutkaiset muodot määrinä, joissa muotti ei kannata."
+        },
+        {
+          "name": "Jigit, kiinnittimet ja tarttujat",
+          "text": "Kevyet, räätälöidyt työvälineet kokoonpanoon ja automaatioon."
+        }
+      ],
+      "designNotes": [
+        "Suunnittele seinämät vähintään noin 0,8–1 mm paksuiksi; paksummat seinämät vähentävät vääntymistä ja parantavat tiiviyttä.",
+        "Jätä kokoonpanona tulostettavien liikkuvien osien väliin vähintään noin 0,5 mm:n rako, jotta jauhe saadaan poistettua.",
+        "Käytä kierreinserttejä ruuveille, joita kiristetään useammin kuin muutaman kerran."
+      ],
+      "faq": [
+        {
+          "q": "Miten SLS-PA12 vertautuu ruiskuvalettuun nailoniin?",
+          "a": "SLS-osat saavuttavat rakennustasossa suuren osan ruiskuvaletun PA12:n lujuudesta, mutta ne ovat vähemmän sitkeitä ja hieman huokoisia. Prototyyppeihin ja piensarjoihin se yleensä riittää; suurissa määrissä tai voimakkaasti kuormitetuissa osissa ruiskuvalu antaa paremmat ominaisuudet pienemmällä kappalehinnalla."
+        },
+        {
+          "q": "Onko SLS-PA12 vesitiivis?",
+          "a": "Ei luotettavasti sellaisenaan: materiaali on hieman huokoista. Paksummat seinämät auttavat, ja impregnointi tai tiivistävä pinnoite tekee osista nestetiiviitä."
+        },
+        {
+          "q": "Voiko PA12-osia värjätä?",
+          "a": "Kyllä. Mustaksi värjäys on yleinen vaihtoehto ja värjää pintakerroksen; maalaamalla saadaan muita värejä. Käsittelemättömät osat ovat valkoisia tai vaaleanharmaita."
+        }
+      ]
+    }
+  }
+}

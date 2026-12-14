@@ -10,6 +10,10 @@ import it from './it.json';
 import nl from './nl.json';
 import pl from './pl.json';
 import pt from './pt.json';
+import sv from './sv.json';
+import da from './da.json';
+import fi from './fi.json';
+import nb from './nb.json';
 import hu from './hu.json';
 import cs from './cs.json';
 
@@ -22,6 +26,10 @@ const TEXTS: Record<string, MaterialsText> = {
   nl: nl as unknown as MaterialsText,
   pl: pl as unknown as MaterialsText,
   pt: pt as unknown as MaterialsText,
+  sv: sv as unknown as MaterialsText,
+  da: da as unknown as MaterialsText,
+  fi: fi as unknown as MaterialsText,
+  nb: nb as unknown as MaterialsText,
   hu: hu as unknown as MaterialsText,
   cs: cs as unknown as MaterialsText,
 };
