@@ -8,6 +8,10 @@ import { materialsIndexView } from '../../middleware/labels/materialLabels';
 import { localizedPath } from '../../middleware/slugs';
 import type { Lang } from '../../middleware/types';
 import { useMaterialsText } from '@/lib/materialsText';
+import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+
+/** Spec values in Fira Code (text unchanged; empty values stay empty so the table still omits them). */
+const mono = (v: React.ReactNode) => (v === null || v === undefined || v === '' ? v : <span className="mh-mono">{v}</span>);
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 
@@ -48,11 +52,12 @@ const MaterialsIndex: React.FC = () => {
       />
       {/* No JSON-LD here: the Worker document carries BreadcrumbList and ItemList (middleware/renderers/materials.ts). */}
 
-      <section className="pt-6 pb-10 md:pb-14">
-        <div className="mh-wrap">
+      <section className={HERO_CLS}>
+        <HeroGrid />
+        <div className="mh-wrap relative pt-6 pb-12 md:pb-16">
           <Breadcrumbs label={t('mh_breadcrumb', 'Breadcrumb')} items={view.crumbs.map((c, i) => ({ label: c.label, to: i < view.crumbs.length - 1 ? c.href : undefined }))} />
-          <h1 className="mh-h1 mt-8 max-w-[20ch]">{view.h1}</h1>
-          <p className="mh-lead mt-6 mb-0 max-w-[60ch]">{view.lead}</p>
+          <h1 className="mh-h1 !mt-8 md:!mt-10 max-w-[20ch]">{view.h1}</h1>
+          <p className="mh-lead mt-5 mb-0 max-w-[60ch]">{view.lead}</p>
         </div>
       </section>
 
@@ -82,15 +87,15 @@ const MaterialsIndex: React.FC = () => {
                   id: r.slug,
                   name: <Link to={r.href} className="mh-link">{r.name}</Link>,
                   designation: r.designation,
-                  density: r.density,
-                  tensile: r.tensile,
-                  maxTemp: r.maxTemp,
+                  density: mono(r.density),
+                  tensile: mono(r.tensile),
+                  maxTemp: mono(r.maxTemp),
                   rating: r.rating,
                 }))}
               />
             ) : (
-              <div className="max-w-[70ch]">
-                {view.readingText.map((p) => <p key={p} className="m-0 mb-4 text-[17px] leading-[28px]">{p}</p>)}
+              <div className="mh-card p-6 sm:p-8 max-w-[76ch]">
+                {view.readingText.map((p) => <p key={p} className="m-0 mb-4 last:mb-0 text-[17px] leading-[28px] text-mh-slate">{p}</p>)}
               </div>
             )}
           </div>

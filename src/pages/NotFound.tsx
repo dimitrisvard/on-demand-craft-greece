@@ -7,6 +7,7 @@ import { LANGUAGES, type Lang } from '../../middleware/types';
 import { notFoundCopy } from '../../middleware/labels/notFoundLabels';
 import { notFoundLinks } from '../../middleware/renderers/notFound';
 import { withBrand } from '../../middleware/titles';
+import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 
 /**
  * Not-found page (docs/rebuild/mockups/screens/NotFound.dc.html, without the site search: there is no search
@@ -27,19 +28,18 @@ const NotFound = () => {
   return (
     <main id="main" className="mh">
       <SEOMeta title={withBrand(c.title)} noindex />
-      <section className="mh-section">
-        <div className="mh-wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-20">
+      <section className={`${HERO_CLS} mh-section`}>
+        <HeroGrid />
+        <div className="mh-wrap relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16 lg:items-center">
           <div>
             <h1 className="mh-h1">{c.h1}</h1>
-            <p className="mh-lead mt-6 max-w-[600px]">{c.text}</p>
+            <p className="mh-lead mt-5 max-w-[600px]">{c.text}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <MhButton to={links.home} variant="outline" className="!bg-mh-graphite !text-white !border-mh-graphite hover:!bg-black">
-                {c.home}
-              </MhButton>
+              <MhButton to={links.home}>{c.home}</MhButton>
               <MhButton to={links.quote} variant="outline">{c.quote}</MhButton>
             </div>
           </div>
-          <nav aria-labelledby="nf-popular">
+          <nav aria-labelledby="nf-popular" className="mh-card p-6 sm:p-8">
             <h2 id="nf-popular" className="mh-h3 pb-4">{c.listHeading}</h2>
             <RuledLinks items={links.popular.map((p) => ({ to: p.href, label: p.label }))} />
           </nav>

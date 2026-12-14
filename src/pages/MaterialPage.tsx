@@ -10,6 +10,10 @@ import { materialView, type MaterialSectionId } from '../../middleware/labels/ma
 import { localizedPath } from '../../middleware/slugs';
 import type { Lang } from '../../middleware/types';
 import { useMaterialsText } from '@/lib/materialsText';
+import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+
+/** Spec values in Fira Code (text unchanged; empty values stay empty so the table still omits them). */
+const mono = (v: React.ReactNode) => (v === null || v === undefined || v === '' ? v : <span className="mh-mono">{v}</span>);
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 // Sections on the desk ground; tables stay on the white sheet (their sticky first column is white).
@@ -48,7 +52,7 @@ const MaterialPage: React.FC = () => {
                 { key: 'value', header: l.valueHeader },
                 { key: 'basis', header: l.basisHeader },
               ]}
-              rows={view.properties.map((p) => ({ id: p.id, label: p.label, value: p.value, basis: p.basis }))}
+              rows={view.properties.map((p) => ({ id: p.id, label: p.label, value: mono(p.value), basis: p.basis }))}
             />
             <p className="mh-small mh-muted mt-4 mb-0 max-w-[70ch]">{l.propertiesNote}</p>
           </>
@@ -58,22 +62,24 @@ const MaterialPage: React.FC = () => {
           <SpecTable
             caption={l.designations}
             columns={[{ key: 'system', header: l.systemHeader }, { key: 'value', header: l.designationHeader }]}
-            rows={view.designations.map((d) => ({ id: d.id, system: d.system, value: d.value }))}
+            rows={view.designations.map((d) => ({ id: d.id, system: d.system, value: mono(d.value) }))}
           />
         );
       case 'processing':
         return (
-          <div className="grid gap-10 lg:grid-cols-2">
-            <ul className="mh-ruled m-0 p-0 list-none border-t-[1.5px] border-mh-graphite">
-              {m.processingNotes.map((n) => <li key={n} className="py-4 text-[17px] leading-[28px]">{n}</li>)}
+          <div className="grid gap-6 lg:grid-cols-2 lg:gap-8 items-start">
+            <ul className="mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule">
+              {m.processingNotes.map((n) => <li key={n} className="py-4 text-[16px] leading-[27px] text-mh-slate">{n}</li>)}
             </ul>
-            <div>
-              <h3 className="mh-h3 m-0">{l.typicalTolerances}</h3>
-              <p className="mt-3 mb-8 text-[17px] leading-[28px]">{m.tolerances}</p>
-              <h3 className="mh-h3 m-0">{l.processesUsed}</h3>
-              <ul className="list-none m-0 mt-3 p-0 flex flex-wrap gap-x-6 gap-y-2">
+            <div className="mh-card p-6 sm:p-8">
+              <h3 className="mh-h3 m-0 !text-[20px]">{l.typicalTolerances}</h3>
+              <p className="mt-3 mb-0 text-[16px] leading-[27px] text-mh-slate">{m.tolerances}</p>
+              <h3 className="mh-h3 m-0 !mt-8 pt-6 border-t border-mh-rule !text-[20px]">{l.processesUsed}</h3>
+              <ul className="list-none m-0 mt-4 p-0 flex flex-wrap gap-2">
                 {view.processes.map((p) => (
-                  <li key={p.id}><Link to={localizedPath(lang, 'service-detail', p.id)} className="mh-link">{p.label}</Link></li>
+                  <li key={p.id}>
+                    <Link to={localizedPath(lang, 'service-detail', p.id)} className="inline-flex items-center min-h-[40px] px-3.5 rounded-[8px] border border-mh-rule-strong bg-white font-semibold text-[15px] text-mh-graphite no-underline transition-colors duration-200 hover:border-mh-teal hover:text-mh-teal">{p.label}</Link>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -85,8 +91,8 @@ const MaterialPage: React.FC = () => {
         return <CapabilityGrid items={m.applications.map((a) => ({ title: a.name, text: a.text }))} />;
       case 'design':
         return (
-          <ul className="mh-ruled m-0 p-0 list-none border-t-[1.5px] border-mh-graphite max-w-[80ch]">
-            {m.designNotes.map((n) => <li key={n} className="py-4 text-[17px] leading-[28px]">{n}</li>)}
+          <ul className="mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w-[80ch]">
+            {m.designNotes.map((n) => <li key={n} className="py-4 text-[16px] leading-[27px] text-mh-slate">{n}</li>)}
           </ul>
         );
       case 'compare':
@@ -106,8 +112,8 @@ const MaterialPage: React.FC = () => {
               rows={view.compare.map((c) => ({
                 id: c.slug,
                 name: c.href ? <Link to={c.href} className="mh-link">{c.name}</Link> : c.name,
-                tensile: c.tensile,
-                density: c.density,
+                tensile: mono(c.tensile),
+                density: mono(c.density),
                 rating: c.rating,
                 corrosion: c.corrosion,
                 price: c.price,
@@ -139,14 +145,15 @@ const MaterialPage: React.FC = () => {
       />
       {/* No JSON-LD here: the Worker document carries BreadcrumbList and FAQPage (middleware/renderers/materials.ts). */}
 
-      <section className="pt-6 pb-10 md:pb-14">
-        <div className="mh-wrap">
+      <section className={HERO_CLS}>
+        <HeroGrid />
+        <div className="mh-wrap relative pt-6 pb-12 md:pb-16">
           <Breadcrumbs
             label={t('mh_breadcrumb', 'Breadcrumb')}
             items={view.crumbs.map((c, i) => ({ label: c.label, to: i < view.crumbs.length - 1 ? c.href : undefined }))}
           />
-          <h1 className="mh-h1 mt-8 max-w-[20ch]">{view.h1}</h1>
-          <p className="mh-lead mt-6 mb-0 max-w-[60ch]">{view.lead}</p>
+          <h1 className="mh-h1 !mt-8 md:!mt-10 max-w-[20ch]">{view.h1}</h1>
+          <p className="mh-lead mt-5 mb-0 max-w-[60ch]">{view.lead}</p>
           <div className="flex flex-wrap gap-3 mt-8">
             <MhButton to={quote}>{view.quoteLabel}</MhButton>
           </div>

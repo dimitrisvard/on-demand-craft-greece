@@ -45,9 +45,12 @@ function buildMailto(state: FormState, file: File | null): string {
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'message', string>>;
 
+// Redesign 14 Dec 2026: 8px corners, control-grey border (3.5:1), blue border and ring on focus, red when invalid.
 const inputCls =
-  'block w-full min-h-[48px] px-3 py-2.5 rounded-[4px] border border-mh-control bg-white text-[17px] text-mh-graphite ' +
-  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal aria-[invalid=true]:border-[#C0362C]';
+  'block w-full min-h-[48px] px-3.5 py-2.5 rounded-[8px] border border-mh-control bg-white text-[16px] text-mh-graphite ' +
+  'transition-[border-color,box-shadow] duration-200 hover:border-mh-slate ' +
+  'focus:outline-none focus:border-mh-teal focus:shadow-[0_0_0_3px_rgba(3,105,161,0.22)] ' +
+  'aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:focus:shadow-[0_0_0_3px_rgba(180,35,24,0.2)]';
 
 const ContactForm: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -143,13 +146,13 @@ const ContactForm: React.FC = () => {
 
   if (success) {
     return (
-      <div role="status" className="border-t-[1.5px] border-mh-graphite pt-6">
-        <p className="mh-status m-0 font-semibold" style={{ ['--mh-status' as string]: '#2F7D4F' } as React.CSSProperties}>
+      <div role="status" className="rounded-[10px] border border-[#A7F3D0] bg-[#ECFDF5] p-5 sm:p-6">
+        <p className="mh-status m-0 font-bold text-[#065F46]" style={{ ['--mh-status' as string]: '#047857' } as React.CSSProperties}>
           {t('mh_contact_success_title', 'Message sent')}
         </p>
-        <p className="m-0 mt-3 text-[17px] leading-[28px]">{t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}</p>
+        <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">{t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}</p>
         {sentFile && (
-          <p className="m-0 mt-3 text-[17px] leading-[28px]">
+          <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">
             {t('mh_contact_file_followup', 'Please reply to the confirmation e-mail and attach {{name}}.', { name: sentFile })}
           </p>
         )}
@@ -160,15 +163,15 @@ const ContactForm: React.FC = () => {
     );
   }
 
-  const label = 'block font-semibold text-[16px] mb-1.5';
+  const label = 'block font-semibold text-[15px] text-mh-graphite mb-1.5';
   const errorText = (k: keyof FieldErrors) => errors[k] && (
-    <p id={id(`${k}-error`)} className="m-0 mt-1.5 mh-small text-[#C0362C]">{errors[k]}</p>
+    <p id={id(`${k}-error`)} className="m-0 mt-1.5 mh-small font-medium text-[#B42318]">{errors[k]}</p>
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative grid gap-6">
+    <form onSubmit={onSubmit} noValidate className="relative grid gap-5">
       {error && (
-        <p role="alert" className="mh-status m-0" style={{ ['--mh-status' as string]: '#C0362C' } as React.CSSProperties}>{error}</p>
+        <p role="alert" className="mh-status m-0 rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[#7F1D1D]" style={{ ['--mh-status' as string]: '#B42318' } as React.CSSProperties}>{error}</p>
       )}
 
       {/* Honeypot: off-screen, hidden from assistive technology, skipped by the keyboard. */}
@@ -208,7 +211,7 @@ const ContactForm: React.FC = () => {
         <label htmlFor={id('file')} className={label}>{t('mh_contact_file', 'Attach a file (optional)')}</label>
         <input id={id('file')} name="file" type="file" aria-describedby={id('file-hint')}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="block w-full text-[16px] file:mr-4 file:min-h-[40px] file:px-4 file:rounded-[4px] file:border-[1.5px] file:border-solid file:border-mh-graphite file:bg-white file:font-semibold file:text-mh-graphite file:cursor-pointer hover:file:bg-mh-desk focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal" />
+          className="block w-full rounded-[8px] border border-dashed border-mh-rule-strong bg-mh-paper p-2 text-[15px] text-mh-slate file:mr-4 file:min-h-[40px] file:px-4 file:rounded-[8px] file:border file:border-solid file:border-mh-rule-strong file:bg-white file:font-semibold file:text-mh-graphite file:cursor-pointer file:transition-colors hover:file:border-mh-graphite focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal" />
         <p id={id('file-hint')} className="m-0 mt-1.5 mh-small mh-muted">
           {t('mh_contact_file_hint', 'Drawings, photos or models. After sending, reply to our confirmation e-mail with the file attached.')}
         </p>
@@ -217,7 +220,7 @@ const ContactForm: React.FC = () => {
       <TurnstileWidget ref={turnstileRef} action="contact" />
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <MhButton type="submit" variant="outline" disabled={submitting}>
+        <MhButton type="submit" disabled={submitting} className="disabled:opacity-60 disabled:cursor-not-allowed">
           {submitting ? t('mh_contact_sending', 'Sending…') : t('contact_form_submit', 'Send message')}
         </MhButton>
         <p className="m-0 mh-small mh-muted">
