@@ -10,6 +10,7 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import NotFound from '../pages/NotFound';
+import { renamedServiceRedirectTarget } from '../../middleware/slugs';
 
 // Lazy load page components (code-splitting)
 const Services = lazy(() => import('../pages/Services'));
@@ -165,6 +166,13 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
   // If we have a redirect, perform it
   if (redirectTo) {
     return <Navigate to={redirectTo} replace />;
+  }
+
+  // Renamed service addresses (/pl/uslugi/obrobka-bluzy, /hu/szolgaltatasok/frccsnyomas): the same target as the
+  // Worker's 301 (middleware/slugs.ts), query string and hash kept (step fix-slugs).
+  const renamedTarget = renamedServiceRedirectTarget(currentPath);
+  if (renamedTarget) {
+    return <Navigate to={renamedTarget + location.search + location.hash} replace />;
   }
   
   // Build the current path segment from params

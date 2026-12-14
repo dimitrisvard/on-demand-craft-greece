@@ -116,7 +116,7 @@ export const URL_SLUGS: Record<string, Record<string, string>> = {
     "url_slug_quote": "wycena",
     "url_slug_rapid_prototyping": "szybkie-prototypowanie",
     "url_slug_services": "uslugi",
-    "url_slug_sheet_metal": "obrobka-bluzy",
+    "url_slug_sheet_metal": "obrobka-blach",
     "url_slug_surface_finishes": "wykonczenie-powierzchni"
   },
   "pt": {
@@ -213,7 +213,7 @@ export const URL_SLUGS: Record<string, Record<string, string>> = {
     "url_slug_education": "oktatas",
     "url_slug_impressum": "jogi-kozlemeny",
     "url_slug_industries": "iparagak",
-    "url_slug_injection_molding": "frccsnyomas",
+    "url_slug_injection_molding": "froccsontes",
     "url_slug_our_work": "munkaink",
     "url_slug_quote": "ajanlat",
     "url_slug_rapid_prototyping": "gyors-prototipus",
