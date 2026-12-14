@@ -39,7 +39,7 @@
 }
 
 .blog-content blockquote {
-    border-left: 4px solid hsl(var(--primary));
+    border-left: 4px solid #0369A1;
     padding-left: 1rem;
     font-style: italic;
     color: var(--muted-foreground);
@@ -47,19 +47,19 @@
 }
 
 .blog-content a {
-    color: hsl(var(--primary));
+    color: #0369A1;
     text-decoration: underline;
     text-underline-offset: 4px;
 }
 
 .blog-content a:hover {
-    color: hsl(var(--primary));
+    color: #075985;
     opacity: 0.8;
 }
 
 /* Prose class overrides for proper styling */
 .prose a {
-    color: hsl(217, 65%, 35%) !important;
+    color: #0369A1 !important;
     text-decoration: underline !important;
     text-underline-offset: 3px;
     font-weight: 500;
@@ -67,7 +67,7 @@
 }
 
 .prose a:hover {
-    color: hsl(217, 65%, 25%) !important;
+    color: #075985 !important;
     opacity: 0.9;
 }
 
@@ -92,12 +92,12 @@
 }
 
 .prose ul > li::marker {
-    color: hsl(217, 65%, 35%);
+    color: #0369A1;
     font-size: 1em;
 }
 
 .prose ol > li::marker {
-    color: hsl(217, 65%, 35%);
+    color: #0369A1;
     font-weight: 600;
 }
 
@@ -254,7 +254,7 @@ table caption {
 /* FAQ section styling */
 .prose .faq-section h3,
 .prose h3:has(+ p) {
-    color: hsl(217, 65%, 35%);
+    color: #075985;
 }
 
 /* Key takeaways box */
@@ -263,7 +263,7 @@ table caption {
     background-color: hsl(var(--muted) / 0.5);
     padding: 1em 1.5em;
     border-radius: 0.5rem;
-    border-left: 4px solid hsl(217, 65%, 35%);
+    border-left: 4px solid #0369A1;
 }
 
 /* Editor Specific Styles to match the view */
@@ -297,7 +297,7 @@ table caption {
 }
 
 .ql-editor a {
-    color: hsl(217, 65%, 35%) !important;
+    color: #0369A1 !important;
     text-decoration: underline !important;
 }
 
