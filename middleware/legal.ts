@@ -14,6 +14,7 @@
 import { LANGUAGES, type Lang } from './types';
 import { URL_SLUGS } from '../src/i18n-url-slugs';
 import rowLinkAliases from './data/rowLinkAliases.json';
+import { renamedServiceRedirectTarget } from './slugs';
 
 export const LEGAL_PAGES = ['legal-notice', 'privacy-policy', 'cookie-policy', 'terms'] as const;
 export type LegalPage = typeof LEGAL_PAGES[number];
@@ -151,8 +152,9 @@ export function rowLinkAliasRedirectTarget(pathname: string): string | null {
 
 /**
  * Old addresses of row-backed pages that answer with a 301: the legal-notice aliases, the translated education
- * segments and the dead addresses the rows linked to.
+ * segments, the dead addresses the rows linked to and the renamed service slugs (step fix-slugs).
  */
 export function contentAliasRedirectTarget(pathname: string): string | null {
-  return legalAliasRedirectTarget(pathname) ?? educationAliasRedirectTarget(pathname) ?? rowLinkAliasRedirectTarget(pathname);
+  return legalAliasRedirectTarget(pathname) ?? educationAliasRedirectTarget(pathname) ?? rowLinkAliasRedirectTarget(pathname)
+    ?? renamedServiceRedirectTarget(pathname);
 }
