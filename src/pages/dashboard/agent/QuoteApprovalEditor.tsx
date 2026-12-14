@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { agentQueries, agentRetry, isNotInstalled } from '@/lib/agentDb';
 import type { AgentRunRow, QuoteEdits, QuotePricingLine, QuoteWorkflowRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, validateQuoteEdits, type AgentApiClient, type PreviewTarget } from '@/utils/agentApi';
+import { MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 /** A price as typed: a number with at most two decimals, '.' or ',' as separator; null when empty or not a number. */
 function parsePrice(text: string): number | null {
@@ -156,29 +157,30 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
           </DialogHeader>
           {quote.isLoading && <Skeleton className="h-40 w-full" />}
           {quote.isError && <p className="text-sm text-destructive">{isNotInstalled(quote.error) ? 'The agent layer is not installed yet (database).' : 'The quote could not be loaded.'}</p>}
-          {!quote.isLoading && !quote.isError && quoteId === null && <p className="text-sm text-muted-foreground">This card has no quote attached.</p>}
+          {!quote.isLoading && !quote.isError && quoteId === null && <p className="text-sm text-mh-muted">This card has no quote attached.</p>}
           {row && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="secondary">Version {row.quote_version}</Badge>
-                <Badge variant="outline">{row.status}</Badge>
-                {unpriced > 0 && <Badge variant="destructive">{unpriced} line(s) without a price</Badge>}
+                <Badge className={pill('slate')}>Version <span className="font-mono">{row.quote_version}</span></Badge>
+                <Badge className={pill('blue')}>{row.status}</Badge>
+                {unpriced > 0 && <Badge className={pill('red')}>{unpriced} line(s) without a price</Badge>}
                 {row.quote_pdf_r2_key && (
                   <Button size="sm" variant="outline" onClick={openPreview} disabled={!api}>
                     Preview PDF
                   </Button>
                 )}
               </div>
-              <Table>
+              <div className="overflow-hidden rounded-[10px] border border-mh-rule">
+              <Table className={TABLE}>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>#</TableHead>
-                    <TableHead>Part</TableHead>
-                    <TableHead className="text-right">Qty</TableHead>
-                    <TableHead>Suggested</TableHead>
-                    <TableHead>Unit price</TableHead>
-                    <TableHead>Note</TableHead>
-                    <TableHead className="text-right">Line total</TableHead>
+                    <TableHead className={TH}>#</TableHead>
+                    <TableHead className={TH}>Part</TableHead>
+                    <TableHead className={`${TH} ${NUM_TH}`}>Qty</TableHead>
+                    <TableHead className={TH}>Suggested</TableHead>
+                    <TableHead className={TH}>Unit price</TableHead>
+                    <TableHead className={TH}>Note</TableHead>
+                    <TableHead className={`${TH} ${NUM_TH}`}>Line total</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -186,25 +188,25 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                     const price = priceOf(line);
                     return (
                       <TableRow key={line.line_no}>
-                        <TableCell>{line.line_no}</TableCell>
-                        <TableCell className="max-w-[16rem]">
-                          <div className="font-medium break-words">{line.product_name || '-'}</div>
-                          <div className="text-xs text-muted-foreground break-words">{[line.material?.text, line.process].filter(Boolean).join(' · ')}</div>
+                        <TableCell className={`${TD} ${MONO} text-mh-muted`}>{line.line_no}</TableCell>
+                        <TableCell className={`${TD} min-w-[10rem] max-w-[16rem]`}>
+                          <div className="font-semibold text-mh-graphite break-words">{line.product_name || '-'}</div>
+                          <div className="text-xs text-mh-muted break-words">{[line.material?.text, line.process].filter(Boolean).join(' · ')}</div>
                           {line.manual && line.manual_reasons && line.manual_reasons.length > 0 && <div className="text-xs text-destructive">{line.manual_reasons.join(', ')}</div>}
                         </TableCell>
-                        <TableCell className="text-right">{line.qty ?? '-'}</TableCell>
-                        <TableCell>{money(line.suggested_unit_price, currency)}</TableCell>
-                        <TableCell>
+                        <TableCell className={`${TD} ${NUM_TD}`}>{line.qty ?? '-'}</TableCell>
+                        <TableCell className={`${TD} ${MONO} whitespace-nowrap`}>{money(line.suggested_unit_price, currency)}</TableCell>
+                        <TableCell className={TD}>
                           <Input
                             aria-label={`Unit price of line ${line.line_no}`}
-                            className="w-28"
+                            className="w-28 font-mono"
                             inputMode="decimal"
                             placeholder={typeof line.unit_price === 'number' ? line.unit_price.toFixed(2) : 'price'}
                             value={prices[line.line_no] ?? ''}
                             onChange={(e) => setPrices((p) => ({ ...p, [line.line_no]: e.target.value }))}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className={TD}>
                           <Input
                             aria-label={`Note of line ${line.line_no}`}
                             className="w-40"
@@ -213,12 +215,13 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                             onChange={(e) => setNotes((n) => ({ ...n, [line.line_no]: e.target.value }))}
                           />
                         </TableCell>
-                        <TableCell className="text-right">{money(price !== null && typeof line.qty === 'number' ? price * line.qty : null, currency)}</TableCell>
+                        <TableCell className={`${TD} ${NUM_TD} whitespace-nowrap font-semibold text-mh-graphite`}>{money(price !== null && typeof line.qty === 'number' ? price * line.qty : null, currency)}</TableCell>
                       </TableRow>
                     );
                   })}
                 </TableBody>
               </Table>
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor="agent-quote-shipping">Shipping</Label>
@@ -231,8 +234,8 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                   />
                 </div>
                 <div className="space-y-1 text-sm">
-                  <div>Net total (display only): {money(net, currency)}</div>
-                  <div className="text-muted-foreground">VAT and the final total are set on the quote.</div>
+                  <div className="text-mh-graphite">Net total (display only): <span className="font-mono font-semibold">{money(net, currency)}</span></div>
+                  <div className="text-mh-muted">VAT and the final total are set on the quote.</div>
                 </div>
               </div>
               {row.drafts && (

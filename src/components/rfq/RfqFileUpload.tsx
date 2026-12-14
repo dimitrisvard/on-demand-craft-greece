@@ -153,8 +153,8 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
   return (
     <div className="space-y-4">
       <div 
-        className={`border-2 border-dashed rounded-lg p-6 text-center ${
-          isUploading ? 'bg-gray-50 opacity-75 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'
+        className={`rounded-[10px] border-2 border-dashed border-mh-rule-strong bg-white p-6 text-center transition-colors duration-200 ${
+          isUploading ? 'bg-mh-paper opacity-75 cursor-not-allowed' : 'hover:border-mh-teal hover:bg-mh-paper cursor-pointer'
         }`}
         onClick={() => !isUploading && document.getElementById("rfq-file-input")?.click()}
       >
@@ -167,11 +167,11 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
           disabled={isUploading}
           accept=".pdf,.stl,.step,.stp,.igs,.iges,.obj,.dxf,.dwg,.png,.jpg,.jpeg,.tiff"
         />
-        <Upload className="mx-auto h-12 w-12 text-gray-400" />
-        <p className="mt-2 text-sm font-medium text-gray-700">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal"><Upload className="h-6 w-6" aria-hidden="true" /></span>
+        <p className="mt-3 text-sm font-semibold text-mh-graphite">
           {isUploading ? 'Uploading...' : 'Drop files here or click to upload'}
         </p>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-mh-muted mt-1">
           Supported formats: PDF, STL, STEP, STP, PNG, JPG, etc.
           <br />
           Maximum file size: 50MB
@@ -180,28 +180,28 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
 
       {files.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm font-medium text-gray-700">Selected Files:</p>
+          <p className="text-sm font-medium text-mh-slate">Selected Files:</p>
           {files.map((file, index) => (
-            <div key={index} className="flex items-center justify-between p-3 bg-gray-50 border rounded-md">
+            <div key={index} className="flex items-center justify-between gap-2 rounded-lg border border-mh-rule bg-white p-3">
               <div className="flex items-center space-x-3 truncate">
                 <div className="flex-shrink-0">
                   {isUploading ? (
                     uploadProgress[file.name] === 100 ? (
-                      <CheckCircle className="h-5 w-5 text-green-500" />
+                      <CheckCircle className="h-5 w-5 text-emerald-700" />
                     ) : uploadProgress[file.name] === -1 ? (
-                      <X className="h-5 w-5 text-red-500" />
+                      <X className="h-5 w-5 text-red-700" />
                     ) : (
-                      <Loader2 className="h-5 w-5 text-blue-500 animate-spin" />
+                      <Loader2 className="h-5 w-5 text-mh-teal animate-spin" />
                     )
                   ) : (
-                    <div className="h-5 w-5 bg-blue-100 rounded-full flex items-center justify-center">
-                      <span className="text-blue-600 text-xs">{index + 1}</span>
+                    <div className="h-5 w-5 bg-mh-tint rounded-full flex items-center justify-center">
+                      <span className="font-mono text-mh-teal text-xs">{index + 1}</span>
                     </div>
                   )}
                 </div>
                 <div className="truncate">
-                  <p className="text-sm font-medium text-gray-900 truncate">{file.name}</p>
-                  <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p className="font-mono text-[13px] font-medium text-mh-graphite truncate">{file.name}</p>
+                  <p className="font-mono text-xs text-mh-muted tabular-nums">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                 </div>
               </div>
               <Button

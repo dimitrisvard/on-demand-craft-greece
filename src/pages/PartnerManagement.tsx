@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { CARD, CARD_TITLE, EMPTY, ICON_TILE, MONO, NUM_TD, NUM_TH, PAGE_H1, PAGE_HEAD, TABLE, TAG, TD, TH, pill } from "@/components/dashboard/orders/opsStyles";
 import {
   Card,
   CardContent,
@@ -406,13 +407,13 @@ export default function PartnerManagement() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center space-x-2">
-            <Factory className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Production Partners</h1>
+      <div className="space-y-4">
+        <div className={PAGE_HEAD}>
+          <div className="flex items-center gap-3">
+            <span className={ICON_TILE}><Factory className="h-5 w-5" aria-hidden="true" /></span>
+            <h1 className={PAGE_H1}>Production Partners</h1>
           </div>
-        <Button onClick={() => {
+        <Button className="min-h-[40px] bg-mh-action text-white hover:bg-[#075985]" onClick={() => {
           setFormData({
             company_name: "",
             contact_name: "",
@@ -429,12 +430,12 @@ export default function PartnerManagement() {
         </Button>
       </div>
 
-      <Card className="mb-6">
-        <CardHeader className="pb-2">
-          <CardTitle>Partner Search</CardTitle>
-          <CardDescription>Find production partners by name, contact, or specialization</CardDescription>
+      <Card className={`${CARD} shadow-none`}>
+        <CardHeader className="px-4 pb-2 pt-4 sm:px-6">
+          <CardTitle className={CARD_TITLE}>Partner Search</CardTitle>
+          <CardDescription className="text-[12.5px] text-mh-muted">Find production partners by name, contact, or specialization</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="search">Search</Label>
@@ -456,7 +457,7 @@ export default function PartnerManagement() {
             </div>
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="px-4 sm:px-6">
           <Button variant="outline" onClick={() => {
             setSearchTerm("");
             setFilterSpecialization("");
@@ -466,59 +467,59 @@ export default function PartnerManagement() {
         </CardFooter>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Partner List</CardTitle>
-          <CardDescription>
+      <Card className={`${CARD} overflow-hidden shadow-none`}>
+        <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-6">
+          <CardTitle className={CARD_TITLE}>Partner List</CardTitle>
+          <CardDescription className="text-[12.5px] text-mh-muted">
             {filteredPartners.length} partners found
             {filterSpecialization && ` with '${filterSpecialization}' specialization`}
             {searchTerm && ` matching '${searchTerm}'`}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {isLoading ? (
-            <div className="text-center py-8">Loading partners data...</div>
+            <div className="text-center py-8 text-mh-muted" role="status">Loading partners data...</div>
           ) : filteredPartners.length === 0 ? (
-            <div className="text-center py-8">No partners found. Try adjusting your filters.</div>
+            <div className="m-4 rounded-[10px] border border-dashed border-mh-rule-strong text-center py-8 text-mh-muted">No partners found. Try adjusting your filters.</div>
           ) : (
-            <Table>
+            <Table className={TABLE}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Specializations</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className={TH}>Company</TableHead>
+                  <TableHead className={TH}>Contact</TableHead>
+                  <TableHead className={TH}>Specializations</TableHead>
+                  <TableHead className={TH}>Status</TableHead>
+                  <TableHead className={`${TH} ${NUM_TH}`}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredPartners.map((partner) => (
                   <TableRow key={partner.id} className={!partner.active ? "opacity-60" : ""}>
-                    <TableCell className="font-medium">{partner.company_name}</TableCell>
-                    <TableCell>
-                      <div>{partner.contact_name}</div>
-                      <div className="text-sm text-muted-foreground">{partner.email}</div>
+                    <TableCell className={`${TD} font-semibold text-mh-graphite`}>{partner.company_name}</TableCell>
+                    <TableCell className={TD}>
+                      <div className="text-mh-graphite">{partner.contact_name}</div>
+                      <div className="text-[12.5px] text-mh-muted">{partner.email}</div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={TD}>
                       <div className="flex flex-wrap gap-1">
                         {partner.specializations && partner.specializations.map((spec, i) => (
-                          <Badge key={i} variant="outline" className="text-xs">
+                          <Badge key={i} variant="outline" className={TAG}>
                             {spec}
                           </Badge>
                         ))}
                         {!partner.specializations || partner.specializations.length === 0 && (
-                          <span className="text-muted-foreground text-sm">None specified</span>
+                          <span className="text-mh-muted text-sm">None specified</span>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={TD}>
                       {partner.active ? (
-                        <Badge className="bg-green-100 text-green-800 hover:bg-green-200">Active</Badge>
+                        <Badge className={pill('green')}>Active</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-muted-foreground">Inactive</Badge>
+                        <Badge className={pill('slate')}>Inactive</Badge>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className={`${TD} !text-right`}>
                       <Button 
                         variant="ghost" 
                         size="sm" 
@@ -680,53 +681,54 @@ export default function PartnerManagement() {
               <TabsContent value="orders">
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-medium">Orders Assigned to Partner</h3>
+                    <h3 className="text-[15px] font-bold text-mh-graphite">Orders Assigned to Partner</h3>
                   </div>
 
                   {partnerOrders.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <PackageOpen className="mx-auto h-12 w-12 mb-2 opacity-50" />
-                      <p>No orders assigned to this partner yet</p>
+                    <div className={EMPTY}>
+                      <span className={`${ICON_TILE} mb-3 h-12 w-12`}><PackageOpen className="h-6 w-6" aria-hidden="true" /></span>
+                      <p className="text-sm text-mh-muted">No orders assigned to this partner yet</p>
                     </div>
                   ) : (
-                    <Table>
+                    <div className="overflow-hidden rounded-[10px] border border-mh-rule">
+                    <Table className={TABLE}>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Order ID</TableHead>
-                          <TableHead>Title</TableHead>
-                          <TableHead>Customer</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Amount</TableHead>
-                          <TableHead>Revenue</TableHead>
-                          <TableHead>Action</TableHead>
+                          <TableHead className={TH}>Order ID</TableHead>
+                          <TableHead className={TH}>Title</TableHead>
+                          <TableHead className={TH}>Customer</TableHead>
+                          <TableHead className={TH}>Status</TableHead>
+                          <TableHead className={`${TH} ${NUM_TH}`}>Amount</TableHead>
+                          <TableHead className={`${TH} ${NUM_TH}`}>Revenue</TableHead>
+                          <TableHead className={TH}>Action</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {partnerOrders.map((order) => (
                           <TableRow key={order.id}>
-                            <TableCell>{order.id.slice(0, 8)}</TableCell>
-                            <TableCell>{order.title}</TableCell>
-                            <TableCell>{order.customers?.company_name || "-"}</TableCell>
-                            <TableCell>
-                              <Badge variant={
-                                order.status === "completed" ? "default" : 
-                                order.status === "in_progress" ? "secondary" :
-                                "outline"
-                              }>
+                            <TableCell className={`${TD} ${MONO} text-[13px] font-semibold text-mh-graphite`}>{order.id.slice(0, 8)}</TableCell>
+                            <TableCell className={TD}>{order.title}</TableCell>
+                            <TableCell className={TD}>{order.customers?.company_name || "-"}</TableCell>
+                            <TableCell className={TD}>
+                              <Badge className={pill(
+                                order.status === "completed" ? "green" :
+                                order.status === "in_progress" ? "violet" :
+                                "slate"
+                              )}>
                                 {order.status}
                               </Badge>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className={`${TD} ${NUM_TD}`}>
                               {order.total_amount ? 
                                 `${order.currency || 'USD'} ${Number(order.total_amount).toFixed(2)}` : 
                                 '-'}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className={`${TD} ${NUM_TD}`}>
                               {order.total_with_vat ? 
                                 `€${Number(order.total_with_vat).toFixed(2)}` : 
                                 '-'}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className={TD}>
                               <Button 
                                 variant="ghost" 
                                 size="sm"
@@ -739,6 +741,7 @@ export default function PartnerManagement() {
                         ))}
                       </TableBody>
                     </Table>
+                    </div>
                   )}
                 </div>
               </TabsContent>

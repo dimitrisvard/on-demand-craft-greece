@@ -29,6 +29,7 @@ import { CustomerEditForm } from "@/components/customers/CustomerEditForm"
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout"
 import { CustomerDetailsPanel } from "@/components/customers/CustomerDetailsPanel"
 import { Input } from "@/components/ui/input"
+import { CARD, MONO, PAGE_H1, PAGE_HEAD, TABLE, TD, TH, pill } from "@/components/dashboard/orders/opsStyles"
 
 const generateSimpleCustomerId = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -383,83 +384,83 @@ export default function CustomersPage() {
   const getStatusBadge = (status: string) => {
     switch(status) {
       case 'lead':
-        return <Badge variant="secondary">Lead</Badge>
+        return <Badge className={pill('violet')}>Lead</Badge>
       case 'prospect':
-        return <Badge variant="outline">Prospect</Badge>
+        return <Badge className={pill('amber')}>Prospect</Badge>
       case 'active':
-        return <Badge variant="default">Active</Badge>
+        return <Badge className={pill('green')}>Active</Badge>
       case 'inactive':
-        return <Badge variant="destructive">Inactive</Badge>
+        return <Badge className={pill('slate')}>Inactive</Badge>
       default:
-        return <Badge variant="outline">{status}</Badge>
+        return <Badge className={pill('slate')}>{status}</Badge>
     }
   }
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
+      <div className="space-y-4">
+        <div className={PAGE_HEAD}>
           <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold">Customers</h1>
+            <h1 className={PAGE_H1}>Customers</h1>
           </div>
         <Button 
           onClick={handleAddClick} 
-          className="flex items-center gap-2"
+          className="flex min-h-[40px] items-center gap-2 bg-mh-action text-white hover:bg-[#075985]"
           variant="default"
           type="button"
         >
-          <PlusCircle className="h-5 w-5" />
+          <PlusCircle className="h-5 w-5" aria-hidden="true" />
           <span>New Customer</span>
         </Button>
       </div>
       
       {/* Search Bar */}
-      <div className="relative">
-        <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+      <div className={`${CARD} relative p-3`}>
+        <Search className="pointer-events-none absolute left-6 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
         <Input
           placeholder="Search customers by company name, email, or VAT number..."
-          className="pl-10"
+          className="h-10 rounded-lg border-mh-control pl-10"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
       </div>
       
-      <Card className="shadow-sm border hover:shadow-md transition-all duration-200 overflow-hidden">
-        <Table>
+      <Card className={`${CARD} overflow-hidden shadow-none`}>
+        <Table className={TABLE}>
           <TableHeader>
             <TableRow>
-              <TableHead>Company Name</TableHead>
-              <TableHead>VAT/Tax ID</TableHead>
-              <TableHead>Contact Person</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Registered</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={TH}>Company Name</TableHead>
+              <TableHead className={TH}>VAT/Tax ID</TableHead>
+              <TableHead className={TH}>Contact Person</TableHead>
+              <TableHead className={TH}>Email</TableHead>
+              <TableHead className={TH}>Phone</TableHead>
+              <TableHead className={TH}>Status</TableHead>
+              <TableHead className={TH}>Registered</TableHead>
+              <TableHead className={`${TH} !text-right`}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center">Loading...</TableCell>
+                <TableCell colSpan={8} className={`${TD} !py-10 !text-center text-mh-muted`} role="status">Loading...</TableCell>
               </TableRow>
             ) : filteredCustomers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center">
+                <TableCell colSpan={8} className={`${TD} !py-10 !text-center text-mh-muted`}>
                   {searchQuery ? 'No customers match your search' : 'No customers found'}
                 </TableCell>
               </TableRow>
             ) : (
               filteredCustomers.map((customer) => (
                 <TableRow key={customer.id}>
-                  <TableCell className="font-medium">{customer.company_name || customer.contact_name || `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || customer.email || 'Unknown'}</TableCell>
-                  <TableCell>{customer.vat_tax_id || '-'}</TableCell>
-                  <TableCell>{`${customer.first_name} ${customer.last_name}`}</TableCell>
-                  <TableCell>{customer.email}</TableCell>
-                  <TableCell>{customer.phone || '-'}</TableCell>
-                  <TableCell>{getStatusBadge(customer.status)}</TableCell>
-                  <TableCell>{customer.created_at ? format(new Date(customer.created_at), 'MMM d, yyyy') : '-'}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className={`${TD} font-semibold text-mh-graphite`}>{customer.company_name || customer.contact_name || `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || customer.email || 'Unknown'}</TableCell>
+                  <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>{customer.vat_tax_id || '-'}</TableCell>
+                  <TableCell className={TD}>{`${customer.first_name} ${customer.last_name}`}</TableCell>
+                  <TableCell className={TD}>{customer.email}</TableCell>
+                  <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>{customer.phone || '-'}</TableCell>
+                  <TableCell className={TD}>{getStatusBadge(customer.status)}</TableCell>
+                  <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>{customer.created_at ? format(new Date(customer.created_at), 'MMM d, yyyy') : '-'}</TableCell>
+                  <TableCell className={`${TD} !text-right`}>
                     <div className="flex justify-end gap-2">
                       <Button 
                         variant="ghost" 
@@ -475,7 +476,7 @@ export default function CustomersPage() {
                         size="sm"
                         type="button"
                         onClick={() => handleDeleteClick(customer)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                        className="text-red-700 hover:text-red-800 hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
                         Delete
@@ -566,7 +567,7 @@ export default function CustomersPage() {
       }}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-red-600">Delete Customer</DialogTitle>
+            <DialogTitle className="text-red-700">Delete Customer</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete this customer? This action cannot be undone.
             </DialogDescription>

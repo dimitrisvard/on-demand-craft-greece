@@ -20,6 +20,7 @@ import {
 import { CustomerRFQsList } from "./CustomerRFQsList";
 import { CustomerOrdersList } from "./CustomerOrdersList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CARD, MONO, pill } from "@/components/dashboard/orders/opsStyles";
 
 interface CustomerDetailsPanelProps {
   customer: Customer | null;
@@ -33,19 +34,19 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
   const [isOrdersListOpen, setIsOrdersListOpen] = useState(false);
 
   const getStatusColor = (status: string | undefined) => {
-    if (!status) return "bg-gray-100 text-gray-800";
+    if (!status) return pill("slate");
     
     switch (status) {
       case "lead":
-        return "bg-blue-100 text-blue-800";
+        return pill("violet");
       case "prospect":
-        return "bg-yellow-100 text-yellow-800";
+        return pill("amber");
       case "active":
-        return "bg-green-100 text-green-800";
+        return pill("green");
       case "inactive":
-        return "bg-gray-100 text-gray-800";
+        return pill("slate");
       default:
-        return "bg-gray-100 text-gray-800";
+        return pill("slate");
     }
   };
 
@@ -68,11 +69,11 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
         <DialogContent className="max-w-7xl max-h-[95vh] overflow-y-auto w-[95vw]">
           <DialogHeader className="flex flex-row items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                <Building className="h-6 w-6 text-primary" />
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal">
+                <Building className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <DialogTitle className="text-2xl">{customer.company_name}</DialogTitle>
+                <DialogTitle className="mb-1 text-xl font-extrabold tracking-[-0.02em] text-mh-graphite">{customer.company_name}</DialogTitle>
                 <Badge className={getStatusColor(customer.status)}>
                   {customer.status?.charAt(0).toUpperCase() + customer.status?.slice(1)}
                 </Badge>
@@ -96,7 +97,7 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
             </div>
           </DialogHeader>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Professional Tabs */}
             <Tabs defaultValue="details" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
@@ -117,58 +118,58 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
               <TabsContent value="details" className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Contact Information */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <User className="h-5 w-5" />
+                  <Card className={`${CARD} shadow-none`}>
+                    <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                      <CardTitle className="flex items-center gap-2 text-[15px] font-bold text-mh-graphite">
+                        <User className="h-4 w-4 text-mh-teal" aria-hidden="true" />
                         Contact Information
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-4 px-4 pt-4">
                       <div className="flex items-center space-x-3">
-                        <User className="h-4 w-4 text-gray-500" />
+                        <User className="h-4 w-4 text-slate-500" />
                         <div>
                           <p className="text-sm font-medium">
                             {customer.first_name} {customer.last_name}
                           </p>
-                          <p className="text-xs text-gray-500">{customer.position || "Position not specified"}</p>
+                          <p className="text-xs text-slate-500">{customer.position || "Position not specified"}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center space-x-3">
-                        <Mail className="h-4 w-4 text-gray-500" />
-                        <p className="text-sm">{customer.email}</p>
+                        <Mail className="h-4 w-4 text-slate-500" />
+                        <p className="text-sm text-mh-graphite [overflow-wrap:anywhere]">{customer.email}</p>
                       </div>
 
                       <div className="flex items-center space-x-3">
-                        <Phone className="h-4 w-4 text-gray-500" />
-                        <p className="text-sm">{customer.phone || "Phone not provided"}</p>
+                        <Phone className="h-4 w-4 text-slate-500" />
+                        <p className={`text-sm text-mh-graphite ${customer.phone ? MONO : ''}`}>{customer.phone || "Phone not provided"}</p>
                       </div>
                     </CardContent>
                   </Card>
 
                   {/* Company Information */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Building className="h-5 w-5" />
+                  <Card className={`${CARD} shadow-none`}>
+                    <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                      <CardTitle className="flex items-center gap-2 text-[15px] font-bold text-mh-graphite">
+                        <Building className="h-4 w-4 text-mh-teal" aria-hidden="true" />
                         Company Information
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-4 px-4 pt-4">
                       <div className="flex items-center space-x-3">
-                        <Building className="h-4 w-4 text-gray-500" />
+                        <Building className="h-4 w-4 text-slate-500" />
                         <div>
                           <p className="text-sm font-medium">VAT/Tax ID</p>
-                          <p className="text-sm text-gray-600">{customer.vat_tax_id || "Not provided"}</p>
+                          <p className={`text-sm text-mh-muted ${customer.vat_tax_id ? MONO : ''}`}>{customer.vat_tax_id || "Not provided"}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center space-x-3">
-                        <MapPin className="h-4 w-4 text-gray-500" />
+                        <MapPin className="h-4 w-4 text-slate-500" />
                         <div>
                           <p className="text-sm font-medium">Address</p>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-mh-muted">
                             {customer.street_address ? (
                               <>
                                 {customer.street_address}<br />
@@ -183,19 +184,19 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
                       </div>
 
                       <div className="flex items-center space-x-3">
-                        <Calendar className="h-4 w-4 text-gray-500" />
+                        <Calendar className="h-4 w-4 text-slate-500" />
                         <div>
                           <p className="text-sm font-medium">Created</p>
-                          <p className="text-sm text-gray-600">{getFormattedDate(customer.created_at)}</p>
+                          <p className={`text-sm text-mh-muted ${MONO}`}>{getFormattedDate(customer.created_at)}</p>
                         </div>
                       </div>
 
                       {customer.updated_at && customer.updated_at !== customer.created_at && (
                         <div className="flex items-center space-x-3">
-                          <Calendar className="h-4 w-4 text-gray-500" />
+                          <Calendar className="h-4 w-4 text-slate-500" />
                           <div>
                             <p className="text-sm font-medium">Last Updated</p>
-                            <p className="text-sm text-gray-600">{getFormattedDate(customer.updated_at)}</p>
+                            <p className={`text-sm text-mh-muted ${MONO}`}>{getFormattedDate(customer.updated_at)}</p>
                           </div>
                         </div>
                       )}
@@ -205,14 +206,14 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
               </TabsContent>
 
               <TabsContent value="rfqs" className="space-y-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5" />
+                <Card className={`${CARD} shadow-none`}>
+                  <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                    <CardTitle className="flex items-center gap-2 text-[15px] font-bold text-mh-graphite">
+                      <FileText className="h-4 w-4 text-mh-teal" aria-hidden="true" />
                       Customer RFQs
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4">
                     <CustomerRFQsList
                       customerId={customer.id}
                       isOpen={true}
@@ -224,14 +225,14 @@ export const CustomerDetailsPanel = ({ customer, isOpen, onClose, onEdit }: Cust
               </TabsContent>
 
               <TabsContent value="orders" className="space-y-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Briefcase className="h-5 w-5" />
+                <Card className={`${CARD} shadow-none`}>
+                  <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                    <CardTitle className="flex items-center gap-2 text-[15px] font-bold text-mh-graphite">
+                      <Briefcase className="h-4 w-4 text-mh-teal" aria-hidden="true" />
                       Customer Orders
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4">
                     <CustomerOrdersList
                       customerId={customer.id}
                       isOpen={true}

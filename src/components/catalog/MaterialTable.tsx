@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { formatDimensions } from '@/types/catalog';
 import type { CatalogMaterial } from '@/types/catalog';
 import MaterialDetailPanel from './MaterialDetailPanel';
+import { CARD, EMPTY, NUM_TD, NUM_TH, SPINNER, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 interface MaterialTableProps {
   materials: CatalogMaterial[];
@@ -20,15 +21,15 @@ function stockLevel(qty: number, alert: number): 'green' | 'yellow' | 'red' {
 }
 
 const STOCK_COLORS = {
-  green: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  yellow: 'bg-amber-100 text-amber-700 border-amber-200',
-  red: 'bg-red-100 text-red-700 border-red-200',
+  green: pill('green'),
+  yellow: pill('amber'),
+  red: pill('red'),
 };
 
 const STOCK_DOT = {
-  green: 'bg-emerald-500',
-  yellow: 'bg-amber-500',
-  red: 'bg-red-500',
+  green: 'bg-[#047857]',
+  yellow: 'bg-[#D97706]',
+  red: 'bg-[#B91C1C]',
 };
 
 export default function MaterialTable({ materials, loading }: MaterialTableProps) {
@@ -36,9 +37,9 @@ export default function MaterialTable({ materials, loading }: MaterialTableProps
 
   if (loading) {
     return (
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="p-8 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      <div className={`${CARD} overflow-hidden`}>
+        <div className="p-8 flex items-center justify-center" role="status">
+          <div className={SPINNER} />
         </div>
       </div>
     );
@@ -46,25 +47,25 @@ export default function MaterialTable({ materials, loading }: MaterialTableProps
 
   if (materials.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
-        <p className="text-slate-500 text-sm">No materials found matching your filters.</p>
+      <div className={EMPTY}>
+        <p className="text-mh-muted text-sm">No materials found matching your filters.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-      <Table>
+    <div className={`${CARD} overflow-hidden`}>
+      <Table className={TABLE}>
         <TableHeader>
-          <TableRow className="bg-slate-50 hover:bg-slate-50">
-            <TableHead className="w-10 pl-4" />
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider min-w-[180px]">Material</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[120px]">Grade</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[200px]">Dimensions</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[100px]">Finish</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[100px] text-right">Stock</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[100px] text-right">Price</TableHead>
-            <TableHead className="text-xs font-semibold text-slate-600 uppercase tracking-wider w-[100px] text-center">Status</TableHead>
+          <TableRow>
+            <TableHead className={`${TH} w-10 !pr-0`} />
+            <TableHead className={`${TH} !px-3`}>Material</TableHead>
+            <TableHead className={`${TH} !px-3`}>Grade</TableHead>
+            <TableHead className={`${TH} !px-3`}>Dimensions</TableHead>
+            <TableHead className={`${TH} !px-3`}>Finish</TableHead>
+            <TableHead className={`${TH} ${NUM_TH} !px-3`}>Stock</TableHead>
+            <TableHead className={`${TH} ${NUM_TH} !px-3`}>Price</TableHead>
+            <TableHead className={`${TH} !text-center !px-3`}>Status</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -76,78 +77,78 @@ export default function MaterialTable({ materials, loading }: MaterialTableProps
               <>
               <TableRow
                 key={mat.id}
-                className="group cursor-pointer hover:bg-slate-50 transition-colors"
+                className="group cursor-pointer"
                 onClick={() => setExpandedId(isExpanded ? null : mat.id)}
               >
-                <TableCell className="w-10 pl-4 pr-0">
+                <TableCell className={`${TD} w-10 !pr-0`}>
                   {isExpanded
-                    ? <ChevronDown className="h-4 w-4 text-slate-400" />
-                    : <ChevronRight className="h-4 w-4 text-slate-400" />
+                    ? <ChevronDown className="h-4 w-4 text-slate-500" />
+                    : <ChevronRight className="h-4 w-4 text-slate-500" />
                   }
                 </TableCell>
 
                 {/* Name */}
-                <TableCell className="min-w-[180px]">
-                  <p className="text-sm font-medium text-slate-900 truncate">{mat.name}</p>
+                <TableCell className={`${TD} !px-3 min-w-[150px]`}>
+                  <p className="text-sm font-medium text-mh-graphite truncate">{mat.name}</p>
                   {mat.standard && (
-                    <p className="text-[11px] text-slate-400 mt-0.5">{mat.standard}</p>
+                    <p className="font-mono text-[11px] text-mh-muted mt-0.5">{mat.standard}</p>
                   )}
                 </TableCell>
 
                 {/* Grade */}
-                <TableCell className="w-[120px]">
-                  <Badge variant="outline" className="font-mono text-xs border-slate-300">
+                <TableCell className={`${TD} !px-3`}>
+                  <Badge variant="outline" className="whitespace-nowrap rounded-md border-mh-rule-strong bg-white font-mono text-xs font-medium text-mh-graphite">
                     {mat.material_grade}
                   </Badge>
                 </TableCell>
 
                 {/* Dimensions */}
-                <TableCell className="w-[200px]">
-                  <span className="text-xs text-slate-600 font-mono">
+                <TableCell className={`${TD} !px-3`}>
+                  <span className="whitespace-nowrap text-xs text-mh-slate font-mono">
                     {formatDimensions(mat.dimensions, mat.form_factor)}
                   </span>
                 </TableCell>
 
                 {/* Finish */}
-                <TableCell className="w-[100px]">
-                  <span className="text-xs text-slate-500">{mat.surface_finish || '—'}</span>
+                <TableCell className={`${TD} !px-3`}>
+                  <span className="text-xs text-mh-muted">{mat.surface_finish || '—'}</span>
                 </TableCell>
 
                 {/* Stock */}
-                <TableCell className="w-[100px] text-right">
-                  <div className="inline-flex items-center gap-1.5">
+                <TableCell className={`${TD} ${NUM_TD} !px-3`}>
+                  <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
                     <span className={cn('h-2 w-2 rounded-full', STOCK_DOT[level])} />
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-semibold text-mh-graphite">
                       {mat.stock_quantity}
                     </span>
-                    <span className="text-[10px] text-slate-400">{mat.stock_unit}</span>
+                    <span className="text-[11px] text-mh-muted">{mat.stock_unit}</span>
                   </div>
                 </TableCell>
 
                 {/* Price */}
-                <TableCell className="w-[100px] text-right">
+                <TableCell className={`${TD} ${NUM_TD} !px-3`}>
                   {mat.price_per_unit ? (
-                    <span className="text-sm text-slate-700">
+                    <span className="whitespace-nowrap text-sm text-mh-graphite">
                       {new Intl.NumberFormat('de-DE', { style: 'currency', currency: mat.currency || 'EUR' }).format(mat.price_per_unit)}
-                      <span className="text-[10px] text-slate-400">/{mat.stock_unit}</span>
+                      <span className="text-[11px] text-mh-muted">/{mat.stock_unit}</span>
                     </span>
                   ) : (
-                    <span className="text-xs text-slate-400">—</span>
+                    <span className="text-xs text-slate-500">—</span>
                   )}
                 </TableCell>
 
                 {/* Availability */}
-                <TableCell className="w-[100px] text-center">
+                <TableCell className={`${TD} !text-center !px-3`}>
                   <div className="inline-flex items-center gap-1">
                     {mat.is_available ? (
-                      <Badge className={cn('text-[10px] border', STOCK_COLORS[level])}>
+                      <Badge className={STOCK_COLORS[level]}>
                         {level === 'red' ? 'Out of Stock' : level === 'yellow' ? 'Low Stock' : 'Available'}
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-[10px]">Unavailable</Badge>
+                      <Badge className={pill('slate')}>Unavailable</Badge>
                     )}
                     {mat.cut_to_size && (
-                      <Scissors className="h-3 w-3 text-blue-500" title="Cut to size available" />
+                      <Scissors className="h-3 w-3 text-mh-teal" title="Cut to size available" />
                     )}
                   </div>
                 </TableCell>
@@ -156,7 +157,7 @@ export default function MaterialTable({ materials, loading }: MaterialTableProps
               {/* Expanded detail panel */}
               {isExpanded && (
                 <TableRow key={`${mat.id}-detail`}>
-                  <TableCell colSpan={8} className="p-0">
+                  <TableCell colSpan={8} className="!p-0 !border-0 !border-b !border-solid !border-mh-rule min-w-0">
                     <MaterialDetailPanel material={mat} />
                   </TableCell>
                 </TableRow>

@@ -29,6 +29,7 @@ import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/ag
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
+import { CARD, ICON_TILE, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TAG, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 
 const INBOX_POLL_MS = 60_000;
 const LOW_CONFIDENCE = 0.7;
@@ -47,10 +48,16 @@ function textOf(value: unknown): string {
   return json.length > VALUE_PREVIEW_CHARS ? `${json.slice(0, VALUE_PREVIEW_CHARS)}…` : json;
 }
 
+// Pill colour per inbound status (visual only; the status word is shown as before).
+const STATUS_TONE: Record<string, PillTone> = {
+  received: 'blue', parsed: 'violet', needs_review: 'amber', rfq_created: 'green', attached: 'green', matched: 'green',
+  rejected: 'red', failed: 'red', duplicate: 'slate', spam: 'slate',
+};
+
 function ConfidenceBadge({ value }: { value: unknown }) {
   const n = numberOf(value);
   if (n === null) return null;
-  return <Badge variant={n < LOW_CONFIDENCE ? 'destructive' : 'secondary'}>{`${Math.round(n * 100)}%`}</Badge>;
+  return <Badge className={`${pill(n < LOW_CONFIDENCE ? 'red' : 'slate')} font-mono`}>{`${Math.round(n * 100)}%`}</Badge>;
 }
 
 function RowBadges({ row }: { row: InboundEmailRow }) {
@@ -58,12 +65,12 @@ function RowBadges({ row }: { row: InboundEmailRow }) {
   const injection = row.parsed && (row.parsed as Record<string, unknown>).injection_suspected === true;
   return (
     <div className="flex flex-wrap gap-1">
-      <Badge variant="outline">{row.status}</Badge>
-      {row.kind && <Badge variant="secondary">{row.kind}</Badge>}
+      <Badge className={pill(STATUS_TONE[row.status] ?? 'slate')}>{row.status}</Badge>
+      {row.kind && <Badge variant="outline" className={TAG}>{row.kind}</Badge>}
       <ConfidenceBadge value={row.parse_confidence} />
-      {row.classification?.process && <Badge variant="outline">{row.classification.process}</Badge>}
-      {dmarc && <Badge variant={dmarc === 'pass' ? 'secondary' : 'destructive'}>{`DMARC ${dmarc}`}</Badge>}
-      {injection && <Badge variant="destructive">Injection suspected</Badge>}
+      {row.classification?.process && <Badge variant="outline" className={TAG}>{row.classification.process}</Badge>}
+      {dmarc && <Badge className={pill(dmarc === 'pass' ? 'green' : 'red')}>{`DMARC ${dmarc}`}</Badge>}
+      {injection && <Badge className={pill('red')}>Injection suspected</Badge>}
     </div>
   );
 }
@@ -107,7 +114,7 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
 
   if (!row) {
     if (single.isLoading) return <Skeleton className="h-40 w-full" />;
-    return <p className="text-sm text-muted-foreground">This message could not be found.</p>;
+    return <p className="text-sm text-mh-muted">This message could not be found.</p>;
   }
   const parsed = (row.parsed ?? {}) as Record<string, unknown>;
   const confidences = (typeof parsed.field_confidence === 'object' && parsed.field_confidence !== null ? parsed.field_confidence : {}) as Record<string, unknown>;
@@ -115,24 +122,24 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
 
   return (
     <div className="space-y-4" data-testid="inbound-detail">
-      <div className="space-y-1 text-sm">
-        <div>
-          <span className="text-muted-foreground">From: </span>
+      <div className="space-y-1.5 rounded-[10px] border border-mh-rule bg-mh-paper p-3 text-sm text-mh-slate">
+        <div className="[overflow-wrap:anywhere]">
+          <span className="text-mh-muted">From: </span>
           {row.from_name ? `${row.from_name} <${row.from_email ?? ''}>` : (row.from_email ?? '')}
         </div>
         <div>
-          <span className="text-muted-foreground">Received: </span>
-          {new Date(row.received_at).toLocaleString()}
+          <span className="text-mh-muted">Received: </span>
+          <span className={MONO}>{new Date(row.received_at).toLocaleString()}</span>
         </div>
         <RowBadges row={row} />
         {row.rfq_id && (
           <div>
-            <Link to={`/dashboard/requests/${row.rfq_id}`} className="underline">
+            <Link to={`/dashboard/requests/${row.rfq_id}`} className="font-semibold text-mh-teal underline underline-offset-2 hover:text-[#075985]">
               Open the RFQ
             </Link>
           </div>
         )}
-        {row.error && <div className="text-destructive">{row.error}</div>}
+        {row.error && <div className="text-[#B91C1C]">{row.error}</div>}
       </div>
 
       {pending.data && <ApprovalCard run={pending.data} api={api} onChanged={refresh} />}
@@ -144,14 +151,14 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
 
       {Object.keys(parsed).length > 0 && (
         <div>
-          <h3 className="text-sm font-medium mb-1">What the agent read</h3>
-          <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1 text-sm">
+          <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">What the agent read</h3>
+          <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1.5 rounded-[10px] border border-mh-rule bg-white p-3 text-sm">
             {Object.entries(parsed)
               .filter(([key]) => key !== 'field_confidence')
               .map(([key, value]) => (
                 <div key={key} className="contents">
-                  <dt className="text-muted-foreground">{key}</dt>
-                  <dd className="break-words">{textOf(value)}</dd>
+                  <dt className="font-mono text-[12.5px] text-mh-muted">{key}</dt>
+                  <dd className="break-words text-mh-graphite">{textOf(value)}</dd>
                   <dd>
                     <ConfidenceBadge value={confidences[key]} />
                   </dd>
@@ -162,23 +169,23 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
       )}
 
       <div>
-        <h3 className="text-sm font-medium mb-1">Original text</h3>
+        <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">Original text</h3>
         {excerpt.isLoading && <Skeleton className="h-24 w-full" />}
         {excerpt.data ? (
-          <pre className="whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs" data-testid="inbound-excerpt">
+          <pre className="whitespace-pre-wrap break-words rounded-[10px] border border-mh-rule bg-mh-paper p-3 font-mono text-xs text-mh-slate" data-testid="inbound-excerpt">
             {excerpt.data}
           </pre>
         ) : (
-          !excerpt.isLoading && <p className="text-sm text-muted-foreground">No text stored.</p>
+          !excerpt.isLoading && <p className="text-sm text-mh-muted">No text stored.</p>
         )}
       </div>
 
       <div className="space-y-1">
-        <h3 className="text-sm font-medium">Attachments</h3>
-        {(row.attachments ?? []).length === 0 && <p className="text-sm text-muted-foreground">None.</p>}
+        <h3 className="mb-1 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">Attachments</h3>
+        {(row.attachments ?? []).length === 0 && <p className="text-sm text-mh-muted">None.</p>}
         {(row.attachments ?? []).map((a) => (
-          <div key={`${a.n}-${a.r2_key}`} className="flex items-center justify-between gap-2 text-sm">
-            <span className="break-all">
+          <div key={`${a.n}-${a.r2_key}`} className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-mh-rule bg-white px-3 py-1.5 text-sm">
+            <span className="break-all font-mono text-[13px] text-mh-graphite">
               {a.filename}
               {a.size_bytes ? ` (${Math.ceil(a.size_bytes / 1024)} KB)` : ''}
               {a.kind ? ` · ${a.kind}` : ''}
@@ -227,13 +234,15 @@ function InboxContent() {
   const setField = (field: 'status' | 'mailbox' | 'kind', value: string) => setFilter((f) => ({ ...f, [field]: value, page: 0 }));
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
-          <MailOpen className="h-6 w-6" />
+    <div className="space-y-4">
+      <div className={PAGE_HEAD}>
+        <div>
+        <h1 className={`${PAGE_H1} flex items-center gap-3`}>
+          <span className={ICON_TILE}><MailOpen className="h-5 w-5" aria-hidden="true" /></span>
           RFQ Inbox
         </h1>
-        <p className="text-sm text-muted-foreground">E-mails received by the RFQ and reply mailboxes, and what the intake agent made of them.</p>
+        <p className={PAGE_LEAD}>E-mails received by the RFQ and reply mailboxes, and what the intake agent made of them.</p>
+        </div>
       </div>
 
       {apiUnauthorized ? <SignInAgain /> : <ApiStateNotice probe={probe.data} loading={probe.isLoading} />}
@@ -242,9 +251,9 @@ function InboxContent() {
         <NotInstalled />
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className={`${CARD} flex flex-wrap gap-2 p-3`}>
             <Select value={filter.status ?? 'all'} onValueChange={(v) => setField('status', v)}>
-              <SelectTrigger className="w-44" aria-label="Status">
+              <SelectTrigger className="h-10 w-44 rounded-lg border-mh-control" aria-label="Status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -257,7 +266,7 @@ function InboxContent() {
               </SelectContent>
             </Select>
             <Select value={filter.mailbox ?? 'all'} onValueChange={(v) => setField('mailbox', v)}>
-              <SelectTrigger className="w-40" aria-label="Mailbox">
+              <SelectTrigger className="h-10 w-40 rounded-lg border-mh-control" aria-label="Mailbox">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -270,7 +279,7 @@ function InboxContent() {
               </SelectContent>
             </Select>
             <Select value={filter.kind ?? 'all'} onValueChange={(v) => setField('kind', v)}>
-              <SelectTrigger className="w-40" aria-label="Kind">
+              <SelectTrigger className="h-10 w-40 rounded-lg border-mh-control" aria-label="Kind">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -284,34 +293,35 @@ function InboxContent() {
             </Select>
           </div>
 
-          {inbox.isLoading && <Skeleton className="h-64 w-full" />}
-          {inbox.isError && <p className="text-sm text-destructive">The inbox could not be loaded.</p>}
+          {inbox.isLoading && <Skeleton className="h-64 w-full rounded-[10px]" />}
+          {inbox.isError && <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The inbox could not be loaded.</p>}
           {inbox.data && (
-            <Table data-testid="rfq-inbox">
+            <div className={`${CARD} overflow-hidden`}>
+            <Table data-testid="rfq-inbox" className={TABLE}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Received</TableHead>
-                  <TableHead>From</TableHead>
-                  <TableHead>Subject</TableHead>
-                  <TableHead>State</TableHead>
-                  <TableHead>RFQ</TableHead>
+                  <TableHead className={TH}>Received</TableHead>
+                  <TableHead className={TH}>From</TableHead>
+                  <TableHead className={TH}>Subject</TableHead>
+                  <TableHead className={TH}>State</TableHead>
+                  <TableHead className={TH}>RFQ</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
                   <TableRow key={row.id} className="cursor-pointer" onClick={() => open(row.id)} data-inbound-id={row.id}>
-                    <TableCell className="whitespace-nowrap text-xs">{new Date(row.received_at).toLocaleString()}</TableCell>
-                    <TableCell className="text-sm">
-                      <div>{row.from_name ?? ''}</div>
-                      <div className="text-xs text-muted-foreground">{maskEmail(row.from_email)}</div>
+                    <TableCell className={`${TD} ${MONO} whitespace-nowrap text-[12.5px]`}>{new Date(row.received_at).toLocaleString()}</TableCell>
+                    <TableCell className={`${TD} text-sm`}>
+                      <div className="font-semibold text-mh-graphite">{row.from_name ?? ''}</div>
+                      <div className="font-mono text-xs text-mh-muted">{maskEmail(row.from_email)}</div>
                     </TableCell>
-                    <TableCell className="max-w-[20rem] break-words text-sm">{row.subject ?? ''}</TableCell>
-                    <TableCell>
+                    <TableCell className={`${TD} min-w-[12rem] max-w-[20rem] break-words text-sm text-mh-graphite`}>{row.subject ?? ''}</TableCell>
+                    <TableCell className={TD}>
                       <RowBadges row={row} />
                     </TableCell>
-                    <TableCell>
+                    <TableCell className={TD}>
                       {row.rfq_id && (
-                        <Link to={`/dashboard/requests/${row.rfq_id}`} className="underline text-sm" onClick={(e) => e.stopPropagation()}>
+                        <Link to={`/dashboard/requests/${row.rfq_id}`} className="text-sm font-semibold text-mh-teal underline underline-offset-2 hover:text-[#075985]" onClick={(e) => e.stopPropagation()}>
                           RFQ
                         </Link>
                       )}
@@ -320,19 +330,20 @@ function InboxContent() {
                 ))}
                 {rows.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
+                    <TableCell colSpan={5} className={`${TD} !py-10 !text-center text-sm text-mh-muted`}>
                       No e-mails.
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
+            </div>
           )}
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setFilter((f) => ({ ...f, page: Math.max(0, (f.page ?? 0) - 1) }))}>
               Previous
             </Button>
-            <span className="text-sm text-muted-foreground">Page {page + 1}</span>
+            <span className="text-sm text-mh-muted">Page <span className={MONO}>{page + 1}</span></span>
             <Button size="sm" variant="outline" disabled={rows.length < INBOX_PAGE_SIZE} onClick={() => setFilter((f) => ({ ...f, page: (f.page ?? 0) + 1 }))}>
               Next
             </Button>
@@ -365,9 +376,9 @@ export default function RfqInboxPage() {
   if (loading) {
     return (
       <PersistentDashboardLayout>
-        <div className="p-6">
+        <div>
           <Skeleton className="h-8 w-64 mb-4" />
-          <Skeleton className="h-[400px] w-full" />
+          <Skeleton className="h-[400px] w-full rounded-[10px]" />
         </div>
       </PersistentDashboardLayout>
     );

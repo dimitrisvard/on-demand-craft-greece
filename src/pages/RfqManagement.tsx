@@ -58,6 +58,7 @@ import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssig
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
+import { CARD, CARD_LINK, EMPTY, ICON_TILE, INPUT, INPUT_FULL, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, SEG, SEG_BTN, SEG_OFF, SEG_ON, SPINNER, TAG, pill } from "@/components/dashboard/orders/opsStyles";
 import { format } from "date-fns";
 
 type RfqStatus = "draft" | "sent" | "received" | "approved" | "rejected";
@@ -75,19 +76,19 @@ type Customer = {
 
 // Status config matching customer-side
 const RFQ_STATUS_CONFIG: Record<RfqStatus, { label: string; className: string }> = {
-  draft: { label: 'Draft', className: 'bg-gray-100 text-gray-700 hover:bg-gray-100' },
-  sent: { label: 'Quoted', className: 'bg-blue-100 text-blue-700 hover:bg-blue-100' },
-  received: { label: 'Under Review', className: 'bg-orange-100 text-orange-700 hover:bg-orange-100' },
-  approved: { label: 'Approved', className: 'bg-green-100 text-green-700 hover:bg-green-100' },
-  rejected: { label: 'Rejected', className: 'bg-red-100 text-red-700 hover:bg-red-100' },
+  draft: { label: 'Draft', className: pill('slate') },
+  sent: { label: 'Quoted', className: pill('blue') },
+  received: { label: 'Under Review', className: pill('amber') },
+  approved: { label: 'Approved', className: pill('green') },
+  rejected: { label: 'Rejected', className: pill('red') },
 };
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  new: { label: 'New', className: 'bg-blue-100 text-blue-700 hover:bg-blue-100' },
-  pending: { label: 'Pending', className: 'bg-amber-100 text-amber-700 hover:bg-amber-100' },
-  in_progress: { label: 'In Progress', className: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100' },
-  completed: { label: 'Completed', className: 'bg-green-100 text-green-700 hover:bg-green-100' },
-  cancelled: { label: 'Cancelled', className: 'bg-red-100 text-red-700 hover:bg-red-100' },
+  new: { label: 'New', className: pill('blue') },
+  pending: { label: 'Pending', className: pill('amber') },
+  in_progress: { label: 'In Progress', className: pill('violet') },
+  completed: { label: 'Completed', className: pill('green') },
+  cancelled: { label: 'Cancelled', className: pill('red') },
 };
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
@@ -638,13 +639,13 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     const rfqWeight = rfqVolume && rfqMaterial ? calculateWeight(rfqVolume, rfqMaterial) : null;
 
     return (
-      <div key={rfq.id} className={`bg-white border rounded-lg transition-all hover:shadow-md ${isNew ? 'border-l-4 border-l-blue-500 ring-1 ring-blue-100' : 'border-slate-200'} mb-3`}>
+      <div key={rfq.id} className={`${CARD} ${CARD_LINK} mb-3 ${isNew ? 'border-l-4 border-l-mh-teal' : ''}`}>
         <div className="p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             {/* Thumbnail */}
             <div className="flex-shrink-0 hidden sm:block">
               {rfqThumb ? (
-                <Suspense fallback={<div className="h-[144px] w-[144px] rounded bg-slate-50 border flex items-center justify-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-slate-300 border-t-slate-600" /></div>}>
+                <Suspense fallback={<div className="h-[144px] w-[144px] rounded-lg bg-mh-paper border border-mh-rule flex items-center justify-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-mh-rule border-t-mh-teal" /></div>}>
                   <PartThumbnail3D
                     fileUrl={rfqThumb.url}
                     fileName={rfqThumb.name}
@@ -657,14 +658,14 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                     }}
                   />
                   {rfqWeight != null && rfqWeight > 0 && (
-                    <p className="text-[10px] text-muted-foreground text-center mt-0.5 flex items-center justify-center gap-0.5">
+                    <p className="text-[10px] text-mh-muted text-center mt-0.5 flex items-center justify-center gap-0.5">
                       <Weight className="h-3 w-3" />{formatWeight(rfqWeight)}
                     </p>
                   )}
                 </Suspense>
               ) : (
-                <div className="h-[144px] w-[144px] rounded bg-slate-50 border flex flex-col items-center justify-center">
-                  <Box className="h-5 w-5 text-slate-300" />
+                <div className="h-[144px] w-[144px] rounded-lg bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                  <Box className="h-5 w-5 text-slate-500" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -674,16 +675,16 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
               <div className="flex items-center gap-2 flex-wrap">
                 <Link
                   to={`/dashboard/requests/${rfq.id}`}
-                  className="text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline truncate"
+                  className="font-mono text-sm font-semibold text-mh-teal hover:text-[#075985] hover:underline truncate"
                 >
                   {rfq.rfq_number || rfq.title || `RFQ ${rfq.id.slice(0, 8)}`}
                 </Link>
                 {isNew && (
-                  <span className="inline-flex items-center gap-1 bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
-                    <Sparkles className="h-3 w-3" />New
+                  <span className="inline-flex items-center gap-1 bg-mh-action text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />New
                   </span>
                 )}
-                <Badge className={`${statusConfig.className} border-0 text-[11px] font-medium`}>
+                <Badge className={statusConfig.className}>
                   {statusConfig.label}
                 </Badge>
               </div>
@@ -691,24 +692,24 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
               {(processes.size > 0 || hasBending || hasLaserMarking) && (
                 <div className="flex flex-wrap gap-1">
                   {Array.from(processes).map(p => (
-                    <Badge key={p} variant="outline" className="text-[10px] px-1.5 py-0 bg-slate-50">{p}</Badge>
+                    <Badge key={p} variant="outline" className={TAG}>{p}</Badge>
                   ))}
                   {hasBending && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-orange-50 text-orange-700 border-orange-200">Bending</Badge>
+                    <Badge variant="outline" className="rounded-full px-2 py-0 text-[11px] font-semibold bg-[#FFFBEB] text-[#92400E] border-amber-200">Bending</Badge>
                   )}
                   {hasLaserMarking && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-purple-50 text-purple-700 border-purple-200">Laser Marking</Badge>
+                    <Badge variant="outline" className="rounded-full px-2 py-0 text-[11px] font-semibold bg-[#F5F3FF] text-[#5B21B6] border-violet-200">Laser Marking</Badge>
                   )}
                 </div>
               )}
-              <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                <span className="font-medium text-foreground">{rfq.customer_name}</span>
+              <div className="flex items-center gap-x-4 gap-y-1 text-sm text-mh-muted flex-wrap">
+                <span className="font-semibold text-mh-graphite">{rfq.customer_name}</span>
                 <span className="hidden sm:inline">·</span>
-                <span>{format(new Date(rfq.created_at), 'MMM dd, yyyy')}</span>
+                <span className={MONO}>{format(new Date(rfq.created_at), 'MMM dd, yyyy')}</span>
                 {rfq.due_date && (
                   <>
                     <span className="hidden sm:inline">·</span>
-                    <span>Due: {format(new Date(rfq.due_date), 'MMM dd, yyyy')}</span>
+                    <span>Due: <span className={MONO}>{format(new Date(rfq.due_date), 'MMM dd, yyyy')}</span></span>
                   </>
                 )}
               </div>
@@ -718,12 +719,12 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             <div className="flex items-center gap-4 sm:gap-6 flex-shrink-0">
               {partsQty && (
                 <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Parts / Qty</p>
-                  <p className="text-sm font-medium">{partsQty}</p>
+                  <p className="text-xs font-semibold text-mh-muted whitespace-nowrap">Parts / Qty</p>
+                  <p className={`text-sm font-semibold text-mh-graphite whitespace-nowrap ${MONO}`}>{partsQty}</p>
                 </div>
               )}
               <div className="text-right">
-                <p className="text-lg font-semibold">
+                <p className={`text-lg font-semibold text-mh-graphite whitespace-nowrap ${MONO}`}>
                   {formatCurrency(rfq.total_amount, rfq.currency)}
                 </p>
               </div>
@@ -812,7 +813,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             // Per-part thumbnail (falls back to rfq-level)
             const partThumb = (part?.id && partThumbnails[part.id]) || rfqThumbnails[rfq.id];
             return (
-              <div className="border-t mt-3 pt-3">
+              <div className="border-t border-mh-rule mt-4 pt-4">
                 <div className="flex items-center gap-3">
                   {/* Navigation arrows */}
                   <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={pd.length <= 1} onClick={() => navigatePart(rfq.id, 'prev', pd.length)}>
@@ -821,7 +822,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                   {/* Per-part thumbnail */}
                   <div className="flex-shrink-0 hidden sm:block">
                     {partThumb ? (
-                      <Suspense fallback={<div className="h-[128px] w-[128px] rounded bg-slate-50 border flex items-center justify-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-slate-300 border-t-slate-600" /></div>}>
+                      <Suspense fallback={<div className="h-[128px] w-[128px] rounded-lg bg-mh-paper border border-mh-rule flex items-center justify-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-mh-rule border-t-mh-teal" /></div>}>
                         <PartThumbnail3D
                           fileUrl={partThumb.url}
                           fileName={partThumb.name}
@@ -832,19 +833,19 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                         />
                       </Suspense>
                     ) : (
-                      <div className="h-[128px] w-[128px] rounded bg-slate-50 border flex flex-col items-center justify-center">
-                        <Box className="h-4 w-4 text-slate-300" />
+                      <div className="h-[128px] w-[128px] rounded-lg bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                        <Box className="h-4 w-4 text-slate-500" aria-hidden="true" />
                       </div>
                     )}
                   </div>
                   {/* Part info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium truncate">{part?.product_name || part?.name || `Part ${currentIdx + 1}`}</span>
-                      <span className="text-xs text-muted-foreground">({currentIdx + 1}/{pd.length})</span>
+                      <span className="text-sm font-semibold text-mh-graphite truncate">{part?.product_name || part?.name || `Part ${currentIdx + 1}`}</span>
+                      <span className={`text-xs text-mh-muted ${MONO}`}>({currentIdx + 1}/{pd.length})</span>
                     </div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-1">
-                      {material && <span><Layers className="h-3 w-3 inline mr-0.5" />{material}</span>}
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-mh-muted mt-1">
+                      {material && <span><Layers className="h-3 w-3 inline mr-0.5" aria-hidden="true" />{material}</span>}
                       {process && <span>{process}</span>}
                       {thickness && <span>t: {thickness}mm</span>}
                       {part?.quantity > 1 && <span>Qty: {part.quantity}</span>}
@@ -852,11 +853,11 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                       {estWeight != null && estWeight > 0 && <span><Weight className="h-3 w-3 inline mr-0.5" />{formatWeight(estWeight)}</span>}
                     </div>
                     {/* Additional specs row */}
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-0.5">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-mh-muted mt-0.5">
                       {surfaceTreatment && surfaceTreatment !== 'none' && <span>Finish: {surfaceTreatment}</span>}
                       {tolerance && <span>Tol: {tolerance}</span>}
                       {surfaceRoughness && <span>Ra: {surfaceRoughness}</span>}
-                      {needsBending && <span className="text-orange-600 font-medium">Bending</span>}
+                      {needsBending && <span className="text-amber-800 font-medium">Bending</span>}
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={pd.length <= 1} onClick={() => navigatePart(rfq.id, 'next', pd.length)}>
@@ -874,7 +875,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
   // ── Order Card (matching customer-side pattern) ────────────
   const renderOrderCard = (order: any) => {
     const orderId = order.po_number || generateOrderId(order);
-    const statusConfig = ORDER_STATUS_CONFIG[order.status] || { label: order.status, className: 'bg-gray-100 text-gray-700' };
+    const statusConfig = ORDER_STATUS_CONFIG[order.status] || { label: order.status, className: 'bg-mh-desk text-mh-slate' };
     const isDeleting = deleteConfirmId === order.id;
 
     // Get first part's thumbnail info
@@ -906,13 +907,13 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     const orderWeight = orderVolume && orderMaterial ? calculateWeight(orderVolume, orderMaterial) : null;
 
     return (
-      <div key={order.id} className="bg-white border border-slate-200 rounded-lg mb-3 transition-all hover:shadow-md">
+      <div key={order.id} className={`${CARD} ${CARD_LINK} mb-3`}>
         <div className="p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             {/* Thumbnail */}
             <div className="flex-shrink-0 hidden sm:block">
               {orderThumb ? (
-                <Suspense fallback={<div className="h-[144px] w-[144px] rounded bg-slate-50 border flex items-center justify-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-slate-300 border-t-slate-600" /></div>}>
+                <Suspense fallback={<div className="h-[144px] w-[144px] rounded-lg bg-mh-paper border border-mh-rule flex items-center justify-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-mh-rule border-t-mh-teal" /></div>}>
                   <PartThumbnail3D
                     fileUrl={orderThumb.url}
                     fileName={orderThumb.name}
@@ -925,14 +926,14 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                     }}
                   />
                   {orderWeight != null && orderWeight > 0 && (
-                    <p className="text-[10px] text-muted-foreground text-center mt-0.5 flex items-center justify-center gap-0.5">
+                    <p className="text-[10px] text-mh-muted text-center mt-0.5 flex items-center justify-center gap-0.5">
                       <Weight className="h-3 w-3" />{formatWeight(orderWeight)}
                     </p>
                   )}
                 </Suspense>
               ) : (
-                <div className="h-[144px] w-[144px] rounded bg-slate-50 border flex flex-col items-center justify-center">
-                  <Box className="h-5 w-5 text-slate-300" />
+                <div className="h-[144px] w-[144px] rounded-lg bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                  <Box className="h-5 w-5 text-slate-500" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -942,21 +943,21 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
               <div className="flex items-center gap-3 flex-wrap">
                 <Link
                   to={`/dashboard/orders/${order.id}`}
-                  className="text-base font-semibold text-primary hover:underline truncate font-mono"
+                  className="text-sm font-semibold text-mh-teal hover:text-[#075985] hover:underline truncate font-mono"
                 >
                   {orderId}
                 </Link>
-                <Badge className={`${statusConfig.className} border-0 text-xs`}>
+                <Badge className={statusConfig.className}>
                   {statusConfig.label}
                 </Badge>
                 {order.production_status && order.production_status !== order.status && (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className={TAG}>
                     {order.production_status.replace('_', ' ')}
                   </Badge>
                 )}
                 {order.from_rfq_number && (
-                  <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                    From RFQ: {order.from_rfq_number}
+                  <Badge variant="outline" className="rounded-full border-sky-200 bg-[#EFF6FF] px-2 text-[11px] font-semibold text-mh-teal">
+                    From RFQ: <span className="ml-1 font-mono">{order.from_rfq_number}</span>
                   </Badge>
                 )}
               </div>
@@ -964,39 +965,39 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
               {(processes.size > 0 || hasBending || hasLaserMarking) && (
                 <div className="flex flex-wrap gap-1 mt-1">
                   {Array.from(processes).map(p => (
-                    <Badge key={p} variant="outline" className="text-[10px] px-1.5 py-0 bg-slate-50">{p}</Badge>
+                    <Badge key={p} variant="outline" className={TAG}>{p}</Badge>
                   ))}
                   {hasBending && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-orange-50 text-orange-700 border-orange-200">Bending</Badge>
+                    <Badge variant="outline" className="rounded-full px-2 py-0 text-[11px] font-semibold bg-[#FFFBEB] text-[#92400E] border-amber-200">Bending</Badge>
                   )}
                   {hasLaserMarking && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-purple-50 text-purple-700 border-purple-200">Laser Marking</Badge>
+                    <Badge variant="outline" className="rounded-full px-2 py-0 text-[11px] font-semibold bg-[#F5F3FF] text-[#5B21B6] border-violet-200">Laser Marking</Badge>
                   )}
                 </div>
               )}
-              <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                <span className="font-medium text-foreground">{order.customer_name}</span>
+              <div className="flex items-center gap-x-4 gap-y-1 text-sm text-mh-muted flex-wrap">
+                <span className="font-semibold text-mh-graphite">{order.customer_name}</span>
                 <span className="hidden sm:inline">·</span>
-                <span>{format(new Date(order.created_at), 'MMM dd, yyyy')}</span>
+                <span className={MONO}>{format(new Date(order.created_at), 'MMM dd, yyyy')}</span>
                 {order.start_date && (
                   <>
                     <span className="hidden sm:inline">·</span>
-                    <span>Start: {format(new Date(order.start_date), 'MMM dd, yyyy')}</span>
+                    <span>Start: <span className={MONO}>{format(new Date(order.start_date), 'MMM dd, yyyy')}</span></span>
                   </>
                 )}
                 {order.delivery_date && (
                   <>
                     <span className="hidden sm:inline">·</span>
-                    <span>Due: {format(new Date(order.delivery_date), 'MMM dd, yyyy')}</span>
+                    <span>Due: <span className={MONO}>{format(new Date(order.delivery_date), 'MMM dd, yyyy')}</span></span>
                   </>
                 )}
               </div>
               {/* Customer info row */}
               {(order.customer_email || order.customer_phone || order.customer_vat) && (
-                <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
+                <div className="flex items-center gap-x-4 gap-y-1 text-xs text-mh-muted flex-wrap">
                   {order.customer_email && <span>{order.customer_email}</span>}
                   {order.customer_phone && <span>{order.customer_phone}</span>}
-                  {order.customer_vat && <span>VAT: {order.customer_vat}</span>}
+                  {order.customer_vat && <span>VAT: <span className={MONO}>{order.customer_vat}</span></span>}
                 </div>
               )}
             </div>
@@ -1005,17 +1006,17 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             <div className="flex items-center gap-4 sm:gap-6 flex-shrink-0">
               {partsSummary && (
                 <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Parts</p>
-                  <p className="text-sm font-medium">{partsSummary}</p>
+                  <p className="text-xs font-semibold text-mh-muted">Parts</p>
+                  <p className="text-sm font-semibold text-mh-graphite">{partsSummary}</p>
                 </div>
               )}
               <div className="text-right">
-                <p className="text-lg font-semibold">
+                <p className={`text-lg font-semibold text-mh-graphite whitespace-nowrap ${MONO}`}>
                   {order.total_amount ? formatCurrency(order.total_amount, order.currency || 'EUR') : '—'}
                 </p>
                 {order.total_with_vat > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    incl. VAT: {formatCurrency(order.total_with_vat, 'EUR')}
+                  <p className="text-xs text-mh-muted">
+                    incl. VAT: <span className={MONO}>{formatCurrency(order.total_with_vat, 'EUR')}</span>
                   </p>
                 )}
               </div>
@@ -1071,7 +1072,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             const estWeight = volume && material ? calculateWeight(volume, material) : null;
             const partThumb = (part?.id && partThumbnails[part.id]) || (order.rfq_id ? rfqThumbnails[order.rfq_id] : null);
             return (
-              <div className="border-t mt-3 pt-3">
+              <div className="border-t border-mh-rule mt-4 pt-4">
                 <div className="flex items-center gap-3">
                   <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={pd.length <= 1} onClick={() => navigatePart(order.id, 'prev', pd.length)}>
                     <ChevronLeft className="h-4 w-4" />
@@ -1079,7 +1080,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                   {/* Per-part thumbnail */}
                   <div className="flex-shrink-0 hidden sm:block">
                     {partThumb ? (
-                      <Suspense fallback={<div className="h-[128px] w-[128px] rounded bg-slate-50 border flex items-center justify-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-slate-300 border-t-slate-600" /></div>}>
+                      <Suspense fallback={<div className="h-[128px] w-[128px] rounded-lg bg-mh-paper border border-mh-rule flex items-center justify-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-mh-rule border-t-mh-teal" /></div>}>
                         <PartThumbnail3D
                           fileUrl={partThumb.url}
                           fileName={partThumb.name}
@@ -1090,18 +1091,18 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                         />
                       </Suspense>
                     ) : (
-                      <div className="h-[128px] w-[128px] rounded bg-slate-50 border flex flex-col items-center justify-center">
-                        <Box className="h-4 w-4 text-slate-300" />
+                      <div className="h-[128px] w-[128px] rounded-lg bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                        <Box className="h-4 w-4 text-slate-500" aria-hidden="true" />
                       </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium truncate">{part?.product_name || part?.name || `Part ${currentIdx + 1}`}</span>
-                      <span className="text-xs text-muted-foreground">({currentIdx + 1}/{pd.length})</span>
+                      <span className="text-sm font-semibold text-mh-graphite truncate">{part?.product_name || part?.name || `Part ${currentIdx + 1}`}</span>
+                      <span className={`text-xs text-mh-muted ${MONO}`}>({currentIdx + 1}/{pd.length})</span>
                     </div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-1">
-                      {material && <span><Layers className="h-3 w-3 inline mr-0.5" />{material}</span>}
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-mh-muted mt-1">
+                      {material && <span><Layers className="h-3 w-3 inline mr-0.5" aria-hidden="true" />{material}</span>}
                       {process && <span>{process}</span>}
                       {thickness && <span>t: {thickness}mm</span>}
                       {part?.quantity > 1 && <span>Qty: {part.quantity}</span>}
@@ -1109,11 +1110,11 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                       {estWeight != null && estWeight > 0 && <span><Weight className="h-3 w-3 inline mr-0.5" />{formatWeight(estWeight)}</span>}
                     </div>
                     {/* Additional specs row */}
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-0.5">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-mh-muted mt-0.5">
                       {surfaceTreatment && surfaceTreatment !== 'none' && <span>Finish: {surfaceTreatment}</span>}
                       {tolerance && <span>Tol: {tolerance}</span>}
                       {surfaceRoughness && <span>Ra: {surfaceRoughness}</span>}
-                      {needsBending && <span className="text-orange-600 font-medium">Bending</span>}
+                      {needsBending && <span className="text-amber-800 font-medium">Bending</span>}
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={pd.length <= 1} onClick={() => navigatePart(order.id, 'next', pd.length)}>
@@ -1144,10 +1145,10 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     }
 
     return (
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-mh-rule">
+        <div className="flex items-center gap-2 text-sm text-mh-muted">
           <span>Show</span>
-          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className="border rounded px-2 py-1 text-sm bg-background">
+          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className="h-9 rounded-lg border border-mh-control bg-white px-2 font-mono text-sm text-mh-graphite">
             {PAGE_SIZE_OPTIONS.map((size) => (<option key={size} value={size}>{size}</option>))}
           </select>
           <span>per page ({totalItems} total)</span>
@@ -1158,9 +1159,9 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
           </Button>
           {pages.map((page, idx) =>
             page === 'ellipsis' ? (
-              <span key={`e-${idx}`} className="px-2 text-muted-foreground">...</span>
+              <span key={`e-${idx}`} className="px-2 text-mh-muted">...</span>
             ) : (
-              <Button key={page} variant={page === safePage ? 'default' : 'outline'} size="sm" className="min-w-[36px]" onClick={() => setCurrentPage(page)}>
+              <Button key={page} variant={page === safePage ? 'default' : 'outline'} size="sm" className="min-w-[36px] font-mono" onClick={() => setCurrentPage(page)}>
                 {page}
               </Button>
             )
@@ -1175,12 +1176,12 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   // ── Empty state ────────────────────────────────────────────
   const renderEmptyState = (type: 'rfqs' | 'orders') => (
-    <div className="bg-white border border-slate-200 rounded-lg flex flex-col items-center justify-center py-16 text-center">
-      <div className="rounded-full bg-slate-100 p-5 mb-5">
-        {type === 'rfqs' ? <FileText className="h-10 w-10 text-slate-400" /> : <Package className="h-10 w-10 text-slate-400" />}
+    <div className={EMPTY}>
+      <div className={`${ICON_TILE} mb-4 h-12 w-12`}>
+        {type === 'rfqs' ? <FileText className="h-6 w-6" aria-hidden="true" /> : <Package className="h-6 w-6" aria-hidden="true" />}
       </div>
-      <h3 className="text-lg font-semibold text-slate-900 mb-1">No {type === 'rfqs' ? 'RFQs' : 'orders'} found</h3>
-      <p className="text-sm text-slate-500 mb-5 max-w-md">
+      <h3 className="text-base font-bold text-mh-graphite mb-1">No {type === 'rfqs' ? 'RFQs' : 'orders'} found</h3>
+      <p className="text-sm text-mh-muted mb-5 max-w-md">
         {type === 'rfqs'
           ? 'Create a new RFQ to get started with quoting.'
           : 'Orders are created when RFQs are approved.'}
@@ -1195,8 +1196,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   // ── Loading state ──────────────────────────────────────────
   const renderLoading = () => (
-    <div className="bg-white border border-slate-200 rounded-lg flex items-center justify-center py-20">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+    <div className={`${CARD} flex items-center justify-center py-20`} role="status">
+      <div className={SPINNER} />
     </div>
   );
 
@@ -1222,46 +1223,46 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   return (
     <PersistentDashboardLayout>
-      <div className="min-h-screen bg-slate-50">
-        {/* Top bar — materials section style */}
-        <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-16 z-10">
+      <div className="space-y-4">
+        {/* Page header */}
+        <div className={PAGE_HEAD}>
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">
+              <h1 className={PAGE_H1}>
                 {mainTab === 'orders' ? t('dash_nav_orders', 'Orders') : t('dash_nav_requests', 'Requests and quotes')}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className={PAGE_LEAD}>
                 {mainTab === 'orders'
                   ? t('dash_orders_lead', 'Production orders, their customers and delivery dates.')
                   : t('dash_requests_lead', 'Requests for quotation and the quotes sent for them.')}
               </p>
             </div>
           </div>
-          <Button onClick={handleOpenCreateRfq} size="sm" className="gap-1.5">
-            <Plus className="h-3.5 w-3.5" /> New RFQ
+          <Button onClick={handleOpenCreateRfq} className="min-h-[40px] gap-1.5 bg-mh-action text-white hover:bg-[#075985]">
+            <Plus className="h-4 w-4" aria-hidden="true" /> New RFQ
           </Button>
         </div>
 
         {/* Content */}
-        <div className="px-6 py-5 max-w-6xl mx-auto space-y-4">
+        <div className="space-y-4">
           {/* Filters bar */}
-          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+          <div className={`${CARD} p-3 sm:p-4 space-y-3`}>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden="true" />
                 <input
                   type="text"
                   placeholder="Search by RFQ number, order ID, title, or customer..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  className={`${INPUT_FULL} pl-9`}
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-slate-500 whitespace-nowrap">From</label>
-                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="border border-slate-200 rounded-md px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-                <label className="text-xs text-slate-500 whitespace-nowrap">To</label>
-                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="border border-slate-200 rounded-md px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-xs font-semibold text-mh-muted whitespace-nowrap">From</label>
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={`${INPUT} min-w-0 flex-1 font-mono sm:flex-none`} />
+                <label className="text-xs font-semibold text-mh-muted whitespace-nowrap">To</label>
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={`${INPUT} min-w-0 flex-1 font-mono sm:flex-none`} />
               </div>
             </div>
           </div>
@@ -1270,33 +1271,30 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
           {mainTab === 'orders' && <DueThisWeekList orders={orders} />}
           <Tabs value={mainTab} onValueChange={(v) => navigate(v === 'orders' ? '/dashboard/orders' : '/dashboard/requests')}>
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <TabsList className="bg-slate-100">
+              <TabsList className="h-auto rounded-lg border border-mh-rule-strong bg-white p-[3px]">
                 <TabsTrigger value="rfqs">
                   RFQs
                   {rfqCount > 0 && (
-                    <span className="ml-1.5 text-[10px] bg-slate-300/50 rounded-full px-2 py-0.5">{rfqCount}</span>
+                    <span className="ml-1.5 rounded-full bg-mh-tint px-2 py-0.5 font-mono text-[11px] font-semibold text-mh-teal">{rfqCount}</span>
                   )}
                 </TabsTrigger>
                 <TabsTrigger value="orders">
                   Orders
                   {orderCount > 0 && (
-                    <span className="ml-1.5 text-[10px] bg-slate-300/50 rounded-full px-2 py-0.5">{orderCount}</span>
+                    <span className="ml-1.5 rounded-full bg-mh-tint px-2 py-0.5 font-mono text-[11px] font-semibold text-mh-teal">{orderCount}</span>
                   )}
                 </TabsTrigger>
               </TabsList>
 
               {/* Status filter pills for RFQs */}
               {mainTab === 'rfqs' && (
-                <div className="flex gap-1 flex-wrap">
+                <div className={SEG}>
                   {(['all', 'draft', 'sent', 'received', 'approved', 'rejected'] as const).map(s => (
                     <button
                       key={s}
                       onClick={() => setStatusFilter(s)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                        statusFilter === s
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                      aria-pressed={statusFilter === s}
+                      className={`${SEG_BTN} ${statusFilter === s ? SEG_ON : SEG_OFF}`}
                     >
                       {s === 'all' ? 'All' : RFQ_STATUS_CONFIG[s].label}
                     </button>
@@ -1332,7 +1330,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
               <label htmlFor="customer_id" className="text-sm font-medium">Customer *</label>
               <div className="relative">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <Input
                     placeholder="Search by name, company, email, or VAT..."
                     className="pl-10"
@@ -1348,13 +1346,13 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                   />
                 </div>
                 {newRfq.customer_id && (
-                  <div className="mt-1.5 flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-md px-3 py-1.5">
-                    <span className="text-sm font-medium text-blue-900">{customers.find(c => c.id === newRfq.customer_id)?.company_name}</span>
-                    <button type="button" onClick={() => { setNewRfq(prev => ({ ...prev, customer_id: '' })); setCustomerSearch(''); }} className="ml-auto text-blue-400 hover:text-blue-600"><X className="h-3.5 w-3.5" /></button>
+                  <div className="mt-1.5 flex items-center gap-2 bg-[#EFF6FF] border border-sky-200 rounded-md px-3 py-1.5">
+                    <span className="text-sm font-medium text-mh-graphite">{customers.find(c => c.id === newRfq.customer_id)?.company_name}</span>
+                    <button type="button" onClick={() => { setNewRfq(prev => ({ ...prev, customer_id: '' })); setCustomerSearch(''); }} className="ml-auto text-sky-600 hover:text-[#075985]"><X className="h-3.5 w-3.5" /></button>
                   </div>
                 )}
                 {isCustomerDropdownOpen && !newRfq.customer_id && (
-                  <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-[240px] overflow-y-auto">
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-mh-rule rounded-lg shadow-lg max-h-[240px] overflow-y-auto">
                     {(() => {
                       const q = customerSearch.toLowerCase();
                       const filtered = q
@@ -1374,17 +1372,17 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                         <button
                           key={c.id}
                           type="button"
-                          className="w-full text-left px-4 py-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-b-0 transition-colors"
+                          className="w-full text-left px-4 py-2.5 hover:bg-slate-50 border-b border-mh-rule last:border-b-0 transition-colors"
                           onClick={() => {
                             setNewRfq(prev => ({ ...prev, customer_id: c.id }));
                             setCustomerSearch(c.company_name);
                             setIsCustomerDropdownOpen(false);
                           }}
                         >
-                          <p className="text-sm font-medium text-slate-900">{c.company_name}</p>
+                          <p className="text-sm font-medium text-mh-graphite">{c.company_name}</p>
                           <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                             {c.email && <span>{c.email}</span>}
-                            {c.vat_tax_id && <><span className="text-slate-300">|</span><span className="font-mono">{c.vat_tax_id}</span></>}
+                            {c.vat_tax_id && <><span className="text-slate-500">|</span><span className="font-mono">{c.vat_tax_id}</span></>}
                           </div>
                         </button>
                       ));

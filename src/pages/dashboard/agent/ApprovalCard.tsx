@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { VERB_LABELS, type AgentRunRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, type AgentApiClient } from '@/utils/agentApi';
 import { QuoteApprovalEditor } from './QuoteApprovalEditor';
+import { CARD, TAG, pill } from '@/components/dashboard/orders/opsStyles';
 
 /** Verbs that need input on another page; shown disabled with this hint. */
 const INPUT_VERBS: Readonly<Record<string, string>> = {
@@ -74,24 +75,24 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
   return (
-    <Card data-testid="approval-card" data-run-id={run.id} className={highlighted ? 'ring-2 ring-primary' : undefined}>
-      <CardHeader className="pb-2">
+    <Card data-testid="approval-card" data-run-id={run.id} className={`${CARD} shadow-none ${highlighted ? 'border-mh-teal ring-2 ring-mh-teal/40' : ''}`}>
+      <CardHeader className="space-y-1 border-b border-mh-rule px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">{title}</CardTitle>
+          <CardTitle className="text-[15px] font-bold text-mh-graphite">{title}</CardTitle>
           <div className="flex flex-wrap gap-1">
-            {kind && <Badge variant="secondary">{kind}</Badge>}
-            <Badge variant="outline">{run.agent}</Badge>
+            {kind && <Badge className={pill('violet')}>{kind}</Badge>}
+            <Badge variant="outline" className={`${TAG} font-mono`}>{run.agent}</Badge>
           </div>
         </div>
-        <CardDescription>Waiting since {formatTime(run.updated_at ?? run.started_at)}</CardDescription>
+        <CardDescription className="text-[12.5px] text-mh-muted">Waiting since <span className="font-mono">{formatTime(run.updated_at ?? run.started_at)}</span></CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 px-4 pt-3.5">
         {card?.lines && card.lines.length > 0 && (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             {card.lines.map((line, i) => (
               <div key={`${line.label}-${i}`} className="contents">
-                <dt className="text-muted-foreground">{line.label}</dt>
-                <dd className="break-words">{line.value}</dd>
+                <dt className="text-mh-muted">{line.label}</dt>
+                <dd className="break-words text-mh-graphite">{line.value}</dd>
               </div>
             ))}
           </dl>
@@ -99,7 +100,7 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
         {card?.flags && card.flags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {card.flags.map((f) => (
-              <Badge key={f} variant="destructive">
+              <Badge key={f} className={pill('red')}>
                 {FLAG_LABELS[f] ?? f}
               </Badge>
             ))}

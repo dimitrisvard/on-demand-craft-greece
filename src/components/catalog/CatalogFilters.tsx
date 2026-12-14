@@ -26,21 +26,21 @@ export default function CatalogFilters({
   totalCount,
 }: CatalogFiltersProps) {
   return (
-    <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 flex flex-wrap items-center gap-3">
+    <div className="rounded-[10px] border border-mh-rule bg-white p-3 flex flex-wrap items-center gap-3">
       {/* Search */}
       <div className="relative flex-1 min-w-[200px]">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden="true" />
         <Input
           placeholder="Search materials, grades, suppliers..."
           value={search}
           onChange={e => onSearchChange(e.target.value)}
-          className="pl-9 h-9 text-sm bg-slate-50 border-slate-200"
+          className="pl-9 h-10 rounded-lg text-sm bg-white border-mh-control"
         />
       </div>
 
       {/* Grade filter */}
       <Select value={selectedGrade} onValueChange={onGradeChange}>
-        <SelectTrigger className="w-[160px] h-9 text-sm bg-slate-50">
+        <SelectTrigger className="w-[160px] h-10 rounded-lg border-mh-control text-sm bg-white">
           <SelectValue placeholder="Material Grade" />
         </SelectTrigger>
         <SelectContent>
@@ -53,7 +53,7 @@ export default function CatalogFilters({
 
       {/* Surface finish filter */}
       <Select value={selectedFinish} onValueChange={onFinishChange}>
-        <SelectTrigger className="w-[160px] h-9 text-sm bg-slate-50">
+        <SelectTrigger className="w-[160px] h-10 rounded-lg border-mh-control text-sm bg-white">
           <SelectValue placeholder="Surface Finish" />
         </SelectTrigger>
         <SelectContent>
@@ -70,15 +70,15 @@ export default function CatalogFilters({
           id="in-stock"
           checked={inStockOnly}
           onCheckedChange={onInStockChange}
-          className="data-[state=checked]:bg-green-600"
+          className="data-[state=checked]:bg-emerald-700"
         />
-        <Label htmlFor="in-stock" className="text-sm text-slate-600 cursor-pointer whitespace-nowrap">
+        <Label htmlFor="in-stock" className="text-sm text-mh-muted cursor-pointer whitespace-nowrap">
           In Stock
         </Label>
       </div>
 
       {/* Count */}
-      <span className="text-xs text-slate-400 ml-auto whitespace-nowrap">
+      <span className="font-mono text-xs text-mh-muted ml-auto whitespace-nowrap">
         {totalCount} item{totalCount !== 1 ? 's' : ''}
       </span>
     </div>
