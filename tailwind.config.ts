@@ -67,32 +67,36 @@ export default {
                 // brand.primary now maps to graphite so older components follow the new palette.
                 mh: {
                     sheet: "#FFFFFF",
-                    paper: "#F4F6F5",
-                    desk: "#E2E9E9",
-                    graphite: "#23282B",
-                    turq: "#00C4C4",     // annotation only (dimension lines, underlines, markers)
-                    teal: "#007C7C",     // turquoise for text and focus rings
-                    action: "#FF5722",   // starts or advances a quote; graphite text on it
-                    rule: "#B7C1C4",
-                    control: "#8A9498",
-                    muted: "#4C565A",
-                    ok: "#2F7D4F",
-                    warn: "#D08700",
-                    problem: "#C0362C",
-                    info: "#2B6CB0",
+                    paper: "#F8FAFC",
+                    desk: "#F1F5F9",
+                    graphite: "#0F172A", // navy ink (redesign 14 Dec 2026)
+                    slate: "#334155",
+                    turq: "#38BDF8",     // annotation on dark grounds
+                    teal: "#0369A1",     // links, focus, active states
+                    tint: "#E0F2FE",
+                    action: "#0369A1",   // quote actions; white text on it
+                    rule: "#E2E8F0",
+                    "rule-strong": "#CBD5E1",
+                    control: "#7C8BA0",
+                    muted: "#475569",
+                    ok: "#047857",
+                    warn: "#B45309",
+                    problem: "#B91C1C",
+                    info: "#0369A1",
                 },
                 brand: {
-                    primary: "#23282B", // graphite (was navy #1F4690)
-                    secondary: "#3A4246",
-                    accent: "#FF5722", // Vibrant orange
+                    primary: "#0F172A", // navy ink
+                    secondary: "#334155",
+                    accent: "#0369A1", // CTA blue
                     dark: "#1D1D1D", // Dark gray/almost black
                     light: "#F5F7FA", // Light gray
                     muted: "#6C757D" // Medium gray
                 }
 			},
 			fontFamily: {
-				sans: ['"Sofia Sans Variable"', 'Bahnschrift', '"DIN Alternate"', '"Segoe UI"', 'system-ui', 'sans-serif'],
-				display: ['"Sofia Sans Condensed Variable"', 'Bahnschrift', '"DIN Alternate"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+				sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+				display: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+				mono: ['"Fira Code Variable"', '"Fira Code"', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

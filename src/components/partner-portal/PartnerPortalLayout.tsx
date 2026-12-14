@@ -24,7 +24,7 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
+        <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-2 border-mh-rule border-t-mh-teal"></div>
       </div>
     );
   }
@@ -34,13 +34,13 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mh-desk font-sans text-mh-graphite">
       {/* Secondary navigation bar - sticky below the site header (78px) */}
-      <nav aria-label={t('mh_pp_nav_label', 'Partner portal')} className="sticky top-[78px] z-40 bg-white border-b border-gray-200">
-        <div className="container-custom">
+      <nav aria-label={t('mh_pp_nav_label', 'Partner portal')} className="mh-dark sticky top-[78px] z-40 bg-mh-graphite border-b border-white/10">
+        <div className="mh-wrap">
           <div className="flex items-center justify-between h-14">
             {/* Navigation links */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center gap-1 overflow-x-auto">
               {portalNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.to || location.pathname.startsWith(item.to + '/');
@@ -49,13 +49,13 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors duration-150 ${
+                    className={`flex items-center gap-2 min-h-[40px] px-3.5 text-[14px] font-semibold rounded-[7px] whitespace-nowrap no-underline transition-colors duration-150 ${
                       isActive
-                        ? 'text-brand-primary bg-brand-primary/5'
-                        : 'text-gray-600 hover:text-brand-dark hover:bg-gray-100'
+                        ? 'text-white bg-[rgba(56,189,248,0.14)] shadow-[inset_0_-3px_0_#38BDF8]'
+                        : 'text-[#CBD5E1] hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon className={`h-[18px] w-[18px] ${isActive ? 'text-[#38BDF8]' : ''}`} aria-hidden="true" />
                     <span className="sr-only sm:hidden">{t(item.key, item.label)}</span>
                     <span className="hidden sm:inline">{t(item.key, item.label)}</span>
                   </NavLink>
@@ -71,22 +71,22 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav aria-label={t('mh_breadcrumb', 'Breadcrumb')} className="mb-4">
-            <ol className="flex items-center text-sm text-gray-500 space-x-1">
+            <ol className="flex flex-wrap items-center text-[13.5px] text-mh-muted space-x-1">
               {breadcrumbs.map((crumb, index) => {
                 const isLast = index === breadcrumbs.length - 1;
 
                 return (
                   <li key={index} className="flex items-center">
-                    {index > 0 && <ChevronRight className="h-3.5 w-3.5 mx-1 text-gray-400 flex-shrink-0" />}
+                    {index > 0 && <ChevronRight className="h-3.5 w-3.5 mx-1 text-mh-control flex-shrink-0" aria-hidden="true" />}
                     {crumb.href && !isLast ? (
                       <Link
                         to={crumb.href}
-                        className="hover:text-brand-primary transition-colors"
+                        className="text-mh-teal font-semibold hover:underline underline-offset-4 transition-colors"
                       >
                         {crumb.label}
                       </Link>
                     ) : (
-                      <span className={isLast ? 'text-brand-dark font-medium' : ''}>
+                      <span className={isLast ? 'text-mh-graphite font-semibold' : ''}>
                         {crumb.label}
                       </span>
                     )}
@@ -99,7 +99,7 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
 
         {/* Page title */}
         {title && (
-          <h1 className="text-2xl font-bold text-brand-dark mb-6">{title}</h1>
+          <h1 className="text-[24px] font-extrabold tracking-[-0.02em] text-mh-graphite mb-6">{title}</h1>
         )}
 
         {/* Page content */}

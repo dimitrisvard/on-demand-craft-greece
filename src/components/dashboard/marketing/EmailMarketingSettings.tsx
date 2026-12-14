@@ -142,7 +142,7 @@ const EmailMarketingSettings = () => {
   };
 
   if (isLoading) {
-    return <div className="flex justify-center p-8"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+    return <div className="flex justify-center p-8"><Loader2 className="w-8 h-8 animate-spin text-mh-teal" /></div>;
   }
 
   return (
@@ -151,17 +151,17 @@ const EmailMarketingSettings = () => {
       <SenderAccountsManager />
 
       {/* Sending Configuration */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="w-5 h-5" />
+      <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+        <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+          <CardTitle className="flex items-center gap-2 text-base font-bold text-mh-graphite">
+            <Settings className="w-5 h-5 text-mh-teal" />
             Sending Configuration
           </CardTitle>
           <CardDescription>
             Configure how your email campaigns are sent to ensure good deliverability and compliance.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
@@ -171,8 +171,8 @@ const EmailMarketingSettings = () => {
                   type="number"
                   {...register('daily_limit', { valueAsNumber: true })}
                 />
-                <p className="text-xs text-muted-foreground">Maximum emails per 24-hour period across all accounts.</p>
-                {errors.daily_limit && <p className="text-sm text-destructive">{errors.daily_limit.message}</p>}
+                <p className="text-xs text-mh-muted">Maximum emails per 24-hour period across all accounts.</p>
+                {errors.daily_limit && <p className="text-sm text-mh-problem">{errors.daily_limit.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -182,8 +182,8 @@ const EmailMarketingSettings = () => {
                   type="number"
                   {...register('delay_between_emails_seconds', { valueAsNumber: true })}
                 />
-                <p className="text-xs text-muted-foreground">Wait time between individual emails to prevent spam flagging.</p>
-                {errors.delay_between_emails_seconds && <p className="text-sm text-destructive">{errors.delay_between_emails_seconds.message}</p>}
+                <p className="text-xs text-mh-muted">Wait time between individual emails to prevent spam flagging.</p>
+                {errors.delay_between_emails_seconds && <p className="text-sm text-mh-problem">{errors.delay_between_emails_seconds.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -193,7 +193,7 @@ const EmailMarketingSettings = () => {
                   type="time"
                   {...register('sending_window_start')}
                 />
-                {errors.sending_window_start && <p className="text-sm text-destructive">{errors.sending_window_start.message}</p>}
+                {errors.sending_window_start && <p className="text-sm text-mh-problem">{errors.sending_window_start.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -203,11 +203,11 @@ const EmailMarketingSettings = () => {
                   type="time"
                   {...register('sending_window_end')}
                 />
-                {errors.sending_window_end && <p className="text-sm text-destructive">{errors.sending_window_end.message}</p>}
+                {errors.sending_window_end && <p className="text-sm text-mh-problem">{errors.sending_window_end.message}</p>}
               </div>
             </div>
 
-            <Separator />
+            <Separator className="bg-mh-rule" />
 
             <div className="space-y-4">
               <Label>Active Sending Days</Label>
@@ -238,10 +238,10 @@ const EmailMarketingSettings = () => {
                   )}
                 />
               </div>
-              {errors.active_days && <p className="text-sm text-destructive">{errors.active_days.message}</p>}
+              {errors.active_days && <p className="text-sm text-mh-problem">{errors.active_days.message}</p>}
             </div>
 
-            <Separator />
+            <Separator className="bg-mh-rule" />
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
@@ -262,7 +262,7 @@ const EmailMarketingSettings = () => {
                     </Select>
                   )}
                 />
-                <p className="text-xs text-muted-foreground">How recipients are distributed across multiple sender accounts.</p>
+                <p className="text-xs text-mh-muted">How recipients are distributed across multiple sender accounts.</p>
               </div>
 
               <div className="space-y-2">
@@ -272,7 +272,7 @@ const EmailMarketingSettings = () => {
                   {...register('tracking_domain')}
                   placeholder="https://micronshub.eu"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-mh-muted">
                   Domain for open/click tracking URLs. Use a subdomain like track.yourdomain.com for better deliverability.
                 </p>
               </div>
@@ -296,7 +296,7 @@ const EmailMarketingSettings = () => {
             </div>
 
             <div className="flex justify-end pt-4">
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 Save Settings
               </Button>

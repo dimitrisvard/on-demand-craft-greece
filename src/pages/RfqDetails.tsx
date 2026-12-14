@@ -74,6 +74,7 @@ import { type PartInfo } from '@/utils/technicalDrawingPdf';
 import { generateManufacturingPdfWithFallback, extractFlatPattern, type FlatPatternResponse } from '@/utils/serverManufacturingPdf';
 import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
 import { fetchWithAuth, useApiUnauthorized } from '@/utils/apiAuth';
+import { CARD, DT, MONO, PAGE_H1, SPINNER, pill } from '@/components/dashboard/orders/opsStyles';
 
 // Add QuoteFile interface
 interface QuoteFile {
@@ -1138,15 +1139,15 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const getStatusBadge = (status: string) => {
     switch(status) {
       case 'draft':
-        return <Badge variant="outline">Draft</Badge>;
+        return <Badge className={pill('slate')}>Draft</Badge>;
       case 'sent':
-        return <Badge variant="secondary">Sent</Badge>;
+        return <Badge className={pill('blue')}>Sent</Badge>;
       case 'approved':
-        return <Badge className="bg-green-500">Approved</Badge>;
+        return <Badge className={pill('green')}>Approved</Badge>;
       case 'rejected':
-        return <Badge variant="destructive">Rejected</Badge>;
+        return <Badge className={pill('red')}>Rejected</Badge>;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge className={pill('slate')}>{status}</Badge>;
     }
   };
 
@@ -1530,10 +1531,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   if (loading) {
     return (
-      <div className="p-6 flex items-center justify-center h-screen">
-        <div className="flex flex-col items-center gap-2">
-          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
-          <p>Loading RFQ details...</p>
+      <div className="flex min-h-[50vh] items-center justify-center" role="status">
+        <div className="flex flex-col items-center gap-3">
+          <div className={SPINNER}></div>
+          <p className="text-sm text-mh-muted">Loading RFQ details...</p>
         </div>
       </div>
     );
@@ -1541,8 +1542,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   if (!rfq) {
     return (
-      <div className="p-6">
-        <div className="flex items-center gap-4 mb-6">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
           <Button 
             variant="outline" 
             size="sm" 
@@ -1561,10 +1562,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
             <ChevronLeft className="h-4 w-4" />
             Dashboard
           </Button>
-          <h1 className="text-2xl font-bold">RFQ Not Found</h1>
+          <h1 className={`${PAGE_H1} order-first mr-auto w-full sm:w-auto`}>RFQ Not Found</h1>
         </div>
-        <Card>
-          <CardContent className="p-6">
+        <Card className={`${CARD} shadow-none`}>
+          <CardContent className="p-6 text-mh-slate">
             <p>The requested RFQ could not be found. It may have been deleted or you may not have permission to view it.</p>
             <Button 
               onClick={() => navigate('/dashboard/requests')} 
@@ -1580,9 +1581,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   return (
     <ErrorBoundary>
-      <div className="w-full max-w-none px-6 py-6 space-y-6">
+      <div className="w-full max-w-none space-y-4">
         {apiUnauthorized && (
-          <div role="alert" className="flex items-center justify-between gap-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div role="alert" className="flex items-center justify-between gap-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             <span>Your session has expired, so the last request was refused.</span>
             <Link
               to={`/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`}
@@ -1592,7 +1593,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             </Link>
           </div>
         )}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex flex-wrap items-center gap-3">
           <Button 
             variant="outline" 
             size="sm" 
@@ -1611,13 +1612,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
             <ChevronLeft className="h-4 w-4" />
             Dashboard
           </Button>
-          <h1 className="text-2xl font-bold">RFQ Details</h1>
+          <h1 className={`${PAGE_H1} order-first mr-auto w-full sm:w-auto`}>RFQ Details</h1>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          <Card className="xl:col-span-2">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>RFQ Information</CardTitle>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+          <Card className={`${CARD} min-w-0 shadow-none`}>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-mh-rule px-4 py-3.5 sm:px-6">
+              <CardTitle className="text-[15px] font-bold text-mh-graphite">RFQ Information</CardTitle>
               <div className="flex items-center gap-2 flex-wrap">
                 <Button 
                   variant="outline" 
@@ -1667,43 +1668,43 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 )}
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pt-5 sm:px-6">
               <div className="flex flex-col sm:flex-row justify-between gap-6 mb-6">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">RFQ Number</h3>
-                    <p className="text-lg font-semibold">{rfq.rfq_number}</p>
+                    <h3 className={DT}>RFQ Number</h3>
+                    <p className={`mt-1 text-lg font-semibold text-mh-graphite ${MONO}`}>{rfq.rfq_number}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Title</h3>
-                    <p className="font-semibold">{rfq.title}</p>
+                    <h3 className={DT}>Title</h3>
+                    <p className="mt-1 font-semibold text-mh-graphite">{rfq.title}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Customer</h3>
-                    <p>{rfq.customer_name}</p>
+                    <h3 className={DT}>Customer</h3>
+                    <p className="mt-1 text-mh-slate">{rfq.customer_name}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Status</h3>
+                    <h3 className={DT}>Status</h3>
                     <div className="mt-1">{getStatusBadge(rfq.status)}</div>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Created Date</h3>
-                    <p>{format(new Date(rfq.created_at), "MMMM d, yyyy")}</p>
+                    <h3 className={DT}>Created Date</h3>
+                    <p className={`mt-1 text-mh-slate ${MONO}`}>{format(new Date(rfq.created_at), "MMMM d, yyyy")}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Due Date</h3>
-                    <p>{format(new Date(rfq.due_date), "MMMM d, yyyy")}</p>
+                    <h3 className={DT}>Due Date</h3>
+                    <p className={`mt-1 text-mh-slate ${MONO}`}>{format(new Date(rfq.due_date), "MMMM d, yyyy")}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Total Amount</h3>
-                    <p className="text-xl font-bold">{formatCurrency(rfq.total_amount, rfq.currency)}</p>
+                    <h3 className={DT}>Total Amount</h3>
+                    <p className={`mt-1 text-xl font-semibold text-mh-graphite ${MONO}`}>{formatCurrency(rfq.total_amount, rfq.currency)}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Shipping Cost</h3>
+                    <h3 className={DT}>Shipping Cost</h3>
                     <div className="flex items-center gap-2">
                       <Input
                         type="text"
@@ -1750,22 +1751,22 @@ const RfqDetails = (props: RfqDetailsProps) => {
                             });
                           }
                         }}
-                        className="w-24"
+                        className="w-24 font-mono"
                         placeholder="0.00"
                       />
-                      <span className="text-sm text-gray-500">EUR</span>
+                      <span className="text-sm text-slate-500">EUR</span>
                     </div>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Version</h3>
-                    <p>v{rfq.version}</p>
+                    <h3 className={DT}>Version</h3>
+                    <p className={`mt-1 text-mh-slate ${MONO}`}>v{rfq.version}</p>
                   </div>
                 </div>
               </div>
 
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold">Items</h3>
+                  <h3 className="text-[15px] font-bold text-mh-graphite">Items</h3>
                   {rfqItems.length > 0 && (
                     <Button
                       variant="outline"
@@ -1790,11 +1791,11 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 </div>
                 <div ref={animationParent} className="space-y-4">
                   {rfqItems.length === 0 ? (
-                    <Card>
+                    <Card className="rounded-[10px] border-dashed border-mh-rule-strong shadow-none">
                       <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                        <Box className="h-10 w-10 text-muted-foreground mb-3" />
-                        <p className="text-base font-medium mb-1">No items added yet</p>
-                        <p className="text-sm text-muted-foreground">Click "Add Item" below to add parts to this RFQ.</p>
+                        <span className="mb-3 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal"><Box className="h-6 w-6" aria-hidden="true" /></span>
+                        <p className="text-base font-bold text-mh-graphite mb-1">No items added yet</p>
+                        <p className="text-sm text-mh-muted">Click "Add Item" below to add parts to this RFQ.</p>
                       </CardContent>
                     </Card>
                   ) : (
@@ -1824,17 +1825,17 @@ const RfqDetails = (props: RfqDetailsProps) => {
                             {threeDFile && signedUrls[threeDFile.id] ? (
                               <Suspense
                                 fallback={
-                                  <div className="h-[200px] w-[200px] rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center">
-                                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-slate-300 border-t-slate-600" />
+                                  <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex items-center justify-center">
+                                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-mh-rule border-t-mh-teal" />
                                   </div>
                                 }
                               >
                                 <PartThumbnail3D fileUrl={signedUrls[threeDFile.id]} fileName={threeDFile.file_name} />
                               </Suspense>
                             ) : (
-                              <div className="h-[200px] w-[200px] rounded-lg bg-slate-50 border border-slate-200 flex flex-col items-center justify-center">
-                                <Box className="h-8 w-8 text-slate-300" />
-                                <span className="text-[10px] text-slate-400 mt-1">No 3D file</span>
+                              <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                                <Box className="h-8 w-8 text-slate-500" aria-hidden="true" />
+                                <span className="text-[11px] text-mh-muted mt-1">No 3D file</span>
                               </div>
                             )}
                           </div>
@@ -1912,18 +1913,18 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
                   {/* Summary row */}
                   {rfqItems.length > 0 && (
-                    <Card className="bg-gray-50">
+                    <Card className="rounded-[10px] border-mh-rule bg-mh-paper shadow-none">
                       <CardContent className="py-3 px-5">
                         <div className="flex flex-col gap-1 text-sm">
                           {rfq.shipping_cost > 0 && (
                             <div className="flex justify-between">
-                              <span className="text-muted-foreground">Shipping Cost:</span>
-                              <span className="font-medium">{formatCurrency(rfq.shipping_cost, rfq.currency)}</span>
+                              <span className="text-mh-muted">Shipping Cost:</span>
+                              <span className={`font-medium text-mh-graphite ${MONO}`}>{formatCurrency(rfq.shipping_cost, rfq.currency)}</span>
                             </div>
                           )}
-                          <div className="flex justify-between font-bold text-base">
+                          <div className="flex justify-between font-bold text-base text-mh-graphite">
                             <span>Total:</span>
-                            <span>{formatCurrency(rfq.total_amount, rfq.currency)}</span>
+                            <span className={MONO}>{formatCurrency(rfq.total_amount, rfq.currency)}</span>
                           </div>
                         </div>
                       </CardContent>
@@ -1934,7 +1935,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 <div className="mt-4 flex justify-end">
                   <Button
                     onClick={() => setIsAddItemDialogOpen(true)}
-                    className="flex items-center gap-2"
+                    className="flex min-h-[40px] items-center gap-2 bg-mh-action text-white hover:bg-[#075985]"
                     size="sm"
                   >
                     <Plus className="h-4 w-4" />
@@ -1943,9 +1944,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 </div>
               </div>
 
-              <div className="mt-8">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold">Files</h3>
+              <div className="mt-8 border-t border-mh-rule pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="text-[15px] font-bold text-mh-graphite">Files</h3>
                   <div className="flex space-x-2">
                     <Button
                       variant="outline"
@@ -1975,9 +1976,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     const filesForThisPart = partFiles[item.id] || [];
                     
                     return (
-                      <div key={item.id} className="bg-gray-50 p-4 rounded-lg">
-                        <div className="flex items-center justify-between mb-3">
-                          <h4 className="font-medium text-gray-700">Part: {item.product_name}</h4>
+                      <div key={item.id} className="rounded-[10px] border border-mh-rule bg-mh-paper p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <h4 className="font-semibold text-mh-graphite">Part: {item.product_name}</h4>
                           <Button
                             variant="outline"
                             size="sm"
@@ -1996,7 +1997,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                             onRefreshRequest={refreshFiles}
                           />
                         ) : (
-                          <div className="text-center py-3 text-gray-500 text-sm">
+                          <div className="rounded-lg border border-dashed border-mh-rule-strong bg-white text-center py-3 text-mh-muted text-sm">
                             No files uploaded for this part yet
                           </div>
                         )}
@@ -2008,65 +2009,65 @@ const RfqDetails = (props: RfqDetailsProps) => {
             </CardContent>
           </Card>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-4">
             {/* Customer Information */}
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-4">
               <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
-              <Card className="h-fit">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold">Customer Information</CardTitle>
+              <Card className={`${CARD} h-fit shadow-none`}>
+                <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                  <CardTitle className="text-[15px] font-bold text-mh-graphite">Customer Information</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-3 px-4 pt-4">
                   {customer && (
                     <>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Company</h3>
-                        <p className="font-semibold text-gray-900">{customer.company_name}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Company</h3>
+                        <p className="font-semibold text-mh-graphite">{customer.company_name}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">VAT/Tax ID</h3>
-                        <p className="text-gray-900">{customer.vat_tax_id || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>VAT/Tax ID</h3>
+                        <p className={`text-mh-graphite ${MONO}`}>{customer.vat_tax_id || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Contact Person</h3>
-                        <p className="text-gray-900">{customer.first_name || 'Not provided'} {customer.last_name || ''}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Contact Person</h3>
+                        <p className="text-mh-graphite">{customer.first_name || 'Not provided'} {customer.last_name || ''}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Position</h3>
-                        <p className="text-gray-900">{customer.position || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Position</h3>
+                        <p className="text-mh-graphite">{customer.position || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Email</h3>
-                        <p className="text-gray-900">{customer.email || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Email</h3>
+                        <p className="text-mh-graphite [overflow-wrap:anywhere]">{customer.email || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Phone</h3>
-                        <p className="text-gray-900">{customer.phone || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Phone</h3>
+                        <p className={`text-mh-graphite ${MONO}`}>{customer.phone || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Mobile</h3>
-                        <p className="text-gray-900">{customer.mobile || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Mobile</h3>
+                        <p className={`text-mh-graphite ${MONO}`}>{customer.mobile || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Address</h3>
-                        <p className="text-gray-900 whitespace-pre-line">{customer.address || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>Address</h3>
+                        <p className="text-mh-graphite whitespace-pre-line">{customer.address || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">City</h3>
-                        <p className="text-gray-900">{customer.city || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>City</h3>
+                        <p className="text-mh-graphite">{customer.city || 'Not provided'}</p>
                       </div>
-                      <div className="border-b border-gray-100 pb-3">
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">ZIP Code</h3>
-                        <p className="text-gray-900">{customer.zip_code || 'Not provided'}</p>
+                      <div className="border-b border-mh-rule pb-3">
+                        <h3 className={`${DT} mb-1`}>ZIP Code</h3>
+                        <p className={`text-mh-graphite ${MONO}`}>{customer.zip_code || 'Not provided'}</p>
                       </div>
                       <div>
-                        <h3 className="text-sm font-medium text-gray-600 mb-1">Country</h3>
-                        <p className="text-gray-900">{customer.country || 'Not provided'}</p>
+                        <h3 className={`${DT} mb-1`}>Country</h3>
+                        <p className="text-mh-graphite">{customer.country || 'Not provided'}</p>
                       </div>
                     </>
                   )}
                   {!customer && (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="rounded-lg border border-dashed border-mh-rule-strong text-center py-8 text-mh-muted">
                       <p>No customer assigned</p>
                     </div>
                   )}
@@ -2074,39 +2075,39 @@ const RfqDetails = (props: RfqDetailsProps) => {
               </Card>
             </div>
             
-            <Card className="mt-6">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold">Delivery Options</CardTitle>
+            <Card className={`${CARD} shadow-none`}>
+              <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                <CardTitle className="text-[15px] font-bold text-mh-graphite">Delivery Options</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 px-4 pt-4">
                 {rfq && (
                   <>
                     <div>
-                      <h3 className="text-sm font-medium text-gray-500">Delivery Speed</h3>
-                      <p className="font-semibold">{rfq.delivery_speed || 'Standard'}</p>
+                      <h3 className={DT}>Delivery Speed</h3>
+                      <p className="mt-1 font-semibold text-mh-graphite">{rfq.delivery_speed || 'Standard'}</p>
                     </div>
                     {rfq.max_delivery_date && (
                       <div>
-                        <h3 className="text-sm font-medium text-gray-500">Delivery Needed By</h3>
-                        <p>{rfq.max_delivery_date}</p>
+                        <h3 className={DT}>Delivery Needed By</h3>
+                        <p className={`mt-1 text-mh-slate ${MONO}`}>{rfq.max_delivery_date}</p>
                       </div>
                     )}
                     {rfq.latest_offer_date && (
                       <div>
-                        <h3 className="text-sm font-medium text-gray-500">Quote Needed By</h3>
-                        <p>{rfq.latest_offer_date}</p>
+                        <h3 className={DT}>Quote Needed By</h3>
+                        <p className={`mt-1 text-mh-slate ${MONO}`}>{rfq.latest_offer_date}</p>
                       </div>
                     )}
                     {rfq.general_notes && (
                       <div>
-                        <h3 className="text-sm font-medium text-gray-500">General Notes</h3>
-                        <p className="whitespace-pre-line">{rfq.general_notes}</p>
+                        <h3 className={DT}>General Notes</h3>
+                        <p className="mt-1 whitespace-pre-line text-mh-slate">{rfq.general_notes}</p>
                       </div>
                     )}
                     {rfq.internal_request_number && (
                       <div>
-                        <h3 className="text-sm font-medium text-gray-500">Internal Request Number</h3>
-                        <p>{rfq.internal_request_number}</p>
+                        <h3 className={DT}>Internal Request Number</h3>
+                        <p className={`mt-1 text-mh-slate ${MONO}`}>{rfq.internal_request_number}</p>
                       </div>
                     )}
                   </>
@@ -2317,7 +2318,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction 
                 onClick={handleDeleteItem}
-                className="bg-red-500 hover:bg-red-600"
+                className="bg-red-700 hover:bg-red-800"
               >
                 Delete
               </AlertDialogAction>
@@ -2338,7 +2339,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction 
                 onClick={handleDeleteRfq}
-                className="bg-red-500 hover:bg-red-600"
+                className="bg-red-700 hover:bg-red-800"
                 disabled={isCheckingReferences}
               >
                 {isCheckingReferences ? (
@@ -2386,7 +2387,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <label className="text-sm text-muted-foreground">Order ID will be auto-generated (PO-DDMMYYYY-N)</label>
+                <label className="text-sm text-mh-muted">Order ID will be auto-generated (PO-DDMMYYYY-N)</label>
               </div>
               
               <div className="grid gap-2">
@@ -2408,7 +2409,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     )}
                   </SelectContent>
                 </Select>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-mh-muted">
                   Assigning a production partner will give them access to view and manage this order.
                 </p>
               </div>
@@ -2514,7 +2515,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             {nestingLoading && (
               <div className="flex flex-col items-center justify-center py-16">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
-                <p className="text-sm text-muted-foreground">Running nesting algorithm...</p>
+                <p className="text-sm text-mh-muted">Running nesting algorithm...</p>
               </div>
             )}
 
@@ -2528,35 +2529,35 @@ const RfqDetails = (props: RfqDetailsProps) => {
             {nestingResult && (
               <div className="space-y-6">
                 {/* Summary */}
-                <div className="grid grid-cols-4 gap-3">
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-blue-800">{nestingResult.summary?.totalParts || 0}</p>
-                    <p className="text-xs text-blue-600 font-medium">Total Parts</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-[10px] border border-mh-rule bg-white p-3 text-center">
+                    <p className="font-mono text-2xl font-semibold text-mh-graphite">{nestingResult.summary?.totalParts || 0}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Total Parts</p>
                   </div>
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-emerald-800">{nestingResult.summary?.totalSheets || 0}</p>
-                    <p className="text-xs text-emerald-600 font-medium">Sheets Needed</p>
+                  <div className="rounded-[10px] border border-mh-rule bg-white p-3 text-center">
+                    <p className="font-mono text-2xl font-semibold text-mh-graphite">{nestingResult.summary?.totalSheets || 0}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Sheets Needed</p>
                   </div>
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-amber-800">{nestingResult.summary?.overallUtilization || 0}%</p>
-                    <p className="text-xs text-amber-600 font-medium">Utilization</p>
+                  <div className="rounded-[10px] border border-mh-rule bg-white p-3 text-center">
+                    <p className="font-mono text-2xl font-semibold text-mh-graphite">{nestingResult.summary?.overallUtilization || 0}%</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Utilization</p>
                   </div>
-                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-purple-800">{nestingResult.summary?.totalSheetsWeightKg ?? nestingResult.summary?.totalWeightKg ?? 0} kg</p>
-                    <p className="text-xs text-purple-600 font-medium">Material to buy</p>
-                    <p className="text-[10px] text-purple-500 mt-0.5">Finished: {nestingResult.summary?.totalPartsWeightKg ?? '—'} kg</p>
+                  <div className="rounded-[10px] border border-mh-rule bg-white p-3 text-center">
+                    <p className="font-mono text-2xl font-semibold text-mh-graphite">{nestingResult.summary?.totalSheetsWeightKg ?? nestingResult.summary?.totalWeightKg ?? 0} kg</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Material to buy</p>
+                    <p className="text-[11px] text-mh-muted mt-0.5">Finished: {nestingResult.summary?.totalPartsWeightKg ?? '—'} kg</p>
                   </div>
                 </div>
 
                 {/* Groups */}
                 {nestingResult.groups?.map((group: any, gi: number) => (
-                  <div key={gi} className="border rounded-lg overflow-hidden">
-                    <div className="bg-slate-100 px-4 py-2">
+                  <div key={gi} className="rounded-[10px] border border-mh-rule overflow-hidden">
+                    <div className="bg-mh-paper border-b border-mh-rule px-4 py-2.5">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-sm text-slate-800">
+                        <h4 className="font-semibold text-sm text-mh-graphite">
                           {group.material} &middot; {group.thickness}mm
                         </h4>
-                        <div className="flex items-center gap-3 text-xs text-slate-600">
+                        <div className="flex items-center gap-3 text-xs text-mh-muted">
                           <span className="font-medium">Sheet: {group.sheetSize?.w} x {group.sheetSize?.h}mm</span>
                           <span>{group.totalSheets} sheet{group.totalSheets !== 1 ? 's' : ''}</span>
                           <span>Avg. util: {group.avgUtilization}%</span>
@@ -2564,13 +2565,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
                       </div>
                       {/* Material summary: total dimensions + weight */}
                       <div className="flex items-center gap-4 mt-1.5 text-xs">
-                        <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-medium">
+                        <span className="bg-mh-tint text-mh-teal px-2 py-0.5 rounded font-medium">
                           Total area: {group.totalMaterialDimensions?.totalAreaM2 || '—'} m²
                         </span>
-                        <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded font-medium">
+                        <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-medium">
                           Material to buy: {group.sheetsWeightKg ?? group.weightKg ?? '—'} kg
                         </span>
-                        <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">
+                        <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium">
                           Finished parts: {group.partsWeightKg ?? '—'} kg
                         </span>
                         <span className="text-slate-500">({group.densityKgM3 || '—'} kg/m³)</span>
@@ -2582,7 +2583,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                         <div key={si}>
                           <div className="flex flex-col gap-1 mb-2">
                             <div className="flex items-center justify-between">
-                              <p className="text-xs font-medium text-muted-foreground">
+                              <p className="text-xs font-medium text-mh-muted">
                                 Sheet {si + 1} &mdash; {sheet.placements?.length} part{sheet.placements?.length !== 1 ? 's' : ''} &middot; {sheet.utilization}% utilization
                               </p>
                             {sheet.nestedDxfBase64 && (
@@ -2612,17 +2613,17 @@ const RfqDetails = (props: RfqDetailsProps) => {
                             </div>
                             {/* Used area info */}
                             {sheet.usedBbox && (
-                              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                                <span className="bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded">
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-mh-muted">
+                                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">
                                   Used area: {sheet.usedBbox.w} x {sheet.usedBbox.h} mm
                                 </span>
-                                <span className="bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded">
+                                <span className="bg-[#EFF6FF] text-mh-teal border border-sky-200 px-2 py-0.5 rounded">
                                   Part fill: {sheet.usedUtilization || 0}% of used area
                                 </span>
-                                <span className="bg-orange-50 text-orange-800 border border-orange-200 px-2 py-0.5 rounded">
+                                <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
                                   Finished parts: {sheet.partsWeightKg ?? sheet.usedWeightKg ?? 0} kg
                                 </span>
-                                <span className="bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded">
+                                <span className="bg-violet-50 text-violet-800 border border-violet-200 px-2 py-0.5 rounded">
                                   Raw sheet: {sheet.sheetWeightKg ?? '—'} kg
                                 </span>
                               </div>
@@ -2642,18 +2643,18 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
                 {/* Grand Total Summary */}
                 {nestingResult.groups?.length > 1 && (
-                  <div className="bg-slate-50 border border-slate-300 rounded-lg p-4">
-                    <h4 className="font-semibold text-sm text-slate-800 mb-2">Total Material Required</h4>
+                  <div className="rounded-[10px] border border-mh-rule bg-mh-paper p-4">
+                    <h4 className="font-semibold text-sm text-mh-graphite mb-2">Total Material Required</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                       {nestingResult.groups.map((group: any, gi: number) => (
-                        <div key={gi} className="bg-white rounded border p-2">
-                          <p className="text-xs text-muted-foreground">{group.material} {group.thickness}mm</p>
+                        <div key={gi} className="rounded-lg border border-mh-rule bg-white p-2">
+                          <p className="text-xs text-mh-muted">{group.material} {group.thickness}mm</p>
                           <p className="font-medium">{group.totalSheets} x {group.sheetSize?.w}x{group.sheetSize?.h}mm</p>
-                          <p className="text-xs text-muted-foreground">{group.totalMaterialDimensions?.totalAreaM2 || '—'} m² &middot; raw {group.sheetsWeightKg ?? group.weightKg ?? '—'} kg / parts {group.partsWeightKg ?? '—'} kg</p>
+                          <p className="text-xs text-mh-muted">{group.totalMaterialDimensions?.totalAreaM2 || '—'} m² &middot; raw {group.sheetsWeightKg ?? group.weightKg ?? '—'} kg / parts {group.partsWeightKg ?? '—'} kg</p>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-2 pt-2 border-t flex items-center gap-6 text-sm font-medium">
+                    <div className="mt-2 pt-2 border-t border-mh-rule flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-medium text-mh-graphite">
                       <span>Total Sheets: {nestingResult.summary?.totalSheets || 0}</span>
                       <span>Material to buy: {nestingResult.summary?.totalSheetsWeightKg ?? nestingResult.summary?.totalWeightKg ?? 0} kg</span>
                       <span>Finished parts: {nestingResult.summary?.totalPartsWeightKg ?? '—'} kg</span>
@@ -2664,9 +2665,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
                 {/* Warnings */}
                 {nestingResult.warnings?.length > 0 && (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                    <p className="text-xs font-medium text-yellow-800 mb-1">Warnings</p>
-                    <ul className="text-xs text-yellow-700 list-disc pl-4 space-y-0.5">
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    <p className="text-xs font-medium text-amber-800 mb-1">Warnings</p>
+                    <ul className="text-xs text-amber-800 list-disc pl-4 space-y-0.5">
                       {nestingResult.warnings.map((w: string, i: number) => (
                         <li key={i}>{w}</li>
                       ))}
@@ -2714,7 +2715,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             </DialogTitle>
           </DialogHeader>
           {drawingViewer.loading ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">
+            <div className="p-6 text-center text-sm text-mh-muted">
               Generating flat pattern…
             </div>
           ) : (

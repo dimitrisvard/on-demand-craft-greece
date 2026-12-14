@@ -6,7 +6,7 @@ export { TitleBlock } from './components/TitleBlock';
 export type { TitleCell } from './components/TitleBlock';
 export { TechnicalDrawing } from './components/TechnicalDrawing';
 export { HeroSheet } from './components/HeroSheet';
-export { CapabilityList } from './components/CapabilityList';
+export { CapabilityList, SERVICE_ICONS } from './components/CapabilityList';
 export { ProcessSteps } from './components/ProcessSteps';
 export { PartGallery } from './components/PartGallery';
 export { FaqList } from './components/FaqList';

@@ -23,6 +23,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Customer } from '@/types/customer';
+import { SPINNER, pill } from "@/components/dashboard/orders/opsStyles";
 
 interface CustomerSearchAssignProps {
   currentCustomerId?: string | null;
@@ -148,13 +149,13 @@ export const CustomerSearchAssign = ({
     
     switch (status) {
       case "lead":
-        return <Badge className="bg-blue-100 text-blue-800 text-xs">Lead</Badge>;
+        return <Badge className={pill('violet')}>Lead</Badge>;
       case "prospect":
-        return <Badge className="bg-yellow-100 text-yellow-800 text-xs">Prospect</Badge>;
+        return <Badge className={pill('amber')}>Prospect</Badge>;
       case "active":
-        return <Badge className="bg-green-100 text-green-800 text-xs">Active</Badge>;
+        return <Badge className={pill('green')}>Active</Badge>;
       case "inactive":
-        return <Badge className="bg-gray-100 text-gray-800 text-xs">Inactive</Badge>;
+        return <Badge className={pill('slate')}>Inactive</Badge>;
       default:
         return null;
     }
@@ -171,13 +172,13 @@ export const CustomerSearchAssign = ({
         <div className="space-y-4">
           {/* Current Customer Display */}
           {currentCustomer && (
-            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="rounded-[10px] border border-sky-200 bg-[#EFF6FF] p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Building className="h-5 w-5 text-blue-600" />
+                  <Building className="h-5 w-5 text-mh-teal" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-blue-900">{currentCustomer.company_name}</p>
-                    <p className="text-sm text-blue-700">{currentCustomer.email}</p>
+                    <p className="font-medium text-mh-graphite">{currentCustomer.company_name}</p>
+                    <p className="text-sm text-mh-slate">{currentCustomer.email}</p>
                   </div>
                   {getStatusBadge(currentCustomer.status)}
                 </div>
@@ -185,7 +186,7 @@ export const CustomerSearchAssign = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleRemove}
-                  className="text-red-600 hover:text-red-700"
+                  className="text-red-700 hover:text-red-800"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -197,7 +198,7 @@ export const CustomerSearchAssign = ({
           <div className="space-y-2">
             <Label htmlFor="search">Search Customers</Label>
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <Input
                 id="search"
                 placeholder="Search by company name, email, VAT number, or contact name..."
@@ -209,12 +210,12 @@ export const CustomerSearchAssign = ({
           </div>
 
           {/* Customer List */}
-          <div className="border rounded-lg max-h-[300px] overflow-y-auto">
+          <div className="max-h-[300px] overflow-y-auto rounded-[10px] border border-mh-rule">
             <Command>
               <CommandList>
                 {loading ? (
-                  <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                  <div className="flex justify-center py-8" role="status">
+                    <div className={SPINNER}></div>
                   </div>
                 ) : filteredCustomers.length === 0 ? (
                   <CommandEmpty>No customers found.</CommandEmpty>
@@ -225,15 +226,15 @@ export const CustomerSearchAssign = ({
                         key={customer.id}
                         value={`${customer.company_name} ${customer.email} ${customer.vat_tax_id || ''}`}
                         onSelect={() => handleCustomerSelect(customer)}
-                        className={`flex items-center justify-between p-3 cursor-pointer hover:bg-gray-50 ${
-                          selectedCustomer?.id === customer.id ? 'bg-blue-50 border border-blue-200' : ''
+                        className={`flex min-h-[44px] items-center justify-between p-3 cursor-pointer rounded-lg transition-colors hover:bg-mh-paper ${
+                          selectedCustomer?.id === customer.id ? 'bg-[#EFF6FF] ring-1 ring-sky-200' : ''
                         }`}
                       >
                         <div className="flex items-center gap-3 flex-1">
-                          <User className="h-4 w-4 text-gray-500" />
+                          <User className="h-4 w-4 text-slate-500" aria-hidden="true" />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{customer.company_name}</p>
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <p className="font-semibold text-mh-graphite truncate">{customer.company_name}</p>
+                            <div className="flex items-center gap-2 text-sm text-mh-muted">
                               <Mail className="h-3 w-3" />
                               <span className="truncate">{customer.email}</span>
                               {customer.vat_tax_id && (
@@ -244,7 +245,7 @@ export const CustomerSearchAssign = ({
                               )}
                             </div>
                             {customer.contact_name && (
-                              <p className="text-xs text-gray-500 truncate">
+                              <p className="text-xs text-mh-muted truncate">
                                 Contact: {customer.contact_name}
                               </p>
                             )}
@@ -252,7 +253,7 @@ export const CustomerSearchAssign = ({
                           {getStatusBadge(customer.status)}
                         </div>
                         {selectedCustomer?.id === customer.id && (
-                          <Check className="h-4 w-4 text-blue-600" />
+                          <Check className="h-4 w-4 text-mh-teal" />
                         )}
                       </CommandItem>
                     ))}

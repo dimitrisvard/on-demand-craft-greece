@@ -4,6 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import SEOMeta from '../components/SEOMeta';
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+
+// Redesign 14 Dec 2026: page head on the grid ground, the text in a white card with a readable column.
+const ROW = 'grid gap-1 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6 py-3';
+const LABEL = 'm-0 text-[15px] font-semibold text-mh-graphite';
+const BLOCK = 'py-6 first:pt-0 last:pb-0';
 
 interface ImpressumTranslation {
   legal_form_detail: string;
@@ -76,31 +82,36 @@ const ImpressumPage = () => {
   const euTextParts = euDisputeRaw.split(euUrl);
 
   return (
-    <div className="min-h-screen pt-10 pb-16">
+    <div className="mh min-h-screen bg-mh-paper">
       <SEOMeta
         title={`${t('impressum_title')} | Microns Hub`}
         description={t('impressum_title')}
       />
 
-      <div className="container-custom max-w-4xl">
-        <h1 className="text-3xl font-bold mb-8">{t('impressum_title')}</h1>
+      <div className={HERO_CLS}>
+        <HeroGrid />
+        <div className="mh-wrap relative pt-10 pb-10 md:pt-14 md:pb-12">
+          <h1 className="mh-h1">{t('impressum_title')}</h1>
+        </div>
+      </div>
 
-        <div className="space-y-8 text-gray-700">
-          <section>
-            <h2 className="text-xl font-semibold mb-4">{t('impressum_section5')}</h2>
+      <div className="mh-wrap py-10 md:py-14">
+        <div className="mh-card max-w-[860px] p-6 sm:p-10 divide-y divide-mh-rule text-[16px] leading-[27px] text-mh-slate [&_p]:m-0 [&_p]:[overflow-wrap:anywhere]">
+          <section className={BLOCK}>
+            <h2 className="mh-h3 !mb-3">{t('impressum_section5')}</h2>
 
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_operator')}:</h3>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_operator')}:</h3>
               <p>{operatorName}</p>
             </div>
 
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_acting_under')}:</h3>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_acting_under')}:</h3>
               <p>{companyName}</p>
             </div>
 
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_address')}:</h3>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_address')}:</h3>
               <p>
                 {addressStreet}<br />
                 {addressZipCity}<br />
@@ -109,43 +120,45 @@ const ImpressumPage = () => {
             </div>
           </section>
 
-          <section>
-            <h3 className="font-semibold mb-2">{t('impressum_contact')}:</h3>
-            <p>
-              {t('impressum_phone', 'Phone')}: {phone}<br />
-              {t('impressum_email', 'E-Mail')}:{' '}
-              <a href={`mailto:${email}`} className="text-brand-accent hover:underline">
-                {email}
-              </a>
-            </p>
+          <section className={BLOCK}>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_contact')}:</h3>
+              <p>
+                {t('impressum_phone', 'Phone')}: <span className="mh-mono">{phone}</span><br />
+                {t('impressum_email', 'E-Mail')}:{' '}
+                <a href={`mailto:${email}`} className="mh-link">
+                  {email}
+                </a>
+              </p>
+            </div>
           </section>
 
-          <section>
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_legal_form')}:</h3>
+          <section className={BLOCK}>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_legal_form')}:</h3>
               <p>{legalFormDetail}</p>
             </div>
 
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_register_entry')}:</h3>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_register_entry')}:</h3>
               <p>{registerDetail}</p>
             </div>
 
-            <div className="mb-4">
-              <h3 className="font-semibold">{t('impressum_vat_id')}:</h3>
+            <div className={ROW}>
+              <h3 className={LABEL}>{t('impressum_vat_id')}:</h3>
               <p>{vatDetail}</p>
             </div>
           </section>
 
-          <section>
-            <h3 className="font-semibold mb-2">{t('impressum_eu_dispute')}</h3>
+          <section className={BLOCK}>
+            <h3 className={`${LABEL} mb-2`}>{t('impressum_eu_dispute')}</h3>
             <p>
               {euTextParts[0]}
               <a
                 href={euUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-accent hover:underline"
+                className="mh-link"
               >
                 {euUrl}
               </a>
@@ -153,8 +166,8 @@ const ImpressumPage = () => {
             </p>
           </section>
 
-          <section>
-            <h3 className="font-semibold mb-2">{t('impressum_consumer_dispute')}</h3>
+          <section className={BLOCK}>
+            <h3 className={`${LABEL} mb-2`}>{t('impressum_consumer_dispute')}</h3>
             <p>{consumerDisputeText}</p>
           </section>
         </div>

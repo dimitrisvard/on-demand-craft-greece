@@ -288,17 +288,17 @@ export default function TenderMonitorPage() {
   // ─── Score badge ─────────────────────────────────────────────
 
   const getScoreBadge = (score: number) => {
-    if (score >= 70) return <Badge className="bg-green-500 text-white text-xs">{score}</Badge>;
-    if (score >= 40) return <Badge className="bg-yellow-500 text-white text-xs">{score}</Badge>;
-    return <Badge variant="secondary" className="text-xs">{score}</Badge>;
+    if (score >= 70) return <Badge className="rounded-full bg-mh-ok font-mono text-xs text-white hover:bg-mh-ok">{score}</Badge>;
+    if (score >= 40) return <Badge className="rounded-full bg-mh-warn font-mono text-xs text-white hover:bg-mh-warn">{score}</Badge>;
+    return <Badge variant="secondary" className="rounded-full bg-mh-desk font-mono text-xs text-mh-slate">{score}</Badge>;
   };
 
   const getHealthColor = (health: string) => {
     switch (health) {
-      case "healthy": return "text-green-500";
-      case "warning": return "text-yellow-500";
-      case "error": case "stale": return "text-red-500";
-      default: return "text-gray-400";
+      case "healthy": return "text-mh-ok";
+      case "warning": return "text-mh-warn";
+      case "error": case "stale": return "text-mh-problem";
+      default: return "text-[#64748B]";
     }
   };
 
@@ -317,25 +317,25 @@ export default function TenderMonitorPage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Globe className="h-6 w-6 text-primary" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Globe className="h-5 w-5" /></span>
               Tender Monitor
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="mt-1 text-mh-muted">
               National procurement portals across 26 EU/EEA countries
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => { fetchTenders(true); fetchStats(); fetchConnectors(); }}>
+            <Button variant="outline" size="sm" className="h-10 rounded-lg font-bold" onClick={() => { fetchTenders(true); fetchStats(); fetchConnectors(); }}>
               <RefreshCw className="h-4 w-4 mr-1" />
               Refresh
             </Button>
-            <Button variant="outline" size="sm" onClick={exportCsv}>
+            <Button variant="outline" size="sm" className="h-10 rounded-lg font-bold" onClick={exportCsv}>
               <Download className="h-4 w-4 mr-1" />
               Export CSV
             </Button>
@@ -344,18 +344,18 @@ export default function TenderMonitorPage() {
 
         {/* Stats Bar */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             {[
-              { label: "Total", value: stats.total, color: "text-foreground" },
-              { label: "Relevant", value: stats.relevant, color: "text-green-600" },
-              { label: "This Week", value: stats.thisWeek, color: "text-blue-600" },
-              { label: "Active", value: stats.active, color: "text-orange-600" },
-              { label: "New Today", value: stats.newToday, color: "text-purple-600" },
+              { label: "Total", value: stats.total, color: "text-mh-graphite" },
+              { label: "Relevant", value: stats.relevant, color: "text-mh-ok" },
+              { label: "This Week", value: stats.thisWeek, color: "text-mh-teal" },
+              { label: "Active", value: stats.active, color: "text-mh-warn" },
+              { label: "New Today", value: stats.newToday, color: "text-[#5B21B6]" },
             ].map(({ label, value, color }) => (
-              <Card key={label} className="text-center">
-                <CardContent className="pt-4 pb-4">
-                  <div className={`text-2xl font-bold ${color}`}>{value.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground">{label}</div>
+              <Card key={label} className="rounded-[10px] border-mh-rule shadow-none">
+                <CardContent className="flex flex-col-reverse gap-2 p-4">
+                  <div className={`font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums ${color}`}>{value.toLocaleString()}</div>
+                  <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">{label}</div>
                 </CardContent>
               </Card>
             ))}
@@ -363,10 +363,10 @@ export default function TenderMonitorPage() {
         )}
 
         {/* Europe Map */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+            <CardTitle className="flex items-center gap-2 text-[15px] font-bold tracking-normal text-mh-graphite">
+              <MapPin className="h-4 w-4 text-mh-teal" aria-hidden="true" />
               European Tender Map
               {selectedMapCountry && (
                 <Button variant="ghost" size="sm" className="h-5 text-xs ml-auto"
@@ -376,15 +376,15 @@ export default function TenderMonitorPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="relative bg-muted/30 rounded-lg overflow-hidden" style={{ paddingTop: "50%" }}>
+          <CardContent className="p-4 sm:p-5">
+            <div className="relative overflow-hidden rounded-lg border border-mh-rule bg-mh-paper" style={{ paddingTop: "50%" }}>
               <svg
                 className="absolute inset-0 w-full h-full"
                 viewBox="0 0 100 70"
                 preserveAspectRatio="xMidYMid meet"
               >
                 {/* Background */}
-                <rect width="100" height="70" fill="hsl(var(--muted))" rx="4" />
+                <rect width="100" height="70" fill="#F8FAFC" rx="4" />
 
                 {/* Country dots */}
                 {Object.entries(COUNTRY_POSITIONS).map(([code, [x, y]]) => {
@@ -392,8 +392,8 @@ export default function TenderMonitorPage() {
                   const isSelected = selectedMapCountry === code;
                   const r = count > 10 ? 2.5 : count > 5 ? 2 : count > 0 ? 1.5 : 1;
                   const fill = count > 0
-                    ? (count > 10 ? "#22c55e" : "#f59e0b")
-                    : "#94a3b8";
+                    ? (count > 10 ? "#047857" : "#B45309")
+                    : "#94A3B8";
 
                   return (
                     <g
@@ -420,7 +420,8 @@ export default function TenderMonitorPage() {
                         x={x} y={y + 3.5}
                         textAnchor="middle"
                         fontSize="1.8"
-                        fill="hsl(var(--foreground))"
+                        fill="#334155"
+                        fontFamily="var(--mh-mono)"
                         opacity={0.7}
                       >
                         {code}
@@ -430,18 +431,18 @@ export default function TenderMonitorPage() {
                 })}
               </svg>
             </div>
-            <p className="text-xs text-muted-foreground mt-2 text-center">
+            <p className="text-xs text-mh-muted mt-2 text-center">
               🟢 &gt;10 relevant | 🟡 1-10 relevant | ⚫ none — Click a country to filter
             </p>
           </CardContent>
         </Card>
 
         {/* Filters */}
-        <Card>
-          <CardContent className="pt-4">
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="p-3 sm:p-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-3">
               <Select value={filters.country} onValueChange={v => handleFilterChange("country", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="Country" />
                 </SelectTrigger>
                 <SelectContent>
@@ -454,7 +455,7 @@ export default function TenderMonitorPage() {
               </Select>
 
               <Select value={filters.cpvPrefix} onValueChange={v => handleFilterChange("cpvPrefix", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="CPV" />
                 </SelectTrigger>
                 <SelectContent>
@@ -465,7 +466,7 @@ export default function TenderMonitorPage() {
               </Select>
 
               <Select value={filters.valueRange} onValueChange={v => handleFilterChange("valueRange", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="Value" />
                 </SelectTrigger>
                 <SelectContent>
@@ -478,7 +479,7 @@ export default function TenderMonitorPage() {
               </Select>
 
               <Select value={filters.deadline} onValueChange={v => handleFilterChange("deadline", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="Deadline" />
                 </SelectTrigger>
                 <SelectContent>
@@ -490,7 +491,7 @@ export default function TenderMonitorPage() {
               </Select>
 
               <Select value={filters.status} onValueChange={v => handleFilterChange("status", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -506,7 +507,7 @@ export default function TenderMonitorPage() {
               </Select>
 
               <Select value={filters.score} onValueChange={v => handleFilterChange("score", v)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-10 rounded-lg text-xs">
                   <SelectValue placeholder="Score" />
                 </SelectTrigger>
                 <SelectContent>
@@ -519,20 +520,20 @@ export default function TenderMonitorPage() {
               </Select>
             </div>
 
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+            <div className="flex flex-wrap gap-2">
+              <div className="relative min-w-0 flex-1 basis-60">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mh-muted" aria-hidden="true" />
                 <Input
                   placeholder="Search titles, buyers, descriptions..."
                   value={filters.search}
                   onChange={e => handleFilterChange("search", e.target.value)}
-                  className="pl-8 h-8 text-xs"
+                  className="h-10 rounded-lg pl-9 text-sm"
                 />
               </div>
               <Button
                 variant={filters.relevantOnly ? "default" : "outline"}
                 size="sm"
-                className="h-8 text-xs"
+                className="h-10 rounded-lg text-xs font-bold"
                 onClick={() => handleFilterChange("relevantOnly", !filters.relevantOnly)}
               >
                 {filters.relevantOnly ? <CheckCircle className="h-3 w-3 mr-1" /> : <Circle className="h-3 w-3 mr-1" />}
@@ -544,22 +545,22 @@ export default function TenderMonitorPage() {
 
         {/* Tender Table */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-sm text-mh-muted">
               {loading ? "Loading..." : `${total.toLocaleString()} tenders`}
               {selectedMapCountry && ` in ${COUNTRY_FLAGS[selectedMapCountry]} ${selectedMapCountry}`}
             </p>
             <div className="flex items-center gap-2">
               <Button
-                variant="outline" size="sm" className="h-7 text-xs"
+                variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold"
                 disabled={page === 0}
                 onClick={() => setPage(p => Math.max(0, p - 1))}
               >
                 ← Prev
               </Button>
-              <span className="text-xs text-muted-foreground">Page {page + 1}</span>
+              <span className="font-mono text-xs text-mh-muted">Page {page + 1}</span>
               <Button
-                variant="outline" size="sm" className="h-7 text-xs"
+                variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold"
                 disabled={tenders.length < PAGE_SIZE}
                 onClick={() => setPage(p => p + 1)}
               >
@@ -569,7 +570,7 @@ export default function TenderMonitorPage() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 text-red-500 text-sm p-3 bg-red-50 rounded-md">
+            <div className="flex items-center gap-2 text-mh-problem text-sm p-3 bg-[#FEF2F2] rounded-md">
               <AlertCircle className="h-4 w-4" />
               {error}
             </div>
@@ -577,12 +578,12 @@ export default function TenderMonitorPage() {
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="h-8 w-8 animate-spin text-mh-teal" aria-hidden="true" />
             </div>
           ) : tenders.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                <Globe className="h-12 w-12 mx-auto mb-4 opacity-30" />
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+              <CardContent className="py-12 text-center text-mh-muted">
+                <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Globe className="h-6 w-6" /></span>
                 <p>No tenders found.</p>
                 <p className="text-sm mt-1">Try adjusting your filters or trigger a scan below.</p>
               </CardContent>
@@ -602,14 +603,14 @@ export default function TenderMonitorPage() {
         </div>
 
         {/* Connector Status */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Globe className="h-4 w-4" />
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+            <CardTitle className="flex items-center gap-2 text-[15px] font-bold tracking-normal text-mh-graphite">
+              <Globe className="h-4 w-4 text-mh-teal" aria-hidden="true" />
               Country Connector Status
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 sm:p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {connectors.map(c => {
                 const health = (c as any).health || "unknown";
@@ -618,19 +619,19 @@ export default function TenderMonitorPage() {
                   : "Never";
 
                 return (
-                  <div key={c.country_code} className="flex items-center justify-between p-2 rounded-md bg-muted/50 text-xs">
+                  <div key={c.country_code} className="flex items-center justify-between rounded-lg border border-mh-rule bg-mh-paper p-2.5 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-base">{COUNTRY_FLAGS[c.country_code] || "🌐"}</span>
                       <div className="min-w-0">
-                        <div className="font-medium truncate">{c.portal_name}</div>
-                        <div className="text-muted-foreground">{lastScan} · {c.last_scan_count || 0} found</div>
+                        <div className="truncate font-semibold text-mh-graphite">{c.portal_name}</div>
+                        <div className="font-mono text-mh-muted">{lastScan} · {c.last_scan_count || 0} found</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className={getHealthColor(health)}>{getHealthIcon(health)}</span>
                       <Button
                         variant="ghost" size="sm"
-                        className="h-6 text-xs px-2"
+                        className="h-8 rounded-lg px-2.5 text-xs font-bold text-mh-teal hover:bg-mh-tint"
                         disabled={scanning === c.country_code}
                         onClick={() => triggerScan(c.country_code)}
                       >
@@ -672,19 +673,19 @@ function TenderRow({ tender, expanded, onToggle, onStatusChange, getScoreBadge }
     : null;
 
   const statusColors: Record<string, string> = {
-    new: "bg-blue-100 text-blue-700",
-    reviewed: "bg-gray-100 text-gray-700",
-    interested: "bg-green-100 text-green-700",
-    bidding: "bg-purple-100 text-purple-700",
-    won: "bg-emerald-100 text-emerald-700",
-    lost: "bg-red-100 text-red-700",
-    not_relevant: "bg-gray-50 text-gray-400",
-    expired: "bg-orange-100 text-orange-700",
+    new: "bg-mh-tint text-mh-teal",
+    reviewed: "bg-mh-desk text-mh-slate",
+    interested: "bg-[#ECFDF5] text-mh-ok",
+    bidding: "bg-[#F5F3FF] text-[#5B21B6]",
+    won: "bg-[#ECFDF5] text-mh-ok",
+    lost: "bg-[#FEF2F2] text-mh-problem",
+    not_relevant: "bg-mh-paper text-[#64748B]",
+    expired: "bg-[#FFFBEB] text-mh-warn",
   };
 
   return (
-    <Card className={`transition-all ${tender.relevance_score >= 70 ? "border-green-200" : ""}`}>
-      <CardContent className="p-3">
+    <Card className={`rounded-[10px] shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)] ${tender.relevance_score >= 70 ? "border-[#A7F3D0]" : "border-mh-rule"}`}>
+      <CardContent className="p-4">
         {/* Row summary */}
         <div
           className="flex items-start gap-3 cursor-pointer"
@@ -694,15 +695,16 @@ function TenderRow({ tender, expanded, onToggle, onStatusChange, getScoreBadge }
           <div className="flex-1 min-w-0">
             <div className="flex items-start gap-2 flex-wrap">
               {getScoreBadge(tender.relevance_score)}
-              <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${statusColors[tender.status] || "bg-gray-100"}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${statusColors[tender.status] || "bg-mh-desk"}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                 {tender.status}
               </span>
               {tender.is_relevant && (
-                <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">relevant</span>
+                <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-bold text-mh-ok">relevant</span>
               )}
             </div>
-            <p className="font-medium text-sm mt-1 line-clamp-2">{tender.title}</p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
+            <p className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-mh-graphite">{tender.title}</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mh-muted">
               {tender.buyer_name && (
                 <span className="flex items-center gap-1">
                   <Building className="h-3 w-3" />
@@ -710,71 +712,71 @@ function TenderRow({ tender, expanded, onToggle, onStatusChange, getScoreBadge }
                 </span>
               )}
               {value && (
-                <span className="flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" />
+                <span className="flex items-center gap-1 font-mono text-mh-slate">
+                  <DollarSign className="h-3 w-3" aria-hidden="true" />
                   {value}
                 </span>
               )}
               {deadline && (
-                <span className={`flex items-center gap-1 ${isExpired ? "text-red-400" : ""}`}>
+                <span className={`flex items-center gap-1 font-mono ${isExpired ? "text-mh-problem" : ""}`}>
                   <Clock className="h-3 w-3" />
                   {deadline}
                   {isExpired && " (expired)"}
                 </span>
               )}
               {(tender.cpv_codes || []).length > 0 && (
-                <span className="flex items-center gap-1">
-                  <Tag className="h-3 w-3" />
+                <span className="flex items-center gap-1 font-mono">
+                  <Tag className="h-3 w-3" aria-hidden="true" />
                   {tender.cpv_codes!.slice(0, 2).join(", ")}
                 </span>
               )}
             </div>
           </div>
-          <div className="shrink-0 text-muted-foreground">
+          <div className="shrink-0 text-mh-muted">
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </div>
         </div>
 
         {/* Expanded detail */}
         {expanded && (
-          <div className="mt-3 pt-3 border-t space-y-3">
+          <div className="mt-3 space-y-3 border-t border-mh-rule pt-3">
             {tender.description && (
-              <p className="text-sm text-muted-foreground">{tender.description.substring(0, 500)}</p>
+              <p className="text-sm text-mh-slate">{tender.description.substring(0, 500)}</p>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-mh-slate">
               {tender.portal_name && (
-                <div><span className="font-medium">Portal:</span> {tender.portal_name}</div>
+                <div><span className="font-bold text-mh-graphite">Portal:</span> {tender.portal_name}</div>
               )}
               {tender.procedure_type && (
-                <div><span className="font-medium">Procedure:</span> {tender.procedure_type}</div>
+                <div><span className="font-bold text-mh-graphite">Procedure:</span> {tender.procedure_type}</div>
               )}
               {tender.nature_of_contract && (
-                <div><span className="font-medium">Nature:</span> {tender.nature_of_contract}</div>
+                <div><span className="font-bold text-mh-graphite">Nature:</span> {tender.nature_of_contract}</div>
               )}
               {tender.place_of_performance && (
-                <div><span className="font-medium">Place:</span> {tender.place_of_performance}</div>
+                <div><span className="font-bold text-mh-graphite">Place:</span> {tender.place_of_performance}</div>
               )}
               {tender.nuts_code && (
-                <div><span className="font-medium">NUTS:</span> {tender.nuts_code}</div>
+                <div><span className="font-bold text-mh-graphite">NUTS:</span> {tender.nuts_code}</div>
               )}
               {tender.publication_date && (
-                <div><span className="font-medium">Published:</span> {new Date(tender.publication_date).toLocaleDateString("en-GB")}</div>
+                <div><span className="font-bold text-mh-graphite">Published:</span> {new Date(tender.publication_date).toLocaleDateString("en-GB")}</div>
               )}
             </div>
 
             {(tender.matched_keywords || []).length > 0 && (
               <div className="flex flex-wrap gap-1">
-                <span className="text-xs font-medium text-muted-foreground">Keywords:</span>
+                <span className="text-xs font-bold text-mh-muted">Keywords:</span>
                 {tender.matched_keywords!.slice(0, 8).map(kw => (
-                  <span key={kw} className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">{kw}</span>
+                  <span key={kw} className="rounded-full bg-mh-tint px-2 py-0.5 text-xs font-semibold text-mh-teal">{kw}</span>
                 ))}
               </div>
             )}
 
             <div className="flex flex-wrap gap-2">
               {tender.portal_url && (
-                <Button variant="outline" size="sm" className="h-7 text-xs" asChild>
+                <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold" asChild>
                   <a href={tender.portal_url} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3 w-3 mr-1" />
                     View on Portal
@@ -782,25 +784,25 @@ function TenderRow({ tender, expanded, onToggle, onStatusChange, getScoreBadge }
                 </Button>
               )}
               {tender.status !== "interested" && (
-                <Button variant="outline" size="sm" className="h-7 text-xs text-green-600 border-green-300"
+                <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold text-mh-ok border-[#A7F3D0]"
                   onClick={() => onStatusChange(tender.id, "interested")}>
                   ⭐ Interested
                 </Button>
               )}
               {tender.status !== "bidding" && (
-                <Button variant="outline" size="sm" className="h-7 text-xs text-purple-600 border-purple-300"
+                <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold text-[#5B21B6] border-[#DDD6FE]"
                   onClick={() => onStatusChange(tender.id, "bidding")}>
                   📝 Bidding
                 </Button>
               )}
               {tender.status !== "reviewed" && (
-                <Button variant="outline" size="sm" className="h-7 text-xs"
+                <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold"
                   onClick={() => onStatusChange(tender.id, "reviewed")}>
                   👁 Reviewed
                 </Button>
               )}
               {tender.status !== "not_relevant" && (
-                <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground"
+                <Button variant="ghost" size="sm" className="h-8 rounded-lg text-xs font-semibold text-mh-muted"
                   onClick={() => onStatusChange(tender.id, "not_relevant")}>
                   Dismiss
                 </Button>

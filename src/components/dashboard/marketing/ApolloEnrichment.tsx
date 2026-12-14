@@ -355,11 +355,11 @@ export default function ApolloEnrichment() {
   // ─── No API key warning ───
   if (hasApiKey === false) {
     return (
-      <Card>
+      <Card className="rounded-[10px] border-mh-rule shadow-none">
         <CardContent className="py-12 text-center">
-          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-yellow-500" />
-          <h3 className="text-lg font-semibold mb-2">Apollo.io API Key Required</h3>
-          <p className="text-muted-foreground mb-4">
+          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-mh-warn" />
+          <h3 className="text-lg font-bold text-mh-graphite mb-2">Apollo.io API Key Required</h3>
+          <p className="text-mh-muted mb-4">
             To use Apollo enrichment, add your API key in Settings &gt; Integrations.
           </p>
           <Button variant="outline" onClick={() => window.location.href = "/dashboard/email-marketing/settings"}>
@@ -375,32 +375,32 @@ export default function ApolloEnrichment() {
       {/* Input section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Companies input */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Zap className="h-4 w-4 text-orange-500" />
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+            <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+              <Zap className="h-4 w-4 text-mh-warn" />
               Companies to Enrich
             </CardTitle>
             <CardDescription>Enter company names or domains, one per line. Or upload a CSV/Excel file.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 p-4 sm:p-5">
             <Textarea
               value={companiesText}
               onChange={(e) => setCompaniesText(e.target.value)}
               placeholder={"acme-corp.com\nSiemens\nbosch.com\nTrumpf GmbH\n..."}
               rows={8}
-              className="font-mono text-sm"
+              className="rounded-lg font-mono text-sm"
             />
             <div className="flex gap-2">
               <label className="cursor-pointer">
                 <input type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} className="hidden" />
-                <Button variant="outline" size="sm" className="gap-1 pointer-events-none" tabIndex={-1}>
+                <Button variant="outline" size="sm" className="h-9 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite pointer-events-none" tabIndex={-1}>
                   <Upload className="h-3.5 w-3.5" />
                   Upload CSV/Excel
                 </Button>
               </label>
               {companiesText && (
-                <Badge variant="outline" className="self-center">
+                <Badge variant="outline" className="self-center rounded-full border-mh-rule bg-mh-paper font-mono text-mh-slate">
                   {companiesText.split("\n").filter((s) => s.trim()).length} companies
                 </Badge>
               )}
@@ -409,21 +409,21 @@ export default function ApolloEnrichment() {
         </Card>
 
         {/* Title/position selection */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-500" />
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+            <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+              <Users className="h-4 w-4 text-mh-teal" />
               Positions to Search
             </CardTitle>
             <CardDescription>Select job titles/positions to look for at each company.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 p-4 sm:p-5">
             <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
               {POSITION_PRESETS.map((title) => (
                 <Badge
                   key={title}
                   variant={selectedTitles.includes(title) ? "default" : "outline"}
-                  className="cursor-pointer text-xs py-1 px-2 hover:opacity-80 transition-opacity"
+                  className={`cursor-pointer rounded-full text-xs py-1 px-2.5 font-semibold transition-colors ${selectedTitles.includes(title) ? "border-transparent bg-mh-teal text-white hover:bg-[#075985]" : "border-mh-rule bg-white text-mh-slate hover:border-mh-teal hover:text-mh-teal"}`}
                   onClick={() => toggleTitle(title)}
                 >
                   {title}
@@ -436,10 +436,10 @@ export default function ApolloEnrichment() {
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
                 placeholder="Add custom title..."
-                className="flex-1 h-8 text-sm"
+                className="flex-1 h-9 rounded-lg text-sm"
                 onKeyDown={(e) => e.key === "Enter" && addCustomTitle()}
               />
-              <Button size="sm" variant="outline" onClick={addCustomTitle} className="h-8">
+              <Button size="sm" variant="outline" onClick={addCustomTitle} className="h-9 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                 Add
               </Button>
             </div>
@@ -447,9 +447,9 @@ export default function ApolloEnrichment() {
             {selectedTitles.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {selectedTitles.map((t) => (
-                  <Badge key={t} className="text-xs gap-1">
+                  <Badge key={t} className="text-xs gap-1 rounded-full border-transparent bg-mh-tint font-semibold text-mh-teal hover:bg-mh-tint">
                     {t}
-                    <button onClick={() => toggleTitle(t)} className="ml-1 hover:text-red-300">&times;</button>
+                    <button onClick={() => toggleTitle(t)} className="ml-1 hover:text-mh-problem">&times;</button>
                   </Badge>
                 ))}
               </div>
@@ -463,14 +463,14 @@ export default function ApolloEnrichment() {
         <Button
           onClick={handleEnrich}
           disabled={loading || !companiesText.trim() || !selectedTitles.length}
-          className="gap-2"
+          className="h-10 gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
           {loading ? "Enriching..." : "Enrich Contacts"}
         </Button>
 
         {error && (
-          <span className="text-sm text-red-500 flex items-center gap-1">
+          <span className="text-sm text-mh-problem flex items-center gap-1">
             <AlertCircle className="h-4 w-4" />
             {error}
           </span>
@@ -479,10 +479,10 @@ export default function ApolloEnrichment() {
 
       {/* Search errors */}
       {searchErrors.length > 0 && (
-        <Card className="border-yellow-200 bg-yellow-50/50">
+        <Card className="rounded-[10px] border-[#FDE68A] bg-[#FFFBEB] shadow-none">
           <CardContent className="py-3">
-            <p className="text-sm font-medium text-yellow-700 mb-1">Some searches had issues:</p>
-            <ul className="text-xs text-yellow-600 space-y-0.5">
+            <p className="text-sm font-medium text-[#92400E] mb-1">Some searches had issues:</p>
+            <ul className="text-xs text-mh-warn space-y-0.5">
               {searchErrors.map((e, i) => (
                 <li key={i}>- {e}</li>
               ))}
@@ -493,37 +493,37 @@ export default function ApolloEnrichment() {
 
       {/* Results */}
       {contacts.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500" />
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardTitle className="text-base font-bold text-mh-graphite flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-mh-ok" />
                 {contacts.length} Contacts Found
               </CardTitle>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handleExportExcel} className="gap-1">
+                <Button variant="outline" size="sm" onClick={handleExportExcel} className="h-9 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                   <FileSpreadsheet className="h-3.5 w-3.5" />
                   Download Excel
                 </Button>
-                <Button variant="outline" size="sm" onClick={handleExportCsv} className="gap-1">
+                <Button variant="outline" size="sm" onClick={handleExportCsv} className="h-9 gap-1 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                   <FileText className="h-3.5 w-3.5" />
                   Download CSV
                 </Button>
-                <Button size="sm" onClick={() => setCampaignDialogOpen(true)} className="gap-1">
+                <Button size="sm" onClick={() => setCampaignDialogOpen(true)} className="h-9 gap-1 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                   <Send className="h-3.5 w-3.5" />
                   Send to Campaign
                 </Button>
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 sm:p-5">
             {/* Select all */}
-            <div className="flex items-center gap-2 pb-3 border-b mb-3">
+            <div className="flex items-center gap-2 pb-3 border-b border-mh-rule mb-3">
               <Checkbox
                 checked={selectedContactIds.size === contacts.length && contacts.length > 0}
                 onCheckedChange={toggleSelectAll}
               />
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-mh-muted">
                 {selectedContactIds.size > 0 ? `${selectedContactIds.size} selected` : "Select all"}
               </span>
             </div>
@@ -534,7 +534,7 @@ export default function ApolloEnrichment() {
                 <div
                   key={contact.id}
                   className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
-                    selectedContactIds.has(contact.id) ? "border-primary bg-primary/5" : "hover:bg-muted/50"
+                    selectedContactIds.has(contact.id) ? "border-mh-teal bg-mh-tint" : "border-mh-rule bg-white hover:border-mh-rule-strong hover:bg-mh-paper"
                   }`}
                 >
                   <Checkbox
@@ -545,16 +545,16 @@ export default function ApolloEnrichment() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-medium text-sm">{contact.name}</p>
-                        <p className="text-xs text-muted-foreground">{contact.title}</p>
+                        <p className="font-semibold text-sm text-mh-graphite">{contact.name}</p>
+                        <p className="text-xs text-mh-muted">{contact.title}</p>
                       </div>
-                      <Badge variant="outline" className="text-xs shrink-0">
+                      <Badge variant="outline" className="text-xs shrink-0 rounded-md border-mh-rule bg-mh-paper font-semibold text-mh-slate">
                         {contact.company_name}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-4 mt-1.5 text-xs text-muted-foreground flex-wrap">
+                    <div className="flex items-center gap-4 mt-1.5 text-xs text-mh-muted flex-wrap">
                       {contact.email && (
-                        <span className={contact.email_status === "verified" ? "text-green-600" : ""}>
+                        <span className={contact.email_status === "verified" ? "text-mh-ok" : ""}>
                           {contact.email}
                           {contact.email_status === "verified" && (
                             <CheckCircle className="inline h-3 w-3 ml-0.5" />
@@ -567,7 +567,7 @@ export default function ApolloEnrichment() {
                           href={contact.linkedin_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-500 hover:underline"
+                          className="text-mh-teal hover:underline"
                         >
                           LinkedIn
                         </a>
@@ -608,7 +608,7 @@ export default function ApolloEnrichment() {
               </SelectContent>
             </Select>
             {campaigns.length === 0 && (
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-mh-muted mt-2">
                 No campaigns found. Create a campaign first.
               </p>
             )}

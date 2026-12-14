@@ -40,7 +40,7 @@ const BlogCategory = () => {
       title={pagedTitle(withBrand(blogCategoryTitle(l, cat)), page, c.page)}
       h1={copy.name}
       intro={
-        <div className="flex flex-col gap-4 max-w-[68ch] text-[17px] leading-[1.6]">
+        <div className="flex flex-col gap-4 max-w-[68ch] text-[17px] leading-[1.6] text-mh-slate">
           {copy.intro.map((para, i) => <p key={i} className="m-0">{para}</p>)}
           <p className="m-0"><Link to={service} className="mh-link font-semibold">{copy.service}</Link></p>
         </div>

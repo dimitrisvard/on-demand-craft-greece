@@ -55,8 +55,8 @@ export function BlogListingLayout(p: Props) {
     <main id="main" className="mh">
       <SEOMeta title={p.title} />
 
-      <section className="bg-white border-b border-mh-rule">
-        <div className="mh-wrap flex flex-col gap-4 pt-4 pb-6 sm:pb-10">
+      <section className="bg-gradient-to-b from-white to-mh-paper border-b border-mh-rule">
+        <div className="mh-wrap flex flex-col gap-4 pt-4 pb-8 sm:pb-12">
           <MhBreadcrumbs items={p.crumbs} label={t('mh_breadcrumb', 'Breadcrumb')} />
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div className="flex flex-col gap-5 max-w-[760px]">
@@ -77,7 +77,7 @@ export function BlogListingLayout(p: Props) {
       </section>
 
       <section className="mh-section !pt-8 sm:!pt-12">
-        <div className="mh-wrap flex flex-col gap-12">
+        <div className="mh-wrap flex flex-col gap-10 sm:gap-12">
           {featured && <BlogFeatured lang={p.lang} row={featured} />}
           <div className="flex flex-col gap-6">
             <h2 className="mh-h2">{p.listHeading}</h2>
@@ -90,15 +90,18 @@ export function BlogListingLayout(p: Props) {
               <div><MhButton variant="outline" size="sm" onClick={() => setQuery('')}>{t('mh_blog_search_clear', 'Clear search')}</MhButton></div>
             )}
             {p.rows === null ? (
-              <ol className="mh-ruled" aria-label={t('mh_blog_loading', 'Loading articles')}>
+              <ol className="list-none m-0 p-0 grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label={t('mh_blog_loading', 'Loading articles')}>
                 {Array.from({ length: 6 }, (_, i) => (
-                  <li key={i} className="flex items-center gap-6 py-4"><span className="mh-desk w-[96px] h-[54px] sm:w-[128px] sm:h-[72px]" /><span className="mh-desk h-5 flex-1 max-w-[520px]" /></li>
+                  <li key={i} className="mh-card overflow-hidden flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
+                    <span className="mh-desk shrink-0 w-[104px] h-[59px] rounded-[6px] sm:rounded-none sm:w-full sm:h-auto sm:aspect-video motion-safe:animate-pulse" />
+                    <span className="flex-1 flex flex-col gap-2 sm:p-5"><span className="mh-desk h-5 rounded-[4px] motion-safe:animate-pulse" /><span className="mh-desk h-5 w-2/3 rounded-[4px] motion-safe:animate-pulse" /></span>
+                  </li>
                 ))}
               </ol>
             ) : listed.length > 0 ? (
               <BlogArticleRows lang={p.lang} rows={listed} />
             ) : !searching && !p.failed && !featured ? (
-              <p className="m-0 text-[17px]">{c.empty}</p>
+              <p className="mh-card m-0 p-6 text-[17px] text-mh-slate">{c.empty}</p>
             ) : null}
           </div>
           {!searching && <BlogPagination lang={p.lang} page={p.page} pages={p.pages} pathFor={p.pathFor} />}

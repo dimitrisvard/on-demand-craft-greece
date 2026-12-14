@@ -11,7 +11,7 @@ import { legalCopy } from '../../../middleware/labels/legalLabels';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
 
-/** Footer on the desk ground: identity, capabilities, resources, company, legal, language. */
+/** White footer with columns: identity, capabilities, resources, company, legal; then rights, company data and language. */
 export function SiteFooter() {
   const { t } = useTranslation();
   const { getLocalizedPath, currentLanguage } = useLanguage();
@@ -24,11 +24,11 @@ export function SiteFooter() {
   // `href` is a finished path (the material pages); `path` goes through getLocalizedPath.
   const col = (title: string, links: { path: string; label: string; href?: string; hrefLang?: string; note?: string }[]) => (
     <div>
-      <h2 className="mh-small font-semibold mh-muted m-0 mb-3">{title}</h2>
-      <ul className="list-none m-0 p-0 space-y-2 min-w-0 hyphens-auto [overflow-wrap:anywhere]">
+      <h2 className="m-0 mb-3 text-[13px] leading-5 font-extrabold uppercase tracking-[0.06em] text-mh-graphite">{title}</h2>
+      <ul className="list-none m-0 p-0 space-y-1 min-w-0 hyphens-auto [overflow-wrap:anywhere] text-[15px] leading-[22px]">
         {links.map((l) => (
           <li key={l.path}>
-            <Link to={l.href ?? getLocalizedPath(l.path)} hrefLang={l.hrefLang} className="text-mh-graphite no-underline hover:text-mh-teal hover:underline">
+            <Link to={l.href ?? getLocalizedPath(l.path)} hrefLang={l.hrefLang} className="inline-block py-1 text-mh-slate no-underline transition-colors duration-200 hover:text-mh-teal hover:underline underline-offset-4">
               {l.label}{l.note && <span className="sr-only"> {l.note}</span>}
             </Link>
           </li>
@@ -47,14 +47,14 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="mh bg-mh-desk">
-      <div className="mh-wrap pt-16 pb-8">
-        <div className="grid gap-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          <div className="col-span-2 md:col-span-3 lg:col-span-1 mh-small">
-            <img src={tenant?.logoUrl || LOGO} alt={tenant?.name || 'Microns Hub'} width={180} height={42} className="h-[42px] w-auto mb-4" loading="lazy" />
-            <p className="m-0 mb-4 max-w-[34ch]">{t('mh_footer_tagline', 'Custom parts, made to your drawing: CNC machining, sheet metal, 3D printing and injection molding.')}</p>
-            <p className="m-0"><a href={`mailto:${email}`} className="text-mh-graphite no-underline hover:underline">{email}</a></p>
-            <p className="m-0">{phone}</p>
+    <footer className="mh bg-white border-t border-mh-rule">
+      <div className="mh-wrap pt-14 pb-8">
+        <div className="grid gap-x-8 gap-y-10 grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
+          <div className="col-span-2 md:col-span-4 lg:col-span-1 text-[14.5px] leading-[23px] text-mh-muted">
+            <img src={tenant?.logoUrl || LOGO} alt={tenant?.name || 'Microns Hub'} width={180} height={42} className="h-[40px] w-auto mb-4" loading="lazy" />
+            <p className="m-0 mb-4 max-w-[36ch]">{t('mh_footer_tagline', 'Custom parts, made to your drawing: CNC machining, sheet metal, 3D printing and injection molding.')}</p>
+            <p className="m-0"><a href={`mailto:${email}`} className="font-semibold text-mh-graphite no-underline hover:text-mh-teal hover:underline underline-offset-4">{email}</a></p>
+            <p className="m-0 mh-mono text-mh-slate">{phone}</p>
             <p className="m-0">{t('mh_footer_place', CONTACT.place)}</p>
           </div>
           {col(t('mh_nav_capabilities', 'Capabilities'), SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })))}
@@ -67,7 +67,7 @@ export function SiteFooter() {
             { path: '/terms', label: legal.terms.title },
           ])}
         </div>
-        <div className="mt-12 pt-5 border-t-[1.5px] border-mh-graphite flex flex-wrap items-center justify-between gap-4 mh-small">
+        <div className="mt-12 pt-6 border-t border-mh-rule flex flex-wrap items-center justify-between gap-4 text-[13.5px] leading-[21px] text-mh-muted">
           <div>
             <p className="m-0">{t('mh_footer_rights', '© {{year}} Microns Hub. All rights reserved.', { year })}</p>
             {!(isTenantSubdomain || isCustomDomain) && <p className="m-0 mh-muted">MICRONS HUB DV Ε.Ε., VAT EL803129638, GEMI 190254227000, Industrial Area, Street B 4, 71601 Heraklion, Greece</p>}

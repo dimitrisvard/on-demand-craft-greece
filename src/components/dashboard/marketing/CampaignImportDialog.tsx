@@ -26,6 +26,10 @@ import { toast } from 'sonner';
 import { Upload, FileSpreadsheet, Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 interface CsvRow {
   recipient_email: string;
   recipient_name?: string;
@@ -213,8 +217,8 @@ const CampaignImportDialog = ({ onImported }: Props) => {
       </DialogTrigger>
       <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5" /> Import Campaign from CSV
+          <DialogTitle className="flex items-center gap-2 font-bold text-mh-graphite">
+            <FileSpreadsheet className="w-5 h-5 text-mh-teal" /> Import Campaign from CSV
           </DialogTitle>
           <DialogDescription>
             Import a campaign with personalized content per recipient.
@@ -235,12 +239,12 @@ const CampaignImportDialog = ({ onImported }: Props) => {
           <div className="space-y-2">
             <Label>CSV File</Label>
             <div
-              className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
+              className="border-2 border-dashed border-mh-rule-strong bg-mh-paper rounded-lg p-6 text-center cursor-pointer hover:border-mh-teal hover:bg-mh-tint transition-colors"
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Click to upload CSV</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <Upload className="w-8 h-8 mx-auto mb-2 text-mh-teal" />
+              <p className="text-sm text-mh-muted">Click to upload CSV</p>
+              <p className="text-xs text-mh-muted mt-1">
                 Required columns: recipient_email, subject, body
               </p>
               <input
@@ -269,10 +273,10 @@ const CampaignImportDialog = ({ onImported }: Props) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Preview ({rows.length} recipients)</Label>
-                <span className="text-xs text-muted-foreground">Showing first 5</span>
+                <span className="text-xs text-mh-muted">Showing first 5</span>
               </div>
-              <ScrollArea className="h-[200px] border rounded-lg">
-                <Table>
+              <ScrollArea className="h-[200px] border border-mh-rule rounded-lg">
+                <Table className={DASH_TABLE}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Email</TableHead>
@@ -283,7 +287,7 @@ const CampaignImportDialog = ({ onImported }: Props) => {
                   <TableBody>
                     {rows.slice(0, 5).map((row, i) => (
                       <TableRow key={i}>
-                        <TableCell className="text-xs">{row.recipient_email}</TableCell>
+                        <TableCell className="font-mono text-xs">{row.recipient_email}</TableCell>
                         <TableCell className="text-xs">{row.recipient_name || '-'}</TableCell>
                         <TableCell className="text-xs max-w-[200px] truncate">{row.subject}</TableCell>
                       </TableRow>

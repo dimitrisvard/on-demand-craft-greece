@@ -30,6 +30,7 @@ import {
   Cell,
   BarChart,
   Bar,
+  LabelList,
 } from "recharts";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -64,20 +65,21 @@ interface ActivityItem {
   timestamp: string;
 }
 
+// Status palette of the redesign (blue, green, amber, red, violet, slate); dark enough for the slice labels.
 const ORDER_STATUS_COLORS: Record<string, string> = {
-  new: "#3b82f6",
-  pending: "#f59e0b",
-  in_progress: "#eab308",
-  completed: "#10b981",
-  cancelled: "#ef4444",
+  new: "#0369A1",
+  pending: "#B45309",
+  in_progress: "#6D28D9",
+  completed: "#047857",
+  cancelled: "#B91C1C",
 };
 
 const RFQ_STATUS_COLORS: Record<string, string> = {
-  draft: "#94a3b8",
-  sent: "#3b82f6",
-  received: "#f97316",
-  approved: "#10b981",
-  rejected: "#ef4444",
+  draft: "#94A3B8",
+  sent: "#0369A1",
+  received: "#D97706",
+  approved: "#059669",
+  rejected: "#DC2626",
 };
 
 const DashboardOverview = () => {
@@ -190,7 +192,7 @@ const DashboardOverview = () => {
           Object.entries(statusCounts).map(([name, value]) => ({
             status: name,
             value,
-            color: ORDER_STATUS_COLORS[name] || "#94a3b8",
+            color: ORDER_STATUS_COLORS[name] || "#64748B",
           }))
         );
 
@@ -299,210 +301,217 @@ const DashboardOverview = () => {
 
   const activityIcon = (type: string) => {
     switch (type) {
-      case "rfq": return <FileCheck className="h-4 w-4 text-blue-600" />;
-      case "order": return <ShoppingCart className="h-4 w-4 text-emerald-600" />;
-      case "customer": return <UserPlus className="h-4 w-4 text-violet-600" />;
-      default: return <Clock className="h-4 w-4 text-slate-400" />;
+      case "rfq": return <FileCheck aria-hidden="true" />;
+      case "order": return <ShoppingCart aria-hidden="true" />;
+      case "customer": return <UserPlus aria-hidden="true" />;
+      default: return <Clock aria-hidden="true" />;
     }
   };
 
   const activityBg = (type: string) => {
     switch (type) {
-      case "rfq": return "bg-blue-50";
-      case "order": return "bg-emerald-50";
-      case "customer": return "bg-violet-50";
-      default: return "bg-slate-50";
+      case "rfq": return "bg-mh-tint text-mh-teal";
+      case "order": return "bg-[#ECFDF5] text-[#047857]";
+      case "customer": return "bg-[#F5F3FF] text-[#6D28D9]";
+      default: return "bg-mh-desk text-mh-slate";
     }
   };
 
+  const tooltipStyle = { background: "#0F172A", border: 0, borderRadius: 8, boxShadow: "0 10px 30px -12px rgba(15,23,42,.5)", fontSize: 12.5, padding: "8px 10px" };
+  const tooltipLabelStyle = { color: "#CBD5E1", fontFamily: MONO, fontSize: 11.5, marginBottom: 4 };
+  const tooltipItemStyle = { color: "#fff", fontFamily: MONO, fontSize: 12.5, padding: 0 };
+  const axisTick = { fontSize: 11, fill: "#64748B", fontFamily: MONO };
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Bar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900">{t("dash_nav_home", "Home")}</h1>
-          <p className="text-xs text-slate-500">{t("mh_dh_lead", "Customers, requests, orders and revenue at a glance.")}</p>
+    <div className="space-y-4">
+      {/* Page head */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="m-0 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-mh-graphite">{t("dash_nav_home", "Home")}</h1>
+          <p className="m-0 mt-0.5 text-[14px] text-mh-muted">{t("mh_dh_lead", "Customers, requests, orders and revenue at a glance.")}</p>
         </div>
         <div className="flex items-center gap-3">
           <Tabs value={timeRange} onValueChange={setTimeRange}>
-            <TabsList className="bg-slate-100" aria-label={t("mh_dh_range", "Period")}>
-              <TabsTrigger value="7d" className="text-xs">{t("mh_dh_range_7d", "7 days")}</TabsTrigger>
-              <TabsTrigger value="30d" className="text-xs">{t("mh_dh_range_30d", "30 days")}</TabsTrigger>
-              <TabsTrigger value="90d" className="text-xs">{t("mh_dh_range_90d", "90 days")}</TabsTrigger>
-              <TabsTrigger value="1y" className="text-xs">{t("mh_dh_range_1y", "1 year")}</TabsTrigger>
+            <TabsList className="mh-dash-seg" aria-label={t("mh_dh_range", "Period")}>
+              <TabsTrigger value="7d">{t("mh_dh_range_7d", "7 days")}</TabsTrigger>
+              <TabsTrigger value="30d">{t("mh_dh_range_30d", "30 days")}</TabsTrigger>
+              <TabsTrigger value="90d">{t("mh_dh_range_90d", "90 days")}</TabsTrigger>
+              <TabsTrigger value="1y">{t("mh_dh_range_1y", "1 year")}</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
       </div>
 
-      <div className="px-6 py-5 max-w-7xl mx-auto space-y-5">
-        {/* Quick Actions — admin only */}
-        {!isProductionPartner && (
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => navigate("/dashboard/customers")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <Plus className="h-3.5 w-3.5" /> {t("mh_dh_new_customer", "New customer")}
-            </button>
-            <button onClick={() => navigate("/dashboard/requests")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <FileText className="h-3.5 w-3.5" /> {t("mh_dh_create_quote", "Create a quote")}
-            </button>
-            <button onClick={() => navigate("/dashboard/orders")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <Package className="h-3.5 w-3.5" /> {t("mh_dh_new_order", "New order")}
-            </button>
-          </div>
-        )}
+      {/* Quick Actions — admin only */}
+      {!isProductionPartner && (
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => navigate("/dashboard/customers")} className="mh-dash-qa">
+            <Plus aria-hidden="true" /> {t("mh_dh_new_customer", "New customer")}
+          </button>
+          <button onClick={() => navigate("/dashboard/requests")} className="mh-dash-qa">
+            <FileText aria-hidden="true" /> {t("mh_dh_create_quote", "Create a quote")}
+          </button>
+          <button onClick={() => navigate("/dashboard/orders")} className="mh-dash-qa">
+            <Package aria-hidden="true" /> {t("mh_dh_new_order", "New order")}
+          </button>
+        </div>
+      )}
 
-        {/* Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {!isProductionPartner && (
-            <>
-              <StatCard title={t("dash_nav_customers", "Customers")} value={stats.customers.total} sub={newCount(stats.customers.new)} icon={<Users className="h-5 w-5" />} color="blue" loading={isLoading} onClick={() => navigate("/dashboard/customers")} />
-              <StatCard title={t("mh_dh_requests", "Quote requests")} value={stats.quotes.total} sub={newCount(stats.quotes.new)} icon={<FileText className="h-5 w-5" />} color="orange" loading={isLoading} onClick={() => navigate("/dashboard/requests")} />
-              <StatCard title={t("mh_dh_revenue", "Revenue")} value={formatCurrency(stats.revenue.total)} sub={t("mh_dh_this_month", "This month")} icon={<TrendingUp className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-            </>
-          )}
-          <StatCard title={t("dash_nav_orders", "Orders")} value={stats.orders.total} sub={newCount(stats.orders.new)} icon={<Package className="h-5 w-5" />} color="indigo" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title={t("mh_pp_status_production", "In production")} value={stats.productionOrders.inProduction} sub={t("mh_dh_of_total", "All orders: {{count}}", { count: stats.productionOrders.total })} icon={<Factory className="h-5 w-5" />} color="amber" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title={t("mh_pp_status_completed", "Completed")} value={stats.productionOrders.finished} sub={t("mh_dh_finished_orders", "Finished orders")} icon={<Package className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title={t("mh_dh_total_costs", "Total costs")} value={formatCurrency(stats.costs.total)} sub={t("mh_dh_in_period", "In the chosen period")} icon={<DollarSign className="h-5 w-5" />} color="rose" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+      {/* Stat Cards */}
+      <div className="grid grid-cols-12 gap-4">
+        {!isProductionPartner && (
+          <>
+            <StatCard title={t("dash_nav_customers", "Customers")} value={stats.customers.total} sub={newCount(stats.customers.new)} icon={<Users />} color="blue" loading={isLoading} onClick={() => navigate("/dashboard/customers")} />
+            <StatCard title={t("mh_dh_requests", "Quote requests")} value={stats.quotes.total} sub={newCount(stats.quotes.new)} icon={<FileText />} color="orange" loading={isLoading} onClick={() => navigate("/dashboard/requests")} />
+            <StatCard title={t("mh_dh_revenue", "Revenue")} value={formatCurrency(stats.revenue.total)} sub={t("mh_dh_this_month", "This month")} icon={<TrendingUp />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          </>
+        )}
+        <StatCard title={t("dash_nav_orders", "Orders")} value={stats.orders.total} sub={newCount(stats.orders.new)} icon={<Package />} color="indigo" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+        <StatCard title={t("mh_pp_status_production", "In production")} value={stats.productionOrders.inProduction} sub={t("mh_dh_of_total", "All orders: {{count}}", { count: stats.productionOrders.total })} icon={<Factory />} color="amber" loading={isLoading} onClick={() => navigate("/dashboard/orders")} wide={!isProductionPartner} />
+        <StatCard title={t("mh_pp_status_completed", "Completed")} value={stats.productionOrders.finished} sub={t("mh_dh_finished_orders", "Finished orders")} icon={<Package />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} wide={!isProductionPartner} />
+        <StatCard title={t("mh_dh_total_costs", "Total costs")} value={formatCurrency(stats.costs.total)} sub={t("mh_dh_in_period", "In the chosen period")} icon={<DollarSign />} color="rose" loading={isLoading} onClick={() => navigate("/dashboard/orders")} wide={!isProductionPartner} last={!isProductionPartner} />
+      </div>
+
+      {/* Charts Row 1 */}
+      <div className="grid grid-cols-12 gap-4">
+        {/* Revenue vs Costs */}
+        <div className={`mh-dash-card col-span-12 ${isProductionPartner ? "" : "xl:col-span-7"}`}>
+          <div className="mh-dash-card-h">
+            <div>
+              <h3>{t("mh_dh_rev_costs", "Revenue and costs")}</h3>
+              <p>{t("mh_dh_rev_costs_hint", "Order value and costs over time")}</p>
+            </div>
+          </div>
+          <div className="mh-dash-card-b h-[300px]">
+            {isLoading ? (
+              <Skeleton className="h-full w-full" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={salesData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0369A1" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="#0369A1" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="label" tick={axisTick} axisLine={{ stroke: "#CBD5E1" }} tickLine={false} tickMargin={8} minTickGap={16} />
+                  <YAxis tick={axisTick} axisLine={false} tickLine={false} width={55} />
+                  <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ stroke: "#CBD5E1", strokeWidth: 1 }} formatter={(v: any) => formatCurrency(Number(v))} />
+                  <Legend verticalAlign="top" align="right" height={32} iconType="plainline" iconSize={14} wrapperStyle={{ fontSize: 12.5, fontWeight: 500 }} formatter={(value: string) => <span style={{ color: "#475569" }}>{value}</span>} />
+                  <Area type="monotone" dataKey="revenue" stroke="#0369A1" fill="url(#gRevenue)" strokeWidth={2.5} dot={false} activeDot={{ r: 4.5, strokeWidth: 2, stroke: "#0369A1", fill: "#fff" }} name={t("mh_dh_revenue", "Revenue")} />
+                  <Area type="monotone" dataKey="costs" stroke="#94A3B8" fill="none" strokeDasharray="5 4" strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#94A3B8", fill: "#fff" }} name={t("mh_dh_costs", "Costs")} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
         </div>
 
-        {/* Charts Row 1 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Revenue vs Costs */}
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <div className="flex items-center justify-between mb-4">
+        {/* Order Status Distribution */}
+        {!isProductionPartner && (
+          <div className="mh-dash-card col-span-12 xl:col-span-5">
+            <div className="mh-dash-card-h">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_rev_costs", "Revenue and costs")}</h3>
-                <p className="text-xs text-slate-500">{t("mh_dh_rev_costs_hint", "Order value and costs over time")}</p>
+                <h3>{t("mh_dh_order_status", "Orders by status")}</h3>
+                <p>{t("mh_dh_order_status_hint", "Orders of the chosen period")}</p>
               </div>
             </div>
-            <div className="h-[260px]">
+            <div className="mh-dash-card-b h-[300px]">
               {isLoading ? (
                 <Skeleton className="h-full w-full" />
-              ) : (
+              ) : orderStatusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={salesData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="gRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.6} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-                      </linearGradient>
-                      <linearGradient id="gCosts" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.6} />
-                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={55} />
-                    <Tooltip contentStyle={{ background: "#fff", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,.08)", border: "1px solid #e2e8f0", fontSize: 13 }} formatter={(v: any) => formatCurrency(Number(v))} />
-                    <Legend verticalAlign="top" height={32} iconType="circle" />
-                    <Area type="monotone" dataKey="revenue" stroke="#10b981" fill="url(#gRevenue)" strokeWidth={2.5} dot={false} name={t("mh_dh_revenue", "Revenue")} />
-                    <Area type="monotone" dataKey="costs" stroke="#ef4444" fill="url(#gCosts)" strokeWidth={2.5} dot={false} name={t("mh_dh_costs", "Costs")} />
-                  </AreaChart>
+                  <PieChart>
+                    <Pie data={orderStatusChart} cx="50%" cy="50%" innerRadius="40%" outerRadius="60%" paddingAngle={2} dataKey="value" nameKey="name" label={({ name, value }) => `${name} (${value})`} labelLine={{ stroke: "#CBD5E1" }}>
+                      {orderStatusChart.map((entry: any, idx: number) => (
+                        <Cell key={idx} fill={entry.color} stroke="#fff" strokeWidth={2} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />
+                  </PieChart>
                 </ResponsiveContainer>
+              ) : (
+                <div className="mh-dash-empty">{t("mh_dh_no_orders", "No orders in this period")}</div>
               )}
             </div>
           </div>
+        )}
+      </div>
 
-          {/* Order Status Distribution */}
-          {!isProductionPartner && (
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="mb-4">
-                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_order_status", "Orders by status")}</h3>
-                <p className="text-xs text-slate-500">{t("mh_dh_order_status_hint", "Orders of the chosen period")}</p>
-              </div>
-              <div className="h-[260px]">
-                {isLoading ? (
-                  <Skeleton className="h-full w-full" />
-                ) : orderStatusData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={orderStatusChart} cx="50%" cy="50%" innerRadius={60} outerRadius={95} paddingAngle={3} dataKey="value" nameKey="name" label={({ name, value }) => `${name} (${value})`} labelLine={{ stroke: "#94a3b8" }}>
-                        {orderStatusChart.map((entry: any, idx: number) => (
-                          <Cell key={idx} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-400">{t("mh_dh_no_orders", "No orders in this period")}</div>
-                )}
+      {/* Charts Row 2 */}
+      <div className="grid grid-cols-12 gap-4">
+        {/* RFQ Pipeline */}
+        {!isProductionPartner && (
+          <div className="mh-dash-card col-span-12 xl:col-span-5">
+            <div className="mh-dash-card-h">
+              <div>
+                <h3>{t("mh_dh_pipeline", "Requests by status")}</h3>
+                <p>{t("mh_dh_pipeline_hint", "Quote requests of the chosen period")}</p>
               </div>
             </div>
-          )}
-        </div>
-
-        {/* Charts Row 2 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* RFQ Pipeline */}
-          {!isProductionPartner && (
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="mb-4">
-                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_pipeline", "Requests by status")}</h3>
-                <p className="text-xs text-slate-500">{t("mh_dh_pipeline_hint", "Quote requests of the chosen period")}</p>
-              </div>
-              <div className="h-[240px]">
-                {isLoading ? (
-                  <Skeleton className="h-full w-full" />
-                ) : rfqPipelineData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={rfqPipelineChart} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                      <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={90} />
-                      <Tooltip contentStyle={{ background: "#fff", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,.08)", border: "1px solid #e2e8f0", fontSize: 13 }} />
-                      <Bar dataKey="count" name={t("mh_dh_requests", "Quote requests")} radius={[0, 4, 4, 0]} barSize={24}>
-                        {rfqPipelineChart.map((entry: any, idx: number) => (
-                          <Cell key={idx} fill={entry.fill} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-400">{t("mh_dh_no_requests", "No requests in this period")}</div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Recent Activity */}
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <div className="mb-4">
-              <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_activity", "Recent activity")}</h3>
-              <p className="text-xs text-slate-500">{t("mh_dh_activity_hint", "The latest requests, orders and new customers")}</p>
-            </div>
-            <div className="space-y-1 max-h-[240px] overflow-y-auto">
+            <div className="mh-dash-card-b h-[280px]">
               {isLoading ? (
-                [...Array(5)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 p-2">
-                    <Skeleton className="h-8 w-8 rounded-full" />
+                <Skeleton className="h-full w-full" />
+              ) : rfqPipelineData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={rfqPipelineChart} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }} barCategoryGap="28%">
+                    <XAxis type="number" hide />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 13, fill: "#334155", fontWeight: 600 }} axisLine={false} tickLine={false} width={104} />
+                    <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ fill: "#F8FAFC" }} />
+                    <Bar dataKey="count" name={t("mh_dh_requests", "Quote requests")} radius={[999, 999, 999, 999]} maxBarSize={10} background={{ fill: "#F1F5F9", radius: 999 } as any}>
+                      {rfqPipelineChart.map((entry: any, idx: number) => (
+                        <Cell key={idx} fill={entry.fill} />
+                      ))}
+                      <LabelList dataKey="count" position="right" offset={10} style={{ fontFamily: MONO, fontSize: 13, fontWeight: 600, fill: "#0F172A" }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="mh-dash-empty">{t("mh_dh_no_requests", "No requests in this period")}</div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Recent Activity */}
+        <div className={`mh-dash-card col-span-12 ${isProductionPartner ? "" : "xl:col-span-7"}`}>
+          <div className="mh-dash-card-h">
+            <div>
+              <h3>{t("mh_dh_activity", "Recent activity")}</h3>
+              <p>{t("mh_dh_activity_hint", "The latest requests, orders and new customers")}</p>
+            </div>
+          </div>
+          <div className="max-h-[312px] overflow-y-auto">
+            {isLoading ? (
+              <div className="space-y-1 p-4">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 py-2">
+                    <Skeleton className="h-7 w-7 rounded-full" />
                     <div className="space-y-1.5 flex-1">
                       <Skeleton className="h-3.5 w-3/4" />
                       <Skeleton className="h-3 w-1/2" />
                     </div>
                   </div>
-                ))
-              ) : activities.length > 0 ? (
-                activities.map((a) => (
-                  <div key={a.id} className="flex items-start gap-3 px-2 py-2.5 rounded-lg hover:bg-slate-50 transition-colors">
-                    <div className={`flex-shrink-0 h-8 w-8 rounded-full ${activityBg(a.type)} flex items-center justify-center`}>
-                      {activityIcon(a.type)}
+                ))}
+              </div>
+            ) : activities.length > 0 ? (
+              <ul className="mh-dash-act">
+                {activities.map((a) => (
+                  <li key={a.id}>
+                    <span className={`mh-dash-act-dot ${activityBg(a.type)}`}>{activityIcon(a.type)}</span>
+                    <div className="min-w-0">
+                      <p className="m-0 truncate text-[14px] font-bold text-mh-graphite">{activityTitle(a)}</p>
+                      <p className="m-0 truncate text-[13px] text-mh-slate">{activityText(a)}</p>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-slate-800 truncate">{activityTitle(a)}</p>
-                      <p className="text-xs text-slate-500 truncate">{activityText(a)}</p>
-                    </div>
-                    <span className="text-[10px] text-slate-400 whitespace-nowrap flex-shrink-0 pt-0.5">
+                    <span className="mh-dash-act-time">
                       {timeAgo(a.timestamp, lang)}
                     </span>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center text-sm text-slate-400">{t("mh_dh_no_activity", "No recent activity")}</div>
-              )}
-            </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mh-dash-empty py-8">{t("mh_dh_no_activity", "No recent activity")}</div>
+            )}
           </div>
         </div>
       </div>
@@ -519,35 +528,26 @@ interface StatCardProps {
   color: string;
   loading: boolean;
   onClick: () => void;
+  /** Second row of the admin view: three cards share the row at 1280 px and wider. */
+  wide?: boolean;
+  /** The odd card of the admin view takes a full row below 1280 px. */
+  last?: boolean;
 }
 
-const colorMap: Record<string, { bg: string; text: string; iconBg: string }> = {
-  blue: { bg: "hover:border-blue-300", text: "text-blue-600", iconBg: "bg-blue-50" },
-  orange: { bg: "hover:border-orange-300", text: "text-orange-600", iconBg: "bg-orange-50" },
-  emerald: { bg: "hover:border-emerald-300", text: "text-emerald-600", iconBg: "bg-emerald-50" },
-  indigo: { bg: "hover:border-indigo-300", text: "text-indigo-600", iconBg: "bg-indigo-50" },
-  amber: { bg: "hover:border-amber-300", text: "text-amber-600", iconBg: "bg-amber-50" },
-  rose: { bg: "hover:border-rose-300", text: "text-rose-600", iconBg: "bg-rose-50" },
-  violet: { bg: "hover:border-violet-300", text: "text-violet-600", iconBg: "bg-violet-50" },
-};
+const MONO = "var(--mh-mono)";
 
-const StatCard = ({ title, value, sub, icon, color, loading, onClick }: StatCardProps) => {
-  const c = colorMap[color] || colorMap.blue;
+const StatCard = ({ title, value, sub, icon, loading, onClick, wide, last }: StatCardProps) => {
+  const span = `${last ? "col-span-12" : "col-span-6"} ${last ? "md:col-span-12" : "md:col-span-4"} ${wide ? "xl:col-span-4" : "xl:col-span-3"}`;
   return (
-    <div
-      onClick={onClick}
-      className={`bg-white border border-slate-200 rounded-lg p-4 cursor-pointer transition-all hover:shadow-md ${c.bg} group`}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div className={`p-2 rounded-lg ${c.iconBg} ${c.text}`}>{icon}</div>
-      </div>
+    <div onClick={onClick} className={`mh-dash-card mh-dash-kpi ${span}`}>
+      <div className="mh-dash-kpi-ic" aria-hidden="true">{icon}</div>
       {loading ? (
-        <Skeleton className="h-8 w-20 mb-1" />
+        <Skeleton className="mh-dash-kpi-v h-[30px] w-24" />
       ) : (
-        <p className="text-2xl font-bold text-slate-900">{value}</p>
+        <p className="mh-dash-kpi-v">{value}</p>
       )}
-      <p className="text-[11px] text-slate-500 mt-0.5">{loading ? <Skeleton className="h-3 w-16" /> : sub}</p>
-      <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider mt-2">{title}</p>
+      <p className="mh-dash-kpi-s">{loading ? <Skeleton className="h-3 w-16" /> : sub}</p>
+      <p className="mh-dash-kpi-title">{title}</p>
     </div>
   );
 };

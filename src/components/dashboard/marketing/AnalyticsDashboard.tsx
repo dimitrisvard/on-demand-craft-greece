@@ -128,24 +128,24 @@ const AnalyticsDashboard = () => {
   const unsubRate = totalSent > 0 ? ((totalUnsubscribes / totalSent) * 100).toFixed(1) : '0.0';
 
   const engagementData = [
-    { name: 'Opened', value: totalOpens, color: '#0ea5e9' },
-    { name: 'Clicked', value: totalClicks, color: '#8b5cf6' },
-    { name: 'Bounced', value: totalBounces, color: '#ef4444' },
-    { name: 'Unopened', value: Math.max(0, totalSent - totalOpens - totalBounces), color: '#94a3b8' },
+    { name: 'Opened', value: totalOpens, color: '#0369A1' },
+    { name: 'Clicked', value: totalClicks, color: '#5B21B6' },
+    { name: 'Bounced', value: totalBounces, color: '#B91C1C' },
+    { name: 'Unopened', value: Math.max(0, totalSent - totalOpens - totalBounces), color: '#94A3B8' },
   ].filter(item => item.value > 0);
 
   // Fallback if no data
   const pieData = engagementData.length > 0 ? engagementData : [
-      { name: 'No Data', value: 1, color: '#e2e8f0' }
+      { name: 'No Data', value: 1, color: '#E2E8F0' }
   ];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-        <div className="flex justify-between items-center">
-             <h3 className="text-lg font-medium">Dashboard Overview</h3>
-             <div className="w-[250px]">
+    <div className="space-y-4 animate-in fade-in duration-500">
+        <div className="flex flex-wrap justify-between items-center gap-2">
+             <h3 className="text-[17px] font-bold text-mh-graphite">Dashboard Overview</h3>
+             <div className="w-full sm:w-[250px]">
                 <Select value={selectedCampaignId} onValueChange={setSelectedCampaignId}>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-10 rounded-lg bg-white">
                         <SelectValue placeholder="Select Campaign" />
                     </SelectTrigger>
                     <SelectContent>
@@ -161,61 +161,61 @@ const AnalyticsDashboard = () => {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Sent</CardTitle>
-                    <Mail className="h-4 w-4 text-muted-foreground" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+                    <CardTitle className="text-[12px] font-bold uppercase leading-tight tracking-[0.05em] text-mh-muted">Total Sent</CardTitle>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Mail className="h-4 w-4" /></span>
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{totalSent.toLocaleString()}</div>
-                    <p className="text-xs text-muted-foreground">Emails delivered</p>
+                <CardContent className="p-4 pt-0">
+                    <div className="font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{totalSent.toLocaleString()}</div>
+                    <p className="mt-1.5 text-xs text-[#64748B]">Emails delivered</p>
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Open Rate</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+                    <CardTitle className="text-[12px] font-bold uppercase leading-tight tracking-[0.05em] text-mh-muted">Open Rate</CardTitle>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Users className="h-4 w-4" /></span>
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{openRate}%</div>
-                    <p className="text-xs text-muted-foreground text-emerald-500">
+                <CardContent className="p-4 pt-0">
+                    <div className="font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{openRate}%</div>
+                    <p className="mt-1.5 font-mono text-xs text-mh-ok">
                         {totalOpens.toLocaleString()} opens
                     </p>
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Click Rate (CTR)</CardTitle>
-                    <MousePointer2 className="h-4 w-4 text-muted-foreground" />
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+                    <CardTitle className="text-[12px] font-bold uppercase leading-tight tracking-[0.05em] text-mh-muted">Click Rate (CTR)</CardTitle>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><MousePointer2 className="h-4 w-4" /></span>
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{clickRate}%</div>
-                     <p className="text-xs text-muted-foreground text-blue-500">
+                <CardContent className="p-4 pt-0">
+                    <div className="font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{clickRate}%</div>
+                     <p className="mt-1.5 font-mono text-xs text-mh-teal">
                         {totalClicks.toLocaleString()} clicks
                     </p>
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Bounce Rate</CardTitle>
-                    <AlertCircle className="h-4 w-4 text-muted-foreground" />
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+                    <CardTitle className="text-[12px] font-bold uppercase leading-tight tracking-[0.05em] text-mh-muted">Bounce Rate</CardTitle>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><AlertCircle className="h-4 w-4" /></span>
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{bounceRate}%</div>
-                    <p className="text-xs text-muted-foreground text-red-500">
+                <CardContent className="p-4 pt-0">
+                    <div className="font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{bounceRate}%</div>
+                    <p className="mt-1.5 font-mono text-xs text-mh-problem">
                         {totalBounces.toLocaleString()} bounces
                     </p>
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Unsubscribe Rate</CardTitle>
-                    <UserMinus className="h-4 w-4 text-muted-foreground" />
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+                    <CardTitle className="text-[12px] font-bold uppercase leading-tight tracking-[0.05em] text-mh-muted">Unsubscribe Rate</CardTitle>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><UserMinus className="h-4 w-4" /></span>
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{unsubRate}%</div>
-                    <p className="text-xs text-muted-foreground text-orange-500">
+                <CardContent className="p-4 pt-0">
+                    <div className="font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-mh-graphite">{unsubRate}%</div>
+                    <p className="mt-1.5 font-mono text-xs text-mh-warn">
                         {totalUnsubscribes.toLocaleString()} unsubscribes
                     </p>
                 </CardContent>
@@ -223,47 +223,47 @@ const AnalyticsDashboard = () => {
         </div>
 
         {/* Charts Row */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-4 lg:grid-cols-7">
             {/* Main Chart */}
-            <Card className="col-span-4">
-                <CardHeader>
-                    <CardTitle>Performance Trends</CardTitle>
-                    <CardDescription>Opens vs. Clicks (Last 7 Days)</CardDescription>
+            <Card className="rounded-[10px] border-mh-rule shadow-none lg:col-span-4">
+                <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                    <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Performance Trends</CardTitle>
+                    <CardDescription className="text-[13px] text-[#64748B]">Opens vs. Clicks (Last 7 Days)</CardDescription>
                 </CardHeader>
-                <CardContent className="pl-2">
+                <CardContent className="p-4 pl-2">
                     <ResponsiveContainer width="100%" height={300}>
                         <AreaChart data={chartData}>
                             <defs>
                                 <linearGradient id="colorOpens" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.8}/>
-                                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                                    <stop offset="5%" stopColor="#0369A1" stopOpacity={0.18}/>
+                                    <stop offset="95%" stopColor="#0369A1" stopOpacity={0}/>
                                 </linearGradient>
                                 <linearGradient id="colorClicks" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/>
-                                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                                    <stop offset="5%" stopColor="#5B21B6" stopOpacity={0.12}/>
+                                    <stop offset="95%" stopColor="#5B21B6" stopOpacity={0}/>
                                 </linearGradient>
                             </defs>
-                            <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#333" />
+                            <XAxis dataKey="name" stroke="#475569" tick={{ fontSize: 11, fill: "#475569", fontFamily: "var(--mh-mono)" }} tickLine={false} axisLine={false} />
+                            <YAxis stroke="#475569" tick={{ fontSize: 11, fill: "#475569", fontFamily: "var(--mh-mono)" }} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
+                            <CartesianGrid vertical={false} stroke="#E2E8F0" />
                             <Tooltip 
-                                contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#f8fafc' }} 
-                                itemStyle={{ color: '#f8fafc' }}
+                                contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: 8, fontSize: 12, boxShadow: '0 6px 20px -12px rgba(15,23,42,.35)' }} 
+                                itemStyle={{ color: '#334155' }}
                             />
-                            <Area type="monotone" dataKey="opens" stroke="#0ea5e9" fillOpacity={1} fill="url(#colorOpens)" />
-                            <Area type="monotone" dataKey="clicks" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorClicks)" />
+                            <Area type="monotone" dataKey="opens" stroke="#0369A1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorOpens)" />
+                            <Area type="monotone" dataKey="clicks" stroke="#5B21B6" strokeWidth={2} fillOpacity={1} fill="url(#colorClicks)" />
                         </AreaChart>
                     </ResponsiveContainer>
                 </CardContent>
             </Card>
 
             {/* Engagement Pie Chart */}
-             <Card className="col-span-3">
-                <CardHeader>
-                    <CardTitle>Engagement Breakdown</CardTitle>
-                    <CardDescription>Distribution of user actions</CardDescription>
+             <Card className="rounded-[10px] border-mh-rule shadow-none lg:col-span-3">
+                <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                    <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Engagement Breakdown</CardTitle>
+                    <CardDescription className="text-[13px] text-[#64748B]">Distribution of user actions</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 sm:p-5">
                     <ResponsiveContainer width="100%" height={300}>
                          <PieChart>
                             <Pie
@@ -272,7 +272,8 @@ const AnalyticsDashboard = () => {
                                 cy="50%"
                                 innerRadius={60}
                                 outerRadius={80}
-                                paddingAngle={5}
+                                paddingAngle={2}
+                                stroke="#FFFFFF"
                                 dataKey="value"
                             >
                                 {pieData.map((entry, index) => (
@@ -280,19 +281,19 @@ const AnalyticsDashboard = () => {
                                 ))}
                             </Pie>
                             <Tooltip 
-                                 contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#f8fafc' }} 
-                                 itemStyle={{ color: '#f8fafc' }}
+                                 contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#0F172A', borderRadius: 8, fontSize: 12, boxShadow: '0 6px 20px -12px rgba(15,23,42,.35)' }} 
+                                 itemStyle={{ color: '#334155' }}
                             />
                          </PieChart>
                     </ResponsiveContainer>
-                    <div className="flex flex-wrap justify-center gap-4 text-xs">
+                    <div className="flex flex-wrap justify-center gap-4 text-xs text-mh-slate">
                         {engagementData.length > 0 ? engagementData.map((entry, index) => (
                             <div key={index} className="flex items-center gap-1">
                                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
-                                <span>{entry.name} ({entry.value})</span>
+                                <span>{entry.name} <span className="font-mono">({entry.value})</span></span>
                             </div>
                         )) : (
-                            <span className="text-muted-foreground">No engagement data available</span>
+                            <span className="text-mh-muted">No engagement data available</span>
                         )}
                     </div>
                 </CardContent>
@@ -300,15 +301,15 @@ const AnalyticsDashboard = () => {
         </div>
 
         {/* Heatmap Section (Mock) */}
-        <Card>
-            <CardHeader>
-                <CardTitle>Click Heatmap</CardTitle>
-                <CardDescription>Visual representation of user clicks (Mockup for now).</CardDescription>
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
+                <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Click Heatmap</CardTitle>
+                <CardDescription className="text-[13px] text-[#64748B]">Visual representation of user clicks (Mockup for now).</CardDescription>
             </CardHeader>
-            <CardContent>
-                <div className="relative w-full h-[300px] border rounded-lg bg-gray-50 dark:bg-slate-900 overflow-hidden flex items-center justify-center">
+            <CardContent className="p-4 sm:p-5">
+                <div className="relative w-full h-[300px] border border-dashed border-mh-rule-strong rounded-lg bg-mh-paper dark:bg-slate-900 overflow-hidden flex items-center justify-center">
                     <div className="text-center p-8 opacity-50">
-                        <div className="text-2xl font-bold mb-4">EMAIL PREVIEW</div>
+                        <div className="mb-4 font-mono text-2xl font-semibold text-mh-slate">EMAIL PREVIEW</div>
                         <p>Select a specific campaign to view heatmap data.</p>
                     </div>
                     {/* Placeholder for future implementation */}

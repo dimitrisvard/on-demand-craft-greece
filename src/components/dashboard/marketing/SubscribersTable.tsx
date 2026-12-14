@@ -27,6 +27,18 @@ import { Upload, Download, Trash2, Search, Loader2 } from 'lucide-react';
 import Papa, { ParseResult } from 'papaparse';
 import AddSubscriberDialog from './AddSubscriberDialog';
 
+// Redesign status pills: tinted background + dot + the existing word.
+const PILL = "gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-['']";
+const PILL_OK = `${PILL} bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]`;
+const PILL_BAD = `${PILL} bg-[#FEF2F2] text-mh-problem hover:bg-[#FEF2F2]`;
+const PILL_WARN = `${PILL} bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]`;
+const PILL_INFO = `${PILL} bg-mh-tint text-mh-teal hover:bg-mh-tint`;
+const PILL_NEUTRAL = `${PILL} bg-mh-desk text-mh-slate hover:bg-mh-desk`;
+
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 // Define the type to match Supabase's generated type for marketing_subscribers
 interface Subscriber {
   id: string;
@@ -163,28 +175,28 @@ const SubscribersTable = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-mh-teal" />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center gap-4">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-mh-rule bg-white p-3">
+        <div className="relative min-w-[200px] flex-1 sm:max-w-sm">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-mh-muted" />
           <Input
             placeholder="Search subscribers..."
-            className="pl-8"
+            className="h-10 rounded-lg pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <AddSubscriberDialog />
           <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline">
+              <Button variant="outline" className="h-10 rounded-lg border-mh-rule-strong font-semibold text-mh-graphite">
                 <Upload className="mr-2 h-4 w-4" /> Import CSV
               </Button>
             </DialogTrigger>
@@ -223,38 +235,38 @@ const SubscribersTable = () => {
                 </div>
               </div>
               <DialogFooter>
-                 {importing && <span className="text-sm text-muted-foreground flex items-center"><Loader2 className="mr-2 h-3 w-3 animate-spin"/> Importing...</span>}
+                 {importing && <span className="text-sm text-mh-muted flex items-center"><Loader2 className="mr-2 h-3 w-3 animate-spin"/> Importing...</span>}
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
       </div>
 
-      <div className="rounded-md border">
-        <Table>
+      <div className="overflow-hidden rounded-[10px] border border-mh-rule bg-white">
+        <Table className={DASH_TABLE}>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Tags</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="!text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredSubscribers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={5} className="text-center py-8 text-mh-muted">
                   No subscribers found.
                 </TableCell>
               </TableRow>
             ) : (
               filteredSubscribers.map((subscriber) => (
                 <TableRow key={subscriber.id}>
-                  <TableCell className="font-medium">{subscriber.name || '-'}</TableCell>
-                  <TableCell>{subscriber.email}</TableCell>
+                  <TableCell className="font-semibold !text-mh-graphite">{subscriber.name || '-'}</TableCell>
+                  <TableCell className="font-mono text-[13px]">{subscriber.email}</TableCell>
                   <TableCell>
-                    <Badge variant={subscriber.status === 'active' ? 'default' : 'secondary'}>
+                    <Badge variant={subscriber.status === 'active' ? 'default' : 'secondary'} className={subscriber.status === 'active' ? PILL_OK : PILL_NEUTRAL}>
                       {subscriber.status}
                     </Badge>
                   </TableCell>
@@ -262,13 +274,13 @@ const SubscribersTable = () => {
                     <div className="flex flex-wrap gap-1">
                       {/* Handle JSONB tags which might be string or array */}
                       {Array.isArray(subscriber.tags) && subscriber.tags.map((tag: string, i: number) => (
-                        <Badge key={i} variant="outline" className="text-xs">
+                        <Badge key={i} variant="outline" className="rounded-md border-mh-rule bg-mh-paper text-xs font-semibold text-mh-slate">
                           {tag}
                         </Badge>
                       ))}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="!text-right">
                     <Button 
                         variant="ghost" 
                         size="icon" 
@@ -278,7 +290,7 @@ const SubscribersTable = () => {
                             }
                         }}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-mh-problem" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -287,7 +299,7 @@ const SubscribersTable = () => {
           </TableBody>
         </Table>
       </div>
-      <div className="text-sm text-muted-foreground text-center">
+      <div className="text-sm text-mh-muted text-center">
         Showing {filteredSubscribers.length} of {subscribers?.length || 0} subscribers
       </div>
     </div>

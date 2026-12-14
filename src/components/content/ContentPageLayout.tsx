@@ -4,7 +4,10 @@ import SEOMeta from '@/components/SEOMeta';
 import { MhButton, CtaBand, SectionHeading } from '@/design';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useContentPage } from '@/hooks/useContentPage';
+import { ChevronRight } from 'lucide-react';
 import ContentHero from './ContentHero';
+import { IconTile } from './HeroGrid';
+import { industryIcon } from './industryIcons';
 import ContentSkeleton from './ContentSkeleton';
 import SectionRenderer, { SectionBody } from './SectionRenderer';
 import { contentHeadMeta, contentPageView, type ContentRowLike, type ViewSection } from '../../../middleware/labels/contentPageLabels';
@@ -44,8 +47,15 @@ const ContentPageLayout: React.FC<Props> = ({ slug, messageSlot, fallbackH1, fal
   const quote = getLocalizedPath('/quote');
   const contact = getLocalizedPath('/contact');
 
+  // Industry sections are cards stacked in one band; the other sections keep their own band each (same order).
+  const firstOther = view.sections.findIndex((s) => s.kind !== 'industry');
+  const industryCount = firstOther === -1 ? view.sections.length : firstOther;
+  const render = (s: ViewSection, i: number) => <SectionRenderer key={s.id} section={s} index={i} shaded={s.kind === 'where' || s.kind === 'company'} />;
   const sectionsOut = slug === 'contact' ? <ContactBlocks sections={view.sections} messageSlot={messageSlot} /> : (
-    view.sections.map((s, i) => <SectionRenderer key={s.id} section={s} index={i} shaded={s.kind === 'where' || s.kind === 'company'} />)
+    <>
+      {industryCount > 0 && <div className="py-8 md:py-12 border-b border-mh-rule">{view.sections.slice(0, industryCount).map(render)}</div>}
+      {view.sections.slice(industryCount).map((s, i) => render(s, i + industryCount))}
+    </>
   );
 
   return (
@@ -57,14 +67,24 @@ const ContentPageLayout: React.FC<Props> = ({ slug, messageSlot, fallbackH1, fal
       <ContentHero h1={view.h1} lead={view.lead} crumbs={crumbs} />
 
       {view.nav.length > 0 && (
-        <nav aria-label={labelsFor(lang).onThisPage} className="pt-10">
+        <nav aria-label={labelsFor(lang).onThisPage} className="pt-10 md:pt-14">
           <div className="mh-wrap">
-            <ul className="list-none m-0 p-0 grid sm:grid-cols-2 sm:gap-x-10 border-t-[1.5px] border-mh-graphite">
-              {view.nav.map((n) => (
-                <li key={n.id} className="border-b border-mh-rule">
-                  <a href={`#${n.id}`} className="block py-3 font-semibold text-mh-graphite no-underline hover:text-mh-teal">{n.title}</a>
-                </li>
-              ))}
+            <ul className="list-none m-0 p-0 grid gap-2.5 grid-cols-2 sm:gap-3 lg:grid-cols-4">
+              {view.nav.map((n) => {
+                const Icon = slug === 'industries' ? industryIcon(n.id) : null;
+                return (
+                  <li key={n.id} className="flex">
+                    <a
+                      href={`#${n.id}`}
+                      className="group flex flex-1 items-center gap-2.5 sm:gap-3 min-h-[56px] px-3 sm:px-4 py-3 text-[14px] sm:text-[16px] rounded-[10px] border border-mh-rule bg-white font-semibold text-mh-graphite no-underline transition-colors duration-200 hover:border-mh-teal hover:text-mh-teal"
+                    >
+                      {Icon && <IconTile className="!w-8 !h-8 sm:!w-10 sm:!h-10 !rounded-[8px] [&_svg]:!w-[18px] [&_svg]:!h-[18px] sm:[&_svg]:!w-5 sm:[&_svg]:!h-5"><Icon /></IconTile>}
+                      <span className="flex-1 min-w-0 leading-[1.3] [hyphens:auto] break-words">{n.title}</span>
+                      <ChevronRight aria-hidden="true" className="hidden sm:block w-[17px] h-[17px] shrink-0 text-mh-muted transition-colors duration-200 group-hover:text-mh-teal" />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </nav>
@@ -92,7 +112,7 @@ function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; mes
   const right: ViewSection[] = sections.filter((s) => s.kind === 'price' || s.kind === 'direct');
   const rest = sections.filter((s) => s.kind !== 'message' && s.kind !== 'price' && s.kind !== 'direct');
   const block = (s: ViewSection, size: 'h2' | 'h3-look') => (
-    <section key={s.id} id={s.id} aria-labelledby={`h-${s.id}`} className="scroll-mt-24">
+    <section key={s.id} id={s.id} aria-labelledby={`h-${s.id}`} className="mh-card scroll-mt-24 p-6 sm:p-8">
       {size === 'h2'
         ? <SectionHeading id={`h-${s.id}`} title={s.title} />
         : <div className="mb-5"><h2 id={`h-${s.id}`} className="mh-h3">{s.title}</h2></div>}
@@ -102,9 +122,9 @@ function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; mes
   return (
     <>
       <div className="mh-section">
-        <div className="mh-wrap grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div className="mh-wrap grid gap-6 items-start lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
           <div>{left.map((s) => block(s, 'h2'))}</div>
-          <div className="flex flex-col gap-12 lg:border-l lg:border-mh-rule lg:pl-12">{right.map((s) => block(s, 'h3-look'))}</div>
+          <div className="flex flex-col gap-6">{right.map((s) => block(s, 'h3-look'))}</div>
         </div>
       </div>
       {rest.map((s, i) => <SectionRenderer key={s.id} section={s} index={i} shaded />)}

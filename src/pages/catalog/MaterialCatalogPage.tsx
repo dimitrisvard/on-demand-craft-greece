@@ -25,6 +25,7 @@ import {
 import type { MaterialCategory, CatalogMaterial } from '@/types/catalog';
 import { FORM_FACTOR_LABELS, DIMENSION_FIELDS } from '@/types/catalog';
 import type { CatalogFormFactor, CatalogStockUnit } from '@/types/catalog';
+import { PAGE_H1, PAGE_HEAD, PAGE_LEAD } from '@/components/dashboard/orders/opsStyles';
 
 export default function MaterialCatalogPage() {
   const { categorySlug } = useParams<{ categorySlug: string }>();
@@ -195,49 +196,51 @@ export default function MaterialCatalogPage() {
   }, [materials, search, selectedGrade, selectedFinish, inStockOnly]);
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
       {/* Sidebar */}
       <CatalogSidebar categories={categories} loading={loadingCats} />
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 space-y-4">
         {/* Top bar */}
-        <div className="bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className={PAGE_HEAD}>
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">
+              <h1 className={PAGE_H1}>
                 {activeCategory ? activeCategory.name : 'All Materials'}
               </h1>
               {activeCategory?.description && (
-                <p className="text-xs text-slate-500 mt-0.5">{activeCategory.description}</p>
+                <p className={PAGE_LEAD}>{activeCategory.description}</p>
               )}
             </div>
           </div>
           <div className="flex items-center gap-2">
             {/* View toggle */}
-            <div className="bg-slate-100 rounded-md p-0.5 flex">
+            <div className="flex rounded-lg border border-mh-rule-strong bg-white p-[3px]">
               <button
                 onClick={() => setView('table')}
-                className={`p-1.5 rounded ${view === 'table' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                aria-pressed={view === 'table'}
+                className={`grid h-8 w-8 place-items-center rounded-md transition-colors ${view === 'table' ? 'bg-mh-graphite text-white' : 'text-mh-muted hover:bg-mh-desk hover:text-mh-graphite'}`}
                 title="List view"
               >
-                <LayoutGrid className="h-4 w-4" />
+                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 onClick={() => setView('dimensions')}
-                className={`p-1.5 rounded ${view === 'dimensions' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                aria-pressed={view === 'dimensions'}
+                className={`grid h-8 w-8 place-items-center rounded-md transition-colors ${view === 'dimensions' ? 'bg-mh-graphite text-white' : 'text-mh-muted hover:bg-mh-desk hover:text-mh-graphite'}`}
                 title="Dimension table"
               >
-                <Table2 className="h-4 w-4" />
+                <Table2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5 border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white" onClick={() => { setMaterialForm(emptyForm()); setIsNewMaterialOpen(true); }}>
-              <Plus className="h-3.5 w-3.5" />
+            <Button size="sm" className="min-h-[40px] gap-1.5 rounded-lg font-semibold bg-mh-action text-white hover:bg-[#075985]" onClick={() => { setMaterialForm(emptyForm()); setIsNewMaterialOpen(true); }}>
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               New Material
             </Button>
             <Link to="/dashboard/materials/admin">
-              <Button size="sm" variant="ghost" className="h-8 text-xs gap-1 text-slate-500">
-                <Package className="h-3 w-3" />
+              <Button size="sm" variant="outline" className="min-h-[40px] gap-1.5 rounded-lg border-mh-rule-strong bg-white font-semibold text-mh-graphite hover:bg-mh-paper">
+                <Package className="h-3.5 w-3.5" aria-hidden="true" />
                 Manage All
               </Button>
             </Link>
@@ -246,24 +249,24 @@ export default function MaterialCatalogPage() {
 
         {/* Category hero image (if available) */}
         {activeCategory?.image_url && (
-          <div className="relative h-40 bg-slate-800 overflow-hidden">
+          <div className="relative h-40 overflow-hidden rounded-[10px] bg-mh-graphite">
             <img
               src={activeCategory.image_url}
               alt={activeCategory.name}
               className="w-full h-full object-cover opacity-60"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/85 to-transparent" />
             <div className="absolute bottom-4 left-6">
               <h2 className="text-2xl font-bold text-white">{activeCategory.name}</h2>
               {activeCategory.description && (
-                <p className="text-sm text-slate-300 mt-1">{activeCategory.description}</p>
+                <p className="text-sm text-slate-200 mt-1">{activeCategory.description}</p>
               )}
             </div>
           </div>
         )}
 
         {/* Content */}
-        <div className="p-6 space-y-4">
+        <div className="space-y-4">
           {/* Filters */}
           <CatalogFilters
             search={search}
@@ -289,8 +292,8 @@ export default function MaterialCatalogPage() {
                 formFactor={activeCategory.form_factor}
               />
             ) : (
-              <div className="bg-white border border-slate-200 rounded-lg p-8 text-center">
-                <p className="text-sm text-slate-500">Select a category to view the dimension table.</p>
+              <div className="rounded-[10px] border border-dashed border-mh-rule-strong bg-white p-8 text-center">
+                <p className="text-sm text-mh-muted">Select a category to view the dimension table.</p>
               </div>
             )
           )}
@@ -302,17 +305,17 @@ export default function MaterialCatalogPage() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <Package className="h-5 w-5 text-brand-primary" />
+              <Package className="h-5 w-5 text-mh-teal" aria-hidden="true" />
               Add New Material
             </DialogTitle>
-            <p className="text-sm text-slate-500 mt-1">Fill in the details below to add a new material to your catalog.</p>
+            <p className="text-sm text-mh-muted mt-1">Fill in the details below to add a new material to your catalog.</p>
           </DialogHeader>
 
           <div className="space-y-5 py-3">
             {/* Section: Basic Info */}
             <div className="space-y-1">
-              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Basic Information</h3>
-              <div className="bg-slate-50 rounded-lg p-4 space-y-3 border border-slate-200">
+              <h3 className="text-xs font-bold text-mh-muted uppercase tracking-[0.05em]">Basic Information</h3>
+              <div className="bg-mh-paper rounded-[10px] p-4 space-y-3 border border-mh-rule">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label className="text-xs font-medium">Material Name *</Label>
@@ -369,12 +372,12 @@ export default function MaterialCatalogPage() {
             {/* Section: Dimensions */}
             {dimFields.length > 0 && (
               <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dimensions</h3>
-                <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                <h3 className="text-xs font-bold text-mh-muted uppercase tracking-[0.05em]">Dimensions</h3>
+                <div className="bg-mh-paper rounded-[10px] p-4 border border-mh-rule">
                   <div className="grid grid-cols-3 gap-3">
                     {dimFields.map(f => (
                       <div key={f.key}>
-                        <Label className="text-[11px] text-slate-600">{f.label} {f.unit && `(${f.unit})`}</Label>
+                        <Label className="text-[11px] text-mh-muted">{f.label} {f.unit && `(${f.unit})`}</Label>
                         <Input
                           type={f.unit ? 'number' : 'text'}
                           value={currentDims[f.key] ?? ''}
@@ -390,8 +393,8 @@ export default function MaterialCatalogPage() {
 
             {/* Section: Stock & Pricing */}
             <div className="space-y-1">
-              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock & Pricing</h3>
-              <div className="bg-slate-50 rounded-lg p-4 space-y-3 border border-slate-200">
+              <h3 className="text-xs font-bold text-mh-muted uppercase tracking-[0.05em]">Stock & Pricing</h3>
+              <div className="bg-mh-paper rounded-[10px] p-4 space-y-3 border border-mh-rule">
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <Label className="text-xs font-medium">Stock Quantity</Label>
@@ -468,8 +471,8 @@ export default function MaterialCatalogPage() {
 
             {/* Section: Additional */}
             <div className="space-y-1">
-              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Additional Details</h3>
-              <div className="bg-slate-50 rounded-lg p-4 space-y-3 border border-slate-200">
+              <h3 className="text-xs font-bold text-mh-muted uppercase tracking-[0.05em]">Additional Details</h3>
+              <div className="bg-mh-paper rounded-[10px] p-4 space-y-3 border border-mh-rule">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label className="text-xs font-medium">Surface Finish</Label>
@@ -514,7 +517,7 @@ export default function MaterialCatalogPage() {
             <Button variant="outline" onClick={() => setIsNewMaterialOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button onClick={handleSaveNewMaterial} disabled={saving} className="bg-brand-primary hover:bg-brand-secondary text-white gap-1.5">
+            <Button onClick={handleSaveNewMaterial} disabled={saving} className="bg-mh-action hover:bg-[#075985] text-white gap-1.5">
               {saving ? 'Creating...' : 'Create Material'}
             </Button>
           </DialogFooter>

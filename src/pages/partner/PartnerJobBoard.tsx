@@ -260,37 +260,37 @@ export default function PartnerJobBoard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mh-desk">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Briefcase className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold text-gray-900">{t('mh_pp_nav_jobs', 'Job board')}</h1>
+        <div className="mb-6">
+          <div className="flex items-center gap-3 mb-1">
+            <span aria-hidden="true" className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-mh-tint text-mh-teal"><Briefcase className="h-5 w-5" /></span>
+            <h1 className="text-[26px] md:text-[28px] font-extrabold tracking-[-0.02em] text-mh-graphite">{t('mh_pp_nav_jobs', 'Job board')}</h1>
           </div>
-          <p className="text-muted-foreground">
+          <p className="text-mh-muted">
             {t('mh_pp_jobs_lead', 'Open manufacturing jobs you can accept.')}
           </p>
         </div>
 
         {/* Header Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-sm text-muted-foreground mb-1">{t('mh_pp_jobs_value', 'Total value of open jobs')}</p>
-              <p className="text-3xl font-bold text-primary">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4 md:p-5">
+              <p className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-2">{t('mh_pp_jobs_value', 'Total value of open jobs')}</p>
+              <p className="font-mono text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] text-mh-graphite">
                 {formatMoney(totalValue, 'EUR', lang)}
               </p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
-                <Package className="h-6 w-6 text-green-700" />
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
+            <CardContent className="p-4 md:p-5 flex items-center gap-4">
+              <div className="h-[42px] w-[42px] rounded-[10px] bg-mh-tint flex items-center justify-center" aria-hidden="true">
+                <Package className="h-5 w-5 text-mh-teal" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{t('mh_pp_jobs_available', 'Open jobs')}</p>
-                <p className="text-3xl font-bold text-gray-900">{orders.length}</p>
+                <p className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-1">{t('mh_pp_jobs_available', 'Open jobs')}</p>
+                <p className="font-mono text-[28px] font-semibold leading-[1.1] text-mh-graphite">{orders.length}</p>
               </div>
             </CardContent>
           </Card>
@@ -328,15 +328,15 @@ export default function PartnerJobBoard() {
         {/* Loading State */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-2 border-mh-rule border-t-mh-teal" />
           </div>
         )}
 
         {/* Empty State */}
         {!loading && filteredAndSorted.length === 0 && (
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardContent className="py-16 text-center">
-              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <Package className="h-10 w-10 text-mh-control mx-auto mb-4" aria-hidden="true" />
               <p className="text-lg text-muted-foreground">
                 {t('mh_pp_jobs_empty', 'No open jobs right now. New jobs appear here.')}
               </p>
@@ -346,7 +346,7 @@ export default function PartnerJobBoard() {
 
         {/* Job Cards */}
         {!loading && paginatedJobs.length > 0 && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {paginatedJobs.map((order) => {
               const process = getManufacturingProcess(order);
               const material = getMaterialInfo(order);
@@ -354,31 +354,31 @@ export default function PartnerJobBoard() {
               const parts = getPartsDetails(order);
 
               return (
-                <Card key={order.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
+                <Card key={order.id} className="rounded-[10px] border-mh-rule shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)]">
+                  <CardContent className="p-4 md:p-5">
                     <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                       {/* Left: Job info */}
                       <div className="flex-1 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-semibold text-muted-foreground">
+                          <span className="font-mono text-[13px] font-semibold text-mh-teal">
                             {formatJobId(order.id)}
                           </span>
-                          <Badge className={`${getProcessBadgeColor(process.kind)} border-0`}>
+                          <Badge className={`${getProcessBadgeColor(process.kind)} border-0 rounded-full font-bold shadow-none`}>
                             {process.label}
                           </Badge>
                         </div>
 
-                        <h3 className="text-lg font-semibold text-gray-900">
+                        <h3 className="text-[17px] font-bold tracking-[-0.01em] text-mh-graphite">
                           {order.title}
                         </h3>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm rounded-[8px] bg-mh-paper p-3">
                           <div>
-                            <span className="text-muted-foreground block">{t('mh_q_material', 'Material')}</span>
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted block">{t('mh_q_material', 'Material')}</span>
                             <span className="font-medium">{material}</span>
                           </div>
                           <div>
-                            <span className="text-muted-foreground block">{t('mh_pp_dimensions', 'Dimensions')}</span>
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted block">{t('mh_pp_dimensions', 'Dimensions')}</span>
                             <span className="font-medium">
                               {parts.length > 0 && parts[0].dimensions
                                 ? parts[0].dimensions
@@ -386,13 +386,13 @@ export default function PartnerJobBoard() {
                             </span>
                           </div>
                           <div>
-                            <span className="text-muted-foreground block">{t('mh_q_quantity', 'Quantity')}</span>
-                            <span className="font-medium">{t('mh_portal_pieces', { count: quantity, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })}</span>
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted block">{t('mh_q_quantity', 'Quantity')}</span>
+                            <span className="font-mono font-medium text-mh-graphite">{t('mh_portal_pieces', { count: quantity, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })}</span>
                           </div>
                           <div>
-                            <span className="text-muted-foreground block">{t('mh_pp_delivery_date', 'Delivery date')}</span>
-                            <span className="font-medium flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" />
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted block">{t('mh_pp_delivery_date', 'Delivery date')}</span>
+                            <span className="font-mono font-medium text-mh-graphite flex items-center gap-1">
+                              <Clock className="h-3.5 w-3.5 text-mh-muted" aria-hidden="true" />
                               {order.delivery_date
                                 ? formatDay(order.delivery_date, lang)
                                 : t('mh_pp_tbd', 'To be agreed')}
@@ -404,13 +404,13 @@ export default function PartnerJobBoard() {
                       {/* Right: Price & actions */}
                       <div className="flex flex-col items-end gap-3 min-w-[200px]">
                         <div className="text-right">
-                          <p className="text-sm text-muted-foreground">{t('mh_pp_total_price', 'Total price')}</p>
-                          <p className="text-2xl font-bold text-gray-900">
+                          <p className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted">{t('mh_pp_total_price', 'Total price')}</p>
+                          <p className="font-mono text-[24px] font-semibold tracking-[-0.02em] text-mh-graphite">
                             {formatMoney(order.total_amount || 0, order.currency, lang)}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                           <Button
                             variant="outline"
                             size="sm"
@@ -418,23 +418,23 @@ export default function PartnerJobBoard() {
                             className="gap-1"
                           >
                             {t('mh_pp_show_details', 'Show details')}
-                            <ArrowRight className="h-3.5 w-3.5" />
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleDeclineJob(order.id)}
-                            className="gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                            className="gap-1 text-mh-problem hover:text-mh-problem hover:bg-[#FEF2F2] border-[#FECACA]"
                           >
-                            <XCircle className="h-3.5 w-3.5" />
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('mh_pp_decline', 'Decline')}
                           </Button>
                           <Button
                             size="sm"
                             onClick={() => handleAcceptJob(order.id)}
-                            className="gap-1 bg-green-600 hover:bg-green-700 text-white"
+                            className="gap-1 bg-mh-action hover:bg-mh-action-hover text-white"
                           >
-                            <CheckCircle className="h-3.5 w-3.5" />
+                            <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('mh_pp_accept_job', 'Accept job')}
                           </Button>
                         </div>

@@ -70,6 +70,8 @@ interface SitemapResult {
 
 const SETTINGS_TABS = ['account', 'integrations', 'seo', 'legal', 'notifications', 'security', 'appearance'] as const;
 
+const TAB_CLASS = "min-h-[44px] shrink-0 rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
 const SettingsPage = () => {
   const { user } = useAuth();
   // The tab follows ?tab= so the dashboard menu can open Account, Company and legal, Notifications, Integrations.
@@ -207,42 +209,42 @@ const SettingsPage = () => {
   return (
     <PersistentDashboardLayout>
       <div className="space-y-6 w-full">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Settings className="h-8 w-8" />
+        <div className="flex flex-col gap-1">
+          <h1 className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Settings className="h-5 w-5" /></span>
             Settings
           </h1>
-          <p className="text-muted-foreground">Manage your account settings and preferences.</p>
+          <p className="text-sm text-mh-muted sm:pl-[52px]">Manage your account settings and preferences.</p>
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="flex w-full overflow-x-auto h-auto flex-wrap gap-1 justify-start">
-            <TabsTrigger value="account" className="shrink-0">Account</TabsTrigger>
-            <TabsTrigger value="integrations" className="shrink-0">Integrations</TabsTrigger>
-            <TabsTrigger value="seo" className="shrink-0">SEO & Sitemap</TabsTrigger>
-            <TabsTrigger value="legal" className="shrink-0">Legal Notice</TabsTrigger>
-            <TabsTrigger value="notifications" className="shrink-0">Notifications</TabsTrigger>
-            <TabsTrigger value="security" className="shrink-0">Security</TabsTrigger>
-            <TabsTrigger value="appearance" className="shrink-0">Appearance</TabsTrigger>
+          <TabsList className="flex h-auto w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0">
+            <TabsTrigger className={TAB_CLASS} value="account">Account</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="integrations">Integrations</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="seo">SEO & Sitemap</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="legal">Legal Notice</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="notifications">Notifications</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="security">Security</TabsTrigger>
+            <TabsTrigger className={TAB_CLASS} value="appearance">Appearance</TabsTrigger>
           </TabsList>
 
           <TabsContent value="account" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Account Information</CardTitle>
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="text-base font-bold text-mh-graphite">Account Information</CardTitle>
                 <CardDescription>Update your account details and personal information.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" value={user?.email || ''} disabled />
-                  <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                  <Label htmlFor="email" className="font-semibold text-mh-graphite">Email</Label>
+                  <Input id="email" type="email" value={user?.email || ''} disabled className="h-10 rounded-lg bg-mh-paper" />
+                  <p className="text-xs text-mh-muted">Email cannot be changed</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
-                  <Input id="role" value={user?.role?.replace('_', ' ') || 'User'} disabled />
+                  <Label htmlFor="role" className="font-semibold text-mh-graphite">Role</Label>
+                  <Input id="role" value={user?.role?.replace('_', ' ') || 'User'} disabled className="h-10 rounded-lg bg-mh-paper capitalize" />
                 </div>
-                <Button>Save Changes</Button>
+                <Button className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">Save Changes</Button>
               </CardContent>
             </Card>
           </TabsContent>
@@ -251,10 +253,10 @@ const SettingsPage = () => {
           <TabsContent value="integrations" className="space-y-4 mt-4">
 
             {/* Apollo.io */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plug className="h-5 w-5 text-orange-500" />
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Plug className="h-4 w-4" /></span>
                   Apollo.io
                 </CardTitle>
                 <CardDescription>
@@ -262,9 +264,9 @@ const SettingsPage = () => {
                   Get your API key at <strong>app.apollo.io → Settings → API Keys</strong>.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 {loadingSettings ? (
-                  <p className="text-sm text-muted-foreground">Loading settings…</p>
+                  <p className="text-sm text-mh-muted">Loading settings…</p>
                 ) : (
                   <>
                     {/* Apollo-specific fields */}
@@ -273,8 +275,8 @@ const SettingsPage = () => {
                       const isSecret = meta?.is_secret ?? (key === 'apollo_api_key');
                       const revealed = revealedKeys.has(key);
                       return (
-                        <div key={key} className="space-y-1">
-                          <Label htmlFor={key}>{SETTING_LABELS[key]}</Label>
+                        <div key={key} className="space-y-1.5">
+                          <Label htmlFor={key} className="font-semibold text-mh-graphite">{SETTING_LABELS[key]}</Label>
                           <div className="flex gap-2">
                             <Input
                               id={key}
@@ -282,16 +284,16 @@ const SettingsPage = () => {
                               placeholder={isSecret ? '••••••••••••••••' : undefined}
                               value={settings[key] ?? ''}
                               onChange={e => setSettings(prev => ({ ...prev, [key]: e.target.value }))}
-                              className="font-mono text-sm"
+                              className="h-10 rounded-lg font-mono text-sm"
                             />
                             {isSecret && (
-                              <Button variant="ghost" size="icon" onClick={() => toggleReveal(key)} type="button">
+                              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => toggleReveal(key)} type="button">
                                 {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                               </Button>
                             )}
                           </div>
                           {meta?.description && (
-                            <p className="text-xs text-muted-foreground">{meta.description}</p>
+                            <p className="text-xs text-mh-muted">{meta.description}</p>
                           )}
                         </div>
                       );
@@ -302,10 +304,10 @@ const SettingsPage = () => {
             </Card>
 
             {/* Reddit Lead Monitor */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plug className="h-5 w-5 text-red-500" />
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Plug className="h-4 w-4" /></span>
                   Reddit Lead Monitor
                 </CardTitle>
                 <CardDescription>
@@ -313,9 +315,9 @@ const SettingsPage = () => {
                   <strong>reddit.com/prefs/apps</strong> (type: "script").
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 {loadingSettings ? (
-                  <p className="text-sm text-muted-foreground">Loading settings…</p>
+                  <p className="text-sm text-mh-muted">Loading settings…</p>
                 ) : (
                   <>
                     {(['reddit_client_id', 'reddit_client_secret', 'reddit_user_agent'] as const).map(key => {
@@ -323,24 +325,24 @@ const SettingsPage = () => {
                       const isSecret = meta?.is_secret ?? false;
                       const revealed = revealedKeys.has(key);
                       return (
-                        <div key={key} className="space-y-1">
-                          <Label htmlFor={key}>{SETTING_LABELS[key]}</Label>
+                        <div key={key} className="space-y-1.5">
+                          <Label htmlFor={key} className="font-semibold text-mh-graphite">{SETTING_LABELS[key]}</Label>
                           <div className="flex gap-2">
                             <Input
                               id={key}
                               type={isSecret && !revealed ? 'password' : 'text'}
                               value={settings[key] ?? ''}
                               onChange={e => setSettings(prev => ({ ...prev, [key]: e.target.value }))}
-                              className="font-mono text-sm"
+                              className="h-10 rounded-lg font-mono text-sm"
                             />
                             {isSecret && (
-                              <Button variant="ghost" size="icon" onClick={() => toggleReveal(key)} type="button">
+                              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => toggleReveal(key)} type="button">
                                 {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                               </Button>
                             )}
                           </div>
                           {meta?.description && (
-                            <p className="text-xs text-muted-foreground">{meta.description}</p>
+                            <p className="text-xs text-mh-muted">{meta.description}</p>
                           )}
                         </div>
                       );
@@ -351,10 +353,10 @@ const SettingsPage = () => {
             </Card>
 
             {/* Telegram Notifications */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plug className="h-5 w-5 text-blue-500" />
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Plug className="h-4 w-4" /></span>
                   Telegram Notifications
                 </CardTitle>
                 <CardDescription>
@@ -362,9 +364,9 @@ const SettingsPage = () => {
                   Create a bot with <strong>@BotFather</strong>, then add it to your channel and get the chat ID.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 {loadingSettings ? (
-                  <p className="text-sm text-muted-foreground">Loading settings…</p>
+                  <p className="text-sm text-mh-muted">Loading settings…</p>
                 ) : (
                   <>
                     {(['telegram_bot_token', 'telegram_chat_id'] as const).map(key => {
@@ -372,8 +374,8 @@ const SettingsPage = () => {
                       const isSecret = meta?.is_secret ?? (key === 'telegram_bot_token');
                       const revealed = revealedKeys.has(key);
                       return (
-                        <div key={key} className="space-y-1">
-                          <Label htmlFor={key}>{SETTING_LABELS[key]}</Label>
+                        <div key={key} className="space-y-1.5">
+                          <Label htmlFor={key} className="font-semibold text-mh-graphite">{SETTING_LABELS[key]}</Label>
                           <div className="flex gap-2">
                             <Input
                               id={key}
@@ -381,16 +383,16 @@ const SettingsPage = () => {
                               placeholder={key === 'telegram_chat_id' ? '-100xxxxxxxxxx' : undefined}
                               value={settings[key] ?? ''}
                               onChange={e => setSettings(prev => ({ ...prev, [key]: e.target.value }))}
-                              className="font-mono text-sm"
+                              className="h-10 rounded-lg font-mono text-sm"
                             />
                             {isSecret && (
-                              <Button variant="ghost" size="icon" onClick={() => toggleReveal(key)} type="button">
+                              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => toggleReveal(key)} type="button">
                                 {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                               </Button>
                             )}
                           </div>
                           {meta?.description && (
-                            <p className="text-xs text-muted-foreground">{meta.description}</p>
+                            <p className="text-xs text-mh-muted">{meta.description}</p>
                           )}
                         </div>
                       );
@@ -401,19 +403,19 @@ const SettingsPage = () => {
             </Card>
 
             {/* Email / Scraper config */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plug className="h-5 w-5 text-green-500" />
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Plug className="h-4 w-4" /></span>
                   Email & Scraper Config
                 </CardTitle>
                 <CardDescription>
                   Resend API key for transactional email, EU tender country list, and scraper rate-limit delay.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5">
                 {loadingSettings ? (
-                  <p className="text-sm text-muted-foreground">Loading settings…</p>
+                  <p className="text-sm text-mh-muted">Loading settings…</p>
                 ) : (
                   <>
                     {(['resend_api_key', 'eu_procurement_countries', 'scraper_request_delay_ms'] as const).map(key => {
@@ -421,24 +423,24 @@ const SettingsPage = () => {
                       const isSecret = meta?.is_secret ?? (key === 'resend_api_key');
                       const revealed = revealedKeys.has(key);
                       return (
-                        <div key={key} className="space-y-1">
-                          <Label htmlFor={key}>{SETTING_LABELS[key]}</Label>
+                        <div key={key} className="space-y-1.5">
+                          <Label htmlFor={key} className="font-semibold text-mh-graphite">{SETTING_LABELS[key]}</Label>
                           <div className="flex gap-2">
                             <Input
                               id={key}
                               type={isSecret && !revealed ? 'password' : 'text'}
                               value={settings[key] ?? ''}
                               onChange={e => setSettings(prev => ({ ...prev, [key]: e.target.value }))}
-                              className="font-mono text-sm"
+                              className="h-10 rounded-lg font-mono text-sm"
                             />
                             {isSecret && (
-                              <Button variant="ghost" size="icon" onClick={() => toggleReveal(key)} type="button">
+                              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-lg text-mh-muted hover:bg-mh-desk hover:text-mh-graphite" onClick={() => toggleReveal(key)} type="button">
                                 {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                               </Button>
                             )}
                           </div>
                           {meta?.description && (
-                            <p className="text-xs text-muted-foreground">{meta.description}</p>
+                            <p className="text-xs text-mh-muted">{meta.description}</p>
                           )}
                         </div>
                       );
@@ -450,7 +452,7 @@ const SettingsPage = () => {
 
             {/* Save all */}
             <div className="flex justify-end">
-              <Button onClick={saveSettings} disabled={savingSettings || loadingSettings} size="lg">
+              <Button onClick={saveSettings} disabled={savingSettings || loadingSettings} size="lg" className="h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
                 {savingSettings ? (
                   <><RefreshCw className="h-4 w-4 mr-2 animate-spin" />Saving…</>
                 ) : (
@@ -461,29 +463,29 @@ const SettingsPage = () => {
           </TabsContent>
 
           <TabsContent value="seo" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5" />
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-mh-graphite">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mh-tint text-mh-teal" aria-hidden="true"><Globe className="h-4 w-4" /></span>
                   Sitemap Management
                 </CardTitle>
                 <CardDescription>
                   Generate and update your XML sitemaps to help search engines discover your content.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-6 p-4 sm:p-5">
                 <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                     <div>
-                      <h4 className="font-medium">Generate Sitemap</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="font-semibold text-mh-graphite">Generate Sitemap</h4>
+                      <p className="text-sm text-mh-muted">
                         Rebuilds the canonical sitemap served at /sitemap.xml with every language and page (static routes + content_pages + published blog articles). Google Search Console compatible format.
                       </p>
                     </div>
                     <Button 
                       onClick={handleGenerateSitemap} 
                       disabled={generatingSitemap}
-                      className="shrink-0"
+                      className="shrink-0 h-10 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]"
                     >
                       {generatingSitemap ? (
                         <>
@@ -500,43 +502,43 @@ const SettingsPage = () => {
                   </div>
 
                   {sitemapResult && (
-                    <div className="border rounded-lg p-4 bg-muted/30 space-y-4">
+                    <div className="border border-mh-rule rounded-lg p-4 bg-mh-paper space-y-4">
                       <div className="flex items-center gap-2">
-                        <CheckCircle className="h-5 w-5 text-green-500" />
-                        <span className="font-medium">Last Generation Result</span>
+                        <CheckCircle className="h-5 w-5 text-mh-ok" />
+                        <span className="font-semibold text-mh-graphite">Last Generation Result</span>
                       </div>
                       
                       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
                         <div>
-                          <p className="text-muted-foreground">Total URLs</p>
-                          <p className="text-lg font-semibold">{sitemapResult.stats.urls}</p>
+                          <p className="text-mh-muted">Total URLs</p>
+                          <p className="font-mono text-lg font-semibold tabular-nums text-mh-graphite">{sitemapResult.stats.urls}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Languages</p>
-                          <p className="text-lg font-semibold">{sitemapResult.stats.languages}</p>
+                          <p className="text-mh-muted">Languages</p>
+                          <p className="font-mono text-lg font-semibold tabular-nums text-mh-graphite">{sitemapResult.stats.languages}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Articles</p>
-                          <p className="text-lg font-semibold">{sitemapResult.stats.articles}</p>
+                          <p className="text-mh-muted">Articles</p>
+                          <p className="font-mono text-lg font-semibold tabular-nums text-mh-graphite">{sitemapResult.stats.articles}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Monitored Synced</p>
-                          <p className="text-lg font-semibold">{sitemapResult.stats.monitoredUrlsSynced ?? 0}</p>
+                          <p className="text-mh-muted">Monitored Synced</p>
+                          <p className="font-mono text-lg font-semibold tabular-nums text-mh-graphite">{sitemapResult.stats.monitoredUrlsSynced ?? 0}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Files Generated</p>
-                          <p className="text-lg font-semibold">{sitemapResult.storage.uploaded.length}</p>
+                          <p className="text-mh-muted">Files Generated</p>
+                          <p className="font-mono text-lg font-semibold tabular-nums text-mh-graphite">{sitemapResult.storage.uploaded.length}</p>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <p className="text-sm font-medium">Generated Files:</p>
+                        <p className="text-sm font-semibold text-mh-graphite">Generated Files:</p>
                         <div className="flex flex-wrap gap-2">
                           {sitemapResult.storage.uploaded.map((file, index) => (
                             <Badge 
                               key={index} 
                               variant={file.success ? "default" : "destructive"}
-                              className="flex items-center gap-1"
+                              className={`flex items-center gap-1 rounded-full border-transparent font-mono font-medium ${file.success ? "bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]" : "bg-[#FEF2F2] text-mh-problem hover:bg-[#FEF2F2]"}`}
                             >
                               {file.success ? (
                                 <CheckCircle className="h-3 w-3" />
@@ -551,31 +553,31 @@ const SettingsPage = () => {
                     </div>
                   )}
 
-                  <div className="border-t pt-4 space-y-4">
+                  <div className="border-t border-mh-rule pt-4 space-y-4">
                     <div>
-                      <h4 className="font-medium mb-2 flex items-center gap-2">
-                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      <h4 className="font-semibold text-mh-graphite mb-2 flex items-center gap-2">
+                        <CheckCircle className="h-4 w-4 text-mh-ok" />
                         Submit to Google Search Console
                       </h4>
-                      <p className="text-sm text-muted-foreground mb-2">
+                      <p className="text-sm text-mh-muted mb-2">
                         /sitemap.xml is the canonical URL (the one declared in robots.txt) and is what you should submit to Google Search Console. /sitemap-complete.xml serves the same content for backwards compatibility with older GSC submissions — keep it in GSC too if it's already there.
                       </p>
                       <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-900">
-                          <FileText className="h-4 w-4 text-green-600" />
+                        <div className="flex items-center gap-2 p-3 bg-[#ECFDF5] dark:bg-green-950/30 rounded-lg border border-[#A7F3D0] dark:border-green-900">
+                          <FileText className="h-4 w-4 text-mh-ok" />
                           <a
                             href="https://www.micronshub.eu/sitemap.xml"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-green-700 dark:text-green-400 hover:underline flex items-center gap-1 font-medium"
+                            className="text-mh-ok dark:text-green-400 hover:underline flex items-center gap-1 font-medium"
                           >
                             https://www.micronshub.eu/sitemap.xml
                             <ExternalLink className="h-3 w-3" />
                           </a>
-                          <Badge variant="default" className="ml-auto">canonical</Badge>
+                          <Badge variant="default" className="ml-auto rounded-full border-transparent bg-mh-ok font-bold text-white hover:bg-mh-ok">canonical</Badge>
                         </div>
-                        <div className="flex items-center gap-2 p-3 bg-muted/30 rounded-lg border">
-                          <FileText className="h-4 w-4 text-muted-foreground" />
+                        <div className="flex items-center gap-2 p-3 bg-mh-paper rounded-lg border border-mh-rule">
+                          <FileText className="h-4 w-4 text-mh-muted" />
                           <a
                             href="https://www.micronshub.eu/sitemap-complete.xml"
                             target="_blank"
@@ -585,13 +587,13 @@ const SettingsPage = () => {
                             https://www.micronshub.eu/sitemap-complete.xml
                             <ExternalLink className="h-3 w-3" />
                           </a>
-                          <Badge variant="secondary" className="ml-auto">alias</Badge>
+                          <Badge variant="secondary" className="ml-auto rounded-full bg-mh-desk font-bold text-mh-slate hover:bg-mh-desk">alias</Badge>
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-mh-muted">
                         The sitemap is automatically updated after new articles are translated. 
                         You can also manually regenerate it using the button above.
                       </p>
@@ -607,37 +609,37 @@ const SettingsPage = () => {
           </TabsContent>
 
           <TabsContent value="notifications" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Notification Preferences</CardTitle>
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="text-base font-bold text-mh-graphite">Notification Preferences</CardTitle>
                 <CardDescription>Configure how and when you receive notifications.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">Notification settings will be implemented here.</p>
+              <CardContent className="p-4 sm:p-5">
+                <p className="text-mh-muted">Notification settings will be implemented here.</p>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="security" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Security Settings</CardTitle>
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="text-base font-bold text-mh-graphite">Security Settings</CardTitle>
                 <CardDescription>Manage your security settings and password.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">Security settings will be implemented here.</p>
+              <CardContent className="p-4 sm:p-5">
+                <p className="text-mh-muted">Security settings will be implemented here.</p>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="appearance" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Appearance</CardTitle>
+            <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+              <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+                <CardTitle className="text-base font-bold text-mh-graphite">Appearance</CardTitle>
                 <CardDescription>Customize the appearance of your dashboard.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">Appearance settings will be implemented here.</p>
+              <CardContent className="p-4 sm:p-5">
+                <p className="text-mh-muted">Appearance settings will be implemented here.</p>
               </CardContent>
             </Card>
           </TabsContent>

@@ -7,6 +7,7 @@ import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboar
 import { useDashboardCrumb } from "@/components/dashboard/shell/DashboardShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { CARD, DT, MONO, pill } from "@/components/dashboard/orders/opsStyles";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
@@ -951,15 +952,15 @@ export default function OrderDetailsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'new':
-        return <Badge>New</Badge>;
+        return <Badge className={pill('blue')}>New</Badge>;
       case 'in_progress':
-        return <Badge variant="default">In Progress</Badge>;
+        return <Badge className={pill('violet')}>In Progress</Badge>;
       case 'completed':
-        return <Badge variant="secondary">Completed</Badge>;
+        return <Badge className={pill('green')}>Completed</Badge>;
       case 'cancelled':
-        return <Badge variant="destructive">Cancelled</Badge>;
+        return <Badge className={pill('red')}>Cancelled</Badge>;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge className={pill('slate')}>{status}</Badge>;
     }
   };
 
@@ -968,15 +969,15 @@ export default function OrderDetailsPage() {
     
     switch (productionStatus) {
       case 'pending':
-        return <Badge variant="outline" className="ml-2">Pending Production</Badge>;
+        return <Badge className={`ml-2 ${pill('amber')}`}>Pending Production</Badge>;
       case 'in_production':
-        return <Badge variant="default" className="ml-2 bg-blue-600">In Production</Badge>;
+        return <Badge className={`ml-2 ${pill('blue')}`}>In Production</Badge>;
       case 'ready':
-        return <Badge variant="default" className="ml-2 bg-green-600">Ready for Delivery</Badge>;
+        return <Badge className={`ml-2 ${pill('green')}`}>Ready for Delivery</Badge>;
       case 'completed':
-        return <Badge variant="secondary" className="ml-2">Production Completed</Badge>;
+        return <Badge className={`ml-2 ${pill('green')}`}>Production Completed</Badge>;
       default:
-        return <Badge variant="outline" className="ml-2">{productionStatus}</Badge>;
+        return <Badge className={`ml-2 ${pill('slate')}`}>{productionStatus}</Badge>;
     }
   };
 
@@ -1337,11 +1338,11 @@ export default function OrderDetailsPage() {
   if (loading) {
     return (
       <PersistentDashboardLayout>
-        <div className="p-6">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-gray-200 rounded w-1/4"></div>
-            <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-            <div className="h-32 bg-gray-200 rounded"></div>
+        <div role="status">
+          <div className="animate-pulse space-y-4 motion-reduce:animate-none">
+            <div className="h-4 bg-mh-rule rounded-md w-1/4"></div>
+            <div className="h-8 bg-mh-rule rounded-md w-1/2"></div>
+            <div className="h-32 rounded-[10px] border border-mh-rule bg-white"></div>
           </div>
         </div>
       </PersistentDashboardLayout>
@@ -1351,11 +1352,11 @@ export default function OrderDetailsPage() {
   if (!order) {
     return (
       <PersistentDashboardLayout>
-        <div className="p-6">
+        <div>
           <BackToDashboardButton />
-          <div className="text-center mt-8">
-            <h2 className="text-2xl font-bold">Order not found</h2>
-            <p className="text-muted-foreground mt-2">The order you're looking for doesn't exist.</p>
+          <div className={`${CARD} mt-4 border-dashed border-mh-rule-strong px-6 py-14 text-center`}>
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-mh-graphite">Order not found</h2>
+            <p className="text-mh-muted mt-2">The order you're looking for doesn't exist.</p>
             <Button className="mt-4" onClick={() => navigate('/dashboard')}>
               Return to Dashboard
             </Button>
@@ -1367,10 +1368,10 @@ export default function OrderDetailsPage() {
 
   return (
     <PersistentDashboardLayout>
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-4">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <BackToDashboardButton />
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => navigate('/dashboard/requests')}>
             Back to RFQ & Orders
           </Button>
@@ -1389,7 +1390,7 @@ export default function OrderDetailsPage() {
                 variant="default"
                 onClick={() => handleProductionStatusChange('in_production')}
                 disabled={order.production_status === 'in_production'}
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-mh-action hover:bg-[#075985]"
               >
                 <Factory className="h-4 w-4 mr-2" />
                 Start Production
@@ -1398,7 +1399,7 @@ export default function OrderDetailsPage() {
                 variant="default"
                 onClick={() => handleProductionStatusChange('ready')}
                 disabled={order.production_status === 'ready' || order.production_status === 'completed'}
-                className="bg-green-600 hover:bg-green-700"
+                className="bg-emerald-700 hover:bg-emerald-800"
               >
                 <Package className="h-4 w-4 mr-2" />
                 Order Ready
@@ -1409,7 +1410,7 @@ export default function OrderDetailsPage() {
           {user?.role !== 'partner_seller' && order?.partner_id && partners.find(p => p.id === order.partner_id)?.company_name === 'Indoors' && order.status !== 'completed' && (
             <Button
               variant="default"
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-emerald-700 hover:bg-emerald-800"
               onClick={async () => {
                 if (!id) return;
                 try {
@@ -1457,10 +1458,10 @@ export default function OrderDetailsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-        <Card className="xl:col-span-2">
-          <CardHeader>
-            <div className="flex justify-between items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+        <Card className={`${CARD} min-w-0 shadow-none`}>
+          <CardHeader className="border-b border-mh-rule px-4 py-4 sm:px-6">
+            <div className="flex flex-wrap justify-between items-start gap-3">
               <div>
                 {isEditMode ? (
                   <div className="space-y-4">
@@ -1471,7 +1472,7 @@ export default function OrderDetailsPage() {
                         name="title"
                         value={order.title}
                         onChange={handleInputChange}
-                        className="w-full p-2 border rounded mt-1"
+                        className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -1482,7 +1483,7 @@ export default function OrderDetailsPage() {
                           name="status"
                           value={order.status}
                           onChange={handleStatusChange}
-                          className="w-full p-2 border rounded mt-1"
+                          className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         >
                           <option value="new">New</option>
                           <option value="in_progress">In Progress</option>
@@ -1496,7 +1497,7 @@ export default function OrderDetailsPage() {
                           id="edit_partner"
                           value={selectedPartnerId}
                           onChange={(e) => setSelectedPartnerId(e.target.value)}
-                          className="w-full p-2 border rounded mt-1"
+                          className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         >
                           <option value="">Select a partner...</option>
                           {partners.map((partner) => (
@@ -1510,17 +1511,17 @@ export default function OrderDetailsPage() {
                   </div>
                 ) : (
                   <>
-                    <CardTitle>{order.po_number || order.title}</CardTitle>
+                    <CardTitle className="font-mono text-xl font-semibold tracking-[-0.01em] text-mh-graphite">{order.po_number || order.title}</CardTitle>
                     <div className="flex items-center space-x-2 mt-1 flex-wrap gap-y-1">
-                      <p className="text-sm text-muted-foreground">
-                        Order ID: <span className="font-mono">{order.po_number || generateOrderId()}</span>
+                      <p className="text-sm text-mh-muted">
+                        Order ID: <span className="font-mono text-mh-graphite">{order.po_number || generateOrderId()}</span>
                       </p>
                       {(order as any).from_rfq_number && (
-                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                          From RFQ: {(order as any).from_rfq_number}
+                        <Badge variant="outline" className="rounded-full border-sky-200 bg-[#EFF6FF] px-2 text-[11px] font-semibold text-mh-teal">
+                          From RFQ: <span className="ml-1 font-mono">{(order as any).from_rfq_number}</span>
                         </Badge>
                       )}
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-mh-muted">
                         | Order for {user?.role === 'partner_seller' ? '' : order?.customer_name}
                       </p>
                     </div>
@@ -1528,12 +1529,12 @@ export default function OrderDetailsPage() {
                 )}
               </div>
               {!isEditMode && (
-                <div className="flex items-center">
+                <div className="flex flex-wrap items-center gap-y-1">
                   {getStatusBadge(order.status)}
                   {getProductionStatusBadge(order.production_status)}
                   {/* Debug info - remove in production */}
                   {process.env.NODE_ENV === 'development' && (
-                    <div className="text-xs text-gray-500 ml-4">
+                    <div className="text-xs text-slate-500 ml-4">
                       Debug: User role = {user?.role || 'undefined'}
                     </div>
                   )}
@@ -1541,10 +1542,10 @@ export default function OrderDetailsPage() {
               )}
             </div>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 px-4 pt-5 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <h3 className="font-medium mb-2">Order Details</h3>
+                <h3 className={`${DT} mb-2`}>Order Details</h3>
                 <div className="space-y-2">
                   {isEditMode ? (
                     <div>
@@ -1555,28 +1556,28 @@ export default function OrderDetailsPage() {
                         type="number"
                         value={order.total_amount}
                         onChange={handleInputChange}
-                        className="w-full p-2 border rounded mt-1"
+                        className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         disabled={user?.role === 'partner_seller'}
                       />
                     </div>
                   ) : (
                     <div className="space-y-1">
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Total Amount:</span>{' '}
-                        {user?.role === 'partner_seller' ? '' : formatCurrency(order.total_amount, order.currency)}
+                        <span className="text-mh-muted">Total Amount:</span>{' '}
+                        <span className={`font-semibold text-mh-graphite ${MONO}`}>{user?.role === 'partner_seller' ? '' : formatCurrency(order.total_amount, order.currency)}</span>
                       </p>
                       {user?.role === 'partner_seller' && (
                         <p className="text-sm">
-                          <span className="text-muted-foreground">Revenue:</span>{' '}
-                          <span className="font-medium text-green-600">
+                          <span className="text-mh-muted">Revenue:</span>{' '}
+                          <span className={`font-medium text-emerald-700 ${MONO}`}>
                             €{(order?.total_with_vat || 0).toFixed(2)}
                           </span>
                         </p>
                       )}
                       {user?.role === 'admin' && (
                         <p className="text-sm">
-                          <span className="text-muted-foreground">Cost:</span>{' '}
-                          <span className="font-medium text-red-600">
+                          <span className="text-mh-muted">Cost:</span>{' '}
+                          <span className={`font-medium text-red-700 ${MONO}`}>
                             €{(order?.total_with_vat || 0).toFixed(2)}
                           </span>
                         </p>
@@ -1584,19 +1585,19 @@ export default function OrderDetailsPage() {
                     </div>
                   )}
                   <p className="text-sm">
-                    <span className="text-muted-foreground">Created:</span>{' '}
-                    {format(new Date(order.created_at), 'PPP')}
+                    <span className="text-mh-muted">Created:</span>{' '}
+                    <span className={`text-mh-graphite ${MONO}`}>{format(new Date(order.created_at), 'PPP')}</span>
                   </p>
                   {order.partner_id && (
                     <p className="text-sm">
-                      <span className="text-muted-foreground">Production Partner:</span>{' '}
+                      <span className="text-mh-muted">Production Partner:</span>{' '}
                       {partners.find(p => p.id === order.partner_id)?.company_name || 'Assigned'}
                     </p>
                   )}
                 </div>
               </div>
               <div>
-                <h3 className="font-medium mb-2">Production Schedule</h3>
+                <h3 className={`${DT} mb-2`}>Production Schedule</h3>
                 <div className="space-y-2">
                   {isEditMode ? (
                     <div className="space-y-2">
@@ -1608,7 +1609,7 @@ export default function OrderDetailsPage() {
                           type="date"
                           value={order.start_date ? new Date(order.start_date).toISOString().split('T')[0] : ''}
                           onChange={handleInputChange}
-                          className="w-full p-2 border rounded mt-1"
+                          className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         />
                       </div>
                       <div>
@@ -1619,19 +1620,19 @@ export default function OrderDetailsPage() {
                           type="date"
                           value={order.delivery_date ? new Date(order.delivery_date).toISOString().split('T')[0] : ''}
                           onChange={handleInputChange}
-                          className="w-full p-2 border rounded mt-1"
+                          className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         />
                       </div>
                     </div>
                   ) : (
                     <>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Start Date:</span>{' '}
-                        {order.start_date ? format(new Date(order.start_date), 'PPP') : 'Not set'}
+                        <span className="text-mh-muted">Start Date:</span>{' '}
+                        <span className={`text-mh-graphite ${MONO}`}>{order.start_date ? format(new Date(order.start_date), 'PPP') : 'Not set'}</span>
                       </p>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Delivery Date:</span>{' '}
-                        {order.delivery_date ? format(new Date(order.delivery_date), 'PPP') : 'Not set'}
+                        <span className="text-mh-muted">Delivery Date:</span>{' '}
+                        <span className={`text-mh-graphite ${MONO}`}>{order.delivery_date ? format(new Date(order.delivery_date), 'PPP') : 'Not set'}</span>
                       </p>
                     </>
                   )}
@@ -1641,17 +1642,17 @@ export default function OrderDetailsPage() {
 
             {/* General files */}
             {isProcessingFiles && (
-              <div className="border-t pt-4 mt-4">
-                <div className="flex items-center gap-2 text-blue-600">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+              <div className="border-t border-mh-rule pt-4 mt-4" role="status">
+                <div className="flex items-center gap-2 text-mh-teal">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-mh-rule border-t-mh-teal motion-reduce:animate-none"></div>
                   <span className="text-sm">Organizing files...</span>
                 </div>
               </div>
             )}
             
             {getGeneralFiles().length > 0 && (
-              <div className="border-t pt-4 mt-4">
-                <h3 className="font-medium mb-2">Quote Files</h3>
+              <div className="border-t border-mh-rule pt-4 mt-4">
+                <h3 className={`${DT} mb-2`}>Quote Files</h3>
                 <div className="flex flex-wrap gap-2">
                   {getGeneralFiles().map((file) => (
                     <Button
@@ -1661,9 +1662,9 @@ export default function OrderDetailsPage() {
                       onClick={() => handleDownloadFile(file.file_path, file.file_name)}
                       className="flex items-center gap-1"
                     >
-                      <FileText className="h-4 w-4 mr-1" />
-                      <span className="truncate max-w-[150px]">{file.file_name}</span>
-                      <Download className="h-4 w-4 ml-1" />
+                      <FileText className="h-4 w-4 mr-1 text-mh-teal" aria-hidden="true" />
+                      <span className="truncate max-w-[180px] font-mono text-[12.5px]">{file.file_name}</span>
+                      <Download className="h-4 w-4 ml-1" aria-hidden="true" />
                     </Button>
                   ))}
                 </div>
@@ -1683,7 +1684,7 @@ export default function OrderDetailsPage() {
 
 
             <div>
-              <h3 className="font-medium mb-4">Order Items</h3>
+              <h3 className="mb-4 text-[15px] font-bold text-mh-graphite">Order Items</h3>
               <div className="space-y-4">
                 {orderItems.map((item, idx) => {
                   // Find files associated with this order item
@@ -1742,17 +1743,17 @@ export default function OrderDetailsPage() {
                         {threeDFile && signedUrls[threeDFile.id] ? (
                           <Suspense
                             fallback={
-                              <div className="h-[200px] w-[200px] rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center">
-                                <div className="animate-spin rounded-full h-6 w-6 border-2 border-slate-300 border-t-slate-600" />
+                              <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex items-center justify-center">
+                                <div className="animate-spin rounded-full h-6 w-6 border-2 border-mh-rule border-t-mh-teal" />
                               </div>
                             }
                           >
                             <PartThumbnail3D fileUrl={signedUrls[threeDFile.id]} fileName={threeDFile.file_name} />
                           </Suspense>
                         ) : (
-                          <div className="h-[200px] w-[200px] rounded-lg bg-slate-50 border border-slate-200 flex flex-col items-center justify-center">
-                            <Box className="h-8 w-8 text-slate-300" />
-                            <span className="text-[10px] text-slate-400 mt-1">No 3D file</span>
+                          <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                            <Box className="h-8 w-8 text-slate-500" aria-hidden="true" />
+                            <span className="text-[11px] text-mh-muted mt-1">No 3D file</span>
                           </div>
                         )}
                       </div>
@@ -1813,7 +1814,7 @@ export default function OrderDetailsPage() {
         </Card>
 
         {/* Right Sidebar */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-4">
           {/* Production Costs Box */}
           {(user?.role === 'admin' || user?.role === 'partner_seller') && (
             <ProductionCostsBox 
@@ -1824,48 +1825,48 @@ export default function OrderDetailsPage() {
           
           {/* Customer Information */}
           {user?.role !== 'partner_seller' && (
-            <Card className="h-fit">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold">Customer Information</CardTitle>
+            <Card className={`${CARD} h-fit shadow-none`}>
+              <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+                <CardTitle className="text-[15px] font-bold text-mh-graphite">Customer Information</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-5">
+              <CardContent className="space-y-3 px-4 pt-4">
                 {customer ? (
                   <>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Company</h3>
-                      <p className="font-semibold text-gray-900">{customer.company_name}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>Company</h3>
+                      <p className="font-semibold text-mh-graphite">{customer.company_name}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">VAT/Tax ID</h3>
-                      <p className="text-gray-900">{customer.vat_tax_id || 'Not provided'}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>VAT/Tax ID</h3>
+                      <p className={`text-mh-graphite ${MONO}`}>{customer.vat_tax_id || 'Not provided'}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Contact Person</h3>
-                      <p className="text-gray-900">{customer.first_name || 'Not provided'} {customer.last_name || ''}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>Contact Person</h3>
+                      <p className="text-mh-graphite">{customer.first_name || 'Not provided'} {customer.last_name || ''}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Email</h3>
-                      <p className="text-gray-900">{customer.email || 'Not provided'}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>Email</h3>
+                      <p className="text-mh-graphite [overflow-wrap:anywhere]">{customer.email || 'Not provided'}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Phone</h3>
-                      <p className="text-gray-900">{customer.phone || 'Not provided'}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>Phone</h3>
+                      <p className={`text-mh-graphite ${MONO}`}>{customer.phone || 'Not provided'}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Address</h3>
-                      <p className="text-gray-900 whitespace-pre-line">{customer.street_address || customer.address || 'Not provided'}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>Address</h3>
+                      <p className="text-mh-graphite whitespace-pre-line">{customer.street_address || customer.address || 'Not provided'}</p>
                     </div>
-                    <div className="border-b border-gray-100 pb-3">
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">City</h3>
-                      <p className="text-gray-900">{customer.city || 'Not provided'}</p>
+                    <div className="border-b border-mh-rule pb-3">
+                      <h3 className={`${DT} mb-1`}>City</h3>
+                      <p className="text-mh-graphite">{customer.city || 'Not provided'}</p>
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-gray-600 mb-1">Country</h3>
-                      <p className="text-gray-900">{customer.country || 'Not provided'}</p>
+                      <h3 className={`${DT} mb-1`}>Country</h3>
+                      <p className="text-mh-graphite">{customer.country || 'Not provided'}</p>
                     </div>
                   </>
                 ) : (
-                  <div className="text-center py-8 text-gray-500">
+                  <div className="rounded-lg border border-dashed border-mh-rule-strong text-center py-8 text-mh-muted">
                     <p>No customer assigned</p>
                   </div>
                 )}
@@ -1983,14 +1984,14 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center">
-          <Factory className="h-5 w-5 mr-2" />
+    <Card className="w-full rounded-[10px] border-mh-rule shadow-none">
+      <CardHeader className="border-b border-mh-rule px-4 py-3.5">
+        <CardTitle className="flex items-center text-[15px] font-bold text-mh-graphite">
+          <span className="mr-2.5 grid h-[30px] w-[30px] place-items-center rounded-lg bg-mh-tint text-mh-teal"><Factory className="h-4 w-4" aria-hidden="true" /></span>
           Production Costs
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 px-4 pt-4">
         {isEditing ? (
           <>
             <div className="space-y-3">
@@ -2016,7 +2017,7 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
                   className="mt-1"
                 />
               </div>
-              <div className="pt-2 border-t">
+              <div className="pt-2 border-t border-mh-rule">
                 <Label htmlFor="total_production_costs" className="text-sm font-medium">Subtotal (€)</Label>
                 <Input
                   id="total_production_costs"
@@ -2024,7 +2025,7 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
                   step="0.01"
                   value={costs.total_production_costs}
                   readOnly
-                  className="mt-1 bg-gray-50"
+                  className="mt-1 bg-mh-paper font-mono"
                 />
               </div>
               <div>
@@ -2035,10 +2036,10 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
                   step="0.01"
                   value={costs.vat_amount}
                   readOnly
-                  className="mt-1 bg-gray-50"
+                  className="mt-1 bg-mh-paper font-mono"
                 />
               </div>
-              <div className="pt-2 border-t">
+              <div className="pt-2 border-t border-mh-rule">
                 <Label htmlFor="total_with_vat" className="text-sm font-medium font-bold">Total with VAT (€)</Label>
                 <Input
                   id="total_with_vat"
@@ -2046,7 +2047,7 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
                   step="0.01"
                   value={costs.total_with_vat}
                   readOnly
-                  className="mt-1 bg-blue-50 font-bold"
+                  className="mt-1 bg-[#EFF6FF] font-mono font-bold"
                 />
               </div>
             </div>
@@ -2065,24 +2066,24 @@ const ProductionCostsBox = ({ order, onUpdate }: ProductionCostsBoxProps) => {
           <>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Material Costs:</span>
-                <span className="font-medium">€{costs.material_costs.toFixed(2)}</span>
+                <span className="text-sm text-mh-muted">Material Costs:</span>
+                <span className="font-mono font-medium text-mh-graphite tabular-nums">€{costs.material_costs.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Working Hours:</span>
-                <span className="font-medium">€{costs.working_hours_costs.toFixed(2)}</span>
+                <span className="text-sm text-mh-muted">Working Hours:</span>
+                <span className="font-mono font-medium text-mh-graphite tabular-nums">€{costs.working_hours_costs.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t">
-                <span className="text-sm font-medium">Subtotal:</span>
-                <span className="font-medium">€{costs.total_production_costs.toFixed(2)}</span>
+              <div className="flex justify-between pt-2 border-t border-mh-rule">
+                <span className="text-sm font-medium text-mh-graphite">Subtotal:</span>
+                <span className="font-mono font-medium text-mh-graphite tabular-nums">€{costs.total_production_costs.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">VAT 24%:</span>
-                <span className="font-medium">€{costs.vat_amount.toFixed(2)}</span>
+                <span className="text-sm text-mh-muted">VAT 24%:</span>
+                <span className="font-mono font-medium text-mh-graphite tabular-nums">€{costs.vat_amount.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t-2 border-blue-200">
-                <span className="text-sm font-bold text-blue-700">Total with VAT:</span>
-                <span className="font-bold text-lg text-blue-700">€{costs.total_with_vat.toFixed(2)}</span>
+              <div className="flex justify-between items-baseline pt-2 border-t border-mh-rule">
+                <span className="text-sm font-bold text-mh-teal">Total with VAT:</span>
+                <span className="font-mono font-semibold text-lg text-mh-teal tabular-nums">€{costs.total_with_vat.toFixed(2)}</span>
               </div>
             </div>
             <Button 

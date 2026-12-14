@@ -10,28 +10,26 @@ interface Props {
 }
 
 /**
- * Home page only: a white drawing sheet with a 1.5px graphite frame lying on the desk ground. Left: H1,
- * one sentence, two buttons. Right: the dimensioned drawing. Bottom right: the title block with confirmed
- * facts. No form, no drop zone, no numbers strip.
+ * Home page only: white-to-slate hero with a faint drawing grid. Left: H1, one sentence, two buttons. Right:
+ * the dimensioned drawing in a white rounded card. Under it, a white strip with the confirmed title-block facts
+ * (unconfirmed facts are not shown). No form, no drop zone.
  */
 export function HeroSheet({ title, lead, actions, cells }: Props) {
   return (
-    <section className="mh-desk py-7 md:py-7">
-      <div className="mh-wrap">
-        <div className="bg-white p-3 shadow-[0_10px_30px_rgba(35,40,43,0.10)]">
-          <div className="border-[1.5px] border-mh-graphite">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] items-center px-6 pt-10 pb-8 md:px-14 md:pt-14">
-              <div>
-                <h1 className="mh-h1-home">{title}</h1>
-                <p className="mh-lead mt-7 mb-0 max-w-[44ch]">{lead}</p>
-                <div className="flex flex-wrap gap-3 mt-8">{actions}</div>
-              </div>
-              <TechnicalDrawing />
-            </div>
-            <div className="lg:ml-[29%] -mb-[1.5px] -mr-[1.5px]">
-              <TitleBlock cells={cells} />
-            </div>
-          </div>
+    <section className="mh-hero">
+      <div className="mh-wrap grid items-center gap-12 pt-11 pb-14 md:pt-16 md:pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-[72px]">
+        <div>
+          <h1 className="mh-h1-home">{title}</h1>
+          <p className="mh-lead mt-[22px] mb-0 max-w-[54ch]">{lead}</p>
+          <div className="flex flex-wrap gap-3 mt-8">{actions}</div>
+        </div>
+        <div className="rounded-2xl border border-mh-rule bg-white p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)]">
+          <TechnicalDrawing />
+        </div>
+      </div>
+      <div className="bg-white border-y border-mh-rule">
+        <div className="mh-wrap">
+          <TitleBlock cells={cells} />
         </div>
       </div>
     </section>

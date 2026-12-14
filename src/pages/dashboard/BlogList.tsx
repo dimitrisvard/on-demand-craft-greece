@@ -49,6 +49,10 @@ import { format as dateFormat } from "date-fns";
 import { Calendar, Clock, ArrowLeft, X, Share2 } from "lucide-react";
 import SocialPostDialog from "@/components/dashboard/SocialPostDialog";
 
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 interface Article {
   id: string;
   title: string;
@@ -474,18 +478,18 @@ const BlogList = () => {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="space-y-4 animate-fade-in">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Blog Management</h1>
-            <p className="text-muted-foreground">Create and manage your multilingual blog posts.</p>
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">Blog Management</h1>
+            <p className="mt-0.5 text-mh-muted">Create and manage your multilingual blog posts.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button 
               variant="outline"
               onClick={handleGenerateSitemap} 
               disabled={generatingSitemap}
-              className="flex items-center gap-2"
+              className="flex h-10 items-center gap-2 rounded-lg border-mh-rule-strong bg-white font-bold text-mh-graphite hover:border-mh-graphite hover:bg-white"
             >
               {generatingSitemap ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -494,28 +498,28 @@ const BlogList = () => {
               )}
               {generatingSitemap ? "Generating..." : "Generate / Update Sitemap"}
             </Button>
-            <Button onClick={() => navigate('/dashboard/blog/new')} className="flex items-center gap-2">
+            <Button onClick={() => navigate('/dashboard/blog/new')} className="flex h-10 items-center gap-2 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
               <PlusCircle className="h-4 w-4" />
               New Article
             </Button>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex items-center space-x-2 bg-background p-1 border rounded-md w-full sm:w-96">
-            <Search className="h-4 w-4 text-muted-foreground ml-2" />
+        <div className="flex flex-col sm:flex-row gap-2 rounded-[10px] border border-mh-rule bg-white p-3">
+          <div className="flex h-10 items-center space-x-2 rounded-lg border border-mh-control bg-white px-1 focus-within:ring-2 focus-within:ring-mh-teal w-full sm:w-96">
+            <Search className="h-4 w-4 text-mh-muted ml-2" aria-hidden="true" />
             <Input
               placeholder="Search by title..."
               aria-label="Search articles by title"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-9 border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
           
-          <div className="flex flex-wrap gap-4 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[150px]">
+              <SelectTrigger className="h-10 w-[150px] rounded-lg">
                 <SelectValue placeholder="Filter by Status" />
               </SelectTrigger>
               <SelectContent>
@@ -534,7 +538,7 @@ const BlogList = () => {
             </Select>
 
             <Select value={languageFilter} onValueChange={setLanguageFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="h-10 w-[180px] rounded-lg">
                 <SelectValue placeholder="Filter by Language" />
               </SelectTrigger>
               <SelectContent>
@@ -548,7 +552,7 @@ const BlogList = () => {
             </Select>
 
             <Select value={dateSort} onValueChange={setDateSort}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="h-10 w-[180px] rounded-lg">
                 <SelectValue placeholder="Sort by Date" />
               </SelectTrigger>
               <SelectContent>
@@ -561,16 +565,16 @@ const BlogList = () => {
 
         {/* Bulk Actions Bar - shows when articles are selected */}
         {selectedArticles.size > 0 && (
-          <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-mh-tint border border-[#BAE6FD] rounded-[10px] p-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-blue-700">
+              <span className="font-mono text-sm font-semibold text-mh-teal">
                 {selectedArticles.size} article{selectedArticles.size > 1 ? 's' : ''} selected
               </span>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setSelectedArticles(new Set())}
-                className="text-blue-600 hover:text-blue-800"
+                className="text-mh-teal hover:text-[#075985]"
               >
                 Clear selection
               </Button>
@@ -587,7 +591,7 @@ const BlogList = () => {
                 <DropdownMenuLabel>Bulk Actions</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                  className="text-mh-problem focus:text-mh-problem focus:bg-[#FEF2F2]"
                   onClick={() => setBulkDeleteDialogOpen(true)}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
@@ -598,9 +602,9 @@ const BlogList = () => {
           </div>
         )}
 
-        <Card className="shadow-sm border">
+        <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
           <CardContent className="p-0">
-            <Table>
+            <Table className={DASH_TABLE}>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px]">
@@ -608,7 +612,7 @@ const BlogList = () => {
                       checked={isAllSelected}
                       onCheckedChange={handleSelectAll}
                       aria-label="Select all articles"
-                      className={isSomeSelected ? "data-[state=checked]:bg-blue-600" : ""}
+                      className={isSomeSelected ? "data-[state=checked]:bg-mh-teal" : ""}
                     />
                   </TableHead>
                   <TableHead className="w-[50px]">#</TableHead>
@@ -617,21 +621,21 @@ const BlogList = () => {
                   <TableHead>Status</TableHead>
                   <TableHead>Social</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="!text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={8} className="text-center py-8 text-mh-muted">
                       Loading articles...
                     </TableCell>
                   </TableRow>
                 ) : filteredArticles.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={8} className="text-center py-8 text-mh-muted">
                       <div className="flex flex-col items-center justify-center">
-                        <FileText className="h-12 w-12 mb-2 opacity-20" />
+                        <span className="mb-3 grid h-11 w-11 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><FileText className="h-5 w-5" /></span>
                         <p>No articles found matching your filters.</p>
                       </div>
                     </TableCell>
@@ -640,7 +644,7 @@ const BlogList = () => {
                   filteredArticles.map((article, idx) => (
                     <TableRow
                       key={article.id}
-                      className={selectedArticles.has(article.id) ? "bg-blue-50" : ""}
+                      className={selectedArticles.has(article.id) ? "[&>td]:!bg-mh-tint" : ""}
                     >
                       <TableCell>
                         <Checkbox
@@ -649,44 +653,44 @@ const BlogList = () => {
                           aria-label={`Select ${article.title}`}
                         />
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{idx + 1}</TableCell>
-                      <TableCell className="font-medium">
+                      <TableCell className="font-mono text-mh-muted text-sm">{idx + 1}</TableCell>
+                      <TableCell className="font-semibold !text-mh-graphite">
                         <div className="flex items-center gap-2">
                           {article.title}
                           {hasTranslations(article) && (
-                            <Globe className="h-4 w-4 text-muted-foreground" title="Has translations" />
+                            <Globe className="h-4 w-4 text-mh-muted" title="Has translations" />
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="flex w-fit items-center gap-1">
+                        <Badge variant="outline" className="flex w-fit items-center gap-1 rounded-full border-mh-rule bg-white">
                           <span>{getLanguageFlag(article.language)}</span>
-                          <span className="uppercase text-xs">{article.language}</span>
+                          <span className="font-mono uppercase text-xs">{article.language}</span>
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={article.status === 'published' ? 'default' : 'secondary'}>
+                        <Badge variant={article.status === 'published' ? 'default' : 'secondary'} className={`gap-1.5 rounded-full border-transparent font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${article.status === 'published' ? 'bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]' : 'bg-mh-desk text-mh-slate hover:bg-mh-desk'}`}>
                           {article.status === 'published' ? 'Published' : 'Draft'}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {article.posted_to_facebook && (
-                            <Facebook className="h-4 w-4 text-blue-600" title="Posted to Facebook" />
+                            <Facebook className="h-4 w-4 text-mh-teal" title="Posted to Facebook" />
                           )}
                           {article.posted_to_linkedin && (
-                            <Linkedin className="h-4 w-4 text-blue-700" title="Posted to LinkedIn" />
+                            <Linkedin className="h-4 w-4 text-mh-teal" title="Posted to LinkedIn" />
                           )}
                           {!article.posted_to_facebook && !article.posted_to_linkedin && (
-                            <span className="text-muted-foreground text-xs">—</span>
+                            <span className="text-mh-muted text-xs">—</span>
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
+                      <TableCell className="whitespace-nowrap font-mono text-mh-muted text-sm">
                         {format(new Date(article.created_at), 'MMM dd, yyyy')}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
+                      <TableCell className="!text-right">
+                        <div className="flex justify-end gap-1">
                           {/* Translate button - only for English articles that haven't been translated */}
                           {article.language === 'en' && !hasTranslations(article) && (
                             <Button
@@ -695,7 +699,7 @@ const BlogList = () => {
                               onClick={() => handleTranslate(article.id)}
                               disabled={translatingId === article.id}
                               title="Translate to all languages"
-                              className="text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                              className="text-mh-teal hover:text-[#075985] hover:bg-mh-tint"
                             >
                               {translatingId === article.id ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -710,7 +714,7 @@ const BlogList = () => {
                             size="sm"
                             onClick={() => handlePreviewClick(article)}
                             title={article.status === 'published' ? "Preview Article" : "Preview Draft"}
-                            className="text-purple-500 hover:text-purple-700 hover:bg-purple-50"
+                            className="text-[#5B21B6] hover:text-[#5B21B6] hover:bg-[#F5F3FF]"
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -721,7 +725,7 @@ const BlogList = () => {
                               size="sm"
                               onClick={() => handleSocialClick(article)}
                               title={article.posted_to_facebook || article.posted_to_linkedin ? "Re-share to Social Media" : "Share to Social Media"}
-                              className="text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                              className="text-mh-teal hover:text-[#075985] hover:bg-mh-tint"
                             >
                               <Share2 className="h-4 w-4" />
                             </Button>
@@ -737,7 +741,7 @@ const BlogList = () => {
                           <Button 
                             variant="ghost" 
                             size="sm"
-                            className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                            className="text-mh-problem hover:text-mh-problem hover:bg-[#FEF2F2]"
                             onClick={() => handleDeleteClick(article)}
                             title="Delete"
                           >
@@ -775,14 +779,14 @@ const BlogList = () => {
           {sitemapData?.storage?.uploaded && (
             <Card className={`border-2 ${
               sitemapData.storage.uploaded.every((u: any) => u.success)
-                ? 'border-green-200 bg-green-50/50'
-                : 'border-yellow-200 bg-yellow-50/50'
+                ? 'border-[#A7F3D0] bg-[#ECFDF5]/50'
+                : 'border-[#FDE68A] bg-[#FFFBEB]/50'
             }`}>
               <CardHeader className="pb-2">
                 <CardTitle className={`text-sm flex items-center gap-2 ${
                   sitemapData.storage.uploaded.every((u: any) => u.success)
-                    ? 'text-green-700'
-                    : 'text-yellow-700'
+                    ? 'text-mh-ok'
+                    : 'text-[#92400E]'
                 }`}>
                   {sitemapData.storage.uploaded.every((u: any) => u.success) ? (
                     <CheckCircle2 className="h-4 w-4" />
@@ -802,12 +806,12 @@ const BlogList = () => {
                       href="https://www.micronshub.eu/sitemap.xml" 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="ml-2 text-blue-600 hover:underline break-all"
+                      className="ml-2 text-mh-teal hover:underline break-all"
                     >
                       https://www.micronshub.eu/sitemap.xml
                     </a>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">
+                  <p className="text-xs text-mh-muted mt-2">
                     Submit this URL to Google Search Console and Bing Webmaster Tools.
                   </p>
                 </div>
@@ -817,19 +821,19 @@ const BlogList = () => {
 
           {/* Uploaded files list */}
           {sitemapData?.storage?.uploaded && (
-            <div className="border rounded-md p-4 bg-muted/50 max-h-[200px] overflow-auto">
+            <div className="border rounded-md p-4 bg-mh-paper max-h-[200px] overflow-auto">
               <p className="text-sm font-medium mb-2">Uploaded Files:</p>
               <div className="space-y-1">
                 {sitemapData.storage.uploaded.map((file: any, index: number) => (
                   <div key={index} className="text-xs flex items-center gap-2">
                     {file.success ? (
-                      <CheckCircle2 className="h-3 w-3 text-green-500" />
+                      <CheckCircle2 className="h-3 w-3 text-mh-ok" />
                     ) : (
-                      <XCircle className="h-3 w-3 text-red-500" />
+                      <XCircle className="h-3 w-3 text-mh-problem" />
                     )}
                     <span className="font-mono">{file.filename}</span>
                     {file.error && (
-                      <span className="text-red-500 text-xs">({file.error})</span>
+                      <span className="text-mh-problem text-xs">({file.error})</span>
                     )}
                   </div>
                 ))}
@@ -858,7 +862,7 @@ const BlogList = () => {
               Are you sure you want to delete the article{" "}
               <span className="font-semibold">"{articleToDelete?.title}"</span>?
               <br />
-              <span className="text-red-500 mt-2 block">
+              <span className="text-mh-problem mt-2 block">
                 This action cannot be undone.
               </span>
             </AlertDialogDescription>
@@ -868,7 +872,7 @@ const BlogList = () => {
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={deleting}
-              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+              className="bg-mh-problem hover:bg-[#991B1B] focus:ring-mh-problem"
             >
               {deleting ? (
                 <>
@@ -891,7 +895,7 @@ const BlogList = () => {
             <AlertDialogDescription>
               Are you sure you want to delete <span className="font-semibold">{selectedArticles.size} article{selectedArticles.size > 1 ? 's' : ''}</span>?
               <br />
-              <span className="text-red-500 mt-2 block">
+              <span className="text-mh-problem mt-2 block">
                 This action cannot be undone. All selected articles will be permanently deleted.
               </span>
             </AlertDialogDescription>
@@ -901,7 +905,7 @@ const BlogList = () => {
             <AlertDialogAction
               onClick={handleBulkDelete}
               disabled={bulkDeleting}
-              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+              className="bg-mh-problem hover:bg-[#991B1B] focus:ring-mh-problem"
             >
               {bulkDeleting ? (
                 <>
@@ -940,13 +944,13 @@ const BlogList = () => {
           <div className="flex-1 overflow-y-auto mt-4">
             {loadingPreview ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <Loader2 className="h-8 w-8 animate-spin text-mh-muted" />
               </div>
             ) : previewArticle ? (
               <div className="bg-white rounded-lg border p-6">
                 {/* Article Header */}
                 <div className="space-y-4 mb-6">
-                  <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                  <div className="flex items-center space-x-4 text-sm text-mh-muted">
                     <span className="flex items-center">
                       <Calendar className="h-4 w-4 mr-1" />
                       {dateFormat(new Date(previewArticle.created_at), 'MMMM dd, yyyy')}
@@ -963,12 +967,12 @@ const BlogList = () => {
                     </Badge>
                   </div>
 
-                  <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-tight">
+                  <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-mh-graphite leading-tight">
                     {previewArticle.title}
                   </h1>
 
                   {previewArticle.excerpt && (
-                    <p className="text-lg text-muted-foreground italic">
+                    <p className="text-lg text-mh-muted italic">
                       {previewArticle.excerpt}
                     </p>
                   )}
@@ -995,22 +999,22 @@ const BlogList = () => {
 
                 {/* SEO Preview Section */}
                 <div className="mt-8 pt-6 border-t">
-                  <h3 className="text-sm font-semibold text-muted-foreground mb-3">SEO Preview</h3>
-                  <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-                    <div className="text-blue-600 text-lg hover:underline cursor-pointer">
+                  <h3 className="text-sm font-semibold text-mh-muted mb-3">SEO Preview</h3>
+                  <div className="bg-mh-paper rounded-lg p-4 space-y-2">
+                    <div className="text-mh-teal text-lg hover:underline cursor-pointer">
                       {previewArticle.meta_title || previewArticle.title}
                     </div>
-                    <div className="text-green-700 text-sm">
+                    <div className="text-mh-ok text-sm">
                       {window.location.origin}/{previewArticle.language}/blog/{previewArticle.slug}
                     </div>
-                    <div className="text-gray-600 text-sm">
+                    <div className="text-mh-slate text-sm">
                       {previewArticle.meta_description || previewArticle.excerpt || 'No description available'}
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-center py-12 text-muted-foreground">
+              <div className="text-center py-12 text-mh-muted">
                 Failed to load article preview
               </div>
             )}

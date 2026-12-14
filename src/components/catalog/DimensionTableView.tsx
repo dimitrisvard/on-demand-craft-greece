@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { DIMENSION_FIELDS } from '@/types/catalog';
 import type { CatalogMaterial, CatalogFormFactor } from '@/types/catalog';
+import { CARD, EMPTY, NUM_TD, NUM_TH, TABLE, TD, TH } from '@/components/dashboard/orders/opsStyles';
 
 interface DimensionTableViewProps {
   materials: CatalogMaterial[];
@@ -25,35 +26,35 @@ export default function DimensionTableView({ materials, formFactor }: DimensionT
 
   if (materials.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-lg p-8 text-center">
-        <p className="text-sm text-slate-500">No dimensions to display.</p>
+      <div className={EMPTY}>
+        <p className="text-sm text-mh-muted">No dimensions to display.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {grouped.map(([grade, items]) => (
-        <div key={grade} className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="bg-slate-800 px-4 py-2.5 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white tracking-wide">{grade}</h3>
-            <Badge variant="secondary" className="bg-slate-700 text-slate-300 text-[10px]">
+        <div key={grade} className={`${CARD} overflow-hidden`}>
+          <div className="flex items-center justify-between gap-3 border-b border-mh-rule px-4 py-3">
+            <h3 className="m-0 font-mono text-[14px] font-semibold text-mh-graphite">{grade}</h3>
+            <Badge variant="secondary" className="rounded-full border-0 bg-mh-tint px-2.5 py-0.5 font-mono text-[11px] font-semibold text-mh-teal shadow-none hover:bg-mh-tint">
               {items.length} size{items.length !== 1 ? 's' : ''}
             </Badge>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className={TABLE}>
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
+                <tr>
                   {dimFields.map(f => (
-                    <th key={f.key} className="text-left px-4 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                      {f.label} {f.unit && <span className="text-slate-400">({f.unit})</span>}
+                    <th key={f.key} className={TH}>
+                      {f.label} {f.unit && <span className="normal-case tracking-normal">({f.unit})</span>}
                     </th>
                   ))}
-                  <th className="text-left px-4 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Finish</th>
-                  <th className="text-right px-4 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Stock</th>
-                  <th className="text-right px-4 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Weight</th>
-                  <th className="text-center px-4 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className={TH}>Finish</th>
+                  <th className={`${TH} ${NUM_TH}`}>Stock</th>
+                  <th className={`${TH} ${NUM_TH}`}>Weight</th>
+                  <th className={`${TH} !text-center`}>Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -64,35 +65,35 @@ export default function DimensionTableView({ materials, formFactor }: DimensionT
                     <tr
                       key={m.id}
                       className={cn(
-                        'border-b border-slate-100 hover:bg-slate-50 transition-colors',
+                        'transition-colors',
                         idx % 2 === 1 && 'bg-slate-25'
                       )}
                     >
                       {dimFields.map(f => (
-                        <td key={f.key} className="px-4 py-2 font-mono text-xs text-slate-700">
+                        <td key={f.key} className={`${TD} font-mono text-[13px] tabular-nums text-mh-graphite`}>
                           {dims[f.key] !== undefined ? String(dims[f.key]) : '—'}
                         </td>
                       ))}
-                      <td className="px-4 py-2 text-xs text-slate-600">
+                      <td className={`${TD} text-[13px] text-mh-muted`}>
                         {m.surface_finish || '—'}
                       </td>
-                      <td className="px-4 py-2 text-right">
+                      <td className={`${TD} ${NUM_TD} whitespace-nowrap`}>
                         <span className={cn(
-                          'font-mono text-xs font-medium',
-                          hasStock ? 'text-emerald-600' : 'text-red-500'
+                          'font-mono text-[13px] font-semibold',
+                          hasStock ? 'text-emerald-700' : 'text-red-700'
                         )}>
                           {m.stock_quantity}
                         </span>
-                        <span className="text-[10px] text-slate-400 ml-1">{m.stock_unit}</span>
+                        <span className="text-[11px] text-mh-muted ml-1">{m.stock_unit}</span>
                       </td>
-                      <td className="px-4 py-2 text-right text-xs text-slate-500 font-mono">
+                      <td className={`${TD} ${NUM_TD} whitespace-nowrap text-[13px] text-mh-muted`}>
                         {m.weight_per_unit ? `${m.weight_per_unit} kg` : '—'}
                       </td>
-                      <td className="px-4 py-2 text-center">
+                      <td className={`${TD} !text-center`}>
                         {hasStock ? (
-                          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" title="In stock" />
+                          <span className="inline-block h-2 w-2 rounded-full bg-[#047857]" title="In stock" />
                         ) : (
-                          <span className="inline-block h-2 w-2 rounded-full bg-red-400" title="Out of stock" />
+                          <span className="inline-block h-2 w-2 rounded-full bg-[#B91C1C]" title="Out of stock" />
                         )}
                       </td>
                     </tr>

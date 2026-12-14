@@ -19,7 +19,7 @@ const Quote = () => {
   const c = quotePageCopy((k, d) => t(k, d));
 
   return (
-    <main id="main" className="mh min-h-screen bg-[#F3F6F6]">
+    <main id="main" className="mh min-h-screen bg-mh-paper">
       {/* The main site has a tenant record too ("Microns Hub"): it gets the title the Worker sends, so the tab title does
           not change after load. Another tenant gets the page heading with its own name (i18n-public-audit review). */}
       <SEOMeta title={tenant?.name && tenant.name !== 'Microns Hub' ? `${c.h1} | ${tenant.name}` : staticPageTitle('quote', i18n.language)} />
@@ -30,9 +30,9 @@ const Quote = () => {
             <h1 className="mh-h1 !text-[40px] md:!text-[52px]">{c.h1}</h1>
             <p className="mh-lead mb-0 mt-3 text-mh-muted">{c.lead}</p>
           </div>
-          <a href={CONTACT.phoneHref} className="inline-flex min-h-[44px] shrink-0 items-center gap-2 text-[15px] text-mh-graphite no-underline hover:text-mh-teal">
+          <a href={CONTACT.phoneHref} className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[8px] border border-mh-rule bg-white px-4 text-[15px] text-mh-slate no-underline transition-colors duration-150 hover:border-mh-teal hover:text-mh-teal">
             <span>{t('mh_q_need_help', 'Need help?')}</span>
-            <strong className="font-bold">{CONTACT.phoneDisplay}</strong>
+            <strong className="font-mono font-semibold text-mh-graphite">{CONTACT.phoneDisplay}</strong>
           </a>
         </header>
 

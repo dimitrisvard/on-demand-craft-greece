@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ArrowRight, Ruler, ShieldCheck, Truck, Upload } from 'lucide-react';
 import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useContentPage } from '@/hooks/useContentPage';
@@ -9,11 +10,15 @@ import { homeCopy, HOME_INDUSTRY_KEYS } from '../../middleware/labels/homeLabels
 import { rowTitle, staticPageTitle } from '../../middleware/titles';
 import {
   HeroSheet, MhButton, SectionHeading, CapabilityList, PartGallery, ProcessSteps, DimensionLine,
-  RuledLinks, FaqList, CtaBand, SITE_FACTS, CONTACT,
+  RuledLinks, FaqList, CtaBand, SITE_FACTS, CONTACT, SERVICE_ICONS,
 } from '@/design';
 import { SERVICES_NAV } from '@/design/nav';
 
 interface GuideRow { id: string; title: string; slug: string }
+
+const ASIDE_LINK = 'mh-link inline-flex items-center gap-1.5 !underline decoration-[1.5px] underline-offset-4';
+const Arrow = () => <ArrowRight className="w-4 h-4" aria-hidden="true" />;
+const STEP_ICONS = [Upload, Ruler, ShieldCheck, Truck];
 
 /** Home page (rebuild Phase 4, mockup "Home"). Copy comes from middleware/labels/homeLabels.ts, shared with the Worker. */
 export default function HomePage() {
@@ -65,18 +70,18 @@ export default function HomePage() {
       <section className="mh-section" aria-labelledby="h-processes">
         <div className="mh-wrap">
           <SectionHeading id="h-processes" title={c.processes.title} intro={c.processes.intro}
-            aside={<a href={getLocalizedPath('/services')} className="mh-link">{c.processes.compare}</a>} />
+            aside={<a href={getLocalizedPath('/services')} className={ASIDE_LINK}>{c.processes.compare}<Arrow /></a>} />
           <CapabilityList
             linkLabel={c.processes.details}
-            items={SERVICES_NAV.map((s) => ({ to: getLocalizedPath(`/services/${s.slug}`), name: t(s.key, s.label), summary: t(s.descKey, s.desc) }))}
+            items={SERVICES_NAV.map((s) => ({ to: getLocalizedPath(`/services/${s.slug}`), name: t(s.key, s.label), summary: t(s.descKey, s.desc), icon: SERVICE_ICONS[s.slug] }))}
           />
         </div>
       </section>
 
-      <section className="pb-[88px] max-lg:pb-16" aria-labelledby="h-parts">
+      <section className="pb-[88px] max-lg:pb-16 max-sm:pb-12" aria-labelledby="h-parts">
         <div className="mh-wrap">
           <SectionHeading id="h-parts" title={c.parts.title} intro={c.parts.intro}
-            aside={<a href={getLocalizedPath('/our-work')} className="mh-link">{c.parts.more}</a>} />
+            aside={<a href={getLocalizedPath('/our-work')} className={ASIDE_LINK}>{c.parts.more}<Arrow /></a>} />
           <PartGallery items={[
             { photo: 'milling-turning-52', caption: c.parts.captions.housing },
             { photo: 'sheet-metal-fabrication-28', caption: c.parts.captions.trays },
@@ -88,24 +93,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mh-section mh-desk" aria-labelledby="h-steps">
+      <section className="mh-section mh-dark" aria-labelledby="h-steps">
         <div className="mh-wrap">
           <SectionHeading id="h-steps" title={c.steps.title} />
-          <ProcessSteps steps={c.steps.items} />
+          <ProcessSteps steps={c.steps.items} icons={STEP_ICONS} />
           {SITE_FACTS.leadTime && (
-            <div className="mt-12"><DimensionLine value={SITE_FACTS.leadTime} startLabel={c.steps.start} endLabel={c.steps.end} /></div>
+            <div className="mt-7"><DimensionLine value={SITE_FACTS.leadTime} startLabel={c.steps.start} endLabel={c.steps.end} /></div>
           )}
         </div>
       </section>
 
       <section className="mh-section" aria-labelledby="h-industries">
-        <div className="mh-wrap grid gap-10 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-            <h2 id="h-industries" className="mh-h2">{c.industries.title}</h2>
-            <p className="mh-intro">{c.industries.intro}</p>
-            <p className="mt-8"><a href={getLocalizedPath('/industries')} className="mh-link">{c.industries.all}</a></p>
-          </div>
-          <RuledLinks columns={2} items={HOME_INDUSTRY_KEYS.map(([k, d]) => ({ to: getLocalizedPath('/industries'), label: t(`industry_${k}`, d) }))} />
+        <div className="mh-wrap">
+          <SectionHeading id="h-industries" title={c.industries.title} intro={c.industries.intro}
+            aside={<p className="m-0"><a href={getLocalizedPath('/industries')} className={ASIDE_LINK}>{c.industries.all}<Arrow /></a></p>} />
+          <RuledLinks columns={4} items={HOME_INDUSTRY_KEYS.map(([k, d]) => ({ to: getLocalizedPath('/industries'), label: t(`industry_${k}`, d) }))} />
         </div>
       </section>
 
@@ -113,11 +115,11 @@ export default function HomePage() {
         <section className="pb-[88px]" aria-labelledby="h-quotes">
           <div className="mh-wrap">
             <SectionHeading id="h-quotes" title={t('mh_home_quotes_title', 'What customers say')} />
-            <ul className="grid gap-10 md:grid-cols-3 list-none m-0 p-0">
+            <ul className="grid gap-5 md:grid-cols-3 list-none m-0 p-0">
               {SITE_FACTS.testimonials.map((q) => (
-                <li key={q.name} className="border-t-[1.5px] border-mh-graphite pt-5">
-                  <blockquote className="m-0 text-[18px] leading-[28px]">{q.quote}</blockquote>
-                  <p className="mh-small mt-4 mb-0">{q.name}, {q.role}, {q.company}</p>
+                <li key={q.name} className="mh-card p-6">
+                  <blockquote className="m-0 border-l-[3px] border-mh-teal pl-4 text-[17px] leading-[28px] font-medium text-mh-graphite">{q.quote}</blockquote>
+                  <p className="mh-small mh-muted mt-4 mb-0">{q.name}, {q.role}, {q.company}</p>
                 </li>
               ))}
             </ul>
@@ -126,20 +128,20 @@ export default function HomePage() {
       )}
 
       {guides.length > 0 && (
-        <section className="mh-section mh-desk" aria-labelledby="h-guides">
+        <section className="pb-[88px] max-lg:pb-16 max-sm:pb-12" aria-labelledby="h-guides">
           <div className="mh-wrap">
             <SectionHeading id="h-guides" title={c.guides.title}
-              aside={<a href={`/${currentLanguage}/${blogSlug}`} className="mh-link">{c.guides.all}</a>} />
+              aside={<a href={`/${currentLanguage}/${blogSlug}`} className={ASIDE_LINK}>{c.guides.all}<Arrow /></a>} />
             <RuledLinks items={guides.map((g) => ({ to: `/${currentLanguage}/${blogSlug}/${g.slug}`, label: g.title, action: c.guides.read }))} />
           </div>
         </section>
       )}
 
-      <section className="mh-section" aria-labelledby="h-faq">
-        <div className="mh-wrap grid gap-10 lg:grid-cols-[1fr_1.5fr]">
+      <section className="pb-[88px] max-lg:pb-16 max-sm:pb-12" aria-labelledby="h-faq">
+        <div className="mh-wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
           <div>
             <h2 id="h-faq" className="mh-h2">{c.faq.title}</h2>
-            <p className="mt-5 text-[16px]">{c.faq.introBefore} <a href={`mailto:${CONTACT.email}`} className="mh-link">{CONTACT.email}</a> {c.faq.introAfter}</p>
+            <p className="mt-4 text-[17px] text-mh-slate">{c.faq.introBefore} <a href={`mailto:${CONTACT.email}`} className="mh-link">{CONTACT.email}</a> {c.faq.introAfter}</p>
           </div>
           <FaqList items={c.faq.items.map((f) => ({ q: f.q, a: f.a }))} />
         </div>

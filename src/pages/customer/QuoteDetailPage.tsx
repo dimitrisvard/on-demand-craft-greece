@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { getSignedUrl } from '@/utils/awsS3Storage';
 import { Breadcrumbs } from '@/design/components/Breadcrumbs';
-import { StatusMark } from '@/design/components/StatusMark';
+import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { CONTACT } from '@/design/facts';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import '@/components/customer-portal/portal.css';
@@ -106,7 +106,7 @@ export default function QuoteDetailPage() {
 
   if (!rfq) {
     return (
-      <div className="bg-white border border-mh-rule p-8">
+      <div className="rounded-[10px] bg-white border border-mh-rule p-6 md:p-8">
         <h1 className="mh-h3">{t('mh_portal_quote_not_found', 'We could not find this request')}</h1>
         <p className="mt-2 mh-muted">{t('mh_portal_quote_not_found_body', 'It may have been removed, or it belongs to another account.')}</p>
         <Link to="/customer/projects" className="mh-btn mh-btn-outline mh-btn-sm mt-4">{t('mh_portal_back_projects', 'Back to your projects')}</Link>
@@ -186,9 +186,9 @@ export default function QuoteDetailPage() {
     const label = part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: index + 1 });
     return (
       <div className="flex gap-3">
-        <span className="w-10 h-10 shrink-0 bg-mh-desk flex items-center justify-center" aria-hidden="true"><Box className="w-5 h-5" /></span>
+        <span className="w-10 h-10 shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><Box className="w-5 h-5" /></span>
         <div className="min-w-0">
-          <p className="m-0 font-semibold [overflow-wrap:anywhere]">{label}</p>
+          <p className="m-0 font-mono text-[14px] font-semibold [overflow-wrap:anywhere]">{label}</p>
           {(specs.process || specs.thickness) && (
             <p className="m-0 mh-small mh-muted">
               {[specs.process, specs.thickness ? t('mh_portal_thickness', '{{mm}} mm sheet', { mm: specs.thickness }) : null].filter(Boolean).join(', ')}
@@ -253,10 +253,10 @@ export default function QuoteDetailPage() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="mh-h1 !text-[clamp(32px,4vw,44px)]">
+            <h1 className="mh-h1 !text-[clamp(28px,3.2vw,38px)]">
               {quoted ? t('mh_portal_quote_heading', 'Quote for {{name}}', { name }) : t('mh_portal_request_heading', 'Request {{name}}', { name })}
             </h1>
-            <StatusMark tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusMark>
+            <StatusPill tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusPill>
           </div>
           {offer ? (
             <p className="mt-2 mh-muted">
@@ -273,7 +273,7 @@ export default function QuoteDetailPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
         <div className="min-w-0 space-y-6">
-          <section aria-labelledby="mh-portal-parts" className="bg-white border border-mh-rule">
+          <section aria-labelledby="mh-portal-parts" className="overflow-hidden rounded-[10px] bg-white border border-mh-rule">
             <h2 id="mh-portal-parts" className="sr-only">{t('mh_portal_parts_heading', 'Parts')}</h2>
             {parts.length === 0 ? (
               <p className="m-0 p-6 mh-muted">{t('mh_portal_no_parts', 'This request has no parts listed. Your files are with the engineer.')}</p>
@@ -304,12 +304,12 @@ export default function QuoteDetailPage() {
                   </table>
                 </div>
                 {/* Below 768px every part is a block: no table to scroll sideways. */}
-                <ul className="md:hidden list-none m-0 p-0 border-t-[1.5px] border-mh-graphite">
+                <ul className="md:hidden list-none m-0 p-0">
                   {parts.map((part, index) => (
                     <li key={`${part.id ?? 'part'}-${index}`} className="p-4 border-b border-mh-rule">
                       {partHead(part, index)}
                       <div className="mt-2 pl-[52px]">{partMaterial(part)}</div>
-                      <p className="m-0 mt-2 pl-[52px] mh-figures">
+                      <p className="m-0 mt-2 pl-[52px] font-mono text-[14px] text-mh-graphite">
                         {priced
                           ? t('mh_portal_line_priced', '{{qty}} × {{unit}} = {{total}}', { qty: part.quantity ?? 0, unit: money(Number(part.unit_price) || 0), total: money(Number(part.total_price) || 0) })
                           : t('mh_portal_line_qty', 'Quantity: {{qty}}', { qty: part.quantity ?? 0 })}
@@ -320,18 +320,18 @@ export default function QuoteDetailPage() {
               </>
             )}
             {priced ? (
-              <dl className="m-0 text-[15px] border-t-[1.5px] border-mh-graphite md:border-t-0">
-                <div className="flex justify-between gap-4 px-4 py-3 border-b border-mh-rule"><dt className="font-semibold">{t('mh_portal_subtotal', 'Subtotal')}</dt><dd className="m-0 mh-figures">{money(totals.subtotal)}</dd></div>
+              <dl className="m-0 text-[15px] bg-mh-paper">
+                <div className="flex justify-between gap-4 px-4 py-3 border-b border-mh-rule"><dt className="font-semibold">{t('mh_portal_subtotal', 'Subtotal')}</dt><dd className="m-0 font-mono text-[14px]">{money(totals.subtotal)}</dd></div>
                 {totals.delivery !== null && (
-                  <div className="flex justify-between gap-4 px-4 py-3 border-b border-mh-rule"><dt className="font-semibold">{t('mh_portal_delivery', 'Delivery')}</dt><dd className="m-0 mh-figures">{money(totals.delivery)}</dd></div>
+                  <div className="flex justify-between gap-4 px-4 py-3 border-b border-mh-rule"><dt className="font-semibold">{t('mh_portal_delivery', 'Delivery')}</dt><dd className="m-0 font-mono text-[14px]">{money(totals.delivery)}</dd></div>
                 )}
                 <div className="flex justify-between gap-4 px-4 py-3 border-b border-mh-rule">
                   <dt className="font-semibold">{vatLabel(totals.vat, t)}</dt>
-                  <dd className="m-0 mh-figures">{totals.vatAmount !== null ? money(totals.vatAmount) : ''}</dd>
+                  <dd className="m-0 font-mono text-[14px]">{totals.vatAmount !== null ? money(totals.vatAmount) : ''}</dd>
                 </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
+                <div className="flex justify-between gap-4 px-4 py-3.5 bg-white">
                   <dt className="font-bold">{totals.gross !== null ? t('mh_portal_total', 'Total') : t('mh_portal_total_net', 'Total excl. VAT')}</dt>
-                  <dd className="m-0 font-bold mh-figures">{money(totals.gross ?? totals.net)}</dd>
+                  <dd className="m-0 font-mono font-semibold text-[16px] text-mh-graphite">{money(totals.gross ?? totals.net)}</dd>
                 </div>
               </dl>
             ) : (
@@ -343,21 +343,21 @@ export default function QuoteDetailPage() {
           </section>
 
           {!editable && (status === 'quote_ready' || status === 'reviewing') && (
-            <section className="bg-white border border-mh-rule p-6" aria-labelledby="mh-portal-change">
-              <h2 id="mh-portal-change" className="m-0 font-semibold text-[18px]">{t('mh_portal_change_title', 'Something to change?')}</h2>
+            <section className="rounded-[10px] bg-white border border-mh-rule p-5 md:p-6" aria-labelledby="mh-portal-change">
+              <h2 id="mh-portal-change" className="m-0 font-bold text-[17px] text-mh-graphite">{t('mh_portal_change_title', 'Something to change?')}</h2>
               <p className="m-0 mt-1 mh-muted">{t('mh_portal_change_body', 'Your request is with the engineer, so the parts are locked. Tell us what to change and we update the quote.')}</p>
               <a href={changeMail} className="mh-btn mh-btn-outline mh-btn-sm mt-4"><Mail className="w-4 h-4" aria-hidden="true" />{t('mh_portal_request_change', 'Request a change')}</a>
             </section>
           )}
         </div>
 
-        <aside className="bg-white border border-mh-rule p-6 lg:sticky lg:top-[100px]" aria-labelledby="mh-portal-side">
+        <aside className="rounded-[10px] bg-white border border-mh-rule p-5 md:p-6 lg:sticky lg:top-[92px]" aria-labelledby="mh-portal-side">
           {acceptable ? (
             <>
-              <h2 id="mh-portal-side" className="m-0 font-semibold text-[20px]">{t('mh_portal_accept_title', 'Accept and order')}</h2>
+              <h2 id="mh-portal-side" className="m-0 font-bold text-[18px] tracking-[-0.01em] text-mh-graphite">{t('mh_portal_accept_title', 'Accept and order')}</h2>
               <dl className="m-0 mt-4 text-[15px]">
-                <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_total_net', 'Total excl. VAT')}</dt><dd className="m-0 font-bold mh-figures">{money(totals.net)}</dd></div>
-                {offer && <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_valid_until', 'Valid until')}</dt><dd className="m-0 text-right">{formatDay(offer.valid_until, lang)}</dd></div>}
+                <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_total_net', 'Total excl. VAT')}</dt><dd className="m-0 font-mono font-semibold text-mh-graphite">{money(totals.net)}</dd></div>
+                {offer && <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_valid_until', 'Valid until')}</dt><dd className="m-0 text-right font-mono text-[14px]">{formatDay(offer.valid_until, lang)}</dd></div>}
                 <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_vat', 'VAT')}</dt><dd className="m-0 text-right">{totals.vat.kind === 'on_invoice' ? t('mh_portal_vat_invoice_short', 'on the invoice') : totals.vatAmount !== null ? money(totals.vatAmount) : ''}</dd></div>
               </dl>
               <button type="button" className="mh-btn mh-btn-action w-full mt-4" disabled={busy || isOfferExpired(offer)} onClick={() => void onAccept()}>
@@ -382,8 +382,8 @@ export default function QuoteDetailPage() {
             </>
           ) : (
             <>
-              <h2 id="mh-portal-side" className="m-0 font-semibold text-[20px]">{t('mh_portal_status_title', 'Status')}</h2>
-              <p className="m-0 mt-3"><StatusMark tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusMark></p>
+              <h2 id="mh-portal-side" className="m-0 font-bold text-[18px] tracking-[-0.01em] text-mh-graphite">{t('mh_portal_status_title', 'Status')}</h2>
+              <p className="m-0 mt-3"><StatusPill tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusPill></p>
               {statusNote && <p className="m-0 mt-3 mh-muted">{statusNote}</p>}
               {status === 'accepted' && <Link to="/customer/projects?tab=orders" className="mh-btn mh-btn-outline mh-btn-sm mt-4">{t('mh_portal_go_orders', 'Go to Orders')}</Link>}
               {(status === 'expired' || status === 'declined') && (

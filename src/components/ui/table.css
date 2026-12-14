@@ -1,0 +1,21 @@
+/* ui/table (redesign 14 Dec 2026): #F8FAFC header with 11.5px uppercase muted labels, 44px rows with a hairline and
+   a hover tint. The global table rules of src/styles/blog-content.css use !important (boxed cells, striping, grey
+   header, left/top alignment), so these rules answer with !important at a specificity just above theirs:
+   - cells: (0,0,3) beats their (0,0,2) and still loses to a single !-utility class (for example !text-right or
+     !px-2 passed by a page), so pages keep control of their own cells;
+   - rows: (0,1,3) beats their striping and hover (0,1,2). */
+table.mh-ui-table { margin: 0 !important; border-collapse: collapse !important; }
+:where(table.mh-ui-table) thead > tr > th {
+  height: 40px; padding: 0 16px !important; background-color: #F8FAFC !important; color: #475569 !important;
+  font-size: 11.5px; font-weight: 700 !important; letter-spacing: .05em; text-transform: uppercase; line-height: 1.3;
+  text-align: left !important; vertical-align: middle !important; border: 0 !important; border-bottom: 1px solid #E2E8F0 !important;
+}
+:where(table.mh-ui-table) tbody > tr > td, :where(table.mh-ui-table) tfoot > tr > td {
+  height: 44px; padding: 10px 16px !important; text-align: left !important; vertical-align: middle !important;
+  border: 0 !important; border-bottom: 1px solid #E2E8F0 !important;
+}
+:where(table.mh-ui-table) tbody > tr:last-child > td { border-bottom: 0 !important; }
+table:where(.mh-ui-table) > tbody > tr:nth-child(n), table:where(.mh-ui-table) > thead > tr:nth-child(n) { background-color: transparent !important; }
+table:where(.mh-ui-table) > tbody > tr:hover { background-color: #F8FAFC !important; }
+table:where(.mh-ui-table) > tbody > tr[data-state="selected"] { background-color: #E0F2FE !important; }
+table:where(.mh-ui-table) > tfoot > tr:nth-child(n) { background-color: #F8FAFC !important; }

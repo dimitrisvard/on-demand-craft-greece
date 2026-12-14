@@ -57,13 +57,13 @@ export function processKindLabel(t: Translate, kind: ProcessKind): string {
 }
 
 export const PROCESS_KIND_COLOR: Record<ProcessKind, string> = {
-  cnc: 'bg-blue-100 text-blue-800',
-  turning: 'bg-indigo-100 text-indigo-800',
-  printing: 'bg-purple-100 text-purple-800',
-  molding: 'bg-orange-100 text-orange-800',
-  laser: 'bg-red-100 text-red-800',
-  sheet: 'bg-slate-100 text-slate-800',
-  other: 'bg-gray-100 text-gray-800',
+  cnc: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  turning: 'bg-[#EEF2FF] text-[#3730A3] hover:bg-[#EEF2FF]',
+  printing: 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF]',
+  molding: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]',
+  laser: 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEF2F2]',
+  sheet: 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]',
+  other: 'bg-[#F1F5F9] text-[#475569] hover:bg-[#F1F5F9]',
 };
 
 /** A stored process (value such as "cnc-milling" or an English label) as a translated word; unknown text stays. */

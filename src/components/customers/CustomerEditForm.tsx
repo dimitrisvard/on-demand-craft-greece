@@ -40,17 +40,17 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
             name="customer_id"
             value={customer.customer_id || ''}
             onChange={onChange}
-            className="bg-slate-50 font-mono text-sm"
+            className="bg-mh-paper font-mono text-sm"
           />
         </div>
       )}
 
       <div>
-        <h3 className="text-lg font-medium mb-4 border-b pb-2">Company Information</h3>
+        <h3 className="mb-4 border-b border-mh-rule pb-2 text-[15px] font-bold text-mh-graphite">Company Information</h3>
         <div className="grid gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="company_name">Company Name <span className="text-red-500">*</span></Label>
+              <Label htmlFor="company_name">Company Name <span className="text-red-700">*</span></Label>
               <Input
                 id="company_name"
                 name="company_name"
@@ -60,7 +60,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="vat_tax_id">VAT/Tax ID <span className="text-red-500">*</span></Label>
+              <Label htmlFor="vat_tax_id">VAT/Tax ID <span className="text-red-700">*</span></Label>
               <Input
                 id="vat_tax_id"
                 name="vat_tax_id"
@@ -72,7 +72,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="street_address">Street Address <span className="text-red-500">*</span></Label>
+            <Label htmlFor="street_address">Street Address <span className="text-red-700">*</span></Label>
             <Input
               id="street_address"
               name="street_address"
@@ -84,7 +84,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="city">City <span className="text-red-500">*</span></Label>
+              <Label htmlFor="city">City <span className="text-red-700">*</span></Label>
               <Input
                 id="city"
                 name="city"
@@ -94,7 +94,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="zip_code">ZIP/Postal Code <span className="text-red-500">*</span></Label>
+              <Label htmlFor="zip_code">ZIP/Postal Code <span className="text-red-700">*</span></Label>
               <Input
                 id="zip_code"
                 name="zip_code"
@@ -104,7 +104,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="country">Country <span className="text-red-500">*</span></Label>
+              <Label htmlFor="country">Country <span className="text-red-700">*</span></Label>
               <Input
                 id="country"
                 name="country"
@@ -118,11 +118,11 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
       </div>
 
       <div>
-        <h3 className="text-lg font-medium mb-4 border-b pb-2">Contact Person</h3>
+        <h3 className="mb-4 border-b border-mh-rule pb-2 text-[15px] font-bold text-mh-graphite">Contact Person</h3>
         <div className="grid gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="first_name">First Name <span className="text-red-500">*</span></Label>
+              <Label htmlFor="first_name">First Name <span className="text-red-700">*</span></Label>
               <Input
                 id="first_name"
                 name="first_name"
@@ -132,7 +132,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="last_name">Last Name <span className="text-red-500">*</span></Label>
+              <Label htmlFor="last_name">Last Name <span className="text-red-700">*</span></Label>
               <Input
                 id="last_name"
                 name="last_name"
@@ -155,7 +155,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email <span className="text-red-500">*</span></Label>
+              <Label htmlFor="email">Email <span className="text-red-700">*</span></Label>
               <Input
                 id="email"
                 name="email"
@@ -192,7 +192,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
 
       {mode === "edit" && (
         <div>
-          <h3 className="text-lg font-medium mb-4 border-b pb-2">Status</h3>
+          <h3 className="mb-4 border-b border-mh-rule pb-2 text-[15px] font-bold text-mh-graphite">Status</h3>
           <div className="space-y-2">
             <Label htmlFor="status">Customer Status</Label>
             <select
@@ -200,7 +200,7 @@ export const CustomerEditForm = ({ customer, onChange, mode }: CustomerEditFormP
               name="status"
               value={customer.status || 'lead'}
               onChange={onChange}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+              className="flex h-10 w-full rounded-lg border border-mh-control bg-white px-3 py-2 text-sm text-mh-graphite ring-offset-background focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
             >
               <option value="lead">Lead</option>
               <option value="prospect">Prospect</option>

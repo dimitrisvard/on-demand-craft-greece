@@ -157,20 +157,24 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// Redesign: underline tabs as in the dashboard shell.
+const TABS_LIST = "h-auto max-w-full justify-start overflow-x-auto rounded-none border-b border-mh-rule bg-transparent p-0";
+const TAB_CLASS = "min-h-[44px] rounded-none border-b-2 border-transparent bg-transparent px-3.5 font-semibold text-mh-muted shadow-none data-[state=active]:border-mh-teal data-[state=active]:bg-transparent data-[state=active]:text-mh-graphite data-[state=active]:shadow-none";
+
 const STATUS_COLORS: Record<string, string> = {
-  new: "bg-gray-100 text-gray-700",
-  email_found: "bg-blue-100 text-blue-700",
-  contacted: "bg-yellow-100 text-yellow-700",
-  responded: "bg-orange-100 text-orange-700",
-  converted: "bg-green-100 text-green-700",
-  not_relevant: "bg-red-100 text-red-700",
+  new: "bg-mh-desk text-mh-slate",
+  email_found: "bg-mh-tint text-mh-teal",
+  contacted: "bg-[#FFFBEB] text-[#92400E]",
+  responded: "bg-[#FFFBEB] text-mh-warn",
+  converted: "bg-[#ECFDF5] text-mh-ok",
+  not_relevant: "bg-[#FEF2F2] text-mh-problem",
 };
 
 const EMAIL_STATUS_COLORS: Record<string, string> = {
-  pending: "bg-gray-100 text-gray-500",
-  scraped: "bg-green-100 text-green-700",
-  no_emails: "bg-yellow-100 text-yellow-700",
-  failed: "bg-red-100 text-red-700",
+  pending: "bg-mh-desk text-mh-muted",
+  scraped: "bg-[#ECFDF5] text-mh-ok",
+  no_emails: "bg-[#FFFBEB] text-[#92400E]",
+  failed: "bg-[#FEF2F2] text-mh-problem",
 };
 
 // ─────────────────────────────────────────────
@@ -532,32 +536,32 @@ export default function CompanyScannerPage() {
 
   return (
     <PersistentDashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Scan className="h-6 w-6 text-primary" />
+            <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] text-mh-graphite">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Scan className="h-5 w-5" /></span>
               Company Scanner
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="mt-1 text-mh-muted">
               Scan Europages & wlw for potential customers. Paste a search results URL to begin.
             </p>
           </div>
         </div>
 
         {/* Scan Input */}
-        <Card>
-          <CardContent className="pt-5 space-y-4">
-            <div className="flex gap-2">
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="space-y-4 p-4 sm:p-5">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={scanUrl}
                 onChange={e => setScanUrl(e.target.value)}
                 placeholder="Paste Europages or wlw search URL... e.g. https://www.europages.co.uk/companies/germany/robotics.html"
-                className="flex-1 font-mono text-sm"
+                className="h-11 flex-1 rounded-lg font-mono text-sm"
                 disabled={scan.running}
               />
-              <Button onClick={handleScan} disabled={scan.running || !scanUrl || detectedSource === "unknown"} className="gap-2 shrink-0">
+              <Button onClick={handleScan} disabled={scan.running || !scanUrl || detectedSource === "unknown"} className="h-11 shrink-0 gap-2 rounded-lg bg-mh-teal px-5 font-bold text-white hover:bg-[#075985]">
                 {scan.running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />}
                 {scan.running ? "Scanning..." : "Scan"}
               </Button>
@@ -567,11 +571,11 @@ export default function CompanyScannerPage() {
             <div className="flex flex-wrap items-center gap-4 text-sm">
               {scanUrl && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Detected:</span>
+                  <span className="text-mh-muted">Detected:</span>
                   {detectedSource === "unknown" ? (
                     <Badge variant="destructive">Unknown source</Badge>
                   ) : (
-                    <Badge className="bg-green-100 text-green-800">
+                    <Badge className="rounded-full bg-[#ECFDF5] text-mh-ok hover:bg-[#ECFDF5]">
                       {detectedSource === "europages" ? "Europages" : "wlw"}{keyword ? ` · "${keyword}"` : ""}{country ? ` · ${country}` : ""}
                     </Badge>
                   )}
@@ -579,9 +583,9 @@ export default function CompanyScannerPage() {
               )}
 
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">Max pages:</span>
+                <span className="text-mh-muted">Max pages:</span>
                 <Select value={String(maxPages)} onValueChange={v => setMaxPages(Number(v))} disabled={scan.running}>
-                  <SelectTrigger className="w-20 h-8">
+                  <SelectTrigger className="h-10 w-20 rounded-lg font-mono">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -598,17 +602,17 @@ export default function CompanyScannerPage() {
                   onCheckedChange={v => setEnrichProfiles(!!v)}
                   disabled={scan.running}
                 />
-                <span className="text-muted-foreground">Enrich profiles (get website URL)</span>
+                <span className="text-mh-muted">Enrich profiles (get website URL)</span>
               </label>
             </div>
 
             {/* Save search */}
-            <div className="flex gap-2 items-center">
+            <div className="flex flex-wrap gap-2 items-center">
               <Input
                 value={saveName}
                 onChange={e => setSaveName(e.target.value)}
                 placeholder="Save search as... e.g. German Machine Builders"
-                className="max-w-xs h-8 text-sm"
+                className="h-10 max-w-xs rounded-lg text-sm"
                 disabled={!scanUrl || detectedSource === "unknown"}
               />
               <Button
@@ -616,7 +620,7 @@ export default function CompanyScannerPage() {
                 size="sm"
                 onClick={handleSaveSearch}
                 disabled={!saveName || !scanUrl || detectedSource === "unknown" || savingSearch}
-                className="gap-1"
+                className="h-10 gap-1 rounded-lg font-bold"
               >
                 <Bookmark className="h-3.5 w-3.5" />
                 Save Search
@@ -626,7 +630,7 @@ export default function CompanyScannerPage() {
             {/* Scan progress */}
             {scan.running && (
               <div className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="flex justify-between font-mono text-xs text-mh-muted">
                   <span>
                     {scan.phase === "scanning" ? `Scanning page ${scan.currentPage} of ${scan.totalPages}...` : "Enriching company profiles..."}
                   </span>
@@ -639,12 +643,12 @@ export default function CompanyScannerPage() {
             {/* Scan complete */}
             {scan.phase === "done" && !scan.running && (
               <div className="flex items-center gap-2 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <span className="text-green-700">
+                <CheckCircle className="h-4 w-4 text-mh-ok" />
+                <span className="text-mh-ok">
                   Scan complete — {scan.companiesFound} companies found, {scan.companiesNew} new
                 </span>
                 {scan.errors.length > 0 && (
-                  <span className="text-yellow-600 ml-2">({scan.errors.length} errors)</span>
+                  <span className="text-mh-warn ml-2">({scan.errors.length} errors)</span>
                 )}
               </div>
             )}
@@ -654,18 +658,18 @@ export default function CompanyScannerPage() {
         {/* Stats Bar */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Total Companies", value: stats.total, icon: <Building2 className="h-5 w-5 text-blue-600" />, color: "text-blue-600" },
-            { label: "Emails Found", value: stats.withEmail, icon: <Mail className="h-5 w-5 text-green-600" />, color: "text-green-600" },
-            { label: "Pending Enrichment", value: stats.pendingEnrich, icon: <Clock className="h-5 w-5 text-yellow-600" />, color: "text-yellow-600" },
-            { label: "Contacted", value: stats.contacted, icon: <Users className="h-5 w-5 text-purple-600" />, color: "text-purple-600" },
+            { label: "Total Companies", value: stats.total, icon: <Building2 className="h-5 w-5 text-mh-teal" />, color: "text-mh-teal" },
+            { label: "Emails Found", value: stats.withEmail, icon: <Mail className="h-5 w-5 text-mh-ok" />, color: "text-mh-ok" },
+            { label: "Pending Enrichment", value: stats.pendingEnrich, icon: <Clock className="h-5 w-5 text-mh-warn" />, color: "text-mh-warn" },
+            { label: "Contacted", value: stats.contacted, icon: <Users className="h-5 w-5 text-[#5B21B6]" />, color: "text-[#5B21B6]" },
           ].map(s => (
-            <Card key={s.label}>
-              <CardContent className="pt-4 pb-3">
+            <Card key={s.label} className="rounded-[10px] border-mh-rule shadow-none">
+              <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  {s.icon}
-                  <div>
-                    <p className={`text-2xl font-bold ${s.color}`}>{s.value.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">{s.label}</p>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-paper" aria-hidden="true">{s.icon}</span>
+                  <div className="flex min-w-0 flex-col-reverse gap-1">
+                    <p className={`font-mono text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums ${s.color}`}>{s.value.toLocaleString()}</p>
+                    <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">{s.label}</p>
                   </div>
                 </div>
               </CardContent>
@@ -674,17 +678,17 @@ export default function CompanyScannerPage() {
         </div>
 
         <Tabs defaultValue="companies">
-          <TabsList>
-            <TabsTrigger value="companies">Companies ({totalCompanies})</TabsTrigger>
-            <TabsTrigger value="saved">Saved Searches ({savedSearches.length})</TabsTrigger>
+          <TabsList className={TABS_LIST}>
+            <TabsTrigger value="companies" className={TAB_CLASS}>Companies ({totalCompanies})</TabsTrigger>
+            <TabsTrigger value="saved" className={TAB_CLASS}>Saved Searches ({savedSearches.length})</TabsTrigger>
           </TabsList>
 
           {/* ─── Companies Tab ─── */}
           <TabsContent value="companies" className="space-y-4">
             {/* Filters */}
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="flex flex-wrap gap-2 items-center rounded-[10px] border border-mh-rule bg-white p-3">
               <Select value={filters.source} onValueChange={v => setFilters(f => ({ ...f, source: v }))}>
-                <SelectTrigger className="w-36 h-8">
+                <SelectTrigger className="h-10 w-36 rounded-lg">
                   <SelectValue placeholder="Source" />
                 </SelectTrigger>
                 <SelectContent>
@@ -695,7 +699,7 @@ export default function CompanyScannerPage() {
               </Select>
 
               <Select value={filters.outreachStatus} onValueChange={v => setFilters(f => ({ ...f, outreachStatus: v }))}>
-                <SelectTrigger className="w-36 h-8">
+                <SelectTrigger className="h-10 w-36 rounded-lg">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -710,7 +714,7 @@ export default function CompanyScannerPage() {
               </Select>
 
               <Select value={filters.emailStatus} onValueChange={v => setFilters(f => ({ ...f, emailStatus: v }))}>
-                <SelectTrigger className="w-40 h-8">
+                <SelectTrigger className="h-10 w-40 rounded-lg">
                   <SelectValue placeholder="Email Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -726,48 +730,48 @@ export default function CompanyScannerPage() {
                 value={filters.country}
                 onChange={e => setFilters(f => ({ ...f, country: e.target.value }))}
                 placeholder="Country..."
-                className="w-32 h-8 text-sm"
+                className="h-10 w-32 rounded-lg text-sm"
               />
 
               <div className="relative">
-                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mh-muted" aria-hidden="true" />
                 <Input
                   value={filters.search}
                   onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
                   placeholder="Search companies..."
-                  className="w-44 h-8 pl-7 text-sm"
+                  className="h-10 w-44 rounded-lg pl-9 text-sm"
                 />
               </div>
 
-              <Button variant="ghost" size="sm" onClick={() => fetchCompanies(true)} className="h-8">
+              <Button variant="ghost" size="sm" onClick={() => fetchCompanies(true)} className="h-10 w-10 rounded-lg p-0 text-mh-slate hover:bg-mh-desk">
                 <RefreshCw className="h-3.5 w-3.5" />
               </Button>
             </div>
 
             {/* Bulk actions */}
             {companies.length > 0 && (
-              <div className="flex items-center gap-3 py-2 border-b text-sm">
+              <div className="flex flex-wrap items-center gap-3 border-b border-mh-rule py-2 text-sm">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Checkbox
                     checked={selectedIds.size === companies.length && companies.length > 0}
                     onCheckedChange={toggleSelectAll}
                   />
-                  <span className="text-muted-foreground">
+                  <span className="text-mh-muted">
                     {selectedIds.size > 0 ? `${selectedIds.size} selected` : "Select all"}
                   </span>
                 </label>
 
                 {selectedIds.size > 0 && (
                   <>
-                    <Button variant="outline" size="sm" onClick={handleBulkEnrich} className="h-7 gap-1">
+                    <Button variant="outline" size="sm" onClick={handleBulkEnrich} className="h-9 gap-1 rounded-lg font-semibold">
                       <Mail className="h-3.5 w-3.5" />
                       Enrich Emails
                     </Button>
-                    <Button variant="outline" size="sm" onClick={handleExport} className="h-7 gap-1">
+                    <Button variant="outline" size="sm" onClick={handleExport} className="h-9 gap-1 rounded-lg font-semibold">
                       <Download className="h-3.5 w-3.5" />
                       Export Excel
                     </Button>
-                    <Button variant="destructive" size="sm" onClick={() => { setDeleteMode("selected"); setDeleteDialogOpen(true); }} className="h-7 gap-1">
+                    <Button variant="destructive" size="sm" onClick={() => { setDeleteMode("selected"); setDeleteDialogOpen(true); }} className="h-9 gap-1 rounded-lg font-semibold">
                       <Trash2 className="h-3.5 w-3.5" />
                       Delete Selected
                     </Button>
@@ -776,11 +780,11 @@ export default function CompanyScannerPage() {
 
                 {selectedIds.size === 0 && (
                   <>
-                    <Button variant="outline" size="sm" onClick={handleExport} className="h-7 gap-1">
+                    <Button variant="outline" size="sm" onClick={handleExport} className="h-9 gap-1 rounded-lg font-semibold">
                       <Download className="h-3.5 w-3.5" />
                       Export All Excel
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setDeleteMode("all"); setDeleteDialogOpen(true); }} className="h-7 gap-1 text-destructive border-destructive/30 hover:bg-destructive/10">
+                    <Button variant="outline" size="sm" onClick={() => { setDeleteMode("all"); setDeleteDialogOpen(true); }} className="h-9 gap-1 rounded-lg font-semibold border-[#FECACA] text-mh-problem hover:bg-[#FEF2F2] hover:text-mh-problem">
                       <Trash2 className="h-3.5 w-3.5" />
                       Delete All
                     </Button>
@@ -792,12 +796,12 @@ export default function CompanyScannerPage() {
             {/* Company list */}
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <Loader2 className="h-6 w-6 animate-spin text-mh-teal" aria-hidden="true" />
               </div>
             ) : companies.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Building2 className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                <p className="font-medium">No companies yet</p>
+              <div className="rounded-[10px] border border-mh-rule bg-white py-12 text-center text-mh-muted">
+                <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Building2 className="h-6 w-6" /></span>
+                <p className="font-bold text-mh-graphite">No companies yet</p>
                 <p className="text-sm mt-1">Paste a search URL above and click Scan to start</p>
               </div>
             ) : (
@@ -819,14 +823,14 @@ export default function CompanyScannerPage() {
             {/* Pagination */}
             {totalCompanies > 0 && (
               <div className="flex items-center justify-between pt-2 flex-wrap gap-2">
-                <p className="text-sm text-muted-foreground">
+                <p className="font-mono text-sm text-mh-muted">
                   Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalCompanies)} of {totalCompanies}
                 </p>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2 text-sm text-mh-muted">
                     <span>Show</span>
                     <Select value={String(pageSize)} onValueChange={v => { setPageSize(Number(v)); setPage(0); }}>
-                      <SelectTrigger className="w-20 h-8">
+                      <SelectTrigger className="h-10 w-20 rounded-lg font-mono">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -853,37 +857,37 @@ export default function CompanyScannerPage() {
           {/* ─── Saved Searches Tab ─── */}
           <TabsContent value="saved" className="space-y-3">
             {savedSearches.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Bookmark className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                <p className="font-medium">No saved searches</p>
+              <div className="rounded-[10px] border border-mh-rule bg-white py-12 text-center text-mh-muted">
+                <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal" aria-hidden="true"><Bookmark className="h-6 w-6" /></span>
+                <p className="font-bold text-mh-graphite">No saved searches</p>
                 <p className="text-sm mt-1">Save a search URL to run it again later</p>
               </div>
             ) : (
               savedSearches.map(ss => (
-                <Card key={ss.id} className="hover:shadow-sm transition-shadow">
+                <Card key={ss.id} className="rounded-[10px] border-mh-rule shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)]">
                   <CardContent className="py-3 px-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
                         <div>
-                          <p className="font-medium text-sm">{ss.name}</p>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                            <Badge className="text-xs py-0 h-4" variant="outline">{ss.source}</Badge>
+                          <p className="text-sm font-bold text-mh-graphite">{ss.name}</p>
+                          <div className="flex items-center gap-2 text-xs text-mh-muted mt-0.5">
+                            <Badge className="h-5 rounded-full border-mh-rule py-0 text-xs" variant="outline">{ss.source}</Badge>
                             {ss.keyword && <span>"{ss.keyword}"</span>}
                             {ss.country && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{ss.country}</span>}
-                            <span>max {ss.max_pages} pages</span>
+                            <span className="font-mono">max {ss.max_pages} pages</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-3 text-xs text-mh-muted">
                         {ss.last_run_at ? (
-                          <span>Last: {new Date(ss.last_run_at).toLocaleDateString()}{ss.last_run_count ? ` (${ss.last_run_count})` : ""}</span>
+                          <span className="font-mono">Last: {new Date(ss.last_run_at).toLocaleDateString()}{ss.last_run_count ? ` (${ss.last_run_count})` : ""}</span>
                         ) : (
-                          <span className="text-yellow-600">Never run</span>
+                          <span className="text-mh-warn">Never run</span>
                         )}
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 gap-1"
+                          className="h-8 gap-1 rounded-lg font-semibold"
                           onClick={() => { setScanUrl(ss.search_url); setMaxPages(ss.max_pages); }}
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
@@ -917,7 +921,7 @@ export default function CompanyScannerPage() {
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={deleting}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                className="bg-mh-problem text-white hover:bg-[#991B1B]"
               >
                 {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                 Delete
@@ -949,7 +953,7 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
   ].filter((e, i, arr) => arr.indexOf(e) === i);
 
   return (
-    <Card className={`transition-all hover:shadow-sm ${selected ? "border-primary ring-1 ring-primary/20" : ""}`}>
+    <Card className={`rounded-[10px] shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)] ${selected ? "border-mh-teal ring-1 ring-mh-teal/20" : "border-mh-rule"}`}>
       <CardContent className="py-3 px-4">
         <div className="flex items-start gap-3">
           <Checkbox checked={selected} onCheckedChange={onSelect} className="mt-0.5 shrink-0" />
@@ -958,16 +962,16 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
             {/* Header row */}
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-sm">{company.company_name}</span>
-                <Badge variant="outline" className="text-xs py-0 h-4">{company.source}</Badge>
+                <span className="text-[15px] font-bold text-mh-graphite">{company.company_name}</span>
+                <Badge variant="outline" className="h-5 rounded-full border-mh-rule py-0 text-xs">{company.source}</Badge>
                 {company.country && (
-                  <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+                  <span className="text-xs text-mh-muted flex items-center gap-0.5">
                     <MapPin className="h-3 w-3" />
                     {[company.city, company.country].filter(Boolean).join(", ")}
                   </span>
                 )}
                 {company.employee_count && (
-                  <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+                  <span className="text-xs text-mh-muted flex items-center gap-0.5">
                     <Users className="h-3 w-3" />
                     {company.employee_count}
                   </span>
@@ -975,11 +979,11 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`text-xs py-0 h-5 ${EMAIL_STATUS_COLORS[company.email_scrape_status] || ""}`}>
+                <Badge className={`h-6 gap-1.5 rounded-full py-0 text-xs font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${EMAIL_STATUS_COLORS[company.email_scrape_status] || ""}`}>
                   {company.email_scrape_status}
                 </Badge>
                 <Select value={company.outreach_status} onValueChange={v => onStatusChange(company.id, v)}>
-                  <SelectTrigger className={`h-6 text-xs w-32 ${STATUS_COLORS[company.outreach_status] || ""}`}>
+                  <SelectTrigger className={`h-8 w-36 rounded-full border-transparent text-xs font-bold ${STATUS_COLORS[company.outreach_status] || ""}`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -993,14 +997,14 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
 
             {/* Description */}
             {company.description && (
-              <p className="text-xs text-muted-foreground line-clamp-2">{company.description}</p>
+              <p className="text-[13px] text-mh-slate line-clamp-2">{company.description}</p>
             )}
 
             {/* Industry tags */}
             {company.industry_tags && company.industry_tags.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {company.industry_tags.slice(0, 5).map(tag => (
-                  <Badge key={tag} variant="secondary" className="text-xs py-0 h-4">{tag}</Badge>
+                  <Badge key={tag} variant="secondary" className="h-5 rounded-full bg-mh-desk py-0 text-xs font-semibold text-mh-slate hover:bg-mh-desk">{tag}</Badge>
                 ))}
               </div>
             )}
@@ -1009,33 +1013,33 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
             <div className="flex items-center gap-4 flex-wrap text-xs">
               {company.website_url ? (
                 <a href={company.website_url} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-blue-600 hover:underline">
+                  className="flex items-center gap-1 text-mh-teal hover:underline">
                   <Globe className="h-3 w-3" />
                   {new URL(company.website_url).hostname.replace("www.", "")}
                   <ExternalLink className="h-3 w-3 opacity-60" />
                 </a>
               ) : (
-                <span className="text-muted-foreground flex items-center gap-1">
+                <span className="text-mh-muted flex items-center gap-1">
                   <Globe className="h-3 w-3 opacity-40" />
                   No website
                 </span>
               )}
 
               {company.phone && (
-                <span className="flex items-center gap-1 text-muted-foreground">
-                  <Phone className="h-3 w-3" />
+                <span className="flex items-center gap-1 font-mono text-mh-muted">
+                  <Phone className="h-3 w-3" aria-hidden="true" />
                   {company.phone}
                 </span>
               )}
 
               {allEmails.length > 0 ? (
-                <span className="flex items-center gap-1 text-green-700">
-                  <Mail className="h-3 w-3" />
+                <span className="flex items-center gap-1 font-mono text-mh-ok">
+                  <Mail className="h-3 w-3" aria-hidden="true" />
                   {allEmails.slice(0, 2).join(", ")}
-                  {allEmails.length > 2 && <span className="text-muted-foreground">+{allEmails.length - 2}</span>}
+                  {allEmails.length > 2 && <span className="text-mh-muted">+{allEmails.length - 2}</span>}
                 </span>
               ) : (
-                <span className="text-muted-foreground flex items-center gap-1">
+                <span className="text-mh-muted flex items-center gap-1">
                   <Mail className="h-3 w-3 opacity-40" />
                   No emails
                 </span>
@@ -1048,7 +1052,7 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-6 text-xs gap-1"
+                  className="h-8 gap-1 rounded-lg text-xs font-semibold"
                   onClick={() => onEnrichEmails(company)}
                   disabled={enriching || company.email_scrape_status === "scraped"}
                 >
@@ -1061,7 +1065,7 @@ function CompanyCard({ company, selected, onSelect, onStatusChange, onEnrichEmai
                 href={company.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                className="inline-flex h-8 items-center gap-1 text-xs font-semibold text-mh-teal hover:underline"
               >
                 <ExternalLink className="h-3 w-3" />
                 View Profile

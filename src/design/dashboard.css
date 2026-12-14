@@ -1,40 +1,106 @@
-/* Dashboard shell (rebuild Phase 6). Classes that are shown or hidden with Tailwind breakpoints (lg:hidden, sm:hidden)
-   set no display here, because this file loads after the utilities. Mockups: docs/rebuild/mockups/screens/Admin*.dc.html.
-   White sidebar with hairline rule, pale desk ground, graphite active entry, 4px controls, no shadows. */
-.mh-dash { --mh-dash-ground: #E6ECEC; font-family: var(--mh-text); color: var(--mh-graphite); background: var(--mh-dash-ground); font-size: 15px; line-height: 1.5; }
-.mh-dash :where(h3.mh-h3, .mh-dash-h3) { font-family: var(--mh-text); font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: 0; }
-.mh-dash-h1 { font-family: var(--mh-display); font-weight: 700; font-size: 36px; line-height: 1.05; margin: 0; hyphens: auto; overflow-wrap: anywhere; }
+/* Dashboard shell (redesign 14 Dec 2026, template scratchpad dashboard.html). Classes that are shown or hidden with
+   Tailwind breakpoints (lg:hidden, sm:hidden) set no display here, because this file loads after the utilities.
+   Navy 240px sidebar with a sky active indicator, white 56px top bar, #F1F5F9 ground, 8px controls, 10px cards. */
+.mh-dash { --mh-dash-ground: #F1F5F9; --mh-dash-navy: #0F172A; --mh-dash-sky: #38BDF8;
+  font-family: var(--mh-text); color: var(--mh-graphite); background: var(--mh-dash-ground); font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; }
+.mh-dash :where(h3.mh-h3, .mh-dash-h3) { font-family: var(--mh-text); font-size: 16px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; color: var(--mh-graphite); }
+.mh-dash-h1 { font-family: var(--mh-display); font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; margin: 0; hyphens: auto; overflow-wrap: anywhere; color: var(--mh-graphite); }
 
-.mh-dash-aside { background: #fff; border-right: 1px solid var(--mh-rule); }
-.mh-dash-group { font-size: 13px; font-weight: 700; color: var(--mh-muted); padding: 16px 12px 6px; margin: 0; }
-.mh-dash-link { display: flex; align-items: center; gap: 10px; padding-inline: 12px; min-height: 44px; border-radius: 4px;
-  font-size: 15px; font-weight: 600; color: var(--mh-graphite); text-decoration: none; }
-.mh-dash-link:hover { background: var(--mh-desk); color: var(--mh-graphite); }
-.mh-dash-link[aria-current="page"], .mh-dash-link[data-active="true"] { background: var(--mh-graphite); color: #fff; font-weight: 700; }
-.mh-dash-link svg { flex-shrink: 0; }
-.mh-dash-sub { list-style: none; margin: 2px 0 6px; padding: 0 0 0 40px; }
-.mh-dash-sublink { display: flex; align-items: center; min-height: 40px; padding-inline: 10px; border-left: 2px solid var(--mh-rule);
-  font-size: 14px; font-weight: 600; color: var(--mh-muted); text-decoration: none; }
-.mh-dash-sublink:hover { color: var(--mh-graphite); border-left-color: var(--mh-control); }
-.mh-dash-sublink[aria-current="page"] { color: var(--mh-graphite); font-weight: 700; border-left-color: var(--mh-teal); }
+/* Sidebar (and the drawer below 1024 px): navy ground, light text. */
+.mh-dash-aside { background: var(--mh-dash-navy); color: #CBD5E1; border-right: 0; }
+.mh-dash-aside :focus-visible { outline-color: #7DD3FC; }
+.mh-dash-brand { display: flex; align-items: center; min-height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.mh-dash-brand a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 6px; }
+/* The logo is drawn for light grounds (dark grey word, turquoise mark): on navy the grey turns near white and the
+   turquoise stays turquoise. */
+.mh-dash-logo { filter: invert(1) hue-rotate(180deg) brightness(1.25); }
+.mh-dash-group { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94A3B8; padding: 18px 10px 6px; margin: 0; }
+.mh-dash-link { display: flex; align-items: center; gap: 10px; padding-inline: 10px; min-height: 40px; border-radius: 7px;
+  font-size: 14px; font-weight: 600; color: #CBD5E1; text-decoration: none; transition: background-color .15s, color .15s, box-shadow .15s; }
+.mh-dash-link:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.mh-dash-link[aria-current="page"], .mh-dash-link[data-active="true"] { background: rgba(56, 189, 248, .14); color: #fff; font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--mh-dash-sky); }
+.mh-dash-link svg { flex-shrink: 0; opacity: .9; }
+.mh-dash-link[data-active="true"] svg { color: var(--mh-dash-sky); opacity: 1; }
+.mh-dash-sub { list-style: none; margin: 2px 0 6px; padding: 0 0 0 38px; }
+.mh-dash-sublink { display: flex; align-items: center; min-height: 36px; padding-inline: 10px; border-left: 1.5px solid rgba(255, 255, 255, .12);
+  font-size: 13.5px; font-weight: 600; color: #94A3B8; text-decoration: none; transition: color .15s, border-color .15s; }
+.mh-dash-sublink:hover { color: #fff; border-left-color: rgba(255, 255, 255, .4); }
+.mh-dash-sublink[aria-current="page"] { color: #fff; font-weight: 700; border-left-color: var(--mh-dash-sky); }
+.mh-dash-me { display: flex; align-items: center; gap: 10px; padding: 12px 6px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.mh-dash-me-name { color: #fff; }
+.mh-dash-me-role { color: #94A3B8; }
+.mh-dash-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  background: #334155; color: #fff; font-weight: 700; font-size: 13px; }
+.mh-dash-aside .mh-dash-iconbtn { border-color: transparent; background: transparent; color: #CBD5E1; }
+.mh-dash-aside .mh-dash-iconbtn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+/* The drawer's own close button (ui/sheet) sits on navy too. */
+.mh-dash-aside > button.absolute { color: #fff; opacity: .85; }
+.mh-dash-aside > button.absolute:hover { background: rgba(255, 255, 255, .08); color: #fff; opacity: 1; }
+@media (max-width: 1023px) { .mh-dash-aside .mh-dash-link { min-height: 44px; } .mh-dash-aside .mh-dash-sublink { min-height: 44px; } }
 
-.mh-dash-top { background: #fff; border-bottom: 1px solid var(--mh-rule); }
-.mh-dash-search { display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; max-width: 486px; padding: 0 14px;
-  border: 1px solid var(--mh-control); border-radius: 4px; background: #fff; color: var(--mh-muted); font: 400 15px/1 var(--mh-text); cursor: pointer; text-align: left; }
-.mh-dash-search:hover { border-color: var(--mh-graphite); }
-.mh-dash-kbd { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--mh-muted); border: 1px solid var(--mh-rule); border-radius: 2px; padding: 2px 6px; }
-.mh-dash-iconbtn { align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--mh-graphite);
-  border-radius: 4px; background: #fff; color: var(--mh-graphite); cursor: pointer; }
-.mh-dash-iconbtn:hover { background: var(--mh-desk); }
-.mh-dash-avatar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--mh-desk); color: var(--mh-graphite); font-weight: 700; font-size: 14px; }
+/* At 1024 px and wider the navy runs down the whole left column, also below a short sticky sidebar. */
+@media (min-width: 1024px) { .mh-dash-frame { background: linear-gradient(90deg, var(--mh-dash-navy) 240px, var(--mh-dash-ground) 0); } }
 
-.mh-dash-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mh-rule); overflow-x: auto; margin: 0 0 24px; padding: 0; list-style: none; }
-.mh-dash-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 600; color: var(--mh-muted);
-  text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
-.mh-dash-tab:hover { color: var(--mh-graphite); }
-.mh-dash-tab[aria-current="page"] { color: var(--mh-graphite); font-weight: 700; border-bottom-color: var(--mh-graphite); }
+/* Top bar */
+.mh-dash-top { background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--mh-rule); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mh-dash-search { display: flex; align-items: center; gap: 8px; min-height: 40px; width: 100%; max-width: 460px; padding: 0 12px;
+  border: 1px solid var(--mh-rule-strong); border-radius: 8px; background: #fff; color: #64748B; font: 400 14px/1 var(--mh-text); cursor: pointer; text-align: left;
+  transition: border-color .15s, box-shadow .15s; }
+.mh-dash-search:hover { border-color: var(--mh-control); }
+.mh-dash-search svg { color: var(--mh-muted); }
+.mh-dash-kbd { margin-left: auto; font: 500 11px/1 var(--mh-mono); color: var(--mh-muted); border: 1px solid var(--mh-rule-strong); border-radius: 5px; padding: 3px 6px; background: #fff; }
+.mh-dash-iconbtn { align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--mh-rule);
+  border-radius: 8px; background: #fff; color: var(--mh-slate); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.mh-dash-iconbtn:hover { border-color: var(--mh-rule-strong); color: var(--mh-graphite); }
 
-.mh-dash-palette [cmdk-item] { min-height: 44px; }
-.mh-dash-palette [cmdk-item][data-selected="true"] { background: var(--mh-desk); color: var(--mh-graphite); }
-.mh-dash-palette [cmdk-group-heading] { font-size: 13px; font-weight: 700; color: var(--mh-muted); }
+/* Section tabs above a page */
+.mh-dash-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mh-rule); overflow-x: auto; margin: 0 0 20px; padding: 0; list-style: none; }
+.mh-dash-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--mh-muted);
+  text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s, border-color .15s; }
+.mh-dash-tab:hover { color: var(--mh-graphite); border-bottom-color: var(--mh-rule-strong); }
+.mh-dash-tab[aria-current="page"] { color: var(--mh-graphite); font-weight: 700; border-bottom-color: var(--mh-teal); }
+
+/* Command palette */
+.mh-dash-palette [cmdk-item] { min-height: 44px; transition: background-color .12s; }
+.mh-dash-palette [cmdk-item] svg { transition: color .12s; }
+.mh-dash-palette [cmdk-item][data-selected="true"] { background: var(--mh-tint); color: var(--mh-graphite); }
+.mh-dash-palette [cmdk-item][data-selected="true"] svg { color: var(--mh-teal); }
+.mh-dash-palette [cmdk-group-heading] { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mh-muted); }
+
+/* Dashboard home: cards, KPI tiles, segmented period control, activity timeline. */
+.mh-dash-card { background: #fff; border: 1px solid var(--mh-rule); border-radius: 10px; min-width: 0; }
+.mh-dash-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--mh-rule); }
+.mh-dash-card-h h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; color: var(--mh-graphite); }
+.mh-dash-card-h p { margin: 1px 0 0; font-size: 12.5px; color: var(--mh-muted); }
+.mh-dash-card-b { padding: 16px; }
+.mh-dash-card-b .recharts-surface { overflow: visible; }
+.mh-dash-card-b .recharts-pie-label-text { font-size: 12.5px; font-weight: 600; }
+.mh-dash-kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 16px; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s; }
+.mh-dash-kpi:hover { border-color: var(--mh-teal); box-shadow: 0 6px 20px -12px rgba(3, 105, 161, .4); }
+.mh-dash-kpi-title { grid-row: 1; grid-column: 1; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mh-muted); }
+.mh-dash-kpi-ic { grid-row: 1; grid-column: 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--mh-tint); color: var(--mh-teal); }
+.mh-dash-kpi-ic svg { width: 16px; height: 16px; }
+.mh-dash-kpi-v { grid-row: 2; grid-column: 1 / -1; margin: 10px 0 0; font: 600 26px/1.15 var(--mh-mono); font-feature-settings: "tnum"; letter-spacing: -0.02em; color: var(--mh-graphite); overflow-wrap: anywhere; }
+@media (max-width: 767px) { .mh-dash-kpi { padding: 14px; } .mh-dash-kpi-v { font-size: 20px; } .mh-dash-kpi-title { font-size: 11px; } }
+.mh-dash-kpi-s { grid-row: 3; grid-column: 1 / -1; margin: 6px 0 0; font-size: 12.5px; color: var(--mh-muted); }
+.mh-dash-seg { display: inline-flex; height: auto; background: #fff; border: 1px solid var(--mh-rule-strong); border-radius: 8px; padding: 3px; }
+.mh-dash-seg > button { min-height: 32px; padding: 0 12px; border-radius: 6px; font: 600 13px/1 var(--mh-text); color: var(--mh-muted); box-shadow: none; transition: background-color .15s, color .15s; }
+.mh-dash-seg > button:hover { color: var(--mh-graphite); }
+.mh-dash-seg > button[data-state="active"] { background: var(--mh-graphite); color: #fff; box-shadow: none; }
+.mh-dash-qa { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--mh-rule-strong); border-radius: 8px;
+  background: #fff; color: var(--mh-graphite); font: 700 14px/1 var(--mh-text); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.mh-dash-qa:hover { border-color: var(--mh-graphite); }
+.mh-dash-qa svg { width: 16px; height: 16px; color: var(--mh-teal); }
+.mh-dash-act { list-style: none; margin: 0; padding: 4px 16px 8px; }
+.mh-dash-act > li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0; }
+.mh-dash-act > li::before { content: ""; position: absolute; left: 13.25px; top: 42px; bottom: -6px; width: 1.5px; background: var(--mh-rule); }
+.mh-dash-act > li:last-child::before { display: none; }
+.mh-dash-act-dot { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+.mh-dash-act-dot svg { width: 14px; height: 14px; }
+.mh-dash-act time, .mh-dash-act .mh-dash-act-time { font: 500 12px/1.4 var(--mh-mono); color: var(--mh-muted); white-space: nowrap; padding-top: 2px; }
+.mh-dash-empty { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 120px; font-size: 14px; color: var(--mh-muted); }
+
+@media (prefers-reduced-motion: reduce) { .mh-dash *, .mh-dash-palette * { transition: none !important; } }

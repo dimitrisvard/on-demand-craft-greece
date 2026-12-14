@@ -1,23 +1,34 @@
-/* Microns Hub design system (rebuild Phase 3). Source of truth: docs/rebuild/mockups.
-   Technical-drawing language: white sheet on a desk ground, graphite rules, turquoise annotation,
-   orange only for buttons that start or advance a quote. Radius 0 for sheets, tables, photos; 4px controls. */
+/* Microns Hub design system. Redesign of 14 Dec 2026 (owner-approved template, UI/UX Pro Max "Trust & Authority"):
+   navy ink on a light slate ground, blue for links and quote actions, white cards with 10px corners and hairline
+   borders, 8px controls, Plus Jakarta Sans for text and Fira Code for figures. Earlier rules (no orange text, facts
+   policy, no invented content) still apply. */
 :root {
+  /* Palette (owner-approved redesign, 14 Dec 2026, from the UI/UX Pro Max "Trust & Authority" system).
+     Token names are kept so every component follows: graphite = navy ink, teal = link/CTA blue, action = CTA blue. */
   --mh-sheet: #FFFFFF;
-  /* Page ground: a soft paper tint instead of pure white (less glare, white sheets and tables stand out on it). */
-  --mh-paper: #F4F6F5;
-  --mh-desk: #E2E9E9;
-  --mh-graphite: #23282B;
-  --mh-turq: #00C4C4;
-  --mh-teal: #007C7C;
-  --mh-action: #FF5722;
-  --mh-rule: #B7C1C4;
-  --mh-control: #8A9498;
-  --mh-muted: #4C565A;
-  --mh-display: 'Sofia Sans Condensed Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
-  --mh-text: 'Sofia Sans Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+  --mh-paper: #F8FAFC;
+  --mh-desk: #F1F5F9;
+  --mh-graphite: #0F172A;
+  --mh-slate: #334155;
+  --mh-turq: #38BDF8;
+  --mh-teal: #0369A1;
+  --mh-teal-hover: #075985;
+  --mh-tint: #E0F2FE;
+  --mh-action: #0369A1;
+  --mh-action-hover: #075985;
+  --mh-rule: #E2E8F0;
+  --mh-rule-strong: #CBD5E1;
+  --mh-control: #7C8BA0;
+  --mh-muted: #475569;
+  --mh-radius: 10px;
+  --mh-radius-control: 8px;
+  --mh-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.18);
+  --mh-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mh-text: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mh-mono: 'Fira Code Variable', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
-.mh { font-family: var(--mh-text); color: var(--mh-graphite); font-size: 17px; line-height: 27px; font-weight: 450; }
+.mh { font-family: var(--mh-text); color: var(--mh-graphite); font-size: 17px; line-height: 1.65; font-weight: 400; }
 main.mh { background: var(--mh-paper); }
 .mh-sheet { background: var(--mh-sheet); }
 .mh-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 24px; box-sizing: content-box; }
@@ -29,53 +40,144 @@ main.mh { background: var(--mh-paper); }
 .mh-dark { background: var(--mh-graphite); color: #fff; }
 
 .mh-h1, .mh-h1-home, .mh-h2, .mh-h3 {
-  font-family: var(--mh-display); font-weight: 700; letter-spacing: -0.01em; margin: 0;
+  font-family: var(--mh-display); font-weight: 800; letter-spacing: -0.025em; margin: 0; color: var(--mh-graphite);
   hyphens: auto; overflow-wrap: anywhere;
 }
-.mh-h1-home { font-size: clamp(46px, 5.5vw, 74px); line-height: 0.95; }
-.mh-h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1; }
-.mh-h2 { font-size: clamp(30px, 3.3vw, 44px); line-height: 1.05; }
-.mh-h3 { font-size: 26px; line-height: 1.15; }
-.mh-lead { font-size: 19px; line-height: 30px; max-width: 68ch; }
-.mh-intro { font-size: 18px; line-height: 28px; max-width: 68ch; margin: 14px 0 0; }
+.mh-h1-home { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; }
+.mh-h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.08; }
+.mh-h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; }
+.mh-h3 { font-size: 22px; line-height: 1.25; letter-spacing: -0.015em; }
+.mh-lead { font-size: 19px; line-height: 1.65; max-width: 68ch; color: var(--mh-slate); }
+.mh-intro { font-size: 18px; line-height: 1.6; max-width: 68ch; margin: 12px 0 0; color: var(--mh-slate); }
 .mh-small { font-size: 14px; line-height: 21px; }
 .mh-muted { color: var(--mh-muted); }
-.mh-dark .mh-muted { color: #C5CCCE; }
+.mh-dark .mh-muted { color: #CBD5E1; }
+.mh-dark .mh-intro, .mh-dark .mh-lead { color: #CBD5E1; }
+.mh-dark :where(.mh-h1, .mh-h2, .mh-h3) { color: #fff; }
 .mh-figures { font-variant-numeric: tabular-nums; }
+.mh-mono { font-family: var(--mh-mono); font-feature-settings: 'tnum'; }
+.mh-kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mh-teal); }
+.mh-dark .mh-kicker { color: #7DD3FC; }
+.mh-card { background: var(--mh-sheet); border: 1px solid var(--mh-rule); border-radius: var(--mh-radius); }
+.mh-card-link { transition: border-color .2s, box-shadow .2s; cursor: pointer; }
+.mh-card-link:hover { border-color: var(--mh-teal); box-shadow: 0 10px 30px -14px rgba(3, 105, 161, 0.35); }
 
-/* Links: teal text, bold, no underline at rest (owner, 14 Dec 2026); a plain underline on hover and keyboard focus. */
+/* Links: blue bold text. Underlined at rest inside running text (.mh-prose, p) so colour is not the only cue;
+   standalone links ("See all") underline on hover and keyboard focus. */
 .mh-link { color: var(--mh-teal); text-decoration: none; font-weight: 700; }
-.mh-link:hover, .mh-link:focus-visible { color: #005F5F; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.mh-dark .mh-link { color: #6FE3E3; }
+.mh-link:hover, .mh-link:focus-visible { color: var(--mh-teal-hover); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+p .mh-link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.mh-dark .mh-link { color: #7DD3FC; }
 .mh-dark .mh-link:hover, .mh-dark .mh-link:focus-visible { color: #fff; }
 
-/* Buttons. Orange only for quote actions, always with graphite text (white on orange fails contrast). */
+/* Buttons. Blue (action) for quote actions and the main action of a view, white text (5.9:1). */
 .mh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
-  padding: 0 22px; border-radius: 4px; font: 700 16px/1 var(--mh-text); text-decoration: none; cursor: pointer;
-  border: 1.5px solid transparent; transition: background-color .15s, color .15s, border-color .15s; white-space: nowrap; }
-.mh-btn-action { background: var(--mh-action); color: var(--mh-graphite); border-color: var(--mh-action); }
-.mh-btn-action:hover { background: #E64A19; border-color: #E64A19; color: var(--mh-graphite); }
-.mh-btn-outline { background: #fff; color: var(--mh-graphite); border-color: var(--mh-graphite); }
-.mh-btn-outline:hover { background: var(--mh-desk); }
-.mh-dark .mh-btn-outline { background: transparent; color: #fff; border-color: #fff; }
-.mh-dark .mh-btn-outline:hover { background: rgba(255,255,255,.08); }
+  padding: 0 22px; border-radius: var(--mh-radius-control); font: 700 16px/1 var(--mh-text); text-decoration: none; cursor: pointer;
+  border: 1.5px solid transparent; transition: background-color .2s, color .2s, border-color .2s; white-space: nowrap; }
+.mh-btn-action { background: var(--mh-action); color: #fff; border-color: var(--mh-action); }
+.mh-btn-action:hover { background: var(--mh-action-hover); border-color: var(--mh-action-hover); color: #fff; }
+.mh-btn-outline { background: #fff; color: var(--mh-graphite); border-color: var(--mh-rule-strong); }
+.mh-btn-outline:hover { border-color: var(--mh-graphite); background: #fff; }
+.mh-dark .mh-btn-action { background: #fff; color: var(--mh-graphite); border-color: #fff; }
+.mh-dark .mh-btn-action:hover { background: var(--mh-tint); border-color: var(--mh-tint); color: var(--mh-graphite); }
+.mh-dark .mh-btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.mh-dark .mh-btn-outline:hover { background: rgba(255,255,255,.06); border-color: #fff; }
 .mh-btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
 
-/* Ruled lists replace card grids. */
-.mh-ruled { border-top: 1.5px solid var(--mh-graphite); margin: 0; padding: 0; list-style: none; }
+/* Ruled lists (legacy helper, still used by some page templates). */
+.mh-ruled { border-top: 1px solid var(--mh-rule-strong); margin: 0; padding: 0; list-style: none; }
 .mh-ruled > li, .mh-ruled > .mh-row { border-bottom: 1px solid var(--mh-rule); }
 
-/* Photos: greyscale, square corners, so mixed phone shots read as one set. */
-.mh-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.82) contrast(1.04); border-radius: 0; background: #DDE4E4; }
-.mh-placeholder { display: flex; align-items: center; justify-content: center; background: #E4E7E8; color: var(--mh-muted); font-size: 14px; }
+/* Photos: slightly desaturated so mixed phone shots read as one set, 10px corners. */
+.mh-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.82) contrast(1.04); border-radius: var(--mh-radius); background: #E2E8F0; }
+.mh-placeholder { display: flex; align-items: center; justify-content: center; border-radius: var(--mh-radius); background: #E2E8F0; color: var(--mh-muted); font-size: 14px; }
 
-/* Status mark: 9px square + label, dashboard and portal only. */
+/* Status mark: dot + label, dashboard and portal only. */
 .mh-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.mh-status::before { content: ''; width: 9px; height: 9px; background: var(--mh-status, var(--mh-control)); flex-shrink: 0; }
+.mh-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--mh-status, var(--mh-control)); flex-shrink: 0; }
+.mh-status-pill { gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; line-height: 18px; font-weight: 700; color: var(--mh-status-fg); background: var(--mh-status-bg); }
+.mh-status-pill::before { width: 7px; height: 7px; }
 
-/* FAQ: native details, content stays in the DOM when closed. */
-.mh-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; font-weight: 700; font-size: 18px; }
+/* FAQ: native details in a white card, content stays in the DOM when closed. Blue plus turns into a cross. */
+.mh-faq { background: var(--mh-sheet); border: 1px solid var(--mh-rule); border-radius: var(--mh-radius); overflow: hidden; }
+.mh-faq details + details { border-top: 1px solid var(--mh-rule); }
+.mh-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 20px 22px; min-height: 44px; font-weight: 700; font-size: 17px; line-height: 1.4; color: var(--mh-graphite); transition: background-color .2s; }
+.mh-faq summary:hover { background: var(--mh-paper); }
+.mh-faq summary:focus-visible { outline-offset: -3px; }
 .mh-faq summary::-webkit-details-marker { display: none; }
-.mh-faq summary .mh-faq-icon { flex-shrink: 0; transition: transform .15s; }
+.mh-faq summary .mh-faq-icon { flex-shrink: 0; color: var(--mh-teal); transition: transform .2s; }
 .mh-faq details[open] summary .mh-faq-icon { transform: rotate(45deg); }
-.mh-faq details > div { padding: 0 40px 22px 0; max-width: 68ch; }
+.mh-faq details > div { padding: 0 22px 20px; max-width: 72ch; color: var(--mh-slate); }
+@media (max-width: 600px) { .mh-faq summary { padding: 18px 16px; font-size: 16px; } .mh-faq details > div { padding: 0 16px 18px; } }
+
+/* Public header: sticky, so anchor jumps and the in-page navigation sit below it. */
+:root:has(.mh-site-header) { --mh-sticky-top: 73px; scroll-padding-top: 73px; }
+
+/* Home hero: white to slate ground with a faint drawing grid fading out to the left. */
+.mh-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff 0%, var(--mh-paper) 100%); }
+.mh-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+  background-image: linear-gradient(var(--mh-rule) 1px, transparent 1px), linear-gradient(90deg, var(--mh-rule) 1px, transparent 1px);
+  background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 85% 30%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse 60% 70% at 85% 30%, #000 10%, transparent 70%); }
+.mh-hero > * { position: relative; }
+
+/* Facts strip (title block): label in small capitals, value in navy, hairline dividers. */
+.mh-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.mh-facts > div { padding: 18px 16px; border-top: 1px solid var(--mh-rule); min-width: 0; }
+.mh-facts > div:nth-child(-n+2) { border-top: 0; }
+.mh-facts > div:nth-child(odd) { padding-left: 0; }
+.mh-facts > div:nth-child(even) { border-left: 1px solid var(--mh-rule); }
+.mh-facts dt, .mh-spec-cells dt { font-size: 12px; line-height: 1.4; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mh-muted); }
+.mh-facts dd, .mh-spec-cells dd { margin: 4px 0 0; font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--mh-graphite); overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .mh-facts { grid-template-columns: repeat(var(--mh-facts-n, 6), minmax(0, 1fr)); }
+  .mh-facts > div:nth-child(n) { border-top: 0; border-left: 1px solid var(--mh-rule); padding: 22px 18px; }
+  .mh-facts > div:first-child { border-left: 0; padding-left: 0; }
+}
+
+/* Spec cells (service and material pages): one white card, hairline dividers between cells. */
+.mh-spec-cells { display: grid; gap: 1px; margin: 0; background: var(--mh-rule); border: 1px solid var(--mh-rule); border-radius: var(--mh-radius); overflow: hidden; }
+.mh-spec-cells > div { background: var(--mh-sheet); padding: 16px 18px; min-width: 0; }
+@media (min-width: 640px) and (max-width: 1023px) { .mh-spec-cells > div:last-child:nth-child(odd) { grid-column: span 2; } }
+
+/* Part gallery: rounded photos, caption chip on the photo. Desktop: the first photo spans two columns and rows. */
+.mh-gallery { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 200px; grid-auto-rows: 160px; list-style: none; margin: 0; padding: 0; }
+.mh-gallery > li:first-child { grid-column: span 2; }
+.mh-gallery > li:last-child:nth-child(even) { grid-column: span 2; }
+@media (min-width: 640px) { .mh-gallery { grid-template-rows: none; grid-auto-rows: 200px; } }
+@media (min-width: 1024px) {
+  .mh-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 240px; }
+  .mh-gallery > li:first-child { grid-row: span 2; }
+  .mh-gallery > li:last-child:nth-child(even) { grid-column: auto; }
+}
+.mh-gallery figure { margin: 0; position: relative; height: 100%; border-radius: var(--mh-radius); overflow: hidden; background: #E2E8F0; }
+.mh-gallery .mh-photo { border-radius: 0; }
+.mh-gallery figcaption { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); background: rgba(15, 23, 42, .88); color: #fff;
+  font-size: 13.5px; line-height: 1.35; font-weight: 600; padding: 7px 11px; border-radius: 7px; }
+
+/* Process steps on the navy band. */
+.mh-step { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); border-radius: var(--mh-radius); padding: 26px; }
+.mh-step-n { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: rgba(125, 211, 252, .12);
+  border: 1px solid rgba(125, 211, 252, .35); font: 600 15px/1 var(--mh-mono); color: #7DD3FC; }
+
+/* Call-to-action box: navy, rounded, with a faint ring in the corner. */
+.mh-cta-box { position: relative; overflow: hidden; border-radius: 18px; background: linear-gradient(135deg, var(--mh-graphite) 0%, #13294B 100%); }
+.mh-cta-box::after { content: ''; position: absolute; right: -60px; top: -60px; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(125, 211, 252, .18); box-shadow: 0 0 0 40px rgba(125, 211, 252, .04), 0 0 0 80px rgba(125, 211, 252, .03); }
+.mh-cta-box > * { position: relative; z-index: 1; }
+
+/* After a band with its own ground (desk, navy, white sheet) the box needs a full gap above it. */
+:where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 88px; }
+@media (max-width: 1024px) { :where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 64px; } }
+@media (max-width: 600px) { :where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 48px; } }
+
+/* Icon tile for cards. */
+.mh-icon-tile { width: 46px; height: 46px; border-radius: var(--mh-radius); background: var(--mh-tint); color: var(--mh-teal); display: grid; place-items: center; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mh *, .mh *::before, .mh *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Focus on dark grounds: light blue ring (10.7:1 on navy). */
+.mh-dark :focus-visible, .mh-dash-aside-dark :focus-visible { outline-color: #7DD3FC; }

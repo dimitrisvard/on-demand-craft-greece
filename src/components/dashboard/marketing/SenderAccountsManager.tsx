@@ -34,6 +34,10 @@ import { toast } from 'sonner';
 import { Plus, Trash2, Edit, Loader2, Mail, ExternalLink, RefreshCw } from 'lucide-react';
 import { isTrustedMessageOrigin, openAuthorizedPopup } from '@/utils/apiAuth';
 
+// Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
+// !important table rules of src/styles/blog-content.css (boxed cells, striping) for this table only.
+const DASH_TABLE = "!m-0 !text-sm [&_th]:min-w-0 [&_td]:min-w-0 [&_th]:!h-9 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-mh-rule [&_th]:!bg-mh-paper [&_th]:!px-4 [&_th]:!py-0 [&_th]:!align-middle [&_th]:!text-[11.5px] [&_th]:!font-bold [&_th]:uppercase [&_th]:tracking-[0.05em] [&_th]:!text-mh-muted [&_td]:!border-0 [&_td]:!border-b [&_td]:!border-solid [&_td]:!border-mh-rule [&_td]:!px-4 [&_td]:!py-2.5 [&_td]:!align-middle [&_td]:text-mh-slate [&_tr:nth-child(n)]:!bg-white [&_tbody_tr:nth-child(n):hover]:!bg-mh-paper [&_tbody_tr:last-child_td]:!border-b-0";
+
 interface SenderAccount {
   id: string;
   email: string;
@@ -242,32 +246,32 @@ const SenderAccountsManager = () => {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
+    <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">
+      <CardHeader className="border-b border-mh-rule p-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <CardTitle className="flex items-center gap-2">
-              <Mail className="w-5 h-5" />
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-mh-graphite">
+              <Mail className="w-5 h-5 text-mh-teal" />
               Sender Accounts
             </CardTitle>
             <CardDescription>
               Manage sending accounts for inbox rotation and higher deliverability.
             </CardDescription>
           </div>
-          <Button onClick={() => setIsDialogOpen(true)} size="sm">
+          <Button onClick={() => setIsDialogOpen(true)} size="sm" className="h-9 rounded-lg bg-mh-teal font-bold text-white hover:bg-[#075985]">
             <Plus className="w-4 h-4 mr-2" /> Add Account
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className={accounts && accounts.length > 0 ? "overflow-x-auto p-0" : "p-4 sm:p-5"}>
         {!accounts || accounts.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <Mail className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <div className="text-center py-8 text-mh-muted">
+            <Mail className="w-10 h-10 mx-auto mb-3 text-mh-control" />
             <p>No sender accounts yet.</p>
             <p className="text-sm">Add accounts to enable inbox rotation and higher sending volume.</p>
           </div>
         ) : (
-          <Table>
+          <Table className={DASH_TABLE}>
             <TableHeader>
               <TableRow>
                 <TableHead>Email / Name</TableHead>
@@ -275,7 +279,7 @@ const SenderAccountsManager = () => {
                 <TableHead>Daily Limit</TableHead>
                 <TableHead>Warmup</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="!text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -283,26 +287,26 @@ const SenderAccountsManager = () => {
                 <TableRow key={account.id}>
                   <TableCell>
                     <div>
-                      <p className="font-medium">{account.display_name}</p>
-                      <p className="text-xs text-muted-foreground">{account.email}</p>
+                      <p className="font-semibold text-mh-graphite">{account.display_name}</p>
+                      <p className="font-mono text-xs text-mh-muted">{account.email}</p>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Badge variant={account.provider === 'google_workspace' ? 'default' : 'secondary'}>
+                      <Badge variant={account.provider === 'google_workspace' ? 'default' : 'secondary'} className={account.provider === 'google_workspace' ? "rounded-full border-transparent bg-mh-tint font-bold text-mh-teal hover:bg-mh-tint" : "rounded-full border-transparent bg-mh-desk font-bold text-mh-slate hover:bg-mh-desk"}>
                         {account.provider === 'google_workspace' ? 'Google' : 'Resend'}
                       </Badge>
                       {account.provider === 'google_workspace' && (
-                        <span className={`text-xs ${isGoogleConnected(account) ? 'text-green-600' : 'text-red-500'}`}>
+                        <span className={`text-xs font-semibold ${isGoogleConnected(account) ? 'text-mh-ok' : 'text-mh-problem'}`}>
                           {isGoogleConnected(account) ? '✓ Connected' : '✗ Not connected'}
                         </span>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">
-                      <span className="font-medium">{account.emails_sent_today}</span>
-                      <span className="text-muted-foreground"> / {account.daily_limit}</span>
+                    <div className="font-mono text-sm tabular-nums">
+                      <span className="font-semibold text-mh-graphite">{account.emails_sent_today}</span>
+                      <span className="text-mh-muted"> / {account.daily_limit}</span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -314,7 +318,7 @@ const SenderAccountsManager = () => {
                         }
                       />
                       {account.warmup_enabled && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="font-mono text-xs text-mh-muted">
                           {account.warmup_current_limit}/day
                         </span>
                       )}
@@ -328,7 +332,7 @@ const SenderAccountsManager = () => {
                       }
                     />
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="!text-right">
                     <div className="flex justify-end gap-1">
                       {account.provider === 'google_workspace' && (
                         <Button
@@ -358,7 +362,7 @@ const SenderAccountsManager = () => {
                           }
                         }}
                       >
-                        <Trash2 className="w-4 h-4 text-destructive" />
+                        <Trash2 className="w-4 h-4 text-mh-problem" />
                       </Button>
                     </div>
                   </TableCell>
@@ -424,7 +428,7 @@ const SenderAccountsManager = () => {
                 min={1}
                 max={10000}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-mh-muted">
                 {formData.provider === 'google_workspace'
                   ? 'Gmail: 2,000/day recommended. Google Workspace can send up to 2,000/day.'
                   : 'Resend limits depend on your plan.'}
@@ -440,16 +444,16 @@ const SenderAccountsManager = () => {
                   onChange={(e) => setFormData({ ...formData, resend_api_key: e.target.value })}
                   placeholder="re_..."
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-mh-muted">
                   Each sender account can use a different Resend API key. Leave blank to use the default key.
                 </p>
               </div>
             )}
 
             {formData.provider === 'google_workspace' && !editingAccount && (
-              <div className="p-4 bg-muted rounded-lg space-y-3">
-                <p className="text-sm font-medium">Google OAuth Required</p>
-                <p className="text-xs text-muted-foreground">
+              <div className="p-4 bg-mh-paper border border-mh-rule rounded-lg space-y-3">
+                <p className="text-sm font-semibold text-mh-graphite">Google OAuth Required</p>
+                <p className="text-xs text-mh-muted">
                   After saving the basic details, you'll need to connect your Google account via OAuth to authorize sending.
                 </p>
                 <Button
