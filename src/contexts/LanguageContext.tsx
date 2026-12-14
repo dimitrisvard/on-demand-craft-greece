@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateUrlPath, reverseTranslateUrlPath } from '@/utils/urlSlugTranslator';
-import { getSlugT } from '@/i18n';
+import { getSlugT, clearLanguageGuess } from '@/i18n';
+import { isMaterialLanguage } from '../../middleware/data/materialSlugs';
 
 // Supported languages
 export const SUPPORTED_LANGUAGES = {
@@ -112,7 +113,8 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     // If this is a non-language route, don't redirect
     if (!shouldHaveLanguagePrefix(location.pathname)) {
       // Set language from localStorage or default
-      const savedLang = localStorage.getItem('preferred-language') || DEFAULT_LANGUAGE;
+      const stored = localStorage.getItem('preferred-language');
+      const savedLang = stored && SUPPORTED_LANGUAGES[stored as keyof typeof SUPPORTED_LANGUAGES] ? stored : DEFAULT_LANGUAGE;
       console.log('Non-language route, using saved language:', savedLang);
       setCurrentLanguage(savedLang);
       i18n.changeLanguage(savedLang);
@@ -120,6 +122,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     }
     
     if (langFromUrl && SUPPORTED_LANGUAGES[langFromUrl as keyof typeof SUPPORTED_LANGUAGES]) {
+      clearLanguageGuess();
       console.log('Setting language from URL:', langFromUrl);
       setCurrentLanguage(langFromUrl);
       i18n.changeLanguage(langFromUrl);
@@ -161,6 +164,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
 
   const setLanguage = (lang: string) => {
     if (!SUPPORTED_LANGUAGES[lang as keyof typeof SUPPORTED_LANGUAGES]) return;
+    clearLanguageGuess(); // a choice (the switcher, or the portal's request language) replaces the English guess
     // Locales are loaded on demand (src/i18n.ts): fetch the new catalogue first, then switch,
     // so the page never shows the new URL with the old (or no) text.
     const apply = () => switchLanguage(lang);
@@ -188,15 +192,16 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
           cleanCurrentPath = reverseTranslateUrlPath(cleanCurrentPath, fromLanguage, tFromLanguage);
         }
         
-        // Material pages exist in English only (rebuild Phase 4.4): /{other}/materials is not a page, so
-        // switching away from them goes to the home page of the chosen language instead of a 404.
+        // Material pages (/{lang}/materials[/<slug>]) keep their path in every language that has them; for a
+        // language without material pages, go to its home page instead of a 404.
         const plain = cleanCurrentPath.replace(/^\/+/, '');
-        if (lang !== 'en' && (plain === 'materials' || plain.startsWith('materials/'))) {
+        const isMaterialsPath = plain === 'materials' || plain.startsWith('materials/');
+        if (isMaterialsPath && !isMaterialLanguage(lang)) {
           cleanCurrentPath = '/';
         }
 
-        // Step 3: Translate from English to new language
-        if (lang !== 'en' && cleanCurrentPath !== '/') {
+        // Step 3: Translate from English to new language (material paths are the same in every language)
+        if (lang !== 'en' && cleanCurrentPath !== '/' && !isMaterialsPath) {
           const tToLanguage = getSlugT(lang);
           cleanCurrentPath = translateUrlPath(cleanCurrentPath, lang, tToLanguage);
         }

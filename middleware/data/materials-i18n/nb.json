@@ -1,0 +1,1210 @@
+{
+  "lang": "nb",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Forside",
+    "materials": "Materialer",
+    "onThisPage": "På denne siden",
+    "gradeHeader": "Materiale",
+    "designationHeader": "Betegnelse",
+    "densityHeader": "Densitet",
+    "tensileHeader": "Strekkfasthet",
+    "maxTempHeader": "Maks. brukstemperatur",
+    "ratingHeader": "Maskinerbarhet",
+    "priceHeader": "Relativ pris",
+    "corrosionHeader": "Korrosjonsbestandighet",
+    "properties": "Egenskaper",
+    "propertyHeader": "Egenskap",
+    "valueHeader": "Verdi",
+    "basisHeader": "Grunnlag",
+    "propertiesNote": "Veiledende verdier med grunnlag, avrundet. De avhenger av produktform, dimensjon og tilstand; dimensjoner etter materialstandarden og materialsertifikatet for chargen.",
+    "designations": "Standarder og betegnelser",
+    "systemHeader": "System",
+    "processingTitle": {
+      "machinability": "Maskinerbarhet og toleranser",
+      "printability": "Printbarhet og toleranser"
+    },
+    "processingLabel": {
+      "machinability": "Maskinerbarhet",
+      "printability": "Printbarhet"
+    },
+    "ratingPrintability": "{rating} (printbarhet)",
+    "typicalTolerances": "Typiske toleranser",
+    "processesUsed": "Produksjonsmetoder for materialet",
+    "finishes": "Overflatebehandlinger",
+    "applications": "Typiske bruksområder",
+    "designNotes": "Konstruksjonsråd",
+    "compare": "Sammenlignet med lignende materialer",
+    "compareIntro": "De viktigste verdiene side om side. Grunnlaget for tallene står på hver enkelt side.",
+    "thisPage": "denne siden",
+    "questions": "Vanlige spørsmål",
+    "others": "Andre materialer",
+    "allMaterials": "Alle materialer",
+    "familyCell": "Materialgruppe",
+    "conditionCell": "Tilstand",
+    "priceCell": "Relativ pris (sammenlignet med 6061)",
+    "processesCell": "Metoder",
+    "ctaTitle": "Trenger du en del i {name}?",
+    "ctaText": "Send tegningen din med materialet du trenger. En ingeniør går gjennom den og kommer tilbake med pris og leveringsdato. Ingen konto nødvendig.",
+    "quote": "Be om tilbud",
+    "engineer": "Snakk med en ingeniør",
+    "quoteIn": "Be om tilbud på en del i {name}",
+    "valueWords": {
+      "about": "ca.",
+      "annealed": "glødet",
+      "halfHard": "halvhard",
+      "to": "til",
+      "orMore": "eller mer"
+    },
+    "rating": {
+      "excellent": "Svært god",
+      "good": "God",
+      "fair": "Middels",
+      "difficult": "Vanskelig"
+    },
+    "corrosion": {
+      "excellent": "Svært god",
+      "good": "God",
+      "fair": "Moderat",
+      "poor": "Dårlig"
+    },
+    "price": {
+      "low": "Lav",
+      "low-medium": "Lav til middels",
+      "medium": "Middels",
+      "medium-high": "Middels til høy",
+      "high": "Høy"
+    },
+    "property": {
+      "density": "Densitet",
+      "tensile": "Strekkfasthet",
+      "yield": "Flytegrense (Rp0,2)",
+      "elongation": "Bruddforlengelse",
+      "modulus": "Elastisitetsmodul",
+      "hardness": "Hardhet",
+      "thermal": "Varmeledningsevne",
+      "electrical": "Elektrisk ledningsevne",
+      "maxTemp": "Maksimal brukstemperatur"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (nummer)",
+      "en-chemical": "EN (kjemisk betegnelse)",
+      "werkstoff": "Werkstoffnummer (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Nærmeste ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Kvaliteter",
+      "impact-grades": "Slagseighetsklasser",
+      "process": "Prosess",
+      "related": "Beslektet",
+      "types": "Typer",
+      "common-names": "Vanlige navn"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Aluminiumslegeringer",
+        "intro": "Lette, raske å maskinere og enkle å anodisere. Standardvalget for kapslinger, braketter og fiksturer."
+      },
+      "stainless-steel": {
+        "label": "Rustfrie stål",
+        "intro": "Austenittiske kvaliteter for korrosjonsbestandighet, matkontakt og deler som holder seg rene uten belegg."
+      },
+      "steel": {
+        "label": "Karbonstål og konstruksjonsstål",
+        "intro": "Lav materialkostnad og høy stivhet for rammer, aksler og maskindeler. De trenger rustbeskyttelse."
+      },
+      "titanium": {
+        "label": "Titan",
+        "intro": "Høy fasthet ved lav vekt og svært god korrosjonsbestandighet, til høy material- og bearbeidingskostnad."
+      },
+      "copper-alloys": {
+        "label": "Kobber og messing",
+        "intro": "Messing for raske, presise dreide deler; rent kobber der elektrisk eller termisk ledningsevne er viktig."
+      },
+      "plastics": {
+        "label": "Tekniske plastmaterialer",
+        "intro": "Maskinerte eller 3D-printede plastdeler: lav friksjon, elektrisk isolasjon og lav vekt."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC-maskinering",
+      "sheet-metal": "Platebearbeiding",
+      "3d-printing": "3D-printing",
+      "injection-molding": "Sprøytestøping",
+      "surface-finishes": "Overflatebehandling",
+      "rapid-prototyping": "Hurtig prototyping"
+    }
+  },
+  "index": {
+    "metaTitle": "Materialer for CNC, plate og 3D-printing | Microns Hub",
+    "metaDescription": "Her finner du aluminium, rustfritt stål, karbonstål, titan, messing, kobber og tekniske plastmaterialer med betegnelser, egenskaper og metoder.",
+    "h1": "Materialer for deler etter tegning",
+    "lead": "Vanlige metaller og plastmaterialer med standardbetegnelser, de viktigste egenskapene og metodene vi bruker for hvert av dem. Velg en materialgruppe, sammenlign kvalitetene og åpne deretter en side med alle data, konstruksjonsråd og spørsmål.",
+    "readingTitle": "Slik leser du verdiene",
+    "readingText": [
+      "Hver verdi oppgir sitt grunnlag: en minimumsverdi fra den angitte materialstandarden eller en typisk verdi for den angitte tilstanden. Verdiene er avrundet og avhenger av produktform, dimensjon og tilstand.",
+      "Det er referansedata for å velge og sammenligne materialer, ikke garanterte verdier for din del. Dimensjoner etter materialstandarden og materialsertifikatet for chargen."
+    ],
+    "ctaTitle": "Trenger du et annet materiale?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Aluminium 6061-T6: egenskaper og maskinering | Microns Hub",
+      "metaDescription": "Her finner du densitet, fasthet, hardhet og termiske data for aluminium EN AW-6061-T6, med råd om maskinering, anodisering og toleranser.",
+      "lead": "Den allsidige herdbare aluminiumslegeringen: lett å maskinere, godt forhold mellom fasthet og vekt og en pen anodisert overflate. Det vanlige valget for maskinerte kapslinger, plater og braketter.",
+      "condition": "T6 (løsningsbehandlet og kunstig eldet); T651 er avspent plate",
+      "designations": {
+        "astm": "B221 (ekstrudert stang), B209 (tynn- og tykkplate)"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "typisk, T6",
+        "yield": "typisk, T6",
+        "elongation": "typisk, T6",
+        "modulus": "typisk",
+        "hardness": "typisk, T6",
+        "thermal": "typisk, T6, 20 °C",
+        "maxTemp": "fastheten synker ved langvarig eksponering over denne"
+      },
+      "processingNotes": [
+        "I tilstand T6 danner den korte spon og maskineres rent ved høye spindelturtall. De myke tilstandene O og T4 smører og gir påsmøring på skjæreeggen.",
+        "Tykke plater har restspenninger som kan få tynne deler til å slå seg når materiale fjernes. Strukket T651-plate holder dette lavt, noe som er viktig for lange, tynne eller dypt lommefreste deler.",
+        "Tynne freste vegger på ca. 1 mm er realistisk når delen er godt understøttet; under det blir vibrasjoner og deformasjon grensen."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 6061 normalt innenfor ±0,05 mm, og utvalgte mål som lagerseter innenfor ±0,01 til ±0,02 mm mot merkostnad. Sett trange toleranser bare der funksjonen krever det.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Synlige verktøyspor; kanter avgradet."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn matt overflate som skjuler verktøyspor; gjøres ofte før anodisering."
+        },
+        {
+          "name": "Anodisert (type II)",
+          "note": "Klar eller farget, oftest svart. Tar farge svært godt."
+        },
+        {
+          "name": "Hardanodisert (type III)",
+          "note": "Tykt, slitesterkt sjikt i mørk grått til svart."
+        },
+        {
+          "name": "Kjemisk konverteringsbelegg",
+          "note": "Tynn korrosjonsbeskyttelse som beholder overflatens elektriske ledningsevne."
+        },
+        {
+          "name": "Pulverlakkering",
+          "note": "Tykt, farget belegg for kapslinger og rammer."
+        }
+      ],
+      "priceNote": "Referansemateriale for sammenligningen: den vanligste aluminiumslegeringen for maskinering.",
+      "applications": [
+        {
+          "name": "Kapslinger og hus",
+          "text": "Frest ut av massivt materiale for elektronikk, optikk og instrumenter, ofte svart- eller klaranodisert."
+        },
+        {
+          "name": "Braketter, plater og fiksturer",
+          "text": "Lette, stive nok for de fleste fiksturer og raske å maskinere i små antall."
+        },
+        {
+          "name": "Deler for automasjon og robotikk",
+          "text": "Rammer, adapterplater og gripere der vekten betyr noe."
+        }
+      ],
+      "designNotes": [
+        "Innvendige hjørner i freste lommer får fresens radius. Regn med en radius på minst omtrent en tredjedel av lommedybden, eller oppgi radien du trenger.",
+        "Anodiseringen vokser dels inn i og dels ut av overflaten. Et type II-sjikt er i størrelsesorden 5 til 25 µm tykt; masker gjenger og pasninger, eller målsett dem som etter anodisering.",
+        "Sveising fjerner det meste av T6-fastheten i den varmepåvirkede sonen. Legg sveiser utenfor høyt belastede områder, eller planlegg en ny varmebehandling.",
+        "T6-plate sprekker ved trange bøyer. For bøyde platedeler med små radier er 5052 eller en mykere tilstand et bedre valg."
+      ],
+      "faq": [
+        {
+          "q": "6061 eller 6082: hvilken bør jeg spesifisere?",
+          "a": "Begge er Al-Mg-Si-legeringer med lignende fasthet i tilstand T6. 6061 er det vanlige valget i Nord-Amerika og for plater; 6082 er den mest brukte konstruksjonslegeringen i Europa og ofte lettere å skaffe som stang i europeiske dimensjoner. For de fleste maskinerte deler fungerer begge, så å tillate begge på tegningen kan spare kostnader."
+        },
+        {
+          "q": "Kan 6061 anodiseres i farge?",
+          "a": "Ja. Svovelsyreanodisering type II tar farge godt på 6061; svart er den vanligste fargen. Fargetonen kan variere noe mellom charger og mellom stang og plate, så avtal et fargeområde hvis utseendet er viktig."
+        },
+        {
+          "q": "Kan 6061 erstatte stål i en del?",
+          "a": "For stivhet sjelden: elastisitetsmodulen er omtrent en tredjedel av stålets (ca. 69 GPa mot ca. 210 GPa), så en del med samme form bøyer seg omtrent tre ganger så mye. For fasthet i forhold til vekt ofte: med omtrent en tredjedel av densiteten kan et større tverrsnitt i 6061-T6 bære lignende laster som en del i vanlig konstruksjonsstål, med lavere vekt."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Aluminium 6082-T6: egenskaper og maskinering | Microns Hub",
+      "metaDescription": "EN AW-6082-T6 er Europas vanlige konstruksjonsaluminium. Her finner du fasthet, densitet og termiske data og råd om maskinering og sveising.",
+      "lead": "Den mest brukte konstruksjonslegeringen av aluminium i Europa. Ligner 6061, med litt høyere fasthet i grove tverrsnitt, god korrosjonsbestandighet og bred tilgjengelighet som stang og plate.",
+      "condition": "T6 (løsningsbehandlet og kunstig eldet); T651 er avspent plate eller stang",
+      "designations": {},
+      "basis": {
+        "density": "typisk",
+        "tensile": "min., EN 755-2, T6 ekstrudert stang (de fleste dimensjoner)",
+        "yield": "min., EN 755-2, T6 ekstrudert stang (de fleste dimensjoner)",
+        "elongation": "typisk, T6",
+        "modulus": "typisk",
+        "hardness": "typisk, T6",
+        "thermal": "typisk, T6, 20 °C",
+        "maxTemp": "fastheten synker ved langvarig eksponering over denne"
+      },
+      "processingNotes": [
+        "I T6 maskineres den omtrent som 6061. Sponene blir lengre enn i automatlegeringer som 6026, så sponbryting er viktig i dreiebenken.",
+        "Skarpe, polerte hardmetallverktøy og rikelig med skjærevæske gir best overflate; den myke tilstanden O er klebrig og brukes ikke til maskinerte deler.",
+        "Lagerføres bredt som rund-, firkant- og flatstang i Europa, noe som hjelper på materialkostnad og tilgjengelighet."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 6082 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Synlige verktøyspor; kanter avgradet."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn matt overflate; vanlig før dekorativ anodisering."
+        },
+        {
+          "name": "Anodisert (type II)",
+          "note": "Gode resultater. Overflatesjiktet på ekstruderte profiler kan vise striper etter dekorativ anodisering, så maskiner de synlige flatene."
+        },
+        {
+          "name": "Hardanodisert (type III)",
+          "note": "Slitesterkt sjikt for glidende deler."
+        },
+        {
+          "name": "Pulverlakkering",
+          "note": "For rammer og bærende deler."
+        }
+      ],
+      "priceNote": "Omtrent som 6061; i europeiske stangdimensjoner ofte det rimeligste konstruksjonsaluminiumet.",
+      "applications": [
+        {
+          "name": "Rammer og maskindeler",
+          "text": "Bærende deler, bunnplater og vern som trenger moderat fasthet ved lav vekt."
+        },
+        {
+          "name": "Jigger, fiksturer og verktøyplater",
+          "text": "Maskinerte plater med boringer og gjenger for monterings- og kontrollfiksturer."
+        },
+        {
+          "name": "Beslag for transport og maritim bruk",
+          "text": "Braketter og beslag der god korrosjonsbestandighet og sveisbarhet teller."
+        }
+      ],
+      "designNotes": [
+        "Sveising (MIG eller TIG) fungerer godt, men den varmepåvirkede sonen mister en stor del av T6-fastheten. Dimensjoner sveiseforbindelser for den reduserte fastheten.",
+        "Bruk romslige bøyeradier for T6-plate; trange bøyer sprekker på utsiden.",
+        "For dype lommer eller lange, tynne deler bør du be om T651-materiale, slik at deformasjonen etter maskinering blir liten."
+      ],
+      "faq": [
+        {
+          "q": "Er 6082 det samme som 6061?",
+          "a": "Nei, men de ligger nær hverandre. 6082 har mer silisium og mangan, noe som gir finere kornstruktur og litt høyere fasthet i grovere tverrsnitt. 6061 inneholder litt kobber og er mer vanlig i Nord-Amerika. I de fleste maskinerte deler kan de byttes om."
+        },
+        {
+          "q": "Hva er forskjellen på 6082-T6 og 6082-T651?",
+          "a": "T651 er T6-materiale som er strukket etter løsningsbehandlingen for å redusere indre spenninger. Det slår seg mindre når mye materiale fjernes, noe som er viktig for tynne plater og dype lommer."
+        },
+        {
+          "q": "Kan 6082 sveises?",
+          "a": "Ja, med MIG eller TIG og tilsettråd 4043 eller 5356, de vanlige valgene for 6xxx-legeringer. Regn med at den varmepåvirkede sonen mister mye av T6-fastheten, med mindre delen varmebehandles på nytt."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Aluminium 7075-T6: egenskaper og maskinering | Microns Hub",
+      "metaDescription": "Her finner du fasthet, densitet, hardhet og termiske data for høyfast aluminium EN AW-7075-T6, med råd om maskinering, anodisering og sveising.",
+      "lead": "En høyfast aluminiumslegering med nesten dobbelt så høy flytegrense som 6061-T6. Maskineres svært godt, men kan ikke smeltesveises og trenger beskyttelse mot korrosjon.",
+      "condition": "T6 (løsningsbehandlet og kunstig eldet); T651-plate; T73 for bestandighet mot spenningskorrosjon",
+      "designations": {
+        "astm": "B209 (plate), B211 (stang), B221 (ekstruderte profiler)"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "typisk, T6",
+        "yield": "typisk, T6",
+        "elongation": "typisk, T6",
+        "modulus": "typisk",
+        "hardness": "typisk, T6",
+        "thermal": "typisk, T6, 20 °C",
+        "maxTemp": "fastheten synker ved langvarig eksponering over denne"
+      },
+      "processingNotes": [
+        "Hardere enn 6xxx-legeringene, så den danner korte spon og gir fine overflater. Verktøyslitasjen er litt høyere.",
+        "Tykk T6-plate har høye restspenninger. T651- eller T7351-plate er bedre utgangsmateriale for deler med dype lommer.",
+        "Populær for tynnveggede, høyt belastede deler fordi den høye fastheten tillater tynnere tverrsnitt."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 7075 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Fin overflate rett fra maskinen."
+        },
+        {
+          "name": "Anodisert (type II)",
+          "note": "God beskyttelse; klar anodisering kan bli litt mørkere eller gulere enn på 6061."
+        },
+        {
+          "name": "Hardanodisert (type III)",
+          "note": "Vanlig for slitflater; reduserer utmattingsfastheten noe."
+        },
+        {
+          "name": "Kjemisk konverteringsbelegg",
+          "note": "Korrosjonsbeskyttelse som beholder den elektriske kontakten."
+        }
+      ],
+      "priceNote": "Materialet koster merkbart mer enn 6061; maskineringstiden er omtrent den samme.",
+      "applications": [
+        {
+          "name": "Høyt belastede braketter og beslag",
+          "text": "Bærende deler i luftfartsstil der fasthet per vekt er hovedkravet."
+        },
+        {
+          "name": "Former og verktøyplater",
+          "text": "Aluminiumsverktøy for former til prototyper og små serier samt presseverktøy."
+        },
+        {
+          "name": "Deler for sport, droner og robotikk",
+          "text": "Tynne, stive og sterke deler som rammer, armer og klemmer."
+        }
+      ],
+      "designNotes": [
+        "7075 egner seg ikke for smeltesveising (varmsprekker). Bruk skrudde eller limte forbindelser.",
+        "I tilstand T6 er den følsom for spenningskorrosjon på tvers av fiberretningen. For deler under permanent strekkspenning i fuktig eller saltholdig luft bør du vurdere T73 eller T7351.",
+        "Beskytt den alltid med anodisering eller et belegg, og isoler den fra stål og kobber for å unngå galvanisk korrosjon."
+      ],
+      "faq": [
+        {
+          "q": "Kan 7075 sveises?",
+          "a": "Ikke med konvensjonell smeltesveising: den sprekker under størkningen, og sveiseområdet mister fastheten. Konstruer heller 7075-deler for skruer, nagler eller liming."
+        },
+        {
+          "q": "Bør jeg velge 7075-T6 eller 7075-T73?",
+          "a": "T73 er overeldet: ca. 10 til 15 % lavere fasthet enn T6, men mye bedre bestandighet mot spenningskorrosjon. Velg T73 eller T7351 for deler under vedvarende last i korrosive miljøer."
+        },
+        {
+          "q": "Hvorfor velge 7075 fremfor 6061?",
+          "a": "Når delen må være tynnere eller lettere for samme last. 7075-T6 har omtrent 1,8 ganger så høy flytegrense som 6061-T6. Hvis fastheten ikke er begrensningen, er 6061 rimeligere, lettere å anodisere jevnt og sveisbar."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Rustfritt stål 1.4301 (304)",
+      "shortName": "1.4301 (304)",
+      "metaTitle": "Rustfritt stål 1.4301 (304): egenskaper | Microns Hub",
+      "metaDescription": "Her finner du fasthet etter EN 10088, densitet og termiske data for rustfritt stål 1.4301 (AISI 304), med råd om maskinering og når 316L er bedre.",
+      "lead": "Det vanlige austenittiske rustfrie stålet: god korrosjonsbestandighet i normal atmosfære, lett å forme og sveise og egnet for matkontakt. Seigere å maskinere enn karbonstål.",
+      "condition": "Løsningsglødet (+AT)",
+      "designations": {
+        "astm": "A276 (stang), A240 (tynn- og tykkplate)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, stang, glødet",
+        "yield": "min., EN 10088-3, stang, glødet",
+        "elongation": "min., EN 10088-3, stang, glødet",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "maks., EN 10088-3, glødet",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "skallingsgrense i luft, periodisk; grensene for bærende deler er lavere"
+      },
+      "processingNotes": [
+        "Austenittisk rustfritt stål deformasjonsherder: verktøyet må skjære, ikke gni. Skarpe verktøy, jevn mating og rikelig med skjærevæske unngår et herdet overflatesjikt.",
+        "Sponene er lange og seige og krever sponbrytere. Når korrosjonskravene tillater det, er 1.4305 (303) automatalternativet.",
+        "Lav varmeledningsevne holder varmen i skjæreeggen, så skjærehastighetene er lavere enn for karbonstål og maskineringen tar lengre tid."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i austenittisk rustfritt stål normalt innenfor ±0,05 mm; trangere toleranser er mulig på utvalgte mål mot merkostnad, på grunn av deformasjonsherding og lavere skjæredata.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Blank, med fine verktøyspor."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn satengoverflate; glassperler holder overflaten fri for jern."
+        },
+        {
+          "name": "Børstet eller polert",
+          "note": "Børstet struktur eller speilpolering for synlige deler."
+        },
+        {
+          "name": "Passivering",
+          "note": "Fjerner fritt jern fra maskineringen og gjenoppretter det passive sjiktet (for eksempel etter ASTM A967)."
+        },
+        {
+          "name": "Elektropolering",
+          "note": "Glatt, ren overflate som er lett å holde hygienisk."
+        }
+      ],
+      "priceNote": "Høyere materialkostnad enn aluminium og merkbart lengre maskineringstid.",
+      "applications": [
+        {
+          "name": "Utstyr for mat og drikke",
+          "text": "Maskinerte koblinger, aksler og platedeler som rengjøres ofte."
+        },
+        {
+          "name": "Kapslinger, deksler og paneler",
+          "text": "Laserskårne og bøyde platedeler som ser pene ut uten maling."
+        },
+        {
+          "name": "Beslag for bygg og forbrukerprodukter",
+          "text": "Håndtak, braketter og festemidler for innendørs bruk og normalt utemiljø."
+        }
+      ],
+      "designNotes": [
+        "Klorider (salt, veisalt, bassengvann) gir groptæring i 304. Ved kystnært miljø eller kloridpåvirkning bør du velge 1.4404 (316L).",
+        "For grove sveiste tverrsnitt unngår lavkarbon-kvaliteten 1.4307 (304L) karbidutskillelse ved korngrensene ved siden av sveisen.",
+        "Gjenger i rustfritt stål skjærer seg lett. Bruk monteringspasta (anti-seize), eller kombiner ulike materialer eller hardheter for skrue og mutter."
+      ],
+      "faq": [
+        {
+          "q": "Bør jeg bruke 304 eller 316L?",
+          "a": "Bruk 304 innendørs og i normal uteluft. Bruk 316L når delen utsettes for klorider: sjøluft, saltvann, veisalt, svømmebasseng eller mange rengjøringskjemikalier. Molybdenet i 316L gir mye bedre bestandighet mot groptæring."
+        },
+        {
+          "q": "Er rustfritt stål 304 magnetisk?",
+          "a": "I glødet tilstand er det praktisk talt umagnetisk. Kaldbearbeiding som bøying, dyptrekking eller kraftig sponfraskillende bearbeiding kan gjøre det svakt magnetisk. Hvis en del må forbli umagnetisk, oppgi det på tegningen."
+        },
+        {
+          "q": "Kan 1.4301 ruste?",
+          "a": "Det kan få brune flekker når jernpartikler fra verktøy eller andre ståldeler fester seg på overflaten, eller når klorider angriper det. Passivering etter maskinering fjerner fritt jern og gjenoppretter beskyttelsessjiktet."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Rustfritt stål 1.4404 (316L)",
+      "shortName": "1.4404 (316L)",
+      "metaTitle": "Rustfritt stål 1.4404 (316L): egenskaper | Microns Hub",
+      "metaDescription": "Her finner du fasthet etter EN 10088, densitet, termiske data og kloridbestandighet for syrefast stål 1.4404 (316L), med råd om maskinering.",
+      "lead": "Molybdenlegert, lavkarbon austenittisk rustfritt stål, i dagligtale syrefast stål. Bedre bestandighet mot klorider og mange kjemikalier enn 304, og sveisbart uten sensibilisering. Det vanlige valget for maritime, kjemiske og medisinske deler.",
+      "condition": "Løsningsglødet (+AT)",
+      "designations": {
+        "astm": "A276 (stang), A240 (tynn- og tykkplate)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, stang, glødet",
+        "yield": "min., EN 10088-3, stang, glødet",
+        "elongation": "min., EN 10088-3, stang, glødet",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "maks., EN 10088-3, glødet",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "skallingsgrense i luft, periodisk; grensene for bærende deler er lavere"
+      },
+      "processingNotes": [
+        "Maskineres som 304, men er litt mer klebrig: skarpe verktøy, positiv sponvinkel, konstant mating og god skjærevæske hindrer deformasjonsherding og påsmøring på eggen.",
+        "Sponene er lange og seige; sponbrytere og avbrutte sykluser holder dem under kontroll ved dreiing og boring.",
+        "Gradene er seige og krever grundig avgrading, særlig ved kryssende boringer."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 316L normalt innenfor ±0,05 mm; trangere toleranser på utvalgte mål koster mer på grunn av lave skjæredata og deformasjonsherding.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Blank, med fine verktøyspor."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn satengoverflate med glassperler."
+        },
+        {
+          "name": "Børstet eller polert",
+          "note": "For synlige og hygieniske overflater."
+        },
+        {
+          "name": "Passivering",
+          "note": "Fjerner fritt jern etter maskinering (for eksempel etter ASTM A967)."
+        },
+        {
+          "name": "Elektropolering",
+          "note": "Den vanlige overflaten for deler til legemiddel-, mat- og laboratoriebruk."
+        }
+      ],
+      "priceNote": "Molybden og nikkel gjør det dyrere enn 304; maskineringstiden er lik eller litt lengre.",
+      "applications": [
+        {
+          "name": "Beslag for maritimt og kystnært miljø",
+          "text": "Koblinger, braketter og festemidler som utsettes for sjøluft og sjøsprøyt."
+        },
+        {
+          "name": "Prosessdeler for kjemi og legemidler",
+          "text": "Manifolder, flenser og hus i kontakt med prosessmedier og rengjøringsmidler."
+        },
+        {
+          "name": "Komponenter for medisinsk utstyr og laboratorier",
+          "text": "Instrumentdeler og fiksturer (implantater lages av egne implantatkvaliteter som ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Groptæringsindeksen (PREN) er ca. 24, mot ca. 18 til 20 for 304. Permanent nedsenking i sjøvann og trange spalter kan likevel gi korrosjon; duplex 1.4462 er neste trinn opp.",
+        "Karboninnholdet er begrenset til 0,030 %, så sveiser trenger ikke gløding for å unngå interkrystallinsk korrosjon.",
+        "Unngå spalter som holder på væske (tette overlapp, utettede gjenger) på deler som utsettes for klorider."
+      ],
+      "faq": [
+        {
+          "q": "Hva betyr L i 316L?",
+          "a": "Lavt karboninnhold (low carbon): høyst 0,030 %, mot 0,07 % for 316 (1.4401). Det lave karboninnholdet hindrer at det dannes kromkarbider ved sveiser, så materialet beholder korrosjonsbestandigheten etter sveising."
+        },
+        {
+          "q": "Egner 316L seg for sjøvann?",
+          "a": "For sjøluft, sjøsprøyt og tidvis fukting, ja. Ved permanent nedsenking i sjøvann, særlig med spalter eller stillestående vann, kan 316L få groptæring; duplex (1.4462) eller superaustenittiske kvaliteter er tryggere valg der."
+        },
+        {
+          "q": "Kan deler i 316L elektropoleres?",
+          "a": "Ja, og det er vanlig for deler til mat, legemidler og medisinsk utstyr. Elektropolering glatter overflaten, fjerner innleirede partikler og gjør delen lettere å rengjøre."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Konstruksjonsstål S235 og S355",
+      "shortName": "S235 eller S355",
+      "metaTitle": "Konstruksjonsstål S235 og S355: egenskaper | Microns Hub",
+      "metaDescription": "Konstruksjonsstål S235 og S355 etter EN 10025-2: her finner du flytegrense, strekkfasthet, slagseighetsklasser JR til J2, sveisbarhet og belegg.",
+      "lead": "Ulegerte konstruksjonsstål for rammer, plater og sveiste konstruksjoner. Lav kostnad, høy stivhet og lette å sveise, laserskjære og bøye. S355 har ca. 50 % høyere flytegrense enn S235. Begge trenger rustbeskyttelse.",
+      "condition": "Valset eller normalisert (+AR / +N), etter EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (nær S235), A572 Grade 50 (nær S355)",
+        "impact-grades": "JR, J0, J2 (og K2 for S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, tykkelse 3 til 100 mm",
+        "yield": "min. øvre flytegrense, EN 10025-2, tykkelse opptil 16 mm",
+        "elongation": "min., EN 10025-2, på langs, tykkelse 3 til 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typisk; ikke spesifisert i EN 10025-2",
+        "thermal": "typisk, 20 °C",
+        "maxTemp": "flytegrensen beholdes opptil ca. 400 °C (EN 1993-1-2); stivheten synker fra 100 °C"
+      },
+      "processingNotes": [
+        "Laserskjæres rent og bøyes godt, noe som gjør disse kvalitetene til standarden for platedeler. Glødeskall på varmvalsede plater fjernes der flatene må være rene.",
+        "Maskineres godt; S235 er mykere og kan smøre ved lave skjærehastigheter, S355 gir bedre overflate.",
+        "Sveisbart med alle vanlige prosesser; grove S355-tverrsnitt kan trenge forvarming, avhengig av karbonekvivalenten."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. For laserskårne og bøyde deler er EN ISO 9013 (termisk skjæring) og ISO 2768 de vanlige referansene. Maskinerte mål i disse stålene holdes i vanlig praksis normalt innenfor ±0,05 mm.",
+      "finishes": [
+        {
+          "name": "Pulverlakkering",
+          "note": "Den vanlige overflaten for rammer, vern og kapslinger."
+        },
+        {
+          "name": "Elforsinking",
+          "note": "Tynt sinksjikt for smådeler og festemidler."
+        },
+        {
+          "name": "Varmforsinking",
+          "note": "Tykt sinkbelegg etter EN ISO 1461 for utendørs konstruksjoner."
+        },
+        {
+          "name": "Våtlakkering",
+          "note": "Grunning og toppstrøk for store sveiste konstruksjoner."
+        }
+      ],
+      "priceNote": "Den laveste materialkostnaden av metallene her; laserskjæring og bøying går raskt.",
+      "applications": [
+        {
+          "name": "Rammer, bunnplater og sveiste konstruksjoner",
+          "text": "Maskinrammer og stativer sveiset av plate, rør og profiler."
+        },
+        {
+          "name": "Braketter og maskinvern",
+          "text": "Laserskårne og bøyde platedeler, pulverlakkert."
+        },
+        {
+          "name": "Monteringsplater og avstandsstykker",
+          "text": "Flate deler med hull og gjenger der stivhet teller mer enn vekt."
+        }
+      ],
+      "designNotes": [
+        "Slagseighetsklassen angir prøvetemperaturen ved Charpy-prøving for 27 J: JR ved +20 °C, J0 ved 0 °C, J2 ved −20 °C. Velg J2 for deler som brukes utendørs i kaldt klima.",
+        "Varmforsinking krever luftings- og dreneringshull i lukkede profiler og kan deformere tynn plate; elforsinking eller pulverlakkering passer bedre for tynne deler.",
+        "For bruk ved høy temperatur har trykkbeholderstål etter EN 10028 spesifiserte egenskaper ved forhøyet temperatur."
+      ],
+      "faq": [
+        {
+          "q": "Bør jeg velge S235 eller S355?",
+          "a": "S355 har ca. 50 % høyere flytegrense for en liten merkostnad, så det tillater tynnere plate eller mindre tverrsnitt i belastede deler. For ikke-bærende braketter og deksler holder S235, som også er litt lettere å forme."
+        },
+        {
+          "q": "Hva betyr JR, J0 og J2?",
+          "a": "Det er slagseighetsklasser i EN 10025-2: stålet absorberer minst 27 J ved Charpy V-prøving ved +20 °C (JR), 0 °C (J0) eller −20 °C (J2). Lavere prøvetemperatur betyr bedre seighet i kulde."
+        },
+        {
+          "q": "Trenger konstruksjonsstål et belegg?",
+          "a": "Ja. Uten beskyttelse ruster det raskt utendørs og sakte innendørs. Pulverlakkering, elforsinking, varmforsinking eller maling er de vanlige alternativene, valgt etter miljø og delens størrelse."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Karbonstål C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Karbonstål C45 (1.0503): egenskaper og data | Microns Hub",
+      "metaDescription": "Her finner du fastheten til karbonstål C45 (1.0503) i normalisert og seigherdet tilstand, med råd om herding, maskinering og konstruksjon av aksler.",
+      "lead": "Et maskinstål med middels karboninnhold for aksler, tapper og maskindeler. Sterkere enn konstruksjonsstål, overflateherdbart med induksjons- eller flammeherding og lett å maskinere i normalisert tilstand.",
+      "condition": "Normalisert (+N) eller seigherdet (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, tidligere EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) med kontrollert svovelinnhold",
+        "aisi-sae": "1045 (nær ekvivalent)",
+        "uns": "G10450 (nær ekvivalent)"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "min. for +N, intervall for +QT; EN 10083-2, diameter opptil 16 mm",
+        "yield": "min., EN 10083-2, diameter opptil 16 mm",
+        "elongation": "min., EN 10083-2, +N og +QT, diameter opptil 16 mm",
+        "modulus": "typisk",
+        "hardness": "typisk, +N",
+        "thermal": "typisk, 20 °C",
+        "maxTemp": "generell oppførsel for karbonstål; fastheten synker over denne, og +QT-egenskapene endres over anløpstemperaturen"
+      },
+      "processingNotes": [
+        "Maskineres godt i normalisert tilstand. Seigherdet stang er hardere og tregere å bearbeide, men sparer varmebehandling etter maskinering.",
+        "For herdede aksler og tapper er den vanlige rekkefølgen grovmaskinering, induksjons- eller flammeherding og deretter sliping av funksjonsdiameterne.",
+        "Blanktrukket stang (+C) gir trange materialtoleranser og god overflate for små dreide deler."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes dreide diametre i C45 normalt innenfor ±0,02 til ±0,05 mm; ISO-pasninger som h6 eller k6 på lagerseter slipes normalt etter herding.",
+      "finishes": [
+        {
+          "name": "Sortoksidering (brunering)",
+          "note": "Tynt svart sjikt med lett korrosjonsbeskyttelse når det er innoljet."
+        },
+        {
+          "name": "Elforsinking",
+          "note": "Korrosjonsbeskyttelse for små deler; vær oppmerksom på hydrogensprøhet i herdede deler."
+        },
+        {
+          "name": "Induksjons- eller flammeherding",
+          "note": "Et hardt, slitesterkt overflatesjikt på en seig kjerne."
+        },
+        {
+          "name": "Nitrokarburering",
+          "note": "Tynt hardt sjikt som forbedrer slitasje- og korrosjonsbestandigheten."
+        },
+        {
+          "name": "Pulverlakkering eller maling",
+          "note": "For ikke-funksjonelle flater på maskindeler."
+        }
+      ],
+      "priceNote": "Lav materialkostnad; maskineringen går raskt i normalisert tilstand.",
+      "applications": [
+        {
+          "name": "Aksler og tapper",
+          "text": "Dreide og slipte deler, ofte med induksjonsherdede lager- eller slitflater."
+        },
+        {
+          "name": "Tannhjul og kjedehjul",
+          "text": "Moderat belastede tannhjul og kjedehjul, overflateherdet."
+        },
+        {
+          "name": "Maskin- og fiksturdeler",
+          "text": "Klemmer, styrepinner, foringer og spaker."
+        }
+      ],
+      "designNotes": [
+        "Med 0,42 til 0,50 % karbon er det bare betinget sveisbart: forvarming og kontrollert avkjøling er nødvendig for å unngå sprekker.",
+        "Gjennomherding er begrenset til små tverrsnitt. For større diametre eller høyere fasthet herder 42CrMo4 (1.7225) dypere.",
+        "Ubeskyttet C45 ruster; spesifiser en overflatebehandling eller en oljefilm for lagring."
+      ],
+      "faq": [
+        {
+          "q": "C45 eller 42CrMo4: hvilket bør jeg bruke?",
+          "a": "C45 er rimeligere og holder for moderat belastede deler og overflateherdede aksler. 42CrMo4 (1.7225) er et krom-molybden-stål som når høyere fasthet og gjennomherder i større tverrsnitt, så det passer for høyt belastede aksler og tannhjul."
+        },
+        {
+          "q": "Kan C45 herdes?",
+          "a": "Ja. Induksjons- eller flammeherding gir en hard overflate, typisk ca. 55 HRC, på en seig kjerne. Gjennomherding ved seigherding er effektiv bare i små diametre, fordi C45 har lav herdbarhet."
+        },
+        {
+          "q": "Er C45 det samme som AISI 1045?",
+          "a": "De er nære ekvivalenter med nesten samme karbon- og manganinnhold og brukes ofte om hverandre. De mekaniske kravene er ulike i de to standardene, så oppgi standarden på tegningen."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titan grade 5 (Ti-6Al-4V)",
+      "shortName": "titan grade 5",
+      "metaTitle": "Titan grade 5 (Ti-6Al-4V): egenskaper | Microns Hub",
+      "metaDescription": "Her finner du fasthet etter ASTM B348, densitet og termiske data for titan grade 5 (Ti-6Al-4V, 3.7165), og hvorfor legeringen er vanskelig å maskinere.",
+      "lead": "Den mest brukte titanlegeringen: høy fasthet ved litt over halvparten av stålets densitet, svært god korrosjonsbestandighet og god biokompatibilitet. Dyr som materiale og langsom å maskinere.",
+      "condition": "Glødet",
+      "designations": {
+        "astm": "B348 Grade 5 (stang), B265 Grade 5 (tynn- og tykkplate)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) for implantater"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "min., ASTM B348, glødet",
+        "yield": "min., ASTM B348, glødet",
+        "elongation": "min., ASTM B348, glødet",
+        "modulus": "typisk",
+        "hardness": "typisk, glødet",
+        "thermal": "typisk, 20 °C",
+        "maxTemp": "typisk øvre grense for bærende bruk"
+      },
+      "processingNotes": [
+        "Svært lav varmeledningsevne holder varmen i skjæreeggen, så skjærehastighetene er lave og verktøyene slites raskt.",
+        "Den lave elastisitetsmodulen får tynne vegger til å fjære unna verktøyet og vibrere; stiv oppspenning og skarpe verktøy er avgjørende.",
+        "Fine titanspon og titanstøv kan antennes. Maskineringen skjer med skjærevæske og god orden."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. Toleransesatte mål i titan holdes i vanlig maskineringspraksis normalt innenfor ±0,05 mm; trangere toleranser er mulig, men øker kostnaden betydelig på grunn av lave skjæredata.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Fin, svakt grå overflate."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn matt overflate."
+        },
+        {
+          "name": "Titananodisering",
+          "note": "Farge ut fra oksidsjiktets tykkelse uten fargestoffer (AMS 2488 type III), eller et sjikt mot gnaging (type II)."
+        },
+        {
+          "name": "Polering",
+          "note": "For synlige flater og tetningsflater."
+        }
+      ],
+      "priceNote": "Materialkostnad mange ganger høyere enn for aluminium, og flere ganger lengre maskineringstid.",
+      "applications": [
+        {
+          "name": "Braketter og festemidler for luft- og romfart",
+          "text": "Høyt belastede, lette deler som også utsettes for varme eller korrosive medier."
+        },
+        {
+          "name": "Medisinske og dentale instrumenter",
+          "text": "Instrumenter og apparatdeler; implantater lages av ELI-kvaliteten med dokumentert forsyningskjede."
+        },
+        {
+          "name": "Deler for motorsport og eksklusive sykler",
+          "text": "Lette, sterke og utmattingsbestandige deler som hjuloppheng, ledd og festemidler."
+        }
+      ],
+      "designNotes": [
+        "Stivheten er bare omtrent halvparten av stålets. Kontroller nedbøyningen, ikke bare fastheten, når en ståldel erstattes.",
+        "Titangjenger skjærer seg lett. Bruk monteringspasta (anti-seize), anodiserte gjenger eller ulike materialer i paret.",
+        "Oppgi på tegningen hvis du trenger et materialsertifikat 3.1 etter EN 10204."
+      ],
+      "faq": [
+        {
+          "q": "Titan grade 5 eller grade 2?",
+          "a": "Grade 2 er kommersielt rent titan: lettere å maskinere og forme, med enda bedre korrosjonsbestandighet, men mye lavere fasthet (ca. 345 MPa minste strekkfasthet mot 895 MPa for grade 5). Velg grade 2 for korrosjonsutsatte deler med lav last og grade 5 for belastede deler."
+        },
+        {
+          "q": "Hvorfor er maskinering av titan dyrt?",
+          "a": "Skjærehastighetene er en brøkdel av dem for aluminium fordi varmen blir i verktøyet, verktøyene slites raskere og tynne partier krever nøye oppspenning. I tillegg koster selve materialet mange ganger mer enn aluminium."
+        },
+        {
+          "q": "Er titan grade 5 biokompatibelt?",
+          "a": "Ti-6Al-4V er mye brukt i medisinsk utstyr. For implantater kreves normalt varianten med ekstra lavt innhold av interstitielle elementer (grade 23, ASTM F136) og en dokumentert, sertifisert forsyningskjede."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Messing CuZn39Pb3 (CW614N)",
+      "shortName": "messing CW614N",
+      "metaTitle": "Messing CuZn39Pb3 (CW614N): egenskaper | Microns Hub",
+      "metaDescription": "Automatmessing CuZn39Pb3 (CW614N): her finner du fasthet, densitet og ledningsevne, hvorfor den maskineres så raskt, og råd om bly og RoHS.",
+      "lead": "Den vanlige automatmessingen. Blyinnholdet bryter sponene i små biter, så den er et av de raskeste og mest presise metallene å dreie og frese. Blyet begrenser bruken i deler for drikkevann.",
+      "condition": "Stang etter EN 12164, typisk R430 til R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 stang, EN 12168 hulstang)",
+        "uns": "C38500 (nærmeste ekvivalent)"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "min., tilstand R430, EN 12164",
+        "yield": "typisk, R430",
+        "elongation": "typisk, R430",
+        "modulus": "typisk",
+        "hardness": "typisk, R430",
+        "thermal": "typisk, 20 °C",
+        "maxTemp": "praktisk grense for belastede deler"
+      },
+      "processingNotes": [
+        "Et av de letteste metallene å maskinere: bly (2,5 til 3,5 %) bryter sponene i små biter, så syklustidene er korte og verktøylevetiden lang.",
+        "Små diametre, fine gjenger og skarpe kanter blir rene, og derfor brukes den til presisjonsdreide deler.",
+        "Messing er mykt; delene må spennes forsiktig og beskyttes mot bulker etter maskinering."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes dreide messingdeler normalt innenfor ±0,02 til ±0,05 mm, og trangere på utvalgte diametre, fordi materialet skjæres så rent.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Blank overflate; mørkner med tiden."
+        },
+        {
+          "name": "Polering",
+          "note": "Høyglans for dekorative deler."
+        },
+        {
+          "name": "Fornikling eller forkromming",
+          "note": "Hard overflate som ikke mørkner, for synlige deler og sanitærdeler."
+        },
+        {
+          "name": "Klarlakk",
+          "note": "Bevarer den blanke fargen innendørs."
+        }
+      ],
+      "priceNote": "Høyere materialkostnad enn aluminium; korte syklustider oppveier det ofte for dreide deler.",
+      "applications": [
+        {
+          "name": "Koblinger og tilkoblinger",
+          "text": "Pneumatikk- og hydraulikkoblinger, gjengede adaptere og koblingsstykker."
+        },
+        {
+          "name": "Ventil- og instrumentdeler",
+          "text": "Små, presise dreide deler med fine gjenger og boringer."
+        },
+        {
+          "name": "Elektriske og dekorative beslag",
+          "text": "Klemmer, kontakter, knotter og navneskilt."
+        }
+      ],
+      "designNotes": [
+        "Blyholdig messing er ikke riktig valg for deler i kontakt med drikkevann; der brukes blyfattig eller blyfri messing som CW724R.",
+        "Vann med høyt kloridinnhold kan gi avsinking. Avsinkingsbestandig messing (for eksempel CW602N) er alternativet.",
+        "Messing under strekkspenning kan sprekke i ammoniakkholdig atmosfære (spenningskorrosjon, såkalte sesongsprekker). Spenningsavlastningsgløding reduserer risikoen."
+      ],
+      "faq": [
+        {
+          "q": "Kan CW614N brukes til deler i kontakt med drikkevann?",
+          "a": "Som regel ikke: blyinnholdet ligger over grensene som gjelder for materialer i kontakt med drikkevann i EU og mange andre markeder. Blyfattig eller blyfri messing som CW724R er de vanlige alternativene. Sjekk reglene for ditt marked."
+        },
+        {
+          "q": "Oppfyller CW614N RoHS?",
+          "a": "Den baserer seg på RoHS-unntak 6(c), som tillater opptil 4 vektprosent bly i kobberlegeringer. Sjekk at unntaket fortsatt gjelder for din produktkategori og dine datoer."
+        },
+        {
+          "q": "Hva er forskjellen på CW614N og C36000?",
+          "a": "C36000 (automatmessing) tilsvarer CuZn36Pb3 (CW603N). CW614N ligger nærmere C38500. Begge er blyholdige automatmessinger og kan byttes om i mange dreide deler."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Kobber Cu-ETP (CW004A)",
+      "shortName": "kobber Cu-ETP",
+      "metaTitle": "Kobber Cu-ETP (CW004A): data og maskinering | Microns Hub",
+      "metaDescription": "Her finner du elektrisk og termisk ledningsevne og fasthet per tilstand for kobber Cu-ETP (CW004A), med råd om maskinering og galvanisk belegg.",
+      "lead": "Elektrolytisk seigkobber: standardkobberet med høy ledningsevne for strømskinner, kontakter og kjølelegemer. Ca. 100 % IACS elektrisk ledningsevne, men mykt og vanskeligere å maskinere rent enn messing.",
+      "condition": "Glødet (mykt) til halvhardt; stang etter EN 13601, plate etter EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 stang, EN 1652 plate)"
+      },
+      "basis": {
+        "density": "typisk",
+        "tensile": "typisk, avhenger av tilstand",
+        "yield": "typisk, avhenger av tilstand",
+        "elongation": "typisk",
+        "modulus": "typisk",
+        "hardness": "typisk",
+        "thermal": "typisk, 20 °C",
+        "electrical": "typisk, glødet (ca. 100 % IACS)",
+        "maxTemp": "kaldbearbeidede tilstander mykner over denne"
+      },
+      "processingNotes": [
+        "Mykt og duktilt: det smører, danner lange spon og gir påsmøring på verktøyet. Skarpe verktøy med stor positiv sponvinkel og høye skjærehastigheter gir best resultat.",
+        "Grader dannes lett; angi kantbrekk på tegningen der det betyr noe.",
+        "For mange små dreide deler maskineres tellurkobber CuTeP (CW118C) langt bedre, med bare et lite tap i ledningsevne."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i rent kobber normalt innenfor ±0,05 mm; svært trange toleranser er vanskeligere enn i messing fordi materialet deformeres av spenn- og skjærekrefter.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Blank; oksiderer og mørkner med tiden."
+        },
+        {
+          "name": "Fortinning",
+          "note": "Loddbar, stabil kontaktflate for strømskinner og kontakter."
+        },
+        {
+          "name": "Forsølving",
+          "note": "Lav kontaktmotstand for kontakter med høy strøm."
+        },
+        {
+          "name": "Fornikling",
+          "note": "Hard, korrosjonsbestandig overflate."
+        }
+      ],
+      "priceNote": "Kobber er dyrere enn messing og aluminium, og maskineringen går tregere enn for messing.",
+      "applications": [
+        {
+          "name": "Strømskinner og elektriske tilkoblinger",
+          "text": "Skårne, bøyde og maskinerte strømførende deler."
+        },
+        {
+          "name": "Kjølelegemer og varmespredere",
+          "text": "Deler der varmeledningsevne betyr mer enn vekt."
+        },
+        {
+          "name": "Jordings-, RF- og skjermingsdeler",
+          "text": "Jordingsblokker, RF-komponenter og skjermingsdeler."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP inneholder litt oksygen og blir sprøtt ved oppvarming i hydrogenholdig atmosfære. For hardloddede eller sveiste deler brukes oksygenfritt Cu-OF (CW008A) eller desoksidert Cu-DHP (CW024A).",
+        "Myke tilstander bøyes lett, men får bulker og riper; halvhardt materiale holder formen bedre på maskinerte deler.",
+        "Aluminium er en lettere og rimeligere leder (ca. 60 % av kobberets ledningsevne) når plassen ikke er begrenset."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP eller Cu-OF?",
+          "a": "Begge leder strøm like godt. Cu-OF (oksygenfritt) trengs når delen hardloddes, sveises eller glødes i hydrogenholdig atmosfære, eller brukes i vakuum. For vanlige strømskinner og maskinerte deler er Cu-ETP standardvalget og rimeligere."
+        },
+        {
+          "q": "Hvorfor er kobber vanskeligere å maskinere enn messing?",
+          "a": "Rent kobber er mykt og duktilt, så det smører og danner lange spon i stedet for å brytes rent. Messing inneholder sink og som regel bly, noe som gir korte spon og rene overflater."
+        },
+        {
+          "q": "Kan kobberdeler få galvanisk belegg?",
+          "a": "Ja. Fortinning og forsølving er vanlig på elektriske kontakter og strømskinner; fornikling gir en hard, korrosjonsbestandig overflate."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (acetal)",
+      "shortName": "POM",
+      "metaTitle": "POM (acetal) for CNC-deler: egenskaper | Microns Hub",
+      "metaDescription": "Her finner du fasthet, densitet, temperaturgrenser og friksjon for POM-C og POM-H, med råd om maskinering, toleranser og kvaliteter for matkontakt.",
+      "lead": "Et stivt teknisk plastmateriale med lav friksjon som maskineres som et metall og holder målene godt. Det vanlige valget for tannhjul, foringer, føringer og presise plastdeler.",
+      "condition": "Ufylt kopolymer (POM-C) hvis ikke annet er oppgitt; homopolymeren POM-H er alternativet",
+      "designations": {
+        "types": "POM-C (kopolymer), POM-H (homopolymer)",
+        "common-names": "Acetal, polyoksymetylen; Delrin er et handelsnavn for en homopolymer"
+      },
+      "basis": {
+        "density": "typisk, POM-C (ISO 1183)",
+        "tensile": "typisk, POM-C, flytespenning (ISO 527)",
+        "elongation": "typisk, POM-C (ISO 527)",
+        "modulus": "typisk, POM-C, strekkmodul (ISO 527)",
+        "hardness": "typisk",
+        "thermal": "typisk",
+        "maxTemp": "kontinuerlig bruk, POM-C; kortvarig ca. 140 °C"
+      },
+      "processingNotes": [
+        "Maskineres rent med skarpe verktøy, som regel uten skjærevæske, og gir en glatt overflate rett fra maskinen.",
+        "Lavt fuktopptak holder de maskinerte målene stabile, i motsetning til nylon.",
+        "Varmeutvidelsen er omtrent ti ganger stålets: en del på 100 mm vokser ca. 0,1 mm ved en økning på 10 °C. Trange toleranser måles ved romtemperatur."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig praksis holdes maskinerte POM-deler normalt innenfor ±0,05 til ±0,1 mm; trangere verdier er mulig på små mål, men påvirkes av temperatur og indre spenninger.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Glatt, svakt blank overflate; den vanlige overflaten."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Matt utseende for synlige deler."
+        },
+        {
+          "name": "Lasermerking",
+          "note": "Delenumre og logoer uten blekk."
+        },
+        {
+          "name": "Maling og liming",
+          "note": "Dårlig heft uten spesiell overflatebehandling; unngå om mulig."
+        }
+      ],
+      "priceNote": "Blant de rimeligste tekniske plastmaterialene, og raskt å maskinere.",
+      "applications": [
+        {
+          "name": "Tannhjul, kamskiver og foringer",
+          "text": "Lav friksjon og god slitasjebestandighet uten smøring."
+        },
+        {
+          "name": "Klikkfester og klips",
+          "text": "Sprøytestøpte deler som trenger stivhet og tilbakefjæring."
+        },
+        {
+          "name": "Deler for næringsmidler og transportører",
+          "text": "Føringer, stjernehjul og slitelister; kvaliteter for matkontakt finnes."
+        }
+      ],
+      "designNotes": [
+        "Grov ekstrudert stang og plate kan ha porøsitet langs senterlinjen. Legg tetningsflater utenfor senter av grovt materiale, eller be om en porefri kvalitet.",
+        "POM angripes av sterke syrer og brytes ned av sollys hvis det ikke er UV-stabilisert.",
+        "Hold jevn godstykkelse og legg radier i innvendige hjørner for å redusere spenninger og vridning."
+      ],
+      "faq": [
+        {
+          "q": "POM-C eller POM-H?",
+          "a": "POM-H (homopolymer) er litt stivere, sterkere og hardere. POM-C (kopolymer) har bedre bestandighet mot varmt vann og alkalier og mindre senterporøsitet i grovt materiale. For de fleste maskinerte deler er POM-C standardvalget."
+        },
+        {
+          "q": "Er POM godkjent for matkontakt?",
+          "a": "Kvaliteter for matkontakt som oppfyller EU-forordning 10/2011 og FDA-reglene, finnes. Hvis delen kommer i kontakt med mat, oppgi det på tegningen, slik at en godkjent kvalitet med dokumentasjon brukes."
+        },
+        {
+          "q": "Kan POM-deler limes eller males?",
+          "a": "Bare med vanskelighet: overflateenergien er lav, så lim og maling fester dårlig uten spesiell forbehandling. Konstruer heller med klikkfester, skruer eller presspasninger."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK for CNC-deler: egenskaper og råd | Microns Hub",
+      "metaDescription": "Her finner du fasthet, temperaturgrense, kjemikaliebestandighet og densitet for høyytelses-PEEK, med råd om maskinering, gløding og sterilisering.",
+      "lead": "En høyytelses termoplast som beholder fastheten opptil ca. 250 °C, tåler nesten alle kjemikalier og kan steriliseres. Dyr, så den brukes der rimeligere plastmaterialer ikke holder.",
+      "condition": "Ufylt, ekstrudert materiale hvis ikke annet er oppgitt; glass- og karbonfiberfylte kvaliteter er alternativene",
+      "designations": {
+        "iso-1043-1": "PEEK (polyetereterketon)",
+        "grades": "Ufylt; 30 % glassfiberfylt (GF30); 30 % karbonfiberfylt (CF30); lagerkvaliteter"
+      },
+      "basis": {
+        "density": "typisk, ufylt (ISO 1183)",
+        "tensile": "typisk, ufylt, flytespenning (ISO 527)",
+        "elongation": "typisk, ufylt (ISO 527)",
+        "modulus": "typisk, ufylt, strekkmodul",
+        "hardness": "typisk",
+        "thermal": "typisk, ufylt",
+        "maxTemp": "kontinuerlig bruk, ufylt; glassovergang ved ca. 143 °C"
+      },
+      "processingNotes": [
+        "Maskineres godt med skarpe hardmetallverktøy. Varmeoppbygging må unngås, fordi den gir indre spenninger og sprekker.",
+        "Glass- og karbonfiberfylte kvaliteter er slipende og sliter raskt på verktøyene.",
+        "For trange toleranser glødes materialet før maskinering, og noen ganger mellom grov- og finmaskinering, for å fjerne spenninger."
+      ],
+      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig praksis holdes maskinerte PEEK-deler normalt innenfor ±0,05 mm; trangere verdier på små mål krever glødet materiale.",
+      "finishes": [
+        {
+          "name": "Ubehandlet (som maskinert)",
+          "note": "Den vanlige overflaten; glatt og svakt matt."
+        },
+        {
+          "name": "Glassperleblåst",
+          "note": "Jevn matt overflate."
+        },
+        {
+          "name": "Glødet",
+          "note": "Varmebehandling som fjerner maskineringsspenninger i målkritiske deler."
+        }
+      ],
+      "priceNote": "Materialet koster mange ganger mer enn POM; maskineringstiden er omtrent den samme.",
+      "applications": [
+        {
+          "name": "Tetninger, lagre og slitringer",
+          "text": "Glidende deler ved høy temperatur eller i aggressive medier."
+        },
+        {
+          "name": "Elektriske isolatorer og kontakter",
+          "text": "Isolerende deler som må holde formen når de er varme."
+        },
+        {
+          "name": "Deler for medisinsk utstyr, næringsmidler og halvledere",
+          "text": "Komponenter som steriliseres eller rengjøres med sterke kjemikalier."
+        }
+      ],
+      "designNotes": [
+        "Over glassovergangen (ca. 143 °C) faller stivheten markant; karbon- eller glassfiberfylte kvaliteter beholder mer av den.",
+        "Bruk PEEK bare der POM, PA eller PET ikke tåler temperaturen eller kjemikaliene: materialkostnaden er mye høyere.",
+        "Spesifiser medisinske kvaliteter eller kvaliteter for matkontakt på tegningen hvis de trengs; de leveres med egen dokumentasjon."
+      ],
+      "faq": [
+        {
+          "q": "Ufylt, glassfiberfylt eller karbonfiberfylt PEEK?",
+          "a": "Ufylt PEEK er seigest og passer for tetninger og isolatorer. Glassfiberfylt (GF30) er stivere og mer formstabilt. Karbonfiberfylt (CF30) er enda stivere, slites mindre og leder noe varme, men det er ikke en elektrisk isolator."
+        },
+        {
+          "q": "Kan PEEK steriliseres?",
+          "a": "Ja. PEEK tåler gjentatt dampautoklavering, gammastråling og etylenoksid, og derfor brukes det til deler i medisinsk utstyr."
+        },
+        {
+          "q": "Er PEEK verdt prisen sammenlignet med POM?",
+          "a": "Bare når delen krever det: kontinuerlige temperaturer over ca. 100 °C, damp, aggressive kjemikalier eller sterilisering. Under det gir POM lignende maskineringskvalitet til en brøkdel av materialkostnaden."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (nylon 12) for SLS-3D-printing",
+      "shortName": "PA12",
+      "metaTitle": "PA12-nylon for SLS-3D-printing: egenskaper | Microns Hub",
+      "metaDescription": "Her finner du typisk fasthet, densitet og temperaturdata for PA12 til SLS-3D-printing, med regler for vegger, hull, pulverfjerning og overflater.",
+      "lead": "Standardmaterialet for selektiv lasersintring (SLS). Seige, funksjonelle plastdeler uten støttestrukturer, egnet for prototyper, komplekse former og små serier.",
+      "condition": "Lasersintret (SLS), ufylt pulver; verdier i byggeplanet (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamid 12)",
+        "process": "Selektiv lasersintring (SLS), pulverbedfusjon av polymerer (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typisk, sintret del (massiv PA12 ca. 1,01)",
+        "tensile": "typisk, SLS, XY-retning",
+        "elongation": "typisk, SLS, XY-retning; lavere i Z",
+        "modulus": "typisk, SLS, XY-retning",
+        "hardness": "typisk, SLS",
+        "thermal": "typisk, PA12",
+        "maxTemp": "typisk kontinuerlig bruk under last; smelter ved ca. 178 °C"
+      },
+      "processingNotes": [
+        "Pulverbedet støtter delen under printingen, så undersnitt, innvendige kanaler og sammenkoblede deler trenger ingen støttestrukturer.",
+        "Delene er litt svakere og mindre seige i byggeretningen (Z) enn i byggeplanet; legg lastveiene i planet der det er mulig.",
+        "Hule deler trenger utløpshull på minst ca. 5 mm i diameter for å fjerne usintret pulver."
+      ],
+      "tolerances": "I vanlig SLS-praksis holdes målene innenfor ca. ±0,3 mm eller ±0,3 % av målet, avhengig av hva som er størst. Store plane flater kan slå seg; ribber og jevn veggtykkelse hjelper. Pasninger og gjenger som krever trangere toleranser, maskineres eller får innsatser etter printing.",
+      "finishes": [
+        {
+          "name": "Som printet",
+          "note": "Litt kornete, matt hvit til grå overflate."
+        },
+        {
+          "name": "Blåst eller trommelbehandlet",
+          "note": "Glattere, jevnere overflate."
+        },
+        {
+          "name": "Svartfarget",
+          "note": "Farge gjennom hele overflatesjiktet; skjuler riper."
+        },
+        {
+          "name": "Lakkert eller forseglet",
+          "note": "Fargetilpasning, eller forsegling for væsketette deler."
+        }
+      ],
+      "priceNote": "Prises etter delens volum og byggehøyde snarere enn maskineringstid; effektivt for små, komplekse deler.",
+      "applications": [
+        {
+          "name": "Funksjonelle prototyper",
+          "text": "Kapslinger og klikksammenstillinger som testes før verktøy for sprøytestøping lages."
+        },
+        {
+          "name": "Kanaler, klips og braketter i små serier",
+          "text": "Komplekse former i antall der et støpeverktøy ikke lønner seg."
+        },
+        {
+          "name": "Jigger, fiksturer og gripere",
+          "text": "Lette, spesialformede verktøy for montering og automasjon."
+        }
+      ],
+      "designNotes": [
+        "Planlegg vegger på minst ca. 0,8 til 1 mm; tykkere vegger reduserer vridning og bedrer tettheten.",
+        "La det være en klaring på minst ca. 0,5 mm mellom bevegelige deler som printes som en sammenstilling, slik at pulveret kan fjernes.",
+        "Bruk gjengeinnsatser for skruer som trekkes til mer enn noen få ganger."
+      ],
+      "faq": [
+        {
+          "q": "Hvordan står SLS-PA12 seg mot sprøytestøpt nylon?",
+          "a": "SLS-deler når en stor del av fastheten til sprøytestøpt PA12 i byggeplanet, men er mindre seige og litt porøse. For prototyper og små serier holder det som regel; for store volumer eller høyt belastede deler gir sprøytestøping bedre egenskaper til lavere stykkpris."
+        },
+        {
+          "q": "Er SLS-PA12 vanntett?",
+          "a": "Ikke pålitelig som printet: materialet er litt porøst. Tykkere vegger hjelper, og impregnering eller et tettende belegg gjør delene tette mot væsker."
+        },
+        {
+          "q": "Kan PA12-deler farges?",
+          "a": "Ja. Svartfarging er det vanlige alternativet og farger overflatesjiktet; lakkering gir andre farger. Ubehandlede deler er hvite til lysegrå."
+        }
+      ]
+    }
+  }
+}

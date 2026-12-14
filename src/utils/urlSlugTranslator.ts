@@ -5,7 +5,7 @@
  */
 
 import { TFunction } from 'i18next';
-import { LEGAL_PAGES, legalPageForSegment, legalSegment, type LegalPage } from '../../middleware/legal';
+import { LEGAL_PAGES, educationSegment, legalPageForSegment, legalSegment, type LegalPage } from '../../middleware/legal';
 
 // English slug to translation key mapping
 // This maps the English URL segment to the translation key that contains the translated slug
@@ -43,6 +43,12 @@ export function translateUrlSlug(
   // Legal pages have one canonical segment per language (middleware/legal.ts), the one the crawler HTML declares.
   if ((LEGAL_PAGES as readonly string[]).includes(englishSlug)) {
     return legalSegment(language, englishSlug as LegalPage);
+  }
+
+  // The education page too: /{lang}/education (cs: /cs/vzdelavani), the address of the row and of the sitemap.
+  // The old translated segments (/de/bildung ...) still reverse-translate below, and the Worker sends them here.
+  if (englishSlug === 'education') {
+    return educationSegment(language);
   }
 
   // If English, return as-is

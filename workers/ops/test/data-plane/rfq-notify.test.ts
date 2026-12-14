@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SqlDriver } from '../../../shared/src/data/types';
 import type { MailerPort, OutboundMail } from '../../src/ports/index';
+import { CUSTOMER_LANGUAGES, customerText } from '../../../shared/src/mail/customer-messages.js';
 import { adminMail, customerMail, escapeHtml, hintsOfRequest, notifyNewRfq, partsOf, rfqIdOfAnswer } from '../../src/data-plane/rfq-notify';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
@@ -75,9 +76,16 @@ describe('rfq-notify', () => {
     expect(mailer.sent[0].html).toContain('Example &lt;Parts&gt; GmbH');
     expect(mailer.sent[1].to).toEqual(['buyer@example.test']);
     expect(mailer.sent[1].subject).toContain('RFQ-11122026-2');
-    // No response-time or staffing promise until the owner confirms one (docs/rebuild/FACTS.md F-13).
-    expect(mailer.sent[1].text).toContain('We reply with a quote, or with questions if something is unclear.');
-    expect(mailer.sent[1].text).not.toMatch(/working day|24 hours|engineer/i);
+    // The confirmation follows the page language (step i18n-emails: this request was sent from a German page); the
+    // admin alert stays in English. No response-time or staffing promise (docs/rebuild/FACTS.md F-13).
+    expect(mailer.sent[1].subject).toBe('Wir haben Ihre Angebotsanfrage RFQ-11122026-2 erhalten');
+    expect(mailer.sent[1].text).toContain('2. Wir senden Ihnen ein Angebot oder melden uns mit Rückfragen, falls etwas unklar ist.');
+    expect(mailer.sent[1].text).toContain('Menge 4');
+    expect(mailer.sent[1].text).toContain('Dateien: bracket.step');
+    expect(mailer.sent[1].html).toContain('lang="de"');
+    expect(mailer.sent[0].text).toContain('New quote request RFQ-11122026-2');
+    expect(mailer.sent[0].text).toContain('qty 4');
+    expect(mailer.sent[1].text).not.toMatch(/working day|24 hours|engineer|Werktag|Stunden/i);
     expect(calls).toEqual(['https://api.telegram.org/bottok/sendMessage']);
   });
 
@@ -108,5 +116,19 @@ describe('rfq-notify', () => {
     expect(hintsOfRequest({ p_payload: { language: 'fr' } })).toEqual({ language: 'fr' });
     expect(hintsOfRequest({ p_payload: { language: 'xx-yy' } })).toEqual({ language: undefined });
     expect(escapeHtml('<a href="x">')).toBe('&lt;a href=&quot;x&quot;&gt;');
+  });
+
+  it('writes the customer confirmation in each site language and in English for an unknown one', () => {
+    const r = { id: ID, rfq_number: 'RFQ-11122026-2', company_name: 'C', contact_first_name: 'Ada', contact_last_name: null, contact_email: 'buyer@example.test', contact_phone: null, country: null, delivery_speed: null, description: null, parts: [{ name: 'P1', quantity: 2, process: null, material: null, files: ['a.step'] }] };
+    for (const lang of CUSTOMER_LANGUAGES) {
+      const mail = customerMail(r, { language: lang })!;
+      expect(mail.subject).toBe(customerText(lang, 'rfq_received', 'subject', { number: 'RFQ-11122026-2' }));
+      expect(mail.text).toContain(customerText(lang, 'rfq_received', 'step3'));
+      expect(mail.text).toContain(customerText(lang, 'common', 'hello', { name: 'Ada' }));
+      if (lang !== 'en') expect(mail.text).not.toContain('What happens next');
+    }
+    expect(customerMail(r, { language: 'el' })!.subject).toBe('We received your quote request RFQ-11122026-2');
+    expect(customerMail(r, {})!.text).toContain('Hello Ada,');
+    expect(customerMail({ ...r, contact_first_name: null }, {})!.text.startsWith('Hello,\n')).toBe(true);
   });
 });

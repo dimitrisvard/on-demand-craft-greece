@@ -1,0 +1,1210 @@
+{
+  "lang": "nl",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Home",
+    "materials": "Materialen",
+    "onThisPage": "Op deze pagina",
+    "gradeHeader": "Materiaal",
+    "designationHeader": "Aanduiding",
+    "densityHeader": "Dichtheid",
+    "tensileHeader": "Treksterkte",
+    "maxTempHeader": "Max. gebruikstemperatuur",
+    "ratingHeader": "Verspaanbaarheid",
+    "priceHeader": "Relatieve prijs",
+    "corrosionHeader": "Corrosiebestendigheid",
+    "properties": "Eigenschappen",
+    "propertyHeader": "Eigenschap",
+    "valueHeader": "Waarde",
+    "basisHeader": "Basis",
+    "propertiesNote": "Afgeronde richtwaarden met hun basis. Ze hangen af van de productvorm, de afmetingen en de leveringstoestand; ontwerp volgens de materiaalnorm en het keuringsdocument van de partij.",
+    "designations": "Normen en aanduidingen",
+    "systemHeader": "Systeem",
+    "processingTitle": {
+      "machinability": "Verspaanbaarheid en toleranties",
+      "printability": "Printbaarheid en toleranties"
+    },
+    "processingLabel": {
+      "machinability": "Verspaanbaarheid",
+      "printability": "Printbaarheid"
+    },
+    "ratingPrintability": "{rating} (printbaarheid)",
+    "typicalTolerances": "Gebruikelijke toleranties",
+    "processesUsed": "Bewerkingen voor dit materiaal",
+    "finishes": "Oppervlakteafwerkingen",
+    "applications": "Typische toepassingen",
+    "designNotes": "Ontwerpaanwijzingen",
+    "compare": "Vergelijking met verwante materialen",
+    "compareIntro": "De belangrijkste waarden naast elkaar. De basis van de getallen staat op de pagina van elk materiaal.",
+    "thisPage": "deze pagina",
+    "questions": "Veelgestelde vragen",
+    "others": "Andere materialen",
+    "allMaterials": "Alle materialen",
+    "familyCell": "Materiaalgroep",
+    "conditionCell": "Toestand",
+    "priceCell": "Relatieve prijs (t.o.v. 6061)",
+    "processesCell": "Bewerkingen",
+    "ctaTitle": "Hebt u een onderdeel van {name} nodig?",
+    "ctaText": "Stuur uw tekening op met het materiaal dat u nodig hebt. Een engineer controleert hem en komt terug met een prijs en leverdatum. Geen account nodig.",
+    "quote": "Offerte aanvragen",
+    "engineer": "Spreek een engineer",
+    "quoteIn": "Offerte voor een onderdeel van {name}",
+    "valueWords": {
+      "about": "ca.",
+      "annealed": "zachtgegloeid",
+      "halfHard": "halfhard",
+      "to": "tot",
+      "orMore": "of meer"
+    },
+    "rating": {
+      "excellent": "Uitstekend",
+      "good": "Goed",
+      "fair": "Redelijk",
+      "difficult": "Moeilijk"
+    },
+    "corrosion": {
+      "excellent": "Uitstekend",
+      "good": "Goed",
+      "fair": "Redelijk",
+      "poor": "Slecht"
+    },
+    "price": {
+      "low": "Laag",
+      "low-medium": "Laag tot gemiddeld",
+      "medium": "Gemiddeld",
+      "medium-high": "Gemiddeld tot hoog",
+      "high": "Hoog"
+    },
+    "property": {
+      "density": "Dichtheid",
+      "tensile": "Treksterkte",
+      "yield": "Rekgrens (Rp 0,2 %)",
+      "elongation": "Rek bij breuk",
+      "modulus": "Elasticiteitsmodulus",
+      "hardness": "Hardheid",
+      "thermal": "Warmtegeleidingscoëfficiënt",
+      "electrical": "Elektrische geleidbaarheid",
+      "maxTemp": "Maximale gebruikstemperatuur"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (numeriek)",
+      "en-chemical": "EN (chemisch)",
+      "werkstoff": "Werkstofnummer (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Dichtstbijzijnde ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Typen",
+      "impact-grades": "Kerfslagkwaliteiten",
+      "process": "Proces",
+      "related": "Verwant",
+      "types": "Soorten",
+      "common-names": "Gangbare namen"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Aluminiumlegeringen",
+        "intro": "Licht, snel te verspanen en goed te anodiseren. De standaardkeuze voor behuizingen, beugels en opspanmiddelen."
+      },
+      "stainless-steel": {
+        "label": "Roestvaste staalsoorten",
+        "intro": "Austenitische kwaliteiten voor corrosiebestendigheid, contact met levensmiddelen en onderdelen die zonder coating schoon blijven."
+      },
+      "steel": {
+        "label": "Koolstof- en constructiestaal",
+        "intro": "Lage materiaalkosten en hoge stijfheid voor frames, assen en machineonderdelen. Ze hebben een beschermlaag tegen roest nodig."
+      },
+      "titanium": {
+        "label": "Titanium",
+        "intro": "Hoge sterkte bij een laag gewicht en uitstekende corrosiebestendigheid, tegen hoge materiaal- en bewerkingskosten."
+      },
+      "copper-alloys": {
+        "label": "Koper en messing",
+        "intro": "Messing voor snelle, nauwkeurige draaidelen; zuiver koper waar elektrische geleidbaarheid of warmtegeleiding telt."
+      },
+      "plastics": {
+        "label": "Technische kunststoffen",
+        "intro": "Verspaande of 3D-geprinte kunststof onderdelen: lage wrijving, elektrische isolatie en een laag gewicht."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC-bewerking",
+      "sheet-metal": "Plaatbewerking",
+      "3d-printing": "3D-printen",
+      "injection-molding": "Spuitgieten",
+      "surface-finishes": "Oppervlaktebehandeling",
+      "rapid-prototyping": "Rapid prototyping"
+    }
+  },
+  "index": {
+    "metaTitle": "Materialen voor CNC, plaatwerk en 3D-printen | Microns Hub",
+    "metaDescription": "Aluminium, roestvast staal en koolstofstaal, titanium, messing, koper en technische kunststoffen: aanduidingen, eigenschappen en bewerkingen per materiaal.",
+    "h1": "Materialen voor maatwerkonderdelen",
+    "lead": "Gangbare metalen en kunststoffen met hun genormeerde aanduidingen, de belangrijkste eigenschappen en de bewerkingen die wij voor elk materiaal gebruiken. Kies een materiaalgroep, vergelijk de materialen en open daarna een pagina voor de volledige gegevens, ontwerpaanwijzingen en vragen.",
+    "readingTitle": "Zo leest u deze waarden",
+    "readingText": [
+      "Bij elke waarde staat de basis: een minimum uit de genoemde materiaalnorm, of een typische waarde voor de vermelde toestand. De waarden zijn afgerond en hangen af van de productvorm, de afmetingen en de toestand van het materiaal.",
+      "Het zijn richtwaarden om materialen te kiezen en te vergelijken, geen gegarandeerde waarden voor uw onderdeel. Ontwerp volgens de materiaalnorm en het keuringsdocument van de partij."
+    ],
+    "ctaTitle": "Een ander materiaal nodig?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Aluminium 6061-T6: eigenschappen en verspanen | Microns Hub",
+      "metaDescription": "Aluminium EN AW-6061-T6: dichtheid, sterkte, hardheid en thermische gegevens, aanwijzingen voor verspanen en anodiseren, toleranties en ontwerptips.",
+      "lead": "De veredelbare aluminiumlegering voor algemeen gebruik: goed te verspanen, een gunstige verhouding tussen sterkte en gewicht en een strak geanodiseerd oppervlak. De gebruikelijke keuze voor verspaande behuizingen, platen en beugels.",
+      "condition": "T6 (oplosgegloeid en kunstmatig verouderd); T651 is de spanningsarm gerekte plaat",
+      "designations": {
+        "astm": "B221 (geëxtrudeerde staf), B209 (plaat)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, T6",
+        "yield": "typisch, T6",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "bij langdurige blootstelling boven deze waarde neemt de sterkte af"
+      },
+      "processingNotes": [
+        "In de toestand T6 geeft het korte spanen en laat het zich bij hoge spiltoerentallen schoon verspanen. De zachte toestanden O en T4 smeren en geven een opbouwsnijkant.",
+        "Dikke plaat bevat restspanningen waardoor dunne onderdelen kunnen kromtrekken zodra materiaal is weggenomen. Gerekte T651-plaat houdt dit beperkt, wat van belang is bij lange, dunne of diep uitgekamerde onderdelen.",
+        "Dunne gefreesde wanden van ongeveer 1 mm zijn haalbaar als het onderdeel goed wordt ondersteund; daaronder worden trillingen en vervorming de beperking."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 6061 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten zoals lagerzittingen binnen ±0,01 tot ±0,02 mm tegen meerkosten. Schrijf nauwe toleranties alleen voor waar de functie erom vraagt.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Zichtbare gereedschapssporen; kanten ontbraamd."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig mat oppervlak dat gereedschapssporen verbergt; vaak als voorbehandeling voor het anodiseren."
+        },
+        {
+          "name": "Anodiseren (type II)",
+          "note": "Blank of gekleurd, zwart komt het meest voor. Neemt kleur zeer goed op."
+        },
+        {
+          "name": "Hardanodiseren (type III)",
+          "note": "Dikke, slijtvaste laag in donkergrijs tot zwart."
+        },
+        {
+          "name": "Chemische conversielaag",
+          "note": "Dunne corrosiebescherming waarbij het oppervlak elektrisch geleidend blijft."
+        },
+        {
+          "name": "Poedercoaten",
+          "note": "Dikke, gekleurde laag voor behuizingen en frames."
+        }
+      ],
+      "priceNote": "Referentiemateriaal voor deze vergelijking: het meest gebruikte aluminium voor verspaning.",
+      "applications": [
+        {
+          "name": "Behuizingen en kasten",
+          "text": "Uit vol materiaal gefreesd voor elektronica, optiek en instrumenten, vaak zwart of blank geanodiseerd."
+        },
+        {
+          "name": "Beugels, platen en opspanmiddelen",
+          "text": "Licht, stijf genoeg voor de meeste opspanmiddelen en snel te verspanen in kleine aantallen."
+        },
+        {
+          "name": "Onderdelen voor automatisering en robotica",
+          "text": "Frames, adapterplaten en grijperonderdelen waarbij het gewicht telt."
+        }
+      ],
+      "designNotes": [
+        "Binnenhoeken van gefreesde kamers krijgen de radius van de frees. Houd een radius aan van ten minste ongeveer een derde van de kamerdiepte, of geef de benodigde radius op.",
+        "Een anodiseerlaag groeit deels in en deels uit het oppervlak. Een laag van type II is in de orde van 5 tot 25 µm dik; dek schroefdraad en passingen af of bemaat ze voor de toestand na het anodiseren.",
+        "Lassen doet het grootste deel van de T6-sterkte in de warmtebeïnvloede zone teniet. Houd lassen weg van zwaar belaste zones of voorzie een nieuwe warmtebehandeling.",
+        "Plaat in T6 scheurt bij scherpe buigingen. Voor gezette plaatdelen met kleine radii is 5052 of een zachtere toestand de betere keuze."
+      ],
+      "faq": [
+        {
+          "q": "6061 of 6082: welke schrijf ik voor?",
+          "a": "Beide zijn Al-Mg-Si-legeringen met een vergelijkbare sterkte in de toestand T6. 6061 is de gebruikelijke keuze in Noord-Amerika en voor plaat; 6082 is de meest gebruikte constructielegering in Europa en is als staf in Europese afmetingen vaak makkelijker verkrijgbaar. Voor de meeste verspaande onderdelen voldoen beide, dus beide toestaan op de tekening kan kosten besparen."
+        },
+        {
+          "q": "Kan 6061 in kleur worden geanodiseerd?",
+          "a": "Ja. Zwavelzuuranodiseren van type II neemt kleurstoffen op 6061 goed op; zwart is de meest voorkomende kleur. Tinten kunnen licht verschillen tussen partijen en tussen staf en plaat, dus spreek een kleurbereik af als het uiterlijk belangrijk is."
+        },
+        {
+          "q": "Kan 6061 staal vervangen in een onderdeel?",
+          "a": "Qua stijfheid zelden: de elasticiteitsmodulus is ongeveer een derde van die van staal (ongeveer 69 GPa tegenover ongeveer 210 GPa), dus een onderdeel met dezelfde vorm buigt ongeveer drie keer zo ver door. Qua sterkte per gewicht vaak wel: bij ongeveer een derde van de dichtheid kan een grotere doorsnede in 6061-T6 vergelijkbare belastingen dragen als een onderdeel van zacht staal, bij een lager gewicht."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Aluminium 6082-T6: eigenschappen en verspanen | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, het gangbare Europese constructiealuminium: sterkte, dichtheid, thermische gegevens, verspanen, lassen, anodiseren en toleranties.",
+      "lead": "De meest gebruikte constructielegering van aluminium in Europa. Vergelijkbaar met 6061, met een iets hogere sterkte in dikke doorsneden, goede corrosiebestendigheid en ruime verkrijgbaarheid als staf en plaat.",
+      "condition": "T6 (oplosgegloeid en kunstmatig verouderd); T651 is de spanningsarm gerekte plaat of staf",
+      "designations": {},
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., EN 755-2, geëxtrudeerde staf T6 (meeste afmetingen)",
+        "yield": "min., EN 755-2, geëxtrudeerde staf T6 (meeste afmetingen)",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "bij langdurige blootstelling boven deze waarde neemt de sterkte af"
+      },
+      "processingNotes": [
+        "In T6 verspaant het vrijwel zoals 6061. De spanen zijn langer dan bij automatenlegeringen zoals 6026, dus op draaibanken is spaanbreking van belang.",
+        "Scherpe, gepolijste hardmetalen gereedschappen en ruim koelsmeermiddel geven het beste oppervlak; de zachte toestand O is taai en smerend en wordt niet gebruikt voor verspaande onderdelen.",
+        "In Europa ruim op voorraad als ronde, vierkante en platte staf, wat gunstig is voor de materiaalkosten en de verkrijgbaarheid."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 6082 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Zichtbare gereedschapssporen; kanten ontbraamd."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig mat oppervlak; gebruikelijk voor decoratief anodiseren."
+        },
+        {
+          "name": "Anodiseren (type II)",
+          "note": "Goed resultaat. De buitenlaag van extrusieprofielen kan na decoratief anodiseren strepen vertonen, dus verspaan de zichtvlakken."
+        },
+        {
+          "name": "Hardanodiseren (type III)",
+          "note": "Slijtvaste laag voor glijdende onderdelen."
+        },
+        {
+          "name": "Poedercoaten",
+          "note": "Voor frames en constructiedelen."
+        }
+      ],
+      "priceNote": "Vergelijkbaar met 6061; in Europese stafafmetingen vaak het voordeligste constructiealuminium.",
+      "applications": [
+        {
+          "name": "Frames en machineonderdelen",
+          "text": "Constructiedelen, grondplaten en afschermingen die een matige sterkte bij een laag gewicht vragen."
+        },
+        {
+          "name": "Mallen, opspanmiddelen en gereedschapsplaten",
+          "text": "Verspaande platen met boringen en schroefdraad voor montage- en meetopspanningen."
+        },
+        {
+          "name": "Beslag voor transport en scheepvaart",
+          "text": "Beugels en fittingen waarbij goede corrosiebestendigheid en lasbaarheid tellen."
+        }
+      ],
+      "designNotes": [
+        "Lassen (MIG of TIG) gaat goed, maar de warmtebeïnvloede zone verliest een groot deel van de T6-sterkte. Dimensioneer lasverbindingen op de verlaagde sterkte.",
+        "Gebruik ruime buigradii voor plaat in T6; scherpe buigingen scheuren aan de buitenzijde.",
+        "Vraag voor diepe kamers of lange, dunne onderdelen om T651-materiaal, zodat de vervorming na het verspanen klein blijft."
+      ],
+      "faq": [
+        {
+          "q": "Is 6082 hetzelfde als 6061?",
+          "a": "Nee, maar ze liggen dicht bij elkaar. 6082 bevat meer silicium en mangaan, wat een fijnere korrel en een iets hogere sterkte in dikkere doorsneden geeft. 6061 bevat een beetje koper en komt vaker voor in Noord-Amerika. In de meeste verspaande onderdelen zijn ze onderling uitwisselbaar."
+        },
+        {
+          "q": "Wat is het verschil tussen 6082-T6 en 6082-T651?",
+          "a": "T651 is T6-materiaal dat na het oplosgloeien is gerekt om inwendige spanningen weg te nemen. Het vervormt minder wanneer er veel materiaal wordt weggenomen, wat van belang is bij dunne platen en diepe kamers."
+        },
+        {
+          "q": "Kan 6082 worden gelast?",
+          "a": "Ja, met MIG of TIG en een toevoegdraad 4043 of 5356, de gebruikelijke keuzes voor 6xxx-legeringen. Reken erop dat de warmtebeïnvloede zone veel van de T6-sterkte verliest, tenzij het onderdeel opnieuw een warmtebehandeling krijgt."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Aluminium 7075-T6: eigenschappen en verspanen | Microns Hub",
+      "metaDescription": "Hoogvast aluminium EN AW-7075-T6: sterkte, dichtheid, hardheid en thermische gegevens, verspanen en anodiseren, beperkingen bij lassen en toleranties.",
+      "lead": "Een hoogvaste aluminiumlegering met bijna de dubbele rekgrens van 6061-T6. Laat zich zeer goed verspanen, maar is niet smeltlasbaar en heeft bescherming tegen corrosie nodig.",
+      "condition": "T6 (oplosgegloeid en kunstmatig verouderd); plaat in T651; T73 voor bestendigheid tegen spanningscorrosie",
+      "designations": {
+        "astm": "B209 (plaat), B211 (staf), B221 (extrusieprofielen)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, T6",
+        "yield": "typisch, T6",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "bij langdurige blootstelling boven deze waarde neemt de sterkte af"
+      },
+      "processingNotes": [
+        "Harder dan de 6xxx-legeringen, dus het geeft korte spanen en een fijne oppervlaktekwaliteit. De gereedschapsslijtage is iets hoger.",
+        "Dikke plaat in T6 bevat hoge restspanningen. Plaat in T651 of T7351 is het betere uitgangsmateriaal voor onderdelen met diepe kamers.",
+        "Veel gebruikt voor dunwandige, zwaar belaste onderdelen, omdat de hoge sterkte dunnere doorsneden toelaat."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 7075 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Fijne oppervlaktekwaliteit direct van de machine."
+        },
+        {
+          "name": "Anodiseren (type II)",
+          "note": "Goede bescherming; blank anodiseren kan iets donkerder of geler uitvallen dan op 6061."
+        },
+        {
+          "name": "Hardanodiseren (type III)",
+          "note": "Gebruikelijk voor slijtvlakken; het verlaagt de vermoeiingssterkte enigszins."
+        },
+        {
+          "name": "Chemische conversielaag",
+          "note": "Corrosiebescherming waarbij het elektrisch contact behouden blijft."
+        }
+      ],
+      "priceNote": "Het materiaal kost merkbaar meer dan 6061; de bewerkingstijd is vergelijkbaar.",
+      "applications": [
+        {
+          "name": "Zwaar belaste beugels en beslag",
+          "text": "Constructiedelen zoals in de lucht- en ruimtevaart, waarbij sterkte per gewicht de hoofdeis is."
+        },
+        {
+          "name": "Matrijzen en gereedschapsplaten",
+          "text": "Aluminium gereedschap voor prototype- en kleinseriematrijzen en voor vormgereedschap."
+        },
+        {
+          "name": "Onderdelen voor sport, drones en robotica",
+          "text": "Dunne, stijve en sterke onderdelen zoals frames, armen en klemmen."
+        }
+      ],
+      "designNotes": [
+        "7075 is niet geschikt voor smeltlassen (warmscheuren). Gebruik bout- of lijmverbindingen.",
+        "In de toestand T6 is het dwars op de korrel gevoelig voor spanningscorrosie. Overweeg T73 of T7351 voor onderdelen die blijvend op trek worden belast in vochtige of zoute lucht.",
+        "Bescherm het altijd met anodiseren of een coating, en isoleer het van staal en koper om galvanische corrosie te voorkomen."
+      ],
+      "faq": [
+        {
+          "q": "Kan 7075 worden gelast?",
+          "a": "Niet met conventioneel smeltlassen: het scheurt tijdens het stollen en de laszone verliest haar sterkte. Ontwerp onderdelen van 7075 daarom voor bouten, klinknagels of lijmverbindingen."
+        },
+        {
+          "q": "Kies ik 7075-T6 of 7075-T73?",
+          "a": "T73 is oververouderd: ongeveer 10 tot 15 % lagere sterkte dan T6, maar een veel betere bestendigheid tegen spanningscorrosie. Kies T73 of T7351 voor onderdelen onder blijvende belasting in een corrosieve omgeving."
+        },
+        {
+          "q": "Waarom 7075 kiezen in plaats van 6061?",
+          "a": "Wanneer het onderdeel bij dezelfde belasting dunner of lichter moet zijn. 7075-T6 heeft ruwweg 1,8 keer de rekgrens van 6061-T6. Als sterkte niet de beperking is, is 6061 goedkoper, gelijkmatiger te anodiseren en lasbaar."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Roestvast staal 1.4301 (304)",
+      "shortName": "rvs 1.4301 (304)",
+      "metaTitle": "Roestvast staal 1.4301 (304): eigenschappen | Microns Hub",
+      "metaDescription": "Roestvast staal 1.4301 / AISI 304: sterktewaarden volgens EN 10088, dichtheid en thermische gegevens, verspanen en afwerken, wanneer 316L beter is.",
+      "lead": "Het standaard austenitische roestvaste staal: goede corrosiebestendigheid in een normale atmosfeer, goed te vervormen en te lassen, en geschikt voor contact met levensmiddelen. Lastiger te verspanen dan koolstofstaal.",
+      "condition": "Oplosgegloeid (+AT)",
+      "designations": {
+        "astm": "A276 (staf), A240 (plaat)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, staf, oplosgegloeid",
+        "yield": "min., EN 10088-3, staf, oplosgegloeid",
+        "elongation": "min., EN 10088-3, staf, oplosgegloeid",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, oplosgegloeid",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "grens voor oxidatie (hamerslagvorming) in lucht, intermitterend; de grenzen onder belasting liggen lager"
+      },
+      "processingNotes": [
+        "Austenitisch roestvast staal verstevigt bij vervorming: het gereedschap moet snijden, niet wrijven. Scherp gereedschap, een constante voeding en ruim koelsmeermiddel voorkomen een verstevigde oppervlaktelaag.",
+        "De spanen zijn lang en draderig en vragen om spaanbrekers. Als de corrosie-eisen het toelaten, is 1.4305 (303) het goed verspaanbare alternatief.",
+        "Door de lage warmtegeleiding blijft de warmte bij de snijkant, waardoor de snijsnelheden lager liggen dan bij koolstofstaal en het verspanen langer duurt."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in austenitisch roestvast staal doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn op geselecteerde maten mogelijk tegen meerkosten, vanwege de versteviging en het tragere verspanen.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Blank, met fijne gereedschapssporen."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig zijdemat oppervlak; glasparels houden het oppervlak vrij van ijzer."
+        },
+        {
+          "name": "Borstelen of polijsten",
+          "note": "Geborstelde structuur of spiegelglans voor zichtdelen."
+        },
+        {
+          "name": "Passiveren",
+          "note": "Verwijdert vrij ijzer van het verspanen en herstelt de passieve laag (bijvoorbeeld volgens ASTM A967)."
+        },
+        {
+          "name": "Elektrolytisch polijsten",
+          "note": "Glad, schoon oppervlak dat makkelijk hygiënisch te houden is."
+        }
+      ],
+      "priceNote": "Hogere materiaalkosten dan aluminium en een merkbaar langere bewerkingstijd.",
+      "applications": [
+        {
+          "name": "Apparatuur voor voedingsmiddelen en dranken",
+          "text": "Verspaande fittingen, assen en plaatwerkdelen die vaak worden gereinigd."
+        },
+        {
+          "name": "Behuizingen, kappen en panelen",
+          "text": "Lasergesneden en gezette plaatdelen die zonder lak toonbaar blijven."
+        },
+        {
+          "name": "Beslag voor gebouwen en consumentenproducten",
+          "text": "Grepen, beugels en bevestigingsmiddelen voor binnen en voor normaal gebruik buiten."
+        }
+      ],
+      "designNotes": [
+        "Chloriden (zout, strooizout, zwembadwater) veroorzaken putcorrosie in 304. Kies 1.4404 (316L) voor kustgebieden of blootstelling aan chloriden.",
+        "Bij zware gelaste doorsneden voorkomt het koolstofarme 1.4307 (304L) de uitscheiding van carbiden op de korrelgrenzen naast de las.",
+        "Schroefdraad in roestvast staal vreet snel. Gebruik een montagepasta tegen vreten, of combineer verschillende materialen of hardheden voor bout en moer."
+      ],
+      "faq": [
+        {
+          "q": "Kies ik 304 of 316L?",
+          "a": "Gebruik 304 binnen en in normale buitenlucht. Gebruik 316L wanneer het onderdeel met chloriden in aanraking komt: zeelucht, zout water, strooizout, zwembaden of veel reinigingsmiddelen. Het molybdeen in 316L geeft een veel betere bestendigheid tegen putcorrosie."
+        },
+        {
+          "q": "Is roestvast staal 304 magnetisch?",
+          "a": "In oplosgegloeide toestand is het vrijwel niet-magnetisch. Koudvervorming zoals buigen, dieptrekken of zwaar verspanen kan het licht magnetisch maken. Moet een onderdeel niet-magnetisch blijven, vermeld dat dan op de tekening."
+        },
+        {
+          "q": "Kan 1.4301 roesten?",
+          "a": "Er kunnen bruine vlekken ontstaan wanneer ijzerdeeltjes van gereedschap of andere stalen onderdelen aan het oppervlak hechten, of wanneer chloriden het aantasten. Passiveren na het verspanen verwijdert vrij ijzer en herstelt de beschermende laag."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Roestvast staal 1.4404 (316L)",
+      "shortName": "rvs 1.4404 (316L)",
+      "metaTitle": "Roestvast staal 1.4404 (316L): eigenschappen | Microns Hub",
+      "metaDescription": "Roestvast staal 1.4404 / AISI 316L: sterktewaarden volgens EN 10088, dichtheid, thermische gegevens, chloridebestendigheid, verspanen, afwerken en lassen.",
+      "lead": "Met molybdeen gelegeerd, koolstofarm austenitisch roestvast staal. Beter bestand tegen chloriden en veel chemicaliën dan 304, en lasbaar zonder sensitisatie. De gebruikelijke kwaliteit voor maritieme, chemische en medische onderdelen.",
+      "condition": "Oplosgegloeid (+AT)",
+      "designations": {
+        "astm": "A276 (staf), A240 (plaat)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, staf, oplosgegloeid",
+        "yield": "min., EN 10088-3, staf, oplosgegloeid",
+        "elongation": "min., EN 10088-3, staf, oplosgegloeid",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, oplosgegloeid",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "grens voor oxidatie (hamerslagvorming) in lucht, intermitterend; de grenzen onder belasting liggen lager"
+      },
+      "processingNotes": [
+        "Verspaant zoals 304, maar smeert iets meer: scherp gereedschap, een positieve spaanhoek, een constante voeding en goede koeling voorkomen versteviging en een opbouwsnijkant.",
+        "De spanen zijn lang en taai; spaanbrekers en onderbroken cycli houden ze bij draaien en boren onder controle.",
+        "Bramen zijn taai en vragen om gericht ontbramen, vooral bij kruisende boringen."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 316L doorgaans binnen ±0,05 mm gehouden; nauwere toleranties op geselecteerde maten kosten extra vanwege het trage verspanen en de versteviging.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Blank, met fijne gereedschapssporen."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig zijdemat oppervlak met glasparels."
+        },
+        {
+          "name": "Borstelen of polijsten",
+          "note": "Voor zichtvlakken en hygiënische oppervlakken."
+        },
+        {
+          "name": "Passiveren",
+          "note": "Verwijdert vrij ijzer na het verspanen (bijvoorbeeld volgens ASTM A967)."
+        },
+        {
+          "name": "Elektrolytisch polijsten",
+          "note": "De gebruikelijke afwerking voor farmaceutische, voedingsmiddelen- en laboratoriumonderdelen."
+        }
+      ],
+      "priceNote": "Molybdeen en nikkel maken het duurder dan 304; de bewerkingstijd is vergelijkbaar of iets langer.",
+      "applications": [
+        {
+          "name": "Beslag voor scheepvaart en kustgebieden",
+          "text": "Fittingen, beugels en bevestigingsmiddelen die aan zeelucht en opspattend water worden blootgesteld."
+        },
+        {
+          "name": "Onderdelen voor chemische en farmaceutische processen",
+          "text": "Verdeelblokken, flenzen en behuizingen in contact met procesmedia en reinigingsmiddelen."
+        },
+        {
+          "name": "Medische en laboratoriumcomponenten",
+          "text": "Instrumentonderdelen en hulpstukken (voor implantaten gelden speciale implantaatkwaliteiten zoals ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Het putcorrosie-equivalent (PREN) is ongeveer 24, tegenover ongeveer 18 tot 20 voor 304. Volledige onderdompeling in zeewater en nauwe spleten kunnen toch corrosie veroorzaken; duplex 1.4462 is de volgende stap.",
+        "Het koolstofgehalte is beperkt tot 0,030 %, dus lassen hoeven niet te worden gegloeid om interkristallijne corrosie te voorkomen.",
+        "Vermijd spleten waarin vloeistof blijft staan (nauwe overlappingen, niet-afgedichte schroefdraad) bij onderdelen die met chloriden in aanraking komen."
+      ],
+      "faq": [
+        {
+          "q": "Wat betekent de L in 316L?",
+          "a": "Laag koolstofgehalte (low carbon): ten hoogste 0,030 %, tegenover 0,07 % voor 316 (1.4401). Door het lage koolstofgehalte vormen zich geen chroomcarbiden naast de las, zodat het materiaal na het lassen zijn corrosiebestendigheid behoudt."
+        },
+        {
+          "q": "Is 316L geschikt voor zeewater?",
+          "a": "Voor zeelucht, opspattend water en af en toe nat worden wel. Bij blijvende onderdompeling in zeewater, vooral met spleten of stilstaand water, kan 316L putcorrosie krijgen; duplex (1.4462) of superaustenitische kwaliteiten zijn daar de veiligere keuze."
+        },
+        {
+          "q": "Kunnen onderdelen van 316L elektrolytisch worden gepolijst?",
+          "a": "Ja, en dat is gebruikelijk voor onderdelen in de voedingsmiddelen-, farmaceutische en medische sector. Elektrolytisch polijsten maakt het oppervlak gladder, verwijdert ingebedde deeltjes en maakt het onderdeel makkelijker te reinigen."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Constructiestaal S235 en S355",
+      "shortName": "S235 of S355",
+      "metaTitle": "Constructiestaal S235 en S355: eigenschappen | Microns Hub",
+      "metaDescription": "Constructiestaal S235 en S355 volgens EN 10025-2: rekgrens en treksterkte, kerfslagkwaliteiten JR tot J2, lasbaarheid, beschermlagen en ontwerptips.",
+      "lead": "Ongelegeerde constructiestalen voor frames, platen en lasconstructies. Lage kosten, hoge stijfheid en goed te lassen, te lasersnijden en te zetten. S355 heeft een ongeveer 50 % hogere rekgrens dan S235. Beide hebben een beschermlaag tegen roest nodig.",
+      "condition": "Walstoestand of normaalgegloeid (+AR / +N), volgens EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (dicht bij S235), A572 Grade 50 (dicht bij S355)",
+        "impact-grades": "JR, J0, J2 (en K2 voor S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, dikte 3 tot 100 mm",
+        "yield": "min. bovenste rekgrens, EN 10025-2, dikte tot 16 mm",
+        "elongation": "min., EN 10025-2, langsrichting, dikte 3 tot 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typisch; niet voorgeschreven in EN 10025-2",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "de rekgrens blijft behouden tot ongeveer 400 °C (EN 1993-1-2); de stijfheid neemt af vanaf 100 °C"
+      },
+      "processingNotes": [
+        "Laat zich schoon lasersnijden en goed zetten, waardoor deze kwaliteiten de standaard zijn voor plaatdelen. De walshuid op warmgewalste plaat wordt verwijderd waar oppervlakken schoon moeten zijn.",
+        "Goed te verspanen; S235 is zachter en kan bij lage snijsnelheden smeren, S355 geeft een betere oppervlaktekwaliteit.",
+        "Lasbaar met alle gangbare processen; dikke doorsneden in S355 moeten soms worden voorgewarmd, afhankelijk van het koolstofequivalent."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. Voor lasergesneden en gezette delen zijn EN ISO 9013 (thermisch snijden) en ISO 2768 de gebruikelijke referenties. Verspaande maten in deze staalsoorten worden in de gangbare praktijk doorgaans binnen ±0,05 mm gehouden.",
+      "finishes": [
+        {
+          "name": "Poedercoaten",
+          "note": "De gebruikelijke afwerking voor frames, afschermingen en behuizingen."
+        },
+        {
+          "name": "Elektrolytisch verzinken",
+          "note": "Dunne zinklaag voor kleine onderdelen en bevestigingsmiddelen."
+        },
+        {
+          "name": "Thermisch verzinken",
+          "note": "Dikke zinklaag volgens EN ISO 1461 voor constructies buiten."
+        },
+        {
+          "name": "Natlakken",
+          "note": "Grondlaag en aflak voor grote lasconstructies."
+        }
+      ],
+      "priceNote": "De laagste materiaalkosten van de metalen op deze pagina; lasersnijden en zetten gaan snel.",
+      "applications": [
+        {
+          "name": "Frames, grondplaten en lasconstructies",
+          "text": "Machineframes en onderstellen gelast uit plaat, buis en profielen."
+        },
+        {
+          "name": "Beugels en machineafschermingen",
+          "text": "Lasergesneden en gezette plaatdelen, gepoedercoat."
+        },
+        {
+          "name": "Montageplaten en afstandsstukken",
+          "text": "Vlakke delen met gaten en schroefdraad waarbij stijfheid zwaarder weegt dan gewicht."
+        }
+      ],
+      "designNotes": [
+        "De kerfslagkwaliteit geeft de beproevingstemperatuur van de Charpy-proef voor 27 J aan: JR bij +20 °C, J0 bij 0 °C, J2 bij −20 °C. Kies J2 voor onderdelen die buiten in een koud klimaat worden gebruikt.",
+        "Thermisch verzinken vraagt om ontluchtings- en afvoergaten in gesloten profielen en kan dunne plaat laten kromtrekken; elektrolytisch verzinken of poedercoaten past beter bij dunne delen.",
+        "Voor gebruik bij hoge temperatuur hebben drukvatstalen volgens EN 10028 voorgeschreven eigenschappen bij verhoogde temperatuur."
+      ],
+      "faq": [
+        {
+          "q": "Kies ik S235 of S355?",
+          "a": "S355 heeft tegen een kleine meerprijs een ongeveer 50 % hogere rekgrens, zodat in belaste delen dunnere plaat of kleinere profielen mogelijk zijn. Voor niet-dragende beugels en kappen volstaat S235, dat ook iets makkelijker te vervormen is."
+        },
+        {
+          "q": "Wat betekenen JR, J0 en J2?",
+          "a": "Het zijn de kerfslagkwaliteiten uit EN 10025-2: het staal neemt in een Charpy-proef met V-kerf ten minste 27 J op bij +20 °C (JR), 0 °C (J0) of −20 °C (J2). Een lagere beproevingstemperatuur betekent een betere taaiheid in de kou."
+        },
+        {
+          "q": "Heeft constructiestaal een beschermlaag nodig?",
+          "a": "Ja. Zonder bescherming roest het buiten snel en binnen langzaam. Poedercoaten, elektrolytisch verzinken, thermisch verzinken of lakken zijn de gebruikelijke opties; de keuze hangt af van de omgeving en de afmetingen van het onderdeel."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Koolstofstaal C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Koolstofstaal C45 (1.0503): eigenschappen | Microns Hub",
+      "metaDescription": "Koolstofstaal C45 / 1.0503: sterkte in normaalgegloeide en veredelde toestand, harden, verspanen en ontwerpaanwijzingen voor assen en machinedelen.",
+      "lead": "Een machinebouwstaal met een middelhoog koolstofgehalte voor assen, pennen en machineonderdelen. Sterker dan constructiestaal, aan het oppervlak te harden door inductie- of vlamharden, en goed te verspanen in normaalgegloeide toestand.",
+      "condition": "Normaalgegloeid (+N) of veredeld (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, voorheen EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) met een beheerst zwavelgehalte",
+        "aisi-sae": "1045 (nagenoeg gelijkwaardig)",
+        "uns": "G10450 (nagenoeg gelijkwaardig)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min. voor +N, bereik voor +QT; EN 10083-2, diameter tot 16 mm",
+        "yield": "min., EN 10083-2, diameter tot 16 mm",
+        "elongation": "min., EN 10083-2, +N en +QT, diameter tot 16 mm",
+        "modulus": "typisch",
+        "hardness": "typisch, +N",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "algemeen gedrag van koolstofstaal; daarboven neemt de sterkte af, en de eigenschappen van +QT veranderen boven de ontlaattemperatuur"
+      },
+      "processingNotes": [
+        "Goed te verspanen in normaalgegloeide toestand. Veredelde staf is harder en verspaant trager, maar maakt een warmtebehandeling na het verspanen overbodig.",
+        "Voor geharde assen en pennen is de gebruikelijke volgorde voorbewerken, inductie- of vlamharden en daarna slijpen van de functionele diameters.",
+        "Blankgetrokken staf (+C) heeft nauwe maattoleranties en een goed oppervlak voor kleine draaidelen."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden gedraaide diameters in C45 doorgaans binnen ±0,02 tot ±0,05 mm gehouden; ISO-passingen zoals h6 of k6 op lagerzittingen worden normaal gesproken na het harden geslepen.",
+      "finishes": [
+        {
+          "name": "Zwarten (bruneren)",
+          "note": "Dunne zwarte laag met een lichte corrosiebescherming wanneer hij wordt ingeolied."
+        },
+        {
+          "name": "Elektrolytisch verzinken",
+          "note": "Corrosiebescherming voor kleine onderdelen; let bij geharde delen op waterstofbrosheid."
+        },
+        {
+          "name": "Inductie- of vlamharden",
+          "note": "Een harde, slijtvaste oppervlaktelaag op een taaie kern."
+        },
+        {
+          "name": "Nitrocarboneren",
+          "note": "Dunne harde laag die de slijtvastheid en de corrosiebestendigheid verbetert."
+        },
+        {
+          "name": "Poedercoaten of lakken",
+          "note": "Voor niet-functionele vlakken van machineonderdelen."
+        }
+      ],
+      "priceNote": "Lage materiaalkosten; in normaalgegloeide toestand gaat het verspanen snel.",
+      "applications": [
+        {
+          "name": "Assen, spillen en pennen",
+          "text": "Gedraaide en geslepen onderdelen, vaak met inductiegeharde lagerzittingen of slijtvlakken."
+        },
+        {
+          "name": "Tandwielen en kettingwielen",
+          "text": "Matig belaste tandwielen en kettingwielen, aan het oppervlak gehard."
+        },
+        {
+          "name": "Onderdelen voor machines en opspanmiddelen",
+          "text": "Klemmen, paspennen, bussen en hefbomen."
+        }
+      ],
+      "designNotes": [
+        "Met 0,42 tot 0,50 % koolstof is het slechts beperkt lasbaar: voorwarmen en gecontroleerd afkoelen zijn nodig om scheuren te voorkomen.",
+        "Doorharden is beperkt tot kleine doorsneden. Voor grotere diameters of een hogere sterkte hardt 42CrMo4 (1.7225) dieper door.",
+        "Onbeschermd C45 roest; schrijf een afwerking of een oliefilm voor de opslag voor."
+      ],
+      "faq": [
+        {
+          "q": "C45 of 42CrMo4: welke gebruik ik?",
+          "a": "C45 is goedkoper en voldoet voor matig belaste onderdelen en aan het oppervlak geharde assen. 42CrMo4 (1.7225) is een chroom-molybdeenstaal dat een hogere sterkte bereikt en in grotere doorsneden doorhardt, en is dus geschikt voor zwaar belaste assen en tandwielen."
+        },
+        {
+          "q": "Kan C45 worden gehard?",
+          "a": "Ja. Inductie- of vlamharden geeft een hard oppervlak, typisch ongeveer 55 HRC, op een taaie kern. Doorharden door veredelen werkt alleen bij kleine diameters, omdat C45 een geringe doorhardbaarheid heeft."
+        },
+        {
+          "q": "Is C45 hetzelfde als AISI 1045?",
+          "a": "Ze zijn nagenoeg gelijkwaardig, met vrijwel hetzelfde koolstof- en mangaangehalte, en worden vaak door elkaar gebruikt. De mechanische eisen verschillen per norm, dus vermeld de norm op de tekening."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titanium grade 5 (Ti-6Al-4V)",
+      "shortName": "titanium grade 5",
+      "metaTitle": "Titanium grade 5 (Ti-6Al-4V): eigenschappen | Microns Hub",
+      "metaDescription": "Titanium grade 5 / Ti-6Al-4V / 3.7165: sterkte volgens ASTM B348, dichtheid en thermische gegevens, waarom het moeilijk verspaant, afwerkingen en keuze.",
+      "lead": "De meest gebruikte titaniumlegering: hoge sterkte bij iets meer dan de helft van de dichtheid van staal, uitstekende corrosiebestendigheid en goede biocompatibiliteit. Duur als materiaal en traag te verspanen.",
+      "condition": "Gegloeid",
+      "designations": {
+        "astm": "B348 Grade 5 (staf), B265 Grade 5 (plaat)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) voor implantaten"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., ASTM B348, gegloeid",
+        "yield": "min., ASTM B348, gegloeid",
+        "elongation": "min., ASTM B348, gegloeid",
+        "modulus": "typisch",
+        "hardness": "typisch, gegloeid",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "typische bovengrens voor gebruik onder belasting"
+      },
+      "processingNotes": [
+        "Door de zeer lage warmtegeleiding blijft de warmte bij de snijkant, waardoor de snijsnelheden laag zijn en gereedschap snel slijt.",
+        "Door de lage elasticiteitsmodulus veren dunne wanden weg van het gereedschap en gaan ze trillen; een stijve opspanning en scherp gereedschap zijn onmisbaar.",
+        "Fijne titaniumspanen en titaniumstof kunnen ontbranden. Er wordt met koelsmeermiddel verspaand en de machine wordt schoon gehouden."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. Getolereerde maten in titanium worden in de gangbare verspaningspraktijk doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn mogelijk, maar verhogen de kosten aanzienlijk vanwege het trage verspanen.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Fijn, lichtgrijs oppervlak."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig mat oppervlak."
+        },
+        {
+          "name": "Titanium anodiseren",
+          "note": "Kleur door de dikte van de oxidelaag, zonder kleurstoffen (AMS 2488 type III), of een laag tegen vreten (type II)."
+        },
+        {
+          "name": "Polijsten",
+          "note": "Voor zichtvlakken en afdichtvlakken."
+        }
+      ],
+      "priceNote": "De materiaalkosten zijn een veelvoud van die van aluminium, en de bewerkingstijd is meerdere malen langer.",
+      "applications": [
+        {
+          "name": "Beugels en bevestigingsmiddelen voor lucht- en ruimtevaart",
+          "text": "Zwaar belaste, lichte onderdelen die ook aan warmte of corrosieve media worden blootgesteld."
+        },
+        {
+          "name": "Medische en tandheelkundige instrumenten",
+          "text": "Instrumenten en onderdelen van hulpmiddelen; voor implantaten gelden de ELI-kwaliteit en een gedocumenteerde toeleveringsketen."
+        },
+        {
+          "name": "Onderdelen voor motorsport en hoogwaardige fietsen",
+          "text": "Lichte, sterke en vermoeiingsbestendige onderdelen zoals fusees, stangen en bevestigingsmiddelen."
+        }
+      ],
+      "designNotes": [
+        "De stijfheid is slechts ongeveer de helft van die van staal. Controleer bij het vervangen van een stalen onderdeel de doorbuiging, niet alleen de sterkte.",
+        "Schroefdraad in titanium vreet. Gebruik montagepasta tegen vreten, geanodiseerde schroefdraad of een ander materiaal voor het tegenstuk.",
+        "Vermeld op de tekening of u voor het materiaal een keuringsdocument EN 10204 3.1 nodig hebt."
+      ],
+      "faq": [
+        {
+          "q": "Titanium grade 5 of grade 2?",
+          "a": "Grade 2 is commercieel zuiver titanium: makkelijker te verspanen en te vervormen, met een nog betere corrosiebestendigheid, maar een veel lagere sterkte (ongeveer 345 MPa minimale treksterkte tegenover 895 MPa voor grade 5). Kies grade 2 voor laag belaste onderdelen in een corrosieve omgeving en grade 5 voor belaste onderdelen."
+        },
+        {
+          "q": "Waarom is het verspanen van titanium duur?",
+          "a": "De snijsnelheden zijn een fractie van die bij aluminium omdat de warmte bij het gereedschap blijft, het gereedschap slijt sneller en dunne details vragen om een zorgvuldige opspanning. Daarbovenop kost het materiaal zelf vele malen meer dan aluminium."
+        },
+        {
+          "q": "Is titanium grade 5 biocompatibel?",
+          "a": "Ti-6Al-4V wordt veel gebruikt in medische hulpmiddelen. Voor implantaten zijn normaal gesproken de variant met extra lage interstitiële gehalten (grade 23, ASTM F136) en een gedocumenteerde, gecertificeerde toeleveringsketen vereist."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Messing CuZn39Pb3 (CW614N)",
+      "shortName": "messing CW614N",
+      "metaTitle": "Messing CuZn39Pb3 (CW614N): eigenschappen | Microns Hub",
+      "metaDescription": "Automatenmessing CuZn39Pb3 / CW614N: sterkte, dichtheid en geleidbaarheid, waarom het zo snel verspaant, loodgehalte, RoHS en drinkwatertoepassingen.",
+      "lead": "Het standaard automatenmessing. Het loodgehalte breekt de spanen in kleine stukjes, waardoor het een van de snelst en nauwkeurigst te draaien en te frezen metalen is. Het lood beperkt het gebruik in drinkwateronderdelen.",
+      "condition": "Staf volgens EN 12164, doorgaans R430 tot R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 staf, EN 12168 holle staf)",
+        "uns": "C38500 (dichtstbijzijnde equivalent)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., toestand R430, EN 12164",
+        "yield": "typisch, R430",
+        "elongation": "typisch, R430",
+        "modulus": "typisch",
+        "hardness": "typisch, R430",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "praktische grens voor belaste onderdelen"
+      },
+      "processingNotes": [
+        "Een van de makkelijkst te verspanen metalen: lood (2,5 tot 3,5 %) breekt de spanen in kleine stukjes, zodat de cyclustijden kort zijn en de standtijd van het gereedschap lang is.",
+        "Kleine diameters, fijne schroefdraad en scherpe kanten komen er schoon uit; daarom wordt het gebruikt voor precisiedraaidelen.",
+        "Messing is zacht; onderdelen moeten voorzichtig worden opgespannen en na het verspanen tegen deuken worden beschermd."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden messing draaidelen doorgaans binnen ±0,02 tot ±0,05 mm gehouden, en nauwer op geselecteerde diameters, omdat het materiaal zo schoon snijdt.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Blank oppervlak; loopt na verloop van tijd aan."
+        },
+        {
+          "name": "Polijsten",
+          "note": "Hoogglans voor decoratieve onderdelen."
+        },
+        {
+          "name": "Vernikkelen of verchromen",
+          "note": "Hard oppervlak dat niet aanloopt, voor zichtdelen en sanitaire onderdelen."
+        },
+        {
+          "name": "Blanke lak",
+          "note": "Behoudt binnenshuis de blanke kleur."
+        }
+      ],
+      "priceNote": "Hogere materiaalkosten dan aluminium; bij draaidelen maken de korte cyclustijden dat vaak goed.",
+      "applications": [
+        {
+          "name": "Fittingen en koppelingen",
+          "text": "Pneumatische en hydraulische fittingen, adapters met schroefdraad en koppelstukken."
+        },
+        {
+          "name": "Onderdelen voor afsluiters en instrumenten",
+          "text": "Kleine, nauwkeurige draaidelen met fijne schroefdraad en boringen."
+        },
+        {
+          "name": "Elektrisch en decoratief beslag",
+          "text": "Aansluitklemmen, contacten, knoppen en naamplaatjes."
+        }
+      ],
+      "designNotes": [
+        "Loodhoudend messing is niet de juiste keuze voor drinkwateronderdelen; daar worden loodarme of loodvrije messingsoorten zoals CW724R gebruikt.",
+        "Water met een hoog chloridegehalte kan ontzinking veroorzaken. Ontzinkingsbestendig messing (bijvoorbeeld CW602N) is het alternatief.",
+        "Messing onder trekspanning kan scheuren in een ammoniakhoudende atmosfeer (spanningscorrosie, ook season cracking genoemd). Spanningsarmgloeien verkleint het risico."
+      ],
+      "faq": [
+        {
+          "q": "Kan CW614N worden gebruikt voor drinkwateronderdelen?",
+          "a": "In het algemeen niet: het loodgehalte ligt boven de grenzen die in de EU en op veel andere markten gelden voor materialen in contact met drinkwater. Loodarme of loodvrije messingsoorten zoals CW724R zijn de gebruikelijke alternatieven. Ga na welke regels op uw markt gelden."
+        },
+        {
+          "q": "Voldoet CW614N aan RoHS?",
+          "a": "Het valt onder RoHS-uitzondering 6(c), die tot 4 gewichtsprocent lood in koperlegeringen toestaat. Ga na of de uitzondering nog geldt voor uw productcategorie en de betreffende data."
+        },
+        {
+          "q": "Wat is het verschil tussen CW614N en C36000?",
+          "a": "C36000 (free-cutting brass) komt overeen met CuZn36Pb3 (CW603N). CW614N ligt dichter bij C38500. Beide zijn loodhoudende automatenmessingsoorten en zijn voor veel draaidelen onderling uitwisselbaar."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Koper Cu-ETP (CW004A)",
+      "shortName": "koper Cu-ETP",
+      "metaTitle": "Koper Cu-ETP (CW004A): eigenschappen en keuze | Microns Hub",
+      "metaDescription": "Elektrolytisch koper Cu-ETP / CW004A: elektrische geleidbaarheid en warmtegeleiding, sterkte per toestand, verspanen, metaallagen en waterstofbrosheid.",
+      "lead": "Elektrolytisch taai koper: het standaardkoper met hoge geleidbaarheid voor stroomrails, contacten en koellichamen. Een elektrische geleidbaarheid van ongeveer 100 % IACS, maar zacht en lastiger schoon te verspanen dan messing.",
+      "condition": "Zachtgegloeid tot halfhard; staf volgens EN 13601, plaat volgens EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 staf, EN 1652 plaat)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, afhankelijk van de toestand",
+        "yield": "typisch, afhankelijk van de toestand",
+        "elongation": "typisch",
+        "modulus": "typisch",
+        "hardness": "typisch",
+        "thermal": "typisch, 20 °C",
+        "electrical": "typisch, zachtgegloeid (ongeveer 100 % IACS)",
+        "maxTemp": "koudverstevigde toestanden worden boven deze waarde zachter"
+      },
+      "processingNotes": [
+        "Zacht en taai: het smeert, geeft lange spanen en kleeft aan het gereedschap. Scherp gereedschap met een grote positieve spaanhoek en hoge snijsnelheden geven het beste resultaat.",
+        "Er ontstaan snel bramen; geef op de tekening aan waar kanten gebroken moeten worden.",
+        "Voor veel kleine draaidelen verspaant telluurkoper CuTeP (CW118C) veel beter, met slechts een klein verlies aan geleidbaarheid."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in zuiver koper doorgaans binnen ±0,05 mm gehouden; zeer nauwe toleranties zijn lastiger dan bij messing, omdat het materiaal vervormt onder opspan- en snijkrachten.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Blank; oxideert en wordt na verloop van tijd donkerder."
+        },
+        {
+          "name": "Vertinnen",
+          "note": "Soldeerbaar, stabiel contactoppervlak voor stroomrails en connectoren."
+        },
+        {
+          "name": "Verzilveren",
+          "note": "Lage contactweerstand voor contacten met hoge stromen."
+        },
+        {
+          "name": "Vernikkelen",
+          "note": "Hard, corrosiebestendig oppervlak."
+        }
+      ],
+      "priceNote": "Koper is duurder dan messing en aluminium, en het verspanen gaat trager dan bij messing.",
+      "applications": [
+        {
+          "name": "Stroomrails en elektrische connectoren",
+          "text": "Gesneden, gebogen en verspaande stroomvoerende onderdelen."
+        },
+        {
+          "name": "Koellichamen en warmtespreiders",
+          "text": "Onderdelen waarbij warmtegeleiding zwaarder weegt dan gewicht."
+        },
+        {
+          "name": "Onderdelen voor aarding, HF en afscherming",
+          "text": "Aardblokken, HF-componenten en afschermdelen."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP bevat een beetje zuurstof en wordt bros bij verhitting in een waterstofhoudende atmosfeer. Voor hardgesoldeerde of gelaste onderdelen wordt zuurstofvrij Cu-OF (CW008A) of gedesoxideerd Cu-DHP (CW024A) gebruikt.",
+        "Zachte toestanden buigen makkelijk, maar krijgen snel deuken en krassen; halfhard materiaal blijft bij verspaande onderdelen beter in vorm.",
+        "Aluminium is een lichtere, goedkopere geleider (ongeveer 60 % van de geleidbaarheid van koper) wanneer de ruimte niet beperkt is."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP of Cu-OF?",
+          "a": "Beide geleiden elektriciteit even goed. Cu-OF (zuurstofvrij) is nodig wanneer het onderdeel wordt hardgesoldeerd, gelast of gegloeid in een waterstofhoudende atmosfeer, of in vacuüm wordt gebruikt. Voor gewone stroomrails en verspaande onderdelen is Cu-ETP de standaard en de voordeligere keuze."
+        },
+        {
+          "q": "Waarom is koper lastiger te verspanen dan messing?",
+          "a": "Zuiver koper is zacht en taai, waardoor het smeert en lange spanen vormt in plaats van schoon te breken. Messing bevat zink en meestal lood, die voor korte spanen en schone oppervlakken zorgen."
+        },
+        {
+          "q": "Kunnen koperen onderdelen galvanisch worden bekleed?",
+          "a": "Ja. Vertinnen en verzilveren zijn gebruikelijk voor elektrische contacten en stroomrails; vernikkelen geeft een hard, corrosiebestendig oppervlak."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (acetaal)",
+      "shortName": "POM",
+      "metaTitle": "POM (acetaal) verspanen: eigenschappen en tips | Microns Hub",
+      "metaDescription": "POM acetaal (POM-C en POM-H): sterkte, dichtheid, temperatuurgrenzen en wrijving, verspanen en toleranties, voedselveilige typen, tandwielen en bussen.",
+      "lead": "Een stijve technische kunststof met lage wrijving die zich laat verspanen als een metaal en goed maatvast blijft. De gebruikelijke keuze voor tandwielen, bussen, geleidingen en nauwkeurige kunststof onderdelen.",
+      "condition": "Ongevuld copolymeer (POM-C), tenzij anders vermeld; het homopolymeer POM-H is het alternatief",
+      "designations": {
+        "types": "POM-C (copolymeer), POM-H (homopolymeer)",
+        "common-names": "Acetaal, polyoxymethyleen; Delrin is een handelsnaam van een homopolymeer"
+      },
+      "basis": {
+        "density": "typisch, POM-C (ISO 1183)",
+        "tensile": "typisch, POM-C, vloeispanning (ISO 527)",
+        "elongation": "typisch, POM-C (ISO 527)",
+        "modulus": "typisch, POM-C, trekmodulus (ISO 527)",
+        "hardness": "typisch",
+        "thermal": "typisch",
+        "maxTemp": "continu gebruik, POM-C; kortstondig ongeveer 140 °C"
+      },
+      "processingNotes": [
+        "Laat zich met scherp gereedschap schoon verspanen, meestal zonder koelsmeermiddel, en geeft direct van de machine een glad oppervlak.",
+        "Door de lage vochtopname blijven verspaande maten stabiel, anders dan bij nylon.",
+        "De thermische uitzetting is ongeveer tien keer die van staal: een onderdeel van 100 mm wordt ongeveer 0,1 mm langer bij een temperatuurstijging van 10 °C. Nauwe toleranties worden bij kamertemperatuur gemeten."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare praktijk worden verspaande onderdelen van POM doorgaans binnen ±0,05 tot ±0,1 mm gehouden; nauwere waarden zijn mogelijk op kleine details, maar worden beïnvloed door temperatuur en inwendige spanningen.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "Glad, licht glanzend oppervlak; de gebruikelijke afwerking."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Mat uiterlijk voor zichtdelen."
+        },
+        {
+          "name": "Lasermarkeren",
+          "note": "Artikelnummers en logo's zonder inkt."
+        },
+        {
+          "name": "Lakken en lijmen",
+          "note": "Slechte hechting zonder speciale oppervlaktebehandeling; waar mogelijk vermijden."
+        }
+      ],
+      "priceNote": "Een van de goedkoopste technische kunststoffen, en snel te verspanen.",
+      "applications": [
+        {
+          "name": "Tandwielen, nokken en bussen",
+          "text": "Lage wrijving en goede slijtvastheid zonder smering."
+        },
+        {
+          "name": "Klikverbindingen en clips",
+          "text": "Spuitgegoten onderdelen die stijfheid en terugvering nodig hebben."
+        },
+        {
+          "name": "Onderdelen voor voedingsmiddelen en transportbanden",
+          "text": "Geleidingen, sterwielen en slijtstrips; er zijn typen voor contact met levensmiddelen verkrijgbaar."
+        }
+      ],
+      "designNotes": [
+        "Dikke geëxtrudeerde staf en plaat kunnen porositeit langs de hartlijn hebben. Houd afdichtvlakken weg van het midden van dik uitgangsmateriaal of vraag om een porievrije kwaliteit.",
+        "POM wordt aangetast door sterke zuren en degradeert in zonlicht, tenzij het uv-gestabiliseerd is.",
+        "Houd de wanddikte gelijkmatig en geef binnenhoeken een radius om spanningen en kromtrekken te beperken."
+      ],
+      "faq": [
+        {
+          "q": "POM-C of POM-H?",
+          "a": "POM-H (homopolymeer) is iets stijver, sterker en harder. POM-C (copolymeer) is beter bestand tegen heet water en logen en heeft minder hartlijnporositeit in dik uitgangsmateriaal. Voor de meeste verspaande onderdelen is POM-C de standaard."
+        },
+        {
+          "q": "Is POM voedselveilig?",
+          "a": "Er zijn typen voor contact met levensmiddelen verkrijgbaar die voldoen aan Verordening (EU) nr. 10/2011 en de FDA-regels. Komt het onderdeel met levensmiddelen in aanraking, vermeld dat dan op de tekening, zodat een conform type met documentatie wordt gebruikt."
+        },
+        {
+          "q": "Kunnen onderdelen van POM worden gelijmd of gelakt?",
+          "a": "Alleen met moeite: de oppervlakte-energie is laag, waardoor lijm en lak zonder speciale voorbehandeling slecht hechten. Ontwerp liever klikverbindingen, schroeven of perspassingen."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK verspanen: eigenschappen en ontwerptips | Microns Hub",
+      "metaDescription": "Hoogwaardige kunststof PEEK: sterkte, temperatuurgrens, chemische bestendigheid, dichtheid, verspanen en temperen, gevulde typen en sterilisatie.",
+      "lead": "Een hoogwaardige thermoplast die zijn sterkte behoudt tot ongeveer 250 °C, bestand is tegen vrijwel alle chemicaliën en kan worden gesteriliseerd. Duur, en daarom gebruikt waar goedkopere kunststoffen tekortschieten.",
+      "condition": "Ongevuld, geëxtrudeerd halffabricaat, tenzij anders vermeld; glas- en koolstofvezelgevulde typen zijn de alternatieven",
+      "designations": {
+        "iso-1043-1": "PEEK (polyetheretherketon)",
+        "grades": "Ongevuld; 30 % glasvezelgevuld (GF30); 30 % koolstofvezelgevuld (CF30); glijlagertypen"
+      },
+      "basis": {
+        "density": "typisch, ongevuld (ISO 1183)",
+        "tensile": "typisch, ongevuld, vloeispanning (ISO 527)",
+        "elongation": "typisch, ongevuld (ISO 527)",
+        "modulus": "typisch, ongevuld, trekmodulus",
+        "hardness": "typisch",
+        "thermal": "typisch, ongevuld",
+        "maxTemp": "continu gebruik, ongevuld; glasovergang bij ongeveer 143 °C"
+      },
+      "processingNotes": [
+        "Goed te verspanen met scherp hardmetalen gereedschap. Warmteophoping moet worden vermeden, omdat die inwendige spanningen en scheuren veroorzaakt.",
+        "Glas- en koolstofvezelgevulde typen zijn abrasief en laten gereedschap snel slijten.",
+        "Voor nauwe toleranties wordt het halffabricaat vóór het verspanen getemperd, en soms ook tussen voor- en nabewerken, om spanningen weg te nemen."
+      ],
+      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare praktijk worden verspaande onderdelen van PEEK doorgaans binnen ±0,05 mm gehouden; nauwere waarden op kleine details vragen om getemperd uitgangsmateriaal.",
+      "finishes": [
+        {
+          "name": "Zoals verspaand",
+          "note": "De gebruikelijke afwerking; glad en licht mat."
+        },
+        {
+          "name": "Glasparelstralen",
+          "note": "Gelijkmatig mat oppervlak."
+        },
+        {
+          "name": "Temperen",
+          "note": "Warmtebehandeling die bewerkingsspanningen wegneemt bij maatkritische onderdelen."
+        }
+      ],
+      "priceNote": "Het materiaal kost vele malen meer dan POM; de bewerkingstijd is vergelijkbaar.",
+      "applications": [
+        {
+          "name": "Afdichtingen, lagers en slijtringen",
+          "text": "Glijdende onderdelen bij hoge temperatuur of in agressieve media."
+        },
+        {
+          "name": "Elektrische isolatoren en connectoren",
+          "text": "Isolerende onderdelen die bij warmte hun vorm moeten houden."
+        },
+        {
+          "name": "Onderdelen voor medische, voedingsmiddelen- en halfgeleidertoepassingen",
+          "text": "Componenten die worden gesteriliseerd of met agressieve chemicaliën worden gereinigd."
+        }
+      ],
+      "designNotes": [
+        "Boven de glasovergang (ongeveer 143 °C) neemt de stijfheid sterk af; koolstof- of glasvezelgevulde typen behouden er meer van.",
+        "Gebruik PEEK alleen waar POM, PA of PET tekortschieten op temperatuur of chemicaliën: de materiaalkosten zijn veel hoger.",
+        "Schrijf op de tekening medische typen of typen voor contact met levensmiddelen voor als die nodig zijn; ze worden met eigen documentatie geleverd."
+      ],
+      "faq": [
+        {
+          "q": "Ongevuld, glasvezelgevuld of koolstofvezelgevuld PEEK?",
+          "a": "Ongevuld PEEK is het taaist en is geschikt voor afdichtingen en isolatoren. Glasvezelgevuld (GF30) is stijver en maatvaster. Koolstofvezelgevuld (CF30) is nog stijver, slijt minder en geleidt enige warmte, maar is geen elektrische isolator."
+        },
+        {
+          "q": "Kan PEEK worden gesteriliseerd?",
+          "a": "Ja. PEEK is bestand tegen herhaald autoclaveren met stoom, gammastraling en ethyleenoxide; daarom wordt het gebruikt voor onderdelen van medische hulpmiddelen."
+        },
+        {
+          "q": "Is PEEK zijn prijs waard vergeleken met POM?",
+          "a": "Alleen wanneer het onderdeel het nodig heeft: continue temperaturen boven ongeveer 100 °C, stoom, agressieve chemicaliën of sterilisatie. Daaronder geeft POM een vergelijkbare bewerkingskwaliteit tegen een fractie van de materiaalkosten."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (nylon 12) voor SLS 3D-printen",
+      "shortName": "PA12",
+      "metaTitle": "PA12 nylon voor SLS 3D-printen: eigenschappen | Microns Hub",
+      "metaDescription": "PA12 nylon voor SLS 3D-printen: typische waarden voor sterkte, dichtheid en temperatuur, ontwerpregels voor wanden, gaten en ontpoederen, en afwerkingen.",
+      "lead": "Het standaardmateriaal voor selectief lasersinteren (SLS). Taaie, functionele kunststof onderdelen zonder ondersteuningsstructuren, geschikt voor prototypes, complexe vormen en kleine series.",
+      "condition": "Lasergesinterd (SLS), ongevuld poeder; waarden in het bouwvlak (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamide 12)",
+        "process": "Selectief lasersinteren (SLS), poederbedfusie van polymeren (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typisch, gesinterd onderdeel (massief PA12 ongeveer 1,01)",
+        "tensile": "typisch, SLS, XY-richting",
+        "elongation": "typisch, SLS, XY-richting; lager in Z",
+        "modulus": "typisch, SLS, XY-richting",
+        "hardness": "typisch, SLS",
+        "thermal": "typisch, PA12",
+        "maxTemp": "typisch voor continu gebruik onder belasting; smelt bij ongeveer 178 °C"
+      },
+      "processingNotes": [
+        "Het poederbed ondersteunt het onderdeel tijdens het printen, zodat ondersnijdingen, inwendige kanalen en in elkaar grijpende delen geen ondersteuningsstructuren nodig hebben.",
+        "Onderdelen zijn in de bouwrichting (Z) iets minder sterk en minder taai dan in het bouwvlak; leg de krachtlijnen waar mogelijk in het vlak.",
+        "Holle onderdelen hebben ontpoederingsgaten nodig, met een diameter van ten minste ongeveer 5 mm, om ongesinterd poeder te verwijderen."
+      ],
+      "tolerances": "In de gangbare SLS-praktijk worden maten binnen ongeveer ±0,3 mm of ±0,3 % van de maat gehouden, waarbij de grootste waarde geldt. Grote vlakke oppervlakken kunnen kromtrekken; ribben en een gelijkmatige wanddikte helpen. Passingen en schroefdraad die nauwere toleranties vragen, worden na het printen verspaand of van inserts voorzien.",
+      "finishes": [
+        {
+          "name": "Zoals geprint",
+          "note": "Licht korrelig, mat oppervlak in wit tot grijs."
+        },
+        {
+          "name": "Glasparelstralen of trommelen",
+          "note": "Gladder, gelijkmatiger oppervlak."
+        },
+        {
+          "name": "Zwart verven",
+          "note": "Kleur door de hele oppervlaktelaag; verbergt krassen."
+        },
+        {
+          "name": "Lakken of verzegelen",
+          "note": "Voor kleur op maat, of verzegelen voor vloeistofdichte onderdelen."
+        }
+      ],
+      "priceNote": "De prijs hangt af van het volume van het onderdeel en de bouwhoogte, niet van de bewerkingstijd; efficiënt voor kleine, complexe onderdelen.",
+      "applications": [
+        {
+          "name": "Functionele prototypes",
+          "text": "Behuizingen en samenstellingen met klikverbindingen, getest voordat de matrijs voor het spuitgieten wordt gemaakt."
+        },
+        {
+          "name": "Kanalen, clips en beugels in kleine series",
+          "text": "Complexe vormen in aantallen waarbij een matrijs zich niet terugverdient."
+        },
+        {
+          "name": "Mallen, opspanmiddelen en grijpers",
+          "text": "Lichte hulpmiddelen in een vorm op maat voor montage en automatisering."
+        }
+      ],
+      "designNotes": [
+        "Reken op wanden van ten minste ongeveer 0,8 tot 1 mm; dikkere wanden beperken kromtrekken en verbeteren de waterdichtheid.",
+        "Houd een speling van ten minste ongeveer 0,5 mm aan tussen bewegende delen die als samenstelling worden geprint, zodat het poeder kan worden verwijderd.",
+        "Gebruik schroefdraadinserts voor schroeven die vaker dan een paar keer worden aangedraaid."
+      ],
+      "faq": [
+        {
+          "q": "Hoe verhoudt SLS-PA12 zich tot spuitgegoten nylon?",
+          "a": "SLS-onderdelen halen in het bouwvlak een groot deel van de sterkte van spuitgegoten PA12, maar zijn minder taai en licht poreus. Voor prototypes en kleine series is dat meestal voldoende; bij grote aantallen of zwaar belaste onderdelen geeft spuitgieten betere eigenschappen tegen lagere stukkosten."
+        },
+        {
+          "q": "Is SLS-PA12 waterdicht?",
+          "a": "Niet betrouwbaar in de toestand zoals geprint: het materiaal is licht poreus. Dikkere wanden helpen, en impregneren of een afdichtende laag maakt onderdelen vloeistofdicht."
+        },
+        {
+          "q": "Kunnen onderdelen van PA12 worden gekleurd?",
+          "a": "Ja. Zwart verven is de gangbare optie en kleurt de oppervlaktelaag; lakken maakt andere kleuren mogelijk. Onbehandelde onderdelen zijn wit tot lichtgrijs."
+        }
+      ]
+    }
+  }
+}

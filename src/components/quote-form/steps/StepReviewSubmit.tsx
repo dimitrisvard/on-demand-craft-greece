@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { StepComponentProps, PartDetails } from '../types';
 import { FieldError } from '../fields';
+import { countries } from '../countries';
 import {
   processLabel, materialLabel, gradeLabel, finishLabel, toleranceLabel, roughnessLabel, documentationLabel,
   speedLabel, THICKNESS_PROCESSES, formatBytes, fieldId, type Translate,
@@ -70,7 +71,17 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
   };
   const sectionHead = 'flex items-center justify-between gap-4 border-b-[1.5px] border-mh-graphite pb-2';
   const name = [values.contact.firstName, values.contact.lastName].filter(Boolean).join(' ');
-  const address = [values.address.street, [values.address.zipCode, values.address.city].filter(Boolean).join(' '), values.address.country].filter(Boolean).join(', ');
+  // The stored country is the English name (the admin pages expect it); the summary shows it in the visitor's language.
+  const countryName = (stored: string) => {
+    const code = countries.find((c) => c.name === stored)?.code;
+    if (!code) return stored;
+    try {
+      return new Intl.DisplayNames([i18n.language || 'en'], { type: 'region' }).of(code) ?? stored;
+    } catch {
+      return stored;
+    }
+  };
+  const address = [values.address.street, [values.address.zipCode, values.address.city].filter(Boolean).join(' '), values.address.country && countryName(values.address.country)].filter(Boolean).join(', ');
 
   return (
     <section aria-labelledby="q-step-title" className="flex flex-col gap-8">

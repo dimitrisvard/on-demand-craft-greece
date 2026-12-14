@@ -96,6 +96,7 @@ import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
 import { quoteIdempotencyKey, quoteMessageId, replyHeaders, withBrackets } from '../mail-out/mime-ids';
 import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
+import { languageOfParts } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
 import { calculateQuote, reprice } from '../pricing/calc';
@@ -246,7 +247,8 @@ export function followUpDays(value: Record<string, unknown>): number[] {
   return [...DEFAULT_FOLLOW_UP_DAYS];
 }
 
-/** Language of the customer texts: the intake's language when known, else from the customer's country, else 'en'. */
+/** Language of the customer texts: the intake's (or, for web requests, the form's) language when known, else from
+ *  the customer's country, else 'en'. */
 export function quoteLanguage(country: string | null, intakeLanguage: string | null): string {
   const hint = String(intakeLanguage ?? '').trim().toLowerCase();
   if (/^[a-z]{2}$/.test(hint)) return hint;
@@ -911,7 +913,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       async () => {
         const contact = await readContact(db, rfqId);
         return coverContent({
-          language: quoteLanguage(snap.country, await intakeLanguage(db, snap.inbound_email_id)),
+          // Web requests: the page language the quote form stored with the parts (rebuild step i18n-emails).
+          language: quoteLanguage(snap.country, (await intakeLanguage(db, snap.inbound_email_id)) ?? languageOfParts(snap.parts)),
           offer_no: offerNo,
           company: contact.company,
           first_name: contact.first_name,

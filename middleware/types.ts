@@ -23,7 +23,7 @@ export type PageType =
   | 'content-page'
   | 'cookie-policy'
   | 'terms'
-  // Rebuild Phase 4.4: English only (/en/materials, /en/materials/<slug>).
+  // Material pages: /{lang}/materials[/<slug>] for the languages of materialLanguages().
   | 'materials-index'
   | 'material-detail'
   | 'other';

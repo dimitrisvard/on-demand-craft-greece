@@ -161,6 +161,7 @@ const EU_MEMBERS: ReadonlySet<string> = new Set([
 ]);
 
 /** English names (the stored value of the quote form) and common spellings of the EU member states. */
+/* i18n-ignore-start (lookup table of stored values, never shown) */
 const EU_NAMES: Readonly<Record<string, string>> = {
   austria: 'AT', belgium: 'BE', bulgaria: 'BG', croatia: 'HR', cyprus: 'CY', 'czech republic': 'CZ', czechia: 'CZ',
   denmark: 'DK', estonia: 'EE', finland: 'FI', france: 'FR', germany: 'DE', greece: 'GR', hellas: 'GR', ellada: 'GR',
@@ -168,6 +169,7 @@ const EU_NAMES: Readonly<Record<string, string>> = {
   malta: 'MT', netherlands: 'NL', 'the netherlands': 'NL', poland: 'PL', portugal: 'PT', romania: 'RO', slovakia: 'SK',
   slovenia: 'SI', spain: 'ES', sweden: 'SE',
 };
+/* i18n-ignore-end */
 
 /** ISO code of an EU member state from a stored country (code or name), or null. Greece also as EL / GRC. */
 export function euCountryCode(country: string | null | undefined): string | null {
@@ -248,7 +250,37 @@ export function formatDay(iso: string | null | undefined, lang: string): string 
   }
 }
 
+/**
+ * The language a signed-in customer gets when the browser has no saved choice (for example a new device opened
+ * from an e-mail): the language saved with the newest request that has one. Null: keep the current language.
+ */
+export function requestLanguage(rows: ReadonlyArray<{ language?: string | null; created_at?: string | null }>, supported: readonly string[]): string | null {
+  const sorted = [...rows].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
+  for (const r of sorted) {
+    const lang = String(r.language ?? '').trim().toLowerCase().slice(0, 2);
+    if (lang && supported.includes(lang)) return lang;
+  }
+  return null;
+}
+
 /** Name of a request in lists and headings. */
 export function requestName(rfq: Pick<PortalRfq, 'id' | 'rfq_number' | 'title'>): string {
   return rfq.rfq_number || rfq.title || rfq.id.slice(0, 8);
+}
+
+/**
+ * Text for the second line of an error toast in the portal. The server (quote_accept, quote_decline) and the data
+ * layer answer in English; a customer sees the matching sentence in the page language, or a general one.
+ */
+export function portalErrorText(err: unknown, t: Translate): string {
+  const message = (err instanceof Error ? err.message : typeof err === 'string' ? err : '').trim().toLowerCase();
+  if (message.includes('no quote to accept')) return t('mh_portal_err_no_quote_accept', 'This request has no quote to accept yet.');
+  if (message.includes('no quote to decline')) return t('mh_portal_err_no_quote_decline', 'This request has no quote to decline.');
+  if (message.includes('no price')) return t('mh_portal_err_no_price', 'This quote has no price yet.');
+  if (message.includes('declined request')) return t('mh_portal_err_declined', 'A declined request cannot become an order.');
+  if (message.includes('not found')) return t('mh_portal_err_not_found', 'This request was not found in your account.');
+  if (message.includes('permission denied') || message.includes('jwt')) {
+    return t('mh_portal_err_permission', 'Your session has ended or this request belongs to another account. Please sign in again.');
+  }
+  return t('mh_portal_err_retry', 'Please try again. If it keeps failing, write to us.');
 }

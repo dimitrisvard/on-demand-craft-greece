@@ -1,0 +1,1210 @@
+{
+  "lang": "de",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Startseite",
+    "materials": "Werkstoffe",
+    "onThisPage": "Auf dieser Seite",
+    "gradeHeader": "Werkstoff",
+    "designationHeader": "Bezeichnung",
+    "densityHeader": "Dichte",
+    "tensileHeader": "Zugfestigkeit",
+    "maxTempHeader": "Max. Einsatztemperatur",
+    "ratingHeader": "Zerspanbarkeit",
+    "priceHeader": "Relativer Preis",
+    "corrosionHeader": "Korrosionsbeständigkeit",
+    "properties": "Eigenschaften",
+    "propertyHeader": "Eigenschaft",
+    "valueHeader": "Wert",
+    "basisHeader": "Grundlage",
+    "propertiesNote": "Richtwerte mit ihrer Grundlage, gerundet. Sie hängen von Halbzeugform, Abmessung und Zustand ab; maßgebend für die Auslegung sind die Werkstoffnorm und das Prüfzeugnis der Charge.",
+    "designations": "Normen und Bezeichnungen",
+    "systemHeader": "System",
+    "processingTitle": {
+      "machinability": "Zerspanbarkeit und Toleranzen",
+      "printability": "Druckbarkeit und Toleranzen"
+    },
+    "processingLabel": {
+      "machinability": "Zerspanbarkeit",
+      "printability": "Druckbarkeit"
+    },
+    "ratingPrintability": "{rating} (Druckbarkeit)",
+    "typicalTolerances": "Übliche Toleranzen",
+    "processesUsed": "Verfahren für diesen Werkstoff",
+    "finishes": "Oberflächen",
+    "applications": "Typische Anwendungen",
+    "designNotes": "Konstruktionshinweise",
+    "compare": "Vergleich mit ähnlichen Werkstoffen",
+    "compareIntro": "Die wichtigsten Werte nebeneinander. Die Grundlage der Zahlen steht auf der jeweiligen Seite.",
+    "thisPage": "diese Seite",
+    "questions": "Häufige Fragen",
+    "others": "Weitere Werkstoffe",
+    "allMaterials": "Alle Werkstoffe",
+    "familyCell": "Werkstoffgruppe",
+    "conditionCell": "Zustand",
+    "priceCell": "Relativer Preis (gegenüber 6061)",
+    "processesCell": "Verfahren",
+    "ctaTitle": "Sie brauchen ein Teil aus {name}?",
+    "ctaText": "Senden Sie Ihre Zeichnung mit dem gewünschten Werkstoff. Ein Ingenieur prüft sie und meldet sich mit Preis und Liefertermin. Kein Konto nötig.",
+    "quote": "Angebot anfordern",
+    "engineer": "Mit einem Ingenieur sprechen",
+    "quoteIn": "Teil aus {name} anfragen",
+    "valueWords": {
+      "about": "ca.",
+      "annealed": "weichgeglüht",
+      "halfHard": "halbhart",
+      "to": "bis",
+      "orMore": "oder mehr"
+    },
+    "rating": {
+      "excellent": "Sehr gut",
+      "good": "Gut",
+      "fair": "Mittel",
+      "difficult": "Schwierig"
+    },
+    "corrosion": {
+      "excellent": "Sehr gut",
+      "good": "Gut",
+      "fair": "Mittel",
+      "poor": "Gering"
+    },
+    "price": {
+      "low": "Niedrig",
+      "low-medium": "Niedrig bis mittel",
+      "medium": "Mittel",
+      "medium-high": "Mittel bis hoch",
+      "high": "Hoch"
+    },
+    "property": {
+      "density": "Dichte",
+      "tensile": "Zugfestigkeit",
+      "yield": "Streckgrenze (0,2-%-Dehngrenze)",
+      "elongation": "Bruchdehnung",
+      "modulus": "Elastizitätsmodul",
+      "hardness": "Härte",
+      "thermal": "Wärmeleitfähigkeit",
+      "electrical": "Elektrische Leitfähigkeit",
+      "maxTemp": "Maximale Einsatztemperatur"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (numerisch)",
+      "en-chemical": "EN (chemisch)",
+      "werkstoff": "Werkstoffnummer",
+      "astm": "ASTM",
+      "astm-closest": "Nächstliegende ASTM-Sorte",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Typen",
+      "impact-grades": "Gütegruppen",
+      "process": "Verfahren",
+      "related": "Verwandt",
+      "types": "Arten",
+      "common-names": "Gängige Namen"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Aluminiumlegierungen",
+        "intro": "Leicht, schnell zu zerspanen und gut zu eloxieren. Der Standard für Gehäuse, Halter und Vorrichtungen."
+      },
+      "stainless-steel": {
+        "label": "Nichtrostende Stähle",
+        "intro": "Austenitische Sorten für Korrosionsbeständigkeit, Lebensmittelkontakt und Teile, die ohne Beschichtung sauber bleiben."
+      },
+      "steel": {
+        "label": "Bau- und Kohlenstoffstähle",
+        "intro": "Niedrige Werkstoffkosten und hohe Steifigkeit für Gestelle, Wellen und Maschinenteile. Sie brauchen einen Rostschutz."
+      },
+      "titanium": {
+        "label": "Titan",
+        "intro": "Hohe Festigkeit bei geringem Gewicht und sehr gute Korrosionsbeständigkeit, bei hohen Werkstoff- und Bearbeitungskosten."
+      },
+      "copper-alloys": {
+        "label": "Kupfer und Messing",
+        "intro": "Messing für schnelle, präzise Drehteile; Reinkupfer, wo es auf elektrische oder thermische Leitfähigkeit ankommt."
+      },
+      "plastics": {
+        "label": "Technische Kunststoffe",
+        "intro": "Zerspante oder 3D-gedruckte Kunststoffteile: geringe Reibung, elektrische Isolation und wenig Gewicht."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC-Bearbeitung",
+      "sheet-metal": "Blechbearbeitung",
+      "3d-printing": "3D-Druck",
+      "injection-molding": "Spritzguss",
+      "surface-finishes": "Oberflächenbehandlung",
+      "rapid-prototyping": "Rapid Prototyping"
+    }
+  },
+  "index": {
+    "metaTitle": "Werkstoffe für CNC, Blech und 3D-Druck | Microns Hub",
+    "metaDescription": "Aluminium, nichtrostender Stahl, Baustahl, Titan, Messing, Kupfer und technische Kunststoffe: Bezeichnungen, Kennwerte und Verfahren je Werkstoff.",
+    "h1": "Werkstoffe für Teile nach Zeichnung",
+    "lead": "Gängige Metalle und Kunststoffe mit ihren Normbezeichnungen, den wichtigsten Kennwerten und den Verfahren, mit denen wir sie verarbeiten. Wählen Sie eine Werkstoffgruppe, vergleichen Sie die Sorten und öffnen Sie dann die Seite mit allen Daten, Konstruktionshinweisen und Fragen.",
+    "readingTitle": "So lesen Sie diese Werte",
+    "readingText": [
+      "Jeder Wert nennt seine Grundlage: einen Mindestwert aus der genannten Werkstoffnorm oder einen typischen Wert für den angegebenen Zustand. Die Werte sind gerundet und hängen von Halbzeugform, Abmessung und Zustand ab.",
+      "Es sind Richtwerte für die Auswahl und den Vergleich von Werkstoffen, keine zugesicherten Werte für Ihr Teil. Maßgebend für die Auslegung sind die Werkstoffnorm und das Prüfzeugnis der Charge."
+    ],
+    "ctaTitle": "Sie brauchen einen anderen Werkstoff?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Aluminium 6061-T6: Eigenschaften, Zerspanung | Microns Hub",
+      "metaDescription": "Aluminium EN AW-6061-T6: Dichte, Festigkeit, Härte und Wärmedaten, Hinweise zum Zerspanen und Eloxieren, übliche Toleranzen und Tipps für CNC-Teile.",
+      "lead": "Die aushärtbare Aluminiumlegierung für allgemeine Anwendungen: gut zu zerspanen, gutes Verhältnis von Festigkeit zu Gewicht und eine saubere Eloxalschicht. Die übliche Wahl für gefräste Gehäuse, Platten und Halter.",
+      "condition": "T6 (lösungsgeglüht und warmausgelagert); T651 ist die spannungsarm gereckte Platte",
+      "designations": {
+        "astm": "B221 (Strangpressprofile und -stangen), B209 (Bleche und Platten)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, T6",
+        "yield": "typisch, T6",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "darüber sinkt die Festigkeit bei langer Einwirkung"
+      },
+      "processingNotes": [
+        "Im Zustand T6 bildet es kurze Späne und lässt sich bei hohen Drehzahlen sauber zerspanen. Die weichen Zustände O und T4 schmieren und bilden Aufbauschneiden.",
+        "Dicke Platten enthalten Eigenspannungen, die dünne Teile nach dem Materialabtrag verziehen können. Gereckte T651-Platte hält den Verzug klein, was bei langen, dünnen oder tief ausgefrästen Teilen zählt.",
+        "Dünne gefräste Wände von etwa 1 mm sind machbar, wenn das Teil gut abgestützt ist; darunter setzen Schwingungen und Verzug die Grenze."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6061 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale wie Lagersitze gegen Mehrkosten auf ±0,01 bis ±0,02 mm. Setzen Sie enge Toleranzen nur dort, wo die Funktion sie verlangt.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Sichtbare Bearbeitungsspuren; Kanten entgratet."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig matte Oberfläche, die Bearbeitungsspuren verdeckt; oft vor dem Eloxieren."
+        },
+        {
+          "name": "Eloxiert (Typ II)",
+          "note": "Farblos oder eingefärbt, am häufigsten schwarz. Nimmt Farbe sehr gut an."
+        },
+        {
+          "name": "Harteloxiert (Typ III)",
+          "note": "Dicke, verschleißfeste Schicht in Dunkelgrau bis Schwarz."
+        },
+        {
+          "name": "Chemische Konversionsschicht",
+          "note": "Dünner Korrosionsschutz, bei dem die Oberfläche elektrisch leitfähig bleibt."
+        },
+        {
+          "name": "Pulverbeschichtung",
+          "note": "Dicke, farbige Beschichtung für Gehäuse und Gestelle."
+        }
+      ],
+      "priceNote": "Bezugswerkstoff dieses Vergleichs: das gängigste Aluminium für die Zerspanung.",
+      "applications": [
+        {
+          "name": "Gehäuse und Abdeckungen",
+          "text": "Aus dem Vollen gefräst für Elektronik, Optik und Messgeräte, oft schwarz oder farblos eloxiert."
+        },
+        {
+          "name": "Halter, Platten und Vorrichtungen",
+          "text": "Leicht, für die meisten Vorrichtungen steif genug und in kleinen Stückzahlen schnell zerspant."
+        },
+        {
+          "name": "Teile für Automation und Robotik",
+          "text": "Gestelle, Adapterplatten und Greiferteile, bei denen das Gewicht zählt."
+        }
+      ],
+      "designNotes": [
+        "Innenecken gefräster Taschen erhalten den Radius des Fräsers. Sehen Sie einen Radius von mindestens etwa einem Drittel der Taschentiefe vor oder geben Sie den benötigten Radius an.",
+        "Die Eloxalschicht wächst teils in die Oberfläche hinein und teils aus ihr heraus. Eine Schicht nach Typ II ist etwa 5 bis 25 µm dick; decken Sie Gewinde und Passungen ab oder bemaßen Sie sie im eloxierten Zustand.",
+        "Schweißen nimmt in der Wärmeeinflusszone den größten Teil der T6-Festigkeit. Legen Sie Schweißnähte nicht in hoch beanspruchte Bereiche oder planen Sie eine erneute Wärmebehandlung ein.",
+        "T6-Blech reißt bei engen Biegungen. Für Biegeteile mit kleinen Radien ist 5052 oder ein weicherer Zustand die bessere Wahl."
+      ],
+      "faq": [
+        {
+          "q": "6061 oder 6082: Welche Legierung soll ich angeben?",
+          "a": "Beide sind Al-Mg-Si-Legierungen mit ähnlicher Festigkeit im Zustand T6. 6061 ist in Nordamerika und bei Platten üblich; 6082 ist die gängigste Konstruktionslegierung in Europa und als Stange in europäischen Abmessungen oft leichter zu beschaffen. Für die meisten Frästeile eignen sich beide, daher kann es Kosten sparen, auf der Zeichnung beide zuzulassen."
+        },
+        {
+          "q": "Lässt sich 6061 farbig eloxieren?",
+          "a": "Ja. Beim Schwefelsäure-Eloxieren nach Typ II nimmt 6061 Farbstoffe gut an; Schwarz ist die häufigste Farbe. Der Farbton kann zwischen Chargen sowie zwischen Stange und Platte leicht abweichen, vereinbaren Sie deshalb einen Farbbereich, wenn das Aussehen wichtig ist."
+        },
+        {
+          "q": "Kann 6061 in einem Teil Stahl ersetzen?",
+          "a": "Bei der Steifigkeit selten: Der E-Modul beträgt etwa ein Drittel von Stahl (etwa 69 GPa gegenüber etwa 210 GPa), ein Teil gleicher Form biegt sich also etwa dreimal so stark durch. Beim Verhältnis von Festigkeit zu Gewicht oft schon: Bei etwa einem Drittel der Dichte kann ein größerer Querschnitt aus 6061-T6 ähnliche Lasten tragen wie ein Teil aus Baustahl, bei geringerem Gewicht."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Aluminium 6082-T6: Eigenschaften, Zerspanung | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, das gängige Konstruktionsaluminium in Europa: Festigkeit, Dichte, Wärmedaten, Hinweise zu Zerspanung, Schweißen, Eloxieren und Toleranzen.",
+      "lead": "Die meistverwendete Konstruktionslegierung aus Aluminium in Europa. Ähnlich wie 6061, mit etwas höherer Festigkeit bei dicken Querschnitten, guter Korrosionsbeständigkeit und breiter Verfügbarkeit als Stange und Platte.",
+      "condition": "T6 (lösungsgeglüht und warmausgelagert); T651 ist die spannungsarm gereckte Platte oder Stange",
+      "designations": {},
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., EN 755-2, T6, stranggepresste Stange (die meisten Abmessungen)",
+        "yield": "min., EN 755-2, T6, stranggepresste Stange (die meisten Abmessungen)",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "darüber sinkt die Festigkeit bei langer Einwirkung"
+      },
+      "processingNotes": [
+        "Im Zustand T6 lässt es sich ähnlich wie 6061 zerspanen. Die Späne sind länger als bei Automatenlegierungen wie 6026, beim Drehen kommt es daher auf den Spanbruch an.",
+        "Scharfe, polierte Hartmetallwerkzeuge und reichlich Kühlschmierstoff ergeben die beste Oberfläche; der weiche Zustand O schmiert und wird für Zerspanteile nicht verwendet.",
+        "In Europa als Rund-, Vierkant- und Flachstange breit am Lager, was Werkstoffkosten und Verfügbarkeit zugutekommt."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6082 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Sichtbare Bearbeitungsspuren; Kanten entgratet."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig matte Oberfläche; üblich vor dem dekorativen Eloxieren."
+        },
+        {
+          "name": "Eloxiert (Typ II)",
+          "note": "Gute Ergebnisse. Die Randschicht von Strangpressprofilen kann nach dekorativem Eloxieren Streifen zeigen, bearbeiten Sie deshalb die Sichtflächen."
+        },
+        {
+          "name": "Harteloxiert (Typ III)",
+          "note": "Verschleißfeste Schicht für Gleitteile."
+        },
+        {
+          "name": "Pulverbeschichtung",
+          "note": "Für Gestelle und tragende Teile."
+        }
+      ],
+      "priceNote": "Ähnlich wie 6061; in europäischen Stangenabmessungen oft das günstigste Konstruktionsaluminium.",
+      "applications": [
+        {
+          "name": "Gestelle und Maschinenteile",
+          "text": "Tragende Bauteile, Grundplatten und Schutzabdeckungen, die mittlere Festigkeit bei geringem Gewicht brauchen."
+        },
+        {
+          "name": "Vorrichtungen, Lehren und Aufspannplatten",
+          "text": "Bearbeitete Platten mit Bohrungen und Gewinden für Montage- und Prüfvorrichtungen."
+        },
+        {
+          "name": "Beschläge für Fahrzeugbau und Schiffbau",
+          "text": "Halter und Beschläge, bei denen gute Korrosionsbeständigkeit und Schweißbarkeit zählen."
+        }
+      ],
+      "designNotes": [
+        "Schweißen (MIG oder WIG) funktioniert gut, die Wärmeeinflusszone verliert aber einen großen Teil der T6-Festigkeit. Legen Sie Schweißverbindungen für die verringerte Festigkeit aus.",
+        "Sehen Sie bei Blech und Platte im Zustand T6 großzügige Biegeradien vor; enge Biegungen reißen an der Außenseite.",
+        "Fragen Sie bei tiefen Taschen oder langen, dünnen Teilen nach T651-Material, damit der Verzug nach der Bearbeitung klein bleibt."
+      ],
+      "faq": [
+        {
+          "q": "Ist 6082 dasselbe wie 6061?",
+          "a": "Nein, aber die beiden liegen nah beieinander. 6082 enthält mehr Silizium und Mangan, das ergibt ein feineres Korn und eine etwas höhere Festigkeit bei dickeren Querschnitten. 6061 enthält etwas Kupfer und ist in Nordamerika verbreiteter. Bei den meisten Zerspanteilen sind sie austauschbar."
+        },
+        {
+          "q": "Was ist der Unterschied zwischen 6082-T6 und 6082-T651?",
+          "a": "T651 ist T6-Material, das nach dem Lösungsglühen gereckt wurde, um Eigenspannungen abzubauen. Es verzieht sich weniger, wenn viel Material abgetragen wird, was bei dünnen Platten und tiefen Taschen zählt."
+        },
+        {
+          "q": "Lässt sich 6082 schweißen?",
+          "a": "Ja, mit MIG oder WIG und einem Zusatzdraht 4043 oder 5356, der üblichen Wahl für 6xxx-Legierungen. Rechnen Sie damit, dass die Wärmeeinflusszone viel von der T6-Festigkeit verliert, sofern das Teil nicht erneut wärmebehandelt wird."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Aluminium 7075-T6: Eigenschaften, Zerspanung | Microns Hub",
+      "metaDescription": "Hochfestes Aluminium EN AW-7075-T6: Festigkeit, Dichte, Härte und Wärmedaten, Hinweise zu Zerspanung und Eloxieren, Grenzen beim Schweißen, Toleranzen.",
+      "lead": "Eine hochfeste Aluminiumlegierung mit fast der doppelten Streckgrenze von 6061-T6. Sehr gut zu zerspanen, aber nicht schmelzschweißbar und auf Korrosionsschutz angewiesen.",
+      "condition": "T6 (lösungsgeglüht und warmausgelagert); T651 als Platte; T73 für Beständigkeit gegen Spannungsrisskorrosion",
+      "designations": {
+        "astm": "B209 (Platten), B211 (Stangen), B221 (Strangpressprofile)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, T6",
+        "yield": "typisch, T6",
+        "elongation": "typisch, T6",
+        "modulus": "typisch",
+        "hardness": "typisch, T6",
+        "thermal": "typisch, T6, 20 °C",
+        "maxTemp": "darüber sinkt die Festigkeit bei langer Einwirkung"
+      },
+      "processingNotes": [
+        "Härter als die 6xxx-Legierungen, bildet daher kurze Späne und ergibt feine Oberflächen. Der Werkzeugverschleiß ist etwas höher.",
+        "Dicke T6-Platte enthält hohe Eigenspannungen. Für Teile mit tiefen Taschen ist Platte in T651 oder T7351 das bessere Halbzeug.",
+        "Beliebt für dünnwandige, hoch belastete Teile, weil die hohe Festigkeit dünnere Querschnitte erlaubt."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 7075 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Feine Oberfläche direkt von der Maschine."
+        },
+        {
+          "name": "Eloxiert (Typ II)",
+          "note": "Guter Schutz; farbloses Eloxal kann etwas dunkler oder gelblicher wirken als auf 6061."
+        },
+        {
+          "name": "Harteloxiert (Typ III)",
+          "note": "Üblich für Verschleißflächen; es senkt die Dauerfestigkeit etwas."
+        },
+        {
+          "name": "Chemische Konversionsschicht",
+          "note": "Korrosionsschutz, bei dem der elektrische Kontakt erhalten bleibt."
+        }
+      ],
+      "priceNote": "Der Werkstoff kostet spürbar mehr als 6061; die Bearbeitungszeit ist ähnlich.",
+      "applications": [
+        {
+          "name": "Hoch belastete Halter und Beschläge",
+          "text": "Strukturteile wie in der Luftfahrt, bei denen Festigkeit pro Gewicht die Hauptanforderung ist."
+        },
+        {
+          "name": "Formen und Werkzeugplatten",
+          "text": "Aluminiumwerkzeuge für Prototypen- und Kleinserienformen sowie Umformwerkzeuge."
+        },
+        {
+          "name": "Teile für Sport, Drohnen und Robotik",
+          "text": "Dünne, steife und feste Teile wie Rahmen, Arme und Klemmen."
+        }
+      ],
+      "designNotes": [
+        "7075 eignet sich nicht zum Schmelzschweißen (Heißrissbildung). Verwenden Sie Schraub- oder Klebeverbindungen.",
+        "Im Zustand T6 ist es quer zur Kornrichtung anfällig für Spannungsrisskorrosion. Ziehen Sie für Teile unter dauerhafter Zugspannung in feuchter oder salzhaltiger Luft T73 oder T7351 in Betracht.",
+        "Schützen Sie es immer durch Eloxieren oder eine Beschichtung und trennen Sie es von Stahl und Kupfer, um Kontaktkorrosion zu vermeiden."
+      ],
+      "faq": [
+        {
+          "q": "Lässt sich 7075 schweißen?",
+          "a": "Nicht mit üblichen Schmelzschweißverfahren: Es reißt beim Erstarren, und der Nahtbereich verliert seine Festigkeit. Legen Sie Teile aus 7075 stattdessen für Schrauben, Niete oder Kleben aus."
+        },
+        {
+          "q": "Soll ich 7075-T6 oder 7075-T73 wählen?",
+          "a": "T73 ist überaltert: etwa 10 bis 15 % weniger Festigkeit als T6, aber deutlich beständiger gegen Spannungsrisskorrosion. Wählen Sie T73 oder T7351 für Teile unter Dauerlast in korrosiver Umgebung."
+        },
+        {
+          "q": "Warum 7075 statt 6061?",
+          "a": "Wenn das Teil bei gleicher Last dünner oder leichter werden muss. 7075-T6 hat etwa die 1,8-fache Streckgrenze von 6061-T6. Ist die Festigkeit nicht die Grenze, ist 6061 günstiger, gleichmäßiger zu eloxieren und schweißbar."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Edelstahl 1.4301 (304)",
+      "shortName": "1.4301 (304)",
+      "metaTitle": "Edelstahl 1.4301 (304): Eigenschaften, Einsatz | Microns Hub",
+      "metaDescription": "Edelstahl 1.4301 / AISI 304: Festigkeitswerte nach EN 10088, Dichte und Wärmedaten, Hinweise zu Zerspanung und Oberflächen, wann 316L die bessere Wahl ist.",
+      "lead": "Der austenitische Standard-Edelstahl: gute Korrosionsbeständigkeit in normaler Atmosphäre, gut umformbar und schweißbar und für den Lebensmittelkontakt geeignet. Schwerer zu zerspanen als unlegierter Stahl.",
+      "condition": "Lösungsgeglüht (+AT)",
+      "designations": {
+        "astm": "A276 (Stangen), A240 (Bleche und Platten)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, Stange, lösungsgeglüht",
+        "yield": "min., EN 10088-3, Stange, lösungsgeglüht",
+        "elongation": "min., EN 10088-3, Stange, lösungsgeglüht",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, lösungsgeglüht",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "Zundergrenze an Luft, intermittierend; die Grenzen für tragende Teile liegen niedriger"
+      },
+      "processingNotes": [
+        "Austenitischer Edelstahl verfestigt sich beim Bearbeiten: Das Werkzeug muss schneiden, nicht reiben. Scharfe Werkzeuge, gleichmäßiger Vorschub und reichlich Kühlschmierstoff verhindern eine verfestigte Randschicht.",
+        "Die Späne sind lang und zäh und brauchen Spanbrecher. Wenn die Korrosionsanforderungen es zulassen, ist 1.4305 (303) die Automatenstahl-Alternative.",
+        "Die geringe Wärmeleitfähigkeit hält die Wärme an der Schneide, deshalb sind die Schnittgeschwindigkeiten niedriger als bei unlegiertem Stahl und die Bearbeitung dauert länger."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in austenitischem Edelstahl üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen sind gegen Mehrkosten möglich, bedingt durch Kaltverfestigung und langsameres Zerspanen.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Blank, mit feinen Bearbeitungsspuren."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig seidenmatte Oberfläche; Glasperlen halten die Oberfläche eisenfrei."
+        },
+        {
+          "name": "Gebürstet oder poliert",
+          "note": "Schliffbild oder Spiegelpolitur für Sichtteile."
+        },
+        {
+          "name": "Passivieren",
+          "note": "Entfernt freies Eisen aus der Bearbeitung und stellt die Passivschicht wieder her (zum Beispiel nach ASTM A967)."
+        },
+        {
+          "name": "Elektropolieren",
+          "note": "Glatte, saubere Oberfläche, die sich leicht hygienisch halten lässt."
+        }
+      ],
+      "priceNote": "Höhere Werkstoffkosten als Aluminium und spürbar längere Bearbeitungszeit.",
+      "applications": [
+        {
+          "name": "Anlagen für Lebensmittel und Getränke",
+          "text": "Bearbeitete Armaturen, Wellen und Blechteile, die oft gereinigt werden."
+        },
+        {
+          "name": "Gehäuse, Abdeckungen und Verkleidungen",
+          "text": "Lasergeschnittene und gekantete Blechteile, die ohne Lack ansehnlich bleiben."
+        },
+        {
+          "name": "Beschläge für Gebäude und Konsumgüter",
+          "text": "Griffe, Halter und Verbindungselemente für innen und für normale Außenbedingungen."
+        }
+      ],
+      "designNotes": [
+        "Chloride (Salz, Streusalz, Schwimmbadwasser) verursachen bei 304 Lochkorrosion. Wählen Sie für Küstennähe oder Chloridbelastung 1.4404 (316L).",
+        "Bei dicken Schweißquerschnitten vermeidet der kohlenstoffarme 1.4307 (304L) Karbidausscheidungen an den Korngrenzen neben der Naht.",
+        "Edelstahlgewinde fressen leicht. Verwenden Sie eine Montagepaste oder kombinieren Sie unterschiedliche Werkstoffe oder Härten für Schraube und Mutter."
+      ],
+      "faq": [
+        {
+          "q": "Soll ich 304 oder 316L verwenden?",
+          "a": "Verwenden Sie 304 in Innenräumen und in normaler Außenluft. Verwenden Sie 316L, wenn das Teil mit Chloriden in Berührung kommt: Seeluft, Salzwasser, Streusalz, Schwimmbäder oder viele Reinigungsmittel. Das Molybdän in 316L macht ihn deutlich beständiger gegen Lochkorrosion."
+        },
+        {
+          "q": "Ist Edelstahl 304 magnetisch?",
+          "a": "Im lösungsgeglühten Zustand ist er praktisch nicht magnetisch. Kaltumformung wie Biegen, Tiefziehen oder starke Zerspanung kann ihn leicht magnetisch machen. Muss ein Teil unmagnetisch bleiben, geben Sie das auf der Zeichnung an."
+        },
+        {
+          "q": "Kann 1.4301 rosten?",
+          "a": "Er kann braune Flecken zeigen, wenn Eisenpartikel von Werkzeugen oder anderen Stahlteilen an der Oberfläche haften oder wenn Chloride ihn angreifen. Passivieren nach der Bearbeitung entfernt freies Eisen und stellt die Schutzschicht wieder her."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Edelstahl 1.4404 (316L)",
+      "shortName": "1.4404 (316L)",
+      "metaTitle": "Edelstahl 1.4404 (316L): Eigenschaften | Microns Hub",
+      "metaDescription": "Edelstahl 1.4404 / AISI 316L: Festigkeitswerte nach EN 10088, Dichte und Wärmedaten, Chloridbeständigkeit, Zerspanung, Oberflächen und Schweißen.",
+      "lead": "Molybdänlegierter, kohlenstoffarmer austenitischer Edelstahl. Beständiger gegen Chloride und viele Chemikalien als 304 und ohne Sensibilisierung schweißbar. Die übliche Sorte für Teile in Meeresumgebung, Chemie und Medizintechnik.",
+      "condition": "Lösungsgeglüht (+AT)",
+      "designations": {
+        "astm": "A276 (Stangen), A240 (Bleche und Platten)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, Stange, lösungsgeglüht",
+        "yield": "min., EN 10088-3, Stange, lösungsgeglüht",
+        "elongation": "min., EN 10088-3, Stange, lösungsgeglüht",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, lösungsgeglüht",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "Zundergrenze an Luft, intermittierend; die Grenzen für tragende Teile liegen niedriger"
+      },
+      "processingNotes": [
+        "Lässt sich wie 304 zerspanen, schmiert aber etwas mehr: Scharfe Werkzeuge, positiver Spanwinkel, konstanter Vorschub und gute Kühlung verhindern Kaltverfestigung und Aufbauschneiden.",
+        "Die Späne sind lang und zäh; Spanbrecher und unterbrochene Zyklen halten sie beim Drehen und Bohren unter Kontrolle.",
+        "Grate sind zäh und müssen gezielt entfernt werden, besonders an Querbohrungen."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 316L üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen kosten mehr, weil langsam zerspant wird und der Werkstoff sich verfestigt.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Blank, mit feinen Bearbeitungsspuren."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig seidenmatte Oberfläche mit Glasperlen."
+        },
+        {
+          "name": "Gebürstet oder poliert",
+          "note": "Für Sichtflächen und hygienische Oberflächen."
+        },
+        {
+          "name": "Passivieren",
+          "note": "Entfernt freies Eisen nach der Bearbeitung (zum Beispiel nach ASTM A967)."
+        },
+        {
+          "name": "Elektropolieren",
+          "note": "Die übliche Oberfläche für Teile in Pharma, Lebensmitteltechnik und Labor."
+        }
+      ],
+      "priceNote": "Molybdän und Nickel machen ihn teurer als 304; die Bearbeitungszeit ist ähnlich oder etwas länger.",
+      "applications": [
+        {
+          "name": "Beschläge für See und Küste",
+          "text": "Armaturen, Halter und Verbindungselemente, die Seeluft und Spritzwasser ausgesetzt sind."
+        },
+        {
+          "name": "Teile für Chemie- und Pharmaprozesse",
+          "text": "Verteiler, Flansche und Gehäuse in Kontakt mit Prozessmedien und Reinigungsmitteln."
+        },
+        {
+          "name": "Komponenten für Medizin und Labor",
+          "text": "Instrumententeile und Vorrichtungen (für Implantate gibt es eigene Implantatsorten wie ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Seine Wirksumme (PREN) liegt bei etwa 24, gegenüber etwa 18 bis 20 bei 304. Dauerndes Eintauchen in Meerwasser und enge Spalte können trotzdem Korrosion auslösen; Duplex 1.4462 ist die nächsthöhere Stufe.",
+        "Der Kohlenstoffgehalt ist auf 0,030 % begrenzt, Schweißnähte müssen daher nicht geglüht werden, um interkristalline Korrosion zu vermeiden.",
+        "Vermeiden Sie Spalte, in denen Flüssigkeit stehen bleibt (enge Überlappungen, nicht abgedichtete Gewinde), an Teilen mit Chloridkontakt."
+      ],
+      "faq": [
+        {
+          "q": "Was bedeutet das L in 316L?",
+          "a": "Low carbon, also wenig Kohlenstoff: höchstens 0,030 % gegenüber 0,07 % bei 316 (1.4401). Der niedrige Kohlenstoffgehalt verhindert, dass sich neben Schweißnähten Chromkarbide bilden, der Werkstoff behält so nach dem Schweißen seine Korrosionsbeständigkeit."
+        },
+        {
+          "q": "Ist 316L für Meerwasser geeignet?",
+          "a": "Für Seeluft, Spritzwasser und gelegentliche Benetzung ja. Bei dauerndem Eintauchen in Meerwasser, besonders mit Spalten oder stehendem Wasser, kann 316L Lochkorrosion zeigen; Duplex (1.4462) oder superaustenitische Sorten sind dort die sicherere Wahl."
+        },
+        {
+          "q": "Lassen sich Teile aus 316L elektropolieren?",
+          "a": "Ja, und das ist bei Teilen für Lebensmittel, Pharma und Medizin üblich. Elektropolieren glättet die Oberfläche, entfernt eingebettete Partikel und macht das Teil leichter zu reinigen."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Baustahl S235 und S355",
+      "shortName": "S235 oder S355",
+      "metaTitle": "Baustahl S235 und S355: Eigenschaften, Einsatz | Microns Hub",
+      "metaDescription": "Baustahl S235 und S355 nach EN 10025-2: Streckgrenze und Zugfestigkeit, Gütegruppen JR bis J2, Schweißeignung, Beschichtungen und Konstruktionshinweise.",
+      "lead": "Unlegierte Baustähle für Gestelle, Platten und Schweißkonstruktionen. Günstig, sehr steif und gut zu schweißen, zu lasern und zu kanten. S355 hat etwa 50 % mehr Streckgrenze als S235. Beide brauchen einen Rostschutz.",
+      "condition": "Walzzustand oder normalgeglüht (+AR / +N), nach EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (nahe S235), A572 Grade 50 (nahe S355)",
+        "impact-grades": "JR, J0, J2 (und K2 bei S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, Dicke 3 bis 100 mm",
+        "yield": "min. obere Streckgrenze, EN 10025-2, Dicke bis 16 mm",
+        "elongation": "min., EN 10025-2, längs, Dicke 3 bis 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typisch; in EN 10025-2 nicht festgelegt",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "Streckgrenze bleibt bis etwa 400 °C erhalten (EN 1993-1-2); die Steifigkeit sinkt ab 100 °C"
+      },
+      "processingNotes": [
+        "Lässt sich sauber lasern und gut kanten, deshalb sind diese Sorten der Standard für Blech- und Plattenteile. Walzzunder auf warmgewalztem Blech wird dort entfernt, wo Flächen sauber sein müssen.",
+        "Gut zu zerspanen; S235 ist weicher und kann bei niedrigen Schnittgeschwindigkeiten schmieren, S355 ergibt die bessere Oberfläche.",
+        "Mit allen gängigen Verfahren schweißbar; dicke Querschnitte aus S355 müssen je nach Kohlenstoffäquivalent vorgewärmt werden."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. Für lasergeschnittene und gekantete Teile sind EN ISO 9013 (thermisches Schneiden) und ISO 2768 die üblichen Bezugsnormen. Zerspante Maße in diesen Stählen werden in der allgemeinen Praxis üblicherweise auf ±0,05 mm gehalten.",
+      "finishes": [
+        {
+          "name": "Pulverbeschichtung",
+          "note": "Die übliche Oberfläche für Gestelle, Schutzabdeckungen und Gehäuse."
+        },
+        {
+          "name": "Galvanisches Verzinken",
+          "note": "Dünne Zinkschicht für Kleinteile und Verbindungselemente."
+        },
+        {
+          "name": "Feuerverzinken",
+          "note": "Dicker Zinküberzug nach EN ISO 1461 für Konstruktionen im Freien."
+        },
+        {
+          "name": "Nasslack",
+          "note": "Grundierung und Decklack für große Schweißkonstruktionen."
+        }
+      ],
+      "priceNote": "Die niedrigsten Werkstoffkosten der hier aufgeführten Metalle; Lasern und Kanten gehen schnell.",
+      "applications": [
+        {
+          "name": "Gestelle, Grundplatten und Schweißkonstruktionen",
+          "text": "Maschinengestelle und Ständer, geschweißt aus Blech, Rohr und Profilen."
+        },
+        {
+          "name": "Halter und Maschinenschutz",
+          "text": "Lasergeschnittene und gekantete Blechteile, pulverbeschichtet."
+        },
+        {
+          "name": "Montageplatten und Distanzstücke",
+          "text": "Flache Teile mit Bohrungen und Gewinden, bei denen Steifigkeit mehr zählt als Gewicht."
+        }
+      ],
+      "designNotes": [
+        "Die Gütegruppe nennt die Prüftemperatur des Kerbschlagversuchs für 27 J: JR bei +20 °C, J0 bei 0 °C, J2 bei −20 °C. Wählen Sie J2 für Teile, die in kaltem Klima im Freien eingesetzt werden.",
+        "Feuerverzinken braucht Entlüftungs- und Ablauföffnungen in geschlossenen Profilen und kann dünnes Blech verziehen; für dünne Teile eignen sich galvanisches Verzinken oder Pulverbeschichten besser.",
+        "Für den Einsatz bei hohen Temperaturen haben Druckbehälterstähle nach EN 10028 festgelegte Warmfestigkeitswerte."
+      ],
+      "faq": [
+        {
+          "q": "Soll ich S235 oder S355 wählen?",
+          "a": "S355 hat bei geringem Mehrpreis eine etwa 50 % höhere Streckgrenze und erlaubt deshalb in belasteten Teilen dünneres Blech oder kleinere Querschnitte. Für nicht tragende Halter und Abdeckungen reicht S235, und er lässt sich etwas leichter umformen."
+        },
+        {
+          "q": "Was bedeuten JR, J0 und J2?",
+          "a": "Es sind Gütegruppen für die Kerbschlagzähigkeit nach EN 10025-2: Der Stahl nimmt im Kerbschlagbiegeversuch nach Charpy (V-Kerbe) mindestens 27 J auf, bei +20 °C (JR), 0 °C (J0) oder −20 °C (J2). Niedrigere Prüftemperaturen bedeuten bessere Zähigkeit bei Kälte."
+        },
+        {
+          "q": "Braucht Baustahl eine Beschichtung?",
+          "a": "Ja. Ohne Schutz rostet er im Freien schnell und in Innenräumen langsam. Üblich sind Pulverbeschichten, galvanisches Verzinken, Feuerverzinken oder Lackieren, gewählt nach Umgebung und Teilegröße."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Vergütungsstahl C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Vergütungsstahl C45 (1.0503): Eigenschaften | Microns Hub",
+      "metaDescription": "Vergütungsstahl C45 / 1.0503: Festigkeit normalgeglüht und vergütet, Härten, Zerspanung und Konstruktionshinweise für Wellen, Bolzen und Maschinenteile.",
+      "lead": "Ein unlegierter Vergütungsstahl mit mittlerem Kohlenstoffgehalt für Wellen, Bolzen und Maschinenteile. Fester als Baustahl, durch Induktions- oder Flammhärten randschichthärtbar und im normalgeglühten Zustand gut zu zerspanen.",
+      "condition": "Normalgeglüht (+N) oder vergütet (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, früher EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) mit eingeschränktem Schwefelgehalt",
+        "aisi-sae": "1045 (naher Vergleichswerkstoff)",
+        "uns": "G10450 (naher Vergleichswerkstoff)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min. für +N, Bereich für +QT; EN 10083-2, Durchmesser bis 16 mm",
+        "yield": "min., EN 10083-2, Durchmesser bis 16 mm",
+        "elongation": "min., EN 10083-2, +N und +QT, Durchmesser bis 16 mm",
+        "modulus": "typisch",
+        "hardness": "typisch, +N",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "allgemeines Verhalten von Kohlenstoffstahl; darüber sinkt die Festigkeit, und die Eigenschaften im Zustand +QT ändern sich oberhalb der Anlasstemperatur"
+      },
+      "processingNotes": [
+        "Im normalgeglühten Zustand gut zu zerspanen. Vergütete Stange ist härter und langsamer zu schneiden, erspart aber die Wärmebehandlung nach der Bearbeitung.",
+        "Bei gehärteten Wellen und Bolzen ist die übliche Reihenfolge Vorbearbeiten, Induktions- oder Flammhärten, dann Schleifen der Funktionsdurchmesser.",
+        "Blankgezogene Stange (+C) bietet enge Halbzeugtoleranzen und eine gute Oberfläche für kleine Drehteile."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden gedrehte Durchmesser in C45 üblicherweise auf ±0,02 bis ±0,05 mm gehalten; ISO-Passungen wie h6 oder k6 an Lagersitzen werden in der Regel nach dem Härten geschliffen.",
+      "finishes": [
+        {
+          "name": "Brünieren",
+          "note": "Dünne schwarze Schicht mit leichtem Korrosionsschutz, wenn sie geölt wird."
+        },
+        {
+          "name": "Galvanisches Verzinken",
+          "note": "Korrosionsschutz für Kleinteile; bei gehärteten Teilen auf Wasserstoffversprödung achten."
+        },
+        {
+          "name": "Induktions- oder Flammhärten",
+          "note": "Harte, verschleißfeste Randschicht auf zähem Kern."
+        },
+        {
+          "name": "Nitrocarburieren",
+          "note": "Dünne harte Schicht, die Verschleiß- und Korrosionsbeständigkeit verbessert."
+        },
+        {
+          "name": "Pulverbeschichtung oder Lack",
+          "note": "Für Flächen ohne Funktion an Maschinenteilen."
+        }
+      ],
+      "priceNote": "Niedrige Werkstoffkosten; im normalgeglühten Zustand schnell zu zerspanen.",
+      "applications": [
+        {
+          "name": "Wellen, Achsen und Bolzen",
+          "text": "Gedrehte und geschliffene Teile, oft mit induktionsgehärteten Lager- oder Verschleißflächen."
+        },
+        {
+          "name": "Zahnräder und Kettenräder",
+          "text": "Mäßig belastete Zahn- und Kettenräder, randschichtgehärtet."
+        },
+        {
+          "name": "Maschinen- und Vorrichtungsteile",
+          "text": "Spannelemente, Aufnahmebolzen, Buchsen und Hebel."
+        }
+      ],
+      "designNotes": [
+        "Mit 0,42 bis 0,50 % Kohlenstoff ist er nur bedingt schweißbar: Vorwärmen und kontrolliertes Abkühlen sind nötig, um Risse zu vermeiden.",
+        "Durchhärten ist auf kleine Querschnitte begrenzt. Für größere Durchmesser oder höhere Festigkeit härtet 42CrMo4 (1.7225) tiefer ein.",
+        "Ungeschützter C45 rostet; geben Sie eine Oberfläche oder einen Ölfilm für die Lagerung an."
+      ],
+      "faq": [
+        {
+          "q": "C45 oder 42CrMo4: Welchen soll ich verwenden?",
+          "a": "C45 ist günstiger und für mäßig belastete Teile und randschichtgehärtete Wellen gut geeignet. 42CrMo4 (1.7225) ist ein Chrom-Molybdän-Stahl, der höhere Festigkeit erreicht und größere Querschnitte durchhärtet, er eignet sich daher für hoch belastete Wellen und Zahnräder."
+        },
+        {
+          "q": "Lässt sich C45 härten?",
+          "a": "Ja. Induktions- oder Flammhärten ergibt eine harte Oberfläche, typisch etwa 55 HRC, auf zähem Kern. Durchhärten durch Vergüten wirkt nur bei kleinen Durchmessern, weil C45 eine geringe Härtbarkeit hat."
+        },
+        {
+          "q": "Ist C45 dasselbe wie AISI 1045?",
+          "a": "Es sind nahe Vergleichswerkstoffe mit nahezu gleichem Kohlenstoff- und Mangangehalt, und sie werden oft austauschbar verwendet. Die mechanischen Anforderungen unterscheiden sich zwischen den Normen, geben Sie deshalb die Norm auf der Zeichnung an."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titan Grade 5 (Ti-6Al-4V)",
+      "shortName": "Titan Grade 5",
+      "metaTitle": "Titan Grade 5 (Ti-6Al-4V): Eigenschaften | Microns Hub",
+      "metaDescription": "Titan Grade 5 / Ti-6Al-4V / 3.7165: Festigkeit nach ASTM B348, Dichte und Wärmedaten, warum es schwer zu zerspanen ist, Oberflächen und Wahl der Sorte.",
+      "lead": "Die meistverwendete Titanlegierung: hohe Festigkeit bei wenig mehr als der halben Dichte von Stahl, sehr gute Korrosionsbeständigkeit und gute Biokompatibilität. Teuer als Werkstoff und langsam zu zerspanen.",
+      "condition": "Geglüht",
+      "designations": {
+        "astm": "B348 Grade 5 (Stangen), B265 Grade 5 (Bleche und Platten)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) für Implantate"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., ASTM B348, geglüht",
+        "yield": "min., ASTM B348, geglüht",
+        "elongation": "min., ASTM B348, geglüht",
+        "modulus": "typisch",
+        "hardness": "typisch, geglüht",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "typische Obergrenze für tragende Anwendungen"
+      },
+      "processingNotes": [
+        "Die sehr geringe Wärmeleitfähigkeit hält die Wärme an der Schneide, deshalb sind die Schnittgeschwindigkeiten niedrig und die Werkzeuge verschleißen schnell.",
+        "Wegen des niedrigen E-Moduls federn dünne Wände vom Werkzeug weg und rattern; eine steife Aufspannung und scharfe Werkzeuge sind unverzichtbar.",
+        "Feine Titanspäne und Titanstaub können sich entzünden. Zerspant wird mit Kühlschmierstoff und bei sauber gehaltenem Arbeitsplatz."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. Tolerierte Maße in Titan werden in der allgemeinen Zerspanungspraxis üblicherweise auf ±0,05 mm gehalten; engere Toleranzen sind möglich, verursachen wegen des langsamen Zerspanens aber deutliche Mehrkosten.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Feine, leicht graue Oberfläche."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig matte Oberfläche."
+        },
+        {
+          "name": "Titan-Anodisieren",
+          "note": "Farbe allein durch die Oxidschichtdicke, ohne Farbstoffe (AMS 2488 Typ III), oder eine Schicht gegen Fressen (Typ II)."
+        },
+        {
+          "name": "Polieren",
+          "note": "Für Sicht- und Dichtflächen."
+        }
+      ],
+      "priceNote": "Werkstoffkosten ein Vielfaches von Aluminium, und die Bearbeitungszeit ist um ein Mehrfaches länger.",
+      "applications": [
+        {
+          "name": "Halter und Verbindungselemente für die Luftfahrt",
+          "text": "Hoch belastete, leichte Teile, die zusätzlich Wärme oder korrosiven Medien ausgesetzt sind."
+        },
+        {
+          "name": "Medizinische und zahnmedizinische Instrumente",
+          "text": "Instrumente und Geräteteile; für Implantate werden die ELI-Sorte und eine dokumentierte Lieferkette verwendet."
+        },
+        {
+          "name": "Teile für Motorsport und hochwertige Fahrräder",
+          "text": "Leichte, feste und ermüdungsbeständige Teile wie Radträger, Fahrwerkslenker und Verbindungselemente."
+        }
+      ],
+      "designNotes": [
+        "Die Steifigkeit ist nur etwa halb so groß wie bei Stahl. Prüfen Sie beim Ersatz eines Stahlteils die Durchbiegung, nicht nur die Festigkeit.",
+        "Titangewinde fressen. Verwenden Sie Montagepasten, anodisierte Gewinde oder unterschiedliche Werkstoffe für die Gewindepartner.",
+        "Geben Sie auf der Zeichnung an, wenn Sie ein Abnahmeprüfzeugnis 3.1 nach EN 10204 für den Werkstoff brauchen."
+      ],
+      "faq": [
+        {
+          "q": "Titan Grade 5 oder Grade 2?",
+          "a": "Grade 2 ist Reintitan: leichter zu zerspanen und umzuformen, mit noch besserer Korrosionsbeständigkeit, aber deutlich geringerer Festigkeit (Mindestzugfestigkeit etwa 345 MPa gegenüber 895 MPa bei Grade 5). Wählen Sie Grade 2 für korrosionsbeanspruchte Teile mit geringer Last und Grade 5 für belastete Teile."
+        },
+        {
+          "q": "Warum ist die Zerspanung von Titan teuer?",
+          "a": "Die Schnittgeschwindigkeiten betragen nur einen Bruchteil der Werte für Aluminium, weil die Wärme am Werkzeug bleibt, die Werkzeuge verschleißen schneller, und dünne Konturen brauchen eine sorgfältige Aufspannung. Hinzu kommt, dass der Werkstoff selbst ein Vielfaches von Aluminium kostet."
+        },
+        {
+          "q": "Ist Titan Grade 5 biokompatibel?",
+          "a": "Ti-6Al-4V ist in der Medizintechnik weit verbreitet. Für Implantate werden in der Regel die ELI-Variante (extra low interstitial, Grade 23, ASTM F136) und eine dokumentierte, zertifizierte Lieferkette verlangt."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Messing CuZn39Pb3 (CW614N)",
+      "shortName": "Messing CW614N",
+      "metaTitle": "Messing CuZn39Pb3 (CW614N): Eigenschaften | Microns Hub",
+      "metaDescription": "Automatenmessing CuZn39Pb3 / CW614N: Festigkeit, Dichte und Leitfähigkeit, warum es sich so schnell zerspanen lässt, Bleigehalt, RoHS und Trinkwasser.",
+      "lead": "Das Standard-Automatenmessing. Der Bleigehalt bricht die Späne in kleine Stücke, deshalb gehört es zu den Metallen, die sich am schnellsten und genauesten drehen und fräsen lassen. Das Blei schränkt den Einsatz in Trinkwasserteilen ein.",
+      "condition": "Stange nach EN 12164, typisch R430 bis R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 Stangen, EN 12168 Hohlstangen)",
+        "uns": "C38500 (nächstliegender Vergleichswerkstoff)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "min., Zustand R430, EN 12164",
+        "yield": "typisch, R430",
+        "elongation": "typisch, R430",
+        "modulus": "typisch",
+        "hardness": "typisch, R430",
+        "thermal": "typisch, 20 °C",
+        "maxTemp": "praktische Grenze für belastete Teile"
+      },
+      "processingNotes": [
+        "Eines der am leichtesten zerspanbaren Metalle: Blei (2,5 bis 3,5 %) bricht die Späne in kleine Stücke, die Zykluszeiten sind daher kurz und die Standzeiten lang.",
+        "Kleine Durchmesser, Feingewinde und scharfe Kanten gelingen sauber, deshalb wird es für Präzisionsdrehteile verwendet.",
+        "Messing ist weich; die Teile müssen schonend gespannt und nach der Bearbeitung vor Druckstellen geschützt werden."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden Drehteile aus Messing üblicherweise auf ±0,02 bis ±0,05 mm gehalten, an ausgewählten Durchmessern auch enger, weil der Werkstoff so sauber schneidet.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Blanke Oberfläche; läuft mit der Zeit an."
+        },
+        {
+          "name": "Polieren",
+          "note": "Hochglanz für dekorative Teile."
+        },
+        {
+          "name": "Vernickeln oder Verchromen",
+          "note": "Harte, anlaufbeständige Oberfläche für Sichtteile und Sanitärteile."
+        },
+        {
+          "name": "Klarlack",
+          "note": "Erhält die blanke Farbe in Innenräumen."
+        }
+      ],
+      "priceNote": "Höhere Werkstoffkosten als Aluminium; bei Drehteilen gleichen die kurzen Zykluszeiten das oft aus.",
+      "applications": [
+        {
+          "name": "Verschraubungen und Steckverbinder",
+          "text": "Pneumatik- und Hydraulikverschraubungen, Gewindeadapter und Kupplungen."
+        },
+        {
+          "name": "Ventil- und Instrumententeile",
+          "text": "Kleine, präzise Drehteile mit Feingewinden und Bohrungen."
+        },
+        {
+          "name": "Elektroteile und Zierbeschläge",
+          "text": "Klemmen, Kontakte, Knöpfe und Typenschilder."
+        }
+      ],
+      "designNotes": [
+        "Bleihaltiges Messing ist für Trinkwasserteile nicht die richtige Wahl; dort werden bleiarme oder bleifreie Messinge wie CW724R verwendet.",
+        "Wasser mit hohem Chloridgehalt kann Entzinkung auslösen. Entzinkungsbeständiges Messing (zum Beispiel CW602N) ist die Alternative.",
+        "Messing unter Zugspannung kann in ammoniakhaltiger Atmosphäre reißen (Spannungsrisskorrosion). Spannungsarmglühen verringert das Risiko."
+      ],
+      "faq": [
+        {
+          "q": "Darf CW614N für Trinkwasserteile verwendet werden?",
+          "a": "In der Regel nicht: Sein Bleigehalt liegt über den Grenzwerten, die in der EU und vielen anderen Märkten für Werkstoffe in Kontakt mit Trinkwasser gelten. Bleiarme oder bleifreie Messinge wie CW724R sind die üblichen Alternativen. Prüfen Sie die Vorschriften für Ihren Markt."
+        },
+        {
+          "q": "Ist CW614N RoHS-konform?",
+          "a": "Es stützt sich auf die RoHS-Ausnahme 6(c), die in Kupferlegierungen bis zu 4 % Blei nach Gewicht erlaubt. Prüfen Sie, ob die Ausnahme für Ihre Produktkategorie und Ihre Termine noch gilt."
+        },
+        {
+          "q": "Was ist der Unterschied zwischen CW614N und C36000?",
+          "a": "C36000 (Free-Cutting Brass) entspricht CuZn36Pb3 (CW603N). CW614N liegt näher an C38500. Beide sind bleihaltige Automatenmessinge und für viele Drehteile austauschbar."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Kupfer Cu-ETP (CW004A)",
+      "shortName": "Kupfer Cu-ETP",
+      "metaTitle": "Kupfer Cu-ETP (CW004A): Eigenschaften, Einsatz | Microns Hub",
+      "metaDescription": "Cu-ETP / CW004A, sauerstoffhaltiges Elektrolytkupfer: elektrische und thermische Leitfähigkeit, Festigkeit je Zustand, Zerspanung und Wasserstoffkrankheit.",
+      "lead": "Sauerstoffhaltiges Elektrolytkupfer: das Standardkupfer mit hoher Leitfähigkeit für Stromschienen, Kontakte und Kühlkörper. Etwa 100 % IACS elektrische Leitfähigkeit, aber weich und schwerer sauber zu zerspanen als Messing.",
+      "condition": "Weichgeglüht bis halbhart; Stangen nach EN 13601, Bleche nach EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 Stangen, EN 1652 Bleche)"
+      },
+      "basis": {
+        "density": "typisch",
+        "tensile": "typisch, abhängig vom Zustand",
+        "yield": "typisch, abhängig vom Zustand",
+        "elongation": "typisch",
+        "modulus": "typisch",
+        "hardness": "typisch",
+        "thermal": "typisch, 20 °C",
+        "electrical": "typisch, weichgeglüht (etwa 100 % IACS)",
+        "maxTemp": "kaltverfestigte Zustände erweichen darüber"
+      },
+      "processingNotes": [
+        "Weich und zäh: Es schmiert, bildet lange Späne und setzt sich am Werkzeug fest. Scharfe Werkzeuge mit großem positivem Spanwinkel und hohe Schnittgeschwindigkeiten bringen die besten Ergebnisse.",
+        "Grate entstehen leicht; geben Sie Kantenbrüche auf der Zeichnung an, wo es darauf ankommt.",
+        "Für viele kleine Drehteile lässt sich Tellurkupfer CuTeP (CW118C) weit besser zerspanen, bei nur geringem Verlust an Leitfähigkeit."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in Reinkupfer üblicherweise auf ±0,05 mm gehalten; sehr enge Toleranzen sind schwieriger als bei Messing, weil sich der Werkstoff unter Spann- und Schnittkräften verformt.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Blank; oxidiert und dunkelt mit der Zeit nach."
+        },
+        {
+          "name": "Verzinnen",
+          "note": "Lötbare, stabile Kontaktfläche für Stromschienen und Steckverbinder."
+        },
+        {
+          "name": "Versilbern",
+          "note": "Niedriger Übergangswiderstand für Hochstromkontakte."
+        },
+        {
+          "name": "Vernickeln",
+          "note": "Harte, korrosionsbeständige Oberfläche."
+        }
+      ],
+      "priceNote": "Kupfer ist teurer als Messing und Aluminium, und die Zerspanung dauert länger als bei Messing.",
+      "applications": [
+        {
+          "name": "Stromschienen und elektrische Verbinder",
+          "text": "Geschnittene, gebogene und zerspante stromführende Teile."
+        },
+        {
+          "name": "Kühlkörper und Wärmespreizer",
+          "text": "Teile, bei denen die Wärmeleitfähigkeit mehr zählt als das Gewicht."
+        },
+        {
+          "name": "Teile für Erdung, Hochfrequenz und Abschirmung",
+          "text": "Erdungsblöcke, HF-Bauteile und Abschirmteile."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP enthält etwas Sauerstoff und versprödet, wenn es in wasserstoffhaltiger Atmosphäre erwärmt wird. Für hartgelötete oder geschweißte Teile werden sauerstofffreies Cu-OF (CW008A) oder desoxidiertes Cu-DHP (CW024A) verwendet.",
+        "Weiche Zustände lassen sich leicht biegen, bekommen aber Dellen und Kratzer; halbhartes Material hält an zerspanten Teilen die Form besser.",
+        "Aluminium ist ein leichterer, günstigerer Leiter (etwa 60 % der Leitfähigkeit von Kupfer), wenn der Bauraum nicht begrenzt ist."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP oder Cu-OF?",
+          "a": "Beide leiten Strom gleich gut. Cu-OF (sauerstofffrei) ist nötig, wenn das Teil hartgelötet, geschweißt oder in wasserstoffhaltiger Atmosphäre geglüht oder im Vakuum eingesetzt wird. Für gewöhnliche Stromschienen und Zerspanteile ist Cu-ETP der günstigere Standard."
+        },
+        {
+          "q": "Warum ist Kupfer schwerer zu zerspanen als Messing?",
+          "a": "Reinkupfer ist weich und zäh, es schmiert und bildet lange Späne, statt sauber zu brechen. Messing enthält Zink und meist Blei, die für kurze Späne und saubere Oberflächen sorgen."
+        },
+        {
+          "q": "Lassen sich Kupferteile galvanisch beschichten?",
+          "a": "Ja. Verzinnen und Versilbern sind bei elektrischen Kontakten und Stromschienen üblich; Vernickeln ergibt eine harte, korrosionsbeständige Oberfläche."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (Polyacetal)",
+      "shortName": "POM",
+      "metaTitle": "POM (Polyacetal): Eigenschaften und Zerspanung | Microns Hub",
+      "metaDescription": "POM (POM-C und POM-H): Festigkeit, Dichte, Temperaturgrenzen und Reibung, Hinweise zu Zerspanung und Toleranzen, Lebensmitteltypen, Zahnräder und Buchsen.",
+      "lead": "Ein steifer, reibungsarmer technischer Kunststoff, der sich wie ein Metall zerspanen lässt und seine Maße gut hält. Die übliche Wahl für Zahnräder, Buchsen, Führungen und präzise Kunststoffteile.",
+      "condition": "Unverstärktes Copolymer (POM-C), sofern nicht anders angegeben; das Homopolymer POM-H ist die Alternative",
+      "designations": {
+        "types": "POM-C (Copolymer), POM-H (Homopolymer)",
+        "common-names": "Acetal, Polyoxymethylen; Delrin ist ein Handelsname eines Homopolymers"
+      },
+      "basis": {
+        "density": "typisch, POM-C (ISO 1183)",
+        "tensile": "typisch, POM-C, Streckspannung (ISO 527)",
+        "elongation": "typisch, POM-C (ISO 527)",
+        "modulus": "typisch, POM-C, Zug-E-Modul (ISO 527)",
+        "hardness": "typisch",
+        "thermal": "typisch",
+        "maxTemp": "Dauereinsatz, POM-C; kurzzeitig etwa 140 °C"
+      },
+      "processingNotes": [
+        "Lässt sich mit scharfen Werkzeugen sauber zerspanen, meist ohne Kühlschmierstoff, und ergibt direkt von der Maschine eine glatte Oberfläche.",
+        "Die geringe Feuchteaufnahme hält die bearbeiteten Maße stabil, anders als bei Polyamid.",
+        "Die Wärmeausdehnung ist etwa zehnmal so groß wie bei Stahl: Ein Teil von 100 mm wächst bei 10 °C Temperaturanstieg um etwa 0,1 mm. Enge Toleranzen werden bei Raumtemperatur gemessen."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Praxis werden zerspante POM-Teile üblicherweise auf ±0,05 bis ±0,1 mm gehalten; engere Werte sind an kleinen Merkmalen möglich, werden aber von Temperatur und Eigenspannungen beeinflusst.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Glatte, leicht glänzende Oberfläche; die übliche Ausführung."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Mattes Erscheinungsbild für Sichtteile."
+        },
+        {
+          "name": "Laserbeschriftung",
+          "note": "Teilenummern und Logos ohne Farbe."
+        },
+        {
+          "name": "Lackieren und Kleben",
+          "note": "Schlechte Haftung ohne besondere Oberflächenvorbehandlung; nach Möglichkeit vermeiden."
+        }
+      ],
+      "priceNote": "Einer der günstigsten technischen Kunststoffe und schnell zu zerspanen.",
+      "applications": [
+        {
+          "name": "Zahnräder, Nocken und Buchsen",
+          "text": "Geringe Reibung und gute Verschleißfestigkeit ohne Schmierung."
+        },
+        {
+          "name": "Schnapphaken und Clips",
+          "text": "Spritzgegossene Teile, die Steifigkeit und Rückfederung brauchen."
+        },
+        {
+          "name": "Teile für Lebensmittel- und Fördertechnik",
+          "text": "Führungen, Sternräder und Gleitleisten; Typen für den Lebensmittelkontakt sind verfügbar."
+        }
+      ],
+      "designNotes": [
+        "Dicke extrudierte Stangen und Platten können entlang der Mittellinie Poren aufweisen. Legen Sie Dichtflächen nicht in die Mitte dicker Halbzeuge oder fragen Sie nach einem porenfreien Typ.",
+        "POM wird von starken Säuren angegriffen und baut im Sonnenlicht ab, sofern es nicht UV-stabilisiert ist.",
+        "Halten Sie die Wanddicke gleichmäßig und versehen Sie Innenecken mit Radien, um Spannungen und Verzug zu verringern."
+      ],
+      "faq": [
+        {
+          "q": "POM-C oder POM-H?",
+          "a": "POM-H (Homopolymer) ist etwas steifer, fester und härter. POM-C (Copolymer) ist beständiger gegen heißes Wasser und Laugen und hat in dicken Halbzeugen weniger Mittellinienporosität. Für die meisten Zerspanteile ist POM-C der Standard."
+        },
+        {
+          "q": "Ist POM lebensmittelecht?",
+          "a": "Es gibt Typen für den Lebensmittelkontakt, die der Verordnung (EU) Nr. 10/2011 und den FDA-Vorgaben entsprechen. Wenn das Teil mit Lebensmitteln in Berührung kommt, geben Sie das auf der Zeichnung an, damit ein konformer Typ mit Dokumentation verwendet wird."
+        },
+        {
+          "q": "Lassen sich POM-Teile kleben oder lackieren?",
+          "a": "Nur schwer: Die Oberflächenenergie ist niedrig, Klebstoffe und Lacke haften ohne besondere Vorbehandlung schlecht. Sehen Sie stattdessen Schnappverbindungen, Schrauben oder Presspassungen vor."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK für Zerspanteile: Eigenschaften, Hinweise | Microns Hub",
+      "metaDescription": "Hochleistungskunststoff PEEK: Festigkeit, Temperaturgrenze, Chemikalienbeständigkeit, Dichte, Hinweise zu Zerspanung und Tempern, gefüllte Typen.",
+      "lead": "Ein Hochleistungsthermoplast, der seine Festigkeit bis etwa 250 °C behält, fast allen Chemikalien widersteht und sich sterilisieren lässt. Teuer, deshalb dort eingesetzt, wo günstigere Kunststoffe versagen.",
+      "condition": "Unverstärkt, extrudiertes Halbzeug, sofern nicht anders angegeben; glas- und kohlefaserverstärkte Typen sind die Alternativen",
+      "designations": {
+        "iso-1043-1": "PEEK (Polyetheretherketon)",
+        "grades": "Unverstärkt; 30 % glasfaserverstärkt (GF30); 30 % kohlefaserverstärkt (CF30); Gleitlagertypen"
+      },
+      "basis": {
+        "density": "typisch, unverstärkt (ISO 1183)",
+        "tensile": "typisch, unverstärkt, Streckspannung (ISO 527)",
+        "elongation": "typisch, unverstärkt (ISO 527)",
+        "modulus": "typisch, unverstärkt, Zug-E-Modul",
+        "hardness": "typisch",
+        "thermal": "typisch, unverstärkt",
+        "maxTemp": "Dauereinsatz, unverstärkt; Glasübergang bei etwa 143 °C"
+      },
+      "processingNotes": [
+        "Mit scharfen Hartmetallwerkzeugen gut zu zerspanen. Wärmestau muss vermieden werden, denn er führt zu Eigenspannungen und Rissen.",
+        "Glas- und kohlefaserverstärkte Typen sind abrasiv und verschleißen Werkzeuge schnell.",
+        "Für enge Toleranzen wird das Halbzeug vor der Bearbeitung getempert, manchmal auch zwischen Schruppen und Schlichten, um Spannungen abzubauen."
+      ],
+      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Praxis werden zerspante PEEK-Teile üblicherweise auf ±0,05 mm gehalten; engere Werte an kleinen Merkmalen erfordern getempertes Halbzeug.",
+      "finishes": [
+        {
+          "name": "Wie gefräst oder gedreht",
+          "note": "Die übliche Ausführung; glatt und leicht matt."
+        },
+        {
+          "name": "Glasperlgestrahlt",
+          "note": "Gleichmäßig matte Oberfläche."
+        },
+        {
+          "name": "Getempert",
+          "note": "Wärmebehandlung, die Bearbeitungsspannungen bei maßkritischen Teilen abbaut."
+        }
+      ],
+      "priceNote": "Der Werkstoff kostet ein Vielfaches von POM; die Bearbeitungszeit ist ähnlich.",
+      "applications": [
+        {
+          "name": "Dichtungen, Lager und Verschleißringe",
+          "text": "Gleitteile bei hoher Temperatur oder in aggressiven Medien."
+        },
+        {
+          "name": "Elektrische Isolatoren und Steckverbinder",
+          "text": "Isolierteile, die auch heiß ihre Form halten müssen."
+        },
+        {
+          "name": "Teile für Medizin, Lebensmittel und Halbleiter",
+          "text": "Bauteile, die sterilisiert oder mit scharfen Chemikalien gereinigt werden."
+        }
+      ],
+      "designNotes": [
+        "Oberhalb des Glasübergangs (etwa 143 °C) nimmt die Steifigkeit deutlich ab; kohle- oder glasfaserverstärkte Typen behalten mehr davon.",
+        "Verwenden Sie PEEK nur dort, wo POM, PA oder PET an Temperatur oder Chemikalien scheitern: Die Werkstoffkosten sind viel höher.",
+        "Geben Sie Typen für Medizin oder Lebensmittelkontakt auf der Zeichnung an, wenn sie gebraucht werden; sie werden mit eigener Dokumentation geliefert."
+      ],
+      "faq": [
+        {
+          "q": "PEEK unverstärkt, glasfaserverstärkt oder kohlefaserverstärkt?",
+          "a": "Unverstärktes PEEK ist am zähesten und eignet sich für Dichtungen und Isolatoren. Glasfaserverstärktes (GF30) ist steifer und maßstabiler. Kohlefaserverstärktes (CF30) ist noch steifer, verschleißt weniger und leitet etwas Wärme, ist aber kein elektrischer Isolator."
+        },
+        {
+          "q": "Lässt sich PEEK sterilisieren?",
+          "a": "Ja. PEEK verträgt wiederholtes Dampfautoklavieren, Gammastrahlung und Ethylenoxid, deshalb wird es für Teile von Medizinprodukten verwendet."
+        },
+        {
+          "q": "Lohnt sich PEEK gegenüber POM trotz des Preises?",
+          "a": "Nur wenn das Teil es braucht: Dauertemperaturen über etwa 100 °C, Dampf, aggressive Chemikalien oder Sterilisation. Darunter bietet POM eine ähnliche Bearbeitungsqualität zu einem Bruchteil der Werkstoffkosten."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (Polyamid 12) für den SLS-3D-Druck",
+      "shortName": "PA12",
+      "metaTitle": "PA12 (Polyamid 12) im SLS-3D-Druck: Kennwerte | Microns Hub",
+      "metaDescription": "PA12 für den SLS-3D-Druck: typische Festigkeit, Dichte und Temperaturdaten, Konstruktionsregeln für Wände, Bohrungen und Pulverentfernung, Nachbearbeitung.",
+      "lead": "Der Standardwerkstoff für das selektive Lasersintern (SLS). Zähe, funktionsfähige Kunststoffteile ohne Stützstrukturen, geeignet für Prototypen, komplexe Formen und Kleinserien.",
+      "condition": "Lasergesintert (SLS), unverstärktes Pulver; Werte in der Bauebene (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (Polyamid 12)",
+        "process": "Selektives Lasersintern (SLS), pulverbettbasiertes Schmelzen von Polymeren (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typisch, gesintertes Teil (kompaktes PA12 etwa 1,01)",
+        "tensile": "typisch, SLS, XY-Richtung",
+        "elongation": "typisch, SLS, XY-Richtung; in Z niedriger",
+        "modulus": "typisch, SLS, XY-Richtung",
+        "hardness": "typisch, SLS",
+        "thermal": "typisch, PA12",
+        "maxTemp": "typischer Dauereinsatz unter Last; schmilzt bei etwa 178 °C"
+      },
+      "processingNotes": [
+        "Das Pulverbett stützt das Teil während des Drucks, Hinterschnitte, innere Kanäle und ineinandergreifende Teile brauchen daher keine Stützstrukturen.",
+        "In Baurichtung (Z) sind die Teile etwas weniger fest und weniger zäh als in der Bauebene; legen Sie Lastpfade nach Möglichkeit in die Ebene.",
+        "Hohle Teile brauchen Öffnungen von mindestens etwa 5 mm Durchmesser, um ungesintertes Pulver zu entfernen."
+      ],
+      "tolerances": "In der allgemeinen SLS-Praxis werden Maße auf etwa ±0,3 mm oder ±0,3 % des Maßes gehalten, je nachdem, welcher Wert größer ist. Große ebene Flächen können sich verziehen; Rippen und gleichmäßige Wanddicken helfen. Passungen und Gewinde mit engeren Toleranzen werden nach dem Druck spanend bearbeitet oder mit Einsätzen versehen.",
+      "finishes": [
+        {
+          "name": "Wie gedruckt",
+          "note": "Leicht körnige, matte Oberfläche in Weiß bis Grau."
+        },
+        {
+          "name": "Glasperlgestrahlt oder gleitgeschliffen",
+          "note": "Glattere, gleichmäßigere Oberfläche."
+        },
+        {
+          "name": "Schwarz gefärbt",
+          "note": "Farbe in der gesamten Randschicht; verdeckt Kratzer."
+        },
+        {
+          "name": "Lackiert oder versiegelt",
+          "note": "Farbanpassung oder Versiegelung für flüssigkeitsdichte Teile."
+        }
+      ],
+      "priceNote": "Der Preis richtet sich nach Teilevolumen und Bauhöhe statt nach Bearbeitungszeit; wirtschaftlich bei kleinen, komplexen Teilen.",
+      "applications": [
+        {
+          "name": "Funktionsprototypen",
+          "text": "Gehäuse und Baugruppen mit Schnappverbindungen, getestet vor dem Bau des Spritzgießwerkzeugs."
+        },
+        {
+          "name": "Kanäle, Clips und Halter in Kleinserie",
+          "text": "Komplexe Formen in Stückzahlen, bei denen sich ein Werkzeug nicht lohnt."
+        },
+        {
+          "name": "Lehren, Vorrichtungen und Greifer",
+          "text": "Leichte, individuell geformte Betriebsmittel für Montage und Automation."
+        }
+      ],
+      "designNotes": [
+        "Planen Sie Wände von mindestens etwa 0,8 bis 1 mm ein; dickere Wände verringern den Verzug und verbessern die Dichtheit.",
+        "Lassen Sie zwischen beweglichen Teilen, die als Baugruppe gedruckt werden, einen Spalt von mindestens etwa 0,5 mm, damit sich das Pulver entfernen lässt.",
+        "Verwenden Sie Gewindeeinsätze für Schrauben, die mehr als ein paar Mal angezogen werden."
+      ],
+      "faq": [
+        {
+          "q": "Wie schneidet SLS-PA12 im Vergleich zu spritzgegossenem Polyamid ab?",
+          "a": "SLS-Teile erreichen in der Bauebene einen großen Teil der Festigkeit von spritzgegossenem PA12, sind aber weniger zäh und leicht porös. Für Prototypen und Kleinserien reicht das meist; bei großen Stückzahlen oder hoch belasteten Teilen bietet Spritzguss bessere Eigenschaften bei niedrigeren Stückkosten."
+        },
+        {
+          "q": "Ist SLS-PA12 wasserdicht?",
+          "a": "Im Druckzustand nicht zuverlässig: Der Werkstoff ist leicht porös. Dickere Wände helfen, und Imprägnieren oder eine Versiegelung macht die Teile flüssigkeitsdicht."
+        },
+        {
+          "q": "Lassen sich PA12-Teile einfärben?",
+          "a": "Ja. Schwarzfärben ist die gängige Lösung und färbt die Randschicht; Lackieren ermöglicht andere Farben. Rohteile sind weiß bis hellgrau."
+        }
+      ]
+    }
+  }
+}

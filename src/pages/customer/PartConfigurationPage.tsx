@@ -23,7 +23,10 @@ import type { RFQ, RfqItem } from '@/types/customer';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
-import { canEditParts, partsWithoutPrices, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import { canEditParts, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import {
+  finishLabel, gradeLabel, materialLabel, processLabel, speedHint, speedLabel, toleranceLabel, type Translate,
+} from '@/components/quote-form/quoteOptions';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -62,6 +65,9 @@ const thicknessOptions = [
   { value: '25', label: '25.0 mm' },
 ];
 
+// The labels below are the English values stored with the request for staff (description, original_values);
+// what the customer sees comes from quoteOptions (processLabel, materialLabel ...) and t().
+/* i18n-ignore-start */
 const manufacturingProcessOptions = [
   { value: 'cnc-milling', label: 'CNC Milling' },
   { value: 'turning', label: 'Turning' },
@@ -70,17 +76,21 @@ const manufacturingProcessOptions = [
   { value: '3d-printing', label: '3D Printing' },
   { value: 'injection-molding', label: 'Injection Molding' },
 ];
+/* i18n-ignore-end */
 
 const partMarkingOptions = [
-  { id: 'bag-and-tag', label: 'Bag and Tag' },
-  { id: 'engraving', label: 'Engraving' },
-  { id: 'laser-mark', label: 'Laser Mark' },
+  { id: 'bag-and-tag', key: 'mh_pc_mark_bag', label: 'Bag and tag' },
+  { id: 'engraving', key: 'mh_pc_mark_engraving', label: 'Engraving' },
+  { id: 'laser-mark', key: 'mh_pc_mark_laser', label: 'Laser marking' },
 ];
 
 export default function PartConfigurationPage() {
   const { quoteId, partIndex } = useParams<{ quoteId: string; partIndex: string }>();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const tr = t as unknown as Translate;
+  /** A translated label, or the stored English one when the value is not in the quote form's lists. */
+  const shown = (label: string, value: string, fallback: string) => (label === value ? fallback : label);
   const [rfq, setRfq] = useState<RFQ | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -170,7 +180,7 @@ export default function PartConfigurationPage() {
       );
       setSignedUrls(urlMap);
     } catch (err: any) {
-      toast({ title: 'Error loading quote', description: err.message, variant: 'destructive' });
+      toast({ title: t('mh_pc_load_error', 'The request could not be loaded'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -216,23 +226,23 @@ export default function PartConfigurationPage() {
       if (result.success) successCount++;
     }
     if (successCount > 0) {
-      toast({ title: `${successCount} file${successCount > 1 ? 's' : ''} uploaded` });
+      toast({ title: t('mh_pc_files_uploaded', 'Files uploaded: {{count}}', { count: successCount }) });
       await fetchRfq();
     } else {
-      toast({ title: 'Upload failed', variant: 'destructive' });
+      toast({ title: t('mh_pc_upload_failed', 'The upload failed'), variant: 'destructive' });
     }
     setUploading(false);
   };
 
   const handleDeleteFile = async (file: RfqFile) => {
-    if (!confirm(`Delete "${file.file_name}"?`)) return;
+    if (!confirm(t('mh_pc_delete_confirm', 'Delete "{{name}}"?', { name: file.file_name }))) return;
     setDeletingFileId(file.id);
     const success = await deleteRfqFile(file.file_path, file.id);
     if (success) {
-      toast({ title: 'File deleted' });
+      toast({ title: t('mh_pc_file_deleted', 'File deleted') });
       setPartFiles((prev) => prev.filter((f) => f.id !== file.id));
     } else {
-      toast({ title: 'Failed to delete file', variant: 'destructive' });
+      toast({ title: t('mh_pc_delete_failed', 'The file could not be deleted'), variant: 'destructive' });
     }
     setDeletingFileId(null);
   };
@@ -252,6 +262,8 @@ export default function PartConfigurationPage() {
       updatedParts[idx] = {
         ...updatedParts[idx],
         quantity,
+        // Staff read this summary in the dashboard: it stays English like the other stored labels.
+        /* i18n-ignore-start */
         description: [
           process && `Manufacturing Process: ${process}`,
           materialCategory && `Material: ${materialCategory}${materialSubtype ? ` / ${materialSubtype}` : ''}`,
@@ -263,6 +275,7 @@ export default function PartConfigurationPage() {
           partMarking.length > 0 && `Part Marking: ${partMarking.join(', ')}`,
           notes && `Notes: ${notes}`,
         ].filter(Boolean).join('\n'),
+        /* i18n-ignore-end */
         original_values: {
           process,
           processLabel: manufacturingProcessOptions.find(p => p.value === process)?.label || process,
@@ -290,9 +303,9 @@ export default function PartConfigurationPage() {
         .eq('id', rfq.id);
 
       if (error) throw error;
-      toast({ title: 'Part saved', description: 'Your changes have been saved successfully.' });
+      toast({ title: t('mh_pc_saved', 'Part saved'), description: t('mh_pc_saved_body', 'Your changes are saved.') });
     } catch (err: any) {
-      toast({ title: 'Failed to save', description: err.message, variant: 'destructive' });
+      toast({ title: t('mh_pc_save_failed', 'The changes could not be saved'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -327,14 +340,14 @@ export default function PartConfigurationPage() {
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Box className="h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-xl font-semibold mb-2">Part not found</h3>
+          <h3 className="text-xl font-semibold mb-2">{t('mh_pc_not_found', 'Part not found')}</h3>
           <p className="text-muted-foreground mb-6">
-            The part you are looking for does not exist or has been removed.
+            {t('mh_pc_not_found_body', 'This part does not exist or has been removed.')}
           </p>
           <Button asChild variant="outline">
             <Link to={quoteId ? `/customer/quotes/${quoteId}` : '/customer/projects'}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Quote
+              {t('mh_portal_back_quote', 'Back to the quote')}
             </Link>
           </Button>
         </div>
@@ -351,10 +364,10 @@ export default function PartConfigurationPage() {
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
-          Back to Quote
+          {t('mh_portal_back_quote', 'Back to the quote')}
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">
-          {part.product_name || `Part ${idx + 1}`}
+          {part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: idx + 1 })}
         </h1>
       </div>
 
@@ -365,7 +378,7 @@ export default function PartConfigurationPage() {
           {/* Quantity Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Quantity</CardTitle>
+              <CardTitle className="text-base">{t('mh_q_quantity', 'Quantity')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center gap-3">
@@ -374,6 +387,7 @@ export default function PartConfigurationPage() {
                   size="icon"
                   className="h-9 w-9"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label={t('mh_pc_qty_less', 'One piece fewer')}
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -383,12 +397,14 @@ export default function PartConfigurationPage() {
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                   className="w-24 text-center"
+                  aria-label={t('mh_q_quantity', 'Quantity')}
                 />
                 <Button
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
                   onClick={() => setQuantity((q) => q + 1)}
+                  aria-label={t('mh_pc_qty_more', 'One piece more')}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -399,19 +415,19 @@ export default function PartConfigurationPage() {
           {/* Technology Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Technology</CardTitle>
+              <CardTitle className="text-base">{t('mh_pc_technology', 'Manufacturing process')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-2">
-                <Label htmlFor="process">Manufacturing Process</Label>
+                <Label htmlFor="process">{t('mh_q_process', 'Process')}</Label>
                 <Select value={process} onValueChange={setProcess}>
                   <SelectTrigger id="process">
-                    <SelectValue placeholder="Select a process" />
+                    <SelectValue placeholder={t('mh_pc_select_process', 'Choose a process')} />
                   </SelectTrigger>
                   <SelectContent>
                     {manufacturingProcessOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {shown(processLabel(tr, opt.value), opt.value, opt.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -423,11 +439,11 @@ export default function PartConfigurationPage() {
           {/* Material Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Material</CardTitle>
+              <CardTitle className="text-base">{t('mh_q_material', 'Material')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="material-category">Material Category</Label>
+                <Label htmlFor="material-category">{t('mh_pc_material_family', 'Material group')}</Label>
                 <Select
                   value={materialCategory}
                   onValueChange={(val) => {
@@ -436,12 +452,12 @@ export default function PartConfigurationPage() {
                   }}
                 >
                   <SelectTrigger id="material-category">
-                    <SelectValue placeholder="Select material category" />
+                    <SelectValue placeholder={t('mh_pc_select_material', 'Choose a material group')} />
                   </SelectTrigger>
                   <SelectContent>
                     {materialOptions.map((mat) => (
                       <SelectItem key={mat.value} value={mat.value}>
-                        {mat.label}
+                        {shown(materialLabel(tr, mat.value), mat.value, mat.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -450,15 +466,15 @@ export default function PartConfigurationPage() {
 
               {selectedMaterial && selectedMaterial.subtypes.length > 0 && (
                 <div className="space-y-2">
-                  <Label htmlFor="material-subtype">Grade / Alloy</Label>
+                  <Label htmlFor="material-subtype">{t('mh_q_grade', 'Grade')}</Label>
                   <Select value={materialSubtype} onValueChange={setMaterialSubtype}>
                     <SelectTrigger id="material-subtype">
-                      <SelectValue placeholder="Select grade" />
+                      <SelectValue placeholder={t('mh_pc_select_grade', 'Choose a grade')} />
                     </SelectTrigger>
                     <SelectContent>
                       {selectedMaterial.subtypes.map((sub) => (
                         <SelectItem key={sub.value} value={sub.value}>
-                          {sub.label}
+                          {shown(gradeLabel(tr, selectedMaterial.value, sub.value), sub.value, sub.label)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -472,14 +488,14 @@ export default function PartConfigurationPage() {
           {/* Thickness & Bending Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Thickness &amp; Bending</CardTitle>
+              <CardTitle className="text-base">{t('mh_pc_thickness_bending', 'Thickness and bending')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="thickness">Material Thickness</Label>
+                <Label htmlFor="thickness">{t('mh_pc_thickness', 'Material thickness')}</Label>
                 <Select value={thickness} onValueChange={setThickness}>
                   <SelectTrigger id="thickness">
-                    <SelectValue placeholder="Select thickness" />
+                    <SelectValue placeholder={t('mh_pc_select_thickness', 'Choose a thickness')} />
                   </SelectTrigger>
                   <SelectContent>
                     {thicknessOptions.map((opt) => (
@@ -497,7 +513,7 @@ export default function PartConfigurationPage() {
                   onCheckedChange={(checked) => setNeedsBending(!!checked)}
                 />
                 <Label htmlFor="needsBending" className="text-sm font-normal cursor-pointer">
-                  This part requires bending
+                  {t('mh_pc_needs_bending', 'This part is bent')}
                 </Label>
               </div>
             </CardContent>
@@ -506,20 +522,20 @@ export default function PartConfigurationPage() {
           {/* Finish Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Finish</CardTitle>
+              <CardTitle className="text-base">{t('mh_q_finish', 'Finish')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Label htmlFor="surface-treatment">Surface Treatment</Label>
+                <Label htmlFor="surface-treatment">{t('mh_pc_surface_treatment', 'Surface treatment')}</Label>
                 <Select value={surfaceTreatment} onValueChange={setSurfaceTreatment}>
                   <SelectTrigger id="surface-treatment">
-                    <SelectValue placeholder="Select surface treatment" />
+                    <SelectValue placeholder={t('mh_pc_select_finish', 'Choose a surface treatment')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="none">{finishLabel(tr, 'none')}</SelectItem>
                     {surfaceTreatmentOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {shown(finishLabel(tr, opt.value), opt.value, opt.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -531,19 +547,19 @@ export default function PartConfigurationPage() {
           {/* Tolerance Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Tolerance</CardTitle>
+              <CardTitle className="text-base">{t('mh_q_tolerance', 'Tolerance')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Label htmlFor="tolerance">Tolerance Standard</Label>
+                <Label htmlFor="tolerance">{t('mh_pc_tolerance_standard', 'Tolerance standard')}</Label>
                 <Select value={tolerance} onValueChange={setTolerance}>
                   <SelectTrigger id="tolerance">
-                    <SelectValue placeholder="Select tolerance" />
+                    <SelectValue placeholder={t('mh_pc_select_tolerance', 'Choose a tolerance')} />
                   </SelectTrigger>
                   <SelectContent>
                     {toleranceOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {shown(toleranceLabel(tr, opt.value), opt.value, opt.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -555,19 +571,19 @@ export default function PartConfigurationPage() {
           {/* Surface Roughness Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Surface Roughness</CardTitle>
+              <CardTitle className="text-base">{t('mh_q_roughness', 'Surface roughness')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Label htmlFor="roughness">Surface Roughness</Label>
+                <Label htmlFor="roughness">{t('mh_q_roughness', 'Surface roughness')}</Label>
                 <Select value={surfaceRoughness} onValueChange={setSurfaceRoughness}>
                   <SelectTrigger id="roughness">
-                    <SelectValue placeholder="Select surface roughness" />
+                    <SelectValue placeholder={t('mh_pc_select_roughness', 'Choose a surface roughness')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="standard">Standard (3.2 µm Ra)</SelectItem>
-                    <SelectItem value="fine">Fine (1.6 µm Ra)</SelectItem>
-                    <SelectItem value="very-fine">Very Fine (0.8 µm Ra)</SelectItem>
+                    <SelectItem value="standard">{t('mh_q_rough_standard', 'Standard, Ra 3.2 µm')}</SelectItem>
+                    <SelectItem value="fine">{t('mh_pc_rough_fine', 'Fine, Ra 1.6 µm')}</SelectItem>
+                    <SelectItem value="very-fine">{t('mh_pc_rough_very_fine', 'Very fine, Ra 0.8 µm')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -577,7 +593,7 @@ export default function PartConfigurationPage() {
           {/* Part Marking Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Part Marking</CardTitle>
+              <CardTitle className="text-base">{t('mh_pc_marking', 'Part marking')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {partMarkingOptions.map((opt) => (
@@ -588,7 +604,7 @@ export default function PartConfigurationPage() {
                     onCheckedChange={() => handlePartMarkingToggle(opt.id)}
                   />
                   <Label htmlFor={opt.id} className="text-sm font-normal cursor-pointer">
-                    {opt.label}
+                    {t(opt.key, opt.label)}
                   </Label>
                 </div>
               ))}
@@ -599,16 +615,16 @@ export default function PartConfigurationPage() {
           {/* Additional Requirements Section */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Additional Requirements</CardTitle>
+              <CardTitle className="text-base">{t('mh_pc_requirements', 'Other requirements')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Label htmlFor="notes">Production Notes</Label>
+                <Label htmlFor="notes">{t('mh_pc_notes', 'Notes for production')}</Label>
                 <Textarea
                   id="notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Enter any additional requirements or production notes..."
+                  placeholder={t('mh_pc_notes_placeholder', 'Anything else we should know to make this part')}
                   rows={4}
                 />
               </div>
@@ -622,7 +638,7 @@ export default function PartConfigurationPage() {
           <div className="sticky top-6 space-y-6">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Pricing &amp; Delivery</CardTitle>
+                <CardTitle className="text-base">{t('mh_q_speed', 'Speed')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <RadioGroup value={deliverySpeed} onValueChange={setDeliverySpeed} className="space-y-3">
@@ -637,8 +653,8 @@ export default function PartConfigurationPage() {
                     <div className="flex items-center gap-2">
                       <RadioGroupItem value="standard" id="speed-standard" />
                       <div>
-                        <p className="text-sm font-medium">Standard</p>
-                        <p className="text-xs text-muted-foreground">10-15 business days</p>
+                        <p className="text-sm font-medium">{speedLabel(tr, 'standard')}</p>
+                        <p className="text-xs text-muted-foreground">{speedHint(tr, 'standard')}</p>
                       </div>
                     </div>
                     <span className="text-sm font-semibold text-muted-foreground">---.-- &euro;</span>
@@ -656,10 +672,10 @@ export default function PartConfigurationPage() {
                       <div className="flex items-center gap-1.5">
                         <div>
                           <p className="text-sm font-medium flex items-center gap-1">
-                            Express
+                            {speedLabel(tr, 'express')}
                             <Rocket className="h-3.5 w-3.5 text-orange-500" />
                           </p>
-                          <p className="text-xs text-muted-foreground">5-7 business days</p>
+                          <p className="text-xs text-muted-foreground">{speedHint(tr, 'express')}</p>
                         </div>
                       </div>
                     </div>
@@ -672,7 +688,7 @@ export default function PartConfigurationPage() {
             {/* 3D Preview */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">3D Preview</CardTitle>
+                <CardTitle className="text-base">{t('mh_pc_preview', '3D preview')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {threeDFile && threeDFileUrl ? (
@@ -695,7 +711,7 @@ export default function PartConfigurationPage() {
                     <div className="bg-muted rounded-lg flex items-center justify-center h-48">
                       <Box className="h-12 w-12 text-muted-foreground/40" />
                     </div>
-                    <p className="text-xs text-center text-muted-foreground">No 3D file available</p>
+                    <p className="text-xs text-center text-muted-foreground">{t('mh_pc_no_3d', 'No 3D file for this part')}</p>
                   </>
                 )}
                 <Button
@@ -705,7 +721,7 @@ export default function PartConfigurationPage() {
                   disabled={!threeDFile || !threeDFileUrl}
                   onClick={() => setViewerOpen(true)}
                 >
-                  Open 3D Viewer
+                  {t('mh_pc_open_viewer', 'Open the 3D viewer')}
                 </Button>
               </CardContent>
             </Card>
@@ -726,7 +742,7 @@ export default function PartConfigurationPage() {
             {/* File Management */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Part Files</CardTitle>
+                <CardTitle className="text-base">{t('mh_pc_files', 'Files of this part')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div
@@ -742,8 +758,8 @@ export default function PartConfigurationPage() {
                   ) : (
                     <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                   )}
-                  <p className="text-sm font-medium">{uploading ? 'Uploading...' : 'Drag & drop files'}</p>
-                  <p className="text-xs text-muted-foreground mt-1">or click to browse</p>
+                  <p className="text-sm font-medium">{uploading ? t('mh_pc_uploading', 'Uploading') : t('mh_pc_drop', 'Drop files here')}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t('mh_pc_browse', 'or click to choose them')}</p>
                   <input
                     id="part-file-input"
                     type="file"
@@ -756,7 +772,7 @@ export default function PartConfigurationPage() {
                 {partFiles.length > 0 ? (
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-muted-foreground">
-                      {partFiles.length} file{partFiles.length !== 1 ? 's' : ''} attached
+                      {t('mh_pc_files_attached', 'Files attached: {{count}}', { count: partFiles.length })}
                     </p>
                     {partFiles.map((file) => (
                       <div
@@ -776,6 +792,7 @@ export default function PartConfigurationPage() {
                             size="icon"
                             className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10"
                             onClick={() => handleDeleteFile(file)}
+                            aria-label={t('mh_pc_delete_file', 'Delete {{name}}', { name: file.file_name })}
                             disabled={deletingFileId === file.id}
                           >
                             {deletingFileId === file.id ? (
@@ -789,7 +806,7 @@ export default function PartConfigurationPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">No files attached yet.</p>
+                  <p className="text-xs text-muted-foreground">{t('mh_pc_no_files', 'No files attached yet.')}</p>
                 )}
               </CardContent>
             </Card>
@@ -805,12 +822,12 @@ export default function PartConfigurationPage() {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? t('mh_pc_saving', 'Saving') : t('mh_pc_save', 'Save changes')}
             </Button>
             <Button asChild variant="outline" className="w-full">
               <Link to={`/customer/quotes/${quoteId}`}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Quote
+                {t('mh_portal_back_quote', 'Back to the quote')}
               </Link>
             </Button>
           </div>

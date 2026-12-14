@@ -20,7 +20,9 @@ const Quote = () => {
 
   return (
     <main id="main" className="mh min-h-screen bg-[#F3F6F6]">
-      <SEOMeta title={tenant?.name ? `${t('seo_quote_title', 'Get a Manufacturing Quote')} | ${tenant.name}` : staticPageTitle('quote', i18n.language)} />
+      {/* The main site has a tenant record too ("Microns Hub"): it gets the title the Worker sends, so the tab title does
+          not change after load. Another tenant gets the page heading with its own name (i18n-public-audit review). */}
+      <SEOMeta title={tenant?.name && tenant.name !== 'Microns Hub' ? `${c.h1} | ${tenant.name}` : staticPageTitle('quote', i18n.language)} />
 
       <div className="mh-wrap pb-14 pt-8 md:pt-10">
         <header className="mb-8 flex flex-col gap-4 border-b border-mh-rule pb-6 md:flex-row md:items-end md:justify-between">

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { fetchWithTurnstile } from '@/utils/turnstile';
 import { MhButton } from '@/design';
+import { legalPath } from '../../../middleware/legal';
 
 // Contact form (rebuild Phase 4, mockup Contact.dc.html): four fields (name, e-mail, message, optional file).
 // Submission path unchanged: POST /api/emails with action "email" through fetchWithTurnstile, so the gate keeps
@@ -113,6 +114,8 @@ const ContactForm: React.FC = () => {
             email: state.email.trim(),
             message: messageWithFile(state.message, file),
             action: 'email',
+            // The auto-reply is written in the page language (api/emails.js, rebuild step i18n-emails).
+            language: lang,
           }),
         },
         widget ? () => widget.getToken() : undefined,
@@ -219,7 +222,7 @@ const ContactForm: React.FC = () => {
         </MhButton>
         <p className="m-0 mh-small mh-muted">
           {t('mh_contact_privacy', 'We use these details only to answer your message.')}{' '}
-          <a href={`/${lang}/privacy-policy`} className="mh-link font-normal">{t('mh_footer_privacy', 'Privacy policy')}</a>
+          <a href={legalPath(lang, 'privacy-policy')} className="mh-link font-normal">{t('mh_footer_privacy', 'Privacy policy')}</a>
         </p>
       </div>
     </form>

@@ -4,7 +4,9 @@
 //   admin     one mail to RFQ_NOTIFY_TO (comma list; default info@micronshub.eu) with the request, its parts and the
 //             files the visitor attached, and one plain Telegram message when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
 //             are set
-//   customer  one confirmation to the request's contact e-mail: number, parts, files and what happens next
+//   customer  one confirmation to the request's contact e-mail: number, parts, files and what happens next, in the
+//             page language the form sent (p_payload.language; shared/src/mail/customer-messages.js, English
+//             fallback). The admin alert and Telegram stay in English.
 //
 // Rules
 //   - Every mail carries an Idempotency-Key 'rfq-created:<id>:<recipient kind>', so a retry never sends twice.
@@ -16,6 +18,7 @@ import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { LOG_PREFIX } from '../env';
 import type { MailerPort } from '../ports/index';
+import { customerLanguage, customerText, greeting, type CustomerKey, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 
 export const DEFAULT_NOTIFY_TO = 'info@micronshub.eu';
 export const NOTIFY_FROM = 'Microns Hub <info@micronshub.eu>';
@@ -130,15 +133,19 @@ function contactName(r: RfqForMail): string {
   return [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ') || 'there';
 }
 
-function partLines(r: RfqForMail, hints: SubmitHints): string[] {
+/** The part lines of the mails; `lang` set = the customer's language, unset = the English staff wording. */
+function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): string[] {
+  const qtyText = (q: number) => (lang ? customerText(lang, 'rfq_received', 'quantity', { qty: q }) : `qty ${q}`);
+  const filesText = (f: string[]) => (lang ? customerText(lang, 'rfq_received', 'files', { files: f.join(', ') }) : `files: ${f.join(', ')}`);
+  const filesLine = (f: string[]) => (lang ? customerText(lang, 'rfq_received', 'files_line', { files: f.join(', ') }) : `Files: ${f.join(', ')}`);
   const lines = r.parts.map((p, i) => {
-    const bits = [p.process, p.material, p.quantity !== null ? `qty ${p.quantity}` : null].filter(Boolean).join(', ');
-    const files = p.files.length ? ` (files: ${p.files.join(', ')})` : '';
+    const bits = [p.process, p.material, p.quantity !== null ? qtyText(p.quantity) : null].filter(Boolean).join(', ');
+    const files = p.files.length ? ` (${filesText(p.files)})` : '';
     return `${i + 1}. ${p.name}${bits ? ` - ${bits}` : ''}${files}`;
   });
   const listed = new Set(r.parts.flatMap((p) => p.files));
   const extra = (hints.files ?? []).filter((f) => !listed.has(f));
-  if (extra.length) lines.push(`Files: ${extra.join(', ')}`);
+  if (extra.length) lines.push(filesLine(extra));
   return lines;
 }
 
@@ -178,33 +185,37 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
 
 export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<MailerPort['send']>[0] | null {
   if (!r.contact_email) return null;
+  const lang = customerLanguage(hints.language);
+  const tx = (key: CustomerKey<'rfq_received'>) => customerText(lang, 'rfq_received', key, { number: r.rfq_number });
+  const name = [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ');
   const lines = [
-    `Hello ${contactName(r)},`,
+    greeting(lang, name),
     '',
-    `Thank you for your request. We have received it under the number ${r.rfq_number}.`,
+    tx('thanks'),
     '',
-    'What you sent us:',
-    ...partLines(r, hints),
+    tx('sent_heading'),
+    ...partLines(r, hints, lang),
     '',
-    'What happens next:',
+    tx('next_heading'),
     // No response-time or staffing promise until the owner confirms one (docs/rebuild/FACTS.md F-13).
-    '1. We review your request, files and specifications.',
-    '2. We reply with a quote, or with questions if something is unclear.',
-    '3. You accept the quote and we start production.',
+    tx('step1'),
+    tx('step2'),
+    tx('step3'),
     '',
-    `If a file is missing or you want to add notes, reply to this e-mail and mention ${r.rfq_number}.`,
+    tx('add'),
     '',
+    customerText(lang, 'common', 'regards'),
     'Microns Hub',
     SITE_ORIGIN,
   ];
   const text = lines.join('\n');
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
+  const html = `<div lang="${lang}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
     + lines.map((l) => (l === '' ? '<br>' : `<div>${escapeHtml(l)}</div>`)).join('') + '</div>';
   return {
     from: NOTIFY_FROM,
     to: [r.contact_email],
     reply_to: 'info@micronshub.eu',
-    subject: `We received your quote request ${r.rfq_number}`,
+    subject: tx('subject'),
     text,
     html,
     idempotency_key: `rfq-created:${r.id}:customer`,

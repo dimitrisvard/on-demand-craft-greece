@@ -75,6 +75,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 | B19 | **Competitor comparisons** ("most marketplace competitors …", "40–60 % cheaper") in the service rows: keep or drop? | Service pages |
 | B20 | **Material pages data.** Read the 13 pages under /en/materials: values marked "typical", the price level compared with 6061, and the processes listed per material. Translate later, or keep English only? | Material pages |
 
+### B-lang. Language decisions (from the 14 Dec language pass)
+- Two blog articles are fully in English inside other languages (Finnish "flash-prevention-clamp-tonnage…", Swedish
+  "knit-line-strength…"), and three article titles are English (Hungarian, Spanish, Finnish): translate or unpublish?
+- Two live service addresses are misspelled: `/pl/uslugi/obrobka-bluzy` ("bluza" is a sweatshirt; should be "blach") and
+  `/hu/szolgaltatasok/frccsnyomas` (missing "ö"). Fix with a 301 redirect from the old address?
+- Offer PDF is English only. To translate it: approve the VAT notice per language, and confirm or remove "21 working days".
+- Material pages in 13 languages are careful engineering translations but not yet read by native speakers.
+- Customers get no e-mail today for "quote accepted", "order created" or order status changes. Add them?
+
 ### B-legal. Legal texts (only you can approve these)
 - **Privacy policy:** the processor list still names Vercel and Supabase. It should name Cloudflare (hosting, database,
   file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
@@ -7,39 +6,35 @@ import NotFound from './NotFound';
 import {
   Breadcrumbs, SectionHeading, SpecBlock, SpecTable, InPageNav, CapabilityGrid, FaqList, CtaBand, MhButton, RuledLinks,
 } from '@/design';
-import { materialLabels, materialView, type MaterialSectionId } from '../../middleware/labels/materialLabels';
+import { materialView, type MaterialSectionId } from '../../middleware/labels/materialLabels';
 import { localizedPath } from '../../middleware/slugs';
+import type { Lang } from '../../middleware/types';
+import { useMaterialsText } from '@/lib/materialsText';
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 // Sections on the desk ground; tables stay on the white sheet (their sticky first column is white).
 const DESK_SECTIONS = new Set<MaterialSectionId>(['processing', 'applications', 'questions']);
 
 /**
- * Material page (rebuild Phase 4.4, mockup "Material", English only). Body from the shared view model in
+ * Material page (/{lang}/materials/<slug>, mockup "Material"). Body from the shared view model in
  * middleware/labels/materialLabels.ts, which the Worker renderer (middleware/renderers/materials.ts) also uses:
- * H1, ordered H2s and contents match the crawler HTML. Data: middleware/data/materials.ts.
+ * H1, ordered H2s and contents match the crawler HTML. Numbers: middleware/data/materials.ts; words: the language
+ * file of the URL's language (middleware/data/materials-i18n/). Unknown slug or a language without material
+ * pages: the 404 page.
  */
 const MaterialPage: React.FC = () => {
   const { t } = useTranslation();
-  const { slug = '' } = useParams<{ slug: string }>();
-  const view = materialView(slug);
+  const { slug = '', lang: langParam = 'en' } = useParams<{ slug: string; lang: string }>();
+  const text = useMaterialsText(langParam);
+  if (!text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  const view = materialView(slug, langParam, text);
   if (!view) return <NotFound />;
-  const l = materialLabels();
-  const m = view.material;
+  const lang = langParam as Lang;
+  const l = view.labels;
+  const m = view.text;
   const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
-  const quote = localizedPath('en', 'quote');
-  const contact = localizedPath('en', 'contact');
-
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: view.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${SITE_BASE_URL}${c.href}` })),
-  };
-  const faqLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: m.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  };
+  const quote = localizedPath(lang, 'quote');
+  const contact = localizedPath(lang, 'contact');
 
   const body = (id: MaterialSectionId): React.ReactNode => {
     switch (id) {
@@ -63,7 +58,7 @@ const MaterialPage: React.FC = () => {
           <SpecTable
             caption={l.designations}
             columns={[{ key: 'system', header: l.systemHeader }, { key: 'value', header: l.designationHeader }]}
-            rows={m.designations.map((d) => ({ id: d.system, system: d.system, value: d.value }))}
+            rows={view.designations.map((d) => ({ id: d.id, system: d.system, value: d.value }))}
           />
         );
       case 'processing':
@@ -78,7 +73,7 @@ const MaterialPage: React.FC = () => {
               <h3 className="mh-h3 m-0">{l.processesUsed}</h3>
               <ul className="list-none m-0 mt-3 p-0 flex flex-wrap gap-x-6 gap-y-2">
                 {view.processes.map((p) => (
-                  <li key={p.id}><Link to={localizedPath('en', 'service-detail', p.id)} className="mh-link">{p.label}</Link></li>
+                  <li key={p.id}><Link to={localizedPath(lang, 'service-detail', p.id)} className="mh-link">{p.label}</Link></li>
                 ))}
               </ul>
             </div>
@@ -140,12 +135,9 @@ const MaterialPage: React.FC = () => {
         title={view.title}
         description={view.description}
         canonicalUrl={canonicalUrl}
-        hreflangLinks={[{ lang: 'en', url: canonicalUrl }, { lang: 'x-default', url: canonicalUrl }]}
+        hreflangLinks={view.alternates.map((a) => ({ lang: a.lang, url: `${SITE_BASE_URL}${a.path}` }))}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
-      </Helmet>
+      {/* No JSON-LD here: the Worker document carries BreadcrumbList and FAQPage (middleware/renderers/materials.ts). */}
 
       <section className="pt-6 pb-10 md:pb-14">
         <div className="mh-wrap">

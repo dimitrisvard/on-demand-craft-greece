@@ -13,6 +13,7 @@
 // public REST API); the Worker still takes the row's value for its canonical, so a changed row wins there.
 import { LANGUAGES, type Lang } from './types';
 import { URL_SLUGS } from '../src/i18n-url-slugs';
+import rowLinkAliases from './data/rowLinkAliases.json';
 
 export const LEGAL_PAGES = ['legal-notice', 'privacy-policy', 'cookie-policy', 'terms'] as const;
 export type LegalPage = typeof LEGAL_PAGES[number];
@@ -62,4 +63,96 @@ export function legalAliasRedirectTarget(pathname: string): string | null {
   if (seg === canonical) return null;
   const aliases = new Set(['impressum', URL_SLUGS[lang]?.url_slug_impressum].filter(Boolean) as string[]);
   return aliases.has(seg) ? `/${lang}/${canonical}` : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Education page (i18n-public-audit, 14 Dec 2026). Same problem the legal notice had: the React router
+// translated the segment (/de/bildung, /es/educacion ...), so the footer linked a client-only address whose
+// crawler HTML was the untranslated shell (English title and description, lang="en"), while the row, the sitemap
+// and the canonical name /{lang}/education (cs: /cs/vzdelavani, the row's localized_slug). One URL per language
+// now: in-site links use educationPath, the old translated segments get a 301.
+// ---------------------------------------------------------------------------------------------------------
+
+const EDUCATION_SEGMENT_OVERRIDES: Partial<Record<Lang, string>> = { cs: 'vzdelavani' };
+
+/** The URL segment of the education page in a language (content_pages.localized_slug as on 14 Dec 2026). */
+export function educationSegment(lang: string): string {
+  return EDUCATION_SEGMENT_OVERRIDES[asLang(lang)] ?? 'education';
+}
+
+/** The canonical path of the education page, e.g. /de/education, /cs/vzdelavani. */
+export function educationPath(lang: string): string {
+  return `/${asLang(lang)}/${educationSegment(lang)}`;
+}
+
+/**
+ * Target of the 301 for the old translated education addresses (/{lang}/<url_slug_education>: /de/bildung,
+ * /it/istruzione ...). null for every other path, and for the canonical address itself.
+ */
+export function educationAliasRedirectTarget(pathname: string): string | null {
+  const m = pathname.match(LANG_SEGMENT_RE);
+  if (!m) return null;
+  const lang = m[1] as Lang;
+  let seg = m[2];
+  try { seg = decodeURIComponent(seg); } catch { /* keep the raw segment */ }
+  const canonical = educationSegment(lang);
+  if (seg === canonical) return null;
+  return seg === URL_SLUGS[lang]?.url_slug_education ? `/${lang}/${canonical}` : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Dead addresses the rows linked to (middleware/data/rowLinkAliases.json): /de/referenzen, /da/ydelser/3d-print,
+// /es/solicitar-presupuesto ... The crawler HTML carried these links, the router never had the routes, so they
+// showed the not-found page. Migration 0004 corrects the links; the old addresses answer with a 301.
+// ---------------------------------------------------------------------------------------------------------
+
+const SERVICE_SLUG_KEYS: Record<string, string> = {
+  'cnc-machining': 'url_slug_cnc_machining', 'sheet-metal': 'url_slug_sheet_metal', '3d-printing': 'url_slug_3d_printing',
+  'injection-molding': 'url_slug_injection_molding', 'surface-finishes': 'url_slug_surface_finishes',
+  'rapid-prototyping': 'url_slug_rapid_prototyping',
+};
+
+/**
+ * The address of a page in a language, as the navigation, the sitemap and the canonical tag have it. `page` is
+ * 'home', 'services', 'service:<id>', 'about', 'contact', 'quote', 'industries', 'blog', 'our-work', 'education',
+ * 'legal-notice' or 'privacy-policy'. null for anything else.
+ */
+export function sitePagePath(lang: string, page: string): string | null {
+  const l = asLang(lang);
+  const u = URL_SLUGS[l] as Record<string, string> | undefined;
+  if (!u) return null;
+  if (page === 'home') return `/${l}`;
+  if (page === 'services') return `/${l}/${u.url_slug_services}`;
+  if (page.startsWith('service:')) {
+    const key = SERVICE_SLUG_KEYS[page.slice(8)];
+    return key && u[key] ? `/${l}/${u.url_slug_services}/${u[key]}` : null;
+  }
+  if (page === 'our-work') return `/${l}/${u.url_slug_our_work}`;
+  if (page === 'education') return educationPath(l);
+  if (page === 'legal-notice' || page === 'privacy-policy') return legalPath(l, page);
+  if (page === 'about' || page === 'contact' || page === 'quote' || page === 'industries' || page === 'blog') return `/${l}/${u[`url_slug_${page}`]}`;
+  return null;
+}
+
+const ROW_LINK_ALIASES = (rowLinkAliases as { aliases: Record<string, Record<string, string>> }).aliases;
+const LANG_PATH_RE = /^\/(en|de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)(?:\/[^/]+){1,2}\/?$/;
+
+/** Target of the 301 for a dead address that rows linked to. null for every other path. */
+export function rowLinkAliasRedirectTarget(pathname: string): string | null {
+  const m = pathname.match(LANG_PATH_RE);
+  if (!m) return null;
+  let path = pathname.replace(/\/$/, '');
+  try { path = decodeURIComponent(path); } catch { /* keep the raw path */ }
+  const page = ROW_LINK_ALIASES[m[1]]?.[path];
+  if (!page) return null;
+  const target = sitePagePath(m[1], page);
+  return target && target !== path ? target : null;
+}
+
+/**
+ * Old addresses of row-backed pages that answer with a 301: the legal-notice aliases, the translated education
+ * segments and the dead addresses the rows linked to.
+ */
+export function contentAliasRedirectTarget(pathname: string): string | null {
+  return legalAliasRedirectTarget(pathname) ?? educationAliasRedirectTarget(pathname) ?? rowLinkAliasRedirectTarget(pathname);
 }

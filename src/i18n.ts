@@ -58,6 +58,25 @@ function readSavedLanguage(): string | null {
 const initialLanguage: Language =
   typeof window !== 'undefined' ? detectInitialLanguage(window.location.pathname, readSavedLanguage()) : 'en';
 
+// A visitor who opens a page without a language prefix (portal, sign-in) on a browser that has no saved
+// preference gets English only as a guess. The mark below says so, until a language is chosen or a /{lang}
+// page is opened; the customer portal then takes the language of the customer's latest request instead.
+const GUESSED_KEY = 'mh-language-guessed';
+export function languageWasGuessed(pathname: string, saved: string | null): boolean {
+  return !isLanguage(saved) && !isLanguage(pathname.split('/')[1]);
+}
+export function isLanguageGuessed(): boolean {
+  try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(GUESSED_KEY) === '1'; } catch { return false; }
+}
+export function clearLanguageGuess(): void {
+  try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(GUESSED_KEY); } catch { /* storage blocked */ }
+}
+if (typeof window !== 'undefined') {
+  try {
+    if (languageWasGuessed(window.location.pathname, readSavedLanguage())) sessionStorage.setItem(GUESSED_KEY, '1');
+  } catch { /* storage blocked */ }
+}
+
 // Resolves once the active language and English are loaded; main.tsx waits for it before the
 // first render. Later language switches keep showing the current language until the new
 // catalogue has arrived (i18next only switches after loading), so nothing suspends.

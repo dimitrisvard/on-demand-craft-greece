@@ -1,0 +1,1210 @@
+{
+  "lang": "cs",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Domů",
+    "materials": "Materiály",
+    "onThisPage": "Na této stránce",
+    "gradeHeader": "Materiál",
+    "designationHeader": "Označení",
+    "densityHeader": "Hustota",
+    "tensileHeader": "Pevnost v tahu",
+    "maxTempHeader": "Max. provozní teplota",
+    "ratingHeader": "Obrobitelnost",
+    "priceHeader": "Relativní cena",
+    "corrosionHeader": "Korozní odolnost",
+    "properties": "Vlastnosti",
+    "propertyHeader": "Vlastnost",
+    "valueHeader": "Hodnota",
+    "basisHeader": "Podklad",
+    "propertiesNote": "Orientační hodnoty s uvedeným podkladem, zaokrouhlené. Závisí na druhu polotovaru, rozměru a stavu; při návrhu vycházejte z materiálové normy a inspekčního certifikátu dané šarže.",
+    "designations": "Normy a označení",
+    "systemHeader": "Systém",
+    "processingTitle": {
+      "machinability": "Obrobitelnost a tolerance",
+      "printability": "Tisknutelnost a tolerance"
+    },
+    "processingLabel": {
+      "machinability": "Obrobitelnost",
+      "printability": "Tisknutelnost"
+    },
+    "ratingPrintability": "{rating} (tisknutelnost)",
+    "typicalTolerances": "Obvyklé tolerance",
+    "processesUsed": "Technologie pro tento materiál",
+    "finishes": "Povrchové úpravy",
+    "applications": "Typické použití",
+    "designNotes": "Konstrukční doporučení",
+    "compare": "Srovnání s podobnými materiály",
+    "compareIntro": "Hlavní hodnoty vedle sebe. Podklad čísel najdete na stránce každého materiálu.",
+    "thisPage": "tato stránka",
+    "questions": "Časté dotazy",
+    "others": "Další materiály",
+    "allMaterials": "Všechny materiály",
+    "familyCell": "Skupina materiálů",
+    "conditionCell": "Stav",
+    "priceCell": "Relativní cena (oproti 6061)",
+    "processesCell": "Technologie",
+    "ctaTitle": "Potřebujete díl z {name}?",
+    "ctaText": "Pošlete výkres s požadovaným materiálem. Inženýr ho zkontroluje a ozve se s cenou a termínem dodání. Účet není potřeba.",
+    "quote": "Získat nabídku",
+    "engineer": "Mluvit s inženýrem",
+    "quoteIn": "Poptat díl z {name}",
+    "valueWords": {
+      "about": "cca",
+      "annealed": "žíhaný",
+      "halfHard": "polotvrdý",
+      "to": "až",
+      "orMore": "nebo více"
+    },
+    "rating": {
+      "excellent": "Velmi dobrá",
+      "good": "Dobrá",
+      "fair": "Průměrná",
+      "difficult": "Obtížná"
+    },
+    "corrosion": {
+      "excellent": "Velmi dobrá",
+      "good": "Dobrá",
+      "fair": "Průměrná",
+      "poor": "Nízká"
+    },
+    "price": {
+      "low": "Nízká",
+      "low-medium": "Nízká až střední",
+      "medium": "Střední",
+      "medium-high": "Střední až vysoká",
+      "high": "Vysoká"
+    },
+    "property": {
+      "density": "Hustota",
+      "tensile": "Pevnost v tahu",
+      "yield": "Mez kluzu (smluvní, Rp0,2)",
+      "elongation": "Tažnost",
+      "modulus": "Modul pružnosti",
+      "hardness": "Tvrdost",
+      "thermal": "Tepelná vodivost",
+      "electrical": "Elektrická vodivost",
+      "maxTemp": "Maximální provozní teplota"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (číselné)",
+      "en-chemical": "EN (chemické)",
+      "werkstoff": "Číslo materiálu (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Nejbližší ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Typy",
+      "impact-grades": "Stupně vrubové houževnatosti",
+      "process": "Technologie",
+      "related": "Příbuzný materiál",
+      "types": "Druhy",
+      "common-names": "Běžné názvy"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Slitiny hliníku",
+        "intro": "Lehké, rychle obrobitelné a snadno eloxovatelné. Standardní volba pro skříně, držáky a přípravky."
+      },
+      "stainless-steel": {
+        "label": "Korozivzdorné oceli",
+        "intro": "Austenitické oceli pro korozní odolnost, styk s potravinami a díly, které zůstanou čisté i bez povlaku."
+      },
+      "steel": {
+        "label": "Uhlíkové a konstrukční oceli",
+        "intro": "Nízká cena materiálu a vysoká tuhost pro rámy, hřídele a strojní díly. Potřebují ochranu proti korozi."
+      },
+      "titanium": {
+        "label": "Titan",
+        "intro": "Vysoká pevnost při nízké hmotnosti a výborná korozní odolnost, za cenu vysokých nákladů na materiál a obrábění."
+      },
+      "copper-alloys": {
+        "label": "Měď a mosaz",
+        "intro": "Mosaz pro rychlé a přesné soustružené díly; čistá měď tam, kde rozhoduje elektrická nebo tepelná vodivost."
+      },
+      "plastics": {
+        "label": "Technické plasty",
+        "intro": "Obráběné nebo 3D tištěné plastové díly: nízké tření, elektrická izolace a nízká hmotnost."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC obrábění",
+      "sheet-metal": "Plechové díly",
+      "3d-printing": "3D tisk",
+      "injection-molding": "Vstřikování plastů",
+      "surface-finishes": "Povrchové úpravy",
+      "rapid-prototyping": "Rychlé prototypování"
+    }
+  },
+  "index": {
+    "metaTitle": "Materiály pro CNC, plechové díly a 3D tisk | Microns Hub",
+    "metaDescription": "Hliník, korozivzdorná a uhlíková ocel, titan, mosaz, měď a technické plasty: označení, hlavní vlastnosti a technologie zpracování pro každý materiál.",
+    "h1": "Materiály pro díly na zakázku",
+    "lead": "Běžné kovy a plasty s normovým označením, hlavními vlastnostmi a technologiemi, kterými je zpracováváme. Vyberte skupinu, porovnejte materiály a pak otevřete stránku s kompletními daty, konstrukčními doporučeními a odpověďmi na dotazy.",
+    "readingTitle": "Jak číst tyto hodnoty",
+    "readingText": [
+      "U každé hodnoty je uveden její podklad: minimum z uvedené materiálové normy, nebo typická hodnota pro uvedený stav. Hodnoty jsou zaokrouhlené a závisí na druhu polotovaru, rozměru a stavu tepelného zpracování.",
+      "Jde o orientační údaje pro výběr a porovnání materiálů, ne o zaručené hodnoty pro váš díl. Při návrhu vycházejte z materiálové normy a inspekčního certifikátu dané šarže."
+    ],
+    "ctaTitle": "Potřebujete jiný materiál?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Hliník 6061-T6",
+      "shortName": "hliníku 6061",
+      "metaTitle": "Hliník 6061-T6: vlastnosti a obrábění | Microns Hub",
+      "metaDescription": "Hliník EN AW-6061-T6: hustota, pevnost, tvrdost a tepelné údaje, poznámky k obrábění a eloxování, obvyklé tolerance a konstrukční tipy pro CNC díly.",
+      "lead": "Univerzální tepelně zpracovatelná slitina hliníku: dobře obrobitelná, s příznivým poměrem pevnosti a hmotnosti a čistým povrchem po eloxování. Obvyklá volba pro frézované skříně, desky a držáky.",
+      "condition": "T6 (rozpouštěcí žíhání a umělé stárnutí); T651 je deska odlehčená od pnutí protažením",
+      "designations": {
+        "astm": "B221 (lisované tyče), B209 (plechy a desky)"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "typická, T6",
+        "yield": "typická, T6",
+        "elongation": "typická, T6",
+        "modulus": "typický",
+        "hardness": "typická, T6",
+        "thermal": "typická, T6, 20 °C",
+        "maxTemp": "při dlouhodobém působení vyšší teploty pevnost klesá"
+      },
+      "processingNotes": [
+        "Ve stavu T6 tvoří krátké třísky a čistě se obrábí při vysokých otáčkách vřetene. Měkké stavy O a T4 se mažou a tvoří nárůstek na břitu.",
+        "Silné desky obsahují vnitřní pnutí, které po odebrání materiálu může tenké díly zkroutit. Protažená deska T651 tento jev omezuje, což je důležité u dlouhých, tenkých nebo hluboce kapsovaných dílů.",
+        "Frézované stěny tloušťky cca 1 mm jsou proveditelné, pokud je díl dobře podepřen; pod touto hodnotou jsou limitem chvění a deformace."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 6061 obvykle drží v rozmezí ±0,05 mm a vybrané prvky, např. uložení ložisek, v rozmezí ±0,01 až ±0,02 mm za příplatek. Úzké tolerance předepisujte jen tam, kde je vyžaduje funkce.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Viditelné stopy nástroje; hrany odjehlené."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrně matný povrch, který zakryje stopy nástroje; často před eloxováním."
+        },
+        {
+          "name": "Eloxování (Type II)",
+          "note": "Čiré nebo barvené, nejčastěji černé. Velmi dobře přijímá barvu."
+        },
+        {
+          "name": "Tvrdé eloxování (Type III)",
+          "note": "Silná, otěruvzdorná vrstva v tmavě šedé až černé barvě."
+        },
+        {
+          "name": "Chemická konverzní vrstva",
+          "note": "Tenká ochrana proti korozi, při které povrch zůstává elektricky vodivý."
+        },
+        {
+          "name": "Práškové lakování",
+          "note": "Silný barevný povlak pro skříně a rámy."
+        }
+      ],
+      "priceNote": "Referenční materiál tohoto srovnání: nejběžnější hliník pro obrábění.",
+      "applications": [
+        {
+          "name": "Skříně a kryty",
+          "text": "Frézované z plného materiálu pro elektroniku, optiku a přístroje, často černě nebo čiře eloxované."
+        },
+        {
+          "name": "Držáky, desky a přípravky",
+          "text": "Lehké, dostatečně tuhé pro většinu přípravků a rychle obrobitelné i v malých množstvích."
+        },
+        {
+          "name": "Díly pro automatizaci a robotiku",
+          "text": "Rámy, adaptérové desky a díly koncových efektorů, kde záleží na hmotnosti."
+        }
+      ],
+      "designNotes": [
+        "Vnitřní rohy frézovaných kapes mají poloměr frézy. Počítejte s poloměrem alespoň cca jedné třetiny hloubky kapsy, nebo požadovaný poloměr uveďte.",
+        "Eloxovaná vrstva roste zčásti do materiálu a zčásti nad povrch. Vrstva Type II má tloušťku řádově 5 až 25 µm; závity a uložení zakryjte, nebo je okótujte pro stav po eloxování.",
+        "Svařování odstraní v tepelně ovlivněné oblasti většinu pevnosti stavu T6. Umístěte svary mimo vysoce namáhaná místa, nebo naplánujte nové tepelné zpracování.",
+        "Plech T6 při ostrém ohybu praská. Pro ohýbané plechové díly s malými poloměry je lepší volbou 5052 nebo měkčí stav."
+      ],
+      "faq": [
+        {
+          "q": "6061, nebo 6082: který materiál předepsat?",
+          "a": "Obě jsou slitiny Al-Mg-Si s podobnou pevností ve stavu T6. 6061 je obvyklá volba v Severní Americe a pro desky; 6082 je nejběžnější konstrukční slitina v Evropě a jako tyč v evropských rozměrech se často shání snáze. Pro většinu obráběných dílů vyhoví obě, takže povolení obou na výkresu může snížit cenu."
+        },
+        {
+          "q": "Lze 6061 barevně eloxovat?",
+          "a": "Ano. Sírové eloxování Type II na 6061 dobře přijímá barviva; nejčastější barvou je černá. Odstín se může mírně lišit mezi šaržemi a mezi tyčí a deskou, proto si u pohledových dílů dohodněte rozsah odstínů."
+        },
+        {
+          "q": "Může 6061 v dílu nahradit ocel?",
+          "a": "Z hlediska tuhosti zřídka: jeho modul je cca třetina modulu oceli (cca 69 GPa oproti cca 210 GPa), takže díl stejného tvaru se prohne zhruba třikrát více. Z hlediska pevnosti vztažené na hmotnost často ano: při zhruba třetinové hustotě unese větší průřez z 6061-T6 podobné zatížení jako díl z měkké oceli, a to s nižší hmotností."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Hliník 6082-T6",
+      "shortName": "hliníku 6082",
+      "metaTitle": "Hliník 6082-T6: vlastnosti a obrábění | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, běžný evropský konstrukční hliník: pevnost, hustota, tepelné údaje, poznámky k obrábění, svařování a eloxování a obvyklé tolerance.",
+      "lead": "Nejpoužívanější konstrukční slitina hliníku v Evropě. Podobná 6061, s mírně vyšší pevností v silných průřezech, dobrou korozní odolností a širokou dostupností jako tyče a desky.",
+      "condition": "T6 (rozpouštěcí žíhání a umělé stárnutí); T651 je deska nebo tyč odlehčená od pnutí protažením",
+      "designations": {},
+      "basis": {
+        "density": "typická",
+        "tensile": "min., EN 755-2, lisovaná tyč T6 (většina rozměrů)",
+        "yield": "min., EN 755-2, lisovaná tyč T6 (většina rozměrů)",
+        "elongation": "typická, T6",
+        "modulus": "typický",
+        "hardness": "typická, T6",
+        "thermal": "typická, T6, 20 °C",
+        "maxTemp": "při dlouhodobém působení vyšší teploty pevnost klesá"
+      },
+      "processingNotes": [
+        "Ve stavu T6 se obrábí podobně jako 6061. Třísky jsou delší než u automatových slitin, jako je 6026, proto je při soustružení důležité lámání třísky.",
+        "Nejlepší povrch dávají ostré leštěné nástroje ze slinutého karbidu a dostatek chladicí kapaliny; měkký stav O je mazlavý a pro obráběné díly se nepoužívá.",
+        "V Evropě se běžně dodává jako kulatina, čtyřhran a plochá tyč, což snižuje cenu materiálu a usnadňuje jeho zajištění."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 6082 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Viditelné stopy nástroje; hrany odjehlené."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrně matný povrch; obvyklé před dekorativním eloxováním."
+        },
+        {
+          "name": "Eloxování (Type II)",
+          "note": "Dobré výsledky. Povrchová vrstva lisovaných profilů může po dekorativním eloxování vykazovat šmouhy, proto se pohledové plochy obrábějí."
+        },
+        {
+          "name": "Tvrdé eloxování (Type III)",
+          "note": "Otěruvzdorná vrstva pro kluzné díly."
+        },
+        {
+          "name": "Práškové lakování",
+          "note": "Pro rámy a konstrukční díly."
+        }
+      ],
+      "priceNote": "Podobná jako u 6061; v evropských rozměrech tyčí často nejlevnější konstrukční hliník.",
+      "applications": [
+        {
+          "name": "Rámy a strojní díly",
+          "text": "Konstrukční prvky, základové desky a kryty, které vyžadují střední pevnost při nízké hmotnosti."
+        },
+        {
+          "name": "Přípravky, upínače a nástrojové desky",
+          "text": "Obráběné desky s otvory a závity pro montážní a kontrolní přípravky."
+        },
+        {
+          "name": "Kování pro dopravu a lodní průmysl",
+          "text": "Držáky a kování, kde rozhoduje dobrá korozní odolnost a svařitelnost."
+        }
+      ],
+      "designNotes": [
+        "Svařování (MIG nebo TIG) funguje dobře, ale tepelně ovlivněná oblast ztrácí velkou část pevnosti stavu T6. Svarové spoje dimenzujte na sníženou pevnost.",
+        "U plechů a desek T6 volte velké poloměry ohybu; ostré ohyby praskají na vnější straně.",
+        "U hlubokých kapes nebo dlouhých tenkých dílů požadujte materiál T651, aby deformace po obrábění zůstala malá."
+      ],
+      "faq": [
+        {
+          "q": "Je 6082 totéž co 6061?",
+          "a": "Ne, ale jsou si velmi blízké. 6082 obsahuje více křemíku a manganu, což dává jemnější zrno a mírně vyšší pevnost v silnějších průřezech. 6061 obsahuje trochu mědi a je rozšířenější v Severní Americe. U většiny obráběných dílů jsou zaměnitelné."
+        },
+        {
+          "q": "Jaký je rozdíl mezi 6082-T6 a 6082-T651?",
+          "a": "T651 je materiál T6, který byl po rozpouštěcím žíhání protažen, aby se uvolnilo vnitřní pnutí. Při odebrání velkého objemu materiálu se méně deformuje, což je důležité u tenkých desek a hlubokých kapes."
+        },
+        {
+          "q": "Lze 6082 svařovat?",
+          "a": "Ano, metodou MIG nebo TIG s přídavným drátem 4043 nebo 5356, což je obvyklá volba pro slitiny 6xxx. Počítejte s tím, že tepelně ovlivněná oblast ztratí velkou část pevnosti stavu T6, pokud díl znovu tepelně nezpracujete."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Hliník 7075-T6",
+      "shortName": "hliníku 7075",
+      "metaTitle": "Hliník 7075-T6: vlastnosti a obrábění | Microns Hub",
+      "metaDescription": "Vysokopevnostní hliník EN AW-7075-T6: pevnost, hustota, tvrdost a tepelné údaje, obrábění a eloxování, omezení svařitelnosti a obvyklé tolerance.",
+      "lead": "Vysokopevnostní slitina hliníku s téměř dvojnásobnou mezí kluzu oproti 6061-T6. Velmi dobře se obrábí, ale nelze ji svařovat tavně a potřebuje ochranu proti korozi.",
+      "condition": "T6 (rozpouštěcí žíhání a umělé stárnutí); deska T651; T73 pro odolnost proti koroznímu praskání pod napětím",
+      "designations": {
+        "astm": "B209 (desky), B211 (tyče), B221 (lisované profily)"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "typická, T6",
+        "yield": "typická, T6",
+        "elongation": "typická, T6",
+        "modulus": "typický",
+        "hardness": "typická, T6",
+        "thermal": "typická, T6, 20 °C",
+        "maxTemp": "při dlouhodobém působení vyšší teploty pevnost klesá"
+      },
+      "processingNotes": [
+        "Je tvrdší než slitiny 6xxx, takže tvoří krátké třísky a dává jemný povrch. Opotřebení nástrojů je o něco vyšší.",
+        "Silná deska T6 obsahuje vysoké vnitřní pnutí. Pro díly s hlubokými kapsami je lepším polotovarem deska T651 nebo T7351.",
+        "Oblíbená pro tenkostěnné, vysoce namáhané díly, protože vysoká pevnost umožňuje tenčí průřezy."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 7075 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Jemný povrch přímo ze stroje."
+        },
+        {
+          "name": "Eloxování (Type II)",
+          "note": "Dobrá ochrana; čirý elox může působit o něco tmavěji nebo žlutěji než na 6061."
+        },
+        {
+          "name": "Tvrdé eloxování (Type III)",
+          "note": "Běžné u funkčních ploch namáhaných otěrem; poněkud snižuje únavovou pevnost."
+        },
+        {
+          "name": "Chemická konverzní vrstva",
+          "note": "Ochrana proti korozi se zachováním elektrického kontaktu."
+        }
+      ],
+      "priceNote": "Materiál je znatelně dražší než 6061; čas obrábění je podobný.",
+      "applications": [
+        {
+          "name": "Vysoce namáhané držáky a kování",
+          "text": "Konstrukční díly leteckého typu, u nichž je hlavním požadavkem pevnost vztažená na hmotnost."
+        },
+        {
+          "name": "Formy a nástrojové desky",
+          "text": "Hliníkové nástroje pro prototypové a malosériové formy a tvářecí nástroje."
+        },
+        {
+          "name": "Díly pro sport, drony a robotiku",
+          "text": "Tenké, tuhé a pevné díly, jako jsou rámy, ramena a svorky."
+        }
+      ],
+      "designNotes": [
+        "7075 není vhodný pro tavné svařování (praská za tepla). Používejte šroubové nebo lepené spoje.",
+        "Ve stavu T6 je citlivý na korozní praskání pod napětím napříč vlákny. U dílů trvale namáhaných tahem ve vlhkém nebo slaném prostředí zvažte T73 nebo T7351.",
+        "Vždy ho chraňte eloxováním nebo povlakem a izolujte ho od oceli a mědi, aby nedošlo ke galvanické korozi."
+      ],
+      "faq": [
+        {
+          "q": "Lze 7075 svařovat?",
+          "a": "Běžným tavným svařováním ne: při tuhnutí praská a oblast svaru ztrácí pevnost. Díly ze 7075 proto navrhujte pro šrouby, nýty nebo lepení."
+        },
+        {
+          "q": "Zvolit 7075-T6, nebo 7075-T73?",
+          "a": "T73 je přestárnutý stav: pevnost je o cca 10 až 15 % nižší než u T6, ale odolnost proti koroznímu praskání pod napětím je mnohem lepší. T73 nebo T7351 volte pro díly pod trvalým zatížením v korozním prostředí."
+        },
+        {
+          "q": "Proč zvolit 7075 místo 6061?",
+          "a": "Když musí být díl při stejném zatížení tenčí nebo lehčí. 7075-T6 má zhruba 1,8krát vyšší mez kluzu než 6061-T6. Pokud pevnost není limitem, je 6061 levnější, snáze se rovnoměrně eloxuje a je svařitelný."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Nerezová ocel 1.4301 (304)",
+      "shortName": "nerezové oceli 1.4301 (304)",
+      "metaTitle": "Nerezová ocel 1.4301 (304): vlastnosti | Microns Hub",
+      "metaDescription": "Korozivzdorná ocel 1.4301 / AISI 304: pevnost podle EN 10088, hustota a tepelné údaje, poznámky k obrábění a povrchu a kdy zvolit raději 316L.",
+      "lead": "Standardní austenitická korozivzdorná ocel: dobrá korozní odolnost v běžné atmosféře, snadno tvařitelná a svařitelná a vhodná pro styk s potravinami. Obrábí se hůře než uhlíková ocel.",
+      "condition": "Rozpouštěcí žíhání (+AT)",
+      "designations": {
+        "astm": "A276 (tyče), A240 (plechy a desky)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, tyč, rozpouštěcí žíhání",
+        "yield": "min., EN 10088-3, tyč, rozpouštěcí žíhání",
+        "elongation": "min., EN 10088-3, tyč, rozpouštěcí žíhání",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, rozpouštěcí žíhání",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "mez okujení na vzduchu, přerušovaný provoz; meze pro nosné díly jsou nižší"
+      },
+      "processingNotes": [
+        "Austenitická korozivzdorná ocel se zpevňuje deformací: nástroj musí řezat, ne třít. Ostré nástroje, rovnoměrný posuv a dostatek chladicí kapaliny zabrání vzniku zpevněné povrchové vrstvy.",
+        "Třísky jsou dlouhé a plynulé a vyžadují utvařeče třísky. Pokud to korozní požadavky dovolí, automatovou alternativou je 1.4305 (303).",
+        "Nízká tepelná vodivost drží teplo u břitu, proto jsou řezné rychlosti nižší než u uhlíkové oceli a obrábění trvá déle."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v austenitické korozivzdorné oceli obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou možné za příplatek kvůli deformačnímu zpevnění a pomalejšímu řezání.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Lesklý, s jemnými stopami nástroje."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrný saténový povrch; skleněné kuličky nezanechávají na povrchu železo."
+        },
+        {
+          "name": "Broušení nebo leštění",
+          "note": "Kartáčovaný vzhled nebo zrcadlový lesk pro pohledové díly."
+        },
+        {
+          "name": "Pasivace",
+          "note": "Odstraní volné železo z obrábění a obnoví pasivní vrstvu (například podle ASTM A967)."
+        },
+        {
+          "name": "Elektrolytické leštění",
+          "note": "Hladký, čistý povrch, který se snadno udržuje hygienicky čistý."
+        }
+      ],
+      "priceNote": "Vyšší cena materiálu než u hliníku a znatelně delší čas obrábění.",
+      "applications": [
+        {
+          "name": "Zařízení pro potravinářství a nápojový průmysl",
+          "text": "Obráběné armatury, hřídele a plechové díly, které se často čistí."
+        },
+        {
+          "name": "Skříně, kryty a panely",
+          "text": "Laserem řezané a ohýbané plechové díly, které dobře vypadají i bez lakování."
+        },
+        {
+          "name": "Kování pro stavebnictví a spotřební výrobky",
+          "text": "Madla, držáky a spojovací materiál pro interiér a běžné venkovní prostředí."
+        }
+      ],
+      "designNotes": [
+        "Chloridy (sůl, posypová sůl, bazénová voda) způsobují u 304 bodovou korozi. Pro přímořské prostředí nebo působení chloridů zvolte 1.4404 (316L).",
+        "U silných svařovaných průřezů zabrání nízkouhlíková 1.4307 (304L) vylučování karbidů na hranicích zrn vedle svaru.",
+        "Nerezové závity se snadno zadírají. Použijte mazivo proti zadírání, nebo kombinujte pro šroub a matici různé materiály či tvrdosti."
+      ],
+      "faq": [
+        {
+          "q": "Použít 304, nebo 316L?",
+          "a": "304 používejte v interiéru a v běžném venkovním vzduchu. 316L volte, když díl přichází do styku s chloridy: s mořským vzduchem, slanou vodou, posypovou solí, bazénovou vodou nebo mnoha čisticími prostředky. Molybden v 316L dává mnohem lepší odolnost proti bodové korozi."
+        },
+        {
+          "q": "Je nerezová ocel 304 magnetická?",
+          "a": "Po rozpouštěcím žíhání je prakticky nemagnetická. Tváření za studena, jako je ohýbání, hluboké tažení nebo intenzivní obrábění, ji může učinit mírně magnetickou. Pokud musí díl zůstat nemagnetický, uveďte to na výkresu."
+        },
+        {
+          "q": "Může 1.4301 rezavět?",
+          "a": "Mohou se objevit hnědé skvrny, když na povrchu ulpí částice železa z nástrojů nebo jiných ocelových dílů, nebo když ji napadnou chloridy. Pasivace po obrábění odstraní volné železo a obnoví ochrannou vrstvu."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Nerezová ocel 1.4404 (316L)",
+      "shortName": "nerezové oceli 1.4404 (316L)",
+      "metaTitle": "Nerezová ocel 1.4404 (316L): vlastnosti | Microns Hub",
+      "metaDescription": "Korozivzdorná ocel 1.4404 / AISI 316L: pevnost podle EN 10088, hustota a tepelné údaje, odolnost vůči chloridům, obrábění, povrchy a svařování.",
+      "lead": "Austenitická korozivzdorná ocel legovaná molybdenem s nízkým obsahem uhlíku. Lepší odolnost vůči chloridům a mnoha chemikáliím než 304 a svařitelná bez senzibilizace. Obvyklá ocel pro lodní, chemické a zdravotnické díly.",
+      "condition": "Rozpouštěcí žíhání (+AT)",
+      "designations": {
+        "astm": "A276 (tyče), A240 (plechy a desky)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, tyč, rozpouštěcí žíhání",
+        "yield": "min., EN 10088-3, tyč, rozpouštěcí žíhání",
+        "elongation": "min., EN 10088-3, tyč, rozpouštěcí žíhání",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, rozpouštěcí žíhání",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "mez okujení na vzduchu, přerušovaný provoz; meze pro nosné díly jsou nižší"
+      },
+      "processingNotes": [
+        "Obrábí se jako 304, ale je o něco mazlavější: ostré nástroje, kladný úhel čela, stálý posuv a dobré chlazení zabrání deformačnímu zpevnění a nárůstkům.",
+        "Třísky jsou dlouhé a houževnaté; utvařeče třísky a přerušované cykly je udrží pod kontrolou při soustružení i vrtání.",
+        "Otřepy jsou houževnaté a vyžadují důkladné odjehlení, zejména u příčných otvorů."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 316L obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou dražší kvůli pomalému řezání a deformačnímu zpevnění.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Lesklý, s jemnými stopami nástroje."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrný saténový povrch skleněnými kuličkami."
+        },
+        {
+          "name": "Broušení nebo leštění",
+          "note": "Pro pohledové a hygienické plochy."
+        },
+        {
+          "name": "Pasivace",
+          "note": "Odstraní volné železo po obrábění (například podle ASTM A967)."
+        },
+        {
+          "name": "Elektrolytické leštění",
+          "note": "Obvyklá úprava farmaceutických, potravinářských a laboratorních dílů."
+        }
+      ],
+      "priceNote": "Molybden a nikl ji činí dražší než 304; čas obrábění je podobný nebo o něco delší.",
+      "applications": [
+        {
+          "name": "Lodní a přímořské kování",
+          "text": "Kování, držáky a spojovací materiál vystavené mořskému vzduchu a ostřiku."
+        },
+        {
+          "name": "Procesní díly pro chemii a farmacii",
+          "text": "Rozdělovače, příruby a tělesa ve styku s procesními médii a čisticími prostředky."
+        },
+        {
+          "name": "Zdravotnické a laboratorní komponenty",
+          "text": "Díly nástrojů a přípravky (implantáty se vyrábějí ze speciálních implantátových ocelí, jako je ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Její index odolnosti proti bodové korozi (PREN) je cca 24, oproti cca 18 až 20 u 304. Úplné ponoření do mořské vody a úzké štěrbiny přesto mohou vést ke korozi; dalším stupněm je duplexní 1.4462.",
+        "Obsah uhlíku je omezen na 0,030 %, takže svary nevyžadují žíhání k zamezení mezikrystalové koroze.",
+        "U dílů vystavených chloridům se vyhněte štěrbinám, které zadržují kapalinu (těsné přeplátování, neutěsněné závity)."
+      ],
+      "faq": [
+        {
+          "q": "Co znamená L v označení 316L?",
+          "a": "Nízký obsah uhlíku (low carbon): nejvýše 0,030 %, oproti 0,07 % u 316 (1.4401). Nízký obsah uhlíku zabraňuje tvorbě karbidů chromu vedle svarů, takže materiál si po svařování zachová korozní odolnost."
+        },
+        {
+          "q": "Je 316L vhodná do mořské vody?",
+          "a": "Pro mořský vzduch, ostřik a občasné smáčení ano. Při trvalém ponoření do mořské vody, zejména se štěrbinami nebo stojatou vodou, může 316L podléhat bodové korozi; bezpečnější volbou jsou tam duplexní (1.4462) nebo superaustenitické oceli."
+        },
+        {
+          "q": "Lze díly z 316L elektrolyticky leštit?",
+          "a": "Ano, a u potravinářských, farmaceutických a zdravotnických dílů je to běžné. Elektrolytické leštění vyhladí povrch, odstraní zapracované částice a usnadní čištění dílu."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Konstrukční ocel S235 a S355",
+      "shortName": "oceli S235 nebo S355",
+      "metaTitle": "Konstrukční ocel S235 a S355: vlastnosti | Microns Hub",
+      "metaDescription": "Konstrukční ocel S235 a S355 podle EN 10025-2: mez kluzu a pevnost v tahu, stupně JR až J2, svařitelnost, povrchové úpravy a konstrukční doporučení.",
+      "lead": "Nelegované konstrukční oceli pro rámy, desky a svařence. Nízká cena, vysoká tuhost a snadné svařování, řezání laserem a ohýbání. S355 má cca o 50 % vyšší mez kluzu než S235. Obě potřebují ochranu proti korozi.",
+      "condition": "Ve stavu po válcování nebo normalizačně žíhaná (+AR / +N), podle EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (blízká S235), A572 Grade 50 (blízká S355)",
+        "impact-grades": "JR, J0, J2 (a K2 pro S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, tloušťka 3 až 100 mm",
+        "yield": "min. horní mez kluzu, EN 10025-2, tloušťka do 16 mm",
+        "elongation": "min., EN 10025-2, podélně, tloušťka 3 až 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typická; EN 10025-2 ji nepředepisuje",
+        "thermal": "typická, 20 °C",
+        "maxTemp": "mez kluzu zachována do cca 400 °C (EN 1993-1-2); tuhost klesá od 100 °C"
+      },
+      "processingNotes": [
+        "Laserem se řeže čistě a dobře se ohýbá, proto jsou tyto oceli standardem pro plechové a deskové díly. Okuje na plechu válcovaném za tepla se odstraňují tam, kde musí být povrch čistý.",
+        "Dobře se obrábí; S235 je měkčí a při nízkých řezných rychlostech se může mazat, S355 dává lepší povrch.",
+        "Svařitelná všemi běžnými metodami; silné průřezy z S355 mohou podle uhlíkového ekvivalentu vyžadovat předehřev."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. Pro laserem řezané a ohýbané díly jsou obvyklým podkladem EN ISO 9013 (tepelné dělení) a ISO 2768. Obráběné prvky v těchto ocelích se v běžné praxi obvykle drží v rozmezí ±0,05 mm.",
+      "finishes": [
+        {
+          "name": "Práškové lakování",
+          "note": "Obvyklá úprava rámů, krytů a skříní."
+        },
+        {
+          "name": "Galvanické zinkování",
+          "note": "Tenká vrstva zinku pro drobné díly a spojovací materiál."
+        },
+        {
+          "name": "Žárové zinkování",
+          "note": "Silný zinkový povlak podle EN ISO 1461 pro venkovní konstrukce."
+        },
+        {
+          "name": "Mokré lakování",
+          "note": "Základní a vrchní nátěr pro velké svařence."
+        }
+      ],
+      "priceNote": "Nejnižší cena materiálu z uvedených kovů; řezání laserem a ohýbání jsou rychlé.",
+      "applications": [
+        {
+          "name": "Rámy, základové desky a svařence",
+          "text": "Rámy a stojany strojů svařené z plechů, trubek a profilů."
+        },
+        {
+          "name": "Držáky a ochranné kryty strojů",
+          "text": "Laserem řezané a ohýbané plechové díly s práškovým lakem."
+        },
+        {
+          "name": "Montážní desky a distanční podložky",
+          "text": "Ploché díly s otvory a závity, kde tuhost znamená víc než hmotnost."
+        }
+      ],
+      "designNotes": [
+        "Stupeň vrubové houževnatosti udává teplotu Charpyho zkoušky pro 27 J: JR při +20 °C, J0 při 0 °C, J2 při −20 °C. Pro díly používané venku v chladném klimatu zvolte J2.",
+        "Žárové zinkování vyžaduje v uzavřených profilech odvzdušňovací a výtokové otvory a může zkroutit tenký plech; pro tenké díly se lépe hodí galvanické zinkování nebo práškové lakování.",
+        "Pro provoz za vysokých teplot mají oceli pro tlakové nádoby podle EN 10028 stanovené vlastnosti za zvýšených teplot."
+      ],
+      "faq": [
+        {
+          "q": "Zvolit S235, nebo S355?",
+          "a": "S355 má cca o 50 % vyšší mez kluzu za malý příplatek, takže u zatížených dílů umožňuje tenčí plech nebo menší průřezy. Pro nenosné držáky a kryty stačí S235, která se také o něco snáze tváří."
+        },
+        {
+          "q": "Co znamenají JR, J0 a J2?",
+          "a": "Jsou to stupně vrubové houževnatosti podle EN 10025-2: ocel pohltí alespoň 27 J při zkoušce rázem v ohybu podle Charpyho s V-vrubem při +20 °C (JR), 0 °C (J0) nebo −20 °C (J2). Nižší zkušební teplota znamená lepší houževnatost v chladu."
+        },
+        {
+          "q": "Potřebuje konstrukční ocel povrchovou úpravu?",
+          "a": "Ano. Bez ochrany venku rychle a v interiéru pomalu rezaví. Obvyklými možnostmi jsou práškové lakování, galvanické zinkování, žárové zinkování nebo nátěr, volené podle prostředí a velikosti dílu."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Uhlíková ocel C45 (1.0503)",
+      "shortName": "oceli C45",
+      "metaTitle": "Uhlíková ocel C45 (1.0503): vlastnosti | Microns Hub",
+      "metaDescription": "Středně uhlíková ocel C45 / 1.0503: pevnost v normalizovaném a zušlechtěném stavu, kalení, obrábění a konstrukční doporučení pro hřídele a strojní díly.",
+      "lead": "Středně uhlíková ocel k zušlechťování pro hřídele, čepy a strojní díly. Pevnější než konstrukční ocel, povrchově kalitelná indukčně nebo plamenem a v normalizovaném stavu snadno obrobitelná.",
+      "condition": "Normalizačně žíhaná (+N) nebo zušlechtěná (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, dříve EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) s řízeným obsahem síry",
+        "aisi-sae": "1045 (blízký ekvivalent)",
+        "uns": "G10450 (blízký ekvivalent)"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "min. pro +N, rozsah pro +QT; EN 10083-2, průměr do 16 mm",
+        "yield": "min., EN 10083-2, průměr do 16 mm",
+        "elongation": "min., EN 10083-2, +N a +QT, průměr do 16 mm",
+        "modulus": "typický",
+        "hardness": "typická, +N",
+        "thermal": "typická, 20 °C",
+        "maxTemp": "obvyklé chování uhlíkové oceli; nad touto hodnotou pevnost klesá a vlastnosti +QT se mění nad teplotou popouštění"
+      },
+      "processingNotes": [
+        "V normalizovaném stavu se dobře obrábí. Zušlechtěná tyč je tvrdší a řeže se pomaleji, ale odpadá tepelné zpracování po obrábění.",
+        "U kalených hřídelí a čepů je obvyklý postup hrubování, indukční kalení nebo kalení plamenem a poté broušení funkčních průměrů.",
+        "Tažená tyč (+C) má úzké rozměrové tolerance a dobrý povrch pro malé soustružené díly."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se soustružené průměry v C45 obvykle drží v rozmezí ±0,02 až ±0,05 mm; uložení ISO, jako h6 nebo k6 pro ložiska, se obvykle brousí po kalení.",
+      "finishes": [
+        {
+          "name": "Černění",
+          "note": "Tenká černá vrstva s lehkou ochranou proti korozi po naolejování."
+        },
+        {
+          "name": "Galvanické zinkování",
+          "note": "Ochrana drobných dílů proti korozi; u kalených dílů pozor na vodíkovou křehkost."
+        },
+        {
+          "name": "Indukční kalení nebo kalení plamenem",
+          "note": "Tvrdá, otěruvzdorná povrchová vrstva na houževnatém jádru."
+        },
+        {
+          "name": "Nitrocementace",
+          "note": "Tenká tvrdá vrstva, která zlepšuje odolnost proti opotřebení a korozi."
+        },
+        {
+          "name": "Práškové lakování nebo nátěr",
+          "note": "Pro nefunkční plochy strojních dílů."
+        }
+      ],
+      "priceNote": "Nízká cena materiálu; obrábění v normalizovaném stavu je rychlé.",
+      "applications": [
+        {
+          "name": "Hřídele, osy a čepy",
+          "text": "Soustružené a broušené díly, často s indukčně kalenými ložiskovými nebo funkčními plochami."
+        },
+        {
+          "name": "Ozubená a řetězová kola",
+          "text": "Středně zatížená ozubená a řetězová kola, povrchově kalená."
+        },
+        {
+          "name": "Strojní díly a díly přípravků",
+          "text": "Upínky, polohovací kolíky, pouzdra a páky."
+        }
+      ],
+      "designNotes": [
+        "S obsahem uhlíku 0,42 až 0,50 % je svařitelná jen podmíněně: k zamezení trhlin je nutný předehřev a řízené chladnutí.",
+        "Prokalení je omezeno na malé průřezy. Pro větší průměry nebo vyšší pevnost se hlouběji prokaluje 42CrMo4 (1.7225).",
+        "Nechráněná C45 rezaví; pro skladování předepište povrchovou úpravu nebo olejový film."
+      ],
+      "faq": [
+        {
+          "q": "C45, nebo 42CrMo4: kterou použít?",
+          "a": "C45 je levnější a vyhoví pro středně zatížené díly a povrchově kalené hřídele. 42CrMo4 (1.7225) je chrom-molybdenová ocel, která dosahuje vyšší pevnosti a prokaluje se i ve větších průřezech, takže se hodí pro silně zatížené hřídele a ozubená kola."
+        },
+        {
+          "q": "Lze C45 kalit?",
+          "a": "Ano. Indukční kalení nebo kalení plamenem dává tvrdý povrch, typicky cca 55 HRC, na houževnatém jádru. Prokalení zušlechtěním je účinné jen u malých průměrů, protože C45 má nízkou prokalitelnost."
+        },
+        {
+          "q": "Je C45 totéž co AISI 1045?",
+          "a": "Jsou to blízké ekvivalenty s téměř stejným obsahem uhlíku a manganu a často se zaměňují. Mechanické požadavky se mezi normami liší, proto normu uveďte na výkresu."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titan Grade 5 (Ti-6Al-4V)",
+      "shortName": "titanu Grade 5",
+      "metaTitle": "Titan Grade 5 (Ti-6Al-4V): vlastnosti | Microns Hub",
+      "metaDescription": "Titan Grade 5 / Ti-6Al-4V / 3.7165: pevnost podle ASTM B348, hustota a tepelné údaje, proč se obtížně obrábí, povrchové úpravy a volba třídy.",
+      "lead": "Nejpoužívanější slitina titanu: vysoká pevnost při hustotě jen o málo vyšší než polovina hustoty oceli, výborná korozní odolnost a dobrá biokompatibilita. Drahá jako materiál a pomalá na obrábění.",
+      "condition": "Žíhaný",
+      "designations": {
+        "astm": "B348 Grade 5 (tyče), B265 Grade 5 (plechy a desky)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) pro implantáty"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "min., ASTM B348, žíhaný",
+        "yield": "min., ASTM B348, žíhaný",
+        "elongation": "min., ASTM B348, žíhaný",
+        "modulus": "typický",
+        "hardness": "typická, žíhaný",
+        "thermal": "typická, 20 °C",
+        "maxTemp": "obvyklá horní mez pro nosné použití"
+      },
+      "processingNotes": [
+        "Velmi nízká tepelná vodivost drží teplo u břitu, proto jsou řezné rychlosti nízké a nástroje se rychle opotřebovávají.",
+        "Nízký modul způsobuje, že tenké stěny uhýbají před nástrojem a chvějí se; tuhé upnutí a ostré nástroje jsou nezbytné.",
+        "Jemné titanové třísky a prach se mohou vznítit. Obrábí se s chladicí kapalinou a při důsledném pořádku na pracovišti."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. Tolerované rozměry v titanu se v běžné praxi obrábění obvykle drží v rozmezí ±0,05 mm; užší tolerance jsou možné, ale kvůli pomalému řezání výrazně zvyšují cenu.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Jemný, mírně šedý povrch."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrný matný povrch."
+        },
+        {
+          "name": "Anodická oxidace titanu",
+          "note": "Barva daná tloušťkou oxidu bez barviv (AMS 2488 Type III), nebo vrstva proti zadírání (Type II)."
+        },
+        {
+          "name": "Leštění",
+          "note": "Pro pohledové a těsnicí plochy."
+        }
+      ],
+      "priceNote": "Cena materiálu mnohonásobně vyšší než u hliníku a čas obrábění několikrát delší.",
+      "applications": [
+        {
+          "name": "Letecké držáky a spojovací materiál",
+          "text": "Vysoce namáhané, lehké díly vystavené také teplu nebo korozním médiím."
+        },
+        {
+          "name": "Zdravotnické a stomatologické nástroje",
+          "text": "Nástroje a díly přístrojů; implantáty se vyrábějí z třídy ELI s dokumentovaným dodavatelským řetězcem."
+        },
+        {
+          "name": "Díly pro motorsport a špičková kola",
+          "text": "Lehké, pevné a únavově odolné díly, jako jsou těhlice, táhla a spojovací materiál."
+        }
+      ],
+      "designNotes": [
+        "Jeho tuhost je jen cca poloviční oproti oceli. Při náhradě ocelového dílu kontrolujte průhyb, nejen pevnost.",
+        "Titanové závity se zadírají. Použijte mazivo proti zadírání, anodicky oxidované závity nebo protikusy z jiného materiálu.",
+        "Pokud potřebujete pro materiál inspekční certifikát 3.1 podle EN 10204, uveďte to na výkresu."
+      ],
+      "faq": [
+        {
+          "q": "Titan Grade 5, nebo Grade 2?",
+          "a": "Grade 2 je technicky čistý titan: snáze se obrábí a tváří a má ještě lepší korozní odolnost, ale mnohem nižší pevnost (cca 345 MPa minimální pevnosti v tahu oproti 895 MPa u Grade 5). Grade 2 volte pro málo zatížené díly v korozním prostředí, Grade 5 pro zatížené díly."
+        },
+        {
+          "q": "Proč je obrábění titanu drahé?",
+          "a": "Řezné rychlosti jsou zlomkem rychlostí pro hliník, protože teplo zůstává u nástroje, nástroje se rychleji opotřebovávají a tenké prvky vyžadují pečlivé upnutí. Navíc samotný materiál stojí mnohonásobně více než hliník."
+        },
+        {
+          "q": "Je titan Grade 5 biokompatibilní?",
+          "a": "Ti-6Al-4V se široce používá ve zdravotnických prostředcích. Pro implantáty se obvykle vyžaduje varianta s extra nízkým obsahem intersticiálních prvků (Grade 23, ASTM F136) a dokumentovaný, certifikovaný dodavatelský řetězec."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Mosaz CuZn39Pb3 (CW614N)",
+      "shortName": "mosazi CW614N",
+      "metaTitle": "Mosaz CuZn39Pb3 (CW614N): vlastnosti | Microns Hub",
+      "metaDescription": "Automatová mosaz CuZn39Pb3 / CW614N: pevnost, hustota a vodivost, proč se obrábí tak rychle, obsah olova, RoHS a poznámky k pitné vodě.",
+      "lead": "Standardní automatová mosaz. Olovo láme třísky na malé kousky, takže patří k nejrychleji a nejpřesněji soustruženým a frézovaným kovům. Obsah olova omezuje její použití v dílech pro pitnou vodu.",
+      "condition": "Tyč podle EN 12164, obvykle R430 až R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 tyče, EN 12168 duté tyče)",
+        "uns": "C38500 (nejbližší ekvivalent)"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "min., stav R430, EN 12164",
+        "yield": "typická, R430",
+        "elongation": "typická, R430",
+        "modulus": "typický",
+        "hardness": "typická, R430",
+        "thermal": "typická, 20 °C",
+        "maxTemp": "praktická mez pro zatížené díly"
+      },
+      "processingNotes": [
+        "Jeden z nejsnáze obrobitelných kovů: olovo (2,5 až 3,5 %) láme třísky na malé kousky, takže časy cyklu jsou krátké a trvanlivost nástrojů dlouhá.",
+        "Malé průměry, jemné závity a ostré hrany vycházejí čistě, proto se používá pro přesné soustružené díly.",
+        "Mosaz je měkká; díly je třeba upínat šetrně a po obrobení chránit před otlačením."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se soustružené mosazné díly obvykle drží v rozmezí ±0,02 až ±0,05 mm a na vybraných průměrech i úžeji, protože se materiál řeže velmi čistě.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Lesklý povrch; časem zmatní."
+        },
+        {
+          "name": "Leštění",
+          "note": "Vysoký lesk pro dekorativní díly."
+        },
+        {
+          "name": "Niklování nebo chromování",
+          "note": "Tvrdý povrch, který nezmatní, pro pohledové a sanitární díly."
+        },
+        {
+          "name": "Čirý lak",
+          "note": "Zachová v interiéru světlou barvu."
+        }
+      ],
+      "priceNote": "Vyšší cena materiálu než u hliníku; u soustružených dílů ji často vyváží krátké časy cyklu.",
+      "applications": [
+        {
+          "name": "Armatury a konektory",
+          "text": "Pneumatické a hydraulické armatury, závitové adaptéry a spojky."
+        },
+        {
+          "name": "Díly ventilů a přístrojů",
+          "text": "Malé, přesné soustružené díly s jemnými závity a otvory."
+        },
+        {
+          "name": "Elektrické a dekorativní díly",
+          "text": "Svorky, kontakty, knoflíky a štítky."
+        }
+      ],
+      "designNotes": [
+        "Olovnatá mosaz není správnou volbou pro díly na pitnou vodu; používají se tam mosazi s nízkým obsahem olova nebo bezolovnaté, například CW724R.",
+        "Voda s vysokým obsahem chloridů může způsobit odzinkování. Alternativou je mosaz odolná proti odzinkování (například CW602N).",
+        "Mosaz pod tahovým napětím může v atmosféře s obsahem amoniaku praskat (sezónní praskání). Žíhání ke snížení pnutí toto riziko zmenšuje."
+      ],
+      "faq": [
+        {
+          "q": "Lze CW614N použít pro díly na pitnou vodu?",
+          "a": "Obecně ne: obsah olova překračuje limity pro materiály ve styku s pitnou vodou v EU a na mnoha dalších trzích. Obvyklými alternativami jsou mosazi s nízkým obsahem olova nebo bezolovnaté, například CW724R. Ověřte si pravidla pro svůj trh."
+        },
+        {
+          "q": "Splňuje CW614N směrnici RoHS?",
+          "a": "Opírá se o výjimku RoHS 6(c), která ve slitinách mědi povoluje až 4 % olova hmotnostně. Ověřte, že výjimka stále platí pro vaši kategorii výrobků a příslušná data."
+        },
+        {
+          "q": "Jaký je rozdíl mezi CW614N a C36000?",
+          "a": "C36000 (automatová mosaz) odpovídá CuZn36Pb3 (CW603N). CW614N má blíže k C38500. Obě jsou olovnaté automatové mosazi a u mnoha soustružených dílů jsou zaměnitelné."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Měď Cu-ETP (CW004A)",
+      "shortName": "mědi Cu-ETP",
+      "metaTitle": "Měď Cu-ETP (CW004A): vlastnosti a obrábění | Microns Hub",
+      "metaDescription": "Elektrolytická měď Cu-ETP / CW004A: elektrická a tepelná vodivost, pevnost podle stavu, obrábění, galvanické povlaky a vodíková křehkost.",
+      "lead": "Elektrolyticky rafinovaná měď s obsahem kyslíku: standardní vysoce vodivá měď pro proudové přípojnice, kontakty a chladiče. Elektrická vodivost cca 100 % IACS, ale je měkká a čistě se obrábí hůře než mosaz.",
+      "condition": "Od žíhaného (měkkého) po polotvrdý stav; tyče podle EN 13601, plechy podle EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 tyče, EN 1652 plechy)"
+      },
+      "basis": {
+        "density": "typická",
+        "tensile": "typická, závisí na stavu",
+        "yield": "typická, závisí na stavu",
+        "elongation": "typická",
+        "modulus": "typický",
+        "hardness": "typická",
+        "thermal": "typická, 20 °C",
+        "electrical": "typická, žíhaný stav (cca 100 % IACS)",
+        "maxTemp": "nad touto teplotou stavy zpevněné za studena měknou"
+      },
+      "processingNotes": [
+        "Měkká a tažná: maže se, tvoří dlouhé třísky a nárůstek na nástroji. Nejlepší výsledky dávají ostré nástroje s velkým kladným úhlem čela a vysoké řezné rychlosti.",
+        "Otřepy vznikají snadno; tam, kde na tom záleží, předepište na výkresu sražení hran.",
+        "Pro mnoho malých soustružených dílů se mnohem lépe obrábí telurová měď CuTeP (CW118C), jen s malou ztrátou vodivosti."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v čisté mědi obvykle drží v rozmezí ±0,05 mm; velmi úzké tolerance jsou obtížnější než u mosazi, protože se materiál deformuje pod upínacími a řeznými silami.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Lesklý; časem oxiduje a tmavne."
+        },
+        {
+          "name": "Cínování",
+          "note": "Pájitelný, stabilní kontaktní povrch pro přípojnice a konektory."
+        },
+        {
+          "name": "Stříbření",
+          "note": "Nízký přechodový odpor pro silnoproudé kontakty."
+        },
+        {
+          "name": "Niklování",
+          "note": "Tvrdý povrch odolný proti korozi."
+        }
+      ],
+      "priceNote": "Měď je dražší než mosaz a hliník a obrábí se pomaleji než mosaz.",
+      "applications": [
+        {
+          "name": "Proudové přípojnice a elektrické konektory",
+          "text": "Stříhané, ohýbané a obráběné proudovodné díly."
+        },
+        {
+          "name": "Chladiče a rozvaděče tepla",
+          "text": "Díly, u nichž tepelná vodivost znamená víc než hmotnost."
+        },
+        {
+          "name": "Uzemňovací, VF a stínicí díly",
+          "text": "Zemnicí bloky, VF komponenty a stínicí díly."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP obsahuje trochu kyslíku a při ohřevu v atmosféře obsahující vodík křehne. Pro pájené natvrdo nebo svařované díly se používá bezkyslíková Cu-OF (CW008A) nebo dezoxidovaná Cu-DHP (CW024A).",
+        "Měkké stavy se snadno ohýbají, ale otlačí se a poškrábou; polotvrdý materiál u obráběných dílů lépe drží tvar.",
+        "Hliník je lehčí a levnější vodič (cca 60 % vodivosti mědi), pokud není omezen prostor."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP, nebo Cu-OF?",
+          "a": "Obě vedou elektrický proud stejně dobře. Cu-OF (bezkyslíková) je nutná, když se díl pájí natvrdo, svařuje nebo žíhá v atmosféře obsahující vodík, případně pracuje ve vakuu. Pro běžné přípojnice a obráběné díly je standardní a levnější volbou Cu-ETP."
+        },
+        {
+          "q": "Proč se měď obrábí hůře než mosaz?",
+          "a": "Čistá měď je měkká a tažná, takže se maže a tvoří dlouhé třísky, místo aby se čistě lámala. Mosaz obsahuje zinek a obvykle i olovo, díky nimž jsou třísky krátké a povrchy čisté."
+        },
+        {
+          "q": "Lze na měděné díly nanášet galvanické povlaky?",
+          "a": "Ano. Cínování a stříbření jsou běžné u elektrických kontaktů a přípojnic; nikl dává tvrdý povrch odolný proti korozi."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (polyacetal)",
+      "shortName": "POM",
+      "metaTitle": "POM (polyacetal) pro obráběné díly: vlastnosti | Microns Hub",
+      "metaDescription": "Polyacetal POM (POM-C a POM-H): pevnost, hustota, teplotní meze a tření, obrábění a tolerance, typy pro styk s potravinami, ozubená kola a pouzdra.",
+      "lead": "Tuhý technický plast s nízkým třením, který se obrábí jako kov a dobře drží rozměry. Obvyklá volba pro ozubená kola, pouzdra, vedení a přesné plastové díly.",
+      "condition": "Neplněný kopolymer (POM-C), není-li uvedeno jinak; alternativou je homopolymer POM-H",
+      "designations": {
+        "types": "POM-C (kopolymer), POM-H (homopolymer)",
+        "common-names": "Polyacetal, polyoxymethylen; Delrin je obchodní název homopolymeru"
+      },
+      "basis": {
+        "density": "typická, POM-C (ISO 1183)",
+        "tensile": "typická, POM-C, napětí na mezi kluzu (ISO 527)",
+        "elongation": "typická, POM-C (ISO 527)",
+        "modulus": "typický, POM-C, modul pružnosti v tahu (ISO 527)",
+        "hardness": "typická",
+        "thermal": "typická",
+        "maxTemp": "trvalé použití, POM-C; krátkodobě cca 140 °C"
+      },
+      "processingNotes": [
+        "Ostrými nástroji se obrábí čistě, obvykle bez chladicí kapaliny, a dává hladký povrch přímo ze stroje.",
+        "Nízká nasákavost udržuje obrobené rozměry stabilní, na rozdíl od polyamidu.",
+        "Tepelná roztažnost je zhruba desetkrát vyšší než u oceli: díl o délce 100 mm se při nárůstu teploty o 10 °C prodlouží o cca 0,1 mm. Úzké tolerance se měří při pokojové teplotě."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi se obráběné díly z POM obvykle drží v rozmezí ±0,05 až ±0,1 mm; užší hodnoty jsou možné u malých prvků, ale ovlivňuje je teplota a vnitřní pnutí.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Hladký, mírně lesklý povrch; obvyklé provedení."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Matný vzhled pro pohledové díly."
+        },
+        {
+          "name": "Laserové značení",
+          "note": "Čísla dílů a loga bez barvy."
+        },
+        {
+          "name": "Lakování a lepení",
+          "note": "Bez speciální úpravy povrchu špatná přilnavost; pokud možno se vyhněte."
+        }
+      ],
+      "priceNote": "Jeden z nejlevnějších technických plastů a rychle se obrábí.",
+      "applications": [
+        {
+          "name": "Ozubená kola, vačky a pouzdra",
+          "text": "Nízké tření a dobrá odolnost proti opotřebení bez mazání."
+        },
+        {
+          "name": "Západky a spony",
+          "text": "Vstřikované díly, které potřebují tuhost a pružnost."
+        },
+        {
+          "name": "Díly pro potravinářství a dopravníky",
+          "text": "Vedení, hvězdicová kola a kluzné lišty; k dispozici jsou typy pro styk s potravinami."
+        }
+      ],
+      "designNotes": [
+        "Silné extrudované tyče a desky mohou mít v ose pórovitost. Těsnicí plochy umístěte mimo střed silného polotovaru, nebo požadujte typ bez pórovitosti.",
+        "POM napadají silné kyseliny a bez UV stabilizace degraduje na slunečním světle.",
+        "Udržujte rovnoměrnou tloušťku stěn a ve vnitřních rozích přidejte zaoblení, abyste snížili pnutí a deformace."
+      ],
+      "faq": [
+        {
+          "q": "POM-C, nebo POM-H?",
+          "a": "POM-H (homopolymer) je o něco tužší, pevnější a tvrdší. POM-C (kopolymer) má lepší odolnost vůči horké vodě a zásadám a menší pórovitost v ose silných polotovarů. Pro většinu obráběných dílů je výchozí volbou POM-C."
+        },
+        {
+          "q": "Je POM vhodný pro styk s potravinami?",
+          "a": "K dispozici jsou typy pro styk s potravinami, které splňují nařízení EU 10/2011 a předpisy FDA. Pokud se díl dotýká potravin, uveďte to na výkresu, aby se použil vyhovující typ s dokumentací."
+        },
+        {
+          "q": "Lze díly z POM lepit nebo lakovat?",
+          "a": "Jen obtížně: jeho povrchová energie je nízká, takže lepidla a barvy bez speciální předúpravy špatně drží. Místo toho navrhněte západky, šrouby nebo nalisování."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK pro obráběné díly: vlastnosti a poznámky | Microns Hub",
+      "metaDescription": "Vysoce výkonný plast PEEK: pevnost, teplotní mez, chemická odolnost, hustota, obrábění a temperování, plněné typy a sterilizace pro obráběné díly.",
+      "lead": "Vysoce výkonný termoplast, který si zachovává pevnost do cca 250 °C, odolává téměř všem chemikáliím a lze ho sterilizovat. Je drahý, proto se používá tam, kde levnější plasty selhávají.",
+      "condition": "Neplněný extrudovaný polotovar, není-li uvedeno jinak; alternativou jsou typy plněné skelnými a uhlíkovými vlákny",
+      "designations": {
+        "iso-1043-1": "PEEK (polyetheretherketon)",
+        "grades": "Neplněný; s 30 % skelných vláken (GF30); s 30 % uhlíkových vláken (CF30); kluzné typy"
+      },
+      "basis": {
+        "density": "typická, neplněný (ISO 1183)",
+        "tensile": "typická, neplněný, napětí na mezi kluzu (ISO 527)",
+        "elongation": "typická, neplněný (ISO 527)",
+        "modulus": "typický, neplněný, modul pružnosti v tahu",
+        "hardness": "typická",
+        "thermal": "typická, neplněný",
+        "maxTemp": "trvalé použití, neplněný; teplota skelného přechodu cca 143 °C"
+      },
+      "processingNotes": [
+        "Dobře se obrábí ostrými nástroji ze slinutého karbidu. Je třeba zabránit přehřátí, protože způsobuje vnitřní pnutí a trhliny.",
+        "Typy plněné skelnými a uhlíkovými vlákny jsou abrazivní a rychle opotřebovávají nástroje.",
+        "Pro úzké tolerance se polotovar před obráběním temperuje, někdy i mezi hrubováním a dokončováním, aby se uvolnilo pnutí."
+      ],
+      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi se obráběné díly z PEEK obvykle drží v rozmezí ±0,05 mm; užší hodnoty u malých prvků vyžadují temperovaný polotovar.",
+      "finishes": [
+        {
+          "name": "Po obrábění",
+          "note": "Obvyklé provedení; hladké a mírně matné."
+        },
+        {
+          "name": "Tryskání skleněnými kuličkami",
+          "note": "Rovnoměrný matný povrch."
+        },
+        {
+          "name": "Temperování",
+          "note": "Tepelné zpracování, které u rozměrově kritických dílů uvolní pnutí z obrábění."
+        }
+      ],
+      "priceNote": "Materiál stojí mnohonásobně více než POM; čas obrábění je podobný.",
+      "applications": [
+        {
+          "name": "Těsnění, ložiska a kluzné kroužky",
+          "text": "Kluzné díly při vysoké teplotě nebo v agresivních médiích."
+        },
+        {
+          "name": "Elektrické izolátory a konektory",
+          "text": "Izolační díly, které musí za tepla držet tvar."
+        },
+        {
+          "name": "Díly pro zdravotnictví, potravinářství a polovodiče",
+          "text": "Komponenty, které se sterilizují nebo čistí agresivními chemikáliemi."
+        }
+      ],
+      "designNotes": [
+        "Nad teplotou skelného přechodu (cca 143 °C) tuhost výrazně klesá; typy plněné uhlíkovými nebo skelnými vlákny si jí zachovají více.",
+        "PEEK používejte jen tam, kde POM, PA nebo PET selhávají kvůli teplotě nebo chemikáliím: cena materiálu je mnohem vyšší.",
+        "Pokud jsou potřeba typy pro zdravotnictví nebo pro styk s potravinami, uveďte je na výkresu; dodávají se s vlastní dokumentací."
+      ],
+      "faq": [
+        {
+          "q": "Neplněný PEEK, se skelnými, nebo s uhlíkovými vlákny?",
+          "a": "Neplněný PEEK je nejhouževnatější a hodí se pro těsnění a izolátory. Se skelnými vlákny (GF30) je tužší a rozměrově stabilnější. S uhlíkovými vlákny (CF30) je ještě tužší, méně se opotřebovává a částečně vede teplo, ale není elektrickým izolantem."
+        },
+        {
+          "q": "Lze PEEK sterilizovat?",
+          "a": "Ano. PEEK snáší opakovanou parní sterilizaci v autoklávu, gama záření i ethylenoxid, a proto se používá pro díly zdravotnických prostředků."
+        },
+        {
+          "q": "Vyplatí se PEEK oproti POM?",
+          "a": "Jen když to díl vyžaduje: trvalé teploty nad cca 100 °C, pára, agresivní chemikálie nebo sterilizace. Pod touto hranicí dává POM podobnou kvalitu obrábění za zlomek ceny materiálu."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (polyamid 12) pro 3D tisk SLS",
+      "shortName": "PA12",
+      "metaTitle": "PA12 (polyamid 12) pro 3D tisk SLS: údaje | Microns Hub",
+      "metaDescription": "Polyamid PA12 pro 3D tisk SLS: typická pevnost, hustota a teplotní údaje, pravidla pro stěny, otvory a odstranění prášku a možnosti povrchové úpravy.",
+      "lead": "Standardní materiál pro selektivní laserové spékání (SLS). Houževnaté, funkční plastové díly bez podpůrných struktur, vhodné pro prototypy, složité tvary a malé série.",
+      "condition": "Laserově spékaný (SLS), neplněný prášek; hodnoty v rovině stavby (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamid 12)",
+        "process": "Selektivní laserové spékání (SLS), tavení polymerů v práškovém loži (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typická, spékaný díl (plný PA12 cca 1,01)",
+        "tensile": "typická, SLS, směr XY",
+        "elongation": "typická, SLS, směr XY; ve směru Z nižší",
+        "modulus": "typický, SLS, směr XY",
+        "hardness": "typická, SLS",
+        "thermal": "typická, PA12",
+        "maxTemp": "obvyklé trvalé použití pod zatížením; taje při cca 178 °C"
+      },
+      "processingNotes": [
+        "Práškové lože díl během tisku podpírá, takže podkosy, vnitřní kanály a do sebe zapadající díly nepotřebují podpůrné struktury.",
+        "Díly jsou ve směru stavby (Z) o něco slabší a méně tažné než v rovině stavby; dráhy zatížení pokud možno orientujte v této rovině.",
+        "Duté díly potřebují výsypné otvory o průměru alespoň cca 5 mm k odstranění nespečeného prášku."
+      ],
+      "tolerances": "V běžné praxi SLS se rozměry drží v rozmezí cca ±0,3 mm nebo ±0,3 % rozměru, podle toho, která hodnota je větší. Velké rovné plochy se mohou deformovat; pomáhají žebra a rovnoměrná tloušťka stěn. Uložení a závity, které vyžadují užší tolerance, se po tisku obrábějí nebo osazují vložkami.",
+      "finishes": [
+        {
+          "name": "Po tisku",
+          "note": "Mírně zrnitý, matný povrch v bílé až šedé barvě."
+        },
+        {
+          "name": "Tryskání nebo omílání",
+          "note": "Hladší, rovnoměrnější povrch."
+        },
+        {
+          "name": "Černé barvení",
+          "note": "Barva v celé povrchové vrstvě; zakryje škrábance."
+        },
+        {
+          "name": "Lakování nebo utěsnění",
+          "note": "Sladění barvy, nebo utěsnění dílů, které mají být těsné vůči kapalinám."
+        }
+      ],
+      "priceNote": "Cena se odvíjí od objemu dílu a výšky stavby, ne od času obrábění; výhodné pro malé, složité díly.",
+      "applications": [
+        {
+          "name": "Funkční prototypy",
+          "text": "Skříně a sestavy se západkami testované před výrobou vstřikovací formy."
+        },
+        {
+          "name": "Kanály, spony a držáky v malých sériích",
+          "text": "Složité tvary v množstvích, pro která se forma nevyplatí."
+        },
+        {
+          "name": "Přípravky, upínače a chapadla",
+          "text": "Lehké nástroje na míru pro montáž a automatizaci."
+        }
+      ],
+      "designNotes": [
+        "Počítejte se stěnami o tloušťce alespoň cca 0,8 až 1 mm; silnější stěny omezují deformace a zlepšují vodotěsnost.",
+        "Mezi pohyblivými díly tištěnými jako sestava nechte mezeru alespoň cca 0,5 mm, aby bylo možné odstranit prášek.",
+        "Pro šrouby, které se utahují více než několikrát, použijte závitové vložky."
+      ],
+      "faq": [
+        {
+          "q": "Jak si stojí PA12 z SLS ve srovnání se vstřikovaným polyamidem?",
+          "a": "Díly SLS dosahují v rovině stavby velké části pevnosti vstřikovaného PA12, ale jsou méně tažné a mírně porézní. Pro prototypy a malé série to obvykle stačí; pro velké objemy nebo vysoce namáhané díly dává vstřikování lepší vlastnosti při nižší ceně za kus."
+        },
+        {
+          "q": "Je PA12 z SLS vodotěsný?",
+          "a": "Po samotném tisku ne spolehlivě: materiál je mírně porézní. Pomáhají silnější stěny a impregnace nebo těsnicí povlak učiní díly těsnými vůči kapalinám."
+        },
+        {
+          "q": "Lze díly z PA12 barvit?",
+          "a": "Ano. Obvyklou možností je černé barvení, které obarví povrchovou vrstvu; lakováním lze dosáhnout jiných barev. Surové díly jsou bílé až světle šedé."
+        }
+      ]
+    }
+  }
+}

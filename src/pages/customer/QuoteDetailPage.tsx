@@ -18,6 +18,7 @@ import { acceptQuote, declineQuote, fetchQuoteOffer } from '@/components/custome
 import {
   STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partsOf, portalStatusOf, quoteTotals, requestName,
   statusLabel, totalPieces, vatLabel, type PortalPart, type PortalRfq, type QuoteOffer,
+  portalErrorText,
 } from '@/components/customer-portal/portalQuote';
 
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -134,7 +135,7 @@ export default function QuoteDetailPage() {
       toast({ title: done });
       await load();
     } catch (err) {
-      toast({ title: t('mh_portal_save_failed', 'Could not save the change'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_save_failed', 'Could not save the change'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setBusy(false);
     }
@@ -157,7 +158,7 @@ export default function QuoteDetailPage() {
       });
       navigate('/customer/projects?tab=orders');
     } catch (err) {
-      toast({ title: t('mh_portal_accept_failed', 'The quote could not be accepted'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_accept_failed', 'The quote could not be accepted'), description: portalErrorText(err, t), variant: 'destructive' });
       await load();
     } finally {
       setBusy(false);
@@ -172,7 +173,7 @@ export default function QuoteDetailPage() {
       setConfirmDecline(false);
       await load();
     } catch (err) {
-      toast({ title: t('mh_portal_decline_failed', 'The quote could not be declined'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_decline_failed', 'The quote could not be declined'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setBusy(false);
     }

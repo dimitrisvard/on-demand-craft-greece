@@ -47,7 +47,7 @@ import { blogCopy, blogCategoryCopy, blogCategoryTitle } from './middleware/labe
 import { pagedTitle, withBrand } from './middleware/titles';
 import { renderArticleFromRow } from './middleware/renderers/blogArticle';
 import { renderContentFromRow, ContentPageRow } from './middleware/renderers/contentPage';
-import { legalAliasRedirectTarget } from './middleware/legal';
+import { contentAliasRedirectTarget } from './middleware/legal';
 import { legalStaticDocument } from './middleware/renderers/legalPage';
 import { contentHeadMeta } from './middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from './middleware/renderers/materials';
@@ -501,8 +501,9 @@ export default async function middleware(request: Request): Promise<Response | u
   // /{lang}/quote-request -> /{lang}/<quote slug>, 301, query kept (same answer as the Worker).
   const quoteTarget = quoteRequestRedirectTarget(url.pathname);
   if (quoteTarget) return new Response(null, { status: 301, headers: { Location: quoteTarget + url.search } });
-  // Old legal-notice addresses (/de/impressum, /fr/mentions-legales ...) -> the canonical URL, 301 (same as the Worker).
-  const legalTarget = legalAliasRedirectTarget(url.pathname);
+  // Old legal-notice and education addresses (/de/impressum, /fr/mentions-legales, /de/bildung ...) -> the canonical
+  // URL, 301 (same as the Worker).
+  const legalTarget = contentAliasRedirectTarget(url.pathname);
   if (legalTarget) return new Response(null, { status: 301, headers: { Location: legalTarget + url.search } });
   const route = parseRoute(url.pathname);
 
@@ -728,7 +729,7 @@ export default async function middleware(request: Request): Promise<Response | u
 
     case 'materials-index':
     case 'material-detail': {
-      // Rebuild Phase 4.4: static English-only pages from middleware/data/materials.ts (no Supabase lookup).
+      // Material pages: static, from middleware/data/materials.ts and the language files (no Supabase lookup).
       const rendered = renderMaterialRoute(route);
       if (!rendered) return undefined;
       meta = rendered.meta;

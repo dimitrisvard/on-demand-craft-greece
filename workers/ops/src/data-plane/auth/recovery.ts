@@ -14,7 +14,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { LOG_PREFIX } from '../../env';
 import { authError, authJson, MSG } from './errors';
 import { verifyLink } from './link';
-import { afterAnswer, mailFrom, recoveryMail, sendAuthMail } from './mail';
+import { afterAnswer, mailFrom, metadataLanguage, recoveryMail, redirectLanguage, sendAuthMail } from './mail';
 import { allowAuth, authRateKeys, clientIp } from './rate-limit';
 import { checkRedirect, fallbackRedirect } from './redirects';
 import type { AuthCall } from './router';
@@ -38,7 +38,10 @@ async function issueRecovery(user: AuthUserRow, redirect: string, nowDate: Date,
       params: [tokenId, user.id, sha256, redirect, createdAt, expiresAt, user.id, recentSince],
     }]);
     if ((inserted[0]?.rows.length ?? 0) === 0) return;
-    await sendAuthMail(c.mailer, 'recovery', recoveryMail({ from, to: user.email, link: verifyLink(redirect, token, 'recovery'), tokenId }));
+    await sendAuthMail(c.mailer, 'recovery', recoveryMail({
+      from, to: user.email, link: verifyLink(redirect, token, 'recovery'), tokenId,
+      language: redirectLanguage(redirect) ?? metadataLanguage(user.raw_user_meta_data),
+    }));
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'auth recovery failed', { error: error instanceof Error ? error.name : 'unknown' }));
   }

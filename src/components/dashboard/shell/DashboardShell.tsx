@@ -3,7 +3,8 @@
 // pages change; PersistentDashboardLayout inside a page then renders its children only (see ShellContext).
 import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import {
   BarChart3,
   Factory,
@@ -179,7 +180,26 @@ function ShellLoading() {
 }
 
 /** The shell around any children. */
+/**
+ * The admin dashboard is English only (owner, 14 Dec 2026), whatever language the public site or the portal
+ * last used. Everything under the shell reads its texts from an i18next clone fixed to English; it shares the
+ * loaded catalogues with the site, and changing language on the public site does not change it.
+ */
+let englishI18n: typeof i18n | null = null;
+function dashboardI18n(): typeof i18n {
+  if (!englishI18n) englishI18n = i18n.cloneInstance({ lng: 'en', fallbackLng: 'en' });
+  return englishI18n;
+}
+
 export function DashboardShellFrame({ children }: { children: ReactNode }) {
+  return (
+    <I18nextProvider i18n={dashboardI18n()}>
+      <DashboardShellFrameInner>{children}</DashboardShellFrameInner>
+    </I18nextProvider>
+  );
+}
+
+function DashboardShellFrameInner({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();

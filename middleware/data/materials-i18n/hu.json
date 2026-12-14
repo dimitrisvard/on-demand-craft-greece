@@ -1,0 +1,1210 @@
+{
+  "lang": "hu",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Kezdőlap",
+    "materials": "Anyagok",
+    "onThisPage": "Ezen az oldalon",
+    "gradeHeader": "Anyagminőség",
+    "designationHeader": "Jelölés",
+    "densityHeader": "Sűrűség",
+    "tensileHeader": "Szakítószilárdság",
+    "maxTempHeader": "Max. üzemi hőmérséklet",
+    "ratingHeader": "Forgácsolhatóság",
+    "priceHeader": "Relatív ár",
+    "corrosionHeader": "Korrózióállóság",
+    "properties": "Tulajdonságok",
+    "propertyHeader": "Tulajdonság",
+    "valueHeader": "Érték",
+    "basisHeader": "Forrás",
+    "propertiesNote": "Tájékoztató értékek a forrásuk megadásával, kerekítve. A félgyártmány formájától, méretétől és állapotától függenek; a tervezés alapja az anyagszabvány és az adott adag vizsgálati bizonylata.",
+    "designations": "Szabványok és jelölések",
+    "systemHeader": "Rendszer",
+    "processingTitle": {
+      "machinability": "Forgácsolhatóság és tűrések",
+      "printability": "Nyomtathatóság és tűrések"
+    },
+    "processingLabel": {
+      "machinability": "Forgácsolhatóság",
+      "printability": "Nyomtathatóság"
+    },
+    "ratingPrintability": "{rating} (nyomtathatóság)",
+    "typicalTolerances": "Szokásos tűrések",
+    "processesUsed": "Eljárások ehhez az anyaghoz",
+    "finishes": "Felületkezelések",
+    "applications": "Jellemző alkalmazások",
+    "designNotes": "Tervezési tanácsok",
+    "compare": "Összehasonlítás hasonló anyagokkal",
+    "compareIntro": "A fő értékek egymás mellett. A számok forrását az egyes anyagok oldalán találja.",
+    "thisPage": "ez az oldal",
+    "questions": "Gyakori kérdések",
+    "others": "További anyagok",
+    "allMaterials": "Összes anyag",
+    "familyCell": "Anyagcsoport",
+    "conditionCell": "Állapot",
+    "priceCell": "Relatív ár (a 6061-hez képest)",
+    "processesCell": "Eljárások",
+    "ctaTitle": "{name} alkatrészre van szüksége?",
+    "ctaText": "Küldje el a rajzát a kívánt anyag megadásával. Egy mérnök ellenőrzi, és árral és szállítási dátummal jelentkezik. Fiók nem szükséges.",
+    "quote": "Ajánlatkérés",
+    "engineer": "Beszéljen egy mérnökkel",
+    "quoteIn": "Ajánlatkérés {name} alkatrészre",
+    "valueWords": {
+      "about": "kb.",
+      "annealed": "lágyított",
+      "halfHard": "félkemény",
+      "to": "–",
+      "orMore": "vagy több"
+    },
+    "rating": {
+      "excellent": "Kiváló",
+      "good": "Jó",
+      "fair": "Közepes",
+      "difficult": "Nehéz"
+    },
+    "corrosion": {
+      "excellent": "Kiváló",
+      "good": "Jó",
+      "fair": "Közepes",
+      "poor": "Gyenge"
+    },
+    "price": {
+      "low": "Alacsony",
+      "low-medium": "Alacsony–közepes",
+      "medium": "Közepes",
+      "medium-high": "Közepes–magas",
+      "high": "Magas"
+    },
+    "property": {
+      "density": "Sűrűség",
+      "tensile": "Szakítószilárdság",
+      "yield": "Folyáshatár (egyezményes, Rp0,2)",
+      "elongation": "Szakadási nyúlás",
+      "modulus": "Rugalmassági modulus",
+      "hardness": "Keménység",
+      "thermal": "Hővezető képesség",
+      "electrical": "Elektromos vezetőképesség",
+      "maxTemp": "Legnagyobb üzemi hőmérséklet"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (számjeles)",
+      "en-chemical": "EN (vegyjeles)",
+      "werkstoff": "Anyagszám (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Legközelebbi ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Típusok",
+      "impact-grades": "Ütőmunka-minőségi fokozatok",
+      "process": "Eljárás",
+      "related": "Rokon anyag",
+      "types": "Változatok",
+      "common-names": "Köznapi nevek"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Alumíniumötvözetek",
+        "intro": "Könnyűek, gyorsan forgácsolhatók és jól eloxálhatók. Az alapválasztás házakhoz, konzolokhoz és készülékekhez."
+      },
+      "stainless-steel": {
+        "label": "Rozsdamentes acélok",
+        "intro": "Ausztenites minőségek korrózióállósághoz, élelmiszerrel érintkező alkalmazásokhoz és bevonat nélkül is tiszta alkatrészekhez."
+      },
+      "steel": {
+        "label": "Szén- és szerkezeti acélok",
+        "intro": "Alacsony anyagköltség és nagy merevség keretekhez, tengelyekhez és gépalkatrészekhez. Rozsda ellen bevonatot igényelnek."
+      },
+      "titanium": {
+        "label": "Titán",
+        "intro": "Nagy szilárdság kis tömeg mellett és kiváló korrózióállóság, magas anyag- és megmunkálási költséggel."
+      },
+      "copper-alloys": {
+        "label": "Réz és sárgaréz",
+        "intro": "Sárgaréz gyors, pontos esztergált alkatrészekhez; tiszta réz ott, ahol az elektromos vagy hővezető képesség számít."
+      },
+      "plastics": {
+        "label": "Műszaki műanyagok",
+        "intro": "Forgácsolt vagy 3D nyomtatott műanyag alkatrészek: kis súrlódás, elektromos szigetelés és kis tömeg."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC megmunkálás",
+      "sheet-metal": "Lemezmegmunkálás",
+      "3d-printing": "3D nyomtatás",
+      "injection-molding": "Fröccsöntés",
+      "surface-finishes": "Felületkezelés",
+      "rapid-prototyping": "Gyors prototípusgyártás"
+    }
+  },
+  "index": {
+    "metaTitle": "Anyagok CNC-hez, lemezhez és 3D nyomtatáshoz | Microns Hub",
+    "metaDescription": "Alumínium, rozsdamentes és szénacél, titán, sárgaréz, réz és műszaki műanyagok: jelölések, fő tulajdonságok és eljárások anyagminőségenként.",
+    "h1": "Anyagok egyedi alkatrészekhez",
+    "lead": "Gyakori fémek és műanyagok szabványos jelölésükkel, fő tulajdonságaikkal és az általunk alkalmazott eljárásokkal. Válasszon anyagcsoportot, hasonlítsa össze a minőségeket, majd nyissa meg az oldalt a teljes adatokkal, tervezési tanácsokkal és kérdésekkel.",
+    "readingTitle": "Hogyan értelmezze ezeket az értékeket",
+    "readingText": [
+      "Minden érték mellett szerepel a forrása: a megnevezett anyagszabvány szerinti minimum, vagy a megadott állapotra jellemző érték. Az értékek kerekítettek, és a félgyártmány formájától, méretétől és hőkezelési állapotától függenek.",
+      "Ezek az anyagok kiválasztásához és összehasonlításához szolgáló tájékoztató adatok, nem az Ön alkatrészére garantált értékek. A tervezés alapja az anyagszabvány és az adott adag vizsgálati bizonylata."
+    ],
+    "ctaTitle": "Más anyagminőségre van szüksége?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Alumínium 6061-T6",
+      "shortName": "6061 alumínium",
+      "metaTitle": "Alumínium 6061-T6: tulajdonságok, forgácsolás | Microns Hub",
+      "metaDescription": "EN AW-6061-T6 alumínium: sűrűség, szilárdság, keménység és hőtani adatok, forgácsolási és eloxálási tudnivalók, szokásos tűrések és CNC tervezési tippek.",
+      "lead": "Általános célú, nemesíthető alumíniumötvözet: jól forgácsolható, kedvező a szilárdság–tömeg aránya, és eloxálva tiszta felületet ad. A mart házak, lapok és konzolok szokásos alapanyaga.",
+      "condition": "T6 (oldó hőkezelt és mesterségesen öregített); a T651 nyújtással feszültségmentesített lemez",
+      "designations": {
+        "astm": "B221 (sajtolt rúd), B209 (lemez és vastag lemez)"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "jellemző, T6",
+        "yield": "jellemző, T6",
+        "elongation": "jellemző, T6",
+        "modulus": "jellemző",
+        "hardness": "jellemző, T6",
+        "thermal": "jellemző, T6, 20 °C",
+        "maxTemp": "e fölött tartós igénybevételnél a szilárdság csökken"
+      },
+      "processingNotes": [
+        "T6 állapotban rövid forgácsot képez, és nagy orsófordulaton tisztán forgácsolható. A lágy O és T4 állapot kenődik, és élrátétet képez.",
+        "A vastag lemezben belső feszültség van, amely az anyag leválasztása után elhúzhatja a vékony alkatrészeket. A nyújtott T651 lemez ezt kis mértéken tartja, ami hosszú, vékony vagy mélyen zsebelt alkatrészeknél fontos.",
+        "A kb. 1 mm-es mart falak jó alátámasztás mellett kivitelezhetők; ez alatt a rezgés és az alakváltozás szab határt."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6061-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket, például csapágyfészkeket, felárért ±0,01 – ±0,02 mm-en belül. Szűk tűrést csak ott adjon meg, ahol a funkció megköveteli.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Látható szerszámnyomok; sorjázott élek."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletesen matt felület, amely elfedi a szerszámnyomokat; gyakran eloxálás előtt."
+        },
+        {
+          "name": "Eloxálás (Type II)",
+          "note": "Natúr vagy színezett, leggyakrabban fekete. Nagyon jól színezhető."
+        },
+        {
+          "name": "Kemény eloxálás (Type III)",
+          "note": "Vastag, kopásálló réteg sötétszürkétől feketéig."
+        },
+        {
+          "name": "Kémiai konverziós bevonat",
+          "note": "Vékony korrózióvédelem, amely mellett a felület elektromosan vezető marad."
+        },
+        {
+          "name": "Porfestés",
+          "note": "Vastag, színes bevonat házakhoz és keretekhez."
+        }
+      ],
+      "priceNote": "Az összehasonlítás viszonyítási anyaga: a leggyakoribb forgácsolási alumínium.",
+      "applications": [
+        {
+          "name": "Házak és burkolatok",
+          "text": "Tömör anyagból marva elektronikához, optikához és műszerekhez, gyakran feketére vagy natúrra eloxálva."
+        },
+        {
+          "name": "Konzolok, lapok és készülékek",
+          "text": "Könnyű, a legtöbb készülékhez elég merev, és kis mennyiségben is gyorsan megmunkálható."
+        },
+        {
+          "name": "Automatizálási és robotikai alkatrészek",
+          "text": "Keretek, adapterlapok és megfogóelemek, ahol a tömeg számít."
+        }
+      ],
+      "designNotes": [
+        "A mart zsebek belső sarkai a maró sugarát kapják. Számoljon legalább a zsebmélység kb. egyharmadának megfelelő sugárral, vagy adja meg a szükséges sugarat.",
+        "Az eloxált réteg részben az anyagba, részben a felület fölé nő. A Type II réteg vastagsága 5 – 25 µm nagyságrendű; a meneteket és illesztéseket maszkolja, vagy méretezze őket eloxálás utáni állapotra.",
+        "A hegesztés a hőhatásövezetben a T6 szilárdság nagy részét megszünteti. A varratokat helyezze a nagy igénybevételű helyektől távol, vagy tervezzen újabb hőkezelést.",
+        "A T6 lemez szűk hajlításnál reped. Kis sugarú hajlított lemezalkatrészekhez az 5052 vagy egy lágyabb állapot a jobb választás."
+      ],
+      "faq": [
+        {
+          "q": "6061 vagy 6082: melyiket írjam elő?",
+          "a": "Mindkettő Al-Mg-Si ötvözet, T6 állapotban hasonló szilárdsággal. A 6061 Észak-Amerikában és lemezként a szokásos választás; a 6082 Európa leggyakoribb szerkezeti ötvözete, és európai méretű rúdként gyakran könnyebben beszerezhető. A legtöbb forgácsolt alkatrészhez bármelyik megfelel, így ha a rajz mindkettőt megengedi, az költséget takaríthat meg."
+        },
+        {
+          "q": "Eloxálható-e színesre a 6061?",
+          "a": "Igen. A kénsavas Type II eloxálás jól felveszi a színezéket a 6061-en; a leggyakoribb szín a fekete. Az árnyalat adagonként, valamint rúd és lemez között kissé eltérhet, ezért ha a megjelenés fontos, egyeztessen színtartományt."
+        },
+        {
+          "q": "Kiválthatja-e a 6061 az acélt egy alkatrészben?",
+          "a": "Merevség tekintetében ritkán: rugalmassági modulusa az acélénak kb. harmada (kb. 69 GPa a kb. 210 GPa-val szemben), így az azonos alakú alkatrész kb. háromszor jobban hajlik. Tömegre vetített szilárdságban gyakran igen: kb. harmadakkora sűrűség mellett egy nagyobb 6061-T6 keresztmetszet hasonló terhelést visel, mint egy lágyacél alkatrész, kisebb tömeggel."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Alumínium 6082-T6",
+      "shortName": "6082 alumínium",
+      "metaTitle": "Alumínium 6082-T6: tulajdonságok, forgácsolás | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, Európa elterjedt szerkezeti alumíniuma: szilárdság, sűrűség, hőtani adatok, forgácsolás, hegesztés, eloxálás és szokásos tűrések.",
+      "lead": "Európa legszélesebb körben használt szerkezeti alumíniumötvözete. Hasonló a 6061-hez, vastag keresztmetszetben valamivel nagyobb szilárdsággal, jó korrózióállósággal, rúdként és lemezként széles választékban.",
+      "condition": "T6 (oldó hőkezelt és mesterségesen öregített); a T651 nyújtással feszültségmentesített lemez vagy rúd",
+      "designations": {},
+      "basis": {
+        "density": "jellemző",
+        "tensile": "min., EN 755-2, T6 sajtolt rúd (a legtöbb méret)",
+        "yield": "min., EN 755-2, T6 sajtolt rúd (a legtöbb méret)",
+        "elongation": "jellemző, T6",
+        "modulus": "jellemző",
+        "hardness": "jellemző, T6",
+        "thermal": "jellemző, T6, 20 °C",
+        "maxTemp": "e fölött tartós igénybevételnél a szilárdság csökken"
+      },
+      "processingNotes": [
+        "T6 állapotban a 6061-hez hasonlóan forgácsolható. A forgács hosszabb, mint az automataötvözeteknél, például a 6026-nál, ezért esztergáláskor fontos a forgácstörés.",
+        "A legjobb felületet éles, polírozott keményfém szerszámok és bőséges hűtés adják; a lágy O állapot kenődik, forgácsolt alkatrészekhez nem használják.",
+        "Európában kör-, négyzet- és laposrúdként széles körben kapható, ami az anyagköltségnek és a beszerezhetőségnek is kedvez."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6082-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Látható szerszámnyomok; sorjázott élek."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletesen matt felület; dekoratív eloxálás előtt szokásos."
+        },
+        {
+          "name": "Eloxálás (Type II)",
+          "note": "Jó eredmény. A sajtolt profilok felületi rétege dekoratív eloxálás után csíkos lehet, ezért a látható felületeket megmunkálják."
+        },
+        {
+          "name": "Kemény eloxálás (Type III)",
+          "note": "Kopásálló réteg csúszó alkatrészekhez."
+        },
+        {
+          "name": "Porfestés",
+          "note": "Keretekhez és szerkezeti elemekhez."
+        }
+      ],
+      "priceNote": "A 6061-hez hasonló; európai rúdméretekben gyakran a legolcsóbb szerkezeti alumínium.",
+      "applications": [
+        {
+          "name": "Keretek és gépalkatrészek",
+          "text": "Szerkezeti elemek, alaplapok és védőburkolatok, amelyeknek kis tömeg mellett közepes szilárdság kell."
+        },
+        {
+          "name": "Készülékek, befogók és szerszámlapok",
+          "text": "Furatokkal és menetekkel ellátott megmunkált lapok szerelő- és ellenőrző készülékekhez."
+        },
+        {
+          "name": "Közlekedési és hajóipari szerelvények",
+          "text": "Konzolok és szerelvények, ahol a jó korrózióállóság és hegeszthetőség számít."
+        }
+      ],
+      "designNotes": [
+        "A hegesztés (MIG vagy TIG) jól működik, de a hőhatásövezet a T6 szilárdság jelentős részét elveszíti. A hegesztett kötéseket a csökkentett szilárdságra méretezze.",
+        "T6 lemeznél és vastag lemeznél alkalmazzon nagy hajlítási sugarat; a szűk hajlítások a külső oldalon repednek.",
+        "Mély zsebeknél vagy hosszú, vékony alkatrészeknél kérjen T651 anyagot, hogy a megmunkálás utáni vetemedés kicsi maradjon."
+      ],
+      "faq": [
+        {
+          "q": "Ugyanaz-e a 6082, mint a 6061?",
+          "a": "Nem, de nagyon közel állnak egymáshoz. A 6082 több szilíciumot és mangánt tartalmaz, ami finomabb szemcseszerkezetet és vastagabb keresztmetszetben valamivel nagyobb szilárdságot ad. A 6061 kevés rezet tartalmaz, és Észak-Amerikában elterjedtebb. A legtöbb forgácsolt alkatrésznél felcserélhetők."
+        },
+        {
+          "q": "Mi a különbség a 6082-T6 és a 6082-T651 között?",
+          "a": "A T651 olyan T6 anyag, amelyet az oldó hőkezelés után a belső feszültségek csökkentésére megnyújtottak. Nagy anyagleválasztásnál kevésbé vetemedik, ami vékony lapoknál és mély zsebeknél fontos."
+        },
+        {
+          "q": "Hegeszthető-e a 6082?",
+          "a": "Igen, MIG vagy TIG eljárással, 4043 vagy 5356 hegesztőhuzallal, amely a 6xxx ötvözeteknél a szokásos választás. Számoljon azzal, hogy a hőhatásövezet a T6 szilárdság nagy részét elveszíti, hacsak az alkatrészt nem hőkezelik újra."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Alumínium 7075-T6",
+      "shortName": "7075 alumínium",
+      "metaTitle": "Alumínium 7075-T6: tulajdonságok, forgácsolás | Microns Hub",
+      "metaDescription": "Nagy szilárdságú EN AW-7075-T6 alumínium: szilárdság, sűrűség, keménység és hőtani adatok, forgácsolás és eloxálás, hegesztési korlátok és tűrések.",
+      "lead": "Nagy szilárdságú alumíniumötvözet, folyáshatára közel kétszerese a 6061-T6-énak. Nagyon jól forgácsolható, de ömlesztő hegesztésre nem alkalmas, és korrózióvédelmet igényel.",
+      "condition": "T6 (oldó hőkezelt és mesterségesen öregített); T651 lemez; T73 a feszültségkorrózióval szembeni ellenállásért",
+      "designations": {
+        "astm": "B209 (lemez), B211 (rúd), B221 (sajtolt profil)"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "jellemző, T6",
+        "yield": "jellemző, T6",
+        "elongation": "jellemző, T6",
+        "modulus": "jellemző",
+        "hardness": "jellemző, T6",
+        "thermal": "jellemző, T6, 20 °C",
+        "maxTemp": "e fölött tartós igénybevételnél a szilárdság csökken"
+      },
+      "processingNotes": [
+        "Keményebb a 6xxx ötvözeteknél, ezért rövid forgácsot képez és finom felületet ad. A szerszámkopás valamivel nagyobb.",
+        "A vastag T6 lemezben nagy a belső feszültség. Mély zsebes alkatrészekhez a T651 vagy T7351 lemez a jobb alapanyag.",
+        "Kedvelt vékony falú, nagy igénybevételű alkatrészekhez, mert a nagy szilárdság vékonyabb keresztmetszetet tesz lehetővé."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 7075-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Finom felület közvetlenül a gépről."
+        },
+        {
+          "name": "Eloxálás (Type II)",
+          "note": "Jó védelem; a natúr eloxálás kissé sötétebb vagy sárgásabb lehet, mint a 6061-en."
+        },
+        {
+          "name": "Kemény eloxálás (Type III)",
+          "note": "Kopó felületeken gyakori; a kifáradási szilárdságot valamelyest csökkenti."
+        },
+        {
+          "name": "Kémiai konverziós bevonat",
+          "note": "Korrózióvédelem az elektromos érintkezés megtartásával."
+        }
+      ],
+      "priceNote": "Az anyag érezhetően drágább a 6061-nél; a megmunkálási idő hasonló.",
+      "applications": [
+        {
+          "name": "Nagy igénybevételű konzolok és szerelvények",
+          "text": "Repüléstechnikai jellegű szerkezeti alkatrészek, ahol a tömegre vetített szilárdság a fő követelmény."
+        },
+        {
+          "name": "Szerszámok és szerszámlapok",
+          "text": "Alumínium szerszámok prototípus- és kis sorozatú formákhoz, valamint alakítószerszámokhoz."
+        },
+        {
+          "name": "Sport-, drón- és robotikai alkatrészek",
+          "text": "Vékony, merev és erős alkatrészek, például keretek, karok és szorítók."
+        }
+      ],
+      "designNotes": [
+        "A 7075 ömlesztő hegesztésre nem alkalmas (melegrepedésre hajlamos). Alkalmazzon csavarozott vagy ragasztott kötést.",
+        "T6 állapotban a szálirányra merőlegesen érzékeny a feszültségkorróziós repedésre. Párás vagy sós levegőben tartós húzófeszültség alatt álló alkatrészekhez fontolja meg a T73 vagy T7351 állapotot.",
+        "Mindig védje eloxálással vagy bevonattal, és szigetelje el acéltól és réztől a galvanikus korrózió elkerülésére."
+      ],
+      "faq": [
+        {
+          "q": "Hegeszthető-e a 7075?",
+          "a": "Hagyományos ömlesztő hegesztéssel nem: dermedés közben reped, és a varrat környezete elveszíti szilárdságát. A 7075 alkatrészeket csavarozásra, szegecselésre vagy ragasztásra tervezze."
+        },
+        {
+          "q": "7075-T6 vagy 7075-T73 legyen?",
+          "a": "A T73 túlöregített állapot: szilárdsága kb. 10 – 15 %-kal kisebb, mint a T6-é, de a feszültségkorróziós repedéssel szemben sokkal ellenállóbb. Korrozív környezetben tartós terhelés alatt álló alkatrészekhez válassza a T73 vagy T7351 állapotot."
+        },
+        {
+          "q": "Miért válasszam a 7075-öt a 6061 helyett?",
+          "a": "Ha az alkatrésznek azonos terhelés mellett vékonyabbnak vagy könnyebbnek kell lennie. A 7075-T6 folyáshatára nagyjából 1,8-szorosa a 6061-T6-énak. Ha nem a szilárdság a korlát, a 6061 olcsóbb, egyenletesebben eloxálható és hegeszthető."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Rozsdamentes acél 1.4301 (304)",
+      "shortName": "1.4301 (304) rozsdamentes acél",
+      "metaTitle": "Rozsdamentes acél 1.4301 (304): adatok | Microns Hub",
+      "metaDescription": "1.4301 / AISI 304 rozsdamentes acél: EN 10088 szerinti szilárdság, sűrűség és hőtani adatok, forgácsolás és felületkezelés, és mikor jobb a 316L.",
+      "lead": "A szabványos ausztenites rozsdamentes acél: normál légkörben jó korrózióállóság, könnyen alakítható és hegeszthető, élelmiszerrel érintkező alkalmazásra is alkalmas. Nehezebben forgácsolható, mint a szénacél.",
+      "condition": "Oldó izzított (+AT)",
+      "designations": {
+        "astm": "A276 (rúd), A240 (lemez és vastag lemez)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, rúd, oldó izzított",
+        "yield": "min., EN 10088-3, rúd, oldó izzított",
+        "elongation": "min., EN 10088-3, rúd, oldó izzított",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, oldó izzított",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "revésedési határ levegőn, szakaszos üzemben; teherviselő alkalmazásnál a határ alacsonyabb"
+      },
+      "processingNotes": [
+        "Az ausztenites rozsdamentes acél alakítási keményedésre hajlamos: a szerszámnak vágnia kell, nem dörzsölnie. Éles szerszámmal, egyenletes előtolással és bőséges hűtéssel elkerülhető a felkeményedett felületi réteg.",
+        "A forgács hosszú és szalagos, forgácstörőt igényel. Ha a korróziós követelmények megengedik, az automataacél-változat az 1.4305 (303).",
+        "A kis hővezető képesség miatt a hő a vágóélnél marad, ezért a forgácsolási sebesség kisebb, mint szénacélnál, és a megmunkálás tovább tart."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket ausztenites rozsdamentes acélból jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken szűkebb tűrés is lehetséges felárért, az alakítási keményedés és a lassabb forgácsolás miatt.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Fényes, finom szerszámnyomokkal."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletes szatén felület; az üveggyöngy nem hagy vasat a felületen."
+        },
+        {
+          "name": "Szálcsiszolás vagy polírozás",
+          "note": "Szálcsiszolt mintázat vagy tükörfényes polírozás látható alkatrészekhez."
+        },
+        {
+          "name": "Passziválás",
+          "note": "Eltávolítja a megmunkálásból származó szabad vasat, és helyreállítja a passzív réteget (például ASTM A967 szerint)."
+        },
+        {
+          "name": "Elektropolírozás",
+          "note": "Sima, tiszta felület, amely könnyen higiénikusan tartható."
+        }
+      ],
+      "priceNote": "Az alumíniumnál magasabb anyagköltség és érezhetően hosszabb megmunkálási idő.",
+      "applications": [
+        {
+          "name": "Élelmiszer- és italipari berendezések",
+          "text": "Forgácsolt szerelvények, tengelyek és lemezalkatrészek, amelyeket gyakran tisztítanak."
+        },
+        {
+          "name": "Házak, fedelek és panelek",
+          "text": "Lézervágott és hajlított lemezalkatrészek, amelyek festés nélkül is igényesek maradnak."
+        },
+        {
+          "name": "Építőipari és fogyasztási termékekhez való vasalatok",
+          "text": "Fogantyúk, konzolok és kötőelemek beltéri és szokásos kültéri használatra."
+        }
+      ],
+      "designNotes": [
+        "A kloridok (só, útsó, medencevíz) a 304-en lyukkorróziót okoznak. Tengerparti vagy kloridos környezetbe válassza az 1.4404 (316L) minőséget.",
+        "Vastag hegesztett keresztmetszeteknél a kis széntartalmú 1.4307 (304L) megakadályozza a karbidkiválást a varrat melletti szemcsehatárokon.",
+        "A rozsdamentes menetek könnyen berágódnak. Használjon berágódásgátló pasztát, vagy kombináljon eltérő anyagú vagy keménységű csavart és anyát."
+      ],
+      "faq": [
+        {
+          "q": "304-et vagy 316L-t használjak?",
+          "a": "A 304-et beltérben és normál kültéri levegőn használja. A 316L-t válassza, ha az alkatrész kloridokkal érintkezik: tengeri levegővel, sós vízzel, útsóval, uszodai vízzel vagy számos tisztítószerrel. A 316L molibdéntartalma sokkal jobb lyukkorrózió-állóságot ad."
+        },
+        {
+          "q": "Mágneses-e a 304-es rozsdamentes acél?",
+          "a": "Oldó izzított állapotban gyakorlatilag nem mágneses. A hidegalakítás, például hajlítás, mélyhúzás vagy erős forgácsolás, enyhén mágnesessé teheti. Ha az alkatrésznek nem mágnesesnek kell maradnia, tüntesse fel a rajzon."
+        },
+        {
+          "q": "Rozsdásodhat-e az 1.4301?",
+          "a": "Barna foltok jelenhetnek meg rajta, ha szerszámokból vagy más acél alkatrészekből származó vasrészecskék tapadnak a felületre, vagy ha kloridok támadják meg. A megmunkálás utáni passziválás eltávolítja a szabad vasat és helyreállítja a védőréteget."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Rozsdamentes acél 1.4404 (316L)",
+      "shortName": "1.4404 (316L) rozsdamentes acél",
+      "metaTitle": "Rozsdamentes acél 1.4404 (316L): adatok | Microns Hub",
+      "metaDescription": "1.4404 / AISI 316L rozsdamentes acél: EN 10088 szerinti szilárdság, sűrűség és hőtani adatok, kloridállóság, forgácsolás, felületek és hegesztés.",
+      "lead": "Molibdénnel ötvözött, kis széntartalmú ausztenites rozsdamentes acél. Kloridokkal és sok vegyszerrel szemben ellenállóbb a 304-nél, és szenzibilizáció nélkül hegeszthető. A hajóipari, vegyipari és orvostechnikai alkatrészek szokásos anyaga.",
+      "condition": "Oldó izzított (+AT)",
+      "designations": {
+        "astm": "A276 (rúd), A240 (lemez és vastag lemez)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, rúd, oldó izzított",
+        "yield": "min., EN 10088-3, rúd, oldó izzított",
+        "elongation": "min., EN 10088-3, rúd, oldó izzított",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, oldó izzított",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "revésedési határ levegőn, szakaszos üzemben; teherviselő alkalmazásnál a határ alacsonyabb"
+      },
+      "processingNotes": [
+        "A 304-hez hasonlóan forgácsolható, de kissé jobban kenődik: éles szerszám, pozitív homlokszög, állandó előtolás és jó hűtés megakadályozza az alakítási keményedést és az élrátét képződését.",
+        "A forgács hosszú és szívós; forgácstörővel és megszakított ciklusokkal esztergáláskor és fúráskor is kézben tartható.",
+        "A sorja szívós, gondos sorjázást igényel, különösen a keresztfuratoknál."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 316L-ből jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken a szűkebb tűrés a lassú forgácsolás és az alakítási keményedés miatt többe kerül.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Fényes, finom szerszámnyomokkal."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletes szatén felület üveggyönggyel."
+        },
+        {
+          "name": "Szálcsiszolás vagy polírozás",
+          "note": "Látható és higiéniai felületekhez."
+        },
+        {
+          "name": "Passziválás",
+          "note": "Eltávolítja a szabad vasat a megmunkálás után (például ASTM A967 szerint)."
+        },
+        {
+          "name": "Elektropolírozás",
+          "note": "A gyógyszeripari, élelmiszeripari és laboratóriumi alkatrészek szokásos felülete."
+        }
+      ],
+      "priceNote": "A molibdén és a nikkel miatt drágább a 304-nél; a megmunkálási idő hasonló vagy kissé hosszabb.",
+      "applications": [
+        {
+          "name": "Hajóipari és tengerparti vasalatok",
+          "text": "Szerelvények, konzolok és kötőelemek, amelyek tengeri levegőnek és permetnek vannak kitéve."
+        },
+        {
+          "name": "Vegyipari és gyógyszeripari technológiai alkatrészek",
+          "text": "Elosztók, karimák és házak, amelyek technológiai közegekkel és tisztítószerekkel érintkeznek."
+        },
+        {
+          "name": "Orvostechnikai és laboratóriumi alkatrészek",
+          "text": "Műszeralkatrészek és készülékek (az implantátumokhoz különleges implantátumminőségeket használnak, például ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Lyukkorrózió-állósági egyenértéke (PREN) kb. 24, szemben a 304 kb. 18 – 20 értékével. Teljes tengervízbe merítés és szűk rések esetén így is felléphet korrózió; a következő lépcső a duplex 1.4462.",
+        "A széntartalom legfeljebb 0,030 %, így a varratokat nem kell izzítani a kristályközi korrózió elkerülésére.",
+        "Kloridoknak kitett alkatrészeken kerülje a folyadékot visszatartó réseket (szoros átlapolás, tömítetlen menetek)."
+      ],
+      "faq": [
+        {
+          "q": "Mit jelent az L betű a 316L-ben?",
+          "a": "Kis széntartalmat (low carbon): legfeljebb 0,030 %, szemben a 316 (1.4401) 0,07 %-ával. A kis széntartalom megakadályozza a krómkarbidok képződését a varratok mellett, így az anyag hegesztés után is megtartja korrózióállóságát."
+        },
+        {
+          "q": "Alkalmas-e a 316L tengervízhez?",
+          "a": "Tengeri levegőhöz, permethez és alkalmi nedvesedéshez igen. Tartós tengervízbe merítéskor, különösen résekkel vagy pangó vízzel, a 316L-en lyukkorrózió léphet fel; ott a duplex (1.4462) vagy szuperausztenites minőségek a biztonságosabb választás."
+        },
+        {
+          "q": "Elektropolírozhatók-e a 316L alkatrészek?",
+          "a": "Igen, és élelmiszeripari, gyógyszeripari és orvostechnikai alkatrészeknél ez gyakori. Az elektropolírozás kisimítja a felületet, eltávolítja a beágyazódott részecskéket, és megkönnyíti az alkatrész tisztítását."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Szerkezeti acél S235 és S355",
+      "shortName": "S235 vagy S355 acél",
+      "metaTitle": "Szerkezeti acél S235 és S355: tulajdonságok | Microns Hub",
+      "metaDescription": "S235 és S355 szerkezeti acél EN 10025-2 szerint: folyáshatár és szakítószilárdság, JR–J2 minőségi fokozatok, hegeszthetőség, bevonatok, tervezési tanácsok.",
+      "lead": "Ötvözetlen szerkezeti acélok keretekhez, lapokhoz és hegesztett szerkezetekhez. Alacsony ár, nagy merevség, könnyen hegeszthető, lézervágható és hajlítható. Az S355 folyáshatára kb. 50 %-kal nagyobb az S235-énél. Mindkettő rozsda elleni bevonatot igényel.",
+      "condition": "Hengerelt vagy normalizált állapot (+AR / +N), EN 10025-2 szerint",
+      "designations": {
+        "astm-closest": "A36 (az S235-höz közeli), A572 Grade 50 (az S355-höz közeli)",
+        "impact-grades": "JR, J0, J2 (és S355-nél K2)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, vastagság 3 – 100 mm",
+        "yield": "min. felső folyáshatár, EN 10025-2, vastagság legfeljebb 16 mm",
+        "elongation": "min., EN 10025-2, hosszirányban, vastagság 3 – 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "jellemző; az EN 10025-2 nem írja elő",
+        "thermal": "jellemző, 20 °C",
+        "maxTemp": "a folyáshatár kb. 400 °C-ig megmarad (EN 1993-1-2); a merevség 100 °C-tól csökken"
+      },
+      "processingNotes": [
+        "Tisztán lézervágható és jól hajlítható, ezért ezek a minőségek a lemez- és vastaglemez-alkatrészek alapanyagai. A melegen hengerelt lemez reveréteget ott távolítják el, ahol a felületnek tisztának kell lennie.",
+        "Jól forgácsolható; az S235 lágyabb, és kis forgácsolási sebességnél kenődhet, az S355 jobb felületet ad.",
+        "Minden szokásos eljárással hegeszthető; a vastag S355 keresztmetszetek a szénegyenértéktől függően előmelegítést igényelhetnek."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Lézervágott és hajlított alkatrészeknél a szokásos hivatkozás az EN ISO 9013 (termikus vágás) és az ISO 2768. Ezekből az acélokból a forgácsolt elemeket az általános gyakorlatban jellemzően ±0,05 mm-en belül tartják.",
+      "finishes": [
+        {
+          "name": "Porfestés",
+          "note": "A keretek, védőburkolatok és házak szokásos felülete."
+        },
+        {
+          "name": "Galvanikus horganyzás",
+          "note": "Vékony cinkréteg kis alkatrészekhez és kötőelemekhez."
+        },
+        {
+          "name": "Tűzihorganyzás",
+          "note": "Vastag cinkbevonat az EN ISO 1461 szerint kültéri szerkezetekhez."
+        },
+        {
+          "name": "Nedves festés",
+          "note": "Alapozó és fedőfesték nagy hegesztett szerkezetekhez."
+        }
+      ],
+      "priceNote": "Az itt szereplő fémek közül a legalacsonyabb anyagköltség; a lézervágás és a hajlítás gyors.",
+      "applications": [
+        {
+          "name": "Keretek, alaplapok és hegesztett szerkezetek",
+          "text": "Lemezből, csőből és idomacélból hegesztett gépvázak és állványok."
+        },
+        {
+          "name": "Konzolok és gépvédő burkolatok",
+          "text": "Lézervágott és hajlított, porfestett lemezalkatrészek."
+        },
+        {
+          "name": "Szerelőlapok és távtartók",
+          "text": "Furatokkal és menetekkel ellátott sík alkatrészek, ahol a merevség fontosabb a tömegnél."
+        }
+      ],
+      "designNotes": [
+        "A minőségi fokozat a 27 J-hoz tartozó Charpy-vizsgálati hőmérsékletet adja meg: JR +20 °C-on, J0 0 °C-on, J2 −20 °C-on. Hideg éghajlaton kültéren használt alkatrészekhez válassza a J2-t.",
+        "A tűzihorganyzás zárt szelvényeknél szellőző- és kifolyónyílásokat igényel, és a vékony lemezt elvetemítheti; vékony alkatrészekhez a galvanikus horganyzás vagy a porfestés jobb.",
+        "Magas hőmérsékletű üzemhez az EN 10028 szerinti nyomástartóedény-acélok rendelkeznek előírt melegszilárdsági tulajdonságokkal."
+      ],
+      "faq": [
+        {
+          "q": "S235-öt vagy S355-öt válasszak?",
+          "a": "Az S355 folyáshatára kb. 50 %-kal nagyobb csekély felárért, így terhelt alkatrészeknél vékonyabb lemezt vagy kisebb keresztmetszetet tesz lehetővé. Nem teherviselő konzolokhoz és fedelekhez az S235 is elegendő, és kissé könnyebben alakítható."
+        },
+        {
+          "q": "Mit jelent a JR, a J0 és a J2?",
+          "a": "Ezek az EN 10025-2 szerinti ütőmunka-fokozatok: az acél Charpy-féle V-bemetszésű ütővizsgálatban legalább 27 J-t nyel el +20 °C-on (JR), 0 °C-on (J0) vagy −20 °C-on (J2). Az alacsonyabb vizsgálati hőmérséklet hidegben jobb szívósságot jelent."
+        },
+        {
+          "q": "Kell-e bevonat a szerkezeti acélra?",
+          "a": "Igen. Védelem nélkül kültéren gyorsan, beltéren lassan rozsdásodik. A szokásos lehetőségek a porfestés, a galvanikus horganyzás, a tűzihorganyzás vagy a festés, a környezet és az alkatrész mérete szerint választva."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Szénacél C45 (1.0503)",
+      "shortName": "C45 acél",
+      "metaTitle": "Szénacél C45 (1.0503): tulajdonságok | Microns Hub",
+      "metaDescription": "C45 / 1.0503 közepes széntartalmú acél: szilárdság normalizált és nemesített állapotban, edzés, forgácsolás és tervezési tanácsok tengelyekhez.",
+      "lead": "Közepes széntartalmú, nemesíthető gépészeti acél tengelyekhez, csapokhoz és gépalkatrészekhez. Szilárdabb a szerkezeti acélnál, indukciósan vagy lánggal felületedzhető, és normalizált állapotban könnyen forgácsolható.",
+      "condition": "Normalizált (+N) vagy nemesített (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, korábban EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) szabályozott kéntartalommal",
+        "aisi-sae": "1045 (közeli megfelelő)",
+        "uns": "G10450 (közeli megfelelő)"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "min. +N állapotban, tartomány +QT állapotban; EN 10083-2, átmérő legfeljebb 16 mm",
+        "yield": "min., EN 10083-2, átmérő legfeljebb 16 mm",
+        "elongation": "min., EN 10083-2, +N és +QT, átmérő legfeljebb 16 mm",
+        "modulus": "jellemző",
+        "hardness": "jellemző, +N",
+        "thermal": "jellemző, 20 °C",
+        "maxTemp": "a szénacélokra általános viselkedés; e fölött a szilárdság csökken, a +QT tulajdonságai pedig a megeresztési hőmérséklet fölött megváltoznak"
+      },
+      "processingNotes": [
+        "Normalizált állapotban jól forgácsolható. A nemesített rúd keményebb és lassabban forgácsolható, de a megmunkálás utáni hőkezelés elmarad.",
+        "Edzett tengelyeknél és csapoknál a szokásos sorrend: nagyolás, indukciós vagy lángedzés, majd a funkcionális átmérők köszörülése.",
+        "A húzott rúd (+C) szűk mérettűrést és jó felületet ad kis esztergált alkatrészekhez."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a C45-ből esztergált átmérőket jellemzően ±0,02 – ±0,05 mm-en belül tartják; az ISO illesztéseket, például a csapágyfészkek h6 vagy k6 tűrését, rendszerint edzés után köszörülik.",
+      "finishes": [
+        {
+          "name": "Feketítés (barnítás)",
+          "note": "Vékony fekete réteg, olajozva enyhe korrózióvédelemmel."
+        },
+        {
+          "name": "Galvanikus horganyzás",
+          "note": "Korrózióvédelem kis alkatrészekhez; edzett alkatrészeknél ügyelni kell a hidrogénridegedésre."
+        },
+        {
+          "name": "Indukciós vagy lángedzés",
+          "note": "Kemény, kopásálló felületi réteg szívós magon."
+        },
+        {
+          "name": "Nitrokarburálás",
+          "note": "Vékony kemény réteg, amely javítja a kopás- és korrózióállóságot."
+        },
+        {
+          "name": "Porfestés vagy festés",
+          "note": "Gépalkatrészek nem funkcionális felületeire."
+        }
+      ],
+      "priceNote": "Alacsony anyagköltség; normalizált állapotban gyors a megmunkálás.",
+      "applications": [
+        {
+          "name": "Tengelyek, csapok és tengelycsapok",
+          "text": "Esztergált és köszörült alkatrészek, gyakran indukciósan edzett csapágy- vagy kopófelületekkel."
+        },
+        {
+          "name": "Fogaskerekek és lánckerekek",
+          "text": "Közepesen terhelt, felületedzett fogaskerekek és lánckerekek."
+        },
+        {
+          "name": "Gép- és készülékalkatrészek",
+          "text": "Szorítók, illesztőcsapok, perselyek és karok."
+        }
+      ],
+      "designNotes": [
+        "0,42 – 0,50 % széntartalmával csak korlátozottan hegeszthető: a repedések elkerüléséhez előmelegítés és szabályozott hűtés szükséges.",
+        "Az átedzés kis keresztmetszetekre korlátozódik. Nagyobb átmérőkhöz vagy nagyobb szilárdsághoz a 42CrMo4 (1.7225) mélyebben edződik.",
+        "A védelem nélküli C45 rozsdásodik; tároláshoz írjon elő felületkezelést vagy olajfilmet."
+      ],
+      "faq": [
+        {
+          "q": "C45 vagy 42CrMo4: melyiket használjam?",
+          "a": "A C45 olcsóbb, és megfelel közepesen terhelt alkatrészekhez és felületedzett tengelyekhez. A 42CrMo4 (1.7225) króm-molibdén acél, amely nagyobb szilárdságot ér el és nagyobb keresztmetszetben is átedződik, így erősen terhelt tengelyekhez és fogaskerekekhez való."
+        },
+        {
+          "q": "Edzhető-e a C45?",
+          "a": "Igen. Az indukciós vagy lángedzés kemény felületet ad, jellemzően kb. 55 HRC-t, szívós magon. A nemesítéssel végzett átedzés csak kis átmérőknél hatékony, mert a C45 edzhetősége kicsi."
+        },
+        {
+          "q": "Ugyanaz-e a C45, mint az AISI 1045?",
+          "a": "Közeli megfelelők, szinte azonos szén- és mangántartalommal, és gyakran felcserélhetően használják őket. A mechanikai követelmények a szabványok között eltérnek, ezért a szabványt tüntesse fel a rajzon."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titán Grade 5 (Ti-6Al-4V)",
+      "shortName": "Grade 5 titán",
+      "metaTitle": "Titán Grade 5 (Ti-6Al-4V): tulajdonságok | Microns Hub",
+      "metaDescription": "Titán Grade 5 / Ti-6Al-4V / 3.7165: ASTM B348 szerinti szilárdság, sűrűség és hőtani adatok, miért nehéz forgácsolni, felületek és minőségválasztás.",
+      "lead": "A legszélesebb körben használt titánötvözet: nagy szilárdság alig több mint fele akkora sűrűség mellett, mint az acélé, kiváló korrózióállóság és jó biokompatibilitás. Anyagként drága, és lassan forgácsolható.",
+      "condition": "Lágyított",
+      "designations": {
+        "astm": "B348 Grade 5 (rúd), B265 Grade 5 (lemez és vastag lemez)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) implantátumokhoz"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "min., ASTM B348, lágyított",
+        "yield": "min., ASTM B348, lágyított",
+        "elongation": "min., ASTM B348, lágyított",
+        "modulus": "jellemző",
+        "hardness": "jellemző, lágyított",
+        "thermal": "jellemző, 20 °C",
+        "maxTemp": "a teherviselő alkalmazás szokásos felső határa"
+      },
+      "processingNotes": [
+        "A nagyon kis hővezető képesség miatt a hő a vágóélnél marad, ezért a forgácsolási sebesség kicsi, és a szerszámok gyorsan kopnak.",
+        "A kis rugalmassági modulus miatt a vékony falak kitérnek a szerszám elől és berezegnek; merev befogás és éles szerszámok nélkülözhetetlenek.",
+        "A finom titánforgács és -por meggyulladhat. A megmunkálás hűtő-kenő folyadékkal és rendezett munkahelyen történik."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Titánból a tűrésezett méreteket az általános forgácsolási gyakorlatban jellemzően ±0,05 mm-en belül tartják; szűkebb tűrés is lehetséges, de a lassú forgácsolás miatt jelentősen növeli a költséget.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Finom, enyhén szürke felület."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletes matt felület."
+        },
+        {
+          "name": "Titán anodizálás",
+          "note": "Az oxidréteg vastagságából adódó szín festék nélkül (AMS 2488 Type III), vagy berágódásgátló réteg (Type II)."
+        },
+        {
+          "name": "Polírozás",
+          "note": "Látható és tömítőfelületekhez."
+        }
+      ],
+      "priceNote": "Az anyagköltség az alumínium többszöröse, a megmunkálási idő pedig többszörösen hosszabb.",
+      "applications": [
+        {
+          "name": "Repülőgépipari konzolok és kötőelemek",
+          "text": "Nagy igénybevételű, könnyű alkatrészek, amelyeket hő vagy korrozív közeg is ér."
+        },
+        {
+          "name": "Orvosi és fogászati műszerek",
+          "text": "Műszerek és készülékalkatrészek; az implantátumokhoz ELI minőséget és dokumentált ellátási láncot használnak."
+        },
+        {
+          "name": "Motorsport- és prémium kerékpár-alkatrészek",
+          "text": "Könnyű, szilárd és kifáradásálló alkatrészek, például kerékagytartók, lengőkarok és kötőelemek."
+        }
+      ],
+      "designNotes": [
+        "Merevsége csak kb. fele az acélénak. Acél alkatrész kiváltásakor ne csak a szilárdságot, hanem a lehajlást is ellenőrizze.",
+        "A titánmenetek berágódnak. Használjon berágódásgátló pasztát, anodizált menetet vagy eltérő anyagú ellendarabot.",
+        "Ha az anyaghoz EN 10204 szerinti 3.1 vizsgálati bizonylatra van szüksége, tüntesse fel a rajzon."
+      ],
+      "faq": [
+        {
+          "q": "Grade 5 vagy Grade 2 titán?",
+          "a": "A Grade 2 kereskedelmi tisztaságú titán: könnyebben forgácsolható és alakítható, korrózióállósága még jobb, de szilárdsága sokkal kisebb (kb. 345 MPa minimális szakítószilárdság, szemben a Grade 5 895 MPa értékével). Kis terhelésű, korróziónak kitett alkatrészekhez válassza a Grade 2-t, terhelt alkatrészekhez a Grade 5-öt."
+        },
+        {
+          "q": "Miért drága a titán forgácsolása?",
+          "a": "A forgácsolási sebesség az alumíniumnál alkalmazottnak csak töredéke, mert a hő a szerszámnál marad, a szerszámok gyorsabban kopnak, és a vékony elemek gondos befogást igényelnek. Ráadásul maga az anyag is az alumínium árának többszörösébe kerül."
+        },
+        {
+          "q": "Biokompatibilis-e a Grade 5 titán?",
+          "a": "A Ti-6Al-4V-t széles körben használják orvostechnikai eszközökben. Implantátumokhoz rendszerint az extra alacsony intersticiális tartalmú változat (Grade 23, ASTM F136) és dokumentált, tanúsított ellátási lánc szükséges."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Sárgaréz CuZn39Pb3 (CW614N)",
+      "shortName": "CW614N sárgaréz",
+      "metaTitle": "Sárgaréz CuZn39Pb3 (CW614N): tulajdonságok | Microns Hub",
+      "metaDescription": "CuZn39Pb3 / CW614N automata sárgaréz: szilárdság, sűrűség és vezetőképesség, miért forgácsolható ilyen gyorsan, ólomtartalom, RoHS és ivóvíz.",
+      "lead": "A szabványos automata sárgaréz. Az ólom apró darabokra töri a forgácsot, így az egyik leggyorsabban és legpontosabban esztergálható és marható fém. Ólomtartalma korlátozza ivóvizes alkatrészekben való használatát.",
+      "condition": "Rúd EN 12164 szerint, jellemzően R430 – R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 rúd, EN 12168 üreges rúd)",
+        "uns": "C38500 (legközelebbi megfelelő)"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "min., R430 állapot, EN 12164",
+        "yield": "jellemző, R430",
+        "elongation": "jellemző, R430",
+        "modulus": "jellemző",
+        "hardness": "jellemző, R430",
+        "thermal": "jellemző, 20 °C",
+        "maxTemp": "gyakorlati határ terhelt alkatrészekhez"
+      },
+      "processingNotes": [
+        "Az egyik legkönnyebben forgácsolható fém: az ólom (2,5 – 3,5 %) apró darabokra töri a forgácsot, így a ciklusidők rövidek, a szerszáméltartam hosszú.",
+        "Kis átmérők, finom menetek és éles élek tisztán kialakíthatók, ezért precíziós esztergált alkatrészekhez használják.",
+        "A sárgaréz lágy; az alkatrészeket kíméletesen kell befogni, és megmunkálás után óvni kell a benyomódástól."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban az esztergált sárgaréz alkatrészeket jellemzően ±0,02 – ±0,05 mm-en belül tartják, kiválasztott átmérőkön szűkebben is, mert az anyag nagyon tisztán forgácsolható.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Fényes felület; idővel elszíneződik."
+        },
+        {
+          "name": "Polírozás",
+          "note": "Magasfényű felület dekoratív alkatrészekhez."
+        },
+        {
+          "name": "Nikkelezés vagy krómozás",
+          "note": "Kemény, el nem színeződő felület látható és szaniter alkatrészekhez."
+        },
+        {
+          "name": "Átlátszó lakk",
+          "note": "Beltérben megőrzi a fényes színt."
+        }
+      ],
+      "priceNote": "Az alumíniumnál magasabb anyagköltség; esztergált alkatrészeknél a rövid ciklusidő ezt gyakran ellensúlyozza.",
+      "applications": [
+        {
+          "name": "Szerelvények és csatlakozók",
+          "text": "Pneumatikus és hidraulikus csatlakozók, menetes adapterek és tengelykapcsolók."
+        },
+        {
+          "name": "Szelep- és műszeralkatrészek",
+          "text": "Kis, pontos esztergált alkatrészek finom menetekkel és furatokkal."
+        },
+        {
+          "name": "Elektromos és dekoratív alkatrészek",
+          "text": "Sorkapcsok, érintkezők, gombok és névtáblák."
+        }
+      ],
+      "designNotes": [
+        "Az ólmos sárgaréz nem megfelelő választás ivóvizes alkatrészekhez; oda kis ólomtartalmú vagy ólommentes sárgarezet használnak, például CW724R-t.",
+        "A magas kloridtartalmú víz szelektív cinkkioldódást okozhat. Alternatíva a cinkkioldódásnak ellenálló sárgaréz (például CW602N).",
+        "Húzófeszültség alatt álló sárgaréz ammóniatartalmú légkörben megrepedhet (feszültségkorróziós repedés). A feszültségcsökkentő izzítás mérsékli a kockázatot."
+      ],
+      "faq": [
+        {
+          "q": "Használható-e a CW614N ivóvizes alkatrészekhez?",
+          "a": "Általában nem: ólomtartalma meghaladja az ivóvízzel érintkező anyagokra vonatkozó határértékeket az EU-ban és sok más piacon. A szokásos alternatívák a kis ólomtartalmú vagy ólommentes sárgarezek, például a CW724R. Ellenőrizze a piacára vonatkozó előírásokat."
+        },
+        {
+          "q": "RoHS-megfelelő-e a CW614N?",
+          "a": "A RoHS 6(c) mentességre támaszkodik, amely rézötvözetekben legfeljebb 4 tömegszázalék ólmot enged meg. Ellenőrizze, hogy a mentesség a termékkategóriájára és a vonatkozó határidőkre még érvényes-e."
+        },
+        {
+          "q": "Mi a különbség a CW614N és a C36000 között?",
+          "a": "A C36000 (automata sárgaréz) a CuZn36Pb3 (CW603N) megfelelője. A CW614N a C38500-hoz áll közelebb. Mindkettő ólmos automata sárgaréz, és sok esztergált alkatrésznél felcserélhetők."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Réz Cu-ETP (CW004A)",
+      "shortName": "Cu-ETP réz",
+      "metaTitle": "Réz Cu-ETP (CW004A): adatok és forgácsolás | Microns Hub",
+      "metaDescription": "Cu-ETP / CW004A elektrolitréz: elektromos és hővezető képesség, szilárdság állapot szerint, forgácsolás, galvanikus bevonatok és hidrogénridegedés.",
+      "lead": "Elektrolitikusan finomított, oxigéntartalmú réz: a nagy vezetőképességű réz alapminősége gyűjtősínekhez, érintkezőkhöz és hűtőbordákhoz. Elektromos vezetőképessége kb. 100 % IACS, de lágy, és nehezebb tisztán forgácsolni, mint a sárgarezet.",
+      "condition": "Lágyított (lágy) állapottól félkemény állapotig; rúd EN 13601, lemez EN 1652 szerint",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 rúd, EN 1652 lemez)"
+      },
+      "basis": {
+        "density": "jellemző",
+        "tensile": "jellemző, állapottól függ",
+        "yield": "jellemző, állapottól függ",
+        "elongation": "jellemző",
+        "modulus": "jellemző",
+        "hardness": "jellemző",
+        "thermal": "jellemző, 20 °C",
+        "electrical": "jellemző, lágyított (kb. 100 % IACS)",
+        "maxTemp": "e fölött a hidegen alakított állapotok kilágyulnak"
+      },
+      "processingNotes": [
+        "Lágy és képlékeny: kenődik, hosszú forgácsot és élrátétet képez. A legjobb eredményt éles, nagy pozitív homlokszögű szerszámok és nagy forgácsolási sebesség adják.",
+        "Könnyen sorjásodik; ahol számít, írja elő a rajzon az élletörést.",
+        "Sok kis esztergált alkatrészhez a tellúros réz, CuTeP (CW118C) sokkal jobban forgácsolható, csupán kis vezetőképesség-veszteséggel."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket tiszta rézből jellemzően ±0,05 mm-en belül tartják; a nagyon szűk tűrések nehezebbek, mint sárgaréznél, mert az anyag a befogó- és forgácsolóerők hatására deformálódik.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Fényes; idővel oxidálódik és sötétedik."
+        },
+        {
+          "name": "Ónozás",
+          "note": "Forrasztható, stabil érintkezőfelület gyűjtősínekhez és csatlakozókhoz."
+        },
+        {
+          "name": "Ezüstözés",
+          "note": "Kis átmeneti ellenállás nagyáramú érintkezőkhöz."
+        },
+        {
+          "name": "Nikkelezés",
+          "note": "Kemény, korrózióálló felület."
+        }
+      ],
+      "priceNote": "A réz drágább a sárgaréznél és az alumíniumnál, és lassabban forgácsolható, mint a sárgaréz.",
+      "applications": [
+        {
+          "name": "Gyűjtősínek és elektromos csatlakozók",
+          "text": "Vágott, hajlított és forgácsolt áramvezető alkatrészek."
+        },
+        {
+          "name": "Hűtőbordák és hőelosztók",
+          "text": "Alkatrészek, ahol a hővezető képesség fontosabb a tömegnél."
+        },
+        {
+          "name": "Földelő, RF és árnyékoló alkatrészek",
+          "text": "Földelőblokkok, RF komponensek és árnyékoló alkatrészek."
+        }
+      ],
+      "designNotes": [
+        "A Cu-ETP kevés oxigént tartalmaz, és hidrogéntartalmú atmoszférában hevítve rideggé válik. Keményforrasztott vagy hegesztett alkatrészekhez oxigénmentes Cu-OF (CW008A) vagy dezoxidált Cu-DHP (CW024A) rezet használnak.",
+        "A lágy állapotok könnyen hajlíthatók, de benyomódnak és karcolódnak; a félkemény anyag forgácsolt alkatrészeken jobban tartja az alakját.",
+        "Az alumínium könnyebb és olcsóbb vezető (a réz vezetőképességének kb. 60 %-a), ha a hely nem korlátozott."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP vagy Cu-OF?",
+          "a": "Mindkettő egyformán jól vezeti az áramot. A Cu-OF (oxigénmentes) akkor szükséges, ha az alkatrészt keményforrasztják, hegesztik vagy hidrogéntartalmú atmoszférában izzítják, illetve ha vákuumban működik. Szokásos gyűjtősínekhez és forgácsolt alkatrészekhez a Cu-ETP a szabványos, olcsóbb választás."
+        },
+        {
+          "q": "Miért nehezebb a rezet forgácsolni, mint a sárgarezet?",
+          "a": "A tiszta réz lágy és képlékeny, ezért kenődik, és hosszú forgácsot képez ahelyett, hogy tisztán törne. A sárgaréz cinket és általában ólmot is tartalmaz, ettől lesz a forgács rövid és a felület tiszta."
+        },
+        {
+          "q": "Bevonhatók-e galvanikusan a réz alkatrészek?",
+          "a": "Igen. Elektromos érintkezőkön és gyűjtősíneken gyakori az ónozás és az ezüstözés; a nikkel kemény, korrózióálló felületet ad."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (poliacetál)",
+      "shortName": "POM",
+      "metaTitle": "POM (poliacetál) forgácsolt alkatrészekhez | Microns Hub",
+      "metaDescription": "POM poliacetál (POM-C és POM-H): szilárdság, sűrűség, hőmérsékleti határok és súrlódás, forgácsolás és tűrések, élelmiszeripari típusok, fogaskerekek.",
+      "lead": "Merev, kis súrlódású műszaki műanyag, amely fémhez hasonlóan forgácsolható és jól tartja a méreteit. A fogaskerekek, perselyek, vezetékek és pontos műanyag alkatrészek szokásos anyaga.",
+      "condition": "Töltetlen kopolimer (POM-C), ha nincs másként megadva; alternatíva a POM-H homopolimer",
+      "designations": {
+        "types": "POM-C (kopolimer), POM-H (homopolimer)",
+        "common-names": "Poliacetál, polioximetilén; a Delrin egy homopolimer kereskedelmi neve"
+      },
+      "basis": {
+        "density": "jellemző, POM-C (ISO 1183)",
+        "tensile": "jellemző, POM-C, folyási feszültség (ISO 527)",
+        "elongation": "jellemző, POM-C (ISO 527)",
+        "modulus": "jellemző, POM-C, húzó rugalmassági modulus (ISO 527)",
+        "hardness": "jellemző",
+        "thermal": "jellemző",
+        "maxTemp": "tartós használat, POM-C; rövid ideig kb. 140 °C"
+      },
+      "processingNotes": [
+        "Éles szerszámmal tisztán, általában hűtés nélkül forgácsolható, és közvetlenül a gépről sima felületet ad.",
+        "Kis nedvességfelvétele miatt a megmunkált méretek stabilak maradnak, a poliamiddal ellentétben.",
+        "Hőtágulása kb. tízszerese az acélénak: egy 100 mm-es alkatrész 10 °C-os melegedésnél kb. 0,1 mm-t nyúlik. A szűk tűréseket szobahőmérsékleten mérik."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános gyakorlatban a forgácsolt POM alkatrészeket jellemzően ±0,05 – ±0,1 mm-en belül tartják; kis elemeken szűkebb érték is lehetséges, de azt befolyásolja a hőmérséklet és a belső feszültség.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "Sima, enyhén fényes felület; a szokásos kivitel."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Matt megjelenés látható alkatrészekhez."
+        },
+        {
+          "name": "Lézeres jelölés",
+          "note": "Cikkszámok és logók festék nélkül."
+        },
+        {
+          "name": "Festés és ragasztás",
+          "note": "Különleges felületkezelés nélkül gyenge tapadás; lehetőség szerint kerülendő."
+        }
+      ],
+      "priceNote": "A legolcsóbb műszaki műanyagok egyike, és gyorsan forgácsolható.",
+      "applications": [
+        {
+          "name": "Fogaskerekek, bütykök és perselyek",
+          "text": "Kis súrlódás és jó kopásállóság kenés nélkül."
+        },
+        {
+          "name": "Pattanó kötések és klipszek",
+          "text": "Fröccsöntött alkatrészek, amelyeknek merevség és rugalmas visszaalakulás kell."
+        },
+        {
+          "name": "Élelmiszeripari és szállítószalag-alkatrészek",
+          "text": "Vezetékek, csillagkerekek és csúszólécek; élelmiszerrel érintkező típusok is kaphatók."
+        }
+      ],
+      "designNotes": [
+        "A vastag extrudált rudak és lapok középvonalában porozitás lehet. A tömítőfelületeket helyezze távol a vastag félgyártmány közepétől, vagy kérjen porozitásmentes típust.",
+        "A POM-ot az erős savak megtámadják, és UV-stabilizálás nélkül napfényen lebomlik.",
+        "Tartson egyenletes falvastagságot, és kerekítse le a belső sarkokat a feszültség és a vetemedés csökkentésére."
+      ],
+      "faq": [
+        {
+          "q": "POM-C vagy POM-H?",
+          "a": "A POM-H (homopolimer) kissé merevebb, szilárdabb és keményebb. A POM-C (kopolimer) jobban ellenáll a forró víznek és a lúgoknak, és vastag félgyártmányban kisebb a középvonali porozitása. A legtöbb forgácsolt alkatrészhez a POM-C az alapválasztás."
+        },
+        {
+          "q": "Élelmiszerbiztos-e a POM?",
+          "a": "Kaphatók az EU 10/2011 rendeletnek és az FDA előírásainak megfelelő, élelmiszerrel érintkező típusok. Ha az alkatrész élelmiszerrel érintkezik, tüntesse fel a rajzon, hogy megfelelő, dokumentált típus kerüljön felhasználásra."
+        },
+        {
+          "q": "Ragaszthatók vagy festhetők-e a POM alkatrészek?",
+          "a": "Csak nehezen: felületi energiája kicsi, ezért különleges előkezelés nélkül a ragasztók és festékek rosszul tapadnak. Tervezzen helyette pattanó kötést, csavarkötést vagy sajtolt illesztést."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK forgácsolt alkatrészekhez: tulajdonságok | Microns Hub",
+      "metaDescription": "PEEK nagy teljesítményű műanyag: szilárdság, hőmérsékleti határ, vegyszerállóság, sűrűség, forgácsolás és temperálás, töltött típusok és sterilizálás.",
+      "lead": "Nagy teljesítményű hőre lágyuló műanyag, amely kb. 250 °C-ig megtartja szilárdságát, szinte minden vegyszernek ellenáll és sterilizálható. Drága, ezért ott használják, ahol az olcsóbb műanyagok csődöt mondanak.",
+      "condition": "Töltetlen, extrudált félgyártmány, ha nincs másként megadva; alternatíva az üvegszál- és szénszálerősítésű típus",
+      "designations": {
+        "iso-1043-1": "PEEK (poliéter-éter-keton)",
+        "grades": "Töltetlen; 30 % üvegszállal erősített (GF30); 30 % szénszállal erősített (CF30); csapágytípusok"
+      },
+      "basis": {
+        "density": "jellemző, töltetlen (ISO 1183)",
+        "tensile": "jellemző, töltetlen, folyási feszültség (ISO 527)",
+        "elongation": "jellemző, töltetlen (ISO 527)",
+        "modulus": "jellemző, töltetlen, húzó rugalmassági modulus",
+        "hardness": "jellemző",
+        "thermal": "jellemző, töltetlen",
+        "maxTemp": "tartós használat, töltetlen; üvegesedési hőmérséklet kb. 143 °C"
+      },
+      "processingNotes": [
+        "Éles keményfém szerszámmal jól forgácsolható. A felmelegedést el kell kerülni, mert belső feszültséget és repedéseket okoz.",
+        "Az üvegszál- és szénszálerősítésű típusok koptatóak, és gyorsan koptatják a szerszámot.",
+        "Szűk tűrésekhez a félgyártmányt megmunkálás előtt, és néha a nagyolás és a simítás között is temperálják a feszültség csökkentésére."
+      ],
+      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános gyakorlatban a forgácsolt PEEK alkatrészeket jellemzően ±0,05 mm-en belül tartják; kis elemeken a szűkebb értékekhez temperált félgyártmány kell.",
+      "finishes": [
+        {
+          "name": "Forgácsolt állapot",
+          "note": "A szokásos kivitel; sima és enyhén matt."
+        },
+        {
+          "name": "Üveggyöngyszórás",
+          "note": "Egyenletes matt felület."
+        },
+        {
+          "name": "Temperálás",
+          "note": "Hőkezelés, amely mérettartás szempontjából kritikus alkatrészeknél csökkenti a megmunkálási feszültséget."
+        }
+      ],
+      "priceNote": "Az anyag a POM árának többszörösébe kerül; a megmunkálási idő hasonló.",
+      "applications": [
+        {
+          "name": "Tömítések, csapágyak és kopógyűrűk",
+          "text": "Csúszó alkatrészek magas hőmérsékleten vagy agresszív közegben."
+        },
+        {
+          "name": "Elektromos szigetelők és csatlakozók",
+          "text": "Szigetelő alkatrészek, amelyeknek melegen is meg kell tartaniuk alakjukat."
+        },
+        {
+          "name": "Orvostechnikai, élelmiszeripari és félvezetőipari alkatrészek",
+          "text": "Sterilizált vagy agresszív vegyszerekkel tisztított alkatrészek."
+        }
+      ],
+      "designNotes": [
+        "Az üvegesedési hőmérséklet (kb. 143 °C) fölött a merevség jelentősen csökken; a szén- vagy üvegszálas típusok többet megőriznek belőle.",
+        "PEEK-et csak ott használjon, ahol a POM, a PA vagy a PET hőmérséklet vagy vegyszerek miatt nem felel meg: az anyagköltség sokkal magasabb.",
+        "Ha orvosi vagy élelmiszerrel érintkező típus szükséges, adja meg a rajzon; ezekhez saját dokumentáció tartozik."
+      ],
+      "faq": [
+        {
+          "q": "Töltetlen, üvegszálas vagy szénszálas PEEK?",
+          "a": "A töltetlen PEEK a legszívósabb, tömítésekhez és szigetelőkhöz való. Az üvegszálas (GF30) merevebb és mérettartóbb. A szénszálas (CF30) még merevebb, kisebb a kopása és valamelyest vezeti a hőt, de nem elektromos szigetelő."
+        },
+        {
+          "q": "Sterilizálható-e a PEEK?",
+          "a": "Igen. A PEEK ellenáll az ismételt gőzös autoklávozásnak, a gammasugárzásnak és az etilén-oxidnak, ezért használják orvostechnikai eszközök alkatrészeihez."
+        },
+        {
+          "q": "Megéri-e a PEEK az árát a POM-hoz képest?",
+          "a": "Csak ha az alkatrész megköveteli: kb. 100 °C fölötti tartós hőmérséklet, gőz, agresszív vegyszerek vagy sterilizálás esetén. Ez alatt a POM hasonló forgácsolási minőséget ad az anyagköltség töredékéért."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (poliamid 12) SLS 3D nyomtatáshoz",
+      "shortName": "PA12",
+      "metaTitle": "PA12 (poliamid 12) SLS 3D nyomtatáshoz: adatok | Microns Hub",
+      "metaDescription": "PA12 poliamid SLS 3D nyomtatáshoz: jellemző szilárdság, sűrűség és hőmérsékleti adatok, szabályok falakra, furatokra és porkivezetésre, felületkezelések.",
+      "lead": "A szelektív lézerszinterezés (SLS) alapanyaga. Szívós, funkcionális műanyag alkatrészek támasztószerkezet nélkül, prototípusokhoz, összetett formákhoz és kis sorozatokhoz.",
+      "condition": "Lézerszinterezett (SLS), töltetlen por; értékek az építési síkban (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (poliamid 12)",
+        "process": "Szelektív lézerszinterezés (SLS), polimerek porágyas fúziója (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "jellemző, szinterezett alkatrész (tömör PA12 kb. 1,01)",
+        "tensile": "jellemző, SLS, XY irány",
+        "elongation": "jellemző, SLS, XY irány; Z irányban kisebb",
+        "modulus": "jellemző, SLS, XY irány",
+        "hardness": "jellemző, SLS",
+        "thermal": "jellemző, PA12",
+        "maxTemp": "szokásos tartós használat terhelés alatt; kb. 178 °C-on olvad"
+      },
+      "processingNotes": [
+        "A porágy nyomtatás közben alátámasztja az alkatrészt, így az alámetszések, belső csatornák és egymásba kapcsolódó alkatrészek nem igényelnek támasztószerkezetet.",
+        "Az alkatrészek az építési irányban (Z) kissé gyengébbek és kevésbé képlékenyek, mint az építési síkban; a terhelési utakat lehetőség szerint a síkban vezesse.",
+        "Az üreges alkatrészeknek legalább kb. 5 mm átmérőjű kivezetőnyílás kell a szinterezetlen por eltávolításához."
+      ],
+      "tolerances": "Az általános SLS-gyakorlatban a méreteket kb. ±0,3 mm-en vagy a méret ±0,3 %-án belül tartják, attól függően, melyik a nagyobb. A nagy sík felületek vetemedhetnek; a bordák és az egyenletes falvastagság segítenek. A szűkebb tűrést igénylő illesztéseket és meneteket nyomtatás után megmunkálják, vagy betétekkel látják el.",
+      "finishes": [
+        {
+          "name": "Nyomtatott állapot",
+          "note": "Enyhén szemcsés, matt, fehértől szürkéig terjedő felület."
+        },
+        {
+          "name": "Szemcseszórás vagy rezgőcsiszolás",
+          "note": "Simább, egyenletesebb felület."
+        },
+        {
+          "name": "Fekete színezés",
+          "note": "A szín a teljes felületi rétegben; elfedi a karcokat."
+        },
+        {
+          "name": "Festés vagy tömítés",
+          "note": "Színillesztés, vagy folyadékzáró alkatrészek tömítése."
+        }
+      ],
+      "priceNote": "Az ár az alkatrész térfogatától és az építési magasságtól függ, nem a megmunkálási időtől; kis, összetett alkatrészeknél gazdaságos.",
+      "applications": [
+        {
+          "name": "Funkcionális prototípusok",
+          "text": "Házak és pattanó kötésű szerelvények, amelyeket a fröccsöntő szerszám elkészítése előtt tesztelnek."
+        },
+        {
+          "name": "Csatornák, klipszek és konzolok kis sorozatban",
+          "text": "Összetett formák olyan mennyiségben, ahol a szerszám nem térül meg."
+        },
+        {
+          "name": "Készülékek, befogók és megfogók",
+          "text": "Könnyű, egyedi formájú eszközök szereléshez és automatizáláshoz."
+        }
+      ],
+      "designNotes": [
+        "Tervezzen legalább kb. 0,8 – 1 mm-es falakat; a vastagabb fal csökkenti a vetemedést és javítja a vízzárást.",
+        "Az összeállításként nyomtatott mozgó alkatrészek között hagyjon legalább kb. 0,5 mm rést, hogy a por eltávolítható legyen.",
+        "A néhánynál többször meghúzott csavarokhoz használjon menetes betétet."
+      ],
+      "faq": [
+        {
+          "q": "Hogyan viszonyul az SLS PA12 a fröccsöntött poliamidhoz?",
+          "a": "Az SLS alkatrészek az építési síkban elérik a fröccsöntött PA12 szilárdságának nagy részét, de kevésbé képlékenyek és enyhén porózusak. Prototípusokhoz és kis sorozatokhoz ez általában elég; nagy mennyiséghez vagy nagy igénybevételű alkatrészekhez a fröccsöntés jobb tulajdonságokat ad alacsonyabb darabköltséggel."
+        },
+        {
+          "q": "Vízzáró-e az SLS PA12?",
+          "a": "Nyomtatott állapotban nem megbízhatóan: az anyag enyhén porózus. A vastagabb falak segítenek, az impregnálás vagy egy tömítő bevonat pedig folyadékzáróvá teszi az alkatrészeket."
+        },
+        {
+          "q": "Színezhetők-e a PA12 alkatrészek?",
+          "a": "Igen. A fekete színezés a szokásos megoldás, amely a felületi réteget színezi; festéssel más színek is elérhetők. A nyers alkatrészek fehérek vagy világosszürkék."
+        }
+      ]
+    }
+  }
+}

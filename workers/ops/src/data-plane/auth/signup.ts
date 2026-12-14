@@ -19,7 +19,7 @@
 //     `${SITE_ORIGIN}/reset-password`: the opener of the link chooses the password of the account there.
 
 import { authError, authJson, MSG } from './errors';
-import { linkMail, mailFrom, sendAuthMail, afterAnswer } from './mail';
+import { linkMail, mailFrom, metadataLanguage, sendAuthMail, afterAnswer } from './mail';
 import { hashPassword, passwordProblem } from './passwords';
 import { allowAuth, authRateKeys, clientIp } from './rate-limit';
 import { checkRedirect, siteOrigin } from './redirects';
@@ -138,7 +138,7 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
   if ((results[2]?.rows.length ?? 0) > 0) {
     const from = mailFrom(c.env);
     if (from) {
-      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link'), tokenId: link.tokenId });
+      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link'), tokenId: link.tokenId, language: metadataLanguage(meta) });
       c.ctx.waitUntil(afterAnswer().then(() => sendAuthMail(c.mailer, 'link', mail)));
     }
   }

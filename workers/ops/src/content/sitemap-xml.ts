@@ -16,8 +16,9 @@
 //     (/{lang}/{blog}/category/<slug>, category-major) for every language that has at least one published article;
 //     lastmod = the newest article of the language, hreflang among those languages. Featured images on the dead
 //     Amazon S3 article bucket (any amazonaws host) are not listed.
-//   - Rebuild Phase 4.4: between the static pages and the blog category pages come the English-only material pages
-//     (ENGLISH_ONLY_PAGES), hreflang en + x-default only, lastmod MATERIAL_PAGES_LASTMOD (they have no row).
+//   - Material pages: between the static pages and the blog category pages come the material pages (MATERIAL_PAGES)
+//     of every language with a complete text file (MATERIAL_SITEMAP_LANGUAGES), hreflang among those languages
+//     plus x-default, lastmod MATERIAL_PAGES_LASTMOD (they have no row).
 //   - Article lastmod = the date part of updated_at, else created_at.
 //   - hreflang links come after <priority> (sitemap schema order); a group of one article has none.
 //   - The XML never leaves the step that builds it (6 MB against the 1 MiB step-result limit).
@@ -73,9 +74,11 @@ export const STATIC_PAGES: readonly PageDef[] = Object.freeze([
 export const BLOG_CATEGORY_SLUGS: readonly string[] = Object.freeze(['cnc-machining', 'casting', 'sheet-metal', 'injection-molding', 'materials-and-surfaces']);
 
 /**
- * English-only pages (rebuild Phase 4.4, material pages): one <url> each, after the static pages, with hreflang en
- * and x-default only (no reviewed translations exist). Copy of middleware/data/materialSlugs.ts MATERIAL_SLUGS;
- * workers/site/test/p4-materials.test.ts fails when the two differ.
+ * Material pages: /{lang}/materials and /{lang}/materials/<slug>, the same segment and slugs in every language,
+ * for the languages that have a complete text file. One <url> per language and page, after the static pages, with
+ * hreflang for those languages and x-default (English). Copies of middleware/data/materialSlugs.ts MATERIAL_SLUGS
+ * and middleware/data/materialLanguages.ts MATERIAL_LANGUAGES; workers/site/test/p4-materials.test.ts fails when
+ * they differ. MATERIAL_SITEMAP_LANGUAGES is rewritten by `node scripts/rebuild/materials-i18n.mjs --write`.
  */
 export const MATERIAL_SITEMAP_SLUGS: readonly string[] = Object.freeze([
   'aluminium-6061', 'aluminium-6082', 'aluminium-7075', 'stainless-steel-304', 'stainless-steel-316l',
@@ -83,19 +86,25 @@ export const MATERIAL_SITEMAP_SLUGS: readonly string[] = Object.freeze([
   'pom-acetal', 'peek', 'pa12-nylon',
 ]);
 
-export const ENGLISH_ONLY_PAGES: readonly { path: string; priority: string; changefreq: string }[] = Object.freeze([
-  { path: '/en/materials', priority: '0.7', changefreq: 'monthly' },
-  ...MATERIAL_SITEMAP_SLUGS.map((slug) => ({ path: `/en/materials/${slug}`, priority: '0.6', changefreq: 'monthly' })),
+export const MATERIAL_SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']);
+
+/** Material pages without the language prefix: the index, then one page per slug. */
+export const MATERIAL_PAGES: readonly { path: string; priority: string; changefreq: string }[] = Object.freeze([
+  { path: '/materials', priority: '0.7', changefreq: 'monthly' },
+  ...MATERIAL_SITEMAP_SLUGS.map((slug) => ({ path: `/materials/${slug}`, priority: '0.6', changefreq: 'monthly' })),
 ]);
 
 /**
- * lastmod of the English-only material pages. They have no database row (the copy lives in
- * middleware/data/materials.ts), and the build date is not a modification date (rebuild Phase 2 item 4), so this is
- * the date the material copy last changed: bump it when middleware/data/materials.ts changes.
+ * lastmod of the material pages. They have no database row (the copy lives in middleware/data/materials.ts and
+ * middleware/data/materials-i18n/), and the build date is not a modification date (rebuild Phase 2 item 4), so
+ * this is the date the material copy last changed: bump it when the data or a language file changes.
  */
-export const MATERIAL_PAGES_LASTMOD = '2026-12-13';
+export const MATERIAL_PAGES_LASTMOD = '2026-12-14';
 
-/** Number of static <url> entries (17 pages x 14 languages; the English-only pages are not counted). */
+/** Number of material <url> entries: every material page in every language that has material pages. */
+export const MATERIAL_URL_COUNT = MATERIAL_PAGES.length * MATERIAL_SITEMAP_LANGUAGES.length;
+
+/** Number of static <url> entries (17 pages x 14 languages; the material pages are not counted). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
 
 /** Select list of the article read (id added by the paged reader). */
@@ -311,42 +320,56 @@ function buildBlogUrlEntry(siteUrl: string, article: SitemapArticle, siblings: r
 
 export interface SitemapBuild {
   xml: string;
-  /** <url> entries (static + English-only + blog categories + articles). */
+  /** <url> entries (static + material pages + blog categories + articles). */
   urls: number;
   /** Blog category <url> entries (5 per language with articles); not counted by the regression guard. */
   categoryUrls: number;
+  /** Material page <url> entries (0 with materialPages: false); not counted by the regression guard. */
+  materialUrls: number;
   /** Rows read (every language, as the live stats count them). */
   articles: number;
   groups: number;
   orphans: number;
 }
 
-function buildEnglishOnlyEntry(siteUrl: string, page: { path: string; priority: string; changefreq: string }, lastmod: string): string {
-  const loc = escapeXml(encodeSitemapUrl(`${siteUrl}${page.path}`));
-  return `  <url>
-    <loc>${loc}</loc>
+/**
+ * The <url> entries of the material pages: page by page, one entry per language of `languages` (site order), each
+ * with hreflang links to every language of the list and x-default (English). lastmod is the same for all.
+ */
+export function materialEntries(
+  siteUrl: string,
+  lastmod: string = MATERIAL_PAGES_LASTMOD,
+  languages: readonly string[] = MATERIAL_SITEMAP_LANGUAGES,
+): string[] {
+  const entries: string[] = [];
+  for (const page of MATERIAL_PAGES) {
+    const urlFor = (lang: string) => escapeXml(encodeSitemapUrl(`${siteUrl}/${lang}${page.path}`));
+    const hreflang = [
+      ...languages.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${urlFor(lang)}"/>`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en')}"/>`,
+    ].join('\n');
+    for (const lang of languages) {
+      entries.push(`  <url>
+    <loc>${urlFor(lang)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="${loc}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>
-  </url>`;
-}
-
-/** The <url> entries of ENGLISH_ONLY_PAGES with the given lastmod (buildSitemapXml uses MATERIAL_PAGES_LASTMOD). */
-export function englishOnlyEntries(siteUrl: string, lastmod: string = MATERIAL_PAGES_LASTMOD): string[] {
-  return ENGLISH_ONLY_PAGES.map((page) => buildEnglishOnlyEntry(siteUrl, page, lastmod));
+${hreflang}
+  </url>`);
+    }
+  }
+  return entries;
 }
 
 /**
  * The complete sitemap for rows in live query order; today = YYYY-MM-DD (UTC) of the generation, used only for an
  * article without dates. pageDates: lastmod of the static pages from their rows (pageDatesFromRows).
- * englishOnly (default true) adds ENGLISH_ONLY_PAGES after the static pages (before the blog category pages); false
- * leaves them out (the oracle tests, which compare with the generator v19 output plus the Phase 2 changes).
+ * materialPages (default true) adds the material pages after the static pages (before the blog category pages);
+ * false leaves them out (the oracle tests, which compare with the generator v19 output plus the Phase 2 changes).
  */
 export function buildSitemapXml(
   articles: readonly SitemapArticle[],
-  o: { siteUrl: string; today: string; pageDates?: PageDates; englishOnly?: boolean },
+  o: { siteUrl: string; today: string; pageDates?: PageDates; materialPages?: boolean },
 ): SitemapBuild {
   const { siteUrl, today } = o;
   const pageDates = o.pageDates ?? {};
@@ -367,8 +390,11 @@ export function buildSitemapXml(
       staticEntries.push(buildStaticUrlEntry(siteUrl, lang, page, lastmod, hreflang));
     }
   }
-  if (o.englishOnly !== false) {
-    staticEntries.push(...englishOnlyEntries(siteUrl, MATERIAL_PAGES_LASTMOD));
+  let materialUrls = 0;
+  if (o.materialPages !== false) {
+    const entries = materialEntries(siteUrl, MATERIAL_PAGES_LASTMOD);
+    materialUrls = entries.length;
+    staticEntries.push(...entries);
   }
 
   const categoryEntries = buildCategoryEntries(siteUrl, newestArticle, SITEMAP_LANGUAGES.filter((l) => hasArticles.has(l)));
@@ -405,7 +431,7 @@ ${staticEntries.join('\n')}
 ${blogEntries.join('\n')}
 </urlset>`;
 
-  return { xml, urls: staticEntries.length + blogEntries.length, categoryUrls: categoryEntries.length, articles: articles.length, groups: translationGroups.size, orphans: orphanArticles.length };
+  return { xml, urls: staticEntries.length + blogEntries.length, categoryUrls: categoryEntries.length, materialUrls, articles: articles.length, groups: translationGroups.size, orphans: orphanArticles.length };
 }
 
 /** Number of <url> elements of an XML text (the live stats count). */

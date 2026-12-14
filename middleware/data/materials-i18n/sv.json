@@ -1,0 +1,1210 @@
+{
+  "lang": "sv",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Startsida",
+    "materials": "Material",
+    "onThisPage": "På den här sidan",
+    "gradeHeader": "Material",
+    "designationHeader": "Beteckning",
+    "densityHeader": "Densitet",
+    "tensileHeader": "Brottgräns",
+    "maxTempHeader": "Max. drifttemperatur",
+    "ratingHeader": "Bearbetbarhet",
+    "priceHeader": "Relativt pris",
+    "corrosionHeader": "Korrosionsbeständighet",
+    "properties": "Egenskaper",
+    "propertyHeader": "Egenskap",
+    "valueHeader": "Värde",
+    "basisHeader": "Underlag",
+    "propertiesNote": "Riktvärden med angivet underlag, avrundade. De beror på produktform, dimension och leveranstillstånd; dimensionera efter materialstandarden och materialintyget för chargen.",
+    "designations": "Standarder och beteckningar",
+    "systemHeader": "System",
+    "processingTitle": {
+      "machinability": "Bearbetbarhet och toleranser",
+      "printability": "Utskrivbarhet och toleranser"
+    },
+    "processingLabel": {
+      "machinability": "Bearbetbarhet",
+      "printability": "Utskrivbarhet"
+    },
+    "ratingPrintability": "{rating} (utskrivbarhet)",
+    "typicalTolerances": "Vanliga toleranser",
+    "processesUsed": "Tillverkningsmetoder för materialet",
+    "finishes": "Ytbehandlingar",
+    "applications": "Typiska användningsområden",
+    "designNotes": "Konstruktionsråd",
+    "compare": "Jämfört med liknande material",
+    "compareIntro": "De viktigaste värdena sida vid sida. Underlaget för siffrorna står på respektive sida.",
+    "thisPage": "den här sidan",
+    "questions": "Vanliga frågor",
+    "others": "Andra material",
+    "allMaterials": "Alla material",
+    "familyCell": "Materialgrupp",
+    "conditionCell": "Leveranstillstånd",
+    "priceCell": "Relativt pris (jämfört med 6061)",
+    "processesCell": "Metoder",
+    "ctaTitle": "Behöver du en detalj i {name}?",
+    "ctaText": "Skicka din ritning med det material du behöver. En ingenjör granskar den och återkommer med pris och leveransdatum. Inget konto behövs.",
+    "quote": "Begär offert",
+    "engineer": "Prata med en ingenjör",
+    "quoteIn": "Begär offert på en detalj i {name}",
+    "valueWords": {
+      "about": "ca",
+      "annealed": "glödgad",
+      "halfHard": "halvhård",
+      "to": "till",
+      "orMore": "eller mer"
+    },
+    "rating": {
+      "excellent": "Mycket god",
+      "good": "God",
+      "fair": "Medel",
+      "difficult": "Svår"
+    },
+    "corrosion": {
+      "excellent": "Mycket god",
+      "good": "God",
+      "fair": "Måttlig",
+      "poor": "Låg"
+    },
+    "price": {
+      "low": "Lågt",
+      "low-medium": "Lågt till medel",
+      "medium": "Medel",
+      "medium-high": "Medel till högt",
+      "high": "Högt"
+    },
+    "property": {
+      "density": "Densitet",
+      "tensile": "Brottgräns (draghållfasthet)",
+      "yield": "Sträckgräns (Rp0,2)",
+      "elongation": "Brottförlängning",
+      "modulus": "Elasticitetsmodul",
+      "hardness": "Hårdhet",
+      "thermal": "Värmeledningsförmåga",
+      "electrical": "Elektrisk ledningsförmåga",
+      "maxTemp": "Högsta drifttemperatur"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (nummer)",
+      "en-chemical": "EN (kemisk beteckning)",
+      "werkstoff": "Werkstoffnummer (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Närmaste ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Kvaliteter",
+      "impact-grades": "Slagseghetsklasser",
+      "process": "Metod",
+      "related": "Närliggande",
+      "types": "Typer",
+      "common-names": "Vanliga namn"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Aluminiumlegeringar",
+        "intro": "Lätta, snabba att bearbeta och lätta att anodisera. Standardvalet för kapslingar, fästen och fixturer."
+      },
+      "stainless-steel": {
+        "label": "Rostfria stål",
+        "intro": "Austenitiska stål för korrosionsbeständighet, livsmedelskontakt och detaljer som håller sig rena utan beläggning."
+      },
+      "steel": {
+        "label": "Kolstål och konstruktionsstål",
+        "intro": "Låg materialkostnad och hög styvhet för ramar, axlar och maskindetaljer. De behöver ett rostskydd."
+      },
+      "titanium": {
+        "label": "Titan",
+        "intro": "Hög hållfasthet vid låg vikt och mycket god korrosionsbeständighet, till hög material- och bearbetningskostnad."
+      },
+      "copper-alloys": {
+        "label": "Koppar och mässing",
+        "intro": "Mässing för snabba, precisa svarvdetaljer; ren koppar där elektrisk eller termisk ledningsförmåga är viktig."
+      },
+      "plastics": {
+        "label": "Konstruktionsplaster",
+        "intro": "Bearbetade eller 3D-utskrivna plastdetaljer: låg friktion, elektrisk isolering och låg vikt."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "CNC-bearbetning",
+      "sheet-metal": "Plåtbearbetning",
+      "3d-printing": "3D-utskrift",
+      "injection-molding": "Formsprutning",
+      "surface-finishes": "Ytbehandling",
+      "rapid-prototyping": "Snabb prototypframtagning"
+    }
+  },
+  "index": {
+    "metaTitle": "Material för CNC, plåt och 3D-utskrift | Microns Hub",
+    "metaDescription": "Här hittar du aluminium, rostfritt stål, kolstål, titan, mässing, koppar och konstruktionsplaster med beteckningar, egenskaper och metoder.",
+    "h1": "Material för kundspecifika detaljer",
+    "lead": "Vanliga metaller och plaster med standardbeteckningar, viktiga egenskaper och de metoder vi använder för vart och ett. Välj en materialgrupp, jämför kvaliteterna och öppna sedan en sida med alla data, konstruktionsråd och frågor.",
+    "readingTitle": "Så läser du värdena",
+    "readingText": [
+      "Varje värde anger sitt underlag: ett minimivärde ur den angivna materialstandarden eller ett typiskt värde för angivet tillstånd. Värdena är avrundade och beror på produktform, dimension och härdningstillstånd.",
+      "De är referensdata för att välja och jämföra material, inte garanterade värden för din detalj. Dimensionera efter materialstandarden och materialintyget för chargen."
+    ],
+    "ctaTitle": "Behöver du ett annat material?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "6061",
+      "metaTitle": "Aluminium 6061-T6: egenskaper och bearbetning | Microns Hub",
+      "metaDescription": "Här finns densitet, hållfasthet, hårdhet och termiska data för aluminium EN AW-6061-T6, med råd om bearbetning, anodisering och toleranser.",
+      "lead": "Den allsidiga härdbara aluminiumlegeringen: lätt att bearbeta, bra förhållande mellan hållfasthet och vikt och en jämn anodiserad yta. Det vanliga valet för bearbetade kapslingar, plattor och fästen.",
+      "condition": "T6 (upplösningsbehandlad och varmåldrad); T651 är avspänd plåt",
+      "designations": {
+        "astm": "B221 (strängpressad stång), B209 (plåt och grovplåt)"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "typiskt, T6",
+        "yield": "typiskt, T6",
+        "elongation": "typiskt, T6",
+        "modulus": "typiskt",
+        "hardness": "typiskt, T6",
+        "thermal": "typiskt, T6, 20 °C",
+        "maxTemp": "hållfastheten sjunker vid långvarig exponering över denna"
+      },
+      "processingNotes": [
+        "I tillstånd T6 bildar den korta spånor och bearbetas rent vid höga spindelvarvtal. De mjuka tillstånden O och T4 kladdar och ger lösegg på skäreggen.",
+        "Tjock grovplåt har restspänningar som kan få tunna detaljer att slå sig när material tas bort. Sträckt T651-plåt håller detta litet, vilket är viktigt för långa, tunna eller djupt fickfrästa detaljer.",
+        "Tunna frästa väggar på ca 1 mm fungerar när detaljen är väl uppstödd; under det blir vibrationer och deformation gränsen."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 6061 normalt till ±0,05 mm, och utvalda mått som lagersäten till ±0,01 till ±0,02 mm mot merkostnad. Sätt snäva toleranser bara där funktionen kräver det.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Synliga verktygsspår; kanter gradade."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn matt yta som döljer verktygsspår; görs ofta före anodisering."
+        },
+        {
+          "name": "Anodiserad (typ II)",
+          "note": "Klar eller infärgad, oftast svart. Tar färg mycket bra."
+        },
+        {
+          "name": "Hårdanodiserad (typ III)",
+          "note": "Tjockt, slitstarkt skikt i mörkgrått till svart."
+        },
+        {
+          "name": "Kemisk konverteringsbeläggning",
+          "note": "Tunt korrosionsskydd som behåller ytans elektriska ledningsförmåga."
+        },
+        {
+          "name": "Pulverlackering",
+          "note": "Tjock, färgad beläggning för kapslingar och ramar."
+        }
+      ],
+      "priceNote": "Referensmaterial för jämförelsen: den vanligaste aluminiumlegeringen för bearbetning.",
+      "applications": [
+        {
+          "name": "Kapslingar och höljen",
+          "text": "Frästa ur massivt material för elektronik, optik och instrument, ofta svart- eller klaranodiserade."
+        },
+        {
+          "name": "Fästen, plattor och fixturer",
+          "text": "Lätta, tillräckligt styva för de flesta fixturer och snabba att bearbeta i små antal."
+        },
+        {
+          "name": "Detaljer för automation och robotik",
+          "text": "Ramar, adapterplattor och gripdon där vikten spelar roll."
+        }
+      ],
+      "designNotes": [
+        "Innerhörn i frästa fickor får fräsens radie. Räkna med en radie på minst ungefär en tredjedel av fickdjupet, eller ange den radie du behöver.",
+        "Anodiseringen växer delvis in i och delvis ut ur ytan. Ett typ II-skikt är i storleksordningen 5 till 25 µm tjockt; maskera gängor och passningar eller måttsätt dem som efter anodisering.",
+        "Svetsning tar bort det mesta av T6-hållfastheten i den värmepåverkade zonen. Lägg svetsar utanför högt belastade områden eller planera en ny värmebehandling.",
+        "T6-plåt spricker vid snäva bockningar. För bockade plåtdetaljer med små radier är 5052 eller ett mjukare tillstånd ett bättre val."
+      ],
+      "faq": [
+        {
+          "q": "6061 eller 6082: vilken ska jag ange?",
+          "a": "Båda är Al-Mg-Si-legeringar med liknande hållfasthet i tillstånd T6. 6061 är vanligast i Nordamerika och för grovplåt; 6082 är den vanligaste konstruktionslegeringen i Europa och ofta lättare att få tag på som stång i europeiska dimensioner. För de flesta bearbetade detaljer fungerar båda, så att tillåta båda på ritningen kan spara kostnad."
+        },
+        {
+          "q": "Kan 6061 färganodiseras?",
+          "a": "Ja. Svavelsyraanodisering typ II tar färg bra på 6061; svart är vanligast. Nyansen kan variera något mellan chargar och mellan stång och plåt, så kom överens om ett färgintervall om utseendet är viktigt."
+        },
+        {
+          "q": "Kan 6061 ersätta stål i en detalj?",
+          "a": "För styvhet sällan: elasticitetsmodulen är ungefär en tredjedel av stålets (ca 69 GPa mot ca 210 GPa), så en detalj med samma form böjer ut ungefär tre gånger så mycket. För hållfasthet i förhållande till vikt ofta: med ungefär en tredjedel av densiteten kan ett större tvärsnitt i 6061-T6 bära liknande laster som en detalj i olegerat stål, till lägre vikt."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "6082",
+      "metaTitle": "Aluminium 6082-T6: egenskaper och bearbetning | Microns Hub",
+      "metaDescription": "EN AW-6082-T6 är Europas vanliga konstruktionsaluminium. Här finns hållfasthet, densitet och termiska data samt råd om bearbetning och svetsning.",
+      "lead": "Den mest använda konstruktionslegeringen av aluminium i Europa. Liknar 6061 med något högre hållfasthet i grova tvärsnitt, god korrosionsbeständighet och bred tillgång som stång och plåt.",
+      "condition": "T6 (upplösningsbehandlad och varmåldrad); T651 är avspänd plåt eller stång",
+      "designations": {},
+      "basis": {
+        "density": "typiskt",
+        "tensile": "min., EN 755-2, T6 strängpressad stång (de flesta dimensioner)",
+        "yield": "min., EN 755-2, T6 strängpressad stång (de flesta dimensioner)",
+        "elongation": "typiskt, T6",
+        "modulus": "typiskt",
+        "hardness": "typiskt, T6",
+        "thermal": "typiskt, T6, 20 °C",
+        "maxTemp": "hållfastheten sjunker vid långvarig exponering över denna"
+      },
+      "processingNotes": [
+        "I T6 bearbetas den ungefär som 6061. Spånorna blir längre än i automatlegeringar som 6026, så spånbrytningen är viktig i svarven.",
+        "Vassa, polerade hårdmetallverktyg och rikligt med skärvätska ger bäst yta; det mjuka tillståndet O är kladdigt och används inte för bearbetade detaljer.",
+        "Finns brett i lager som rund-, fyrkant- och plattstång i Europa, vilket hjälper materialkostnad och tillgänglighet."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 6082 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Synliga verktygsspår; kanter gradade."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn matt yta; vanligt före dekorativ anodisering."
+        },
+        {
+          "name": "Anodiserad (typ II)",
+          "note": "Goda resultat. Ytskiktet på strängpressade profiler kan visa strimmor efter dekorativ anodisering, så bearbeta de synliga ytorna."
+        },
+        {
+          "name": "Hårdanodiserad (typ III)",
+          "note": "Slitstarkt skikt för glidande delar."
+        },
+        {
+          "name": "Pulverlackering",
+          "note": "För ramar och bärande detaljer."
+        }
+      ],
+      "priceNote": "Ungefär som 6061; i europeiska stångdimensioner ofta det billigaste konstruktionsaluminiumet.",
+      "applications": [
+        {
+          "name": "Ramar och maskindetaljer",
+          "text": "Bärande delar, bottenplattor och skydd som behöver måttlig hållfasthet vid låg vikt."
+        },
+        {
+          "name": "Fixturer, jiggar och verktygsplattor",
+          "text": "Bearbetade plattor med hål och gängor för monterings- och kontrollfixturer."
+        },
+        {
+          "name": "Beslag för transport och marin miljö",
+          "text": "Fästen och beslag där god korrosionsbeständighet och svetsbarhet räknas."
+        }
+      ],
+      "designNotes": [
+        "Svetsning (MIG eller TIG) fungerar bra, men den värmepåverkade zonen förlorar en stor del av T6-hållfastheten. Dimensionera svetsförband för den sänkta hållfastheten.",
+        "Använd generösa bockningsradier för T6-plåt; snäva bockningar spricker på utsidan.",
+        "För djupa fickor eller långa tunna detaljer, be om T651-material så att deformationen efter bearbetning blir liten."
+      ],
+      "faq": [
+        {
+          "q": "Är 6082 samma sak som 6061?",
+          "a": "Nej, men de ligger nära varandra. 6082 har mer kisel och mangan, vilket ger finare korn och något högre hållfasthet i grövre tvärsnitt. 6061 innehåller lite koppar och är vanligare i Nordamerika. I de flesta bearbetade detaljer är de utbytbara."
+        },
+        {
+          "q": "Vad är skillnaden mellan 6082-T6 och 6082-T651?",
+          "a": "T651 är T6-material som sträckts efter upplösningsbehandlingen för att minska inre spänningar. Det slår sig mindre när mycket material tas bort, vilket är viktigt för tunna plattor och djupa fickor."
+        },
+        {
+          "q": "Kan 6082 svetsas?",
+          "a": "Ja, med MIG eller TIG och tillsatstråd 4043 eller 5356, de vanliga valen för 6xxx-legeringar. Räkna med att den värmepåverkade zonen förlorar mycket av T6-hållfastheten om detaljen inte värmebehandlas igen."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "7075",
+      "metaTitle": "Aluminium 7075-T6: egenskaper och bearbetning | Microns Hub",
+      "metaDescription": "Här finns hållfasthet, densitet, hårdhet och termiska data för höghållfast aluminium EN AW-7075-T6, med råd om bearbetning, anodisering och svetsning.",
+      "lead": "En höghållfast aluminiumlegering med nästan dubbelt så hög sträckgräns som 6061-T6. Mycket lättbearbetad, men kan inte smältsvetsas och behöver skydd mot korrosion.",
+      "condition": "T6 (upplösningsbehandlad och varmåldrad); T651-plåt; T73 för beständighet mot spänningskorrosion",
+      "designations": {
+        "astm": "B209 (plåt), B211 (stång), B221 (strängpressade profiler)"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "typiskt, T6",
+        "yield": "typiskt, T6",
+        "elongation": "typiskt, T6",
+        "modulus": "typiskt",
+        "hardness": "typiskt, T6",
+        "thermal": "typiskt, T6, 20 °C",
+        "maxTemp": "hållfastheten sjunker vid långvarig exponering över denna"
+      },
+      "processingNotes": [
+        "Hårdare än 6xxx-legeringarna, så den bildar korta spånor och ger fina ytor. Verktygsslitaget är något högre.",
+        "Tjock T6-plåt har höga restspänningar. T651- eller T7351-plåt är bättre utgångsmaterial för detaljer med djupa fickor.",
+        "Populär för tunnväggiga, högt belastade detaljer eftersom den höga hållfastheten tillåter tunnare tvärsnitt."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 7075 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Fin yta direkt från maskinen."
+        },
+        {
+          "name": "Anodiserad (typ II)",
+          "note": "Bra skydd; klaranodisering kan bli något mörkare eller gulare än på 6061."
+        },
+        {
+          "name": "Hårdanodiserad (typ III)",
+          "note": "Vanligt för slitytor; sänker utmattningshållfastheten något."
+        },
+        {
+          "name": "Kemisk konverteringsbeläggning",
+          "note": "Korrosionsskydd som behåller den elektriska kontakten."
+        }
+      ],
+      "priceNote": "Materialet kostar märkbart mer än 6061; bearbetningstiden är ungefär densamma.",
+      "applications": [
+        {
+          "name": "Högt belastade fästen och beslag",
+          "text": "Bärande detaljer i flygteknisk stil där hållfasthet per vikt är huvudkravet."
+        },
+        {
+          "name": "Formar och verktygsplattor",
+          "text": "Aluminiumverktyg för formar för prototyper och små serier samt pressverktyg."
+        },
+        {
+          "name": "Detaljer för sport, drönare och robotik",
+          "text": "Tunna, styva och starka delar som ramar, armar och klämmor."
+        }
+      ],
+      "designNotes": [
+        "7075 lämpar sig inte för smältsvetsning (varmsprickor). Använd skruvade eller limmade förband.",
+        "I tillstånd T6 är den känslig för spänningskorrosion tvärs fiberriktningen. För detaljer under permanent dragspänning i fuktig eller salthaltig luft, överväg T73 eller T7351.",
+        "Skydda den alltid med anodisering eller en beläggning, och isolera den från stål och koppar för att undvika galvanisk korrosion."
+      ],
+      "faq": [
+        {
+          "q": "Kan 7075 svetsas?",
+          "a": "Inte med konventionell smältsvetsning: den spricker vid stelningen och svetsområdet förlorar sin hållfasthet. Konstruera 7075-detaljer för skruvar, nitar eller limförband i stället."
+        },
+        {
+          "q": "Ska jag välja 7075-T6 eller 7075-T73?",
+          "a": "T73 är överåldrad: ca 10 till 15 % lägre hållfasthet än T6 men betydligt bättre beständighet mot spänningskorrosion. Välj T73 eller T7351 för detaljer under varaktig last i korrosiv miljö."
+        },
+        {
+          "q": "Varför välja 7075 framför 6061?",
+          "a": "När detaljen måste vara tunnare eller lättare för samma last. 7075-T6 har ungefär 1,8 gånger så hög sträckgräns som 6061-T6. Om hållfastheten inte är begränsningen är 6061 billigare, lättare att anodisera jämnt och svetsbar."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Rostfritt stål 1.4301 (304)",
+      "shortName": "1.4301 (304)",
+      "metaTitle": "Rostfritt stål 1.4301 (304): egenskaper | Microns Hub",
+      "metaDescription": "Här finns hållfasthet enligt EN 10088, densitet och termiska data för rostfritt stål 1.4301 (AISI 304), med råd om bearbetning och när 316L passar bättre.",
+      "lead": "Det vanliga austenitiska rostfria stålet: god korrosionsbeständighet i normal atmosfär, lätt att forma och svetsa och lämpligt för livsmedelskontakt. Segare att bearbeta än kolstål.",
+      "condition": "Släckbehandlat (+AT)",
+      "designations": {
+        "astm": "A276 (stång), A240 (plåt och grovplåt)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, stång, glödgad",
+        "yield": "min., EN 10088-3, stång, glödgad",
+        "elongation": "min., EN 10088-3, stång, glödgad",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, glödgad",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "zundringsgräns i luft, intermittent; gränserna för bärande delar är lägre"
+      },
+      "processingNotes": [
+        "Austenitiskt rostfritt stål deformationshårdnar: verktyget måste skära, inte gnida. Vassa verktyg, jämn matning och rikligt med skärvätska undviker ett hårdnat ytskikt.",
+        "Spånorna är långa och sega och kräver spånbrytare. När korrosionskraven tillåter är 1.4305 (303) automatalternativet.",
+        "Låg värmeledningsförmåga håller värmen kvar i skäreggen, så skärhastigheterna är lägre än för kolstål och bearbetningen tar längre tid."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i austenitiskt rostfritt stål normalt till ±0,05 mm; snävare toleranser är möjliga på utvalda mått mot merkostnad, på grund av deformationshårdnande och lägre skärdata.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Blank, med fina verktygsspår."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn satinyta; glaspärlor håller ytan fri från järn."
+        },
+        {
+          "name": "Borstad eller polerad",
+          "note": "Borstad struktur eller spegelpolering för synliga delar."
+        },
+        {
+          "name": "Passivering",
+          "note": "Tar bort fritt järn från bearbetningen och återställer det passiva skiktet (till exempel enligt ASTM A967)."
+        },
+        {
+          "name": "Elektropolering",
+          "note": "Slät, ren yta som är lätt att hålla hygienisk."
+        }
+      ],
+      "priceNote": "Högre materialkostnad än aluminium och märkbart längre bearbetningstid.",
+      "applications": [
+        {
+          "name": "Utrustning för livsmedel och dryck",
+          "text": "Bearbetade kopplingar, axlar och plåtdetaljer som rengörs ofta."
+        },
+        {
+          "name": "Kapslingar, kåpor och paneler",
+          "text": "Laserskurna och bockade plåtdetaljer som ser bra ut utan lack."
+        },
+        {
+          "name": "Beslag för byggnader och konsumentprodukter",
+          "text": "Handtag, fästen och fästelement för inomhusbruk och normal utomhusmiljö."
+        }
+      ],
+      "designNotes": [
+        "Klorider (salt, vägsalt, poolvatten) ger gropfrätning i 304. Vid kustnära miljö eller kloridexponering, välj 1.4404 (316L).",
+        "För grova svetsade tvärsnitt undviker lågkolhaltigt 1.4307 (304L) karbidutskiljning vid korngränserna intill svetsen.",
+        "Rostfria gängor skär lätt. Använd gängpasta, eller kombinera olika material eller hårdheter för skruv och mutter."
+      ],
+      "faq": [
+        {
+          "q": "Ska jag använda 304 eller 316L?",
+          "a": "Använd 304 inomhus och i normal utomhusluft. Använd 316L när detaljen utsätts för klorider: havsluft, saltvatten, vägsalt, simbassänger eller många rengöringskemikalier. Molybdenet i 316L ger betydligt bättre beständighet mot gropfrätning."
+        },
+        {
+          "q": "Är rostfritt stål 304 magnetiskt?",
+          "a": "I glödgat tillstånd är det praktiskt taget omagnetiskt. Kallbearbetning som bockning, djupdragning eller kraftig skärande bearbetning kan göra det svagt magnetiskt. Om en detalj måste vara omagnetisk, ange det på ritningen."
+        },
+        {
+          "q": "Kan 1.4301 rosta?",
+          "a": "Det kan få bruna fläckar när järnpartiklar från verktyg eller andra ståldetaljer fastnar på ytan, eller när klorider angriper det. Passivering efter bearbetning tar bort fritt järn och återställer skyddsskiktet."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Rostfritt stål 1.4404 (316L)",
+      "shortName": "1.4404 (316L)",
+      "metaTitle": "Rostfritt stål 1.4404 (316L): egenskaper | Microns Hub",
+      "metaDescription": "Här finns hållfasthet enligt EN 10088, densitet, termiska data och kloridbeständighet för rostfritt stål 1.4404 (316L), med råd om bearbetning.",
+      "lead": "Molybdenlegerat, lågkolhaltigt austenitiskt rostfritt stål. Bättre beständighet mot klorider och många kemikalier än 304, och svetsbart utan sensibilisering. Standardvalet för marina, kemiska och medicintekniska detaljer.",
+      "condition": "Släckbehandlat (+AT)",
+      "designations": {
+        "astm": "A276 (stång), A240 (plåt och grovplåt)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, stång, glödgad",
+        "yield": "min., EN 10088-3, stång, glödgad",
+        "elongation": "min., EN 10088-3, stång, glödgad",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "max., EN 10088-3, glödgad",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "zundringsgräns i luft, intermittent; gränserna för bärande delar är lägre"
+      },
+      "processingNotes": [
+        "Bearbetas som 304 men är något segare: vassa verktyg, positiv spånvinkel, konstant matning och bra skärvätska förhindrar deformationshårdnande och lösegg.",
+        "Spånorna är långa och sega; spånbrytare och avbrutna cykler håller dem under kontroll vid svarvning och borrning.",
+        "Graderna är sega och kräver noggrann gradning, särskilt vid korsande hål."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 316L normalt till ±0,05 mm; snävare toleranser på utvalda mått kostar mer på grund av låga skärdata och deformationshårdnande.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Blank, med fina verktygsspår."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn satinyta med glaspärlor."
+        },
+        {
+          "name": "Borstad eller polerad",
+          "note": "För synliga och hygieniska ytor."
+        },
+        {
+          "name": "Passivering",
+          "note": "Tar bort fritt järn efter bearbetning (till exempel enligt ASTM A967)."
+        },
+        {
+          "name": "Elektropolering",
+          "note": "Den vanliga ytan för detaljer inom läkemedel, livsmedel och laboratorier."
+        }
+      ],
+      "priceNote": "Molybden och nickel gör det dyrare än 304; bearbetningstiden är likartad eller något längre.",
+      "applications": [
+        {
+          "name": "Beslag för marin och kustnära miljö",
+          "text": "Beslag, fästen och fästelement som utsätts för havsluft och stänk."
+        },
+        {
+          "name": "Processdetaljer för kemi och läkemedel",
+          "text": "Fördelningsblock, flänsar och hus i kontakt med processmedier och rengöringsmedel."
+        },
+        {
+          "name": "Komponenter för medicinteknik och laboratorier",
+          "text": "Instrumentdelar och fixturer (implantat görs av särskilda implantatkvaliteter som ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Dess gropfrätningsindex (PREN) är ca 24, mot ca 18 till 20 för 304. Permanent nedsänkning i havsvatten och trånga spalter kan ändå ge korrosion; duplex 1.4462 är nästa steg.",
+        "Kolhalten är begränsad till 0,030 %, så svetsar behöver inte glödgas för att undvika interkristallin korrosion.",
+        "Undvik spalter som håller kvar vätska (täta överlapp, otätade gängor) på detaljer som utsätts för klorider."
+      ],
+      "faq": [
+        {
+          "q": "Vad betyder L i 316L?",
+          "a": "Låg kolhalt (low carbon): högst 0,030 %, mot 0,07 % för 316 (1.4401). Den låga kolhalten förhindrar att kromkarbider bildas intill svetsar, så materialet behåller sin korrosionsbeständighet efter svetsning."
+        },
+        {
+          "q": "Passar 316L för havsvatten?",
+          "a": "För havsluft, stänk och tillfällig vätning, ja. Vid permanent nedsänkning i havsvatten, särskilt med spalter eller stillastående vatten, kan 316L få gropfrätning; duplex (1.4462) eller superaustenitiska stål är säkrare val där."
+        },
+        {
+          "q": "Kan detaljer i 316L elektropoleras?",
+          "a": "Ja, och det är vanligt för detaljer inom livsmedel, läkemedel och medicinteknik. Elektropolering jämnar ut ytan, tar bort inbäddade partiklar och gör detaljen lättare att rengöra."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Konstruktionsstål S235 och S355",
+      "shortName": "S235 eller S355",
+      "metaTitle": "Konstruktionsstål S235 och S355: egenskaper | Microns Hub",
+      "metaDescription": "Konstruktionsstål S235 och S355 enligt EN 10025-2: här finns sträckgräns, brottgräns, slagseghetsklasser JR till J2, svetsbarhet och ytskydd.",
+      "lead": "Olegerade konstruktionsstål för ramar, plattor och svetskonstruktioner. Låg kostnad, hög styvhet och lätta att svetsa, laserskära och bocka. S355 har ca 50 % högre sträckgräns än S235. Båda behöver ett rostskydd.",
+      "condition": "Valsat eller normaliserat (+AR / +N), enligt EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (nära S235), A572 Grade 50 (nära S355)",
+        "impact-grades": "JR, J0, J2 (och K2 för S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, tjocklek 3 till 100 mm",
+        "yield": "min. övre sträckgräns, EN 10025-2, tjocklek upp till 16 mm",
+        "elongation": "min., EN 10025-2, längsled, tjocklek 3 till 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typiskt; anges inte i EN 10025-2",
+        "thermal": "typiskt, 20 °C",
+        "maxTemp": "sträckgränsen behålls upp till ca 400 °C (EN 1993-1-2); styvheten sjunker från 100 °C"
+      },
+      "processingNotes": [
+        "Laserskärs rent och bockas bra, vilket gör dessa stål till standard för plåt- och grovplåtsdetaljer. Glödskal på varmvalsad plåt tas bort där ytorna måste vara rena.",
+        "Bearbetas bra; S235 är mjukare och kan kladda vid låga skärhastigheter, S355 ger bättre yta.",
+        "Svetsbart med alla vanliga metoder; grova S355-tvärsnitt kan behöva förvärmning, beroende på kolekvivalenten."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. För laserskurna och bockade detaljer är EN ISO 9013 (termisk skärning) och ISO 2768 de vanliga referenserna. Bearbetade mått i dessa stål hålls i allmän praxis normalt till ±0,05 mm.",
+      "finishes": [
+        {
+          "name": "Pulverlackering",
+          "note": "Den vanliga ytan för ramar, skydd och kapslingar."
+        },
+        {
+          "name": "Elförzinkning",
+          "note": "Tunt zinkskikt för småsaker och fästelement."
+        },
+        {
+          "name": "Varmförzinkning",
+          "note": "Tjock zinkbeläggning enligt EN ISO 1461 för utomhuskonstruktioner."
+        },
+        {
+          "name": "Våtlackering",
+          "note": "Grundfärg och täckfärg för stora svetskonstruktioner."
+        }
+      ],
+      "priceNote": "Lägst materialkostnad av metallerna här; laserskärning och bockning går snabbt.",
+      "applications": [
+        {
+          "name": "Ramar, bottenplattor och svetskonstruktioner",
+          "text": "Maskinramar och stativ svetsade av plåt, rör och profiler."
+        },
+        {
+          "name": "Fästen och maskinskydd",
+          "text": "Laserskurna och bockade plåtdetaljer, pulverlackerade."
+        },
+        {
+          "name": "Monteringsplattor och distanser",
+          "text": "Plana detaljer med hål och gängor där styvhet väger tyngre än vikt."
+        }
+      ],
+      "designNotes": [
+        "Slagseghetsklassen anger provtemperaturen vid Charpy-provning för 27 J: JR vid +20 °C, J0 vid 0 °C, J2 vid −20 °C. Välj J2 för detaljer som används utomhus i kallt klimat.",
+        "Varmförzinkning kräver ventilations- och avrinningshål i slutna profiler och kan deformera tunn plåt; elförzinkning eller pulverlackering passar tunna detaljer bättre.",
+        "För drift vid hög temperatur har tryckkärlsstål enligt EN 10028 angivna egenskaper vid förhöjd temperatur."
+      ],
+      "faq": [
+        {
+          "q": "Ska jag välja S235 eller S355?",
+          "a": "S355 har ca 50 % högre sträckgräns till en liten merkostnad, så det tillåter tunnare plåt eller mindre tvärsnitt i belastade detaljer. För icke bärande fästen och kåpor räcker S235, som också är något lättare att forma."
+        },
+        {
+          "q": "Vad betyder JR, J0 och J2?",
+          "a": "Det är slagseghetsklasser i EN 10025-2: stålet absorberar minst 27 J vid Charpy V-provning vid +20 °C (JR), 0 °C (J0) eller −20 °C (J2). Lägre provtemperatur betyder bättre seghet i kyla."
+        },
+        {
+          "q": "Behöver konstruktionsstål ett ytskydd?",
+          "a": "Ja. Utan skydd rostar det snabbt utomhus och långsamt inomhus. Pulverlackering, elförzinkning, varmförzinkning eller lack är de vanliga alternativen, valda efter miljö och detaljstorlek."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Kolstål C45 (1.0503)",
+      "shortName": "C45",
+      "metaTitle": "Kolstål C45 (1.0503): egenskaper, bearbetning | Microns Hub",
+      "metaDescription": "Här finns hållfasthet för kolstål C45 (1.0503) i normaliserat och seghärdat tillstånd, med råd om härdning, bearbetning och konstruktion av axlar.",
+      "lead": "Ett medelkolhaltigt maskinstål för axlar, tappar och maskindetaljer. Starkare än konstruktionsstål, ythärdbart genom induktions- eller flamhärdning och lätt att bearbeta i normaliserat tillstånd.",
+      "condition": "Normaliserat (+N) eller seghärdat (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, tidigare EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) med styrd svavelhalt",
+        "aisi-sae": "1045 (nära motsvarighet)",
+        "uns": "G10450 (nära motsvarighet)"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "min. för +N, intervall för +QT; EN 10083-2, diameter upp till 16 mm",
+        "yield": "min., EN 10083-2, diameter upp till 16 mm",
+        "elongation": "min., EN 10083-2, +N och +QT, diameter upp till 16 mm",
+        "modulus": "typiskt",
+        "hardness": "typiskt, +N",
+        "thermal": "typiskt, 20 °C",
+        "maxTemp": "allmänt beteende för kolstål; hållfastheten sjunker över denna, och +QT-egenskaperna ändras över anlöpningstemperaturen"
+      },
+      "processingNotes": [
+        "Bearbetas bra i normaliserat tillstånd. Seghärdad stång är hårdare och långsammare att bearbeta men slipper värmebehandling efter bearbetning.",
+        "För härdade axlar och tappar är den vanliga ordningen grovbearbetning, induktions- eller flamhärdning och sedan slipning av funktionsdiametrarna.",
+        "Blankdragen stång (+C) ger snäva materialtoleranser och en bra yta för små svarvdetaljer."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls svarvade diametrar i C45 normalt till ±0,02 till ±0,05 mm; ISO-passningar som h6 eller k6 på lagersäten slipas normalt efter härdning.",
+      "finishes": [
+        {
+          "name": "Svartoxidering",
+          "note": "Tunt svart skikt med lätt korrosionsskydd när det oljas in."
+        },
+        {
+          "name": "Elförzinkning",
+          "note": "Korrosionsskydd för små detaljer; se upp med väteförsprödning på härdade detaljer."
+        },
+        {
+          "name": "Induktions- eller flamhärdning",
+          "note": "Ett hårt, slitstarkt ytskikt på en seg kärna."
+        },
+        {
+          "name": "Nitrokarburering",
+          "note": "Tunt hårt skikt som förbättrar slitage- och korrosionsbeständigheten."
+        },
+        {
+          "name": "Pulverlackering eller lack",
+          "note": "För icke funktionella ytor på maskindetaljer."
+        }
+      ],
+      "priceNote": "Låg materialkostnad; bearbetningen går snabbt i normaliserat tillstånd.",
+      "applications": [
+        {
+          "name": "Axlar och tappar",
+          "text": "Svarvade och slipade detaljer, ofta med induktionshärdade lager- eller slitytor."
+        },
+        {
+          "name": "Kugghjul och kedjehjul",
+          "text": "Måttligt belastade kugghjul och kedjehjul, ythärdade."
+        },
+        {
+          "name": "Maskin- och fixturdetaljer",
+          "text": "Spännjärn, styrstift, bussningar och hävarmar."
+        }
+      ],
+      "designNotes": [
+        "Med 0,42 till 0,50 % kol är det bara villkorligt svetsbart: förvärmning och kontrollerad avsvalning behövs för att undvika sprickor.",
+        "Genomhärdning är begränsad till små tvärsnitt. För större diametrar eller högre hållfasthet härdar 42CrMo4 (1.7225) djupare.",
+        "Oskyddat C45 rostar; ange en ytbehandling eller en oljefilm för lagring."
+      ],
+      "faq": [
+        {
+          "q": "C45 eller 42CrMo4: vilket ska jag använda?",
+          "a": "C45 är billigare och räcker för måttligt belastade detaljer och ythärdade axlar. 42CrMo4 (1.7225) är ett krom-molybdenstål som når högre hållfasthet och genomhärdar i större tvärsnitt, så det passar högt belastade axlar och kugghjul."
+        },
+        {
+          "q": "Kan C45 härdas?",
+          "a": "Ja. Induktions- eller flamhärdning ger en hård yta, typiskt ca 55 HRC, på en seg kärna. Genomhärdning genom seghärdning är effektiv bara i små diametrar eftersom C45 har låg härdbarhet."
+        },
+        {
+          "q": "Är C45 samma sak som AISI 1045?",
+          "a": "De är nära motsvarigheter med nästan samma kol- och manganhalt och används ofta som utbytbara. De mekaniska kraven skiljer sig mellan standarderna, så ange standarden på ritningen."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Titan grade 5 (Ti-6Al-4V)",
+      "shortName": "titan grade 5",
+      "metaTitle": "Titan grade 5 (Ti-6Al-4V): egenskaper | Microns Hub",
+      "metaDescription": "Här finns hållfasthet enligt ASTM B348, densitet och termiska data för titan grade 5 (Ti-6Al-4V, 3.7165), och varför legeringen är svår att bearbeta.",
+      "lead": "Den mest använda titanlegeringen: hög hållfasthet vid knappt mer än halva stålets densitet, mycket god korrosionsbeständighet och god biokompatibilitet. Dyr som material och långsam att bearbeta.",
+      "condition": "Glödgad",
+      "designations": {
+        "astm": "B348 Grade 5 (stång), B265 Grade 5 (plåt och grovplåt)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) för implantat"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "min., ASTM B348, glödgad",
+        "yield": "min., ASTM B348, glödgad",
+        "elongation": "min., ASTM B348, glödgad",
+        "modulus": "typiskt",
+        "hardness": "typiskt, glödgad",
+        "thermal": "typiskt, 20 °C",
+        "maxTemp": "typisk övre gräns för bärande användning"
+      },
+      "processingNotes": [
+        "Mycket låg värmeledningsförmåga håller värmen kvar i skäreggen, så skärhastigheterna är låga och verktygen slits snabbt.",
+        "Den låga elasticitetsmodulen gör att tunna väggar fjädrar undan från verktyget och vibrerar; styv uppspänning och vassa verktyg är avgörande.",
+        "Fina titanspånor och titandamm kan antändas. Bearbetningen sker med skärvätska och god ordning."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. Toleranssatta mått i titan hålls i allmän bearbetningspraxis normalt till ±0,05 mm; snävare toleranser är möjliga men ökar kostnaden betydligt på grund av låga skärdata.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Fin, svagt grå yta."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn matt yta."
+        },
+        {
+          "name": "Titananodisering",
+          "note": "Färg genom oxidskiktets tjocklek utan färgämnen (AMS 2488 typ III), eller ett skikt mot skärning (typ II)."
+        },
+        {
+          "name": "Polering",
+          "note": "För synliga ytor och tätningsytor."
+        }
+      ],
+      "priceNote": "Materialkostnad många gånger högre än för aluminium, och flera gånger längre bearbetningstid.",
+      "applications": [
+        {
+          "name": "Fästen och fästelement för flyg- och rymdteknik",
+          "text": "Högt belastade, lätta detaljer som också utsätts för värme eller korrosiva medier."
+        },
+        {
+          "name": "Medicinska och dentala instrument",
+          "text": "Instrument och apparatdelar; implantat görs av ELI-kvaliteten med dokumenterad leveranskedja."
+        },
+        {
+          "name": "Detaljer för motorsport och exklusiva cyklar",
+          "text": "Lätta, starka och utmattningståliga delar som hjulspindlar, länkar och fästelement."
+        }
+      ],
+      "designNotes": [
+        "Styvheten är bara ungefär hälften av stålets. Kontrollera nedböjningen, inte bara hållfastheten, när en ståldetalj ersätts.",
+        "Titangängor skär lätt. Använd gängpasta, anodiserade gängor eller olika material i paret.",
+        "Ange på ritningen om du behöver ett materialintyg 3.1 enligt EN 10204."
+      ],
+      "faq": [
+        {
+          "q": "Titan grade 5 eller grade 2?",
+          "a": "Grade 2 är kommersiellt rent titan: lättare att bearbeta och forma, med ännu bättre korrosionsbeständighet, men betydligt lägre hållfasthet (ca 345 MPa minsta brottgräns mot 895 MPa för grade 5). Välj grade 2 för korrosionsutsatta detaljer med låg last och grade 5 för belastade detaljer."
+        },
+        {
+          "q": "Varför är bearbetning av titan dyr?",
+          "a": "Skärhastigheterna är en bråkdel av dem för aluminium eftersom värmen stannar i verktyget, verktygen slits snabbare och tunna partier kräver noggrann uppspänning. Dessutom kostar själva materialet många gånger mer än aluminium."
+        },
+        {
+          "q": "Är titan grade 5 biokompatibelt?",
+          "a": "Ti-6Al-4V används brett i medicintekniska produkter. För implantat krävs normalt varianten med extra låg interstitiell halt (grade 23, ASTM F136) och en dokumenterad, certifierad leveranskedja."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Mässing CuZn39Pb3 (CW614N)",
+      "shortName": "mässing CW614N",
+      "metaTitle": "Mässing CuZn39Pb3 (CW614N): egenskaper | Microns Hub",
+      "metaDescription": "Automatmässing CuZn39Pb3 (CW614N): här finns hållfasthet, densitet och ledningsförmåga, varför den bearbetas så snabbt samt råd om bly och RoHS.",
+      "lead": "Den vanliga automatmässingen. Blyhalten bryter spånorna i små bitar, så den hör till de snabbaste och mest exakta metallerna att svarva och fräsa. Blyet begränsar användningen i detaljer för dricksvatten.",
+      "condition": "Stång enligt EN 12164, typiskt R430 till R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 stång, EN 12168 hålstång)",
+        "uns": "C38500 (närmaste motsvarighet)"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "min., tillstånd R430, EN 12164",
+        "yield": "typiskt, R430",
+        "elongation": "typiskt, R430",
+        "modulus": "typiskt",
+        "hardness": "typiskt, R430",
+        "thermal": "typiskt, 20 °C",
+        "maxTemp": "praktisk gräns för belastade detaljer"
+      },
+      "processingNotes": [
+        "En av de lättast bearbetade metallerna: bly (2,5 till 3,5 %) bryter spånorna i små bitar, så cykeltiderna blir korta och verktygslivslängden lång.",
+        "Små diametrar, fina gängor och skarpa kanter blir rena, vilket är skälet till att den används för precisionssvarvade detaljer.",
+        "Mässing är mjuk; detaljerna måste spännas försiktigt och skyddas mot märken efter bearbetning."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls svarvade mässingsdetaljer normalt till ±0,02 till ±0,05 mm, och snävare på utvalda diametrar, eftersom materialet skärs så rent.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Blank yta; mörknar med tiden."
+        },
+        {
+          "name": "Polering",
+          "note": "Högglans för dekorativa detaljer."
+        },
+        {
+          "name": "Förnickling eller förkromning",
+          "note": "Hård yta som inte mörknar, för synliga detaljer och sanitetsdetaljer."
+        },
+        {
+          "name": "Klarlack",
+          "note": "Behåller den blanka färgen inomhus."
+        }
+      ],
+      "priceNote": "Högre materialkostnad än aluminium; korta cykeltider väger ofta upp det för svarvdetaljer.",
+      "applications": [
+        {
+          "name": "Kopplingar och anslutningar",
+          "text": "Pneumatik- och hydraulkopplingar, gängade adaptrar och kopplingsdelar."
+        },
+        {
+          "name": "Ventil- och instrumentdetaljer",
+          "text": "Små, exakta svarvdetaljer med fina gängor och hål."
+        },
+        {
+          "name": "El- och dekorationsdetaljer",
+          "text": "Plintar, kontakter, vred och namnskyltar."
+        }
+      ],
+      "designNotes": [
+        "Blyad mässing är inte rätt val för detaljer i kontakt med dricksvatten; där används blyfattig eller blyfri mässing som CW724R.",
+        "Vatten med hög kloridhalt kan ge avzinkning. Avzinkningshärdig mässing (till exempel CW602N) är alternativet.",
+        "Mässing under dragspänning kan spricka i ammoniakhaltig atmosfär (spänningskorrosion, så kallade säsongssprickor). Spänningsarmning minskar risken."
+      ],
+      "faq": [
+        {
+          "q": "Kan CW614N användas för detaljer i kontakt med dricksvatten?",
+          "a": "Normalt inte: blyhalten ligger över de gränser som gäller för material i kontakt med dricksvatten i EU och många andra marknader. Blyfattig eller blyfri mässing som CW724R är de vanliga alternativen. Kontrollera reglerna för din marknad."
+        },
+        {
+          "q": "Uppfyller CW614N RoHS?",
+          "a": "Den bygger på RoHS-undantaget 6(c), som tillåter upp till 4 viktprocent bly i kopparlegeringar. Kontrollera att undantaget fortfarande gäller för din produktkategori och dina datum."
+        },
+        {
+          "q": "Vad är skillnaden mellan CW614N och C36000?",
+          "a": "C36000 (automatmässing) motsvarar CuZn36Pb3 (CW603N). CW614N ligger närmare C38500. Båda är blyade automatmässingar och är utbytbara för många svarvdetaljer."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Koppar Cu-ETP (CW004A)",
+      "shortName": "koppar Cu-ETP",
+      "metaTitle": "Koppar Cu-ETP (CW004A): data och bearbetning | Microns Hub",
+      "metaDescription": "Här finns elektrisk och termisk ledningsförmåga och hållfasthet per tillstånd för koppar Cu-ETP (CW004A), med råd om bearbetning och plätering.",
+      "lead": "Elektrolytisk segkoppar: standardkopparn med hög ledningsförmåga för strömskenor, kontakter och kylflänsar. Ca 100 % IACS elektrisk ledningsförmåga, men mjuk och svårare att bearbeta rent än mässing.",
+      "condition": "Glödgad (mjuk) till halvhård; stång enligt EN 13601, plåt enligt EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 stång, EN 1652 plåt)"
+      },
+      "basis": {
+        "density": "typiskt",
+        "tensile": "typiskt, beror på tillstånd",
+        "yield": "typiskt, beror på tillstånd",
+        "elongation": "typiskt",
+        "modulus": "typiskt",
+        "hardness": "typiskt",
+        "thermal": "typiskt, 20 °C",
+        "electrical": "typiskt, glödgad (ca 100 % IACS)",
+        "maxTemp": "kallbearbetade tillstånd mjuknar över denna"
+      },
+      "processingNotes": [
+        "Mjuk och seg: den kladdar, bildar långa spånor och ger lösegg på verktyget. Vassa verktyg med stor positiv spånvinkel och höga skärhastigheter ger bäst resultat.",
+        "Grader bildas lätt; ange kantbrytning på ritningen där det spelar roll.",
+        "För många små svarvdetaljer bearbetas tellurkoppar CuTeP (CW118C) mycket bättre, med bara en liten förlust i ledningsförmåga."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i ren koppar normalt till ±0,05 mm; mycket snäva toleranser är svårare än i mässing eftersom materialet deformeras av spänn- och skärkrafter.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Blank; oxiderar och mörknar med tiden."
+        },
+        {
+          "name": "Förtenning",
+          "note": "Lödbar, stabil kontaktyta för strömskenor och kontaktdon."
+        },
+        {
+          "name": "Försilvring",
+          "note": "Lågt kontaktmotstånd för kontakter med hög ström."
+        },
+        {
+          "name": "Förnickling",
+          "note": "Hård, korrosionsbeständig yta."
+        }
+      ],
+      "priceNote": "Koppar är dyrare än mässing och aluminium, och bearbetningen går långsammare än för mässing.",
+      "applications": [
+        {
+          "name": "Strömskenor och elektriska anslutningar",
+          "text": "Skurna, bockade och bearbetade strömförande detaljer."
+        },
+        {
+          "name": "Kylflänsar och värmespridare",
+          "text": "Detaljer där värmeledningsförmåga är viktigare än vikt."
+        },
+        {
+          "name": "Jordnings-, RF- och skärmningsdetaljer",
+          "text": "Jordningsblock, RF-komponenter och skärmningsdetaljer."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP innehåller lite syre och blir sprött vid uppvärmning i vätehaltig atmosfär. För hårdlödda eller svetsade detaljer används syrefri Cu-OF (CW008A) eller desoxiderad Cu-DHP (CW024A).",
+        "Mjuka tillstånd bockas lätt men får märken och repor; halvhårt material håller formen bättre på bearbetade detaljer.",
+        "Aluminium är en lättare och billigare ledare (ca 60 % av kopparns ledningsförmåga) när utrymmet inte är begränsat."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP eller Cu-OF?",
+          "a": "Båda leder ström lika bra. Cu-OF (syrefri) behövs när detaljen hårdlöds, svetsas eller glödgas i vätehaltig atmosfär, eller används i vakuum. För vanliga strömskenor och bearbetade detaljer är Cu-ETP standardvalet och billigare."
+        },
+        {
+          "q": "Varför är koppar svårare att bearbeta än mässing?",
+          "a": "Ren koppar är mjuk och seg, så den kladdar och bildar långa spånor i stället för att brytas rent. Mässing innehåller zink och oftast bly, vilket ger korta spånor och rena ytor."
+        },
+        {
+          "q": "Kan detaljer i koppar pläteras?",
+          "a": "Ja. Förtenning och försilvring är vanliga på elektriska kontakter och strömskenor; förnickling ger en hård, korrosionsbeständig yta."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (acetal)",
+      "shortName": "POM",
+      "metaTitle": "POM (acetal) för CNC-detaljer: egenskaper | Microns Hub",
+      "metaDescription": "Här finns hållfasthet, densitet, temperaturgränser och friktion för POM-C och POM-H, med råd om bearbetning, toleranser och livsmedelskvaliteter.",
+      "lead": "En styv konstruktionsplast med låg friktion som bearbetas som en metall och håller måtten väl. Det vanliga valet för kugghjul, bussningar, styrningar och precisa plastdetaljer.",
+      "condition": "Ofylld sampolymer (POM-C) om inget annat anges; homopolymeren POM-H är alternativet",
+      "designations": {
+        "types": "POM-C (sampolymer), POM-H (homopolymer)",
+        "common-names": "Acetal, polyoxymetylen; Delrin är ett handelsnamn för en homopolymer"
+      },
+      "basis": {
+        "density": "typiskt, POM-C (ISO 1183)",
+        "tensile": "typiskt, POM-C, sträckspänning (ISO 527)",
+        "elongation": "typiskt, POM-C (ISO 527)",
+        "modulus": "typiskt, POM-C, dragmodul (ISO 527)",
+        "hardness": "typiskt",
+        "thermal": "typiskt",
+        "maxTemp": "kontinuerlig användning, POM-C; kortvarigt ca 140 °C"
+      },
+      "processingNotes": [
+        "Bearbetas rent med vassa verktyg, oftast utan skärvätska, och ger en slät yta direkt från maskinen.",
+        "Låg fuktupptagning håller de bearbetade måtten stabila, till skillnad från nylon.",
+        "Värmeutvidgningen är ungefär tio gånger stålets: en detalj på 100 mm växer ca 0,1 mm vid en ökning på 10 °C. Snäva toleranser mäts vid rumstemperatur."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän praxis hålls bearbetade POM-detaljer normalt till ±0,05 till ±0,1 mm; snävare värden är möjliga på små mått men påverkas av temperatur och inre spänningar.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Slät, svagt glansig yta; den vanliga ytan."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Matt utseende för synliga delar."
+        },
+        {
+          "name": "Lasermärkning",
+          "note": "Artikelnummer och logotyper utan bläck."
+        },
+        {
+          "name": "Lackering och limning",
+          "note": "Dålig vidhäftning utan särskild ytbehandling; undvik om möjligt."
+        }
+      ],
+      "priceNote": "Bland de billigaste konstruktionsplasterna, och snabb att bearbeta.",
+      "applications": [
+        {
+          "name": "Kugghjul, kammar och bussningar",
+          "text": "Låg friktion och god nötningsbeständighet utan smörjning."
+        },
+        {
+          "name": "Snäppfästen och clips",
+          "text": "Formsprutade detaljer som behöver styvhet och återfjädring."
+        },
+        {
+          "name": "Livsmedels- och transportördetaljer",
+          "text": "Styrningar, stjärnhjul och glidlister; kvaliteter för livsmedelskontakt finns."
+        }
+      ],
+      "designNotes": [
+        "Grov strängpressad stång och skiva kan ha porositet längs centrumlinjen. Lägg tätningsytor utanför centrum av grovt material eller be om en porfri kvalitet.",
+        "POM angrips av starka syror och bryts ned av solljus om den inte är UV-stabiliserad.",
+        "Håll jämn godstjocklek och lägg radier i innerhörn för att minska spänningar och skevhet."
+      ],
+      "faq": [
+        {
+          "q": "POM-C eller POM-H?",
+          "a": "POM-H (homopolymer) är något styvare, starkare och hårdare. POM-C (sampolymer) har bättre beständighet mot varmt vatten och alkalier och mindre centrumporositet i grovt material. För de flesta bearbetade detaljer är POM-C standardvalet."
+        },
+        {
+          "q": "Är POM livsmedelsgodkänd?",
+          "a": "Kvaliteter för livsmedelskontakt som uppfyller EU-förordning 10/2011 och FDA-reglerna finns. Om detaljen kommer i kontakt med livsmedel, ange det på ritningen så att en godkänd kvalitet med dokumentation används."
+        },
+        {
+          "q": "Kan POM-detaljer limmas eller lackeras?",
+          "a": "Bara med svårighet: ytenergin är låg, så lim och färg fäster dåligt utan särskild förbehandling. Konstruera i stället med snäppfästen, skruvar eller presspassningar."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK för CNC-detaljer: egenskaper och råd | Microns Hub",
+      "metaDescription": "Här finns hållfasthet, temperaturgräns, kemikaliebeständighet och densitet för högpresterande PEEK, med råd om bearbetning, glödgning och sterilisering.",
+      "lead": "En högpresterande termoplast som behåller sin hållfasthet upp till ca 250 °C, tål nästan alla kemikalier och kan steriliseras. Dyr, så den används där billigare plaster inte räcker till.",
+      "condition": "Ofyllt, strängpressat material om inget annat anges; glas- och kolfiberfyllda kvaliteter är alternativen",
+      "designations": {
+        "iso-1043-1": "PEEK (polyetereterketon)",
+        "grades": "Ofylld; 30 % glasfiberfylld (GF30); 30 % kolfiberfylld (CF30); lagerkvaliteter"
+      },
+      "basis": {
+        "density": "typiskt, ofylld (ISO 1183)",
+        "tensile": "typiskt, ofylld, sträckspänning (ISO 527)",
+        "elongation": "typiskt, ofylld (ISO 527)",
+        "modulus": "typiskt, ofylld, dragmodul",
+        "hardness": "typiskt",
+        "thermal": "typiskt, ofylld",
+        "maxTemp": "kontinuerlig användning, ofylld; glasomvandling vid ca 143 °C"
+      },
+      "processingNotes": [
+        "Bearbetas bra med vassa hårdmetallverktyg. Värmeuppbyggnad måste undvikas, eftersom den ger inre spänningar och sprickor.",
+        "Glas- och kolfiberfyllda kvaliteter är nötande och sliter snabbt på verktygen.",
+        "För snäva toleranser glödgas materialet före bearbetning, och ibland mellan grov- och finbearbetning, för att avlägsna spänningar."
+      ],
+      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän praxis hålls bearbetade PEEK-detaljer normalt till ±0,05 mm; snävare värden på små mått kräver glödgat material.",
+      "finishes": [
+        {
+          "name": "Obehandlad (som bearbetad)",
+          "note": "Den vanliga ytan; slät och svagt matt."
+        },
+        {
+          "name": "Glasblästrad",
+          "note": "Jämn matt yta."
+        },
+        {
+          "name": "Glödgad",
+          "note": "Värmebehandling som avlägsnar bearbetningsspänningar i måttkritiska detaljer."
+        }
+      ],
+      "priceNote": "Materialet kostar många gånger mer än POM; bearbetningstiden är ungefär densamma.",
+      "applications": [
+        {
+          "name": "Tätningar, lager och slitringar",
+          "text": "Glidande delar vid hög temperatur eller i aggressiva medier."
+        },
+        {
+          "name": "Elektriska isolatorer och kontaktdon",
+          "text": "Isolerande delar som måste behålla formen när de är varma."
+        },
+        {
+          "name": "Detaljer för medicinteknik, livsmedel och halvledare",
+          "text": "Komponenter som steriliseras eller rengörs med starka kemikalier."
+        }
+      ],
+      "designNotes": [
+        "Över glasomvandlingstemperaturen (ca 143 °C) sjunker styvheten markant; kol- eller glasfiberfyllda kvaliteter behåller mer av den.",
+        "Använd PEEK bara där POM, PA eller PET inte klarar temperaturen eller kemikalierna: materialkostnaden är betydligt högre.",
+        "Ange medicinska kvaliteter eller kvaliteter för livsmedelskontakt på ritningen om de behövs; de levereras med egen dokumentation."
+      ],
+      "faq": [
+        {
+          "q": "Ofylld, glasfiberfylld eller kolfiberfylld PEEK?",
+          "a": "Ofylld PEEK är segast och passar tätningar och isolatorer. Glasfiberfylld (GF30) är styvare och mer måttstabil. Kolfiberfylld (CF30) är ännu styvare, slits mindre och leder en del värme, men den är ingen elektrisk isolator."
+        },
+        {
+          "q": "Kan PEEK steriliseras?",
+          "a": "Ja. PEEK tål upprepad autoklavering med ånga, gammastrålning och etylenoxid, vilket är skälet till att den används för detaljer i medicintekniska produkter."
+        },
+        {
+          "q": "Är PEEK värd priset jämfört med POM?",
+          "a": "Bara när detaljen kräver det: kontinuerliga temperaturer över ca 100 °C, ånga, aggressiva kemikalier eller sterilisering. Under det ger POM liknande bearbetningskvalitet till en bråkdel av materialkostnaden."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (nylon 12) för SLS-3D-utskrift",
+      "shortName": "PA12",
+      "metaTitle": "PA12-nylon för SLS-3D-utskrift: egenskaper | Microns Hub",
+      "metaDescription": "Här finns typisk hållfasthet, densitet och temperaturdata för PA12 vid SLS-3D-utskrift, med regler för väggar, hål och pulverborttagning samt ytor.",
+      "lead": "Standardmaterialet för selektiv lasersintring (SLS). Sega, funktionella plastdetaljer utan stödstrukturer, lämpliga för prototyper, komplexa former och små serier.",
+      "condition": "Lasersintrad (SLS), ofyllt pulver; värden i byggplanet (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (polyamid 12)",
+        "process": "Selektiv lasersintring (SLS), pulverbäddsfusion av polymerer (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typiskt, sintrad detalj (massiv PA12 ca 1,01)",
+        "tensile": "typiskt, SLS, XY-riktning",
+        "elongation": "typiskt, SLS, XY-riktning; lägre i Z",
+        "modulus": "typiskt, SLS, XY-riktning",
+        "hardness": "typiskt, SLS",
+        "thermal": "typiskt, PA12",
+        "maxTemp": "typisk kontinuerlig användning under last; smälter vid ca 178 °C"
+      },
+      "processingNotes": [
+        "Pulverbädden stöder detaljen under utskriften, så underskärningar, inre kanaler och sammankopplade delar behöver inga stödstrukturer.",
+        "Detaljerna är något svagare och mindre sega i byggriktningen (Z) än i byggplanet; lägg lastvägarna i planet där det är möjligt.",
+        "Ihåliga detaljer behöver utloppshål, minst ca 5 mm i diameter, för att ta bort osintrat pulver."
+      ],
+      "tolerances": "I allmän SLS-praxis hålls måtten till ca ±0,3 mm eller ±0,3 % av måttet, beroende på vilket som är störst. Stora plana ytor kan slå sig; ribbor och jämn väggtjocklek hjälper. Passningar och gängor som kräver snävare toleranser bearbetas eller förses med insatser efter utskriften.",
+      "finishes": [
+        {
+          "name": "Som utskriven",
+          "note": "Något kornig, matt vit till grå yta."
+        },
+        {
+          "name": "Blästrad eller trumlad",
+          "note": "Slätare, jämnare yta."
+        },
+        {
+          "name": "Svartinfärgad",
+          "note": "Färg genom hela ytskiktet; döljer repor."
+        },
+        {
+          "name": "Lackerad eller förseglad",
+          "note": "Färgmatchning, eller försegling för vätsketäta detaljer."
+        }
+      ],
+      "priceNote": "Prissätts efter detaljvolym och bygghöjd snarare än bearbetningstid; effektivt för små, komplexa detaljer.",
+      "applications": [
+        {
+          "name": "Funktionella prototyper",
+          "text": "Kapslingar och snäppmonteringar som testas innan verktyg för formsprutning tas fram."
+        },
+        {
+          "name": "Kanaler, clips och fästen i små serier",
+          "text": "Komplexa former i antal där ett formverktyg inte lönar sig."
+        },
+        {
+          "name": "Jiggar, fixturer och gripdon",
+          "text": "Lätta, specialformade verktyg för montering och automation."
+        }
+      ],
+      "designNotes": [
+        "Planera väggar på minst ca 0,8 till 1 mm; tjockare väggar minskar skevhet och förbättrar tätheten.",
+        "Lämna ett spel på minst ca 0,5 mm mellan rörliga delar som skrivs ut som en sammansättning, så att pulvret kan tas bort.",
+        "Använd gänginsatser för skruvar som dras åt mer än ett fåtal gånger."
+      ],
+      "faq": [
+        {
+          "q": "Hur står sig SLS-PA12 mot formsprutad nylon?",
+          "a": "SLS-detaljer når en stor del av hållfastheten hos formsprutad PA12 i byggplanet men är mindre sega och något porösa. För prototyper och små serier räcker det oftast; för stora volymer eller högt belastade detaljer ger formsprutning bättre egenskaper till lägre styckkostnad."
+        },
+        {
+          "q": "Är SLS-PA12 vattentät?",
+          "a": "Inte tillförlitligt som utskriven: materialet är något poröst. Tjockare väggar hjälper, och impregnering eller en tätande beläggning gör detaljerna täta mot vätskor."
+        },
+        {
+          "q": "Kan PA12-detaljer färgas?",
+          "a": "Ja. Svartinfärgning är det vanliga alternativet och färgar ytskiktet; lackering ger andra färger. Obehandlade detaljer är vita till ljusgrå."
+        }
+      ]
+    }
+  }
+}
