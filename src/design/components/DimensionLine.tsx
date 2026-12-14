@@ -7,24 +7,20 @@ interface Props {
 }
 
 /**
- * A turquoise dimension line with arrowheads, end ticks and a value. Use it only for a real quantity
- * (a confirmed lead time, a size), never as decoration.
+ * A dashed dimension line with the value in Fira Code between two labels (light blue on navy, blue on light
+ * grounds). Use it only for a real quantity (a confirmed lead time, a size), never as decoration.
  */
 export function DimensionLine({ value, startLabel, endLabel }: Props) {
+  const dash = 'h-[2px] flex-1 bg-[repeating-linear-gradient(90deg,currentColor_0_10px,transparent_10px_16px)]';
   return (
     <figure className="m-0" aria-label={[startLabel, value, endLabel].filter(Boolean).join(' – ')}>
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <svg width="12" height="24" viewBox="0 0 12 24" className="shrink-0"><path d="M1 0v24M1 12l9-4v8z" stroke="#00C4C4" strokeWidth="1.5" fill="#00C4C4" /></svg>
-        <span className="h-[1.5px] flex-1 bg-mh-turq" />
-        <span className="font-display font-bold text-[22px] leading-none mh-figures px-2">{value}</span>
-        <span className="h-[1.5px] flex-1 bg-mh-turq" />
-        <svg width="12" height="24" viewBox="0 0 12 24" className="shrink-0"><path d="M11 0v24M11 12L2 8v8z" stroke="#00C4C4" strokeWidth="1.5" fill="#00C4C4" /></svg>
+      <div className="flex items-center gap-3 text-[14px] text-mh-muted [.mh-dark_&]:text-[#CBD5E1]" aria-hidden="true">
+        {startLabel && <span className="shrink-0">{startLabel}</span>}
+        <span className={`${dash} text-mh-teal [.mh-dark_&]:text-[#7DD3FC]`} />
+        <span className="mh-mono shrink-0 rounded-md border border-mh-rule bg-white px-2.5 py-1 text-[14px] font-semibold text-mh-graphite [.mh-dark_&]:border-white/20 [.mh-dark_&]:bg-white/5 [.mh-dark_&]:text-white">{value}</span>
+        <span className={`${dash} text-mh-teal [.mh-dark_&]:text-[#7DD3FC]`} />
+        {endLabel && <span className="shrink-0">{endLabel}</span>}
       </div>
-      {(startLabel || endLabel) && (
-        <figcaption className="flex justify-between mh-small mt-2" aria-hidden="true">
-          <span>{startLabel}</span><span>{endLabel}</span>
-        </figcaption>
-      )}
     </figure>
   );
 }

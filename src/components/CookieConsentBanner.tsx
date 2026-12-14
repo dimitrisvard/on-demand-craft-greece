@@ -23,59 +23,60 @@ function updateGoogleConsent(choice: 'accepted' | 'declined'): void {
   w.gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
 }
 
+// Navy bar with the white primary and the outline-light secondary button (redesign, 14 Dec 2026).
 const bannerStyle: React.CSSProperties = {
   position: 'fixed',
   left: 0,
   right: 0,
   bottom: 0,
   zIndex: 9999,
-  background: '#23282B',
-  color: '#FFFFFF',
-  padding: '24px 16px 20px 16px',
+  background: '#0F172A',
+  color: '#E2E8F0',
+  padding: '20px 16px',
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'center',
-  borderTop: '1px solid #3A4246',
+  gap: 16,
+  borderTop: '1px solid rgba(255,255,255,0.12)',
+  boxShadow: '0 -12px 30px -14px rgba(15,23,42,0.4)',
   fontFamily: 'inherit',
   fontSize: '15px',
-  lineHeight: 1.5,
+  lineHeight: 1.55,
 };
 
 const buttonStyle: React.CSSProperties = {
-  padding: '10px 24px',
-  borderRadius: 4,
-  border: '2px solid transparent',
-  fontSize: '1rem',
+  minHeight: 44,
+  padding: '0 20px',
+  borderRadius: 8,
+  border: '1.5px solid transparent',
+  fontSize: '15px',
+  fontWeight: 700,
   cursor: 'pointer',
-  transition: 'background 0.2s, color 0.2s, border 0.2s',
-  marginRight: 8,
+  transition: 'background-color 0.2s, color 0.2s, border-color 0.2s',
 };
 
 const acceptStyle: React.CSSProperties = {
   ...buttonStyle,
   background: '#FFFFFF',
-  color: '#23282B',
+  color: '#0F172A',
   borderColor: '#FFFFFF',
-  fontWeight: 600,
 };
 
 const declineStyle: React.CSSProperties = {
   ...buttonStyle,
   background: 'transparent',
   color: '#fff',
-  border: '2px solid #FFFFFF',
-  fontWeight: 600,
+  borderColor: 'rgba(255,255,255,0.5)',
 };
 
 const linkStyle: React.CSSProperties = {
-  color: '#FFFFFF',
+  color: '#7DD3FC',
   textDecoration: 'underline',
-  textDecorationColor: '#00C4C4',
-  textDecorationThickness: 2,
+  textDecorationThickness: 1.5,
   textUnderlineOffset: 3,
-  fontWeight: 600,
-  marginLeft: 8,
+  fontWeight: 700,
+  marginLeft: 4,
   transition: 'color 0.2s',
 };
 
@@ -104,8 +105,8 @@ export const CookieConsentBanner: React.FC = () => {
   if (!visible) return null;
 
   return (
-    <div style={bannerStyle} role="dialog" aria-modal="false" aria-label={t('mh_cookie_banner_label', 'Cookie choice')}>
-      <div style={{ flex: '1 1 320px', marginRight: 24, minWidth: 220, maxWidth: 600 }}>
+    <div style={bannerStyle} className="mh-dark" role="dialog" aria-modal="false" aria-label={t('mh_cookie_banner_label', 'Cookie choice')}>
+      <div style={{ flex: '1 1 320px', marginRight: 8, minWidth: 220, maxWidth: 640 }}>
         {t('cookie_consent_message')}
         {' '}
         <Link to={legalPath(currentLanguage, 'cookie-policy')} style={linkStyle}>{t('mh_cookie_banner_more', 'Read the cookie policy')}</Link>

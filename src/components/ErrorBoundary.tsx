@@ -37,11 +37,13 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
       }
 
       return (
-        <div className="p-6 rounded-md border border-red-200 bg-red-50 text-center">
-          <div className="flex flex-col items-center justify-center gap-4">
-            <AlertTriangle className="h-12 w-12 text-red-500" />
-            <h3 className="text-lg font-medium">Something went wrong</h3>
-            <p className="text-sm text-gray-600 mb-4">
+        <div className="p-6 rounded-[10px] border border-[#FECACA] bg-white text-center">
+          <div className="flex flex-col items-center justify-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-[10px] bg-[#FEF2F2] text-[#B91C1C]" aria-hidden="true">
+              <AlertTriangle className="h-6 w-6" />
+            </span>
+            <h3 className="text-lg font-bold text-mh-graphite">Something went wrong</h3>
+            <p className="text-sm text-mh-muted mb-3 font-mono [overflow-wrap:anywhere]">
               {this.state.error?.message || "An unexpected error occurred"}
             </p>
             <Button 

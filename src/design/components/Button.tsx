@@ -15,7 +15,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** Orange "action" is for buttons that start or advance a quote, nothing else. */
+/** Blue "action" (white text) is for quote actions and the main action of a view; "outline" is the white secondary. */
 export function MhButton({ to, href, variant = 'action', size = 'md', children, className = '', onClick, type = 'button', disabled }: Props) {
   const cls = `mh-btn mh-btn-${variant}${size === 'sm' ? ' mh-btn-sm' : ''} ${className}`.trim();
   if (to) return <Link to={to} className={cls} onClick={onClick}>{children}</Link>;

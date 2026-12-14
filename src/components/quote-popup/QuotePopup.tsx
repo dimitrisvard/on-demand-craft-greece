@@ -55,13 +55,13 @@ export default function QuotePopup({ onDone }: { onDone: () => void }) {
     <aside
       ref={cardRef}
       aria-labelledby="mh-qp-title"
-      className="mh fixed bottom-6 right-6 z-40 w-[360px] max-w-[calc(100vw-48px)] bg-white border border-mh-graphite border-l-[3px] border-l-mh-teal p-6"
+      className="mh fixed bottom-6 right-6 z-40 w-[360px] max-w-[calc(100vw-48px)] bg-white border border-mh-rule rounded-[14px] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] p-6"
     >
       <button
         type="button"
         onClick={close}
         aria-label={t('quote_popup_close', 'Close')}
-        className="absolute top-2 right-2 inline-flex h-10 w-10 items-center justify-center rounded-[4px] text-mh-graphite hover:bg-mh-desk"
+        className="absolute top-2 right-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-mh-muted transition-colors duration-200 hover:bg-mh-paper hover:text-mh-graphite"
       >
         <X aria-hidden="true" className="h-5 w-5" />
       </button>
@@ -70,7 +70,7 @@ export default function QuotePopup({ onDone }: { onDone: () => void }) {
       <p id="mh-qp-title" className="mh-h3 pr-10 text-[22px]">
         {t('quote_popup_title', 'Need a custom part made?')}
       </p>
-      <p className="mh-small mt-3 mb-5">
+      <p className="mh-small mt-3 mb-5 text-mh-slate">
         {t('quote_popup_body', 'Upload a CAD file or drawing and we will prepare a quote. No account needed.')}
       </p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">

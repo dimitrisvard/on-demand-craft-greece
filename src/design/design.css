@@ -84,24 +84,100 @@ p .mh-link { text-decoration: underline; text-decoration-thickness: 1.5px; text-
 .mh-dark .mh-btn-outline:hover { background: rgba(255,255,255,.06); border-color: #fff; }
 .mh-btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
 
-/* Ruled lists replace card grids. */
+/* Ruled lists (legacy helper, still used by some page templates). */
 .mh-ruled { border-top: 1px solid var(--mh-rule-strong); margin: 0; padding: 0; list-style: none; }
 .mh-ruled > li, .mh-ruled > .mh-row { border-bottom: 1px solid var(--mh-rule); }
 
-/* Photos: greyscale, square corners, so mixed phone shots read as one set. */
+/* Photos: slightly desaturated so mixed phone shots read as one set, 10px corners. */
 .mh-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.82) contrast(1.04); border-radius: var(--mh-radius); background: #E2E8F0; }
 .mh-placeholder { display: flex; align-items: center; justify-content: center; border-radius: var(--mh-radius); background: #E2E8F0; color: var(--mh-muted); font-size: 14px; }
 
-/* Status mark: 9px square + label, dashboard and portal only. */
+/* Status mark: dot + label, dashboard and portal only. */
 .mh-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
 .mh-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--mh-status, var(--mh-control)); flex-shrink: 0; }
+.mh-status-pill { gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; line-height: 18px; font-weight: 700; color: var(--mh-status-fg); background: var(--mh-status-bg); }
+.mh-status-pill::before { width: 7px; height: 7px; }
 
-/* FAQ: native details, content stays in the DOM when closed. */
-.mh-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; font-weight: 700; font-size: 18px; }
+/* FAQ: native details in a white card, content stays in the DOM when closed. Blue plus turns into a cross. */
+.mh-faq { background: var(--mh-sheet); border: 1px solid var(--mh-rule); border-radius: var(--mh-radius); overflow: hidden; }
+.mh-faq details + details { border-top: 1px solid var(--mh-rule); }
+.mh-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 20px 22px; min-height: 44px; font-weight: 700; font-size: 17px; line-height: 1.4; color: var(--mh-graphite); transition: background-color .2s; }
+.mh-faq summary:hover { background: var(--mh-paper); }
+.mh-faq summary:focus-visible { outline-offset: -3px; }
 .mh-faq summary::-webkit-details-marker { display: none; }
-.mh-faq summary .mh-faq-icon { flex-shrink: 0; transition: transform .15s; }
+.mh-faq summary .mh-faq-icon { flex-shrink: 0; color: var(--mh-teal); transition: transform .2s; }
 .mh-faq details[open] summary .mh-faq-icon { transform: rotate(45deg); }
-.mh-faq details > div { padding: 0 40px 22px 0; max-width: 68ch; }
+.mh-faq details > div { padding: 0 22px 20px; max-width: 72ch; color: var(--mh-slate); }
+@media (max-width: 600px) { .mh-faq summary { padding: 18px 16px; font-size: 16px; } .mh-faq details > div { padding: 0 16px 18px; } }
+
+/* Public header: sticky, so anchor jumps and the in-page navigation sit below it. */
+:root:has(.mh-site-header) { --mh-sticky-top: 73px; scroll-padding-top: 73px; }
+
+/* Home hero: white to slate ground with a faint drawing grid fading out to the left. */
+.mh-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff 0%, var(--mh-paper) 100%); }
+.mh-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+  background-image: linear-gradient(var(--mh-rule) 1px, transparent 1px), linear-gradient(90deg, var(--mh-rule) 1px, transparent 1px);
+  background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 85% 30%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse 60% 70% at 85% 30%, #000 10%, transparent 70%); }
+.mh-hero > * { position: relative; }
+
+/* Facts strip (title block): label in small capitals, value in navy, hairline dividers. */
+.mh-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.mh-facts > div { padding: 18px 16px; border-top: 1px solid var(--mh-rule); min-width: 0; }
+.mh-facts > div:nth-child(-n+2) { border-top: 0; }
+.mh-facts > div:nth-child(odd) { padding-left: 0; }
+.mh-facts > div:nth-child(even) { border-left: 1px solid var(--mh-rule); }
+.mh-facts dt, .mh-spec-cells dt { font-size: 12px; line-height: 1.4; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mh-muted); }
+.mh-facts dd, .mh-spec-cells dd { margin: 4px 0 0; font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--mh-graphite); overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .mh-facts { grid-template-columns: repeat(var(--mh-facts-n, 6), minmax(0, 1fr)); }
+  .mh-facts > div:nth-child(n) { border-top: 0; border-left: 1px solid var(--mh-rule); padding: 22px 18px; }
+  .mh-facts > div:first-child { border-left: 0; padding-left: 0; }
+}
+
+/* Spec cells (service and material pages): one white card, hairline dividers between cells. */
+.mh-spec-cells { display: grid; gap: 1px; margin: 0; background: var(--mh-rule); border: 1px solid var(--mh-rule); border-radius: var(--mh-radius); overflow: hidden; }
+.mh-spec-cells > div { background: var(--mh-sheet); padding: 16px 18px; min-width: 0; }
+@media (min-width: 640px) and (max-width: 1023px) { .mh-spec-cells > div:last-child:nth-child(odd) { grid-column: span 2; } }
+
+/* Part gallery: rounded photos, caption chip on the photo. Desktop: the first photo spans two columns and rows. */
+.mh-gallery { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 200px; grid-auto-rows: 160px; list-style: none; margin: 0; padding: 0; }
+.mh-gallery > li:first-child { grid-column: span 2; }
+.mh-gallery > li:last-child:nth-child(even) { grid-column: span 2; }
+@media (min-width: 640px) { .mh-gallery { grid-template-rows: none; grid-auto-rows: 200px; } }
+@media (min-width: 1024px) {
+  .mh-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 240px; }
+  .mh-gallery > li:first-child { grid-row: span 2; }
+  .mh-gallery > li:last-child:nth-child(even) { grid-column: auto; }
+}
+.mh-gallery figure { margin: 0; position: relative; height: 100%; border-radius: var(--mh-radius); overflow: hidden; background: #E2E8F0; }
+.mh-gallery .mh-photo { border-radius: 0; }
+.mh-gallery figcaption { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); background: rgba(15, 23, 42, .88); color: #fff;
+  font-size: 13.5px; line-height: 1.35; font-weight: 600; padding: 7px 11px; border-radius: 7px; }
+
+/* Process steps on the navy band. */
+.mh-step { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); border-radius: var(--mh-radius); padding: 26px; }
+.mh-step-n { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: rgba(125, 211, 252, .12);
+  border: 1px solid rgba(125, 211, 252, .35); font: 600 15px/1 var(--mh-mono); color: #7DD3FC; }
+
+/* Call-to-action box: navy, rounded, with a faint ring in the corner. */
+.mh-cta-box { position: relative; overflow: hidden; border-radius: 18px; background: linear-gradient(135deg, var(--mh-graphite) 0%, #13294B 100%); }
+.mh-cta-box::after { content: ''; position: absolute; right: -60px; top: -60px; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(125, 211, 252, .18); box-shadow: 0 0 0 40px rgba(125, 211, 252, .04), 0 0 0 80px rgba(125, 211, 252, .03); }
+.mh-cta-box > * { position: relative; z-index: 1; }
+
+/* After a band with its own ground (desk, navy, white sheet) the box needs a full gap above it. */
+:where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 88px; }
+@media (max-width: 1024px) { :where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 64px; } }
+@media (max-width: 600px) { :where(.mh-desk, .mh-dark, .mh-sheet) + section.mh-cta { padding-top: 48px; } }
+
+/* Icon tile for cards. */
+.mh-icon-tile { width: 46px; height: 46px; border-radius: var(--mh-radius); background: var(--mh-tint); color: var(--mh-teal); display: grid; place-items: center; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mh *, .mh *::before, .mh *::after { transition: none !important; scroll-behavior: auto !important; }
+}
 
 /* Focus on dark grounds: light blue ring (10.7:1 on navy). */
 .mh-dark :focus-visible, .mh-dash-aside-dark :focus-visible { outline-color: #7DD3FC; }
