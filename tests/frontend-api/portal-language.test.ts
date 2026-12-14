@@ -85,5 +85,6 @@ describe('partner portal and dashboard words', () => {
     expect(processText(t, 'cnc-milling')).toBe('CNC machining');
     expect(processText(t, 'Wire EDM')).toBe('Wire EDM');
     expect(processText(t, '')).toBe('');
+    expect(processText(t, 'not-sure')).toBe('Not sure, recommend one');
   });
 });

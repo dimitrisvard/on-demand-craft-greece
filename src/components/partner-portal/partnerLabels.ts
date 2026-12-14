@@ -70,6 +70,8 @@ export const PROCESS_KIND_COLOR: Record<ProcessKind, string> = {
 export function processText(t: Translate, stored: string | null | undefined): string {
   const raw = String(stored ?? '').trim();
   if (!raw) return '';
+  // The quote form stores "not-sure" when the customer asks us to recommend a process.
+  if (raw.toLowerCase() === 'not-sure') return t('mh_q_not_sure', 'Not sure, recommend one');
   const kind = processKind(raw);
   return kind === 'other' ? raw : processKindLabel(t, kind);
 }
