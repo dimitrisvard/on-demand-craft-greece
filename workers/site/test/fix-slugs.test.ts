@@ -140,6 +140,15 @@ describe('renamed service slugs: Worker and middleware.ts', () => {
   });
 });
 
+/** The node:sqlite D1 stand-in (workers/shared/test/helpers/sqlite-driver.ts), loaded by a computed specifier like
+ *  data-route.test.ts does (the helper uses Node types, outside this package's typecheck). Review fix-slugs. */
+interface SqliteDb {
+  exec(sql: string): void;
+  rows(sql: string, ...params: Array<string | number | null>): Array<Record<string, unknown>>;
+  close(): void;
+}
+const SQLITE_HELPER = new URL('../../shared/test/helpers/sqlite-driver.ts', (import.meta as unknown as { url: string }).url).pathname;
+
 describe('migration 0006', () => {
   const load = async () => ((await import(/* @vite-ignore */ NODE_FS)) as { readFileSync(p: URL, e: string): string }).readFileSync(MIGRATION_URL, 'utf8');
 
@@ -157,6 +166,55 @@ describe('migration 0006', () => {
     }
     expect(text).toContain(`WHERE language = 'pl' AND instr(content, 'href="/pl/uslugi/obrobka-bluzy"') > 0;`);
     expect(text).toContain(`WHERE language = 'hu' AND instr(content, 'href="/hu/szolgaltatasok/frccsnyomas"') > 0;`);
+  });
+
+  it('runs on the D1 schema after 0001-0004: rewrites the old links only, and a second run changes nothing', async () => {
+    const text = await load();
+    const { createSqliteDriver } = (await import(/* @vite-ignore */ SQLITE_HELPER)) as { createSqliteDriver(): SqliteDb };
+    const db = createSqliteDriver(); // every workers/ops/migrations/*.sql applied, 0006 included
+    try {
+      db.exec(`DELETE FROM content_pages WHERE slug = 'home' AND language IN ('pl', 'hu');
+        INSERT INTO content_pages (slug, language, title, meta_description, h1, lead_paragraph, sections, cross_links) VALUES
+          ('home', 'pl', 't', 'm', 'h', 'l',
+           '[{"cards":[{"href":"/pl/uslugi/obrobka-cnc"},{"href":"/pl/uslugi/obrobka-bluzy"}]}]',
+           '[{"href":"/pl/uslugi/obrobka-cnc"},{"href":"/pl/uslugi/druk-3d"},{"href":"/pl/uslugi/obrobka-bluzy"}]'),
+          ('home', 'hu', 't', 'm', 'h', 'l',
+           '[{"cards":[{"href":"/a"},{"href":"/b"},{"href":"/c"},{"href":"/hu/szolgaltatasok/frccsnyomas"}]}]', '[]');
+        INSERT INTO articles (title, slug, content, language) VALUES
+          ('a', 'fix-slugs-a', '<p><a href="/pl/uslugi/obrobka-bluzy">blachy</a> <a href="/pl/uslugi/obrobka-cnc">cnc</a></p>', 'pl'),
+          ('b', 'fix-slugs-b', '<p><a href="/hu/szolgaltatasok/frccsnyomas">x</a></p>', 'hu'),
+          ('c', 'fix-slugs-c', '<p><a href="/pl/uslugi/obrobka-bluzy">x</a></p>', 'de');
+        INSERT INTO gsc_monitored_urls (url, label, language) VALUES
+          ('https://www.micronshub.eu/pl/uslugi/obrobka-bluzy', 'pl', 'pl'),
+          ('https://www.micronshub.eu/hu/szolgaltatasok/frccsnyomas', 'hu', 'hu'),
+          ('https://www.micronshub.eu/hu/szolgaltatasok/froccsontes', 'hu new', 'hu');`);
+      const snapshot = () => JSON.stringify([
+        db.rows(`SELECT language, sections, cross_links FROM content_pages WHERE slug = 'home' AND language IN ('pl', 'hu') ORDER BY language`),
+        db.rows(`SELECT slug, content FROM articles WHERE slug LIKE 'fix-slugs-%' ORDER BY slug`),
+        db.rows(`SELECT url FROM gsc_monitored_urls ORDER BY url`),
+      ]);
+      db.exec(text);
+      const once = snapshot();
+      const [pages, arts, urls] = JSON.parse(once) as [Array<Record<string, string>>, Array<Record<string, string>>, Array<Record<string, string>>];
+      expect(pages.find((r) => r.language === 'pl')!.sections).toContain('/pl/uslugi/obrobka-blach');
+      expect(pages.find((r) => r.language === 'pl')!.cross_links).toBe('[{"href":"/pl/uslugi/obrobka-cnc"},{"href":"/pl/uslugi/druk-3d"},{"href":"/pl/uslugi/obrobka-blach"}]');
+      expect(pages.find((r) => r.language === 'hu')!.sections).toContain('/hu/szolgaltatasok/froccsontes');
+      expect(arts.map((r) => r.content)).toEqual([
+        '<p><a href="/pl/uslugi/obrobka-blach">blachy</a> <a href="/pl/uslugi/obrobka-cnc">cnc</a></p>',
+        '<p><a href="/hu/szolgaltatasok/froccsontes">x</a></p>',
+        '<p><a href="/pl/uslugi/obrobka-bluzy">x</a></p>', // other language: untouched
+      ]);
+      // pl renamed; hu old row kept because the new URL is already monitored (UNIQUE url), no failure.
+      expect(urls.map((r) => r.url)).toEqual([
+        'https://www.micronshub.eu/hu/szolgaltatasok/frccsnyomas',
+        'https://www.micronshub.eu/hu/szolgaltatasok/froccsontes',
+        'https://www.micronshub.eu/pl/uslugi/obrobka-blach',
+      ]);
+      db.exec(text);
+      expect(snapshot()).toBe(once);
+    } finally {
+      db.close();
+    }
   });
 
   it('the generator rewrites only links to the old addresses and keeps query and hash', () => {
