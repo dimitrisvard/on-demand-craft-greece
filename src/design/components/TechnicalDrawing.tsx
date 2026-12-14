@@ -17,7 +17,7 @@ function Arrow({ x, y, dir }: { x: number; y: number; dir: 'l' | 'r' | 'u' | 'd'
 function TopView() {
   // Plate 230 x 132 px for 104 x 60 mm (scale ~2.2).
   return (
-    <g fontFamily="'Sofia Sans Condensed Variable', Bahnschrift, sans-serif" fontWeight={700} fontSize={12} fill={G}>
+    <g fontFamily="'Plus Jakarta Sans Variable', system-ui, sans-serif" fontWeight={700} fontSize={12} fill={G}>
       <rect x={60} y={230} width={230} height={132} fill="none" stroke={G} strokeWidth={1.5} />
       <line x1={66} y1={230} x2={66} y2={362} stroke={G} strokeWidth={1} />
       <circle cx={157} cy={296} r={15.5} fill="none" stroke={G} strokeWidth={1.5} />
@@ -55,7 +55,7 @@ export function TechnicalDrawing() {
   return (
     <div aria-hidden="true">
       <svg className="hidden min-[600px]:block w-full h-auto" viewBox="0 0 560 420" role="presentation">
-        <g fontFamily="'Sofia Sans Condensed Variable', Bahnschrift, sans-serif" fontWeight={700} fontSize={12} fill={G}>
+        <g fontFamily="'Plus Jakarta Sans Variable', system-ui, sans-serif" fontWeight={700} fontSize={12} fill={G}>
           {/* Side view: L profile, 104 long, 54 high, t = 3 */}
           <polyline points="60,40 60,160 290,160 290,153 67,153 67,40 60,40" fill="none" stroke={G} strokeWidth={1.5} />
           <line x1={157} y1={136} x2={157} y2={172} stroke={T} strokeWidth={0.8} strokeDasharray="5 3 2 3" />

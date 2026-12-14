@@ -6,43 +6,43 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 222 47% 11%;
 
-    --card: 210 20% 99%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 200 10% 15%;
+    --primary: 222 47% 11%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 197 9% 25%;
+    --secondary: 215 25% 27%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 210 18% 93%;
-    --muted-foreground: 215.4 16.3% 40%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
 
-    --accent: 14 100% 56%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 201 96% 32%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 195 7% 79%;
-    --input: 197 6% 57%;
-    --ring: 180 100% 24%;
+    --border: 214 32% 91%;
+    --input: 215 15% 56%;
+    --ring: 201 96% 32%;
 
-    --radius: 0.25rem;
+    --radius: 0.5rem;
 
-    --sidebar-background: 217 50% 18%;
+    --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 210 20% 90%;
     --sidebar-primary: 210 40% 98%;
     --sidebar-primary-foreground: 217 50% 18%;
-    --sidebar-accent: 217 40% 25%;
+    --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 217 40% 25%;
-    --sidebar-ring: 217 65% 35%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 199 89% 48%;
   }
 
   .dark {
@@ -83,11 +83,11 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Sofia Sans Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   :focus-visible {
-    outline: 2px solid #007C7C;
+    outline: 3px solid #0369A1;
     outline-offset: 2px;
   }
 
