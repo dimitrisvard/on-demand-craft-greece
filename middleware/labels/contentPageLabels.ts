@@ -38,6 +38,14 @@ export const COMPANY = {
 
 export const COMPANY_ADDRESS = `${COMPANY.street}, ${COMPANY.postcode} ${COMPANY.city}, ${COMPANY.region}, ${COMPANY.country}`;
 
+/**
+ * The postal address as a visitor reads it: street, postcode and town as registered, the island and the country in
+ * the page language (i18n-public-audit). COMPANY_ADDRESS stays the English form (structured data, llms.txt).
+ */
+export function companyAddress(t: Translate): string {
+  return `${COMPANY.street}, ${COMPANY.postcode} ${COMPANY.city}, ${t('mh_place_region', COMPANY.region)}, ${t('mh_place_country', COMPANY.country)}`;
+}
+
 /** OpenStreetMap search for the address: a plain link, no map key, no embedded tracking. */
 export const OSM_URL = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${COMPANY.street}, ${COMPANY.postcode} ${COMPANY.city}, ${COMPANY.country}`)}`;
 
@@ -733,7 +741,7 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
       rows: [
         { label: L.email, value: COMPANY.email, href: `mailto:${COMPANY.email}` },
         { label: L.phone, value: COMPANY.phoneDisplay, href: COMPANY.phoneHref },
-        { label: L.address, value: COMPANY_ADDRESS },
+        { label: L.address, value: companyAddress(t) },
       ],
       mapHref: OSM_URL, mapLabel: L.mapLink,
     });
@@ -855,7 +863,7 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
         { label: L.legalName, value: COMPANY.legalName },
         { label: L.vatNumber, value: COMPANY.vat },
         { label: L.gemi, value: COMPANY.gemi },
-        { label: L.address, value: COMPANY_ADDRESS },
+        { label: L.address, value: companyAddress(t) },
         { label: L.phone, value: COMPANY.phoneDisplay, href: COMPANY.phoneHref },
         { label: L.email, value: COMPANY.email, href: `mailto:${COMPANY.email}` },
       ],

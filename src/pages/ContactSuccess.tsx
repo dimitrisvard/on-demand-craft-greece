@@ -31,23 +31,23 @@ const ContactSuccess = () => {
             <Check className="h-8 w-8 text-green-600" />
           </div>
           
-          <h2 className="text-2xl font-bold mb-4">{t('contact_success_title', 'Message Sent Successfully!')}</h2>
+          <h2 className="text-2xl font-bold mb-4">{t('mh_contact_success_title', 'Message sent')}</h2>
           
           <p className="text-gray-600 mb-8">
-            {t('contact_success_message', 'Thank you for contacting us. We have received your message and will respond shortly.')}
+            {t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}
           </p>
 
-          {/* What happens next section - can be customized for Contact form */}
+          {/* What happens next. No reply-time promise (docs/rebuild/FACTS.md). */}
           <div className="bg-blue-50 rounded-lg p-6 mb-8 text-left">
-            <h3 className="text-lg font-semibold text-blue-900 mb-4">What happens next?</h3>
+            <h3 className="text-lg font-semibold text-blue-900 mb-4">{t('quote_success_what_next', 'What happens next?')}</h3>
             <ul className="space-y-2 text-blue-800">
               <li className="flex items-start">
                 <span className="text-blue-600 mr-2">•</span>
-                We'll respond within 24 hours
+                {t('mh_contact_success_next_reply', 'We read your message and answer by e-mail.')}
               </li>
               <li className="flex items-start">
                 <span className="text-blue-600 mr-2">•</span>
-                If urgent, call us directly at +306970077401
+                {t('mh_contact_success_next_urgent', 'If it is urgent, call us on {{phone}}.', { phone: '+30 697 007 7401' })}
               </li>
             </ul>
           </div>
@@ -57,7 +57,7 @@ const ContactSuccess = () => {
               onClick={handleReturnHome}
               className="w-full sm:w-auto"
             >
-              {t('contact_success_return_home', 'Return to Home')}
+              {t('mh_quote_success_return_home', 'Go to the home page')}
             </Button>
           </div>
         </div>

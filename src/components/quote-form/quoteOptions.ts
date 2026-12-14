@@ -72,9 +72,24 @@ export function materialLabel(t: Translate, value: string): string {
   }
 }
 
-/** Grades: value as stored, designation (language-neutral), and the processes it suits ('machining', 'sheet', ...). */
+/**
+ * Grades: value as stored, designation (language-neutral: numbers, EN and DIN names), an optional plain-language
+ * note shown in brackets after it (translated: [i18n key, English default]), and the processes it suits.
+ */
 type Route = 'machining' | 'sheet' | 'molding' | 'printing';
-interface Grade { value: string; designation?: string; routes: Route[] }
+type GradeNote = readonly [key: string, fallback: string];
+interface Grade { value: string; designation?: string; note?: GradeNote; routes: Route[] }
+
+const NOTE_COLD_ROLLED: GradeNote = ['mh_q_note_cold_rolled', 'cold-rolled sheet'];
+const NOTE_GALVANISED: GradeNote = ['mh_q_note_galvanised', 'galvanised sheet'];
+const NOTE_FREE_CUTTING: GradeNote = ['mh_q_note_free_cutting', 'free-cutting'];
+const NOTE_SHEET: GradeNote = ['mh_q_note_sheet', 'sheet'];
+const NOTE_ACRYLIC: GradeNote = ['mh_q_note_acrylic', 'acrylic'];
+const NOTE_POLYCARBONATE: GradeNote = ['mh_q_note_polycarbonate', 'polycarbonate'];
+const NOTE_NYLON6: GradeNote = ['mh_q_note_nylon6', 'nylon 6'];
+const NOTE_POLYPROPYLENE: GradeNote = ['mh_q_note_polypropylene', 'polypropylene'];
+const NOTE_GLASS_FILLED: GradeNote = ['mh_q_note_glass_filled', 'glass-filled'];
+const NOTE_ACETAL: GradeNote = ['mh_q_note_acetal', 'acetal'];
 
 const M: Route[] = ['machining'];
 const MS: Route[] = ['machining', 'sheet'];
@@ -106,8 +121,8 @@ const GRADES: Record<string, Grade[]> = {
   ],
   steel: [
     { value: 'any', routes: ALL },
-    { value: 'dc01', designation: 'DC01 / 1.0330 (cold-rolled sheet)', routes: S },
-    { value: 'dx51d', designation: 'DX51D+Z / 1.0226 (galvanised sheet)', routes: S },
+    { value: 'dc01', designation: 'DC01 / 1.0330', note: NOTE_COLD_ROLLED, routes: S },
+    { value: 'dx51d', designation: 'DX51D+Z / 1.0226', note: NOTE_GALVANISED, routes: S },
     { value: '1.0038', designation: 'S235JR / 1.0038', routes: MS },
     { value: '1.0577', designation: 'S355J2 / 1.0577', routes: MS },
     { value: 'C35', designation: 'C35 / 1.0501', routes: M },
@@ -129,8 +144,8 @@ const GRADES: Record<string, Grade[]> = {
     { value: 'not-sure', routes: ALL },
   ],
   brass: [
-    { value: 'ms58', designation: 'CuZn39Pb3 / CW614N / 2.0401 (free-cutting)', routes: M },
-    { value: 'cuzn37', designation: 'CuZn37 / CW508L / 2.0321 (sheet)', routes: S },
+    { value: 'ms58', designation: 'CuZn39Pb3 / CW614N / 2.0401', note: NOTE_FREE_CUTTING, routes: M },
+    { value: 'cuzn37', designation: 'CuZn37 / CW508L / 2.0321', note: NOTE_SHEET, routes: S },
     { value: 'not-sure', routes: ALL },
   ],
   titanium: [
@@ -140,18 +155,18 @@ const GRADES: Record<string, Grade[]> = {
   ],
   plastic: [
     { value: 'abs', designation: 'ABS', routes: MM },
-    { value: 'pmma', designation: 'PMMA (acrylic)', routes: MM },
-    { value: 'pc', designation: 'PC (polycarbonate)', routes: MM },
-    { value: 'pa6', designation: 'PA 6 (nylon 6)', routes: MM },
-    { value: 'pp', designation: 'PP (polypropylene)', routes: MM },
+    { value: 'pmma', designation: 'PMMA', note: NOTE_ACRYLIC, routes: MM },
+    { value: 'pc', designation: 'PC', note: NOTE_POLYCARBONATE, routes: MM },
+    { value: 'pa6', designation: 'PA 6', note: NOTE_NYLON6, routes: MM },
+    { value: 'pp', designation: 'PP', note: NOTE_POLYPROPYLENE, routes: MM },
     { value: 'peek', designation: 'PEEK', routes: MM },
-    { value: 'peek-gf', designation: 'PEEK GF30 (glass-filled)', routes: MM },
+    { value: 'peek-gf', designation: 'PEEK GF30', note: NOTE_GLASS_FILLED, routes: MM },
     { value: 'ptfe', designation: 'PTFE', routes: M },
     { value: 'pe-uhmw', designation: 'PE-UHMW', routes: M },
     { value: 'not-sure', routes: ALL },
   ],
   pom: [
-    { value: 'delrin', designation: 'POM-C / POM-H (acetal)', routes: MM },
+    { value: 'delrin', designation: 'POM-C / POM-H', note: NOTE_ACETAL, routes: MM },
     { value: 'not-sure', routes: ALL },
   ],
   '3dp-plastic': [
@@ -216,7 +231,8 @@ export function gradeLabel(t: Translate, material: string, grade: string): strin
   if (grade === 'any') return t('mh_q_grade_any', 'Any suitable grade');
   if (grade === 'resin') return t('mh_q_grade_resin', 'Standard resin (SLA)');
   const g = (GRADES[material] ?? []).find((x) => x.value === grade);
-  return g?.designation ?? grade;
+  if (!g?.designation) return grade;
+  return g.note ? `${g.designation} (${t(g.note[0], g.note[1])})` : g.designation;
 }
 
 /** True when the material (and grade) can stay after the process changed. */

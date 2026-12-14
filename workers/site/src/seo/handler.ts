@@ -57,7 +57,7 @@ import {
   type SupabaseIo,
 } from './supabase';
 import { isClientRoute } from './clientRoutes';
-import { legalAliasRedirectTarget } from '../../../../middleware/legal';
+import { contentAliasRedirectTarget } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 
 // ─── URL Parsing (middleware.ts:334-346, verbatim) ────────────────────────────
@@ -238,8 +238,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     const url = new URL(request.url);
     const quoteTarget = quoteRequestRedirectTarget(url.pathname);
     if (quoteTarget) return quoteRequestRedirect(quoteTarget, url);
-    // Old legal-notice addresses (/de/impressum, /fr/mentions-legales ...) -> the canonical URL, 301 (p4-misc-pages).
-    const legalTarget = legalAliasRedirectTarget(url.pathname);
+    // Old legal-notice and education addresses (/de/impressum, /fr/mentions-legales, /de/bildung ...) -> the
+    // canonical URL, 301 (p4-misc-pages, i18n-public-audit).
+    const legalTarget = contentAliasRedirectTarget(url.pathname);
     if (legalTarget) return quoteRequestRedirect(legalTarget, url);
     const route = parseRoute(url.pathname);
 

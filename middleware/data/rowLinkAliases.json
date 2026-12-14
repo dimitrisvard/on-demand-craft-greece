@@ -1,0 +1,131 @@
+{
+  "$comment": "i18n-public-audit (14 Dec 2026): addresses that content_pages / service_pages rows linked to (cross_links, internal_links, buttons and cards in sections) although no route serves them, and the page each one means. They came from the rows' own translated slugs, which never matched the router. Used twice: scripts/rebuild/build-i18n-rows-migration.mjs rewrites the links in the rows, and middleware/legal.ts answers the old addresses with a 301 (they were in the crawler HTML, so search engines know them). Checked by hand against the link labels.",
+  "aliases": {
+    "cs": {
+      "/cs/odvetvi": "industries",
+      "/cs/projekty": "our-work",
+      "/cs/sluzby/povrchove-upravy": "service:surface-finishes",
+      "/cs/sluzby/vstrikovani-plastu": "service:injection-molding",
+      "/cs/sluzby/zpracovani-plechu": "service:sheet-metal"
+    },
+    "da": {
+      "/da/juridisk-meddelelse": "legal-notice",
+      "/da/privatlivspolitik": "privacy-policy",
+      "/da/projekter": "our-work",
+      "/da/uddannelse": "education",
+      "/da/ydelser": "services",
+      "/da/ydelser/3d-print": "service:3d-printing",
+      "/da/ydelser/cnc-bearbejdning": "service:cnc-machining",
+      "/da/ydelser/hurtig-prototypefremstilling": "service:rapid-prototyping",
+      "/da/ydelser/overfladebehandling": "service:surface-finishes",
+      "/da/ydelser/pladebearbejdning": "service:sheet-metal",
+      "/da/ydelser/plastsproejtestoebning": "service:injection-molding"
+    },
+    "de": {
+      "/de/bildung": "education",
+      "/de/datenschutzerklaerung": "privacy-policy",
+      "/de/impressum": "legal-notice",
+      "/de/referenzen": "our-work"
+    },
+    "es": {
+      "/es/aviso-legal": "legal-notice",
+      "/es/educacion": "education",
+      "/es/politica-de-privacidad": "privacy-policy",
+      "/es/servicios/moldeo-inyeccion": "service:injection-molding",
+      "/es/servicios/tratamientos-superficiales": "service:surface-finishes",
+      "/es/solicitar-presupuesto": "quote",
+      "/es/trabajos": "our-work"
+    },
+    "fi": {
+      "/fi/koulutus": "education",
+      "/fi/oikeudellinen-ilmoitus": "legal-notice",
+      "/fi/palvelut/cnc-koneistus": "service:cnc-machining",
+      "/fi/palvelut/levytyosto": "service:sheet-metal",
+      "/fi/palvelut/muovin-ruiskuvalu": "service:injection-molding",
+      "/fi/palvelut/nopea-prototyypinvalmistus": "service:rapid-prototyping",
+      "/fi/palvelut/pintakasittelyt": "service:surface-finishes",
+      "/fi/projektit": "our-work",
+      "/fi/tietosuojaseloste": "privacy-policy",
+      "/fi/yhteystiedot": "contact"
+    },
+    "fr": {
+      "/fr/industries": "industries",
+      "/fr/mentions-legales": "legal-notice",
+      "/fr/nous-contacter": "contact",
+      "/fr/politique-de-confidentialite": "privacy-policy",
+      "/fr/realisations": "our-work",
+      "/fr/services/moulage-injection": "service:injection-molding",
+      "/fr/services/traitements-de-surface": "service:surface-finishes"
+    },
+    "hu": {
+      "/hu/adatvedelmi-tajekoztato": "privacy-policy",
+      "/hu/jogi-nyilatkozat": "legal-notice",
+      "/hu/oktatas": "education",
+      "/hu/projektek": "our-work",
+      "/hu/szolgaltatasok/3d-nyomtatas": "service:3d-printing",
+      "/hu/szolgaltatasok/gyors-prototipuskeszites": "service:rapid-prototyping",
+      "/hu/szolgaltatasok/lemezmegmunkalas": "service:sheet-metal",
+      "/hu/szolgaltatasok/muanyag-froccsontes": "service:injection-molding"
+    },
+    "it": {
+      "/it/contatti": "contact",
+      "/it/formazione": "education",
+      "/it/lavori": "our-work",
+      "/it/note-legali": "legal-notice",
+      "/it/privacy": "privacy-policy",
+      "/it/servizi/lamiera": "service:sheet-metal",
+      "/it/servizi/trattamenti-superficiali": "service:surface-finishes"
+    },
+    "nb": {
+      "/nb/juridisk-informasjon": "legal-notice",
+      "/nb/personvernerklaering": "privacy-policy",
+      "/nb/prosjekter": "our-work",
+      "/nb/tjenester/3d-print": "service:3d-printing",
+      "/nb/tjenester/plastsproytestoping": "service:injection-molding",
+      "/nb/tjenester/platebearbeiding": "service:sheet-metal",
+      "/nb/tjenester/rask-prototypefremstilling": "service:rapid-prototyping",
+      "/nb/utdanning": "education"
+    },
+    "nl": {
+      "/nl/diensten/cnc-verspaning": "service:cnc-machining",
+      "/nl/diensten/oppervlaktebehandelingen": "service:surface-finishes",
+      "/nl/diensten/snelle-prototypering": "service:rapid-prototyping",
+      "/nl/industrieen": "industries",
+      "/nl/juridische-kennisgeving": "legal-notice",
+      "/nl/onderwijs": "education",
+      "/nl/privacybeleid": "privacy-policy",
+      "/nl/projecten": "our-work"
+    },
+    "pl": {
+      "/pl/edukacja": "education",
+      "/pl/nota-prawna": "legal-notice",
+      "/pl/polityka-prywatnosci": "privacy-policy",
+      "/pl/projekty": "our-work",
+      "/pl/uslugi/obrobka-blach": "service:sheet-metal",
+      "/pl/uslugi/obrobka-powierzchni": "service:surface-finishes",
+      "/pl/uslugi/wtryskiwanie-tworzyw": "service:injection-molding"
+    },
+    "pt": {
+      "/pt/aviso-legal": "legal-notice",
+      "/pt/contacto": "contact",
+      "/pt/educacao": "education",
+      "/pt/politica-de-privacidade": "privacy-policy",
+      "/pt/projetos": "our-work",
+      "/pt/servicos/corte-de-chapa": "service:sheet-metal",
+      "/pt/servicos/injecao-de-plasticos": "service:injection-molding",
+      "/pt/servicos/injecao-plastico": "service:injection-molding",
+      "/pt/servicos/maquinagem-cnc": "service:cnc-machining",
+      "/pt/servicos/tratamento-de-superficies": "service:surface-finishes",
+      "/pt/servicos/tratamento-superficies": "service:surface-finishes"
+    },
+    "sv": {
+      "/sv/integritetspolicy": "privacy-policy",
+      "/sv/juridisk-information": "legal-notice",
+      "/sv/projekt": "our-work",
+      "/sv/tjanster/3d-utskrift": "service:3d-printing",
+      "/sv/tjanster/plastinsprutning": "service:injection-molding",
+      "/sv/tjanster/snabb-prototypframtagning": "service:rapid-prototyping",
+      "/sv/utbildning": "education"
+    }
+  }
+}
