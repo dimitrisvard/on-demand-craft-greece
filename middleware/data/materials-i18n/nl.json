@@ -262,7 +262,7 @@
       "processingNotes": [
         "In T6 verspaant het vrijwel zoals 6061. De spanen zijn langer dan bij automatenlegeringen zoals 6026, dus op draaibanken is spaanbreking van belang.",
         "Scherpe, gepolijste hardmetalen gereedschappen en ruim koelsmeermiddel geven het beste oppervlak; de zachte toestand O is taai en smerend en wordt niet gebruikt voor verspaande onderdelen.",
-        "In Europa ruim op voorraad als rond, vierkant en plat staf, wat gunstig is voor de materiaalkosten en de verkrijgbaarheid."
+        "In Europa ruim op voorraad als ronde, vierkante en platte staf, wat gunstig is voor de materiaalkosten en de verkrijgbaarheid."
       ],
       "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 6082 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
       "finishes": [
@@ -671,7 +671,7 @@
         "maxTemp": "algemeen gedrag van koolstofstaal; daarboven neemt de sterkte af, en de eigenschappen van +QT veranderen boven de ontlaattemperatuur"
       },
       "processingNotes": [
-        "Goed te verspanen in normaalgegloeide toestand. Veredeld staf is harder en verspaant trager, maar maakt een warmtebehandeling na het verspanen overbodig.",
+        "Goed te verspanen in normaalgegloeide toestand. Veredelde staf is harder en verspaant trager, maar maakt een warmtebehandeling na het verspanen overbodig.",
         "Voor geharde assen en pennen is de gebruikelijke volgorde voorbewerken, inductie- of vlamharden en daarna slijpen van de functionele diameters.",
         "Blankgetrokken staf (+C) heeft nauwe maattoleranties en een goed oppervlak voor kleine draaidelen."
       ],
@@ -968,7 +968,7 @@
           "a": "Zuiver koper is zacht en taai, waardoor het smeert en lange spanen vormt in plaats van schoon te breken. Messing bevat zink en meestal lood, die voor korte spanen en schone oppervlakken zorgen."
         },
         {
-          "q": "Kunnen koperen onderdelen worden gegalvaniseerd?",
+          "q": "Kunnen koperen onderdelen galvanisch worden bekleed?",
           "a": "Ja. Vertinnen en verzilveren zijn gebruikelijk voor elektrische contacten en stroomrails; vernikkelen geeft een hard, corrosiebestendig oppervlak."
         }
       ]
@@ -1025,7 +1025,7 @@
         },
         {
           "name": "Klikverbindingen en clips",
-          "text": "Gespuitgiete onderdelen die stijfheid en terugvering nodig hebben."
+          "text": "Spuitgegoten onderdelen die stijfheid en terugvering nodig hebben."
         },
         {
           "name": "Onderdelen voor voedingsmiddelen en transportbanden",
@@ -1193,8 +1193,8 @@
       ],
       "faq": [
         {
-          "q": "Hoe verhoudt SLS-PA12 zich tot gespuitgiet nylon?",
-          "a": "SLS-onderdelen halen in het bouwvlak een groot deel van de sterkte van gespuitgiet PA12, maar zijn minder taai en licht poreus. Voor prototypes en kleine series is dat meestal voldoende; bij grote aantallen of zwaar belaste onderdelen geeft spuitgieten betere eigenschappen tegen lagere stukkosten."
+          "q": "Hoe verhoudt SLS-PA12 zich tot spuitgegoten nylon?",
+          "a": "SLS-onderdelen halen in het bouwvlak een groot deel van de sterkte van spuitgegoten PA12, maar zijn minder taai en licht poreus. Voor prototypes en kleine series is dat meestal voldoende; bij grote aantallen of zwaar belaste onderdelen geeft spuitgieten betere eigenschappen tegen lagere stukkosten."
         },
         {
           "q": "Is SLS-PA12 waterdicht?",

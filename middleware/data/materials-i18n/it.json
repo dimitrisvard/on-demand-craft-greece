@@ -53,7 +53,7 @@
       "about": "circa",
       "annealed": "ricotto",
       "halfHard": "semiduro",
-      "to": "a",
+      "to": "fino a",
       "orMore": "o più"
     },
     "rating": {
@@ -178,7 +178,7 @@
         "Le piastre spesse conservano tensioni residue che possono deformare i pezzi sottili una volta asportato il materiale. La piastra stirata T651 le riduce al minimo, il che conta per pezzi lunghi, sottili o con tasche profonde.",
         "Pareti fresate sottili di circa 1 mm sono realizzabili se il pezzo è ben sostenuto; al di sotto, vibrazioni e deformazioni diventano il limite."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6061 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate, come le sedi dei cuscinetti, entro ±0,01 a ±0,02 mm con un costo aggiuntivo. Conviene prescrivere tolleranze strette solo dove la funzione lo richiede.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6061 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate, come le sedi dei cuscinetti, tra ±0,01 e ±0,02 mm con un costo aggiuntivo. Conviene prescrivere tolleranze strette solo dove la funzione lo richiede.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -222,7 +222,7 @@
       ],
       "designNotes": [
         "Gli spigoli interni delle tasche fresate assumono il raggio della fresa. È bene prevedere un raggio pari ad almeno un terzo circa della profondità della tasca, oppure indicare il raggio necessario.",
-        "L'anodizzazione cresce in parte verso l'interno e in parte verso l'esterno della superficie. Uno strato di Tipo II ha uno spessore dell'ordine di 5 a 25 µm; filetti e accoppiamenti vanno mascherati oppure quotati a anodizzazione avvenuta.",
+        "L'anodizzazione cresce in parte verso l'interno e in parte verso l'esterno della superficie. Uno strato di Tipo II ha uno spessore dell'ordine di 5-25 µm; filetti e accoppiamenti vanno mascherati oppure quotati a anodizzazione avvenuta.",
         "La saldatura annulla gran parte della resistenza dello stato T6 nella zona termicamente alterata. Le saldature vanno tenute lontane dalle zone molto sollecitate, oppure va previsto un nuovo trattamento termico.",
         "La lamiera in T6 si cricca nelle pieghe strette. Per pezzi in lamiera piegati con raggi piccoli è preferibile la 5052 o uno stato più tenero."
       ],
@@ -264,7 +264,7 @@
         "Utensili in metallo duro affilati e lucidati e abbondante refrigerante danno la superficie migliore; lo stato tenero O è pastoso e non si usa per i pezzi lavorati.",
         "In Europa è ampiamente disponibile a magazzino in barre tonde, quadre e piatte, a vantaggio del costo e della reperibilità del materiale."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6082 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate entro ±0,01 a ±0,02 mm con un costo aggiuntivo.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6082 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -347,7 +347,7 @@
         "La piastra spessa in T6 presenta forti tensioni residue. La piastra T651 o T7351 è il semilavorato più adatto per pezzi con tasche profonde.",
         "È apprezzata per pezzi a parete sottile molto sollecitati, perché l'elevata resistenza consente sezioni più sottili."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 7075 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate entro ±0,01 a ±0,02 mm con un costo aggiuntivo.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 7075 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -393,7 +393,7 @@
         },
         {
           "q": "Meglio 7075-T6 o 7075-T73?",
-          "a": "Il T73 è uno stato sovrainvecchiato: una resistenza inferiore di circa 10 a 15 % rispetto al T6, ma una resistenza alla tensocorrosione molto migliore. Il T73 o il T7351 sono indicati per pezzi sotto carico permanente in ambienti corrosivi."
+          "a": "Il T73 è uno stato sovrainvecchiato: una resistenza inferiore di circa il 10-15 % rispetto al T6, ma una resistenza alla tensocorrosione molto migliore. Il T73 o il T7351 sono indicati per pezzi sotto carico permanente in ambienti corrosivi."
         },
         {
           "q": "Perché scegliere la 7075 al posto della 6061?",
@@ -548,7 +548,7 @@
         }
       ],
       "designNotes": [
-        "Il suo indice di resistenza alla vaiolatura (PREN) è circa 24, contro circa 18 a 20 del 304. L'immersione completa in acqua di mare e gli interstizi stretti possono comunque causare corrosione; il duplex 1.4462 è il gradino successivo.",
+        "Il suo indice di resistenza alla vaiolatura (PREN) è circa 24, contro circa 18-20 del 304. L'immersione completa in acqua di mare e gli interstizi stretti possono comunque causare corrosione; il duplex 1.4462 è il gradino successivo.",
         "Il carbonio è limitato allo 0,030 %, quindi le saldature non richiedono ricottura per evitare la corrosione intergranulare.",
         "Sui pezzi esposti ai cloruri vanno evitati gli interstizi che trattengono liquido (sovrapposizioni strette, filetti non sigillati)."
       ],
@@ -675,7 +675,7 @@
         "Per alberi e perni temprati la sequenza abituale è sgrossatura, tempra a induzione o alla fiamma e quindi rettifica dei diametri funzionali.",
         "La barra trafilata lucida (+C) offre tolleranze strette sul semilavorato e una buona superficie per i piccoli pezzi torniti."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i diametri torniti in C45 vengono normalmente tenuti entro ±0,02 a ±0,05 mm; gli accoppiamenti ISO come h6 o k6 sulle sedi dei cuscinetti vengono di norma rettificati dopo la tempra.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i diametri torniti in C45 vengono normalmente tenuti tra ±0,02 e ±0,05 mm; gli accoppiamenti ISO come h6 o k6 sulle sedi dei cuscinetti vengono di norma rettificati dopo la tempra.",
       "finishes": [
         {
           "name": "Brunitura",
@@ -714,7 +714,7 @@
         }
       ],
       "designNotes": [
-        "Con lo 0,42 a 0,50 % di carbonio è saldabile solo con precauzioni: servono preriscaldo e raffreddamento controllato per evitare cricche.",
+        "Con lo 0,42-0,50 % di carbonio è saldabile solo con precauzioni: servono preriscaldo e raffreddamento controllato per evitare cricche.",
         "La tempra a cuore è limitata alle sezioni piccole. Per diametri maggiori o resistenze più elevate, il 42CrMo4 (1.7225) ha una temprabilità più profonda.",
         "Il C45 non protetto arrugginisce; va prescritta una finitura o un velo d'olio per lo stoccaggio."
       ],
@@ -839,7 +839,7 @@
         "Piccoli diametri, filetti fini e spigoli vivi riescono puliti: per questo si usa per la minuteria tornita di precisione.",
         "L'ottone è tenero; i pezzi vanno serrati con delicatezza e protetti dalle ammaccature dopo la lavorazione."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i pezzi torniti in ottone vengono normalmente tenuti entro ±0,02 a ±0,05 mm, e più stretti su diametri selezionati, perché il materiale si taglia in modo molto pulito.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i pezzi torniti in ottone vengono normalmente tenuti tra ±0,02 e ±0,05 mm, e più stretti su diametri selezionati, perché il materiale si taglia in modo molto pulito.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -998,7 +998,7 @@
         "Il basso assorbimento di umidità mantiene stabili le quote lavorate, a differenza del nylon.",
         "La dilatazione termica è circa dieci volte quella dell'acciaio: un pezzo di 100 mm si allunga di circa 0,1 mm per un aumento di 10 °C. Le tolleranze strette si misurano a temperatura ambiente."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente, i pezzi in POM lavorati di macchina vengono normalmente tenuti entro ±0,05 a ±0,1 mm; valori più stretti sono possibili su geometrie piccole, ma risentono della temperatura e delle tensioni interne.",
+      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente, i pezzi in POM lavorati di macchina vengono normalmente tenuti tra ±0,05 e ±0,1 mm; valori più stretti sono possibili su geometrie piccole, ma risentono della temperatura e delle tensioni interne.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -1187,7 +1187,7 @@
         }
       ],
       "designNotes": [
-        "Vanno previste pareti di almeno 0,8 a 1 mm circa; pareti più spesse riducono le deformazioni e migliorano la tenuta all'acqua.",
+        "Vanno previste pareti di almeno 0,8-1 mm circa; pareti più spesse riducono le deformazioni e migliorano la tenuta all'acqua.",
         "Tra parti mobili stampate già assemblate va lasciato un gioco di almeno 0,5 mm circa, in modo da poter rimuovere la polvere.",
         "Per le viti serrate più di qualche volta conviene usare inserti filettati."
       ],
