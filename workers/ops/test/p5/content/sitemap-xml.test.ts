@@ -17,14 +17,16 @@ import {
   sortLikeLive,
   STATIC_PAGES,
   STATIC_URL_COUNT,
-  ENGLISH_ONLY_PAGES,
+  MATERIAL_URL_COUNT,
+  MATERIAL_SITEMAP_LANGUAGES,
   MATERIAL_SITEMAP_SLUGS,
+  materialEntries,
   MATERIAL_PAGES_LASTMOD,
 } from '../../../src/content/sitemap-xml';
 import * as oracle from '../../oracles/generate-sitemap.v19';
 import { fakeSupabase } from '../../oracles/fake-supabase';
 import { sitemapFixture } from './fixtures';
-import { SITE, withEnglishOnlyPages } from './helpers';
+import { SITE, withMaterialPages } from './helpers';
 import { v20FromV19 } from './sitemap-v20';
 
 afterEach(() => {
@@ -55,7 +57,7 @@ describe('sitemap XML against the live builders', () => {
     const rows = sortLikeLive(published());
     expect(rows.length).toBe(300);
     const expected = v20FromV19(await oracle.generateSitemap(rows as never), rows);
-    const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', englishOnly: false });
+    const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', materialPages: false });
     expect(port.xml).toBe(expected);
     expect(port.urls).toBe(countUrlElements(expected));
     expect(port.articles).toBe(300);
@@ -79,13 +81,13 @@ describe('sitemap XML against the live builders', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-08T09:00:00Z'));
     const rows = sortLikeLive(published()).reverse();
-    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', englishOnly: false }).xml).toBe(v20FromV19(await oracle.generateSitemap(rows as never), rows));
+    expect(buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08', materialPages: false }).xml).toBe(v20FromV19(await oracle.generateSitemap(rows as never), rows));
   });
 
   it('empty article list: static pages only, byte-equal', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
-    const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01', englishOnly: false });
+    const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01', materialPages: false });
     expect(port.xml).toBe(v20FromV19(await oracle.generateSitemap([]), []));
     expect(port.urls).toBe(238);
     expect(port.xml).not.toContain('<lastmod>');
@@ -118,7 +120,7 @@ describe('sitemap XML against the live builders', () => {
     expect(entry(`${SITE}/de/blog/category/casting`)).not.toContain('hreflang');
     expect(xml).not.toContain(`${SITE}/en/blog/category/`);
     expect(xml).not.toContain('2026-12-31');
-    // English-only material pages: their fixed lastmod, not the build date
+    // material pages: their fixed lastmod, not the build date
     expect(entry(`${SITE}/en/materials`)).toContain(`<lastmod>${MATERIAL_PAGES_LASTMOD}</lastmod>`);
     expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
   });
@@ -133,23 +135,53 @@ describe('sitemap XML against the live builders', () => {
     expect(xml).toContain(`<image:loc>${SITE}/images/workshop/x.webp</image:loc>`);
   });
 
-  it('default output: the v20 bytes plus the English-only material pages after the static pages', async () => {
+  it('default output: the v20 bytes plus the material pages after the static pages', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-08T09:00:04Z'));
     const rows = sortLikeLive(published());
-    const expected = withEnglishOnlyPages(v20FromV19(await oracle.generateSitemap(rows as never), rows), MATERIAL_PAGES_LASTMOD, STATIC_URL_COUNT);
+    const expected = withMaterialPages(v20FromV19(await oracle.generateSitemap(rows as never), rows), MATERIAL_PAGES_LASTMOD, STATIC_URL_COUNT);
     const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
     expect(port.xml).toBe(expected);
     expect(port.categoryUrls).toBe(70);
-    expect(port.urls).toBe(238 + ENGLISH_ONLY_PAGES.length + 70 + 299);
-    expect(ENGLISH_ONLY_PAGES.length).toBe(1 + MATERIAL_SITEMAP_SLUGS.length);
-    // English only: no other language, hreflang en + x-default only
-    expect(port.xml).toContain('<loc>https://www.micronshub.eu/en/materials/aluminium-6061</loc>');
-    expect(port.xml).not.toMatch(/\/(de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)\/materials/);
-    const entry = port.xml.slice(port.xml.indexOf('<loc>https://www.micronshub.eu/en/materials</loc>'));
+    expect(port.urls).toBe(238 + MATERIAL_URL_COUNT + 70 + 299);
+    expect(MATERIAL_URL_COUNT).toBe((1 + MATERIAL_SITEMAP_SLUGS.length) * MATERIAL_SITEMAP_LANGUAGES.length);
+    // One <url> per page and language with material pages; no URL for any other language.
+    const others = SITEMAP_LANGUAGES.filter((l) => !MATERIAL_SITEMAP_LANGUAGES.includes(l));
+    for (const lang of MATERIAL_SITEMAP_LANGUAGES) {
+      expect(port.xml).toContain(`<loc>https://www.micronshub.eu/${lang}/materials</loc>`);
+      for (const slug of MATERIAL_SITEMAP_SLUGS) expect(port.xml).toContain(`<loc>https://www.micronshub.eu/${lang}/materials/${slug}</loc>`);
+    }
+    for (const lang of others) expect(port.xml).not.toContain(`/${lang}/materials`);
+    expect(port.xml.match(/<loc>[^<]*\/materials(\/[^<]*)?<\/loc>/g)).toHaveLength(MATERIAL_URL_COUNT);
+    // hreflang of a material entry: those languages and x-default (English), nothing else
+    const entry = port.xml.slice(port.xml.indexOf('<loc>https://www.micronshub.eu/en/materials/peek</loc>'));
     const block = entry.slice(0, entry.indexOf('</url>'));
-    expect(block.match(/hreflang="/g)).toHaveLength(2);
-    expect(block).toContain('hreflang="x-default"');
+    expect([...block.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]])).toEqual([
+      ...MATERIAL_SITEMAP_LANGUAGES.map((l) => [l, `https://www.micronshub.eu/${l}/materials/peek`]),
+      ['x-default', 'https://www.micronshub.eu/en/materials/peek'],
+    ]);
+    expect(block).toContain(`<lastmod>${MATERIAL_PAGES_LASTMOD}</lastmod>`);
+  });
+
+  it('material entries follow the language list: page by page, a language added means one more URL per page', () => {
+    expect(MATERIAL_SITEMAP_LANGUAGES[0]).toBe('en');
+    expect(MATERIAL_SITEMAP_LANGUAGES.every((l) => SITEMAP_LANGUAGES.includes(l))).toBe(true);
+    const one = materialEntries(SITE, '2026-12-14', ['en']);
+    expect(one).toHaveLength(1 + MATERIAL_SITEMAP_SLUGS.length);
+    expect(one[0]).toBe(`  <url>
+    <loc>${SITE}/en/materials</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE}/en/materials"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/en/materials"/>
+  </url>`);
+    const two = materialEntries(SITE, '2026-12-14', ['en', 'pl']);
+    expect(two).toHaveLength(2 * one.length);
+    expect(two[1]).toContain(`<loc>${SITE}/pl/materials</loc>`);
+    expect(two[1].match(/hreflang="/g)).toHaveLength(3);
+    expect(two[3]).toContain(`<loc>${SITE}/pl/materials/aluminium-6061</loc>`);
+    expect(two[3]).toContain(`hreflang="x-default" href="${SITE}/en/materials/aluminium-6061"`);
   });
 
   it('encoders equal the live ones', () => {

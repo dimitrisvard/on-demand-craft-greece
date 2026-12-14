@@ -20,6 +20,7 @@ export const COMPANY_NAV = [
   { path: '/contact', key: 'mh_nav_contact', label: 'Contact' },
 ] as const;
 
-// Material pages (Phase 4.4) exist in English only. The entry always links to the English page; from another
-// language the link carries hreflang="en" and a visually hidden "(in English)" note.
+// Material pages: /{lang}/materials in the languages that have them (materialsIndexPath(lang) of
+// middleware/data/materialSlugs.ts); from any other language the link goes to the English page and carries
+// hreflang="en" and a visually hidden "(in English)" note. `href` is the English page.
 export const MATERIALS_NAV = { href: '/en/materials', path: '/materials', key: 'mh_nav_materials', label: 'Materials' } as const;

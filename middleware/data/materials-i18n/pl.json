@@ -1,0 +1,1210 @@
+{
+  "lang": "pl",
+  "labels": {
+    "decimalSeparator": ",",
+    "breadcrumbHome": "Strona główna",
+    "materials": "Materiały",
+    "onThisPage": "Na tej stronie",
+    "gradeHeader": "Gatunek",
+    "designationHeader": "Oznaczenie",
+    "densityHeader": "Gęstość",
+    "tensileHeader": "Wytrzymałość na rozciąganie",
+    "maxTempHeader": "Maks. temperatura pracy",
+    "ratingHeader": "Skrawalność",
+    "priceHeader": "Cena względna",
+    "corrosionHeader": "Odporność na korozję",
+    "properties": "Właściwości",
+    "propertyHeader": "Właściwość",
+    "valueHeader": "Wartość",
+    "basisHeader": "Podstawa",
+    "propertiesNote": "Wartości orientacyjne z podaną podstawą, zaokrąglone. Zależą od postaci wyrobu, wymiaru i stanu materiału; projektuj według normy materiałowej i świadectwa odbioru danej partii.",
+    "designations": "Normy i oznaczenia",
+    "systemHeader": "System",
+    "processingTitle": {
+      "machinability": "Skrawalność i tolerancje",
+      "printability": "Drukowalność i tolerancje"
+    },
+    "processingLabel": {
+      "machinability": "Skrawalność",
+      "printability": "Drukowalność"
+    },
+    "ratingPrintability": "{rating} (drukowalność)",
+    "typicalTolerances": "Typowe tolerancje",
+    "processesUsed": "Procesy dla tego materiału",
+    "finishes": "Wykończenie powierzchni",
+    "applications": "Typowe zastosowania",
+    "designNotes": "Wskazówki konstrukcyjne",
+    "compare": "Porównanie z podobnymi gatunkami",
+    "compareIntro": "Najważniejsze wartości obok siebie. Podstawę liczb podaje strona każdego materiału.",
+    "thisPage": "ta strona",
+    "questions": "Najczęściej zadawane pytania",
+    "others": "Inne materiały",
+    "allMaterials": "Wszystkie materiały",
+    "familyCell": "Grupa materiałów",
+    "conditionCell": "Stan",
+    "priceCell": "Cena względna (wobec 6061)",
+    "processesCell": "Procesy",
+    "ctaTitle": "Potrzebujesz części z {name}?",
+    "ctaText": "Wyślij rysunek z wymaganym materiałem. Inżynier go sprawdzi i wróci z ceną i terminem dostawy. Konto nie jest potrzebne.",
+    "quote": "Zapytaj o wycenę",
+    "engineer": "Porozmawiaj z inżynierem",
+    "quoteIn": "Wyceń część z {name}",
+    "valueWords": {
+      "about": "ok.",
+      "annealed": "wyżarzony",
+      "halfHard": "półtwardy",
+      "to": "do",
+      "orMore": "lub więcej"
+    },
+    "rating": {
+      "excellent": "Bardzo dobra",
+      "good": "Dobra",
+      "fair": "Średnia",
+      "difficult": "Trudna"
+    },
+    "corrosion": {
+      "excellent": "Bardzo dobra",
+      "good": "Dobra",
+      "fair": "Średnia",
+      "poor": "Słaba"
+    },
+    "price": {
+      "low": "Niska",
+      "low-medium": "Niska do średniej",
+      "medium": "Średnia",
+      "medium-high": "Średnia do wysokiej",
+      "high": "Wysoka"
+    },
+    "property": {
+      "density": "Gęstość",
+      "tensile": "Wytrzymałość na rozciąganie",
+      "yield": "Granica plastyczności (umowna, Rp0,2)",
+      "elongation": "Wydłużenie przy zerwaniu",
+      "modulus": "Moduł sprężystości",
+      "hardness": "Twardość",
+      "thermal": "Przewodność cieplna",
+      "electrical": "Przewodność elektryczna",
+      "maxTemp": "Maksymalna temperatura pracy"
+    },
+    "designationSystem": {
+      "en-numeric": "EN (numeryczne)",
+      "en-chemical": "EN (znakowe)",
+      "werkstoff": "Numer materiału (W.-Nr.)",
+      "astm": "ASTM",
+      "astm-closest": "Najbliższy odpowiednik ASTM",
+      "uns": "UNS",
+      "aisi": "AISI",
+      "aisi-sae": "AISI / SAE",
+      "aa": "Aluminum Association",
+      "en-10025-2": "EN 10025-2",
+      "iso-1043-1": "ISO 1043-1",
+      "grades": "Odmiany",
+      "impact-grades": "Klasy udarności",
+      "process": "Proces",
+      "related": "Gatunek pokrewny",
+      "types": "Rodzaje",
+      "common-names": "Nazwy zwyczajowe"
+    },
+    "family": {
+      "aluminium": {
+        "label": "Stopy aluminium",
+        "intro": "Lekkie, szybkie w obróbce i łatwe do anodowania. Standardowy wybór na obudowy, wsporniki i przyrządy."
+      },
+      "stainless-steel": {
+        "label": "Stale nierdzewne",
+        "intro": "Gatunki austenityczne tam, gdzie liczy się odporność na korozję, kontakt z żywnością i czysta powierzchnia bez powłoki."
+      },
+      "steel": {
+        "label": "Stale węglowe i konstrukcyjne",
+        "intro": "Niski koszt materiału i duża sztywność do ram, wałów i części maszyn. Wymagają powłoki chroniącej przed rdzą."
+      },
+      "titanium": {
+        "label": "Tytan",
+        "intro": "Wysoka wytrzymałość przy małej masie i bardzo dobra odporność na korozję, ale wysoki koszt materiału i obróbki."
+      },
+      "copper-alloys": {
+        "label": "Miedź i mosiądz",
+        "intro": "Mosiądz do szybkiego, precyzyjnego toczenia; czysta miedź tam, gdzie liczy się przewodność elektryczna lub cieplna."
+      },
+      "plastics": {
+        "label": "Tworzywa konstrukcyjne",
+        "intro": "Części z tworzyw obrabiane skrawaniem lub drukowane w 3D: niskie tarcie, izolacja elektryczna i mała masa."
+      }
+    },
+    "serviceNames": {
+      "cnc-machining": "Obróbka CNC",
+      "sheet-metal": "Obróbka blach",
+      "3d-printing": "Druk 3D",
+      "injection-molding": "Formowanie wtryskowe",
+      "surface-finishes": "Obróbka powierzchni",
+      "rapid-prototyping": "Szybkie prototypowanie"
+    }
+  },
+  "index": {
+    "metaTitle": "Materiały do obróbki CNC, blach i druku 3D | Microns Hub",
+    "metaDescription": "Aluminium, stal nierdzewna i węglowa, tytan, mosiądz, miedź i tworzywa konstrukcyjne: oznaczenia, kluczowe właściwości i procesy dla każdego gatunku.",
+    "h1": "Materiały na części na zamówienie",
+    "lead": "Popularne metale i tworzywa z ich normowymi oznaczeniami, najważniejszymi właściwościami i procesami, w których je obrabiamy. Wybierz grupę, porównaj gatunki, a następnie otwórz stronę z pełnymi danymi, wskazówkami konstrukcyjnymi i odpowiedziami na pytania.",
+    "readingTitle": "Jak czytać te wartości",
+    "readingText": [
+      "Przy każdej wartości podano jej podstawę: minimum z wymienionej normy materiałowej albo wartość typową dla podanego stanu. Wartości są zaokrąglone i zależą od postaci wyrobu, wymiaru i stanu obróbki cieplnej.",
+      "To dane orientacyjne do wyboru i porównania materiałów, a nie wartości gwarantowane dla Twojej części. Projektuj według normy materiałowej i świadectwa odbioru danej partii."
+    ],
+    "ctaTitle": "Potrzebujesz innego gatunku?"
+  },
+  "materials": {
+    "aluminium-6061": {
+      "name": "Aluminium 6061-T6",
+      "shortName": "aluminium 6061",
+      "metaTitle": "Aluminium 6061-T6: właściwości i obróbka | Microns Hub",
+      "metaDescription": "Aluminium EN AW-6061-T6: gęstość, wytrzymałość, twardość i dane cieplne, uwagi o obróbce i anodowaniu, typowe tolerancje i wskazówki dla części CNC.",
+      "lead": "Uniwersalny stop aluminium do obróbki cieplnej: łatwy w obróbce skrawaniem, o korzystnym stosunku wytrzymałości do masy i czystej powierzchni po anodowaniu. Typowy wybór na frezowane obudowy, płyty i wsporniki.",
+      "condition": "T6 (przesycany i sztucznie starzony); T651 to płyta odprężona przez rozciąganie",
+      "designations": {
+        "astm": "B221 (pręty wyciskane), B209 (blachy i płyty)"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "typowa, T6",
+        "yield": "typowa, T6",
+        "elongation": "typowe, T6",
+        "modulus": "typowy",
+        "hardness": "typowa, T6",
+        "thermal": "typowa, T6, 20 °C",
+        "maxTemp": "przy długotrwałym działaniu wyższej temperatury wytrzymałość spada"
+      },
+      "processingNotes": [
+        "W stanie T6 tworzy krótkie wióry i obrabia się czysto przy wysokich prędkościach wrzeciona. Miękkie stany O i T4 mażą się i tworzą narost na ostrzu.",
+        "Grube płyty mają naprężenia własne, które po zdjęciu materiału mogą wygiąć cienkie części. Płyta T651 odprężona przez rozciąganie ogranicza ten efekt, co ma znaczenie przy długich, cienkich lub głęboko kieszeniowanych częściach.",
+        "Frezowane ścianki grubości ok. 1 mm są wykonalne, jeśli część jest dobrze podparta; poniżej tej wartości granicą stają się drgania i odkształcenia."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6061 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane, np. gniazda łożysk, w granicach ±0,01 do ±0,02 mm za dopłatą. Wąskie tolerancje podawaj tylko tam, gdzie wymaga tego funkcja.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Widoczne ślady narzędzia; krawędzie stępione."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Równomiernie matowa powierzchnia, która ukrywa ślady narzędzia; często przed anodowaniem."
+        },
+        {
+          "name": "Anodowanie (Type II)",
+          "note": "Bezbarwne lub barwione, najczęściej na czarno. Bardzo dobrze przyjmuje kolor."
+        },
+        {
+          "name": "Anodowanie twarde (Type III)",
+          "note": "Gruba, odporna na zużycie warstwa w kolorze od ciemnoszarego do czarnego."
+        },
+        {
+          "name": "Chemiczna powłoka konwersyjna",
+          "note": "Cienka ochrona przed korozją, przy której powierzchnia pozostaje przewodząca elektrycznie."
+        },
+        {
+          "name": "Malowanie proszkowe",
+          "note": "Gruba, kolorowa powłoka na obudowy i ramy."
+        }
+      ],
+      "priceNote": "Gatunek odniesienia w tym porównaniu: najpopularniejsze aluminium do obróbki skrawaniem.",
+      "applications": [
+        {
+          "name": "Obudowy i osłony",
+          "text": "Frezowane z litego materiału dla elektroniki, optyki i aparatury, często anodowane na czarno lub bezbarwnie."
+        },
+        {
+          "name": "Wsporniki, płyty i przyrządy",
+          "text": "Lekkie, wystarczająco sztywne dla większości przyrządów i szybkie w obróbce w małych ilościach."
+        },
+        {
+          "name": "Części do automatyki i robotyki",
+          "text": "Ramy, płyty adapterowe i elementy chwytaków, gdzie liczy się masa."
+        }
+      ],
+      "designNotes": [
+        "Naroża wewnętrzne frezowanych kieszeni mają promień freza. Przewiduj promień równy co najmniej ok. jednej trzeciej głębokości kieszeni albo podaj wymagany promień.",
+        "Warstwa anodowa rośnie częściowo w głąb, a częściowo na zewnątrz powierzchni. Warstwa Type II ma grubość rzędu 5 do 25 µm; zamaskuj gwinty i pasowania albo zwymiaruj je dla stanu po anodowaniu.",
+        "Spawanie usuwa większość wytrzymałości T6 w strefie wpływu ciepła. Umieszczaj spoiny poza silnie obciążonymi miejscami lub zaplanuj ponowną obróbkę cieplną.",
+        "Blacha T6 pęka przy ciasnym gięciu. Dla giętych części z blachy o małych promieniach lepszym wyborem jest 5052 lub bardziej miękki stan."
+      ],
+      "faq": [
+        {
+          "q": "6061 czy 6082: który gatunek podać na rysunku?",
+          "a": "Oba to stopy Al-Mg-Si o podobnej wytrzymałości w stanie T6. 6061 jest typowym wyborem w Ameryce Północnej i na płyty; 6082 to najpopularniejszy stop konstrukcyjny w Europie i często łatwiej go kupić w prętach o europejskich wymiarach. Dla większości części obrabianych oba się sprawdzą, więc dopuszczenie obu na rysunku może obniżyć koszt."
+        },
+        {
+          "q": "Czy 6061 można anodować na kolor?",
+          "a": "Tak. Anodowanie siarkowe Type II dobrze przyjmuje barwniki na 6061; najczęstszy kolor to czarny. Odcień może się nieco różnić między partiami oraz między prętem a płytą, dlatego jeśli liczy się wygląd, uzgodnij zakres kolorów."
+        },
+        {
+          "q": "Czy 6061 może zastąpić stal w części?",
+          "a": "Pod względem sztywności rzadko: jego moduł to ok. jedna trzecia modułu stali (ok. 69 GPa wobec ok. 210 GPa), więc część o tym samym kształcie ugina się ok. trzy razy bardziej. Pod względem wytrzymałości w odniesieniu do masy często tak: przy ok. jednej trzeciej gęstości większy przekrój z 6061-T6 przeniesie podobne obciążenia jak część ze stali niskowęglowej, przy mniejszej masie."
+        }
+      ]
+    },
+    "aluminium-6082": {
+      "name": "Aluminium 6082-T6",
+      "shortName": "aluminium 6082",
+      "metaTitle": "Aluminium 6082-T6: właściwości i obróbka | Microns Hub",
+      "metaDescription": "EN AW-6082-T6, popularne w Europie aluminium konstrukcyjne: wytrzymałość, gęstość, dane cieplne, obróbka, spawanie, anodowanie i typowe tolerancje.",
+      "lead": "Najszerzej stosowany konstrukcyjny stop aluminium w Europie. Podobny do 6061, z nieco wyższą wytrzymałością w grubych przekrojach, dobrą odpornością na korozję i szeroką dostępnością w prętach i płytach.",
+      "condition": "T6 (przesycany i sztucznie starzony); T651 to płyta lub pręt odprężone przez rozciąganie",
+      "designations": {},
+      "basis": {
+        "density": "typowa",
+        "tensile": "min., EN 755-2, pręt wyciskany T6 (większość wymiarów)",
+        "yield": "min., EN 755-2, pręt wyciskany T6 (większość wymiarów)",
+        "elongation": "typowe, T6",
+        "modulus": "typowy",
+        "hardness": "typowa, T6",
+        "thermal": "typowa, T6, 20 °C",
+        "maxTemp": "przy długotrwałym działaniu wyższej temperatury wytrzymałość spada"
+      },
+      "processingNotes": [
+        "W stanie T6 obrabia się podobnie jak 6061. Wióry są dłuższe niż w stopach automatowych, takich jak 6026, więc przy toczeniu ważne jest łamanie wióra.",
+        "Najlepszą powierzchnię dają ostre, polerowane narzędzia z węglików spiekanych i obfite chłodzenie; miękki stan O jest ciągliwy i nie stosuje się go na części obrabiane.",
+        "W Europie powszechnie dostępny w prętach okrągłych, kwadratowych i płaskownikach, co obniża koszt materiału i ułatwia zaopatrzenie."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6082 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Widoczne ślady narzędzia; krawędzie stępione."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Równomiernie matowa powierzchnia; standard przed anodowaniem dekoracyjnym."
+        },
+        {
+          "name": "Anodowanie (Type II)",
+          "note": "Dobre wyniki. Warstwa wierzchnia profili wyciskanych może po anodowaniu dekoracyjnym pokazać smugi, dlatego widoczne powierzchnie się obrabia."
+        },
+        {
+          "name": "Anodowanie twarde (Type III)",
+          "note": "Odporna na zużycie warstwa dla części ślizgowych."
+        },
+        {
+          "name": "Malowanie proszkowe",
+          "note": "Na ramy i części konstrukcyjne."
+        }
+      ],
+      "priceNote": "Podobna do 6061; w europejskich wymiarach prętów często najtańsze aluminium konstrukcyjne.",
+      "applications": [
+        {
+          "name": "Ramy i części maszyn",
+          "text": "Elementy konstrukcyjne, płyty bazowe i osłony, które wymagają umiarkowanej wytrzymałości przy małej masie."
+        },
+        {
+          "name": "Przyrządy, uchwyty i płyty narzędziowe",
+          "text": "Obrabiane płyty z otworami i gwintami na przyrządy montażowe i kontrolne."
+        },
+        {
+          "name": "Okucia w transporcie i żegludze",
+          "text": "Wsporniki i okucia, w których liczą się dobra odporność na korozję i spawalność."
+        }
+      ],
+      "designNotes": [
+        "Spawanie (MIG lub TIG) przebiega dobrze, ale strefa wpływu ciepła traci dużą część wytrzymałości T6. Wymiaruj złącza spawane na obniżoną wytrzymałość.",
+        "Stosuj duże promienie gięcia dla blach i płyt T6; ciasne gięcia pękają po stronie zewnętrznej.",
+        "Przy głębokich kieszeniach lub długich, cienkich częściach zamawiaj materiał T651, aby ograniczyć odkształcenia po obróbce."
+      ],
+      "faq": [
+        {
+          "q": "Czy 6082 to to samo co 6061?",
+          "a": "Nie, ale są bardzo zbliżone. 6082 zawiera więcej krzemu i manganu, co daje drobniejsze ziarno i nieco wyższą wytrzymałość w grubszych przekrojach. 6061 zawiera trochę miedzi i jest bardziej rozpowszechniony w Ameryce Północnej. W większości części obrabianych są zamienne."
+        },
+        {
+          "q": "Czym różni się 6082-T6 od 6082-T651?",
+          "a": "T651 to materiał T6, który po przesycaniu rozciągnięto w celu usunięcia naprężeń własnych. Odkształca się mniej przy zdejmowaniu dużej ilości materiału, co ma znaczenie przy cienkich płytach i głębokich kieszeniach."
+        },
+        {
+          "q": "Czy 6082 można spawać?",
+          "a": "Tak, metodą MIG lub TIG z drutem 4043 lub 5356, typowym wyborem dla stopów 6xxx. Należy się liczyć z tym, że strefa wpływu ciepła traci znaczną część wytrzymałości T6, chyba że część zostanie ponownie poddana obróbce cieplnej."
+        }
+      ]
+    },
+    "aluminium-7075": {
+      "name": "Aluminium 7075-T6",
+      "shortName": "aluminium 7075",
+      "metaTitle": "Aluminium 7075-T6: właściwości i obróbka | Microns Hub",
+      "metaDescription": "Wysokowytrzymałe aluminium EN AW-7075-T6: wytrzymałość, gęstość, twardość i dane cieplne, obróbka i anodowanie, ograniczenia spawania i tolerancje.",
+      "lead": "Wysokowytrzymały stop aluminium o granicy plastyczności prawie dwa razy wyższej niż 6061-T6. Bardzo dobrze się obrabia, ale nie nadaje się do spawania i wymaga ochrony przed korozją.",
+      "condition": "T6 (przesycany i sztucznie starzony); płyta T651; T73 dla odporności na korozję naprężeniową",
+      "designations": {
+        "astm": "B209 (płyty), B211 (pręty), B221 (profile wyciskane)"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "typowa, T6",
+        "yield": "typowa, T6",
+        "elongation": "typowe, T6",
+        "modulus": "typowy",
+        "hardness": "typowa, T6",
+        "thermal": "typowa, T6, 20 °C",
+        "maxTemp": "przy długotrwałym działaniu wyższej temperatury wytrzymałość spada"
+      },
+      "processingNotes": [
+        "Twardszy od stopów 6xxx, więc tworzy krótkie wióry i daje gładką powierzchnię. Zużycie narzędzi jest nieco większe.",
+        "Gruba płyta T6 ma wysokie naprężenia własne. Na części z głębokimi kieszeniami lepszym materiałem jest płyta T651 lub T7351.",
+        "Chętnie stosowany na cienkościenne, silnie obciążone części, bo wysoka wytrzymałość pozwala na cieńsze przekroje."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 7075 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Gładka powierzchnia prosto z maszyny."
+        },
+        {
+          "name": "Anodowanie (Type II)",
+          "note": "Dobra ochrona; anodowanie bezbarwne może wyglądać nieco ciemniej lub bardziej żółto niż na 6061."
+        },
+        {
+          "name": "Anodowanie twarde (Type III)",
+          "note": "Częste na powierzchniach roboczych narażonych na zużycie; nieco obniża wytrzymałość zmęczeniową."
+        },
+        {
+          "name": "Chemiczna powłoka konwersyjna",
+          "note": "Ochrona przed korozją z zachowaniem kontaktu elektrycznego."
+        }
+      ],
+      "priceNote": "Materiał jest wyraźnie droższy niż 6061; czas obróbki jest podobny.",
+      "applications": [
+        {
+          "name": "Silnie obciążone wsporniki i okucia",
+          "text": "Części konstrukcyjne w stylu lotniczym, w których głównym wymaganiem jest wytrzymałość w odniesieniu do masy."
+        },
+        {
+          "name": "Formy i płyty narzędziowe",
+          "text": "Oprzyrządowanie z aluminium do form prototypowych i małoseryjnych oraz narzędzi do kształtowania."
+        },
+        {
+          "name": "Części sportowe, do dronów i robotów",
+          "text": "Cienkie, sztywne i wytrzymałe części, takie jak ramy, ramiona i zaciski."
+        }
+      ],
+      "designNotes": [
+        "7075 nie nadaje się do spawania (pęka na gorąco). Stosuj połączenia śrubowe lub klejone.",
+        "W stanie T6 jest wrażliwy na pękanie korozyjne naprężeniowe w kierunku poprzecznym do włókien. Dla części pod stałym naprężeniem rozciągającym w wilgotnym lub zasolonym powietrzu rozważ T73 lub T7351.",
+        "Zawsze chroń go anodowaniem lub powłoką i odizoluj od stali i miedzi, aby uniknąć korozji galwanicznej."
+      ],
+      "faq": [
+        {
+          "q": "Czy 7075 można spawać?",
+          "a": "Nie konwencjonalnymi metodami spawania: pęka podczas krzepnięcia, a strefa spoiny traci wytrzymałość. Projektuj części z 7075 do łączenia śrubami, nitami lub klejem."
+        },
+        {
+          "q": "Wybrać 7075-T6 czy 7075-T73?",
+          "a": "T73 jest przestarzony: ma o ok. 10 do 15 % niższą wytrzymałość niż T6, ale znacznie lepszą odporność na pękanie korozyjne naprężeniowe. Wybierz T73 lub T7351 dla części pod długotrwałym obciążeniem w środowisku korozyjnym."
+        },
+        {
+          "q": "Kiedy wybrać 7075 zamiast 6061?",
+          "a": "Gdy część musi być cieńsza lub lżejsza przy tym samym obciążeniu. 7075-T6 ma granicę plastyczności ok. 1,8 razy wyższą niż 6061-T6. Jeśli wytrzymałość nie jest ograniczeniem, 6061 jest tańszy, łatwiej go równomiernie anodować i można go spawać."
+        }
+      ]
+    },
+    "stainless-steel-304": {
+      "name": "Stal nierdzewna 1.4301 (304)",
+      "shortName": "stali nierdzewnej 1.4301 (304)",
+      "metaTitle": "Stal nierdzewna 1.4301 (304): właściwości | Microns Hub",
+      "metaDescription": "Stal nierdzewna 1.4301 / AISI 304: wytrzymałość wg EN 10088, gęstość i dane cieplne, uwagi o obróbce i wykończeniu oraz kiedy wybrać zamiast niej 316L.",
+      "lead": "Standardowa austenityczna stal nierdzewna: dobra odporność na korozję w zwykłej atmosferze, łatwa do kształtowania i spawania, odpowiednia do kontaktu z żywnością. Trudniejsza w obróbce skrawaniem niż stal węglowa.",
+      "condition": "Przesycany (+AT)",
+      "designations": {
+        "astm": "A276 (pręty), A240 (blachy i płyty)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, pręt, przesycany",
+        "yield": "min., EN 10088-3, pręt, przesycany",
+        "elongation": "min., EN 10088-3, pręt, przesycany",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "maks., EN 10088-3, przesycany",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "granica zgorzelinowania w powietrzu, praca przerywana; granice dla części nośnych są niższe"
+      },
+      "processingNotes": [
+        "Austenityczna stal nierdzewna umacnia się zgniotowo: narzędzie musi skrawać, a nie trzeć. Ostre narzędzia, stały posuw i obfite chłodzenie zapobiegają powstaniu utwardzonej warstwy wierzchniej.",
+        "Wióry są długie i ciągłe, wymagają łamaczy wióra. Gdy wymagania korozyjne na to pozwalają, automatową alternatywą jest 1.4305 (303).",
+        "Niska przewodność cieplna zatrzymuje ciepło przy ostrzu, więc prędkości skrawania są niższe niż dla stali węglowej, a obróbka trwa dłużej."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w austenitycznej stali nierdzewnej utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach są możliwe za dopłatą ze względu na umocnienie zgniotowe i wolniejsze skrawanie.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Błyszcząca, z drobnymi śladami narzędzia."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Jednolita satynowa powierzchnia; kulki szklane nie pozostawiają na niej żelaza."
+        },
+        {
+          "name": "Szczotkowanie lub polerowanie",
+          "note": "Szlif szczotkowany lub polerowanie na lustro dla części widocznych."
+        },
+        {
+          "name": "Pasywacja",
+          "note": "Usuwa wolne żelazo po obróbce i odtwarza warstwę pasywną (np. wg ASTM A967)."
+        },
+        {
+          "name": "Elektropolerowanie",
+          "note": "Gładka, czysta powierzchnia, łatwa do utrzymania w higienie."
+        }
+      ],
+      "priceNote": "Wyższy koszt materiału niż aluminium i wyraźnie dłuższy czas obróbki.",
+      "applications": [
+        {
+          "name": "Urządzenia dla przemysłu spożywczego i napojowego",
+          "text": "Obrabiane złączki, wały i części z blachy, które są często myte."
+        },
+        {
+          "name": "Obudowy, pokrywy i panele",
+          "text": "Części z blachy cięte laserem i gięte, które dobrze wyglądają bez malowania."
+        },
+        {
+          "name": "Okucia budowlane i do wyrobów konsumenckich",
+          "text": "Uchwyty, wsporniki i elementy złączne do wnętrz i zwykłych warunków zewnętrznych."
+        }
+      ],
+      "designNotes": [
+        "Chlorki (sól, sól drogowa, woda basenowa) wywołują w 304 korozję wżerową. Przy ekspozycji nadmorskiej lub na chlorki wybierz 1.4404 (316L).",
+        "Przy grubych przekrojach spawanych niskowęglowa 1.4307 (304L) zapobiega wydzielaniu węglików na granicach ziaren obok spoiny.",
+        "Gwinty ze stali nierdzewnej łatwo się zacierają. Stosuj pastę przeciwzatarciową albo różne materiały lub twardości śruby i nakrętki."
+      ],
+      "faq": [
+        {
+          "q": "Stosować 304 czy 316L?",
+          "a": "304 stosuj we wnętrzach i w zwykłym powietrzu zewnętrznym. 316L stosuj, gdy część ma kontakt z chlorkami: powietrzem morskim, słoną wodą, solą drogową, wodą basenową lub wieloma środkami czyszczącymi. Molibden w 316L daje znacznie lepszą odporność na korozję wżerową."
+        },
+        {
+          "q": "Czy stal nierdzewna 304 jest magnetyczna?",
+          "a": "W stanie przesyconym jest praktycznie niemagnetyczna. Obróbka plastyczna na zimno, taka jak gięcie, głębokie tłoczenie lub intensywna obróbka skrawaniem, może uczynić ją lekko magnetyczną. Jeśli część musi pozostać niemagnetyczna, zaznacz to na rysunku."
+        },
+        {
+          "q": "Czy 1.4301 może rdzewieć?",
+          "a": "Mogą pojawić się brązowe plamy, gdy do powierzchni przylgną cząstki żelaza z narzędzi lub innych części stalowych albo gdy zaatakują ją chlorki. Pasywacja po obróbce usuwa wolne żelazo i odtwarza warstwę ochronną."
+        }
+      ]
+    },
+    "stainless-steel-316l": {
+      "name": "Stal nierdzewna 1.4404 (316L)",
+      "shortName": "stali nierdzewnej 1.4404 (316L)",
+      "metaTitle": "Stal nierdzewna 1.4404 (316L): właściwości | Microns Hub",
+      "metaDescription": "Stal nierdzewna 1.4404 / AISI 316L: wytrzymałość wg EN 10088, gęstość i dane cieplne, odporność na chlorki, uwagi o obróbce, wykończeniu i spawaniu.",
+      "lead": "Austenityczna stal nierdzewna z dodatkiem molibdenu i niską zawartością węgla. Lepsza odporność na chlorki i wiele chemikaliów niż 304, spawalna bez uczulania. Typowy gatunek na części okrętowe, chemiczne i medyczne.",
+      "condition": "Przesycany (+AT)",
+      "designations": {
+        "astm": "A276 (pręty), A240 (blachy i płyty)"
+      },
+      "basis": {
+        "density": "EN 10088-1",
+        "tensile": "EN 10088-3, pręt, przesycany",
+        "yield": "min., EN 10088-3, pręt, przesycany",
+        "elongation": "min., EN 10088-3, pręt, przesycany",
+        "modulus": "EN 10088-1, 20 °C",
+        "hardness": "maks., EN 10088-3, przesycany",
+        "thermal": "EN 10088-1, 20 °C",
+        "maxTemp": "granica zgorzelinowania w powietrzu, praca przerywana; granice dla części nośnych są niższe"
+      },
+      "processingNotes": [
+        "Obrabia się jak 304, ale jest nieco bardziej ciągliwa: ostre narzędzia, dodatni kąt natarcia, stały posuw i dobre chłodzenie zapobiegają umocnieniu zgniotowemu i narostowi.",
+        "Wióry są długie i twarde; łamacze wióra i cykle z przerwami pozwalają je kontrolować przy toczeniu i wierceniu.",
+        "Zadziory są twarde i wymagają starannego gratowania, zwłaszcza przy otworach poprzecznych."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 316L utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach kosztują więcej ze względu na wolne skrawanie i umocnienie zgniotowe.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Błyszcząca, z drobnymi śladami narzędzia."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Jednolita satynowa powierzchnia uzyskana kulkami szklanymi."
+        },
+        {
+          "name": "Szczotkowanie lub polerowanie",
+          "note": "Do powierzchni widocznych i higienicznych."
+        },
+        {
+          "name": "Pasywacja",
+          "note": "Usuwa wolne żelazo po obróbce (np. wg ASTM A967)."
+        },
+        {
+          "name": "Elektropolerowanie",
+          "note": "Typowe wykończenie części farmaceutycznych, spożywczych i laboratoryjnych."
+        }
+      ],
+      "priceNote": "Molibden i nikiel czynią ją droższą od 304; czas obróbki jest podobny lub nieco dłuższy.",
+      "applications": [
+        {
+          "name": "Okucia okrętowe i nadmorskie",
+          "text": "Okucia, wsporniki i elementy złączne narażone na powietrze morskie i rozbryzgi."
+        },
+        {
+          "name": "Części procesowe dla chemii i farmacji",
+          "text": "Rozdzielacze, kołnierze i korpusy w kontakcie z mediami procesowymi i środkami czyszczącymi."
+        },
+        {
+          "name": "Komponenty medyczne i laboratoryjne",
+          "text": "Części instrumentów i przyrządy (implanty wykonuje się ze specjalnych gatunków implantacyjnych, np. ASTM F138)."
+        }
+      ],
+      "designNotes": [
+        "Jej wskaźnik odporności na korozję wżerową (PREN) wynosi ok. 24, wobec ok. 18 do 20 dla 304. Pełne zanurzenie w wodzie morskiej i wąskie szczeliny nadal mogą powodować korozję; kolejnym krokiem jest stal duplex 1.4462.",
+        "Zawartość węgla jest ograniczona do 0,030 %, więc spoiny nie wymagają wyżarzania, aby uniknąć korozji międzykrystalicznej.",
+        "W częściach narażonych na chlorki unikaj szczelin zatrzymujących ciecz (ciasne zakładki, nieuszczelnione gwinty)."
+      ],
+      "faq": [
+        {
+          "q": "Co oznacza litera L w 316L?",
+          "a": "Niską zawartość węgla (low carbon): najwyżej 0,030 %, wobec 0,07 % dla 316 (1.4401). Niska zawartość węgla zapobiega tworzeniu się węglików chromu obok spoin, dzięki czemu materiał zachowuje odporność na korozję po spawaniu."
+        },
+        {
+          "q": "Czy 316L nadaje się do wody morskiej?",
+          "a": "Do powietrza morskiego, rozbryzgów i okresowego zawilgocenia tak. Przy stałym zanurzeniu w wodzie morskiej, zwłaszcza ze szczelinami lub wodą stojącą, 316L może ulegać korozji wżerowej; bezpieczniejszym wyborem są tam stale duplex (1.4462) lub superaustenityczne."
+        },
+        {
+          "q": "Czy części z 316L można elektropolerować?",
+          "a": "Tak, i jest to częste w częściach spożywczych, farmaceutycznych i medycznych. Elektropolerowanie wygładza powierzchnię, usuwa wtrącone cząstki i ułatwia czyszczenie części."
+        }
+      ]
+    },
+    "structural-steel-s235-s355": {
+      "name": "Stal konstrukcyjna S235 i S355",
+      "shortName": "stali S235 lub S355",
+      "metaTitle": "Stal konstrukcyjna S235 i S355: właściwości | Microns Hub",
+      "metaDescription": "Stal konstrukcyjna S235 i S355 wg EN 10025-2: granica plastyczności i wytrzymałość, klasy udarności JR do J2, spawalność, powłoki i wskazówki projektowe.",
+      "lead": "Niestopowe stale konstrukcyjne na ramy, płyty i konstrukcje spawane. Niski koszt, duża sztywność, łatwe spawanie, cięcie laserem i gięcie. S355 ma o ok. 50 % wyższą granicę plastyczności niż S235. Obie wymagają powłoki chroniącej przed rdzą.",
+      "condition": "W stanie po walcowaniu lub normalizowany (+AR / +N), wg EN 10025-2",
+      "designations": {
+        "astm-closest": "A36 (zbliżony do S235), A572 Grade 50 (zbliżony do S355)",
+        "impact-grades": "JR, J0, J2 (oraz K2 dla S355)"
+      },
+      "basis": {
+        "density": "EN 1993-1-1",
+        "tensile": "EN 10025-2, grubość od 3 do 100 mm",
+        "yield": "min. górna granica plastyczności, EN 10025-2, grubość do 16 mm",
+        "elongation": "min., EN 10025-2, wzdłużnie, grubość od 3 do 40 mm",
+        "modulus": "EN 1993-1-1",
+        "hardness": "typowa; nieokreślona w EN 10025-2",
+        "thermal": "typowa, 20 °C",
+        "maxTemp": "granica plastyczności zachowana do ok. 400 °C (EN 1993-1-2); sztywność spada od 100 °C"
+      },
+      "processingNotes": [
+        "Czysto tnie się laserem i dobrze gnie, dlatego te gatunki są standardem dla części z blach i płyt. Zgorzelinę walcowniczą na płytach walcowanych na gorąco usuwa się tam, gdzie powierzchnia musi być czysta.",
+        "Dobrze się obrabia skrawaniem; S235 jest bardziej miękka i przy niskich prędkościach skrawania może się mazać, S355 daje lepszą powierzchnię.",
+        "Spawalna wszystkimi typowymi metodami; grube przekroje z S355 mogą wymagać podgrzewania wstępnego, zależnie od równoważnika węgla."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. Dla części ciętych laserem i giętych typowym odniesieniem są EN ISO 9013 (cięcie termiczne) i ISO 2768. Wymiary obrabiane skrawaniem w tych stalach utrzymuje się w ogólnej praktyce zwykle w granicach ±0,05 mm.",
+      "finishes": [
+        {
+          "name": "Malowanie proszkowe",
+          "note": "Typowe wykończenie ram, osłon i obudów."
+        },
+        {
+          "name": "Cynkowanie galwaniczne",
+          "note": "Cienka warstwa cynku na drobne części i elementy złączne."
+        },
+        {
+          "name": "Cynkowanie ogniowe",
+          "note": "Gruba powłoka cynkowa wg EN ISO 1461 do konstrukcji zewnętrznych."
+        },
+        {
+          "name": "Malowanie na mokro",
+          "note": "Podkład i farba nawierzchniowa dla dużych konstrukcji spawanych."
+        }
+      ],
+      "priceNote": "Najniższy koszt materiału spośród przedstawionych metali; cięcie laserem i gięcie są szybkie.",
+      "applications": [
+        {
+          "name": "Ramy, płyty bazowe i konstrukcje spawane",
+          "text": "Ramy i stojaki maszyn spawane z blach, rur i kształtowników."
+        },
+        {
+          "name": "Wsporniki i osłony maszyn",
+          "text": "Części z blachy cięte laserem i gięte, malowane proszkowo."
+        },
+        {
+          "name": "Płyty montażowe i dystanse",
+          "text": "Płaskie części z otworami i gwintami, gdzie sztywność liczy się bardziej niż masa."
+        }
+      ],
+      "designNotes": [
+        "Klasa udarności określa temperaturę próby Charpy'ego dla 27 J: JR przy +20 °C, J0 przy 0 °C, J2 przy −20 °C. Dla części pracujących na zewnątrz w zimnym klimacie wybierz J2.",
+        "Cynkowanie ogniowe wymaga otworów odpowietrzających i spustowych w profilach zamkniętych i może odkształcić cienką blachę; do cienkich części lepiej pasuje cynkowanie galwaniczne lub malowanie proszkowe.",
+        "Do pracy w podwyższonej temperaturze stale na urządzenia ciśnieniowe wg EN 10028 mają określone właściwości w podwyższonej temperaturze."
+      ],
+      "faq": [
+        {
+          "q": "Wybrać S235 czy S355?",
+          "a": "S355 ma o ok. 50 % wyższą granicę plastyczności przy niewielkiej dopłacie, więc w obciążonych częściach pozwala na cieńsze blachy lub mniejsze przekroje. Do niekonstrukcyjnych wsporników i pokryw wystarczy S235, która jest też nieco łatwiejsza w kształtowaniu."
+        },
+        {
+          "q": "Co oznaczają JR, J0 i J2?",
+          "a": "To klasy udarności wg EN 10025-2: stal pochłania co najmniej 27 J w próbie udarności Charpy'ego z karbem V w temperaturze +20 °C (JR), 0 °C (J0) lub −20 °C (J2). Niższa temperatura próby oznacza lepszą udarność w niskich temperaturach."
+        },
+        {
+          "q": "Czy stal konstrukcyjna wymaga powłoki?",
+          "a": "Tak. Bez ochrony szybko rdzewieje na zewnątrz i powoli we wnętrzach. Typowe opcje to malowanie proszkowe, cynkowanie galwaniczne, cynkowanie ogniowe lub malowanie, dobierane do środowiska i wielkości części."
+        }
+      ]
+    },
+    "steel-c45": {
+      "name": "Stal węglowa C45 (1.0503)",
+      "shortName": "stali C45",
+      "metaTitle": "Stal węglowa C45 (1.0503): właściwości | Microns Hub",
+      "metaDescription": "Stal średniowęglowa C45 / 1.0503: wytrzymałość w stanie normalizowanym i ulepszonym cieplnie, hartowanie, obróbka i wskazówki dla wałów i części maszyn.",
+      "lead": "Średniowęglowa stal maszynowa na wały, sworznie i części maszyn. Wytrzymalsza od stali konstrukcyjnej, nadaje się do hartowania powierzchniowego indukcyjnego lub płomieniowego i łatwo się obrabia w stanie normalizowanym.",
+      "condition": "Normalizowany (+N) lub ulepszony cieplnie (+QT)",
+      "designations": {
+        "en-numeric": "1.0503 (EN ISO 683-1, dawniej EN 10083-2)",
+        "en-chemical": "C45; C45E (1.1191) z kontrolowaną zawartością siarki",
+        "aisi-sae": "1045 (bliski odpowiednik)",
+        "uns": "G10450 (bliski odpowiednik)"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "min. dla +N, zakres dla +QT; EN 10083-2, średnica do 16 mm",
+        "yield": "min., EN 10083-2, średnica do 16 mm",
+        "elongation": "min., EN 10083-2, +N i +QT, średnica do 16 mm",
+        "modulus": "typowy",
+        "hardness": "typowa, +N",
+        "thermal": "typowa, 20 °C",
+        "maxTemp": "zachowanie typowe dla stali węglowej; powyżej wytrzymałość spada, a właściwości +QT zmieniają się powyżej temperatury odpuszczania"
+      },
+      "processingNotes": [
+        "Dobrze się obrabia w stanie normalizowanym. Pręt ulepszony cieplnie jest twardszy i wolniej się skrawa, ale pozwala uniknąć obróbki cieplnej po obróbce skrawaniem.",
+        "Dla hartowanych wałów i sworzni typowa kolejność to obróbka zgrubna, hartowanie indukcyjne lub płomieniowe, a następnie szlifowanie średnic funkcjonalnych.",
+        "Pręt ciągniony (+C) ma wąskie tolerancje wymiarowe i dobrą powierzchnię do drobnych części toczonych."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem toczone średnice w C45 utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm; pasowania ISO, takie jak h6 lub k6 na gniazdach łożysk, zwykle szlifuje się po hartowaniu.",
+      "finishes": [
+        {
+          "name": "Czernienie (oksydowanie)",
+          "note": "Cienka czarna warstwa, która po naoliwieniu daje lekką ochronę przed korozją."
+        },
+        {
+          "name": "Cynkowanie galwaniczne",
+          "note": "Ochrona przed korozją drobnych części; przy częściach hartowanych uwaga na kruchość wodorową."
+        },
+        {
+          "name": "Hartowanie indukcyjne lub płomieniowe",
+          "note": "Twarda, odporna na zużycie warstwa wierzchnia na ciągliwym rdzeniu."
+        },
+        {
+          "name": "Azotonawęglanie",
+          "note": "Cienka twarda warstwa, która poprawia odporność na zużycie i korozję."
+        },
+        {
+          "name": "Malowanie proszkowe lub na mokro",
+          "note": "Na niefunkcjonalne powierzchnie części maszyn."
+        }
+      ],
+      "priceNote": "Niski koszt materiału; obróbka w stanie normalizowanym jest szybka.",
+      "applications": [
+        {
+          "name": "Wały, osie i sworznie",
+          "text": "Części toczone i szlifowane, często z hartowanymi indukcyjnie powierzchniami łożyskowymi lub roboczymi."
+        },
+        {
+          "name": "Koła zębate i łańcuchowe",
+          "text": "Umiarkowanie obciążone koła zębate i łańcuchowe, hartowane powierzchniowo."
+        },
+        {
+          "name": "Części maszyn i przyrządów",
+          "text": "Dociski, kołki ustalające, tuleje i dźwignie."
+        }
+      ],
+      "designNotes": [
+        "Przy zawartości od 0,42 do 0,50 % węgla jest spawalna tylko warunkowo: podgrzewanie wstępne i kontrolowane chłodzenie są konieczne, aby uniknąć pęknięć.",
+        "Hartowanie na wskroś jest ograniczone do małych przekrojów. Dla większych średnic lub wyższej wytrzymałości głębiej hartuje się 42CrMo4 (1.7225).",
+        "Niechroniona C45 rdzewieje; określ wykończenie lub film olejowy na czas magazynowania."
+      ],
+      "faq": [
+        {
+          "q": "C45 czy 42CrMo4: którą wybrać?",
+          "a": "C45 jest tańsza i wystarcza do umiarkowanie obciążonych części oraz wałów hartowanych powierzchniowo. 42CrMo4 (1.7225) to stal chromowo-molibdenowa, która osiąga wyższą wytrzymałość i hartuje się na wskroś w większych przekrojach, dlatego pasuje do silnie obciążonych wałów i kół zębatych."
+        },
+        {
+          "q": "Czy C45 można hartować?",
+          "a": "Tak. Hartowanie indukcyjne lub płomieniowe daje twardą powierzchnię, zwykle ok. 55 HRC, na ciągliwym rdzeniu. Hartowanie na wskroś przez ulepszanie cieplne jest skuteczne tylko przy małych średnicach, bo C45 ma niską hartowność."
+        },
+        {
+          "q": "Czy C45 to to samo co AISI 1045?",
+          "a": "To bliskie odpowiedniki o prawie takiej samej zawartości węgla i manganu, często stosowane zamiennie. Wymagania mechaniczne różnią się między normami, dlatego podaj normę na rysunku."
+        }
+      ]
+    },
+    "titanium-grade-5": {
+      "name": "Tytan Grade 5 (Ti-6Al-4V)",
+      "shortName": "tytanu Grade 5",
+      "metaTitle": "Tytan Grade 5 (Ti-6Al-4V): właściwości | Microns Hub",
+      "metaDescription": "Tytan Grade 5 / Ti-6Al-4V / 3.7165: wytrzymałość wg ASTM B348, gęstość i dane cieplne, dlaczego trudno go obrabiać, wykończenia i wybór gatunku.",
+      "lead": "Najszerzej stosowany stop tytanu: wysoka wytrzymałość przy gęstości niewiele większej niż połowa gęstości stali, bardzo dobra odporność na korozję i dobra biozgodność. Drogi jako materiał i wolny w obróbce.",
+      "condition": "Wyżarzany",
+      "designations": {
+        "astm": "B348 Grade 5 (pręty), B265 Grade 5 (blachy i płyty)",
+        "related": "Grade 23 (Ti-6Al-4V ELI, ASTM F136) na implanty"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "min., ASTM B348, wyżarzany",
+        "yield": "min., ASTM B348, wyżarzany",
+        "elongation": "min., ASTM B348, wyżarzany",
+        "modulus": "typowy",
+        "hardness": "typowa, wyżarzany",
+        "thermal": "typowa, 20 °C",
+        "maxTemp": "typowa górna granica dla zastosowań nośnych"
+      },
+      "processingNotes": [
+        "Bardzo niska przewodność cieplna zatrzymuje ciepło przy ostrzu, więc prędkości skrawania są niskie, a narzędzia szybko się zużywają.",
+        "Niski moduł sprawia, że cienkie ścianki odginają się od narzędzia i drgają; sztywne mocowanie i ostre narzędzia są niezbędne.",
+        "Drobne wióry i pył tytanowy mogą się zapalić. Obróbka odbywa się z chłodzeniem i przy utrzymaniu porządku na stanowisku."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. Tolerowane wymiary w tytanie utrzymuje się w ogólnej praktyce obróbki skrawaniem zwykle w granicach ±0,05 mm; węższe tolerancje są możliwe, ale znacząco podnoszą koszt ze względu na wolne skrawanie.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Gładka, lekko szara powierzchnia."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Jednolite matowe wykończenie."
+        },
+        {
+          "name": "Anodowanie tytanu",
+          "note": "Kolor wynikający z grubości tlenku, bez barwników (AMS 2488 Type III), lub warstwa przeciwzatarciowa (Type II)."
+        },
+        {
+          "name": "Polerowanie",
+          "note": "Do powierzchni widocznych i uszczelniających."
+        }
+      ],
+      "priceNote": "Koszt materiału wielokrotnie wyższy niż aluminium, a czas obróbki kilkakrotnie dłuższy.",
+      "applications": [
+        {
+          "name": "Wsporniki i elementy złączne w lotnictwie",
+          "text": "Silnie obciążone, lekkie części, narażone także na ciepło lub media korozyjne."
+        },
+        {
+          "name": "Instrumenty medyczne i stomatologiczne",
+          "text": "Instrumenty i części urządzeń; implanty wykonuje się z gatunku ELI z udokumentowanym łańcuchem dostaw."
+        },
+        {
+          "name": "Części do sportów motorowych i rowerów klasy premium",
+          "text": "Lekkie, wytrzymałe i odporne na zmęczenie części, takie jak zwrotnice, łączniki i elementy złączne."
+        }
+      ],
+      "designNotes": [
+        "Jego sztywność to tylko ok. połowa sztywności stali. Przy zastępowaniu części stalowej sprawdzaj ugięcie, a nie tylko wytrzymałość.",
+        "Gwinty tytanowe się zacierają. Stosuj pasty przeciwzatarciowe, gwinty anodowane lub współpracujące części z innego materiału.",
+        "Jeśli potrzebujesz świadectwa odbioru 3.1 wg EN 10204 dla materiału, zaznacz to na rysunku."
+      ],
+      "faq": [
+        {
+          "q": "Tytan Grade 5 czy Grade 2?",
+          "a": "Grade 2 to tytan technicznie czysty: łatwiejszy w obróbce i kształtowaniu, o jeszcze lepszej odporności na korozję, ale znacznie niższej wytrzymałości (ok. 345 MPa minimalnej wytrzymałości na rozciąganie wobec 895 MPa dla Grade 5). Wybierz Grade 2 na lekko obciążone części narażone na korozję, a Grade 5 na części obciążone."
+        },
+        {
+          "q": "Dlaczego obróbka tytanu jest droga?",
+          "a": "Prędkości skrawania są ułamkiem tych dla aluminium, bo ciepło pozostaje przy narzędziu, narzędzia szybciej się zużywają, a cienkie elementy wymagają starannego mocowania. Do tego sam materiał kosztuje wielokrotnie więcej niż aluminium."
+        },
+        {
+          "q": "Czy tytan Grade 5 jest biozgodny?",
+          "a": "Ti-6Al-4V jest szeroko stosowany w wyrobach medycznych. Na implanty zwykle wymaga się odmiany o bardzo niskiej zawartości pierwiastków międzywęzłowych (Grade 23, ASTM F136) oraz udokumentowanego, certyfikowanego łańcucha dostaw."
+        }
+      ]
+    },
+    "brass-cuzn39pb3": {
+      "name": "Mosiądz CuZn39Pb3 (CW614N)",
+      "shortName": "mosiądzu CW614N",
+      "metaTitle": "Mosiądz CuZn39Pb3 (CW614N): właściwości | Microns Hub",
+      "metaDescription": "Mosiądz automatowy CuZn39Pb3 / CW614N: wytrzymałość, gęstość i przewodność, dlaczego tak szybko się obrabia, zawartość ołowiu, RoHS i woda pitna.",
+      "lead": "Standardowy mosiądz automatowy. Ołów łamie wióry na drobne kawałki, dlatego jest to jeden z najszybciej i najdokładniej toczonych i frezowanych metali. Ołów ogranicza jego stosowanie w częściach do wody pitnej.",
+      "condition": "Pręt wg EN 12164, zwykle R430 do R500",
+      "designations": {
+        "en-numeric": "CW614N (EN 12164 pręty, EN 12168 pręty drążone)",
+        "uns": "C38500 (najbliższy odpowiednik)"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "min., stan R430, EN 12164",
+        "yield": "typowa, R430",
+        "elongation": "typowe, R430",
+        "modulus": "typowy",
+        "hardness": "typowa, R430",
+        "thermal": "typowa, 20 °C",
+        "maxTemp": "praktyczna granica dla części obciążonych"
+      },
+      "processingNotes": [
+        "Jeden z najłatwiej obrabialnych metali: ołów (2,5 do 3,5 %) łamie wióry na drobne kawałki, więc czasy cyklu są krótkie, a trwałość narzędzi długa.",
+        "Małe średnice, drobne gwinty i ostre krawędzie wychodzą czysto, dlatego stosuje się go na precyzyjne części toczone.",
+        "Mosiądz jest miękki; części trzeba mocować delikatnie i chronić przed wgnieceniami po obróbce."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem toczone części z mosiądzu utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm, a na wybranych średnicach węziej, bo materiał skrawa się bardzo czysto.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Błyszcząca powierzchnia; z czasem matowieje."
+        },
+        {
+          "name": "Polerowanie",
+          "note": "Wysoki połysk dla części dekoracyjnych."
+        },
+        {
+          "name": "Niklowanie lub chromowanie",
+          "note": "Twarda, niematowiejąca powierzchnia dla części widocznych i sanitarnych."
+        },
+        {
+          "name": "Lakier bezbarwny",
+          "note": "Zachowuje jasną barwę we wnętrzach."
+        }
+      ],
+      "priceNote": "Wyższy koszt materiału niż aluminium; przy częściach toczonych krótkie czasy cyklu często to równoważą.",
+      "applications": [
+        {
+          "name": "Złączki i łączniki",
+          "text": "Złączki pneumatyczne i hydrauliczne, adaptery gwintowane i złącza."
+        },
+        {
+          "name": "Części zaworów i aparatury",
+          "text": "Małe, precyzyjne części toczone z drobnymi gwintami i otworami."
+        },
+        {
+          "name": "Elementy elektryczne i dekoracyjne",
+          "text": "Zaciski, styki, pokrętła i tabliczki znamionowe."
+        }
+      ],
+      "designNotes": [
+        "Mosiądz ołowiowy nie jest właściwym wyborem na części do wody pitnej; stosuje się tam mosiądze niskoołowiowe lub bezołowiowe, np. CW724R.",
+        "Woda o wysokiej zawartości chlorków może powodować odcynkowanie. Alternatywą jest mosiądz odporny na odcynkowanie (np. CW602N).",
+        "Mosiądz pod naprężeniem rozciągającym może pękać w atmosferze zawierającej amoniak (pękanie sezonowe). Wyżarzanie odprężające zmniejsza to ryzyko."
+      ],
+      "faq": [
+        {
+          "q": "Czy CW614N można stosować na części do wody pitnej?",
+          "a": "Zasadniczo nie: zawartość ołowiu przekracza limity dla materiałów w kontakcie z wodą pitną w UE i na wielu innych rynkach. Typowymi alternatywami są mosiądze niskoołowiowe lub bezołowiowe, np. CW724R. Sprawdź przepisy obowiązujące na Twoim rynku."
+        },
+        {
+          "q": "Czy CW614N spełnia wymagania RoHS?",
+          "a": "Opiera się na wyłączeniu RoHS 6(c), które dopuszcza do 4 % masowych ołowiu w stopach miedzi. Sprawdź, czy wyłączenie nadal obowiązuje dla Twojej kategorii produktów i w odpowiednich terminach."
+        },
+        {
+          "q": "Czym różni się CW614N od C36000?",
+          "a": "C36000 (mosiądz automatowy) odpowiada CuZn36Pb3 (CW603N). CW614N jest bliższy C38500. Oba to automatowe mosiądze ołowiowe i w wielu częściach toczonych są zamienne."
+        }
+      ]
+    },
+    "copper-cu-etp": {
+      "name": "Miedź Cu-ETP (CW004A)",
+      "shortName": "miedzi Cu-ETP",
+      "metaTitle": "Miedź Cu-ETP (CW004A): właściwości i obróbka | Microns Hub",
+      "metaDescription": "Miedź elektrolityczna Cu-ETP / CW004A: przewodność elektryczna i cieplna, wytrzymałość wg stanu, obróbka, powłoki galwaniczne i kruchość wodorowa.",
+      "lead": "Miedź elektrolityczna tlenowa: standardowa miedź o wysokiej przewodności na szyny prądowe, styki i radiatory. Przewodność elektryczna ok. 100 % IACS, ale miękka i trudniejsza do czystej obróbki niż mosiądz.",
+      "condition": "Od wyżarzonej (miękkiej) do półtwardej; pręty wg EN 13601, blachy wg EN 1652",
+      "designations": {
+        "en-numeric": "CW004A (EN 13601 pręty i płaskowniki, EN 1652 blachy)"
+      },
+      "basis": {
+        "density": "typowa",
+        "tensile": "typowa, zależy od stanu",
+        "yield": "typowa, zależy od stanu",
+        "elongation": "typowe",
+        "modulus": "typowy",
+        "hardness": "typowa",
+        "thermal": "typowa, 20 °C",
+        "electrical": "typowa, wyżarzona (ok. 100 % IACS)",
+        "maxTemp": "powyżej stany umocnione na zimno miękną"
+      },
+      "processingNotes": [
+        "Miękka i plastyczna: maże się, tworzy długie wióry i narost na narzędziu. Najlepsze wyniki dają ostre narzędzia o dużym dodatnim kącie natarcia i wysokie prędkości skrawania.",
+        "Zadziory powstają łatwo; tam, gdzie ma to znaczenie, określ na rysunku stępienie krawędzi.",
+        "Dla wielu drobnych części toczonych miedź tellurowa CuTeP (CW118C) obrabia się znacznie lepiej przy niewielkiej utracie przewodności."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w czystej miedzi utrzymuje się zwykle w granicach ±0,05 mm; bardzo wąskie tolerancje są trudniejsze niż w mosiądzu, bo materiał odkształca się pod siłami mocowania i skrawania.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Błyszcząca; z czasem utlenia się i ciemnieje."
+        },
+        {
+          "name": "Cynowanie",
+          "note": "Lutowalna, stabilna powierzchnia stykowa dla szyn prądowych i złączy."
+        },
+        {
+          "name": "Srebrzenie",
+          "note": "Niska rezystancja styku dla styków wysokoprądowych."
+        },
+        {
+          "name": "Niklowanie",
+          "note": "Twarda, odporna na korozję powierzchnia."
+        }
+      ],
+      "priceNote": "Miedź jest droższa od mosiądzu i aluminium, a jej obróbka trwa dłużej niż mosiądzu.",
+      "applications": [
+        {
+          "name": "Szyny prądowe i złącza elektryczne",
+          "text": "Cięte, gięte i obrabiane części przewodzące prąd."
+        },
+        {
+          "name": "Radiatory i rozpraszacze ciepła",
+          "text": "Części, w których przewodność cieplna liczy się bardziej niż masa."
+        },
+        {
+          "name": "Części uziemiające, RF i ekranujące",
+          "text": "Bloki uziemiające, komponenty RF i części ekranujące."
+        }
+      ],
+      "designNotes": [
+        "Cu-ETP zawiera trochę tlenu i staje się krucha po nagrzaniu w atmosferze zawierającej wodór. Na części lutowane twardo lub spawane stosuje się miedź beztlenową Cu-OF (CW008A) lub odtlenioną Cu-DHP (CW024A).",
+        "Stany miękkie łatwo się gną, ale ulegają wgnieceniom i zarysowaniom; materiał półtwardy lepiej zachowuje kształt w częściach obrabianych.",
+        "Aluminium jest lżejszym i tańszym przewodnikiem (ok. 60 % przewodności miedzi), gdy miejsce nie jest ograniczone."
+      ],
+      "faq": [
+        {
+          "q": "Cu-ETP czy Cu-OF?",
+          "a": "Obie przewodzą prąd równie dobrze. Cu-OF (beztlenowa) jest potrzebna, gdy część jest lutowana twardo, spawana lub wyżarzana w atmosferze zawierającej wodór albo pracuje w próżni. Na zwykłe szyny prądowe i części obrabiane standardowym, tańszym wyborem jest Cu-ETP."
+        },
+        {
+          "q": "Dlaczego miedź obrabia się trudniej niż mosiądz?",
+          "a": "Czysta miedź jest miękka i plastyczna, więc maże się i tworzy długie wióry zamiast czysto się łamać. Mosiądz zawiera cynk i zwykle ołów, dzięki którym wióry są krótkie, a powierzchnie czyste."
+        },
+        {
+          "q": "Czy na części z miedzi można nakładać powłoki galwaniczne?",
+          "a": "Tak. Cynowanie i srebrzenie są częste na stykach elektrycznych i szynach prądowych; nikiel daje twardą, odporną na korozję powierzchnię."
+        }
+      ]
+    },
+    "pom-acetal": {
+      "name": "POM (poliacetal)",
+      "shortName": "POM",
+      "metaTitle": "POM (poliacetal) do obróbki: właściwości | Microns Hub",
+      "metaDescription": "Poliacetal POM (POM-C i POM-H): wytrzymałość, gęstość, granice temperatury i tarcie, obróbka i tolerancje, gatunki do żywności, koła zębate i tuleje.",
+      "lead": "Sztywne tworzywo konstrukcyjne o niskim tarciu, które obrabia się jak metal i dobrze utrzymuje wymiary. Typowy wybór na koła zębate, tuleje, prowadnice i precyzyjne części z tworzyw.",
+      "condition": "Kopolimer bez napełniaczy (POM-C), o ile nie podano inaczej; alternatywą jest homopolimer POM-H",
+      "designations": {
+        "types": "POM-C (kopolimer), POM-H (homopolimer)",
+        "common-names": "Poliacetal, polioksymetylen; Delrin to nazwa handlowa homopolimeru"
+      },
+      "basis": {
+        "density": "typowa, POM-C (ISO 1183)",
+        "tensile": "typowa, POM-C, naprężenie przy granicy plastyczności (ISO 527)",
+        "elongation": "typowe, POM-C (ISO 527)",
+        "modulus": "typowy, POM-C, moduł przy rozciąganiu (ISO 527)",
+        "hardness": "typowa",
+        "thermal": "typowa",
+        "maxTemp": "praca ciągła, POM-C; krótkotrwale ok. 140 °C"
+      },
+      "processingNotes": [
+        "Obrabia się czysto ostrymi narzędziami, zwykle bez chłodziwa, i daje gładką powierzchnię prosto z maszyny.",
+        "Niska nasiąkliwość utrzymuje stabilne wymiary po obróbce, w przeciwieństwie do poliamidu.",
+        "Rozszerzalność cieplna jest ok. dziesięć razy większa niż stali: część o długości 100 mm wydłuża się o ok. 0,1 mm przy wzroście temperatury o 10 °C. Wąskie tolerancje mierzy się w temperaturze pokojowej."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obrabiane części z POM utrzymuje się zwykle w granicach ±0,05 do ±0,1 mm; węższe wartości są możliwe na małych elementach, ale wpływają na nie temperatura i naprężenia własne.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Gładka, lekko błyszcząca powierzchnia; typowe wykończenie."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Matowy wygląd dla części widocznych."
+        },
+        {
+          "name": "Znakowanie laserowe",
+          "note": "Numery części i logo bez tuszu."
+        },
+        {
+          "name": "Malowanie i klejenie",
+          "note": "Słaba przyczepność bez specjalnej obróbki powierzchni; w miarę możliwości unikać."
+        }
+      ],
+      "priceNote": "Jedno z najtańszych tworzyw konstrukcyjnych, szybkie w obróbce.",
+      "applications": [
+        {
+          "name": "Koła zębate, krzywki i tuleje",
+          "text": "Niskie tarcie i dobra odporność na zużycie bez smarowania."
+        },
+        {
+          "name": "Zatrzaski i klipsy",
+          "text": "Części formowane, które wymagają sztywności i sprężystości."
+        },
+        {
+          "name": "Części dla przemysłu spożywczego i przenośników",
+          "text": "Prowadnice, gwiazdy i listwy ślizgowe; dostępne są gatunki do kontaktu z żywnością."
+        }
+      ],
+      "designNotes": [
+        "Grube pręty i płyty wytłaczane mogą mieć porowatość wzdłuż osi. Umieszczaj powierzchnie uszczelniające z dala od środka grubego półwyrobu lub zamów gatunek bez porowatości.",
+        "POM jest atakowany przez mocne kwasy i degraduje w świetle słonecznym, jeśli nie jest stabilizowany UV.",
+        "Utrzymuj równą grubość ścianek i dodawaj promienie w narożach wewnętrznych, aby ograniczyć naprężenia i paczenie."
+      ],
+      "faq": [
+        {
+          "q": "POM-C czy POM-H?",
+          "a": "POM-H (homopolimer) jest nieco sztywniejszy, wytrzymalszy i twardszy. POM-C (kopolimer) ma lepszą odporność na gorącą wodę i zasady oraz mniejszą porowatość osiową w grubych półwyrobach. Dla większości części obrabianych domyślnym wyborem jest POM-C."
+        },
+        {
+          "q": "Czy POM jest bezpieczny dla żywności?",
+          "a": "Dostępne są gatunki do kontaktu z żywnością zgodne z rozporządzeniem UE 10/2011 i przepisami FDA. Jeśli część styka się z żywnością, zaznacz to na rysunku, aby użyto zgodnego gatunku z dokumentacją."
+        },
+        {
+          "q": "Czy części z POM można kleić lub malować?",
+          "a": "Tylko z trudem: jego energia powierzchniowa jest niska, więc kleje i farby słabo się trzymają bez specjalnej obróbki wstępnej. Zamiast tego projektuj zatrzaski, połączenia śrubowe lub wciskowe."
+        }
+      ]
+    },
+    "peek": {
+      "name": "PEEK",
+      "shortName": "PEEK",
+      "metaTitle": "PEEK do obróbki skrawaniem: właściwości | Microns Hub",
+      "metaDescription": "Tworzywo wysokosprawne PEEK: wytrzymałość, granica temperatury, odporność chemiczna, gęstość, obróbka i wygrzewanie, gatunki napełniane i sterylizacja.",
+      "lead": "Wysokosprawne tworzywo termoplastyczne, które zachowuje wytrzymałość do ok. 250 °C, jest odporne na prawie wszystkie chemikalia i można je sterylizować. Drogie, dlatego stosuje się je tam, gdzie tańsze tworzywa zawodzą.",
+      "condition": "Półwyrób wytłaczany bez napełniaczy, o ile nie podano inaczej; alternatywą są gatunki z włóknem szklanym i węglowym",
+      "designations": {
+        "iso-1043-1": "PEEK (polieteroeteroketon)",
+        "grades": "Bez napełniaczy; z 30 % włókna szklanego (GF30); z 30 % włókna węglowego (CF30); gatunki łożyskowe"
+      },
+      "basis": {
+        "density": "typowa, bez napełniaczy (ISO 1183)",
+        "tensile": "typowa, bez napełniaczy, naprężenie przy granicy plastyczności (ISO 527)",
+        "elongation": "typowe, bez napełniaczy (ISO 527)",
+        "modulus": "typowy, bez napełniaczy, moduł przy rozciąganiu",
+        "hardness": "typowa",
+        "thermal": "typowa, bez napełniaczy",
+        "maxTemp": "praca ciągła, bez napełniaczy; temperatura zeszklenia ok. 143 °C"
+      },
+      "processingNotes": [
+        "Dobrze obrabia się ostrymi narzędziami z węglików spiekanych. Należy unikać nagrzewania, bo powoduje ono naprężenia własne i pęknięcia.",
+        "Gatunki z włóknem szklanym i węglowym są ścierne i szybko zużywają narzędzia.",
+        "Przy wąskich tolerancjach półwyrób wygrzewa się przed obróbką, a czasem także między obróbką zgrubną a wykańczającą, aby usunąć naprężenia."
+      ],
+      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obrabiane części z PEEK utrzymuje się zwykle w granicach ±0,05 mm; węższe wartości na małych elementach wymagają wygrzanego półwyrobu.",
+      "finishes": [
+        {
+          "name": "Po obróbce skrawaniem",
+          "note": "Typowe wykończenie; gładkie i lekko matowe."
+        },
+        {
+          "name": "Piaskowanie kulkami szklanymi",
+          "note": "Jednolita matowa powierzchnia."
+        },
+        {
+          "name": "Wygrzewanie",
+          "note": "Obróbka cieplna, która usuwa naprężenia po obróbce w częściach krytycznych wymiarowo."
+        }
+      ],
+      "priceNote": "Materiał kosztuje wielokrotnie więcej niż POM; czas obróbki jest podobny.",
+      "applications": [
+        {
+          "name": "Uszczelnienia, łożyska i pierścienie ślizgowe",
+          "text": "Części ślizgowe pracujące w wysokiej temperaturze lub w agresywnych mediach."
+        },
+        {
+          "name": "Izolatory i złącza elektryczne",
+          "text": "Części izolacyjne, które muszą zachować kształt na gorąco."
+        },
+        {
+          "name": "Części medyczne, spożywcze i dla półprzewodników",
+          "text": "Komponenty sterylizowane lub czyszczone agresywnymi chemikaliami."
+        }
+      ],
+      "designNotes": [
+        "Powyżej temperatury zeszklenia (ok. 143 °C) sztywność wyraźnie spada; gatunki z włóknem węglowym lub szklanym zachowują jej więcej.",
+        "Stosuj PEEK tylko tam, gdzie POM, PA lub PET zawodzą pod względem temperatury lub chemikaliów: koszt materiału jest znacznie wyższy.",
+        "Jeśli potrzebne są gatunki medyczne lub do kontaktu z żywnością, podaj je na rysunku; mają one własną dokumentację."
+      ],
+      "faq": [
+        {
+          "q": "PEEK bez napełniaczy, z włóknem szklanym czy węglowym?",
+          "a": "PEEK bez napełniaczy jest najbardziej ciągliwy i nadaje się na uszczelnienia i izolatory. Z włóknem szklanym (GF30) jest sztywniejszy i stabilniejszy wymiarowo. Z włóknem węglowym (CF30) jest jeszcze sztywniejszy, mniej się zużywa i częściowo przewodzi ciepło, ale nie jest izolatorem elektrycznym."
+        },
+        {
+          "q": "Czy PEEK można sterylizować?",
+          "a": "Tak. PEEK wytrzymuje wielokrotną sterylizację parą w autoklawie, promieniowaniem gamma i tlenkiem etylenu, dlatego stosuje się go na części wyrobów medycznych."
+        },
+        {
+          "q": "Czy PEEK jest wart swojej ceny w porównaniu z POM?",
+          "a": "Tylko wtedy, gdy część tego wymaga: przy temperaturach ciągłych powyżej ok. 100 °C, parze, agresywnych chemikaliach lub sterylizacji. Poniżej tych wymagań POM daje podobną jakość obróbki przy ułamku kosztu materiału."
+        }
+      ]
+    },
+    "pa12-nylon": {
+      "name": "PA12 (poliamid 12) do druku 3D SLS",
+      "shortName": "PA12",
+      "metaTitle": "PA12 (poliamid 12) do druku 3D SLS: dane | Microns Hub",
+      "metaDescription": "Poliamid PA12 do druku 3D SLS: typowa wytrzymałość, gęstość i dane temperaturowe, zasady dla ścianek, otworów i usuwania proszku oraz opcje wykończenia.",
+      "lead": "Standardowy materiał do selektywnego spiekania laserowego (SLS). Wytrzymałe, funkcjonalne części z tworzywa bez struktur podporowych, do prototypów, złożonych kształtów i małych serii.",
+      "condition": "Spiekany laserowo (SLS), proszek bez napełniaczy; wartości w płaszczyźnie budowy (XY)",
+      "designations": {
+        "iso-1043-1": "PA12 (poliamid 12)",
+        "process": "Selektywne spiekanie laserowe (SLS), stapianie polimerów w złożu proszkowym (ISO/ASTM 52900)"
+      },
+      "basis": {
+        "density": "typowa, część spiekana (lity PA12 ok. 1,01)",
+        "tensile": "typowa, SLS, kierunek XY",
+        "elongation": "typowe, SLS, kierunek XY; niższe w osi Z",
+        "modulus": "typowy, SLS, kierunek XY",
+        "hardness": "typowa, SLS",
+        "thermal": "typowa, PA12",
+        "maxTemp": "typowa praca ciągła pod obciążeniem; topi się w ok. 178 °C"
+      },
+      "processingNotes": [
+        "Złoże proszku podpiera część podczas druku, więc podcięcia, kanały wewnętrzne i zazębiające się części nie wymagają struktur podporowych.",
+        "Części są nieco słabsze i mniej plastyczne w kierunku budowy (Z) niż w płaszczyźnie budowy; w miarę możliwości prowadź ścieżki obciążeń w tej płaszczyźnie.",
+        "Części puste w środku wymagają otworów do usuwania niespieczonego proszku o średnicy co najmniej ok. 5 mm."
+      ],
+      "tolerances": "W ogólnej praktyce SLS wymiary utrzymuje się w granicach ok. ±0,3 mm lub ±0,3 % wymiaru, w zależności od tego, która wartość jest większa. Duże płaskie powierzchnie mogą się paczyć; pomagają żebra i równa grubość ścianek. Pasowania i gwinty wymagające węższych tolerancji obrabia się po druku lub wyposaża we wkładki.",
+      "finishes": [
+        {
+          "name": "Po druku",
+          "note": "Lekko ziarnista, matowa powierzchnia w kolorze od białego do szarego."
+        },
+        {
+          "name": "Piaskowanie kulkami lub obróbka wibracyjna",
+          "note": "Gładsza, bardziej jednolita powierzchnia."
+        },
+        {
+          "name": "Barwienie na czarno",
+          "note": "Kolor w całej warstwie wierzchniej; ukrywa zarysowania."
+        },
+        {
+          "name": "Malowanie lub uszczelnianie",
+          "note": "Dopasowanie koloru albo uszczelnienie części, które mają być szczelne dla cieczy."
+        }
+      ],
+      "priceNote": "Cena zależy od objętości części i wysokości budowy, a nie od czasu obróbki; korzystne przy małych, złożonych częściach.",
+      "applications": [
+        {
+          "name": "Prototypy funkcjonalne",
+          "text": "Obudowy i zespoły zatrzaskowe testowane przed wykonaniem formy wtryskowej."
+        },
+        {
+          "name": "Kanały, klipsy i wsporniki w małych seriach",
+          "text": "Złożone kształty w ilościach, przy których forma się nie opłaca."
+        },
+        {
+          "name": "Przyrządy, uchwyty i chwytaki",
+          "text": "Lekkie oprzyrządowanie o indywidualnym kształcie do montażu i automatyki."
+        }
+      ],
+      "designNotes": [
+        "Planuj ścianki o grubości co najmniej ok. 0,8 do 1 mm; grubsze ścianki ograniczają paczenie i poprawiają szczelność.",
+        "Między ruchomymi częściami drukowanymi jako zespół zostaw szczelinę co najmniej ok. 0,5 mm, aby można było usunąć proszek.",
+        "Do śrub dokręcanych częściej niż kilka razy stosuj wkładki gwintowane."
+      ],
+      "faq": [
+        {
+          "q": "Jak PA12 z SLS wypada w porównaniu z poliamidem formowanym wtryskowo?",
+          "a": "Części SLS osiągają w płaszczyźnie budowy dużą część wytrzymałości formowanego wtryskowo PA12, ale są mniej plastyczne i lekko porowate. Do prototypów i małych serii zwykle to wystarcza; przy dużych wolumenach lub silnie obciążonych częściach formowanie wtryskowe daje lepsze właściwości przy niższym koszcie jednostkowym."
+        },
+        {
+          "q": "Czy PA12 z SLS jest wodoszczelny?",
+          "a": "Po samym druku nie w sposób niezawodny: materiał jest lekko porowaty. Pomagają grubsze ścianki, a impregnacja lub powłoka uszczelniająca czyni części szczelnymi dla cieczy."
+        },
+        {
+          "q": "Czy części z PA12 można barwić?",
+          "a": "Tak. Typową opcją jest barwienie na czarno, które barwi warstwę wierzchnią; malowanie pozwala uzyskać inne kolory. Surowe części są białe do jasnoszarych."
+        }
+      ]
+    }
+  }
+}

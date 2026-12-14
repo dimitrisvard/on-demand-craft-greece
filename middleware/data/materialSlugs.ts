@@ -1,7 +1,12 @@
-// URL slugs of the material pages (rebuild Phase 4.4). Kept apart from the data module so the router
-// (middleware/slugs.ts) can recognise a material URL without loading the page content. English only: no reviewed
-// translations exist, so /{other language}/materials is not a route (it falls through as before).
-// workers/ops/src/content/sitemap-xml.ts keeps a copy (MATERIAL_SITEMAP_SLUGS); a site test compares the two.
+// URL slugs of the material pages. Kept apart from the data module so the router (middleware/slugs.ts) can
+// recognise a material URL without loading the page content. The URL is /{lang}/materials[/<slug>] in every
+// language: the segment "materials" and the material slugs are the same everywhere (stable, no translated segment).
+// A language has material pages when its text file is complete (materialLanguages()); other languages have no
+// such route (they fall through as before) and their navigation links go to the English pages.
+// workers/ops/src/content/sitemap-xml.ts keeps copies (MATERIAL_SITEMAP_SLUGS, MATERIAL_SITEMAP_LANGUAGES); a site
+// test compares them.
+import { MATERIAL_LANGUAGES } from './materialLanguages';
+
 export const MATERIAL_SLUGS = [
   'aluminium-6061',
   'aluminium-6082',
@@ -19,15 +24,31 @@ export const MATERIAL_SLUGS = [
 ] as const;
 export type MaterialSlug = typeof MATERIAL_SLUGS[number];
 
+/** Source language of the material texts, and the x-default / fallback target. */
 export const MATERIALS_LANG = 'en' as const;
 export const MATERIALS_SEGMENT = 'materials';
+
+/** Languages whose material text file is complete: only these are routed, linked, in hreflang and in the sitemap. */
+export function materialLanguages(): readonly string[] {
+  return MATERIAL_LANGUAGES;
+}
+
+export function isMaterialLanguage(lang: string): boolean {
+  return (MATERIAL_LANGUAGES as readonly string[]).includes(lang);
+}
+
+/** The language whose material pages a visitor of `lang` is sent to: `lang` when available, else English. */
+export function materialsLangFor(lang: string): string {
+  return isMaterialLanguage(lang) ? lang : MATERIALS_LANG;
+}
 
 export function isMaterialSlug(s: string): s is MaterialSlug {
   return (MATERIAL_SLUGS as readonly string[]).includes(s);
 }
 
-export const materialsIndexPath = (): string => `/${MATERIALS_LANG}/${MATERIALS_SEGMENT}`;
-export const materialPath = (slug: MaterialSlug): string => `/${MATERIALS_LANG}/${MATERIALS_SEGMENT}/${slug}`;
+/** Paths in the language itself when it has material pages, else the English pages. */
+export const materialsIndexPath = (lang: string = MATERIALS_LANG): string => `/${materialsLangFor(lang)}/${MATERIALS_SEGMENT}`;
+export const materialPath = (slug: MaterialSlug, lang: string = MATERIALS_LANG): string => `/${materialsLangFor(lang)}/${MATERIALS_SEGMENT}/${slug}`;
 
 // ─── Links from the service pages' materials tables (work order 4.4 item 4) ───────────────────────────────
 // Row names of the live service_pages materials tables (English) mapped to a material page or to a family

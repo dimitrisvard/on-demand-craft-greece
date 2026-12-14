@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateUrlPath, reverseTranslateUrlPath } from '@/utils/urlSlugTranslator';
 import { getSlugT } from '@/i18n';
+import { isMaterialLanguage } from '../../middleware/data/materialSlugs';
 
 // Supported languages
 export const SUPPORTED_LANGUAGES = {
@@ -188,15 +189,16 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
           cleanCurrentPath = reverseTranslateUrlPath(cleanCurrentPath, fromLanguage, tFromLanguage);
         }
         
-        // Material pages exist in English only (rebuild Phase 4.4): /{other}/materials is not a page, so
-        // switching away from them goes to the home page of the chosen language instead of a 404.
+        // Material pages (/{lang}/materials[/<slug>]) keep their path in every language that has them; for a
+        // language without material pages, go to its home page instead of a 404.
         const plain = cleanCurrentPath.replace(/^\/+/, '');
-        if (lang !== 'en' && (plain === 'materials' || plain.startsWith('materials/'))) {
+        const isMaterialsPath = plain === 'materials' || plain.startsWith('materials/');
+        if (isMaterialsPath && !isMaterialLanguage(lang)) {
           cleanCurrentPath = '/';
         }
 
-        // Step 3: Translate from English to new language
-        if (lang !== 'en' && cleanCurrentPath !== '/') {
+        // Step 3: Translate from English to new language (material paths are the same in every language)
+        if (lang !== 'en' && cleanCurrentPath !== '/' && !isMaterialsPath) {
           const tToLanguage = getSlugT(lang);
           cleanCurrentPath = translateUrlPath(cleanCurrentPath, lang, tToLanguage);
         }

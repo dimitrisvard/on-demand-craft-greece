@@ -14,8 +14,8 @@ import { dropAccepted, runSitemap, SITEMAP_R2_KEY, sitemapAlerts } from '../../.
 import * as oracle from '../../oracles/generate-sitemap.v19';
 import { FakeStep } from '../../helpers/fake-step';
 import { sitemapFixture } from './fixtures';
-import { ENGLISH_ONLY_PAGES, MATERIAL_PAGES_LASTMOD } from '../../../src/content/sitemap-xml';
-import { contentHarness, HookedStep, runByKey, T0, uuid, withEnglishOnlyPages, type ContentHarness } from './helpers';
+import { MATERIAL_URL_COUNT, MATERIAL_PAGES_LASTMOD } from '../../../src/content/sitemap-xml';
+import { contentHarness, HookedStep, runByKey, T0, uuid, withMaterialPages, type ContentHarness } from './helpers';
 
 beforeAll(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -39,9 +39,9 @@ async function go(h: ContentHarness, params: { date: string; parent_run_id?: str
   return { r, step };
 }
 
-/** The deployed bytes for a v19 oracle output: the Phase 2 changes (sitemap-v20.ts), then the Phase 4.4 English-only material pages after the static pages. */
+/** The deployed bytes for a v19 oracle output: the Phase 2 changes (sitemap-v20.ts), then the Phase 4.4 material pages after the static pages. */
 function deployed(v19: string, rows: Parameters<typeof v20FromV19>[1]): string {
-  return withEnglishOnlyPages(v20FromV19(v19, rows), MATERIAL_PAGES_LASTMOD, STATIC_URL_COUNT);
+  return withMaterialPages(v20FromV19(v19, rows), MATERIAL_PAGES_LASTMOD, STATIC_URL_COUNT);
 }
 
 async function liveXml(): Promise<string> {
@@ -66,13 +66,13 @@ describe('SitemapWorkflow', () => {
     const copy = h.ports.bucket.objects.get(SITEMAP_R2_KEY)!;
     expect(new TextDecoder().decode(copy.bytes)).toBe(expected);
     expect(copy.httpMetadata).toEqual({ contentType: 'application/xml' });
-    expect(copy.customMetadata).toEqual({ sha256: sha, urls: String(607 + ENGLISH_ONLY_PAGES.length), generated_at: new Date(NOW).toISOString() });
+    expect(copy.customMetadata).toEqual({ sha256: sha, urls: String(607 + MATERIAL_URL_COUNT), generated_at: new Date(NOW).toISOString() });
     const monitored = h.db.rows('gsc_monitored_urls');
     expect(monitored).toHaveLength(299);
     expect(monitored[0]).toMatchObject({ service_type: 'blog_article', priority: 5 });
     const run = runByKey(h, `content_daily.sitemap:${DAY}`)!;
     expect(run).toMatchObject({ agent: 'content_daily.sitemap', trigger: 'workflow', parent_run_id: parent, status: 'succeeded', workflow_name: 'sitemap', workflow_instance_id: `sitemap-${DAY}` });
-    expect(run.output).toEqual({ urls: 607 + ENGLISH_ONLY_PAGES.length, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
+    expect(run.output).toEqual({ urls: 607 + MATERIAL_URL_COUNT, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
     expect(h.p5.telegramText.messages).toEqual([]);
   });
 
@@ -113,7 +113,7 @@ describe('SitemapWorkflow', () => {
     expect(h.ports.bucket.objects.size).toBe(0);
     expect(h.db.rows('gsc_monitored_urls')).toEqual([]);
     const min = Math.ceil(STATIC_URL_COUNT + 0.95 * 2364);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, STATIC_URL_COUNT + ENGLISH_ONLY_PAGES.length + 99, min)]);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression(DAY, STATIC_URL_COUNT + 99, min)]);
     expect(runByKey(h, `content_daily.sitemap:${DAY}`)).toMatchObject({ status: 'failed', error: 'sitemap_regression' });
   });
 
@@ -132,7 +132,7 @@ describe('SitemapWorkflow', () => {
     expect((await day('2026-10-09', 9)).outcome).toBe('regression');
     const blocked = runByKey(h, 'content_daily.sitemap:2026-10-09')!.output as Record<string, number>;
     expect(blocked.articles).toBe(240);
-    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls - 5 * 14, Math.ceil(STATIC_URL_COUNT + 0.95 * 300))]);
+    expect(h.p5.telegramText.texts()).toEqual([sitemapAlerts.regression('2026-10-09', blocked.urls - 5 * 14 - MATERIAL_URL_COUNT, Math.ceil(STATIC_URL_COUNT + 0.95 * 300))]);
     expect(sitemapAlerts.regression('2026-10-09', 1, 2)).toContain('sitemap_accept_drop_on to "2026-10-09"');
     // the owner accepts the new size as the alert says
     h.setFlag({ value: { steps: ['sitemap'], sitemap_accept_drop_on: '2026-10-09' } });
@@ -259,7 +259,7 @@ describe('SitemapWorkflow', () => {
       writeFileSync(join(dir, 'c.xml'), missing);
       writeFileSync(join(dir, 'd.xml'), otherLastmod);
       const ok = execFileSync('node', [script, join(dir, 'a.xml'), join(dir, 'b.xml')], { encoding: 'utf8' });
-      // Since rebuild Phase 2 static lastmod no longer carries the generation day (and the English-only material pages
+      // Since rebuild Phase 2 static lastmod no longer carries the generation day (and the material pages
       // have a fixed lastmod): the next day's build is identical.
       expect(ok).toContain('bytes: identical');
       expect(ok).toContain('entries differing in lastmod only: 0');

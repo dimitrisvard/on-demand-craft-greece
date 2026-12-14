@@ -1,25 +1,28 @@
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { Breadcrumbs, SectionHeading, SpecTable, InPageNav, CtaBand, MhButton } from '@/design';
-import { materialLabels, materialsIndexView } from '../../middleware/labels/materialLabels';
+import NotFound from './NotFound';
+import { materialsIndexView } from '../../middleware/labels/materialLabels';
+import { localizedPath } from '../../middleware/slugs';
+import type { Lang } from '../../middleware/types';
+import { useMaterialsText } from '@/lib/materialsText';
 
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 
 /**
- * Materials explorer (rebuild Phase 4.4, English only): family, then grade with key properties, then a link to
- * the material page. The content comes from middleware/labels/materialLabels.ts, which the Worker renderer
- * (middleware/renderers/materials.ts) uses too, so the H1 and the ordered H2s match the crawler HTML.
+ * Materials explorer (/{lang}/materials): family, then grade with key properties, then a link to the material
+ * page. The content comes from middleware/labels/materialLabels.ts and the language file of the URL's language
+ * (middleware/data/materials-i18n/), which the Worker renderer (middleware/renderers/materials.ts) uses too, so
+ * the H1 and the ordered H2s match the crawler HTML. A language without material pages shows the 404 page.
  */
 const MaterialsIndex: React.FC = () => {
   const { t } = useTranslation();
-  const l = materialLabels();
-  const view = materialsIndexView();
+  const { lang = 'en' } = useParams<{ lang: string }>();
+  const text = useMaterialsText(lang);
+  const view = text ? materialsIndexView(lang, text) : null;
   const { hash } = useLocation();
-  const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
-  const families = view.sections.filter((s) => s.rows);
 
   // Links from the service pages point at a family section (#aluminium). The page renders after the lazy
   // chunk loads, so jump to the section once it exists.
@@ -27,20 +30,13 @@ const MaterialsIndex: React.FC = () => {
     if (!hash) return;
     const el = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (el) el.scrollIntoView();
-  }, [hash]);
+  }, [hash, view !== null]);
 
-  const itemList = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: families.flatMap((s) => s.rows ?? []).map((r, i) => ({
-      '@type': 'ListItem', position: i + 1, name: r.name, url: `${SITE_BASE_URL}${r.href}`,
-    })),
-  };
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: view.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${SITE_BASE_URL}${c.href}` })),
-  };
+  if (!text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!view) return <NotFound />;
+  const l = view.labels;
+  const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
+  const families = view.sections.filter((s) => s.rows);
 
   return (
     <main id="main" className="mh">
@@ -48,12 +44,9 @@ const MaterialsIndex: React.FC = () => {
         title={view.title}
         description={view.description}
         canonicalUrl={canonicalUrl}
-        hreflangLinks={[{ lang: 'en', url: canonicalUrl }, { lang: 'x-default', url: canonicalUrl }]}
+        hreflangLinks={view.alternates.map((a) => ({ lang: a.lang, url: `${SITE_BASE_URL}${a.path}` }))}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(itemList)}</script>
-      </Helmet>
+      {/* No JSON-LD here: the Worker document carries BreadcrumbList and ItemList (middleware/renderers/materials.ts). */}
 
       <section className="pt-6 pb-10 md:pb-14">
         <div className="mh-wrap">
@@ -97,7 +90,7 @@ const MaterialsIndex: React.FC = () => {
               />
             ) : (
               <div className="max-w-[70ch]">
-                {l.readingText.map((p) => <p key={p} className="m-0 mb-4 text-[17px] leading-[28px]">{p}</p>)}
+                {view.readingText.map((p) => <p key={p} className="m-0 mb-4 text-[17px] leading-[28px]">{p}</p>)}
               </div>
             )}
           </div>
@@ -108,8 +101,8 @@ const MaterialsIndex: React.FC = () => {
         title={view.ctaTitle}
         text={view.ctaText}
         actions={<>
-          <MhButton to="/en/quote">{l.quote}</MhButton>
-          <MhButton to="/en/contact" variant="outline">{l.engineer}</MhButton>
+          <MhButton to={localizedPath(lang as Lang, 'quote')}>{l.quote}</MhButton>
+          <MhButton to={localizedPath(lang as Lang, 'contact')} variant="outline">{l.engineer}</MhButton>
         </>}
       />
     </main>

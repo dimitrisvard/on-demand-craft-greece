@@ -728,7 +728,7 @@ export default async function middleware(request: Request): Promise<Response | u
 
     case 'materials-index':
     case 'material-detail': {
-      // Rebuild Phase 4.4: static English-only pages from middleware/data/materials.ts (no Supabase lookup).
+      // Material pages: static, from middleware/data/materials.ts and the language files (no Supabase lookup).
       const rendered = renderMaterialRoute(route);
       if (!rendered) return undefined;
       meta = rendered.meta;

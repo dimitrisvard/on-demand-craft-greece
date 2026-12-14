@@ -205,9 +205,10 @@ function AppContent() {
                 
                 {/* Explicit /en routes — DB-backed ContentPage-style components.
                     Declared before /:lang/ so React Router matches them first. */}
-                {/* Material pages (Phase 4.4): English only, no other language routes */}
-                <Route path="/en/materials" element={<MaterialsIndex />} />
-                <Route path="/en/materials/:slug" element={<MaterialPage />} />
+                {/* Material pages: same segment and slugs in every language. The pages show the 404 page for a
+                    language without a complete text file (middleware/data/materialLanguages.ts). */}
+                <Route path="/:lang/materials" element={<MaterialsIndex />} />
+                <Route path="/:lang/materials/:slug" element={<MaterialPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />
                 <Route path="/en/about" element={<AboutPageDB />} />

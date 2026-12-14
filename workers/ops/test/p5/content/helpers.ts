@@ -10,7 +10,7 @@ import type { TranslationMessageV1 } from '../../../src/queues/messages';
 import { agentBindings, agentPorts, FakeClock, FakeKV, FakeQueue, FakeWorkflow, type AgentTestPorts } from '../../helpers/agent-env';
 import { FakeStep } from '../../helpers/fake-step';
 import { opsEnv } from '../../helpers/ops';
-import { englishOnlyEntries } from '../../../src/content/sitemap-xml';
+import { materialEntries } from '../../../src/content/sitemap-xml';
 
 /** FakeStep that runs a test hook once before the named step starts (e.g. to switch the flag between two steps). */
 export class HookedStep extends FakeStep {
@@ -136,16 +136,16 @@ export function runByKey(h: ContentHarness, key: string): Row | undefined {
 }
 
 /**
- * Rebuild Phase 4.4: the port adds the English-only material pages after the 252 static entries; the live v19
+ * The port adds the material pages (every language with material pages) after the 252 static entries; the live v19
  * generator (test oracle) does not. The oracle XML with those entries inserted at the same place, for byte
  * comparisons with buildSitemapXml's default output.
  */
-export function withEnglishOnlyPages(oracleXml: string, today: string, staticCount = 252): string {
+export function withMaterialPages(oracleXml: string, today: string, staticCount = 252): string {
   let at = -1;
   for (let i = 0; i < staticCount; i++) {
     at = oracleXml.indexOf('</url>', at + 1);
-    if (at < 0) throw new Error('withEnglishOnlyPages: fewer static entries than expected');
+    if (at < 0) throw new Error('withMaterialPages: fewer static entries than expected');
   }
   at += '</url>'.length;
-  return `${oracleXml.slice(0, at)}\n${englishOnlyEntries(SITE, today).join('\n')}${oracleXml.slice(at)}`;
+  return `${oracleXml.slice(0, at)}\n${materialEntries(SITE, today).join('\n')}${oracleXml.slice(at)}`;
 }
