@@ -1,6 +1,6 @@
 // Language of the signed-in areas (step i18n-portal-dashboard): which language a customer gets in the portal, and
 // the translated words of the partner portal and the dashboard home page. Every value is synthetic.
-import { requestLanguage, formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { requestLanguage, formatDay, formatMoney, portalErrorText } from '@/components/customer-portal/portalQuote';
 import {
   orderStatusLabel, processKind, processKindLabel, processText, requestStatusLabel,
 } from '@/components/partner-portal/partnerLabels';
@@ -43,6 +43,20 @@ describe('portal language', () => {
     expect(formatDay('2026-12-14', 'de')).toBe('14. Dezember 2026');
     expect(formatDay('2026-12-14', 'fr')).toBe('14 décembre 2026');
     expect(formatDay('2026-12-14', 'pl')).toBe('14 grudnia 2026');
+  });
+});
+
+describe('portal error toasts', () => {
+  it('server refusals become a sentence from the catalogue, anything else a general one', () => {
+    const keyOf = (err: unknown) => portalErrorText(err, (k) => k);
+    expect(keyOf(new Error('This request has no quote to accept yet.'))).toBe('mh_portal_err_no_quote_accept');
+    expect(keyOf(new Error('This request has no quote to decline.'))).toBe('mh_portal_err_no_quote_decline');
+    expect(keyOf(new Error('This quote has no price yet.'))).toBe('mh_portal_err_no_price');
+    expect(keyOf(new Error('A declined request cannot become an order.'))).toBe('mh_portal_err_declined');
+    expect(keyOf(new Error('request not found'))).toBe('mh_portal_err_not_found');
+    expect(keyOf(new Error('permission denied'))).toBe('mh_portal_err_permission');
+    expect(keyOf(new Error('TypeError: Failed to fetch'))).toBe('mh_portal_err_retry');
+    expect(keyOf(undefined)).toBe('mh_portal_err_retry');
   });
 });
 

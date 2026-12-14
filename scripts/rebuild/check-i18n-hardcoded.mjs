@@ -34,13 +34,14 @@ export const CHECKED = [
   'src/components/shared/PartSpecsCard.tsx',
   'src/components/shared/PartThumbnail3D.tsx',
   'src/components/ThreeDViewerModal.tsx',
+  'src/components/ui/close-label.tsx',
   // the "create a password" box
   'src/pages/QuoteSuccess.tsx',
 ];
 
 /** Exact strings that may stay as they are: brand names, units, codes, formats. */
 export const ALLOW = new Set([
-  'Microns Hub', 'MICRONS HUB', 'PDF', 'STEP', 'STL', 'CAD', 'RFQ', 'PO', 'ID', 'EUR', 'OK', 'VAT', 'IBAN', 'BIC',
+  'Microns Hub', 'MICRONS HUB', 'PDF', 'STEP', 'STL', 'CAD', 'RFQ', 'PO', 'ID', 'EUR', 'IBAN', 'BIC',
   'Ctrl', 'Ctrl K', 'Esc', 'Enter', 'Xometry', 'CNC', 'SEO', 'URL', 'API', 'KB', 'MB', 'DXF', 'X-Ray',
 ]);
 

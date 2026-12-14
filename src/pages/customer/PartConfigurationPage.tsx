@@ -23,7 +23,7 @@ import type { RFQ, RfqItem } from '@/types/customer';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
-import { canEditParts, partsWithoutPrices, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import { canEditParts, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import {
   finishLabel, gradeLabel, materialLabel, processLabel, speedHint, speedLabel, toleranceLabel, type Translate,
 } from '@/components/quote-form/quoteOptions';
@@ -180,7 +180,7 @@ export default function PartConfigurationPage() {
       );
       setSignedUrls(urlMap);
     } catch (err: any) {
-      toast({ title: t('mh_pc_load_error', 'The request could not be loaded'), description: err.message, variant: 'destructive' });
+      toast({ title: t('mh_pc_load_error', 'The request could not be loaded'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -305,7 +305,7 @@ export default function PartConfigurationPage() {
       if (error) throw error;
       toast({ title: t('mh_pc_saved', 'Part saved'), description: t('mh_pc_saved_body', 'Your changes are saved.') });
     } catch (err: any) {
-      toast({ title: t('mh_pc_save_failed', 'The changes could not be saved'), description: err.message, variant: 'destructive' });
+      toast({ title: t('mh_pc_save_failed', 'The changes could not be saved'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setSaving(false);
     }

@@ -29,8 +29,8 @@ describe('signed-in pages in German', () => {
   });
 
   it('partner finance page', async () => {
-    const view = render(createElement(PartnerFinancePage));
-    await act(flush);
+    const view = await render(createElement(PartnerFinancePage));
+    await act(async () => { await flush(); });
     const text = view.container.textContent ?? '';
     expect(text).toContain('Finanzen');
     expect(text).toContain('Vorauszahlungen');
@@ -44,11 +44,11 @@ describe('signed-in pages in German', () => {
   });
 
   it('part card', async () => {
-    const view = render(createElement(PartSpecsCard, {
+    const view = await render(createElement(PartSpecsCard, {
       index: 0, currency: 'EUR', onView3D: () => undefined,
       part: { quantity: 20, unit_price: 18.9, total_price: 378, process: 'cnc-milling', material: 'EN AW-6082-T6', tolerance: 'ISO 2768-m', needsBending: true, fileCount: 2 },
     }));
-    await act(flush);
+    await act(async () => { await flush(); });
     const text = view.container.textContent ?? '';
     expect(text).toContain('Teil 1');
     expect(text).toContain('CNC-Bearbeitung');

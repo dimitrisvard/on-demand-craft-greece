@@ -14,6 +14,7 @@ import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
 import {
   STATUS_TONE, formatDay, formatMoney, hasPrice, partsOf, partsWithoutPrices, portalStatusOf, quoteTotals, requestName, statusLabel,
   totalPieces, type PortalRfq, type PortalStatus, type QuoteOffer,
+  portalErrorText,
 } from '@/components/customer-portal/portalQuote';
 
 type Row = PortalRfq & Record<string, unknown>;
@@ -60,7 +61,7 @@ export default function MyProjectsPage() {
       setRows(list);
       setOffers(await fetchQuoteOffers(list.filter((r) => r.status === 'sent' && hasPrice(r)).map((r) => r.id)));
     } catch (err) {
-      toast({ title: t('mh_portal_load_failed', 'Your projects could not be loaded'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_load_failed', 'Your projects could not be loaded'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export default function MyProjectsPage() {
       toast({ title: t('mh_portal_copied', 'Copy saved as a new draft') });
       await load();
     } catch (err) {
-      toast({ title: t('mh_portal_copy_failed', 'The request could not be copied'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_copy_failed', 'The request could not be copied'), description: portalErrorText(err, t), variant: 'destructive' });
     }
   };
 
@@ -101,7 +102,7 @@ export default function MyProjectsPage() {
       setRows((prev) => prev.filter((r) => r.id !== id));
       toast({ title: t('mh_portal_deleted', 'Draft deleted') });
     } catch (err) {
-      toast({ title: t('mh_portal_delete_failed', 'The draft could not be deleted'), description: err instanceof Error ? err.message : undefined, variant: 'destructive' });
+      toast({ title: t('mh_portal_delete_failed', 'The draft could not be deleted'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setConfirmDelete(null);
     }

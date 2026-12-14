@@ -267,3 +267,20 @@ export function requestLanguage(rows: ReadonlyArray<{ language?: string | null; 
 export function requestName(rfq: Pick<PortalRfq, 'id' | 'rfq_number' | 'title'>): string {
   return rfq.rfq_number || rfq.title || rfq.id.slice(0, 8);
 }
+
+/**
+ * Text for the second line of an error toast in the portal. The server (quote_accept, quote_decline) and the data
+ * layer answer in English; a customer sees the matching sentence in the page language, or a general one.
+ */
+export function portalErrorText(err: unknown, t: Translate): string {
+  const message = (err instanceof Error ? err.message : typeof err === 'string' ? err : '').trim().toLowerCase();
+  if (message.includes('no quote to accept')) return t('mh_portal_err_no_quote_accept', 'This request has no quote to accept yet.');
+  if (message.includes('no quote to decline')) return t('mh_portal_err_no_quote_decline', 'This request has no quote to decline.');
+  if (message.includes('no price')) return t('mh_portal_err_no_price', 'This quote has no price yet.');
+  if (message.includes('declined request')) return t('mh_portal_err_declined', 'A declined request cannot become an order.');
+  if (message.includes('not found')) return t('mh_portal_err_not_found', 'This request was not found in your account.');
+  if (message.includes('permission denied') || message.includes('jwt')) {
+    return t('mh_portal_err_permission', 'Your session has ended or this request belongs to another account. Please sign in again.');
+  }
+  return t('mh_portal_err_retry', 'Please try again. If it keeps failing, write to us.');
+}
