@@ -336,7 +336,7 @@ const toolbarStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: 4,
-  background: 'rgba(30, 36, 44, 0.82)',
+  background: 'rgba(15, 23, 42, 0.82)',
   backdropFilter: 'blur(8px)',
   borderRadius: 8,
   padding: '6px 5px',
@@ -363,7 +363,7 @@ function ToolBtn({ active, onClick, title, children }: {
 }) {
   return (
     <button
-      style={{ ...btnBase, ...(active ? { background: 'rgba(96,165,250,0.25)', color: '#60a5fa' } : {}) }}
+      style={{ ...btnBase, ...(active ? { background: 'rgba(56,189,248,0.25)', color: '#38BDF8' } : {}) }}
       onClick={onClick}
       title={title}
       onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
@@ -404,7 +404,7 @@ function ViewerToolbar({ state, onStateChange, onResetView, onSetViewPreset }: {
         </ToolBtn>
         {showViewMenu && (
           <div style={{
-            position: 'absolute', left: 42, top: -10, background: 'rgba(30, 36, 44, 0.95)',
+            position: 'absolute', left: 42, top: -10, background: 'rgba(15, 23, 42, 0.95)',
             borderRadius: 8, padding: 8, zIndex: 30, minWidth: 140, boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
           }}>
             <div style={{ fontSize: 11, color: '#9ca3af', padding: '2px 8px', marginBottom: 4 }}>{t('mh_3d_views', 'Standard views')}</div>
@@ -434,7 +434,7 @@ function ViewerToolbar({ state, onStateChange, onResetView, onSetViewPreset }: {
         </ToolBtn>
         {showRenderMenu && (
           <div style={{
-            position: 'absolute', left: 42, top: -10, background: 'rgba(30, 36, 44, 0.95)',
+            position: 'absolute', left: 42, top: -10, background: 'rgba(15, 23, 42, 0.95)',
             borderRadius: 8, padding: 8, zIndex: 30, minWidth: 160, boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
           }}>
             <div style={{ fontSize: 11, color: '#9ca3af', padding: '2px 8px', marginBottom: 4 }}>{t('mh_3d_render', 'Display mode')}</div>
@@ -450,8 +450,8 @@ function ViewerToolbar({ state, onStateChange, onResetView, onSetViewPreset }: {
               }}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6, width: '100%', textAlign: 'left', padding: '5px 8px',
-                  background: state.renderMode === mode ? 'rgba(96,165,250,0.2)' : 'transparent',
-                  border: 'none', color: state.renderMode === mode ? '#60a5fa' : '#d1d5db', fontSize: 12, cursor: 'pointer', borderRadius: 4,
+                  background: state.renderMode === mode ? 'rgba(56,189,248,0.2)' : 'transparent',
+                  border: 'none', color: state.renderMode === mode ? '#38BDF8' : '#d1d5db', fontSize: 12, cursor: 'pointer', borderRadius: 4,
                 }}
                 onMouseEnter={e => { if (state.renderMode !== mode) e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
                 onMouseLeave={e => { if (state.renderMode !== mode) e.currentTarget.style.background = 'transparent'; }}
@@ -583,7 +583,7 @@ function ViewerScene({ children, state, onStateChange, onResetView, initialView 
   });
 
   return (
-    <div style={{ height: 560, borderRadius: 8, overflow: 'hidden', position: 'relative', background: 'radial-gradient(ellipse at 50% 40%, #f5f7fa 0%, #e2e6ec 100%)' }}>
+    <div style={{ height: 560, borderRadius: 8, overflow: 'hidden', position: 'relative', background: 'radial-gradient(ellipse at 50% 40%, #F8FAFC 0%, #E2E8F0 100%)' }}>
       <ViewerToolbar
         state={state}
         onStateChange={onStateChange}
@@ -595,7 +595,7 @@ function ViewerScene({ children, state, onStateChange, onResetView, initialView 
       {state.dimensions && (
         <div style={{
           position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(30, 36, 44, 0.82)', backdropFilter: 'blur(8px)',
+          background: 'rgba(15, 23, 42, 0.82)', backdropFilter: 'blur(8px)',
           borderRadius: 6, padding: '4px 12px', zIndex: 20, color: '#d1d5db', fontSize: 12,
           fontFamily: 'monospace', whiteSpace: 'nowrap',
         }}>
@@ -627,8 +627,8 @@ function ViewerScene({ children, state, onStateChange, onResetView, initialView 
       {state.renderMode !== 'solid' && (
         <div style={{
           position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(96,165,250,0.2)', borderRadius: 4, padding: '2px 10px',
-          zIndex: 20, color: '#60a5fa', fontSize: 11, fontWeight: 500,
+          background: 'rgba(56,189,248,0.2)', borderRadius: 4, padding: '2px 10px',
+          zIndex: 20, color: '#38BDF8', fontSize: 11, fontWeight: 500,
         }}>
           {state.renderMode === 'wireframe' ? t('mh_3d_mode_wire', 'Wireframe') : state.renderMode === 'xray' ? t('mh_3d_mode_xray', 'Transparent') : t('mh_3d_mode_wire_shaded', 'Shaded with edges')}
         </div>
@@ -733,7 +733,7 @@ function StepMeshes({ geometries, wireframe, clippingPlanes }: {
 
 function StatusOverlay({ type, message, detail }: { type: 'loading' | 'error' | 'empty'; message: string; detail?: string }) {
   return (
-    <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef1f5', borderRadius: 8 }}>
+    <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
       <div style={{ textAlign: 'center', maxWidth: 320 }}>
         {type === 'loading' && (
           <div style={{
@@ -751,7 +751,7 @@ function StatusOverlay({ type, message, detail }: { type: 'loading' | 'error' | 
         }}>
           {message}
         </div>
-        {detail && <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 6 }}>{detail}</div>}
+        {detail && <div style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>{detail}</div>}
         <style>{`@keyframes viewer-spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     </div>
@@ -878,19 +878,19 @@ const ThreeDViewerModal: React.FC<ThreeDViewerModalProps> = ({ open, onClose, fi
 
   if (!fileUrl || !fileName) {
     content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef1f5', borderRadius: 8, color: '#9ca3af' }}>
+      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10, color: '#475569' }}>
         {t('mh_3d_no_file', 'No file selected.')}
       </div>
     );
   } else if (viewerError) {
     content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef1f5', borderRadius: 8 }}>
+      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ color: '#dc2626', fontWeight: 600 }}>{t('mh_3d_error', 'The 3D viewer stopped')}</div>
           <div style={{ fontSize: 13, color: '#6b7280', marginTop: 8, maxWidth: 280 }}>{viewerError}</div>
           <button
             onClick={() => { setViewerError(null); handleResetView(); }}
-            style={{ marginTop: 14, padding: '7px 18px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 500, fontSize: 13 }}
+            style={{ marginTop: 14, padding: '7px 18px', backgroundColor: '#0369A1', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 500, fontSize: 13 }}
           >
             {t('mh_3d_retry', 'Try again')}
           </button>
@@ -920,12 +920,12 @@ const ThreeDViewerModal: React.FC<ThreeDViewerModalProps> = ({ open, onClose, fi
   } else if (isDXF(fileName)) {
     // DXF files are 2D drawings — show a top-down flat view message
     content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef1f5', borderRadius: 8 }}>
+      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
         <div style={{ textAlign: 'center' }}>
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 12px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <div style={{ fontSize: 15, color: '#374151', fontWeight: 500 }}>{t('mh_3d_dxf_title', 'DXF drawing')}</div>
           <div style={{ fontSize: 13, color: '#6b7280', marginTop: 6 }}>{fileName}</div>
-          <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 8, maxWidth: 280, margin: '8px auto 0' }}>
+          <div style={{ fontSize: 12, color: '#475569', marginTop: 8, maxWidth: 280, margin: '8px auto 0' }}>
             {t('mh_3d_dxf_body', 'DXF files are 2D drawings and cannot be shown in the 3D viewer. Upload a STEP or STL file to see the 3D model.')}
           </div>
         </div>
@@ -933,10 +933,10 @@ const ThreeDViewerModal: React.FC<ThreeDViewerModalProps> = ({ open, onClose, fi
     );
   } else {
     content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eef1f5', borderRadius: 8 }}>
+      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 15, color: '#374151' }}>{t('mh_3d_unsupported', 'This file type cannot be shown in 3D.')}</div>
-          <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 6 }}>{t('mh_3d_supported', 'Supported: {{formats}}', { formats: 'STL, OBJ, GLB, GLTF, STEP, DXF' })}</div>
+          <div style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>{t('mh_3d_supported', 'Supported: {{formats}}', { formats: 'STL, OBJ, GLB, GLTF, STEP, DXF' })}</div>
         </div>
       </div>
     );
@@ -944,10 +944,10 @@ const ThreeDViewerModal: React.FC<ThreeDViewerModalProps> = ({ open, onClose, fi
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl" style={{ padding: '16px 16px 12px' }}>
+      <DialogContent className="max-w-4xl rounded-[10px]" style={{ padding: '16px 16px 12px' }}>
         <DialogHeader style={{ paddingBottom: 6 }}>
-          <DialogTitle style={{ fontSize: 15 }}>{fileName}</DialogTitle>
-          <DialogDescription style={{ fontSize: 12, color: '#9ca3af' }}>
+          <DialogTitle style={{ fontSize: 15, fontFamily: 'var(--mh-mono)', fontWeight: 600, color: '#0F172A' }}>{fileName}</DialogTitle>
+          <DialogDescription style={{ fontSize: 12, color: '#475569' }}>
             {t('mh_3d_help', 'Drag with the left button to rotate, scroll to zoom, drag with the right button to move.')}
           </DialogDescription>
         </DialogHeader>

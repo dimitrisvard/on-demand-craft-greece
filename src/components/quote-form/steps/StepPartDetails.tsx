@@ -142,10 +142,10 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
   return (
     <section aria-labelledby="q-step-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[32px] md:!text-[38px] outline-none">
+        <h2 id="q-step-title" tabIndex={-1} className="mh-h2 !text-[28px] md:!text-[34px] outline-none">
           {page.stepPartsTitle}
         </h2>
-        <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-muted">
+        <p className="m-0 max-w-[68ch] text-[16px] leading-[1.55] text-mh-slate">
           {page.stepPartsIntro}
         </p>
       </div>
@@ -154,20 +154,20 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); addFilesAsParts(Array.from(e.dataTransfer.files)); }}
-        className={`flex flex-wrap items-center gap-4 rounded-[4px] border-[1.5px] border-dashed bg-white px-5 ${
+        className={`flex flex-wrap items-center gap-4 rounded-[10px] border-[1.5px] border-dashed px-5 transition-colors duration-200 ${
           values.parts.length ? 'py-[18px]' : 'py-10 md:py-14'
-        } ${dragging ? 'border-mh-teal bg-[#F3F6F6]' : listError ? 'border-mh-problem' : 'border-mh-control'}`}
+        } ${dragging ? 'border-mh-teal bg-mh-tint' : listError ? 'border-mh-problem bg-white' : 'border-[#7DB9DE] bg-[#F5FAFE] hover:border-mh-teal'}`}
       >
-        <span aria-hidden="true" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mh-desk">
+        <span aria-hidden="true" className="inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[10px] bg-mh-tint text-mh-teal">
           <UploadIcon className="h-[22px] w-[22px]" />
         </span>
         <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
-          <span className="text-[16px] font-semibold">
+          <span className="text-[16px] font-bold text-mh-graphite">
             {values.parts.length
               ? t('mh_q_drop_more', 'Drop more files here')
               : t('mh_q_drop_first', 'Drop your 3D models or drawings here')}
           </span>
-          <span id="q-drop-hint" className="text-[14px] leading-[1.5] text-mh-muted">
+          <span id="q-drop-hint" className="text-[13px] leading-[1.6] text-mh-muted">
             {t('mh_q_drop_hint', 'STEP, IGES, STL, OBJ, 3MF, Parasolid, SolidWorks, DXF, DWG, PDF, PNG, JPG, TIFF or ZIP. Up to 50 MB per file. Each file becomes one part.')}
           </span>
         </div>
@@ -176,7 +176,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
           type="button"
           onClick={() => dropInput.current?.click()}
           aria-describedby={`q-drop-hint${listError ? ' q-parts-error' : ''}`}
-          className="mh-btn mh-btn-outline"
+          className={`mh-btn ${values.parts.length ? 'mh-btn-outline' : 'mh-btn-action'}`}
         >
           {t('mh_q_browse', 'Browse files')}
         </button>
@@ -228,7 +228,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
           <button
             type="button"
             onClick={() => dropInput.current?.click()}
-            className="flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-dashed border-mh-control bg-transparent px-4 text-[15px] font-semibold text-mh-graphite hover:bg-white"
+            className="flex min-h-[56px] flex-[1_1_220px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-mh-rule-strong bg-mh-paper px-4 text-[15px] font-bold text-mh-teal transition-colors duration-200 hover:border-mh-teal hover:bg-mh-tint"
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
             {t('mh_q_add_part', 'Add another part')}
@@ -311,17 +311,17 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
 
   return (
     <li>
-      <article aria-labelledby={headingId} className={`overflow-hidden bg-white border ${hasErrors ? 'border-mh-problem' : 'border-mh-rule'}`}>
-        <div className={`flex flex-wrap items-center gap-3 px-4 py-3 md:px-5 ${open ? 'border-b border-mh-rule' : ''}`}>
-          <span aria-hidden="true" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] bg-[#F3F6F6] text-mh-muted">
+      <article aria-labelledby={headingId} className={`overflow-hidden rounded-[10px] bg-white border ${hasErrors ? 'border-mh-problem' : 'border-mh-rule'}`}>
+        <div className={`flex flex-wrap items-center gap-3 bg-mh-paper px-4 py-3 md:px-5 ${open ? 'border-b border-mh-rule' : ''}`}>
+          <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-mh-tint text-mh-teal">
             {mainFile && hasPreview(mainFile.name) ? <BoxIcon className="h-[22px] w-[22px]" /> : <FileText className="h-[22px] w-[22px]" />}
           </span>
           <div className="flex min-w-0 flex-[1_1_200px] flex-col">
-            <h3 id={headingId} className="m-0 truncate text-[15px] font-bold leading-[1.35]">
+            <h3 id={headingId} className={`m-0 truncate text-[15px] leading-[1.35] text-mh-graphite ${mainFile || part.draftFileNames?.[0] ? 'font-mono font-semibold' : 'font-bold'}`}>
               <span className="sr-only">{part.name}: </span>{title}
             </h3>
             {open ? (
-              <span className="text-[14px] text-mh-muted">
+              <span className="font-mono text-[13px] text-mh-muted">
                 {mainFile
                   ? [formatBytes(mainFile.size), fileKind(mainFile.name)].join(', ')
                   : t('mh_q_no_file', 'No file attached')}
@@ -331,12 +331,12 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
             )}
           </div>
           {part.files.length > 0 && (
-            <span className="mh-status text-[13px] font-semibold" style={{ ['--mh-status' as string]: '#2B6CB0' }}>
+            <span className="mh-status rounded-full bg-mh-tint px-2.5 py-1 text-[12.5px] font-bold text-mh-teal" style={{ ['--mh-status' as string]: '#0369A1' }}>
               {t('mh_q_file_ready', 'Uploads when you send')}
             </span>
           )}
           {hasErrors && !open && (
-            <span className="mh-status text-[13px] font-semibold" style={{ ['--mh-status' as string]: '#C0362C' }}>
+            <span className="mh-status rounded-full bg-[#FEF2F2] px-2.5 py-1 text-[12.5px] font-bold text-mh-problem" style={{ ['--mh-status' as string]: '#B91C1C' }}>
               {t('mh_q_part_needs_input', 'Needs your input')}
             </span>
           )}
@@ -366,13 +366,13 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
         <div id={bodyId} hidden={!open} className="flex flex-wrap">
           {open && (
             <>
-              <div className="flex min-w-0 flex-[1_1_300px] flex-col bg-[#F3F6F6]">
+              <div className="flex min-w-0 flex-[1_1_300px] flex-col bg-mh-desk">
                 <Embedded3DPreview files={part.files} onDimensionsChange={onDims} />
               </div>
               <div className="grid min-w-0 flex-[2_1_400px] content-start gap-4 p-4 md:p-6 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
                 {missingDraftFiles.length > 0 && (
-                  <p className="col-span-full m-0 flex items-start gap-2 bg-[#FFF8E5] p-3 text-[14px]">
-                    <span aria-hidden="true" className="mt-[6px] inline-block h-[9px] w-[9px] shrink-0 bg-mh-warn" />
+                  <p className="col-span-full m-0 flex items-start gap-2 rounded-[8px] border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[14px] text-mh-slate">
+                    <span aria-hidden="true" className="mt-[7px] inline-block h-2 w-2 shrink-0 rounded-full bg-mh-warn" />
                     <span>{t('mh_q_draft_file_missing', 'Add the file again: {{names}}. Files are not kept in a saved draft.', { names: missingDraftFiles.join(', ') })}</span>
                   </p>
                 )}
@@ -450,7 +450,7 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
                 {part.process === 'sheet-metal' && (
                   <label className="col-span-full flex min-h-[44px] items-center gap-3 text-[15px]">
                     <input type="checkbox" checked={part.needsBending} onChange={(e) => set('needsBending', e.target.checked)}
-                      className="h-5 w-5 accent-[#23282B]" />
+                      className="h-5 w-5 accent-[#0369A1]" />
                     {t('mh_q_bending', 'The part is bent (not only cut)')}
                   </label>
                 )}
@@ -463,7 +463,7 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
                 </Field>
 
                 <details className="col-span-full border-t border-mh-rule pt-3">
-                  <summary className="min-h-[44px] cursor-pointer py-2 text-[15px] font-semibold">{t('mh_q_more_options', 'More options: surface roughness and documentation')}</summary>
+                  <summary className="min-h-[44px] cursor-pointer py-2 text-[15px] font-bold text-mh-teal hover:text-mh-teal-hover">{t('mh_q_more_options', 'More options: surface roughness and documentation')}</summary>
                   <div className="grid gap-4 pt-2 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
                     <Field id={id('surfaceRoughness')} label={t('mh_q_roughness', 'Surface roughness')}>
                       <select id={id('surfaceRoughness')} value={part.surfaceRoughness} onChange={(e) => set('surfaceRoughness', e.target.value)} className={controlClass(false)}>
@@ -480,10 +480,10 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
 
                 <div className="col-span-full flex flex-col gap-2">
                   {part.files.length > 0 && (
-                    <ul className="m-0 list-none border-t border-mh-rule p-0" aria-label={t('mh_q_files_of_part', 'Files of this part')}>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={t('mh_q_files_of_part', 'Files of this part')}>
                       {part.files.map((f, fi) => (
-                        <li key={`${f.name}-${fi}`} className="flex items-center justify-between gap-3 border-b border-mh-rule py-1.5 text-[14px]">
-                          <span className="min-w-0 truncate"><span className="font-semibold">{f.name}</span> <span className="text-mh-muted">{formatBytes(f.size)}</span></span>
+                        <li key={`${f.name}-${fi}`} className="flex items-center justify-between gap-3 rounded-[8px] border border-mh-rule bg-mh-paper py-1 pl-3 pr-1 text-[13px]">
+                          <span className="min-w-0 truncate font-mono"><span className="font-semibold text-mh-graphite">{f.name}</span> <span className="text-mh-muted">{formatBytes(f.size)}</span></span>
                           <IconButton label={t('mh_q_remove_file', 'Remove file {{name}}', { name: f.name })} onClick={() => onRemoveFile(fi)}>
                             <X className="h-4 w-4" aria-hidden="true" />
                           </IconButton>

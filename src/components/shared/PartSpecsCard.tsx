@@ -49,13 +49,13 @@ interface PartSpecsCardProps {
 // Badge colours by the stored English process label (data, not shown as text).
 /* i18n-ignore-start */
 const processBadgeColor: Record<string, string> = {
-  'CNC Milling': 'bg-blue-100 text-blue-800',
-  'CNC Machining': 'bg-blue-100 text-blue-800',
-  'Turning': 'bg-indigo-100 text-indigo-800',
-  'Laser Cutting': 'bg-red-100 text-red-800',
-  'Sheet Metal': 'bg-slate-100 text-slate-800',
-  '3D Printing': 'bg-purple-100 text-purple-800',
-  'Injection Molding': 'bg-orange-100 text-orange-800',
+  'CNC Milling': 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  'CNC Machining': 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  'Turning': 'bg-[#EEF2FF] text-[#3730A3] hover:bg-[#EEF2FF]',
+  'Laser Cutting': 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEF2F2]',
+  'Sheet Metal': 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]',
+  '3D Printing': 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF]',
+  'Injection Molding': 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]',
 };
 /* i18n-ignore-end */
 
@@ -86,27 +86,27 @@ export default function PartSpecsCard({
   const formatCurrency = (value: number) => formatMoney(value, currency, i18n.language || 'en');
 
   const processColor = part.process
-    ? processBadgeColor[part.process] || 'bg-gray-100 text-gray-800'
-    : 'bg-gray-100 text-gray-800';
+    ? processBadgeColor[part.process] || 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]'
+    : 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]';
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className="rounded-[10px] border-mh-rule shadow-none transition-[border-color,box-shadow] duration-200 hover:border-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)]">
       <CardContent className="p-4 sm:p-5">
         {/* Header row */}
         <div className="flex items-start gap-3">
           {/* Part icon */}
-          <div className="hidden sm:flex h-10 w-10 rounded-lg bg-slate-100 items-center justify-center flex-shrink-0 mt-0.5">
-            <Box className="h-5 w-5 text-slate-500" />
+          <div className="hidden sm:flex h-10 w-10 rounded-[10px] bg-mh-tint items-center justify-center flex-shrink-0 mt-0.5" aria-hidden="true">
+            <Box className="h-5 w-5 text-mh-teal" />
           </div>
 
           {/* Part info */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-900 truncate">
+              <h3 className="font-mono text-[15px] font-semibold text-mh-graphite truncate">
                 {part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: index + 1 })}
               </h3>
               {part.process && (
-                <Badge className={`${processColor} border-0 text-xs`}>
+                <Badge className={`${processColor} border-0 text-xs rounded-full font-bold shadow-none`}>
                   {processText(tr, part.process)}
                 </Badge>
               )}
@@ -196,16 +196,16 @@ export default function PartSpecsCard({
                     }}
                     title={onPriceChange ? t('mh_part_edit_price', 'Click to change the price') : undefined}
                   >
-                    <p className="font-bold text-gray-900">
+                    <p className="font-mono font-semibold text-mh-graphite">
                       {part.total_price != null ? formatCurrency(part.total_price) : '—'}
                     </p>
                     {part.unit_price != null && part.quantity != null && part.quantity > 1 && (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-mono text-xs text-muted-foreground">
                         {formatCurrency(part.unit_price)} x {part.quantity}
                       </p>
                     )}
                     {onPriceChange && part.total_price === 0 && (
-                      <p className="text-[10px] text-blue-500">{t('mh_part_set_price', 'click to set a price')}</p>
+                      <p className="text-[11px] text-mh-teal">{t('mh_part_set_price', 'click to set a price')}</p>
                     )}
                   </div>
                 )}
@@ -228,54 +228,54 @@ export default function PartSpecsCard({
 
         {/* Expanded details */}
         {expanded && (
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-4 pt-4 border-t border-mh-rule">
             {/* Specs grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-sm">
               {part.process && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_q_process', 'Process')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_process', 'Process')}</span>
                   <span className="font-medium">{processText(tr, part.process)}</span>
                 </div>
               )}
               {part.material && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_q_material', 'Material')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_material', 'Material')}</span>
                   <span className="font-medium">{part.material}</span>
                 </div>
               )}
               {part.tolerance && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_q_tolerance', 'Tolerance')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_tolerance', 'Tolerance')}</span>
                   <span className="font-medium">{part.tolerance}</span>
                 </div>
               )}
               {part.surfaceRoughness && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_q_roughness', 'Surface roughness')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_roughness', 'Surface roughness')}</span>
                   <span className="font-medium">{part.surfaceRoughness}</span>
                 </div>
               )}
               {part.surfaceTreatment && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_pc_surface_treatment', 'Surface treatment')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_pc_surface_treatment', 'Surface treatment')}</span>
                   <span className="font-medium">{part.surfaceTreatment}</span>
                 </div>
               )}
               {part.thickness && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_pc_thickness', 'Material thickness')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_pc_thickness', 'Material thickness')}</span>
                   <span className="font-medium">{part.thickness} mm</span>
                 </div>
               )}
               {part.needsBending && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_part_bending', 'Bending')}</span>
-                  <span className="font-medium text-orange-600">{t('mh_part_bending_yes', 'Yes, the part is bent')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_part_bending', 'Bending')}</span>
+                  <span className="font-medium text-mh-graphite">{t('mh_part_bending_yes', 'Yes, the part is bent')}</span>
                 </div>
               )}
               {part.dimensions && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_part_bbox', 'Overall dimensions')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_part_bbox', 'Overall dimensions')}</span>
                   <span className="font-medium">
                     {part.dimensions.x.toFixed(1)} x {part.dimensions.y.toFixed(1)} x {part.dimensions.z.toFixed(1)} mm
                   </span>
@@ -283,19 +283,19 @@ export default function PartSpecsCard({
               )}
               {part.volume != null && part.volume > 0 && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_part_volume', 'Volume')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_part_volume', 'Volume')}</span>
                   <span className="font-medium">{formatVolume(part.volume)}</span>
                 </div>
               )}
               {estimatedWeight != null && estimatedWeight > 0 && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_part_weight', 'Estimated weight')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_part_weight', 'Estimated weight')}</span>
                   <span className="font-medium">{formatWeight(estimatedWeight)}</span>
                 </div>
               )}
               {part.surfaceArea != null && part.surfaceArea > 0 && (
                 <div>
-                  <span className="text-muted-foreground block text-xs uppercase tracking-wide">{t('mh_part_area', 'Surface area')}</span>
+                  <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_part_area', 'Surface area')}</span>
                   <span className="font-medium">
                     {part.surfaceArea >= 100
                       ? `${(part.surfaceArea / 100).toFixed(2)} cm²`
@@ -315,7 +315,7 @@ export default function PartSpecsCard({
 
             {/* Actions */}
             {showActions && (
-              <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t">
+              <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-mh-rule">
                 {onView3D && (
                   <Button variant="outline" size="sm" className="gap-1.5" onClick={onView3D}>
                     <Eye className="h-3.5 w-3.5" /> {t('mh_part_view_3d', 'View the 3D model')}

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogOut, Plus } from 'lucide-react';
+import { LifeBuoy, LogOut, Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -69,7 +69,7 @@ function AccountMenu() {
     <div ref={ref} className="relative">
       <button
         type="button"
-        className="w-11 h-11 rounded-full bg-mh-desk border border-mh-rule text-[14px] font-bold text-mh-graphite cursor-pointer"
+        className="w-11 h-11 rounded-full bg-mh-slate border-2 border-white ring-1 ring-mh-rule text-[14px] font-bold text-white cursor-pointer transition-shadow duration-150 hover:ring-mh-teal"
         aria-expanded={open}
         aria-controls="mh-portal-account"
         aria-label={t('mh_portal_account', 'Your account')}
@@ -78,10 +78,10 @@ function AccountMenu() {
         <span aria-hidden="true">{initialsOf(name)}</span>
       </button>
       {open && (
-        <div id="mh-portal-account" className="absolute right-0 top-full mt-2 w-[260px] bg-white border-[1.5px] border-mh-graphite p-4 z-50">
+        <div id="mh-portal-account" className="absolute right-0 top-full mt-2 w-[260px] rounded-[10px] bg-white border border-mh-rule p-4 z-50 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)]">
           {name && <p className="m-0 font-semibold [overflow-wrap:anywhere]">{name}</p>}
           {user?.email && name !== user.email && <p className="m-0 mh-small mh-muted [overflow-wrap:anywhere]">{user.email}</p>}
-          <button type="button" onClick={signOut} className="mt-3 inline-flex items-center gap-2 min-h-[44px] bg-transparent border-0 p-0 cursor-pointer text-mh-graphite font-semibold">
+          <button type="button" onClick={signOut} className="mt-3 inline-flex w-full items-center gap-2 min-h-[44px] rounded-[8px] border border-mh-rule-strong bg-white px-3 cursor-pointer text-mh-graphite font-bold transition-colors duration-150 hover:border-mh-graphite">
             <LogOut className="w-4 h-4" aria-hidden="true" />
             {t('mh_nav_sign_out', 'Sign out')}
           </button>
@@ -105,15 +105,15 @@ function PortalHeader() {
         to={item.to}
         end
         aria-current={active ? 'page' : undefined}
-        className={() => `inline-flex items-center min-h-[44px] px-3 font-semibold text-[16px] text-mh-graphite no-underline whitespace-nowrap ${active ? 'shadow-[inset_0_-3px_0_#00C4C4]' : ''} ${extra}`}
+        className={() => `inline-flex items-center min-h-[44px] px-3.5 rounded-[8px] font-semibold text-[15px] no-underline whitespace-nowrap transition-colors duration-150 ${active ? 'bg-mh-tint text-mh-teal font-bold' : 'text-mh-slate hover:bg-mh-desk hover:text-mh-graphite'} ${extra}`}
       >
         {t(item.key, item.label)}
       </NavLink>
     );
   };
   return (
-    <header className="sticky top-0 z-50 bg-white border-b-2 border-mh-graphite">
-      <div className="mh-wrap flex items-center justify-between gap-4 min-h-[76px]">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-mh-rule">
+      <div className="mh-wrap flex items-center justify-between gap-4 min-h-[68px]">
         <div className="flex items-center gap-4 lg:gap-8 min-w-0 self-stretch">
           <Link to={getLocalizedPath('/')} className="shrink-0 self-center" aria-label={tenant?.name || 'Microns Hub'}>
             {tenant?.logoUrl ? (
@@ -125,7 +125,7 @@ function PortalHeader() {
               </picture>
             )}
           </Link>
-          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="hidden md:flex items-stretch">
+          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="hidden md:flex items-center gap-1">
             {items.map((i) => link(i))}
           </nav>
         </div>
@@ -141,7 +141,7 @@ function PortalHeader() {
       </div>
       {/* Below 768px the same links sit in a second row of the one bar. */}
       <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="md:hidden border-t border-mh-rule overflow-x-auto">
-        <div className="mh-wrap flex items-center">{items.map((i) => link(i))}</div>
+        <div className="mh-wrap flex items-center gap-1 py-1.5">{items.map((i) => link(i))}</div>
       </nav>
     </header>
   );
@@ -152,7 +152,7 @@ function PortalFooter() {
   const { getLocalizedPath } = useLanguage();
   return (
     <footer className="bg-white border-t border-mh-rule">
-      <div className="mh-wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 mh-small">
+      <div className="mh-wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 mh-small text-mh-muted">
         <span>&copy; {new Date().getFullYear()} Microns Hub</span>
         <ul className="flex flex-wrap gap-x-5 list-none m-0 p-0">
           <li><Link to={getLocalizedPath('/legal-notice')} className="mh-link">{t('mh_portal_footer_legal', 'Legal notice')}</Link></li>
@@ -169,14 +169,17 @@ function PortalFooter() {
 export function PortalHelp() {
   const { t } = useTranslation();
   return (
-    <section className="bg-white border border-mh-rule p-6 flex flex-wrap items-center justify-between gap-4 mt-8" aria-labelledby="mh-portal-help">
-      <div>
-        <h2 id="mh-portal-help" className="m-0 font-semibold text-[18px]">{t('mh_portal_help_title', 'Need help with a project?')}</h2>
+    <section className="bg-white border border-mh-rule rounded-[10px] p-5 md:p-6 flex flex-wrap items-center justify-between gap-4 mt-8" aria-labelledby="mh-portal-help">
+      <div className="flex items-start gap-4 min-w-0">
+        <span aria-hidden="true" className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-mh-tint text-mh-teal"><LifeBuoy className="h-5 w-5" /></span>
+        <div className="min-w-0">
+        <h2 id="mh-portal-help" className="m-0 font-bold text-[17px] text-mh-graphite">{t('mh_portal_help_title', 'Need help with a project?')}</h2>
         <p className="m-0 mt-1 mh-small mh-muted">
           {t('mh_portal_help_body', 'Write or call us:')}{' '}
           <a href={`mailto:${CONTACT.email}`} className="mh-link">{CONTACT.email}</a>,{' '}
           <a href={CONTACT.phoneHref} className="mh-link whitespace-nowrap">{CONTACT.phoneDisplay}</a>
         </p>
+        </div>
       </div>
       <Link to="/customer/quote" className="mh-btn mh-btn-outline mh-btn-sm">
         <Plus className="w-4 h-4" aria-hidden="true" />
@@ -225,11 +228,11 @@ const CustomerPortalLayout = ({ children }: CustomerPortalLayoutProps) => {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="mh min-h-screen flex flex-col bg-mh-desk">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-white focus:p-3">{t('mh_skip_to_content', 'Skip to content')}</a>
+    <div className="mh min-h-screen flex flex-col bg-mh-desk text-[15px]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-white focus:p-3 focus:rounded-[8px]">{t('mh_skip_to_content', 'Skip to content')}</a>
       <PortalHeader />
       <main id="main" className="flex-1 w-full">
-        <div className="mh-wrap py-8 md:py-10">{children}</div>
+        <div className="mh-wrap py-7 md:py-9">{children}</div>
       </main>
       <PortalFooter />
     </div>

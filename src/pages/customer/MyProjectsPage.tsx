@@ -4,11 +4,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Copy, Search, Tag, Trash2 } from 'lucide-react';
+import { Check, Copy, Search, Tag, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getMyCustomerIds } from '@/utils/myCustomer';
 import { useToast } from '@/hooks/use-toast';
-import { StatusMark } from '@/design/components/StatusMark';
+import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
 import {
@@ -114,24 +114,24 @@ export default function MyProjectsPage() {
         type="button"
         aria-pressed={filter === value}
         onClick={() => setFilter(value)}
-        className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[4px] border-[1.5px] font-semibold cursor-pointer ${filter === value ? 'bg-mh-graphite text-white border-mh-graphite' : 'bg-white text-mh-graphite border-mh-graphite hover:bg-mh-desk'}`}
+        className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border font-semibold text-[14.5px] cursor-pointer transition-colors duration-150 ${filter === value ? 'bg-mh-graphite text-white border-mh-graphite' : 'bg-white text-mh-slate border-mh-rule-strong hover:border-mh-graphite hover:text-mh-graphite'}`}
       >
-        {label}<span className="mh-figures font-normal">{count}</span>
+        {label}<span className={`font-mono text-[12px] font-semibold rounded-full px-1.5 py-0.5 ${filter === value ? 'bg-white/15 text-white' : 'bg-mh-desk text-mh-muted'}`}>{count}</span>
       </button>
     </li>
   );
 
   return (
     <div>
-      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">{ordersView ? t('mh_portal_orders_title', 'Your orders') : t('mh_portal_projects_title', 'Your projects')}</h1>
-      <p className="mh-intro mh-muted">{ordersView ? t('mh_portal_orders_lead', 'Every quote you accepted.') : t('mh_portal_projects_lead', 'Every request, quote and order in one place.')}</p>
+      <h1 className="mh-h1 !text-[clamp(28px,3vw,36px)]">{ordersView ? t('mh_portal_orders_title', 'Your orders') : t('mh_portal_projects_title', 'Your projects')}</h1>
+      <p className="mh-intro !mt-2 !text-[16px] mh-muted">{ordersView ? t('mh_portal_orders_lead', 'Every quote you accepted.') : t('mh_portal_projects_lead', 'Every request, quote and order in one place.')}</p>
 
       {!ordersView && ready && (
-        <section className="mt-8 bg-white border-[1.5px] border-mh-graphite p-5 flex flex-wrap items-center justify-between gap-4" aria-labelledby="mh-portal-ready">
+        <section className="mt-6 rounded-[10px] bg-white border border-mh-teal shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)] p-5 flex flex-wrap items-center justify-between gap-4" aria-labelledby="mh-portal-ready">
           <div className="flex items-start gap-4 min-w-0">
-            <span className="w-11 h-11 shrink-0 rounded-full bg-mh-desk flex items-center justify-center" aria-hidden="true"><Tag className="w-5 h-5" /></span>
+            <span className="w-[42px] h-[42px] shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><Tag className="w-5 h-5" /></span>
             <div className="min-w-0">
-              <h2 id="mh-portal-ready" className="m-0 font-semibold text-[18px] [overflow-wrap:anywhere]">{t('mh_portal_ready_title', 'Your quote for {{name}} is ready', { name: requestName(ready.row) })}</h2>
+              <h2 id="mh-portal-ready" className="m-0 font-bold text-[17px] text-mh-graphite [overflow-wrap:anywhere]">{t('mh_portal_ready_title', 'Your quote for {{name}} is ready', { name: requestName(ready.row) })}</h2>
               <p className="m-0 mh-small mh-muted">
                 {offers[ready.row.id] ? `${t('mh_portal_valid_until_date', 'Valid until {{date}}.', { date: formatDay(offers[ready.row.id].valid_until, lang) })} ` : ''}
                 {t('mh_portal_ready_body', 'Accept it online to start production.')}
@@ -142,7 +142,7 @@ export default function MyProjectsPage() {
         </section>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         {!ordersView && (
           <ul className="flex flex-wrap gap-2 list-none m-0 p-0" aria-label={t('mh_portal_filter_label', 'Show requests by status')}>
             {chip('all', t('mh_portal_filter_all', 'All'), withStatus.length)}
@@ -157,7 +157,7 @@ export default function MyProjectsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('mh_portal_search', 'Search by request number')}
-            className="w-full min-h-[44px] pl-9 pr-3 border border-mh-control rounded-[4px] bg-white text-[16px]"
+            className="w-full min-h-[44px] pl-9 pr-3 border border-mh-control rounded-[8px] bg-white text-[16px] transition-[border-color,box-shadow] duration-150 hover:border-mh-slate focus:outline-none focus-visible:outline-none focus:border-mh-teal focus:ring-[3px] focus:ring-mh-teal/30"
           />
         </label>
       </div>
@@ -166,8 +166,8 @@ export default function MyProjectsPage() {
         {loading ? (
           <p className="mh-muted" role="status">{t('mh_portal_loading', 'Loading')}</p>
         ) : visible.length === 0 ? (
-          <div className="bg-white border border-mh-rule p-8">
-            <h2 className="m-0 font-semibold text-[20px]">
+          <div className="rounded-[10px] bg-white border border-mh-rule p-6 md:p-8">
+            <h2 className="m-0 font-bold text-[19px] text-mh-graphite">
               {rows.length === 0 ? t('mh_portal_empty_title', 'No requests yet') : ordersView ? t('mh_portal_empty_orders', 'No orders yet') : t('mh_portal_empty_filter', 'No requests match')}
             </h2>
             <p className="m-0 mt-2 mh-muted">{rows.length === 0 || ordersView ? t('mh_portal_empty_body', 'Upload your CAD files and an engineer prepares your quote.') : t('mh_portal_empty_filter_body', 'Change the filter or the search.')}</p>
@@ -186,12 +186,12 @@ export default function MyProjectsPage() {
                 r.created_at ? t('mh_portal_sent_on_lower', 'sent {{date}}', { date: formatDay(r.created_at, lang) }) : null,
               ].filter(Boolean).join(', ');
               return (
-                <li key={r.id} className={`bg-white ${status === 'quote_ready' ? 'border-[1.5px] border-mh-graphite' : 'border border-mh-rule'}`}>
+                <li key={r.id} className={`overflow-hidden rounded-[10px] bg-white border transition-[border-color,box-shadow] duration-200 hover:shadow-[0_10px_30px_-14px_rgba(15,23,42,0.18)] ${status === 'quote_ready' ? 'border-mh-teal' : 'border-mh-rule'}`}>
                   <div className="p-5 flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <Link to={`/customer/quotes/${r.id}`} className="font-display font-bold text-[22px] text-mh-graphite no-underline hover:text-mh-teal [overflow-wrap:anywhere]">{name}</Link>
-                        <StatusMark tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusMark>
+                        <Link to={`/customer/quotes/${r.id}`} className="font-mono font-semibold text-[18px] text-mh-graphite no-underline hover:text-mh-teal hover:underline underline-offset-4 [overflow-wrap:anywhere]">{name}</Link>
+                        <StatusPill tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusPill>
                       </div>
                       <p className="m-0 mh-small mh-muted">{summary}</p>
                     </div>
@@ -199,7 +199,7 @@ export default function MyProjectsPage() {
                       <div className="sm:text-right">
                         {hasPrice(r) ? (
                           <>
-                            <p className="m-0 font-bold text-[18px] mh-figures">{formatMoney(totals.net, r.currency, lang)}</p>
+                            <p className="m-0 font-mono font-semibold text-[18px] text-mh-graphite">{formatMoney(totals.net, r.currency, lang)}</p>
                             <p className="m-0 mh-small mh-muted">{t('mh_portal_excl_vat', 'excl. VAT')}</p>
                           </>
                         ) : (
@@ -214,11 +214,12 @@ export default function MyProjectsPage() {
                     </div>
                   </div>
                   {stepAt >= 0 && (
-                    <ol className="list-none m-0 px-5 py-3 border-t border-mh-rule flex flex-wrap gap-x-6 gap-y-2 mh-small" aria-label={t('mh_portal_progress', 'Progress')}>
+                    <ol className="list-none m-0 px-5 py-3 border-t border-mh-rule bg-mh-paper flex flex-wrap gap-x-6 gap-y-2 mh-small" aria-label={t('mh_portal_progress', 'Progress')}>
                       {STEPS.map((s, i) => (
-                        <li key={s} className={`inline-flex items-center gap-2 ${i <= stepAt ? 'font-semibold' : 'mh-muted'}`} aria-current={i === stepAt ? 'step' : undefined}>
-                          <span aria-hidden="true" className={`w-4 h-4 border-[1.5px] inline-flex items-center justify-center ${i < stepAt ? 'bg-mh-graphite border-mh-graphite' : i === stepAt ? 'border-mh-graphite' : 'border-mh-control'}`}>
-                            {i === stepAt && <span className="w-2 h-2 bg-mh-turq" />}
+                        <li key={s} className={`inline-flex items-center gap-2 ${i <= stepAt ? 'font-semibold text-mh-graphite' : 'mh-muted'}`} aria-current={i === stepAt ? 'step' : undefined}>
+                          <span aria-hidden="true" className={`w-[18px] h-[18px] rounded-full border-[1.5px] inline-flex items-center justify-center ${i < stepAt ? 'bg-mh-teal border-mh-teal text-white' : i === stepAt ? 'border-mh-teal bg-white' : 'border-mh-rule-strong bg-white'}`}>
+                            {i < stepAt && <Check className="w-3 h-3" strokeWidth={3} />}
+                            {i === stepAt && <span className="w-2 h-2 rounded-full bg-mh-teal" />}
                           </span>
                           {statusLabel(s, t)}
                           {i < stepAt && <span className="sr-only"> ({t('mh_portal_step_done', 'done')})</span>}

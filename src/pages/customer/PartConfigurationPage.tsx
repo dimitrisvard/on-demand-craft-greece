@@ -324,7 +324,7 @@ export default function PartConfigurationPage() {
   if (rfq && part && !canEditParts(rfq as unknown as PortalRfq)) {
     const name = requestName(rfq as unknown as PortalRfq);
     return (
-      <div className="bg-white border border-mh-rule p-8">
+      <div className="rounded-[10px] bg-white border border-mh-rule p-6 md:p-8">
         <h1 className="mh-h3">{t('mh_portal_locked_title', 'This part can no longer be changed here')}</h1>
         <p className="mt-2 mh-muted">{t('mh_portal_locked_body', 'The request is priced or closed. Tell us what to change and we update the quote.')}</p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -366,7 +366,7 @@ export default function PartConfigurationPage() {
           <ArrowLeft className="mr-1 h-4 w-4" />
           {t('mh_portal_back_quote', 'Back to the quote')}
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="mh-h1 !text-[clamp(28px,3vw,36px)]">
           {part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: idx + 1 })}
         </h1>
       </div>
@@ -376,9 +376,9 @@ export default function PartConfigurationPage() {
         {/* Left Column - Configuration Form */}
         <div className="lg:col-span-2 space-y-6">
           {/* Quantity Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_q_quantity', 'Quantity')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_quantity', 'Quantity')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center gap-3">
@@ -413,9 +413,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Technology Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_pc_technology', 'Manufacturing process')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_technology', 'Manufacturing process')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-2">
@@ -437,9 +437,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Material Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_q_material', 'Material')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_material', 'Material')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -486,9 +486,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Thickness & Bending Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_pc_thickness_bending', 'Thickness and bending')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_thickness_bending', 'Thickness and bending')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -520,9 +520,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Finish Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_q_finish', 'Finish')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_finish', 'Finish')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -545,9 +545,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Tolerance Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_q_tolerance', 'Tolerance')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_tolerance', 'Tolerance')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -569,9 +569,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Surface Roughness Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_q_roughness', 'Surface roughness')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_roughness', 'Surface roughness')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -591,9 +591,9 @@ export default function PartConfigurationPage() {
           </Card>
 
           {/* Part Marking Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_pc_marking', 'Part marking')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_marking', 'Part marking')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {partMarkingOptions.map((opt) => (
@@ -613,9 +613,9 @@ export default function PartConfigurationPage() {
 
 
           {/* Additional Requirements Section */}
-          <Card>
+          <Card className="rounded-[10px] border-mh-rule shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('mh_pc_requirements', 'Other requirements')}</CardTitle>
+              <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_requirements', 'Other requirements')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -636,18 +636,18 @@ export default function PartConfigurationPage() {
         <div className="lg:col-span-1 space-y-6">
           {/* Pricing Panel */}
           <div className="sticky top-6 space-y-6">
-            <Card>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t('mh_q_speed', 'Speed')}</CardTitle>
+                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_q_speed', 'Speed')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <RadioGroup value={deliverySpeed} onValueChange={setDeliverySpeed} className="space-y-3">
                   <label
                     htmlFor="speed-standard"
-                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`flex items-center justify-between p-3 rounded-[10px] border cursor-pointer transition-colors ${
                       deliverySpeed === 'standard'
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border hover:border-muted-foreground/30'
+                        ? 'border-mh-teal bg-[#F0F9FF]'
+                        : 'border-mh-rule-strong hover:border-mh-teal'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -657,14 +657,14 @@ export default function PartConfigurationPage() {
                         <p className="text-xs text-muted-foreground">{speedHint(tr, 'standard')}</p>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold text-muted-foreground">---.-- &euro;</span>
+                    <span className="font-mono text-sm font-semibold text-muted-foreground">---.-- &euro;</span>
                   </label>
                   <label
                     htmlFor="speed-express"
-                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`flex items-center justify-between p-3 rounded-[10px] border cursor-pointer transition-colors ${
                       deliverySpeed === 'express'
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border hover:border-muted-foreground/30'
+                        ? 'border-mh-teal bg-[#F0F9FF]'
+                        : 'border-mh-rule-strong hover:border-mh-teal'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -673,22 +673,22 @@ export default function PartConfigurationPage() {
                         <div>
                           <p className="text-sm font-medium flex items-center gap-1">
                             {speedLabel(tr, 'express')}
-                            <Rocket className="h-3.5 w-3.5 text-orange-500" />
+                            <Rocket className="h-3.5 w-3.5 text-mh-teal" aria-hidden="true" />
                           </p>
                           <p className="text-xs text-muted-foreground">{speedHint(tr, 'express')}</p>
                         </div>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold text-muted-foreground">---.-- &euro;</span>
+                    <span className="font-mono text-sm font-semibold text-muted-foreground">---.-- &euro;</span>
                   </label>
                 </RadioGroup>
               </CardContent>
             </Card>
 
             {/* 3D Preview */}
-            <Card>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t('mh_pc_preview', '3D preview')}</CardTitle>
+                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_preview', '3D preview')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {threeDFile && threeDFileUrl ? (
@@ -740,13 +740,13 @@ export default function PartConfigurationPage() {
             )}
 
             {/* File Management */}
-            <Card>
+            <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t('mh_pc_files', 'Files of this part')}</CardTitle>
+                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_files', 'Files of this part')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div
-                  className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${dragActive ? 'border-primary bg-primary/5' : 'hover:border-primary/50'}`}
+                  className={`border-[1.5px] border-dashed rounded-[10px] p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${dragActive ? 'border-mh-teal bg-mh-tint' : 'border-[#7DB9DE] bg-[#F5FAFE] hover:border-mh-teal'}`}
                   onDragEnter={handleFileDrag}
                   onDragOver={handleFileDrag}
                   onDragLeave={handleFileDrag}
@@ -756,7 +756,7 @@ export default function PartConfigurationPage() {
                   {uploading ? (
                     <Loader2 className="h-8 w-8 text-primary animate-spin mb-2" />
                   ) : (
-                    <Upload className="h-8 w-8 text-muted-foreground mb-2" />
+                    <Upload className="h-8 w-8 text-mh-teal mb-2" aria-hidden="true" />
                   )}
                   <p className="text-sm font-medium">{uploading ? t('mh_pc_uploading', 'Uploading') : t('mh_pc_drop', 'Drop files here')}</p>
                   <p className="text-xs text-muted-foreground mt-1">{t('mh_pc_browse', 'or click to choose them')}</p>
@@ -777,11 +777,11 @@ export default function PartConfigurationPage() {
                     {partFiles.map((file) => (
                       <div
                         key={file.id}
-                        className="flex items-center justify-between p-2 rounded-md border text-sm"
+                        className="flex items-center justify-between p-2 rounded-[8px] border border-mh-rule bg-mh-paper text-sm"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                          <span className="truncate">{file.file_name}</span>
+                          <span className="truncate font-mono text-[13px]">{file.file_name}</span>
                         </div>
                         <div className="flex items-center gap-2 ml-2">
                           <span className="text-xs text-muted-foreground whitespace-nowrap">

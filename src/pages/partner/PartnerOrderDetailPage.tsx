@@ -50,19 +50,25 @@ function parseSpecsFromDescription(description: string): ParsedSpecs {
   return specs;
 }
 
+// Status pills of the redesign: tinted background, dot and word.
 const statusColorMap: Record<string, string> = {
-  new: 'bg-blue-100 text-blue-800',
-  in_progress: 'bg-yellow-100 text-yellow-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
+  new: 'bg-white text-[#334155] hover:bg-white ring-1 ring-inset ring-[#CBD5E1]',
+  in_progress: 'bg-[#FFFBEB] text-[#92400E] hover:bg-[#FFFBEB]',
+  completed: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5]',
+  cancelled: 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEF2F2]',
+  in_production: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  production: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  shipped: 'bg-[#F5F3FF] text-[#5B21B6] hover:bg-[#F5F3FF]',
 };
 
 const productionStatusColorMap: Record<string, string> = {
-  pending: 'bg-gray-100 text-gray-800',
-  in_production: 'bg-orange-100 text-orange-800',
-  ready: 'bg-emerald-100 text-emerald-800',
-  completed: 'bg-green-100 text-green-800',
+  pending: 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]',
+  in_production: 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#E0F2FE]',
+  ready: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5]',
+  completed: 'bg-[#ECFDF5] text-[#047857] hover:bg-[#ECFDF5]',
 };
+const PILL = 'rounded-full border-0 gap-1.5 font-bold shadow-none';
+const pillDot = <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />;
 
 const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp|dxf)$/i.test(name);
 const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
@@ -124,7 +130,7 @@ export default function PartnerOrderDetailPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-2 border-mh-rule border-t-mh-teal" />
       </div>
     );
   }
@@ -161,7 +167,7 @@ export default function PartnerOrderDetailPage() {
       <div>
         <Link
           to="/partner/orders"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
+          className="inline-flex items-center gap-1 min-h-[40px] text-sm font-semibold text-mh-teal hover:text-mh-teal-hover hover:underline underline-offset-4 mb-2"
         >
           <ArrowLeft className="h-4 w-4" />
           {t('mh_pp_back_orders', 'Back to my orders')}
@@ -169,22 +175,23 @@ export default function PartnerOrderDetailPage() {
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+            <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-mh-graphite">
               {order.title || poNumber}
             </h1>
-            <p className="text-sm text-muted-foreground">{poNumber}</p>
+            <p className="font-mono text-sm font-semibold text-mh-teal">{poNumber}</p>
           </div>
 
           <Badge
-            className={`text-xs px-3 py-1 ${statusColorMap[order.status] ?? 'bg-gray-100 text-gray-800'}`}
+            className={`text-xs px-3 py-1 ${PILL} ${statusColorMap[order.status] ?? 'bg-white text-[#334155] hover:bg-white ring-1 ring-inset ring-[#CBD5E1]'}`}
           >
+            {pillDot}
             {orderStatusLabel(tr, order.status)}
           </Badge>
         </div>
 
         {/* Internal reference */}
         <div className="mt-4 max-w-sm">
-          <label htmlFor="pp-own-reference" className="text-sm font-medium text-muted-foreground mb-1 block">
+          <label htmlFor="pp-own-reference" className="text-sm font-semibold text-mh-graphite mb-1.5 block">
             {t('mh_pp_own_reference', 'Your own reference number')}
           </label>
           <Input
@@ -199,36 +206,37 @@ export default function PartnerOrderDetailPage() {
 
       {/* Order Info Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_total_price', 'Total price')}</p>
-            <p className="text-lg font-semibold">
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="p-4">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-1.5">{t('mh_pp_total_price', 'Total price')}</p>
+            <p className="font-mono text-[18px] font-semibold text-mh-graphite">
               {formatMoney(order.total_amount || 0, order.currency, lang)}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">{t('mh_q_quantity', 'Quantity')}</p>
-            <p className="text-lg font-semibold">{t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })}</p>
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="p-4">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-1.5">{t('mh_q_quantity', 'Quantity')}</p>
+            <p className="font-mono text-[18px] font-semibold text-mh-graphite">{t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_delivery_date', 'Delivery date')}</p>
-            <p className="text-lg font-semibold">
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="p-4">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-1.5">{t('mh_pp_delivery_date', 'Delivery date')}</p>
+            <p className="font-mono text-[18px] font-semibold text-mh-graphite">
               {order.delivery_date
                 ? formatDay(order.delivery_date, lang)
                 : t('mh_pp_tbd', 'To be agreed')}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground mb-1">{t('mh_pp_production', 'Production')}</p>
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
+          <CardContent className="p-4">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-mh-muted mb-1.5">{t('mh_pp_production', 'Production')}</p>
             <Badge
-              className={`text-xs ${productionStatusColorMap[order.production_status ?? ''] ?? 'bg-gray-100 text-gray-800'}`}
+              className={`text-xs ${PILL} ${productionStatusColorMap[order.production_status ?? ''] ?? 'bg-[#F1F5F9] text-[#334155] hover:bg-[#F1F5F9]'}`}
             >
+              {pillDot}
               {orderStatusLabel(tr, order.production_status ?? 'pending')}
             </Badge>
           </CardContent>
@@ -237,11 +245,11 @@ export default function PartnerOrderDetailPage() {
 
       {/* Production Documents */}
       <Collapsible open={productionOpen} onOpenChange={setProductionOpen}>
-        <Card>
+        <Card className="rounded-[10px] border-mh-rule shadow-none">
           <CardHeader className="pb-2">
-            <CollapsibleTrigger className="flex items-center justify-between w-full">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Printer className="h-4 w-4" />
+            <CollapsibleTrigger className="flex items-center justify-between w-full min-h-[44px] cursor-pointer">
+              <CardTitle className="text-[16px] font-bold text-mh-graphite flex items-center gap-3">
+                <span aria-hidden="true" className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-mh-tint text-mh-teal"><Printer className="h-4 w-4" /></span>
                 {t('mh_pp_docs', 'Production documents')}
               </CardTitle>
               <ChevronDown
@@ -271,7 +279,7 @@ export default function PartnerOrderDetailPage() {
       {/* Parts Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-[18px] font-extrabold tracking-[-0.01em] text-mh-graphite">
             {t('mh_pp_parts_heading', 'Parts')}{' '}
             ({t('mh_portal_parts_count', { count: parts.length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' })}, {t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })})
           </h2>

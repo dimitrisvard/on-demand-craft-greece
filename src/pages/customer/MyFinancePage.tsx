@@ -7,9 +7,9 @@ const MyFinancePage = () => {
   const { t } = useTranslation();
   return (
     <div>
-      <h1 className="mh-h1 !text-[clamp(32px,3.6vw,44px)]">{t('mh_portal_finance_title', 'Invoices')}</h1>
-      <div className="mt-8 bg-white border border-mh-rule p-8">
-        <p className="m-0">{t('mh_portal_finance_none', 'There are no invoices in your account.')}</p>
+      <h1 className="mh-h1 !text-[clamp(28px,3vw,36px)]">{t('mh_portal_finance_title', 'Invoices')}</h1>
+      <div className="mt-6 rounded-[10px] bg-white border border-mh-rule p-6 md:p-8">
+        <p className="m-0 font-semibold text-mh-graphite">{t('mh_portal_finance_none', 'There are no invoices in your account.')}</p>
         <p className="m-0 mt-2 mh-muted">
           {t('mh_portal_finance_help', 'Questions about an invoice or a payment:')}{' '}
           <a href={`mailto:${CONTACT.email}`} className="mh-link">{CONTACT.email}</a>
