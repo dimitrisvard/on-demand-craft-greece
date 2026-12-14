@@ -18,6 +18,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import type { Lead } from "@/types/leads";
+import { User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface LeadCardProps {
@@ -184,8 +185,8 @@ export default function LeadCard({ lead, onUpdate }: LeadCardProps) {
             {/* Metadata row */}
             <div className="mb-2 flex flex-wrap items-center gap-3 font-mono text-xs text-mh-muted">
               {lead.author && (
-                <span>
-                  👤{" "}
+                <span className="inline-flex items-center gap-1">
+                  <User aria-hidden="true" className="h-3.5 w-3.5" />
                   {lead.author_url ? (
                     <a href={lead.author_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
                       {lead.author}

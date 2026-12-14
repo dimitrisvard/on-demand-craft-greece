@@ -206,10 +206,10 @@ function StartupCard({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="new">🆕 New</SelectItem>
-              <SelectItem value="researched">🔍 Researched</SelectItem>
-              <SelectItem value="contacted">✉️ Contacted</SelectItem>
-              <SelectItem value="responded">✅ Responded</SelectItem>
-              <SelectItem value="not_relevant">❌ Not relevant</SelectItem>
+              <SelectItem value="researched"><Search aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Researched</SelectItem>
+              <SelectItem value="contacted"><Mail aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Contacted</SelectItem>
+              <SelectItem value="responded"><CheckCircle aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Responded</SelectItem>
+              <SelectItem value="not_relevant"><XCircle aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Not relevant</SelectItem>
             </SelectContent>
           </Select>
 
@@ -377,7 +377,7 @@ export default function FundedStartupsPage() {
   const [feeds, setFeeds] = useState<FundingFeed[]>([]);
   const [showFeeds, setShowFeeds] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [scanResult, setScanResult] = useState<string | null>(null);
+  const [scanResult, setScanResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [filters, setFilters] = useState<FundedStartupFilters>({
     industry: "all",
@@ -467,12 +467,12 @@ export default function FundedStartupsPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Scan failed");
-      setScanResult(`✅ Scanned ${json.feeds_scanned} feeds · ${json.articles_found} articles · ${json.startups_new} new startups found (${json.startups_hardware} hardware)`);
+      setScanResult({ ok: true, text: `Scanned ${json.feeds_scanned} feeds · ${json.articles_found} articles · ${json.startups_new} new startups found (${json.startups_hardware} hardware)` });
       fetchStartups(true);
       fetchStats();
       fetchFeeds();
     } catch (err: any) {
-      setScanResult(`❌ ${err.message}`);
+      setScanResult({ ok: false, text: err.message });
     } finally {
       setScanning(false);
     }
@@ -556,8 +556,9 @@ export default function FundedStartupsPage() {
 
         {/* Scan result banner */}
         {scanResult && (
-          <div className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${scanResult.startsWith("✅") ? "bg-[#ECFDF5] text-mh-ok" : "bg-[#FEF2F2] text-[#991B1B]"}`}>
-            {scanResult}
+          <div role="status" className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold ${scanResult.ok ? "bg-[#ECFDF5] text-mh-ok" : "bg-[#FEF2F2] text-[#991B1B]"}`}>
+            {scanResult.ok ? <CheckCircle aria-hidden="true" className="h-4 w-4 shrink-0" /> : <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />}
+            {scanResult.text}
           </div>
         )}
 
@@ -622,10 +623,10 @@ export default function FundedStartupsPage() {
                 <SelectContent>
                   <SelectItem value="all">All statuses</SelectItem>
                   <SelectItem value="new">🆕 New</SelectItem>
-                  <SelectItem value="researched">🔍 Researched</SelectItem>
-                  <SelectItem value="contacted">✉️ Contacted</SelectItem>
-                  <SelectItem value="responded">✅ Responded</SelectItem>
-                  <SelectItem value="not_relevant">❌ Not relevant</SelectItem>
+                  <SelectItem value="researched"><Search aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Researched</SelectItem>
+              <SelectItem value="contacted"><Mail aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Contacted</SelectItem>
+              <SelectItem value="responded"><CheckCircle aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Responded</SelectItem>
+              <SelectItem value="not_relevant"><XCircle aria-hidden="true" className="mr-2 inline h-3.5 w-3.5 align-[-2px]" />Not relevant</SelectItem>
                 </SelectContent>
               </Select>
 

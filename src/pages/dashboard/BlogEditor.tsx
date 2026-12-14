@@ -273,7 +273,7 @@ const BlogEditor = () => {
                            langDetail?.error === "GEMINI_OVERLOADED";
       if (isOverloaded && !langDetail?.success) {
         toast({
-          title: "⚠️ Gemini temporarily overloaded",
+          title: "Gemini temporarily overloaded",
           description: "Google's translation model is overloaded right now. Please try again in a few minutes.",
           variant: "destructive",
         });
@@ -287,7 +287,7 @@ const BlogEditor = () => {
       const langName = LANGUAGES.find(l => l.code === targetLang)?.name || targetLang.toUpperCase();
 
       toast({
-        title: "✅ Translation Created",
+        title: "Translation Created",
         description: `Successfully translated to ${langName}.`
       });
 
@@ -297,7 +297,7 @@ const BlogEditor = () => {
     } catch (error: any) {
       console.error('Error creating translation:', error);
       toast({
-        title: "❌ Translation Failed",
+        title: "Translation Failed",
         description: error.message || "Failed to create translation.",
         variant: "destructive"
       });
@@ -438,25 +438,25 @@ const BlogEditor = () => {
 
       if (failed === 0 && overloaded === 0) {
         toast({
-          title: `✅ Translated ${succeeded} language${succeeded === 1 ? '' : 's'}`,
+          title: `Translated ${succeeded} language${succeeded === 1 ? '' : 's'}`,
           description: 'All missing languages are now published.',
         });
       } else if (succeeded === 0) {
         toast({
-          title: '❌ Translations failed',
+          title: 'Translations failed',
           description: `${failed} failed${overloaded ? `, ${overloaded} overloaded` : ''}. Use "Retry failed" to try again.`,
           variant: 'destructive',
         });
       } else {
         toast({
-          title: '⚠️ Partial translation',
+          title: 'Partial translation',
           description: `${succeeded} succeeded, ${failed} failed${overloaded ? `, ${overloaded} overloaded` : ''}. Use "Retry failed" for the rest.`,
         });
       }
     } catch (error: any) {
       console.error('Translate all error:', error);
       toast({
-        title: '❌ Translation Run Failed',
+        title: 'Translation Run Failed',
         description: error?.message || 'Could not start translations.',
         variant: 'destructive',
       });
@@ -476,7 +476,7 @@ const BlogEditor = () => {
     try {
       const { succeeded, overloaded, failed } = await runSequentialTranslations(retryLangs);
       toast({
-        title: failed === 0 && overloaded === 0 ? '✅ Retried successfully' : '⚠️ Retry partial',
+        title: failed === 0 && overloaded === 0 ? 'Retried successfully' : 'Retry partial',
         description: `${succeeded} succeeded, ${failed} failed${overloaded ? `, ${overloaded} overloaded` : ''}.`,
         variant: failed === 0 && overloaded === 0 ? 'default' : 'destructive',
       });
@@ -537,7 +537,7 @@ const BlogEditor = () => {
       }
 
       toast({
-        title: "✅ Links Fixed",
+        title: "Links Fixed",
         description: `Fixed ${result.links_fixed || 0} link(s) in ${result.articles_updated || 0} article(s). All translations have been automatically saved.`,
       });
 
@@ -548,7 +548,7 @@ const BlogEditor = () => {
     } catch (error: any) {
       console.error("Error fixing links:", error);
       toast({
-        title: "❌ Fix Links Failed",
+        title: "Fix Links Failed",
         description: error.message || "Failed to fix links.",
         variant: "destructive",
       });

@@ -167,10 +167,10 @@ const ImpressumSettingsForm = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['impressum_settings'] });
-      toast({ title: '✅ Contact & address saved', description: 'Universal fields updated successfully.' });
+      toast({ title: 'Contact & address saved', description: 'Universal fields updated successfully.' });
     },
     onError: (err: Error) => {
-      toast({ title: '❌ Save failed', description: err.message, variant: 'destructive' });
+      toast({ title: 'Save failed', description: err.message, variant: 'destructive' });
     },
   });
 
@@ -198,10 +198,10 @@ const ImpressumSettingsForm = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['impressum_settings'] });
       const langLabel = SUPPORTED_LANGUAGES.find((l) => l.code === selectedLang)?.label ?? selectedLang;
-      toast({ title: '✅ Translation saved', description: `Legal details for ${langLabel} updated successfully.` });
+      toast({ title: 'Translation saved', description: `Legal details for ${langLabel} updated successfully.` });
     },
     onError: (err: Error) => {
-      toast({ title: '❌ Save failed', description: err.message, variant: 'destructive' });
+      toast({ title: 'Save failed', description: err.message, variant: 'destructive' });
     },
   });
 

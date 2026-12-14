@@ -844,13 +844,13 @@ const AutoBlogDashboard = () => {
                                   variant={indexing.google ? "default" : "secondary"}
                                   className={`text-xs ${indexing.google ? PILL_OK : PILL_NEUTRAL}`}
                                 >
-                                  Google {indexing.google ? "✓" : "—"}
+                                  Google {indexing.google ? <Check aria-label="indexed" className="ml-1 h-3 w-3" /> : <span aria-label="not indexed" className="ml-1">—</span>}
                                 </Badge>
                                 <Badge
                                   variant={indexing.indexnow ? "default" : "secondary"}
                                   className={`text-xs ${indexing.indexnow ? PILL_OK : PILL_NEUTRAL}`}
                                 >
-                                  IndexNow {indexing.indexnow ? "✓" : "—"}
+                                  IndexNow {indexing.indexnow ? <Check aria-label="submitted" className="ml-1 h-3 w-3" /> : <span aria-label="not submitted" className="ml-1">—</span>}
                                 </Badge>
                               </div>
                             </TableCell>

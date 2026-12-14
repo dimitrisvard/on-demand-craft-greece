@@ -184,12 +184,12 @@ const SettingsPage = () => {
 
       if (result.storage?.uploaded?.[0]?.success) {
         toast({
-          title: "✅ Sitemap Generated Successfully",
+          title: "Sitemap Generated Successfully",
           description: `Generated sitemap with ${result.stats.urls} URLs across ${result.stats.languages} languages. ${result.stats.articles} articles included.`,
         });
       } else {
         toast({
-          title: "❌ Sitemap Generation Failed",
+          title: "Sitemap Generation Failed",
           description: result.error || "Failed to generate and save sitemap.",
           variant: "destructive",
         });
@@ -197,7 +197,7 @@ const SettingsPage = () => {
     } catch (error: any) {
       console.error("Sitemap generation error:", error);
       toast({
-        title: "❌ Sitemap Generation Failed",
+        title: "Sitemap Generation Failed",
         description: error.message || "Failed to generate sitemap. Please try again.",
         variant: "destructive",
       });

@@ -31,7 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Plus, Trash2, Edit, Loader2, Mail, ExternalLink, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Edit, Loader2, Mail, ExternalLink, RefreshCw, Check, X } from 'lucide-react';
 import { isTrustedMessageOrigin, openAuthorizedPopup } from '@/utils/apiAuth';
 
 // Redesign table look: #F8FAFC uppercase header, 44px hairline rows with hover. The ! utilities override the global
@@ -297,8 +297,8 @@ const SenderAccountsManager = () => {
                         {account.provider === 'google_workspace' ? 'Google' : 'Resend'}
                       </Badge>
                       {account.provider === 'google_workspace' && (
-                        <span className={`text-xs font-semibold ${isGoogleConnected(account) ? 'text-mh-ok' : 'text-mh-problem'}`}>
-                          {isGoogleConnected(account) ? '✓ Connected' : '✗ Not connected'}
+                        <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isGoogleConnected(account) ? 'text-mh-ok' : 'text-mh-problem'}`}>
+                          {isGoogleConnected(account) ? <><Check aria-hidden="true" className="h-3.5 w-3.5" />Connected</> : <><X aria-hidden="true" className="h-3.5 w-3.5" />Not connected</>}
                         </span>
                       )}
                     </div>
