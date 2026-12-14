@@ -266,7 +266,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
         {/* Sidebar, 1024 px and wider */}
         <aside className="mh-dash-aside sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col p-3 lg:flex">
           <Link to="/dashboard" className="inline-flex min-h-[52px] items-center px-2.5" aria-label={t('dash_home_link', 'Dashboard home')}>
-            <img src={LOGO} alt="Microns Hub" width={120} height={28} className="h-[26px] w-auto" />
+            <img src={LOGO} alt="Microns Hub" width={146} height={34} className="h-[34px] w-auto" />
           </Link>
           <div className="min-h-0 flex-1 overflow-y-auto pb-4">
             <SidebarNav nav={nav} />
@@ -296,7 +296,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
             <SheetTitle className="sr-only">{t('dash_menu', 'Menu')}</SheetTitle>
             <SheetDescription className="sr-only">{t('dash_nav_label', 'Dashboard')}</SheetDescription>
             <Link to="/dashboard" className="inline-flex min-h-[52px] items-center px-2.5" aria-label={t('dash_home_link', 'Dashboard home')}>
-              <img src={LOGO} alt="Microns Hub" width={120} height={28} className="h-[26px] w-auto" />
+              <img src={LOGO} alt="Microns Hub" width={146} height={34} className="h-[34px] w-auto" />
             </Link>
             <div className="min-h-0 flex-1 overflow-y-auto pb-4">
               <SidebarNav nav={nav} onNavigate={() => setDrawerOpen(false)} />
@@ -317,7 +317,7 @@ export function DashboardShellFrame({ children }: { children: ReactNode }) {
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <Link to="/dashboard" className="inline-flex items-center sm:hidden" aria-label={t('dash_home_link', 'Dashboard home')}>
-              <img src={LOGO} alt="Microns Hub" width={100} height={24} className="h-[22px] w-auto" />
+              <img src={LOGO} alt="Microns Hub" width={120} height={28} className="h-[28px] w-auto" />
             </Link>
             <div className="hidden min-w-0 flex-1 sm:block">{searchButton}</div>
             <button

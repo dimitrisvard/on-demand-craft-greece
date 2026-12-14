@@ -3,19 +3,23 @@
    orange only for buttons that start or advance a quote. Radius 0 for sheets, tables, photos; 4px controls. */
 :root {
   --mh-sheet: #FFFFFF;
-  --mh-desk: #EBF0F0;
+  /* Page ground: a soft paper tint instead of pure white (less glare, white sheets and tables stand out on it). */
+  --mh-paper: #F4F6F5;
+  --mh-desk: #E2E9E9;
   --mh-graphite: #23282B;
   --mh-turq: #00C4C4;
   --mh-teal: #007C7C;
   --mh-action: #FF5722;
-  --mh-rule: #C5CCCE;
+  --mh-rule: #B7C1C4;
   --mh-control: #8A9498;
-  --mh-muted: #5A6367;
+  --mh-muted: #4C565A;
   --mh-display: 'Sofia Sans Condensed Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
   --mh-text: 'Sofia Sans Variable', Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
 }
 
-.mh { font-family: var(--mh-text); color: var(--mh-graphite); font-size: 17px; line-height: 27px; }
+.mh { font-family: var(--mh-text); color: var(--mh-graphite); font-size: 17px; line-height: 27px; font-weight: 450; }
+main.mh { background: var(--mh-paper); }
+.mh-sheet { background: var(--mh-sheet); }
 .mh-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 24px; box-sizing: content-box; }
 @media (max-width: 600px) { .mh-wrap { padding-inline: 20px; } }
 .mh-section { padding-block: 88px; }
@@ -39,11 +43,11 @@
 .mh-dark .mh-muted { color: #C5CCCE; }
 .mh-figures { font-variant-numeric: tabular-nums; }
 
-/* Links: graphite with a 2px turquoise underline. */
-.mh-link { color: var(--mh-graphite); text-decoration: underline; text-decoration-color: var(--mh-turq);
-  text-decoration-thickness: 2px; text-underline-offset: 5px; font-weight: 600; }
-.mh-link:hover { color: var(--mh-teal); }
-.mh-dark .mh-link { color: #fff; }
+/* Links: teal text, bold, no underline at rest (owner, 14 Dec 2026); a plain underline on hover and keyboard focus. */
+.mh-link { color: var(--mh-teal); text-decoration: none; font-weight: 700; }
+.mh-link:hover, .mh-link:focus-visible { color: #005F5F; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.mh-dark .mh-link { color: #6FE3E3; }
+.mh-dark .mh-link:hover, .mh-dark .mh-link:focus-visible { color: #fff; }
 
 /* Buttons. Orange only for quote actions, always with graphite text (white on orange fails contrast). */
 .mh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
@@ -62,7 +66,7 @@
 .mh-ruled > li, .mh-ruled > .mh-row { border-bottom: 1px solid var(--mh-rule); }
 
 /* Photos: greyscale, square corners, so mixed phone shots read as one set. */
-.mh-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); border-radius: 0; background: #E4E7E8; }
+.mh-photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.82) contrast(1.04); border-radius: 0; background: #DDE4E4; }
 .mh-placeholder { display: flex; align-items: center; justify-content: center; background: #E4E7E8; color: var(--mh-muted); font-size: 14px; }
 
 /* Status mark: 9px square + label, dashboard and portal only. */

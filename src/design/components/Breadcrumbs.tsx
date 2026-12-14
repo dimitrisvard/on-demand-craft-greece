@@ -15,7 +15,7 @@ export function Breadcrumbs({ items, label, className = '' }: { items: Crumb[]; 
             <li key={`${c.label}-${i}`} className="inline-flex items-center gap-2 min-w-0">
               {last || !c.to
                 ? <span aria-current={last ? 'page' : undefined} className="font-semibold [overflow-wrap:anywhere]">{c.label}</span>
-                : <Link to={c.to} className="text-mh-graphite underline decoration-mh-rule underline-offset-4 hover:text-mh-teal hover:decoration-mh-turq">{c.label}</Link>}
+                : <Link to={c.to} className="text-mh-muted no-underline hover:text-mh-teal hover:underline underline-offset-4">{c.label}</Link>}
               {!last && <span aria-hidden="true" className="mh-muted">/</span>}
             </li>
           );

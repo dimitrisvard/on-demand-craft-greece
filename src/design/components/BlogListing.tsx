@@ -25,7 +25,7 @@ export function MhBreadcrumbs({ items, label }: { items: Crumb[]; label: string 
             <li key={c.to} className="inline-flex items-center gap-2 min-h-[44px]">
               {last
                 ? <span aria-current="page" className="font-semibold text-mh-graphite">{c.label}</span>
-                : <><Link to={c.to} className="text-mh-muted underline underline-offset-4 hover:text-mh-teal">{c.label}</Link><span aria-hidden="true" className="text-mh-muted">/</span></>}
+                : <><Link to={c.to} className="text-mh-muted no-underline hover:text-mh-teal hover:underline underline-offset-4">{c.label}</Link><span aria-hidden="true" className="text-mh-muted">/</span></>}
             </li>
           );
         })}

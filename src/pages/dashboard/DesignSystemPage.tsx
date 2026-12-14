@@ -11,8 +11,8 @@ import {
  */
 export default function DesignSystemPage() {
   const swatches: [string, string][] = [
-    ['Sheet', '#FFFFFF'], ['Desk', '#EBF0F0'], ['Graphite', '#23282B'], ['Turquoise (annotation)', '#00C4C4'],
-    ['Teal (text, focus)', '#007C7C'], ['Action', '#FF5722'], ['Rule', '#C5CCCE'], ['Control border', '#8A9498'], ['Muted text', '#5A6367'],
+    ['Sheet', '#FFFFFF'], ['Paper (page ground)', '#F4F6F5'], ['Desk', '#E2E9E9'], ['Graphite', '#23282B'], ['Turquoise (annotation)', '#00C4C4'],
+    ['Teal (text, focus)', '#007C7C'], ['Action', '#FF5722'], ['Rule', '#B7C1C4'], ['Control border', '#8A9498'], ['Muted text', '#5A6367'],
   ];
   return (
     <div className="mh bg-white">

@@ -67,14 +67,15 @@ export default {
                 // brand.primary now maps to graphite so older components follow the new palette.
                 mh: {
                     sheet: "#FFFFFF",
-                    desk: "#EBF0F0",
+                    paper: "#F4F6F5",
+                    desk: "#E2E9E9",
                     graphite: "#23282B",
                     turq: "#00C4C4",     // annotation only (dimension lines, underlines, markers)
                     teal: "#007C7C",     // turquoise for text and focus rings
                     action: "#FF5722",   // starts or advances a quote; graphite text on it
-                    rule: "#C5CCCE",
+                    rule: "#B7C1C4",
                     control: "#8A9498",
-                    muted: "#5A6367",
+                    muted: "#4C565A",
                     ok: "#2F7D4F",
                     warn: "#D08700",
                     problem: "#C0362C",
