@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Calendar, Clock, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
@@ -126,13 +126,13 @@ const BlogPost = () => {
       <div className="min-h-screen bg-white">
         <div className="pt-14 pb-16 container-custom mx-auto px-4">
           <div className="max-w-3xl mx-auto space-y-8">
-            <div className="h-8 w-32 bg-gray-100 rounded animate-pulse" />
-            <div className="h-12 w-3/4 bg-gray-100 rounded animate-pulse" />
-            <div className="h-96 w-full bg-gray-100 rounded animate-pulse" />
+            <div className="h-8 w-32 bg-mh-desk rounded-[8px] motion-safe:animate-pulse" />
+            <div className="h-12 w-3/4 bg-mh-desk rounded-[8px] motion-safe:animate-pulse" />
+            <div className="h-96 w-full bg-mh-desk rounded-[10px] motion-safe:animate-pulse" />
             <div className="space-y-4">
-              <div className="h-4 w-full bg-gray-100 rounded animate-pulse" />
-              <div className="h-4 w-full bg-gray-100 rounded animate-pulse" />
-              <div className="h-4 w-2/3 bg-gray-100 rounded animate-pulse" />
+              <div className="h-4 w-full bg-mh-desk rounded-[4px] motion-safe:animate-pulse" />
+              <div className="h-4 w-full bg-mh-desk rounded-[4px] motion-safe:animate-pulse" />
+              <div className="h-4 w-2/3 bg-mh-desk rounded-[4px] motion-safe:animate-pulse" />
             </div>
           </div>
         </div>
@@ -158,58 +158,58 @@ const BlogPost = () => {
         <div className="container-custom mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <nav aria-label={t('mh_breadcrumb', 'Breadcrumb')} className="mb-4">
-              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <li><Link to={localizedPath(listLang, 'homepage')} className="hover:text-primary underline-offset-4 hover:underline">{t('home', 'Home')}</Link></li>
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mh-muted">
+                <li><Link to={localizedPath(listLang, 'homepage')} className="text-mh-muted transition-colors hover:text-mh-teal underline-offset-4 hover:underline">{t('home', 'Home')}</Link></li>
                 <li aria-hidden="true">/</li>
-                <li><Link to={blogIndexPath(listLang)} className="hover:text-primary underline-offset-4 hover:underline">{copy.blog}</Link></li>
+                <li><Link to={blogIndexPath(listLang)} className="text-mh-muted transition-colors hover:text-mh-teal underline-offset-4 hover:underline">{copy.blog}</Link></li>
                 {category && categoryName && (
                   <>
                     <li aria-hidden="true">/</li>
-                    <li><Link to={blogCategoryPath(listLang, category)} className="hover:text-primary underline-offset-4 hover:underline">{categoryName}</Link></li>
+                    <li><Link to={blogCategoryPath(listLang, category)} className="text-mh-muted transition-colors hover:text-mh-teal underline-offset-4 hover:underline">{categoryName}</Link></li>
                   </>
                 )}
                 <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-gray-900">{article.title}</li>
+                <li aria-current="page" className="font-semibold text-mh-graphite">{article.title}</li>
               </ol>
             </nav>
 
             <Button 
               variant="ghost" 
-              className="mb-8 pl-0 hover:pl-0 hover:bg-transparent hover:text-primary transition-colors"
+              className="mb-8 -ml-1 h-11 px-1 rounded-[8px] font-bold text-mh-teal hover:bg-transparent hover:text-mh-teal-hover hover:underline underline-offset-4 transition-colors"
               onClick={() => navigate(`/${currentLang}/${getBlogSlug(currentLang)}`)}
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft aria-hidden="true" className="h-4 w-4 mr-2" />
               {t('blog_back_to_blog', 'Back to Blog')}
             </Button>
 
             <div className="space-y-6 mb-8">
-              <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-                <span className="flex items-center">
-                  <Calendar className="h-4 w-4 mr-1" />
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-mh-muted">
+                <span className="flex items-center font-mono tabular-nums">
+                  <Calendar aria-hidden="true" className="h-4 w-4 mr-1.5 text-mh-teal" />
                   {new Date(article.created_at).toLocaleDateString(listLang, { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
                 {/* Add reading time calculation here if desired */}
-                <span className="flex items-center">
-                  <Clock className="h-4 w-4 mr-1" />
+                <span className="flex items-center font-mono tabular-nums">
+                  <Clock aria-hidden="true" className="h-4 w-4 mr-1.5 text-mh-teal" />
                   {t('mh_blog_min_read', '{{n}} min read', { n: Math.max(1, Math.ceil(article.content.replace(/<[^>]*>/g, '').split(' ').length / 200)) })}
                 </span>
                 {article.author_name && (
-                  <span>{copy.writtenBy} {article.author_name}</span>
+                  <span className="font-semibold text-mh-slate">{copy.writtenBy} {article.author_name}</span>
                 )}
               </div>
               {category && categoryName && (
-                <p className="text-sm text-muted-foreground">
-                  {copy.topic}: <Link to={blogCategoryPath(listLang, category)} className="text-primary underline underline-offset-4">{categoryName}</Link>
+                <p className="text-sm text-mh-muted">
+                  {copy.topic}: <Link to={blogCategoryPath(listLang, category)} className="inline-flex items-center rounded-full bg-mh-tint px-3 py-1 font-semibold text-mh-teal-hover no-underline transition-colors hover:bg-[#BAE6FD] hover:underline underline-offset-4">{categoryName}</Link>
                 </p>
               )}
 
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
+              <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.025em] text-mh-graphite leading-[1.1]">
                 {article.title}
               </h1>
             </div>
 
             {heroImage && (
-              <div className="mb-10 rounded-xl overflow-hidden shadow-md">
+              <div className="mb-10 rounded-[10px] overflow-hidden border border-mh-rule bg-mh-desk">
                 <img 
                   src={heroImage} 
                   alt={article.featured_image_alt || article.title} 
@@ -227,11 +227,11 @@ const BlogPost = () => {
             />
 
             {related.length > 0 && (
-              <section className="prose prose-lg prose-blue max-w-none mt-12">
-                <h2>{copy.related}</h2>
-                <ul>
+              <section className="mt-14 rounded-[10px] border border-mh-rule bg-mh-paper p-5 sm:p-8">
+                <h2 className="m-0 text-[24px] sm:text-[28px] font-extrabold tracking-[-0.02em] leading-tight text-mh-graphite">{copy.related}</h2>
+                <ul className="list-none m-0 mt-5 p-0 grid gap-3 sm:grid-cols-2">
                   {related.map((r) => (
-                    <li key={r.slug}><Link to={blogArticlePath(listLang, r.slug)}>{r.title}</Link></li>
+                    <li key={r.slug} className="flex"><Link to={blogArticlePath(listLang, r.slug)} className="group flex flex-1 items-start justify-between gap-3 min-h-[44px] rounded-[10px] border border-mh-rule bg-white p-4 text-[16px] leading-[1.4] font-semibold text-mh-graphite no-underline cursor-pointer transition-[border-color,box-shadow,color] duration-200 hover:border-mh-teal hover:text-mh-teal hover:shadow-[0_10px_30px_-14px_rgba(3,105,161,0.35)] [overflow-wrap:anywhere]">{r.title}<ArrowRight aria-hidden="true" className="h-4 w-4 mt-1 shrink-0 text-mh-teal transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" /></Link></li>
                   ))}
                 </ul>
               </section>
