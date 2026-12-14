@@ -316,15 +316,17 @@ describe('the call to the container', () => {
   }
 
   it('the container call gets the rest of the 110 s budget, counted from the start of the request', async () => {
-    const timeouts = vi.spyOn(AbortSignal, 'timeout');
+    const timeouts = vi.spyOn(globalThis, 'setTimeout');
+    const deadlineOf = () => timeouts.mock.calls.map((c) => c[1]).filter((ms) => typeof ms === 'number' && ms > 60_000).at(-1);
     const fresh = harness();
     expect((await handleCadCompat(post({ file_url: FILE_URL }), env(), call(), fresh.deps)).status).toBe(200);
-    expect(timeouts).toHaveBeenLastCalledWith(110_000);
+    expect(deadlineOf()).toBe(110_000);
 
     let n = 0;
     const waited = harness(undefined, { acquire: async () => (++n < 4 ? { granted: false, retry_after_s: 30 } : { granted: true, lease_id: 'l-4', backend: 'container', slot: 'cad-0' }) });
     expect((await handleCadCompat(post({ file_url: FILE_URL }), env(), call(), waited.deps)).status).toBe(200);
-    expect(timeouts).toHaveBeenLastCalledWith(104_000);
+    expect(deadlineOf()).toBe(104_000);
+    timeouts.mockRestore();
   });
 
   it('the 110 s deadline counts from the start of the request: no answer in time -> 502, lease released as down', async () => {

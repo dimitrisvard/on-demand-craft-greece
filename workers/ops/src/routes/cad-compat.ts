@@ -263,7 +263,11 @@ export async function handleCadCompat(req: Request, env: OpsEnv, call: OpsCall, 
       return detail(502, COMPAT_DETAIL.unavailable);
     }
     const container = deps.container ?? makeP5Ports(env).container;
-    const signal = AbortSignal.timeout(remaining);
+    // An explicit timer, not AbortSignal.timeout: Node may collect a timeout signal that only a listener holds,
+    // and then the deadline never fires (seen as a flaky CI timeout).
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(new DOMException('deadline', 'TimeoutError')), remaining);
+    const signal = deadline.signal;
     const upstream = new Request(CONTAINER_FLAT_PATTERN_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'X-API-Key': env.CAD_SHARED_SECRET as string },
@@ -284,6 +288,8 @@ export async function handleCadCompat(req: Request, env: OpsEnv, call: OpsCall, 
       log('cad compat no answer', { slot, reason: timedOut ? 'timeout' : 'network' });
       point({ step: slot, outcome: timedOut ? 'timeout' : 'unreachable' });
       return detail(502, COMPAT_DETAIL.unavailable);
+    } finally {
+      clearTimeout(timer);
     }
 
     // 6 Return, 7 release (finally)
