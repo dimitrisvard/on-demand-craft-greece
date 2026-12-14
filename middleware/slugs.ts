@@ -49,7 +49,7 @@ export const SLUGS: Record<Lang, {
   nl: { services: 'diensten', about: 'over-ons', contact: 'contact', quote: 'offerte', industries: 'branches', ourWork: 'ons-werk', blog: 'blog',
     serviceDetail: { 'cnc-machining': 'cnc-bewerking', 'sheet-metal': 'plaatbewerking', '3d-printing': '3d-printen', 'injection-molding': 'spuitgieten', 'surface-finishes': 'oppervlakteafwerking', 'rapid-prototyping': 'rapid-prototyping' } },
   pl: { services: 'uslugi', about: 'o-nas', contact: 'kontakt', quote: 'wycena', industries: 'branze', ourWork: 'nasza-praca', blog: 'blog',
-    serviceDetail: { 'cnc-machining': 'obrobka-cnc', 'sheet-metal': 'obrobka-bluzy', '3d-printing': 'druk-3d', 'injection-molding': 'wtrysk-tworzywa', 'surface-finishes': 'wykonczenie-powierzchni', 'rapid-prototyping': 'szybkie-prototypowanie' } },
+    serviceDetail: { 'cnc-machining': 'obrobka-cnc', 'sheet-metal': 'obrobka-blach', '3d-printing': 'druk-3d', 'injection-molding': 'wtrysk-tworzywa', 'surface-finishes': 'wykonczenie-powierzchni', 'rapid-prototyping': 'szybkie-prototypowanie' } },
   pt: { services: 'servicos', about: 'sobre-nos', contact: 'contato', quote: 'orcamento', industries: 'industrias', ourWork: 'nosso-trabalho', blog: 'blog',
     serviceDetail: { 'cnc-machining': 'usinagem-cnc', 'sheet-metal': 'chapa-metalica', '3d-printing': 'impressao-3d', 'injection-molding': 'moldagem-injecao', 'surface-finishes': 'acabamento-superficie', 'rapid-prototyping': 'prototipagem-rapida' } },
   sv: { services: 'tjanster', about: 'om-oss', contact: 'kontakt', quote: 'offert', industries: 'branscher', ourWork: 'vart-arbete', blog: 'blogg',
@@ -61,7 +61,7 @@ export const SLUGS: Record<Lang, {
   nb: { services: 'tjenester', about: 'om-oss', contact: 'kontakt', quote: 'tilbud', industries: 'bransjer', ourWork: 'vart-arbeid', blog: 'blogg',
     serviceDetail: { 'cnc-machining': 'cnc-bearbeiding', 'sheet-metal': 'platarbeid', '3d-printing': '3d-printing', 'injection-molding': 'sproytestoping', 'surface-finishes': 'overflatebehandling', 'rapid-prototyping': 'rask-prototyping' } },
   hu: { services: 'szolgaltatasok', about: 'rolunk', contact: 'kapcsolat', quote: 'ajanlat', industries: 'iparagak', ourWork: 'munkaink', blog: 'blog',
-    serviceDetail: { 'cnc-machining': 'cnc-megmunkalas', 'sheet-metal': 'lemezfeldolgozas', '3d-printing': '3d-nyomtas', 'injection-molding': 'frccsnyomas', 'surface-finishes': 'feluletkezeles', 'rapid-prototyping': 'gyors-prototipus' } },
+    serviceDetail: { 'cnc-machining': 'cnc-megmunkalas', 'sheet-metal': 'lemezfeldolgozas', '3d-printing': '3d-nyomtas', 'injection-molding': 'froccsontes', 'surface-finishes': 'feluletkezeles', 'rapid-prototyping': 'gyors-prototipus' } },
   cs: { services: 'sluzby', about: 'o-nas', contact: 'kontakt', quote: 'nabidka', industries: 'prumysl', ourWork: 'nase-prace', blog: 'blog',
     serviceDetail: { 'cnc-machining': 'cnc-obrabeni', 'sheet-metal': 'obrabeni-plechu', '3d-printing': '3d-tisk', 'injection-molding': 'vstrekovani', 'surface-finishes': 'uprava-povrchu', 'rapid-prototyping': 'rychle-prototypovani' } },
 };
@@ -238,4 +238,30 @@ const QUOTE_REQUEST_RE = /^\/(en|de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)\/quote-
 export function quoteRequestRedirectTarget(pathname: string): string | null {
   const m = pathname.match(QUOTE_REQUEST_RE);
   return m ? localizedPath(m[1] as Lang, 'quote') : null;
+}
+
+/**
+ * Service slugs renamed after they were live (step fix-slugs, 14 Dec 2026, owner decision): the old address answers
+ * with a 301 to the new one. Polish "obrobka-bluzy" was a misspelling of "obróbka blach" (sheet metal working);
+ * Hungarian "frccsnyomas" had lost its "ö" letters, the page's own term is "fröccsöntés" (injection moulding).
+ * Used by the Worker and middleware.ts (through contentAliasRedirectTarget in middleware/legal.ts) and by React's
+ * TranslatedRouteMatcher, so the server and client navigation send the old address to the same place.
+ */
+export const RENAMED_SERVICE_SLUGS: Partial<Record<Lang, Record<string, ServiceId>>> = {
+  pl: { 'obrobka-bluzy': 'sheet-metal' },
+  hu: { 'frccsnyomas': 'injection-molding' },
+};
+
+const RENAMED_SERVICE_RE = /^\/(en|de|fr|es|it|nl|pl|pt|sv|da|fi|nb|hu|cs)\/([^/]+)\/([^/]+)\/?$/;
+
+/** Target of the 301 for a renamed service address (/pl/uslugi/obrobka-bluzy -> /pl/uslugi/obrobka-blach). */
+export function renamedServiceRedirectTarget(pathname: string): string | null {
+  const m = pathname.match(RENAMED_SERVICE_RE);
+  if (!m) return null;
+  const lang = m[1] as Lang;
+  let seg = m[3];
+  try { seg = decodeURIComponent(seg); } catch { /* keep the raw segment */ }
+  const id = RENAMED_SERVICE_SLUGS[lang]?.[seg];
+  if (!id || (m[2] !== SLUGS[lang].services && m[2] !== 'services')) return null;
+  return localizedPath(lang, 'service-detail', id);
 }

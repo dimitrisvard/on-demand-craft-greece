@@ -96,7 +96,7 @@ import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
 import { quoteIdempotencyKey, quoteMessageId, replyHeaders, withBrackets } from '../mail-out/mime-ids';
 import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
-import { languageOfParts } from '../../../shared/src/mail/customer-messages.js';
+import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
 import { calculateQuote, reprice } from '../pricing/calc';
@@ -264,6 +264,14 @@ export function quoteLanguage(country: string | null, intakeLanguage: string | n
   ];
   for (const [re, lang] of table) if (re.test(c)) return lang;
   return 'en';
+}
+
+/** Language of the cover e-mail: the offer PDF's language (customer e-mails' resolver, 14 site languages); only when
+ *  that resolves to English and the intake or country names another language (e.g. Greek) is that one used. */
+export function coverLanguage(country: string | null, intake: string | null, parts: unknown): string {
+  const site = requestLanguage({ language: intake, partsDetails: parts, country });
+  if (site !== 'en') return site;
+  return quoteLanguage(country, intake ?? languageOfParts(parts));
 }
 
 /** Ends the run early with a result (not an error: the top-level catch passes it through). */
@@ -913,8 +921,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       async () => {
         const contact = await readContact(db, rfqId);
         return coverContent({
-          // Web requests: the page language the quote form stored with the parts (rebuild step i18n-emails).
-          language: quoteLanguage(snap.country, (await intakeLanguage(db, snap.inbound_email_id)) ?? languageOfParts(snap.parts)),
+          // Same language as the offer PDF (requestLanguage), so cover e-mail and PDF never differ. A language the site
+          // does not have (Greek, from the intake or the country) still gets a cover e-mail in it; the PDF is English then.
+          language: coverLanguage(snap.country, await intakeLanguage(db, snap.inbound_email_id), snap.parts),
           offer_no: offerNo,
           company: contact.company,
           first_name: contact.first_name,
@@ -935,16 +944,20 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     const renderStore = async (pr: PricingV1): Promise<{ pdf_sha256: string; pages: number }> => {
       const contact = await readContact(db, rfqId);
       const name = [contact.first_name, contact.last_name].filter(Boolean).join(' ') || null;
+      // The offer PDF is in the customer's language, by the customer e-mails' resolver: the intake language (e-mail
+      // requests), the language the quote form stored with the parts, the country's, English (rebuild step fix-pdf).
+      const language = requestLanguage({ language: await intakeLanguage(db, snap.inbound_email_id), partsDetails: snap.parts, country: snap.country ?? contact.country });
       const pdf = await renderQuotePdf({
         offer_no: offerNo,
         date: quoteDate,
         inquiry_date: new Date(snap.inquiry_date),
         buyer: { company: contact.company, name, address_lines: contact.address_lines, country: contact.country, phone: contact.phone, email: contact.email },
-        lines: pdfLines(pr),
+        lines: pdfLines(pr, language),
         subtotal: pr.subtotal + (pr.min_order_surcharge ?? 0),
         shipping: pr.shipping,
         total_net: pr.total_net,
         vat_mode: pr.vat.mode,
+        language,
       });
       await ports.blob.put(quotePdfKey(rfqId, version), pdf.bytes.buffer.slice(pdf.bytes.byteOffset, pdf.bytes.byteOffset + pdf.bytes.byteLength) as ArrayBuffer, { contentType: 'application/pdf', sha256: pdf.sha256 });
       return { pdf_sha256: pdf.sha256, pages: pdf.pages };

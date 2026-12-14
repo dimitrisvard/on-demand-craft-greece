@@ -1,0 +1,34 @@
+{
+  "url_slug_injection_molding": {
+    "cs": "vstrekovani",
+    "da": "sprojtestobning",
+    "de": "spritzguss",
+    "en": "injection-molding",
+    "es": "moldeo-por-inyeccion",
+    "fi": "ruiskupuristus",
+    "fr": "injection-plastique",
+    "hu": "froccsontes",
+    "it": "stampaggio-iniezione",
+    "nb": "sproytestoping",
+    "nl": "spuitgieten",
+    "pl": "wtrysk-tworzywa",
+    "pt": "moldagem-injecao",
+    "sv": "formsprutning"
+  },
+  "url_slug_sheet_metal": {
+    "cs": "obrabeni-plechu",
+    "da": "pladearbejde",
+    "de": "blechbearbeitung",
+    "en": "sheet-metal",
+    "es": "chapa-metalica",
+    "fi": "levytyöstö",
+    "fr": "tolerie",
+    "hu": "lemezfeldolgozas",
+    "it": "lavorazione-lamiera",
+    "nb": "platarbeid",
+    "nl": "plaatbewerking",
+    "pl": "obrobka-blach",
+    "pt": "chapa-metalica",
+    "sv": "platbearbetning"
+  }
+}

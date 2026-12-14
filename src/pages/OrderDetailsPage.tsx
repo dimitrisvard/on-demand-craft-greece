@@ -787,7 +787,7 @@ export default function OrderDetailsPage() {
         'This order is subject to our general terms and conditions.',
         'All prices are net, plus VAT where applicable.'
       ],
-      terms_url: 'https://microns-hub.com/terms',
+      terms_url: 'https://www.micronshub.eu/en/terms', // was microns-hub.com (rebuild step fix-pdf); dashboard documents stay English
     };
 
     // Create a container for html2canvas rendering
