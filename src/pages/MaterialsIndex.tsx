@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
@@ -39,19 +38,6 @@ const MaterialsIndex: React.FC = () => {
   const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
   const families = view.sections.filter((s) => s.rows);
 
-  const itemList = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: families.flatMap((s) => s.rows ?? []).map((r, i) => ({
-      '@type': 'ListItem', position: i + 1, name: r.name, url: `${SITE_BASE_URL}${r.href}`,
-    })),
-  };
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: view.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${SITE_BASE_URL}${c.href}` })),
-  };
-
   return (
     <main id="main" className="mh">
       <SEOMeta
@@ -60,10 +46,7 @@ const MaterialsIndex: React.FC = () => {
         canonicalUrl={canonicalUrl}
         hreflangLinks={view.alternates.map((a) => ({ lang: a.lang, url: `${SITE_BASE_URL}${a.path}` }))}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(itemList)}</script>
-      </Helmet>
+      {/* No JSON-LD here: the Worker document carries BreadcrumbList and ItemList (middleware/renderers/materials.ts). */}
 
       <section className="pt-6 pb-10 md:pb-14">
         <div className="mh-wrap">

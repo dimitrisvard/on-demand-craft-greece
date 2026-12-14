@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
@@ -36,17 +35,6 @@ const MaterialPage: React.FC = () => {
   const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;
   const quote = localizedPath(lang, 'quote');
   const contact = localizedPath(lang, 'contact');
-
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: view.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${SITE_BASE_URL}${c.href}` })),
-  };
-  const faqLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: m.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  };
 
   const body = (id: MaterialSectionId): React.ReactNode => {
     switch (id) {
@@ -149,10 +137,7 @@ const MaterialPage: React.FC = () => {
         canonicalUrl={canonicalUrl}
         hreflangLinks={view.alternates.map((a) => ({ lang: a.lang, url: `${SITE_BASE_URL}${a.path}` }))}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
-      </Helmet>
+      {/* No JSON-LD here: the Worker document carries BreadcrumbList and FAQPage (middleware/renderers/materials.ts). */}
 
       <section className="pt-6 pb-10 md:pb-14">
         <div className="mh-wrap">

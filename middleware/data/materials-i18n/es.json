@@ -1024,7 +1024,7 @@
           "text": "Baja fricción y buena resistencia al desgaste sin lubricación."
         },
         {
-          "name": "Clips y uniones a presión",
+          "name": "Clips y uniones de clip",
           "text": "Piezas moldeadas que necesitan rigidez y recuperación elástica."
         },
         {
@@ -1048,7 +1048,7 @@
         },
         {
           "q": "¿Se pueden pegar o pintar las piezas de POM?",
-          "a": "Solo con dificultad: su energía superficial es baja, por lo que los adhesivos y las pinturas agarran mal sin un pretratamiento especial. Diseñe mejor uniones a presión, tornillos o ajustes con apriete."
+          "a": "Solo con dificultad: su energía superficial es baja, por lo que los adhesivos y las pinturas agarran mal sin un pretratamiento especial. Diseñe mejor uniones de clip, tornillos o ajustes con apriete."
         }
       ]
     },
@@ -1175,7 +1175,7 @@
       "applications": [
         {
           "name": "Prototipos funcionales",
-          "text": "Carcasas y conjuntos con uniones a presión que se prueban antes de fabricar el molde de inyección."
+          "text": "Carcasas y conjuntos con uniones de clip que se prueban antes de fabricar el molde de inyección."
         },
         {
           "name": "Conductos, clips y soportes en series cortas",

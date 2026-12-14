@@ -96,3 +96,10 @@ test('English itself is checked: lengths and brand suffix', () => {
   assert.match(validateMaterialsText('en', copy, en).join('\n'), /index\.metaDescription: 10 characters/);
   assert.deepEqual(validateMaterialsText('en', en, en), []);
 });
+
+test('the React material pages add no JSON-LD: the Worker document is the only source (no duplicate FAQPage)', () => {
+  for (const page of ['MaterialPage.tsx', 'MaterialsIndex.tsx']) {
+    const source = fs.readFileSync(new URL(`../../src/pages/${page}`, import.meta.url), 'utf8');
+    assert.ok(!source.includes('application/ld+json'), `${page} must not render a JSON-LD script`);
+  }
+});
