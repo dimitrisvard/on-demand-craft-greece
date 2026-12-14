@@ -82,7 +82,7 @@ function SidebarNav({ nav, onNavigate }: { nav: NavGroup[]; onNavigate?: () => v
   const location = useLocation();
   const active = findActive(nav, location.pathname, location.search);
   return (
-    <nav aria-label={t('dash_nav_label', 'Dashboard')} className="flex flex-col gap-0.5">
+    <nav aria-label={t('dash_nav_label', 'Dashboard')} className="flex flex-col">
       {nav.map((group) => (
         <div key={group.id}>
           <p className="mh-dash-group">{t(group.labelKey, group.label)}</p>
@@ -136,13 +136,13 @@ function UserBlock() {
   if (!user) return null;
   const initial = (user.email ?? '?').charAt(0).toUpperCase();
   return (
-    <div className="flex items-center gap-3 border-t border-mh-rule px-3 pt-4">
+    <div className="mh-dash-me">
       <span className="mh-dash-avatar" aria-hidden="true">{initial}</span>
       <div className="min-w-0 flex-1">
-        <p className="m-0 truncate text-[14px] font-semibold">{user.email}</p>
-        {user.role && <p className="m-0 text-[13px] text-mh-muted">{t(`dash_role_${user.role}`, user.role.replace(/_/g, ' '))}</p>}
+        <p className="mh-dash-me-name m-0 truncate text-[13px] font-bold">{user.email}</p>
+        {user.role && <p className="mh-dash-me-role m-0 text-[12.5px]">{t(`dash_role_${user.role}`, user.role.replace(/_/g, ' '))}</p>}
       </div>
-      <button type="button" onClick={() => void signOut()} className="mh-dash-iconbtn inline-flex border-transparent" aria-label={t('dash_sign_out', 'Sign out')} title={t('dash_sign_out', 'Sign out')}>
+      <button type="button" onClick={() => void signOut()} className="mh-dash-iconbtn inline-flex" aria-label={t('dash_sign_out', 'Sign out')} title={t('dash_sign_out', 'Sign out')}>
         <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
     </div>
@@ -278,27 +278,31 @@ function DashboardShellFrameInner({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={api}>
-      <div className="mh-dash flex min-h-screen">
+      <div className="mh-dash mh-dash-frame flex min-h-screen">
         <a href="#dash-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:bg-white focus:px-4 focus:py-2">
           {t('dash_skip', 'Skip to content')}
         </a>
 
         {/* Sidebar, 1024 px and wider */}
-        <aside className="mh-dash-aside sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col p-3 lg:flex">
-          <Link to="/dashboard" className="inline-flex min-h-[52px] items-center px-2.5" aria-label={t('dash_home_link', 'Dashboard home')}>
-            <img src={LOGO} alt="Microns Hub" width={146} height={34} className="h-[34px] w-auto" />
-          </Link>
-          <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+        <aside className="mh-dash-aside sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col lg:flex">
+          <div className="mh-dash-brand">
+            <Link to="/dashboard" aria-label={t('dash_home_link', 'Dashboard home')}>
+              <img src={LOGO} alt="Microns Hub" width={146} height={34} className="mh-dash-logo h-[40px] w-auto" />
+            </Link>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-4 pt-1">
             <SidebarNav nav={nav} />
           </div>
-          <UserBlock />
+          <div className="px-3 pb-3">
+            <UserBlock />
+          </div>
         </aside>
 
         {/* Drawer below 1024 px */}
         <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
           <SheetContent
             side="left"
-            className="mh-dash mh-dash-aside flex w-[300px] max-w-[85vw] flex-col gap-0 p-3 shadow-none"
+            className="mh-dash mh-dash-aside flex w-[280px] max-w-[85vw] flex-col gap-0 border-r-0 p-0 shadow-xl"
             onOpenAutoFocus={(e) => {
               // Start on the current menu entry (or the first one), never on the sign-out button.
               const root = e.currentTarget as HTMLElement | null;
@@ -315,18 +319,22 @@ function DashboardShellFrameInner({ children }: { children: ReactNode }) {
           >
             <SheetTitle className="sr-only">{t('dash_menu', 'Menu')}</SheetTitle>
             <SheetDescription className="sr-only">{t('dash_nav_label', 'Dashboard')}</SheetDescription>
-            <Link to="/dashboard" className="inline-flex min-h-[52px] items-center px-2.5" aria-label={t('dash_home_link', 'Dashboard home')}>
-              <img src={LOGO} alt="Microns Hub" width={146} height={34} className="h-[34px] w-auto" />
-            </Link>
-            <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+            <div className="mh-dash-brand pr-14">
+              <Link to="/dashboard" aria-label={t('dash_home_link', 'Dashboard home')}>
+                <img src={LOGO} alt="Microns Hub" width={146} height={34} className="mh-dash-logo h-[40px] w-auto" />
+              </Link>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-4 pt-1">
               <SidebarNav nav={nav} onNavigate={() => setDrawerOpen(false)} />
             </div>
-            <UserBlock />
+            <div className="px-3 pb-3">
+              <UserBlock />
+            </div>
           </SheetContent>
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="mh-dash-top sticky top-0 z-30 flex min-h-[64px] items-center gap-3 px-4 lg:px-6">
+          <header className="mh-dash-top sticky top-0 z-30 flex min-h-[56px] items-center gap-3 px-4 lg:px-6">
             <button
               type="button"
               className="mh-dash-iconbtn inline-flex lg:hidden"
@@ -337,7 +345,7 @@ function DashboardShellFrameInner({ children }: { children: ReactNode }) {
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <Link to="/dashboard" className="inline-flex items-center sm:hidden" aria-label={t('dash_home_link', 'Dashboard home')}>
-              <img src={LOGO} alt="Microns Hub" width={120} height={28} className="h-[28px] w-auto" />
+              <img src={LOGO} alt="Microns Hub" width={120} height={28} className="h-[36px] w-auto" />
             </Link>
             <div className="hidden min-w-0 flex-1 sm:block">{searchButton}</div>
             <button
@@ -352,9 +360,9 @@ function DashboardShellFrameInner({ children }: { children: ReactNode }) {
           </header>
 
           <main id="dash-main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-            <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
+            <div className="mx-auto w-full max-w-7xl p-4 md:p-6">
               {trail.length >= 2 && (
-                <Breadcrumbs items={trail} label={t('dash_breadcrumb', 'Breadcrumb')} className="mb-4 text-[15px]" />
+                <Breadcrumbs items={trail} label={t('dash_breadcrumb', 'Breadcrumb')} className="mb-3 text-[13.5px]" />
               )}
               <SectionTabs nav={nav} />
               {children}
