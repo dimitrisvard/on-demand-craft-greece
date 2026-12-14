@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/use-toast"
 import {
   Toast,
@@ -10,9 +11,10 @@ import {
 
 export function Toaster() {
   const { toasts } = useToast()
+  const { t } = useTranslation()
 
   return (
-    <ToastProvider>
+    <ToastProvider label={t('mh_toast_label', 'Notification')}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
@@ -27,7 +29,8 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      {/* "{hotkey}" is filled in by Radix with the key that moves focus to the messages. */}
+      <ToastViewport label={t('mh_toast_region', 'Notifications ({hotkey})')} />
     </ToastProvider>
   )
 }

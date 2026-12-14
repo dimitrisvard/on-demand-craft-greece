@@ -181,7 +181,11 @@ describe('ResetPassword page', () => {
     const { container } = await renderPage();
     act(() => typeInto(field('reset-email'), 'buyer@example.com'));
     await submit(container);
-    expect(container.querySelector('[data-testid="form-error"]')?.textContent).toContain('40 seconds');
+    // i18n-public-audit review: the English server message is no longer shown as it is; the visitor gets the
+    // page-language text for "too many attempts" (the test runs with the English defaults).
+    const shown = container.querySelector('[data-testid="form-error"]')?.textContent ?? '';
+    expect(shown).toContain('Too many attempts');
+    expect(shown).not.toContain('For security purposes');
     expect(field('reset-email')).toBeTruthy();
   });
 
@@ -330,7 +334,8 @@ describe('route, language and robots wiring', () => {
     const app = read('src/App.tsx');
     expect(app).toContain('<Route path="/reset-password" element={<ResetPassword />} />');
     expect(app).not.toMatch(/path="\/:lang\/reset-password"/);
-    expect(read('src/contexts/AuthContext.tsx')).toContain("redirectTo: window.location.origin + '/reset-password'");
+    // Step i18n-emails: the redirect carries ?lang=<page language> so the reset e-mail is written in it.
+    expect(read('src/contexts/AuthContext.tsx')).toContain('redirectTo: `${window.location.origin}/reset-password?lang=');
     expect(read('src/contexts/LanguageContext.tsx')).toMatch(/NON_LANGUAGE_ROUTES = \[[^\]]*'\/reset-password'/s);
   });
 

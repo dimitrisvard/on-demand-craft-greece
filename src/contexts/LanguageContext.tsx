@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateUrlPath, reverseTranslateUrlPath } from '@/utils/urlSlugTranslator';
-import { getSlugT } from '@/i18n';
+import { getSlugT, clearLanguageGuess } from '@/i18n';
 import { isMaterialLanguage } from '../../middleware/data/materialSlugs';
 
 // Supported languages
@@ -113,7 +113,8 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     // If this is a non-language route, don't redirect
     if (!shouldHaveLanguagePrefix(location.pathname)) {
       // Set language from localStorage or default
-      const savedLang = localStorage.getItem('preferred-language') || DEFAULT_LANGUAGE;
+      const stored = localStorage.getItem('preferred-language');
+      const savedLang = stored && SUPPORTED_LANGUAGES[stored as keyof typeof SUPPORTED_LANGUAGES] ? stored : DEFAULT_LANGUAGE;
       console.log('Non-language route, using saved language:', savedLang);
       setCurrentLanguage(savedLang);
       i18n.changeLanguage(savedLang);
@@ -121,6 +122,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     }
     
     if (langFromUrl && SUPPORTED_LANGUAGES[langFromUrl as keyof typeof SUPPORTED_LANGUAGES]) {
+      clearLanguageGuess();
       console.log('Setting language from URL:', langFromUrl);
       setCurrentLanguage(langFromUrl);
       i18n.changeLanguage(langFromUrl);
@@ -162,6 +164,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
 
   const setLanguage = (lang: string) => {
     if (!SUPPORTED_LANGUAGES[lang as keyof typeof SUPPORTED_LANGUAGES]) return;
+    clearLanguageGuess(); // a choice (the switcher, or the portal's request language) replaces the English guess
     // Locales are loaded on demand (src/i18n.ts): fetch the new catalogue first, then switch,
     // so the page never shows the new URL with the old (or no) text.
     const apply = () => switchLanguage(lang);

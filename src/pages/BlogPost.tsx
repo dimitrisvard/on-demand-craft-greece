@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { format } from "date-fns";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -187,12 +186,12 @@ const BlogPost = () => {
               <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                 <span className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
-                  {format(new Date(article.created_at), 'MMMM dd, yyyy')}
+                  {new Date(article.created_at).toLocaleDateString(listLang, { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
                 {/* Add reading time calculation here if desired */}
                 <span className="flex items-center">
                   <Clock className="h-4 w-4 mr-1" />
-                  {Math.max(1, Math.ceil(article.content.replace(/<[^>]*>/g, '').split(' ').length / 200))} min read
+                  {t('mh_blog_min_read', '{{n}} min read', { n: Math.max(1, Math.ceil(article.content.replace(/<[^>]*>/g, '').split(' ').length / 200)) })}
                 </span>
                 {article.author_name && (
                   <span>{copy.writtenBy} {article.author_name}</span>

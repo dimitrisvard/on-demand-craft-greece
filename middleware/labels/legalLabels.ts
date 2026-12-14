@@ -224,9 +224,9 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
   it: {
     layout: { updated: 'Ultimo aggiornamento', relatedPages: 'Pagine correlate' },
     cookie: {
-      title: 'Cookie policy',
+      title: 'Informativa sui cookie',
       description: 'Quali cookie e quale memoria del browser usa micronshub.eu, perché, per quanto tempo e come modificare la propria scelta.',
-      h1: 'Cookie policy',
+      h1: 'Informativa sui cookie',
       intro: 'Questa pagina spiega quali cookie e memorie simili del browser usa micronshub.eu e come può modificare la sua scelta. Il sito è gestito da MICRONS HUB DV Ε.Ε., Heraklion, Grecia.',
       colName: 'Nome', colPurpose: 'Finalità', colDuration: 'Durata',
       untilDeleted: 'Finché non lo elimina', untilSignOut: 'Fino alla disconnessione', years2: '2 anni', days90: '90 giorni',

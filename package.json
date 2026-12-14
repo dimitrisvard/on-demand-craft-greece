@@ -31,8 +31,9 @@
     "cf:smoke": "node tests/middleware/smoke.mjs",
     "cf:e2e": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/seo.spec.ts",
     "cf:e2e:api": "npm install --no-save --no-audit --no-fund --loglevel=error @playwright/test@1.56.1 && playwright test tests/e2e/api.spec.ts",
-    "test:node": "node --test tests/node/cameraFit.test.ts tests/node/urlSlugs.test.ts tests/node/quotePopupRules.test.ts scripts/rebuild/validate-meta.test.mjs scripts/rebuild/materials-i18n.test.mjs",
+    "test:node": "node --test tests/node/cameraFit.test.ts tests/node/urlSlugs.test.ts tests/node/quotePopupRules.test.ts scripts/rebuild/validate-meta.test.mjs scripts/rebuild/materials-i18n.test.mjs scripts/rebuild/check-i18n-hardcoded.test.mjs",
     "check:i18n": "node scripts/rebuild/check-i18n.mjs",
+    "check:i18n:signed-in": "node scripts/rebuild/check-i18n-hardcoded.mjs",
     "lhci": "npx --yes @lhci/cli@0.17.0 autorun --config=./lighthouserc.json"
   },
   "dependencies": {

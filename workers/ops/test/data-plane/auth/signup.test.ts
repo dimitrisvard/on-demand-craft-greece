@@ -137,6 +137,17 @@ describe('sign-up', () => {
     expect(h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users')[0]!.encrypted_password).toBe(passwordBefore);
   });
 
+  it('S1 (b): the link mail is written in the language given at sign-up (data.language; step i18n-emails)', async () => {
+    const h = harness();
+    seedCustomer(h, 'svensk@example.test');
+    await signUp(h, 'svensk@example.test', { first_name: 'Sven', language: 'sv' });
+    await h.ctx.settle();
+    const mail = h.mailer.sent[0]!;
+    expect(mail.subject).toBe('Bekräfta din e-postadress för att se dina tidigare förfrågningar');
+    expect(mail.text).toContain('Därefter väljer du kontots lösenord.');
+    expect(linkFrom(h).startsWith('https://www.micronshub.eu/auth/v1/verify?token=')).toBe(true);
+  });
+
   it('S1 (b): opening the link ends every earlier session of the account and voids the password given at registration', async () => {
     const h = harness();
     const customerId = seedCustomer(h, 'holder@example.test');

@@ -10,6 +10,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CONTACT } from '@/design/facts';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { isLanguageGuessed, LANGUAGES } from '@/i18n';
+import { supabase } from '@/integrations/supabase/client';
+import { getMyCustomerIds } from '@/utils/myCustomer';
+import { requestLanguage } from './portalQuote';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
 const LOGO_WEBP = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e-344.webp';
@@ -125,6 +130,8 @@ function PortalHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-3 shrink-0">
+          {/* The site's own language switcher; from 1024px in the bar, always in the portal footer. */}
+          <div className="hidden lg:block"><LanguageSwitcher /></div>
           <Link to="/customer/quote" className="mh-btn mh-btn-action mh-btn-sm">
             <Plus className="w-4 h-4" aria-hidden="true" />
             {t('mh_portal_new_quote', 'New quote')}
@@ -152,6 +159,7 @@ function PortalFooter() {
           <li><Link to={getLocalizedPath('/privacy-policy')} className="mh-link">{t('mh_portal_footer_privacy', 'Privacy policy')}</Link></li>
           <li><Link to={getLocalizedPath('/contact')} className="mh-link">{t('mh_portal_footer_contact', 'Contact')}</Link></li>
         </ul>
+        <LanguageSwitcher />
       </div>
     </footer>
   );
@@ -178,9 +186,34 @@ export function PortalHelp() {
   );
 }
 
+/**
+ * The portal has no /{lang} address: the language is the visitor's saved choice (set on any /{lang} page and by the
+ * switcher). Only when this browser has none (English was a guess) the language saved with the customer's newest
+ * request is used, once.
+ */
+function useRequestLanguageFallback(userId: string | undefined) {
+  const { setLanguage, currentLanguage } = useLanguage();
+  const done = useRef(false);
+  useEffect(() => {
+    if (!userId || done.current || !isLanguageGuessed()) return;
+    done.current = true;
+    (async () => {
+      try {
+        const customerIds = await getMyCustomerIds();
+        if (customerIds.length === 0) return;
+        const { data } = await supabase.from('rfqs').select('language, created_at').in('customer_id', customerIds)
+          .order('created_at', { ascending: false }).limit(5);
+        const lang = requestLanguage((data as unknown as { language?: string | null; created_at?: string | null }[]) ?? [], LANGUAGES);
+        if (lang && lang !== currentLanguage && isLanguageGuessed()) setLanguage(lang);
+      } catch { /* the portal stays in the current language */ }
+    })();
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 const CustomerPortalLayout = ({ children }: CustomerPortalLayoutProps) => {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
+  useRequestLanguageFallback(user?.id);
 
   if (loading) {
     return (

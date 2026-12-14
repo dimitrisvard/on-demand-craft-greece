@@ -19,7 +19,7 @@
     { "name": "service detail fi + extra segment (S-07, parent document)", "path": "/fi/palvelut/cnc-ty%C3%B6st%C3%B6/zz", "expect": "document" },
     { "name": "industries en (content page)", "path": "/en/industries", "expect": "document" },
     { "name": "industries fr (localized)", "path": "/fr/secteurs", "expect": "document" },
-    { "name": "industries cs, DB-only localized slug", "path": "/cs/odvetvi", "expect": "document" },
+    { "name": "industries cs (localized; the old DB-only address /cs/odvetvi now answers 301, test/i18n-public-audit.test.ts)", "path": "/cs/prumysl", "expect": "document" },
     { "name": "industries de (row forced missing: legacy renderer)", "path": "/de/branchen", "expect": "document",
       "overrides": [{ "match": "content_pages?or=(slug.eq.industries,localized_slug.eq.industries)&language=eq.de&", "body": [] }] },
     { "name": "blog index en", "path": "/en/blog", "expect": "document" },

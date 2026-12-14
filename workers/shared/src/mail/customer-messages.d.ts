@@ -1,0 +1,41 @@
+// Types of customer-messages.js (the catalogue is plain JavaScript so that api/emails.js can import it too).
+
+export type CustomerLanguage = 'cs' | 'da' | 'de' | 'en' | 'es' | 'fi' | 'fr' | 'hu' | 'it' | 'nb' | 'nl' | 'pl' | 'pt' | 'sv';
+
+export interface CustomerCatalogue {
+  common: { hello: string; hello_anon: string; regards: string };
+  rfq_received: {
+    subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string;
+    next_heading: string; step1: string; step2: string; step3: string; add: string;
+  };
+  contact_reply: {
+    subject: string; heading: string; body: string; your_message: string; next_heading: string;
+    next1: string; next2: string; next3: string;
+  };
+  quote_sent: {
+    subject: string; intro: string; accept: string; questions: string; details: string; ref: string;
+    company: string; contact: string; date: string;
+  };
+  password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
+  account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+}
+
+export type CustomerGroup = keyof CustomerCatalogue;
+export type CustomerKey<G extends CustomerGroup> = keyof CustomerCatalogue[G] & string;
+export type TemplateVars = Record<string, string | number | null | undefined>;
+
+export const CUSTOMER_LANGUAGES: readonly CustomerLanguage[];
+export const DEFAULT_CUSTOMER_LANGUAGE: 'en';
+export const CONTACT_PHONE: string;
+export const CUSTOMER_MESSAGES: Readonly<Record<CustomerLanguage, CustomerCatalogue>>;
+
+export function isCustomerLanguage(value: unknown): value is CustomerLanguage;
+export function languageOf(value: unknown): CustomerLanguage | null;
+export function customerLanguage(value: unknown): CustomerLanguage;
+export function fillTemplate(template: string, vars?: TemplateVars, escape?: (s: string) => string): string;
+export function customerTemplate<G extends CustomerGroup>(lang: unknown, group: G, key: CustomerKey<G>): string;
+export function customerText<G extends CustomerGroup>(lang: unknown, group: G, key: CustomerKey<G>, vars?: TemplateVars): string;
+export function greeting(lang: unknown, name: string | null | undefined): string;
+export function languageOfParts(partsDetails: unknown): CustomerLanguage | null;
+export function languageOfCountry(country: unknown): CustomerLanguage | null;
+export function requestLanguage(input?: { language?: unknown; partsDetails?: unknown; country?: unknown }): CustomerLanguage;

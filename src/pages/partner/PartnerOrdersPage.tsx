@@ -6,7 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Package, Search, Clock, ArrowRight, CheckCircle2, Truck, AlertCircle } from 'lucide-react';
-import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -25,12 +27,12 @@ type OrderRow = {
 
 type SortOption = 'latest' | 'price_high' | 'price_low' | 'deadline';
 
-const statusConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  new: { label: 'New', color: 'bg-blue-100 text-blue-800', icon: <AlertCircle className="h-3.5 w-3.5" /> },
-  in_progress: { label: 'In Progress', color: 'bg-amber-100 text-amber-800', icon: <Clock className="h-3.5 w-3.5" /> },
-  production: { label: 'Production', color: 'bg-purple-100 text-purple-800', icon: <Package className="h-3.5 w-3.5" /> },
-  shipped: { label: 'Shipped', color: 'bg-cyan-100 text-cyan-800', icon: <Truck className="h-3.5 w-3.5" /> },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800', icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
+const statusConfig: Record<string, { color: string; icon: React.ReactNode }> = {
+  new: { color: 'bg-blue-100 text-blue-800', icon: <AlertCircle className="h-3.5 w-3.5" /> },
+  in_progress: { color: 'bg-amber-100 text-amber-800', icon: <Clock className="h-3.5 w-3.5" /> },
+  production: { color: 'bg-purple-100 text-purple-800', icon: <Package className="h-3.5 w-3.5" /> },
+  shipped: { color: 'bg-cyan-100 text-cyan-800', icon: <Truck className="h-3.5 w-3.5" /> },
+  completed: { color: 'bg-green-100 text-green-800', icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
 };
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -45,6 +47,9 @@ export default function PartnerOrdersPage() {
   const [pageSize, setPageSize] = useState(10);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
+  const tr = t as unknown as Translate;
+  const lang = i18n.language || 'en';
 
   useEffect(() => {
     if (user) fetchOrders();
@@ -128,7 +133,7 @@ export default function PartnerOrdersPage() {
     setCurrentPage(1);
   }, [searchQuery, sortBy, statusFilter, pageSize]);
 
-  const getStatus = (status: string) => statusConfig[status] || { label: status, color: 'bg-gray-100 text-gray-800', icon: null };
+  const getStatus = (status: string) => ({ ...(statusConfig[status] || { color: 'bg-gray-100 text-gray-800', icon: null }), label: orderStatusLabel(tr, status) });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -137,35 +142,35 @@ export default function PartnerOrdersPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Package className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Orders</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('mh_pp_nav_orders', 'My orders')}</h1>
           </div>
-          <p className="text-muted-foreground">Manage your accepted manufacturing orders</p>
+          <p className="text-muted-foreground">{t('mh_pp_orders_lead', 'The manufacturing orders you accepted.')}</p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card>
             <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">Total Orders</p>
+              <p className="text-xs text-muted-foreground">{t('dash_nav_orders', 'Orders')}</p>
               <p className="text-2xl font-bold">{orders.length}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">In Progress</p>
+              <p className="text-xs text-muted-foreground">{t('mh_pp_status_in_progress', 'In progress')}</p>
               <p className="text-2xl font-bold text-amber-600">{orders.filter(o => o.status === 'in_progress' || o.status === 'production').length}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">Completed</p>
+              <p className="text-xs text-muted-foreground">{t('mh_pp_status_completed', 'Completed')}</p>
               <p className="text-2xl font-bold text-green-600">{orders.filter(o => o.status === 'completed').length}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-4 pb-4">
-              <p className="text-xs text-muted-foreground">Total Value</p>
-              <p className="text-2xl font-bold">{new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(orders.reduce((s, o) => s + (o.total_amount || 0), 0))}</p>
+              <p className="text-xs text-muted-foreground">{t('mh_pp_orders_value', 'Total value')}</p>
+              <p className="text-2xl font-bold">{formatMoney(orders.reduce((s, o) => s + (o.total_amount || 0), 0), 'EUR', lang)}</p>
             </CardContent>
           </Card>
         </div>
@@ -175,7 +180,8 @@ export default function PartnerOrdersPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search orders..."
+              placeholder={t('mh_pp_orders_search', 'Search orders')}
+              aria-label={t('mh_pp_orders_search', 'Search orders')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -183,26 +189,26 @@ export default function PartnerOrdersPage() {
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-[160px]">
-              <SelectValue placeholder="Status" />
+              <SelectValue placeholder={t('mh_portal_status_title', 'Status')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="new">New</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="production">Production</SelectItem>
-              <SelectItem value="shipped">Shipped</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="all">{t('mh_pp_status_all', 'All statuses')}</SelectItem>
+              <SelectItem value="new">{orderStatusLabel(tr, 'new')}</SelectItem>
+              <SelectItem value="in_progress">{orderStatusLabel(tr, 'in_progress')}</SelectItem>
+              <SelectItem value="production">{orderStatusLabel(tr, 'production')}</SelectItem>
+              <SelectItem value="shipped">{orderStatusLabel(tr, 'shipped')}</SelectItem>
+              <SelectItem value="completed">{orderStatusLabel(tr, 'completed')}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
             <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Sort by" />
+              <SelectValue placeholder={t('mh_pp_sort', 'Sort by')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="latest">Latest first</SelectItem>
-              <SelectItem value="price_high">Price: High to Low</SelectItem>
-              <SelectItem value="price_low">Price: Low to High</SelectItem>
-              <SelectItem value="deadline">Deadline: Soonest</SelectItem>
+              <SelectItem value="latest">{t('mh_pp_sort_latest', 'Newest first')}</SelectItem>
+              <SelectItem value="price_high">{t('mh_pp_sort_price_high', 'Price, highest first')}</SelectItem>
+              <SelectItem value="price_low">{t('mh_pp_sort_price_low', 'Price, lowest first')}</SelectItem>
+              <SelectItem value="deadline">{t('mh_pp_sort_deadline', 'Delivery date, soonest first')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -221,12 +227,12 @@ export default function PartnerOrdersPage() {
               <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-lg text-muted-foreground mb-4">
                 {orders.length === 0
-                  ? "You haven't accepted any orders yet."
-                  : 'No orders match your filters.'}
+                  ? t('mh_pp_orders_empty', 'You have not accepted any orders yet.')
+                  : t('mh_pp_orders_no_match', 'No orders match your filters.')}
               </p>
               {orders.length === 0 && (
                 <Button onClick={() => navigate('/partner/jobs')} className="gap-2">
-                  Browse Job Board <ArrowRight className="h-4 w-4" />
+                  {t('mh_pp_browse_jobs', 'Open the job board')} <ArrowRight className="h-4 w-4" />
                 </Button>
               )}
             </CardContent>
@@ -259,12 +265,12 @@ export default function PartnerOrdersPage() {
                         <h3 className="font-semibold text-gray-900 truncate">{order.title}</h3>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
                           {order.created_at && (
-                            <span>Created: {format(new Date(order.created_at), 'dd MMM yyyy')}</span>
+                            <span>{t('mh_pp_created_on', 'Created: {{date}}', { date: formatDay(order.created_at, lang) })}</span>
                           )}
                           {order.delivery_date && (
                             <span className="flex items-center gap-1">
                               <Clock className="h-3.5 w-3.5" />
-                              Due: {format(new Date(order.delivery_date), 'dd MMM yyyy')}
+                              {t('mh_pp_due_on', 'Due: {{date}}', { date: formatDay(order.delivery_date, lang) })}
                             </span>
                           )}
                         </div>
@@ -272,10 +278,7 @@ export default function PartnerOrdersPage() {
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <p className="text-xl font-bold text-gray-900">
-                            {new Intl.NumberFormat('de-DE', {
-                              style: 'currency',
-                              currency: order.currency || 'EUR',
-                            }).format(order.total_amount || 0)}
+                            {formatMoney(order.total_amount || 0, order.currency, lang)}
                           </p>
                         </div>
                         <ArrowRight className="h-5 w-5 text-muted-foreground hidden sm:block" />
@@ -292,9 +295,9 @@ export default function PartnerOrdersPage() {
         {!loading && filtered.length > pageSize && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Show</span>
+              <span id="pp-orders-page-size">{t('mh_pp_per_page', 'Rows per page')}</span>
               <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
-                <SelectTrigger className="w-[70px] h-8">
+                <SelectTrigger className="w-[70px] h-8" aria-labelledby="pp-orders-page-size">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -303,17 +306,17 @@ export default function PartnerOrdersPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <span>per page ({filtered.length} total)</span>
+              <span>{t('mh_pp_total_count', 'Total: {{count}}', { count: filtered.length })}</span>
             </div>
             <div className="flex items-center gap-1">
               <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
-                Previous
+                {t('mh_pp_previous', 'Previous')}
               </Button>
               <span className="px-3 text-sm text-muted-foreground">
                 {currentPage} / {totalPages}
               </span>
               <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>
-                Next
+                {t('mh_pp_next', 'Next')}
               </Button>
             </div>
           </div>

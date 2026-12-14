@@ -55,7 +55,7 @@ export function SiteFooter() {
             <p className="m-0 mb-4 max-w-[34ch]">{t('mh_footer_tagline', 'Custom parts, made to your drawing: CNC machining, sheet metal, 3D printing and injection molding.')}</p>
             <p className="m-0"><a href={`mailto:${email}`} className="text-mh-graphite no-underline hover:underline">{email}</a></p>
             <p className="m-0">{phone}</p>
-            <p className="m-0">{CONTACT.place}</p>
+            <p className="m-0">{t('mh_footer_place', CONTACT.place)}</p>
           </div>
           {col(t('mh_nav_capabilities', 'Capabilities'), SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })))}
           {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...RESOURCES_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}

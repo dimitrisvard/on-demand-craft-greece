@@ -10886,13 +10886,13 @@
   "status": 200,
   "body": []
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/content_pages?or=(slug.eq.odvetvi,localized_slug.eq.odvetvi)&language=eq.cs&status=eq.published&select=slug,language,localized_slug,title,meta_description,h1,tagline,lead_paragraph,sections,faq,cross_links,internal_links,schema_type,structured_data&limit=1": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/content_pages?or=(slug.eq.industries,localized_slug.eq.industries)&language=eq.cs&status=eq.published&select=slug,language,localized_slug,title,meta_description,h1,tagline,lead_paragraph,sections,faq,cross_links,internal_links,schema_type,structured_data&limit=1": {
   "status": 200,
   "body": [
    {
     "slug": "industries",
     "language": "cs",
-    "localized_slug": "odvetvi",
+    "localized_slug": "prumysl",
     "title": "Odvětví, pro která vyrábíme | Letectví, Zdravotnictví, Automobilový průmysl | Microns Hub",
     "meta_description": "Evropská zakázková výroba pro letectví (AS9100), zdravotnické prostředky (ISO 13485), automobilový průmysl (IATF 16949), robotiku, elektroniku, energetiku a výzkum. Plná sledovatelnost materiálů, dodání 3–9 dní.",
     "h1": "Odvětví, pro která vyrábíme",
@@ -12214,7 +12214,7 @@
   "body": [
    {
     "language": "cs",
-    "localized_slug": "odvetvi"
+    "localized_slug": "prumysl"
    },
    {
     "language": "da",

@@ -200,6 +200,41 @@ describe('the unchanged handler through the shim (RESEND_API_KEY from env)', () 
   });
 });
 
+describe('customer e-mails in the customer\'s language (step i18n-emails)', () => {
+  const sentTo = (to: string) => outbound.map((o) => JSON.parse(o.body) as { to: string[]; subject: string; html: string }).find((m) => m.to.includes(to))!;
+
+  it('contact form (action email) with language de -> German auto-reply, English staff alert', async () => {
+    const { handleEmails } = await import('../src/api/emails');
+    const body = JSON.stringify({ action: 'email', name: 'Ada', email: 'n@example.test', message: 'Bitte um Rückruf', language: 'de' });
+    const res = await handleEmails(input('POST', '/api/emails', body));
+    expect(res.status).toBe(200);
+    const reply = sentTo('n@example.test');
+    expect(reply.subject).toBe('Vielen Dank für Ihre Nachricht an Microns Hub');
+    expect(reply.html).toContain('Guten Tag Ada,');
+    expect(reply.html).toContain('Wir antworten Ihnen per E-Mail.');
+    expect(reply.html).not.toMatch(/Thank you|What happens next/);
+    expect(sentTo('info@micronshub.eu').subject).toMatch(/^New Contact Form Submission/);
+  });
+
+  it('an unknown language falls back to English', async () => {
+    const { handleEmails } = await import('../src/api/emails');
+    await handleEmails(input('POST', '/api/emails', JSON.stringify({ action: 'contact', name: 'N', email: 'n@example.test', message: 'm', language: 'el' })));
+    expect(sentTo('n@example.test').subject).toBe('Thank you for contacting Microns Hub');
+  });
+
+  it('quote sent from the dashboard (rfq-pdf): stored language, else country; no reply-time promise', async () => {
+    const { handleEmails } = await import('../src/api/emails');
+    const base = { action: 'rfq-pdf', customerName: 'Ada', companyName: 'C', rfqNumber: 'RFQ-1', pdfBase64: 'JVBERi0=' };
+    await handleEmails(input('POST', '/api/emails', JSON.stringify({ ...base, customerEmail: 'a@example.test', language: 'pl', country: 'Germany' })));
+    await handleEmails(input('POST', '/api/emails', JSON.stringify({ ...base, customerEmail: 'b@example.test', country: 'Germany' })));
+    const pl = sentTo('a@example.test');
+    expect(pl.subject).toBe('Oferta RFQ-1 od Microns Hub');
+    expect(pl.html).toContain('W załączniku przesyłamy naszą ofertę RFQ-1 w formacie PDF.');
+    expect(sentTo('b@example.test').subject).toBe('Ihr Angebot RFQ-1 von Microns Hub');
+    for (const m of [pl, sentTo('b@example.test')]) expect(m.html).not.toMatch(/24|48 hours|Stunden|godzin/);
+  });
+});
+
 describe('routing: a missing RESEND_API_KEY fails /api/emails only', () => {
   it('/api/emails -> 500 (names of its target), tracking and the SEO paths unaffected', async () => {
     const worker = (await import('../src/index')).default;

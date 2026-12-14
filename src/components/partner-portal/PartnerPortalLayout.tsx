@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation, Navigate } from 'react-router-dom';
 import { Briefcase, Package, Wallet, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface PartnerPortalLayoutProps {
@@ -10,14 +11,15 @@ interface PartnerPortalLayoutProps {
 
 // The Calendar entry is gone with the admin calendar page (rebuild Phase 6); partners see due dates in My Orders.
 const portalNavItems = [
-  { to: '/partner/jobs', label: 'Job Board', icon: Briefcase },
-  { to: '/partner/orders', label: 'My Orders', icon: Package },
-  { to: '/partner/finance', label: 'Finance', icon: Wallet },
+  { to: '/partner/jobs', key: 'mh_pp_nav_jobs', label: 'Job board', icon: Briefcase },
+  { to: '/partner/orders', key: 'mh_pp_nav_orders', label: 'My orders', icon: Package },
+  { to: '/partner/finance', key: 'mh_pp_nav_finance', label: 'Finance', icon: Wallet },
 ];
 
 const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayoutProps) => {
   const location = useLocation();
   const { user, loading } = useAuth();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -34,7 +36,7 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Secondary navigation bar - sticky below the site header (78px) */}
-      <nav className="sticky top-[78px] z-40 bg-white border-b border-gray-200">
+      <nav aria-label={t('mh_pp_nav_label', 'Partner portal')} className="sticky top-[78px] z-40 bg-white border-b border-gray-200">
         <div className="container-custom">
           <div className="flex items-center justify-between h-14">
             {/* Navigation links */}
@@ -53,8 +55,9 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
                         : 'text-gray-600 hover:text-brand-dark hover:bg-gray-100'
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                    <span className="hidden sm:inline">{item.label}</span>
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only sm:hidden">{t(item.key, item.label)}</span>
+                    <span className="hidden sm:inline">{t(item.key, item.label)}</span>
                   </NavLink>
                 );
               })}
@@ -67,7 +70,7 @@ const PartnerPortalLayout = ({ children, breadcrumbs, title }: PartnerPortalLayo
       <main className="container-custom py-6">
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-4">
+          <nav aria-label={t('mh_breadcrumb', 'Breadcrumb')} className="mb-4">
             <ol className="flex items-center text-sm text-gray-500 space-x-1">
               {breadcrumbs.map((crumb, index) => {
                 const isLast = index === breadcrumbs.length - 1;

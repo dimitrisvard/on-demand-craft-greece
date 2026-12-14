@@ -32,14 +32,35 @@ import {
   Bar,
 } from "recharts";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, formatDistanceToNow } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { formatMoney } from "@/components/customer-portal/portalQuote";
+import { orderStatusLabel, requestStatusLabel, type Translate } from "@/components/partner-portal/partnerLabels";
+
+/** "3 hours ago" in the page language (Intl, so no date library locale is bundled). */
+function timeAgo(iso: string, lang: string): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const seconds = Math.round((then - Date.now()) / 1000);
+  const steps: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  try {
+    const rtf = new Intl.RelativeTimeFormat(lang || "en", { numeric: "auto" });
+    for (const [unit, size] of steps) {
+      if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+    }
+    return rtf.format(0, "minute");
+  } catch {
+    return new Date(iso).toISOString().slice(0, 10);
+  }
+}
 
 // Activity item type
 interface ActivityItem {
   id: string;
   type: "rfq" | "order" | "customer";
-  title: string;
-  description: string;
+  /** Request number, order title or customer name as stored; empty when the row has none. */
+  name: string;
+  status: string;
+  company: string;
   timestamp: string;
 }
 
@@ -76,6 +97,9 @@ const DashboardOverview = () => {
   const [rfqPipelineData, setRfqPipelineData] = useState<any[]>([]);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
+  const tr = t as unknown as Translate;
+  const lang = i18n.language || "en";
 
   const isProductionPartner = user?.role === "partner_seller";
 
@@ -164,7 +188,7 @@ const DashboardOverview = () => {
         });
         setOrderStatusData(
           Object.entries(statusCounts).map(([name, value]) => ({
-            name: name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+            status: name,
             value,
             color: ORDER_STATUS_COLORS[name] || "#94a3b8",
           }))
@@ -180,7 +204,7 @@ const DashboardOverview = () => {
           ["draft", "sent", "received", "approved", "rejected"]
             .filter((s) => rfqCounts[s])
             .map((s) => ({
-              name: s === "sent" ? "Quoted" : s === "received" ? "Under Review" : s.charAt(0).toUpperCase() + s.slice(1),
+              status: s,
               count: rfqCounts[s] || 0,
               fill: RFQ_STATUS_COLORS[s],
             }))
@@ -194,8 +218,9 @@ const DashboardOverview = () => {
             activityItems.push({
               id: `rfq-${r.id}`,
               type: "rfq",
-              title: `RFQ ${r.rfq_number || r.title || r.id.slice(0, 8)}`,
-              description: `${r.status === "received" ? "Received" : r.status === "approved" ? "Approved" : r.status === "draft" ? "Created as draft" : `Status: ${r.status}`} — ${(r as any).customers?.company_name || r.company_name || "Unknown"}`,
+              name: r.rfq_number || r.title || r.id.slice(0, 8),
+              status: r.status || "",
+              company: (r as any).customers?.company_name || r.company_name || "",
               timestamp: r.created_at,
             });
           });
@@ -205,8 +230,9 @@ const DashboardOverview = () => {
             activityItems.push({
               id: `order-${o.id}`,
               type: "order",
-              title: `Order ${o.title || o.id.slice(0, 8)}`,
-              description: `${o.status === "new" ? "New order created" : `Status: ${(o.status || "").replace(/_/g, " ")}`} — ${o.customers?.company_name || "Unknown"}`,
+              name: o.title || o.id.slice(0, 8),
+              status: o.status || "",
+              company: o.customers?.company_name || "",
               timestamp: o.created_at,
             });
           });
@@ -216,8 +242,9 @@ const DashboardOverview = () => {
             activityItems.push({
               id: `cust-${c.id}`,
               type: "customer",
-              title: c.company_name || `${c.first_name || ""} ${c.last_name || ""}`.trim() || c.email || "Customer",
-              description: "Registered as customer",
+              name: c.company_name || `${c.first_name || ""} ${c.last_name || ""}`.trim() || c.email || "",
+              status: "",
+              company: "",
               timestamp: c.created_at,
             });
           });
@@ -251,8 +278,24 @@ const DashboardOverview = () => {
     setSalesData(chartData);
   }
 
-  const formatCurrency = (amount: number) =>
-    amount.toLocaleString("en-US", { style: "currency", currency: "EUR" });
+  const formatCurrency = (amount: number) => formatMoney(amount, "EUR", lang);
+
+  // Texts are built while rendering (not stored with the data), so they follow a language change.
+  const activityTitle = (a: ActivityItem) => {
+    if (a.type === "rfq") return t("mh_dh_act_request", "Request {{name}}", { name: a.name });
+    if (a.type === "order") return t("mh_dh_act_order", "Order {{name}}", { name: a.name });
+    return a.name || t("mh_dh_customer", "Customer");
+  };
+  const activityText = (a: ActivityItem) => {
+    if (a.type === "customer") return t("mh_dh_act_registered", "Registered as a customer");
+    const what = a.type === "order"
+      ? (a.status === "new" ? t("mh_dh_new_order", "New order") : t("mh_dh_act_status", "Status: {{status}}", { status: orderStatusLabel(tr, a.status) }))
+      : t("mh_dh_act_status", "Status: {{status}}", { status: requestStatusLabel(tr, a.status) });
+    return `${what} · ${a.company || t("mh_dh_unknown_company", "Company not given")}`; // i18n-ignore
+  };
+  const orderStatusChart = orderStatusData.map((d: any) => ({ ...d, name: orderStatusLabel(tr, d.status) }));
+  const rfqPipelineChart = rfqPipelineData.map((d: any) => ({ ...d, name: requestStatusLabel(tr, d.status) }));
+  const newCount = (n: number) => t("mh_dh_new_count", "New this month: {{count}}", { count: n });
 
   const activityIcon = (type: string) => {
     switch (type) {
@@ -277,16 +320,16 @@ const DashboardOverview = () => {
       {/* Top Bar */}
       <div className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Dashboard</h1>
-          <p className="text-xs text-slate-500">Overview of your business metrics</p>
+          <h1 className="text-lg font-semibold text-slate-900">{t("dash_nav_home", "Home")}</h1>
+          <p className="text-xs text-slate-500">{t("mh_dh_lead", "Customers, requests, orders and revenue at a glance.")}</p>
         </div>
         <div className="flex items-center gap-3">
           <Tabs value={timeRange} onValueChange={setTimeRange}>
-            <TabsList className="bg-slate-100">
-              <TabsTrigger value="7d" className="text-xs">7d</TabsTrigger>
-              <TabsTrigger value="30d" className="text-xs">30d</TabsTrigger>
-              <TabsTrigger value="90d" className="text-xs">90d</TabsTrigger>
-              <TabsTrigger value="1y" className="text-xs">1y</TabsTrigger>
+            <TabsList className="bg-slate-100" aria-label={t("mh_dh_range", "Period")}>
+              <TabsTrigger value="7d" className="text-xs">{t("mh_dh_range_7d", "7 days")}</TabsTrigger>
+              <TabsTrigger value="30d" className="text-xs">{t("mh_dh_range_30d", "30 days")}</TabsTrigger>
+              <TabsTrigger value="90d" className="text-xs">{t("mh_dh_range_90d", "90 days")}</TabsTrigger>
+              <TabsTrigger value="1y" className="text-xs">{t("mh_dh_range_1y", "1 year")}</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -297,13 +340,13 @@ const DashboardOverview = () => {
         {!isProductionPartner && (
           <div className="flex flex-wrap gap-2">
             <button onClick={() => navigate("/dashboard/customers")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <Plus className="h-3.5 w-3.5" /> New Customer
+              <Plus className="h-3.5 w-3.5" /> {t("mh_dh_new_customer", "New customer")}
             </button>
             <button onClick={() => navigate("/dashboard/requests")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <FileText className="h-3.5 w-3.5" /> Create Quote
+              <FileText className="h-3.5 w-3.5" /> {t("mh_dh_create_quote", "Create a quote")}
             </button>
             <button onClick={() => navigate("/dashboard/orders")} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
-              <Package className="h-3.5 w-3.5" /> New Order
+              <Package className="h-3.5 w-3.5" /> {t("mh_dh_new_order", "New order")}
             </button>
           </div>
         )}
@@ -312,15 +355,15 @@ const DashboardOverview = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {!isProductionPartner && (
             <>
-              <StatCard title="Customers" value={stats.customers.total} sub={`${stats.customers.new} new`} icon={<Users className="h-5 w-5" />} color="blue" loading={isLoading} onClick={() => navigate("/dashboard/customers")} />
-              <StatCard title="Quote Requests" value={stats.quotes.total} sub={`${stats.quotes.new} new`} icon={<FileText className="h-5 w-5" />} color="orange" loading={isLoading} onClick={() => navigate("/dashboard/requests")} />
-              <StatCard title="Revenue" value={formatCurrency(stats.revenue.total)} sub="This month" icon={<TrendingUp className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+              <StatCard title={t("dash_nav_customers", "Customers")} value={stats.customers.total} sub={newCount(stats.customers.new)} icon={<Users className="h-5 w-5" />} color="blue" loading={isLoading} onClick={() => navigate("/dashboard/customers")} />
+              <StatCard title={t("mh_dh_requests", "Quote requests")} value={stats.quotes.total} sub={newCount(stats.quotes.new)} icon={<FileText className="h-5 w-5" />} color="orange" loading={isLoading} onClick={() => navigate("/dashboard/requests")} />
+              <StatCard title={t("mh_dh_revenue", "Revenue")} value={formatCurrency(stats.revenue.total)} sub={t("mh_dh_this_month", "This month")} icon={<TrendingUp className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
             </>
           )}
-          <StatCard title="Orders" value={stats.orders.total} sub={`${stats.orders.new} new`} icon={<Package className="h-5 w-5" />} color="indigo" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title="In Production" value={stats.productionOrders.inProduction} sub={`of ${stats.productionOrders.total} total`} icon={<Factory className="h-5 w-5" />} color="amber" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title="Completed" value={stats.productionOrders.finished} sub="Finished orders" icon={<Package className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
-          <StatCard title="Total Costs" value={`€${stats.costs.total.toFixed(2)}`} sub="All time" icon={<DollarSign className="h-5 w-5" />} color="rose" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title={t("dash_nav_orders", "Orders")} value={stats.orders.total} sub={newCount(stats.orders.new)} icon={<Package className="h-5 w-5" />} color="indigo" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title={t("mh_pp_status_production", "In production")} value={stats.productionOrders.inProduction} sub={t("mh_dh_of_total", "All orders: {{count}}", { count: stats.productionOrders.total })} icon={<Factory className="h-5 w-5" />} color="amber" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title={t("mh_pp_status_completed", "Completed")} value={stats.productionOrders.finished} sub={t("mh_dh_finished_orders", "Finished orders")} icon={<Package className="h-5 w-5" />} color="emerald" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
+          <StatCard title={t("mh_dh_total_costs", "Total costs")} value={formatCurrency(stats.costs.total)} sub={t("mh_dh_in_period", "In the chosen period")} icon={<DollarSign className="h-5 w-5" />} color="rose" loading={isLoading} onClick={() => navigate("/dashboard/orders")} />
         </div>
 
         {/* Charts Row 1 */}
@@ -329,8 +372,8 @@ const DashboardOverview = () => {
           <div className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Revenue vs Costs</h3>
-                <p className="text-xs text-slate-500">Financial overview over time</p>
+                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_rev_costs", "Revenue and costs")}</h3>
+                <p className="text-xs text-slate-500">{t("mh_dh_rev_costs_hint", "Order value and costs over time")}</p>
               </div>
             </div>
             <div className="h-[260px]">
@@ -352,10 +395,10 @@ const DashboardOverview = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={55} />
-                    <Tooltip contentStyle={{ background: "#fff", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,.08)", border: "1px solid #e2e8f0", fontSize: 13 }} formatter={(v: any, name: any) => [`€${Number(v).toLocaleString()}`, name === "revenue" ? "Revenue" : "Costs"]} />
+                    <Tooltip contentStyle={{ background: "#fff", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,.08)", border: "1px solid #e2e8f0", fontSize: 13 }} formatter={(v: any) => formatCurrency(Number(v))} />
                     <Legend verticalAlign="top" height={32} iconType="circle" />
-                    <Area type="monotone" dataKey="revenue" stroke="#10b981" fill="url(#gRevenue)" strokeWidth={2.5} dot={false} name="Revenue" />
-                    <Area type="monotone" dataKey="costs" stroke="#ef4444" fill="url(#gCosts)" strokeWidth={2.5} dot={false} name="Costs" />
+                    <Area type="monotone" dataKey="revenue" stroke="#10b981" fill="url(#gRevenue)" strokeWidth={2.5} dot={false} name={t("mh_dh_revenue", "Revenue")} />
+                    <Area type="monotone" dataKey="costs" stroke="#ef4444" fill="url(#gCosts)" strokeWidth={2.5} dot={false} name={t("mh_dh_costs", "Costs")} />
                   </AreaChart>
                 </ResponsiveContainer>
               )}
@@ -366,8 +409,8 @@ const DashboardOverview = () => {
           {!isProductionPartner && (
             <div className="bg-white border border-slate-200 rounded-lg p-5">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-slate-900">Order Status</h3>
-                <p className="text-xs text-slate-500">Distribution of current orders</p>
+                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_order_status", "Orders by status")}</h3>
+                <p className="text-xs text-slate-500">{t("mh_dh_order_status_hint", "Orders of the chosen period")}</p>
               </div>
               <div className="h-[260px]">
                 {isLoading ? (
@@ -375,8 +418,8 @@ const DashboardOverview = () => {
                 ) : orderStatusData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={orderStatusData} cx="50%" cy="50%" innerRadius={60} outerRadius={95} paddingAngle={3} dataKey="value" nameKey="name" label={({ name, value }) => `${name} (${value})`} labelLine={{ stroke: "#94a3b8" }}>
-                        {orderStatusData.map((entry: any, idx: number) => (
+                      <Pie data={orderStatusChart} cx="50%" cy="50%" innerRadius={60} outerRadius={95} paddingAngle={3} dataKey="value" nameKey="name" label={({ name, value }) => `${name} (${value})`} labelLine={{ stroke: "#94a3b8" }}>
+                        {orderStatusChart.map((entry: any, idx: number) => (
                           <Cell key={idx} fill={entry.color} />
                         ))}
                       </Pie>
@@ -384,7 +427,7 @@ const DashboardOverview = () => {
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-400">No order data</div>
+                  <div className="h-full flex items-center justify-center text-sm text-slate-400">{t("mh_dh_no_orders", "No orders in this period")}</div>
                 )}
               </div>
             </div>
@@ -397,28 +440,28 @@ const DashboardOverview = () => {
           {!isProductionPartner && (
             <div className="bg-white border border-slate-200 rounded-lg p-5">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-slate-900">RFQ Pipeline</h3>
-                <p className="text-xs text-slate-500">Quote requests by status</p>
+                <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_pipeline", "Requests by status")}</h3>
+                <p className="text-xs text-slate-500">{t("mh_dh_pipeline_hint", "Quote requests of the chosen period")}</p>
               </div>
               <div className="h-[240px]">
                 {isLoading ? (
                   <Skeleton className="h-full w-full" />
                 ) : rfqPipelineData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={rfqPipelineData} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
+                    <BarChart data={rfqPipelineChart} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
                       <XAxis type="number" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                       <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={90} />
                       <Tooltip contentStyle={{ background: "#fff", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,.08)", border: "1px solid #e2e8f0", fontSize: 13 }} />
-                      <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={24}>
-                        {rfqPipelineData.map((entry: any, idx: number) => (
+                      <Bar dataKey="count" name={t("mh_dh_requests", "Quote requests")} radius={[0, 4, 4, 0]} barSize={24}>
+                        {rfqPipelineChart.map((entry: any, idx: number) => (
                           <Cell key={idx} fill={entry.fill} />
                         ))}
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-400">No RFQ data</div>
+                  <div className="h-full flex items-center justify-center text-sm text-slate-400">{t("mh_dh_no_requests", "No requests in this period")}</div>
                 )}
               </div>
             </div>
@@ -427,8 +470,8 @@ const DashboardOverview = () => {
           {/* Recent Activity */}
           <div className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="mb-4">
-              <h3 className="text-sm font-semibold text-slate-900">Recent Activity</h3>
-              <p className="text-xs text-slate-500">Latest events across your platform</p>
+              <h3 className="text-sm font-semibold text-slate-900">{t("mh_dh_activity", "Recent activity")}</h3>
+              <p className="text-xs text-slate-500">{t("mh_dh_activity_hint", "The latest requests, orders and new customers")}</p>
             </div>
             <div className="space-y-1 max-h-[240px] overflow-y-auto">
               {isLoading ? (
@@ -448,16 +491,16 @@ const DashboardOverview = () => {
                       {activityIcon(a.type)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-slate-800 truncate">{a.title}</p>
-                      <p className="text-xs text-slate-500 truncate">{a.description}</p>
+                      <p className="text-sm font-medium text-slate-800 truncate">{activityTitle(a)}</p>
+                      <p className="text-xs text-slate-500 truncate">{activityText(a)}</p>
                     </div>
                     <span className="text-[10px] text-slate-400 whitespace-nowrap flex-shrink-0 pt-0.5">
-                      {formatDistanceToNow(new Date(a.timestamp), { addSuffix: true })}
+                      {timeAgo(a.timestamp, lang)}
                     </span>
                   </div>
                 ))
               ) : (
-                <div className="py-8 text-center text-sm text-slate-400">No recent activity</div>
+                <div className="py-8 text-center text-sm text-slate-400">{t("mh_dh_no_activity", "No recent activity")}</div>
               )}
             </div>
           </div>

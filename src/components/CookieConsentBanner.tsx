@@ -108,8 +108,7 @@ export const CookieConsentBanner: React.FC = () => {
       <div style={{ flex: '1 1 320px', marginRight: 24, minWidth: 220, maxWidth: 600 }}>
         {t('cookie_consent_message')}
         {' '}
-        <Link to={legalPath(currentLanguage, 'cookie-policy')} style={linkStyle}>{t('cookie_policy_link')}</Link>
-        {' '}{t('for_more_information', 'for more information.')}
+        <Link to={legalPath(currentLanguage, 'cookie-policy')} style={linkStyle}>{t('mh_cookie_banner_more', 'Read the cookie policy')}</Link>
       </div>
       <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
         <button style={acceptStyle} onClick={() => handleConsent('accepted')}>{t('cookie_accept')}</button>

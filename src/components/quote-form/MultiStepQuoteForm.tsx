@@ -395,6 +395,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             needsBending: part.needsBending,
             dimensions: (part as any)._dimensions || undefined,
             files: (part.files || []).map((f: File) => f.name),
+            // Page language, stored with the request so later customer e-mails use it (rfqs has no language column).
+            language: currentLanguage,
           }
         };
       });
