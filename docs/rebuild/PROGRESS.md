@@ -15,9 +15,27 @@ Read this first in every session. Newest entry on top.
 - Workshop photos are shown in colour (slightly desaturated) instead of greyscale. This departs from the mockups on
   the owner's request for more colour; one line in `src/design/design.css` (`.mh-photo`) reverts it.
 
-### Running
-- Workflow "all languages end to end": material pages in 14 languages, live crawl of every public page in 13
-  languages, portal and dashboard shell, customer e-mails. Notes will land in `docs/rebuild/notes/i18n-*.md`.
+### All languages end to end (merged 14 Dec; notes `docs/rebuild/notes/i18n-*.md`)
+- Material pages in all 14 languages (`/{lang}/materials`, 13 materials each), text in
+  `middleware/data/materials-i18n/<lang>.json`, validator `scripts/rebuild/materials-i18n.mjs`; hreflang and sitemap
+  per language. Duplicate JSON-LD on the React material pages removed.
+- Live crawl of every public page in 13 languages: leftovers translated (toasts, form errors, table cells, labels),
+  one address per page; migration `0004_rebuild_i18n_rows.sql` (UPDATEs only: 686 content_pages, 730 articles,
+  each guarded by the old value) fixes English cells in rows and links to old addresses.
+- Customer and partner portals in 14 languages; customer e-mails (request confirmation, quote sent, contact
+  auto-reply, password reset) in the customer's language, staff alerts in English.
+- Admin dashboard: English only (owner, 14 Dec). `DashboardShellFrame` gives everything under it an i18next clone
+  fixed to English.
+- 297 more i18n keys merged. All suites green: site 2,133, ops 3,503, shared 2,477, frontend 308, node 35; build OK.
+
+### Left from the language pass (owner decisions, in OWNER-TASKS.md)
+- Two articles with an English body (fi flash-prevention-clamp-tonnage..., sv knit-line-strength-...) and three
+  English article titles (hu, es, fi): translate or unpublish.
+- Offer PDF is English only (VAT notices need approval; "21 working days" is not confirmed; German closing on the
+  English PDF; terms URL points to microns-hub.com).
+- Misspelled live service URLs: /pl/uslugi/obrobka-bluzy (should be blach), /hu/szolgaltatasok/frccsnyomas
+  (missing ö); renaming needs 301s.
+- Native-speaker review of the material page translations.
 
 ## Session 3: 13 December 2026 (Phase 2 SEO, Phase 4 templates, Phase 5 and 6 redesign, automatic deploys)
 
