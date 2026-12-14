@@ -114,6 +114,8 @@ const ContactForm: React.FC = () => {
             email: state.email.trim(),
             message: messageWithFile(state.message, file),
             action: 'email',
+            // The auto-reply is written in the page language (api/emails.js, rebuild step i18n-emails).
+            language: lang,
           }),
         },
         widget ? () => widget.getToken() : undefined,

@@ -5,10 +5,14 @@
 //   - Each mail carries an idempotency key derived from its one-time token row id, so a retried send never sends
 //     a second mail.
 //   - Log lines carry the mail kind and the provider status only, never an address, a link or a token.
+//   - Texts come from shared/src/mail/customer-messages.js in the customer's language (English fallback):
+//     recovery uses the `lang` query of the checked redirect (the page language when the reset was asked for), else
+//     the language stored at sign-up (raw_user_meta_data.language); the link mail uses the sign-up's language.
 
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { LOG_PREFIX } from '../../env';
 import type { MailerPort, OutboundMail } from '../../ports/index';
+import { customerLanguage, customerText, languageOf, type CustomerLanguage } from '../../../../shared/src/mail/customer-messages.js';
 
 export type AuthMailKind = 'recovery' | 'link';
 
@@ -18,45 +22,73 @@ export interface AuthMailInput {
   link: string;
   /** auth_one_time_tokens.id of the token the link carries. */
   tokenId: string;
+  /** Language of the texts (any value; unknown or missing means English). */
+  language?: string | null;
 }
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function html(paragraphs: readonly string[], link: string, label: string): string {
+function html(paragraphs: readonly string[], link: string, label: string, lang: CustomerLanguage): string {
   const body = paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
   const href = escapeHtml(link);
-  return `<!doctype html><html><body>${body.replace('{link}', `<a href="${href}">${escapeHtml(label)}</a>`)}</body></html>`;
+  return `<!doctype html><html lang="${lang}"><body>${body.replace('{link}', `<a href="${href}">${escapeHtml(label)}</a>`)}</body></html>`;
 }
 
 export function recoveryMail(m: AuthMailInput): OutboundMail {
-  const intro = 'We received a request to reset the password of your Microns Hub account.';
-  const action = 'Open this link within one hour to choose a new password:';
-  const outro = 'If you did not ask for this, you can ignore this e-mail; your password stays as it is.';
+  const lang = customerLanguage(m.language);
+  const tx = (key: 'subject' | 'intro' | 'action' | 'button' | 'outro') => customerText(lang, 'password_reset', key);
+  const intro = tx('intro');
+  const action = tx('action');
+  const outro = tx('outro');
   return {
     from: m.from,
     to: [m.to],
-    subject: 'Reset your Microns Hub password',
+    subject: tx('subject'),
     text: `${intro}\n\n${action}\n\n${m.link}\n\n${outro}\n`,
-    html: html([intro, action, '{link}', outro], m.link, 'Choose a new password'),
+    html: html([intro, action, '{link}', outro], m.link, tx('button'), lang),
     idempotency_key: `auth-recovery:${m.tokenId}`,
   };
 }
 
 export function linkMail(m: AuthMailInput): OutboundMail {
-  const intro = 'A new Microns Hub account was registered with this e-mail address, which we already know from earlier requests.';
-  const action = 'Open this link within 24 hours to confirm the address and see those requests in the account:';
-  const next = 'You will then choose the password of the account. Every other sign-in of the account ends, and the password given at registration no longer works.';
-  const outro = 'If you did not register, you can ignore this e-mail; nothing is linked until the link is opened.';
+  const lang = customerLanguage(m.language);
+  const tx = (key: 'subject' | 'intro' | 'action' | 'next' | 'button' | 'outro') => customerText(lang, 'account_link', key);
+  const intro = tx('intro');
+  const action = tx('action');
+  const next = tx('next');
+  const outro = tx('outro');
   return {
     from: m.from,
     to: [m.to],
-    subject: 'Confirm your e-mail address to see your earlier requests',
+    subject: tx('subject'),
     text: `${intro}\n\n${action}\n\n${m.link}\n\n${next}\n\n${outro}\n`,
-    html: html([intro, action, '{link}', next, outro], m.link, 'Confirm my e-mail address'),
+    html: html([intro, action, '{link}', next, outro], m.link, tx('button'), lang),
     idempotency_key: `auth-link:${m.tokenId}`,
   };
+}
+
+/** The language stored at sign-up (raw_user_meta_data.language, JSON text or object), or null. */
+export function metadataLanguage(raw: unknown): CustomerLanguage | null {
+  let meta = raw;
+  if (typeof meta === 'string') {
+    try {
+      meta = JSON.parse(meta);
+    } catch {
+      return null;
+    }
+  }
+  return meta && typeof meta === 'object' ? languageOf((meta as Record<string, unknown>).language) : null;
+}
+
+/** The `lang` query parameter of a (checked) redirect URL, or null. */
+export function redirectLanguage(redirect: string): CustomerLanguage | null {
+  try {
+    return languageOf(new URL(redirect).searchParams.get('lang'));
+  } catch {
+    return null;
+  }
 }
 
 let missingFromLogged = false;

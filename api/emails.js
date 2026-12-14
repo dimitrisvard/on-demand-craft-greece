@@ -5,9 +5,21 @@
  *   action=email           → advanced email handler with RFQ detection (was email.js)
  *   action=rfq             → RFQ confirmation emails (was send-rfq-emails.js)
  *   action=rfq-pdf         → RFQ email with PDF attachment (was send-rfq-pdf-email.js)
+ *
+ * Customer e-mails (not the staff alerts) are written in the customer's language from the shared catalogue
+ * workers/shared/src/mail/customer-messages.js (rebuild step i18n-emails): body field `language` (the page
+ * language for the contact form; the stored request language for rfq-pdf), else `country`, else English. They
+ * carry no reply-time promise (docs/rebuild/FACTS.md F-13).
  */
 
 import { Resend } from 'resend';
+import {
+  CONTACT_PHONE,
+  customerLanguage,
+  customerTemplate,
+  fillTemplate,
+  requestLanguage,
+} from '../workers/shared/src/mail/customer-messages.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -16,6 +28,79 @@ function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
   res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version');
+}
+
+// ─── customer texts (shared catalogue) ───
+function escText(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/** A catalogue text as HTML: the template is escaped; the values are inserted as received (the site gate has
+ *  already HTML-escaped every body field except email, customerEmail and action). */
+function ct(lang, group, key, vars) {
+  return fillTemplate(escText(customerTemplate(lang, group, key)), vars);
+}
+
+/** The greeting as HTML (the name as received, see ct). */
+function greetingHtml(lang, name) {
+  return name ? ct(lang, 'common', 'hello', { name }) : ct(lang, 'common', 'hello_anon');
+}
+
+/** Contact-form auto-reply: subject and HTML in the visitor's language. */
+function contactReply(lang, name, message) {
+  const html = `
+      <div lang="${lang}" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <img src="https://micronshub.eu/logo.png" alt="Microns Hub" style="height: 60px; margin-bottom: 20px;">
+          <h1 style="color: #2563eb; margin-bottom: 10px;">${ct(lang, 'contact_reply', 'heading')}</h1>
+        </div>
+        <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 20px 0;">
+          <h3 style="color: #1e293b; margin-top: 0;">${greetingHtml(lang, name)}</h3>
+          <p>${ct(lang, 'contact_reply', 'body')}</p>
+          <div style="background: #f1f5f9; padding: 15px; border-radius: 6px; margin: 15px 0;">
+            <p style="margin: 0;"><strong>${ct(lang, 'contact_reply', 'your_message')}</strong></p>
+            <p style="margin: 10px 0 0 0; color: #475569; white-space: pre-wrap;">${message}</p>
+          </div>
+        </div>
+        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: #1e40af; margin-top: 0;">${ct(lang, 'contact_reply', 'next_heading')}</h4>
+          <ul style="color: #374151; padding-left: 20px;">
+            <li>${ct(lang, 'contact_reply', 'next1')}</li>
+            <li>${ct(lang, 'contact_reply', 'next2')}</li>
+            <li>${ct(lang, 'contact_reply', 'next3', { phone: escText(CONTACT_PHONE) })}</li>
+          </ul>
+        </div>
+        <p>${ct(lang, 'common', 'regards')}<br>Microns Hub</p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+        <p style="color: #64748b; font-size: 14px; text-align: center;">&copy; ${new Date().getFullYear()} Microns Hub</p>
+      </div>
+    `;
+  return { subject: customerTemplate(lang, 'contact_reply', 'subject'), html };
+}
+
+/** Request confirmation of the legacy paths (action rfq, and action email with rfqNumber + companyName). */
+function rfqConfirmation(lang, name, rfqNumber) {
+  const vars = { number: rfqNumber };
+  const html = `
+      <div lang="${lang}" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <img src="https://micronshub.eu/logo.png" alt="Microns Hub" style="height: 60px; margin-bottom: 20px;">
+        </div>
+        <div style="background: #f8fafc; padding: 30px; border-radius: 12px; margin: 20px 0;">
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">${greetingHtml(lang, name)}</p>
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">${ct(lang, 'rfq_received', 'thanks', vars)}</p>
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0;"><strong>${ct(lang, 'rfq_received', 'next_heading')}</strong></p>
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 5px 0 0 0;">${ct(lang, 'rfq_received', 'step1')}<br>${ct(lang, 'rfq_received', 'step2')}<br>${ct(lang, 'rfq_received', 'step3')}</p>
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 20px 0 0 0;">${ct(lang, 'rfq_received', 'add', vars)}</p>
+        </div>
+        <div style="text-align: center; margin: 30px 0; padding: 20px; background: #f1f5f9; border-radius: 8px;">
+          <p style="color: #1e293b; font-size: 16px; margin: 0 0 10px 0;"><strong>${ct(lang, 'common', 'regards')}</strong></p>
+          <p style="color: #1e293b; font-size: 16px; margin: 0;">Microns Hub</p>
+          <p style="color: #64748b; font-size: 14px; margin: 10px 0 0 0;">info@micronshub.eu</p>
+        </div>
+      </div>
+    `;
+  return { subject: fillTemplate(customerTemplate(lang, 'rfq_received', 'subject'), vars), html };
 }
 
 // ─── contact form ───
@@ -54,36 +139,12 @@ async function handleContact(req, res) {
     replyTo: email
   });
 
+  const reply = contactReply(customerLanguage(req.body.language), name, message);
   const customerEmail = await resend.emails.send({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [email],
-    subject: 'Thank you for contacting MicronsHub',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="text-align: center; margin-bottom: 30px;">
-          <h1 style="color: #2563eb; margin-bottom: 10px;">Thank You!</h1>
-          <p style="color: #64748b; font-size: 18px;">We've received your message</p>
-        </div>
-        <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="color: #1e293b; margin-top: 0;">Dear ${name},</h3>
-          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will answer you by e-mail. To send us a drawing or file, reply to this e-mail with it attached.</p>
-          <div style="background: #f1f5f9; padding: 15px; border-radius: 6px; margin: 15px 0;">
-            <p style="margin: 0;"><strong>Your message:</strong></p>
-            <p style="margin: 10px 0 0 0; color: #475569;">${message}</p>
-          </div>
-        </div>
-        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h4 style="color: #1e40af; margin-top: 0;">What happens next?</h4>
-          <ul style="color: #374151; padding-left: 20px;">
-            <li>Our team will review your inquiry</li>
-            <li>We answer by e-mail</li>
-            <li>If urgent, call us directly</li>
-          </ul>
-        </div>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
-        <p style="color: #64748b; font-size: 14px; text-align: center;">&copy; ${new Date().getFullYear()} MicronsHub. All rights reserved.</p>
-      </div>
-    `
+    subject: reply.subject,
+    html: reply.html,
   });
 
   console.log('Contact form submission received:', { name, email, subject, companyEmailId: companyEmail.data?.id, customerEmailId: customerEmail.data?.id });
@@ -155,37 +216,13 @@ async function handleEmail(req, res) {
     replyTo: email
   });
 
+  const lang = customerLanguage(req.body.language);
+  const reply = isRfqSubmission ? rfqConfirmation(lang, name, rfqNumber) : contactReply(lang, name, message);
   const customerEmail = await resend.emails.send({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [email],
-    subject: isRfqSubmission ? 'Thank You for Your Quotation – Microns Hubs' : 'Thank you for contacting MicronsHub',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="text-align: center; margin-bottom: 30px;">
-          <img src="https://micronshub.eu/logo.png" alt="MicronsHub Logo" style="height: 60px; margin-bottom: 20px;">
-          <h1 style="color: #2563eb; margin-bottom: 10px;">Thank You!</h1>
-          <p style="color: #64748b; font-size: 18px;">We've received your message</p>
-        </div>
-        <div style="background: #f8fafc; padding: 25px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="color: #1e293b; margin-top: 0;">Dear ${name},</h3>
-          <p>Thank you for reaching out to MicronsHub. We have received your inquiry and will answer you by e-mail. To send us a drawing or file, reply to this e-mail with it attached.</p>
-          <div style="background: #f1f5f9; padding: 15px; border-radius: 6px; margin: 15px 0;">
-            <p style="margin: 0;"><strong>Your message:</strong></p>
-            <p style="margin: 10px 0 0 0; color: #475569;">${message}</p>
-          </div>
-        </div>
-        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h4 style="color: #1e40af; margin-top: 0;">What happens next?</h4>
-          <ul style="color: #374151; padding-left: 20px;">
-            <li>Our team will review your inquiry</li>
-            <li>We answer by e-mail</li>
-            <li>If urgent, call us directly at +306970077401</li>
-          </ul>
-        </div>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
-        <p style="color: #64748b; font-size: 14px; text-align: center;">&copy; ${new Date().getFullYear()} MicronsHub. All rights reserved.</p>
-      </div>
-    `
+    subject: reply.subject,
+    html: reply.html,
   });
 
   return res.status(200).json({
@@ -204,38 +241,12 @@ async function handleRfq(req, res) {
     return res.status(400).json({ error: 'Missing required fields: customerName, customerEmail, companyName, rfqNumber' });
   }
 
+  const confirmation = rfqConfirmation(customerLanguage(req.body.language), customerName, rfqNumber);
   const confirmationEmail = await resend.emails.send({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [customerEmail],
-    subject: 'Thank You for Your Quotation – Microns Hubs',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="text-align: center; margin-bottom: 30px;">
-          <img src="https://micronshub.eu/logo.png" alt="MicronsHub Logo" style="height: 60px; margin-bottom: 20px;">
-          <h1 style="color: #2563eb; font-size: 28px; margin: 0;">Microns Hubs</h1>
-          <p style="color: #64748b; font-size: 16px; margin: 5px 0 0 0;">Precision Manufacturing Solutions</p>
-        </div>
-        <div style="background: #f8fafc; padding: 30px; border-radius: 12px; margin: 20px 0;">
-          <h2 style="color: #1e293b; font-size: 24px; margin: 0 0 20px 0;">Thank You for Your Quotation</h2>
-          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Dear ${customerName},</p>
-          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Thank you for submitting your quotation to Microns Hubs. We have successfully received your request, and our team is currently reviewing the details.</p>
-          <div style="background: #ecfdf5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: #065f46; font-size: 18px; margin: 0 0 10px 0;">Request Details</h3>
-            <p style="color: #047857; font-size: 14px; margin: 0;"><strong>Company:</strong> ${companyName}</p>
-            <p style="color: #047857; font-size: 14px; margin: 5px 0 0 0;"><strong>Reference Number:</strong> ${rfqNumber}</p>
-          </div>
-          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 20px 0;">You can expect a formal response from us within the next 24 hours. Should we require any additional information or clarification, one of our representatives will contact you directly.</p>
-          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 20px 0;">We truly value your time and interest in working with Microns Hubs, and we look forward to building a successful business relationship.</p>
-        </div>
-        <div style="text-align: center; margin: 30px 0; padding: 20px; background: #f1f5f9; border-radius: 8px;">
-          <p style="color: #1e293b; font-size: 16px; margin: 0 0 10px 0;"><strong>Best regards,</strong></p>
-          <p style="color: #1e293b; font-size: 16px; margin: 0;">Microns Hubs Team</p>
-          <p style="color: #64748b; font-size: 14px; margin: 10px 0 0 0;">📧 info@micronshub.eu</p>
-        </div>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
-        <p style="color: #64748b; font-size: 12px; text-align: center; margin: 0;">This email was sent from Microns Hubs quotation system at ${new Date().toLocaleString()}</p>
-      </div>
-    `,
+    subject: confirmation.subject,
+    html: confirmation.html,
   });
 
   const notificationEmail = await resend.emails.send({
@@ -289,52 +300,42 @@ async function handleRfqPdf(req, res) {
 
   const pdfBuffer = Buffer.from(pdfBase64, 'base64');
 
+  const lang = requestLanguage({ language: req.body.language, country: req.body.country });
+  // This staff-only action is not HTML-escaped by the site gate (unlike the public ones): escape the values here.
+  const safeName = escText(customerName);
+  const safeCompany = escText(companyName);
+  const safeNumber = escText(rfqNumber);
+  const q = (key, vars) => ct(lang, 'quote_sent', key, vars);
+  const vars = { number: safeNumber };
   const emailResult = await resend.emails.send({
     from: 'MicronsHub Quotations <info@micronshub.eu>',
     to: [customerEmail],
-    subject: `Your Quote Request - ${rfqNumber}`,
+    subject: fillTemplate(customerTemplate(lang, 'quote_sent', 'subject'), { number: rfqNumber }),
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
+      <div lang="${lang}" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
         <div style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
           <img src="https://micronshub.eu/logo.png" alt="Microns Hub" style="height: 60px; margin-bottom: 15px;" />
-          <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: bold;">Quote Request Confirmation</h1>
-          <p style="color: #e0e7ff; margin: 10px 0 0 0; font-size: 16px;">Thank you for your interest in our manufacturing services</p>
         </div>
         <div style="padding: 30px; background: #ffffff;">
           <div style="margin-bottom: 25px;">
-            <h2 style="color: #1f2937; font-size: 20px; margin: 0 0 15px 0;">Dear ${customerName},</h2>
-            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">Thank you for submitting your quote request to <strong>Microns Hub</strong>. We have received your RFQ <strong>#${rfqNumber}</strong> and our team is already working on preparing a detailed quotation for your project.</p>
-            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Please find attached a copy of your quote request for your records.</p>
+            <h2 style="color: #1f2937; font-size: 20px; margin: 0 0 15px 0;">${greetingHtml(lang, safeName)}</h2>
+            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">${q('intro', vars)}</p>
+            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">${q('accept')}</p>
+            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">${q('questions')}</p>
           </div>
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0;">
-            <h3 style="color: #1e40af; font-size: 18px; margin: 0 0 15px 0; font-weight: bold;">📋 Quote Request Details</h3>
+            <h3 style="color: #1e40af; font-size: 18px; margin: 0 0 15px 0; font-weight: bold;">${q('details')}</h3>
             <div style="display: flex; flex-direction: column; gap: 8px;">
-              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">RFQ Number:</span><span style="color: #1f2937; font-weight: bold;">#${rfqNumber}</span></div>
-              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">Company:</span><span style="color: #1f2937; font-weight: bold;">${companyName}</span></div>
-              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">Contact:</span><span style="color: #1f2937; font-weight: bold;">${customerName}</span></div>
-              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">Submission Date:</span><span style="color: #1f2937; font-weight: bold;">${new Date().toLocaleDateString()}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">${q('ref')}:</span><span style="color: #1f2937; font-weight: bold;">${safeNumber}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">${q('company')}:</span><span style="color: #1f2937; font-weight: bold;">${safeCompany}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">${q('contact')}:</span><span style="color: #1f2937; font-weight: bold;">${safeName}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #64748b; font-weight: 500;">${q('date')}:</span><span style="color: #1f2937; font-weight: bold;">${new Date().toISOString().slice(0, 10)}</span></div>
             </div>
           </div>
-          <div style="background: #f0f9ff; border-left: 4px solid #3b82f6; padding: 20px; margin: 20px 0;">
-            <h3 style="color: #1e40af; font-size: 18px; margin: 0 0 15px 0; font-weight: bold;">🚀 What Happens Next?</h3>
-            <ul style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0; padding-left: 20px;">
-              <li style="margin-bottom: 8px;">Our engineering team will review your requirements</li>
-              <li style="margin-bottom: 8px;">We'll analyze your technical specifications and materials</li>
-              <li style="margin-bottom: 8px;">Our experts will prepare a detailed quotation</li>
-              <li style="margin-bottom: 8px;">You'll receive our competitive offer within 24-48 hours</li>
-            </ul>
-          </div>
-          <div style="background: #f9fafb; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
-            <h3 style="color: #1f2937; font-size: 18px; margin: 0 0 15px 0; font-weight: bold;">📞 Need Immediate Assistance?</h3>
-            <p style="color: #374151; font-size: 16px; margin: 0 0 15px 0;">Our team is here to help! Feel free to contact us if you have any questions.</p>
-            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
-              <div style="text-align: center;"><p style="color: #1e40af; font-weight: bold; margin: 0; font-size: 16px;">📧 Email</p><a href="mailto:info@micronshub.eu" style="color: #3b82f6; text-decoration: none; font-size: 14px;">info@micronshub.eu</a></div>
-              <div style="text-align: center;"><p style="color: #1e40af; font-weight: bold; margin: 0; font-size: 16px;">📱 Phone</p><a href="tel:+306970077401" style="color: #3b82f6; text-decoration: none; font-size: 14px;">+306970077401</a></div>
-            </div>
-          </div>
+          <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 20px 0 0 0;">${ct(lang, 'common', 'regards')}<br>Microns Hub<br><a href="mailto:info@micronshub.eu" style="color: #3b82f6; text-decoration: none;">info@micronshub.eu</a> | <a href="tel:+306970077401" style="color: #3b82f6; text-decoration: none;">${escText(CONTACT_PHONE)}</a></p>
         </div>
         <div style="background: #1f2937; color: #9ca3af; padding: 20px; text-align: center; border-radius: 0 0 8px 8px;">
-          <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Microns Hub</strong> - Precision Manufacturing Solutions</p>
+          <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Microns Hub</strong></p>
           <p style="margin: 0; font-size: 12px;">Industrial Area Street B Number 4, Heraklion, Greece 71601 | VAT ID: EL803129638</p>
           <p style="margin: 10px 0 0 0; font-size: 12px;"><a href="https://micronshub.eu" style="color: #3b82f6; text-decoration: none;">www.micronshub.eu</a></p>
         </div>

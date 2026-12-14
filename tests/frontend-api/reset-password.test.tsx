@@ -334,7 +334,8 @@ describe('route, language and robots wiring', () => {
     const app = read('src/App.tsx');
     expect(app).toContain('<Route path="/reset-password" element={<ResetPassword />} />');
     expect(app).not.toMatch(/path="\/:lang\/reset-password"/);
-    expect(read('src/contexts/AuthContext.tsx')).toContain("redirectTo: window.location.origin + '/reset-password'");
+    // Step i18n-emails: the redirect carries ?lang=<page language> so the reset e-mail is written in it.
+    expect(read('src/contexts/AuthContext.tsx')).toContain('redirectTo: `${window.location.origin}/reset-password?lang=');
     expect(read('src/contexts/LanguageContext.tsx')).toMatch(/NON_LANGUAGE_ROUTES = \[[^\]]*'\/reset-password'/s);
   });
 

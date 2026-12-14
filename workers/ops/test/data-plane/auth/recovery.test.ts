@@ -141,6 +141,26 @@ describe('recover', () => {
     expect(ipLimiter.keys).toEqual(['ip:192.0.2.8', 'ip:192.0.2.8']);
     expect(mailLimiter.keys).toEqual(['mail:person@example.test', 'mail:person@example.test']);
   });
+
+  it('writes the mail in the redirect\'s ?lang=, else in the language stored at sign-up, else in English (step i18n-emails)', async () => {
+    const h = harness();
+    await seedUser(h, { email: 'de@example.test', meta: { language: 'fr' } });
+    await recover(h, 'de@example.test', 'https://www.micronshub.eu/reset-password?lang=de');
+    await h.ctx.settle();
+    expect(h.mailer.sent.at(-1)!.subject).toBe('Passwort für Ihr Microns Hub Konto zurücksetzen');
+    expect(h.mailer.sent.at(-1)!.html).toContain('<html lang="de">');
+    expect(recoveryLink(h).startsWith('https://www.micronshub.eu/auth/v1/verify?token=')).toBe(true);
+
+    await seedUser(h, { email: 'fr@example.test', meta: { language: 'fr' } });
+    await recover(h, 'fr@example.test', 'https://www.micronshub.eu/reset-password');
+    await h.ctx.settle();
+    expect(h.mailer.sent.at(-1)!.subject).toBe('Réinitialisez votre mot de passe Microns Hub');
+
+    await seedUser(h, { email: 'xx@example.test' });
+    await recover(h, 'xx@example.test', 'https://www.micronshub.eu/reset-password?lang=xx');
+    await h.ctx.settle();
+    expect(h.mailer.sent.at(-1)!.subject).toBe('Reset your Microns Hub password');
+  });
 });
 
 describe('verify type=recovery', () => {

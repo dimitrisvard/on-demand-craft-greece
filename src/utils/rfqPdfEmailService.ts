@@ -7,6 +7,28 @@ interface RFQPDFEmailData {
   rfqNumber: string;
   pdfBase64: string;
   pdfFileName?: string;
+  /** Language the quote form stored with the request (parts_details[].original_values.language), if any. */
+  language?: string;
+  /** Country of the request; api/emails.js uses it when no language is stored. */
+  country?: string;
+}
+
+/** The page language the quote form stored with the request, or undefined (older requests, e-mail intake). */
+export function storedRequestLanguage(partsDetails: unknown): string | undefined {
+  let parts = partsDetails;
+  if (typeof parts === 'string') {
+    try {
+      parts = JSON.parse(parts);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!Array.isArray(parts)) return undefined;
+  for (const p of parts) {
+    const lang = (p as { original_values?: { language?: unknown } } | null)?.original_values?.language;
+    if (typeof lang === 'string' && /^[a-z]{2}$/.test(lang)) return lang;
+  }
+  return undefined;
 }
 
 /**
@@ -82,7 +104,11 @@ export const generateAndSendRFQPDF = async (
       companyName: customerData.company_name,
       rfqNumber: rfqData.rfq_number || rfqData.id,
       pdfBase64: pdfBase64,
-      pdfFileName: `quote_${rfqData.rfq_number || rfqData.id}.pdf`
+      pdfFileName: `quote_${rfqData.rfq_number || rfqData.id}.pdf`,
+      // The e-mail is written in the request's language (rebuild step i18n-emails); the server falls back to the
+      // country's language, then English.
+      language: storedRequestLanguage(rfqData.parts_details),
+      country: rfqData.country || customerData.country || undefined,
     };
     
     // Send email

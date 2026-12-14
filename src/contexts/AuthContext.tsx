@@ -172,6 +172,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         data: {
           first_name: firstName,
           last_name: lastName,
+          // Page language, kept in raw_user_meta_data so account e-mails use it (rebuild step i18n-emails).
+          language: (i18n.language || 'en').split('-')[0],
         }
       }
     });
@@ -226,7 +228,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/reset-password',
+      // ?lang= lets the reset e-mail use the page language (rebuild step i18n-emails); the auth surface keeps the query.
+      redirectTo: `${window.location.origin}/reset-password?lang=${encodeURIComponent((i18n.language || 'en').split('-')[0])}`,
     });
 
     if (error) {
