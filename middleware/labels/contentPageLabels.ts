@@ -72,7 +72,7 @@ export const CONTENT_CLAIM_RES: RegExp[] = [
   // payment terms
   /NET\s?-?[36]0|Zahlungsziel|échéance\s+\d|(?<![\p{L}])(?:30|60)\s?\/\s?(?:30|60)(?![\p{L}\d])/iu,
   // discounts, special prices, sponsorship
-  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár/iu,
+  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár|tarifas? preferen|tariffe preferenzial|voorkeurstarie|stawki preferencyjn|fortrinstakst|etuhinnoittel|fortrinnsbeting/iu,
   // a free DFM review
   new RegExp(`(?:${FREE_WORDS})\\p{L}*[^.!?]{0,40}DFM|DFM[^.!?]{0,40}(?:${FREE_WORDS})`, 'iu'),
   // market, volume and count figures

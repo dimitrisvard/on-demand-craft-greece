@@ -52,7 +52,7 @@ export const CLAIM_RES: RegExp[] = [
   /marketplace|marktplatz|place de marché|marktplaats|marknadsplats|markedsplads|markedsplass|markkinapaikka|piactér|tržiště|plattform|platform|plateforme|plataforma|piattaforma|platforma|platformu?/iu,
   // certifications, certificates and inspection documents (FACTS F-09)
   /ISO\s*9001|ISO\s*13485|AS\s*9100|EN\s*9100|IATF|EN\s*10204|PPAP|ISO-standard/iu,
-  /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection|werkstoffzeugnis|materialzeugnis|prüfzeugnis|(?<![\p{L}])zeugnis|(?<![\p{L}])atest|materialintyg|todistu|bizonylat|analyserapport/iu,
+  /certif|zertifi|certyfik|sertifi|tanúsít|minősít|osvědč|first article inspection|werkstoffzeugnis|materialzeugnis|prüfzeugnis|(?<![\p{L}])zeugnis|(?<![\p{L}])atest|materialintyg|todistu|bizonylat|analyserapport/iu,
   // competitor comparisons and price promises
   /xometry|proto\s?labs|sculpteo|guarant|garant|gwaranc|takuu|záruk/iu,
   // The competitor Hubs is a capitalised name; lowercase "hubs" is a machine part, and "Microns Hubs" is the brand's own possessive (nb, sv).

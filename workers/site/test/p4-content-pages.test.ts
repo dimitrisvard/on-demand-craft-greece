@@ -201,6 +201,10 @@ describe('content pages: review fixes', () => {
       'Bezplatné DFM komentáře.', 'Our customers span 11 manufacturing-intensive industries.',
       'Microns Hub fertigt für Teams aus 11 fertigungsintensiven Branchen.', 'Across more than 20 European countries.',
       'Spain is one of our largest markets by volume.', 'This is our highest-volume segment by part count.',
+      'Tarifas preferentes y condiciones de pago', 'Tarifas preferenciais e condições de pagamento',
+      'Tariffe preferenziali e condizioni di pagamento', 'Voorkeurstarieven en betalingsvoorwaarden',
+      'Stawki preferencyjne i warunki płatności', 'Fortrinstakster og betalingsbetingelser', 'Etuhinnoittelu ja maksuehdot',
+      'Fortrinnsbetingelser for utdanning', 'Minőség, minősítések és dokumentáció',
     ]) expect(contentClaim(x), x).toBe(true);
     for (const x of [
       'Microns Hub is a direct manufacturer.', 'Typical parts: structural brackets and avionics housings.',
