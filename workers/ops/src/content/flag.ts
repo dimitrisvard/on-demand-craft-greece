@@ -72,6 +72,14 @@ export function errorCode(e: unknown): string {
   const message = e instanceof Error ? e.message : String(e);
   const known = /\b(llm_[a-z_]+|title_missing|title_processed|invalid_params|upload_failed(?: [0-9]{3})?|sitemap_regression|master_missing)\b/.exec(message);
   if (known) return known[1];
+  // A Gemini failure that stops the chain keeps its kind and HTTP status ("GeminiCallError other 403"), so a run
+  // row says why translations fail (SEO work order 2026-12-15, Phase 8). Codes and statuses only, never text.
+  if (name === 'GeminiCallError') {
+    const g = /^Gemini ([a-z_]+)(?: ([0-9]{3}))?/.exec(message);
+    const code = (e as { code?: unknown }).code;
+    if (g) return `GeminiCallError ${g[1]}${g[2] ? ` ${g[2]}` : ''}`;
+    if (typeof code === 'string' && /^[a-z_]{1,30}$/.test(code)) return `GeminiCallError ${code}`;
+  }
   return name === 'Error' ? 'error' : name;
 }
 

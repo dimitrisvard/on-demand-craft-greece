@@ -11,6 +11,8 @@ import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
 import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
 import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../../middleware/labels/standardLinks';
 import { PROTOTYPING_TABLE } from '../../middleware/labels/prototypingTable';
+import { SUB_PAGES_TITLE, subPageLinks } from '../../middleware/labels/serviceSubLabels';
+import { useServiceSubsText } from '@/lib/serviceSubsText';
 import { materialHrefForServiceRow } from '../../middleware/data/materialSlugs';
 import { Link } from 'react-router-dom';
 import { serviceLinkSet, type LinkItem } from '../../middleware/serviceLinks';
@@ -45,6 +47,9 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   // Standards the page names, linked to their pool entries (middleware/labels/standardLinks.ts).
   const viewTexts = serviceViewTexts(view);
   const standards = standardsNamed(viewTexts, lang);
+  // Sub-pages of this service (Phase 6.2), the same list the Worker renderer prints under the processes.
+  const subTexts = useServiceSubsText(lang);
+  const subs = subPageLinks(slug as ServiceId, lang, subTexts ?? null);
   const linkList = (items: LinkItem[]) => (
     <ul className="mt-3 mb-0 grid gap-2 sm:grid-cols-2 list-none p-0">
       {items.map((l) => <li key={l.href}><Link to={l.href} className="mh-link">{l.label}</Link></li>)}
@@ -82,6 +87,12 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
                   rows={PROTOTYPING_TABLE[lang].rows.map(([process, best, materials]) => ({ id: process, process, best, materials }))}
                 />
               </div>
+            )}
+            {subs.length > 0 && (
+              <>
+                <p className="mt-8 mb-0 font-semibold">{SUB_PAGES_TITLE[lang]}</p>
+                {linkList(subs.map((x) => ({ href: x.href, label: x.name })))}
+              </>
             )}
           </>
         );

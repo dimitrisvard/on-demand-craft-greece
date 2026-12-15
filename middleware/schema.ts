@@ -308,3 +308,23 @@ export function materialTechArticleSchema(input: { lang: Lang; headline: string;
     ...(input.image ? { image: input.image } : {}),
   });
 }
+
+/**
+ * Service node of a service sub-page (SEO work order Phase 6.2): the process as a Service offered by the
+ * Organization, linked to its parent service page with isRelatedTo. No offer, price or rating.
+ */
+export function serviceSubSchema(input: { lang: Lang; name: string; description: string; url: string; parentName: string; parentUrl: string; image?: string }): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: input.name,
+    serviceType: input.name,
+    description: input.description,
+    provider: ORG_REF,
+    areaServed: AREA_SERVED,
+    url: input.url,
+    isRelatedTo: { '@type': 'Service', name: input.parentName, url: input.parentUrl },
+    ...(input.image ? { image: input.image } : {}),
+    inLanguage: input.lang,
+  });
+}

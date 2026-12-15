@@ -42,6 +42,7 @@ import { renderArticleFromRow } from '../../../../middleware/renderers/blogArtic
 import { renderContentFromRow } from '../../../../middleware/renderers/contentPage';
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
+import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
 import {
   createCaches,
   fetchArticleMeta,
@@ -439,6 +440,19 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         if (!rendered) return softNotFound(env, url, route, shell, io.state.degraded);
         meta = rendered.meta;
         cardBackground = 'materials';
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
+        break;
+      }
+
+      case 'service-sub': {
+        // Service sub-pages: static, from middleware/data/serviceSubs.ts and the language files (no Supabase lookup).
+        const rendered = renderServiceSubRoute(route);
+        if (!rendered) return softNotFound(env, url, route, shell, io.state.degraded);
+        meta = rendered.meta;
+        cardBackground = backgroundForService(route.serviceId!);
         canonicalPath = rendered.canonicalPath;
         hreflangTags = rendered.hreflangTags;
         bodyHtml = rendered.bodyHtml;

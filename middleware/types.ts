@@ -26,6 +26,8 @@ export type PageType =
   // Material pages: /{lang}/materials[/<slug>] for the languages of materialLanguages().
   | 'materials-index'
   | 'material-detail'
+  // Service sub-pages (SEO work order Phase 6.2): /{lang}/<services>/<parent>/<sub> for serviceSubLanguages().
+  | 'service-sub'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [
@@ -63,6 +65,8 @@ export interface ParsedRoute {
   blogCategory?: BlogCategory;
   contentSlug?: ContentPageSlug;
   materialSlug?: string;
+  /** Service sub-page id (type service-sub; serviceId is its parent). */
+  subId?: string;
   pathAfterLang: string;
 }
 

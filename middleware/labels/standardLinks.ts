@@ -4,6 +4,7 @@
 // 0013_seo_pool_seed.sql); a test checks they still agree. Shared by the Worker renderer and React, so crawlers and
 // visitors get the same list.
 import type { Lang } from '../types';
+import POOL_STANDARDS from '../data/poolStandards.json';
 
 export interface StandardLink {
   id: string;
@@ -96,3 +97,25 @@ export const STANDARDS_LABELS: Record<Lang, { title: string; iso2768: string }> 
   hu: { title: 'Az oldalon említett szabványok', iso2768: 'Az ISO 2768-1:1989 szabványt visszavonták, helyébe az ISO 2768:2026 lépett.' },
   cs: { title: 'Normy uvedené na této stránce', iso2768: 'Norma ISO 2768-1:1989 byla zrušena a nahrazena normou ISO 2768:2026.' },
 };
+
+// ---------------------------------------------------------------------------------------------------------
+// Standards and sources by pool id (service sub-pages list the ids their text relies on). The entries repeat their
+// pool rows (middleware/data/poolStandards.json, written by scripts/seo-repair/service-subs.ts from the pool CSV
+// and the admission migrations); a test checks they still agree.
+// ---------------------------------------------------------------------------------------------------------
+
+interface PoolStandard { name: string; publisher: string; title: string; url: string; urlByLang?: Partial<Record<Lang, string>> }
+
+/** The pool entries for the given ids, in the given order; unknown ids are skipped. */
+export function standardsById(ids: readonly string[], lang: Lang): StandardLink[] {
+  const pool = POOL_STANDARDS as Record<string, PoolStandard>;
+  return ids.flatMap((id) => {
+    const e = pool[id];
+    if (!e) return [];
+    const local = e.urlByLang?.[lang];
+    return [{
+      id, name: e.name, publisher: e.publisher, title: e.title, href: local ?? e.url,
+      ...(local || lang === 'en' ? {} : { hreflang: 'en' }),
+    }];
+  });
+}

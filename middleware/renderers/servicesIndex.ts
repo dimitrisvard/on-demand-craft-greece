@@ -9,6 +9,8 @@ import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { itemListSchema, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { labelsFor, servicesIndexView } from '../labels/servicePageLabels';
 import { imgTag } from '../images';
+import { subPageLinks } from '../labels/serviceSubLabels';
+import { serviceSubsText } from '../data/serviceSubs-i18n';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
 
 interface ServicePageRow {
@@ -52,12 +54,19 @@ export function renderServicesIndex(
     return imgTag({ src: photo.src.replace('-1600.', '-800.'), width: 800, height: 500 }, alt ? t(lang, alt[0], alt[1]) : '');
   };
 
+  // Sub-pages of each service (Phase 6.2), in the languages that have them; React shows the same links on the card.
+  const subTexts = serviceSubsText(lang);
+  const subList = (slug: string): string => {
+    const subs = subPageLinks(slug as ServiceId, lang, subTexts);
+    return subs.length ? `<ul>${subs.map((x) => `<li><a href="${x.href}">${escapeHtml(x.name)}</a></li>`).join('')}</ul>` : '';
+  };
+
   const blocks = view.sections.map((sec) => {
     let inner = '';
     switch (sec.id) {
       case 'processes':
         inner = `    <ul>\n${view.processes.map((p) =>
-          `      <li>${cardPhoto(p.slug)}<h3><a href="${href(p.slug)}">${escapeHtml(p.name)}</a></h3><p>${escapeHtml(p.summary)}</p></li>`).join('\n')}\n    </ul>`;
+          `      <li>${cardPhoto(p.slug)}<h3><a href="${href(p.slug)}">${escapeHtml(p.name)}</a></h3><p>${escapeHtml(p.summary)}</p>${subList(p.slug)}</li>`).join('\n')}\n    </ul>`;
         break;
       case 'selection':
         inner = `    <p>${escapeHtml(labels.selectionIntro)}</p>

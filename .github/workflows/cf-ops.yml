@@ -175,5 +175,7 @@ jobs:
           q "SELECT change_set, status, count(*) AS n, max(attempts) AS max_attempts, substr(max(error),1,80) AS an_error FROM article_retranslate_requests GROUP BY change_set, status ORDER BY change_set, status"
           echo "== last content runs"
           q "SELECT agent, status, count(*) AS n, max(created_at) AS last, substr(max(error),1,80) AS an_error FROM agent_runs WHERE agent LIKE 'content_daily%' AND created_at >= datetime('now','-3 days') GROUP BY agent, status ORDER BY agent, status"
+          echo "== failed translations of the last day: error code, answered calls and tokens"
+          q "SELECT error, count(*) AS n, sum(llm_calls) AS calls, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND status = 'failed' AND created_at >= datetime('now','-1 day') GROUP BY error ORDER BY n DESC LIMIT 10"
           echo "== newest content runs before the last 3 days"
           q "SELECT agent, status, max(created_at) AS last FROM agent_runs WHERE agent LIKE 'content_daily%' GROUP BY agent, status ORDER BY last DESC LIMIT 12"

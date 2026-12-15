@@ -1,0 +1,146 @@
+{
+  "astm-b244": {
+    "name": "ASTM B244",
+    "publisher": "ASTM International",
+    "title": "Standard Test Method for Measurement of Thickness of Anodic Coatings on Aluminum and of Other Nonconductive Coatings on Nonmagnetic Basis Metals with Eddy-Current Instruments",
+    "url": "https://store.astm.org/b0244-09r21.html"
+  },
+  "iso-43426": {
+    "name": "ISO 8501-1:2007",
+    "publisher": "ISO",
+    "title": "Preparation of steel substrates before application of paints and related products — Visual assessment of surface cleanliness — Part 1: Rust grades and preparation grades of uncoated steel substrates and of steel substrates after overall removal of previous coatings",
+    "url": "https://www.iso.org/standard/43426.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/43426.html"
+    }
+  },
+  "iso-45975": {
+    "name": "ISO 286-1:2010",
+    "publisher": "ISO",
+    "title": "Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 1: Basis of tolerances, deviations and fits",
+    "url": "https://www.iso.org/standard/45975.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/45975.html"
+    }
+  },
+  "iso-54915": {
+    "name": "ISO 286-2:2010",
+    "publisher": "ISO",
+    "title": "Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts",
+    "url": "https://www.iso.org/standard/54915.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/54915.html"
+    }
+  },
+  "iso-60321": {
+    "name": "ISO 9013:2017",
+    "publisher": "ISO",
+    "title": "Thermal cutting — Classification of thermal cuts — Geometrical product specification and quality tolerances",
+    "url": "https://www.iso.org/standard/60321.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/60321.html"
+    }
+  },
+  "iso-64834": {
+    "name": "ISO 12944-2:2017",
+    "publisher": "ISO",
+    "title": "Paints and varnishes — Corrosion protection of steel structures by protective paint systems — Part 2: Classification of environments",
+    "url": "https://www.iso.org/standard/64834.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/64834.html"
+    }
+  },
+  "iso-66777": {
+    "name": "ISO 1101:2017",
+    "publisher": "ISO",
+    "title": "Geometrical product specifications (GPS) — Geometrical tolerancing — Tolerances of form, orientation, location and run-out",
+    "url": "https://www.iso.org/standard/66777.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/66777.html"
+    }
+  },
+  "iso-70156": {
+    "name": "ISO 7599:2018",
+    "publisher": "ISO",
+    "title": "Anodizing of aluminium and its alloys — Method for specifying decorative and protective anodic oxidation coatings on aluminium",
+    "url": "https://www.iso.org/standard/70156.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/70156.html"
+    }
+  },
+  "iso-70566": {
+    "name": "ISO 10042:2018",
+    "publisher": "ISO",
+    "title": "Welding — Arc-welded joints in aluminium and its alloys — Quality levels for imperfections",
+    "url": "https://www.iso.org/standard/70566.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/70566.html"
+    }
+  },
+  "iso-72196": {
+    "name": "ISO 21920-1:2021",
+    "publisher": "ISO",
+    "title": "Geometrical product specifications (GPS) — Surface texture: Profile — Part 1: Indication of surface texture",
+    "url": "https://www.iso.org/standard/72196.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/72196.html"
+    }
+  },
+  "iso-72740": {
+    "name": "ISO 2553:2019",
+    "publisher": "ISO",
+    "title": "Welding and allied processes — Symbolic representation on drawings — Welded joints",
+    "url": "https://www.iso.org/standard/72740.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/72740.html"
+    }
+  },
+  "iso-76041": {
+    "name": "ISO 2409:2020",
+    "publisher": "ISO",
+    "title": "Paints and varnishes — Cross-cut test",
+    "url": "https://www.iso.org/standard/76041.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/76041.html"
+    }
+  },
+  "iso-80119": {
+    "name": "ISO 10074:2021",
+    "publisher": "ISO",
+    "title": "Anodizing of aluminium and its alloys — Specification for hard anodic oxidation coatings on aluminium and its alloys",
+    "url": "https://www.iso.org/standard/80119.html"
+  },
+  "iso-80209": {
+    "name": "ISO 5817:2023",
+    "publisher": "ISO",
+    "title": "Welding — Fusion-welded joints in steel, nickel, titanium and their alloys (beam welding excluded) — Quality levels for imperfections",
+    "url": "https://www.iso.org/standard/80209.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/80209.html"
+    }
+  },
+  "iso-85741": {
+    "name": "ISO 2768:2026",
+    "publisher": "ISO",
+    "title": "Geometrical product specifications (GPS) — Dimensional tolerancing — Tolerance limits for general specification of linear and angular sizes",
+    "url": "https://www.iso.org/standard/85741.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/85741.html"
+    }
+  },
+  "iso-86032": {
+    "name": "ISO 13920:2023",
+    "publisher": "ISO",
+    "title": "Welding — General tolerances for welded constructions — Dimensions for lengths and angles, shape and position",
+    "url": "https://www.iso.org/standard/86032.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/86032.html"
+    }
+  },
+  "twi-laser-cutting": {
+    "name": "TWI",
+    "publisher": "TWI",
+    "title": "Laser Cutting - Cutting Processes",
+    "url": "https://www.twi-global.com/technical-knowledge/job-knowledge/cutting-processes-laser-cutting-052"
+  }
+}

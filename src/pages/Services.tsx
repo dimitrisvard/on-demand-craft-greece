@@ -14,6 +14,8 @@ import { blogCategoryPath } from '../../middleware/blog';
 import { blogCopy, blogCategoryCopy } from '../../middleware/labels/blogLabels';
 import { HERO_CLS, HeroGrid, IconTile } from '@/components/content/HeroGrid';
 import { serviceIcon } from '@/components/content/serviceIcons';
+import { subPageLinks } from '../../middleware/labels/serviceSubLabels';
+import { useServiceSubsText } from '@/lib/serviceSubsText';
 
 /**
  * Services index (rebuild Phase 4.2, mockup "Services"). Built from the shared view model in
@@ -24,6 +26,7 @@ const Services = () => {
   const { t } = useTranslation();
   const { currentLanguage, getLocalizedPath } = useLanguage();
   const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
+  const subTexts = useServiceSubsText(lang);
   const { data: indexContent, isLoading } = useServicePage('index', currentLanguage);
   const labels = labelsFor(lang);
   const view = servicesIndexView(indexContent ?? null, labels, (k, d) => t(k, d));
@@ -71,6 +74,13 @@ const Services = () => {
                       <div><dt className="text-[12px] font-bold uppercase tracking-[0.06em] mh-muted">{labels.selectionBestFor}</dt><dd className="m-0 mt-1 font-semibold text-[15px] text-mh-graphite">{p.bestFor}</dd></div>
                       <div><dt className="text-[12px] font-bold uppercase tracking-[0.06em] mh-muted">{labels.selectionMaterials}</dt><dd className="m-0 mt-1 font-semibold text-[15px] text-mh-graphite">{p.materials}</dd></div>
                     </dl>
+                    {subPageLinks(p.slug as ServiceId, lang, subTexts ?? null).length > 0 && (
+                      <ul className="relative z-10 m-0 mt-4 p-0 list-none flex flex-wrap gap-x-4 gap-y-1">
+                        {subPageLinks(p.slug as ServiceId, lang, subTexts ?? null).map((x) => (
+                          <li key={x.id}><Link to={x.href} className="mh-link text-[15px]">{x.name}</Link></li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-3 mt-6">
                       <MhButton to={servicePath(p.slug)} variant="outline" size="sm">
                         <span aria-hidden="true">{details}</span><span className="sr-only">{`${details}: ${p.name}`}</span>

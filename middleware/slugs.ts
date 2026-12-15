@@ -1,4 +1,5 @@
 import { isMaterialLanguage, isMaterialSlug, materialsLangFor, MATERIALS_SEGMENT } from './data/materialSlugs';
+import { isServiceSubId, SERVICE_SUB_PARENT, subBySlug, subSlug, type ServiceSubId } from './data/serviceSubs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
@@ -121,6 +122,12 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
   if (firstType === 'services-index') {
     if (segs.length === 1) return { lang, type: 'services-index', pathAfterLang: first };
     const serviceId = rev.service[segs[1]];
+    // Service sub-page: /{lang}/<services>/<parent>/<sub>, in the languages that have the sub-pages. Any other
+    // extra segment keeps the old behaviour below (the parent document, canonical to the parent; S-07).
+    if (segs.length === 3 && serviceId) {
+      const subId = subBySlug(lang, serviceId, segs[2]);
+      if (subId) return { lang, type: 'service-sub', serviceId, subId, pathAfterLang: segs.join('/') };
+    }
     if (serviceId) return { lang, type: 'service-detail', serviceId, pathAfterLang: `${first}/${segs[1]}` };
     return null; // unknown service slug under a services index
   }
@@ -212,6 +219,11 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'service-detail': {
       const id = (extra as ServiceId) || 'cnc-machining';
       return `/${lang}/${s.services}/${s.serviceDetail[id] || id}`;
+    }
+    case 'service-sub': {
+      // A language without the sub-pages gets the English slug (callers check serviceSubLanguages() first).
+      const id = (isServiceSubId(extra ?? '') ? extra : 'cnc-milling') as ServiceSubId;
+      return `${localizedPath(lang, 'service-detail', SERVICE_SUB_PARENT[id])}/${subSlug(lang, id) ?? subSlug('en', id)}`;
     }
     case 'industries': return `/${lang}/${s.industries}`;
     case 'blog-index': return `/${lang}/${s.blog}`;
