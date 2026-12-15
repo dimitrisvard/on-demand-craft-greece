@@ -147,7 +147,11 @@ describe('content pages: rule 8', () => {
     } as unknown as ContentPageRow);
     const view = contentPageView('our-work', row, 'en', tr('en'));
     const cases = view.sections.find((s) => s.kind === 'cases');
-    expect(cases && cases.kind === 'cases' && cases.note).toBe(CONTENT_PAGE_LABELS.en.casesNote);
+    // SEO work order Phase 6.2 (default answer): shown as example projects, no "every project above" list.
+    expect(cases && cases.kind === 'cases' && cases.note).toBe(CONTENT_PAGE_LABELS.en.examplesNote);
+    expect(cases && cases.title).toBe('Example projects');
+    expect(view.lead).toBe(CONTENT_PAGE_LABELS.en.ourWorkLead);
+    expect(view.sections.some((s) => s.kind === 'list')).toBe(false);
     if (cases && cases.kind === 'cases') {
       for (const c of cases.cases) {
         expect(c.description).toBe('');
