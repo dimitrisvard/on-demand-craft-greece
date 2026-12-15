@@ -1,0 +1,254 @@
+{
+  "slug": "bead-blasting-standard-media-grits-and-surface-texture",
+  "meta_title": "Bead Blasting Media Grits and Surface Texture | Microns Hub",
+  "meta_description": "Bead blasting media explained: mesh and grit sizes, glass bead vs angular grit, how pressure, angle and substrate set Ra, and how parts are checked.",
+  "excerpt": "How bead blasting media size and shape set surface texture: mesh and grit systems, glass bead vs angular grit, process settings and how results are checked.",
+  "edits": [
+    {
+      "find": "<li>Glass bead media sizes from 70-270 mesh produce Ra values ranging from 0.8-3.2 μm, critical for controlled coating adhesion</li><li>Angular media like aluminum oxide creates directional surface patterns affecting both appearance and performance characteristics</li><li>Proper media selection reduces post-processing costs by up to 40% compared to secondary finishing operations</li>",
+      "replace": "<li>Finer glass bead sizes give smoother satin textures and coarser sizes rougher ones; the Ra actually achieved also depends on pressure, angle and substrate</li><li>Angular media such as aluminum oxide cut a peaked, non-directional profile, while spherical glass beads peen the surface into rounded dimples</li><li>Matching the media to the purpose (coating key, appearance or cleaning) matters more than any single machine setting</li>",
+      "note": "unsourced Ra range and 40 % cost saving removed; 'directional' was wrong for blasting"
+    },
+    {
+      "find": "<p>Media grit classification follows multiple standards that manufacturers must understand to specify consistent results. The mesh system, prevalent in North America, measures particles per linear inch of screen opening. European suppliers often reference the FEPA (Federation of European Producers of Abrasives) P-grade system, while ISO 6344 provides international standardization.</p>",
+      "replace": "<p>Media size is described in more than one system, and a specification should say which one it uses. The mesh system, common in North America, counts the openings per linear inch of sieve cloth, so a higher mesh number means finer media. European abrasive suppliers often grade blasting grain by FEPA F-grits, while the P-grades of ISO 6344 apply to coated abrasives such as abrasive paper rather than to loose blasting media.</p>",
+      "note": "mesh definition corrected; P-grades / ISO 6344 belong to coated abrasives"
+    },
+    {
+      "find": "<p>Glass bead media, the most common spherical abrasive, ranges from 40 mesh (420 μm) to 325 mesh (45 μm). The relationship between mesh size and particle diameter follows the formula: diameter (mm) = 25.4 / (mesh number × 1.41). This calculation accounts for the square weave pattern in standard sieves defined by ASTM E11.</p>",
+      "replace": "<p>Glass bead media, the most common spherical abrasive, spans roughly 40 mesh (about 425 μm) to 325 mesh (45 μm). There is no simple formula from mesh number to particle size: the sieve opening is the wire pitch (25.4 mm divided by the mesh number) minus the wire diameter, and the opening for each sieve number is tabulated in <a data-link=\"src:astm-e11\">the ASTM E11 specification for woven wire test sieves</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Sieve mesh number, wire pitch and opening size</title><rect x=\"120\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"180\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"240\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"300\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"360\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"420\" y=\"80\" width=\"10\" height=\"250\" fill=\"#9ca3af\"/><rect x=\"115\" y=\"80\" width=\"320\" height=\"10\" fill=\"#9ca3af\"/><rect x=\"115\" y=\"140\" width=\"320\" height=\"10\" fill=\"#9ca3af\"/><rect x=\"115\" y=\"200\" width=\"320\" height=\"10\" fill=\"#9ca3af\"/><rect x=\"115\" y=\"260\" width=\"320\" height=\"10\" fill=\"#9ca3af\"/><rect x=\"115\" y=\"320\" width=\"320\" height=\"10\" fill=\"#9ca3af\"/><line x1=\"125\" y1=\"60\" x2=\"425\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"125\" y1=\"52\" x2=\"125\" y2=\"68\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"425\" y1=\"52\" x2=\"425\" y2=\"68\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"275\" y=\"44\" text-anchor=\"middle\" fill=\"#1f2a37\">25.4 mm (1 in)</text><line x1=\"130\" y1=\"108\" x2=\"180\" y2=\"108\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"130\" y1=\"100\" x2=\"130\" y2=\"116\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"180\" y1=\"100\" x2=\"180\" y2=\"116\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"155\" y=\"132\" text-anchor=\"middle\" fill=\"#0f766e\">w</text><line x1=\"180\" y1=\"334\" x2=\"180\" y2=\"344\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"334\" x2=\"190\" y2=\"344\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"185\" y=\"357\" text-anchor=\"middle\" fill=\"#1f2a37\">d</text><text x=\"470\" y=\"130\" fill=\"#1f2a37\">N = openings per inch</text><text x=\"470\" y=\"170\" fill=\"#1f2a37\">p = 25.4 mm / N</text><text x=\"470\" y=\"210\" fill=\"#0f766e\">w = p − d</text><text x=\"470\" y=\"250\" fill=\"#1f2a37\">d = wire diameter</text><text x=\"470\" y=\"290\" fill=\"#1f2a37\">Shown: N = 5</text></svg><figcaption>Illustration: a mesh number N counts the openings per inch of sieve cloth; the opening w is the pitch p = 25.4 mm / N minus the wire diameter d (a five-mesh cloth is shown, not to scale).</figcaption></figure>",
+      "note": "wrong mesh-to-diameter formula removed; ASTM E11 source; figure"
+    },
+    {
+      "find": "<p>Angular media classification differs significantly. Aluminum oxide, silicon carbide, and steel grit use the same mesh designations but create entirely different surface textures. A 120-mesh aluminum oxide particle (125 μm) produces sharp, interlocking surface peaks, while equivalent glass beads create uniform dimpled patterns.</p>",
+      "replace": "<p>Angular media behave differently. Aluminum oxide and silicon carbide are sized in the same mesh or grit systems, and steel grit has its own G sizes, but all of them cut rather than peen. A 120-mesh aluminum oxide particle (about 125 μm) leaves sharp, interlocking peaks, while glass beads of the same size leave uniform rounded dimples.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Surface profile left by spherical glass bead and by angular grit</title><text x=\"190\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Glass bead</text><text x=\"530\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Angular grit</text><circle cx=\"190\" cy=\"95\" r=\"18\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"118\" x2=\"190\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><path d=\"M190 184 L183 170 L197 170 Z\" fill=\"#0f766e\"/><path d=\"M50 220 Q67 248 85 220 Q102 248 120 220 Q137 248 155 220 Q172 248 190 220 Q207 248 225 220 Q242 248 260 220 Q277 248 295 220 Q312 248 330 220 L330 300 L50 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"360\" y1=\"30\" x2=\"360\" y2=\"310\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M515 78 L548 88 L540 112 L520 118 L505 98 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"528\" y1=\"122\" x2=\"528\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><path d=\"M528 184 L521 170 L535 170 Z\" fill=\"#0f766e\"/><path d=\"M390 220 L402 238 L412 214 L425 246 L438 222 L450 236 L462 212 L476 244 L490 220 L503 240 L515 216 L528 248 L542 221 L555 237 L568 213 L582 243 L596 222 L608 238 L620 215 L634 245 L650 220 L670 232 L670 300 L390 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"190\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Rounded dimples</text><text x=\"530\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Sharp peaks and valleys</text></svg><figcaption>Illustration: a spherical glass bead peens the surface into rounded dimples, while angular grit cuts a profile of sharp peaks and valleys (not to scale).</figcaption></figure>",
+      "note": "steel grit uses its own sizes; figure of the two profiles"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Media Type</th><th scope=\"col\">Mesh Size</th><th scope=\"col\">Particle Size (μm)</th><th scope=\"col\">Typical Ra (μm)</th><th scope=\"col\">Surface Pattern</th><th scope=\"col\">Cost per kg (€)</th></tr></thead><tbody><tr><td>Glass Bead</td><td>80-120</td><td>125-180</td><td>1.6-2.4</td><td>Uniform dimpled</td><td>2.80-3.20</td></tr><tr><td>Aluminum Oxide</td><td>80-120</td><td>125-180</td><td>2.8-4.2</td><td>Angular peaks</td><td>1.90-2.40</td></tr><tr><td>Steel Shot</td><td>S280-S390</td><td>125-180</td><td>1.2-2.0</td><td>Overlapping craters</td><td>3.50-4.10</td></tr><tr><td>Crushed Glass</td><td>80-120</td><td>125-180</td><td>2.2-3.6</td><td>Semi-angular</td><td>1.60-2.10</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Media Type</th><th scope=\"col\">Mesh / Size</th><th scope=\"col\">Particle Size (μm)</th><th scope=\"col\">Particle Shape</th><th scope=\"col\">Surface Pattern</th></tr></thead><tbody><tr><td>Glass Bead</td><td>80-120</td><td>125-180</td><td>Spherical</td><td>Uniform dimpled</td></tr><tr><td>Aluminum Oxide</td><td>80-120</td><td>125-180</td><td>Angular</td><td>Angular peaks</td></tr><tr><td>Steel Shot</td><td>S280-S390 (SAE J444)</td><td>approx. 700-1200</td><td>Spherical</td><td>Overlapping craters</td></tr><tr><td>Crushed Glass</td><td>80-120</td><td>125-180</td><td>Semi-angular</td><td>Semi-angular</td></tr></tbody></table>",
+      "note": "invented Ra and cost columns removed; steel shot S280-S390 is far coarser than 125-180 μm"
+    },
+    {
+      "find": "<p>Achieving specific Ra values requires understanding the relationship between media characteristics, process parameters, and substrate properties. The Hertzian contact stress theory explains why spherical media creates predictable surface textures, while angular particles produce variable results depending on impact angle and particle orientation.</p>",
+      "replace": "<p>Achieving a specific Ra requires understanding how media, process parameters and substrate interact. A spherical bead strikes the same way whatever its orientation, so its dimples are predictable; an angular particle cuts differently depending on which corner lands first. Published roughness values vary so widely with pressure, angle and substrate that the table gives none: a measured trial coupon of the actual material is the reliable way to fix the settings.</p>",
+      "note": "plainer explanation; explains why no Ra values"
+    },
+    {
+      "find": "<p>For aluminum 6061-T6 substrates, glass bead blasting with 100-mesh media at 0.4-0.6 MPa pressure consistently produces Ra values of 1.8-2.2 μm. Increasing pressure to 0.8 MPa raises surface roughness to 2.4-2.8 μm but risks embedding glass particles in softer aluminum matrices. This contamination compromises subsequent coating adhesion and requires chemical etching removal.</p>",
+      "replace": "<p>On <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a>, glass bead at moderate pressure gives the familiar even satin texture. Raising the pressure roughens the surface further but increases the risk of embedding glass fragments in the soft aluminum. Embedded particles can interfere with later <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">anodizing</a> or coating and are difficult to remove.</p>",
+      "note": "unsourced pressure/Ra pairs removed; material and article links"
+    },
+    {
+      "find": "<p>Steel substrates exhibit different behavior patterns. AISI 1045 carbon steel blasted with identical parameters produces Ra values 15-20% higher than aluminum due to its superior hardness and elastic recovery properties. Stainless steel grades like 316L show intermediate behavior, with Ra values falling between carbon steel and aluminum.</p>",
+      "replace": "<p>Steel substrates behave differently. Because harder material resists indentation, the same media and settings generally leave shallower dimples on carbon steel such as AISI 1045 than on aluminum, and stainless grades such as 316L respond differently again because their surface work-hardens. Settings proven on one material must be re-qualified on another.</p>",
+      "note": "claim that harder steel ends up 15-20 % rougher was backwards and unsourced"
+    },
+    {
+      "find": "<p>Process control requires monitoring multiple variables simultaneously. Standoff distance affects impact velocity according to the relationship: velocity = √(2 × pressure × density ratio). Optimal standoff distances range from 150-300 mm depending on nozzle diameter and required coverage uniformity. Distances below 100 mm create uneven patterns with localized over-blasting, while distances exceeding 400 mm reduce impact energy below threshold levels for effective surface modification.</p>",
+      "replace": "<p>Process control means watching several variables at once. The standoff distance between nozzle and part affects both impact energy and the size of the blast pattern: too close and the pattern is small and uneven, with locally over-blasted spots; too far and the particles lose energy and the texture becomes weak and patchy. Holding the distance constant, by fixture or robot, is one of the simplest ways to improve consistency.</p>",
+      "note": "invented velocity formula and distance limits removed"
+    },
+    {
+      "find": "<p>When precision surface textures are required for subsequent <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>, maintaining consistent blast angles becomes critical. Perpendicular impact produces maximum surface roughness, while 30-45° angles reduce Ra values by 20-30% while improving surface uniformity across complex geometries.</p>",
+      "replace": "<p>When a texture must be repeatable from batch to batch, as for visible parts or <a data-link=\"page:services/surface-finishes\">surface finishing</a> before coating, the blast angle needs the same control as the distance. Perpendicular impact produces the deepest texture; a shallower angle gives a lighter texture and helps reach the sides of complex geometries, but it changes the result, so the angle belongs in the process instructions.</p>",
+      "note": "service link moved to surface finishes; 20-30 % removed"
+    },
+    {
+      "find": "<p>Coating preparation represents the largest application segment for bead blasting, requiring specific surface energy and roughness combinations. Epoxy powder coatings achieve optimal adhesion on surfaces with Ra values of 2.5-4.0 μm and angular surface profiles that provide mechanical keying. Aluminum oxide media in 80-120 mesh range creates ideal preparation for powder coating applications.</p>",
+      "replace": "<p>Coating preparation is one of the most common reasons to blast a part. <a data-link=\"article:59538c31-a4f4-4f7a-aaf5-0c4cef957487\">Powder coatings</a> and liquid paints rely on a clean surface with an angular profile that gives the coating mechanical key, and aluminum oxide grit is a common way to produce it. The profile needed is set by the coating supplier; on blast-cleaned steel it is usually specified as a profile grade assessed with the ISO 8503-1 surface profile comparators, or as a roughness value.</p>",
+      "note": "'largest segment' and Ra 2.5-4.0 removed; ISO 8503-1 named"
+    },
+    {
+      "find": "<p>Decorative finishing applications demand different approaches. Satin finishes on stainless steel components require glass bead media in 120-180 mesh range, producing Ra values of 0.8-1.6 μm with uniform light scattering properties. The spherical particle geometry eliminates directional scratches common with conventional abrasive methods.</p>",
+      "replace": "<p>Decorative finishing calls for a different approach. A satin finish on stainless steel components is usually produced with fine glass bead, which gives a uniform, matt light scatter. Because the beads peen rather than cut, there are no directional scratches of the kind left by belts or brushes, which is the main visual difference from <a data-link=\"article:4673faef-cd2b-411c-8074-0bf682e48a20\">brushed and mirror finishes</a>.</p>",
+      "note": "unsourced Ra range removed; article link"
+    },
+    {
+      "find": "<p>Medical device manufacturing requires validated surface preparation processes. <a href=\"/en/blog/titanium-grade-5-vs-grade-2-machinability-and-medical-applications\" data-link=\"article:1368415d-0c83-4e05-9e0e-67e1710bd997\">Titanium Grade 5 components</a> for orthopedic implants undergo controlled bead blasting to achieve 2.0-3.5 μm Ra values that promote osseointegration while avoiding contamination. Only certified glass bead media meeting USP Class VI requirements can contact medical-grade titanium surfaces.</p>",
+      "replace": "<p>Medical device manufacturing requires validated surface preparation. <a data-link=\"article:1368415d-0c83-4e05-9e0e-67e1710bd997\">Titanium Grade 5 components</a> for orthopedic implants are often blasted to a controlled roughness intended to support bone ingrowth, with the target value set by the implant design and its validation. Media residue is a contamination risk, so media, cleaning and inspection are part of the validated process; ASTM F86 covers the surface preparation of metallic surgical implants.</p>",
+      "note": "USP Class VI applies to plastics, not glass bead; Ra range removed"
+    },
+    {
+      "find": "<p>Electronic component preparation requires anti-static considerations. Plastic media or specialized conductive glass beads prevent electrostatic discharge damage during surface preparation. These applications typically require Ra values below 1.0 μm to maintain electrical contact integrity while removing oxidation or contamination.</p>",
+      "replace": "<p>Housings for electronics and other light-gauge parts are often blasted with softer media, such as plastic, at low pressure, to remove oxides or blend machining marks without distorting thin walls or rounding sharp edges.</p>",
+      "note": "conductive glass beads and Ra below 1.0 μm unsupported"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Application</th><th scope=\"col\">Recommended Media</th><th scope=\"col\">Target Ra (μm)</th><th scope=\"col\">Critical Parameters</th><th scope=\"col\">Quality Standard</th></tr></thead><tbody><tr><td>Powder Coating Prep</td><td>Al₂O₃ 80-120 mesh</td><td>2.5-4.0</td><td>Angular profile, clean surface</td><td>ISO 8501 Sa 2.5</td></tr><tr><td>Satin Finish</td><td>Glass bead 120-180</td><td>0.8-1.6</td><td>Uniform appearance</td><td>Ra ±0.2 μm</td></tr><tr><td>Medical Implant</td><td>USP VI glass bead</td><td>2.0-3.5</td><td>Zero contamination</td><td>ASTM F86</td></tr><tr><td>Electronic Assembly</td><td>Anti-static plastic</td><td>0.5-1.0</td><td>ESD protection</td><td>IPC-A-610</td></tr><tr><td>Adhesive Bonding</td><td>Garnet 100-140 mesh</td><td>3.0-5.0</td><td>Mechanical interlocking</td><td>ASTM D2093</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Application</th><th scope=\"col\">Typical Media</th><th scope=\"col\">Purpose</th><th scope=\"col\">Reference</th></tr></thead><tbody><tr><td>Powder Coating Prep</td><td>Al₂O₃ grit, 80-120 mesh</td><td>Angular profile, clean surface</td><td>ISO 8501-1 grade (e.g. Sa 2½ on steel)</td></tr><tr><td>Satin Finish</td><td>Fine glass bead</td><td>Uniform appearance</td><td>Ra on the drawing</td></tr><tr><td>Medical Implant</td><td>Media per validated process</td><td>No residues</td><td>ASTM F86</td></tr><tr><td>Light-Gauge Housings</td><td>Plastic media</td><td>Clean without distortion</td><td>Customer drawing</td></tr><tr><td>Adhesive Bonding (plastics)</td><td>Angular grit, e.g. garnet</td><td>Mechanical interlocking</td><td>ASTM D2093</td></tr></tbody></table>",
+      "note": "target Ra column removed (unsourced); IPC-A-610 and USP VI were wrong references; D2093 is for plastics"
+    },
+    {
+      "find": "<p>Blast pressure directly correlates with surface roughness through kinetic energy transfer. The relationship follows: Roughness ∝ (Pressure)^0.7 × (Media Size)^1.2 for spherical media. This empirical relationship holds for pressures between 0.2-1.0 MPa and breaks down at higher pressures due to media fracturing and embedding effects.</p>",
+      "replace": "<p>Blast pressure governs the kinetic energy of each particle, so higher pressure gives a rougher texture, up to the point where the media starts to fracture or embed. Published pressure-roughness relationships are empirical and specific to one setup; they show the direction of a change, not the result on the real part.</p>",
+      "note": "invented power law removed"
+    },
+    {
+      "find": "<p>Nozzle selection affects both productivity and surface quality. Venturi nozzles provide 15-20% higher media velocity compared to straight-bore designs but consume more compressed air. For production environments processing over 50 parts per hour, the increased air consumption costs are offset by reduced cycle times and improved surface consistency.</p>",
+      "replace": "<p>Nozzle selection affects both productivity and surface quality. Venturi-bore nozzles accelerate the media more than straight-bore nozzles and give a more even blast pattern. A worn, enlarged bore lowers particle velocity and spreads the pattern, so check it regularly.</p>",
+      "note": "15-20 % and 50 parts per hour removed"
+    },
+    {
+      "find": "<p>Media flow rate optimization prevents nozzle clogging while maintaining consistent surface textures. The critical flow rate depends on nozzle diameter according to: Flow Rate (kg/min) = 0.8 × (Nozzle Diameter in mm)^2. Exceeding this rate causes media jamming, while insufficient flow produces uneven coverage patterns.</p>",
+      "replace": "<p>The media flow rate must match the nozzle and air supply. Too much media chokes the air stream and lowers particle velocity, while too little gives thin, uneven coverage. The metering valve is set on test parts and then kept constant.</p>",
+      "note": "invented flow formula removed"
+    },
+    {
+      "find": "<p>Dust collection integration affects both operator safety and surface quality. Inadequate dust removal allows spent media and contaminants to recirculate, creating inconsistent surface textures and potential health hazards. HEPA filtration systems maintain airborne particulate levels below 0.5 mg/m³ as required by European occupational exposure limits.</p>",
+      "replace": "<p>Dust collection affects both operator safety and surface quality. Inadequate extraction lets broken media and removed contaminants recirculate, which makes the texture inconsistent and increases exposure to airborne dust. The extraction and filters must keep exposure within the occupational exposure limits that apply to the media and to the material removed.</p>",
+      "note": "0.5 mg/m³ is not a general European limit"
+    },
+    {
+      "find": "<p>Temperature control becomes critical for thermoplastic substrates. ABS and polycarbonate components require chilled media streams below 15°C to prevent thermal distortion during blasting. Specialized refrigerated media delivery systems maintain consistent temperatures while preventing condensation that compromises surface preparation quality.</p>",
+      "replace": "<p>Thermoplastic substrates such as ABS and polycarbonate need gentle settings: soft media, low pressure and short exposure, because hard media embeds easily in plastics and thin walls can deform.</p>",
+      "note": "chilled media below 15 °C unsupported"
+    },
+    {
+      "find": "<p>Surface roughness measurement requires standardized techniques to ensure reproducible results. ISO 4287 defines Ra (arithmetic average roughness) as the primary parameter, but Rz (maximum height of roughness profile) often provides better correlation with coating performance. Advanced applications may require Rsk (skewness) and Rku (kurtosis) measurements to fully characterize surface topology.</p>",
+      "replace": "<p>Surface roughness measurement needs standardized techniques to give reproducible results. Ra (the arithmetic mean height of the profile) is the parameter most drawings call for, but Rz (the maximum height of the profile) often correlates better with coating performance, and demanding applications may add Rsk (skewness) and Rku (kurtosis). These are among <a data-link=\"src:iso-72226\">the profile parameters defined in ISO 21920-2:2021</a>, which replaced ISO 4287. For a sense of how different Ra values look and feel, compare <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">Ra 0.8 μm with 3.2 μm</a>.</p>",
+      "note": "ISO 4287 replaced by ISO 21920-2:2021; source and article link"
+    },
+    {
+      "find": "Salt contamination measurement using the Bresle patch technique quantifies chloride levels",
+      "replace": "Salt contamination measurement using the Bresle patch method of ISO 8502-6 quantifies soluble salt levels",
+      "note": "standard named"
+    },
+    {
+      "find": "<p>Media contamination monitoring prevents quality degradation during production. Glass bead media degrades after 10-15 recycling cycles, with particle size distribution shifting toward finer sizes and spherical particles developing angular features. Sieve analysis at 50-cycle intervals maintains consistent surface preparation results.</p>",
+      "replace": "<p>Media condition needs monitoring during production. Recycled glass bead breaks down over time: the size distribution shifts toward fines and broken, angular fragments appear, which changes the texture and raises the risk of embedding. Regular sieve analysis, at an interval set from experience with the particular machine and media, keeps the results consistent.</p>",
+      "note": "contradictory cycle numbers (10-15 vs 50) removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Parameter</th><th scope=\"col\">Measurement Method</th><th scope=\"col\">Tolerance</th><th scope=\"col\">Frequency</th><th scope=\"col\">Standard Reference</th></tr></thead><tbody><tr><td>Surface Roughness Ra</td><td>Contact stylus</td><td>±10%</td><td>Every 25 parts</td><td>ISO 4287</td></tr><tr><td>Cleanliness Grade</td><td>Visual comparison</td><td>Sa 2.5 minimum</td><td>Each batch</td><td>ISO 8501</td></tr><tr><td>Salt Contamination</td><td>Bresle patch</td><td><5 mg/m²</td><td>Daily</td><td>ISO 8502-6</td></tr><tr><td>Media Size Distribution</td><td>Sieve analysis</td><td>±1 mesh grade</td><td>50 cycles</td><td>ASTM B214</td></tr><tr><td>Embedding Detection</td><td>SEM analysis</td><td>Zero particles</td><td>Process validation</td><td>ASTM E1508</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Parameter</th><th scope=\"col\">Measurement Method</th><th scope=\"col\">Standard Reference</th></tr></thead><tbody><tr><td>Surface Roughness Ra</td><td>Contact stylus</td><td>ISO 21920-2 (formerly ISO 4287)</td></tr><tr><td>Cleanliness Grade</td><td>Visual comparison</td><td>ISO 8501-1</td></tr><tr><td>Surface Profile</td><td>Comparator or stylus</td><td>ISO 8503 series</td></tr><tr><td>Salt Contamination</td><td>Bresle patch</td><td>ISO 8502-6</td></tr><tr><td>Media Size Distribution</td><td>Sieve analysis</td><td>ISO 11125-2 (metallic) / ISO 11127-2 (non-metallic)</td></tr><tr><td>Embedding Detection</td><td>SEM with EDS</td><td>ASTM E1508</td></tr></tbody></table>",
+      "note": "invented tolerance and frequency columns removed; ASTM B214 (metal powders) replaced by the blast-abrasive test standards; ISO 4287 updated"
+    },
+    {
+      "find": "<p>Media consumption represents the primary variable cost in bead blasting operations. Glass bead consumption ranges from 0.5-2.0 kg/m² depending on surface roughness requirements and substrate hardness. Aluminum components typically consume 0.8-1.2 kg/m² for standard preparation, while steel substrates require 1.2-1.8 kg/m² due to higher rebound velocities and media fracturing.</p>",
+      "replace": "<p>Media consumption is the main variable cost of blasting. It depends on the media type and how often it can be recycled, on the hardness of the substrate (hard substrates break glass bead faster) and on the texture required. Steel shot and grit survive far more cycles than glass bead or crushed glass, while glass bead remains the usual choice for cosmetic finishes.</p>",
+      "note": "unsourced kg/m² figures removed"
+    },
+    {
+      "find": "<p>Labor costs vary significantly with part complexity and required surface quality. Simple flat panels achieve processing rates of 15-25 m²/hour, while complex geometries with internal surfaces reduce productivity to 3-8 m²/hour. Automated blast systems increase throughput by 200-300% but require initial capital investments of €50,000-200,000 depending on chamber size and control sophistication.</p>",
+      "replace": "<p>Labor is usually the largest cost for one-off parts and small batches. Flat, open surfaces blast quickly; parts with pockets, internal surfaces or areas that must be masked take much longer. Automated cells raise throughput for repeat production.</p>",
+      "note": "unsourced rates, percentages and investment figures removed"
+    },
+    {
+      "find": "<p>Energy consumption primarily involves compressed air generation. Typical blast operations consume 8-15 m³/min of compressed air at 0.6 MPa pressure, translating to 45-85 kW of compressor power. Annual energy costs for production facilities range from €15,000-60,000 depending on local electricity rates and operating hours.</p>",
+      "replace": "<p>Compressed air is the main energy cost. Air consumption rises with nozzle bore and pressure, so a larger nozzle than the job needs wastes energy, and leaks and worn nozzles add to the bill.</p>",
+      "note": "unsourced consumption and cost figures removed"
+    },
+    {
+      "find": "<p>Waste disposal costs include spent media and dust collection filter replacement. Spent glass bead media classified as non-hazardous waste costs €80-120 per tonne for disposal, while contaminated steel media may require hazardous waste handling at €300-500 per tonne. HEPA filter replacement every 200-400 operating hours adds €150-300 per filter to operational costs.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unit</th><th scope=\"col\">Range (€)</th><th scope=\"col\">Frequency</th><th scope=\"col\">Annual Impact (€)</th></tr></thead><tbody><tr><td>Glass Bead Media</td><td>Per kg</td><td>2.80-3.20</td><td>Continuous</td><td>8,000-25,000</td></tr><tr><td>Compressed Air</td><td>Per kWh</td><td>0.12-0.18</td><td>Operating hours</td><td>12,000-35,000</td></tr><tr><td>Labor</td><td>Per hour</td><td>25-45</td><td>Operating hours</td><td>50,000-90,000</td></tr><tr><td>Equipment Maintenance</td><td>Per year</td><td>5,000-15,000</td><td>Annual</td><td>5,000-15,000</td></tr><tr><td>Waste Disposal</td><td>Per tonne</td><td>80-500</td><td>Monthly</td><td>2,000-12,000</td></tr></tbody></table>",
+      "replace": "<p>Waste disposal covers spent media, dust and filters. Its cost depends on what the dust contains: spent glass bead from clean aluminum is ordinary industrial waste, while dust from stripping coatings that contain lead or chromates has to be handled as hazardous waste.</p>",
+      "note": "invented disposal prices and the invented annual cost table removed"
+    },
+    {
+      "find": "<p>Automated blast systems incorporate vision-guided robotics for consistent surface preparation on complex geometries. Six-axis robotic arms equipped with force feedback maintain optimal standoff distances while following programmed tool paths. These systems achieve Ra repeatability within ±0.1 μm compared to ±0.3 μm for manual operations.</p>",
+      "replace": "<p>Automated blast systems use robots to hold standoff distance, angle and traverse speed constant on complex geometries, which repeats better than manual blasting.</p>",
+      "note": "±0.1 / ±0.3 μm unsupported"
+    },
+    {
+      "find": "<p>Selective masking techniques enable partial surface treatment for components requiring varied surface textures. Liquid maskants applied by spray or brush create temporary barriers that withstand blast pressures up to 0.8 MPa. Removable masks made from polyurethane or neoprene provide reusable alternatives for production environments.</p>",
+      "replace": "<p>Selective masking allows partial treatment where a part needs different textures, or where sealing faces, bores and threads must stay untouched. Tapes and liquid maskants applied by spray or brush form temporary barriers, while reusable masks made from polyurethane or neoprene suit repeat production.</p>",
+      "note": "0.8 MPa rating removed"
+    },
+    {
+      "find": "<p>Wet blasting combines abrasive media with water to reduce dust generation and achieve superior surface finishes. The water cushioning effect reduces media impact velocity by 15-25%, creating smoother surface textures with Ra values 20-30% lower than dry blasting. Corrosion inhibitors in the water prevent flash rusting on ferrous substrates during processing.</p>",
+      "replace": "<p>Wet blasting mixes the abrasive with water, which suppresses dust and cushions the impact, so it generally gives a finer, smoother texture than dry blasting with the same media. Corrosion inhibitors in the water prevent flash rusting on ferrous substrates during processing.</p>",
+      "note": "percentages removed"
+    },
+    {
+      "find": "<p>Micro-blasting applications use ultra-fine media for precision surface modification. Sodium bicarbonate media in 200-400 mesh range removes coatings without damaging underlying substrates. These applications require specialized equipment with precise pressure control below 0.2 MPa and fine media separation systems.</p>",
+      "replace": "<p>Micro-abrasive blasting uses very fine powders through small nozzles at low pressure for local work on small parts, such as deburring fine features or cleaning a single area. Soda blasting with sodium bicarbonate strips paint and coatings with little effect on the substrate, because the soft media breaks up on impact.</p>",
+      "note": "soda blasting separated from micro-blasting; numbers removed"
+    },
+    {
+      "find": "<p>Dust emission control requires engineered solutions meeting European emission standards. EN 13284-1 mandates particulate emissions below 10 mg/m³ for industrial processes. Baghouse filtration systems with pulse-jet cleaning maintain continuous operation while capturing 99.9% of airborne particles larger than 1 μm.</p>",
+      "replace": "<p>Dust emissions from blast rooms are controlled by filtration, usually cartridge or bag filters with pulse-jet cleaning. Emission limits come from national permits and regulations; EN 13284-1 is the standard method for measuring low dust concentrations in stack emissions, not a limit in itself.</p>",
+      "note": "EN 13284-1 is a measurement method, it sets no limit; 99.9 % removed"
+    },
+    {
+      "find": "<p>Worker exposure protection follows directive 2017/2398 regarding carcinogenic substances. Crystalline silica content in blast media must remain below detectable limits, requiring certified silica-free glass beads or alternative media types. Respiratory protection includes supplied-air systems for enclosed blast booths and P3-rated filters for open blasting operations.</p>",
+      "replace": "<p>Worker protection falls under Directive 2004/37/EC on carcinogens and mutagens, which Directive (EU) 2017/2398 extended to respirable crystalline silica dust generated by work processes. This is one reason silica sand has largely given way to glass bead, aluminum oxide and other low-silica media. Respiratory protection includes supplied-air systems for operators inside blast rooms and P3 filters for lighter, open work.</p>",
+      "note": "directive described correctly; 'below detectable limits' requirement unsupported"
+    },
+    {
+      "find": "<p>Noise reduction techniques address the 85 dB(A) exposure limits defined in directive 2003/10/EC. Sound-dampening booth construction using acoustic panels reduces noise levels by 15-20 dB. Low-noise nozzle designs with internal baffles further reduce sound generation while maintaining blasting efficiency.</p>",
+      "replace": "<p>Noise exposure is governed by Directive 2003/10/EC, whose upper exposure action value is 85 dB(A); above it, hearing protection must be worn and a programme of noise control measures put in place. Acoustic panels in the booth and low-noise nozzle designs reduce the levels at source.</p>",
+      "note": "85 dB(A) is the upper action value, not the limit value; 15-20 dB removed"
+    },
+    {
+      "find": "<p>Waste minimization strategies reduce environmental impact and disposal costs. Media recycling systems with magnetic separation remove ferrous contamination, extending glass bead service life to 15-20 cycles. Closed-loop blast systems capture and reuse 98% of media, reducing fresh media consumption by 80-90%.</p>",
+      "replace": "<p>Waste minimization reduces both environmental impact and disposal costs. Recycling systems separate reusable media from fines and dust, magnetic separators remove ferrous debris from non-ferrous media, and closed-loop systems recover most of the media for reuse.</p>",
+      "note": "cycle and percentage figures removed"
+    },
+    {
+      "find": "<p>Digital process monitoring integrates sensors and data analytics to optimize blast parameters in real-time. Acoustic emission sensors detect changes in media impact characteristics, automatically adjusting pressure and flow rates to maintain consistent surface roughness. These systems reduce setup time by 50% while improving process repeatability.</p>",
+      "replace": "<p>Digital process monitoring adds sensors and data logging so that pressure, media flow and other parameters can be tracked and corrected to keep the texture consistent.</p>",
+      "note": "50 % setup time removed"
+    },
+    {
+      "find": "<p>Additive manufacturing integration enables custom tooling and fixtures for specialized blast applications. 3D-printed masks and jigs manufactured from blast-resistant polymers reduce setup costs for low-volume production runs. Complex internal geometries impossible with traditional manufacturing become accessible through selective blasting techniques.</p>",
+      "replace": "<p>Additive manufacturing is also used for custom masks and fixtures: 3D-printed jigs and masks in blast-resistant polymers lower setup costs for low-volume runs. For related coatings and treatments, see the other <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "vague claim removed; topic page link"
+    },
+    {
+      "find": "<p>Glass bead media in 180-220 mesh range (70-90 μm particle size) produces the smoothest finish on stainless steel, achieving Ra values of 0.6-1.2 μm. Use blast pressures of 0.3-0.4 MPa with 200-250 mm standoff distance for optimal results without surface contamination.</p>",
+      "replace": "<p>The finest glass bead available, used at low pressure and a constant standoff distance, gives the smoothest satin finish on stainless steel. Confirm the settings on a measured test piece before running the batch.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Limit blast pressure to 0.5 MPa maximum and maintain standoff distances of 250-300 mm when blasting aluminum. Use fresh glass bead media and avoid over-blasting the same area. Angular media particles from worn glass beads increase embedding risk and should be removed through sieving.</p>",
+      "replace": "<p>Use moderate pressure, keep a constant standoff distance and avoid dwelling on the same area. Use clean media and remove broken beads by sieving, because angular fragments from worn glass bead increase the embedding risk.</p>",
+      "note": "unsourced limits removed"
+    },
+    {
+      "find": "<p>Powder coating applications require Ra values between 2.5-4.0 μm with angular surface profiles. Aluminum oxide media in 80-120 mesh range creates the ideal surface texture, providing mechanical interlocking for superior coating adhesion compared to smooth or purely roughened surfaces.</p>",
+      "replace": "<p>The coating supplier's data sheet states the cleanliness and profile required. Powder coatings generally need a clean, angular profile, and aluminum oxide grit is a common way to create it, giving mechanical interlocking that improves adhesion compared with a smooth surface.</p>",
+      "note": "unsourced Ra range removed"
+    },
+    {
+      "find": "<p>Glass bead media requires replacement after 10-15 recycling cycles or when particle size distribution shifts more than one mesh grade. Steel shot lasts 50-100 cycles but requires magnetic separation to remove worn particles. Monitor surface roughness consistency as the primary replacement indicator.</p>",
+      "replace": "<p>Replace or top up glass bead when the size distribution has shifted noticeably toward fines or the texture no longer matches the reference sample. Steel shot lasts far longer but needs separation to remove worn and broken particles. Consistency of the measured surface roughness is the best practical indicator.</p>",
+      "note": "unsourced cycle counts removed"
+    },
+    {
+      "find": "<p>Compressed air consumption equals: CFM = (Nozzle Area × Pressure × 1.3) / 14.7. A 6 mm nozzle at 0.6 MPa requires approximately 8.5 m³/min. Add 20% safety factor and consider simultaneous operations when sizing compressor systems. Higher pressures increase consumption exponentially.</p>",
+      "replace": "<p>Nozzle manufacturers publish air consumption tables by nozzle bore and pressure, and these are more reliable than a general formula. Consumption rises steeply with bore size, rises with pressure, and grows further as the nozzle wears. Size the compressor for the worn-nozzle condition plus a margin, and account for simultaneous operations.</p>",
+      "note": "wrong formula and 8.5 m³/min example removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-e11",
+        "sentence": "There is no simple formula from mesh number to particle size: the sieve opening is the wire pitch (25.4 mm divided by the mesh number) minus the wire diameter, and the opening for each sieve number is tabulated in the ASTM E11 specification for woven wire test sieves."
+      },
+      {
+        "pool_id": "iso-72226",
+        "sentence": "These are among the profile parameters defined in ISO 21920-2:2021, which replaced ISO 4287."
+      }
+    ],
+    "internal_links": [
+      "6061-T6 aluminum -> material page aluminium-6061",
+      "anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "Powder coatings -> Powder Coating Sheet Metal: Accounting for Thickness Build-up in Tolerances",
+      "brushed and mirror finishes -> Brushed vs. Mirror Finish Stainless: Scratch Visibility and Maintenance",
+      "Titanium Grade 5 components -> Titanium Grade 5 vs. Grade 2: Machinability and Medical Applications (kept)",
+      "Ra 0.8 μm with 3.2 μm -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "surface finishing -> service page surface-finishes (replaces the injection molding service link)",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "Invented annual cost table (media, air, labor, maintenance, waste in €/year) and media cost column; invented formulas (mesh to diameter, standoff velocity, roughness power law, media flow rate, air consumption with a wrong 8.5 m³/min example); the electronics claims (conductive glass beads, Ra < 1 μm), replaced by a short note on soft media for light-gauge housings; 'only USP Class VI glass bead may contact titanium' (USP Class VI is a plastics biocompatibility class); the injection molding service link in an unrelated sentence.",
+    "figures": [
+      "Woven sieve cloth: mesh number N as openings per inch, pitch p = 25.4 mm / N, opening w = p - d (five-mesh example)",
+      "Surface profile from a spherical glass bead (rounded dimples) versus angular grit (sharp peaks and valleys)"
+    ],
+    "standards": "ISO 4287 replaced by ISO 21920-2:2021 (text and table); FEPA P-grades / ISO 6344 identified as coated-abrasive grading, F-grits for blasting grain; ASTM B214 (sieve analysis of metal powders) replaced by ISO 11125-2 / ISO 11127-2 for blast abrasives; EN 13284-1 described as a measurement method, not an emission limit; 85 dB(A) described as the upper exposure action value of Directive 2003/10/EC; Directive (EU) 2017/2398 described as extending 2004/37/EC to respirable crystalline silica dust; IPC-A-610 and 'Ra ±0.2 μm' removed as quality standards; ASTM D2093 marked as plastics-specific; ISO 8501-1, ISO 8503-1 and ISO 8502-6 named.",
+    "unsourced": "Removed or softened: Ra 0.8-3.2 μm for 70-270 mesh; 40 % post-processing saving; all Ra columns of tables 1 and 2; 6061 pressure/Ra pairs; steel 15-20 % rougher than aluminium (also physically backwards); standoff 150-300 mm and 100/400 mm limits; 30-45° angles reduce Ra 20-30 %; powder coating Ra 2.5-4.0 μm; satin finish Ra 0.8-1.6 μm; implant Ra 2.0-3.5 μm; venturi 15-20 % and 50 parts/h; HEPA 0.5 mg/m³; chilled media < 15 °C; glass bead 10-15 cycles vs sieve at 50 cycles; QC tolerances and frequencies; media consumption kg/m², m²/h rates, 200-300 % throughput, €50,000-200,000, air 8-15 m³/min, 45-85 kW, €15,000-60,000, disposal €/t, filter €/hours; robot ±0.1 vs ±0.3 μm; masks 0.8 MPa; wet blasting 15-25 % / 20-30 %; soda 200-400 mesh < 0.2 MPa; EN 13284-1 10 mg/m³ and 99.9 %; booth 15-20 dB; 15-20 cycles, 98 %, 80-90 %; 50 % setup time; all FAQ numbers (180-220 mesh, Ra 0.6-1.2, 0.3-0.4 MPa, 0.5 MPa max, 250-300 mm, steel shot 50-100 cycles, 20 % margin). Steel shot size for S280-S390 (approx. 700-1200 μm) is from knowledge of SAE J444, not verified on the publisher's page; the ISO 11125-2 / ISO 11127-2, ISO 8503-1 and directive descriptions are from knowledge of their titles and scopes, not checked online."
+  }
+}

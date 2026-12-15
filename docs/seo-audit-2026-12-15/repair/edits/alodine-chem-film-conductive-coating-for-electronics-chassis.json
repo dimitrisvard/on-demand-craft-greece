@@ -1,0 +1,223 @@
+{
+  "slug": "alodine-chem-film-conductive-coating-for-electronics-chassis",
+  "meta_title": "Alodine Chem Film for Electronics Chassis | Microns Hub",
+  "meta_description": "Alodine chem film on aluminium electronics chassis: MIL-DTL-5541 types and classes, Class 3 conductivity for EMI shielding, process control and design.",
+  "excerpt": "How Alodine chem film keeps aluminium chassis conductive: MIL-DTL-5541 types and classes, process control, quality checks and design rules for EMI enclosures.",
+  "edits": [
+    {
+      "find": "while offering superior corrosion resistance.</p>",
+      "replace": "while offering useful corrosion resistance.</p>",
+      "note": "overstatement softened (anodizing protects better)"
+    },
+    {
+      "find": "<li>Alodine provides electrical conductivity with surface resistance typically below 2.5 milliohms per square centimeter</li><li>Chemical film thickness ranges from 0.25 to 2.5 micrometers, preserving tight dimensional tolerances</li><li>Process complies with MIL-DTL-5541 and MIL-DTL-81706 specifications for military and aerospace applications</li><li>Cost-effective alternative to anodizing for applications requiring EMI shielding and grounding continuity</li>",
+      "replace": "<li>Alodine keeps the surface of aluminium electrically conductive, which anodizing does not</li><li>The film is very thin and is normally treated as adding no measurable dimension, so threads and fits are unaffected</li><li>Coatings are specified to MIL-DTL-5541 (Type I or Type II, Class 1A or Class 3), using conversion products qualified to MIL-DTL-81706</li><li>Class 3 is the class for low electrical resistance, used for EMI shielding and grounding continuity</li>",
+      "note": "wrong resistance unit and value, unsourced thickness range and wrong roles of the two specifications corrected"
+    },
+    {
+      "find": "Unlike anodizing, which creates an insulating oxide layer, Alodine maintains the base metal's conductivity while forming a thin, corrosion-resistant barrier.</p>",
+      "replace": "Unlike <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">anodizing</a>, which grows an insulating oxide layer, Alodine keeps the surface conductive while forming a thin, corrosion-resistant barrier.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Electrical contact through a chem film compared with an anodic oxide</title><line x1=\"360\" y1=\"60\" x2=\"360\" y2=\"320\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Chem film</text><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Anodize</text><rect x=\"40\" y=\"170\" width=\"280\" height=\"130\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"164\" width=\"280\" height=\"6\" fill=\"#0f766e\"/><rect x=\"150\" y=\"100\" width=\"140\" height=\"64\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"220\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">Contact</text><text x=\"48\" y=\"152\" fill=\"#0f766e\">Thin film</text><line x1=\"220\" y1=\"118\" x2=\"220\" y2=\"190\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"212,188 228,188 220,204\" fill=\"#0f766e\"/><text x=\"180\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Aluminium</text><text x=\"180\" y=\"335\" text-anchor=\"middle\" fill=\"#0f766e\">Conductive</text><rect x=\"400\" y=\"170\" width=\"280\" height=\"130\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"400\" y=\"140\" width=\"280\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"410\" y=\"160\" fill=\"#1f2a37\" font-size=\"13\">Anodic oxide</text><rect x=\"500\" y=\"76\" width=\"140\" height=\"64\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"570\" y=\"68\" text-anchor=\"middle\" fill=\"#1f2a37\">Contact</text><line x1=\"570\" y1=\"92\" x2=\"570\" y2=\"124\" stroke=\"#b45309\" stroke-width=\"3\"/><polygon points=\"562,122 578,122 570,136\" fill=\"#b45309\"/><line x1=\"610\" y1=\"147\" x2=\"626\" y2=\"163\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"626\" y1=\"147\" x2=\"610\" y2=\"163\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"540\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Aluminium</text><text x=\"540\" y=\"335\" text-anchor=\"middle\" fill=\"#b45309\">Insulating</text></svg><figcaption>Illustration: a contact pressed on chem-filmed aluminium conducts through the thin film, while the thicker anodic oxide blocks current (not to scale).</figcaption></figure>",
+      "note": "anodizing article link at first mention; figure 1"
+    },
+    {
+      "find": "<p>The process involves immersing aluminum components in an acidic solution containing hexavalent chromium compounds (though modern RoHS-compliant versions use trivalent chromium). This solution chemically reacts with the aluminum surface, converting a thin layer into chromium-aluminum compounds that bond directly to the substrate. The resulting coating thickness typically ranges from 0.25 to 2.5 micrometers, making it ideal for applications where dimensional precision is critical.</p>",
+      "replace": "<p>The process involves immersing aluminum components in an acidic solution containing hexavalent chromium compounds (Type II versions without hexavalent chromium, typically based on trivalent chromium, are used where RoHS compliance is required). This solution chemically reacts with the aluminum surface, converting a thin layer into chromium-aluminum compounds that bond directly to the substrate. The resulting film is very thin, far thinner than an anodic layer, which makes it suitable for parts where dimensional precision is critical.</p>",
+      "note": "unsourced thickness range removed"
+    },
+    {
+      "find": "<p>For electronics chassis manufactured through <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a>, Alodine offers significant advantages over other surface treatments. The minimal thickness increase means that threaded holes maintain their specifications, and mating surfaces retain their designed clearances. This precision is particularly crucial for RF shielding enclosures where conductive gasket sealing requires consistent surface geometry.</p>",
+      "replace": "<p>For CNC-machined electronics chassis, chem film is among the <a data-link=\"page:services/surface-finishes\">surface finishes for aluminium parts</a> that leave the machined geometry intact. The negligible thickness means that threaded holes keep their specifications and mating surfaces retain their designed clearances. This matters for RF shielding enclosures, where conductive gaskets need a consistent, conductive contact surface.</p>",
+      "note": "service link moved to the finishing service with a descriptive anchor"
+    },
+    {
+      "find": "<tr><td>Coating Thickness</td><td>0.25-2.5 μm</td><td>5-25 μm</td><td>25-75 μm</td></tr><tr><td>Surface Resistance</td><td>&lt;2.5 mΩ/sq cm</td><td>&gt;1000 MΩ/sq cm</td><td>&gt;1000 MΩ/sq cm</td></tr><tr><td>Corrosion Resistance</td><td>Good</td><td>Excellent</td><td>Excellent</td></tr><tr><td>Dimensional Change</td><td>Negligible</td><td>±2.5-12.5 μm</td><td>±12.5-37.5 μm</td></tr><tr><td>Cost (per sq dm)</td><td>€2-4</td><td>€5-8</td><td>€8-15</td></tr>",
+      "replace": "<tr><td>Coating Thickness</td><td>Very thin film</td><td>5-25 μm</td><td>25-75 μm</td></tr><tr><td>Electrical Behaviour</td><td>Conductive surface</td><td>Insulating</td><td>Insulating</td></tr><tr><td>Corrosion Resistance</td><td>Good</td><td>Excellent</td><td>Excellent</td></tr><tr><td>Dimensional Change</td><td>Negligible</td><td>Roughly half the coating thickness per surface</td><td>Roughly half the coating thickness per surface</td></tr>",
+      "note": "table: resistance in a non-existent unit replaced by the qualitative behaviour; anodic growth is outward only (no ± sign); invented cost row removed"
+    },
+    {
+      "find": "<p>Alodine chemical film demonstrates excellent compatibility with most aluminum alloys commonly used in electronics manufacturing. Alloys such as 6061-T6, 5052-H32, and 2024-T3 respond well to the chromate conversion process, though the specific chemistry may require adjustment based on the alloy composition.</p>",
+      "replace": "<p>Alodine chemical film is compatible with the aluminum alloys commonly used in electronics manufacturing. Alloys such as <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a>, 5052-H32 and 2024-T3 all take the coating, though cleaning and deoxidizing may need adjustment to the alloy composition.</p>",
+      "note": "material page link"
+    },
+    {
+      "find": "<p>The magnesium content in aluminum alloys significantly affects the chemical film formation. Alloys with higher magnesium content, such as 5052 and 5083, tend to form thicker, more uniform coatings compared to alloys like 2024, which contains copper that can interfere with the conversion process. For optimal results, the aluminum surface must be properly prepared through degreasing and light etching to remove any oxide layer that might prevent uniform coating formation.</p>",
+      "replace": "<p>Alloy chemistry affects how evenly the film forms. Copper-bearing alloys such as 2024 and 7075 are generally harder to coat uniformly than 5xxx and 6xxx alloys, because copper-rich particles in the surface disturb the conversion reaction, so they depend more on thorough deoxidizing. For all alloys, the surface must be degreased and deoxidized to remove oils and the natural oxide layer that would otherwise prevent uniform coating formation.</p>",
+      "note": "unsupported claim about magnesium giving thicker coatings replaced by the copper effect"
+    },
+    {
+      "find": "<p>Surface preparation requirements are less stringent compared to anodizing, but proper cleaning remains critical. The substrate should have a <a href=\"/en/blog/surface-roughness-ra-what-0-8-m-looks-like-vs-3-2-m\" data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">surface roughness Ra</a> between 0.8 and 3.2 micrometers for optimal coating adhesion and appearance. Smoother surfaces may result in poor adhesion, while rougher surfaces can trap chemicals and cause uneven coating formation.</p>",
+      "replace": "<p>Surface preparation is less demanding than for anodizing, but proper cleaning remains critical. The film follows the machined texture rather than levelling it, so the <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">surface roughness Ra</a> should be specified for function, for example on gasket and grounding faces, not for the coating. Very rough or porous surfaces can trap process solutions and stain after rinsing.</p>",
+      "note": "unsupported Ra window and the claim that smooth surfaces adhere poorly removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Aluminum Alloy</th><th scope=\"col\">Coating Quality</th><th scope=\"col\">Typical Thickness</th><th scope=\"col\">Notes</th></tr></thead><tbody><tr><td>6061-T6</td><td>Excellent</td><td>1.0-2.0 μm</td><td>Most common for electronics chassis</td></tr><tr><td>5052-H32</td><td>Excellent</td><td>1.5-2.5 μm</td><td>High Mg content aids conversion</td></tr><tr><td>2024-T3</td><td>Good</td><td>0.5-1.5 μm</td><td>Cu content requires modified chemistry</td></tr><tr><td>7075-T6</td><td>Fair</td><td>0.25-1.0 μm</td><td>Zn content can cause irregular coating</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Aluminum Alloy</th><th scope=\"col\">Main Alloying Elements</th><th scope=\"col\">Notes</th></tr></thead><tbody><tr><td>6061-T6</td><td>Mg, Si</td><td>Most common for machined electronics chassis; coats readily</td></tr><tr><td>5052-H32</td><td>Mg</td><td>Common for sheet metal chassis; coats readily</td></tr><tr><td>2024-T3</td><td>Cu, Mg</td><td>Copper content calls for careful deoxidizing</td></tr><tr><td>7075-T6</td><td>Zn, Mg, Cu</td><td>Can give an uneven film without careful pretreatment</td></tr></tbody></table>",
+      "note": "table: invented thickness values per alloy and ratings replaced by the alloying elements; 7075 also contains copper"
+    },
+    {
+      "find": "<p>The primary advantage of Alodine over other aluminum surface treatments lies in its electrical conductivity. The chemical film maintains excellent electrical contact between mating surfaces, making it indispensable for applications requiring EMI shielding, grounding continuity, and RF performance.</p>",
+      "replace": "<p>The primary advantage of Alodine over other aluminum surface treatments lies in its electrical conductivity. The chemical film allows reliable electrical contact between mating surfaces, which makes it the usual choice where EMI shielding, grounding continuity and RF performance are required.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Surface resistance measurements typically range from 0.5 to 2.5 milliohms per square centimeter, depending on coating thickness and substrate preparation. This low resistance ensures effective electrical bonding between chassis components, critical for maintaining ground plane integrity in high-frequency circuits. The conductive nature also enables effective EMI shielding performance when combined with conductive gaskets or contact fingers.</p>",
+      "replace": "<p>MIL-DTL-5541 defines Class 3 for this purpose: coatings where low electrical resistance is required. Class 3 coatings are qualified under MIL-DTL-81706 to a contact resistance of not more than 5,000 microhms per square inch as coated and 10,000 microhms per square inch after 168 hours of salt spray, measured at a nominal electrode pressure of 200 psi. Low resistance ensures effective electrical bonding between chassis components, which is critical for ground plane integrity in high-frequency circuits, and lets conductive gaskets or contact fingers close the enclosure electrically.</p>",
+      "note": "invented resistance range in a non-standard unit replaced by the Class 3 limits of the specification"
+    },
+    {
+      "find": "<p>Contact resistance between Alodine-coated surfaces remains stable over time, unlike bare aluminum which develops insulating oxide layers. This stability is particularly important for removable panels and access covers that must maintain electrical continuity despite repeated assembly and disassembly cycles. Testing per MIL-DTL-5541 requires contact resistance to remain below 2.5 milliohms after 1000 hours of salt spray exposure.</p>",
+      "replace": "<p>Bare aluminum quickly forms a natural oxide and corrodes unevenly in damp air, so its contact resistance is unpredictable. Chem film keeps contact resistance low and more consistent, although it rises with ageing and exposure, which is why the specification allows a higher limit after salt spray. This matters for removable panels and access covers that must keep electrical continuity through repeated assembly and disassembly.</p>",
+      "note": "wrong requirement (2.5 milliohms after 1000 hours) removed; resistance is not constant over time"
+    },
+    {
+      "find": "<p>Electronics chassis treated with Alodine demonstrate superior EMI shielding effectiveness compared to anodized alternatives. The conductive coating enables the formation of continuous Faraday cages essential for containing electromagnetic emissions and protecting sensitive circuits from external interference.</p>",
+      "replace": "<p>Chassis treated with Alodine can be bonded electrically at every seam, which anodized parts cannot without masking or removing the oxide. The conductive coating allows the enclosure to act as a continuous Faraday cage that contains electromagnetic emissions and protects sensitive circuits from external interference.</p>",
+      "note": "mechanism stated instead of a blanket claim"
+    },
+    {
+      "find": "<p>Shielding effectiveness measurements show that properly applied Alodine coatings can achieve 60-80 dB of attenuation across frequencies from 10 MHz to 10 GHz, provided that seam and joint continuity is maintained. This performance makes Alodine-coated chassis suitable for military and aerospace applications where electromagnetic compatibility (EMC) requirements are stringent.</p>",
+      "replace": "<p>The shielding effectiveness actually achieved depends far more on seams, joints, gaskets and openings than on the coating itself: the coating only makes good seam contact possible. Apertures such as <a data-link=\"article:acf39851-0a35-4cd7-a23e-33d0288912e7\">vent patterns in shielded enclosures</a> and long unbonded seams usually limit performance, so attenuation figures should come from testing the complete enclosure against its electromagnetic compatibility (EMC) requirements.</p>",
+      "note": "unsourced 60-80 dB figure removed; internal link"
+    },
+    {
+      "find": "<p>Achieving consistent Alodine coating quality requires precise process control across multiple parameters. Bath temperature, concentration, pH levels, and immersion time all significantly impact the final coating properties. Industrial processes typically operate at temperatures between 18-25°C with solution pH maintained between 1.5-2.0 for optimal conversion rates.</p>",
+      "replace": "<p>Consistent Alodine coating quality requires control of bath concentration, pH, temperature and immersion time, which all affect the final coating. Operating windows are set by each product's data sheet; as an example, the <a data-link=\"src:henkel-bonderite-1200s\">data sheet of one widely used Class 1A and Class 3 conversion product</a> gives a pH of 1.3 to 2.1, a bath temperature of 20 to 35 °C and a contact time of 15 to 180 seconds, within a sequence of cleaning, rinsing, deoxidizing, rinsing, coating, rinsing and drying.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Typical immersion sequence for chem film on aluminium</title><text x=\"360\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Immersion sequence</text><rect x=\"25\" y=\"80\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Clean</text><line x1=\"157\" y1=\"110\" x2=\"195\" y2=\"110\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"195,104 205,110 195,116\" fill=\"#1f2a37\"/><rect x=\"205\" y=\"80\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Rinse</text><line x1=\"337\" y1=\"110\" x2=\"375\" y2=\"110\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"375,104 385,110 375,116\" fill=\"#1f2a37\"/><rect x=\"385\" y=\"80\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"450\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Deoxidize</text><line x1=\"517\" y1=\"110\" x2=\"555\" y2=\"110\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"555,104 565,110 555,116\" fill=\"#1f2a37\"/><rect x=\"565\" y=\"80\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"630\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Rinse</text><line x1=\"630\" y1=\"142\" x2=\"630\" y2=\"210\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"624,210 630,220 636,210\" fill=\"#1f2a37\"/><rect x=\"565\" y=\"220\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"630\" y=\"255\" text-anchor=\"middle\" fill=\"#0f766e\">Chem film</text><line x1=\"563\" y1=\"250\" x2=\"525\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"525,244 515,250 525,256\" fill=\"#1f2a37\"/><rect x=\"385\" y=\"220\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"450\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Rinse</text><line x1=\"383\" y1=\"250\" x2=\"345\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"345,244 335,250 345,256\" fill=\"#1f2a37\"/><rect x=\"205\" y=\"220\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Dry</text></svg><figcaption>Illustration: the usual steps of a chem film line, from cleaning to drying; deoxidizing is needed where the surface carries heavy oxide (not to scale).</figcaption></figure>",
+      "note": "invented operating window replaced by the data sheet values of a qualified product (source 1); figure 2 follows the sequence on that data sheet"
+    },
+    {
+      "find": "<p>Quality control testing includes visual inspection for uniform color and coverage, thickness measurements using eddy current methods, and electrical resistance verification. The characteristic golden-yellow to olive-drab color indicates proper coating formation, while bare spots or discoloration suggest processing issues.</p>",
+      "replace": "<p>Quality control includes visual inspection for uniform colour and coverage, corrosion testing of process panels and, for Class 3, electrical resistance checks. Hexavalent chromium films typically range from iridescent golden to tan depending on the product and contact time, while bare spots, powdery deposits or streaks suggest processing problems. Type II films are often much fainter, so missing coverage is harder to see.</p>",
+      "note": "eddy-current thickness check is not practical on a film this thin; colour as on the data sheet"
+    },
+    {
+      "find": "<p>Coating thickness verification using methods per ASTM B244 ensures compliance with specification requirements. Military specifications MIL-DTL-5541 and MIL-DTL-81706 define acceptance criteria for thickness, adhesion, and corrosion resistance performance. Commercial applications may use less stringent controls while still maintaining adequate performance for electronics applications.</p>",
+      "replace": "<p>Thickness gauging is of little use on a film this thin: ASTM B244 eddy-current measurement is written for anodic and other non-conductive coatings thick enough to measure. MIL-DTL-5541 specifies the coating itself, with its types, classes and test requirements, while MIL-DTL-81706 covers the chemical conversion materials; products on its qualified products list are approved to produce MIL-DTL-5541 coatings. Commercial work may use lighter controls while still giving adequate performance for electronics applications.</p>",
+      "note": "roles of the two specifications corrected; ASTM B244 is for anodic coatings"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Test Parameter</th><th scope=\"col\">MIL-DTL-5541</th><th scope=\"col\">Commercial Grade</th><th scope=\"col\">Test Method</th></tr></thead><tbody><tr><td>Coating Thickness</td><td>0.25-2.5 μm</td><td>0.5-2.0 μm</td><td>ASTM B244</td></tr><tr><td>Surface Resistance</td><td>&lt;2.5 mΩ/sq cm</td><td>&lt;5.0 mΩ/sq cm</td><td>ASTM B343</td></tr><tr><td>Salt Spray Resistance</td><td>168 hours</td><td>96 hours</td><td>ASTM B117</td></tr><tr><td>Adhesion</td><td>No peeling</td><td>No peeling</td><td>ASTM D3359</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Requirement</th><th scope=\"col\">MIL-DTL-5541</th><th scope=\"col\">Test Method</th></tr></thead><tbody><tr><td>Chemistry</td><td>Type I: hexavalent chromium; Type II: no hexavalent chromium</td><td>-</td></tr><tr><td>Classes</td><td>Class 1A: maximum corrosion protection, painted or unpainted; Class 3: where low electrical resistance is required</td><td>-</td></tr><tr><td>Salt Spray Resistance</td><td>168 hours, 5 % salt spray</td><td>ASTM B117</td></tr><tr><td>Electrical Resistance (Class 3)</td><td>≤ 5,000 μΩ/in² as coated; ≤ 10,000 μΩ/in² after salt spray, at 200 psi electrode pressure</td><td>MIL-DTL-81706 qualification</td></tr></tbody></table>",
+      "note": "table: ASTM B343 is a nickel plating practice, not a resistance test; the resistance values and the invented commercial column were wrong; thickness is not a requirement of the specification"
+    },
+    {
+      "find": "<p>These newer formulations, often designated as Type II coatings per MIL-DTL-5541, deliver comparable electrical conductivity and corrosion resistance without the environmental impact of hexavalent chromium. Processing parameters may require adjustment, and coating appearance can differ slightly, but functional performance typically meets or exceeds traditional formulations.</p>",
+      "replace": "<p>These formulations fall under Type II of MIL-DTL-5541, which covers coatings without hexavalent chromium. Qualified Type II products meet the same class requirements, although processing parameters need adjustment and the coating looks different. Hexavalent films are still credited with better self-healing of small scratches, so the choice should be checked against the corrosion exposure of the part.</p>",
+      "note": "'meets or exceeds' softened"
+    },
+    {
+      "find": "The transition to trivalent chromium systems significantly simplifies waste treatment requirements while maintaining process effectiveness.</p>",
+      "replace": "The transition to trivalent chromium systems simplifies waste treatment.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Alodine represents a cost-effective surface treatment option for electronics chassis, particularly when compared to anodizing or other coating alternatives. Material costs for chemical film solutions range from €15-25 per liter of working solution, with typical coverage rates of 200-300 square decimeters per liter depending on part geometry and handling losses.</p>",
+      "replace": "<p>Alodine is usually one of the cheaper surface treatments for electronics chassis compared with anodizing or plating, because the process is short, runs close to room temperature and needs no electrical current.</p>",
+      "note": "invented solution prices and coverage rates removed"
+    },
+    {
+      "find": "<p>Processing costs include solution makeup, waste treatment, quality control testing, and labor. Total processing costs typically range from €2-4 per square decimeter for commercial applications, increasing to €4-6 per square decimeter for military specification work requiring enhanced quality control and documentation.</p>",
+      "replace": "<p>Processing cost is driven by solution makeup and maintenance, waste treatment, quality control testing, masking and handling labour. Military specification work adds cost through process control panels, testing and documentation. Prices vary widely between finishers and with batch size, so a quote for the actual parts is the only reliable figure.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "Threaded features require no post-coating operations, unlike anodizing which often requires thread chasing or masking operations.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Commercial Grade (€/sq dm)</th><th scope=\"col\">Military Spec (€/sq dm)</th><th scope=\"col\">Notes</th></tr></thead><tbody><tr><td>Chemistry & Materials</td><td>0.50-0.75</td><td>0.75-1.00</td><td>RoHS compliant formulations</td></tr><tr><td>Processing Labor</td><td>1.00-1.50</td><td>1.50-2.00</td><td>Includes handling and inspection</td></tr><tr><td>Quality Control</td><td>0.25-0.50</td><td>1.00-1.50</td><td>Testing and documentation</td></tr><tr><td>Waste Treatment</td><td>0.25-0.50</td><td>0.50-0.75</td><td>Environmental compliance</td></tr><tr><td>Total Cost</td><td>2.00-3.25</td><td>3.75-5.25</td><td>Per square decimeter</td></tr></tbody></table><p>Our manufacturing services include comprehensive surface treatment options with competitive pricing structures designed for both prototype and production volumes. Volume pricing advantages become significant for orders exceeding 100 square decimeters, with potential cost reductions of 15-25% compared to small batch processing.</p>",
+      "replace": "Threaded features require no post-coating operations, unlike anodizing, where threads are often masked or chased after coating.</p>",
+      "note": "invented cost table and the sales paragraph with an unsourced 15-25 % saving removed"
+    },
+    {
+      "find": "<p>Incorporating Alodine coating requirements into chassis design requires understanding of both the process limitations and performance characteristics. Sharp corners and deep recesses can result in uneven coating distribution, potentially creating areas with reduced corrosion protection or altered electrical properties.</p>",
+      "replace": "<p>Incorporating Alodine into chassis design requires understanding both the process limitations and the performance characteristics. Because it is an immersion chemical process with no current, chem film reaches recesses that plating struggles with, but deep recesses and tight crevices are hard to clean, deoxidize and rinse, which can leave areas with weaker corrosion protection or altered electrical properties.</p>",
+      "note": "current-density argument does not apply to a conversion coating; rinsing is the real issue"
+    },
+    {
+      "find": "Incorporating drain holes with minimum diameter of 3 mm ensures complete solution removal and prevents processing defects.</p>",
+      "replace": "Drain holes in enclosed cavities help remove the solution completely and prevent processing defects.</p>",
+      "note": "unsourced 3 mm minimum removed"
+    },
+    {
+      "find": "<p>Mating surfaces requiring precise electrical contact should specify surface roughness and coating thickness tolerances. Critical dimensions may require post-coating inspection to verify that electrical contact requirements are maintained. Gasket groove dimensions should account for coating thickness to ensure proper compression and sealing performance.</p>",
+      "replace": "<p>Mating surfaces requiring precise electrical contact should be identified on the drawing as Class 3 areas, together with any roughness requirement for gasket faces. On parts that are anodized for wear or appearance, grounding points and gasket faces are often masked during anodizing and chem filmed afterwards, so the drawing should define the masked areas clearly.</p>",
+      "note": "coating thickness tolerances are not meaningful for chem film; masking practice added"
+    },
+    {
+      "find": "<p>Mechanical joints between Alodine-coated components require careful consideration of torque specifications and hardware selection. The coating's thin profile generally doesn't require torque adjustments, but thread engagement calculations should verify adequate safety margins. Stainless steel fasteners provide optimal corrosion compatibility, while avoiding galvanic corrosion issues that can occur with dissimilar metal combinations.</p>",
+      "replace": "<p>Mechanical joints between Alodine-coated components need the usual attention to torque specifications and hardware selection; the thin film does not normally require torque adjustments. Fastener material deserves more thought: stainless steel fasteners in aluminium form a <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic couple</a> that can corrode the aluminium in damp or salty conditions, so isolate them or choose compatible coated fasteners where moisture is expected.</p>",
+      "note": "wrong claim corrected: stainless fasteners in aluminium are a galvanic couple, not a way to avoid one"
+    },
+    {
+      "find": "clinching operations provide better compatibility with coated surfaces.</p>",
+      "replace": "clinching operations provide better compatibility with coated surfaces.</p><p>Anodizing, plating and other coatings are compared in the other <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Alodine creates a thin, conductive coating (0.25-2.5 μm) that maintains electrical continuity, while anodizing produces a thicker, insulating oxide layer (5-75 μm).",
+      "replace": "<p>Alodine creates a very thin, conductive film that maintains electrical continuity, while anodizing produces a thicker, insulating oxide layer (roughly 5-75 μm depending on type).",
+      "note": "unsourced thickness range removed"
+    },
+    {
+      "find": "<p>Properly applied Alodine coatings provide corrosion protection for 2-5 years in indoor electronics environments, depending on humidity levels and contamination exposure. Military specification coatings can exceed 10 years with proper maintenance. The coating's longevity depends more on environmental factors than coating age, with high humidity and salt contamination being the primary degradation mechanisms.</p>",
+      "replace": "<p>There is no fixed lifetime. Indoors, in dry and clean conditions, chem film protects aluminium for a long time; high humidity, condensation and salt contamination are the main causes of degradation. Class 1A gives more corrosion protection than Class 3, and paint over the film protects better still. For harsh environments, judge the coating by salt spray results and by field experience with similar enclosures.</p>",
+      "note": "invented service lives removed"
+    },
+    {
+      "find": "Consultation with coating specialists ensures optimal results for specific alloy selections.</p>",
+      "replace": "Agreeing the pretreatment with the finisher helps with these alloys.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Surfaces must be thoroughly degreased and lightly etched to remove oils, oxides, and contaminants. Typical preparation includes alkaline cleaning followed by acid etching using nitric-hydrofluoric acid solutions. Surface roughness between Ra 0.8-3.2 μm provides optimal coating adhesion. Any machining oils or handling residues will prevent proper coating formation.</p>",
+      "replace": "<p>Surfaces must be thoroughly degreased and deoxidized to remove oils, oxides and contaminants. A typical sequence is alkaline cleaning, rinsing, deoxidizing, rinsing, the conversion coating itself, a final rinse and drying. Any machining oils or handling residues left on the part will prevent proper coating formation.</p>",
+      "note": "unsupported Ra window removed; sequence as on the product data sheet"
+    },
+    {
+      "find": "<p>Modern trivalent chromium-based Alodine formulations provide comparable electrical conductivity and corrosion resistance to traditional hexavalent systems. Some differences in coating appearance and processing parameters exist, but functional performance typically meets the same specifications. RoHS-compliant versions are now standard for electronics applications requiring environmental compliance.</p>",
+      "replace": "<p>Qualified trivalent chromium formulations meet the same MIL-DTL-5541 class requirements for electrical resistance and salt spray as hexavalent systems. Coating appearance and processing parameters differ, and hexavalent films heal small scratches better. Type II versions are the usual choice for electronics that must comply with RoHS.</p>",
+      "note": "'comparable' made specific and consistent with the section above"
+    },
+    {
+      "find": "<p>Standard quality control includes visual inspection for uniform coverage and color, coating thickness measurement using eddy current methods, surface resistance testing, and salt spray corrosion testing per ASTM B117. Military applications may require additional testing including adhesion evaluation and accelerated environmental exposure. Batch testing ensures consistent coating properties across production runs.</p>",
+      "replace": "<p>Standard quality control includes visual inspection for uniform coverage and colour, <a data-link=\"src:astm-b117\">neutral salt spray testing to ASTM B117</a> on process panels and, for Class 3, contact resistance testing. Painted parts may also need paint adhesion testing. Regular panel testing keeps coating properties consistent across production runs.</p>",
+      "note": "eddy-current thickness removed; source 2"
+    },
+    {
+      "find": "<p>Alodine's minimal thickness (typically 1-2 μm) has negligible impact on dimensional tolerances for most applications. Critical dimensions with tolerances tighter than ±0.025 mm may require consideration of coating thickness. Threaded holes and mating surfaces generally maintain their specifications without post-coating operations, unlike thicker coatings that may require dimensional adjustments.</p>",
+      "replace": "<p>The film is so thin that it has negligible impact on dimensional tolerances for nearly all machined parts. Threaded holes and mating surfaces keep their specifications without post-coating operations, unlike thicker coatings such as anodizing or plating that may require dimensional allowances or masking.</p>",
+      "note": "unsourced thickness and tolerance threshold removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "henkel-bonderite-1200s",
+      "publisher": "Henkel",
+      "kind": "manufacturer",
+      "title": "BONDERITE M-CR 1200S AERO Technical Data Sheet",
+      "url": "https://datasheets.tdx.henkel.com/BONDERITE-M-CR-1200S-AERO-en_GL.pdf",
+      "lang": "en",
+      "supports": "Chromate conversion coating chemical listed on QPL-81706, approved to produce Class 1A and Class 3 coatings to MIL-DTL-5541; colour light iridescent golden to tan; operating pH 1.3-2.1, 20-35 °C, 15-180 s; process: clean, rinse, deoxidize, rinse, coat, rinse, dry",
+      "verified": "HTTP 200 2026-12-15, title read: Technical Data Sheet BONDERITE M-CR 1200S AERO (October 2025)"
+    }
+  ],
+  "log": {
+    "sources": [
+      { "pool_id": "henkel-bonderite-1200s", "sentence": "Operating windows are set by each product's data sheet; as an example, the data sheet of one widely used Class 1A and Class 3 conversion product gives a pH of 1.3 to 2.1, a bath temperature of 20 to 35 °C and a contact time of 15 to 180 seconds, within a sequence of cleaning, rinsing, deoxidizing, rinsing, coating, rinsing and drying." },
+      { "pool_id": "astm-b117", "sentence": "Standard quality control includes visual inspection for uniform coverage and colour, neutral salt spray testing to ASTM B117 on process panels and, for Class 3, contact resistance testing." }
+    ],
+    "internal_links": [
+      "anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "surface roughness Ra -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "vent patterns in shielded enclosures -> Designing Vent Patterns: EMI Shielding vs. Airflow Trade-offs",
+      "galvanic couple -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "surface finishes for aluminium parts -> service page surface-finishes",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales paragraph ('Our manufacturing services include ... 15-25% cost reductions'); invented cost table and all euro prices (solution cost, coverage, per square decimetre); invented 60-80 dB shielding figure; invented service lives (2-5 years, over 10 years); invented per-alloy thickness values and ratings; unsupported Ra 0.8-3.2 window and 3 mm drain hole minimum.",
+    "figures": [
+      "Cross-section comparing a contact on chem-filmed aluminium (conductive through the thin film) with a contact on an anodic oxide (insulating)",
+      "Immersion sequence of a chem film line: clean, rinse, deoxidize, rinse, chem film, rinse, dry (as on the cited product data sheet)"
+    ],
+    "standards": "Surface resistance given as '<2.5 milliohms per square centimetre' and '<2.5 mΩ after 1000 h salt spray per MIL-DTL-5541' corrected to the Class 3 limits (5,000 µΩ/in² as coated, 10,000 µΩ/in² after 168 h salt spray, 200 psi) qualified under MIL-DTL-81706; ASTM B343 (nickel plating preparation) removed as a resistance test method; ASTM B244 described as an eddy-current method for anodic coatings, not a practical check on chem film; MIL-DTL-5541 (coating: types, classes, tests) and MIL-DTL-81706 (conversion materials, QPL) roles separated; Type II defined as no hexavalent chromium.",
+    "unsourced": "The Class 3 resistance limits and the 168 h salt spray duration were checked against the MIL-DTL-5541F text reproduced on third-party sites (not linkable as sources; the ASSIST page was not reachable). Chem film thickness ranges (0.25-2.5 µm) could not be sourced and were replaced by 'very thin'. Anodize thickness ranges in the comparison table (5-25 µm, 25-75 µm) kept from the original; 'roughly half the coating thickness per surface' growth is the common rule of thumb, not sourced. Statements on copper-bearing alloys, self-healing of hexavalent films and masking practice are general engineering knowledge without a linked source."
+  }
+}

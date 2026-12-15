@@ -1,0 +1,193 @@
+{
+  "slug": "peek-vs-ultem-high-performance-plastics-for-aerospace-components",
+  "meta_title": "PEEK vs ULTEM for Aerospace Components | Microns Hub",
+  "meta_description": "PEEK vs ULTEM (PEI) for aerospace parts: crystallinity, temperature limits, strength, chemical and electrical behaviour, flammability, processing and cost.",
+  "excerpt": "How semi-crystalline PEEK and amorphous ULTEM compare for aerospace parts: heat, creep, fluids, dielectric behaviour, fire rules, moulding and cost.",
+  "edits": [
+    {
+      "find": "<p>Aerospace component failures due to material degradation under extreme operating conditions cost the industry billions annually. Two polymer giants—PEEK (Polyetheretherketone) and ULTEM (Polyetherimide)—dominate the high-performance plastics landscape for critical aerospace applications, each offering distinct advantages that can make or break mission-critical performance.</p>",
+      "replace": "<p>PEEK (polyetheretherketone) and ULTEM (polyetherimide, PEI) are two of the most widely used high-performance thermoplastics in aerospace. Both replace metal in parts where weight, heat, chemicals or fire behaviour matter, but they differ in crystallinity, temperature limit, electrical behaviour and cost, and those differences decide which one fits a given component.</p>",
+      "note": "invented 'billions annually' claim removed"
+    },
+    {
+      "find": "<li>ULTEM offers superior electrical properties and flame resistance with lower processing temperatures, perfect for avionics housings and interior components</li>",
+      "replace": "<li>ULTEM is inherently flame resistant, has a low, stable dielectric constant and processes at lower temperatures, which suits avionics housings and cabin interior parts</li>",
+      "note": "PEEK is also flame resistant; 'superior flame resistance' dropped"
+    },
+    {
+      "find": "<p>PEEK belongs to the polyaryletherketone (PAEK) family,",
+      "replace": "<p><a data-link=\"material:peek\">PEEK</a> belongs to the polyaryletherketone (PAEK) family,",
+      "note": "material page link"
+    },
+    {
+      "find": "This configuration delivers outstanding dimensional stability and inherent flame resistance without additives, meeting stringent aerospace fire safety requirements per FAR 25.853.</p>",
+      "replace": "This configuration delivers outstanding dimensional stability and inherent flame resistance without additives, which is why ULTEM grades are widely used for parts that must pass the aircraft cabin flammability tests of 14 CFR 25.853 (often still called FAR 25.853; CS 25.853 in Europe).</p>",
+      "note": "compliance is shown per part, not by the resin alone"
+    },
+    {
+      "find": "while ULTEM's amorphous structure allows broader processing windows—impacting production costs and part consistency in <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>.</p>",
+      "replace": "while ULTEM's amorphous structure allows broader processing windows, which affects production cost and part consistency in <a data-link=\"page:services/injection-molding\">injection moulding</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Semi-crystalline PEEK compared with amorphous ULTEM</title><text x=\"190\" y=\"35\" text-anchor=\"middle\" fill=\"#1f2a37\">PEEK</text><text x=\"530\" y=\"35\" text-anchor=\"middle\" fill=\"#1f2a37\">ULTEM (PEI)</text><rect x=\"30\" y=\"50\" width=\"320\" height=\"230\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"370\" y=\"50\" width=\"320\" height=\"230\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><g fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2\"><path d=\"M40 90 C70 60 60 140 90 100\"/><path d=\"M170 100 C200 70 230 150 260 110 C280 90 300 130 330 100\"/><path d=\"M50 200 C80 160 110 250 140 210 C160 190 180 230 200 200\"/><path d=\"M290 216 C310 250 320 180 340 230\"/><path d=\"M60 260 C100 240 130 275 170 255 C200 240 230 270 260 250\"/><path d=\"M150 160 C170 140 180 180 200 170\"/></g><g fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"><path d=\"M90 100 h80 v8 h-80 v8 h80 v8 h-80 v8 h80 v8 h-80\"/><path d=\"M200 170 h90 v8 h-90 v8 h90 v8 h-90 v8 h90 v6\"/></g><g fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2\"><path d=\"M380 90 C420 50 440 140 480 100 C510 70 530 140 570 110 C600 90 620 150 660 100\"/><path d=\"M390 150 C430 120 450 200 490 160 C520 130 550 210 590 170 C620 140 650 190 680 160\"/><path d=\"M385 210 C420 180 440 260 480 220 C510 190 540 250 580 215 C610 190 640 250 675 220\"/><path d=\"M400 260 C440 240 470 275 510 255 C540 240 580 272 620 252 C640 242 660 262 680 250\"/><path d=\"M450 120 C470 150 500 130 520 160 C540 190 560 170 580 190\"/></g><text x=\"190\" y=\"303\" text-anchor=\"middle\" fill=\"#1f2a37\">Semi-crystalline</text><text x=\"530\" y=\"303\" text-anchor=\"middle\" fill=\"#1f2a37\">Amorphous</text><line x1=\"150\" y1=\"337\" x2=\"190\" y2=\"337\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"200\" y=\"342\" fill=\"#1f2a37\">Crystalline lamellae</text><line x1=\"420\" y1=\"337\" x2=\"460\" y2=\"337\" stroke=\"#9ca3af\" stroke-width=\"3\"/><text x=\"470\" y=\"342\" fill=\"#1f2a37\">Amorphous chains</text></svg><figcaption>Illustration: in semi-crystalline PEEK, folded-chain crystalline lamellae sit in an amorphous matrix, while amorphous ULTEM consists only of randomly coiled chains (not to scale).</figcaption></figure>",
+      "note": "service link kept with a descriptive anchor; figure 1"
+    },
+    {
+      "find": "<p>Temperature resistance represents the primary differentiator between these materials. PEEK operates continuously at 260°C with short-term exposure capability up to 300°C, making it indispensable for engine compartment applications where traditional plastics fail catastrophically.</p>",
+      "replace": "<p>Temperature resistance is the primary differentiator between these materials. The <a data-link=\"src:victrex-peek-guide\">VICTREX PEEK property data</a> give a glass transition of 143 °C, a melting point of 343 °C and a continuous use temperature of 260 °C, which makes PEEK suitable for some engine-area applications where ordinary plastics soften. Above the glass transition its stiffness drops, so loaded parts are designed with that in mind or use fibre-reinforced grades.</p>",
+      "note": "values sourced from the resin maker; unsourced 300 °C short-term value removed"
+    },
+    {
+      "find": "<p>ULTEM's service temperature ceiling of 170-200°C still exceeds most engineering plastics, suitable for avionics applications where electronics generate significant heat but don't approach engine bay temperatures. The material's excellent dimensional stability across temperature ranges ensures critical tolerances remain within specification.</p>",
+      "replace": "<p>ULTEM's service temperature ceiling of 170-200°C still exceeds most engineering plastics, which suits avionics applications where electronics generate significant heat but don't approach engine bay temperatures. Its dimensional stability across the temperature range helps critical tolerances stay within specification.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Temperature limits of PEEK and ULTEM on one scale</title><text x=\"70\" y=\"135\" text-anchor=\"end\" fill=\"#1f2a37\">PEEK</text><rect x=\"80\" y=\"120\" width=\"446\" height=\"20\" fill=\"#0f766e\"/><line x1=\"325\" y1=\"110\" x2=\"325\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"325\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Tg 143</text><line x1=\"526\" y1=\"110\" x2=\"526\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"526\" y=\"100\" text-anchor=\"middle\" fill=\"#0f766e\">Continuous 260</text><line x1=\"668\" y1=\"110\" x2=\"668\" y2=\"150\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"668\" y=\"100\" text-anchor=\"middle\" fill=\"#b45309\">Tm 343</text><text x=\"70\" y=\"255\" text-anchor=\"end\" fill=\"#1f2a37\">ULTEM</text><rect x=\"80\" y=\"240\" width=\"291\" height=\"20\" fill=\"#0f766e\"/><rect x=\"371\" y=\"240\" width=\"52\" height=\"20\" fill=\"#9ca3af\"/><line x1=\"452\" y1=\"230\" x2=\"452\" y2=\"270\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"452\" y=\"220\" text-anchor=\"middle\" fill=\"#1f2a37\">Tg 217</text><text x=\"397\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">Service 170-200</text><line x1=\"80\" y1=\"315\" x2=\"680\" y2=\"315\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><g stroke=\"#1f2a37\" stroke-width=\"1.5\"><line x1=\"80\" y1=\"315\" x2=\"80\" y2=\"323\"/><line x1=\"251\" y1=\"315\" x2=\"251\" y2=\"323\"/><line x1=\"423\" y1=\"315\" x2=\"423\" y2=\"323\"/><line x1=\"594\" y1=\"315\" x2=\"594\" y2=\"323\"/></g><text x=\"80\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">0</text><text x=\"251\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">100</text><text x=\"423\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">200</text><text x=\"594\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">300 °C</text></svg><figcaption>Illustration: glass transition, melting point and continuous service temperatures of unfilled PEEK and ULTEM from the table above, drawn on one temperature scale (bars to scale, layout not).</figcaption></figure>",
+      "note": "figure 2 uses only the values in the table"
+    },
+    {
+      "find": "<p>Thermal cycling performance reveals another crucial distinction. PEEK maintains mechanical properties through thousands of thermal cycles, while ULTEM may experience gradual property degradation under severe cycling conditions. This factor becomes critical in applications experiencing repeated heating and cooling cycles during flight operations.</p>",
+      "replace": "<p>Thermal cycling is another consideration. ULTEM, being amorphous, changes little until it approaches its glass transition at 217 °C, while PEEK's crystalline phase keeps it load-bearing above its lower glass transition. For parts that cycle repeatedly between cold soak and high temperature during flight, test data for the exact grade and design are the reliable basis for selection.</p>",
+      "note": "unsourced 'thousands of cycles' claim removed"
+    },
+    {
+      "find": "<p>Both materials exhibit exceptional mechanical performance, but their strength profiles suit different applications. PEEK's semi-crystalline structure provides higher tensile strength and better creep resistance under sustained loads—essential for load-bearing aerospace components.</p>",
+      "replace": "<p>Both materials exhibit high mechanical performance, but their strength profiles suit different applications. Unfilled PEEK and ULTEM 1000 have similar tensile strength at room temperature; PEEK's semi-crystalline structure gives it better toughness and better creep resistance under sustained loads, especially when hot, which matters for load-bearing components. The values below are typical unfilled data-sheet figures and vary between grades, suppliers and test methods.</p>",
+      "note": "contradiction with the table (ULTEM 1000 tensile 105 vs PEEK 100) fixed"
+    },
+    {
+      "find": "<p>ULTEM 9085, specifically formulated for aerospace applications, trades some mechanical properties for enhanced flame resistance and reduced smoke generation. This grade meets critical aerospace specifications including FST (Flame, Smoke, Toxicity) requirements without compromising essential performance characteristics.</p>",
+      "replace": "<p>ULTEM 9085 was developed for aircraft interiors and is widely used as a 3D-printing (FDM) filament as well as a moulding resin. It trades some mechanical properties for flame, smoke and toxicity (FST) behaviour, and printed parts are weaker across the layers than along them, so its data depend on the process and build orientation.</p>",
+      "note": "certification claim softened; process dependence explained"
+    },
+    {
+      "find": "<p>Creep resistance under sustained loads favors PEEK significantly. At 23°C under 50 MPa stress, PEEK exhibits minimal creep over 1000 hours, while ULTEM shows measurable deformation. This characteristic makes PEEK preferable for structural brackets and mounting systems subjected to constant stress.</p>",
+      "replace": "<p>Creep resistance under sustained loads generally favours PEEK, especially at elevated temperature and in carbon-fibre reinforced grades. This makes PEEK preferable for structural brackets and mounting parts under constant stress; design should use the resin maker's creep curves for the actual temperature and stress.</p>",
+      "note": "unsourced 50 MPa / 1000 h figures removed"
+    },
+    {
+      "find": "<p>PEEK demonstrates exceptional resistance to virtually all aerospace fluids. It withstands concentrated acids, bases, organic solvents, and aviation fuels without degradation. The only chemicals showing significant attack are concentrated sulfuric acid and halogenated compounds at elevated temperatures—rarely encountered in aerospace applications.</p>",
+      "replace": "<p>PEEK resists jet fuel, hydraulic fluids and de-icing fluids, as well as most acids, bases, hydrocarbons and organic solvents. The main exceptions are concentrated sulphuric and nitric acids and some halogenated compounds at elevated temperature, which are rarely encountered in aerospace service; similar limits decide its use in <a data-link=\"article:d2fd9cc9-1c8f-43f7-a506-804856797ebf\">downhole oil and gas parts made from PEEK or nylon 12</a>.</p>",
+      "note": "chemical exceptions completed; article link"
+    },
+    {
+      "find": "<p>ULTEM exhibits excellent resistance to most chemicals but shows sensitivity to polar solvents and some ketones. Methylene chloride and other chlorinated solvents can cause stress cracking, limiting applications where such exposure occurs. However, its resistance to standard aerospace fluids including Skydrol hydraulic fluid remains excellent.</p>",
+      "replace": "<p>ULTEM resists many chemicals but is sensitive to polar solvents and some ketones, and methylene chloride and other chlorinated solvents can dissolve or stress-crack it. Because amorphous polymers under stress are prone to environmental stress cracking, its resistance to hydraulic fluids, fuels and cleaning agents should be confirmed for the exact grade, stress level and temperature. The ratings below are general guidance only.</p>",
+      "note": "unverified 'Skydrol excellent' claim softened; table framed as guidance"
+    },
+    {
+      "find": "<p>UV resistance becomes critical for external aerospace components. Both materials demonstrate good UV stability, but PEEK maintains superior long-term performance under intense UV exposure. Carbon fiber reinforced grades of both materials show enhanced UV resistance while maintaining mechanical properties.</p>",
+      "replace": "<p>UV exposure matters for external components. Neither material should be assumed UV-stable when left unprotected: prolonged UV degrades the surface of both, so exterior parts are usually pigmented, painted or shielded, and the resin maker's weathering data should be checked for the grade.</p>",
+      "note": "claim of good PEEK UV stability corrected"
+    },
+    {
+      "find": "ULTEM excels in electrical performance, offering superior dielectric strength and lower dielectric constant compared to PEEK.</p>",
+      "replace": "ULTEM is often preferred for electrical parts, combining a low, stable dielectric constant with high volume resistivity and inherent flame resistance. For flat insulating plates and boards, <a data-link=\"article:8612648b-1cbc-4179-a9c5-b55cf50d645c\">glass-epoxy laminates such as G10 and FR4</a> are a common alternative to either polymer.</p>",
+      "note": "unverified dielectric strength claim softened; article link"
+    },
+    {
+      "find": "<p>Both materials offer inherent EMI shielding when filled with conductive fillers like carbon fiber or carbon black. These grades find applications in avionics housings where electromagnetic interference must be controlled without compromising mechanical or thermal properties.</p>",
+      "replace": "<p>Neither polymer shields electromagnetic interference on its own. Grades filled with conductive fillers such as carbon fibre, or housings with a metallic coating, are used in avionics where EMI must be controlled.</p>",
+      "note": "'inherent EMI shielding' contradiction fixed"
+    },
+    {
+      "find": "Its semi-crystalline nature demands controlled cooling rates to achieve optimal crystallinity levels—typically 30-35% for aerospace applications.",
+      "replace": "Its semi-crystalline nature demands controlled cooling so that the part reaches full crystallinity (commonly around 30-35 %).",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Material preparation differs significantly between these polymers. Both require thorough drying before processing, but ULTEM's hygroscopic nature demands more stringent moisture control—typically below 0.02% moisture content compared to PEEK's 0.05% tolerance.</p><p>When working with our manufacturing services, proper material handling and processing parameter optimization ensure consistent part quality regardless of chosen material. Understanding these processing nuances prevents costly production issues and ensures aerospace quality standards are met.</p>",
+      "replace": "<p>Both materials must be dried thoroughly before moulding. ULTEM absorbs more moisture than PEEK, so drying time and the residual moisture limit given by the resin maker are critical; moisture causes splay marks and can reduce properties.</p>",
+      "note": "unverified moisture limits removed; sales paragraph removed"
+    },
+    {
+      "find": "<p>PEEK commands premium pricing due to complex synthesis processes and specialized applications. Virgin PEEK resin costs approximately €45-65 per kilogram, with filled grades reaching €80-120 per kilogram depending on reinforcement type and percentage.</p><p>ULTEM pricing ranges from €25-45 per kilogram for standard grades, with aerospace-qualified grades like ULTEM 9085 commanding €35-55 per kilogram. The lower material cost makes ULTEM attractive for high-volume applications where its properties meet performance requirements.</p>",
+      "replace": "<p>PEEK commands premium pricing because of its complex synthesis and specialised applications, and filled or reinforced grades cost more again. Resin prices change with grade, volume and supplier, so current quotations are the only reliable basis for a comparison.</p><p>ULTEM resin is generally less expensive than PEEK. The lower material cost makes ULTEM attractive for high-volume applications where its properties meet the performance requirements.</p>",
+      "note": "unsourced euro prices removed"
+    },
+    {
+      "find": "makes it irreplaceable in these applications. Military applications extend to missile guidance systems and satellite components where reliability is paramount.</p>",
+      "replace": "makes it a common choice in these applications.</p>",
+      "note": "unsourced military claims removed"
+    },
+    {
+      "find": "<p>ULTEM dominates avionics applications including flight management system housings, antenna radomes, and interior cabin components. Its flame resistance meets strict aviation fire safety standards while providing excellent electrical insulation. The material's low smoke generation during combustion satisfies critical passenger safety requirements.</p>",
+      "replace": "<p>ULTEM is widely used in avionics housings, connectors and interior cabin components. Its inherent flame resistance and low smoke generation suit parts that must pass the aircraft fire safety tests, and it provides good electrical insulation at the same time.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Surface treatment options expand both materials' capabilities. <a href=\"/en/blog/electroless-nickel-plating-uniform-coverage-for-internal-threads\" data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">Electroless nickel plating</a> provides enhanced wear resistance for PEEK components in sliding applications, while plasma treatment improves paint adhesion on ULTEM parts requiring specific color schemes or coatings.</p>",
+      "replace": "<p>Surface treatments expand both materials' capabilities. After a suitable surface preparation, plastics can be metallised, for example by <a data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel plating</a>, mainly to add conductivity or EMI shielding, while plasma treatment improves the adhesion of paints and adhesives on both polymers.</p>",
+      "note": "dubious wear claim replaced"
+    },
+    {
+      "find": "<p>PEEK grades meeting aerospace specifications include compliance with NEMA standards, UL ratings, and specific airline material specifications. Virgin grades typically meet FAR 25.853 flammability requirements, while filled grades may require additional testing depending on reinforcement type.</p>",
+      "replace": "<p>PEEK is inherently flame retardant, with low smoke and toxic gas emission, and unfilled grades are used in parts subject to aircraft flammability rules; filled grades may need additional testing depending on the reinforcement.</p>",
+      "note": "vague compliance list removed"
+    },
+    {
+      "find": "<p>ULTEM 9085 specifically targets aerospace applications with certifications including FAR 25.853, ASTM D5048 (smoke density), and various airline-specific standards. Its development focused on meeting aerospace requirements while maintaining processability and mechanical performance.</p>",
+      "replace": "<p>ULTEM 9085 specifically targets aircraft interiors. Compliance with 14 CFR 25.853 is shown on the finished part or panel configuration, and for large cabin surfaces includes heat release and smoke density tests. General plastics flame tests are a different matter: <a data-link=\"src:astm-d5048\">ASTM D5048, which compares burning behaviour and burn-through resistance using a 125 mm flame</a>, is not a smoke density test.</p>",
+      "note": "ASTM D5048 was wrongly described as a smoke density test"
+    },
+    {
+      "find": "<p>Material traceability becomes critical for aerospace applications. Both materials require complete documentation from resin lot tracking through final part inspection.",
+      "replace": "<p>Material traceability is critical in aerospace. Both materials require complete documentation from resin lot tracking through final part inspection, as expected by <a data-link=\"article:a3a80a4f-69dc-4c61-b905-f41eba0fb9c6\">AS9100-based quality systems</a>.",
+      "note": "article link"
+    },
+    {
+      "find": "Selective laser sintering (SLS) of ULTEM 9085 is already well-established, while PEEK processing improvements are enabling complex geometries impossible with traditional manufacturing methods.</p>",
+      "replace": "Fused filament (FDM) printing of ULTEM 9085 is established for aircraft interior parts, and PEEK and other PAEK materials can be printed by filament extrusion and laser sintering, enabling geometries that are hard to mould or machine.</p>",
+      "note": "ULTEM 9085 is an FDM material, not SLS"
+    },
+    {
+      "find": "Critical components use PEEK while secondary parts use ULTEM, achieving required performance at minimum total cost.</p>",
+      "replace": "Critical components use PEEK while secondary parts use ULTEM, achieving the required performance at lower total cost.</p><p>Comparable selection questions for metals, polymers and coatings are covered in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>PEEK operates continuously at 260°C with short-term capability to 300°C, while ULTEM's continuous service temperature",
+      "replace": "<p>PEEK has a continuous use temperature of 260°C, while ULTEM's continuous service temperature",
+      "note": "unsourced 300 °C removed"
+    },
+    {
+      "find": "<p>ULTEM is generally more cost-effective for high-volume production due to lower raw material costs (€25-45/kg vs €45-65/kg for PEEK) and reduced processing costs.",
+      "replace": "<p>ULTEM is generally more cost-effective for high-volume production because of its lower raw material cost and reduced processing costs.",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "<p>Yes, both materials can meet FAR 25.853 requirements, but ULTEM 9085 was specifically developed for aerospace applications with inherent flame resistance and low smoke generation. PEEK virgin grades typically meet flammability requirements, though filled grades may require additional testing depending on the reinforcement type used.</p>",
+      "replace": "<p>Both materials are used in parts that meet 14 CFR 25.853, but compliance is demonstrated on the finished part, not on the resin alone. ULTEM 9085 was developed specifically for aircraft interiors, with inherent flame resistance and low smoke generation; unfilled PEEK is also inherently flame retardant, while filled grades may need additional testing depending on the reinforcement.</p>",
+      "note": "compliance statement corrected"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [
+    {
+      "id": "victrex-peek-guide",
+      "publisher": "Victrex",
+      "kind": "material maker technical library",
+      "title": "What is Poly-ether-ether-ketone (PEEK) Polymer? Properties, Applications & Performance Guide",
+      "url": "https://www.victrex.com/en/blog/2017/a-closer-peek-at-peek",
+      "lang": "en",
+      "supports": "VICTREX PEEK 450: melting point 343 °C, glass transition 143 °C, continuous use temperature 260 °C; semi-crystalline; resists jet fuel, hydraulic fluids and de-icers; inherent flame performance with little smoke",
+      "verified": "HTTP 200 2026-12-15, title read: What is Poly-ether-ether-ketone (PEEK) Polymer? Properties, Applications & Performance Guide"
+    }
+  ],
+  "log": {
+    "sources": [
+      { "pool_id": "victrex-peek-guide", "sentence": "The VICTREX PEEK property data give a glass transition of 143 °C, a melting point of 343 °C and a continuous use temperature of 260 °C." },
+      { "pool_id": "astm-d5048", "sentence": "ASTM D5048, which compares burning behaviour and burn-through resistance using a 125 mm flame, is not a smoke density test." }
+    ],
+    "internal_links": [
+      "PEEK -> material page peek",
+      "injection moulding -> services/injection-molding",
+      "downhole oil and gas parts made from PEEK or nylon 12 -> Nylon 12 vs. PEEK for Downhole Oil & Gas: Temperature and Chemical Limits",
+      "glass-epoxy laminates such as G10 and FR4 -> G10/FR4 Garolite: Machining Composite Materials for Electrical Insulation",
+      "electroless nickel plating -> Electroless Nickel Plating: Uniform Coverage for Internal Threads",
+      "AS9100-based quality systems -> Aerospace Machining Standards: Meeting AS9100 Requirements",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "opening 'billions annually' claim; sales paragraph on manufacturing services; military application claims; vague NEMA/UL compliance list",
+    "figures": [
+      "semi-crystalline PEEK (lamellae in amorphous matrix) versus fully amorphous ULTEM",
+      "temperature scale with Tg, Tm and continuous service temperatures of PEEK and ULTEM from the article's table"
+    ],
+    "standards": "FAR 25.853 named as 14 CFR 25.853 (CS 25.853 in Europe), compliance shown per part; ASTM D5048 corrected from 'smoke density' to its real scope (comparative burning and burn-through with a 125 mm flame)",
+    "unsourced": "removed: industry cost 'billions', 300 °C short-term, thousands of thermal cycles, 50 MPa/1000 h creep, euro resin prices, moisture limits 0.02 % vs 0.05 %, 'superior dielectric strength', Skydrol 'excellent' for ULTEM (softened), PEEK UV superiority (corrected). Corrected: ULTEM 9085 is FDM, not SLS; tensile comparison vs table; EMI 'inherent' contradiction. Not verified and left: mechanical, processing and chemical tables (framed as typical/guidance), ULTEM 170-200 °C service range, Tg 217 °C, dielectric constant 3.15 and resistivity 10^17 ohm-cm, crystallinity 30-35 %, ULTEM 9085 being a PEI blend for interiors. SABIC page could not be fetched, so no ULTEM maker source."
+  }
+}

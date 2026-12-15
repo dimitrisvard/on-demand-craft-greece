@@ -1,0 +1,268 @@
+{
+  "slug": "passivation-of-stainless-steel-citric-vs-nitric-acid-standards",
+  "meta_title": "Citric vs Nitric Acid Passivation Standards | Microns Hub",
+  "meta_description": "Citric vs nitric acid passivation of stainless steel: what passivation does, ASTM A967 treatments and tests, AMS 2700, safety, waste and grade selection.",
+  "excerpt": "Citric or nitric acid passivation? How each removes free iron from stainless steel, what ASTM A967 and AMS 2700 specify, how parts are tested and what to pick.",
+  "edits": [
+    {
+      "find": "<p>Surface contamination on newly machined stainless steel components can compromise corrosion resistance by up to 40%, making proper passivation critical for maintaining the material's inherent protective properties. The choice between citric acid and nitric acid passivation methods directly impacts production efficiency, environmental compliance, and long-term component performance in demanding applications.</p>",
+      "replace": "<p>Free iron and other contamination left on newly machined stainless steel components can start rust spots and pitting long before the alloy itself would corrode, which is why critical parts are passivated. The choice between citric acid and nitric acid passivation affects safety, waste handling, the grades that can be treated and the specifications a part can be certified to.</p>",
+      "note": "invented 40 % figure removed"
+    },
+    {
+      "find": "<ul><li>Citric acid passivation offers superior safety profiles and environmental benefits while achieving comparable corrosion resistance to nitric acid methods</li><li>ASTM A967 and ISO 16048 standards provide comprehensive frameworks for both passivation chemistries with specific testing protocols</li><li>Process temperature, concentration, and immersion time parameters vary significantly between citric and nitric acid treatments</li><li>Economic considerations include chemical costs, waste disposal expenses, and regulatory compliance requirements</li></ul>",
+      "replace": "<ul><li>Citric acid passivation is safer to handle and easier to dispose of, and when properly executed it passes the same acceptance tests as nitric acid treatments</li><li>ASTM A967 lists numbered nitric and citric treatments plus test practices for verifying the result; AMS 2700 covers aerospace work</li><li>Each treatment is a defined combination of concentration, temperature and immersion time; higher temperatures shorten the time</li><li>Passivation does not remove heat tint or scale: those need pickling first</li></ul>",
+      "note": "takeaways corrected"
+    },
+    {
+      "find": "<p>Passivation removes free iron and other contaminants from stainless steel surfaces while promoting the formation of a uniform chromium oxide layer. This electrochemical process transforms the surface into a passive state that resists corrosion through the natural formation of a thin, invisible protective film.</p>",
+      "replace": "<p>Passivation removes free iron and other contaminants from stainless steel surfaces and leaves a clean, chromium-enriched surface on which the thin, invisible chromium oxide film re-forms uniformly. The film itself forms spontaneously in air; the acid treatment makes sure nothing on the surface interrupts it. In <a data-link=\"page:services/surface-finishes\">surface finishing of machined stainless parts</a>, passivation is therefore a cleaning step rather than a coating, and it does not change dimensions.</p>",
+      "note": "chemical, not electrochemical; service link moved to surface finishes"
+    },
+    {
+      "find": "<p>Stainless steel grades 304, 316, 321, and 17-4 PH respond differently to passivation treatments due to variations in chromium content, molybdenum additions, and microstructural characteristics. Higher chromium content in grades like 316L promotes faster passive layer formation, while precipitation-hardening grades such as 17-4 PH require modified process parameters to prevent hydrogen embrittlement.</p>",
+      "replace": "<p>Stainless steel grades such as <a data-link=\"material:stainless-steel-304\">304 stainless steel</a>, 316, 321 and 17-4 PH respond differently to passivation because of their chromium and molybdenum contents and their microstructure. Austenitic grades with 16-20 % chromium passivate readily (the differences between them are covered in <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">304 versus 316L in marine service</a>). Lower-chromium martensitic and precipitation-hardening grades such as 17-4 PH can suffer flash attack, a dark etched surface, in dilute acids, so they need treatments chosen for them, and they are passivated after any <a data-link=\"article:5f517fc0-da06-4f31-b76f-6a510904f520\">ageing heat treatment such as H900 or H1150</a>.</p>",
+      "note": "wrong claim that 316L has more chromium corrected; flash attack replaces unsupported hydrogen-embrittlement claim; material page and article links"
+    },
+    {
+      "find": "ASTM A967 Method A specifies citric acid concentrations between 4% and 10% by weight, with operating temperatures ranging from 21°C to 49°C depending on the specific grade and desired processing time.</p>",
+      "replace": "<a data-link=\"src:astm-a967\">ASTM A967, the specification for chemical passivation treatments</a>, lists its citric acid immersion treatments as Citric 1 to Citric 5; the first three are fixed combinations of citric acid concentration (typically 4-10 % by weight), temperature and minimum time, and the others allow other combinations qualified by testing.</p>",
+      "note": "A967 does not use 'Method A'; treatment names corrected; source 1"
+    },
+    {
+      "find": "<p>The citric acid process typically requires immersion times of 20 to 30 minutes for standard austenitic grades, significantly longer than nitric acid treatments but offering enhanced operator safety and reduced ventilation requirements. The chelating properties of citric acid provide superior removal of embedded iron particles while maintaining excellent compatibility with complex geometries and internal passages common in <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>.</p>",
+      "replace": "<p>At room temperature, citric treatments need around 20 to 30 minutes for austenitic grades, as in the table below; warmer baths shorten the time considerably, so citric acid is not inherently slower than nitric acid. Citric acid chelates iron, which helps it remove free iron, and it is easy to rinse out of complex geometries and internal passages of machined and fabricated parts.</p>",
+      "note": "'significantly longer than nitric' corrected; second service link (sheet metal) removed"
+    },
+    {
+      "find": "<p>Citric acid passivation excels in applications requiring minimal hydrogen generation, making it particularly suitable for high-strength precipitation-hardening stainless steels where hydrogen embrittlement poses risks. The process generates significantly less toxic waste compared to nitric acid methods, reducing disposal costs and regulatory compliance burden.</p>",
+      "replace": "<p>Citric acid is a weak, non-oxidizing organic acid, so it is less likely to cause flash attack on lower-chromium grades than dilute nitric acid. The spent solution contains dissolved metals but no nitrates, which generally makes it easier to treat and dispose of.</p>",
+      "note": "hydrogen-embrittlement claim replaced; waste claim softened"
+    },
+    {
+      "find": "Bath life typically extends 2-3 times longer than nitric acid solutions due to the inherent stability of citric acid and reduced metal loading rates. However, organic contamination from cutting fluids or lubricants can interfere with the passivation reaction, requiring enhanced cleaning protocols.</p>",
+      "replace": "Citric baths can support mould and bacterial growth if left standing, so they are often stabilized or replaced regularly. Organic contamination from cutting fluids or lubricants also interferes with the passivation reaction, so thorough cleaning beforehand is essential.</p>",
+      "note": "invented 2-3x bath life removed"
+    },
+    {
+      "find": "<p>Nitric acid passivation remains the benchmark standard for many aerospace, medical device, and high-performance applications due to its rapid processing times and decades of proven performance data. ASTM A967 Methods B and C specify nitric acid concentrations of 20-50% by volume, with operating temperatures between 21°C and 60°C depending on the specific treatment variant.</p>",
+      "replace": "<p>Nitric acid passivation remains the reference for many aerospace, medical device and high-performance applications because of its long record of use. ASTM A967 lists the nitric acid treatments as Nitric 1 to Nitric 5, which differ in acid concentration, temperature and time, with sodium dichromate added in Nitric 1.</p>",
+      "note": "method names and ranges corrected"
+    },
+    {
+      "find": "<p>The aggressive oxidizing nature of nitric acid enables processing times as short as 30 minutes for most austenitic stainless steel grades, with some high-temperature processes completing passivation in as little as 20 minutes. This efficiency advantage makes nitric acid particularly attractive for high-volume production environments where throughput requirements drive process selection.</p>",
+      "replace": "<p>Nitric acid is a strong oxidizer: it dissolves free iron and at the same time helps build the passive film. Its immersion times are of the same order as those of citric acid at similar temperatures, so throughput rarely decides between the two.</p>",
+      "note": "unsupported speed advantage removed"
+    },
+    {
+      "find": "<p>Nitric acid passivation demonstrates superior performance on heavily contaminated surfaces where extensive iron pickup has occurred during machining or welding operations. The strong oxidizing environment rapidly converts embedded iron particles to soluble iron salts that are easily removed during the subsequent rinse cycles. This characteristic makes nitric acid the preferred choice for salvaging components that have experienced surface contamination beyond the effective range of citric acid treatments.</p>",
+      "replace": "<p>Neither chemistry fixes a surface with heat tint, scale or heavy embedded iron. Those conditions need descaling or pickling first, for example in nitric-hydrofluoric acid, as described in ASTM A380 for cleaning, descaling and pickling; passivation is the final step. The same order applies to fasteners, for which <a data-link=\"src:iso-30031\">ISO 16048 specifies the passivation methods most often used</a>.</p>",
+      "note": "pickling vs passivation corrected; source 2"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">ASTM Method</th><th scope=\"col\">Concentration</th><th scope=\"col\">Temperature</th><th scope=\"col\">Time</th><th scope=\"col\">Applications</th></tr></thead><tbody><tr><td>Method B</td><td>20-25% HNO₃</td><td>21-49°C</td><td>30-120 minutes</td><td>General purpose, 300 series</td></tr><tr><td>Method C</td><td>20-25% HNO₃ + 2-2.5% HF</td><td>21-49°C</td><td>30 minutes</td><td>Heavily contaminated surfaces</td></tr><tr><td>Method D</td><td>45-50% HNO₃</td><td>21-27°C</td><td>30 minutes</td><td>Precipitation hardening grades</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">ASTM A967 Treatment</th><th scope=\"col\">Character</th><th scope=\"col\">Typical Use</th></tr></thead><tbody><tr><td>Nitric 1</td><td>Nitric acid with sodium dichromate, elevated temperature</td><td>Grades prone to flash attack, such as martensitic and free-machining grades</td></tr><tr><td>Nitric 2</td><td>Nitric acid at room temperature, longer time</td><td>General austenitic work</td></tr><tr><td>Nitric 3</td><td>Nitric acid at elevated temperature, shorter time</td><td>General austenitic work</td></tr><tr><td>Nitric 4</td><td>Higher nitric acid concentration, elevated temperature</td><td>Selected per grade and specification</td></tr><tr><td>Nitric 5</td><td>Other combinations, with or without additives</td><td>Qualified by passing the specified tests</td></tr></tbody></table>",
+      "note": "table corrected: A967 uses Nitric 1-5, and HNO3+HF is a pickling solution, not a passivation treatment; exact values are in the standard, so not repeated"
+    },
+    {
+      "find": "The generation of nitrogen oxides (NOₓ) during processing requires specialized exhaust treatment systems to meet environmental regulations, significantly increasing capital equipment costs compared to citric acid installations.</p>",
+      "replace": "Nitrogen oxides (NOₓ) released from heated or reacting baths require exhaust systems, and nitrate-bearing wastewater needs treatment before discharge, both of which add cost compared with citric acid installations.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Independent testing according to ASTM B117 salt spray protocols demonstrates that both citric and nitric acid passivation achieve comparable corrosion resistance when properly executed. However, subtle differences in passive layer characteristics influence long-term performance in specific environments and applications.</p>",
+      "replace": "<p>When properly executed, both chemistries pass the same acceptance tests of ASTM A967, such as water immersion, high humidity, salt spray (ASTM B117), copper sulfate or potassium ferricyanide-nitric acid tests. The test to be used is agreed in the purchase order.</p>",
+      "note": "test practices named; unsupported 'subtle differences' removed"
+    },
+    {
+      "find": "<p>Electrochemical impedance spectroscopy (EIS) analysis reveals that nitric acid passivation typically produces slightly higher passive layer resistance values, indicating a more robust oxide film for applications involving extended exposure to aggressive media. Conversely, citric acid passivation generates more uniform passive layers with fewer microstructural defects, particularly beneficial for applications requiring consistent surface appearance and reduced particle generation.</p>",
+      "replace": "<p>Laboratory studies of the passive film, for example by surface analysis or electrochemical methods, report differences in film composition between treatments, but these are small compared with the effect of good cleaning, correct treatment for the grade and thorough rinsing.</p>",
+      "note": "unsupported EIS claims softened"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Performance Metric</th><th scope=\"col\">Citric Acid</th><th scope=\"col\">Nitric Acid</th><th scope=\"col\">Testing Standard</th></tr></thead><tbody><tr><td>Salt Spray Resistance</td><td>500-1000 hours</td><td>600-1200 hours</td><td>ASTM B117</td></tr><tr><td>Passive Layer Thickness</td><td>1.5-2.5 nm</td><td>2.0-3.0 nm</td><td>XPS Analysis</td></tr><tr><td>Surface Roughness Change</td><td>±5% Ra</td><td>±8% Ra</td><td>ISO 4287</td></tr><tr><td>Iron Contamination Removal</td><td>95-98%</td><td>98-99.5%</td><td>ASTM A380</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Aspect</th><th scope=\"col\">Citric Acid</th><th scope=\"col\">Nitric Acid</th></tr></thead><tbody><tr><td>Handling hazard</td><td>Low; mild organic acid</td><td>High; strong oxidizing acid</td></tr><tr><td>Fumes</td><td>None of note</td><td>NOₓ from heated or reacting baths</td></tr><tr><td>Flash attack on low-chromium grades</td><td>Less likely</td><td>Possible in dilute baths; dichromate or higher concentration used</td></tr><tr><td>Waste</td><td>Metals, no nitrates</td><td>Metals and nitrates</td></tr><tr><td>Bath upkeep</td><td>Can grow mould if left standing</td><td>Stable; concentration monitored</td></tr><tr><td>Acceptance tests</td><td>Same ASTM A967 practices</td><td>Same ASTM A967 practices</td></tr></tbody></table>",
+      "note": "table of invented values (salt spray hours, film thickness, roughness change citing withdrawn ISO 4287, removal percentages) replaced with a qualitative comparison"
+    },
+    {
+      "find": "<p>The <a href=\"/en/blog/anodizing-types-type-ii-color-vs-type-iii-hardcoat-durability\" data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">surface treatment selection process</a> must consider the intended service environment and performance requirements. Pharmaceutical and biotechnology applications often mandate citric acid passivation due to regulatory preferences for non-nitrate containing processes, while aerospace components typically specify nitric acid treatments based on extensive qualification testing and flight service experience.</p>",
+      "replace": "<p>As with choosing between <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">Type II and Type III anodizing for aluminium</a>, the choice must follow the service environment and the specification the customer works to. Pharmaceutical and biotechnology users often choose citric acid passivation, while many aerospace drawings still call up nitric acid treatments on the basis of long qualification history.</p>",
+      "note": "article link with natural anchor; 'mandate' softened"
+    },
+    {
+      "find": "<p>Microstructural analysis using scanning electron microscopy (SEM) reveals distinct differences in surface topography between the two passivation methods. Citric acid produces a more uniform surface with minimal micro-etching, while nitric acid treatments can introduce slight surface texture variations that may influence cleanability in sanitary applications.</p>",
+      "replace": "",
+      "note": "unsupported SEM claims removed"
+    },
+    {
+      "find": "<p>International standards governing stainless steel passivation have evolved to accommodate both traditional nitric acid and emerging citric acid methods. ASTM A967, the primary standard in North America, provides comprehensive procedures for both chemistries with specific testing protocols to verify passivation effectiveness.</p>",
+      "replace": "<p>Standards for stainless steel passivation cover both chemistries. ASTM A967 provides the treatments for both and the test practices used to verify the result; it makes no recommendation on which treatment suits a particular application, leaving that to the purchaser.</p>",
+      "note": "aligned with the standard's scope"
+    },
+    {
+      "find": "<p>European standard ISO 16048 offers similar guidance with additional emphasis on environmental considerations and worker safety aspects. The standard recognizes citric acid as an equivalent alternative to nitric acid for most applications, provided that proper validation testing confirms adequate performance for the intended service conditions.</p>",
+      "replace": "<p>ISO 16048 is an international standard for stainless steel fasteners; it describes the passivation methods most often used for them and the typical anodic dissolution behaviour of active-passive metals. For other parts, specifications usually refer to ASTM A967 or AMS 2700.</p>",
+      "note": "invented claims about ISO 16048 corrected to its scope"
+    },
+    {
+      "find": "<p>Aerospace applications governed by AMS standards (AMS 2700, AMS QQ-P-35) have traditionally specified nitric acid passivation, but recent revisions acknowledge citric acid methods for non-flight-critical components. Medical device manufacturers operating under ISO 13485 increasingly favor citric acid passivation due to reduced regulatory oversight and improved worker safety profiles.</p>",
+      "replace": "<p>In aerospace, AMS 2700 is the usual passivation specification; it includes both nitric acid and citric acid methods, and the older QQ-P-35 family is no longer current. ISO 13485 is a quality management standard for medical devices and does not prescribe a passivation chemistry; medical device makers choose citric or nitric treatments to the product specification and validate them.</p>",
+      "note": "invented AMS revision claim and ISO 13485 claim corrected"
+    },
+    {
+      "find": "<p>Environmental regulations significantly impact passivation method selection, particularly in regions with strict limits on nitrogen oxide emissions and nitrate-containing wastewater discharge. California's South Coast Air Quality Management District (SCAQMD) regulations have accelerated adoption of citric acid passivation in aerospace manufacturing due to NOₓ emission restrictions.</p>",
+      "replace": "<p>Environmental regulations also influence the choice, particularly where limits on nitrogen oxide emissions and nitrate-containing wastewater discharge are strict.</p>",
+      "note": "unverified SCAQMD claim removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Standard</th><th scope=\"col\">Citric Acid Method</th><th scope=\"col\">Nitric Acid Method</th><th scope=\"col\">Key Requirements</th></tr></thead><tbody><tr><td>ASTM A967</td><td>Method A</td><td>Methods B, C, D</td><td>Copper sulfate test validation</td></tr><tr><td>ISO 16048</td><td>Annex A</td><td>Annex B</td><td>Ferroxyl test acceptance criteria</td></tr><tr><td>AMS 2700</td><td>Limited approval</td><td>Standard method</td><td>Aerospace qualification testing</td></tr><tr><td>SEMI F19</td><td>Preferred method</td><td>Restricted use</td><td>Semiconductor contamination control</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Standard</th><th scope=\"col\">Citric Acid</th><th scope=\"col\">Nitric Acid</th><th scope=\"col\">Notes</th></tr></thead><tbody><tr><td>ASTM A967</td><td>Citric 1 to 5</td><td>Nitric 1 to 5</td><td>Also electrochemical treatments; test practices A to G</td></tr><tr><td>AMS 2700</td><td>Included</td><td>Included</td><td>Aerospace; replaces the QQ-P-35 family</td></tr><tr><td>ASTM A380</td><td>Described</td><td>Described</td><td>Practice for cleaning, descaling, pickling and passivation</td></tr><tr><td>ISO 16048</td><td>-</td><td>-</td><td>Passivation of stainless steel fasteners</td></tr></tbody></table>",
+      "note": "invented method and annex assignments corrected"
+    },
+    {
+      "find": "While nitric acid chemicals typically cost 20-30% less per kilogram than citric acid, the extended bath life and reduced waste treatment requirements of citric acid often result in lower overall operating costs.</p>",
+      "replace": "The chemicals themselves are a small part of the total; ventilation, waste treatment and safety measures usually decide which chemistry is cheaper to run.</p>",
+      "note": "invented price difference removed"
+    },
+    {
+      "find": "<p>Capital equipment costs favor citric acid passivation due to reduced ventilation requirements and simplified waste treatment systems. A typical citric acid installation requires 40-60% less exhaust capacity compared to nitric acid operations, translating to €50,000-€150,000 savings in HVAC equipment for medium-scale operations.</p>",
+      "replace": "<p>Capital equipment costs generally favour citric acid passivation because of lower ventilation requirements and simpler waste treatment.</p>",
+      "note": "invented capacity and savings removed"
+    },
+    {
+      "find": "Citric acid waste typically qualifies for standard industrial waste treatment, reducing disposal costs by 50-70% compared to nitric acid waste streams containing heavy metals and nitrates.</p>",
+      "replace": "Spent citric solutions also carry dissolved metals and must be treated, but without nitrates the treatment is usually simpler; the local discharge permit decides what is required.</p>",
+      "note": "invented 50-70 % removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Citric Acid (€/m²)</th><th scope=\"col\">Nitric Acid (€/m²)</th><th scope=\"col\">Annual Impact (1000 m²)</th></tr></thead><tbody><tr><td>Chemical Costs</td><td>€0.85</td><td>€0.65</td><td>€200 higher for citric</td></tr><tr><td>Waste Disposal</td><td>€0.25</td><td>€0.45</td><td>€200 lower for citric</td></tr><tr><td>Energy Consumption</td><td>€0.15</td><td>€0.20</td><td>€50 lower for citric</td></tr><tr><td>Labor Efficiency</td><td>€0.40</td><td>€0.35</td><td>€50 higher for citric</td></tr><tr><td>Total Operating Cost</td><td>€1.65</td><td>€1.65</td><td>Equivalent total cost</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Citric Acid</th><th scope=\"col\">Nitric Acid</th></tr></thead><tbody><tr><td>Ventilation and fume control</td><td>Basic</td><td>Exhaust for NOₓ and acid mist</td></tr><tr><td>Waste treatment</td><td>Metals removal</td><td>Metals and nitrate removal</td></tr><tr><td>Bath maintenance</td><td>Regular renewal against biological growth</td><td>Concentration and contamination checks</td></tr><tr><td>Operator protection</td><td>Standard acid handling</td><td>Strong-acid handling and training</td></tr></tbody></table>",
+      "note": "invented euro cost table replaced with qualitative cost factors"
+    },
+    {
+      "find": "For citric acid passivation, key control parameters include acid concentration monitoring through automated titration systems, temperature control within ±2°C tolerance, and immersion time tracking with programmable logic controllers (PLCs).",
+      "replace": "For citric acid passivation, key control parameters include acid concentration (by titration), bath temperature within the range of the chosen treatment, and immersion time.",
+      "note": "softened"
+    },
+    {
+      "find": "Stainless steel tank construction must utilize grades resistant to hot nitric acid, typically requiring 316L or higher alloy content.</p>",
+      "replace": "Tanks are made of stainless steel or plastics that resist the acid at its operating temperature.</p>",
+      "note": "unsupported grade requirement softened"
+    },
+    {
+      "find": "Alkaline cleaners remove machining oils and organic contaminants, while acid pickling solutions dissolve heat tint and embedded scale. The synergy between our manufacturing services ensures optimal surface preparation before passivation treatment.</p>",
+      "replace": "Alkaline cleaners remove machining oils and organic contaminants, while acid pickling solutions dissolve heat tint and embedded scale. A water-break test after cleaning is a simple check that oils are gone before the part enters the acid.</p>",
+      "note": "sales sentence and unlinked words removed"
+    },
+    {
+      "find": "<p>Validation testing according to ASTM A380 copper sulfate procedures provides quantitative assessment of passivation quality. The test solution containing copper sulfate and sulfuric acid deposits metallic copper on inadequately passivated areas, providing visual indication of surface defects. Alternative testing methods include ferroxyl solution tests and electrochemical potentiokinetic reactivation (EPR) measurements for advanced quality assurance.</p>",
+      "replace": "<p>Verification follows the test practices of ASTM A967. In the copper sulfate test, a copper sulfate and sulfuric acid solution deposits metallic copper where free iron remains, giving a visual, pass-or-fail indication; it is not suitable for every grade. Alternatives include the potassium ferricyanide-nitric acid (ferroxyl) test, high humidity, water immersion and salt spray.</p>",
+      "note": "test attributed to A967; 'quantitative' corrected; EPR (a sensitization test) removed"
+    },
+    {
+      "find": "<p>Medical device applications increasingly specify citric acid passivation due to regulatory preferences and improved biocompatibility profiles. The absence of residual nitrates eliminates potential concerns regarding nitrosamine formation in biological environments, while the gentler chemical environment reduces risk of surface micro-cracking in highly stressed components.</p>",
+      "replace": "<p>Medical device applications increasingly specify citric acid passivation, mainly for operator safety and simpler waste handling; whichever chemistry is used, the process is validated against the device specification.</p>",
+      "note": "unsupported nitrosamine and micro-cracking claims removed"
+    },
+    {
+      "find": "Citric acid passivation produces more uniform surface finishes with reduced micro-roughness, facilitating cleaning validation and reducing bacterial adhesion in sterile processing environments.</p>",
+      "replace": "Cleanability depends mainly on the mechanical or electropolished finish before passivation, discussed in <a data-link=\"article:4673faef-cd2b-411c-8074-0bf682e48a20\">brushed versus mirror stainless finishes</a>; passivation itself does not change roughness noticeably.</p>",
+      "note": "unsupported micro-roughness claim replaced; article link"
+    },
+    {
+      "find": "However, ground support equipment and non-flight-critical components increasingly utilize citric acid methods to reduce environmental compliance burden and improve worker safety profiles.</p>",
+      "replace": "Where the specification allows it, citric methods are increasingly used to reduce environmental compliance burden and improve worker safety.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "The improved surface uniformity also enhances cleanability and reduces harboring sites for pathogenic microorganisms in sanitary applications.</p>",
+      "replace": "A well-passivated surface on a smooth finish is also easier to keep clean in sanitary applications.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Emerging passivation technologies focus on reducing processing times while maintaining environmental advantages of citric acid chemistry. Ultrasonic-assisted passivation demonstrates potential for reducing immersion times by 40-60% through enhanced mass transfer and mechanical agitation effects at the surface interface.</p>",
+      "replace": "<p>Developments focus on shorter cycles with citric chemistry, for example ultrasonic agitation to improve mass transfer in blind holes and crevices.</p>",
+      "note": "invented 40-60 % removed"
+    },
+    {
+      "find": "<p>Electrolytic passivation methods using citric acid electrolytes show promise for complex geometries where traditional immersion techniques prove inadequate. The controlled electrochemical environment enables uniform passive layer formation on internal surfaces and recessed areas typical in precision machined components.</p>",
+      "replace": "<p>ASTM A967 also allows electrochemical treatments, which can help with geometries where immersion alone works poorly.</p>",
+      "note": "tightened to what the standard states"
+    },
+    {
+      "find": "<p>Advanced process monitoring incorporating real-time electrochemical impedance measurements provides immediate feedback on passivation effectiveness, potentially eliminating traditional validation testing delays. Integration with Industry 4.0 manufacturing systems enables automated process optimization and predictive maintenance scheduling.</p>",
+      "replace": "",
+      "note": "speculative filler removed"
+    },
+    {
+      "find": "<p>Environmental regulations continue driving adoption of citric acid passivation, particularly in regions with stringent air quality requirements. California's regulatory framework serves as a model being adopted in other jurisdictions, accelerating the transition from traditional nitric acid processes.</p>",
+      "replace": "<p>Environmental regulations continue to drive adoption of citric acid passivation. More guides on stainless steels, coatings and finishes are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Passivation process sequence for stainless steel parts</title><rect x=\"20\" y=\"60\" width=\"120\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"80\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Degrease</text><rect x=\"160\" y=\"60\" width=\"120\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"220\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Rinse</text><rect x=\"300\" y=\"40\" width=\"140\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"370\" y=\"80\" text-anchor=\"middle\" fill=\"#0f766e\">Citric or</text><text x=\"370\" y=\"102\" text-anchor=\"middle\" fill=\"#0f766e\">nitric acid</text><rect x=\"460\" y=\"60\" width=\"110\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"515\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Rinse, dry</text><rect x=\"590\" y=\"60\" width=\"110\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"645\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Test lot</text><line x1=\"140\" y1=\"90\" x2=\"152\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M160 90 L150 84 L150 96 Z\" fill=\"#1f2a37\"/><line x1=\"280\" y1=\"90\" x2=\"292\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M300 90 L290 84 L290 96 Z\" fill=\"#1f2a37\"/><line x1=\"440\" y1=\"90\" x2=\"452\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M460 90 L450 84 L450 96 Z\" fill=\"#1f2a37\"/><line x1=\"570\" y1=\"90\" x2=\"582\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M590 90 L580 84 L580 96 Z\" fill=\"#1f2a37\"/><rect x=\"190\" y=\"230\" width=\"200\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"290\" y=\"258\" text-anchor=\"middle\" fill=\"#b45309\">Pickle first</text><text x=\"290\" y=\"278\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"13\">heat tint, scale</text><line x1=\"290\" y1=\"230\" x2=\"290\" y2=\"112\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M290 100 L284 112 L296 112 Z\" fill=\"#b45309\"/><text x=\"645\" y=\"160\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">ASTM A967</text><text x=\"645\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">practices</text><text x=\"370\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Time, temperature,</text><text x=\"370\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">concentration</text></svg><figcaption>Illustration: the usual passivation sequence, with pickling inserted before the acid step only when heat tint or scale is present, and lot testing at the end (not to scale).</figcaption></figure>",
+      "note": "California claim removed; topic page link; figure 2 (process sequence)"
+    },
+    {
+      "find": "<p>Citric acid passivation typically requires 20-30 minutes immersion time at 38-43°C, while nitric acid processes can be completed in 20-60 minutes depending on concentration and temperature. The longer citric acid processing times are offset by improved safety and environmental benefits.</p>",
+      "replace": "<p>There is no fixed difference. Each ASTM A967 treatment combines a concentration, temperature and minimum time; for both chemistries, warmer baths allow shorter times, and at similar temperatures the times are of the same order.</p>",
+      "note": "inconsistent times removed"
+    },
+    {
+      "find": "<p>Yes, when properly executed according to ASTM A967 standards, citric acid passivation provides equivalent corrosion resistance to nitric acid treatments. Salt spray testing according to ASTM B117 demonstrates comparable performance for most stainless steel grades and applications.</p>",
+      "replace": "<p>Yes. When properly executed, citric acid passivation passes the same ASTM A967 acceptance tests as nitric acid treatments, including salt spray per ASTM B117 where the purchaser specifies it.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Citric acid passivation is generally preferred for precipitation-hardening grades due to reduced hydrogen generation, which minimizes risk of hydrogen embrittlement. The gentler chemical environment preserves mechanical properties while achieving adequate passivation effectiveness.</p>",
+      "replace": "<p>Both can work. The risk with 17-4 PH and other lower-chromium grades is flash attack in dilute nitric acid, so either a nitric treatment with dichromate or higher concentration, or a citric treatment, is used, and the part is passivated after ageing. Check the result with a test suited to the grade.</p>",
+      "note": "hydrogen-embrittlement rationale replaced"
+    },
+    {
+      "find": "<p>Citric acid waste disposal costs typically run 50-70% lower than nitric acid waste streams because citric acid solutions usually qualify for standard industrial waste treatment rather than hazardous waste handling required for nitrate-containing solutions.</p>",
+      "replace": "<p>Citric acid waste is usually cheaper to treat because it contains no nitrates, although dissolved metals must still be removed; the local discharge permit decides the actual requirements and costs.</p>",
+      "note": "invented percentage removed"
+    },
+    {
+      "find": "<p>ASTM A380 copper sulfate testing provides the standard validation method for both citric and nitric acid passivation. The test deposits metallic copper on inadequately passivated areas, providing visual confirmation of treatment effectiveness. Ferroxyl solution tests offer an alternative validation approach.</p>",
+      "replace": "<p>ASTM A967 lists the test practices: water immersion, high humidity, salt spray, copper sulfate, potassium ferricyanide-nitric acid (ferroxyl), damp cloth and boiling water immersion. The test is agreed with the purchaser; the copper sulfate test, for example, deposits copper where free iron remains but is not suitable for every grade.</p>",
+      "note": "practices per the A967 scope"
+    },
+    {
+      "find": "<p>Pharmaceutical, medical device, and food processing industries increasingly prefer citric acid passivation due to reduced regulatory oversight and improved safety profiles. Environmental regulations limiting nitrogen oxide emissions also favor citric acid in many jurisdictions.</p>",
+      "replace": "<p>No standard forbids either chemistry in general, but pharmaceutical, medical device and food processing users increasingly prefer citric acid for safety and waste reasons, and aerospace specifications such as AMS 2700 include both. Limits on nitrogen oxide emissions also favour citric acid.</p>",
+      "note": "'reduced regulatory oversight' corrected"
+    },
+    {
+      "find": "commonly encountered in marine, pharmaceutical, and food processing applications.</p>",
+      "replace": "commonly encountered in marine, pharmaceutical, and food processing applications.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Stainless steel surface before and after passivation</title><text x=\"180\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Before</text><text x=\"540\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">After</text><rect x=\"40\" y=\"170\" width=\"280\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"170\" x2=\"110\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"4\"/><line x1=\"140\" y1=\"170\" x2=\"200\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"4\"/><line x1=\"236\" y1=\"170\" x2=\"320\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"4\"/><circle cx=\"125\" cy=\"172\" r=\"12\" fill=\"#b45309\"/><circle cx=\"218\" cy=\"170\" r=\"14\" fill=\"#b45309\"/><text x=\"180\" y=\"120\" text-anchor=\"middle\" fill=\"#b45309\">Free iron</text><line x1=\"160\" y1=\"128\" x2=\"128\" y2=\"156\" stroke=\"#b45309\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"128\" x2=\"216\" y2=\"152\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"180\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Stainless steel</text><rect x=\"400\" y=\"170\" width=\"280\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"400\" y1=\"170\" x2=\"680\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"5\"/><text x=\"540\" y=\"140\" text-anchor=\"middle\" fill=\"#0f766e\">Continuous Cr oxide film</text><text x=\"540\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Stainless steel</text><line x1=\"335\" y1=\"230\" x2=\"380\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M390 230 L378 224 L378 236 Z\" fill=\"#1f2a37\"/></svg><figcaption>Illustration: embedded free iron interrupts the passive film of a machined surface; after passivation the iron is dissolved and a continuous chromium oxide film re-forms (not to scale).</figcaption></figure>",
+      "note": "figure 1 (surface before and after)"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-a967",
+        "sentence": "ASTM A967, the specification for chemical passivation treatments, lists its citric acid immersion treatments as Citric 1 to Citric 5"
+      },
+      {
+        "pool_id": "iso-30031",
+        "sentence": "The same order applies to fasteners, for which ISO 16048 specifies the passivation methods most often used."
+      }
+    ],
+    "internal_links": [
+      "surface finishing of machined stainless parts -> services/surface-finishes",
+      "304 stainless steel -> material page stainless-steel-304",
+      "304 versus 316L in marine service -> Stainless Steel 304 vs. 316L: The Marine Environment Test",
+      "ageing heat treatment such as H900 or H1150 -> Heat Treatment of 17-4 PH Stainless: H900 vs. H1150 Conditions",
+      "Type II and Type III anodizing for aluminium -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "brushed versus mirror stainless finishes -> Brushed vs. Mirror Finish Stainless: Scratch Visibility and Maintenance",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Invented 40 % corrosion loss, 2-3x bath life, nitric speed advantage, salt spray hours, film thickness, roughness change (with withdrawn ISO 4287), removal percentages, 20-30 % chemical price, 40-60 % exhaust capacity, EUR 50,000-150,000 savings, 50-70 % disposal savings, EUR/m2 cost table, 40-60 % ultrasonic time saving; wrong 'Method A/B/C/D' naming (A967 uses Citric 1-5 and Nitric 1-5), HNO3+HF listed as passivation (it is pickling), 316L 'higher chromium', hydrogen embrittlement rationale for citric on 17-4 PH, invented ISO 16048 annexes and environmental emphasis, invented AMS revision for non-flight-critical parts, ISO 13485 'reduced oversight', SCAQMD claim, copper sulfate test attributed to A380 and called quantitative, EPR (a sensitization test), nitrosamine and SEM claims; 'our manufacturing services' sentence; second service link (sheet metal) replaced by surface-finishes.",
+    "figures": [
+      "Surface before and after passivation: embedded free iron interrupting the passive film vs continuous chromium oxide film",
+      "Process sequence: degrease, rinse, citric or nitric acid, rinse and dry, lot test (ASTM A967 practices), with pickling inserted only for heat tint or scale"
+    ],
+    "standards": "ASTM A967 treatment names corrected (Citric 1-5, Nitric 1-5, electrochemical treatments, test practices A-G per the ASTM scope page); ISO 4287 table row removed with the invented values (no ISO 21920-2 reference needed); ISO 16048 described by its scope (fasteners); QQ-P-35 noted as superseded; ASTM A380 named as the practice for cleaning, descaling and pickling; ISO 13485 described as a QMS standard.",
+    "unsourced": "Kept without opening the paid text: citric acid concentration 4-10 % by weight and the citric parameter table (consistent with A967's low-temperature citric treatment, but the optimal values, pH range and 'extended times may cause etching' were not verified); qualitative character of Nitric 1-5 (dichromate in Nitric 1, room vs elevated temperature, higher concentration in Nitric 4) from memory of the standard; AMS 2700 including both nitric and citric methods and replacing the QQ-P-35 family (SAE page content could not be read); copper sulfate test unsuitable for some grades; flash attack of low-chromium grades in dilute nitric acid; mould growth in citric baths."
+  }
+}

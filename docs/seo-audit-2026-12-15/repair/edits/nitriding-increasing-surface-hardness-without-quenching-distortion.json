@@ -1,0 +1,259 @@
+{
+  "slug": "nitriding-increasing-surface-hardness-without-quenching-distortion",
+  "meta_title": "Nitriding: Surface Hardening Without Quench Distortion",
+  "meta_description": "Nitriding hardens steel surfaces below the transformation range, without a quench: gas, plasma and salt bath methods, suitable steels and case depth.",
+  "excerpt": "How nitriding hardens steel surfaces without quench distortion: gas, plasma and salt bath processes, which steels respond, and how case depth is measured.",
+  "edits": [
+    {
+      "find": "Traditional hardening methods requiring high-temperature quenching can warp components by 0.3 to 2.5 mm per 100 mm of dimension—a tolerance nightmare for aerospace, automotive, and medical device manufacturers. Nitriding offers an elegant solution: surface hardening that occurs at moderate temperatures (480-580°C) without the violent cooling cycles that cause distortion.",
+      "replace": "Hardening methods that heat steel into the austenite range and then quench it can warp components enough to need straightening or grinding, a serious problem for precision parts in aerospace, automotive and medical applications. Nitriding offers a different route: surface hardening at moderate temperatures, roughly 500 to 580 °C, below the steel's transformation range and without the rapid cooling that causes distortion.",
+      "note": "unsourced 0.3-2.5 mm per 100 mm removed"
+    },
+    {
+      "find": "<li>Nitriding increases surface hardness to 850-1200 HV while maintaining dimensional stability within ±0.02 mm</li>",
+      "replace": "<li>Nitriding produces a hard, wear-resistant surface with only small, predictable dimensional change, because there is no quench</li>",
+      "note": "unsourced hardness and tolerance figures removed"
+    },
+    {
+      "find": "<li>Process temperatures of 480-580°C eliminate quenching distortion while creating wear-resistant nitride layers</li><li>Material compatibility extends beyond steel to include titanium, aluminum, and specialized alloys</li>",
+      "replace": "<li>Treatment below the steel's transformation range avoids the phase change and quench that cause hardening distortion</li><li>Alloy steels with nitride formers (Cr, Mo, V, Al) respond best; titanium can be nitrided at higher temperatures, and stainless steels need low-temperature processes to keep their corrosion resistance</li>",
+      "note": "aluminium alloys are rarely nitrided"
+    },
+    {
+      "find": "The process creates a compound layer (white layer) of iron nitrides Fe₂₃N and Fe₄N at the surface,",
+      "replace": "The process creates a compound layer (white layer) of the iron nitrides ε-Fe₂₋₃N and γ′-Fe₄N at the surface,",
+      "note": "nitride formula corrected"
+    },
+    {
+      "find": "<p>Unlike traditional quench-and-temper processes that require heating above 850°C followed by rapid cooling, nitriding operates at 480-580°C with slow cooling rates. This temperature differential eliminates the thermal shock responsible for warping, ensuring dimensional stability critical for precision components used in <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> and other high-tolerance applications.</p>",
+      "replace": "<p>Quench-and-temper hardening heats the steel into the austenite range and then cools it rapidly. Nitriding is done below the transformation range and the parts cool slowly, so the core undergoes no phase change and there is no quench. That removes the main causes of hardening distortion and makes nitriding suitable for parts that are finish-machined before treatment. The usual sequence is shown below: the part is hardened and tempered first, at a tempering temperature above the later nitriding temperature, so that the core keeps its strength during the long nitriding hold.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Temperature sequence: harden, quench, temper, machine, then nitride below the tempering temperature</title><line x1=\"80\" y1=\"320\" x2=\"670\" y2=\"320\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"320\" x2=\"80\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"88\" y=\"42\" fill=\"#1f2a37\">Temperature</text><text x=\"668\" y=\"342\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><line x1=\"80\" y1=\"116\" x2=\"670\" y2=\"116\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"668\" y=\"108\" text-anchor=\"end\" fill=\"#1f2a37\">A1 ≈ 727 °C</text><polyline points=\"90,314 130,82 180,82 186,314 220,148 270,148 300,314\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"400,314 440,175 600,175 665,300\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"155\" y=\"72\" text-anchor=\"middle\" fill=\"#1f2a37\">Harden</text><text x=\"176\" y=\"300\" text-anchor=\"end\" fill=\"#b45309\">Quench</text><text x=\"245\" y=\"138\" text-anchor=\"middle\" fill=\"#1f2a37\">Temper</text><text x=\"350\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Machine</text><text x=\"520\" y=\"165\" text-anchor=\"middle\" fill=\"#0f766e\">Nitride</text><text x=\"520\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\">No quench</text></svg><figcaption>Illustration: the steel is hardened above A1, quenched and tempered, then machined and nitrided below both A1 and the tempering temperature, followed by slow cooling without a quench (not to scale).</figcaption></figure>",
+      "note": "sheet metal service link removed (unrelated); explanation and figure"
+    },
+    {
+      "find": "Typical case depths range from 0.1 to 0.8 mm depending on alloy composition, temperature, and duration. The process duration extends from 8 to 120 hours, making it slower than conventional hardening but eliminating post-process machining to correct distortion.",
+      "replace": "Case depths are typically a few tenths of a millimetre, depending on alloy composition, temperature and duration, and gas nitriding cycles often run for tens of hours. That makes nitriding slower than conventional hardening, but it reduces or avoids machining to correct distortion afterwards. In the usual classification of surface engineering processes, nitriding belongs to <a data-link=\"src:twi-surface-eng\">the diffusion treatments, alongside carburising, carbonitriding and boriding</a>.",
+      "note": "unsourced ranges softened; TWI source"
+    },
+    {
+      "find": "The process occurs in sealed retorts at precisely controlled temperatures between 500-530°C. Ammonia dissociation follows the reaction: 2NH₃ → 2N + 3H₂, with the nitrogen potential controlled by the nitriding potential KN = (pNH₃²)/(pH₂³).",
+      "replace": "The process takes place in sealed retorts at closely controlled temperature. Ammonia dissociates by the reaction 2NH₃ → 2N + 3H₂, and the nitrogen supply is controlled through the nitriding potential KN = p(NH₃) / p(H₂)^1.5.",
+      "note": "KN formula corrected (the original gave KN squared)"
+    },
+    {
+      "find": "The nitriding potential typically ranges from 0.1 to 10 atm⁻¹/², with lower values producing minimal white layer formation for applications requiring dimensional precision, while higher values create thicker compound layers for maximum wear resistance.",
+      "replace": "Which phases form at a given temperature and nitriding potential is read from the Lehrer diagram: lower potentials produce little or no white layer, as wanted for precision parts and fatigue-loaded parts, while higher potentials build thicker compound layers for wear resistance.",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "<p>Temperature uniformity within ±3°C across the furnace load ensures consistent case depth and hardness distribution. Advanced systems incorporate real-time gas analysis using mass spectrometry or infrared sensors to maintain optimal atmosphere composition throughout the 20-100 hour cycle duration.</p>",
+      "replace": "<p>Good temperature uniformity across the furnace load gives consistent case depth and hardness. Controlled systems measure the atmosphere continuously, for example with hydrogen or ammonia sensors, and adjust the gas flows to hold the nitriding potential throughout the long cycle.</p>",
+      "note": "unsourced ±3 °C and hours removed"
+    },
+    {
+      "find": "<tr><td>Temperature (°C)</td><td>500-530</td><td>Higher temperature increases diffusion rate</td></tr><tr><td>Nitriding Potential (atm⁻¹/²)</td><td>0.1-10</td><td>Controls white layer thickness</td></tr><tr><td>Time (hours)</td><td>20-100</td><td>Determines case depth penetration</td></tr><tr><td>Ammonia Flow Rate (l/h)</td><td>5-50</td><td>Maintains nitrogen supply</td></tr>",
+      "replace": "<tr><td>Temperature</td><td>Below the tempering temperature</td><td>Higher temperature increases diffusion rate</td></tr><tr><td>Nitriding Potential KN</td><td>Set from the Lehrer diagram</td><td>Controls white layer formation and thickness</td></tr><tr><td>Time</td><td>Typically tens of hours</td><td>Determines case depth (about √time)</td></tr><tr><td>Ammonia Flow Rate</td><td>Furnace-specific</td><td>Maintains nitrogen supply</td></tr>",
+      "note": "unsourced and furnace-specific numbers replaced by the governing rule"
+    },
+    {
+      "find": "generates nitrogen ions through electrical discharge in a nitrogen-hydrogen atmosphere at reduced pressure (1-10 mbar). The workpiece serves as the cathode in a glow discharge, with nitrogen ions accelerated toward the surface at energies of 500-1000 eV.",
+      "replace": "generates nitrogen ions through an electrical discharge in a nitrogen-hydrogen atmosphere at a pressure of a few millibar. The workpiece serves as the cathode of a glow discharge, and nitrogen ions are accelerated toward its surface.",
+      "note": "unsourced ion energy removed"
+    },
+    {
+      "find": "and reduced process temperatures (450-550°C). The absence of oxygen in the controlled atmosphere prevents surface oxidation that can interfere with nitrogen diffusion. Plasma density typically ranges from 10¹⁰ to 10¹² ions/cm³, providing uniform treatment across complex geometries.",
+      "replace": "and the option of lower process temperatures than gas nitriding. The absence of oxygen prevents surface oxidation that would interfere with nitrogen diffusion. Deep, narrow bores and slots are harder to treat evenly, because the glow discharge does not penetrate them well.",
+      "note": "plasma density claim removed; real limitation added"
+    },
+    {
+      "find": "This removes surface oxides and contaminants that would otherwise impede nitrogen diffusion. The process accommodates surface roughness values up to Ra 3.2 μm without compromising treatment uniformity.</p><p>Cycle times for plasma nitriding range from 4 to 48 hours depending on desired case depth and material composition.",
+      "replace": "This removes surface oxides and contaminants that would otherwise impede nitrogen diffusion, although oils and residues must still be cleaned off beforehand.</p><p>Cycle times for plasma nitriding depend on the case depth and the material and are often shorter than for gas nitriding.",
+      "note": "Ra 3.2 and hours removed"
+    },
+    {
+      "find": "<p>Salt bath nitriding employs molten cyanide-based salts at temperatures between 550-580°C to introduce both nitrogen and carbon into the steel surface. The most common salt compositions include sodium cyanide (NaCN), potassium cyanide (KCN), and various carbonate additions. The liquid medium provides excellent heat transfer and uniform temperature distribution around complex part geometries.</p><p>The salt bath reaction mechanism involves cyanide decomposition at the steel surface: 4NaCN + 2O₂ → 4NaCNO, followed by nitrogen and carbon release.",
+      "replace": "<p>Salt bath nitriding, strictly a nitrocarburizing process, uses molten salts at around 570-580 °C to introduce both nitrogen and carbon into the steel surface. Older baths were based on sodium and potassium cyanide; modern baths are based on alkali cyanates and carbonates and keep the cyanide content low because of its toxicity. The liquid gives excellent heat transfer and uniform temperature around complex part geometries.</p><p>The active species is the cyanate, which decomposes at the steel surface and releases nitrogen and carbon.",
+      "note": "cyanide chemistry updated to cyanate baths"
+    },
+    {
+      "find": "Processing times in salt bath nitriding are significantly shorter than gas methods, typically 1-6 hours for effective case formation.",
+      "replace": "Processing times in salt bath nitrocarburizing are much shorter than for gas nitriding, typically an hour or a few hours.",
+      "note": "range softened"
+    },
+    {
+      "find": "<p>Post-treatment washing procedures are critical to remove residual salts that could cause corrosion. A typical cleaning sequence involves hot water rinse (80°C), followed by acidic neutralization and final deionized water wash. Surface roughness may increase by 0.2-0.5 μm due to the chemical nature of the salt bath process.</p>",
+      "replace": "<p>Thorough washing afterwards is critical, because residual salts cause corrosion. Many salt bath processes add an oxidizing bath after nitrocarburizing, often followed by polishing, which gives a black surface with improved corrosion resistance. The surface roughness usually rises slightly, so functional surfaces may need a light polish.</p>",
+      "note": "unsourced temperatures and Ra increase removed"
+    },
+    {
+      "find": "Carbon steels show limited response due to the absence of strong nitride formers, achieving surface hardness of only 400-500 HV. Alloy steels containing chromium, aluminum, vanadium, and molybdenum respond dramatically, reaching 850-1200 HV surface hardness.",
+      "replace": "Plain carbon steels such as <a data-link=\"material:steel-c45\">C45</a> contain no strong nitride formers, so nitriding raises their hardness only modestly, and they are more often nitrocarburized, which builds a hard compound layer on top. Alloy steels containing chromium, aluminum, vanadium and molybdenum respond much more strongly, and aluminum-alloyed nitriding steels reach the highest surface hardness.",
+      "note": "unsourced HV figures removed; material page link"
+    },
+    {
+      "find": "<p>The most responsive steel grades include AISI 4140, 4340, H13, and specialized nitriding steels such as 38CrAlMo6 (EN 32CrAlMo7). These alloys contain 0.8-1.5% aluminum, 1.0-1.8% chromium, and 0.15-0.25% molybdenum, optimized for nitride formation. Pre-hardened and tempered condition (28-40 HRC core hardness) provides the best combination of surface response and core toughness.</p>",
+      "replace": "<p>Steels commonly nitrided include AISI 4140 and 4340, the hot-work tool steel H13 and the nitriding steels standardized in EN ISO 683-5 (formerly EN 10085), such as 34CrAlMo5-10 and 41CrAlMo7-10, which contain about 1 % aluminum together with chromium and molybdenum. Parts are hardened and tempered before nitriding, with the tempering temperature above the nitriding temperature, which gives the best combination of surface response and core toughness.</p>",
+      "note": "'EN 32CrAlMo7' does not exist; grades named from EN ISO 683-5; composition and HRC ranges softened"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Core Hardness (HRC)</th><th scope=\"col\">Surface Hardness (HV)</th><th scope=\"col\">Case Depth (mm)</th></tr></thead><tbody><tr><td>AISI 4140</td><td>28-35</td><td>750-900</td><td>0.3-0.6</td></tr><tr><td>AISI 4340</td><td>30-38</td><td>850-1000</td><td>0.4-0.7</td></tr><tr><td>H13 Tool Steel</td><td>38-42</td><td>1000-1200</td><td>0.2-0.5</td></tr><tr><td>38CrAlMo6</td><td>32-40</td><td>950-1150</td><td>0.4-0.8</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Main Nitride Formers</th><th scope=\"col\">Relative Surface Hardness</th><th scope=\"col\">Typical Use</th></tr></thead><tbody><tr><td>AISI 4140</td><td>Cr, Mo</td><td>Moderate</td><td>Shafts, gears, general parts</td></tr><tr><td>AISI 4340</td><td>Cr, Mo (with Ni)</td><td>Moderate</td><td>Highly stressed shafts</td></tr><tr><td>H13 Tool Steel</td><td>Cr, Mo, V</td><td>High</td><td>Dies, molds</td></tr><tr><td>41CrAlMo7-10 / 34CrAlMo5-10</td><td>Al, Cr, Mo</td><td>Highest</td><td>Wear parts, nitriding steel components</td></tr></tbody></table>",
+      "note": "hardness and case depth values were unsourced and too high for 4140/4340; replaced by a qualitative ranking"
+    },
+    {
+      "find": "<p>Aluminum alloys respond to nitriding through formation of aluminum nitride (AlN) precipitates, though the mechanisms differ from steel. Titanium and its alloys show excellent nitriding response, developing titanium nitride (TiN) surface layers with exceptional wear resistance. These alternative materials expand nitriding applications into aerospace and biomedical sectors where corrosion resistance combines with surface hardening requirements.</p>",
+      "replace": "<p>Titanium alloys can be nitrided by gas or plasma processes, forming hard titanium nitride layers, but at considerably higher temperatures than steel, so the distortion advantage is smaller. Aluminum alloys are rarely nitrided industrially, because their oxide film blocks nitrogen uptake; hard anodizing is the usual way to harden an aluminum surface.</p>",
+      "note": "aluminium nitriding claim corrected; titanium temperature caveat"
+    },
+    {
+      "find": "<p>Stainless steel nitriding requires careful parameter control to avoid chromium depletion and associated corrosion susceptibility. Low-temperature plasma nitriding (400-450°C) preserves corrosion resistance while providing moderate surface hardening. The reduced temperature extends processing times to 20-40 hours but maintains the passive layer integrity essential for corrosion protection.</p>",
+      "replace": "<p>Nitriding stainless steel at conventional temperatures binds chromium into nitrides and lowers corrosion resistance. Low-temperature plasma or gas processes, typically below about 450 °C, harden the surface of austenitic grades while largely preserving corrosion resistance, at the cost of longer cycles and thinner layers.</p>",
+      "note": "hours removed"
+    },
+    {
+      "find": "to ensure reproducible results and traceability required by aerospace and medical device standards.</p><p>Temperature measurement utilizes multiple thermocouples positioned throughout the furnace work zone, with control accuracy maintained within ±2°C of setpoint.",
+      "replace": "to give reproducible results and the traceability that aerospace and medical customers usually require.</p><p>Temperature is measured by several thermocouples across the furnace work zone, and the temperature uniformity of the furnace is surveyed periodically.",
+      "note": "±2 °C removed"
+    },
+    {
+      "find": "Case depth measurement adheres to ASTM E384 standard using Vickers microhardness traverses from surface to core. The effective case depth is defined as the distance from surface to 550 HV hardness level for most applications.</p>",
+      "replace": "Case depth is measured on a cross-section with a Vickers or Knoop microhardness traverse from surface to core, using <a data-link=\"src:astm-e384\">the microindentation hardness method of ASTM E384</a>. For nitrided parts, the nitriding hardness depth is usually defined as the depth at which the hardness has fallen to the core hardness plus 50 HV, as in ISO 18203. The 550 HV limit often quoted belongs to the case-hardening depth of carburized parts, not to nitriding.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Nitrided layer structure and hardness profile with nitriding hardness depth</title><rect x=\"100\" y=\"60\" width=\"25\" height=\"70\" fill=\"#0f766e\"/><rect x=\"125\" y=\"60\" width=\"295\" height=\"70\" fill=\"#9ca3af\"/><rect x=\"420\" y=\"60\" width=\"240\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"112\" y1=\"52\" x2=\"112\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"100\" y=\"45\" fill=\"#1f2a37\">Compound layer</text><text x=\"272\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Diffusion zone</text><text x=\"540\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Core</text><line x1=\"100\" y1=\"300\" x2=\"670\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"300\" x2=\"100\" y2=\"160\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"108\" y=\"162\" fill=\"#1f2a37\">Hardness (HV)</text><text x=\"668\" y=\"322\" text-anchor=\"end\" fill=\"#1f2a37\">Depth</text><path d=\"M100 180 C220 185 300 240 420 270 L660 270\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"100\" y1=\"255\" x2=\"660\" y2=\"255\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"660\" y=\"246\" text-anchor=\"end\" fill=\"#b45309\">Core + 50 HV</text><line x1=\"368\" y1=\"255\" x2=\"368\" y2=\"300\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"368\" y=\"322\" text-anchor=\"middle\" fill=\"#b45309\">Nht</text><text x=\"560\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Core hardness</text></svg><figcaption>Illustration: a nitrided steel has a thin compound layer, a diffusion zone and the unchanged core; the nitriding hardness depth (Nht) is where the hardness profile falls to the core hardness plus 50 HV (not to scale).</figcaption></figure>",
+      "note": "550 HV is the case-hardening depth limit, not the nitriding depth definition; source and figure"
+    },
+    {
+      "find": "<p>Surface finish changes during nitriding typically increase roughness by 10-20% due to volume expansion associated with nitride formation. Critical surface features may require post-nitriding finishing operations such as <a href=\"/en/blog/bead-blasting-standard-media-grits-and-surface-texture\" data-link=\"article:55d6aaa8-95f7-4d36-a7e8-7354dea7abff\">bead blasting</a> or precision grinding. However, many applications benefit from the slightly increased surface texture that improves oil retention and reduces friction in sliding contacts.</p>",
+      "replace": "<p>Nitriding usually roughens the surface slightly, mainly because of the porous outer part of the compound layer. Critical surfaces may need lapping, light polishing or a minimal grinding pass afterwards. In some sliding contacts the porous outer layer is an advantage, because it holds oil.</p>",
+      "note": "10-20 % removed; bead blasting link dropped (blasting is not a post-nitriding finishing step)"
+    },
+    {
+      "find": "<p>The primary advantage of nitriding lies in exceptional dimensional stability compared to conventional quench-and-temper processes. Typical dimensional changes range from +0.005 to +0.025 mm on diameter for external features, with internal dimensions showing minimal change or slight reduction due to case formation on interior surfaces.</p><p>Volume expansion occurs due to nitrogen atom insertion into the crystal lattice, creating compressive stress in the surface layer. This expansion is predictable and can be incorporated into manufacturing tolerances during part design. Length changes typically range from +0.01 to +0.03 mm per 100 mm of dimension, varying with material composition and case depth.</p>",
+      "replace": "<p>The primary advantage of nitriding is its dimensional stability compared with quench-and-temper hardening. The surface grows slightly as nitrogen enters the lattice, so external diameters increase a little and bores close slightly; the amount depends mainly on the compound layer and the case depth.</p><p>The same expansion puts the surface layer into compressive stress, which improves fatigue strength. Because the growth is repeatable for a given steel, case depth and process, it can be measured on first-article parts and allowed for in the pre-nitriding dimensions. Residual stress from machining is released during the long hold and is a more common cause of distortion than the nitriding itself, so parts with heavy material removal are often <a data-link=\"article:d22bd2bc-5bd3-42fc-a20b-7856dfdbdd19\">stress relieved</a> after rough machining.</p>",
+      "note": "unsourced growth figures removed; stress relief practice added"
+    },
+    {
+      "find": "<p>Pre-machining considerations include leaving appropriate stock for minimal post-nitriding finishing. External diameters typically require 0.02-0.05 mm additional material, while length dimensions need 0.01-0.03 mm extra stock. These allowances vary based on material grade, case depth requirements, and final dimensional tolerances.</p>",
+      "replace": "<p>Parts are normally finish-machined by <a data-link=\"page:services/cnc-machining\">CNC machining</a> before nitriding, leaving only the allowance needed for lapping or grinding of critical surfaces. The allowance is set from the expected growth and the tolerance rather than from a general rule, and it should be small, because grinding removes the hardest part of the case.</p>",
+      "note": "unsourced allowances removed; service link"
+    },
+    {
+      "find": "<p>Nitriding economics differ significantly from conventional heat treatment due to extended cycle times and specialized equipment requirements. Processing costs range from €2.50 to €8.00 per kilogram depending on method, batch size, and local energy costs. Gas nitriding typically represents the most economical option for large batches, while plasma nitriding commands premium pricing for precision applications.</p><p>Energy consumption varies considerably between methods. Gas nitriding consumes 15-25 kWh per kilogram of processed parts, including furnace heating and atmosphere gas consumption. Plasma systems require 20-35 kWh per kilogram due to power supply inefficiencies and vacuum pumping requirements. Salt bath nitriding shows intermediate energy consumption of 18-28 kWh per kilogram.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Nitriding Method</th><th scope=\"col\">Processing Cost (€/kg)</th><th scope=\"col\">Energy Consumption (kWh/kg)</th><th scope=\"col\">Typical Batch Size (kg)</th></tr></thead><tbody><tr><td>Gas Nitriding</td><td>2.50-4.50</td><td>15-25</td><td>500-2000</td></tr><tr><td>Plasma Nitriding</td><td>4.00-8.00</td><td>20-35</td><td>50-500</td></tr><tr><td>Salt Bath Nitriding</td><td>3.00-6.00</td><td>18-28</td><td>100-800</td></tr></tbody></table><p>Total cost analysis must include elimination of post-heat treatment machining operations typically required after quench hardening. Distortion correction machining can add €1.50 to €5.00 per kilogram to conventional hardening costs, making nitriding economically attractive despite higher processing costs. Additionally, the elimination of quench cracking risk reduces scrap rates from 2-5% typical in hardening to less than 0.5% in nitriding operations.</p><p>Equipment capital costs favor gas nitriding for high-volume operations, with furnace costs ranging from €150,000 to €500,000 depending on size and automation level. Plasma nitriding systems cost €200,000 to €800,000 but offer superior process control and flexibility. Salt bath installations require significant environmental controls adding €50,000 to €150,000 to basic equipment costs.</p>",
+      "replace": "<p>Nitriding economics differ from conventional heat treatment. Cycles are long, especially for gas nitriding, but furnace loads can be large, so gas nitriding is usually the economical choice for big batches. Plasma nitriding is often chosen for precision parts, selective treatment by masking and stainless steels. Salt bath nitrocarburizing has the shortest cycles, but the salts and rinse water need environmental controls.</p><p>The real comparison is with the total cost of quench hardening plus the grinding or straightening needed to correct its distortion, and the risk of quench cracks, which nitriding avoids. For parts that would need extensive grinding after hardening, nitriding is often the cheaper route even though the treatment itself is slower.</p>",
+      "note": "invented €/kg, kWh/kg, batch sizes, scrap rates and equipment prices removed together with the cost table"
+    },
+    {
+      "find": " The process enables weight reduction through use of lower-strength base materials while achieving required surface properties through nitriding.</p>",
+      "replace": "</p>",
+      "note": "unsupported claim"
+    },
+    {
+      "find": " The process compatibility with aluminum and titanium alloys expands application possibilities in aerospace manufacturing where our manufacturing services provide comprehensive solutions.</p>",
+      "replace": "</p>",
+      "note": "sales text and wrong aluminium claim"
+    },
+    {
+      "find": "Plastic injection mold components, die-casting dies, and forming tools show extended service life with properly applied nitriding treatments.",
+      "replace": "Plastic injection mold components, die-casting dies and forming tools, made from hot-work steels such as H13 or <a data-link=\"article:31588333-dc7a-471e-930d-c1ff05c86cab\">cold-work tool steels such as D2</a>, show longer service life with properly applied nitriding.",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Medical device manufacturing utilizes nitriding for surgical instruments, orthopedic implants, and precision mechanisms requiring biocompatibility combined with wear resistance. The low processing temperature preserves metallurgical structures critical for fatigue performance in cyclic loading applications common in medical devices.</p>",
+      "replace": "<p>Medical device manufacturing uses nitriding and related low-temperature processes for some instruments and precision mechanisms where wear resistance is needed and, for stainless steels, corrosion resistance must be kept. For implants, the biocompatibility of the treated surface has to be demonstrated for the specific device.</p>",
+      "note": "implant claim softened"
+    },
+    {
+      "find": "Nitrocarburizing followed by oxidation creates duplex surface layers with enhanced corrosion resistance.",
+      "replace": "Nitrocarburizing followed by oxidation creates a duplex surface, an oxide on top of the compound layer, with far better corrosion resistance than <a data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">a plain black oxide finish</a>; it is used as an alternative to <a data-link=\"article:7efaface-8c5b-4240-a319-79aa9dd4aa1b\">hard chrome plating</a> on some hydraulic and automotive parts.",
+      "note": "article links"
+    },
+    {
+      "find": "This technique enables nitriding of complex geometries and materials previously considered unsuitable for conventional plasma processes.</p>",
+      "replace": "This technique enables nitriding of complex geometries and materials previously considered unsuitable for conventional plasma processes. Related heat and surface treatments are covered in the other <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "Non-destructive evaluation utilizes magnetic particle inspection for surface crack detection and ultrasonic testing for case-to-core bond integrity verification.",
+      "replace": "Non-destructive evaluation uses magnetic particle inspection for surface crack detection; a diffusion case has no bond line, so there is no case-to-core bond to test.",
+      "note": "ultrasonic bond test does not apply to a diffusion case"
+    },
+    {
+      "find": "Load arrangement should provide minimum 25 mm spacing between parts for proper atmosphere access.",
+      "replace": "Parts should be spaced so that the atmosphere reaches every surface.",
+      "note": "unsourced 25 mm"
+    },
+    {
+      "find": "Gravity loading over 20-60 hour cycles can cause creep deformation in thin-section components.",
+      "replace": "Over long cycles, gravity can cause creep deformation in thin-section components.",
+      "note": "hours removed"
+    },
+    {
+      "find": "<p>Nitriding typically causes growth of +0.005 to +0.025 mm on external dimensions due to nitrogen diffusion and compound layer formation. Length changes range from +0.01 to +0.03 mm per 100 mm depending on material composition and case depth. Internal dimensions may decrease slightly or remain unchanged.</p>",
+      "replace": "<p>A small, repeatable growth: external dimensions increase slightly and bores close slightly, mainly as a result of compound layer formation. The amount depends on the steel, case depth and process, so it is best established on first-article parts.</p>",
+      "note": "unsourced figures removed"
+    },
+    {
+      "find": "<p>Nitriding operates at 480-580°C without quenching, eliminating thermal shock that causes 0.3-2.5 mm distortion per 100 mm in conventional hardening. Dimensional stability improves by 10-50x compared to quench-and-temper processes, making nitriding ideal for precision components.</p>",
+      "replace": "<p>Nitriding works below the steel's transformation range and without a quench, so it avoids the phase change and thermal shock that distort parts in conventional hardening. Distortion is typically far smaller, which is why nitriding suits finish-machined precision components.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "Grades like AISI 4140, 4340, H13, and specialized nitriding steels (38CrAlMo6) achieve 850-1200 HV surface hardness with 0.3-0.8 mm case depth.</p>",
+      "replace": "Common choices are AISI 4140 and 4340, H13 and the aluminum-alloyed nitriding steels of EN ISO 683-5, which reach the highest surface hardness.</p>",
+      "note": "unsourced figures removed"
+    },
+    {
+      "find": "<p>Gas nitriding requires 20-100 hours depending on case depth requirements. Plasma nitriding operates faster at 4-48 hours due to ion bombardment effects. Salt bath nitriding achieves effective results in 1-6 hours but involves environmental considerations.</p>",
+      "replace": "<p>Gas nitriding typically takes tens of hours, depending on case depth. Plasma nitriding cycles are often shorter. Salt bath nitrocarburizing is the fastest, usually an hour or a few hours, but involves environmental controls.</p>",
+      "note": "ranges softened"
+    },
+    {
+      "find": "<p>Yes, through low-temperature plasma nitriding at 400-450°C. This preserves the passive chromium oxide layer while providing surface hardening. Process time extends to 20-40 hours, but corrosion resistance remains intact for most environments.</p>",
+      "replace": "<p>Yes, with low-temperature plasma or gas processes, typically below about 450 °C. They harden the surface while largely preserving corrosion resistance; cycles are longer and the hardened layer is thinner than in conventional nitriding.</p>",
+      "note": "hours removed"
+    },
+    {
+      "find": "<p>Case depth measurement follows ASTM E384 using Vickers microhardness traverses from surface to core. Effective case depth is defined as distance to 550 HV hardness level for most applications. Total case depth includes the entire nitrogen-influenced zone.</p>",
+      "replace": "<p>Case depth is measured with a microhardness traverse on a cross-section (test method ASTM E384). For nitriding, the hardness depth is usually specified as the depth where hardness falls to core hardness plus 50 HV (ISO 18203); the compound layer thickness is specified separately where it matters.</p>",
+      "note": "definition corrected"
+    },
+    {
+      "find": "<p>Surface roughness typically increases 10-20% due to compound layer formation and volume expansion. Ra values may increase by 0.2-0.5 μm depending on original finish and nitriding method. Some applications benefit from improved oil retention characteristics.</p>",
+      "replace": "<p>Surface roughness usually increases slightly because of the porous outer part of the compound layer. Critical surfaces can be lapped or polished afterwards, and some sliding applications benefit from the oil retention of the porous layer.</p>",
+      "note": "unsourced figures removed"
+    },
+    {
+      "find": "<p>Distortion in nitriding typically results from poor part support during the extended heating cycle rather than thermal stress. Improved fixturing design supports part weight without creating stress concentrations.",
+      "replace": "<p>Distortion in nitriding usually comes from released machining stresses or poor part support rather than from thermal stress. Stress relieving before finish machining addresses the first; fixturing that supports part weight without creating stress concentrations addresses the second.",
+      "note": "consistent with the dimensional stability section"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "twi-surface-eng",
+        "sentence": "In the usual classification of surface engineering processes, nitriding belongs to the diffusion treatments, alongside carburising, carbonitriding and boriding."
+      },
+      {
+        "pool_id": "astm-e384",
+        "sentence": "Case depth is measured on a cross-section with a Vickers or Knoop microhardness traverse from surface to core, using the microindentation hardness method of ASTM E384."
+      }
+    ],
+    "internal_links": [
+      "C45 -> material page steel-c45",
+      "stress relieved -> Stress Relieving After Welding: Temperatures and Hold Times for Mild Steel",
+      "cold-work tool steels such as D2 -> Tool Steel Selection: D2 vs. A2 for Stamping Dies",
+      "a plain black oxide finish -> Black Oxide vs. Zinc Plating: Corrosion Resistance for Steel Parts",
+      "hard chrome plating -> Hard Chrome Plating Alternatives: HVOF and Trivalent Chrome Solutions",
+      "CNC machining -> service page cnc-machining (replaces the unrelated sheet metal service link)",
+      "materials and surface engineering guides -> topic page materials-and-surfaces",
+      "bead blasting link removed (not a post-nitriding finishing step)"
+    ],
+    "removed": "'sheet metal fabrication services' link in an unrelated sentence; 'where our manufacturing services provide comprehensive solutions'; the invented cost table (€/kg, kWh/kg, batch size) with the cost, scrap-rate and equipment price figures; the claims that aluminium alloys respond to nitriding, that nitriding enables weight reduction with lower-strength steels, and the ultrasonic 'case-to-core bond' test.",
+    "figures": [
+      "Temperature-time sequence: harden above A1, quench, temper, machine, then nitride below the tempering temperature and A1 with slow cooling",
+      "Nitrided layer structure (compound layer, diffusion zone, core) with hardness profile and nitriding hardness depth at core hardness + 50 HV"
+    ],
+    "standards": "Nitride phases corrected to ε-Fe₂₋₃N and γ′-Fe₄N; nitriding potential corrected to KN = p(NH₃)/p(H₂)^1.5; effective case depth corrected from 550 HV (carburizing CHD) to core + 50 HV nitriding hardness depth (ISO 18203); 'EN 32CrAlMo7' and '38CrAlMo6' replaced by EN ISO 683-5 (formerly EN 10085) nitriding steels 34CrAlMo5-10 and 41CrAlMo7-10; salt bath chemistry updated from cyanide to cyanate-based baths.",
+    "unsourced": "Removed or softened: 0.3-2.5 mm per 100 mm distortion and 10-50x; 850-1200 HV and ±0.02 mm; 480-580 °C (kept as 'roughly 500 to 580 °C'); 0.1-0.8 mm case and 8-120 h; 500-530 °C, KN 0.1-10, 20-100 h, 5-50 l/h; ±3 °C; 1-10 mbar (kept as 'a few millibar'), 500-1000 eV, 450-550 °C, plasma density, Ra 3.2, 4-48 h; 550-580 °C salt bath (kept as 570-580 °C), 1-6 h, 80 °C rinse, +0.2-0.5 μm; 400-500 HV carbon steel; composition and 28-40 HRC; all values of the material table; 400-450 °C and 20-40 h for stainless (kept as 'typically below about 450 °C'); ±2 °C; +10-20 % roughness; growth +0.005-0.025 mm and +0.01-0.03 mm/100 mm; stock allowances; all cost, energy, scrap and equipment figures; 25 mm spacing; 20-60 h. Not verified on the publisher's page: ISO 18203 (core + 50 HV definition), EN ISO 683-5 grade names, the Lehrer diagram, the A1 temperature of about 727 °C, the ~450 °C limit for low-temperature stainless nitriding and the salt bath temperature are stated from general metallurgical knowledge."
+  }
+}

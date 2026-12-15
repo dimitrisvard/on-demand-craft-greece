@@ -1,0 +1,203 @@
+{
+  "slug": "anodizing-types-type-ii-color-vs-type-iii-hardcoat-durability",
+  "meta_title": "Type II vs Type III Anodizing: Hardcoat Durability Guide",
+  "meta_description": "Type II vs Type III anodizing: coating thickness, dimensional growth, hardness and wear, corrosion and sealing, colour options and cost drivers compared.",
+  "excerpt": "Type II (colour) or Type III (hardcoat) anodizing? Compare thickness, dimensional growth, wear, corrosion, sealing, colour and cost to choose the right finish.",
+  "edits": [
+    {
+      "find": "<ul><li>Type II anodizing produces coatings 5-25 μm thick, ideal for decorative applications and moderate corrosion resistance</li><li>Type III hardcoat anodizing achieves 25-150 μm thickness with significantly enhanced wear resistance and durability</li><li>Durability testing shows Type III coatings withstand 10-50x more wear cycles than Type II in controlled abrasion tests</li><li>Cost differential typically ranges €2-8 per dm² depending on coating thickness and complexity requirements</li></ul>",
+      "replace": "<ul><li>Type II anodizing produces coatings of up to about 25 μm, suited to decorative colours and moderate corrosion resistance</li><li>Type III hardcoat anodizing produces thicker, denser coatings, typically 25-75 μm, with much higher wear resistance</li><li>Roughly half of a hardcoat grows above the original surface, so fits, threads and bores need allowances before anodizing</li><li>Hardcoat costs more because of longer cycles, refrigerated baths and tighter control; the actual difference depends on part size, racking and batch</li></ul>",
+      "note": "invented wear multiple and euro figures removed"
+    },
+    {
+      "find": "<p>Anodizing transforms the aluminum surface through controlled electrochemical oxidation, creating an aluminum oxide layer that integrates with the base material. The process occurs in an electrolytic bath where the aluminum component serves as the anode, hence \"anodizing.\" Current density, bath temperature, and electrolyte composition determine the final coating characteristics.</p>",
+      "replace": "<p>Anodizing transforms the aluminum surface through controlled electrochemical oxidation, creating an aluminum oxide layer that grows out of the base material rather than being deposited on it. The process occurs in an electrolytic bath where the aluminum component serves as the anode, hence \"anodizing.\" Current density, bath temperature, and electrolyte composition determine the final coating characteristics. The Type II and Type III designations come from the US military specification MIL-PRF-8625 (formerly MIL-A-8625); in <a data-link=\"page:services/surface-finishes\">surface finishing for machined parts</a>, the European equivalents are <a data-link=\"src:iso-70156\">ISO 7599 for decorative and protective anodic coatings</a> and ISO 10074 for hard anodic coatings.</p>",
+      "note": "origin of the type designations added; service link moved to surface finishes"
+    },
+    {
+      "find": "This controlled environment produces a porous oxide structure ideal for dye absorption and color development. The coating grows both inward and outward from the original surface, with approximately 67% penetrating into the base aluminum and 33% building above the original surface dimension.</p>",
+      "replace": "This controlled environment produces a porous oxide structure ideal for dye absorption and color development. The coating grows both inward and outward from the original surface: part of it replaces base metal and part builds up above the original dimension, with the split depending on alloy and process.</p>",
+      "note": "unsupported 67/33 split softened"
+    },
+    {
+      "find": "Cooling systems maintain precise temperature control while higher current densities drive deeper oxide formation, resulting in superior mechanical properties.</p>",
+      "replace": "Cooling systems maintain precise temperature control while higher current densities drive deeper oxide formation, resulting in superior mechanical properties. For hardcoat, the usual rule of thumb is that about half of the thickness penetrates the metal and half builds up above the original surface.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of Type II and Type III anodic coatings relative to the original surface</title><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Type II</text><text x=\"500\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Type III (hardcoat)</text><rect x=\"80\" y=\"170\" width=\"200\" height=\"150\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"160\" width=\"200\" height=\"20\" fill=\"#0f766e\"/><line x1=\"110\" y1=\"162\" x2=\"110\" y2=\"176\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><line x1=\"150\" y1=\"162\" x2=\"150\" y2=\"176\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><line x1=\"190\" y1=\"162\" x2=\"190\" y2=\"176\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><line x1=\"230\" y1=\"162\" x2=\"230\" y2=\"176\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><line x1=\"260\" y1=\"162\" x2=\"260\" y2=\"176\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><rect x=\"400\" y=\"170\" width=\"200\" height=\"150\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"400\" y=\"130\" width=\"200\" height=\"80\" fill=\"#0f766e\"/><line x1=\"430\" y1=\"134\" x2=\"430\" y2=\"206\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"470\" y1=\"134\" x2=\"470\" y2=\"206\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"510\" y1=\"134\" x2=\"510\" y2=\"206\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"550\" y1=\"134\" x2=\"550\" y2=\"206\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"580\" y1=\"134\" x2=\"580\" y2=\"206\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"40\" y1=\"170\" x2=\"690\" y2=\"170\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"40\" y=\"100\" fill=\"#b45309\">Original surface</text><line x1=\"100\" y1=\"106\" x2=\"100\" y2=\"166\" stroke=\"#b45309\" stroke-width=\"1\"/><line x1=\"620\" y1=\"130\" x2=\"640\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"620\" y1=\"210\" x2=\"640\" y2=\"210\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"630\" y1=\"130\" x2=\"630\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"630\" y1=\"170\" x2=\"630\" y2=\"210\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"645\" y=\"155\" fill=\"#1f2a37\">≈ 50 %</text><text x=\"645\" y=\"200\" fill=\"#1f2a37\">≈ 50 %</text><text x=\"180\" y=\"260\" text-anchor=\"middle\" fill=\"#1f2a37\">Aluminium</text><text x=\"500\" y=\"260\" text-anchor=\"middle\" fill=\"#1f2a37\">Aluminium</text><text x=\"180\" y=\"145\" text-anchor=\"middle\" fill=\"#0f766e\">Thin, porous</text><text x=\"500\" y=\"115\" text-anchor=\"middle\" fill=\"#0f766e\">Thick, dense</text></svg><figcaption>Illustration: both coatings grow partly into the aluminium and partly above the original surface; a hardcoat is several times thicker, with roughly half above and half below the original surface (not to scale).</figcaption></figure>",
+      "note": "50/50 rule for hardcoat; figure 1 (coating growth)"
+    },
+    {
+      "find": "Critical dimensions require pre-anodizing machining allowances, typically 50% of the specified coating thickness per surface.</p>",
+      "replace": "Critical dimensions require pre-anodizing machining allowances, typically 50% of the specified coating thickness per surface. On a diameter the change doubles: a shaft grows and a bore shrinks by twice the build-up.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Diameter change of a shaft and a bore after hardcoat anodizing</title><text x=\"190\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Shaft</text><text x=\"530\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Bore</text><circle cx=\"190\" cy=\"180\" r=\"98\" fill=\"#0f766e\"/><circle cx=\"190\" cy=\"180\" r=\"86\" fill=\"#e5e7eb\"/><circle cx=\"190\" cy=\"180\" r=\"92\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"92\" y1=\"180\" x2=\"288\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M92 180 L104 174 L104 186 Z\" fill=\"#1f2a37\"/><path d=\"M288 180 L276 174 L276 186 Z\" fill=\"#1f2a37\"/><text x=\"190\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">D + 2b</text><rect x=\"400\" y=\"60\" width=\"260\" height=\"240\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"530\" cy=\"180\" r=\"98\" fill=\"#0f766e\"/><circle cx=\"530\" cy=\"180\" r=\"86\" fill=\"#e5e7eb\"/><circle cx=\"530\" cy=\"180\" r=\"92\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"444\" y1=\"180\" x2=\"616\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M444 180 L456 174 L456 186 Z\" fill=\"#1f2a37\"/><path d=\"M616 180 L604 174 L604 186 Z\" fill=\"#1f2a37\"/><text x=\"530\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">d − 2b</text><text x=\"360\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">b = build-up per surface</text><text x=\"190\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">Original D</text><text x=\"530\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">Original d</text></svg><figcaption>Illustration: the coating (teal) builds up on every surface, so a shaft diameter grows and a bore diameter shrinks by twice the build-up; thin dark circles mark the original surfaces, with the coating growing about half outward and half inward (not to scale).</figcaption></figure>",
+      "note": "diameter rule; figure 2 (shaft and bore)"
+    },
+    {
+      "find": "<p>Thickness measurement employs eddy current techniques per ASTM B244 standards,",
+      "replace": "<p>Thickness measurement employs eddy current techniques per ASTM B244,",
+      "note": "tightened"
+    },
+    {
+      "find": "Type II coatings exhibit moderate hardness (300-400 HV) suitable for decorative applications and light-duty service environments.</p>",
+      "replace": "Type II coatings are thinner and softer, suitable for decorative applications and light-duty service environments.</p>",
+      "note": "duplicate of table values removed"
+    },
+    {
+      "find": "<p>Type III hardcoat demonstrates superior mechanical properties with surface hardness values reaching 400-600 HV, comparable to tool steel. This hardness results from the dense aluminum oxide crystal structure formed under high current density conditions. Wear resistance testing using ASTM G99 protocols shows Type III coatings withstanding 10-50 times more abrasive cycles than Type II equivalents.</p>",
+      "replace": "<p>Type III hardcoat reaches considerably higher surface hardness, with values around 400-600 HV often quoted, though still below hardened tool steel. The hardness comes from the dense, low-porosity oxide formed in a cold bath at high current density. Hardness also depends on the alloy: high-copper 2xxx alloys and high-silicon casting alloys give softer, thinner or darker hardcoats, while alloys such as <a data-link=\"material:aluminium-6061\">6061 aluminium</a> and 7075 hardcoat well, a point that also matters when <a data-link=\"article:16fc4c26-ad57-4d3a-9028-44dac2289b68\">choosing between 6061-T6 and 7075-T6</a>.</p>",
+      "note": "'comparable to tool steel' corrected; invented 10-50x removed; alloy effect added with material page and article link"
+    },
+    {
+      "find": "<p>Abrasion resistance testing reveals critical performance differences. Type II anodized surfaces typically show measurable wear after 1,000-5,000 cycles using standardized abrasion wheels, while Type III coatings maintain surface integrity through 50,000+ cycles under identical test conditions. This performance difference directly translates to component service life in demanding applications.</p>",
+      "replace": "<p>Abrasion resistance is where the difference shows most. Hardcoat specifications typically set a maximum mass loss in a Taber abrasion test, while decorative Type II coatings carry no such requirement and wear through quickly on sliding or abraded surfaces. Where low friction is also needed, hardcoat can be impregnated with PTFE, as described in <a data-link=\"article:b0ce76e7-3284-447f-b367-46158634da3c\">PTFE-impregnated hard anodizing for sliding surfaces</a>.</p>",
+      "note": "invented cycle counts removed; article link"
+    },
+    {
+      "find": "Type II anodizing creates a barrier layer that effectively isolates the base aluminum from environmental exposure, particularly effective in moderate corrosion environments.</p>",
+      "replace": "A thin, compact barrier layer sits at the bottom of the pores, and sealing closes the porous layer above it; a sealed Type II coating performs well in moderate corrosion environments.</p>",
+      "note": "mechanism clarified"
+    },
+    {
+      "find": "<p>Salt spray testing per ASTM B117 demonstrates Type II performance, typically withstanding 336-1,000 hours before base metal corrosion initiation. Performance varies significantly with sealing quality and coating thickness uniformity. Proper sealing in hot water or nickel acetate solutions fills the porous structure, enhancing corrosion resistance by 300-500%.</p>",
+      "replace": "<p>Corrosion resistance is usually verified by neutral salt spray testing in an apparatus operated to <a data-link=\"src:astm-b117\">ASTM B117 salt spray (fog) practice</a>, with the required exposure time set by the coating specification. Results depend heavily on sealing quality, coating thickness and alloy. Sealing in hot water, nickel acetate or other sealants hydrates and closes the pores, and an unsealed coating, especially a dyed one, corrodes and stains far more readily.</p>",
+      "note": "invented hours and 300-500 % removed; source 1"
+    },
+    {
+      "find": "<p>Type III hardcoat provides superior corrosion protection through increased barrier thickness and reduced porosity. Standard Type III coatings demonstrate 1,500-3,000+ hours salt spray resistance, making them suitable for marine environments and industrial applications. The dense coating structure inherently provides better sealing characteristics, even without secondary sealing treatments.</p>",
+      "replace": "<p>Type III hardcoat adds protection through its greater thickness, but it is often left unsealed because sealing reduces hardness and wear resistance. When corrosion matters as much as wear, for example in marine or outdoor service, specify whether the hardcoat is to be sealed, and accept the trade-off in wear performance.</p>",
+      "note": "invented salt spray hours and wrong 'better sealing without sealing' claim corrected"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Performance Metric</th><th scope=\"col\">Type II Anodizing</th><th scope=\"col\">Type III Hardcoat</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Salt Spray Resistance</td><td>336-1,000 hours</td><td>1,500-3,000+ hours</td><td>ASTM B117</td></tr><tr><td>Wear Resistance (cycles)</td><td>1,000-5,000</td><td>50,000+</td><td>ASTM G99</td></tr><tr><td>Thermal Cycling</td><td>±150°C</td><td>±200°C</td><td>ASTM D6944</td></tr><tr><td>UV Resistance (hours)</td><td>2,000-4,000</td><td>5,000-8,000</td><td>ASTM G154</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Performance Aspect</th><th scope=\"col\">Type II Anodizing</th><th scope=\"col\">Type III Hardcoat</th><th scope=\"col\">Typical Verification</th></tr></thead><tbody><tr><td>Corrosion resistance</td><td>Good when sealed</td><td>Good; best when sealed, at some cost in wear resistance</td><td>Neutral salt spray (ASTM B117)</td></tr><tr><td>Wear resistance</td><td>Low to moderate</td><td>High</td><td>Taber abrasion per the specification</td></tr><tr><td>Colour</td><td>Full range of dyes</td><td>Natural grey to bronze; black possible</td><td>Visual or colorimeter</td></tr><tr><td>Usual sealing</td><td>Sealed</td><td>Often unsealed</td><td>Seal quality tests</td></tr></tbody></table>",
+      "note": "table of invented numbers (salt spray hours, wear cycles, thermal cycling, UV hours with unrelated ASTM methods) replaced by a qualitative comparison"
+    },
+    {
+      "find": "Quality control protocols typically specify colorimeter measurements against established standards, with acceptable ΔE values typically ≤2.0 for critical applications.</p>",
+      "replace": "Quality control protocols typically specify colorimeter measurements against an agreed reference sample, with a ΔE limit agreed between customer and anodizer.</p>",
+      "note": "unsupported ΔE value softened"
+    },
+    {
+      "find": "Components requiring post-anodizing machining present challenges, as the hard oxide coating demands specialized cutting tools and techniques. Diamond-coated or ceramic cutting tools prevent premature tool wear when machining anodized surfaces through <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a>.</p>",
+      "replace": "Components requiring post-anodizing machining present challenges, as the hard oxide coating demands specialized cutting tools and techniques. Diamond-coated or ceramic cutting tools prevent premature tool wear when machining anodized surfaces, and hardcoat bores are often honed or ground to final size instead.</p>",
+      "note": "second service link removed (one allowed)"
+    },
+    {
+      "find": "Some manufacturers specify separate tolerances for pre- and post-anodizing dimensions to ensure proper component function.</p>",
+      "replace": "Drawings often specify separate tolerances for pre- and post-anodizing dimensions, or mask threads and bearing seats so that they stay uncoated. Where a part must stay electrically conductive, a chromate or trivalent <a data-link=\"article:e7843370-afc4-446b-87ef-cda480b21293\">chem film conversion coating</a> is used instead of anodizing on those areas.</p>",
+      "note": "masking and conductive alternative added; article link"
+    },
+    {
+      "find": "<p>Anodizing costs reflect process complexity, coating thickness requirements, and production volume considerations. Type II anodizing typically costs €3-12 per dm² depending on color requirements and thickness specifications. Standard clear or black finishes represent the most economical options, while specialty colors increase processing costs by 20-40%.</p>",
+      "replace": "<p>Anodizing costs reflect process complexity, coating thickness requirements, and production volume. Prices are usually set per rack load or per part rather than by a fixed rate per area, and they vary widely between anodizers and regions. Clear and black finishes are the most economical options; special colours and colour matching add cost.</p>",
+      "note": "invented euro prices and percentages removed"
+    },
+    {
+      "find": "<p>Type III hardcoat commands premium pricing due to extended processing times, specialized equipment requirements, and higher energy consumption. Typical costs range €8-25 per dm² based on thickness specifications and component complexity. The lower processing temperatures require refrigeration systems that increase energy consumption by 40-60% compared to Type II operations.</p>",
+      "replace": "<p>Type III hardcoat commands premium pricing due to extended processing times, specialized equipment requirements, and higher energy consumption: the bath must be refrigerated to near freezing while it carries a high current.</p>",
+      "note": "invented prices and energy percentage removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Type II (€/dm²)</th><th scope=\"col\">Type III (€/dm²)</th><th scope=\"col\">Percentage Difference</th></tr></thead><tbody><tr><td>Base Processing</td><td>3.00-5.00</td><td>8.00-12.00</td><td>+140-160%</td></tr><tr><td>Color Addition</td><td>1.00-2.50</td><td>2.00-4.00</td><td>+60-100%</td></tr><tr><td>Specialized Thickness</td><td>1.50-3.00</td><td>4.00-8.00</td><td>+170-180%</td></tr><tr><td>Rush Processing</td><td>2.00-4.00</td><td>5.00-10.00</td><td>+150-150%</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Driver</th><th scope=\"col\">Type II</th><th scope=\"col\">Type III</th></tr></thead><tbody><tr><td>Cycle time in the tank</td><td>Shorter</td><td>Longer, grows with thickness</td></tr><tr><td>Bath cooling</td><td>Room-temperature range</td><td>Refrigerated, near 0 °C</td></tr><tr><td>Colour</td><td>Dye and colour matching add cost</td><td>Usually natural or black</td></tr><tr><td>Masking and racking</td><td>Adds labour per part</td><td>Adds labour; contact marks on non-critical areas</td></tr><tr><td>Batch size</td><td>Minimum lot charges dominate small batches</td><td>Minimum lot charges dominate small batches</td></tr></tbody></table>",
+      "note": "invented price table (with an impossible '+150-150%') replaced by qualitative cost drivers"
+    },
+    {
+      "find": "<p>Volume considerations significantly impact per-unit costs, with batch processing providing economies of scale for both anodizing types. Small lot charges typically add €25-75 per setup, making volume consolidation economically attractive for cost-sensitive applications.</p>",
+      "replace": "<p>Volume considerations significantly impact per-unit costs, with batch processing providing economies of scale for both anodizing types. Minimum lot charges make it worth consolidating small orders where possible.</p>",
+      "note": "invented setup charge removed"
+    },
+    {
+      "find": "<p>Thickness measurement employs non-destructive eddy current techniques, with measurement points distributed across component surfaces per sampling plans derived from MIL-STD-105 or equivalent standards. Acceptance criteria typically specify ±15% thickness variation from nominal values, with tighter controls for critical applications.</p>",
+      "replace": "<p>Thickness is measured non-destructively by eddy current, with measurement points distributed across component surfaces. Sampling plans today follow ISO 2859-1 or ANSI/ASQ Z1.4, the successors of the cancelled MIL-STD-105, and the thickness tolerance is taken from the drawing or the coating specification.</p>",
+      "note": "cancelled MIL-STD-105 noted; invented ±15 % removed"
+    },
+    {
+      "find": "<p>Type III hardcoat requires additional testing protocols including hardness verification and adhesion testing. Microhardness testing using Vickers or Knoop indentation methods verifies coating hardness meets specification requirements. Adhesion testing per ASTM D3359 ensures proper coating integration with the base aluminum substrate.</p>",
+      "replace": "<p>Type III hardcoat requires additional testing, typically abrasion resistance or microhardness. Vickers or Knoop indentation on a cross-section of a test coupon verifies coating hardness. A paint tape test such as ASTM D3359 does not apply to an anodic coating, which grows from the metal itself.</p>",
+      "note": "paint adhesion test misapplied to anodizing corrected"
+    },
+    {
+      "find": "<p>Aerospace applications often specify Type III hardcoat for landing gear components, actuator housings, and structural elements subject to wear and environmental exposure.",
+      "replace": "<p>Aerospace applications often specify Type III hardcoat for aluminium actuator housings, pistons, guides and other parts subject to wear and environmental exposure.",
+      "note": "landing gear (mostly steel) removed"
+    },
+    {
+      "find": "Material selection considerations for such demanding applications often parallel those found in high-performance alloys like <a href=\"/en/blog/stainless-steel-304-vs-316l-the-marine-environment-test\" data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">marine-grade stainless steel applications</a>, where environmental resistance and longevity are paramount.</p>",
+      "replace": "Where seawater exposure dominates rather than wear, it is worth comparing anodized aluminium with <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">304 and 316L stainless steel in marine service</a>.</p>",
+      "note": "article link with natural anchor"
+    },
+    {
+      "find": "Pulse anodizing techniques show promise for enhanced coating properties, using controlled current pulsing to optimize coating structure and reduce processing times.</p>",
+      "replace": "Pulse anodizing techniques use controlled current pulsing to influence coating structure and growth rate, particularly for hardcoat on difficult alloys.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Advanced coating characterization techniques including electron microscopy and X-ray diffraction provide deeper understanding of coating structure and performance relationships. This knowledge enables process optimization for specific application requirements and improved coating performance predictions.</p>",
+      "replace": "<p>For more on coatings, conversion treatments and alloy choice, see the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "filler replaced by topic page link"
+    },
+    {
+      "find": "<p>Environmental considerations drive development of alternative electrolyte systems and improved waste treatment processes. Closed-loop systems reduce chemical consumption and waste generation, while advanced monitoring systems optimize process parameters for consistent results and reduced environmental impact.</p>",
+      "replace": "",
+      "note": "filler removed"
+    },
+    {
+      "find": "<p>Type III hardcoat anodizing provides significantly superior durability compared to Type II, with 10-50 times greater wear resistance and 2-3 times longer corrosion protection. Type III coatings achieve 400-600 HV hardness compared to Type II's 300-400 HV, resulting in extended component service life in demanding applications.</p>",
+      "replace": "<p>Type III hardcoat is thicker, denser and harder than Type II, so it resists wear and abrasion far better and lasts longer on sliding or exposed surfaces. Corrosion resistance depends mostly on sealing and thickness; a sealed Type II coating is adequate for many moderate environments.</p>",
+      "note": "invented multiples removed"
+    },
+    {
+      "find": "Critical dimensions require pre-anodizing machining allowances of approximately 50% of the specified coating thickness per surface.</p>",
+      "replace": "Critical dimensions require pre-anodizing machining allowances of approximately 50% of the specified coating thickness per surface, which doubles on a diameter.</p>",
+      "note": "consistent with figure"
+    },
+    {
+      "find": "<p>Type III hardcoat costs approximately 140-180% more than Type II anodizing. Type II typically costs €3-12 per dm² while Type III ranges €8-25 per dm². The higher cost reflects extended processing times, specialized equipment, and increased energy consumption for temperature control.</p>",
+      "replace": "<p>Type III hardcoat costs noticeably more than Type II, but the difference depends on part size, racking, masking, thickness and batch size, so compare quotes for the actual part. The higher cost reflects extended processing times, specialized equipment, and increased energy consumption for temperature control.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<p>Quality control includes thickness measurement using eddy current techniques per ASTM B244, colorimeter measurements for color consistency (ΔE ≤2.0), salt spray testing per ASTM B117, and hardness verification for Type III coatings. Sampling plans follow MIL-STD-105 protocols with acceptance criteria of ±15% thickness variation from nominal values.</p>",
+      "replace": "<p>Quality control includes thickness measurement using eddy current techniques per ASTM B244, colorimeter measurements against an agreed colour sample, salt spray testing per ASTM B117 where the specification requires it, and abrasion or hardness verification for Type III coatings. Sampling plans follow ISO 2859-1 or ANSI/ASQ Z1.4.</p>",
+      "note": "corrected sampling standard, removed invented limits"
+    },
+    {
+      "find": "Type III hardcoat presents greater machining challenges due to higher hardness values (400-600 HV) compared to Type II (300-400 HV).</p>",
+      "replace": "Type III hardcoat presents greater machining challenges because it is thicker and harder, which is why hardcoat bores are usually honed or ground rather than cut.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<h3>How do I determine which anodizing type is appropriate for my application?</h3>",
+      "replace": "<h3>Which anodizing type suits a given application?</h3>",
+      "note": "neutral question"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-b117",
+        "sentence": "Corrosion resistance is usually verified by neutral salt spray testing in an apparatus operated to ASTM B117 salt spray (fog) practice, with the required exposure time set by the coating specification."
+      },
+      {
+        "pool_id": "iso-70156",
+        "sentence": "the European equivalents are ISO 7599 for decorative and protective anodic coatings and ISO 10074 for hard anodic coatings."
+      }
+    ],
+    "internal_links": [
+      "surface finishing for machined parts -> services/surface-finishes",
+      "6061 aluminium -> material page aluminium-6061",
+      "choosing between 6061-T6 and 7075-T6 -> Aluminum 6061-T6 vs. 7075-T6: When to Pay for the Extra Strength",
+      "PTFE-impregnated hard anodizing for sliding surfaces -> Teflon Impregnated Anodize: Low-Friction Coatings for Sliding Surfaces",
+      "chem film conversion coating -> Alodine (Chem Film): Conductive Coating for Electronics Chassis",
+      "304 and 316L stainless steel in marine service -> Stainless Steel 304 vs. 316L: The Marine Environment Test",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Invented wear multiples (10-50x), abrasion cycle counts, salt spray hours (336-1,000 / 1,500-3,000+), sealing improvement (300-500 %), thermal cycling and UV hours with unrelated ASTM D6944/G154/G99 methods, all euro prices, percentages and setup charges (including an impossible '+150-150%'), refrigeration energy percentage, ±15 % acceptance criterion; wrong claims that hardcoat is 'comparable to tool steel', that dense hardcoat seals itself without sealing, that ASTM D3359 tests anodic coating adhesion, and landing gear as a hardcoat application; second service link (cnc-machining) removed in favour of surface-finishes.",
+    "figures": [
+      "Cross-section of Type II (thin, porous) and Type III (thick, dense) anodic coatings relative to the original surface, hardcoat roughly half above and half below",
+      "Shaft and bore: diameter grows by D + 2b and shrinks by d - 2b after anodizing build-up b"
+    ],
+    "standards": "Type II/III designation attributed to MIL-PRF-8625 (formerly MIL-A-8625); ISO 7599 and ISO 10074 named as European counterparts; MIL-STD-105 (cancelled) replaced by ISO 2859-1 / ANSI/ASQ Z1.4; ASTM D3359 (paint tape test) removed as anodizing adhesion test; ASTM G99, D6944, G154 dropped with the invented table.",
+    "unsourced": "Kept without a source: thickness ranges (Type II up to about 25 μm, hardcoat 25-75 μm, up to 150 μm), hardness ranges in the thickness table (300-400 / 400-600 HV), bath temperatures and current densities, the 50/50 build-up rule for hardcoat, the Taber abrasion requirement in hardcoat specifications, the alloy effect on hardcoat quality, and the claim that MIL-STD-105 was cancelled and replaced by ANSI/ASQ Z1.4 / ISO 2859-1; all general industry knowledge, not opened in a source."
+  }
+}

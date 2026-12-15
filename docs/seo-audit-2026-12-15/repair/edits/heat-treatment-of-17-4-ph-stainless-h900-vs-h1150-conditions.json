@@ -1,0 +1,238 @@
+{
+  "slug": "heat-treatment-of-17-4-ph-stainless-h900-vs-h1150-conditions",
+  "meta_title": "17-4 PH Heat Treatment: H900 vs H1150 | Microns Hub",
+  "meta_description": "17-4 PH heat treatment, H900 vs H1150: ageing temperatures and times, typical strength and hardness, stress corrosion risk, size change and machining.",
+  "excerpt": "H900 or H1150 for 17-4 PH? Compare ageing cycles, typical strength, hardness and ductility, stress corrosion resistance, contraction on ageing and machining.",
+  "edits": [
+    {
+      "find": "<ul><li>H900 condition delivers maximum strength (1310 MPa tensile) but sacrifices ductility and toughness</li><li>H1150 provides superior corrosion resistance and fracture toughness while maintaining good strength (1070 MPa tensile)</li><li>Temperature precision within ±14°C is critical for consistent mechanical properties in both conditions</li><li>H900 requires 1-4 hours at 482°C, while H1150 demands 4 hours at 621°C for complete precipitation</li></ul>",
+      "replace": "<ul><li>H900 gives the highest strength and hardness of the standard conditions, but the lowest ductility and toughness and a high susceptibility to chloride stress corrosion cracking</li><li>H1150 trades strength for ductility, toughness and stress corrosion resistance</li><li>The standard cycles are 1 hour at 482 °C for H900 and 4 hours at 621 °C for H1150, both from Condition A and followed by air cooling</li><li>Parts contract slightly on ageing, more in H1150 than in H900, which matters for parts finish-machined before heat treatment</li></ul>",
+      "note": "invented and inconsistent figures corrected to the producer's bulletin"
+    },
+    {
+      "find": "Starting from the solution-annealed condition (Condition A), the material contains approximately 3-5% copper in solid solution, creating a relatively soft matrix with tensile strength around 1030 MPa.</p>",
+      "replace": "Starting from the solution-treated condition (Condition A: about 1038 °C, then cooled below 32 °C so that the martensite transformation is complete), the steel contains 3-5 % copper in solid solution in a martensitic matrix. <a data-link=\"src:clf-17-4-ph-bulletin\">Cleveland-Cliffs' 17-4 PH product data bulletin</a> gives typical Condition A properties of 1103 MPa tensile strength and 35 HRC for sheet and strip, so the starting material is already strong but has little of the ageing strength.</p>",
+      "note": "Condition A described correctly (martensitic, not soft); source 1"
+    },
+    {
+      "find": "Higher aging temperatures such as 621°C (H1150) promote larger, semi-coherent precipitates that provide excellent strength while maintaining superior toughness and corrosion resistance.",
+      "replace": "Higher aging temperatures such as 621°C (H1150) deliberately overage the steel: the precipitates coarsen and lose coherency, so strength falls while ductility, toughness and stress corrosion resistance rise.",
+      "note": "overageing stated correctly"
+    },
+    {
+      "find": "achieved through aging at 482°C (900°F) for 1-4 hours. This relatively low aging temperature creates an optimal balance of precipitate size and distribution for maximum hardening effect.</p>",
+      "replace": "achieved through aging at 482°C (900°F) for 1 hour followed by air cooling. This relatively low aging temperature produces the fine precipitate distribution that gives the maximum hardening effect.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Heat treatment cycles of 17-4 PH: solution treatment followed by H900 or H1150 ageing</title><line x1=\"50\" y1=\"325\" x2=\"690\" y2=\"325\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"325\" x2=\"50\" y2=\"30\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"690\" y=\"348\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><text x=\"60\" y=\"28\" fill=\"#1f2a37\">Temperature</text><path d=\"M60 317 L100 60 L180 60 L240 312 L260 312\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M260 312 L300 165 L500 165 L540 317\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"4\"/><path d=\"M260 312 L300 200 L350 200 L390 317\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"140\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">1038 °C</text><text x=\"192\" y=\"170\" text-anchor=\"end\" fill=\"#1f2a37\">Air cool</text><text x=\"192\" y=\"190\" text-anchor=\"end\" fill=\"#1f2a37\">below 32 °C</text><text x=\"400\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">621 °C</text><text x=\"325\" y=\"190\" text-anchor=\"middle\" fill=\"#0f766e\">482 °C</text><line x1=\"470\" y1=\"60\" x2=\"510\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"3\"/><text x=\"520\" y=\"65\" fill=\"#1f2a37\">Condition A</text><line x1=\"470\" y1=\"90\" x2=\"510\" y2=\"90\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"520\" y=\"95\" fill=\"#1f2a37\">H900: 1 h</text><line x1=\"470\" y1=\"120\" x2=\"510\" y2=\"120\" stroke=\"#9ca3af\" stroke-width=\"4\"/><text x=\"520\" y=\"125\" fill=\"#1f2a37\">H1150: 4 h</text></svg><figcaption>Illustration: solution treatment at about 1038 °C and cooling below 32 °C (Condition A), followed by ageing at 482 °C for 1 hour (H900) or 621 °C for 4 hours (H1150) and air cooling (time axis not to scale).</figcaption></figure>",
+      "note": "H900 time corrected to 1 h; figure 1 (heat treatment cycles)"
+    },
+    {
+      "find": "<p>Temperature control during H900 processing requires exceptional precision. Variations beyond ±14°C can result in significant property deviations, with underaging producing inadequate strength and overaging causing precipitate coarsening. The heating rate to 482°C should not exceed 28°C per hour to ensure uniform temperature distribution throughout the part cross-section.</p>",
+      "replace": "<p>Temperature control during H900 processing requires precision. The producer's bulletin gives a tolerance of ±8.4 °C (±15 °F) on the ageing temperature for all standard conditions; too low a temperature underages the steel, too high a temperature overages it and lowers strength.</p>",
+      "note": "invented ±14 °C and heating-rate limit replaced by the bulletin tolerance"
+    },
+    {
+      "find": "<p>Time at temperature depends on section thickness and desired properties. Thin sections (under 12,7 mm) typically require 1 hour, while heavier sections up to 76,2 mm may need 4 hours for complete precipitation. Parts exceeding 101,6 mm thickness may require extended times up to 6 hours, though this risks some property degradation.</p>",
+      "replace": "<p>The ageing time counts from when the whole part is at temperature, so heavy sections spend longer in the furnace. Parts must also have cooled below about 32 °C after solution treatment or hot working before they are aged, because the martensite transformation only finishes at that temperature.</p>",
+      "note": "invented thickness-time table removed; Mf requirement from the bulletin"
+    },
+    {
+      "find": "<p>Cooling from aging temperature can be accomplished in still air for most applications. However, rapid air cooling or fan cooling helps minimize any potential grain boundary precipitation that could reduce corrosion resistance. Water quenching is generally unnecessary and may introduce residual stresses.</p>",
+      "replace": "<p>Cooling from the aging temperature is in air for all standard conditions. Water quenching is unnecessary and may introduce residual stresses.</p>",
+      "note": "unsupported grain-boundary claim removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">H900 Condition</th><th scope=\"col\">Units</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile Strength</td><td>1310</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Yield Strength (0.2%)</td><td>1240</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Elongation</td><td>10</td><td>%</td><td>ASTM E8</td></tr><tr><td>Rockwell Hardness</td><td>42-46</td><td>HRC</td><td>ASTM E18</td></tr><tr><td>Impact Toughness</td><td>27</td><td>J</td><td>ASTM E23</td></tr><tr><td>Density</td><td>7,80</td><td>g/cm³</td><td>ASTM B962</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property (sheet and strip)</th><th scope=\"col\">H900 Typical</th><th scope=\"col\">H900 Specification Minimum</th><th scope=\"col\">Units</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile Strength</td><td>1379</td><td>1310</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Yield Strength (0.2%)</td><td>1275</td><td>1172</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Elongation (50.8 mm)</td><td>9</td><td>5</td><td>%</td><td>ASTM E8</td></tr><tr><td>Rockwell Hardness</td><td>45</td><td>40-48 (range)</td><td>HRC</td><td>ASTM E18</td></tr><tr><td>Density</td><td>7.80</td><td>-</td><td>g/cm³</td><td>-</td></tr></tbody></table><p>Values from the producer's bulletin for sheet and strip; bar is bought to ASTM A564, with its own minimums.</p>",
+      "note": "table values replaced with the bulletin's typical and specification values; invented impact value removed; ASTM B962 (a powder-metallurgy density method) removed"
+    },
+    {
+      "find": "<p>H1150 conditioning involves aging at 621°C (1150°F) for 4 hours, representing a compromise between strength and other critical properties. This higher temperature treatment produces larger, more stable precipitates that maintain coherency while improving toughness and corrosion resistance.</p>",
+      "replace": "<p>H1150 conditioning involves aging at 621°C (1150°F) for 4 hours followed by air cooling, representing a compromise between strength and other critical properties. This higher temperature produces larger, more stable precipitates, which lowers strength but improves toughness and stress corrosion resistance.</p>",
+      "note": "'maintain coherency' contradiction removed"
+    },
+    {
+      "find": "<p>The 621°C aging temperature allows greater process flexibility compared to H900. Temperature variations of ±17°C are acceptable without significant property changes, making H1150 more suitable for production environments with less precise temperature control capabilities.</p>",
+      "replace": "<p>The same ±8.4 °C tolerance applies to H1150. Because strength changes more slowly with temperature in the overaged range, H1150 properties are somewhat less sensitive to small deviations than those of H900, but the tolerance is not relaxed.</p>",
+      "note": "invented ±17 °C removed"
+    },
+    {
+      "find": "<p>Standard processing involves heating to 621°C at rates not exceeding 56°C per hour, holding for exactly 4 hours, then cooling in still air. Unlike H900, time variations significantly affect H1150 properties. Reduced aging times produce inadequate precipitation, while extended times beyond 6 hours can cause overaging and strength reduction.</p>",
+      "replace": "<p>A useful property of the H1150 condition is that it can be restored: the bulletin notes that after long exposure at elevated service temperatures, re-ageing at 621 °C for four hours brings back the H1150 properties.</p>",
+      "note": "invented heating-rate and time sensitivity removed; re-ageing from the bulletin"
+    },
+    {
+      "find": "The higher aging temperature improves stress relief compared to H900, making H1150 preferable for complex geometries or welded assemblies where residual stress control is critical. Additionally, the H1150 condition shows superior dimensional stability during subsequent machining operations.</p>",
+      "replace": "The higher aging temperature relieves more residual stress than H900, making H1150 preferable for complex geometries or welded assemblies where residual stress control is critical. Ageing also shrinks the part: the bulletin lists a contraction of 0.00045 mm/mm for H900 and 0.0022 mm/mm for H1150, about 0.045 mm and 0.22 mm on 100 mm. Parts finished by <a data-link=\"page:services/cnc-machining\">CNC machining</a> in Condition A must allow for this, or be machined to final size after ageing.</p>",
+      "note": "unsupported stability claim replaced with the bulletin's contraction data; service link"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">H1150 Condition</th><th scope=\"col\">Units</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile Strength</td><td>1070</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Yield Strength (0.2%)</td><td>930</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Elongation</td><td>16</td><td>%</td><td>ASTM E8</td></tr><tr><td>Rockwell Hardness</td><td>32-38</td><td>HRC</td><td>ASTM E18</td></tr><tr><td>Impact Toughness</td><td>68</td><td>J</td><td>ASTM E23</td></tr><tr><td>Density</td><td>7,80</td><td>g/cm³</td><td>ASTM B962</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property (sheet and strip)</th><th scope=\"col\">H1150 Typical</th><th scope=\"col\">H1150 Specification Minimum</th><th scope=\"col\">Units</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile Strength</td><td>1034</td><td>965</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Yield Strength (0.2%)</td><td>896</td><td>790</td><td>MPa</td><td>ASTM E8</td></tr><tr><td>Elongation (50.8 mm)</td><td>12</td><td>5</td><td>%</td><td>ASTM E8</td></tr><tr><td>Rockwell Hardness</td><td>33</td><td>31-40 (range)</td><td>HRC</td><td>ASTM E18</td></tr><tr><td>Density</td><td>7.82</td><td>-</td><td>g/cm³</td><td>-</td></tr></tbody></table>",
+      "note": "table values replaced with the bulletin's values; invented impact value and wrong density standard removed"
+    },
+    {
+      "find": "<p>The fundamental trade-off between H900 and H1150 centers on strength versus ductility and toughness. H900's 240 MPa strength advantage comes at the cost of 37% reduction in elongation and 60% decrease in impact toughness compared to H1150.</p>",
+      "replace": "<p>The fundamental trade-off between H900 and H1150 centers on strength versus ductility and toughness. With the typical values above, H900 is about 345 MPa stronger in tension and 12 HRC harder, while H1150 has the higher elongation and, as is well established for overaged conditions, clearly better toughness.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Typical properties of 17-4 PH sheet in H900 and H1150</title><rect x=\"470\" y=\"20\" width=\"18\" height=\"14\" fill=\"#0f766e\"/><text x=\"496\" y=\"32\" fill=\"#1f2a37\">H900</text><rect x=\"580\" y=\"20\" width=\"18\" height=\"14\" fill=\"#9ca3af\"/><text x=\"606\" y=\"32\" fill=\"#1f2a37\">H1150</text><text x=\"180\" y=\"88\" text-anchor=\"end\" fill=\"#1f2a37\">Tensile (MPa)</text><rect x=\"200\" y=\"66\" width=\"260\" height=\"18\" fill=\"#0f766e\"/><text x=\"468\" y=\"80\" fill=\"#1f2a37\">1379</text><rect x=\"200\" y=\"88\" width=\"195\" height=\"18\" fill=\"#9ca3af\"/><text x=\"403\" y=\"102\" fill=\"#1f2a37\">1034</text><text x=\"180\" y=\"158\" text-anchor=\"end\" fill=\"#1f2a37\">Yield (MPa)</text><rect x=\"200\" y=\"136\" width=\"260\" height=\"18\" fill=\"#0f766e\"/><text x=\"468\" y=\"150\" fill=\"#1f2a37\">1275</text><rect x=\"200\" y=\"158\" width=\"183\" height=\"18\" fill=\"#9ca3af\"/><text x=\"391\" y=\"172\" fill=\"#1f2a37\">896</text><text x=\"180\" y=\"228\" text-anchor=\"end\" fill=\"#1f2a37\">Elongation (%)</text><rect x=\"200\" y=\"206\" width=\"195\" height=\"18\" fill=\"#0f766e\"/><text x=\"403\" y=\"220\" fill=\"#1f2a37\">9</text><rect x=\"200\" y=\"228\" width=\"260\" height=\"18\" fill=\"#9ca3af\"/><text x=\"468\" y=\"242\" fill=\"#1f2a37\">12</text><text x=\"180\" y=\"298\" text-anchor=\"end\" fill=\"#1f2a37\">Hardness (HRC)</text><rect x=\"200\" y=\"276\" width=\"260\" height=\"18\" fill=\"#0f766e\"/><text x=\"468\" y=\"290\" fill=\"#1f2a37\">45</text><rect x=\"200\" y=\"298\" width=\"191\" height=\"18\" fill=\"#9ca3af\"/><text x=\"399\" y=\"312\" fill=\"#1f2a37\">33</text></svg><figcaption>Illustration: typical properties of 17-4 PH sheet and strip in H900 and H1150 from the producer's bulletin; bar lengths are to scale within each row only.</figcaption></figure>",
+      "note": "differences recomputed from the bulletin; invented impact percentage removed; figure 2 (property comparison)"
+    },
+    {
+      "find": "<p>Both conditions maintain the excellent general corrosion resistance characteristic of 17-4 PH stainless steel, with equivalent performance in neutral chloride environments. However, H1150 shows superior resistance to stress corrosion cracking, particularly in chloride-containing environments above 60°C.</p>",
+      "replace": "<p>In general corrosion, 17-4 PH is comparable to <a data-link=\"material:stainless-steel-304\">304 stainless steel</a> in most media and in rural and mild industrial atmospheres, according to the producer, whatever the heat-treated condition. The real difference is stress corrosion cracking: in the bulletin's marine-atmosphere tests on stressed bent beams, all H900 specimens failed within 68 days, while specimens aged at 552 °C (H1025) and higher did not fail.</p>",
+      "note": "unsupported 60 °C claim replaced with the bulletin's SCC results; material page link"
+    },
+    {
+      "find": "<p>The improved stress corrosion resistance in H1150 results from the higher aging temperature's beneficial effect on grain boundary chemistry. H900's lower aging temperature can promote grain boundary sensitization in some cases, particularly when combined with prior thermal exposure or welding.</p>",
+      "replace": "<p>For this reason the producer recommends ageing at the highest temperature that still gives the required properties, and not below 552 °C, wherever chloride stress corrosion cracking is a risk. H900 is best kept for parts that are not highly stressed in chloride environments.</p>",
+      "note": "unsupported sensitization claim replaced with the producer's recommendation"
+    },
+    {
+      "find": "<p>Crevice corrosion resistance follows similar trends, with H1150 outperforming H900 in aggressive marine environments or chemical processing applications. Both conditions require proper <a href=\"/en/blog/passivation-of-stainless-steel-citric-vs-nitric-acid-standards\" data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation treatment</a> to achieve optimal corrosion performance.</p>",
+      "replace": "<p>Crevice corrosion is a risk in every condition: like other stainless steels, 17-4 PH suffers crevice attack in stagnant seawater, and the bulletin advises cathodic protection for equipment that is not operated continuously. Both conditions also benefit from <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation after ageing</a>, which removes heat tint residues and free iron from machining.</p>",
+      "note": "unsupported crevice ranking replaced"
+    },
+    {
+      "find": "In smooth specimen testing, H900's higher static strength translates to approximately 15-20% better fatigue life at high stress amplitudes above 690 MPa.</p>",
+      "replace": "In smooth specimens, H900's higher static strength generally gives higher fatigue strength.</p>",
+      "note": "invented 15-20 % and 690 MPa removed"
+    },
+    {
+      "find": "<tr><td>Static Strength</td><td>+18% tensile strength</td><td>Better yield/tensile ratio</td><td>Loading type</td></tr><tr><td>Toughness</td><td>Higher hardness</td><td>+150% impact energy</td><td>Temperature service</td></tr><tr><td>Corrosion Resistance</td><td>Equivalent in neutral media</td><td>Better SCC resistance</td><td>Environment severity</td></tr>",
+      "replace": "<tr><td>Static Strength</td><td>About 33 % higher typical tensile strength</td><td>Lower but still high strength</td><td>Loading type</td></tr><tr><td>Toughness</td><td>Higher hardness</td><td>Higher ductility and impact energy</td><td>Temperature service</td></tr><tr><td>Corrosion Resistance</td><td>Equivalent general corrosion</td><td>Much better SCC resistance</td><td>Environment severity</td></tr>",
+      "note": "table: +18 % was wrong (1379/1034 = +33 %); invented +150 % removed"
+    },
+    {
+      "find": "<p>Aircraft structural components operating under well-characterized fatigue loading often specify H900 for maximum static strength and fatigue resistance. Landing gear components, wing attachment fittings, and engine mounts represent typical H900 applications where weight savings from higher strength directly translate to performance benefits.</p>",
+      "replace": "<p>Where maximum strength and wear resistance are needed and stress corrosion is not a concern, for example in shafts, pins and tooling-type parts kept in dry service, H900 is used. Because of its stress corrosion susceptibility, aerospace and other highly stressed parts exposed to moisture and chlorides are more often specified in H1025 or higher.</p>",
+      "note": "unsupported landing-gear and attachment-fitting claims replaced"
+    },
+    {
+      "find": "<p>Medical device applications present unique challenges that often favor H1150 conditioning. The superior corrosion resistance and lower hardness facilitate sterilization processes while maintaining biocompatibility. Surgical instruments, implant components, and diagnostic equipment housings typically specify H1150.</p>",
+      "replace": "<p>Medical device applications such as surgical instrument parts and equipment components use 17-4 PH in a range of conditions, chosen for the strength, hardness and toughness each part needs. 17-4 PH is not an implant alloy; implants are made from alloys such as titanium, cobalt-chromium or implant-grade stainless steel.</p>",
+      "note": "implant claim corrected"
+    },
+    {
+      "find": "<p>However, specialized medical applications requiring maximum strength, such as orthopedic implant stems or dental drill bits, may justify H900 conditioning despite the processing challenges. These applications require careful consideration of fatigue life, corrosion resistance, and biocompatibility testing protocols.</p>",
+      "replace": "<p>Instrument parts that need maximum hardness may justify H900 if the stress corrosion risk is acceptable.</p>",
+      "note": "implant stems removed"
+    },
+    {
+      "find": "<p>Chemical processing equipment almost universally favors H1150 due to its superior stress corrosion cracking resistance and better weldability. Pump components, valve stems, and reactor internals operating in chloride-containing environments require H1150's balanced properties.</p>",
+      "replace": "<p>Chemical processing and marine equipment usually favours the higher ageing temperatures for their stress corrosion resistance. Pump shafts, valve stems and similar parts in chloride-containing environments are typically specified in H1025 to H1150; for more aggressive media or higher temperatures, nickel-base alloys such as those discussed in <a data-link=\"article:a59373ff-3808-485b-9d7d-ecc13c70d522\">machining strategies for Inconel 718</a> take over.</p>",
+      "note": "softened; article link"
+    },
+    {
+      "find": "<p>The improved machinability of H1150 also reduces manufacturing costs for complex geometries common in chemical processing equipment. Our manufacturing services include specialized machining capabilities optimized for both H900 and H1150 conditions, ensuring optimal surface finishes and dimensional accuracy.</p>",
+      "replace": "<p>The lower hardness of H1150 also makes machining after heat treatment easier than in H900, which helps with complex geometries.</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "<p>Effective 17-4 PH aging requires furnaces capable of maintaining temperature uniformity within ±8°C throughout the heating zone.",
+      "replace": "<p>Effective 17-4 PH aging requires furnaces capable of holding the parts within the ±8.4 °C ageing tolerance throughout the working zone.",
+      "note": "aligned with the bulletin tolerance"
+    },
+    {
+      "find": "While 17-4 PH tolerates air aging reasonably well, neutral or slightly reducing atmospheres produce superior surface conditions. Nitrogen atmospheres with less than 50 ppm oxygen content represent an excellent compromise between surface quality and process complexity.</p>",
+      "replace": "Ageing in air produces only a light heat tint, which the bulletin says can be removed by wet grit blasting, a short nitric-hydrofluoric pickle or light electropolishing; vacuum or inert-gas ageing avoids the tint where clean surfaces are required.</p>",
+      "note": "invented 50 ppm limit removed; descaling from the bulletin"
+    },
+    {
+      "find": "<p>Hardness testing provides rapid property verification, with Rockwell C hardness correlating well with tensile properties in both conditions. H900 should achieve 42-46 HRC, while H1150 targets 32-38 HRC. Hardness variations exceeding ±2 HRC points indicate process control issues requiring investigation.</p>",
+      "replace": "<p>Hardness testing provides rapid property verification, using <a data-link=\"src:astm-e18\">Rockwell hardness testing to ASTM E18</a>, and Rockwell C hardness correlates well with tensile properties in both conditions. For sheet and strip, the bulletin's specification ranges are 40-48 HRC for H900 and 31-40 HRC for H1150; bar specifications set their own limits, so check the one on the drawing.</p>",
+      "note": "hardness ranges from the bulletin; invented ±2 HRC removed; source 2"
+    },
+    {
+      "find": "<p>Heat treatment costs for 17-4 PH depend on several factors including energy consumption, cycle time, furnace utilization, and quality control requirements. H1150's higher temperature and longer cycle time typically increases energy costs by 15-25% compared to H900 processing.</p>",
+      "replace": "<p>Heat treatment costs for 17-4 PH depend on energy consumption, cycle time, furnace utilization, and quality control requirements. H1150's higher temperature and four-hour soak make its cycle longer than the one-hour H900 cycle, although furnace loading usually matters more than the cycle itself.</p>",
+      "note": "invented 15-25 % removed"
+    },
+    {
+      "find": "However, H900's tighter temperature control requirements may necessitate more sophisticated furnace systems, increasing capital equipment costs. Additionally, H900's reduced machinability can increase subsequent manufacturing costs, partially offsetting heat treatment savings.</p>",
+      "replace": "However, H900's higher hardness makes any machining after heat treatment slower and harder on tools, which can offset the heat treatment savings.</p>",
+      "note": "unsupported 'tighter tolerance' claim removed (same tolerance)"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">H900 Impact</th><th scope=\"col\">H1150 Impact</th><th scope=\"col\">Typical Range (€)</th></tr></thead><tbody><tr><td>Heat Treatment per kg</td><td>€12-18</td><td>€15-22</td><td>Volume dependent</td></tr><tr><td>Machining Premium</td><td>+25-40%</td><td>Baseline</td><td>€8-15 per hour</td></tr><tr><td>Tool Wear Factor</td><td>2.5-3.5x</td><td>1.0x</td><td>€200-400 per tool</td></tr><tr><td>Quality Control</td><td>+15% testing</td><td>Standard</td><td>€50-100 per batch</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">H900</th><th scope=\"col\">H1150</th></tr></thead><tbody><tr><td>Furnace cycle</td><td>1 hour at 482 °C</td><td>4 hours at 621 °C</td></tr><tr><td>Machining after ageing</td><td>Harder, more tool wear</td><td>Easier</td></tr><tr><td>Allowance for contraction</td><td>Small</td><td>Larger</td></tr><tr><td>Testing</td><td>Hardness and tensile per specification</td><td>Hardness and tensile per specification</td></tr></tbody></table>",
+      "note": "invented euro figures and multipliers replaced with qualitative factors"
+    },
+    {
+      "find": "<p>Applications requiring field repair or modification favor H1150 due to its better weldability and heat treatment response after welding. The ability to restore properties through simple re-aging treatments can significantly reduce life-cycle costs compared to component replacement.</p>",
+      "replace": "<p>17-4 PH is considered the most weldable precipitation-hardening stainless steel, usually with AWS E/ER 630 filler, and welded parts are normally heat treated afterwards. For surface hardness beyond what ageing gives, <a data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">nitriding without quenching distortion</a> is an option on many steels. More guides of this kind are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "weldability from the bulletin; article and topic links"
+    },
+    {
+      "find": "<p>Overaging causes precipitate coarsening, resulting in reduced strength and hardness. H900 is more sensitive to overaging than H1150, with strength losses of 10-15% possible after excessive time at temperature. Recovery requires solution annealing and re-aging.</p>",
+      "replace": "<p>Overaging coarsens the precipitates, reducing strength and hardness and raising ductility; H1150 is itself a deliberately overaged condition. Once strength has been lost, recovery requires solution treatment and re-aging.</p>",
+      "note": "invented 10-15 % removed"
+    },
+    {
+      "find": "<p>Yes, H900 can be converted to H1150 by re-aging at 621°C for 4 hours. This process dissolves the fine precipitates and reforms them at the larger size characteristic of H1150. The reverse conversion requires solution annealing followed by H900 aging.</p>",
+      "replace": "<p>Yes. According to the producer, a hardened part can be reheated at a higher ageing temperature to increase elongation and impact strength without a prior solution treatment, at the cost of strength; ageing an H900 part at 621 °C for 4 hours coarsens the precipitates towards the H1150 condition. The reverse conversion requires solution treatment followed by H900 aging.</p>",
+      "note": "mechanism corrected (coarsening, not dissolution)"
+    },
+    {
+      "find": "<p>Heavy sections above 76,2 mm require extended aging times to achieve uniform properties from surface to center. Temperature gradients during heating can create property variations, particularly in H900 condition. Slower heating rates and longer soaking times help minimize these effects.</p>",
+      "replace": "<p>Heavy sections take longer to reach temperature, and the ageing time only starts once the whole cross-section is at temperature; load thermocouples in a representative part show when that is. Thick parts must also have cooled fully below about 32 °C after solution treatment before ageing.</p>",
+      "note": "invented thickness limit removed"
+    },
+    {
+      "find": "Light oxide films from prior processing are generally acceptable and may actually protect against atmospheric oxidation during aging.</p>",
+      "replace": "Light oxide films from prior processing are generally acceptable.</p>",
+      "note": "unsupported claim removed"
+    },
+    {
+      "find": "<p>Welded assemblies generally perform better with H1150 conditioning due to superior heat-affected zone properties and reduced stress corrosion sensitivity. H900 welded joints may require post-weld solution annealing and re-aging for optimal properties.</p>",
+      "replace": "<p>Welded assemblies are usually solution treated and aged, or at least aged, after welding, and a higher ageing temperature gives better toughness and stress corrosion resistance. In the producer's marine tests, welded specimens aged at H1025 or higher showed no stress corrosion cracking, while H900 specimens failed whether welded or not.</p>",
+      "note": "aligned with the bulletin's weld tests"
+    },
+    {
+      "find": "<p>Temperature control within ±14°C is essential for H900, while H1150 tolerates ±17°C variations. However, temperature measurement accuracy should be within ±3°C to account for furnace uniformity and thermal lag in heavy sections.</p>",
+      "replace": "<p>The producer's bulletin specifies the ageing temperatures with a tolerance of ±8.4 °C (±15 °F) for all standard conditions, so thermocouples and controllers must be calibrated well inside that band, and the furnace must hold the whole load within it.</p>",
+      "note": "invented tolerances replaced with the bulletin tolerance"
+    },
+    {
+      "find": "<p>Tensile testing of representative specimens validates hardness correlations and verifies elongation values critical for application performance. Impact testing, while less commonly performed, provides valuable insights into material toughness variations that may affect service performance.</p>",
+      "replace": "<p>Tensile tests on specimens aged with the parts confirm strength and elongation where the specification requires them.</p>",
+      "note": "tightened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "clf-17-4-ph-bulletin",
+      "publisher": "Cleveland-Cliffs",
+      "kind": "manufacturer",
+      "title": "17-4 PH Stainless Steel product data bulletin",
+      "url": "https://www.clevelandcliffs.com/_assets/_44232ebbf32f67660c1d6a1104d40206/clevelandcliffs/db/1190/10503/file/CLF_ProductData_17-4-PHSS_052021.pdf",
+      "lang": "en",
+      "supports": "17-4 PH composition (Cu 3-5 %); Condition A solution treated at 1038 C +/-14 C, cooled below 32 C; standard heat treatments with +/-8.4 C tolerance: H900 482 C 1 h air, H1150 621 C 4 h air; typical properties (sheet/strip) A 1103/793 MPa 35 HRC, H900 1379/1275 MPa 9 % 45 HRC, H1150 1034/896 MPa 12 % 33 HRC; specification minimums H900 1310/1172 MPa 40-48 HRC, H1150 965/790 MPa 31-40 HRC; density H900 7.80, H1150 7.82; contraction on hardening H900 0.00045, H1150 0.0022 in/in; H900 quite susceptible to SCC (all bent-beam specimens failed in 68 days), aged at 552 C and higher highly resistant; age at highest temperature giving required properties, not below 552 C; general corrosion comparable to Type 304; crevice attack in stagnant seawater; re-ageing at 621 C 4 h restores H1150; reheating at higher ageing temperature increases ductility without solution treatment; Mf about 32 C; weldability best of class, AWS E/ER 630; heat tint removed by grit blasting, nitric-HF pickle or electropolishing",
+      "verified": "HTTP 200 2026-12-15 (PDF on clevelandcliffs.com/_assets, also mirrored on the company's CDN), PDF text read with pdftotext, title read: 17-4 PH Stainless Steel (Cleveland-Cliffs product data, 05/2021)"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "clf-17-4-ph-bulletin",
+        "sentence": "Cleveland-Cliffs' 17-4 PH product data bulletin gives typical Condition A properties of 1103 MPa tensile strength and 35 HRC for sheet and strip"
+      },
+      {
+        "pool_id": "astm-e18",
+        "sentence": "Hardness testing provides rapid property verification, using Rockwell hardness testing to ASTM E18"
+      }
+    ],
+    "internal_links": [
+      "CNC machining -> services/cnc-machining",
+      "304 stainless steel -> material page stainless-steel-304",
+      "passivation after ageing -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "machining strategies for Inconel 718 -> Inconel 718: Machining Strategies for Superalloys",
+      "nitriding without quenching distortion -> Nitriding: Increasing Surface Hardness Without Quenching Distortion",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Wrong H900 time (1-4 h; standard is 1 h); invented tolerances (±14 °C, ±17 °C, ±2 HRC), heating-rate limits, thickness-time table, 50 ppm oxygen limit; mixed and partly wrong property values and invented impact energies (27 J, 68 J); ASTM B962 (powder-metallurgy density) as density method; '+18 %' (actually about +33 % typical) and '+150 %' in the comparison table; invented 15-20 % fatigue advantage, 10-15 % overageing loss, 15-25 % energy cost and euro cost table; unsupported grain-boundary sensitization and >60 °C SCC claims; implant stems and implant components (17-4 PH is not an implant alloy); landing gear and wing fittings as H900 examples; 'Our manufacturing services' sentence.",
+    "figures": [
+      "Heat treatment cycles: solution treatment at about 1038 °C, cooling below 32 °C, then ageing at 482 °C for 1 h (H900) or 621 °C for 4 h (H1150)",
+      "Bar comparison of typical tensile strength, yield strength, elongation and hardness of H900 and H1150 sheet from the producer's bulletin (to scale within each row)"
+    ],
+    "standards": "ASTM B962 removed (powder-metallurgy density test, not applicable); ASTM E23 impact values removed with the invented numbers; ASTM A564 named for bar; ASTM E18 linked for Rockwell hardness.",
+    "unsourced": "Bulletin values are for sheet and strip (ASTM A693 / AMS 5604); bar values under ASTM A564 differ and were not opened. Kept as general knowledge without a source: H1150 has clearly better toughness than H900 (bulletin gives no Charpy values for these conditions), the qualitative fatigue discussion for notched parts, aerospace parts often specified at H1025 or higher, implant alloys named, and that strength is less sensitive to small temperature deviations in the overaged range."
+  }
+}

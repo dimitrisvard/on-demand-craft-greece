@@ -1,0 +1,238 @@
+{
+  "slug": "brass-c360-why-it-s-the-king-of-high-speed-screw-machining",
+  "meta_title": "Brass C360: King of High-Speed Screw Machining | Microns Hub",
+  "meta_description": "Brass C360 (C36000) for screw machining: composition, how lead breaks chips, cutting data, cost drivers, lead regulations and lead-free alternatives.",
+  "excerpt": "Why free-cutting brass C360 is the machinability baseline: how lead breaks chips, cutting parameters, applications, cost drivers and lead-free alternatives.",
+  "edits": [
+    {
+      "find": "<p>Brass C360 commands a 90% market share in high-speed screw machining operations—a dominance that stems from its unique combination of free-machining properties and mechanical reliability. This copper-zinc-lead alloy has become the benchmark against which all other screw machining materials are measured, delivering consistent results at spindle speeds exceeding 8,000 RPM while maintaining tight tolerances of ±0.025 mm.</p>",
+      "replace": "<p>Brass C360 (UNS C36000, free-cutting brass) is the reference material of high-speed screw machining: its machinability rating of 100 is the baseline against which other copper alloys are rated. This copper-zinc-lead alloy breaks chips cleanly, tolerates high cutting speeds and holds size well, which is why it is the usual first choice for turned fittings, connectors and small precision parts.</p>",
+      "note": "invented 90 % market share, RPM and tolerance figures removed"
+    },
+    {
+      "find": "<ul><li>Brass C360 offers superior machinability ratings (100% baseline) with lead content enabling chip breaking and tool life extension</li><li>Optimal balance of 61.5% copper, 35.5% zinc, and 3% lead provides excellent mechanical properties with 310 MPa tensile strength</li><li>Cost-effective production with cycle time reductions of 40-60% compared to steel alternatives in high-volume runs</li><li>Versatile applications from automotive fittings to precision instrumentation requiring corrosion resistance and electrical conductivity</li></ul>",
+      "replace": "<ul><li>Brass C360 is the 100 % baseline of the copper alloy machinability scale; its lead content breaks chips and reduces tool wear</li><li>Its nominal composition is 61.5 % copper, 3 % lead and 35.5 % zinc, with tensile strength of roughly 300-400 MPa depending on temper and bar size</li><li>Short cycle times and long tool life often outweigh its higher material price compared with steel in high-volume turning</li><li>Typical uses range from fluid connectors and fittings to sensor bodies, fasteners and electrical parts that need corrosion resistance and moderate conductivity</li><li>The lead content brings regulatory limits (RoHS, drinking water) that lead-free brasses address at some cost in machinability</li></ul>",
+      "note": "unsourced 40-60 % cycle time claim removed; strength range per CDA data"
+    },
+    {
+      "find": "<p>Brass C360, designated under ASTM B16 and UNS C36000, represents the pinnacle of free-machining brass alloys. The carefully controlled composition of 61.5% copper, 35.5% zinc, and 3.0% lead creates a material that machines like butter while retaining the structural integrity needed for demanding applications.</p>",
+      "replace": "<p>Brass C360 (UNS C36000) is supplied as rod, bar and shapes to <a data-link=\"src:astm-b16\">ASTM B16, the specification for free-cutting brass for screw machines</a>. Its nominal composition is 61.5 % copper, 3.0 % lead and 35.5 % zinc. The usual European counterpart is <a data-link=\"material:brass-cuzn39pb3\">CuZn39Pb3 free-cutting brass</a> (CW614N), which contains slightly less copper. The result is a material that cuts very freely while keeping enough strength for fittings, fasteners and housings.</p>",
+      "note": "source ASTM B16; material page link"
+    },
+    {
+      "find": "<p>The lead content serves as the critical differentiator, acting as a natural lubricant during machining operations. Unlike solid solution strengthening elements, lead remains as discrete particles throughout the brass matrix, creating natural stress concentration points that promote clean chip breaking. This mechanism reduces cutting forces by approximately 25-30% compared to unleaded brass alloys.</p>",
+      "replace": "<p>The lead content is the critical differentiator. Lead is practically insoluble in brass, so it remains as discrete particles throughout the matrix. These particles act as internal stress raisers that break the chip, and they lubricate the tool-chip interface, which lowers cutting forces compared with unleaded brass. The <a data-link=\"src:cda-c360\">Copper Development Association data for C36000</a> reflect this in a machinability rating of 100; the table below compares it with unleaded C260 and two common non-copper alternatives.</p>",
+      "note": "unsourced 25-30 % force reduction removed; CDA source"
+    },
+    {
+      "find": "<td>71</td><td>95</td>",
+      "replace": "<td>71</td><td>60</td>",
+      "note": "6061-T6 is about 95 HB, which is about 60 HRB; the column is HRB"
+    },
+    {
+      "find": "<p>The microstructure of C360 consists primarily of alpha-phase brass with evenly distributed lead particles ranging from 1-5 micrometers in diameter. This distribution is critical—too much lead clustering reduces mechanical properties, while insufficient dispersion fails to provide adequate machinability benefits.</p>",
+      "replace": "<p>At about 61 % copper, C360 is a two-phase (alpha plus beta) brass, with the lead dispersed as fine, insoluble particles through both phases. An even dispersion matters: clustered lead weakens the material locally, while poorly dispersed lead gives less reliable chip breaking.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Schematic microstructure of leaded free-cutting brass</title><rect x=\"40\" y=\"40\" width=\"400\" height=\"280\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M70 70 L150 60 L170 110 L120 140 L75 120 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M230 80 L320 70 L340 120 L290 150 L240 130 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M360 160 L420 150 L425 220 L370 230 L350 195 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M90 200 L170 190 L190 250 L130 290 L80 260 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M220 210 L290 200 L310 260 L250 300 L210 270 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M180 130 L220 150 L215 180 L185 175 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><g fill=\"#1f2a37\"><circle cx=\"60\" cy=\"160\" r=\"3\"/><circle cx=\"110\" cy=\"95\" r=\"3\"/><circle cx=\"200\" cy=\"70\" r=\"3\"/><circle cx=\"270\" cy=\"110\" r=\"3\"/><circle cx=\"380\" cy=\"90\" r=\"3\"/><circle cx=\"410\" cy=\"130\" r=\"3\"/><circle cx=\"150\" cy=\"160\" r=\"3\"/><circle cx=\"250\" cy=\"170\" r=\"3\"/><circle cx=\"320\" cy=\"180\" r=\"3\"/><circle cx=\"390\" cy=\"195\" r=\"3\"/><circle cx=\"60\" cy=\"290\" r=\"3\"/><circle cx=\"130\" cy=\"235\" r=\"3\"/><circle cx=\"200\" cy=\"225\" r=\"3\"/><circle cx=\"255\" cy=\"250\" r=\"3\"/><circle cx=\"340\" cy=\"270\" r=\"3\"/><circle cx=\"410\" cy=\"290\" r=\"3\"/><circle cx=\"180\" cy=\"300\" r=\"3\"/><circle cx=\"330\" cy=\"60\" r=\"3\"/><circle cx=\"95\" cy=\"180\" r=\"3\"/><circle cx=\"300\" cy=\"230\" r=\"3\"/></g><rect x=\"480\" y=\"90\" width=\"30\" height=\"22\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"522\" y=\"106\" fill=\"#1f2a37\">Alpha (α) phase</text><rect x=\"480\" y=\"150\" width=\"30\" height=\"22\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"522\" y=\"166\" fill=\"#1f2a37\">Beta (β) phase</text><circle cx=\"495\" cy=\"221\" r=\"5\" fill=\"#1f2a37\"/><text x=\"522\" y=\"226\" fill=\"#1f2a37\">Lead particles</text><text x=\"240\" y=\"345\" text-anchor=\"middle\" fill=\"#0f766e\">Free-cutting brass C360</text></svg><figcaption>Illustration: free-cutting brass consists of alpha and beta brass phases with fine, insoluble lead particles spread through both; the lead breaks the chip during cutting (not to scale).</figcaption></figure>",
+      "note": "C360 is a duplex alpha-beta brass, not alpha-phase; unsourced particle size removed; figure 1"
+    },
+    {
+      "find": "<p>High-speed screw machining operations demand materials that can withstand rapid tool engagement while producing consistent surface finishes.",
+      "replace": "<p>High-speed screw machining, the bar-fed form of <a data-link=\"page:services/cnc-machining\">CNC turning and machining</a>, demands materials that can withstand rapid tool engagement while producing consistent surface finishes.",
+      "note": "single service link where the process is first discussed"
+    },
+    {
+      "find": "<p>At speeds exceeding 5,000 RPM, chip evacuation becomes critical to preventing work hardening and tool wear. C360's lead content creates natural chip breakers, producing short, curly chips that evacuate cleanly from the cutting zone. The chips typically measure 3-8 mm in length with a characteristic C-shape that prevents tangling around the workpiece or tooling.</p>",
+      "replace": "<p>At high spindle speeds, chip control decides whether a screw machine can run without interruption. C360's lead content creates natural chip breakers, producing short, curled chips that fall clear of the cutting zone instead of tangling around the workpiece or tooling. Unleaded brasses and other ductile alloys tend to form long, continuous chips under the same conditions.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Chip formation in leaded and unleaded brass</title><text x=\"180\" y=\"30\" text-anchor=\"middle\" fill=\"#0f766e\">Leaded brass C360</text><text x=\"540\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\">Unleaded brass</text><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"340\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"30\" y=\"245\" width=\"300\" height=\"75\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"30\" y=\"230\" width=\"150\" height=\"15\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M180 230 L205 245 L215 185 L195 175 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M205 245 L222 130 L310 130 L310 232 Z\" fill=\"#1f2a37\"/><text x=\"268\" y=\"185\" text-anchor=\"middle\" fill=\"#e5e7eb\">Tool</text><path d=\"M175 150 a12 12 0 1 1 -18 -10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M140 112 a12 12 0 1 1 -18 -10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M95 140 a12 12 0 1 1 -18 -10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M110 75 a12 12 0 1 1 -18 -10\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><text x=\"40\" y=\"200\" fill=\"#0f766e\">Short broken chips</text><text x=\"105\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Workpiece</text><line x1=\"150\" y1=\"340\" x2=\"60\" y2=\"340\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M50 340 L62 334 L62 346 Z\" fill=\"#1f2a37\"/><text x=\"160\" y=\"345\" fill=\"#1f2a37\">Tool travel</text><rect x=\"390\" y=\"245\" width=\"300\" height=\"75\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"390\" y=\"230\" width=\"150\" height=\"15\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M540 230 L565 245 L575 185 L555 175 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M565 245 L582 130 L670 130 L670 232 Z\" fill=\"#1f2a37\"/><text x=\"628\" y=\"185\" text-anchor=\"middle\" fill=\"#e5e7eb\">Tool</text><path d=\"M565 180 C560 120 520 80 480 90 C430 100 420 160 460 170 C500 180 510 130 480 125 C460 122 455 145 470 148\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"6\"/><text x=\"410\" y=\"210\" fill=\"#b45309\">Long continuous chip</text><text x=\"465\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Workpiece</text></svg><figcaption>Illustration: in orthogonal cutting the lead particles in C360 break the chip into short curls, while unleaded brass tends to form one long continuous chip that can wrap around tool and part (not to scale).</figcaption></figure>",
+      "note": "unsourced RPM and chip length figures removed; figure 2"
+    },
+    {
+      "find": "<p>This contrasts sharply with materials like 304 stainless steel, which produces long, stringy chips that can wrap around rotating components, causing surface defects and potential safety hazards. The energy required for chip formation in C360 is approximately 40% lower than comparable strength steels, translating directly to reduced spindle loads and extended equipment life.</p>",
+      "replace": "<p>This contrasts sharply with austenitic stainless steels such as 304, which produce long, stringy chips that can wrap around rotating components, causing surface defects and safety hazards (the alloy family is covered in <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">the comparison of 304 and 316L stainless</a>). C360 also needs less cutting energy than steels of similar strength, which keeps spindle loads low.</p>",
+      "note": "unsourced 40 % energy figure removed; article link"
+    },
+    {
+      "find": "<p>The combination of C360's fine grain structure and lead lubrication enables surface finishes of Ra 0.8-1.6 μm directly from machining operations, often eliminating secondary finishing processes. This surface quality remains consistent across production runs, with statistical process control data showing standard deviations of less than 0.2 μm in typical screw machining operations.</p>",
+      "replace": "<p>Free cutting and the lubricating effect of lead make good surface finishes easy to reach directly from the turning operation, which often removes the need for secondary finishing. Finishes around Ra 1.6 μm are routine, and finer values are reachable with sharp tools and suitable feeds; <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">what Ra 0.8 and 3.2 μm surfaces look like</a> is shown in a separate guide.</p>",
+      "note": "invented SPC data removed; article link"
+    },
+    {
+      "find": "<p>Carbide tooling life in C360 typically exceeds 10,000 pieces per cutting edge when properly optimized, compared to 2,000-4,000 pieces in steel applications. This dramatic difference stems from the reduced cutting temperatures (typically 150-200°C versus 300-400°C in steel) and lower abrasive wear rates.</p>",
+      "replace": "<p>Tool life in C360 is long compared with steel. Cutting temperatures stay lower and the material is not abrasive, so edges wear slowly and predictably; the actual number of pieces per edge depends on the part, the tool and the parameters. The table gives typical starting values for turning.</p>",
+      "note": "unsourced piece counts and temperatures removed"
+    },
+    {
+      "find": "<p>Standard C360 contains 2.5-3.7% lead, providing excellent machinability for general applications. For applications requiring even higher production rates, some suppliers offer enhanced grades with lead content up to 4.5%, though this comes at the cost of reduced ductility and potential environmental considerations.</p>",
+      "replace": "<p>The current composition limits of C360 are 60.0-63.0 % copper and 2.5-3.0 % lead, with the balance zinc, which gives excellent machinability for general work. Other leaded brasses trade lead and copper content against machinability, ductility and cost, and low-lead grades are increasingly specified where regulations restrict lead.</p>",
+      "note": "lead range corrected to the current CDA limits; unsourced 4.5 % grade removed"
+    },
+    {
+      "find": "<p>C360's lead content also necessitates consideration of environmental regulations, particularly RoHS compliance for electronic applications. In such cases, <a href=\"/en/blog/electroless-nickel-plating-uniform-coverage-for-internal-threads\" data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel plating</a> can provide additional corrosion protection while maintaining electrical conductivity properties.</p>",
+      "replace": "<p>Where brass parts need more wear or corrosion protection, <a data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel plating</a> is a common finish. A plating does not change the lead content of the brass underneath, however, so it does not change the RoHS status of the part, which is assessed per homogeneous material.</p>",
+      "note": "wrong implication that plating solves RoHS removed"
+    },
+    {
+      "find": "<p>Bar stock condition significantly impacts machining performance. Cold-drawn C360 offers superior dimensional consistency with tolerances of ±0.08 mm on diameter, while hot-rolled material may require additional stock removal but costs 15-20% less per kilogram.</p>",
+      "replace": "<p>Bar stock condition affects machining performance. C360 rod is normally supplied extruded and cold drawn, for example in half-hard temper, which gives the straightness and diameter consistency bar feeders need; as-extruded shapes may need more stock removal.</p>",
+      "note": "brass rod is extruded and drawn, not hot rolled; unsourced tolerance and price figures removed"
+    },
+    {
+      "find": "<p>The grain structure in cold-drawn material exhibits preferred orientation that can affect surface finish quality, particularly in cross-grain machining operations. Heat treatment at 425-480°C for 1-2 hours can relieve residual stresses while maintaining most of the strength benefits from cold working.</p>",
+      "replace": "<p>Cold drawing leaves residual stresses that can move thin sections during machining. A low-temperature stress relief, below the annealing range (annealing of C360 is done at roughly 425-595 °C), reduces these stresses while keeping most of the strength from cold work; heating into the annealing range softens the bar.</p>",
+      "note": "425-480 °C is in the CDA annealing range (800-1100 °F) and would soften the bar; corrected"
+    },
+    {
+      "find": "Uncoated carbide typically outperforms coated tools due to the lower cutting temperatures and reduced adhesive wear mechanisms.</p>",
+      "replace": "Sharp uncoated carbide is commonly preferred to coated tools, because cutting temperatures are low and a sharp edge matters more than a heat barrier.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "This approach can reduce coolant costs by 90% while maintaining surface finish quality.</p>",
+      "replace": "This approach reduces coolant consumption while maintaining surface finish quality.</p>",
+      "note": "unsourced 90 % removed"
+    },
+    {
+      "find": "<p>Brass C360's unique property combination makes it indispensable across numerous industries where high-volume, precision components are required. The automotive sector represents the largest consumer, utilizing C360 for fuel system components, electrical connectors, and hydraulic fittings.</p>",
+      "replace": "<p>Brass C360's property combination makes it a standard choice wherever high volumes of small precision components are required. Typical uses include automotive fluid connectors, sensor bodies and thermostat parts, plumbing and building fittings, lock bodies, screws, nuts and bolts, and threaded inserts for plastic parts.</p>",
+      "note": "unsourced 'largest consumer' claim replaced by the uses CDA lists"
+    },
+    {
+      "find": "<p>In automotive applications, C360's corrosion resistance and electrical conductivity make it ideal for battery terminals, sensor housings, and fuel injector components. The material's dimensional stability ensures consistent performance across temperature ranges from -40°C to +120°C, typical automotive operating conditions.</p><p>Fuel system components benefit from C360's resistance to gasoline and diesel fuel, maintaining structural integrity over 10+ year service lives. The material's antimicrobial properties, derived from its copper content, also prevent bacterial growth in fuel systems—an increasingly important consideration with ethanol-blended fuels.</p>",
+      "replace": "<p>In automotive applications, C360's corrosion resistance, machinability and moderate strength suit fluid connectors, sensor bodies and thermostat parts: small, threaded components with modest mechanical loads that are made in large numbers.</p>",
+      "note": "unsourced temperature range, service life and antimicrobial fuel claims removed"
+    },
+    {
+      "find": "While not as conductive as pure copper, C360's superior machinability enables cost-effective production of complex geometries impossible with softer, more conductive materials.</p>",
+      "replace": "It is far less conductive than pure copper (the high-conductivity grades are compared in <a data-link=\"article:e867c90a-88f4-447a-94e8-dd6b26688f85\">C110 versus C101 copper</a>), but it machines much more easily, so complex pins and terminals can be produced economically.</p>",
+      "note": "overstatement removed; article link"
+    },
+    {
+      "find": "Pressure transducer housings, valve stems, and measurement device components maintain accuracy over extended service periods without the galvanic corrosion issues common with dissimilar metal combinations.</p>",
+      "replace": "Pressure transducer housings, valve stems and gauge components use it for these reasons; as in any mixed-metal assembly, contact with less noble metals such as aluminium or zinc still needs attention.</p>",
+      "note": "wrong claim that brass avoids galvanic corrosion corrected"
+    },
+    {
+      "find": "<p>C360's dezincification resistance makes it suitable for potable water applications, though care must be taken regarding lead content regulations. The material excels in compressed air systems, hydraulic applications, and industrial fluid handling where corrosion resistance and machinability are paramount.</p>",
+      "replace": "<p>C360 is not a dezincification-resistant (DZR) brass: its two-phase structure can lose zinc in some waters, and its lead content is restricted for drinking water contact. Potable water fittings therefore use DZR or low-lead brasses approved under the applicable national rules, while C360 remains common in compressed air, hydraulic and industrial fluid fittings.</p>",
+      "note": "C360 is not DZR; corrected"
+    },
+    {
+      "find": "<p>The true economic advantage of brass C360 becomes apparent when analyzing total manufacturing costs rather than raw material prices alone. While C360 typically costs €6.50-8.20 per kilogram compared to €4.80-6.10 for steel alternatives, the machining benefits often result in 30-40% lower total part costs in high-volume production.</p>",
+      "replace": "<p>The economic advantage of brass C360 shows when total manufacturing cost is compared rather than raw material price alone. Brass costs considerably more per kilogram than free-cutting steel, and copper prices fluctuate, but for turned parts machining time and tooling often outweigh the material difference in high-volume production.</p>",
+      "note": "unsourced prices and 30-40 % saving removed"
+    },
+    {
+      "find": "<p>Typical cycle time improvements with C360 range from 40-60% compared to steel machining, with some complex geometries showing even greater benefits. A automotive connector that requires 45 seconds machining time in steel 1018 can often be completed in 18-22 seconds using C360, dramatically improving productivity.</p><p>These cycle time reductions compound across production volumes—a 10,000-piece run saving 25 seconds per part recovers nearly 70 hours of machine time, equivalent to €2,800-4,200 in saved labor costs at typical European machine rates.</p>",
+      "replace": "<p>Cycle time is where C360 earns its place. Higher cutting speeds and feeds, reliable chip breaking and fewer tool changes shorten the cycle compared with steel; how much depends on the geometry and the machine, so the comparison is best made on a quote for the actual part.</p><p>The saving scales with volume: a few seconds per part, multiplied over a long production run, adds up to many hours of machine time.</p>",
+      "note": "invented cycle times and labour savings removed"
+    },
+    {
+      "find": "<tbody><tr><td>Raw Material</td><td>0.35</td><td>0.52</td><td>+€0.17</td></tr><tr><td>Machining Time</td><td>1.20</td><td>0.72</td><td>-€0.48</td></tr><tr><td>Tool Wear</td><td>0.15</td><td>0.06</td><td>-€0.09</td></tr><tr><td>Secondary Operations</td><td>0.25</td><td>0.08</td><td>-€0.17</td></tr><tr><td>Total Part Cost</td><td>1.95</td><td>1.38</td><td>-€0.57</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Raw Material</td><td>Lower</td><td>Higher</td><td>Brass costs more per kg</td></tr><tr><td>Machining Time</td><td>Longer</td><td>Shorter</td><td>Higher speeds and feeds</td></tr><tr><td>Tool Wear</td><td>Higher</td><td>Lower</td><td>Lower cutting temperatures</td></tr><tr><td>Secondary Operations</td><td>More deburring</td><td>Less deburring</td><td>Short chips, clean edges</td></tr><tr><td>Total Part Cost</td><td>Depends on part</td><td>Depends on part</td><td>Compare on a quote</td></tr></tbody>",
+      "note": "invented euro figures replaced by the direction of each cost component"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Steel 1018 (€ per part)</th><th scope=\"col\">Brass C360 (€ per part)</th><th scope=\"col\">Difference</th></tr></thead>",
+      "replace": "<thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Steel 1018</th><th scope=\"col\">Brass C360</th><th scope=\"col\">Why</th></tr></thead>",
+      "note": "headers follow the qualitative table"
+    },
+    {
+      "find": "<p>C360's consistent machinability translates to reduced scrap rates and improved first-pass quality. Typical scrap rates in C360 production run 0.5-1.2% compared to 2.5-4.0% for similar complexity parts in steel or stainless steel alloys.</p>",
+      "replace": "<p>C360's consistent machinability also helps first-pass quality: stable chip formation and slow tool wear keep dimensions and finish steady through a run, which reduces scrap compared with harder-to-machine alloys.</p>",
+      "note": "unsourced scrap rates removed"
+    },
+    {
+      "find": "<p>European RoHS (Restriction of Hazardous Substances) regulations limit lead content in electronic equipment to 0.1% by weight, effectively prohibiting C360 use in many electronic applications. However, exemptions exist for specific applications where no suitable alternatives provide equivalent functionality.</p>",
+      "replace": "<p>The EU RoHS Directive (2011/65/EU) limits lead in electrical and electronic equipment to 0.1 % by weight in each homogeneous material, which C360 exceeds. Copper alloys containing up to 4 % lead have been covered by an exemption in Annex III (entry 6(c)), but exemptions are time-limited and reviewed, so check the current status before specifying C360 for electrical equipment.</p>",
+      "note": "homogeneous-material basis and the copper alloy exemption stated correctly"
+    },
+    {
+      "find": "Machining chips and waste must be segregated and processed through certified recycling channels to prevent environmental contamination.</p>",
+      "replace": "Machining chips and swarf should be kept separate from other metals and returned for recycling, which also recovers their value.</p>",
+      "note": "neutral wording"
+    },
+    {
+      "find": "<p>Lead-free brass alloys like C353 (containing bismuth instead of lead) offer similar machinability benefits while meeting environmental regulations. However, these alternatives typically cost 25-35% more than C360 and may require modified cutting parameters to achieve optimal results.</p>",
+      "replace": "<p>Lead-free and low-lead brasses replace lead with bismuth or silicon to keep part of the chip-breaking effect while meeting environmental and drinking water rules. They generally cost more than C360 and usually need adjusted cutting parameters to achieve good results.</p>",
+      "note": "C353 is a leaded brass, not a bismuth brass; unsourced cost premium removed"
+    },
+    {
+      "find": "<p>Silicon brass alloys represent another alternative, using 1-4% silicon to improve machinability without lead additions. While not achieving C360's exceptional machinability, these alloys provide adequate free-cutting properties for many applications while meeting all environmental requirements.</p>",
+      "replace": "<p>Silicon brasses, for example, use silicon instead of lead to give free-cutting behaviour. While they do not reach C360's machinability, they cut well enough for many applications and avoid the lead restrictions.</p>",
+      "note": "unsourced range and overclaim removed; no repetition of the previous paragraph"
+    },
+    {
+      "find": "<p>Our manufacturing services include comprehensive material selection guidance to ensure optimal alloy choice for your specific application requirements and regulatory constraints.</p>",
+      "replace": "<p>Similar trade-offs for other alloys and finishes are covered in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "sales sentence replaced by the topic page link"
+    },
+    {
+      "find": "<p>C360's coefficient of thermal expansion (19.9 × 10⁻⁶/°C) requires temperature-controlled measurement for precision parts with tolerances tighter than ±0.05 mm. Parts should reach thermal equilibrium at 20±2°C before final inspection to ensure accurate dimensional verification.</p>",
+      "replace": "<p>C360's coefficient of thermal expansion is about 20 × 10⁻⁶/K (11.4 × 10⁻⁶/°F between 20 and 300 °C), so precision parts should be measured at, or corrected to, the 20 °C reference temperature. Parts should reach thermal equilibrium in the inspection room before tight tolerances are verified.</p>",
+      "note": "CTE corrected to the CDA value"
+    },
+    {
+      "find": "Microscopic examination at 50-100X magnification helps identify smearing issues before they impact part function.</p>",
+      "replace": "Inspection under magnification helps identify smearing before it affects part function.</p>",
+      "note": "unsourced magnification removed"
+    },
+    {
+      "find": "<p>C360's consistent machinability and predictable tool wear patterns make it ideal for automated, unattended manufacturing operations. The reliable chip breaking and minimal work hardening enable extended production runs without operator intervention, critical for lights-out manufacturing success.</p>",
+      "replace": "<p>C360's consistent machinability and predictable tool wear make it well suited to unattended running on bar-fed automatic lathes and <a data-link=\"article:15319660-8476-44ec-af20-adfcaf102213\">sliding-headstock (Swiss-type) machines</a>. Reliable chip breaking and little work hardening allow long runs without operator intervention.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>For complex components requiring multiple manufacturing processes, including <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, C360's compatibility with various joining and assembly methods streamlines production workflows.</p>",
+      "replace": "",
+      "note": "off-topic sheet metal service link removed (only one service link)"
+    },
+    {
+      "find": "<p>Smart manufacturing systems benefit from C360's consistent behavior, as process parameters remain stable across production runs. Machine learning algorithms can optimize cutting conditions with confidence, knowing that material variations won't require constant parameter adjustments.</p><p>Predictive maintenance systems work particularly well with C360 machining, as the consistent cutting loads and thermal conditions enable accurate equipment health monitoring. Vibration analysis and power monitoring provide reliable indicators of tool condition and system performance.</p>",
+      "replace": "<p>Stable material behaviour also helps process monitoring. With consistent cutting loads and temperatures, spindle power and vibration signals give clear indications of tool condition, so worn tools can be detected before they affect parts and process parameters rarely need adjusting from one bar batch to the next.</p>",
+      "note": "filler condensed"
+    },
+    {
+      "find": "While the material shows excellent dezincification resistance, lead leaching concerns limit its application to non-potable industrial systems, compressed air, and hydraulic applications where corrosion resistance and machinability are prioritized over drinking water safety.</p>",
+      "replace": "It is also not a dezincification-resistant brass, so its use is generally limited to non-potable industrial systems, compressed air and hydraulic applications; drinking water fittings use approved DZR or low-lead alloys.</p>",
+      "note": "DZR error corrected"
+    },
+    {
+      "find": "and doesn't suffer from built-up edge formation that plagued aluminum machining. C360 also offers better corrosion resistance in marine and industrial environments.</p>",
+      "replace": "and is less prone to the built-up edge that can affect aluminium machining.</p>",
+      "note": "unsupported marine corrosion claim removed"
+    },
+    {
+      "find": "but stress relief annealing at 425-480°C can reduce residual stresses from cold working.",
+      "replace": "but a low-temperature stress relief, below the annealing range, can reduce residual stresses from cold working.",
+      "note": "consistent with the corrected body text"
+    },
+    {
+      "find": "<p>Lead-free alternatives include brass C353 (with bismuth additions) offering 85-90% of C360's machinability at 25-35% higher cost, and silicon brass alloys providing 70-80% machinability improvement over standard brass.",
+      "replace": "<p>Lead-free alternatives include bismuth-bearing brasses and silicon brasses, which machine well but not quite as freely as C360 and generally cost more.",
+      "note": "wrong C353 statement and unsourced percentages removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "astm-b16", "sentence": "Brass C360 (UNS C36000) is supplied as rod, bar and shapes to ASTM B16, the specification for free-cutting brass for screw machines." },
+      { "pool_id": "cda-c360", "sentence": "The Copper Development Association data for C36000 reflect this in a machinability rating of 100." }
+    ],
+    "internal_links": [
+      "CuZn39Pb3 free-cutting brass -> material page brass-cuzn39pb3",
+      "CNC turning and machining -> services/cnc-machining",
+      "the comparison of 304 and 316L stainless -> Stainless Steel 304 vs. 316L: The Marine Environment Test",
+      "what Ra 0.8 and 3.2 μm surfaces look like -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "electroless nickel plating -> Electroless Nickel Plating: Uniform Coverage for Internal Threads",
+      "C110 versus C101 copper -> Copper C110 vs. C101: Thermal Conductivity for Heat Sinks",
+      "sliding-headstock (Swiss-type) machines -> Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "sales sentence on manufacturing services; off-topic sheet metal service link; filler on machine learning; antimicrobial fuel-system claim; invented 90 % market share",
+    "figures": [
+      "schematic microstructure of free-cutting brass: alpha and beta phases with dispersed lead particles",
+      "orthogonal cutting comparison: short broken chips in leaded C360 versus a long continuous chip in unleaded brass"
+    ],
+    "standards": "ASTM B16 linked; RoHS lead limit stated per homogeneous material with the Annex III copper alloy exemption",
+    "unsourced": "removed: 90 % market share, 8,000 RPM and ±0.025 mm, 25-30 % force reduction, 40 % energy, chip length 3-8 mm, SPC standard deviation, 10,000 pieces per edge and cutting temperatures, ±0.08 mm drawn tolerance, 15-20 % price difference, 4.5 % lead grades, 90 % coolant saving, -40 to +120 °C and 10-year fuel service, euro prices per kg, 30-40 % part cost, 40-60 % cycle time, 45 s vs 18-22 s example, labour savings, scrap rates 0.5-1.2 % vs 2.5-4 %, C353 bismuth claim and 25-35 % premium, 85-90 % and 70-80 % machinability; cost table converted to qualitative directions. Corrected: alpha-phase to alpha-beta, dezincification resistance (C360 is not DZR), lead limits 2.5-3.0 %, CTE 20 x 10^-6/K, stress relief below the 425-595 °C annealing range, 6061-T6 hardness 60 HRB. Cutting parameter table kept as typical starting values (not verified against a source). RoHS exemption 6(c) stated from general knowledge; EUR-Lex pool entry is blocked_check, so not linked."
+  }
+}

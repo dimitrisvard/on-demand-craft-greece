@@ -1,0 +1,320 @@
+{
+  "slug": "acetron-gp-vs-delrin-choosing-the-right-acetal-copolymer",
+  "title": "Acetron GP vs. Delrin: Choosing Between Acetal Copolymer and Homopolymer",
+  "meta_title": "Acetron GP vs Delrin: POM-C vs POM-H Acetal | Microns Hub",
+  "meta_description": "Acetron GP vs Delrin: how acetal copolymer and homopolymer differ in strength, stiffness, alkali and hot-water resistance, porosity and machining.",
+  "excerpt": "Acetron GP (POM-C) or Delrin (POM-H)? Compare strength, stiffness, alkali and hot-water resistance, stock porosity and machining to pick the right acetal.",
+  "edits": [
+    {
+      "find": "<p>When specifying acetal copolymers for precision components, the choice between Acetron GP and Delrin often determines project success or failure. Both materials share the same polyoxymethylene (POM) chemistry, yet their distinct manufacturing processes and molecular structures create significant performance differences that directly impact dimensional stability, chemical resistance, and long-term reliability in demanding applications.</p>",
+      "replace": "<p>When specifying acetal for precision components, engineers often choose between Acetron GP, a copolymer (POM-C), and Delrin, a homopolymer (POM-H). Both are polyoxymethylene (POM), yet the difference in chain structure changes strength, stiffness, chemical resistance and the quality of thick stock shapes, and with them the right choice for a given part.</p>",
+      "note": "intro corrected: Delrin is a homopolymer, not a copolymer"
+    },
+    {
+      "find": "<ul><li>Acetron GP offers superior chemical resistance and dimensional stability, making it ideal for chemical processing and precision instrumentation</li><li>Delrin provides better surface finish and mechanical properties, excelling in gear systems and structural applications</li><li>Processing temperature differences between these materials require distinct machining strategies and tooling considerations</li><li>Cost variations of 15-25% between grades must be weighed against specific performance requirements</li></ul>",
+      "replace": "<ul><li>Acetron GP is a general-purpose acetal copolymer (POM-C); Delrin is an acetal homopolymer (POM-H)</li><li>The homopolymer's higher crystallinity gives more strength, stiffness, creep and fatigue resistance, which suits gears and highly loaded parts</li><li>The copolymer resists hot water, strong alkalis and thermal-oxidative degradation better, and Acetron GP stock shapes are sold as porosity-free</li><li>Both machine freely with sharp tools; price differences depend on supplier, stock form and quantity, so compare current quotes rather than rules of thumb</li></ul>",
+      "note": "takeaways rewritten; unsupported 15-25 % cost figure and surface-finish claim removed"
+    },
+    {
+      "find": "<p>Acetron GP represents a specialized acetal copolymer engineered through controlled polymerization of formaldehyde with ethylene oxide. This copolymerization process creates random distribution of -CH2-O- and -CH2-CH2-O- units throughout the polymer chain, resulting in enhanced thermal stability and improved resistance to alkaline environments.</p>",
+      "replace": "<p>Acetron GP is a general-purpose <a data-link=\"material:pom-acetal\">POM acetal</a> copolymer from Mitsubishi Chemical Advanced Materials, also sold as Ertacetal C. In a copolymer, a comonomer inserts occasional -CH2-CH2-O- units at random positions in the -CH2-O- chain. Because depolymerization stops at these carbon-carbon bonds, the copolymer has better thermal stability and better resistance to hot water and strong alkalis than the homopolymer.</p>",
+      "note": "chemistry stated without the unverified comonomer identity; material page link"
+    },
+    {
+      "find": "<p>The manufacturing process begins with precise monomer ratio control, typically maintaining formaldehyde content between 87-92% with ethylene oxide comprising the remainder. This composition directly influences the material's crystallinity, which ranges from 65-75% in Acetron GP compared to 70-80% in standard POM homopolymers.</p>",
+      "replace": "<p>The comonomer content is small. The <a data-link=\"src:delrin-product-reference-guide\">Delrin product reference guide</a> puts it at roughly 1 % for typical copolymers and gives their crystallinity as 45-50 %, against roughly 55-60 % for Delrin homopolymer. That difference in crystallinity explains most of the mechanical differences discussed below.</p>",
+      "note": "wrong 87-92 % formaldehyde and 65-80 % crystallinity figures replaced with the maker's values; source 2"
+    },
+    {
+      "find": "<p>Delrin, manufactured by DuPont, employs a homopolymer structure based purely on formaldehyde polymerization. The resulting linear chain structure creates higher density (1.42 g/cm³ versus 1.41 g/cm³ for Acetron GP) and increased mechanical properties. However, this same structure introduces vulnerability to strong alkaline solutions and elevated temperature degradation.</p>",
+      "replace": "<p>Delrin, developed by DuPont, is a homopolymer: the chain is built from formaldehyde alone, and its ends are capped to stabilize it. The uniform chain crystallizes more fully, which gives higher strength and stiffness and a slightly higher density (about 1.42 g/cm³ against 1.41 g/cm³ for Acetron GP). The same structure makes it more vulnerable to strong alkalis and prolonged hot water, which can attack the chain and start depolymerization.</p>",
+      "note": "end-capping added; claims kept"
+    },
+    {
+      "find": "<p>The molecular weight distribution differs significantly between these materials. Acetron GP maintains a narrower molecular weight distribution (Mw/Mn ratio of 2.1-2.4) compared to Delrin's broader distribution (Mw/Mn ratio of 2.8-3.2). This characteristic directly impacts melt flow behavior and dimensional consistency during processing.</p>",
+      "replace": "<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Chain structure of acetal homopolymer and acetal copolymer</title><text x=\"40\" y=\"60\" fill=\"#1f2a37\" font-size=\"16\">POM-H (homopolymer)</text><line x1=\"30\" y1=\"105\" x2=\"690\" y2=\"105\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"50\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"85\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"130\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"165\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"210\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"245\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"290\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"325\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"370\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"405\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"450\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"485\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"530\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"565\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"610\" y=\"85\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"645\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><text x=\"40\" y=\"190\" fill=\"#1f2a37\" font-size=\"16\">POM-C (copolymer)</text><line x1=\"30\" y1=\"235\" x2=\"690\" y2=\"235\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"50\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"85\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"130\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"165\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"210\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"245\" y=\"240\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"12\">CH₂CH₂O</text><rect x=\"290\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"325\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"370\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"405\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"450\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"485\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"530\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"565\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"610\" y=\"215\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"645\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">CH₂–O</text><rect x=\"50\" y=\"300\" width=\"28\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"90\" y=\"315\" fill=\"#1f2a37\">Comonomer unit (random, few)</text></svg><figcaption>Illustration: the homopolymer chain is built only from -CH2-O- units, while the copolymer chain carries occasional -CH2-CH2-O- comonomer units at random positions (not to scale).</figcaption></figure>",
+      "note": "invented Mw/Mn figures removed; figure 1 (chain structure)"
+    },
+    {
+      "find": "<p>Tensile strength measurements reveal Acetron GP achieving 62-68 MPa at 23°C, while Delrin consistently reaches 70-75 MPa under identical conditions. This 10-12% difference becomes more pronounced at elevated temperatures, where Delrin maintains structural integrity up to 140°C compared to Acetron GP's recommended limit of 120°C for continuous operation.</p>",
+      "replace": "<p>On the makers' data sheets the difference is moderate. <a data-link=\"src:mcam-acetron-gp-datasheet\">Mitsubishi's Acetron GP data sheet</a> lists a tensile strength of 66 MPa and a tensile modulus of 3,000 MPa, measured on specimens machined from stock shapes; the Delrin guide lists 73 MPa yield stress and 3,200 MPa modulus for Delrin 150, the extrusion grade used for rod and plate, measured on moulded specimens. Because the specimens differ, treat the comparison as indicative. Neither material is meant for long-term service at 120-140 °C: Mitsubishi rates Acetron GP at 100 °C for continuous service in air over 20,000 hours, and the Delrin guide gives a use range up to 90 °C, with intermittent exposure to 120 °C.</p>",
+      "note": "invented strength and 120/140 °C service figures replaced with data-sheet values; source 1"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Acetron GP</th><th scope=\"col\">Delrin</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile Strength (MPa)</td><td>62-68</td><td>70-75</td><td>ISO 527</td></tr><tr><td>Flexural Modulus (GPa)</td><td>2.6-2.8</td><td>2.8-3.1</td><td>ISO 178</td></tr><tr><td>Impact Strength (kJ/m²)</td><td>85-95</td><td>75-85</td><td>ISO 180</td></tr><tr><td>Hardness (Shore D)</td><td>82-84</td><td>85-87</td><td>ISO 868</td></tr><tr><td>Continuous Service Temp (°C)</td><td>120</td><td>140</td><td>UL 746B</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Acetron GP (POM-C)</th><th scope=\"col\">Delrin 150 (POM-H)</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Tensile strength (MPa)</td><td>66</td><td>73 (yield)</td><td>ISO 527</td></tr><tr><td>Tensile modulus (MPa)</td><td>3,000</td><td>3,200</td><td>ISO 527</td></tr><tr><td>Charpy impact, notched (kJ/m²)</td><td>8.0</td><td>11</td><td>ISO 179-1</td></tr><tr><td>Heat deflection temperature at 1.8 MPa (°C)</td><td>100</td><td>99</td><td>ISO 75</td></tr><tr><td>Crystallinity (%)</td><td>45-50 (typical copolymer)</td><td>55-60</td><td>Maker data</td></tr></tbody></table>",
+      "note": "table corrected: impact (85-95 vs 75-85 kJ/m2 was wrong and reversed), service temperatures and hardness were wrong; values from the two makers' documents"
+    },
+    {
+      "find": "<p>Fatigue resistance testing under cyclic loading conditions shows Acetron GP maintaining 90% of initial strength after 10⁶ cycles at 40% ultimate tensile strength, while Delrin achieves 95% retention under identical conditions. This performance difference stems from the copolymer's ability to redistribute stress more effectively through its random chain structure.</p>",
+      "replace": "<p>The Delrin guide attributes the homopolymer's advantage in creep and fatigue resistance to its higher crystallinity. The impact values in the table show that the copolymer is not the tougher material either: the notched Charpy value of Acetron GP is lower than that of Delrin 150.</p>",
+      "note": "invented fatigue test removed"
+    },
+    {
+      "find": "<p>Surface hardness measurements consistently favor Delrin, with Shore D values ranging 85-87 compared to Acetron GP's 82-84 range. This hardness advantage translates directly into superior wear resistance in sliding applications, making Delrin preferable for gear teeth and bearing surfaces where surface durability is paramount.</p>",
+      "replace": "<p>Hardness is close; Mitsubishi lists Shore D 79 (ISO 868) for Acetron GP. The homopolymer's higher stiffness and strength make it the usual choice for gear teeth and highly loaded bearing surfaces, although both grades have low friction and wear well against steel.</p>",
+      "note": "hardness figures corrected"
+    },
+    {
+      "find": "<p>Chemical resistance represents the most significant differentiator between these acetal grades. Acetron GP demonstrates exceptional resistance to alkaline solutions up to pH 12, maintaining dimensional stability and mechanical properties even after 1000-hour exposure at 60°C. This resistance stems from the ethylene oxide units that interrupt the regular polymer chain structure, preventing alkaline attack on the acetal linkages.</p>",
+      "replace": "<p>Chemical resistance is the most significant differentiator between these acetal grades. In the homopolymer, a strong base or prolonged hot water can attack the chain and start depolymerization; in the copolymer, the comonomer units stop the unzipping, so POM-C tolerates hot water, steam cleaning and strong alkalis much better.</p>",
+      "note": "invented pH 12 / 1000 h test removed; mechanism kept"
+    },
+    {
+      "find": "<p>Testing in concentrated sodium hydroxide solutions (10% NaOH at 60°C) shows Acetron GP experiencing less than 2% weight change after 30 days, while Delrin suffers catastrophic degradation within 72 hours under identical conditions. This dramatic difference makes material selection critical for applications involving cleaning chemicals, food processing sanitizers, or industrial alkaline environments.</p>",
+      "replace": "<p>For parts exposed to alkaline cleaning chemicals, food-processing sanitizers or hot water, this difference usually decides the selection. Neither grade resists strong acids well, so check the supplier's chemical resistance chart for the actual medium, concentration and temperature.</p>",
+      "note": "invented NaOH immersion results removed"
+    },
+    {
+      "find": "<p>Organic solvent resistance follows different patterns. Both materials exhibit excellent resistance to aliphatic hydrocarbons, alcohols, and most organic solvents. However, Delrin shows slightly better resistance to aromatic solvents like toluene and xylene, maintaining dimensional stability where Acetron GP may experience minor swelling (typically 0.1-0.3% linear expansion).</p>",
+      "replace": "<p>Organic solvents are less of a concern. Both materials resist aliphatic hydrocarbons, alcohols, oils and most organic solvents well, which is one reason acetal is so common in mechanical parts that see lubricants and cleaning solvents.</p>",
+      "note": "unsupported aromatic-solvent swelling figures removed"
+    },
+    {
+      "find": "<p>Environmental stress cracking resistance testing reveals Acetron GP's superior performance in the presence of surfactants and detergents. Standard dish soap solutions that cause micro-cracking in Delrin components show no adverse effects on Acetron GP after extended exposure periods exceeding 2000 hours.</p>",
+      "replace": "<p>Environmental stress cracking depends on the medium, the stress level and the temperature. Where a part is held under stress in contact with detergents or cleaning agents, a soak test on real parts is the reliable check.</p>",
+      "note": "invented 2000 h detergent test removed"
+    },
+    {
+      "find": "<p>Thermal analysis reveals distinct processing windows for each material. Acetron GP exhibits a melting point range of 162-168°C, approximately 8-12°C lower than Delrin's 175-180°C range. This difference significantly impacts <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> parameters and energy consumption during processing.</p>",
+      "replace": "<p>The two forms have distinct processing windows. Mitsubishi gives a melting temperature of 165 °C (DSC) for Acetron GP, while homopolymer grades melt higher, above 170 °C. The two therefore need different melt temperatures in <a data-link=\"page:services/injection-molding\">injection molding</a>, and the copolymer, with its better thermal stability, is more forgiving of long residence times in the barrel.</p>",
+      "note": "melting point from data sheet; service link kept with descriptive anchor"
+    },
+    {
+      "find": "<p>Coefficient of linear thermal expansion measurements show Acetron GP at 90-100 × 10⁻⁶/°C compared to Delrin's 80-90 × 10⁻⁶/°C. While this 10-15% difference appears modest, it becomes critical in precision assemblies where thermal cycling occurs. Components with tight tolerances (±0.025 mm or better) must account for this expansion difference to maintain proper fits across operating temperature ranges.</p>",
+      "replace": "<p>In precision assemblies, thermal expansion matters more than either melting point. Mitsubishi lists a coefficient of linear thermal expansion of 110 × 10⁻⁶/K between 23 and 60 °C for Acetron GP, several times that of steel or aluminium, and homopolymer acetal expands by a similar order. Components with tight tolerances (±0.025 mm or better) must account for this expansion to keep proper fits across the operating temperature range.</p>",
+      "note": "CLTE corrected to data-sheet value; unsupported grade difference removed"
+    },
+    {
+      "find": "<p>Glass transition temperature analysis using dynamic mechanical thermal analysis (DMTA) reveals Acetron GP's Tg at -60°C versus Delrin's -55°C. This lower glass transition temperature contributes to Acetron GP's superior impact resistance at sub-zero temperatures, making it preferable for refrigeration equipment and cold storage applications.</p>",
+      "replace": "<p>Both grades remain usable at low temperature. Mitsubishi gives a minimum service temperature of -50 °C for Acetron GP, and the Delrin guide states that Delrin keeps its toughness from below -50 °C, so either can serve in refrigeration and cold-storage equipment.</p>",
+      "note": "unsupported Tg values and cold-impact claim replaced"
+    },
+    {
+      "find": "<p>Heat deflection temperature under 1.82 MPa load shows Delrin maintaining dimensional stability to 110°C while Acetron GP begins deformation at 105°C. This 5°C difference can determine material suitability for automotive under-hood applications or heated component housings.</p>",
+      "replace": "<p>Heat deflection temperature at 1.8 MPa is practically identical, 100 °C for Acetron GP and 99 °C for Delrin 150, so it rarely decides the choice. For long-term service, the continuous-use ratings quoted above are the better guide.</p>",
+      "note": "HDT corrected to data-sheet values"
+    },
+    {
+      "find": "<p>Machining parameters differ substantially between these materials due to their distinct thermal and mechanical properties. Acetron GP requires cutting speeds between 180-250 m/min with feed rates of 0.15-0.25 mm/rev to maintain optimal surface finish. The material's lower melting point necessitates flood cooling to prevent thermal degradation during high-speed operations.</p>",
+      "replace": "<p>Both grades machine easily, and their parameters are similar. The ranges in the table below are typical starting values for acetal rather than measured optima for each grade; tool makers' recommendations and trial cuts should take precedence. Sharp tools with positive rake and good chip evacuation keep heat down, because acetal smears when the cut gets hot; coolant or an air blast helps on long or fine-finishing operations.</p>",
+      "note": "parameters presented as starting values; flood-cooling claim softened"
+    },
+    {
+      "find": "<p>Tool wear patterns reveal Acetron GP's tendency toward built-up edge formation at cutting speeds exceeding 300 m/min. Carbide tooling with sharp cutting edges and positive rake angles (8-12°) produces optimal results. Tool life typically ranges 40-60% longer when machining Acetron GP compared to Delrin due to reduced cutting forces and lower abrasive wear.</p>",
+      "replace": "<p>A more practical difference lies in thick stock shapes. Extruded acetal rod and plate, homopolymer in particular, can contain centreline porosity, which matters for parts machined from the core of the stock, for fluid-handling parts and for food contact. Mitsubishi describes Acetron GP as porosity-free, which is one reason it is common in those applications.</p>",
+      "note": "invented tool-life figure removed; porosity point added (maker data sheet)"
+    },
+    {
+      "find": "<p>Delrin's higher hardness and strength require more aggressive cutting parameters while maintaining better dimensional accuracy during machining. Recommended cutting speeds range 220-300 m/min with feed rates of 0.20-0.35 mm/rev. The material's superior thermal stability allows dry machining in many applications, reducing coolant costs and environmental concerns.</p>",
+      "replace": "<p>Delrin's higher stiffness helps thin walls hold their dimensions under cutting forces. With sharp tools, both grades can often be machined dry.</p>",
+      "note": "duplicate parameters (in the table) and wrong thermal-stability claim removed"
+    },
+    {
+      "find": "<tr><td>Depth of Cut (mm)</td><td>0.5-2.0</td><td>0.8-3.0</td><td>Single pass</td></tr><tr><td>Surface Finish (Ra μm)</td><td>0.8-1.6</td><td>0.4-1.0</td><td>Standard tooling</td></tr></tbody></table>",
+      "replace": "<tr><td>Depth of Cut (mm)</td><td>0.5-2.0</td><td>0.8-3.0</td><td>Single pass</td></tr></tbody></table>",
+      "note": "unsupported surface-finish row removed"
+    },
+    {
+      "find": "<p>Surface finish quality consistently favors Delrin, achieving Ra values of 0.4-1.0 μm with standard carbide tooling compared to Acetron GP's 0.8-1.6 μm range. This difference stems from Delrin's higher hardness and more uniform microstructure, which resists tool marks and surface irregularities.</p>",
+      "replace": "<p>Surface finish depends mostly on tool sharpness, feed and heat rather than on the grade. With sharp tooling both reach fine finishes; to judge what a callout means in practice, compare <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">how Ra 0.8 μm and 3.2 μm surfaces look</a>.</p>",
+      "note": "invented Ra difference removed; article link"
+    },
+    {
+      "find": "<p>Dimensional stability analysis reveals Acetron GP's superior performance in moisture-variable environments. Water absorption testing per ISO 62 shows Acetron GP absorbing 0.25-0.35% by weight at equilibrium (23°C, 50% RH) compared to Delrin's 0.20-0.25%. However, Acetron GP's dimensional change remains more predictable and uniform, with linear expansion coefficients showing less variation across different humidity levels.</p>",
+      "replace": "<p>Both acetals absorb little water, which is why they hold dimensions far better than nylon in humid environments. Mitsubishi lists 0.24 % water absorption for Acetron GP after 24 hours of immersion at 23 °C (ISO 62) and 0.80 % at saturation, and homopolymer values are of the same order. The difference between the grades is small compared with the difference between acetal and nylon, discussed in <a data-link=\"article:0f63f93c-2dff-4e82-a0df-057646b140de\">POM-C versus nylon 6/6 for precision bushings</a>.</p>",
+      "note": "water absorption corrected to data-sheet values; article link"
+    },
+    {
+      "find": "<p>Long-term dimensional stability testing over 5000 hours at 80°C reveals Acetron GP maintaining tolerances within ±0.05 mm for components with 100 mm nominal dimensions. Delrin exhibits slightly better stability in the first 1000 hours but shows increased drift in extended exposure periods, particularly in the presence of trace alkaline contamination.</p>",
+      "replace": "<p>Long-term dimensional change also comes from relaxation of extrusion and machining stresses. Annealing stock or semi-finished parts before final machining is a common way to reduce later movement on tight-tolerance parts.</p>",
+      "note": "invented 5000 h test removed"
+    },
+    {
+      "find": "<p>Creep resistance measurements under constant load demonstrate Delrin's superior performance at room temperature, maintaining dimensional stability under loads up to 15 MPa for extended periods. Acetron GP begins showing measurable creep at loads exceeding 12 MPa, limiting its application in highly loaded structural components.</p>",
+      "replace": "<p>Under sustained load the homopolymer creeps less, in line with its higher crystallinity and modulus, which is a reason to choose Delrin for highly loaded structural components. For quantitative design, use the makers' creep curves for the actual stress and temperature (tensile creep is measured per ISO 899-1).</p>",
+      "note": "invented 12/15 MPa thresholds removed"
+    },
+    {
+      "find": "<p>Stress relaxation testing reveals both materials losing approximately 40-50% of initial stress after 1000 hours under constant strain. However, Acetron GP shows more linear relaxation behavior, making long-term performance more predictable in applications like snap-fit connectors and spring elements.</p>",
+      "replace": "<p>The same applies to snap-fit connectors and spring elements: design them from stress-relaxation or creep data rather than from short-term strength, whichever grade is used.</p>",
+      "note": "invented relaxation figures removed"
+    },
+    {
+      "find": "<p>Raw material costs typically favor Acetron GP by 15-25% compared to Delrin, with bulk quantities (>500 kg) showing price differences of €3.80-4.20/kg for Acetron GP versus €4.50-5.40/kg for Delrin. These cost differences stem from Delrin's proprietary manufacturing process and brand premium associated with DuPont's market position.</p>",
+      "replace": "<p>Price differences between Acetron GP and Delrin stock depend on the supplier, the form (rod, plate or tube), the size and the quantity, and they change over time. Compare current quotes for the actual stock size rather than relying on rules of thumb.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<p>Processing costs show mixed results depending on application requirements. Acetron GP's lower melting point reduces energy consumption during injection molding by approximately 8-12%, offsetting some material cost advantages of lower-grade alternatives. However, Delrin's superior machinability can reduce cycle times by 15-20% in high-precision CNC operations.</p>",
+      "replace": "<p>Processing cost is usually similar for machined parts, since both grades cut freely. In injection molding, the copolymer tolerates longer residence times, while the homopolymer's higher melt flow, which the Delrin guide reports for its general-purpose grade against typical copolymer, can help fill thin walls.</p>",
+      "note": "invented energy and cycle-time savings removed"
+    },
+    {
+      "find": "<p>Total cost of ownership calculations must include service life factors. In chemically aggressive environments, Acetron GP's superior resistance can extend component life by 2-3x compared to Delrin, dramatically reducing replacement costs and downtime. Conversely, Delrin's mechanical advantages may justify higher initial costs in wear-critical applications through extended service intervals.</p>",
+      "replace": "<p>Total cost of ownership must include service life. In alkaline or hot-water environments the copolymer can outlast the homopolymer by a wide margin, reducing replacement costs and downtime. Conversely, Delrin's mechanical advantages may justify a higher initial cost in wear-critical or highly loaded applications.</p>",
+      "note": "invented 2-3x life figure removed"
+    },
+    {
+      "find": "Pump impellers, valve components, and chemical metering device housings consistently perform better with Acetron GP due to its exceptional alkaline resistance and dimensional stability in harsh chemical environments.</p>",
+      "replace": "Pump impellers, valve components and chemical metering housings that see alkaline media are usually made from the copolymer for this reason.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Precision instrumentation applications requiring long-term dimensional accuracy favor Acetron GP for its predictable behavior and low stress relaxation characteristics. Laboratory equipment, analytical instrument components, and measurement device housings benefit from the material's consistent performance across varying environmental conditions.</p>",
+      "replace": "<p>Precision instrument parts machined from thick sections often use the copolymer, because porosity-free stock and low moisture absorption give consistent results. Where stiffness dominates, for example in thin, loaded instrument parts, the homopolymer is equally valid.</p>",
+      "note": "unsupported stress-relaxation claim removed"
+    },
+    {
+      "find": "<p>Automotive applications show mixed preferences based on specific requirements. Under-hood components exposed to engine chemicals and elevated temperatures often perform better with Delrin's thermal stability, while interior components benefit from Acetron GP's resistance to cleaning chemicals and UV stabilizers commonly found in automotive care products.</p>",
+      "replace": "<p>Automotive applications use both. The Delrin guide highlights interior parts, where the homopolymer keeps its toughness from below -50 °C up to 90 °C, while parts in contact with hot water-based fluids or alkaline cleaners are better served by the copolymer's hydrolysis resistance.</p>",
+      "note": "reversed thermal-stability claim corrected"
+    },
+    {
+      "find": "<p>Electronic component housings and connectors show preference for Acetron GP in applications where cleaning solvents and flux removers are regularly used. The material's resistance to isopropyl alcohol and other electronics cleaning agents prevents stress cracking and dimensional changes that could affect connector integrity.</p>",
+      "replace": "<p>Electronic connectors, housings and fixtures exposed to cleaning solvents and flux removers can use either grade, since acetal resists alcohols such as isopropanol; the copolymer is preferred where alkaline cleaners are also used.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Incoming material inspection requires different testing protocols for each grade. Acetron GP verification focuses on alkaline resistance testing using standardized 5% NaOH immersion at 60°C for 168 hours. Acceptable materials show less than 1% weight change and maintain 95% of original tensile strength after testing.</p>",
+      "replace": "<p>Incoming inspection usually relies on the supplier's certificate and on identifying the grade, because copolymer and homopolymer stock look identical. A mix-up matters most where the part will see alkalis or hot water.</p>",
+      "note": "invented acceptance test removed"
+    },
+    {
+      "find": "<p>Delrin quality verification emphasizes mechanical property testing, with particular attention to tensile strength and impact resistance measurements. Statistical process control charts should track these properties with control limits of ±5% from nominal values to ensure consistent performance in mechanical applications.</p>",
+      "replace": "",
+      "note": "invented SPC limits removed"
+    },
+    {
+      "find": "<p>Thermal analysis using differential scanning calorimetry (DSC) provides definitive material identification and quality assessment. Acetron GP shows characteristic endotherms at 162-168°C with crystallinity levels between 65-75%. Deviations outside these ranges indicate potential degradation or contamination issues that could affect performance.</p>",
+      "replace": "<p>Differential scanning calorimetry (DSC, ISO 11357) distinguishes the two reliably: the copolymer melts at about 165 °C, the homopolymer higher. A melting peak outside the expected range, or a broadened peak, can point to a mix-up, degradation or contamination.</p>",
+      "note": "wrong crystallinity figure removed"
+    },
+    {
+      "find": "<p>Our comprehensive our manufacturing services include rigorous quality control protocols that ensure material traceability and performance verification throughout the production process. Each batch undergoes systematic testing to verify compliance with specified material properties and performance requirements.</p>",
+      "replace": "<p>For machined parts, keeping the stock certificate and grade identification with each batch preserves material traceability from bar to finished part.</p>",
+      "note": "sales paragraph and unlinked words removed"
+    },
+    {
+      "find": "<p>Both materials meet FDA requirements for food contact applications under 21 CFR 177.2470, but specific grades and processing conditions affect approval status.",
+      "replace": "<p>Both acetal types have FDA food-contact regulations: 21 CFR 177.2470 covers polyoxymethylene copolymer and 21 CFR 177.2480 covers the homopolymer. Compliance depends on the specific grade and colourant, so ask for the grade's food-contact declaration.",
+      "note": "177.2470 applies to the copolymer only; homopolymer is 177.2480"
+    },
+    {
+      "find": "<p>European Union REACH compliance requires attention to formaldehyde emission potential, particularly during elevated temperature processing or service conditions. Both materials show low emission levels under normal operating conditions, but proper ventilation remains essential during machining operations above 100°C.</p>",
+      "replace": "<p>Formaldehyde is the decomposition product of acetal. In normal service it is not a concern, but overheated cuts, burning or excessive melt temperatures release it, so keep tools sharp, avoid rubbing and ventilate the work area.</p>",
+      "note": "unsupported REACH claim removed"
+    },
+    {
+      "find": "<p>USP Class VI certification for medical device applications requires specific testing protocols that both materials can meet with appropriate processing controls. However, the selection between grades must consider the specific sterilization methods and chemical exposures expected in medical applications.</p>",
+      "replace": "<p>Medical device applications usually require dedicated medical grades with biocompatibility testing such as USP Class VI; both material families include such grades. The selection must also consider the sterilization method, since repeated steam sterilization favours the hydrolysis-resistant copolymer.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Advanced acetal formulations incorporating glass fiber reinforcement show promising developments for both material families. Glass-filled versions typically increase modulus by 150-200% while maintaining good dimensional stability, though chemical resistance may be somewhat compromised due to glass-polymer interface effects.</p>",
+      "replace": "<p>Glass-filled acetal grades raise stiffness considerably and reduce creep, at the cost of toughness and with more abrasive machining.</p>",
+      "note": "unsupported 150-200 % figure removed"
+    },
+    {
+      "find": "<p>Sustainability initiatives drive development of bio-based acetal alternatives, though current options remain limited in availability and performance consistency. Traditional petroleum-based acetals like Acetron GP and Delrin continue offering the most reliable performance for critical applications requiring consistent material properties.</p>",
+      "replace": "<p>Sustainability work focuses on feedstock. The Delrin guide lists Renewable Attributed grades whose base polymer is produced from bio-based waste feedstock under a mass-balance scheme, with the same mechanical properties as the fossil-based grade.</p>",
+      "note": "replaced with what the maker's guide states"
+    },
+    {
+      "find": "<p>Additive manufacturing applications explore both materials for 3D printing, with particular interest in Delrin's mechanical properties for functional prototypes. However, processing challenges related to thermal management and adhesion continue limiting widespread adoption in additive manufacturing processes.</p>",
+      "replace": "<p>Acetal is difficult to 3D print because of its high shrinkage and poor bed adhesion, so functional prototypes are usually machined from stock instead.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Similar to our comprehensive analysis approach in <a href=\"/en/blog/stainless-steel-304-vs-316l-the-marine-environment-test\" data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">stainless steel material selection</a>, choosing between acetal grades requires systematic evaluation of environmental factors, mechanical requirements, and long-term performance expectations.</p>",
+      "replace": "<p>As with <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">choosing between 304 and 316L stainless steel</a>, choosing between acetal grades comes down to the environment, the mechanical load and the expected service life. More comparisons of this kind are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Selecting between acetal copolymer and homopolymer by main requirement</title><rect x=\"250\" y=\"20\" width=\"220\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"360\" y=\"51\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Main requirement?</text><line x1=\"300\" y1=\"70\" x2=\"200\" y2=\"118\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M190 124 L198 110 L206 120 Z\" fill=\"#1f2a37\"/><line x1=\"420\" y1=\"70\" x2=\"520\" y2=\"118\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M530 124 L514 120 L522 110 Z\" fill=\"#1f2a37\"/><rect x=\"40\" y=\"130\" width=\"300\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"190\" y=\"165\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"16\">POM-C (Acetron GP)</text><circle cx=\"70\" cy=\"205\" r=\"5\" fill=\"#0f766e\"/><text x=\"85\" y=\"210\" fill=\"#1f2a37\">Hot water, alkalis</text><circle cx=\"70\" cy=\"245\" r=\"5\" fill=\"#0f766e\"/><text x=\"85\" y=\"250\" fill=\"#1f2a37\">Porosity-free stock</text><circle cx=\"70\" cy=\"285\" r=\"5\" fill=\"#0f766e\"/><text x=\"85\" y=\"290\" fill=\"#1f2a37\">Steam sterilization</text><rect x=\"380\" y=\"130\" width=\"300\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"530\" y=\"165\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">POM-H (Delrin)</text><circle cx=\"410\" cy=\"205\" r=\"5\" fill=\"#1f2a37\"/><text x=\"425\" y=\"210\" fill=\"#1f2a37\">Strength, stiffness</text><circle cx=\"410\" cy=\"245\" r=\"5\" fill=\"#1f2a37\"/><text x=\"425\" y=\"250\" fill=\"#1f2a37\">Creep, fatigue</text><circle cx=\"410\" cy=\"285\" r=\"5\" fill=\"#1f2a37\"/><text x=\"425\" y=\"290\" fill=\"#1f2a37\">Impact toughness</text></svg><figcaption>Illustration: the requirement that dominates points to the copolymer (chemical and hot-water resistance, porosity-free stock) or to the homopolymer (strength, stiffness, creep, fatigue and toughness) (not to scale).</figcaption></figure>",
+      "note": "sales wording removed; article link with natural anchor; topic page; figure 2 (selection)"
+    },
+    {
+      "find": "The 15-25% difference in chemical resistance and mechanical properties means substitution requires careful engineering analysis.</p>",
+      "replace": "Substitution therefore requires an engineering review of loads, temperatures and chemical exposure.</p>",
+      "note": "invented figure removed"
+    },
+    {
+      "find": "<p>Acetron GP has a continuous service temperature limit of 120°C, while Delrin can operate continuously up to 140°C. Short-term exposure (less than 1000 hours) can extend these limits by 10-15°C, but dimensional stability and mechanical properties may be compromised. Applications requiring operation above 140°C should consider alternative engineering plastics.</p>",
+      "replace": "<p>Mitsubishi rates Acetron GP for continuous service in air at 100 °C over 20,000 hours; the Delrin guide gives a use range up to 90 °C, with intermittent exposure to 120 °C. The ratings are defined differently, so treat them as approximate. For long-term service above about 100 °C, consider higher-temperature plastics such as <a data-link=\"article:dd81ef34-23eb-49ef-87d8-1c548dc861c5\">PEEK or PEI (Ultem)</a>.</p>",
+      "note": "wrong service temperatures corrected; article link"
+    },
+    {
+      "find": "<p>Raw material costs typically favor Acetron GP by 15-25%, with prices ranging €3.80-4.20/kg versus €4.50-5.40/kg for Delrin. However, processing costs vary based on application requirements. Delrin's superior machinability can reduce CNC cycle times by 15-20%, while Acetron GP's lower melting point reduces injection molding energy costs by 8-12%.</p>",
+      "replace": "<p>Material prices depend on supplier, stock form, size and quantity, so compare current quotes. Machining cost is usually similar because both grades cut freely; in injection molding the copolymer tolerates longer residence times and the homopolymer flows more easily into thin walls.</p>",
+      "note": "invented prices and savings removed"
+    },
+    {
+      "find": "<p>Acetron GP demonstrates more predictable dimensional behavior despite slightly higher water absorption (0.25-0.35% vs 0.20-0.25% for Delrin). The copolymer structure provides more uniform expansion characteristics across humidity ranges, making it preferable for precision applications in variable environmental conditions.</p>",
+      "replace": "<p>Both absorb little water (Acetron GP: 0.24 % after 24 hours of immersion, according to the maker's data sheet), so both are dimensionally stable in humid conditions, far more so than nylon. For precision parts machined from thick sections, the copolymer's porosity-free stock is an advantage.</p>",
+      "note": "corrected water absorption"
+    },
+    {
+      "find": "<p>Yes, significant differences exist. Acetron GP requires flood cooling due to its lower melting point and performs best at cutting speeds of 180-250 m/min. Delrin's higher thermal stability allows dry machining in many applications with cutting speeds up to 300 m/min, and consistently produces better surface finishes (Ra 0.4-1.0 μm vs 0.8-1.6 μm for Acetron GP).</p>",
+      "replace": "<p>The differences are small. Both machine freely with sharp, positive-rake tools; keep heat down to avoid smearing, and use the parameter table above as a starting range. Surface finish depends more on tooling and feed than on the grade.</p>",
+      "note": "invented differences removed"
+    },
+    {
+      "find": "<p>The most significant difference is alkaline resistance. Acetron GP withstands pH levels up to 12 and maintains properties in concentrated sodium hydroxide solutions, while Delrin suffers degradation in strong alkaline environments. Both materials offer excellent resistance to most organic solvents, oils, and weak acids, though Delrin shows slightly better performance with aromatic solvents.</p>",
+      "replace": "<p>The most significant difference is resistance to strong alkalis and hot water, where the copolymer is clearly better and the homopolymer can degrade. Both resist most organic solvents, fuels and oils, and neither resists strong acids well.</p>",
+      "note": "unsupported pH figure removed"
+    },
+    {
+      "find": "Both materials meet FDA requirements for food contact, but Acetron GP's alkaline resistance",
+      "replace": "Food-contact grades of both exist (21 CFR 177.2470 for the copolymer, 177.2480 for the homopolymer), but Acetron GP's alkaline resistance",
+      "note": "FDA regulation corrected"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "mcam-acetron-gp-datasheet",
+      "publisher": "Mitsubishi Chemical Advanced Materials",
+      "kind": "manufacturer",
+      "title": "Acetron GP / Ertacetal C POM-C product data sheet",
+      "url": "https://www.mcam.com/mam/datasheets/GEP-Ertacetal%C2%AE%20C%20POM-C_en_US.pdf",
+      "lang": "en",
+      "supports": "Acetron GP is a general purpose copolymer acetal grade, porosity free, low moisture, excellent machinability; indicative values: melting temperature 165 C (ISO 11357), HDT 1.8 MPa 100 C, continuous service in air 100 C (20,000 h), min service -50 C, CLTE 110 um/(m.K) 23-60 C, tensile strength 66 MPa and modulus 3000 MPa (ISO 527), notched Charpy 8.0 kJ/m2, Shore D 79 (ISO 868), density 1.41 g/cm3, water absorption 0.24 % 24 h / 0.80 % saturation (ISO 62); values from specimens machined from rod or plate",
+      "verified": "HTTP 200 2026-12-15, PDF text read with pdftotext, title read: Acetron GP / Ertacetal C POM-C (MCAM GEP ProductSheet, revision 07/03/2023)"
+    },
+    {
+      "id": "delrin-product-reference-guide",
+      "publisher": "Delrin (acetal homopolymer maker, formerly DuPont)",
+      "kind": "manufacturer",
+      "title": "Delrin Product Reference Guide",
+      "url": "https://www.delrin.com/wp-content/uploads/2024/06/Delrin-Product-Reference-Guide-NA-FNL.pdf",
+      "lang": "en",
+      "supports": "Delrin is acetal homopolymer; copolymer uses roughly 1 % of a second monomer; copolymer crystallinity typically 45-50 %, Delrin homopolymer roughly 55-60 %; homopolymer higher strength, stiffness, creep and fatigue resistance; toughness retained from below -50 C up to 90 C, intermittent to 120 C; higher melt flow than typical copolymer; Renewable Attributed grades from bio-feedstock waste; Delrin 150 NC010: tensile modulus 3200 MPa, yield stress 73 MPa (ISO 527), notched Charpy 11 kJ/m2 (ISO 179), HDT 1.8 MPa 99 C (ISO 75)",
+      "verified": "HTTP 200 2026-12-15, PDF text read with pdftotext, title read: Delrin | Product Reference Guide"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "delrin-product-reference-guide",
+        "sentence": "The Delrin product reference guide puts it at roughly 1 % for typical copolymers and gives their crystallinity as 45-50 %, against roughly 55-60 % for Delrin homopolymer."
+      },
+      {
+        "pool_id": "mcam-acetron-gp-datasheet",
+        "sentence": "Mitsubishi's Acetron GP data sheet lists a tensile strength of 66 MPa and a tensile modulus of 3,000 MPa, measured on specimens machined from stock shapes"
+      }
+    ],
+    "internal_links": [
+      "POM acetal -> material page pom-acetal",
+      "injection molding -> services/injection-molding",
+      "how Ra 0.8 μm and 3.2 μm surfaces look -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "POM-C versus nylon 6/6 for precision bushings -> POM-C vs. Nylon 6/6: Dimensional Stability in Precision Bushings",
+      "choosing between 304 and 316L stainless steel -> Stainless Steel 304 vs. 316L: The Marine Environment Test",
+      "PEEK or PEI (Ultem) -> Peek vs. Ultem: High-Performance Plastics for Aerospace Components",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Leftover 'our manufacturing services' sales paragraph; title called Delrin a copolymer (it is a homopolymer); invented chemistry (87-92 % formaldehyde, 65-80 % crystallinity, Mw/Mn ratios); wrong property table values (impact reversed, service temperatures 120/140 C, hardness); invented fatigue, NaOH immersion, detergent, 5000 h stability, creep, stress relaxation, QC acceptance and SPC figures; invented prices, energy and cycle-time savings and 2-3x life; Delrin surface-finish advantage; reversed under-hood thermal-stability claim; REACH claim.",
+    "figures": [
+      "Chain structure: homopolymer of uniform CH2-O units vs copolymer with occasional CH2-CH2-O comonomer units",
+      "Selection diagram: main requirement points to POM-C (hot water and alkalis, porosity-free stock, steam sterilization) or POM-H (strength and stiffness, creep and fatigue, impact toughness)"
+    ],
+    "standards": "21 CFR 177.2470 covers only acetal copolymer; homopolymer added as 21 CFR 177.2480. UL 746B, ISO 178, ISO 180 and the Shore D comparison dropped from the table with the wrong values; ISO 179-1 and ISO 75 values from the makers' documents.",
+    "unsourced": "Homopolymer melting point stated only as 'above 170 C' (not in the two documents read); Delrin density 1.42 g/cm3 kept from the original (not in the sources read); centreline porosity of thick homopolymer stock stated generally (Mitsubishi only states Acetron GP is porosity-free); copolymer superiority in hot water/alkalis stated as general knowledge (also stated on Mitsubishi's Acetron GP FG product page, not linked); machining parameter table kept as typical starting values, not verified; 21 CFR 177.2480 for homopolymer from knowledge, not opened."
+  }
+}

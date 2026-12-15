@@ -1,0 +1,258 @@
+{
+  "slug": "electroless-nickel-plating-uniform-coverage-for-internal-threads",
+  "meta_title": "Electroless Nickel on Internal Threads | Microns Hub",
+  "meta_description": "Electroless nickel on internal threads: why the deposit is uniform, pre-treatment by substrate, thread allowances, ASTM B733 and ISO 4527, inspection.",
+  "excerpt": "How electroless nickel coats internal threads evenly, how to prepare steel, stainless, aluminium and brass, how much to allow on pitch diameter, and testing.",
+  "edits": [
+    {
+      "find": "Traditional electroplating fails catastrophically in these applications, creating thickness variations that can render precision threads unusable.</p>",
+      "replace": "Conventional electroplating struggles here, because current concentrates on edges and crests and leaves thread roots and deep holes thin, which can make precision threads unusable.</p>",
+      "note": "overstatement softened"
+    },
+    {
+      "find": "<ul><li>Electroless nickel achieves uniform 5-15 μm coating thickness on internal threads without electrical current requirements</li><li>Proper solution agitation and temperature control (85-95°C) ensure consistent deposition in thread roots and flanks</li>",
+      "replace": "<ul><li>Electroless nickel deposits by chemical reduction, without current, so the thickness is nearly uniform wherever fresh solution reaches, including thread roots</li><li>Solution exchange, escape of hydrogen gas from blind holes and steady bath temperature decide whether deep internal threads coat evenly</li><li>On a 60° thread, a coating of thickness t changes the pitch diameter by about 4t, so threads must be cut with an allowance</li>",
+      "note": "takeaways corrected; pitch-diameter rule added"
+    },
+    {
+      "find": "<li>Cost-effective alternative to hard chrome plating for corrosion protection and wear resistance in threaded components</li></ul>",
+      "replace": "<li>An alternative to hard chrome plating for corrosion and wear protection of threaded components, because it covers recesses that chrome cannot reach</li></ul>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Electroless nickel plating operates through autocatalytic chemical reduction, eliminating the need for external electrical current that makes traditional electroplating impossible in internal geometries.",
+      "replace": "<p>Electroless nickel plating, one of the <a data-link=\"page:services/surface-finishes\">surface finishes for machined parts</a>, operates through autocatalytic chemical reduction and needs no external current, which is what limits electroplating in internal geometries.",
+      "note": "service link at first process mention"
+    },
+    {
+      "find": "The absence of electrical field effects means coating thickness depends solely on time and local solution conditions, not geometric accessibility.</p>",
+      "replace": "The absence of electrical field effects means coating thickness depends on time and local solution conditions, not on the distance to an anode.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>For internal threads, this translates to exceptional thickness uniformity. While electroplating typically shows 300-500% thickness variation between thread crests and roots, electroless nickel maintains ±10% uniformity across the entire threaded surface. This consistency proves critical for maintaining thread engagement tolerances and preventing binding or galling.</p>",
+      "replace": "<p>For internal threads, this translates to much better thickness uniformity. Electroplating builds up on crests and edges and thins out in roots, while electroless nickel deposits nearly the same thickness on crests, flanks and roots as long as the solution in the thread is renewed. This consistency is what keeps thread engagement predictable and prevents binding or galling.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Coating distribution on a thread profile: electroplating versus electroless nickel</title><text x=\"360\" y=\"36\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Electroplated</text><path d=\"M60 150 L120 70 L180 150 L240 70 L300 150 L360 70 L420 150 L480 70 L540 150 L600 70 L660 150 L660 170 L60 170 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M60 146 L120 56 L180 147 L240 56 L300 147 L360 56 L420 147 L480 56 L540 147 L600 56 L660 146\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"4\"/><text x=\"120\" y=\"50\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"13\">Thick crest</text><text x=\"300\" y=\"190\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"13\">Thin root</text><line x1=\"300\" y1=\"178\" x2=\"300\" y2=\"152\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"360\" y=\"226\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Electroless nickel</text><path d=\"M60 330 L120 250 L180 330 L240 250 L300 330 L360 250 L420 330 L480 250 L540 330 L600 250 L660 330 L660 345 L60 345 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M60 323 L120 243 L180 323 L240 243 L300 323 L360 243 L420 323 L480 243 L540 323 L600 243 L660 323\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"690\" y=\"290\" text-anchor=\"end\" fill=\"#0f766e\" font-size=\"13\">Uniform</text></svg><figcaption>Illustration: on a thread profile, an electroplated deposit builds up on crests and stays thin in roots, while an electroless nickel deposit follows the profile with nearly constant thickness (not to scale).</figcaption></figure>",
+      "note": "invented 300-500 % and ±10 % removed; figure 1 (coating distribution)"
+    },
+    {
+      "find": "<p>Modern electroless nickel baths utilize carefully balanced formulations to optimize deposition characteristics for threaded geometries. The primary components include nickel sulfate (20-30 g/L) as the metal source, sodium hypophosphite (20-25 g/L) as the reducing agent, and various complexing agents to control deposition rate and throwing power.</p>",
+      "replace": "<p>Electroless nickel baths are balanced formulations. The primary components are a nickel salt, usually nickel sulfate, as the metal source, sodium hypophosphite as the reducing agent, complexing agents that hold the nickel in solution and control the deposition rate, and stabilizers that prevent spontaneous decomposition. The hypophosphite reaction co-deposits phosphorus, so the coating is a nickel-phosphorus alloy whose phosphorus content (low, medium or high) governs hardness, magnetism and corrosion resistance.</p>",
+      "note": "unverified concentrations removed; phosphorus content explained"
+    },
+    {
+      "find": "<p>Throwing power—the ability to coat recessed areas uniformly—becomes paramount for internal threads. Enhanced throwing power formulations incorporate specific organic additives that improve solution penetration into thread valleys while maintaining consistent deposition rates. These proprietary bath chemistries can achieve throwing power ratios exceeding 90%, compared to 60-70% for standard formulations.</p>",
+      "replace": "<p>Throwing power, a term from electroplating for the ability to coat recessed areas, is not limited by current distribution in electroless nickel. What limits coverage in internal threads is mass transport: the solution in a narrow, blind thread must be renewed, and hydrogen bubbles formed by the reaction must be able to escape.</p>",
+      "note": "invented throwing-power ratios removed; real limitation stated"
+    },
+    {
+      "find": "Automated dosing systems maintain optimal chemistry while preventing the buildup of reaction byproducts that could compromise coating quality. For production environments processing threaded components, our manufacturing services incorporate real-time bath analysis to ensure consistent results across multiple coating cycles.</p>",
+      "replace": "Automated dosing systems replenish nickel and hypophosphite as they are consumed, while reaction byproducts such as orthophosphite build up and eventually end the useful life of the bath.</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Substrate Material</th><th scope=\"col\">Pre-treatment Steps</th><th scope=\"col\">Critical Parameters</th><th scope=\"col\">Expected Adhesion (MPa)</th></tr></thead><tbody><tr><td>Carbon Steel</td><td>Alkaline degrease → HCl etch → Activate</td><td>pH 12-13, 60°C, 10 min</td><td>35-45</td></tr><tr><td>Stainless Steel 316</td><td>Alkaline degrease → Wood's strike → Activate</td><td>HF/HNO₃ 15%, 25°C, 2 min</td><td>30-40</td></tr><tr><td>Aluminum 6061-T6</td><td>Alkaline degrease → Zincate → Strip → Re-zincate</td><td>Double zincate, 20°C, 30 sec</td><td>25-35</td></tr><tr><td>Brass C36000</td><td>Alkaline degrease → Acid dip → Activate</td><td>H₂SO₄ 10%, 25°C, 1 min</td><td>40-50</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Substrate Material</th><th scope=\"col\">Pre-treatment Steps</th><th scope=\"col\">Key Point</th></tr></thead><tbody><tr><td>Carbon Steel</td><td>Alkaline degrease → acid pickle → rinse</td><td>Steel is catalytic; plating starts directly</td></tr><tr><td>Stainless Steel 316</td><td>Alkaline degrease → acid activation → Wood's nickel strike</td><td>The strike removes the passive film and prevents it from re-forming</td></tr><tr><td>Aluminum 6061-T6</td><td>Alkaline degrease → deoxidize → zincate → strip → re-zincate</td><td>Double zincate gives a thin zinc layer that nickel adheres to</td></tr><tr><td>Brass C36000</td><td>Alkaline degrease → acid dip → initiation</td><td>Copper alloys are not catalytic; plating is started by palladium activation, a brief current or contact with steel</td></tr></tbody></table>",
+      "note": "invented adhesion values and mismatched parameters removed; catalytic behaviour per substrate added"
+    },
+    {
+      "find": "Ultrasonic agitation at 40 kHz frequency provides the mechanical energy needed to remove tenacious contaminants from thread roots without damaging the base material.</p>",
+      "replace": "Ultrasonic cleaning provides the mechanical energy needed to remove cutting fluid and chips from thread roots, and a water-break test after rinsing shows whether the surface is free of oil.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>The activation step creates nucleation sites for electroless nickel deposition by depositing palladium catalyst particles across the cleaned surface. For internal threads, catalyst distribution uniformity directly affects final coating consistency.</p>",
+      "replace": "<p>Activation depends on the substrate. Steel, nickel and zincated aluminium are catalytic for the hypophosphite reaction and only need a clean, oxide-free surface. Copper alloys and non-metals are not catalytic and need a catalyst, usually palladium, or another way of starting the reaction; on those parts the evenness of the activation inside the thread decides whether the coating starts everywhere.</p>",
+      "note": "palladium activation limited to non-catalytic substrates"
+    },
+    {
+      "find": "<p>Standard palladium-tin catalyst systems work well for external surfaces but may show uneven distribution in confined thread geometries. Advanced colloidal palladium catalysts offer superior penetration characteristics and more uniform distribution, particularly beneficial for metric threads smaller than M10 or unified threads below 1/2 inch diameter.</p>",
+      "replace": "",
+      "note": "unsupported thread-size thresholds removed"
+    },
+    {
+      "find": "<p>Catalyst loading optimization balances initiation speed against coating smoothness. Higher catalyst concentrations accelerate deposition initiation but can create rough, nodular coatings that compromise thread quality. For precision applications requiring Ra values below 0.8 μm, catalyst concentrations should remain at the lower end of the specified range (0.1-0.2 g/L Pd).</p>",
+      "replace": "<p>Excess catalyst or particles carried into the bath can create rough, nodular coatings that compromise thread quality, so rinsing between steps and continuous filtration of the bath matter as much as the activation itself.</p>",
+      "note": "invented Pd concentration removed"
+    },
+    {
+      "find": "<p>Temperature control represents the most critical parameter for achieving uniform electroless nickel coverage on internal threads. Operating temperatures between 85-95°C provide optimal deposition rates while maintaining solution stability and throwing power.</p>",
+      "replace": "<p>Temperature control is a critical parameter for uniform electroless nickel coverage on internal threads. Acid hypophosphite baths typically run close to 90 °C, where the deposition rate is practical and the solution remains stable.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Lower temperatures (below 80°C) result in unacceptably slow deposition rates and poor solution penetration into thread valleys. Higher temperatures (above 100°C) cause rapid solution decomposition and spontaneous precipitation that can occlude threaded passages entirely.</p>",
+      "replace": "<p>Lower temperatures slow deposition sharply, while overheating, near boiling or at local hot spots, risks spontaneous decomposition of the bath, with nickel particles precipitating throughout the tank and onto the parts.</p>",
+      "note": "unsupported thresholds softened"
+    },
+    {
+      "find": "<p>Air agitation systems utilize filtered compressed air to create gentle solution movement without introducing contaminants. For threaded components, air flow rates between 2-5 L/min per square meter of tank surface provide adequate mixing while avoiding excessive turbulence that could disrupt the delicate chemical equilibrium at the coating interface.</p>",
+      "replace": "<p>Air agitation with filtered, oil-free air creates gentle solution movement without introducing contaminants, but it does little inside a blind thread.</p>",
+      "note": "invented flow rate removed"
+    },
+    {
+      "find": "Paddle-type agitators operating at 30-60 rpm provide consistent solution movement for most threaded geometries.</p>",
+      "replace": "Moving the work itself, by rocking or rotating the rack, is often the most effective way to exchange solution inside threaded holes.</p>",
+      "note": "invented rpm removed"
+    },
+    {
+      "find": "Threaded parts should be oriented to maximize gravity-assisted solution drainage and minimize air entrapment within internal cavities. Vertical orientation with thread axes perpendicular to the solution surface typically provides optimal results.</p>",
+      "replace": "Threaded parts should be oriented so that hydrogen bubbles and trapped air can rise out of blind holes and the solution can drain afterwards. A blind hole facing downwards traps gas and may stay bare at the bottom.</p>",
+      "note": "orientation advice tied to gas escape"
+    },
+    {
+      "find": "Typical deposition rates range from 10-20 μm/hour depending on bath chemistry and operating conditions.</p>",
+      "replace": "Because the rate is steady for a given bath, chemistry and temperature, thickness is controlled mainly by immersion time.</p>",
+      "note": "unsourced rate softened"
+    },
+    {
+      "find": "Excessive coating thickness can reduce thread clearances below acceptable limits, while insufficient thickness may compromise corrosion resistance or wear performance.</p>",
+      "replace": "Excessive coating thickness can reduce thread clearances below acceptable limits, while insufficient thickness may compromise corrosion resistance or wear performance. On a 60° thread the coating acts on both flanks: a uniform layer of thickness t shifts each flank so that the pitch diameter changes by about four times t, which means a 10 μm coating reduces the pitch diameter of an internal thread by roughly 40 μm.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Effect of a uniform coating on the pitch diameter of a 60 degree internal thread</title><path d=\"M80 80 L233 80 L360 300 L487 80 L560 80 L560 330 L80 330 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M233 80 L360 300 L487 80 L470 80 L360 270 L250 80 Z\" fill=\"#0f766e\"/><line x1=\"150\" y1=\"190\" x2=\"560\" y2=\"190\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"150\" y1=\"160\" x2=\"560\" y2=\"160\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"145\" y=\"195\" text-anchor=\"end\" fill=\"#1f2a37\" font-size=\"13\">Original</text><text x=\"145\" y=\"165\" text-anchor=\"end\" fill=\"#b45309\" font-size=\"13\">Coated</text><text x=\"145\" y=\"140\" text-anchor=\"end\" fill=\"#1f2a37\" font-size=\"13\">Pitch line</text><line x1=\"590\" y1=\"160\" x2=\"590\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"582\" y1=\"160\" x2=\"598\" y2=\"160\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"582\" y1=\"190\" x2=\"598\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"606\" y=\"180\" fill=\"#1f2a37\">2t</text><line x1=\"520\" y1=\"240\" x2=\"432\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"526\" y=\"246\" fill=\"#1f2a37\">Coating t</text><text x=\"320\" y=\"318\" text-anchor=\"middle\" fill=\"#1f2a37\">Nut</text><text x=\"640\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Thread axis</text><line x1=\"640\" y1=\"110\" x2=\"640\" y2=\"78\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M640 70 L634 82 L646 82 Z\" fill=\"#1f2a37\"/><text x=\"640\" y=\"300\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"16\">PD − 4t</text></svg><figcaption>Illustration: a coating of thickness t on both flanks of a 60° thread groove moves the pitch line by 2t towards the thread axis, so the pitch diameter of the internal thread shrinks by about 4t (not to scale).</figcaption></figure>",
+      "note": "pitch-diameter rule; figure 2"
+    },
+    {
+      "find": "Non-destructive methods suitable for threaded geometries include magnetic induction gauges for non-magnetic substrates and eddy current instruments for non-conductive coatings.</p>",
+      "replace": "Non-destructive gauges are usually applied to flat witness coupons plated with the parts: magnetic induction gauges measure non-magnetic (high-phosphorus) coatings on steel, and X-ray fluorescence works on most substrates. Inside the thread, thickness is inferred from the gauge fit or measured on a cross-section.</p>",
+      "note": "gauge principles corrected"
+    },
+    {
+      "find": "<p>Steel substrates provide the most straightforward processing requirements, with excellent adhesion characteristics and minimal pre-treatment complexity. Carbon steels typically achieve coating adhesion strengths exceeding 40 MPa when properly prepared, while alloy steels may require modified activation procedures depending on alloying element content.</p>",
+      "replace": "<p>Steel substrates provide the most straightforward processing requirements, with good adhesion and simple pre-treatment, while high-alloy steels need more aggressive activation. High-strength steels also need a hydrogen embrittlement relief bake after plating, and fasteners and threaded parts made from them are a typical case.</p>",
+      "note": "invented adhesion value removed; hydrogen relief baking added"
+    },
+    {
+      "find": "<p>Stainless steel substrates present greater challenges due to their passive oxide layers and high chromium content. The <a href=\"/en/blog/passivation-of-stainless-steel-citric-vs-nitric-acid-standards\" data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation treatment standards</a> must be carefully managed to ensure proper electroless nickel adhesion while maintaining the underlying corrosion resistance of the base material.</p>",
+      "replace": "<p>Stainless steel substrates present greater challenges because the chromium oxide film that gives them their corrosion resistance, the same film that <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">citric or nitric acid passivation</a> deliberately restores, prevents adhesion. It must be removed by acid activation and a nickel strike immediately before plating.</p>",
+      "note": "link anchor made natural; logic corrected"
+    },
+    {
+      "find": "<p>Aluminum components require the most complex pre-treatment procedures due to the amphoteric nature of aluminum oxide and the need for intermediate coating layers to ensure adhesion. The standard double zincate process creates a zinc-aluminum alloy interface that provides reliable electroless nickel adhesion.</p>",
+      "replace": "<p>Aluminum components such as those made from <a data-link=\"material:aluminium-6061\">6061 aluminium</a> require the most complex pre-treatment, because the oxide re-forms instantly and an intermediate layer is needed for adhesion. The double zincate process replaces the oxide with a very thin zinc layer on which the nickel deposits.</p>",
+      "note": "material page link"
+    },
+    {
+      "find": "<p>Thread tolerance considerations become critical for aluminum substrates since the zincate treatment adds approximately 1-2 μm thickness before electroless nickel deposition begins. Combined coating thickness must account for both the zincate layer and final nickel coating to maintain proper thread engagement.</p>",
+      "replace": "<p>The zincate layer itself is very thin, so the thread allowance on aluminium is governed by the nickel thickness, as on steel.</p>",
+      "note": "unsupported 1-2 μm figure corrected"
+    },
+    {
+      "find": "<p>Temperature sensitivity during processing requires careful control to prevent base metal dimensional changes that could affect thread quality. Aluminum's higher thermal expansion coefficient compared to steel means that processing temperature variations can introduce geometric distortions in precision threaded components.</p>",
+      "replace": "<p>Aluminium parts are plated at bath temperature and measured at room temperature; with aluminium's higher thermal expansion, thin-walled parts can also distort if heated unevenly, so racking should support them well.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Material costs typically represent 40-60% of total processing expenses, with labor and overhead comprising the remainder.</p>",
+      "replace": "Masking, racking and inspection of threaded parts often add more than the plating itself.</p>",
+      "note": "invented percentage removed"
+    },
+    {
+      "find": "<p>Bath chemistry represents the largest material cost component, with nickel sulfate pricing directly linked to commodity nickel markets. Current European pricing ranges from €8-12 per square meter of coated surface for standard 10 μm thickness applications, excluding pre-treatment and post-processing operations.</p>",
+      "replace": "<p>Bath chemistry costs follow the nickel market, and thicker coatings cost more because they need longer immersion and consume more chemistry. Prices vary widely between platers and regions, so quotes for the actual part are the only reliable basis.</p>",
+      "note": "invented euro figures removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Production Volume</th><th scope=\"col\">Setup Cost (€)</th><th scope=\"col\">Cost per m² (€)</th><th scope=\"col\">Lead Time (days)</th><th scope=\"col\">Quality Level</th></tr></thead><tbody><tr><td>Prototype (1-10 pcs)</td><td>150-300</td><td>15-25</td><td>3-5</td><td>Full inspection</td></tr><tr><td>Small batch (10-100)</td><td>100-200</td><td>12-18</td><td>5-7</td><td>Statistical sampling</td></tr><tr><td>Production (100-1000)</td><td>50-100</td><td>8-14</td><td>7-10</td><td>Process control</td></tr><tr><td>High volume (>1000)</td><td>25-50</td><td>6-10</td><td>10-14</td><td>Automated monitoring</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Production Volume</th><th scope=\"col\">Main Cost Driver</th><th scope=\"col\">Typical Inspection</th></tr></thead><tbody><tr><td>Prototype (1-10 pcs)</td><td>Minimum lot charge, masking</td><td>Full inspection</td></tr><tr><td>Small batch (10-100)</td><td>Racking and masking labour</td><td>Sampling with thread gauges</td></tr><tr><td>Production (100-1000)</td><td>Rack loading, bath time</td><td>Sampling and process control</td></tr><tr><td>High volume (>1000)</td><td>Barrel or automated racking, chemistry</td><td>Statistical process control</td></tr></tbody></table>",
+      "note": "invented setup costs, prices and lead times replaced with qualitative drivers"
+    },
+    {
+      "find": "For complex threaded geometries requiring specialized fixturing, tooling costs may represent 10-20% of total project expenses for low-volume applications.</p>",
+      "replace": "For complex threaded geometries, special fixtures and plugs can be a noticeable share of the cost in small batches.</p>",
+      "note": "invented percentage removed"
+    },
+    {
+      "find": "Electroplating's dependence on line-of-sight access and current distribution creates severe thickness variations in threaded geometries, often requiring post-plate grinding operations that eliminate cost advantages.</p>",
+      "replace": "Electroplating's dependence on current distribution creates severe thickness variations in threaded geometries, and chrome is often ground after plating, which is impossible inside a thread. Current replacements for chrome are compared in <a data-link=\"article:7efaface-8c5b-4240-a319-79aa9dd4aa1b\">alternatives to hard chrome plating</a>, and for corrosion protection of steel fasteners, <a data-link=\"article:e782aec0-4ce2-48f3-9362-4c5b9d9a9803\">zinc-nickel plating</a> is the common electroplated choice.</p>",
+      "note": "article links"
+    },
+    {
+      "find": "<p>Industry standards governing electroless nickel plating on threaded components include ASTM B733 for engineering requirements and ISO 4527 for international applications. These specifications define coating thickness ranges, adhesion requirements, porosity limits, and test methods applicable to threaded geometries.</p>",
+      "replace": "<p>The main specifications are <a data-link=\"src:astm-b733\">ASTM B733 for autocatalytic nickel-phosphorus coatings on metal</a> and ISO 4527, the international standard for the same coatings. They define coating classes, thickness, adhesion, porosity and test methods, and the information the purchaser must give the plater.</p>",
+      "note": "source 1"
+    },
+    {
+      "find": "<p>ASTM B733 establishes five service condition classes (SC1 through SC5) with corresponding minimum thickness requirements ranging from 5 μm for mild environments to 25 μm for severe corrosive applications. Internal threads typically fall under SC3 or SC4 classifications depending on operating environment severity.</p>",
+      "replace": "<p>ASTM B733 classifies coatings by phosphorus content and by service condition, with minimum thickness rising from a thin coating for light duty to much thicker deposits for severe service. On threads, the thickness that the service condition calls for has to be weighed against the pitch-diameter allowance, and threads are often masked or plated to a thinner class than the rest of the part. <a data-link=\"src:iso-36258\">ISO 4527 specifies the requirements and test methods for these nickel-phosphorus coatings</a> in the same way for international drawings.</p>",
+      "note": "wrong class names and thickness range removed (B733 classes run from SC0 to SC4); source 2"
+    },
+    {
+      "find": "<p>Adhesion testing for internal threads requires modified procedures due to geometric limitations preventing standard pull-off or bend testing. Thermal cycling tests per ASTM B733 provide reliable adhesion assessment by subjecting coated parts to temperature extremes that stress the coating-substrate interface.</p>",
+      "replace": "<p>Adhesion of electroless nickel is checked with qualitative tests such as bend, file or heat-and-quench tests on parts or coupons processed with the batch; on internal threads, a gauge run followed by inspection for flaking is a practical check.</p>",
+      "note": "softened; B733 attribution of thermal cycling removed"
+    },
+    {
+      "find": "Electroless nickel inherently reduces substrate surface roughness by 20-40%, often eliminating the need for post-plate finishing operations on properly prepared surfaces.</p>",
+      "replace": "Electroless nickel follows the substrate texture closely rather than levelling it, so the finish of the cut thread largely determines the finish after plating; how threads are produced is compared in <a data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">thread milling versus tapping</a>.</p>",
+      "note": "wrong roughness-reduction claim corrected; article link"
+    },
+    {
+      "find": "Silicon carbide, aluminum oxide, and diamond particles can be co-deposited with nickel to create surface hardness values exceeding 800 HV while maintaining the conformality advantages of electroless deposition.</p>",
+      "replace": "Silicon carbide or diamond particles can be co-deposited for wear resistance, and PTFE particles for low friction, although composite deposits are less uniform in deep recesses than plain nickel-phosphorus.</p>",
+      "note": "unsourced hardness removed"
+    },
+    {
+      "find": "<p>Process automation developments focus on improved bath monitoring and control systems that maintain optimal chemistry without manual intervention. Real-time spectroscopic analysis enables precise chemistry adjustments that minimize coating variation and extend bath life.</p>",
+      "replace": "",
+      "note": "filler removed"
+    },
+    {
+      "find": "<p>Modern <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> increasingly specify electroless nickel coating during the design phase to optimize thread geometry for post-coating performance. This integrated approach allows machining tolerances to account for coating thickness while ensuring final dimensions meet application requirements.</p>",
+      "replace": "<p>The best results come when the coating is specified at the design stage, so that threads are cut oversize by the coating allowance and the drawing states whether the thread tolerance applies before or after plating. More guides on coatings and surface treatments are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "second service link removed; topic page link"
+    },
+    {
+      "find": "<p>Electroless nickel can successfully coat internal threads as small as M3 (3 mm) diameter, provided proper pre-treatment and solution agitation are maintained. Smaller diameters may experience solution circulation limitations that affect coating uniformity.</p>",
+      "replace": "<p>There is no fixed minimum. Small threads can be coated if the solution and gas can move through them; small blind threads are the hardest case, and a trial part sectioned after plating is the reliable way to confirm coverage.</p>",
+      "note": "unsupported M3 limit removed"
+    },
+    {
+      "find": "<p>A 10 μm electroless nickel coating typically shifts thread class by one grade (e.g., 6H becomes 5H). Machining tolerances should account for expected coating thickness to maintain final thread engagement requirements.</p>",
+      "replace": "<p>On a 60° thread, a uniform coating of thickness t reduces the pitch diameter of an internal thread by about 4t, so a 10 μm coating takes roughly 40 μm off the pitch diameter. That is a large part of a typical 6H tolerance band, so threads are cut oversize by the allowance or masked. Machining tolerances should account for expected coating thickness to maintain final thread engagement requirements.</p>",
+      "note": "wrong 'one grade' claim replaced with the 4t rule"
+    },
+    {
+      "find": "<p>Heat treatment at 400°C for 1 hour increases coating hardness from 500 HV to 900+ HV while maintaining dimensional stability. Sealing treatments can further enhance corrosion resistance for marine or chemical environments.</p>",
+      "replace": "<p>Heat treatment after plating can raise the hardness of nickel-phosphorus considerably, at some cost in corrosion resistance, and ASTM B733 and ISO 4527 describe heat-treatment classes for this. Separately, high-strength steels need a hydrogen embrittlement relief bake soon after plating.</p>",
+      "note": "unsourced hardness numbers removed; relief bake added"
+    },
+    {
+      "find": "<p>Electroless nickel achieves similar thickness uniformity (±10%) on both internal and external threads, unlike electroplating which shows significantly worse performance on internal geometries due to current distribution limitations.</p>",
+      "replace": "<p>Electroless nickel achieves similar thickness on internal and external threads as long as the solution inside the thread is renewed, unlike electroplating, which performs much worse on internal geometries because of current distribution.</p>",
+      "note": "unsourced ±10 % removed"
+    },
+    {
+      "find": "<p>Modern electroless nickel processes utilize closed-loop systems for chemistry recovery and waste minimization. Proper waste treatment neutralizes hypophosphite reducing agents and recovers nickel for recycling, meeting European environmental regulations.</p>",
+      "replace": "<p>Yes. Nickel salts are hazardous substances, so platers control exposure and treat spent baths and rinse water to remove nickel and oxidize the phosphorus compounds before discharge, under their local permits. Recovery and recycling of nickel from spent baths reduce waste.</p>",
+      "note": "softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-b733",
+        "sentence": "The main specifications are ASTM B733 for autocatalytic nickel-phosphorus coatings on metal and ISO 4527, the international standard for the same coatings."
+      },
+      {
+        "pool_id": "iso-36258",
+        "sentence": "ISO 4527 specifies the requirements and test methods for these nickel-phosphorus coatings in the same way for international drawings."
+      }
+    ],
+    "internal_links": [
+      "surface finishes for machined parts -> services/surface-finishes",
+      "citric or nitric acid passivation -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "6061 aluminium -> material page aluminium-6061",
+      "alternatives to hard chrome plating -> Hard Chrome Plating Alternatives: HVOF and Trivalent Chrome Solutions",
+      "zinc-nickel plating -> Zinc Nickel Plating: Why Automotive OEMs Are Abandoning Cadmium",
+      "thread milling versus tapping -> The Truth About CNC Thread Milling vs. Tapping for Hardened Steels",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Invented 300-500 % / ±10 % uniformity figures, throwing-power ratios, bath concentrations, Pd loading, thread-size thresholds, air flow and paddle rpm, deposition rate, adhesion strengths (MPa), zincate thickness of 1-2 μm, euro prices, setup costs, lead times and percentages, M3 minimum, 'one thread grade' claim, 400 °C hardness numbers and 'sealing' of EN; wrong claims that palladium activation is generally required, that magnetic induction gauges work on non-magnetic substrates and eddy current on non-conductive coatings, that EN reduces roughness by 20-40 %, that B733 has classes SC1-SC5 from 5 to 25 μm with threads in SC3/SC4, and that B733 prescribes thermal cycling adhesion tests; 'our manufacturing services' sentence; second service link (cnc-machining) replaced by surface-finishes.",
+    "figures": [
+      "Thread profile coating distribution: electroplated deposit thick on crests and thin in roots vs uniform electroless nickel",
+      "60° internal thread groove with coating t on both flanks: pitch line shifts by 2t, pitch diameter shrinks by about 4t"
+    ],
+    "standards": "ASTM B733 class description corrected (classes by phosphorus type and service condition, SC0-SC4; numbers not restated); ISO 4527 linked by its scope; adhesion tests described generically.",
+    "unsourced": "From general knowledge, not opened in a source: acid hypophosphite baths run near 90 °C; Wood's nickel strike for stainless; copper alloys are non-catalytic and need palladium or galvanic/current initiation; the 4t pitch-diameter rule for 60° threads (derived geometrically); hydrogen embrittlement relief baking of high-strength steels; heat-treatment classes in B733/ISO 4527; the thickness table (recommended thickness, tolerance and measurement methods) was kept unchanged and not verified."
+  }
+}

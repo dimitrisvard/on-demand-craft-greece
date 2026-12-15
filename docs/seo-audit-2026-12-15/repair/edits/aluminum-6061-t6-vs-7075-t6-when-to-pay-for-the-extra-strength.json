@@ -1,0 +1,180 @@
+{
+  "slug": "aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength",
+  "meta_title": "Aluminum 6061-T6 vs 7075-T6: When to Pay for Strength",
+  "meta_description": "6061-T6 vs 7075-T6 aluminum: strength, corrosion, welding, anodizing and machining compared, and when the extra strength of 7075 is worth its higher price.",
+  "excerpt": "When is 7075-T6 worth its price over 6061-T6? Strength, corrosion and stress corrosion, weldability, anodizing and machining compared, with a selection path.",
+  "edits": [
+    {
+      "find": "<td>7075 handles 83% higher stress before deformation</td>",
+      "replace": "<td>7075 handles about 82% higher stress before deformation</td>",
+      "note": "percentage recomputed from the table (503/276)"
+    },
+    {
+      "find": "<p>The decision between aluminum 6061-T6 and 7075-T6 represents one of the most consequential material choices in precision manufacturing. With 7075-T6 commanding a 40-60% price premium over 6061-T6, this selection directly impacts both project budgets and performance outcomes. After two decades of guiding engineers through this decision at Microns Hub, the determining factors consistently center on three critical engineering requirements: ultimate tensile strength demands, corrosion resistance needs, and machining complexity tolerance.</p>",
+      "replace": "<p>The choice between aluminum 6061-T6 and 7075-T6 is one of the most common material decisions for machined parts. 7075-T6 stock costs noticeably more than 6061-T6, so the choice affects both budget and performance. In most cases it comes down to three requirements: how much strength the part really needs, how corrosive its environment is, and whether it has to be welded.</p>",
+      "note": "invented experience claim and unsourced 40-60 % premium removed"
+    },
+    {
+      "find": "<li>7075-T6 delivers 83% higher yield strength (503 MPa vs. 276 MPa) but sacrifices corrosion resistance and weldability</li><li>6061-T6 excels in structural applications requiring welding, anodizing, and marine environments</li><li>The 40-60% cost premium for 7075-T6 is justified only when strength-to-weight ratio is the primary design constraint</li><li>Machining considerations favor 6061-T6 for complex geometries due to superior chip evacuation and tool life</li>",
+      "replace": "<li>7075-T6 has roughly 80 % higher typical yield strength than 6061-T6 (503 MPa vs. 276 MPa) but lower corrosion resistance and practically no fusion weldability</li><li>6061-T6 suits welded structures, anodized parts and outdoor or marine hardware</li><li>The higher price of 7075-T6 is justified mainly when strength-to-weight ratio is the primary design constraint</li><li>Both alloys machine well; the cost difference comes mostly from the material price, not from machining time</li>",
+      "note": "percentage computed from the typical values; machinability claim corrected"
+    },
+    {
+      "find": "Both materials undergo the T6 heat treatment process, involving solution heat treatment followed by artificial aging, but their alloying elements create distinctly different performance characteristics.</p>",
+      "replace": "Both are supplied in the T6 temper, solution heat treated and artificially aged, but their alloying elements create very different performance. The values below are widely published typical properties of <a data-link=\"material:aluminium-6061\">6061 aluminum</a> and <a data-link=\"material:aluminium-7075\">7075 aluminum</a> in the T6 temper; guaranteed minimums are lower and depend on product form and thickness, so designs should use the minimums of the relevant standard or certificate.</p>",
+      "note": "values labelled as typical; material page links"
+    },
+    {
+      "find": "<p>The strength advantage of 7075-T6 stems from its zinc content (5.1-6.1%) combined with magnesium (2.1-2.9%), creating precipitates that significantly increase hardness. However, this same zinc content creates galvanic corrosion susceptibility, particularly in marine environments or when in contact with dissimilar metals.</p>",
+      "replace": "<p>The strength of 7075-T6 comes from its zinc (5.1-6.1 %) and magnesium (2.1-2.9 %), which form fine strengthening precipitates during aging; it also contains 1.2-2.0 % copper. These composition limits are registered for each alloy in <a data-link=\"src:aluminum-teal\">the Aluminum Association's alloy designation and composition registrations</a>. The copper lowers general corrosion resistance, and in the T6 temper 7075 is susceptible to stress corrosion cracking, which is why overaged tempers such as T73 and T7351 exist for parts under sustained tensile stress.</p>",
+      "note": "corrosion mechanism corrected (copper and SCC, not 'galvanic susceptibility from zinc'); source"
+    },
+    {
+      "find": "This composition delivers moderate strength while maintaining excellent corrosion resistance and weldability—critical factors often overlooked in initial material selection.</p>",
+      "replace": "This composition delivers moderate strength with good corrosion resistance and weldability. In Europe the closely related EN AW-6082 is often stocked instead; the comparison of <a data-link=\"article:52770caa-335e-4b53-b8d5-7b748252cc39\">2024-T3 and 6082-T6</a> covers that alloy.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Typical yield and tensile strength of 6061-T6 and 7075-T6</title><text x=\"90\" y=\"40\" fill=\"#1f2a37\">MPa</text><line x1=\"130\" y1=\"300\" x2=\"560\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"130\" y1=\"300\" x2=\"130\" y2=\"55\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"124\" y1=\"220\" x2=\"130\" y2=\"220\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"124\" y1=\"140\" x2=\"130\" y2=\"140\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"124\" y1=\"60\" x2=\"130\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"118\" y=\"305\" text-anchor=\"end\" fill=\"#1f2a37\">0</text><text x=\"118\" y=\"225\" text-anchor=\"end\" fill=\"#1f2a37\">200</text><text x=\"118\" y=\"145\" text-anchor=\"end\" fill=\"#1f2a37\">400</text><text x=\"118\" y=\"65\" text-anchor=\"end\" fill=\"#1f2a37\">600</text><rect x=\"170\" y=\"189.6\" width=\"50\" height=\"110.4\" fill=\"#9ca3af\"/><rect x=\"230\" y=\"98.8\" width=\"50\" height=\"201.2\" fill=\"#0f766e\"/><rect x=\"410\" y=\"176\" width=\"50\" height=\"124\" fill=\"#9ca3af\"/><rect x=\"470\" y=\"71.2\" width=\"50\" height=\"228.8\" fill=\"#0f766e\"/><text x=\"195\" y=\"182\" text-anchor=\"middle\" fill=\"#1f2a37\">276</text><text x=\"255\" y=\"91\" text-anchor=\"middle\" fill=\"#1f2a37\">503</text><text x=\"435\" y=\"168\" text-anchor=\"middle\" fill=\"#1f2a37\">310</text><text x=\"495\" y=\"63\" text-anchor=\"middle\" fill=\"#1f2a37\">572</text><text x=\"225\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Yield strength</text><text x=\"465\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Tensile strength</text><rect x=\"585\" y=\"120\" width=\"18\" height=\"18\" fill=\"#9ca3af\"/><text x=\"611\" y=\"134\" fill=\"#1f2a37\">6061-T6</text><rect x=\"585\" y=\"155\" width=\"18\" height=\"18\" fill=\"#0f766e\"/><text x=\"611\" y=\"169\" fill=\"#1f2a37\">7075-T6</text></svg><figcaption>Illustration: typical yield and ultimate tensile strength of 6061-T6 and 7075-T6 from the property table, drawn to scale; minimum values for design are lower.</figcaption></figure>",
+      "note": "filler removed; EN AW-6082 context; bar chart of the table values"
+    },
+    {
+      "find": "<p>The material cost differential between these alloys reflects both raw material pricing and processing complexity. Current European pricing shows 7075-T6 ranging from €4.20-5.80 per kilogram compared to 6061-T6 at €2.60-3.40 per kilogram. However, total project costs extend beyond material pricing.</p>",
+      "replace": "<p>7075 stock is considerably more expensive than 6061, and it is stocked in fewer sizes and forms, especially as extrusions and tube. Prices move with the market, so a current quotation is the only reliable figure. Total part cost also depends on machining, finishing and joining.</p>",
+      "note": "invented €/kg prices removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">6061-T6</th><th scope=\"col\">7075-T6</th><th scope=\"col\">Impact on Total Cost</th></tr></thead><tbody><tr><td>Material Cost (per kg)</td><td>€2.60-3.40</td><td>€4.20-5.80</td><td>70% premium for 7075</td></tr><tr><td>Machining Speed</td><td>100% baseline</td><td>75-85% of 6061</td><td>15-25% longer cycle times</td></tr><tr><td>Tool Life</td><td>100% baseline</td><td>60-80% of 6061</td><td>Higher tooling costs for 7075</td></tr><tr><td>Scrap Rate</td><td>2-3% typical</td><td>4-6% typical</td><td>Work hardening increases 7075 scrap</td></tr><tr><td>Surface Treatment Options</td><td>Excellent anodizing</td><td>Limited anodizing quality</td><td>Additional coating costs for 7075</td></tr></tbody></table><p>These secondary costs often exceed the material price premium. A typical precision component requiring tight tolerances (±0.025 mm) will experience 20-30% higher total manufacturing costs when produced from 7075-T6 compared to 6061-T6, primarily due to increased machining time and tool wear.</p>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">6061-T6</th><th scope=\"col\">7075-T6</th><th scope=\"col\">Impact on Total Cost</th></tr></thead><tbody><tr><td>Material Cost</td><td>Lower</td><td>Considerably higher</td><td>Main cost difference</td></tr><tr><td>Availability</td><td>Wide range of plate, bar, extrusion</td><td>Mainly plate and bar</td><td>May force larger stock for 7075</td></tr><tr><td>Machining</td><td>Easy, can form built-up edge</td><td>Easy, short chips, fine finish</td><td>Small difference</td></tr><tr><td>Distortion After Machining</td><td>Use stress-relieved T651 plate</td><td>Use stress-relieved T651 plate</td><td>Similar for both</td></tr><tr><td>Surface Treatment</td><td>Anodizes very well</td><td>Anodizes well; color match harder</td><td>Small difference</td></tr></tbody></table><p>For most machined parts, the material price is the main cost difference between the two alloys. Machining time is similar, and 7075 often gives a better surface finish because it forms shorter chips and less built-up edge than the softer 6061.</p>",
+      "note": "invented prices, cycle-time, tool-life, scrap and 20-30 % figures removed; 'work hardening increases 7075 scrap' was wrong"
+    },
+    {
+      "find": "6061-T6 consistently ranks among the most machinable aluminum alloys, while 7075-T6 presents specific challenges that require adjusted machining parameters and enhanced cutting strategies.</p><p>6061-T6 demonstrates excellent chip formation and evacuation characteristics. The material machines cleanly with minimal work hardening, allowing aggressive cutting parameters while maintaining dimensional stability. Surface finishes of Ra 0.4 μm are routinely achievable with standard tooling and cutting fluids. The alloy's thermal conductivity (167 W/m·K) facilitates heat dissipation, reducing thermal expansion concerns during precision machining operations.</p><p>7075-T6 requires more sophisticated machining approaches. Its higher strength creates increased cutting forces, demanding rigid workholding and machine tools with adequate horsepower reserves. Work hardening tendency necessitates consistent feed rates—dwelling or interrupted cuts can create hardened surface layers that damage subsequent cutting tools. Achieving similar surface finishes requires slower speeds and specialized cutting tool geometries.</p><p>From a manufacturing service perspective, our manufacturing services account for these material-specific requirements through optimized toolpath strategies and appropriate cutting parameter selection. The machining time differential translates directly to project costs, making material selection a critical economic decision.</p>",
+      "replace": "Both alloys are easy to machine by the standards of metals, and in <a data-link=\"page:services/cnc-machining\">CNC machining</a> they run at similar, high cutting speeds with sharp carbide tools.</p><p>6061-T6 is the softer alloy. It machines cleanly but tends to form longer chips and built-up edge on the tool, so sharp, polished cutting edges, adequate coolant and good chip evacuation matter for a fine finish.</p><p>7075-T6 is harder and needs somewhat higher cutting forces, but it breaks chips more readily and usually gives a finer surface finish with less smearing. Aluminum alloys do not work-harden significantly in machining. The practical risk with both alloys is distortion of thin or deeply pocketed parts from residual stress in the stock, which is why stress-relieved T651 plate is the usual choice and roughing is often followed by a pause before finishing.</p>",
+      "note": "machinability claims were reversed (7075 does not work-harden, chips well); sales paragraph removed; service link"
+    },
+    {
+      "find": "<p>6061-T6 exhibits superior general corrosion resistance due to its lower copper content (0.15-0.40%) and absence of zinc as a primary alloying element. The material develops a protective aluminum oxide layer that effectively resists atmospheric corrosion, making it suitable for outdoor applications, marine environments, and chemical processing equipment. Salt spray testing per ASTM B117 shows minimal pitting after 1000 hours of exposure.</p>",
+      "replace": "<p>6061-T6 has better general corrosion resistance thanks to its low copper content (0.15-0.40 %) and the absence of zinc as a main alloying element. Its natural oxide layer resists atmospheric corrosion well, which makes it suitable for outdoor structures and marine hardware, although the 5xxx alloys such as 5083 are the usual choice for boat hulls. Comparative tests are often run in neutral salt fog using <a data-link=\"src:astm-b117\">the ASTM B117 salt spray practice</a>, which ranks finishes and alloys but does not predict service life.</p>",
+      "note": "unsourced '1000 hours minimal pitting' removed; hull alloy corrected; source"
+    },
+    {
+      "find": "<p>7075-T6's zinc content creates galvanic corrosion susceptibility when coupled with dissimilar metals or in chloride environments. The material requires protective coatings or anodizing for marine applications, adding both cost and complexity. However, properly protected 7075-T6 components can achieve acceptable service life in controlled environments.</p>",
+      "replace": "<p>7075-T6 is more prone to pitting, exfoliation and stress corrosion cracking in chloride environments, and like any aluminum alloy it corrodes when coupled to more noble metals, a risk covered in the guide to <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion in mixed-metal assemblies</a>. For marine or outdoor use it needs anodizing or another protective coating, and a T73-type temper where sustained tensile stress is present.</p>",
+      "note": "corrosion behaviour corrected; article link"
+    },
+    {
+      "find": "<p>This corrosion behavior directly impacts surface treatment options. 6061-T6 anodizes beautifully, producing uniform, dense coatings with excellent adhesion and appearance. 7075-T6 anodizing often results in uneven coloration and reduced coating quality due to the high zinc content, requiring specialized pretreatments or alternative coating systems.</p>",
+      "replace": "<p>Both alloys anodize well, including <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">hard anodizing (Type III)</a>. 6061-T6 gives a very uniform, clear or dyed finish. 7075 coatings can take a slightly different tint, so color matching between 7075 and 6061 parts in the same assembly is harder, and dyed colors should be approved on a sample.</p>",
+      "note": "'uneven coloration and reduced coating quality' overstated; article link"
+    },
+    {
+      "find": "The material can be welded in the T6 condition, though heat-affected zones will experience some strength reduction. Post-weld heat treatment can restore properties to near-original values. Welded joints typically achieve 65-75% of base material strength without post-weld heat treatment.</p>",
+      "replace": "It is welded in the T6 condition, but the heat-affected zone loses a large part of its strength, which design codes take into account. Full solution treatment and aging after welding can restore the properties, but it is rarely practical for large fabrications.</p>",
+      "note": "unsourced 65-75 % removed"
+    },
+    {
+      "find": "The high zinc content creates hot cracking susceptibility and volatile zinc oxide formation during welding. Mechanical joining methods (fasteners, rivets, adhesive bonding) or specialized processes like friction stir welding represent the only viable assembly options.</p>",
+      "replace": "Its composition makes it highly susceptible to hot cracking, and the weld zone loses much of its strength. Mechanical joining (fasteners, rivets), adhesive bonding or solid-state friction stir welding are the practical assembly options.</p>",
+      "note": "reworded"
+    },
+    {
+      "find": "<p>Optimal material selection requires matching alloy characteristics to specific application demands. Through extensive project experience at Microns Hub, clear application patterns have emerged that guide material selection decisions.</p>",
+      "replace": "<p>Material selection means matching alloy characteristics to the application. Clear patterns exist across industries, and the decision path below summarizes them.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Simple decision path between 6061-T6 and 7075-T6</title><rect x=\"20\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"115\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Welded?</text><rect x=\"265\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"360\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Salt exposure,</text><text x=\"360\" y=\"106\" text-anchor=\"middle\" fill=\"#1f2a37\">no coating?</text><rect x=\"510\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"605\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Strength or weight</text><text x=\"605\" y=\"106\" text-anchor=\"middle\" fill=\"#1f2a37\">critical?</text><line x1=\"210\" y1=\"90\" x2=\"253\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M265 90 L253 84 L253 96 Z\" fill=\"#1f2a37\"/><text x=\"237\" y=\"80\" text-anchor=\"middle\" fill=\"#1f2a37\">No</text><line x1=\"455\" y1=\"90\" x2=\"498\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M510 90 L498 84 L498 96 Z\" fill=\"#1f2a37\"/><text x=\"482\" y=\"80\" text-anchor=\"middle\" fill=\"#1f2a37\">No</text><line x1=\"115\" y1=\"120\" x2=\"115\" y2=\"208\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M115 220 L109 208 L121 208 Z\" fill=\"#1f2a37\"/><text x=\"125\" y=\"170\" fill=\"#1f2a37\">Yes</text><line x1=\"360\" y1=\"120\" x2=\"360\" y2=\"208\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M360 220 L354 208 L366 208 Z\" fill=\"#1f2a37\"/><text x=\"370\" y=\"170\" fill=\"#1f2a37\">Yes</text><line x1=\"605\" y1=\"120\" x2=\"605\" y2=\"208\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M605 220 L599 208 L611 208 Z\" fill=\"#1f2a37\"/><text x=\"615\" y=\"170\" fill=\"#1f2a37\">Yes</text><rect x=\"40\" y=\"220\" width=\"150\" height=\"50\" fill=\"#9ca3af\"/><text x=\"115\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">6061-T6</text><rect x=\"285\" y=\"220\" width=\"150\" height=\"50\" fill=\"#9ca3af\"/><text x=\"360\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">6061-T6</text><rect x=\"530\" y=\"220\" width=\"150\" height=\"50\" fill=\"#0f766e\"/><text x=\"605\" y=\"250\" text-anchor=\"middle\" fill=\"#e5e7eb\">7075-T6</text><text x=\"360\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">Otherwise: 6061-T6</text></svg><figcaption>Illustration: a simplified decision path; welded parts and uncoated parts in salt exposure point to 6061-T6, while 7075-T6 is chosen when strength or weight is the governing requirement (not a substitute for design calculation).</figcaption></figure>",
+      "note": "invented experience claim removed; decision figure"
+    },
+    {
+      "find": "Aircraft wing spars, fuselage frames, and landing gear components leverage the material's exceptional strength.",
+      "replace": "Wing and fuselage structural parts, fittings and highly loaded brackets use its strength.",
+      "note": "landing gear is usually steel or titanium"
+    },
+    {
+      "find": "<p><strong>Marine and Architectural Applications:</strong> 6061-T6 excels in boat hulls, marine hardware, architectural extrusions, and outdoor structures.",
+      "replace": "<p><strong>Marine and Architectural Applications:</strong> 6061-T6 suits marine hardware, architectural extrusions and outdoor structures, while hulls are usually built from 5xxx alloys.",
+      "note": "hulls corrected"
+    },
+    {
+      "find": "<p>When considering applications that might benefit from enhanced surface properties, <a href=\"/en/blog/nitriding-increasing-surface-hardness-without-quenching-distortion\" data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">nitriding processes</a> can significantly improve wear resistance characteristics, though this is more commonly applied to steel components rather than aluminum alloys.</p>",
+      "replace": "<p>Where an aluminum part needs a wear-resistant surface, hard anodizing is the usual answer for both alloys; diffusion treatments such as <a data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">nitriding</a> are used on steel and are not a practical route for aluminum.</p>",
+      "note": "clarified; existing link kept"
+    },
+    {
+      "find": "6061-T6 handles body panels, heat exchangers, and structural components where formability and joining requirements favor its characteristics.",
+      "replace": "6061-T6 is used for brackets, frames and other structural parts where joining and cost favor it; for bent sheet parts, its forming limits are discussed in the guide to <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">minimum bend radii for 5052 and 6061</a>.",
+      "note": "body panels are usually other 5xxx/6xxx alloys; article link"
+    },
+    {
+      "find": "<p>6061-T6 quality control focuses on verification of heat treatment condition through hardness testing (typically HB 95 minimum) and dimensional stability verification. The material's consistent machining behavior simplifies process control, with fewer variables affecting final component quality.</p><p>7075-T6 requires more stringent quality control due to its sensitivity to heat treatment parameters and machining-induced stress. Hardness verification (typically HB 150 minimum) provides critical confirmation of proper heat treatment, while residual stress monitoring becomes important for precision components subject to dimensional stability requirements.</p>",
+      "replace": "<p>For both alloys, incoming inspection starts with the mill certificate, which states alloy, temper and the tested mechanical properties. Hardness or electrical conductivity measurements are quick ways to confirm the temper, since conductivity changes with the heat treatment condition.</p><p>Mixing up the two alloys is the more serious risk: they look identical, and a 6061 part in a 7075 design may fail under load. Keeping stock marked and traceable through cutting and machining matters as much as testing. For precision parts in either alloy, dimensional checks after machining reveal distortion from residual stress.</p>",
+      "note": "'HB minimum' values were typical values presented as minimums; removed"
+    },
+    {
+      "find": "Both alloys are highly recyclable, but 6061-T6's broader application range and simpler processing requirements provide advantages in circular economy applications. The energy requirements for producing 7075-T6 exceed those for 6061-T6, adding environmental considerations to the selection process.</p><p>Advanced manufacturing technologies, including additive manufacturing and hybrid processing, are creating new possibilities for both alloys. However, powder-based additive manufacturing shows better compatibility with 6061 compositions compared to 7075 formulations, potentially influencing future design approaches.</p>",
+      "replace": "Both alloys are highly recyclable, and recycling works best when scrap is kept separated by alloy, which is easier for the widely used 6xxx alloys than for high-zinc 7xxx scrap.</p><p>Additive manufacturing is creating new options, but both 6061 and 7075 are prone to hot cracking in powder bed fusion, so printed aluminum parts usually use casting-type alloys such as AlSi10Mg or specially modified powders.</p>",
+      "note": "unsourced energy claim removed; AM claim corrected"
+    },
+    {
+      "find": "Design optimization techniques, including topology optimization and load path analysis, often reveal that proper geometric design with 6061-T6 can match the performance of conventional designs using 7075-T6.</p>",
+      "replace": "Design optimization techniques, including topology optimization and load path analysis, sometimes show that a well-shaped 6061-T6 part can do the job of a conventional 7075-T6 design. Stiffness is a separate matter: both alloys have nearly the same elastic modulus, so 7075 does not reduce deflection. Other alloy and finish comparisons are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "softened; stiffness point from the table; topic page link"
+    },
+    {
+      "find": "<p>7075-T6 typically increases machining costs by 20-30% compared to 6061-T6 due to slower cutting speeds, reduced tool life, and higher scrap rates. The higher strength creates increased cutting forces requiring more robust tooling and workholding. Work hardening tendency demands consistent feed rates and sharp cutting tools. For complex geometries requiring multiple setups, the cost differential can exceed 40%.</p>",
+      "replace": "<p>Machining costs are similar. 7075-T6 needs somewhat higher cutting forces but chips well and often finishes better, while 6061-T6 is softer and more prone to built-up edge. The real cost difference is the price of the stock, plus any need to buy larger 7075 stock because fewer sizes are available.</p>",
+      "note": "unsourced and incorrect machining cost claims removed"
+    },
+    {
+      "find": "<p>6061-T6 significantly outperforms 7075-T6 in marine environments due to lower copper content and absence of zinc as a primary alloying element. 6061-T6 develops a stable protective oxide layer and resists salt water corrosion effectively. 7075-T6's zinc content creates galvanic corrosion susceptibility in chloride environments, requiring protective coatings for marine use. For boat hulls, marine hardware, and offshore applications, 6061-T6 is the standard choice.</p>",
+      "replace": "<p>6061-T6 clearly outperforms 7075-T6 in marine environments because of its low copper content and the absence of zinc as a main alloying element. 7075-T6 is more prone to pitting, exfoliation and stress corrosion cracking in chloride environments and needs protective coatings for marine use. For marine hardware 6061-T6 is a common choice, while hulls are normally built from 5xxx alloys.</p>",
+      "note": "corrected"
+    },
+    {
+      "find": "<p>6061-T6 produces superior anodizing results with uniform coloration, excellent coating adhesion, and consistent appearance. The material readily accepts dyes and achieves dense, protective oxide layers. 7075-T6 anodizing often results in uneven coloration and mottled appearance due to high zinc content, requiring specialized pretreatments or alternative coating systems. For applications requiring high-quality anodized finishes, 6061-T6 is preferred.</p>",
+      "replace": "<p>Both anodize well, including hard anodizing. 6061-T6 gives the most uniform cosmetic result and accepts dyes readily. 7075 coatings can take a slightly different tint, so where appearance and color matching matter, 6061-T6 is preferred and dyed colors on 7075 should be approved on a sample.</p>",
+      "note": "overstatement removed"
+    },
+    {
+      "find": "<p>For thick sections (>25 mm), 7075-T6's strength advantage becomes less significant due to heat treatment limitations affecting core properties, making 6061-T6 more cost-effective. For thin-wall applications (<3 mm), 7075-T6's higher strength can enable lighter designs, justifying the cost premium. Medium thicknesses (3-25 mm) require case-by-case analysis based on loading conditions, with 6061-T6 preferred for general applications and 7075-T6 for high-stress components.</p>",
+      "replace": "<p>Guaranteed properties of both alloys fall as plate thickness increases, because thick sections cool more slowly in the quench; the applicable standard lists minimums by thickness range, and these should be used for thick parts. Thin, highly stressed walls are where 7075-T6's strength allows the greatest weight saving. Thin walls in either alloy also need attention to distortion during machining.</p>",
+      "note": "unsourced thickness thresholds removed"
+    },
+    {
+      "find": "<p>Both alloys exhibit similar thermal expansion coefficients (23.6 x 10⁻⁶/°C for 6061-T6 versus 23.2 x 10⁻⁶/°C for 7075-T6), making thermal considerations nearly equivalent. However, 6061-T6's superior thermal conductivity (167 W/m·K versus 130 W/m·K) provides better heat dissipation in thermal cycling applications. For precision applications with tight dimensional requirements across temperature ranges, the thermal conductivity difference may influence material selection.</p>",
+      "replace": "<p>Both alloys have very similar thermal expansion, around 23 × 10⁻⁶ per °C, so thermal growth is practically the same. 6061-T6 conducts heat noticeably better than 7075-T6, which favors it for heat sinks, housings that must shed heat and parts that should reach a uniform temperature quickly.</p>",
+      "note": "precise typical values softened"
+    },
+    {
+      "find": "<p>The machinability differences between these alloys significantly impact production efficiency and surface quality. ",
+      "replace": "<p>The machinability differences between these alloys are smaller than often assumed. ",
+      "note": "consistent with the corrected section"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "aluminum-teal",
+        "sentence": "These composition limits are registered for each alloy in the Aluminum Association's alloy designation and composition registrations."
+      },
+      {
+        "pool_id": "astm-b117",
+        "sentence": "Comparative tests are often run in neutral salt fog using the ASTM B117 salt spray practice, which ranks finishes and alloys but does not predict service life."
+      }
+    ],
+    "internal_links": [
+      "6061 aluminum -> material page aluminium-6061",
+      "7075 aluminum -> material page aluminium-7075",
+      "2024-T3 and 6082-T6 -> Aluminum 2024-T3 vs. 6082-T6: Structural Choices for European Markets",
+      "galvanic corrosion in mixed-metal assemblies -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "hard anodizing (Type III) -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "nitriding -> Nitriding: Increasing Surface Hardness Without Quenching Distortion (kept)",
+      "minimum bend radii for 5052 and 6061 -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061",
+      "CNC machining -> service page cnc-machining",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "'After two decades of guiding engineers through this decision at Microns Hub'; 'Through extensive project experience at Microns Hub'; 'our manufacturing services account for these material-specific requirements'; the invented cost table values (€/kg, machining speed, tool life, scrap rates); the false claims that 7075 work-hardens in machining, that zinc causes 'galvanic susceptibility', that 7075 anodizes poorly, that 6061 is the hull alloy and that landing gear is made from 7075.",
+    "figures": [
+      "Bar chart of typical yield and tensile strength of 6061-T6 (276/310 MPa) and 7075-T6 (503/572 MPa) from the property table, to scale",
+      "Decision path: welded -> 6061-T6; salt exposure without coating -> 6061-T6; strength or weight critical -> 7075-T6; otherwise 6061-T6"
+    ],
+    "standards": "ASTM B117 described as a comparative salt spray practice instead of the claim '1000 hours minimal pitting'; T73/T7351 tempers named for stress corrosion resistance; EN AW-6082 noted as the common European counterpart.",
+    "unsourced": "Removed: 40-60 % and 70 % price premiums, €/kg prices, 75-85 % machining speed, 60-80 % tool life, 2-3 / 4-6 % scrap, 20-30 % and 40 % machining cost increases, Ra 0.4 μm routine, 1000 h salt spray, 65-75 % weld efficiency, HB 95 / HB 150 'minimum', >25 mm / <3 mm thresholds, energy claim, exact CTE and conductivity values (softened). Kept but not verified on a publisher's page: the typical property values of the table (276/310/207/96.5 MPa, 68.9 GPa, 2.70 g/cm³ for 6061-T6; 503/572/331/159 MPa, 71.7 GPa, 2.81 g/cm³ for 7075-T6), widely published as Aluminum Association typical values and now labelled as typical, not minimum; the 7075 copper range 1.2-2.0 % and the other composition limits are the registered limits (Teal Sheets page in the pool, PDF content not opened)."
+  }
+}

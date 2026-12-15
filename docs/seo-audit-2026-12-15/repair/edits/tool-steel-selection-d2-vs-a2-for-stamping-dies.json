@@ -1,0 +1,188 @@
+{
+  "slug": "tool-steel-selection-d2-vs-a2-for-stamping-dies",
+  "meta_title": "D2 vs A2 Tool Steel for Stamping Dies | Microns Hub",
+  "meta_description": "D2 vs A2 tool steel for stamping dies: composition and carbides, heat treatment, wear resistance and toughness, machining, coatings and when each pays off.",
+  "excerpt": "D2 or A2 for a stamping die? How carbide content, heat treatment, wear resistance, toughness, machining and coatings decide the choice for each die part.",
+  "edits": [
+    {
+      "find": "<p>Selecting between D2 and A2 tool steels for stamping dies represents one of the most critical decisions in die manufacturing, directly impacting production costs, die longevity, and part quality. Both materials offer distinct advantages in high-volume stamping operations, yet their performance characteristics differ significantly across hardness retention, wear resistance, and machinability parameters.</p>",
+      "replace": "<p>D2 and A2 are the two most common cold-work tool steels for stamping dies, and the choice between them affects die life, maintenance and part quality. Both are air-hardening and reach similar working hardness, but D2's high chromium carbide content gives it more wear resistance, while A2's leaner composition gives it more toughness and easier machining.</p>",
+      "note": "filler opening rewritten"
+    },
+    {
+      "find": "<ul><li>D2 tool steel provides superior wear resistance with 1.50% carbon content, ideal for high-volume runs exceeding 500,000 parts</li><li>A2 steel offers enhanced toughness and shock resistance, making it optimal for complex geometries and interrupted cutting operations</li><li>Heat treatment requirements vary significantly: D2 requires precise temperature control at 1010-1025°C, while A2 allows broader processing windows</li><li>Cost analysis shows D2 delivers 30-40% longer die life in abrasive stamping applications despite 15-20% higher material costs</li></ul>",
+      "replace": "<ul><li>D2 tool steel (about 1.5 % carbon, 12 % chromium) provides superior abrasive wear resistance, which suits long runs and abrasive or high-strength sheet</li><li>A2 (about 1 % carbon, 5 % chromium) offers more toughness and shock resistance, which suits punches, thin sections and dies at risk of chipping</li><li>D2 is hardened from about 1010-1025 °C and A2 from about 925-980 °C; both harden in air or gas, which limits distortion</li><li>D2 usually costs more to buy and machine, and pays off where its longer wear life reduces regrinds and die changes</li></ul>",
+      "note": "unsourced volumes and percentages removed; A2 temperature added"
+    },
+    {
+      "find": "<p>D2 tool steel contains approximately 1.50% carbon and 11.50% chromium, creating a semi-austenitic structure with extensive carbide formation. This high-carbon, high-chromium composition results in exceptional wear resistance through the formation of chromium carbides (Cr7C3 and Cr23C6) distributed throughout the martensitic matrix. The microstructure exhibits primary carbides that provide the characteristic wear resistance but can reduce toughness in certain applications.</p>",
+      "replace": "<p>D2 tool steel contains approximately 1.50 % carbon and 11.50 % chromium, with about 0.8 % molybdenum and 0.9 % vanadium. After hardening it consists of a martensitic matrix with a large volume of hard, chromium-rich M7C3 carbides. These primary carbides give the characteristic wear resistance but reduce toughness. In Europe the nearest grades are X153CrMoV12 (1.2379) for D2 and X100CrMoV5 (1.2363) for A2, alloy cold-work steels of the kind specified in <a data-link=\"src:iso-70646\">ISO 4957 for wrought tool steels</a>.</p>",
+      "note": "'semi-austenitic' is wrong for D2; carbide type corrected; standard source"
+    },
+    {
+      "find": "The molybdenum addition enhances hardenability and provides secondary hardening effects during tempering operations.</p>",
+      "replace": "The molybdenum addition enhances hardenability, which is what lets A2 harden in still air.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Schematic carbide structure of D2 and A2 tool steel</title><text x=\"190\" y=\"35\" text-anchor=\"middle\" fill=\"#1f2a37\">D2 (1.5 % C, 12 % Cr)</text><text x=\"530\" y=\"35\" text-anchor=\"middle\" fill=\"#1f2a37\">A2 (1 % C, 5 % Cr)</text><rect x=\"30\" y=\"50\" width=\"320\" height=\"230\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"370\" y=\"50\" width=\"320\" height=\"230\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><g fill=\"#1f2a37\"><path d=\"M50 85 L80 78 L92 90 L70 98 Z\"/><path d=\"M110 82 L150 76 L158 88 L120 94 Z\"/><path d=\"M185 86 L215 80 L222 92 L195 96 Z\"/><path d=\"M250 80 L290 75 L300 86 L262 92 Z\"/><path d=\"M60 150 L95 144 L102 158 L70 162 Z\"/><path d=\"M130 148 L175 142 L180 156 L140 160 Z\"/><path d=\"M210 152 L240 146 L248 158 L218 163 Z\"/><path d=\"M270 146 L315 141 L322 154 L280 158 Z\"/><path d=\"M45 222 L85 216 L92 229 L55 234 Z\"/><path d=\"M120 220 L150 214 L158 228 L128 232 Z\"/><path d=\"M190 224 L235 218 L240 231 L200 235 Z\"/><path d=\"M265 218 L300 213 L308 226 L275 230 Z\"/></g><g fill=\"#1f2a37\"><circle cx=\"100\" cy=\"120\" r=\"3\"/><circle cx=\"170\" cy=\"115\" r=\"3\"/><circle cx=\"240\" cy=\"122\" r=\"3\"/><circle cx=\"300\" cy=\"118\" r=\"3\"/><circle cx=\"80\" cy=\"190\" r=\"3\"/><circle cx=\"160\" cy=\"188\" r=\"3\"/><circle cx=\"230\" cy=\"192\" r=\"3\"/><circle cx=\"310\" cy=\"186\" r=\"3\"/><circle cx=\"130\" cy=\"260\" r=\"3\"/><circle cx=\"260\" cy=\"262\" r=\"3\"/></g><g fill=\"#1f2a37\"><circle cx=\"400\" cy=\"80\" r=\"3\"/><circle cx=\"460\" cy=\"100\" r=\"3\"/><circle cx=\"530\" cy=\"75\" r=\"3\"/><circle cx=\"600\" cy=\"95\" r=\"3\"/><circle cx=\"660\" cy=\"80\" r=\"3\"/><circle cx=\"420\" cy=\"150\" r=\"3\"/><circle cx=\"500\" cy=\"140\" r=\"3\"/><circle cx=\"570\" cy=\"160\" r=\"3\"/><circle cx=\"640\" cy=\"145\" r=\"3\"/><circle cx=\"410\" cy=\"220\" r=\"3\"/><circle cx=\"480\" cy=\"235\" r=\"3\"/><circle cx=\"550\" cy=\"215\" r=\"3\"/><circle cx=\"620\" cy=\"240\" r=\"3\"/><circle cx=\"670\" cy=\"210\" r=\"3\"/><circle cx=\"530\" cy=\"190\" r=\"4\"/><circle cx=\"450\" cy=\"190\" r=\"4\"/></g><text x=\"190\" y=\"303\" text-anchor=\"middle\" fill=\"#1f2a37\">Large carbides in bands</text><text x=\"530\" y=\"303\" text-anchor=\"middle\" fill=\"#1f2a37\">Fewer, finer carbides</text><rect x=\"150\" y=\"328\" width=\"24\" height=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"182\" y=\"340\" fill=\"#1f2a37\">Martensite matrix</text><path d=\"M420 330 L440 327 L446 337 L426 341 Z\" fill=\"#1f2a37\"/><text x=\"456\" y=\"340\" fill=\"#1f2a37\">Carbides</text></svg><figcaption>Illustration: hardened D2 contains a large volume of coarse chromium carbides, often aligned in bands along the rolling direction, while A2 has fewer and finer carbides, which is why it is tougher (not to scale).</figcaption></figure>",
+      "note": "secondary hardening attributed to Mo in A2 dropped (A2 is normally low-tempered); figure 1"
+    },
+    {
+      "find": "<td>Impact Toughness (J)</td><td>15-25</td><td>25-35</td><td>A2 better for shock-loading conditions</td></tr></tbody></table>",
+      "replace": "<td>Impact Toughness (J)</td><td>15-25</td><td>25-35</td><td>A2 better for shock-loading conditions</td></tr></tbody></table><p>The strength and toughness figures are indicative: impact values in particular depend strongly on the specimen type (notched or unnotched), orientation to the rolling direction and hardness, so compare grades only on data from the same test.</p>",
+      "note": "context for unsourced table values"
+    },
+    {
+      "find": "<p>D2 tool steel requires precise heat treatment protocols due to its high alloy content and tendency toward retained austenite formation. The austenitizing temperature ranges from 1010-1025°C, with careful temperature uniformity essential to prevent carbide dissolution variations across the die section. Oil quenching from this temperature range typically achieves 63-65 HRC as-quenched hardness, requiring subsequent tempering at 150-200°C to reach working hardness of 58-62 HRC.</p><p>The critical aspect of D2 heat treatment involves managing retained austenite content, which can reach 15-25% in thick sections. Double tempering at 500-525°C effectively transforms retained austenite while maintaining hardness through secondary hardening mechanisms. This process requires precise temperature control and extended holding times to ensure dimensional stability during service.</p>",
+      "replace": "<p>D2 tool steel requires precise heat treatment because of its high alloy content and tendency to retain austenite. It is austenitized at about 1010-1025 °C, with careful temperature uniformity so that carbide dissolution is even across the die section, and is hardened by cooling in air or, more commonly today, by gas quenching in a vacuum furnace. Tempering then follows one of two routes: low-temperature tempering at about 150-200 °C for maximum hardness, or high-temperature tempering in the secondary hardening range at about 500-525 °C for a working hardness of 58-62 HRC.</p><p>The critical aspect of D2 heat treatment is retained austenite, which can later transform and change dimensions. Double tempering at the higher temperature transforms most of it while secondary hardening maintains hardness, and it is the usual choice for dies that will be wire-EDM cut, nitrided or PVD coated. Sub-zero treatment is a further option, discussed in the article on <a data-link=\"article:86487483-59df-4f3e-ae12-f7af8327a5bf\">deep cryogenic treatment of tool steels</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Hardening and double tempering cycle for air-hardening tool steel</title><line x1=\"80\" y1=\"40\" x2=\"80\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"300\" x2=\"690\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"88\" y=\"35\" fill=\"#1f2a37\">Temperature</text><text x=\"690\" y=\"325\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><path d=\"M80 296 L140 162 L190 162 L230 80 L330 80 Q345 230 400 296 L415 296 L430 190 L475 190 L490 296 L510 296 L525 190 L570 190 L585 296 L680 296\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"165\" y=\"150\" text-anchor=\"middle\" fill=\"#1f2a37\">Preheat</text><text x=\"280\" y=\"68\" text-anchor=\"middle\" fill=\"#1f2a37\">Austenitize</text><text x=\"352\" y=\"108\" fill=\"#1f2a37\">D2: 1010-1025 °C</text><text x=\"352\" y=\"130\" fill=\"#1f2a37\">A2: 925-980 °C</text><text x=\"345\" y=\"262\" text-anchor=\"end\" fill=\"#b45309\">Air or gas quench</text><text x=\"508\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\">Temper 2×</text></svg><figcaption>Illustration: typical hardening cycle for D2 and A2 tool steel: preheat, austenitize, cool in air or gas, then temper twice, cooling to room temperature between tempers (not to scale).</figcaption></figure>",
+      "note": "D2 is air-hardening, not oil-quenched; contradictory tempering text resolved into the two standard routes; unsourced retained austenite figure removed; article link; figure 2"
+    },
+    {
+      "find": "Austenitizing temperatures between 870-900°C provide adequate hardness while minimizing grain growth and distortion risks.",
+      "replace": "Austenitizing at about 925-980 °C provides full hardness while limiting grain growth and distortion.",
+      "note": "870-900 °C is too low for A2; corrected"
+    },
+    {
+      "find": "Laboratory testing using ASTM G65 procedures shows D2 exhibits 25-30% lower volumetric wear rates compared to A2 when processing stainless steel sheets or high-strength automotive grades.</p>",
+      "replace": "In abrasion tests such as <a data-link=\"src:astm-g65\">the ASTM G65 dry sand/rubber wheel test</a>, D2 typically loses less volume than A2 at similar hardness because of its larger volume of hard carbides, which matches its longer life when stamping stainless steel or high-strength automotive grades.</p>",
+      "note": "unsourced 25-30 % removed; standard source"
+    },
+    {
+      "find": "<p>The extensive chromium carbide network in D2 provides micro-hardness values of 1800-2200 HV for individual carbides, significantly exceeding the hardness of most stamped materials.",
+      "replace": "<p>The chromium carbides in D2 are far harder than the martensitic matrix and than any sheet being stamped.",
+      "note": "unsourced carbide hardness removed"
+    },
+    {
+      "find": "<p>D2 tool steel presents significant machining challenges due to its high hardness and abrasive carbide content. Conventional machining operations require carbide tooling with specific geometries optimized for interrupted cutting in hardened materials. Surface speeds typically range from 30-50 m/min for roughing operations and 60-80 m/min for finishing, depending on cutting tool specifications and coolant systems.</p>",
+      "replace": "<p>D2 tool steel presents significant machining challenges because of its abrasive carbide content, even in the annealed condition in which dies are roughed. Carbide tooling is the norm, and cutting speeds are well below those for A2 or low-alloy steels; after hardening, the remaining stock is removed by grinding, hard milling or EDM.</p>",
+      "note": "unsourced speeds removed; annealed vs hardened machining clarified"
+    },
+    {
+      "find": "<p>The extensive carbide structure in D2 causes rapid tool wear, particularly during electrical discharge machining (EDM) operations where carbide particles can affect surface finish quality. Wire EDM parameters require adjustment to accommodate the material's electrical resistivity and thermal conductivity characteristics, often extending machining times by 20-30% compared to A2.</p>",
+      "replace": "<p>Hardened die sections are often cut by <a data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire EDM for sharp internal corners</a>. In D2, residual stresses from hardening can make large sections crack or move when a lot of material is removed, which is one reason high-temperature tempering and stress-relieved blanks are preferred for wire-cut dies.</p>",
+      "note": "wrong 'EDM tool wear' and unsourced 20-30 % removed; article link"
+    },
+    {
+      "find": "This machinability advantage translates to 15-25% lower manufacturing costs for complex die geometries requiring extensive machining operations.</p>",
+      "replace": "This machinability advantage lowers manufacturing cost for complex die geometries that need extensive machining.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Electronics industry applications often favor A2 tool steel for its dimensional stability and reduced cracking potential during thermal cycling. The manufacturing of heat sinks, connector housings, and shielding components requires dies capable of maintaining tight tolerances across extended production runs while accommodating material property variations.</p>",
+      "replace": "<p>Dies for thin, soft materials and for fine features, such as electronic shielding and connector parts, are often made from A2 or from D2 depending on run length: A2 where small punches and thin die sections must resist chipping, D2 where the sheet is abrasive and the run is long.</p>",
+      "note": "unsupported industry generalisation softened"
+    },
+    {
+      "find": "<p>When implementing these materials in <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, consideration must be given to the specific stamping forces, material flow characteristics, and production volume requirements.",
+      "replace": "<p>In <a data-link=\"page:services/sheet-metal\">sheet metal fabrication and stamping</a>, the die steel is chosen together with the stamping forces, material flow and production volume; in <a data-link=\"article:aecb1543-3cc8-487a-8882-82925e450da5\">progressive die stamping</a>, different stations often use different grades.",
+      "note": "service link anchor made descriptive; article link"
+    },
+    {
+      "find": "<p>Initial material costs for D2 tool steel typically exceed A2 by 15-20%, reflecting the higher alloy content and processing complexity.",
+      "replace": "<p>D2 tool steel usually costs more to buy than A2, reflecting its higher alloy content, and it is slower to machine.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>D2 tool steel demonstrates economic advantages in high-volume applications exceeding 500,000 parts, where extended die life offsets higher material and processing costs. The material's wear resistance characteristics can extend production runs by 30-40% compared to A2 in abrasive stamping applications, reducing die replacement frequency and associated downtime costs.</p>",
+      "replace": "<p>D2 tool steel shows its economic advantage in long runs and abrasive work, where its longer intervals between regrinds offset the higher material and processing costs and reduce die changes and downtime. Where the break-even lies depends on the sheet material, thickness, part geometry and press, so it is best judged from die life records of similar tools.</p>",
+      "note": "unsourced 500,000 parts and 30-40 % removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">D2 Tool Steel (€)</th><th scope=\"col\">A2 Tool Steel (€)</th><th scope=\"col\">Break-Even Analysis</th></tr></thead><tbody><tr><td>Raw Material (per kg)</td><td>€25-30</td><td>€20-25</td><td>Volume dependent</td></tr><tr><td>Heat Treatment</td><td>€8-12 per kg</td><td>€6-9 per kg</td><td>D2 requires precision</td></tr><tr><td>Machining (per hour)</td><td>€85-110</td><td>€70-90</td><td>A2 faster processing</td></tr><tr><td>Die Life (parts)</td><td>800,000-1,200,000</td><td>600,000-900,000</td><td>D2 advantage in volume</td></tr><tr><td>Total Cost per Part</td><td>€0.008-0.012</td><td>€0.010-0.015</td><td>Depends on volume</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">D2 Tool Steel</th><th scope=\"col\">A2 Tool Steel</th><th scope=\"col\">Comment</th></tr></thead><tbody><tr><td>Raw Material</td><td>Higher</td><td>Lower</td><td>More chromium, vanadium</td></tr><tr><td>Heat Treatment</td><td>Higher temperature, tighter control</td><td>More forgiving</td><td>Both air or gas hardening</td></tr><tr><td>Machining</td><td>Slower, more tool wear</td><td>Faster</td><td>A2 faster processing</td></tr><tr><td>Die Life</td><td>Longer in abrasive work</td><td>Shorter, but less chipping</td><td>Depends on sheet and geometry</td></tr><tr><td>Total Cost per Part</td><td>Lower on long abrasive runs</td><td>Lower on short or impact-loaded jobs</td><td>Depends on volume</td></tr></tbody>",
+      "note": "invented euro prices and die lives replaced by qualitative comparison"
+    },
+    {
+      "find": "The stable microstructure of properly heat-treated D2 maintains coating adhesion throughout extended service cycles.</p>",
+      "replace": "PVD coating temperatures are typically several hundred degrees Celsius, so the die must have been tempered above the coating temperature, which in practice means D2 tempered in the secondary hardening range.</p>",
+      "note": "process requirement stated instead of vague claim"
+    },
+    {
+      "find": "<p>Nitriding treatments prove particularly effective on D2 surfaces, creating case depths of 0.1-0.3 mm with surface hardness exceeding 70 HRC. The high chromium content promotes nitride formation, resulting in excellent corrosion resistance and enhanced wear properties. However, nitriding requires careful temperature control to prevent precipitation of brittle phases that could compromise die integrity.</p>",
+      "replace": "<p><a data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">Nitriding</a> can also be applied to D2, forming a shallow, very hard case because chromium is a strong nitride former. The nitriding temperature must stay below the tempering temperature, and the case should be kept thin on cutting edges, where a thick or brittle compound layer can chip.</p>",
+      "note": "unsourced depth and hardness removed; wrong corrosion claim removed (nitriding ties up chromium); article link"
+    },
+    {
+      "find": "<p>A2 tool steel responds well to conventional coating systems while maintaining superior base toughness characteristics. The material's thermal stability allows post-coating heat treatment adjustments if required for specific applications. <a href=\"/en/blog/black-oxide-vs-zinc-plating-corrosion-resistance-for-steel-parts\" data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">Surface treatment selection</a> must consider the interaction between coating properties and base material characteristics to optimize overall performance.</p>",
+      "replace": "<p>A2 tool steel can be coated as well, but it is usually tempered at low temperature, which limits it to low-temperature coating processes unless it is tempered higher at some cost in hardness. For non-working die components such as plates and holders, simple corrosion finishes like <a data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">black oxide or zinc plating</a> are common.</p>",
+      "note": "post-coating heat treatment claim removed; link anchor made natural"
+    },
+    {
+      "find": "X-ray diffraction techniques provide quantitative analysis of retained austenite content, with acceptable levels typically below 8% for stamping applications. Higher levels may require additional tempering cycles or process modifications.</p>",
+      "replace": "X-ray diffraction provides quantitative analysis of retained austenite content; where the level is too high for the dimensional stability required, additional tempering cycles or sub-zero treatment are used.</p>",
+      "note": "unsourced 8 % limit removed"
+    },
+    {
+      "find": "<h2>Integration with Manufacturing Services</h2><p>Integration of D2 and A2 tool steels into comprehensive manufacturing workflows requires coordination between material suppliers, heat treatment facilities, and machining operations. Our manufacturing services encompass the complete supply chain, ensuring consistency and quality control throughout the production process while minimizing lead times and coordination challenges.</p>",
+      "replace": "",
+      "note": "sales section removed"
+    },
+    {
+      "find": "<p>Advanced powder metallurgy techniques are expanding the performance envelope for both D2 and A2 tool steels through improved carbide distribution and reduced segregation effects. Hot isostatic pressing (HIP) processes create more uniform microstructures, potentially extending die life by 15-25% while maintaining existing heat treatment protocols.</p>",
+      "replace": "<p>Powder metallurgy, often combined with hot isostatic pressing (HIP), produces cold-work tool steels with much finer and more uniform carbides than conventionally cast D2. They improve toughness at a given wear resistance and are the usual upgrade path when D2 dies chip.</p>",
+      "note": "unsourced 15-25 % removed; topic page link"
+    },
+    {
+      "find": "may revolutionize die design approaches while maintaining the proven performance characteristics of these established tool steel grades.</p>",
+      "replace": "may change die design approaches, although D2 itself is difficult to print because of its high carbon content.</p><p>Other comparisons of metals, polymers and coatings are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "hype softened"
+    },
+    {
+      "find": "<p>D2 tool steel typically provides superior value in high-volume applications exceeding 500,000 parts due to its exceptional wear resistance. Despite 15-20% higher material costs, D2 delivers 30-40% longer die life in abrasive applications, reducing overall cost per part and minimizing production downtime for die changes.</p>",
+      "replace": "<p>D2 tool steel typically provides better value in long, abrasive runs because of its wear resistance. Despite higher material and machining costs, its longer intervals between regrinds reduce cost per part and production downtime for die changes.</p>",
+      "note": "unsourced figures removed"
+    },
+    {
+      "find": "<p>D2 requires precise temperature control at 1010-1025°C with careful management of retained austenite content, often necessitating double tempering cycles. A2 offers broader processing windows with austenitizing temperatures of 870-900°C and air-hardening characteristics that reduce distortion and cracking risks in complex geometries.</p>",
+      "replace": "<p>D2 requires precise temperature control at 1010-1025°C with careful management of retained austenite content, often necessitating double tempering cycles. A2 offers broader processing windows, austenitizing at about 925-980 °C, and like D2 it hardens in air, which reduces distortion and cracking risks in complex geometries.</p>",
+      "note": "A2 temperature corrected"
+    },
+    {
+      "find": "<p>A2 tool steel exhibits 15-25% lower manufacturing costs for complex geometries due to superior machinability. D2's extensive carbide structure requires carbide tooling and reduced cutting speeds, extending EDM times by 20-30% compared to A2, but provides better edge retention in finished dies.</p>",
+      "replace": "<p>A2 tool steel is cheaper to machine for complex geometries because of its better machinability. D2's extensive carbide structure requires carbide tooling and lower cutting speeds, but provides better edge retention in finished dies.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "achieving surface hardness exceeding 70 HRC with excellent corrosion resistance. A2 maintains superior base toughness after coating application and allows more flexibility in post-coating heat treatment adjustments.</p>",
+      "replace": "provided it has been tempered above the nitriding temperature. A2 keeps its better base toughness after coating, but its usual low-temperature temper limits it to low-temperature coating processes.</p>",
+      "note": "consistent with body text"
+    },
+    {
+      "find": "<p>The break-even point typically occurs around 300,000-400,000 parts, depending on material thickness and stamping forces. Above this volume, D2's extended die life compensates for higher initial costs.",
+      "replace": "<p>There is no universal number: the break-even point depends on the sheet material and thickness, stamping forces and part geometry, and is best taken from the die life of similar tools. Above it, D2's extended die life compensates for higher initial costs.",
+      "note": "invented break-even volume removed (and it contradicted the 500,000 figure)"
+    },
+    {
+      "find": "<p>Both materials accept PVD coatings effectively, but D2's high chromium content",
+      "replace": "<p>Both can be PVD coated, but D2's high chromium content",
+      "note": "consistent with body text"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70646",
+        "sentence": "In Europe the nearest grades are X153CrMoV12 (1.2379) for D2 and X100CrMoV5 (1.2363) for A2, alloy cold-work steels of the kind specified in ISO 4957 for wrought tool steels."
+      },
+      {
+        "pool_id": "astm-g65",
+        "sentence": "In abrasion tests such as the ASTM G65 dry sand/rubber wheel test, D2 typically loses less volume than A2 at similar hardness because of its larger volume of hard carbides."
+      }
+    ],
+    "internal_links": [
+      "deep cryogenic treatment of tool steels -> Cryogenic Treatment of Tool Steels: Does Deep Freezing Actually Work?",
+      "wire EDM for sharp internal corners -> Wire EDM for Tight Internal Corners: When Milling Can't Reach",
+      "sheet metal fabrication and stamping -> services/sheet-metal",
+      "progressive die stamping -> Progressive Die Stamping: When Your Volumes Justify Dedicated Tooling",
+      "Nitriding -> Nitriding: Increasing Surface Hardness Without Quenching Distortion",
+      "black oxide or zinc plating -> Black Oxide vs. Zinc Plating: Corrosion Resistance for Steel Parts",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "'Integration with Manufacturing Services' sales section; filler opening; invented cost table values; hype on additive manufacturing",
+    "figures": [
+      "schematic carbide structure: coarse banded carbides in D2 versus fewer, finer carbides in A2",
+      "hardening cycle: preheat, austenitize (D2 1010-1025 °C, A2 925-980 °C), air or gas quench, double temper"
+    ],
+    "standards": "ISO 4957 linked for wrought tool steels (EN grade names X153CrMoV12 and X100CrMoV5 given as nearest equivalents); ASTM G65 linked and described correctly",
+    "unsourced": "removed: 500,000 and 300,000-400,000 part thresholds (contradictory), 30-40 % die life, 15-20 % material cost, 25-30 % G65 wear, 1800-2200 HV carbides, cutting speeds, 20-30 % EDM time, 15-25 % machining cost, euro cost table, nitriding depth 0.1-0.3 mm and >70 HRC, retained austenite 15-25 % and 8 %, HIP 15-25 %. Corrected: 'semi-austenitic' D2, oil quench (D2 is air-hardening), contradictory tempering text, A2 austenitizing 870-900 °C (now 925-980 °C), nitriding 'corrosion resistance'. Not verified against a source: D2/A2 nominal compositions, hardening temperatures, compressive strength and impact values in the property table (left, framed as indicative), EN equivalents."
+  }
+}

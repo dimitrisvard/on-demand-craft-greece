@@ -1,0 +1,208 @@
+{
+  "slug": "titanium-grade-5-vs-grade-2-machinability-and-medical-applications",
+  "meta_title": "Titanium Grade 5 vs Grade 2 Machinability | Microns Hub",
+  "meta_description": "Titanium Grade 5 vs Grade 2: composition, strength, machinability, implant specifications (ASTM F67, F136, F1472), surface treatment and medical uses.",
+  "excerpt": "Grade 2 pure titanium vs Grade 5 Ti-6Al-4V: how they differ in strength and machinability, which specifications apply and where each is used in medicine.",
+  "edits": [
+    {
+      "find": "Grade 2 delivers maximum biocompatibility and corrosion resistance through commercially pure titanium, while",
+      "replace": "Grade 2, commercially pure titanium, offers excellent corrosion resistance and formability without alloying elements, while",
+      "note": "'maximum biocompatibility' overstated"
+    },
+    {
+      "find": "Cutting tool selection becomes critical when machining Grade 5 due to its abrasive nature.",
+      "replace": "Cutting tool selection becomes critical when machining Grade 5 because of its strength and the heat concentrated at the cutting edge.",
+      "note": "Ti-6Al-4V wear is thermal and chemical, not abrasion"
+    },
+    {
+      "find": "Grade 2 selection criteria include applications requiring maximum biocompatibility, complex forming operations, superior surface finishes, and cost optimization.",
+      "replace": "Grade 2 selection criteria include applications where alloying elements are unwanted, complex forming operations and cost optimization.",
+      "note": "overstatements softened"
+    },
+    {
+      "find": "<li>Grade 2 titanium offers 40% better machinability than Grade 5 due to lower hardness (HB 200 vs HB 334) and reduced work hardening tendency</li><li>Grade 5 provides 85% higher tensile strength (895 MPa vs 345 MPa) making it superior for load-bearing medical implants</li><li>Both grades meet ISO 10993 biocompatibility standards, but Grade 2 shows better long-term tissue integration</li><li>Surface finish requirements drive material selection: Grade 2 achieves Ra 0.2 µm more easily than Grade 5's typical Ra 0.4 µm</li>",
+      "replace": "<li>Grade 2 (commercially pure) is softer and easier to machine than Grade 5, although both need sharp tools, moderate speeds and good coolant</li><li>Grade 5 (Ti-6Al-4V) has about 2.6 times the minimum tensile strength of Grade 2 (895 MPa vs 345 MPa), which suits load-bearing implants</li><li>Biocompatibility is evaluated for the finished device, not for the material alone; both grades have a long record in implants</li><li>Implant and instrument specifications differ: ASTM F67 for unalloyed titanium, ASTM F1472 or F136 for Ti-6Al-4V</li>",
+      "note": "arithmetic corrected (895/345 is 2.6 times, not 85 % higher); unsourced 40 % and tissue-integration claim removed; materials do not 'meet ISO 10993'"
+    },
+    {
+      "find": "<p>Grade 2 titanium represents commercially pure titanium with a minimum 99.2% titanium content, containing only trace amounts of oxygen (0.25% max), nitrogen (0.03% max), and iron (0.30% max).",
+      "replace": "<p>Grade 2 is commercially pure titanium: titanium makes up the balance, with limits of 0.25 % oxygen, 0.03 % nitrogen and 0.30 % iron among other interstitial and trace elements.",
+      "note": "titanium is specified as balance, not as a minimum"
+    },
+    {
+      "find": "<p>Grade 5 titanium introduces aluminum (5.5-6.75%) and vanadium (3.5-4.5%)",
+      "replace": "<p><a data-link=\"material:titanium-grade-5\">Grade 5 titanium</a> introduces aluminum (5.5-6.75%) and vanadium (3.5-4.5%)",
+      "note": "material page link"
+    },
+    {
+      "find": "<tr><td>Titanium</td><td>99.2 min</td><td>87.5-91</td><td>Higher purity improves chip formation</td></tr><tr><td>Aluminum</td><td>-</td><td>5.5-6.75</td><td>Increases work hardening tendency</td></tr><tr><td>Vanadium</td><td>-</td><td>3.5-4.5</td><td>Creates abrasive wear on cutting tools</td></tr><tr><td>Oxygen</td><td>0.25 max</td><td>0.20 max</td><td>Higher oxygen increases brittleness</td></tr><tr><td>Iron</td><td>0.30 max</td><td>0.30 max</td><td>Minimal impact at these levels</td></tr>",
+      "replace": "<tr><td>Titanium</td><td>Balance</td><td>Balance</td><td>Softer single-phase metal cuts with lower forces</td></tr><tr><td>Aluminum</td><td>-</td><td>5.5-6.75</td><td>Alpha stabilizer; raises strength and cutting forces</td></tr><tr><td>Vanadium</td><td>-</td><td>3.5-4.5</td><td>Beta stabilizer; allows the two-phase structure</td></tr><tr><td>Oxygen</td><td>0.25 max</td><td>0.20 max (0.13 max for ELI)</td><td>Raises strength, lowers ductility</td></tr><tr><td>Iron</td><td>0.30 max</td><td>0.40 max (0.25 max for ELI)</td><td>Minimal impact at these levels</td></tr>",
+      "note": "table: titanium is the balance in both; Grade 5 iron limit is 0.40 % (ELI 0.25 %); vanadium does not 'create abrasive wear'"
+    },
+    {
+      "find": "while Grade 5's two-phase structure creates varying cutting forces as tools encounter alternating alpha and beta regions.</p>",
+      "replace": "while Grade 5's two-phase structure is stronger and generates more heat and higher cutting forces.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Single-phase alpha structure of Grade 2 and alpha-beta structure of Grade 5</title><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"335\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Grade 2</text><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Grade 5</text><rect x=\"40\" y=\"70\" width=\"280\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M40 140 L110 125 L160 170 L240 150 L320 165\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M110 125 L120 70\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M240 150 L260 70\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M160 170 L150 270\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M240 150 L250 270\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M160 170 L60 220 L40 218\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M245 215 L320 225\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"180\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">α grains</text><text x=\"180\" y=\"325\" text-anchor=\"middle\" fill=\"#0f766e\">Single phase</text><rect x=\"400\" y=\"70\" width=\"280\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M400 120 L450 112 L480 140 L530 128 L580 150 L640 135 L680 142\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M450 112 L455 70\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M530 128 L540 70\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M640 135 L630 70\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M480 140 L470 200 L400 210\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M580 150 L590 205 L680 200\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M470 200 L530 210 L590 205\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M530 210 L520 270\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M430 207 L440 270\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M630 203 L640 270\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><text x=\"540\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">α grains, β between</text><text x=\"540\" y=\"325\" text-anchor=\"middle\" fill=\"#0f766e\">Two phases</text></svg><figcaption>Illustration: Grade 2 consists of alpha grains only, while annealed Grade 5 has smaller alpha grains with beta phase between them (not to scale).</figcaption></figure>",
+      "note": "speculative 'alternating forces' claim replaced; figure 1"
+    },
+    {
+      "find": "<tr><td>Fatigue Strength (MPa)</td><td>240</td><td>510</td><td>Grade 5 superior for cyclic loading</td></tr></tbody></table>",
+      "replace": "<tr><td>Fatigue Strength (MPa)</td><td>240</td><td>510</td><td>Grade 5 superior for cyclic loading</td></tr></tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Minimum tensile and yield strength of Grade 2 and Grade 5 titanium</title><text x=\"360\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Minimum strength (MPa)</text><line x1=\"160\" y1=\"65\" x2=\"160\" y2=\"245\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"150\" y=\"113\" text-anchor=\"end\" fill=\"#1f2a37\">Grade 2</text><rect x=\"160\" y=\"75\" width=\"172\" height=\"30\" fill=\"#0f766e\"/><text x=\"342\" y=\"95\" fill=\"#1f2a37\">345</text><rect x=\"160\" y=\"110\" width=\"138\" height=\"30\" fill=\"#9ca3af\"/><text x=\"308\" y=\"130\" fill=\"#1f2a37\">275</text><text x=\"150\" y=\"203\" text-anchor=\"end\" fill=\"#1f2a37\">Grade 5</text><rect x=\"160\" y=\"165\" width=\"448\" height=\"30\" fill=\"#0f766e\"/><text x=\"618\" y=\"185\" fill=\"#1f2a37\">895</text><rect x=\"160\" y=\"200\" width=\"414\" height=\"30\" fill=\"#9ca3af\"/><text x=\"584\" y=\"220\" fill=\"#1f2a37\">828</text><rect x=\"200\" y=\"290\" width=\"18\" height=\"18\" fill=\"#0f766e\"/><text x=\"226\" y=\"304\" fill=\"#1f2a37\">Tensile</text><rect x=\"360\" y=\"290\" width=\"18\" height=\"18\" fill=\"#9ca3af\"/><text x=\"386\" y=\"304\" fill=\"#1f2a37\">Yield</text></svg><figcaption>Illustration: minimum tensile and yield strength of annealed Grade 2 and Grade 5 from the table above, with bar lengths proportional to the values.</figcaption></figure>",
+      "note": "figure 2 (values from the property table)"
+    },
+    {
+      "find": "<p>Machinability differences between Grade 2 and Grade 5 stem from their distinct microstructures and mechanical properties. Grade 2's lower hardness",
+      "replace": "<p>In <a data-link=\"page:services/cnc-machining\">CNC machining of titanium</a>, the differences between Grade 2 and Grade 5 stem from their distinct microstructures and mechanical properties. Grade 2's lower hardness",
+      "note": "single service link at the first process discussion (sheet metal link removed below)"
+    },
+    {
+      "find": "<p>Grade 2 titanium machines at cutting speeds of 60-80 m/min using carbide tooling, while Grade 5 requires reduced speeds of 40-60 m/min to prevent excessive tool wear. The work hardening coefficient of Grade 5 (0.15-0.20) exceeds Grade 2's coefficient (0.10-0.12), requiring constant feed rates to prevent work hardening of the surface layer.</p>",
+      "replace": "<p>Both grades conduct heat poorly, so heat concentrates at the cutting edge, and both are chemically reactive with tool materials at high temperature. Grade 5 is stronger, so it runs at lower cutting speeds than Grade 2 with carbide tools; the table below gives indicative starting values, and the tool maker's data should take precedence. In both grades, a constant, positive feed avoids rubbing on the freshly cut surface.</p>",
+      "note": "unsourced speed ranges in the text and invented work hardening coefficients removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Machining Parameter</th><th scope=\"col\">Grade 2 Optimal Range</th><th scope=\"col\">Grade 5 Optimal Range</th><th scope=\"col\">Reason for Difference</th></tr></thead><tbody><tr><td>Cutting Speed (m/min)</td><td>60-80</td><td>40-60</td><td>Grade 5's hardness increases tool wear</td></tr><tr><td>Feed Rate (mm/rev)</td><td>0.1-0.3</td><td>0.08-0.25</td><td>Constant feed prevents work hardening</td></tr><tr><td>Depth of Cut (mm)</td><td>0.5-2.0</td><td>0.3-1.5</td><td>Lighter cuts reduce heat generation</td></tr><tr><td>Tool Life (minutes)</td><td>25-40</td><td>15-25</td><td>Vanadium creates abrasive wear</td></tr><tr><td>Surface Finish (Ra µm)</td><td>0.2-0.4</td><td>0.4-0.8</td><td>Single-phase structure machines cleaner</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Machining Parameter</th><th scope=\"col\">Grade 2 Indicative Range</th><th scope=\"col\">Grade 5 Indicative Range</th><th scope=\"col\">Reason for Difference</th></tr></thead><tbody><tr><td>Cutting Speed (m/min)</td><td>60-80</td><td>40-60</td><td>Grade 5's strength raises cutting temperature</td></tr><tr><td>Feed Rate (mm/rev)</td><td>0.1-0.3</td><td>0.08-0.25</td><td>Constant feed prevents rubbing</td></tr><tr><td>Depth of Cut (mm)</td><td>0.5-2.0</td><td>0.3-1.5</td><td>Lighter cuts reduce heat generation</td></tr><tr><td>Surface Finish</td><td>Fine finishes readily achieved</td><td>Fine finishes need sharper tools and more care</td><td>Grade 2 is softer, but gummier</td></tr></tbody>",
+      "note": "table: invented tool life row and Ra values removed; wrong reasons (vanadium abrasion) corrected; speeds kept as indicative values"
+    },
+    {
+      "find": "Coated carbide tools with TiAlN or TiCN coatings extend tool life by 40-60% compared to uncoated tools. <a href=\"/en/blog/g10-fr4-garolite-machining-composite-materials-for-electrical-insulation\" data-link=\"article:8612648b-1cbc-4179-a9c5-b55cf50d645c\">Machining composite materials</a> requires similar attention to tool coating selection for optimal results.</p>",
+      "replace": "Sharp, fine-grained carbide, uncoated or with PVD coatings such as TiAlN, is the usual choice, and toolpaths that keep tool engagement constant help in both grades; CAD features that make <a data-link=\"article:5bc39440-34d6-422b-93d0-0102ac8984ab\">tool wear in titanium machining</a> worse, such as deep narrow pockets and sharp internal corners, are worth avoiding at the design stage.</p>",
+      "note": "unsourced 40-60 % removed; off-topic composite link replaced by the titanium tool wear article"
+    },
+    {
+      "find": "<p>Coolant application proves essential for both grades but becomes critical for Grade 5. Flood cooling maintains cutting temperatures below 200°C, preventing thermal damage to the titanium's microstructure and avoiding the formation of the brittle alpha-case layer that degrades fatigue performance.</p>",
+      "replace": "<p>Coolant application is essential for both grades and critical for Grade 5. High-volume or high-pressure coolant removes heat from the edge, flushes chips and reduces the risk of chip ignition with fine titanium chips. Alpha case, the brittle oxygen-enriched layer that degrades fatigue performance, forms during heat treatment or hot working in air rather than in normal machining, and must be removed by machining or chemical milling before parts go into service.</p>",
+      "note": "machining coolant does not prevent alpha case; invented 200 °C limit removed; mechanism corrected"
+    },
+    {
+      "find": "<p>Grade 2 titanium finds primary application in dental implants, pacemaker cases, and surgical instruments where direct tissue contact requires maximum biocompatibility. The material's excellent formability enables complex geometries through <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for housings and enclosures.</p><p>Grade 5 titanium dominates orthopedic implant applications including hip stems, knee components, and spinal hardware where mechanical strength requirements exceed Grade 2's capabilities. The material's fatigue resistance of 510 MPa enables 10 million cycle performance required for joint replacement implants.</p>",
+      "replace": "<p>Grade 2 titanium is used for pacemaker cases and other implant housings, and commercially pure titanium, including the stronger Grade 4, is widely used for dental implants. The material's excellent formability suits deep-drawn housings and enclosures.</p><p>Grade 5 titanium dominates orthopedic implant applications including hip stems, knee components, and spinal hardware where mechanical strength requirements exceed Grade 2's capabilities. Bone screws and dental implant bodies are typically produced by <a data-link=\"article:15319660-8476-44ec-af20-adfcaf102213\">Swiss-type turning</a> from small-diameter bar.</p>",
+      "note": "second service link removed; unsourced fatigue claim ('10 million cycles required') removed; internal link"
+    },
+    {
+      "find": "<tr><td>Dental Implants</td><td>Grade 2</td><td>Osseointegration, Ra< 0.5 µm</td><td>CNC turning + surface treatment</td></tr>",
+      "replace": "<tr><td>Dental Implants</td><td>CP titanium (Grade 2 or 4), Grade 5 or ELI</td><td>Osseointegration, controlled surface roughening</td><td>Swiss-type turning + blasting or etching</td></tr>",
+      "note": "table: bone-contact surfaces of dental implants are deliberately roughened, not polished below Ra 0.5"
+    },
+    {
+      "find": "<td>EMI shielding, thin walls (0.5-1.0 mm)</td>",
+      "replace": "<td>Thin drawn walls, hermetic welds</td>",
+      "note": "table: unsourced wall thickness removed"
+    },
+    {
+      "find": "<tr><td>Surgical Instruments</td><td>Grade 2</td><td>Corrosion resistance, sharpness retention</td><td>EDM + passivation</td></tr>",
+      "replace": "<tr><td>Surgical Instruments (non-cutting)</td><td>Grade 2 or Grade 5</td><td>Corrosion resistance, low weight</td><td>CNC machining + anodizing</td></tr>",
+      "note": "table: soft CP titanium does not retain a sharp edge; cutting instruments are usually stainless steel"
+    },
+    {
+      "find": "<p>Surface finish requirements for medical devices typically specify Ra values between 0.1-0.5 µm for implant surfaces. Grade 2 achieves these finishes more easily due to its homogeneous microstructure, while Grade 5 may require additional polishing operations or electrochemical finishing to meet specifications.</p>",
+      "replace": "<p>Surface finish requirements depend on the function of each surface: articulating and soft-tissue surfaces are polished, while bone-contact surfaces are often deliberately roughened by blasting, etching or coating. The <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">surface roughness Ra</a> called out on the drawing should follow from that function. Fine machined finishes are achievable in both grades; polishing or electropolishing follows where lower values are needed.</p>",
+      "note": "unsourced Ra range and claim removed; internal link"
+    },
+    {
+      "find": "<p>Material costs for medical-grade titanium reflect the stringent quality requirements and traceability documentation. Grade 2 titanium typically costs €45-55 per kilogram for medical-grade bar stock, while Grade 5 commands €55-70 per kilogram due to alloying element costs and more complex processing requirements.</p><p>Machining costs reveal the true economic impact of grade selection. Grade 2's superior machinability reduces processing time by 30-40% compared to Grade 5, offsetting some of the initial material cost difference. Tool consumption costs for Grade 5 exceed Grade 2 by approximately 60% due to increased wear rates and required cutting speeds.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Grade 2 (€)</th><th scope=\"col\">Grade 5 (€)</th><th scope=\"col\">Difference (%)</th></tr></thead><tbody><tr><td>Raw Material (per kg)</td><td>50</td><td>62</td><td>+24%</td></tr><tr><td>Machining Time (per part)</td><td>35</td><td>48</td><td>+37%</td></tr><tr><td>Tool Consumption (per part)</td><td>8</td><td>13</td><td>+63%</td></tr><tr><td>Quality Inspection (per part)</td><td>12</td><td>12</td><td>0%</td></tr><tr><td>Surface Finishing (per part)</td><td>15</td><td>22</td><td>+47%</td></tr><tr><td>Total Manufacturing Cost</td><td>120</td><td>157</td><td>+31%</td></tr></tbody></table>",
+      "replace": "<p>Material costs for medical-grade titanium reflect the stringent quality requirements and traceability documentation; implant-grade bar costs more than commercial bar of the same grade, and prices vary with form, size and market.</p><p>Machining costs usually weigh more than the material price difference between the grades. Grade 5 runs at lower cutting speeds and wears tools faster, so cycle times and tool costs are higher than for the same part in Grade 2; the actual difference is best established by quoting the part in both grades.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Grade 2</th><th scope=\"col\">Grade 5</th></tr></thead><tbody><tr><td>Raw Material</td><td>Lower</td><td>Higher</td></tr><tr><td>Machining Time</td><td>Shorter</td><td>Longer</td></tr><tr><td>Tool Consumption</td><td>Lower</td><td>Higher</td></tr><tr><td>Quality Inspection</td><td>Similar</td><td>Similar</td></tr></tbody></table>",
+      "note": "invented prices and percentages removed; table reduced to the qualitative comparison"
+    },
+    {
+      "find": "<p>Grade 2 titanium develops a natural oxide layer (TiO2) approximately 2-5 nm thick that provides excellent corrosion resistance in physiological environments. Anodization processes can increase this layer to 50-200 nm, creating colored surfaces for identification purposes while maintaining biocompatibility.</p><p>Grade 5 titanium's aluminum and vanadium content affects surface treatment processes. Anodization creates a more complex oxide structure containing Al2O3 and V2O5 phases alongside TiO2. While this provides enhanced wear resistance, some studies suggest vanadium ion release concerns in long-term implant applications.</p><p>Plasma spray coatings, particularly hydroxyapatite (HA) and titanium plasma spray (TPS), enhance bone ingrowth for orthopedic implants. Grade 5's higher strength better supports these coating systems under mechanical loading, while Grade 2's thermal expansion coefficient more closely matches ceramic coating materials, reducing interface stresses.</p>",
+      "replace": "<p>Titanium develops a natural oxide layer (TiO2) only a few nanometres thick that provides excellent corrosion resistance in physiological environments. Anodizing thickens this layer and produces interference colours used for <a data-link=\"article:4c8464bf-b9eb-4cb9-bde2-45f3d2876045\">colour coding instruments and implants by size</a>.</p><p>In Grade 5, aluminum and vanadium are also present in the surface oxide. Concern about vanadium release in long-term implants led to vanadium-free alloys such as Ti-6Al-7Nb, although Ti-6Al-4V remains widely used.</p><p>Plasma spray coatings, particularly hydroxyapatite (HA) and titanium plasma spray (TPS), enhance bone ingrowth for orthopedic implants; they are applied mostly to load-bearing Grade 5 implants, where the substrate's strength is needed.</p>",
+      "note": "unsupported oxide-phase, wear and thermal expansion claims removed; internal link"
+    },
+    {
+      "find": "Both titanium grades must meet ASTM F67 (Grade 2) or ASTM F136 (Grade 5) specifications for surgical implant applications.</p><p>Mechanical testing includes tensile testing per ASTM E8, fatigue testing per ASTM F1801 for implant applications,",
+      "replace": "For surgical implants, unalloyed titanium is supplied to ASTM F67, and Ti-6Al-4V either to ASTM F1472 for the standard grade or to <a data-link=\"src:astm-f136\">ASTM F136 for the extra-low-interstitial (ELI) alloy</a>, often called Grade 23.</p><p>Mechanical testing includes tensile testing per ASTM E8, corrosion fatigue testing of implant materials per ASTM F1801 where required,",
+      "note": "ASTM F136 covers the ELI alloy, not Grade 5; F1472 added; F1801 is a corrosion fatigue method (source 2)"
+    },
+    {
+      "find": "Grade 2 requires verification of alpha phase homogeneity and absence of beta phase, while Grade 5 requires confirmation of proper alpha-beta phase balance and absence of martensitic transformation products.</p><p>Our comprehensive manufacturing services include full documentation packages with material certifications, dimensional inspection reports, and surface finish verification to meet medical device regulatory requirements.</p>",
+      "replace": "Both grades are checked against the microstructure requirements of their material specification, for example freedom from alpha case and a structure consistent with the annealed condition.</p><p>Documentation for medical parts typically includes material certificates traceable to the heat, dimensional inspection reports and surface finish records.</p>",
+      "note": "company claim removed; microstructure statement softened"
+    },
+    {
+      "find": "Load-bearing orthopedic implants, aerospace medical devices, and high-cycle fatigue applications benefit",
+      "replace": "Load-bearing orthopedic implants and high-cycle fatigue applications benefit",
+      "note": "unclear category removed"
+    },
+    {
+      "find": "<p>Consider material availability and lead times in selection decisions. Grade 2 bar stock and sheet materials maintain broader availability with shorter lead times, while Grade 5 specialty forms may require extended procurement periods, particularly for medical-grade certified materials with full traceability documentation.</p>",
+      "replace": "<p>Consider material availability and lead times in selection decisions. Medical-certified bar to F67, F136 or F1472 in less common sizes can have long lead times, so the form and specification should be confirmed early.</p>",
+      "note": "unsupported availability comparison softened"
+    },
+    {
+      "find": "where Grade 5 powder metallurgy offers design flexibility impossible with conventional machining.",
+      "replace": "where Ti-6Al-4V powder offers design freedom that conventional machining cannot match.",
+      "note": "wording"
+    },
+    {
+      "find": "These treatments show particular promise with Grade 2 substrates where the pure titanium base promotes optimal oxide formation.</p>",
+      "replace": "These treatments are being studied on both commercially pure titanium and titanium alloys.</p>",
+      "note": "unsupported claim softened"
+    },
+    {
+      "find": "This approach may favor Grade 5 for structural components that require subsequent machining for critical surfaces and interfaces.</p>",
+      "replace": "This approach may favor Grade 5 for structural components that require subsequent machining for critical surfaces and interfaces.</p><p>Biocompatibility of the finished device is evaluated under <a data-link=\"src:iso-84512\">ISO 10993-1, which sets out the biological evaluation of medical devices within a risk management process</a>, so material, machining, cleaning and surface treatment are assessed together. Other alloys and surface treatments are compared in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "source 1; topic page link"
+    },
+    {
+      "find": "<p>Grade 5 titanium requires coated carbide tools with TiAlN or TiCN coatings to handle the increased hardness and abrasive vanadium content. Cutting speeds should be reduced to 40-60 m/min compared to Grade 2's 60-80 m/min range.",
+      "replace": "<p>Both grades are cut with sharp, fine-grained carbide, uncoated or PVD-coated. Grade 5 needs lower cutting speeds than Grade 2 because of its higher strength and cutting temperature; the parameter table above gives indicative values.",
+      "note": "'abrasive vanadium content' removed"
+    },
+    {
+      "find": "For medical applications, extensive testing per ISO 14155 ensures biocompatibility and mechanical performance meet device requirements.</p>",
+      "replace": "For medical applications, the welding procedure is validated by mechanical testing, and the finished device is covered by its biological evaluation.</p>",
+      "note": "ISO 14155 covers clinical investigations in humans, not weld testing"
+    },
+    {
+      "find": "<p>Both grades exhibit excellent corrosion resistance in physiological environments, with corrosion rates below 0.1 mm/year in simulated body fluid. Grade 2 shows slightly better resistance due to its pure titanium composition, while Grade 5's alloying elements may contribute minor galvanic effects in crevice conditions. Both exceed stainless steel performance by orders of magnitude.</p>",
+      "replace": "<p>Both grades exhibit excellent corrosion resistance in physiological environments thanks to their passive oxide film, and both resist body fluids better than implant stainless steels. Grade 2 is sometimes preferred where the release of alloying elements is a concern, while Grade 5 is preferred where strength is needed.</p>",
+      "note": "unsourced rates and 'orders of magnitude' removed"
+    },
+    {
+      "find": "<p>Grade 2 titanium readily achieves Ra 0.2-0.4 µm surface finishes through conventional machining due to its homogeneous microstructure. Grade 5 typically produces Ra 0.4-0.8 µm finishes and may require additional polishing or electrochemical finishing to reach Ra< 0.3 µm specifications common for implant surfaces.</p>",
+      "replace": "<p>Fine machined finishes are achievable in both grades with sharp tools and suitable parameters. Where lower roughness is specified, for example on polished implant surfaces, polishing or electropolishing follows machining in either grade.</p>",
+      "note": "unsourced Ra values removed"
+    },
+    {
+      "find": "<p>Both grades require ASTM certification (F67 for Grade 2, F136 for Grade 5) with chemical composition verification, mechanical property testing, and grain size analysis. Grade 5 certifications include additional testing for alpha-beta phase balance and may require fatigue testing for load-bearing applications. Both require ISO 10993 biocompatibility testing for implant applications.</p>",
+      "replace": "<p>Implant material is certified to its specification (F67 for unalloyed titanium, F1472 or F136 for Ti-6Al-4V) with chemical composition, mechanical properties and microstructure reported. Biological evaluation under ISO 10993-1 applies to the finished device rather than to the bar stock.</p>",
+      "note": "certification statements corrected"
+    },
+    {
+      "find": "<p>Grade 2 exhibits thermal expansion coefficient of 8.6 × 10⁻⁶/°C while Grade 5 shows 8.9 × 10⁻⁶/°C. These small differences become significant in assemblies with ceramic components or precision fits. Grade 2's lower coefficient provides better compatibility with zirconia and alumina ceramic components used in joint replacement systems.</p>",
+      "replace": "<p>The thermal expansion coefficients of the two grades are similar, close to 9 × 10⁻⁶/°C. The difference matters only in precision fits with other materials, such as ceramic components, where the fit should be calculated with the actual values over the operating temperature range.</p>",
+      "note": "unsupported ceramic compatibility claim removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-f136",
+        "sentence": "For surgical implants, unalloyed titanium is supplied to ASTM F67, and Ti-6Al-4V either to ASTM F1472 for the standard grade or to ASTM F136 for the extra-low-interstitial (ELI) alloy, often called Grade 23."
+      },
+      {
+        "pool_id": "iso-84512",
+        "sentence": "Biocompatibility of the finished device is evaluated under ISO 10993-1, which sets out the biological evaluation of medical devices within a risk management process, so material, machining, cleaning and surface treatment are assessed together."
+      }
+    ],
+    "internal_links": [
+      "tool wear in titanium machining -> Reducing Tool Wear in Titanium Machining: Optimized CAD Strategies",
+      "Swiss-type turning -> Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts",
+      "surface roughness Ra -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "colour coding instruments and implants by size -> Titanium Anodizing: Color Coding Medical Instruments by Size",
+      "Grade 5 titanium -> material page titanium-grade-5",
+      "CNC machining of titanium -> service page cnc-machining (replaces the sheet metal service link)",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "Company claim ('Our comprehensive manufacturing services include full documentation packages...'); invented prices (€45-70/kg) and cost table, machining time and tool cost percentages, tool life minutes, 40 % machinability and 40-60 % coating claims, work hardening coefficients, corrosion rate, 10-million-cycle claim, thermal expansion compatibility claim, the composite-machining link that had no relation to the topic.",
+    "figures": [
+      "Microstructure schematic: Grade 2 single-phase alpha grains vs Grade 5 alpha grains with intergranular beta",
+      "Bar chart of minimum tensile and yield strength: Grade 2 345/275 MPa, Grade 5 895/828 MPa (values from the article's property table)"
+    ],
+    "standards": "ASTM F136 corrected to the ELI alloy (Grade 23), ASTM F1472 added for standard Ti-6Al-4V; ASTM F1801 named as corrosion fatigue testing; ISO 14155 (clinical investigations) removed as a weld-testing standard; ISO 10993-1:2025 described as device-level biological evaluation; Grade 5 iron limit corrected to 0.40 % (ELI 0.25 %), ELI oxygen 0.13 %.",
+    "unsourced": "The hp-titanium candidate (link_2) was not used: it is a tool maker's product announcement (sales page) and supports nothing specific in the article; ASTM F136 from the backups was used instead. Property table values (hardness 200/334 HB, fatigue 240/510 MPa, modulus) and indicative cutting parameters were kept from the original as typical values, not verified against a linked source. Grade 2 and Grade 5 composition and minimum strength values are the usual ASTM B348 limits, checked from general knowledge, not from a linked page. Ti-6Al-7Nb as a vanadium-free alternative, Grade 4 use in dental implants and alpha case formation are general knowledge."
+  }
+}
