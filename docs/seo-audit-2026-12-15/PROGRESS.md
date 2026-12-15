@@ -919,6 +919,13 @@ procedure) before the material pages can link them.
   - The sitemap entries come from the same route data.
   - Every generated file comes from `scripts/seo-repair/service-subs.ts`.
   - A language is routed and linked only once its file is complete. The 13 translations come next.
+- **Standards on material pages.** Under the designations table there is now a list of the standards each material
+  page names, linked to their pool entries.
+  - The patterns are in `middleware/data/namedStandards.ts`; the pool data is in `poolStandards.json`, written by the
+    generator.
+  - Every language shows the same standards (tested).
+  - Material sitemap lastmod is now 2026-12-15.
+  - Service pages also link MIL-A-8625, which has been superseded by MIL-PRF-8625F (DLA ASSIST).
 - **Pipeline status in the ops deploy log.** The content flag, the retranslation requests and the content runs are
   not publicly readable, so every ops deploy now prints them (read only).
 

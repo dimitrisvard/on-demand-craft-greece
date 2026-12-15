@@ -59,6 +59,12 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     url: 'https://store.astm.org/a0967_a0967m-25.html',
   },
   {
+    // MIL-A-8625 was superseded by MIL-PRF-8625; the service texts still name the old designation.
+    id: 'dla-mil-prf-8625', re: /MIL-(?:A|PRF)-8625/u, name: 'MIL-PRF-8625F', publisher: 'US DoD / DLA ASSIST',
+    title: 'Anodic Coatings for Aluminum and Aluminum Alloy',
+    url: 'https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=7074',
+  },
+  {
     id: 'ams-2700', re: /AMS\s?2700/u, name: 'AMS 2700', publisher: 'SAE International',
     title: 'Passivation of Corrosion Resistant Steels',
     url: 'https://www.sae.org/standards/ams2700-passivation-corrosion-resistant-steels/',

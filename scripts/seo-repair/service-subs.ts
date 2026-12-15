@@ -9,7 +9,8 @@
 //   middleware/data/serviceSubs-i18n/<lang>.json   words per language (only complete languages)
 //   middleware/data/serviceSubs-i18n/index.ts      one import per complete language
 //   middleware/data/serviceSubs.ts                 SERVICE_SUB_SLUGS, SERVICE_SUB_LINKS, SERVICE_SUB_PAGES_LASTMOD
-//   middleware/data/poolStandards.json             the pool entries the pages cite (read from the live pool)
+//   middleware/data/poolStandards.json             the pool entries the pages cite and those namedStandards.ts lists
+//                                                  (read from the live pool)
 //   middleware/data/serviceSubGuides.json          per page, the related articles in every published language
 // A language is complete when all seven pages are present with an ASCII slug, five sections in the order
 // what, make, design, materials, tolerances and four FAQ items. Rerun after any text changes or new article
@@ -17,6 +18,7 @@
 //   SEO_REPAIR_WORK=<dir> <runner> scripts/seo-repair/fetch.ts && <runner> scripts/seo-repair/service-subs.ts [YYYY-MM-DD]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { NAMED_STANDARDS } from '../../middleware/data/namedStandards';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'docs/seo-audit-2026-12-15/service-subs');
@@ -123,6 +125,8 @@ function designation(e: { publisher: string; kind: string; title: string; url: s
   const t = e.title.replace(/\s+/g, ' ').trim();
   const iso = t.match(/^((?:EN ISO|ISO\/ASTM|ISO\/IEC|ISO|EN|IEC) [0-9][0-9A-Z\-/.]*(?::\d{4})?)/);
   if (iso) return iso[1];
+  const lead = t.match(/^((?:ASTM|SAE) [A-Z]+ ?[0-9][0-9A-Z/\-]*)/);
+  if (lead) return lead[1];
   if (/ASTM/.test(e.publisher)) {
     const ed = e.url.match(/\/([a-z])0*(\d+)(?:_[a-z0-9]+)?-(\d{2})\.html/i);
     const num = t.match(/^([A-Z]\d+(?:\/[A-Z]\d+M)?)/);
@@ -132,10 +136,14 @@ function designation(e: { publisher: string; kind: string; title: string; url: s
 }
 const cleanTitle = (e: { title: string }, name: string) => {
   const t = e.title.replace(/\s+/g, ' ').trim();
-  const rest = t.startsWith(name) ? t.slice(name.length).trim() : t.replace(/^[A-Z]\d+(?:\/[A-Z]\d+M)? /, '');
+  let rest = t.startsWith(name) ? t.slice(name.length).trim() : t.replace(/^[A-Z]\d+(?:\/[A-Z]\d+M)? /, '');
+  // "ASTM B348/B348M-25 B348/B348M Standard ...", "SAE AMS2488F AMS2488F: Anodic ...": drop the repeated designation
+  rest = rest.replace(/^(?:[A-Z]+ ?[0-9][0-9A-Z/\-]*:? )+(?=[A-Z][a-z])/, '');
   return rest.replace(/ - TWI$/, '').replace(/^Standard /, 'Standard ');
 };
-const used = [...new Set(Object.values(links).flatMap((l) => l.standards))].sort();
+// The sub-pages' standards and those the static page texts name (middleware/data/namedStandards.ts).
+const used = [...new Set([...Object.values(links).flatMap((l) => l.standards), ...NAMED_STANDARDS.map((s) => s.id)])].sort();
+for (const id of used) if (!poolById.has(id)) throw new Error(`standard ${id} is not active in the pool`);
 const poolStandards = Object.fromEntries(used.map((id) => {
   const e = poolById.get(id)!;
   const byLang = typeof e.url_by_lang === 'string' ? JSON.parse(e.url_by_lang || '{}') : (e.url_by_lang ?? {});

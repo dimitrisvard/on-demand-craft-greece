@@ -1,9 +1,123 @@
 {
+  "astm-a967": {
+    "name": "ASTM A967/A967M-25",
+    "publisher": "ASTM International",
+    "title": "Standard Specification for Chemical Passivation Treatments for Stainless Steel Parts",
+    "url": "https://store.astm.org/a0967_a0967m-25.html"
+  },
   "astm-b244": {
     "name": "ASTM B244",
     "publisher": "ASTM International",
     "title": "Standard Test Method for Measurement of Thickness of Anodic Coatings on Aluminum and of Other Nonconductive Coatings on Nonmagnetic Basis Metals with Eddy-Current Instruments",
     "url": "https://store.astm.org/b0244-09r21.html"
+  },
+  "astm-b348": {
+    "name": "ASTM B348/B348M-25",
+    "publisher": "ASTM International",
+    "title": "Standard Specification for Titanium and Titanium Alloy Bars and Billets",
+    "url": "https://store.astm.org/b0348_b0348m-25.html"
+  },
+  "astm-f136": {
+    "name": "ASTM F136-26",
+    "publisher": "ASTM International",
+    "title": "Standard Specification for Wrought Titanium-6Aluminum-4Vanadium ELI (Extra Low Interstitial) Alloy for Surgical Implant Applications (UNS R56401)",
+    "url": "https://store.astm.org/f0136-26.html"
+  },
+  "astm-f138": {
+    "name": "ASTM F138-26",
+    "publisher": "ASTM International",
+    "title": "Standard Specification for Wrought 18Chromium-14Nickel-2.5Molybdenum Stainless Steel Bar and Wire for Surgical Implants (UNS S31673)",
+    "url": "https://store.astm.org/f0138-26.html"
+  },
+  "cen-en-10025-2-2019": {
+    "name": "EN 10025-2:2019",
+    "publisher": "CEN",
+    "title": "Hot rolled products of structural steels - Part 2: Technical delivery conditions for non-alloy structural steels",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:33983,734438&cs=1A94EB4D0C1BE4AA67FDEF90F93BFE43A"
+  },
+  "cen-en-10028-1-2017": {
+    "name": "EN 10028-1:2017",
+    "publisher": "CEN",
+    "title": "Flat products made of steels for pressure purposes - Part 1: General requirements",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT:41130&cs=102222F8D08A753241CBBAAF413467DA4"
+  },
+  "cen-en-10088-1-2023": {
+    "name": "EN 10088-1:2023",
+    "publisher": "CEN",
+    "title": "Stainless steels - Part 1: List of stainless steels",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:72863,3571002&cs=1AC6C9E7E9505BF215B6254D9DB3EB2F3"
+  },
+  "cen-en-10088-3-2023": {
+    "name": "EN 10088-3:2023",
+    "publisher": "CEN",
+    "title": "Stainless steels - Part 3: Technical delivery conditions for semi-finished products, bars, rods, wire, sections and bright products of corrosion resistant steels for general purposes",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT:72864&cs=10591DC857052C25400D8AAE00986E5AD"
+  },
+  "cen-en-10204-2004": {
+    "name": "EN 10204:2004",
+    "publisher": "CEN",
+    "title": "Metallic products - Types of inspection documents",
+    "url": "https://standards.cencenelec.eu/ords/f?p=205:110:::::FSP_PROJECT:19701&cs=19CFE0D99B2DD2F7CF05E40E6AAE26A11"
+  },
+  "cen-en-12164": {
+    "name": "EN 12164:2024",
+    "publisher": "CEN",
+    "title": "Copper and copper alloys - Rod for free machining purposes",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:70593,6115&cs=1FDA52EA992CE7AD55525DA38F6F8DBFB"
+  },
+  "cen-en-12168": {
+    "name": "EN 12168:2024",
+    "publisher": "CEN",
+    "title": "Copper and copper alloys - Hollow rod for free machining purposes",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:70595,6115&cs=1AABD74FB097F656DFDDE284EDE33F0BF"
+  },
+  "cen-en-13601": {
+    "name": "EN 13601:2021",
+    "publisher": "CEN",
+    "title": "Copper and copper alloys - Copper rod, bar and wire for general electrical purposes",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:65502,6115&cs=126A4C3E4462A0A59CF6D8F0B950C0525"
+  },
+  "cen-en-1652": {
+    "name": "EN 1652:1997",
+    "publisher": "CEN",
+    "title": "Copper and copper alloys - Plate, sheet, strip and circles for general purposes",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:4374,6115&cs=18A29780A813549D940771ECDE6924F1F"
+  },
+  "cen-en-1993-1-1-2022": {
+    "name": "EN 1993-1-1:2022",
+    "publisher": "CEN",
+    "title": "Eurocode 3 - Design of steel structures - Part 1-1: General rules and rules for buildings",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:64985,6231&cs=1C809ACEA7202F888DEE1FCFF56804B1E"
+  },
+  "cen-en-1993-1-2-2024": {
+    "name": "EN 1993-1-2:2024",
+    "publisher": "CEN",
+    "title": "Eurocode 3 - Design of steel structures - Part 1-2: Structural fire design",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:69839,6231&cs=195C03A4BAC12FEB37EAB483D427F259D"
+  },
+  "cen-en-573-3": {
+    "name": "EN 573-3:2026",
+    "publisher": "CEN",
+    "title": "Aluminium and aluminium alloys - Chemical composition and form of wrought products - Part 3: Chemical composition and form of products",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:80461,6114&cs=147D796071F5D21576F7080980A6A7098"
+  },
+  "cen-en-755-2": {
+    "name": "EN 755-2:2025",
+    "publisher": "CEN",
+    "title": "Aluminium and aluminium alloys - Extruded rod/bar, tube and profiles - Part 2: Mechanical properties",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:77116,6114&cs=1DA4D047A1CF5992B61A765A1D0F676FA"
+  },
+  "cen-en-iso-1461-2022": {
+    "name": "EN ISO 1461:2022",
+    "publisher": "CEN",
+    "title": "Hot dip galvanized coatings on fabricated iron and steel articles - Specifications and test methods (ISO 1461:2022)",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:72318,6243&cs=1743CAA80E53339102F80236F357445FF"
+  },
+  "cen-en-iso-683-1-2018": {
+    "name": "EN ISO 683-1:2018",
+    "publisher": "CEN",
+    "title": "Heat-treatable steels, alloy steels and free-cutting steels - Part 1: Non-alloy steels for quenching and tempering (ISO 683-1:2016)",
+    "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:63669,734440&cs=1E30D8286135B8A6366C0C7331608C4AB"
   },
   "iso-43426": {
     "name": "ISO 8501-1:2007",
@@ -21,6 +135,15 @@
     "url": "https://www.iso.org/standard/45975.html",
     "urlByLang": {
       "fr": "https://www.iso.org/fr/standard/45975.html"
+    }
+  },
+  "iso-50590": {
+    "name": "ISO 1043-1:2011",
+    "publisher": "ISO",
+    "title": "Plastics — Symbols and abbreviated terms — Part 1: Basic polymers and their special characteristics",
+    "url": "https://www.iso.org/standard/50590.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/50590.html"
     }
   },
   "iso-54915": {
@@ -95,6 +218,24 @@
       "fr": "https://www.iso.org/fr/standard/72740.html"
     }
   },
+  "iso-74514": {
+    "name": "ISO/ASTM 52900:2021",
+    "publisher": "ISO",
+    "title": "Additive manufacturing — General principles — Fundamentals and vocabulary",
+    "url": "https://www.iso.org/standard/74514.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/74514.html"
+    }
+  },
+  "iso-75824": {
+    "name": "ISO 527-1:2019",
+    "publisher": "ISO",
+    "title": "Plastics — Determination of tensile properties — Part 1: General principles",
+    "url": "https://www.iso.org/standard/75824.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/75824.html"
+    }
+  },
   "iso-76041": {
     "name": "ISO 2409:2020",
     "publisher": "ISO",
@@ -128,6 +269,15 @@
       "fr": "https://www.iso.org/fr/standard/85741.html"
     }
   },
+  "iso-85977": {
+    "name": "ISO 1183-1:2025",
+    "publisher": "ISO",
+    "title": "Plastics — Methods for determining the density of non-cellular plastics — Part 1: Immersion method, liquid pycnometer method and titration method",
+    "url": "https://www.iso.org/standard/85977.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/85977.html"
+    }
+  },
   "iso-86032": {
     "name": "ISO 13920:2023",
     "publisher": "ISO",
@@ -136,6 +286,12 @@
     "urlByLang": {
       "fr": "https://www.iso.org/fr/standard/86032.html"
     }
+  },
+  "sae-ams2488f": {
+    "name": "SAE AMS2488F",
+    "publisher": "SAE International",
+    "title": "Anodic Treatment - Titanium and Titanium Alloys Solution pH 13 or Higher - Material Specification",
+    "url": "https://saemobilus.sae.org/standards/ams2488f-anodic-treatment-titanium-titanium-alloys-solution-ph-13-higher"
   },
   "twi-laser-cutting": {
     "name": "TWI",

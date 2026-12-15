@@ -59,11 +59,25 @@ const MaterialPage: React.FC = () => {
         );
       case 'designations':
         return (
-          <SpecTable
-            caption={l.designations}
-            columns={[{ key: 'system', header: l.systemHeader }, { key: 'value', header: l.designationHeader }]}
-            rows={view.designations.map((d) => ({ id: d.id, system: d.system, value: mono(d.value) }))}
-          />
+          <>
+            <SpecTable
+              caption={l.designations}
+              columns={[{ key: 'system', header: l.systemHeader }, { key: 'value', header: l.designationHeader }]}
+              rows={view.designations.map((d) => ({ id: d.id, system: d.system, value: mono(d.value) }))}
+            />
+            {view.standards.length > 0 && (
+              <>
+                <p className="mt-8 mb-0 font-semibold">{view.standardsTitle}</p>
+                <ul className="mt-2 mb-0 pl-5 list-disc">
+                  {view.standards.map((x) => (
+                    <li key={x.id}>
+                      <a href={x.href} rel="noopener" hrefLang={x.hreflang} className="mh-link">{x.name}</a>, {x.publisher}: {x.title}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
         );
       case 'processing':
         return (

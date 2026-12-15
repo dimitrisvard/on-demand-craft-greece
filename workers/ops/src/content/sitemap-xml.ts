@@ -113,7 +113,7 @@ export const MATERIAL_PAGES: readonly { path: string; priority: string; changefr
  * middleware/data/materials-i18n/), and the build date is not a modification date (rebuild Phase 2 item 4), so
  * this is the date the material copy last changed: bump it when the data or a language file changes.
  */
-export const MATERIAL_PAGES_LASTMOD = '2026-12-14';
+export const MATERIAL_PAGES_LASTMOD = '2026-12-15';
 
 /** Number of material <url> entries: every material page in every language that has material pages. */
 export const MATERIAL_URL_COUNT = MATERIAL_PAGES.length * MATERIAL_SITEMAP_LANGUAGES.length;

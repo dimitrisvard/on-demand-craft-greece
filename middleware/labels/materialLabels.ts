@@ -9,6 +9,8 @@
 
 import MATERIAL_GUIDES from '../data/materialGuides.json';
 import { blogArticlePath } from '../blog';
+import { namedStandardIds } from '../data/namedStandards';
+import { STANDARDS_LABELS, standardsById, type StandardLink } from './standardLinks';
 import type { Lang, ServiceId } from '../types';
 import {
   MATERIALS, MATERIAL_FAMILY_IDS, getMaterial, materialsInFamily, propertyOf,
@@ -169,6 +171,9 @@ export interface MaterialView {
   /** Comparison articles about this material in the page's language (middleware/data/materialGuides.json). */
   guides: Array<{ href: string; title: string }>;
   guidesLabel: string;
+  /** Standards the page names, linked to their pool entries (Phase 6.2), under the designations table. */
+  standards: StandardLink[];
+  standardsTitle: string;
   sections: Array<{ id: MaterialSectionId; title: string }>;
   ctaTitle: string;
   ctaText: string;
@@ -189,6 +194,14 @@ const GUIDES_LABEL: Record<string, string> = {
 export function materialGuides(slug: string, lang: string): Array<{ href: string; title: string }> {
   const groups = (MATERIAL_GUIDES as Record<string, Array<Record<string, { slug: string; title: string }>>>)[slug] ?? [];
   return groups.flatMap((g) => (g[lang] ? [{ href: blogArticlePath(lang as Lang, g[lang].slug), title: g[lang].title }] : []));
+}
+
+/** Every string of a material's text (lead, notes, designations, FAQ ...), for finding the standards it names. */
+function stringsOf(x: unknown): string[] {
+  if (typeof x === 'string') return [x];
+  if (Array.isArray(x)) return x.flatMap(stringsOf);
+  if (x && typeof x === 'object') return Object.values(x).flatMap(stringsOf);
+  return [];
 }
 
 export function materialView(slug: string, lang: string, text: MaterialsText): MaterialView | null {
@@ -248,6 +261,8 @@ export function materialView(slug: string, lang: string, text: MaterialsText): M
     others,
     guides: materialGuides(m.slug, lang),
     guidesLabel: GUIDES_LABEL[lang] ?? GUIDES_LABEL.en,
+    standards: standardsById(namedStandardIds([...stringsOf(t), ...designationRows(m, text).map((d) => d.value)]), lang as Lang),
+    standardsTitle: STANDARDS_LABELS[lang as Lang].title,
     sections,
     ctaTitle: fill(l.ctaTitle, { name: t.shortName }),
     ctaText: l.ctaText,
