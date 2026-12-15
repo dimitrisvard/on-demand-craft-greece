@@ -40,9 +40,15 @@ const DESCRIPTION_OVERRIDES: Record<string, Record<string, string>> = {
   },
 };
 
+/** Translated FAQs written as a different set of questions (not item by item from English): never aligned by
+ *  position. The renderer's own filter still judges each of their answers. */
+const FAQ_NOT_PARALLEL = new Set(['nb/education', 'hu/education', 'cs/education']);
+
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Table = 'content_pages' | 'service_pages';
-interface Slot { get: (r: Json) => string; set: (r: Json, v: string) => void; label: string }
+interface Slot { get: (r: Json) => string; set: (r: Json, v: string) => void; label: string;
+  /** True when English renders nothing of this text at all (its FAQ item is dropped), whatever its sentences. */
+  goneInEnglish?: (master: Json) => boolean }
 
 /** Every sentence-bearing text of a row, addressed so it can be read and written back. */
 function slots(table: Table, r: Json): Slot[] {
@@ -66,7 +72,14 @@ function slots(table: Table, r: Json): Slot[] {
     // Content page FAQs store { q, a } (older rows { question, answer }).
     (r.faq ?? []).forEach((f: Json, i: number) => {
       const k = f && 'a' in f ? 'a' : 'answer';
-      out.push({ label: `faq[${i}].${k}`, get: (x) => x.faq?.[i]?.[k] ?? '', set: (x, v) => { x.faq[i][k] = v; } });
+      // The renderer drops a whole item when its question carries a claim or less than 20 characters of the
+      // answer are left: the translation's answer is then cleared, so the item disappears there too.
+      out.push({ label: `faq[${i}].${k}`, get: (x) => x.faq?.[i]?.[k] ?? '', set: (x, v) => { x.faq[i][k] = v; },
+        goneInEnglish: (m) => {
+          const item = m.faq?.[i] ?? {};
+          const q = String(item.q ?? item.question ?? '').trim();
+          return stripContentClaims(q) !== q || stripContentClaims(String(item.a ?? item.answer ?? '')).length < 20;
+        } });
     });
   } else {
     inArray('capabilities', ['detail']);
@@ -112,6 +125,15 @@ for (const table of ['content_pages', 'service_pages'] as Table[]) {
     if (a.length !== b.length) { report.push(`- ${table} ${row.language}/${row.slug}: shape differs from English (${b.length} texts against ${a.length}); not aligned`); continue; }
     let changed = false;
     a.forEach((slot, i) => {
+      if (slot.label.startsWith('faq[') && FAQ_NOT_PARALLEL.has(`${row.language}/${row.slug}`)) return;
+      if (slot.goneInEnglish?.(master)) {
+        const mine = b[i].get(next);
+        if (!mine) return;
+        dropped += splitSentences(mine).length;
+        b[i].set(next, '');
+        changed = true;
+        return;
+      }
       const enSentences = splitSentences(slot.get(master));
       const dropAt = enSentences.map((s) => !strip(s));
       if (!dropAt.some(Boolean)) return;
