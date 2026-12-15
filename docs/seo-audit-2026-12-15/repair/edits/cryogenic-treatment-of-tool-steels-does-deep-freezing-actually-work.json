@@ -1,0 +1,241 @@
+{
+  "slug": "cryogenic-treatment-of-tool-steels-does-deep-freezing-actually-work",
+  "meta_title": "Cryogenic Treatment of Tool Steels: Does It Work?",
+  "meta_description": "Cryogenic treatment of tool steels: how deep freezing converts retained austenite, which grades benefit, process steps, tempering and how to verify it.",
+  "excerpt": "Does deep freezing really improve tool steels? Retained austenite, shallow vs deep cryogenic cycles, which grades respond, tempering, costs and verification.",
+  "edits": [
+    {
+      "find": "<p>Tool steel heat treatment reaches its theoretical limits when austenite transforms to martensite at conventional quenching temperatures. However, retained austenite—often comprising 10-30% of the microstructure in high-alloy tool steels—remains untransformed, creating dimensional instability and reduced hardness. Cryogenic treatment addresses this fundamental metallurgical challenge by driving transformation temperatures below -80°C, but the question remains: does the investment in deep freezing equipment and processing time deliver measurable performance improvements?</p>",
+      "replace": "<p>When a tool steel is hardened, most of its austenite transforms to martensite during the quench, but in high-carbon, high-alloy grades a share of it remains untransformed at room temperature. This retained austenite lowers hardness and can transform later in service, changing dimensions. Cryogenic treatment cools the steel far below room temperature to continue the transformation. The question is whether the extra processing delivers measurable improvements, and for which steels.</p>",
+      "note": "opening rewritten; unsourced retained austenite range removed"
+    },
+    {
+      "find": "<li>Cryogenic treatment reduces retained austenite from 15-25% to 2-8% in D2 and A2 tool steels, improving dimensional stability by 40-60%</li><li>Deep freezing at -196°C increases tool life by 200-400% in high-speed steel cutting applications, with measurable improvements in wear resistance</li><li>Treatment costs range from €15-45 per kilogram depending on processing method, representing 3-8% of total tooling costs for precision applications</li><li>Optimal results require controlled cooling rates of 1-3°C per minute and tempering cycles post-cryogenic treatment</li>",
+      "replace": "<li>Cryogenic treatment reliably reduces retained austenite in high-carbon, high-alloy tool steels such as D2, which improves dimensional stability</li><li>Reported gains in wear resistance vary widely between studies and applications; they are best documented for high-carbon, high-chromium cold-work steels</li><li>The treatment cost is usually small compared with the cost of a precision tool, so a measured life gain pays back quickly</li><li>Results depend on the whole heat treatment: correct hardening, a prompt sub-zero step, slow cooling and warming, and tempering afterwards</li>",
+      "note": "invented percentages, prices and rates removed"
+    },
+    {
+      "find": "During conventional quenching, austenite transforms to martensite at the Ms (martensite start) temperature, typically ranging from 200-400°C for most tool steels. However, transformation continues as temperature decreases,",
+      "replace": "During quenching, austenite starts to transform to martensite at the Ms (martensite start) temperature, which falls as carbon and alloy content rise. The transformation continues as temperature decreases,",
+      "note": "unsourced Ms range removed"
+    },
+    {
+      "find": "<p>In high-carbon, high-alloy tool steels such as D2 (1.2379 according to EN standards), M2 high-speed steel, and A2 cold work steel, the Mf temperature frequently drops below -80°C.",
+      "replace": "<p>In high-carbon, high-alloy tool steels such as <a data-link=\"article:31588333-dc7a-471e-930d-c1ff05c86cab\">D2 (1.2379) and A2 cold work steel</a> and M2 high-speed steel, the Mf temperature lies below room temperature. The wrought grades are specified in <a data-link=\"src:iso-70646\">ISO 4957, the international standard for cold-work, hot-work and high-speed tool steels</a>.",
+      "note": "source for tool steel grades; link to D2 vs A2 article"
+    },
+    {
+      "find": "<p>The soft austenite phase (typically 200-300 HV) creates heterogeneous microstructures within a martensitic matrix of 600-800 HV. This hardness differential leads to premature wear, particularly in cutting edge applications where uniform hardness distribution is essential. Additionally, retained austenite exhibits different thermal expansion characteristics compared to martensite, causing dimensional changes during service as temperature fluctuations induce stress-assisted transformation.</p>",
+      "replace": "<p>Retained austenite is much softer than the martensite around it, so it lowers overall hardness and wear resistance at working edges. It is also unstable: stress or temperature changes in service can transform it to martensite, which has a larger specific volume, so the tool grows and its dimensions change.</p>",
+      "note": "unsourced hardness values removed; expansion mechanism corrected (volume change on transformation)"
+    },
+    {
+      "find": "At liquid nitrogen temperatures (-196°C), virtually all retained austenite transforms to martensite, creating a more homogeneous microstructure. The transformation also induces secondary effects, including carbide precipitation and residual stress redistribution, which contribute to improved mechanical properties.</p>",
+      "replace": "At liquid nitrogen temperature (-196 °C) most of the retained austenite transforms to martensite. Research on deep cryogenic treatment also reports finer carbide precipitation during subsequent tempering, which is the main explanation offered for wear improvements beyond what the lower austenite content alone would give.</p>",
+      "note": "'virtually all' softened; carbide mechanism attributed to research and to tempering"
+    },
+    {
+      "find": "<p>Two primary cryogenic processing methods dominate industrial applications: shallow cryogenic treatment (-80°C to -120°C) and deep cryogenic treatment (-140°C to -196°C).",
+      "replace": "<p>Two processing methods are common: sub-zero or shallow cryogenic treatment, typically around -80 °C, and deep cryogenic treatment near -196 °C.",
+      "note": "ranges simplified"
+    },
+    {
+      "find": "The treatment typically involves a controlled cooling rate of 1-3°C per minute to prevent thermal shock and cracking in complex geometries.</p><p>Processing parameters for shallow cryogenic treatment require careful optimization. Soaking times range from 6-24 hours depending on section thickness and alloy composition. Thicker sections require longer soaking periods to ensure uniform temperature distribution throughout the component. The controlled warming phase proves equally critical, with recommended warming rates of 2-5°C per minute to room temperature before tempering.</p>",
+      "replace": "Parts should go into the sub-zero step soon after quenching, because austenite that is left at room temperature for long becomes more stable and harder to transform.</p><p>Processing parameters require careful optimization. Soaking times depend on section thickness and alloy composition; thicker sections need longer holds to reach a uniform temperature throughout. The warming phase back to room temperature is as important as the cooling, and tempering follows once the part has warmed up.</p>",
+      "note": "unsourced rates and times removed; prompt treatment after quench added"
+    },
+    {
+      "find": "Deep cryogenic processing employs liquid nitrogen to achieve -196°C, ensuring complete transformation of retained austenite in even the most highly alloyed tool steels.",
+      "replace": "Deep cryogenic processing uses liquid nitrogen, usually as cold gas in a controlled chamber, to reach about -196 °C, which transforms most of the retained austenite even in highly alloyed tool steels.",
+      "note": "'complete transformation' softened"
+    },
+    {
+      "find": "Cooling rates must be carefully controlled to prevent thermal shock, typically limiting temperature changes to 2-4°C per minute during the initial cooling phase. Soaking times at -196°C generally range from 20-36 hours for complete transformation.</p>",
+      "replace": "Cooling and warming are done slowly, over several hours, to avoid thermal shock, and published deep cryogenic cycles typically hold the parts for many hours, often around a day, at the lowest temperature.</p>",
+      "note": "specific rates and hold times softened"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Treatment Method</th><th scope=\"col\">Temperature Range</th><th scope=\"col\">Processing Cost (€/kg)</th><th scope=\"col\">Retained Austenite Reduction</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>Shallow Cryogenic</td><td>-80°C to -120°C</td><td>€15-25</td><td>60-80%</td><td>General tooling, dies</td></tr><tr><td>Deep Cryogenic</td><td>-140°C to -196°C</td><td>€30-45</td><td>85-95%</td><td>Precision cutting tools, gauges</td></tr><tr><td>Conventional Treatment</td><td>Room temperature</td><td>€5-8</td><td>0%</td><td>Standard applications</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Treatment Method</th><th scope=\"col\">Temperature Range</th><th scope=\"col\">Relative Cost</th><th scope=\"col\">Retained Austenite Reduction</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>Shallow Cryogenic</td><td>Around -80°C</td><td>Moderate</td><td>Partial</td><td>General tooling, dies</td></tr><tr><td>Deep Cryogenic</td><td>Near -196°C</td><td>Higher</td><td>Most</td><td>Precision cutting tools, gauges</td></tr><tr><td>Conventional Treatment</td><td>Room temperature</td><td>Baseline</td><td>None beyond tempering</td><td>Standard applications</td></tr></tbody>",
+      "note": "invented prices and percentages removed from the table"
+    },
+    {
+      "find": "</tbody></table><h2>Material-Specific Performance Improvements</h2>",
+      "replace": "</tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Heat treatment cycle with a cryogenic step</title><line x1=\"130\" y1=\"330\" x2=\"130\" y2=\"35\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"130,28 125,40 135,40\" fill=\"#1f2a37\"/><line x1=\"130\" y1=\"330\" x2=\"700\" y2=\"330\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"707,330 695,325 695,335\" fill=\"#1f2a37\"/><text x=\"140\" y=\"35\" fill=\"#1f2a37\">T</text><text x=\"700\" y=\"352\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><line x1=\"130\" y1=\"200\" x2=\"700\" y2=\"200\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"122\" y=\"205\" text-anchor=\"end\" fill=\"#1f2a37\">Room temp.</text><text x=\"122\" y=\"305\" text-anchor=\"end\" fill=\"#1f2a37\">-196 °C</text><path d=\"M140,60 H210 L235,195 H255 L360,300 H450 L540,200 L560,130 H605 L620,200 L635,130 H675 L690,200\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"175\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">Austenitize</text><text x=\"232\" y=\"115\" fill=\"#1f2a37\">Quench</text><text x=\"405\" y=\"322\" text-anchor=\"middle\" fill=\"#1f2a37\">Cryogenic soak</text><text x=\"170\" y=\"290\" fill=\"#1f2a37\">Slow cooling</text><text x=\"555\" y=\"262\" fill=\"#1f2a37\">Slow warming</text><text x=\"625\" y=\"118\" text-anchor=\"middle\" fill=\"#1f2a37\">Temper</text></svg><figcaption>Illustration: hardening, a prompt cryogenic step with slow cooling and warming, and tempering afterwards; temperatures and times are not to scale.</figcaption></figure><h2>Material-Specific Performance Improvements</h2>",
+      "note": "figure: heat treatment sequence with the cryogenic step"
+    },
+    {
+      "find": "<p>High-speed steels demonstrate exceptional response to cryogenic treatment due to their high alloy content and correspondingly low Mf temperatures. M2 high-speed steel (1.3343 EN designation) typically contains 6% tungsten, 5% molybdenum, and 4% chromium, resulting in substantial retained austenite after conventional heat treatment.</p><p>Cryogenic treatment of M2 steel reduces retained austenite from typical levels of 20-30% to less than 5%. This transformation correlates with hardness increases of 2-4 HRC points and significant improvements in wear resistance. Tool life improvements of 200-400% are commonly observed in cutting applications, particularly for drilling and tapping operations where consistent edge geometry is critical.</p><p>M42 cobalt high-speed steel shows even more dramatic improvements due to its 8% cobalt content and correspondingly higher alloy content. The combination of reduced retained austenite and cobalt's beneficial effects on carbide distribution results in exceptional performance improvements for demanding applications such as aerospace machining.</p>",
+      "replace": "<p>High-speed steels have high alloy content and low Mf temperatures. M2 high-speed steel (1.3343, HS6-5-2) contains about 6 % tungsten, 5 % molybdenum, 4 % chromium and 2 % vanadium, and it holds substantial retained austenite after quenching from its high hardening temperature.</p><p>In high-speed steels, however, the standard multiple tempering at high temperature already transforms most of the retained austenite. Cryogenic treatment can reduce it further, but reported tool life gains for cutting tools range from substantial to negligible, depending on the tool, the cutting conditions and whether the tool is reground. Trials on the actual operation are the only reliable guide.</p><p>M42 cobalt high-speed steel, with about 8 % cobalt, is treated in the same way. Most high-performance cutting of difficult alloys has moved to <a data-link=\"article:edf3fe17-fe20-4582-a126-bfe87327e67d\">carbide and ceramic cutting tools</a>, where cryogenic treatment of the steel does not apply.</p>",
+      "note": "invented percentages and claims of 'dramatic' improvements removed; HSS tempering context added; link"
+    },
+    {
+      "find": "With 12% chromium and 1.5% carbon, D2 exhibits significant retained austenite levels after conventional quenching, typically ranging from 15-25%.</p><p>Cryogenic treatment reduces D2's retained austenite to 3-7%, resulting in improved dimensional stability and wear resistance. The treatment proves particularly beneficial for precision punches and dies where dimensional changes during service cannot be tolerated. Manufacturers report dimensional stability improvements of 40-60% in critical applications such as semiconductor lead frame production.</p>",
+      "replace": "With about 12 % chromium and 1.5 % carbon, D2 holds significant retained austenite after quenching, especially when it is hardened from the upper end of its temperature range and tempered at low temperature.</p><p>Cryogenic treatment reduces this retained austenite, improving dimensional stability, and research on D2 has reported improved wear resistance after deep cryogenic treatment and tempering. The treatment is most useful for precision punches, dies and gauges where dimensional changes during service cannot be tolerated.</p>",
+      "note": "invented percentages and claims removed"
+    },
+    {
+      "find": "<tbody><tr><td>M2 High-Speed</td><td>20-30%</td><td>3-5%</td><td>+2-4</td><td>200-400%</td></tr><tr><td>D2 Cold Work</td><td>15-25%</td><td>3-7%</td><td>+1-3</td><td>150-300%</td></tr><tr><td>A2 Cold Work</td><td>10-20%</td><td>2-6%</td><td>+1-2</td><td>100-250%</td></tr><tr><td>O1 Water Hardening</td><td>5-12%</td><td>1-4%</td><td>+0.5-1.5</td><td>50-150%</td></tr></tbody>",
+      "replace": "<tbody><tr><td>M2 High-Speed</td><td>High before tempering</td><td>Low (tempering also reduces it)</td><td>Small, if any</td><td>Mixed results reported</td></tr><tr><td>D2 Cold Work</td><td>Significant</td><td>Low</td><td>Small</td><td>Gains reported; varies</td></tr><tr><td>A2 Cold Work</td><td>Moderate</td><td>Low</td><td>Small</td><td>Gains reported; varies</td></tr><tr><td>O1 Oil Hardening</td><td>Low to moderate</td><td>Low</td><td>Small</td><td>Limited</td></tr></tbody>",
+      "note": "invented values replaced by qualitative ratings; O1 is oil hardening, not water hardening"
+    },
+    {
+      "find": "<p>Quenching medium selection also impacts cryogenic treatment effectiveness. Oil quenching provides adequate cooling rates for most applications while minimizing distortion risks. Salt bath quenching at 500-550°C followed by air cooling to room temperature before cryogenic treatment offers excellent results for complex geometries where distortion control is paramount.</p>",
+      "replace": "<p>The quench must suit the grade: D2 and A2 are air or gas hardening, O1 is oil hardening, and high-speed steels are often quenched in a salt bath or by high-pressure gas, with an interrupted quench for complex geometries where distortion control is paramount. The part should cool to room temperature before the sub-zero step.</p>",
+      "note": "quench media assigned per grade; unsourced salt bath temperatures removed"
+    },
+    {
+      "find": "<p>Double tempering proves particularly beneficial after cryogenic treatment. The first tempering cycle at 150-180°C relieves transformation stresses and stabilizes the martensitic structure. The second tempering cycle at 200-250°C optimizes the hardness-toughness balance while precipitating fine carbides that contribute to wear resistance.</p><p>Modern manufacturing operations increasingly integrate cryogenic treatment with other advanced processes to maximize performance benefits. For applications requiring additional surface modifications, our comprehensive manufacturing services can coordinate cryogenic treatment with subsequent coating or plating operations to ensure optimal process sequencing.</p>",
+      "replace": "<p>Tempering after cryogenic treatment is essential and follows the steel's normal tempering practice. Cold-work steels such as D2 are tempered at low or high temperature depending on the required balance of hardness, toughness and dimensional stability, while high-speed steels are tempered several times at high temperature. Double tempering is common, so that martensite formed during the first temper is itself tempered.</p><p>Cryogenic treatment is often combined with later surface processes. Coatings and diffusion treatments such as <a data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">nitriding</a> come after hardening, cryogenic treatment and tempering, and their process temperature must not exceed the tempering temperature, or the core will soften.</p>",
+      "note": "wrong tempering temperatures for all grades corrected (HSS is tempered at high temperature); sales paragraph removed; link"
+    },
+    {
+      "find": "<p>Cryogenic treatment costs vary significantly based on processing method, batch size, and geographic location. In European markets, shallow cryogenic treatment typically ranges from €15-25 per kilogram, while deep cryogenic processing costs €30-45 per kilogram. These costs include energy consumption, labor, and equipment amortization.</p><p>For a typical D2 punch and die set weighing 5 kg, deep cryogenic treatment costs approximately €150-225. When compared to the total tool cost including material, machining, and conventional heat treatment (typically €2,000-3,000 for precision tooling), the cryogenic treatment represents 5-10% of total tooling investment.</p>",
+      "replace": "<p>Cryogenic treatment is usually priced by weight or by batch, and the cost depends on the method, batch size and location. It covers liquid nitrogen or refrigeration energy, labour and equipment.</p><p>For a precision punch and die set, the treatment is a small addition to the total tool cost, which is dominated by material, <a data-link=\"page:services/cnc-machining\">machining</a>, grinding and conventional heat treatment. Compare the quoted treatment price with that total before deciding.</p>",
+      "note": "invented prices removed; service link"
+    },
+    {
+      "find": "<p>Tool life improvements of 200-300% translate to substantial cost savings in high-volume production environments. Consider a precision stamping operation producing automotive components with tool replacement costs of €3,000 per set. If conventional tools require replacement every 50,000 parts and cryogenic treatment extends life to 150,000 parts, the treatment pays for itself within the first tool replacement cycle.</p>",
+      "replace": "<p>The break-even point is simple: if the treatment adds a certain fraction to the tool cost, it pays for itself once tool life increases by more than that fraction, before counting the saved downtime for tool changes. In high-volume <a data-link=\"article:aecb1543-3cc8-487a-8882-82925e450da5\">progressive die stamping</a>, where a die change stops a press, even a modest confirmed life gain is valuable.</p>",
+      "note": "invented example figures replaced by the break-even logic; link"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Production Volume</th><th scope=\"col\">Tool Cost (€)</th><th scope=\"col\">Treatment Cost (€)</th><th scope=\"col\">Life Extension</th><th scope=\"col\">Payback Period</th><th scope=\"col\">Annual Savings (€)</th></tr></thead><tbody><tr><td>High (>100k parts)</td><td>€3,000</td><td>€200</td><td>3x</td><td>1-2 months</td><td>€6,000-12,000</td></tr><tr><td>Medium (50k-100k parts)</td><td>€2,000</td><td>€150</td><td>2.5x</td><td>3-6 months</td><td>€3,000-6,000</td></tr><tr><td>Low (<50k parts)</td><td>€1,500</td><td>€125</td><td>2x</td><td>6-12 months</td><td>€1,500-3,000</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Production Volume</th><th scope=\"col\">Tool Cost</th><th scope=\"col\">Treatment Cost</th><th scope=\"col\">Life Extension</th><th scope=\"col\">Payback Period</th><th scope=\"col\">Savings Potential</th></tr></thead><tbody><tr><td>High</td><td>High</td><td>Small share</td><td>Must be measured</td><td>Short if gain confirmed</td><td>Largest</td></tr><tr><td>Medium</td><td>Medium</td><td>Small share</td><td>Must be measured</td><td>Moderate</td><td>Moderate</td></tr><tr><td>Low</td><td>Lower</td><td>Larger share</td><td>Must be measured</td><td>Long or none</td><td>Small</td></tr></tbody>",
+      "note": "invented prices, life factors, paybacks and savings removed from the table"
+    },
+    {
+      "find": "<h2>Application-Specific Case Studies</h2><p>Real-world applications demonstrate the practical benefits of cryogenic treatment across diverse manufacturing sectors. These case studies illustrate both the potential benefits and limitations of the process in different operational environments.</p><h3>Automotive Stamping Dies</h3><p>A major European automotive supplier implemented cryogenic treatment for progressive stamping dies used in body panel production. The D2 tool steel dies previously required replacement every 75,000 stampings due to wear at critical forming edges. After implementing deep cryogenic treatment, die life extended to 225,000 stampings—a 300% improvement.</p><p>The dimensional stability improvements proved equally valuable. Conventional dies exhibited 0.08-0.12 mm dimensional changes during production runs, requiring frequent adjustments to maintain tolerances. Cryogenically treated dies maintained dimensions within ±0.03 mm throughout their service life, reducing setup time and improving part quality consistency.</p><h3>Precision Cutting Tools</h3><p>A cutting tool manufacturer specializing in aerospace applications evaluated cryogenic treatment for M42 cobalt high-speed steel end mills. The tools machine titanium alloys and nickel-based superalloys where tool life directly impacts production economics. Standard end mills achieved 45-60 minutes of cutting time before reaching wear criteria.</p><p>Cryogenically treated end mills extended cutting time to 180-240 minutes—a 400% improvement in tool life. The enhanced wear resistance allowed more aggressive cutting parameters, increasing material removal rates by 25-30% while maintaining surface finish requirements. The combination of longer tool life and increased productivity resulted in 40% reduction in per-part machining costs.</p>",
+      "replace": "<h2>Testing the Benefit in Your Own Application</h2><p>Because published results vary so widely, the most reliable evidence is a controlled trial on the actual tools. A fair trial compares treated and untreated tools made from the same steel batch, hardened in the same load and run in the same operation, with tool life measured by the same wear criterion.</p><h3>Stamping Dies</h3><p>For punches and dies, record the number of strokes until regrinding or replacement and the dimensional drift of the parts during the run. Several tools of each kind are needed, because the life of individual tools scatters widely, and one good result proves little.</p><p>Dimensional stability can be checked separately: measure critical dimensions after heat treatment, after a period of storage or service, and after any temperature exposure. A cryogenically treated and well-tempered D2 tool should show less change than an untreated one with high retained austenite.</p><h3>Precision Cutting Tools</h3><p>For high-speed steel cutting tools, run treated and untreated tools under identical cutting parameters, coolant and workpiece material, and measure flank wear or the number of parts until the wear criterion is reached.</p><p>If the trial shows a clear gain, it may also allow more productive cutting parameters, but that needs its own trial. Coatings, edge preparation and regrinding practice often influence tool life as much as the substrate treatment does.</p>",
+      "note": "fabricated case studies with invented figures replaced by a description of how to test the benefit"
+    },
+    {
+      "find": "typically focusing on the (200) austenite peak at 2θ ≈ 50.8° and the (200) martensite peak at 2θ ≈ 44.7° when using Cu Kα radiation.</p>",
+      "replace": "for example the (200) austenite peak at 2θ ≈ 50.8° and the (110) martensite peak at 2θ ≈ 44.7° with Cu Kα radiation; for accurate results several peaks of each phase are used, because texture distorts single-peak ratios.</p>",
+      "note": "wrong reflection index corrected: 44.7° is the (110) peak of martensite/ferrite, not (200)"
+    },
+    {
+      "find": "<p>Rockwell C hardness measurements provide immediate feedback on treatment effectiveness, with properly treated samples showing 1-4 HRC point increases compared to conventionally processed materials. However, hardness alone provides limited insight into wear resistance improvements, necessitating more sophisticated testing methods.</p><p>Pin-on-disk wear testing according to ASTM G99 standards quantifies wear resistance improvements under controlled laboratory conditions. The test typically employs a hardened steel or carbide pin against the treated surface under specified loads and sliding speeds. Cryogenically treated samples consistently demonstrate 40-60% reductions in wear rates compared to conventional treatments.</p>",
+      "replace": "<p>Rockwell C hardness measurements give quick feedback; a reduction in retained austenite typically shows as a small hardness increase, sometimes within measurement scatter. Hardness alone says little about wear resistance, so other tests are needed.</p><p><a data-link=\"src:astm-g99\">Pin-on-disk wear testing to ASTM G99</a> compares wear resistance under controlled laboratory conditions, with a pin or ball loaded against a rotating disk at a set load and sliding speed. Laboratory wear rates rank materials, but they do not translate directly into tool life in a press or machine.</p>",
+      "note": "invented hardness and wear percentages removed; source"
+    },
+    {
+      "find": "However, the treatment can cause unwanted magnetic property changes in applications where non-magnetic behavior is required. Similar challenges exist with some dimensional stability applications where <a href=\"/en/blog/pom-c-vs-nylon-6-6-dimensional-stability-in-precision-bushings\" data-link=\"article:0f63f93c-2dff-4e82-a0df-057646b140de\">dimensional stability considerations</a> must be evaluated across multiple material options.</p>",
+      "replace": "However, cold-worked austenitic grades can form some martensite at cryogenic temperatures, which makes them partly magnetic, a problem where non-magnetic behaviour is required.</p>",
+      "note": "mechanism stated; unrelated plastics link removed"
+    },
+    {
+      "find": "<p>Research indicates that three to five thermal cycles between -196°C and +150°C can improve wear resistance by an additional 20-30% compared to single-cycle treatment. However, the additional processing time and energy consumption must be weighed against performance improvements for economic viability.</p>",
+      "replace": "<p>Some research reports further gains from repeated cycles compared with a single treatment, but the evidence is limited and the additional processing time and energy must be weighed against the benefit.</p>",
+      "note": "unsourced figures removed"
+    },
+    {
+      "find": "<p>The integration of inert gas atmospheres during cryogenic treatment shows particular promise for reactive materials and precision surfaces where oxidation cannot be tolerated. While equipment costs increase significantly, the ability to maintain surface finish quality throughout processing justifies the investment for high-value applications.</p>",
+      "replace": "<p>Dry inert gas atmospheres also prevent condensation and frost on the parts during warming, which protects precision surfaces from corrosion. More articles on heat treatment and surface processes are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "oxidation claim at cryogenic temperatures corrected (condensation is the real risk); topic page link"
+    },
+    {
+      "find": "<p>Deep cryogenic treatment at -196°C (liquid nitrogen temperature) provides optimal results for high-alloy tool steels, achieving 85-95% reduction in retained austenite. Shallow treatment at -80°C to -120°C offers 60-80% reduction at lower cost, making it suitable for less critical applications. The choice depends on material composition and performance requirements.</p>",
+      "replace": "<p>Deep cryogenic treatment near -196 °C (liquid nitrogen temperature) transforms the most retained austenite and is the variant most often associated with wear improvements in research. Sub-zero treatment around -80 °C removes part of the retained austenite at lower cost and is often enough for dimensional stability. The choice depends on material composition and performance requirements.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "For deep cryogenic treatment at -196°C, hold times of 20-36 hours ensure complete transformation throughout the component. Shallow treatment requires 6-24 hours at -80°C to -120°C. Thicker sections require longer soaking periods to achieve uniform temperature distribution.</p>",
+      "replace": "Published deep cryogenic cycles typically hold for many hours, often around a day; sub-zero treatments are usually shorter. Thicker sections require longer soaking periods to achieve uniform temperature distribution.</p>",
+      "note": "specific hold times softened"
+    },
+    {
+      "find": "<p>Yes, post-cryogenic tempering requires adjustment to accommodate increased martensite content. Double tempering is recommended: first cycle at 150-180°C for stress relief, followed by 200-250°C for optimal hardness-toughness balance. The freshly transformed martensite exhibits different tempering response compared to conventionally quenched material.</p>",
+      "replace": "<p>Tempering is always required after cryogenic treatment, because the freshly formed martensite is hard and brittle. The tempering temperature follows the steel's normal practice: low or high tempering for cold-work steels such as D2, depending on the required properties, and multiple high-temperature tempers for high-speed steels. Double tempering is common.</p>",
+      "note": "wrong universal tempering temperatures corrected"
+    },
+    {
+      "find": "<p>High-carbon, high-alloy steels demonstrate maximum benefits. M2 and M42 high-speed steels show 200-400% tool life improvements, while D2 cold work steel exhibits 150-300% enhancement. Low-alloy steels like O1 show modest improvements of 50-150%, while plain carbon steels benefit minimally due to low retained austenite content.</p>",
+      "replace": "<p>High-carbon, high-alloy steels with significant retained austenite benefit most, with high-chromium cold-work steels such as D2 the best documented. Results for high-speed steels are mixed, because their high-temperature tempering already removes most retained austenite. Low-alloy steels like O1 benefit less, and plain carbon steels benefit minimally.</p>",
+      "note": "invented tool life percentages removed"
+    },
+    {
+      "find": "<p>Controlled cooling and warming rates of 1-3°C per minute minimize thermal stress and distortion risk.",
+      "replace": "<p>Slow, controlled cooling and warming minimize thermal stress and distortion risk.",
+      "note": "unsourced rate removed"
+    },
+    {
+      "find": "<p>Payback periods range from 1-12 months depending on production volume and tool costs. High-volume applications (>100,000 parts) typically achieve payback within 1-2 months through extended tool life. Lower volume applications may require 6-12 months but still provide positive ROI through improved dimensional stability and reduced downtime.</p>",
+      "replace": "<p>There is no typical figure, because it depends on the measured life gain, the tool cost and the production volume. The treatment pays back once the confirmed increase in tool life exceeds its share of the tool cost; in high-volume production with frequent tool changes that can happen quickly, while in low-volume work the benefit may never cover the cost.</p>",
+      "note": "invented payback periods removed"
+    },
+    {
+      "find": "Hardness testing shows immediate improvements of 1-4 HRC points, while wear testing quantifies 40-60% reduction in wear rates. Dimensional stability measurements",
+      "replace": "Hardness testing gives quick but limited feedback, and wear testing compares wear rates under laboratory conditions. Dimensional stability measurements",
+      "note": "invented figures removed"
+    },
+    {
+      "find": "Cryogenic treatment drives the temperature sufficiently low to complete martensitic transformation.",
+      "replace": "Cryogenic treatment takes the temperature low enough to continue the martensitic transformation.",
+      "note": "'complete' overstated"
+    },
+    {
+      "find": "Retained austenite presents several critical problems in precision tooling applications:</p>",
+      "replace": "Retained austenite causes two problems in precision tooling.</p>",
+      "note": "dangling colon"
+    },
+    {
+      "find": "<p>Tempering after cryogenic treatment requires modification of standard procedures to accommodate the increased martensite content and altered carbide distribution. The freshly formed martensite from retained austenite transformation exhibits higher hardness and brittleness compared to conventionally formed martensite, necessitating appropriate tempering cycles.</p>",
+      "replace": "<p>The martensite formed from retained austenite during the cryogenic step is untempered, hard and brittle, like any fresh martensite, so the part must be tempered afterwards.</p>",
+      "note": "contradiction with the next paragraph removed"
+    },
+    {
+      "find": "with high-carbon and high-alloy grades showing the most dramatic improvements.",
+      "replace": "with high-carbon and high-alloy grades showing the largest effects.",
+      "note": "tone"
+    },
+    {
+      "find": "A2 tool steel responds similarly well to cryogenic treatment, with particular benefits in applications requiring impact resistance combined with wear resistance. The treatment's effect on carbide distribution in A2 steel contributes to improved toughness characteristics while maintaining hardness improvements.</p>",
+      "replace": "A2 tool steel has less carbon and chromium than D2 and usually less retained austenite after hardening, so the effect of cryogenic treatment is generally smaller, though still useful where dimensional stability matters.</p>",
+      "note": "unsupported toughness claim removed"
+    },
+    {
+      "find": "<p>Combining cryogenic treatment with controlled atmospheres or vacuum conditions prevents oxidation and decarburization while enabling more precise temperature control. Vacuum cryogenic systems also facilitate faster cooling rates and more uniform temperature distribution throughout large components.</p>",
+      "replace": "<p>Cryogenic chambers with dry, controlled atmospheres keep the parts clean and make the temperature easier to control throughout large loads; oxidation and decarburization are not a concern at these temperatures.</p>",
+      "note": "wrong oxidation and decarburization claim corrected"
+    },
+    {
+      "find": "Stainless steels present a complex case where austenitic grades (300 series) may benefit from cryogenic treatment for different reasons than tool steels. However, cold-worked austenitic grades can form some martensite at cryogenic temperatures, which makes them partly magnetic, a problem where non-magnetic behaviour is required.",
+      "replace": "Austenitic stainless steels (300 series) are a different case: austenite is their intended structure, not a residue of hardening, so there is nothing to gain in the tool-steel sense. Metastable grades such as 304, especially when cold worked, can form some martensite at cryogenic temperatures, which makes them partly magnetic, a problem where non-magnetic behaviour is required.",
+      "note": "reviewer: vague claim that 300-series grades 'may benefit for different reasons' replaced by the metallurgical point"
+    },
+    {
+      "find": "These factors often provide greater economic value than direct tool life improvements, particularly in applications where tight tolerances must be maintained throughout production runs.",
+      "replace": "These factors can add to the value of a confirmed tool life gain, particularly in applications where tight tolerances must be maintained throughout production runs.",
+      "note": "reviewer: unsupported claim that indirect benefits 'often' exceed tool life gains softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70646",
+        "sentence": "The wrought grades are specified in ISO 4957, the international standard for cold-work, hot-work and high-speed tool steels."
+      },
+      {
+        "pool_id": "astm-g99",
+        "sentence": "Pin-on-disk wear testing to ASTM G99 compares wear resistance under controlled laboratory conditions, with a pin or ball loaded against a rotating disk at a set load and sliding speed."
+      }
+    ],
+    "internal_links": [
+      "D2 (1.2379) and A2 cold work steel -> Tool Steel Selection: D2 vs. A2 for Stamping Dies",
+      "carbide and ceramic cutting tools -> Tungsten Carbide vs. Ceramic Inserts: Cutting Tool Material Selection",
+      "nitriding -> Nitriding: Increasing Surface Hardness Without Quenching Distortion",
+      "machining -> services/cnc-machining",
+      "progressive die stamping -> Progressive Die Stamping: When Your Volumes Justify Dedicated Tooling",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales paragraph ('our comprehensive manufacturing services'); two fabricated case studies with invented figures (automotive dies 75,000 to 225,000 strokes, M42 end mills 45-60 to 180-240 minutes, 40 % cost reduction), replaced by guidance on running a fair trial; unrelated link to the POM-C vs nylon article; wrong claims: universal tempering at 150-250 °C after cryogenic treatment (high-speed steels are tempered at high temperature), O1 as water hardening, 44.7° as the (200) martensite peak, 'complete' transformation at -196 °C, oxidation risk at cryogenic temperature.",
+    "figures": [
+      "Temperature-time diagram of hardening, quench, prompt cryogenic soak with slow cooling and warming, and tempering"
+    ],
+    "standards": "ISO 4957 named for tool steel grades; ASTM G99 described correctly; XRD peak index corrected.",
+    "unsourced": "Removed: retained austenite percentages before and after, dimensional stability 40-60 %, tool life 50-400 %, hardness +0.5-4 HRC, wear rate reductions 40-60 %, all prices and payback figures, Ms 200-400 °C, hardness of austenite and martensite, cooling and warming rates, hold times (softened to 'many hours, often around a day'), salt bath temperatures, 20-30 % gain from cyclic treatment. Kept unverified: D2 and M2 austenitizing temperatures from the original, M2 and D2 nominal compositions, statements that research reports finer carbide precipitation and wear gains for D2 (general literature, no pool source). Reviewer: 300-series stainless statement rewritten; claim that indirect benefits 'often' exceed tool life gains softened."
+  }
+}

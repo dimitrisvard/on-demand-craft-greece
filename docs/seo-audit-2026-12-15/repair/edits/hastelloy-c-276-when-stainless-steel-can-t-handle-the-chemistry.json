@@ -1,0 +1,203 @@
+{
+  "slug": "hastelloy-c-276-when-stainless-steel-can-t-handle-the-chemistry",
+  "meta_title": "Hastelloy C-276: When Stainless Steel Fails | Microns Hub",
+  "meta_description": "Hastelloy C-276 vs stainless steel: composition, pitting and crevice resistance, acids, welding, machining, specifications and when the cost is justified.",
+  "excerpt": "Hastelloy C-276 explained: why it resists acids and chlorides that attack 316L, how it is welded and machined, which specifications apply and when it pays off.",
+  "edits": [
+    {
+      "find": "<p>When chlorinated solvents attack your stainless steel reactor at 200°C, or when sulfuric acid eats through your supposedly \"corrosion-resistant\" components, you've hit the fundamental limits of conventional alloys. Hastelloy C-276 exists precisely for these scenarios where traditional materials fail catastrophically.</p>",
+      "replace": "<p>When hot chloride solutions pit a stainless steel vessel, or when hydrochloric or sulfuric acid eats through supposedly \"corrosion-resistant\" components, you have hit the limits of conventional stainless steels. Hastelloy C-276, a nickel-molybdenum-chromium alloy, is one of the standard answers for these conditions.</p>",
+      "note": "opening tightened"
+    },
+    {
+      "find": "<ul><li>Hastelloy C-276 provides superior corrosion resistance in chloride-containing environments where 316L stainless steel fails within months</li><li>Operating temperature range extends from cryogenic conditions to 1040°C, with optimal corrosion resistance between 20°C and 400°C</li><li>Material costs range from €45-65 per kilogram versus €3-5 for 316L stainless steel, but lifecycle costs often favor C-276 in aggressive environments</li><li>Critical applications include chemical processing equipment, pollution control systems, and marine engineering where downtime costs exceed material premiums</li></ul>",
+      "replace": "<ul><li>Hastelloy C-276 resists pitting, crevice corrosion and chloride stress corrosion cracking in conditions where 316L stainless steel is attacked</li><li>It is strongest in reducing acids such as hydrochloric and sulfuric acid; for strongly oxidizing media, alloys with more chromium such as C-22 may be better</li><li>The material costs many times more than 316L, so the choice is justified by service life and avoided downtime in aggressive environments</li><li>Typical uses include chemical process equipment, flue gas desulfurization, sour gas service and waste treatment</li></ul>",
+      "note": "unsourced prices and temperature range removed"
+    },
+    {
+      "find": "<p>Hastelloy C-276 (UNS N10276) represents a carefully engineered nickel-molybdenum-chromium superalloy designed to resist localized corrosion and stress corrosion cracking. The alloy's composition typically contains 54-58% nickel, 14.5-16.5% molybdenum, 14.5-16.5% chromium, 4-7% iron, 3.75% maximum tungsten, and controlled additions of cobalt, manganese, and other elements.</p>",
+      "replace": "<p>Hastelloy C-276 (UNS N10276, material number 2.4819, also sold under other trade names) is a nickel-molybdenum-chromium alloy designed to resist localized corrosion and stress corrosion cracking. The <a data-link=\"src:special-metals-c276\">alloy C-276 data sheet from Special Metals</a> gives its limiting composition as 15.0-17.0 % molybdenum, 14.5-16.5 % chromium, 4.0-7.0 % iron, 3.0-4.5 % tungsten, up to 2.5 % cobalt and up to 0.01 % carbon, with nickel as the balance.</p>",
+      "note": "composition corrected to the maker's data sheet (Mo 15-17, W 3.0-4.5); source"
+    },
+    {
+      "find": "Unlike austenitic stainless steels, C-276's low carbon content (0.010% maximum) minimizes carbide precipitation, preventing sensitization during welding and heat treatment.</p>",
+      "replace": "The very low carbon content minimizes carbide precipitation during welding, so the heat-affected zones of welded joints keep their resistance to intergranular attack.</p>",
+      "note": "aligned with data sheet"
+    },
+    {
+      "find": "<p>This metallurgical design eliminates the formation of grain boundary carbides that plague traditional stainless steels in high-temperature service. The result is a single-phase austenitic structure that maintains corrosion resistance even after prolonged exposure to temperatures in the 425-870°C range where 316L would suffer severe intergranular attack.</p>",
+      "replace": "<p>This matters because grain boundary carbides are what make ordinary stainless steels sensitive to intergranular attack after welding. The limit of the design is long exposure at intermediate and high temperatures, where C-276 can precipitate intermetallic phases that reduce ductility and corrosion resistance. It is therefore supplied and normally used in the solution-annealed condition.</p>",
+      "note": "wrong claim of stability at 425-870 °C corrected"
+    },
+    {
+      "find": "<p>The fundamental advantage of Hastelloy C-276 lies in its exceptional performance in reducing environments where stainless steels experience rapid deterioration. In hydrochloric acid solutions, 316L stainless steel shows corrosion rates exceeding 25 mm/year at concentrations above 0.1% at room temperature. C-276 maintains corrosion rates below 0.25 mm/year in 10% HCl at the same conditions.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Environment</th><th scope=\"col\">316L Stainless Steel</th><th scope=\"col\">Hastelloy C-276</th><th scope=\"col\">Performance Ratio</th></tr></thead><tbody><tr><td>10% HCl, 25°C</td><td>Severe attack (>25 mm/year)</td><td>0.25 mm/year</td><td>100x better</td></tr><tr><td>50% H2SO4, 80°C</td><td>12 mm/year</td><td>0.15 mm/year</td><td>80x better</td></tr><tr><td>Seawater, 25°C</td><td>Pitting likely</td><td>No attack</td><td>Complete immunity</td></tr><tr><td>3.5% NaCl + 0.1M HCl</td><td>Rapid crevice corrosion</td><td>0.025 mm/year</td><td>>200x better</td></tr></tbody></table>",
+      "replace": "<p>The fundamental advantage of Hastelloy C-276 lies in reducing acids and chloride-bearing environments where stainless steels deteriorate rapidly. <a data-link=\"material:stainless-steel-316l\">316L stainless steel</a> has very limited resistance to hydrochloric acid, while C-276 shows low corrosion rates across a wide range of hydrochloric and sulfuric acid concentrations at moderate temperatures. Alloy producers publish isocorrosion charts that show where the limits lie for each acid.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Environment or Test</th><th scope=\"col\">Standard Austenitic Stainless</th><th scope=\"col\">Hastelloy C-276</th></tr></thead><tbody><tr><td>Hydrochloric acid</td><td>Not suitable beyond very dilute solutions</td><td>Usable over a wide concentration range at moderate temperature</td></tr><tr><td>Sulfuric acid</td><td>Narrow usable concentration and temperature window</td><td>Low rates over a wide range; check the isocorrosion chart</td></tr><tr><td>Seawater, crevices</td><td>Crevice corrosion likely</td><td>Excellent crevice resistance</td></tr><tr><td>Critical pitting temperature, ASTM G48</td><td>20 °C</td><td>Above 85 °C</td></tr><tr><td>Critical crevice temperature, ASTM G48</td><td>Below 0 °C</td><td>50 °C</td></tr></tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Critical crevice and pitting temperatures of stainless steel and nickel alloys</title><line x1=\"90\" y1=\"290\" x2=\"690\" y2=\"290\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"90\" y1=\"60\" x2=\"90\" y2=\"290\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"90\" y1=\"232.5\" x2=\"690\" y2=\"232.5\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"90\" y1=\"175\" x2=\"690\" y2=\"175\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"90\" y1=\"117.5\" x2=\"690\" y2=\"117.5\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><line x1=\"90\" y1=\"60\" x2=\"690\" y2=\"60\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><text x=\"80\" y=\"295\" text-anchor=\"end\" fill=\"#1f2a37\">0</text><text x=\"80\" y=\"237\" text-anchor=\"end\" fill=\"#1f2a37\">25</text><text x=\"80\" y=\"180\" text-anchor=\"end\" fill=\"#1f2a37\">50</text><text x=\"80\" y=\"122\" text-anchor=\"end\" fill=\"#1f2a37\">75</text><text x=\"80\" y=\"65\" text-anchor=\"end\" fill=\"#1f2a37\">100</text><text x=\"40\" y=\"40\" fill=\"#1f2a37\">°C</text><rect x=\"360\" y=\"22\" width=\"16\" height=\"16\" fill=\"#9ca3af\"/><text x=\"382\" y=\"35\" fill=\"#1f2a37\">Crevice (CCT)</text><rect x=\"530\" y=\"22\" width=\"16\" height=\"16\" fill=\"#0f766e\"/><text x=\"552\" y=\"35\" fill=\"#1f2a37\">Pitting (CPT)</text><text x=\"140\" y=\"282\" text-anchor=\"middle\" fill=\"#1f2a37\">&lt;0</text><rect x=\"170\" y=\"244\" width=\"40\" height=\"46\" fill=\"#0f766e\"/><text x=\"190\" y=\"238\" text-anchor=\"middle\" fill=\"#1f2a37\">20</text><rect x=\"270\" y=\"209.5\" width=\"40\" height=\"80.5\" fill=\"#9ca3af\"/><text x=\"290\" y=\"203\" text-anchor=\"middle\" fill=\"#1f2a37\">35</text><rect x=\"320\" y=\"129\" width=\"40\" height=\"161\" fill=\"#0f766e\"/><text x=\"340\" y=\"123\" text-anchor=\"middle\" fill=\"#1f2a37\">70</text><rect x=\"420\" y=\"175\" width=\"40\" height=\"115\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"440\" y=\"169\" text-anchor=\"middle\" fill=\"#1f2a37\">50</text><rect x=\"470\" y=\"94.5\" width=\"40\" height=\"195.5\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"490\" y=\"88\" text-anchor=\"middle\" fill=\"#1f2a37\">&gt;85</text><rect x=\"570\" y=\"117.5\" width=\"40\" height=\"172.5\" fill=\"#9ca3af\"/><text x=\"590\" y=\"111\" text-anchor=\"middle\" fill=\"#1f2a37\">75</text><rect x=\"620\" y=\"94.5\" width=\"40\" height=\"195.5\" fill=\"#0f766e\"/><text x=\"640\" y=\"88\" text-anchor=\"middle\" fill=\"#1f2a37\">&gt;85</text><text x=\"165\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">AISI stainless</text><text x=\"315\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Alloy 25-6MO</text><text x=\"465\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Alloy C-276</text><text x=\"615\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Alloy 22</text></svg><figcaption>Illustration: critical crevice and pitting temperatures in acidified 6 % ferric chloride (ASTM G48, methods C and D) as published in the Special Metals alloy C-276 data sheet; \"&gt;85\" means no attack at the highest test temperature (bars capped, not to scale above 85 °C).</figcaption></figure>",
+      "note": "invented corrosion rates and ratios replaced by a qualitative table plus the maker's ASTM G48 temperatures; figure 1"
+    },
+    {
+      "find": "<p>The alloy's resistance to stress corrosion cracking in chloride environments represents another critical advantage. While 316L experiences cracking at chloride concentrations as low as 25 ppm at 60°C under stress, C-276 shows no cracking in 25% sodium chloride solutions at temperatures up to 250°C under equivalent stress conditions.</p>",
+      "replace": "<p>The alloy's resistance to chloride stress corrosion cracking is another critical advantage. Austenitic stainless steels such as 316L are susceptible to stress corrosion cracking in warm chloride solutions, whereas the high nickel content of C-276 makes it highly resistant to this failure mode.</p>",
+      "note": "unsourced ppm and temperature thresholds removed"
+    },
+    {
+      "find": "Solution annealing at 1120-1175°C followed by rapid cooling maintains optimal corrosion resistance by keeping the microstructure single-phase.</p>",
+      "replace": "The alloy is normally annealed at 1150-1175 °C and rapidly cooled, for example by water quenching, which keeps the microstructure single-phase and the corrosion resistance at its best.</p>",
+      "note": "annealing range corrected to the data sheet"
+    },
+    {
+      "find": "<p>Welding presents particular challenges due to the alloy's thermal conductivity and coefficient of expansion. Gas tungsten arc welding (GTAW) using Hastelloy C-276 filler metal provides optimal results, with welding parameters carefully controlled to minimize heat input. Interpass temperature should not exceed 150°C to prevent sensitization, and post-weld heat treatment at 1120°C may be required for critical applications.</p>",
+      "replace": "<p>Gas tungsten arc welding (GTAW) with matching ERNiCrMo-4 (C-276) filler metal is common, with heat input kept low and the interpass temperature limited by the welding procedure. Manufacturer data describe the alloy as having good weldability and as usable in the as-welded condition for most applications; overmatching 686-type fillers are used where the weld must withstand even more aggressive media.</p>",
+      "note": "post-weld heat treatment claim corrected (as-welded use is normal); unsourced interpass value removed"
+    },
+    {
+      "find": "<p>Our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> include specialized capabilities for forming C-276 components using appropriate tooling and process parameters. The material's work-hardening rate of approximately 350-450 HV after 50% reduction requires careful consideration during bending and forming operations.</p>",
+      "replace": "<p>Forming follows the same logic: the yield strength of annealed C-276 rises steeply with cold work, so bending and deep forming need higher forces than 316L, and heavily formed parts may need an intermediate anneal.</p>",
+      "note": "sales sentence and sheet metal service link removed; unsourced hardness after reduction removed"
+    },
+    {
+      "find": "<p>Machining characteristics differ significantly from stainless steel. C-276 requires positive rake angles, sharp tools, and consistent feed rates to prevent work hardening. Surface speeds should be reduced by approximately 40% compared to 316L processing, with carbide tooling providing optimal tool life.</p>",
+      "replace": "<p><a data-link=\"page:services/cnc-machining\">CNC machining of C-276</a> differs significantly from stainless steel. It requires positive rake angles, sharp tools, rigid setups and consistent feed rates, so that each pass cuts below the layer work-hardened by the previous one. Cutting speeds are considerably lower than for 316L, and the general strategies resemble those for <a data-link=\"article:a59373ff-3808-485b-9d7d-ecc13c70d522\">machining Inconel 718</a> and other nickel alloys.</p>",
+      "note": "unsourced 40 % figure removed; service and article links"
+    },
+    {
+      "find": "<p>The initial material cost premium for Hastelloy C-276 represents a significant factor in material selection decisions. Current European pricing shows C-276 ranging from €45-65 per kilogram depending on form and quantity, compared to €3-5 for equivalent 316L stainless steel grades.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">316L Stainless Steel</th><th scope=\"col\">Hastelloy C-276</th><th scope=\"col\">Multiplier</th></tr></thead><tbody><tr><td>Raw Material (€/kg)</td><td>€4.50</td><td>€55.00</td><td>12.2x</td></tr><tr><td>Machining Time</td><td>1.0x baseline</td><td>1.8x baseline</td><td>1.8x</td></tr><tr><td>Welding Complexity</td><td>Standard</td><td>Specialized procedures</td><td>2.5x</td></tr><tr><td>Typical Service Life</td><td>6-18 months (aggressive environments)</td><td>10-25 years</td><td>15x longer</td></tr></tbody></table><p>However, lifecycle cost analysis frequently favors C-276 in aggressive service environments. A chemical processing vessel operating in chlorinated solvent service might require replacement every 8-12 months if fabricated from 316L, while a C-276 version could provide 15-20 years of reliable service.</p><p>Downtime costs often dominate the economic analysis. In continuous chemical processes, each day of unplanned shutdown can cost €50,000-200,000 depending on facility size. The reliability advantage of C-276 frequently justifies the initial cost premium within the first operational year.</p>",
+      "replace": "<p>The initial material cost premium for Hastelloy C-276 is a significant factor in material selection. Its high nickel and molybdenum content makes it many times more expensive per kilogram than 316L, and its price follows the nickel and molybdenum markets, so obtain current quotes for the form and quantity needed.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">316L Stainless Steel</th><th scope=\"col\">Hastelloy C-276</th></tr></thead><tbody><tr><td>Raw material</td><td>Reference</td><td>Many times higher</td></tr><tr><td>Machining time</td><td>Reference</td><td>Longer: lower cutting speeds, more tool wear</td></tr><tr><td>Welding</td><td>Standard procedures</td><td>Qualified procedures, matching filler, low heat input</td></tr><tr><td>Service life in aggressive media</td><td>Can be short</td><td>Long where the alloy suits the medium</td></tr></tbody></table><p>Lifecycle cost analysis, however, frequently favours C-276 in aggressive service. A vessel or heat exchanger that would have to be replaced repeatedly in stainless steel can run for many years in C-276 when the alloy suits the medium. In continuous chemical processes, the cost of unplanned shutdowns often dominates the economics, which is why the premium can pay back quickly.</p>",
+      "note": "invented prices, multipliers, service lives and downtime costs removed"
+    },
+    {
+      "find": "The material's thermal shock resistance and corrosion immunity make it ideal for scrubber internals and ductwork.</p>",
+      "replace": "Typical components are scrubbers, ducting, dampers and stack liners.</p>",
+      "note": "'corrosion immunity' overclaim removed"
+    },
+    {
+      "find": "<p>Marine and offshore applications leverage C-276's seawater resistance, particularly in deep-water environments where maintenance access is limited. Subsea control systems, wellhead components, and processing equipment operate reliably for decades without the pitting and crevice corrosion that affects stainless steels.</p><p>The aerospace industry employs C-276 for rocket engine components and aircraft environmental control systems where reliability is paramount. The material's strength retention at elevated temperatures and resistance to hot corrosion products make it suitable for turbine components in aggressive environments.</p><p>Similar to how <a href=\"/en/blog/titanium-anodizing-color-coding-medical-instruments-by-size\" data-link=\"article:4c8464bf-b9eb-4cb9-bde2-45f3d2876045\">titanium anodizing</a> provides enhanced performance for medical instruments, C-276's biocompatibility enables pharmaceutical and biotechnology applications where product purity is critical.</p>",
+      "replace": "<p>Marine and offshore applications use C-276 for its seawater and crevice corrosion resistance, particularly where maintenance access is limited. The alloy is also listed in NACE MR0175 for sour oil and gas service, where hydrogen sulfide, carbon dioxide and chlorides can cause sulfide stress cracking in many other alloys.</p><p>Pulp and paper production and industrial and municipal waste treatment are further users, as are pharmaceutical and fine-chemical plants, where corrosion products must not contaminate the product.</p>",
+      "note": "unsupported aerospace and turbine claims removed; irrelevant titanium link and biocompatibility claim removed"
+    },
+    {
+      "find": "The alloy's yield strength of 310-365 MPa (annealed condition) provides adequate structural capability for most applications, while ultimate tensile strength of 690-785 MPa offers reasonable safety margins.</p>",
+      "replace": "Typical annealed values are a yield strength of about 310-380 MPa and a tensile strength of about 730-800 MPa, depending on product form; design to the minimum values of the applicable specification.</p>",
+      "note": "typical values aligned with the data sheet"
+    },
+    {
+      "find": "Thermal design considerations include the material's thermal conductivity of approximately 10.4 W/m·K at room temperature, roughly half that of 316L stainless steel. This affects heat transfer calculations and thermal stress analysis in heat exchanger applications. The coefficient of thermal expansion at 13.1 μm/m·K from 21-100°C requires attention to thermal growth in piping systems.</p>",
+      "replace": "Thermal design considerations include the material's thermal conductivity of about 9.8 W/m·K at 20 °C, about two-thirds of that of 316L stainless steel. This affects heat transfer calculations and thermal stress analysis in heat exchangers. The mean coefficient of thermal expansion of about 12.2 μm/m·K between 25 and 100 °C needs attention in piping systems.</p>",
+      "note": "thermal conductivity and expansion corrected to the data sheet"
+    },
+    {
+      "find": "<tr><td>Yield Strength (MPa)</td><td>310-365</td><td>205-310</td><td>Higher allowable stress</td></tr><tr><td>Thermal Conductivity (W/m·K)</td><td>10.4</td><td>16.2</td><td>Reduced heat transfer</td></tr><tr><td>Fatigue Strength (MPa)</td><td>345</td><td>238</td><td>Better cyclic loading</td></tr><tr><td>Impact Toughness (J)</td><td>325</td><td>150</td><td>Superior shock resistance</td></tr>",
+      "replace": "<tr><td>Yield Strength (MPa)</td><td>313-376 (typical)</td><td>about 200-300 (typical)</td><td>Higher allowable stress</td></tr><tr><td>Thermal Conductivity (W/m·K)</td><td>9.8</td><td>about 15</td><td>Reduced heat transfer</td></tr>",
+      "note": "C-276 values corrected to the data sheet; 316L yield given as an approximate typical range (ASTM A240 minimum is 170 MPa) and 316L conductivity at 20 °C (about 15 W/m·K) to compare like with like; unsourced fatigue and impact rows removed"
+    },
+    {
+      "find": "<p>Fatigue performance shows significant advantages for C-276, with endurance limits approximately 45% higher than 316L under equivalent conditions. This characteristic proves valuable in cyclic loading applications such as reactor vessels subject to thermal cycling or mechanical vibration.</p>",
+      "replace": "<p>Cyclic loading, such as thermal cycling of reactor vessels or mechanical vibration, should be checked against fatigue data for the actual product form, surface finish and environment.</p>",
+      "note": "unsourced 45 % fatigue advantage removed"
+    },
+    {
+      "find": "bolted connections must account for differential thermal expansion when joining C-276 to other alloys.</p>",
+      "replace": "bolted connections must account for differential thermal expansion when joining C-276 to other alloys. In wet service, a C-276 part bolted or welded to carbon steel also sets up <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion of the less noble metal</a>.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Manufacturing quality control for Hastelloy C-276 components demands rigorous material certification and process validation. ASTM B575 provides the primary specification for wrought forms, while ASME Section II covers pressure vessel applications. European standards EN 2.4819 ensure compliance with local regulatory requirements.</p>",
+      "replace": "<p>Manufacturing quality control for Hastelloy C-276 components demands rigorous material certification and process validation. Plate, sheet and strip are supplied to <a data-link=\"src:astm-b575\">ASTM B575, the specification for low-carbon nickel-chromium-molybdenum plate, sheet and strip</a>, with companion specifications for bar, pipe, tube and fittings, and ASME SB-575 for pressure equipment. In Europe the alloy is identified by material number 2.4819.</p>",
+      "note": "B575 scope corrected (flat products only); 2.4819 is a material number, not an EN standard; source"
+    },
+    {
+      "find": "<p>For applications requiring both corrosion resistance and surface preparation capabilities, techniques similar to <a href=\"/en/blog/phosphate-coating-pre-treatment-for-paint-adhesion-on-carbon-steel\" data-link=\"article:7449d6f1-dda6-4b1b-ad13-41ea4a3d376c\">phosphate coating pre-treatment</a> may be necessary to optimize performance of alternative materials, though C-276 typically requires no additional surface treatment.</p>",
+      "replace": "<p>For seawater and marine atmospheres, the step below C-276 is often a better stainless steel rather than a nickel alloy; the trade-offs between common grades are covered in <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">304 versus 316L in marine environments</a>.</p>",
+      "note": "irrelevant phosphate link replaced by a relevant comparison"
+    },
+    {
+      "find": "Lead times for specialty forms and sizes typically extend 12-16 weeks beyond standard stainless steel delivery schedules.</p>",
+      "replace": "Lead times for specialty forms and sizes are often much longer than for standard stainless steel, so check availability early.</p>",
+      "note": "unsourced lead time removed"
+    },
+    {
+      "find": " Our our manufacturing services include comprehensive project management to coordinate all aspects of C-276 component manufacturing.</p>",
+      "replace": "</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "In some cases, less expensive alternatives may provide adequate performance, while in others, even more specialized alloys might be required.</p>",
+      "replace": "In some cases, less expensive alternatives may provide adequate performance, while in others, even more specialized alloys might be required. Similar selection questions for other alloys and coatings are covered in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Hastelloy C-276 can operate continuously at temperatures up to 1040°C in non-corrosive environments. However, optimal corrosion resistance occurs below 400°C. Above 650°C, the material may experience some loss of corrosion resistance due to secondary phase precipitation, though it maintains structural integrity to much higher temperatures.</p>",
+      "replace": "<p>C-276 is primarily an alloy for wet corrosive service. Long exposure at elevated temperatures can precipitate intermetallic phases that reduce ductility and corrosion resistance, so high-temperature use should be checked against the producer's data and the design code. ASME allowable stresses for the alloy are published up to defined temperature limits for each code section.</p>",
+      "note": "unsourced temperature limits removed; ASME allowables mentioned per data sheet"
+    },
+    {
+      "find": "The key factors include controlling heat input, maintaining low interpass temperatures below 150°C, and ensuring complete penetration. Post-weld solution annealing at 1120°C may be required for critical corrosive service applications.</p>",
+      "replace": "The key factors include controlling heat input, keeping interpass temperatures low as the welding procedure specifies, and ensuring complete penetration and clean shielding. The alloy is normally used as-welded; overmatching filler metal is an option for the most aggressive media.</p>",
+      "note": "corrected to the data sheet"
+    },
+    {
+      "find": "However, C-276 offers better performance in reducing environments and costs approximately 15-20% less. C-22 also has slightly higher temperature capabilities for structural applications.</p>",
+      "replace": "C-276, with its higher molybdenum and tungsten content, is generally preferred in strongly reducing environments.</p>",
+      "note": "unsourced cost percentage, cost comparison and temperature claim removed"
+    },
+    {
+      "find": "During fabrication, avoid contact with iron-bearing tools or surfaces that could embed iron particles and create preferential corrosion sites.",
+      "replace": "During fabrication, avoid contact with iron-bearing tools or surfaces that could embed iron particles and create preferential corrosion sites, the same free-iron contamination that <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation of stainless steel</a> is meant to remove.",
+      "note": "article link"
+    },
+    {
+      "find": "Specification requirements for testing, certification, and special heat treatments also impact final pricing, typically adding 20-40% to base material costs.</p>",
+      "replace": "Specification requirements for testing, certification and special heat treatments also add to the final price.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "The alloy strain-hardens rapidly during cold working, necessitating frequent annealing cycles during forming operations.",
+      "replace": "The alloy strain-hardens rapidly during cold working.",
+      "note": "reviewer: 'frequent annealing cycles' overstated and duplicated the forming paragraph below"
+    },
+    {
+      "find": "Hastelloy C-22 offers superior performance in oxidizing environments but at increased cost.",
+      "replace": "Hastelloy C-22 offers better performance in oxidizing environments.",
+      "note": "reviewer: unsourced cost comparison removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "special-metals-c276",
+      "publisher": "Special Metals",
+      "kind": "manufacturer",
+      "title": "INCONEL alloy C-276 (Special Metals publication SMC-019)",
+      "url": "https://www.specialmetals.com/documents/technical-bulletins/inconel/inconel-alloy-c-276.pdf",
+      "lang": "en",
+      "supports": "UNS N10276 / W.Nr. 2.4819: limiting composition Mo 15.0-17.0, Cr 14.5-16.5, Fe 4.0-7.0, W 3.0-4.5, Co 2.5 max, C 0.01 max, Ni balance; thermal conductivity 9.8 W/m°C at 20 °C; mean expansion 12.2 µm/m°C 25-100 °C; typical annealed yield 313-376 MPa, tensile 727-796 MPa; annealed at 1150-1175 °C and rapidly cooled; good weldability, usable as-welded for most applications, 686CPT filler to overmatch; ASTM G48 critical crevice 50 °C and critical pitting >85 °C (AISI stainless <0 and 20 °C, 25-6MO 35 and 70 °C, alloy 22 75 and >85 °C); listed in NACE MR0175; used in chemical processing, FGD (scrubbers, ducts, stack liners), pulp and paper, waste treatment, sour gas; plate, sheet and strip to ASTM B575 / ASME SB575",
+      "verified": "HTTP 200 2026-12-15, title read: INCONEL alloy C-276 (PDF data sheet, publication SMC-019)"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "special-metals-c276",
+        "sentence": "The alloy C-276 data sheet from Special Metals gives its limiting composition as 15.0-17.0 % molybdenum, 14.5-16.5 % chromium, 4.0-7.0 % iron, 3.0-4.5 % tungsten, up to 2.5 % cobalt and up to 0.01 % carbon, with nickel as the balance."
+      },
+      {
+        "pool_id": "astm-b575",
+        "sentence": "Plate, sheet and strip are supplied to ASTM B575, the specification for low-carbon nickel-chromium-molybdenum plate, sheet and strip, with companion specifications for bar, pipe, tube and fittings, and ASME SB-575 for pressure equipment."
+      }
+    ],
+    "internal_links": [
+      "machining Inconel 718 -> Inconel 718: Machining Strategies for Superalloys",
+      "galvanic corrosion of the less noble metal -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "304 versus 316L in marine environments -> Stainless Steel 304 vs. 316L in Marine Environments",
+      "passivation of stainless steel -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "CNC machining of C-276 -> page services/cnc-machining",
+      "316L stainless steel -> material stainless-steel-316l",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales sentence on sheet metal services and the 'our manufacturing services' sentence; sheet-metal service link (one CNC machining link kept); irrelevant links to titanium anodizing and phosphate coating; invented price table, corrosion-rate table with ratios, downtime costs, service lives and lead times; unsupported aerospace/turbine and biocompatibility claims.",
+    "figures": [
+      "Bar chart of critical crevice and critical pitting temperatures (ASTM G48, acidified ferric chloride) for AISI stainless steel, alloy 25-6MO, alloy C-276 and alloy 22, values from the Special Metals C-276 data sheet"
+    ],
+    "standards": "ASTM B575 scope corrected to plate, sheet and strip; 'EN 2.4819' corrected to material number 2.4819; ASME SB-575 kept; NACE MR0175 listing added from the data sheet; ASTM G48 named for the critical temperatures.",
+    "unsourced": "Removed: € prices and multipliers, 316L corrosion rates in HCl and H2SO4, 25 ppm / 250 °C stress corrosion thresholds, 350-450 HV after 50 % reduction, 40 % speed reduction, 6-18 month vs 10-25 year service lives, €50,000-200,000 downtime, 12-16 week lead times, 45 % fatigue advantage, fatigue and impact values in the property table, 1040 °C and 400 °C temperature limits, 15-20 % C-22 cost difference, 20-40 % certification add-on, 150 °C interpass limit. Corrected from the Special Metals data sheet: composition, annealing temperature, thermal conductivity, expansion, typical strength, as-welded use. The data sheet labels the stainless comparison row only 'AISI Stainless Steel' (grade not stated), so the table and figure call it standard austenitic / AISI stainless. Reviewer: 316L yield in the property table changed to 'about 200-300 (typical)' and 316L conductivity to about 15 W/m·K at 20 °C (EN 10088-1 type value, not checked against a linked source); unsourced C-22 cost comparisons removed. Haynes International (the Hastelloy trademark owner) returned HTTP 403 and was not used."
+  }
+}

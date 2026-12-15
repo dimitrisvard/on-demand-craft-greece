@@ -1,0 +1,277 @@
+{
+  "slug": "vapor-polishing-petg-and-polycarbonate-achieving-optical-clarity",
+  "meta_title": "Vapor Polishing PETG and Polycarbonate | Microns Hub",
+  "meta_description": "Vapor polishing PETG and polycarbonate: how solvent vapor smooths machined surfaces, stress cracking and annealing, safety, haze testing and part design.",
+  "excerpt": "How vapor polishing turns machined PETG and polycarbonate clear: the mechanism, chamber setup, solvent safety, stress cracking, quality checks and limits.",
+  "edits": [
+    {
+      "find": "<p>Achieving optical clarity in PETG and polycarbonate components through vapor polishing represents one of the most demanding challenges in thermoplastic finishing. The technique requires precise control of solvent vapor concentration, temperature gradients, and exposure timing to dissolve surface imperfections without compromising dimensional accuracy or introducing stress concentrations.</p>",
+      "replace": "<p>Machined PETG and polycarbonate parts come off the machine translucent, because tool marks scatter light. Vapor polishing restores clarity by briefly softening the surface with solvent vapor so that it flows smooth. The technique needs careful control of solvent exposure, part condition and temperature to remove surface marks without rounding critical edges or causing stress cracks.</p>",
+      "note": "filler opening rewritten"
+    },
+    {
+      "find": "<ul><li>Vapor polishing can achieve surface roughness values below Ra 0.05 µm on PETG and polycarbonate, enabling optical-grade transparency</li><li>Process parameters must be optimized for each material grade, with polycarbonate requiring 15-20% higher vapor concentrations than PETG</li><li>Dimensional changes typically range from 0.02-0.08 mm depending on part geometry and exposure duration</li><li>Cost reduction of 40-60% compared to mechanical polishing for complex geometries</li></ul>",
+      "replace": "<ul><li>Vapor polishing smooths fine machining marks on amorphous plastics such as PETG and polycarbonate and can give near-transparent surfaces</li><li>Process parameters must be established by trials for each material grade and part, because solvent response varies</li><li>The softened surface rounds sharp edges and fine details, so critical dimensions and edges need checking or masking</li><li>Polycarbonate is prone to solvent stress cracking, so machined parts are usually annealed before polishing</li></ul>",
+      "note": "invented roughness, concentration, dimensional and cost figures removed"
+    },
+    {
+      "find": "The process selectively attacks surface irregularities, peaks, and machining marks while leaving the bulk material properties unchanged.",
+      "replace": "Solvent vapor condenses on the cooler part surface and softens a thin layer, which levels out under surface tension; as the solvent evaporates, the surface hardens again with peaks and machining marks smoothed while the bulk material is unchanged.",
+      "note": "mechanism stated correctly"
+    },
+    {
+      "find": "<p>The critical success factors include vapor concentration control within ±2%, temperature stability of ±1°C, and precise timing control down to 5-second intervals. Modern <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> increasingly integrate vapor polishing as a secondary operation to achieve optical-grade surface finishes directly from molded parts.</p>",
+      "replace": "<p>The critical factors are the solvent, the exposure time, the part and vapor temperatures, and the condition of the part before treatment. Vapor polishing is used mainly on <a data-link=\"page:services/cnc-machining\">CNC-machined transparent parts</a> such as prototype lenses, light guides and covers, and occasionally to remove minor marks from molded parts.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Surface profile before and after vapor polishing</title><text x=\"180\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Machined surface</text><text x=\"540\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Vapor polished</text><path d=\"M40 180 L60 165 L80 180 L100 165 L120 180 L140 165 L160 180 L180 165 L200 180 L220 165 L240 180 L260 165 L280 180 L300 165 L320 180 L320 290 L40 290 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M400 178 C460 170 520 176 560 173 C600 170 640 176 680 174 L680 290 L400 290 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M400 178 C460 170 520 176 560 173 C600 170 640 176 680 174\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><path d=\"M90 80 L130 150 M160 80 L200 150 M230 80 L270 150\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"130,150 120,142 128,138\" fill=\"#9ca3af\"/><polygon points=\"200,150 190,142 198,138\" fill=\"#9ca3af\"/><polygon points=\"270,150 260,142 268,138\" fill=\"#9ca3af\"/><text x=\"180\" y=\"70\" text-anchor=\"middle\" fill=\"#1f2a37\">Solvent vapor</text><text x=\"180\" y=\"245\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool marks scatter light</text><text x=\"540\" y=\"140\" text-anchor=\"middle\" fill=\"#0f766e\">Softened layer reflows</text><text x=\"540\" y=\"245\" text-anchor=\"middle\" fill=\"#1f2a37\">Smooth, clear surface</text><text x=\"180\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">Before</text><text x=\"540\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">After</text></svg><figcaption>Illustration: solvent vapor softens the peaks of a machined surface, which then flows level under surface tension and dries smooth (not to scale).</figcaption></figure>",
+      "note": "invented tolerances removed; molded parts come clear from polished tools; service link; figure 1"
+    },
+    {
+      "find": "<p>PETG exhibits excellent solvent compatibility with methylene chloride and ethyl acetate vapors, while polycarbonate responds optimally to methylene chloride and chloroform systems. The glass transition temperature difference between these materials (78°C for PETG vs 147°C for polycarbonate) directly influences the vapor polishing parameters and achievable results.</p>",
+      "replace": "<p>Methylene chloride (dichloromethane) vapor is the classic solvent for polycarbonate and also softens PETG; other solvents are used where their effect has been proven by trials. Dichloromethane is not flammable, but it is toxic and classified as a suspected carcinogen, so it is used only in closed, ventilated equipment. The glass transition temperatures of the two materials, about 80 °C for PETG and about 147 °C for polycarbonate, matter for annealing and for any heating of the parts.</p>",
+      "note": "chloroform recommendation dropped; solvent hazard stated; Tg kept"
+    },
+    {
+      "find": "<p>PETG's amorphous structure and lower glass transition temperature make it more responsive to vapor polishing, requiring shorter exposure times and lower vapor concentrations. Typical processing windows range from 30-90 seconds at vapor concentrations of 40-60% by volume. The material's inherent clarity and low yellowness index (typically<2.0) provide an excellent starting point for optical applications.</p>",
+      "replace": "<p>PETG is amorphous and softens readily in suitable solvents, so exposure is short and has to be judged by trials on the same material and surface finish. The material's inherent clarity makes it a good starting point for transparent covers and display parts.</p>",
+      "note": "unsourced windows and yellowness index removed"
+    },
+    {
+      "find": "<p>Polycarbonate's higher molecular weight and crystalline regions demand more aggressive processing parameters. Optimal results require vapor concentrations of 55-75% by volume with exposure times extending to 2-4 minutes. The material's superior impact resistance and temperature performance make it preferable for demanding optical applications despite the more complex processing requirements.</p>",
+      "replace": "<p>Polycarbonate is also amorphous, not crystalline, and responds well to dichloromethane vapor, but it is sensitive to solvent stress cracking where machining has left residual stress. Its impact resistance and higher service temperature make it preferable for demanding transparent parts despite this more delicate processing.</p>",
+      "note": "polycarbonate has no crystalline regions; invented parameters removed"
+    },
+    {
+      "find": "<p>Professional vapor polishing systems incorporate several critical components: a heated vapor chamber with precise temperature control, solvent vapor generation and circulation systems, and programmable timing controls. Chamber design must ensure uniform vapor distribution while preventing solvent condensation on part surfaces, which can cause surface defects or dimensional distortion.</p>",
+      "replace": "<p>A vapor polishing chamber works like a vapor degreaser: solvent heated in the sump produces a vapor zone, cooling coils near the top condense the vapor and keep it inside, and the part is lowered into the vapor zone for a timed exposure. The vapor condenses on the cooler part; the amount of condensate must be controlled, because too much causes runs, sagging and rounded edges.</p>",
+      "note": "condensation on the part is the mechanism, not a defect to prevent; corrected"
+    },
+    {
+      "find": "<p>Vapor chamber construction typically utilizes stainless steel 316L with electropolished surfaces to minimize contamination risks. Chamber volumes range from 5-50 liters depending on part size requirements, with larger chambers providing better temperature uniformity but requiring longer stabilization times.</p>",
+      "replace": "<p>Chambers are usually built from stainless steel to resist the solvent and keep contamination low, and their size is set by the largest part to be treated, with enough clearance around the part for even vapor contact.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Schematic of a vapor polishing chamber</title><path d=\"M180 40 L180 320 L460 320 L460 40\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><rect x=\"170\" y=\"28\" width=\"300\" height=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"182\" y=\"270\" width=\"276\" height=\"48\" fill=\"#0f766e\"/><rect x=\"182\" y=\"140\" width=\"276\" height=\"130\" fill=\"#e5e7eb\"/><path d=\"M185 80 L215 80 M185 92 L215 92 M425 80 L455 80 M425 92 L455 92\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"6\"/><path d=\"M320 40 L320 165\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"285\" y=\"165\" width=\"70\" height=\"50\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M200 330 L440 330\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"5\"/><path d=\"M470 34 L520 34\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"525\" y=\"39\" fill=\"#1f2a37\">Lid</text><path d=\"M460 86 L520 86\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"525\" y=\"91\" fill=\"#1f2a37\">Cooling coils</text><path d=\"M355 190 L520 190\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"525\" y=\"195\" fill=\"#1f2a37\">Part in vapor</text><path d=\"M460 240 L520 240\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"525\" y=\"245\" fill=\"#1f2a37\">Vapor zone</text><path d=\"M460 294 L520 294\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"525\" y=\"299\" fill=\"#1f2a37\">Solvent sump</text><text x=\"160\" y=\"336\" text-anchor=\"end\" fill=\"#b45309\">Heater</text></svg><figcaption>Illustration: heated solvent forms a vapor zone held down by cooling coils; the part is lowered into the vapor, where solvent condenses on its surface (not to scale).</figcaption></figure>",
+      "note": "unsourced volumes removed; figure 2"
+    },
+    {
+      "find": "<p>Temperature control systems must maintain stability within ±0.5°C throughout the processing cycle. Typical operating temperatures range from 45-65°C for PETG and 55-75°C for polycarbonate, with higher temperatures accelerating the polishing action but increasing the risk of dimensional changes or stress cracking.</p>",
+      "replace": "<p>Temperature control matters because the temperature difference between vapor and part sets how much solvent condenses. A warmer vapor or a colder part speeds up the polishing action but increases the risk of runs, rounded edges and stress cracking.</p>",
+      "note": "invented temperature windows removed"
+    },
+    {
+      "find": "<tbody><tr><td>Vapor Concentration</td><td>40-60%</td><td>55-75%</td><td>±2% control required</td></tr><tr><td>Temperature Range</td><td>45-65°C</td><td>55-75°C</td><td>±0.5°C stability</td></tr><tr><td>Exposure Time</td><td>30-90 seconds</td><td>2-4 minutes</td><td>5-second precision</td></tr><tr><td>Surface Roughness Improvement</td><td>Ra 0.8 to 0.03 µm</td><td>Ra 1.2 to 0.05 µm</td><td>95%+ improvement typical</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Glass Transition Temperature</td><td>About 80 °C</td><td>About 147 °C</td><td>Limits annealing and drying temperatures</td></tr><tr><td>Exposure Time</td><td>Short, set by trials</td><td>Short, set by trials</td><td>Overexposure causes runs and crazing</td></tr><tr><td>Annealing Before Polishing</td><td>Recommended for machined parts</td><td>Strongly recommended</td><td>Reduces solvent stress cracking</td></tr><tr><td>Starting Surface</td><td>Fine finishing pass</td><td>Fine finishing pass</td><td>Deep tool marks need pre-polishing</td></tr></tbody>",
+      "note": "invented concentrations, temperatures, times and roughness values replaced"
+    },
+    {
+      "find": "<p>Vapor polishing requires comprehensive safety systems due to the toxic and flammable nature of organic solvents. Explosion-proof electrical equipment, continuous vapor monitoring, and emergency ventilation systems are mandatory. Solvent recovery systems can reclaim 85-90% of used solvents, significantly reducing operating costs and environmental impact.</p>",
+      "replace": "<p>Vapor polishing requires comprehensive safety systems because the solvents are toxic, and some are flammable. Halogenated solvents such as dichloromethane are not flammable but need closed equipment, local exhaust and exposure monitoring; flammable solvents also require explosion-protected electrical equipment. Solvent recovery reduces both consumption and emissions.</p>",
+      "note": "dichloromethane is not flammable; unsourced recovery rate removed"
+    },
+    {
+      "find": "<p>Proper ventilation systems must provide 10-15 air changes per hour with direct exhaust to atmosphere. Carbon filtration systems remove residual solvent vapors before discharge, ensuring compliance with environmental regulations. Personal protective equipment includes supplied-air respirators, chemical-resistant gloves, and eye protection.</p>",
+      "replace": "<p>Ventilation is designed to keep workplace concentrations below the occupational exposure limits, and activated carbon or other abatement removes solvent from the exhaust where emission rules require it. Personal protective equipment includes suitable respiratory protection, chemical-resistant gloves and eye protection.</p>",
+      "note": "unsourced air change rate removed"
+    },
+    {
+      "find": "Parts with machining marks deeper than 0.2 mm may require pre-polishing to achieve optical clarity. Surface contamination",
+      "replace": "Vapor polishing levels only fine marks, so deep tool marks need a finer finishing pass or pre-polishing first; <a data-link=\"article:c27bc2ac-1e2e-417a-a97b-15797f6e176c\">high-speed finishing strategies</a> reduce the work left for the solvent. Machined parts are also annealed below the glass transition temperature, following the material maker's guidance, to relieve the machining stresses that otherwise crack in solvent. Surface contamination",
+      "note": "0.2 mm is far too deep for vapor polishing; annealing step added; article link"
+    },
+    {
+      "find": "<p>Surface roughness measurement using contact profilometry or optical interferometry provides quantitative assessment of polishing effectiveness. Optical clarity measurements include haze testing per ASTM D1003 and light transmission measurements across the visible spectrum. Total light transmission values above 90% are achievable with properly optimized vapor polishing.</p>",
+      "replace": "<p>Surface roughness measurement using contact profilometry or optical interferometry provides quantitative assessment of polishing effectiveness, with parameters defined in ISO 21920-2; a comparison of <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">what different Ra values look like</a> helps when setting a target. Optical quality is measured as <a data-link=\"src:astm-d1003\">haze and luminous transmittance of transparent plastics</a> to ASTM D1003. A well polished part approaches the transmittance of the material's data sheet but rarely matches a part molded in a polished tool.</p>",
+      "note": "unsourced >90 % removed; roughness standard named; source; article link"
+    },
+    {
+      "find": "<p>Dimensional verification requires coordinate measuring machines (CMM) with resolution capabilities of 0.001 mm or better. Critical dimensions should be measured before and after polishing to quantify any changes. Typical dimensional changes range from +0.02 to +0.08 mm depending on part geometry and material thickness.</p>",
+      "replace": "<p>Critical dimensions should be measured before and after polishing to quantify any changes. Material removal is small, but edges and fine features round off and thin walls can distort, so features with tight tolerances are checked on first articles or masked.</p>",
+      "note": "invented dimensional change removed"
+    },
+    {
+      "find": "Surgical instrument optics require surface roughness values below Ra 0.03 µm combined with biocompatibility and sterilization resistance. Vapor polishing enables these specifications while maintaining complex geometries impossible to achieve through mechanical polishing.</p>",
+      "replace": "Housings, windows and fluid-path parts need clear surfaces, and the material must also suit the sterilization method, which for PETG excludes steam autoclaving. Vapor polishing reaches internal and complex surfaces that mechanical polishing cannot, but solvent residues must be considered in the biological evaluation.</p>",
+      "note": "invented roughness requirement removed"
+    },
+    {
+      "find": "<p>Automotive lighting applications utilize vapor-polished polycarbonate for headlight lenses and light guides. The process eliminates surface defects that could cause light scattering or optical distortion while maintaining the impact resistance required for automotive applications. Cost savings of 40-60% compared to injection molding with optical-grade tooling make vapor polishing economically attractive for medium-volume production.</p>",
+      "replace": "<p>In automotive lighting, prototype headlamp lenses and light guides machined from polycarbonate are often vapor polished so that the optics can be evaluated before production tools exist. Series lenses are molded in highly polished tools, finished to grades such as the <a data-link=\"article:b3da0b22-2820-466a-a471-5688af2bc94c\">SPI A1 mold polish</a>, and then hard-coated.</p>",
+      "note": "series headlamp lenses are not vapor polished; invented savings removed; article link"
+    },
+    {
+      "find": "<p>Stress cracking typically results from excessive vapor concentration or extended exposure times. Reducing vapor concentration by 10-15% or shortening exposure time by 20-30% usually resolves the issue. Pre-annealing stress-prone parts at 10-15°C below the glass transition temperature for 2-4 hours can prevent stress-related failures.</p>",
+      "replace": "<p>Stress cracking results from residual stress in the part combined with solvent exposure. Shorter exposure helps, but the main remedy is annealing the machined part before polishing, using the temperature and time recommended by the material maker, and avoiding stress from tight fixtures.</p>",
+      "note": "invented percentages and annealing recipe softened"
+    },
+    {
+      "find": "Improving vapor circulation and reducing temperature by 5-10°C helps eliminate this defect.",
+      "replace": "Shorter exposure, less condensate and stress-free parts reduce this defect.",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<tbody><tr><td>Stress Cracking</td><td>Excessive vapor exposure</td><td>Reduce concentration 10-15%</td><td>Pre-anneal at Tg-15°C</td></tr><tr><td>Surface Crazing</td><td>Localized overexposure</td><td>Improve vapor circulation</td><td>Reduce temperature 5-10°C</td></tr><tr><td>Dimensional Distortion</td><td>Stress redistribution</td><td>Uniform part support</td><td>Selective masking</td></tr><tr><td>Cloudy Appearance</td><td>Solvent condensation</td><td>Increase chamber temperature</td><td>Preheat parts to 40°C</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Stress Cracking</td><td>Residual stress plus solvent</td><td>Shorten exposure</td><td>Anneal before polishing</td></tr><tr><td>Surface Crazing</td><td>Localized overexposure</td><td>Reduce condensate</td><td>Even vapor access, no pooling</td></tr><tr><td>Dimensional Distortion</td><td>Stress redistribution</td><td>Uniform part support</td><td>Selective masking</td></tr><tr><td>Cloudy Appearance</td><td>Moisture or excess solvent</td><td>Dry parts, adjust exposure</td><td>Dry parts and dry air</td></tr></tbody>",
+      "note": "invented numeric remedies replaced"
+    },
+    {
+      "find": "<p>Vapor polishing economics depend on part complexity, batch size, and required surface quality specifications. Initial equipment investment ranges from €15,000-50,000 for professional systems, with operating costs of €2-8 per part depending on size and cycle time. Compared to mechanical polishing, vapor polishing offers significant cost advantages for complex geometries or high-volume production.</p>",
+      "replace": "<p>Vapor polishing economics depend on part complexity, batch size and required surface quality. Equipment, solvent handling and compliance are fixed costs; per part, the cycle is short. Compared to mechanical polishing, vapor polishing offers clear advantages for complex geometries and internal surfaces.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<p>Solvent costs represent 30-40% of operating expenses, making solvent recovery systems essential for economic operation. Modern recovery systems achieve 85-90% solvent reclamation, reducing operating costs by €0.50-2.00 per part. Labor costs are minimal due to the automated nature of the process, requiring only loading, unloading, and quality inspection.</p>",
+      "replace": "<p>Solvent consumption and disposal are significant operating costs, which makes solvent recovery worthwhile. Labor goes into preparation, annealing, cleaning, fixturing, loading and inspection rather than into the exposure itself.</p>",
+      "note": "invented shares and savings removed"
+    },
+    {
+      "find": "<p>For optical-grade applications, vapor polishing eliminates secondary operations such as hand polishing or buffing, reducing total processing time by 60-80%. This time reduction often justifies the investment even for relatively low-volume applications where manual polishing would be cost-prohibitive.</p>",
+      "replace": "<p>For transparent parts, vapor polishing can replace much of the hand polishing or buffing that machined surfaces would otherwise need, which is why it is common for prototypes and low volumes where manual polishing would be too slow.</p>",
+      "note": "invented time saving removed"
+    },
+    {
+      "find": "<p>PETG grades optimized for vapor polishing include Eastman Tritan TX1001 and Clarity TX1000, which offer excellent chemical compatibility and minimal stress cracking tendency. These grades maintain their optical properties throughout the polishing process while providing superior dimensional stability.</p>",
+      "replace": "<p>Transparent copolyesters differ in chemical resistance, and some grades marketed for chemical resistance respond less to solvents, so polishing behavior should be confirmed on the chosen grade. Semi-crystalline plastics such as <a data-link=\"material:pom-acetal\">POM (acetal)</a> are opaque and resist common solvents, so this kind of vapor polishing is not used on them.</p>",
+      "note": "brand grade claims unsupported (Tritan is not PETG); material page link"
+    },
+    {
+      "find": "<p>Polycarbonate selection should focus on optical grades such as Makrolon OD2015 or Lexan 9030, which feature low yellowness index and excellent clarity retention. Medical-grade polycarbonates like Makrolon Rx1805 combine optical performance with USP Class VI biocompatibility for demanding medical applications.</p>",
+      "replace": "<p>Polycarbonate grades are designated by properties such as flow and additives under <a data-link=\"src:iso-70507\">ISO 21305-1 for polycarbonate moulding and extrusion materials</a>. For clear parts, choose an optical or general clear grade, a UV-stabilized grade for outdoor use, or a medical grade with the maker's biocompatibility data where needed.</p>",
+      "note": "brand grade claims removed; source"
+    },
+    {
+      "find": "Thin sections below 1.0 mm require careful parameter optimization to prevent warpage, while thick sections above 10 mm may experience non-uniform polishing depth. Optimal thickness ranges from 2-8 mm for most applications.</p>",
+      "replace": "Thin sections warp more easily as stresses relax, and parts with large thickness differences heat and cool unevenly, so they need gentler parameters.</p>",
+      "note": "invented thickness limits removed"
+    },
+    {
+      "find": "<p>Our comprehensive manufacturing services include material selection guidance and process optimization to ensure optimal results for your specific application requirements. This integrated approach eliminates the guesswork and reduces development time for new optical component projects.</p>",
+      "replace": "",
+      "note": "services pitch removed"
+    },
+    {
+      "find": "Root mean square (RMS) roughness values below 5 nm are achievable on properly processed PETG and polycarbonate surfaces.</p>",
+      "replace": "It is a laboratory method, used mainly to develop and compare processes.</p>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "White light interferometry achieves vertical resolution of 0.1 nm, sufficient for characterizing optical-grade surfaces.</p>",
+      "replace": "White light interferometry has the vertical resolution needed for polished plastic surfaces.</p>",
+      "note": "number removed"
+    },
+    {
+      "find": "<p>Contact angle measurements quantify surface energy changes resulting from vapor polishing. Typically, vapor-polished surfaces exhibit slightly higher surface energy compared to mechanically finished surfaces, which can improve adhesion for subsequent coating operations. Water contact angles decrease from 85-90° to 70-75° for most vapor-polished thermoplastics.</p>",
+      "replace": "<p>Contact angle measurements show whether vapor polishing has changed the surface energy. Because this affects adhesion of later coatings and bonds, adhesion should be tested on polished samples rather than assumed.</p>",
+      "note": "unsourced contact angles removed"
+    },
+    {
+      "find": "<p>Vapor-polished surfaces demonstrate excellent long-term stability under normal environmental conditions. Accelerated aging tests per ASTM G154 show minimal changes in optical properties over 2000 hours of UV exposure. However, some chemical compatibility considerations exist, particularly with strong bases or aromatic solvents that may attack the modified surface layer.</p>",
+      "replace": "<p>Vapor polishing does not add UV protection. Unstabilized polycarbonate yellows under sunlight, so outdoor parts need UV-stabilized grades or a protective coating, verified with accelerated weathering such as fluorescent UV exposure to ASTM G154. Strong bases and many organic solvents attack both materials.</p>",
+      "note": "invented G154 result removed; UV yellowing of PC stated"
+    },
+    {
+      "find": "<p>Thermal cycling tests between -40°C and +80°C show no degradation in optical clarity or surface integrity for properly processed parts. The stress relief effect of vapor polishing actually improves thermal shock resistance compared to mechanically finished surfaces.</p>",
+      "replace": "<p>Solvent can remain in the surface layer for some time after polishing, so parts are usually allowed to outgas before bonding, coating or assembly. Vapor polishing does not relieve stress; only annealing does.</p>",
+      "note": "invented test results and wrong stress-relief claim removed"
+    },
+    {
+      "find": "Standard cleaning solvents such as isopropanol or acetone are compatible, but prolonged exposure to chlorinated solvents may cause surface softening or cloudiness.</p>",
+      "replace": "Mild detergent and water, or isopropanol, are usually safe; acetone and chlorinated solvents attack polycarbonate and PETG and can cause crazing or cloudiness.</p>",
+      "note": "acetone is not compatible with polycarbonate; corrected"
+    },
+    {
+      "find": "For injection-molded parts, vapor polishing can eliminate witness lines, flow marks, and ejector pin marks while achieving optical clarity impossible with conventional molding techniques.</p>",
+      "replace": "For injection-molded parts it can soften minor surface marks, but it cannot remove flow lines inside the part, and optical molded parts normally get their clarity from a polished tool.</p>",
+      "note": "overclaim corrected"
+    },
+    {
+      "find": "<p>When combined with precision machining operations, vapor polishing enables achievement of optical tolerances while maintaining dimensional accuracy. This combination approach is particularly effective for compound optical elements where both geometric precision and surface quality are critical.</p>",
+      "replace": "<p>Vapor polishing improves transparency but slightly degrades form accuracy and edge sharpness, so it suits covers, light guides and display parts better than imaging optics with tight surface form tolerances.</p>",
+      "note": "overclaim about optical tolerances corrected"
+    },
+    {
+      "find": "Documentation requirements include batch records, parameter logs, and quality inspection results for full traceability.</p>",
+      "replace": "Documentation requirements include batch records, parameter logs, and quality inspection results for full traceability.</p><p>More guides on plastics finishing and surface quality are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Vapor polishing typically reduces surface roughness from Ra 0.8-1.2 µm (as-machined) to Ra 0.03-0.05 µm, representing a 95%+ improvement. This level of surface smoothness enables optical clarity suitable for demanding applications including medical devices, automotive lighting, and precision optics.",
+      "replace": "<p>Vapor polishing can turn a finely machined, translucent surface into a smooth, near-transparent one, and the roughness reduction is large when the starting finish is good. This suits transparent covers, light guides, prototype lenses and medical housings.",
+      "note": "invented roughness values removed"
+    },
+    {
+      "find": "<p>Dimensional changes from vapor polishing are typically minimal, ranging from +0.02 to +0.08 mm depending on part geometry and material thickness. The process primarily affects surface layers within 10-20 µm depth, leaving bulk dimensions largely unchanged. Critical dimensions can be protected through selective masking techniques, and the process often improves dimensional stability by relieving machining-induced stresses.</p>",
+      "replace": "<p>Material removal is small and bulk dimensions are largely unchanged, but edges and fine details round off and thin walls can distort as stresses relax. Critical features can be protected by masking, and first articles should be measured. The process does not relieve machining stresses; annealing before polishing does.</p>",
+      "note": "invented values and wrong stress relief claim removed"
+    },
+    {
+      "find": "<p>Vapor polishing requires comprehensive safety systems including explosion-proof electrical equipment, continuous vapor monitoring, and emergency ventilation systems providing 10-15 air changes per hour. Personal protective equipment must include supplied-air respirators, chemical-resistant gloves, and eye protection. Solvent recovery systems reduce environmental impact while improving cost-effectiveness through 85-90% solvent reclamation rates.</p>",
+      "replace": "<p>The solvents are toxic, so vapor polishing needs closed equipment, local exhaust, exposure monitoring and suitable protective equipment; flammable solvents also need explosion-protected electrics. Solvent recovery reduces emissions and consumption.</p>",
+      "note": "consistent with body; numbers removed"
+    },
+    {
+      "find": "<p>Vapor polishing effectively removes machining marks up to 0.1-0.2 mm deep, but deeper defects may require pre-polishing operations.",
+      "replace": "<p>Vapor polishing levels fine machining marks only; visible tool marks and scratches need a finer finishing pass or pre-polishing first.",
+      "note": "0.1-0.2 mm is far too deep; corrected"
+    },
+    {
+      "find": "optical clarity testing per ASTM D1003, and dimensional verification using coordinate measuring machines (CMM) with 0.001 mm resolution.",
+      "replace": "haze and transmittance testing per ASTM D1003, and dimensional checks of critical features before and after polishing.",
+      "note": "unsourced resolution removed"
+    },
+    {
+      "find": "<p>Polycarbonate requires 15-20% higher vapor concentrations (55-75% vs 40-60%) and longer exposure times (2-4 minutes vs 30-90 seconds) compared to PETG due to its higher glass transition temperature and molecular weight. Operating temperatures are also higher for polycarbonate (55-75°C vs 45-65°C). However, both materials can achieve similar optical clarity results when properly processed with optimized parameters.</p>",
+      "replace": "<p>Both materials are amorphous and respond to dichloromethane vapor, but exposure times must be found by trials for each grade, surface and part. Polycarbonate is more sensitive to solvent stress cracking and should be annealed first; its much higher glass transition temperature also allows a higher annealing temperature than PETG.</p>",
+      "note": "invented parameter comparison removed"
+    },
+    {
+      "find": "<p>Vapor polishing offers 40-60% cost reduction compared to mechanical polishing for complex geometries, with operating costs of €2-8 per part depending on size and cycle time. The automated process eliminates labor-intensive hand polishing operations and reduces total processing time by 60-80%. Initial equipment investment of €15,000-50,000 is typically recovered within 12-18 months for medium to high-volume applications. Solvent recovery systems further reduce operating costs by €0.50-2.00 per part through 85-90% solvent reclamation.</p>",
+      "replace": "<p>For complex shapes and internal surfaces, vapor polishing is usually much faster and cheaper than hand polishing, because the exposure takes little time and reaches surfaces a polishing tool cannot. For simple flat faces, careful machining and mechanical polishing can compete. The fixed costs of solvent handling, safety and compliance weigh most at low volumes.</p>",
+      "note": "invented prices, payback and percentages removed"
+    },
+    {
+      "find": "UV fluorescence inspection can reveal stress concentrations or chemical contamination that may affect long-term performance.",
+      "replace": "Viewing a clear part between crossed polarizers shows residual stress as colored fringes, which helps decide whether annealing was sufficient; UV light can reveal some fluorescent contaminants.",
+      "note": "reviewer: residual stress in transparent plastics is shown by polariscope (photoelasticity), not UV fluorescence"
+    },
+    {
+      "find": "Visual inspection under controlled lighting conditions and UV fluorescence testing help identify surface defects or stress concentrations.",
+      "replace": "Visual inspection under controlled lighting finds surface defects, and a polariscope with crossed polarizers shows residual stress.",
+      "note": "reviewer: same correction in FAQ"
+    },
+    {
+      "find": "<h2>Advanced Applications and Case Studies</h2>",
+      "replace": "<h2>Typical Applications</h2>",
+      "note": "reviewer: section contains no case studies"
+    },
+    {
+      "find": "Vapor polishing integrates seamlessly with various manufacturing processes, particularly injection molding and CNC machining.",
+      "replace": "Vapor polishing can follow either injection molding or CNC machining.",
+      "note": "reviewer: promotional wording"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-d1003",
+        "sentence": "Optical quality is measured as haze and luminous transmittance of transparent plastics to ASTM D1003."
+      },
+      {
+        "pool_id": "iso-70507",
+        "sentence": "Polycarbonate grades are designated by properties such as flow and additives under ISO 21305-1 for polycarbonate moulding and extrusion materials."
+      }
+    ],
+    "internal_links": [
+      "CNC-machined transparent parts -> services/cnc-machining",
+      "high-speed finishing strategies -> High-Speed Machining (HSM): Surface Finish Benefits for Aluminum Molds",
+      "what different Ra values look like -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "SPI A1 mold polish -> Polishing Standards: SPI Finishes (A1 to D3) and Cost Impact",
+      "POM (acetal) -> material page pom-acetal",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "services pitch paragraph; unrelated injection molding service link; brand grade recommendations (Tritan is a copolyester, not PETG; no maker states those grades are optimized for vapor polishing); all invented concentrations, temperatures, times, roughness, dimensional changes, prices, savings and payback periods",
+    "figures": [
+      "surface profile before (machined peaks) and after vapor polishing (smooth reflowed layer)",
+      "schematic vapor chamber: heated solvent sump, vapor zone, cooling coils, part lowered into the vapor"
+    ],
+    "standards": "ISO 21920-2 named for roughness parameters; ASTM D1003 described correctly as haze and luminous transmittance; ASTM G154 no longer cited for an invented result",
+    "unsourced": "polycarbonate is amorphous (the article said crystalline); dichloromethane is non-flammable but toxic and a suspected carcinogen; acetone attacks polycarbonate; condensation on the part is the polishing mechanism. These are stated from general materials knowledge without a linked source. Glass transition temperatures (about 80 and 147 °C) kept from the article, not verified. Only three article links found in the catalog that fit the topic. Reviewer: residual stress inspection corrected from UV fluorescence to crossed polarizers (photoelasticity)."
+  }
+}

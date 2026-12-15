@@ -1,0 +1,237 @@
+{
+  "slug": "beryllium-copper-c17200-spring-properties-for-electrical-connectors",
+  "meta_title": "Beryllium Copper C17200: Spring Properties for Connectors",
+  "meta_description": "Beryllium copper C17200 for connector springs: tempers, age hardening, strength, conductivity, stress relaxation, plating and design of contact springs.",
+  "excerpt": "How C17200 beryllium copper earns its place in connector springs: tempers and age hardening, strength and conductivity, stress relaxation, plating and design.",
+  "edits": [
+    {
+      "find": "<p>Beryllium copper C17200 represents the pinnacle of spring alloy performance in electrical connector applications, delivering unmatched combination of electrical conductivity (22-28% IACS) and spring characteristics that remain stable across temperature ranges from -200°C to +200°C. This precipitation-hardened alloy achieves tensile strengths exceeding 1380 MPa while maintaining the corrosion resistance and fatigue life essential for mission-critical electrical connections.</p>",
+      "replace": "<p>Beryllium copper C17200 is the highest-strength copper alloy in common use for electrical connector springs. After precipitation hardening, strip reaches typical tensile strengths of roughly 1,200 to 1,380 MPa while keeping an electrical conductivity of around 22 % IACS, well above that of steel springs. It also resists stress relaxation and corrosion, which is why it is chosen for contacts that must keep their force for years.</p>",
+      "note": "superlatives and unsourced temperature range removed; values aligned with the CDA data | reviewer: carbon spring steels reach roughly a third of 22 % IACS, so 'many times' was overstated"
+    },
+    {
+      "find": "<p>The unique metallurgy of C17200—comprising 1.8-2.0% beryllium, 0.2-0.6% cobalt or nickel, with the balance being copper—enables engineers to design connectors that maintain consistent contact force throughout millions of mating cycles.",
+      "replace": "<p>The composition of C17200 is 1.80-2.00 % beryllium, at least 0.20 % nickel plus cobalt and no more than 0.6 % nickel, iron and cobalt combined, with the balance copper, as listed with its tempers and typical properties in <a data-link=\"src:cda-c172\">the Copper Development Association's C17200 alloy data</a>. This metallurgy lets engineers design connectors that keep a consistent contact force over their service life.",
+      "note": "composition corrected to the CDA limits; source"
+    },
+    {
+      "find": "<li><strong>Superior Spring Performance:</strong> C17200 maintains elastic properties up to 95% of tensile strength, enabling compact connector designs with reliable contact forces</li><li><strong>Electrical Excellence:</strong> Combines 22-28% IACS conductivity with exceptional contact resistance stability across temperature extremes</li>",
+      "replace": "<li><strong>Spring Performance:</strong> High strength after age hardening allows compact springs with reliable contact forces</li><li><strong>Electrical Performance:</strong> Around 22 % IACS conductivity in the hardened condition, combined with good resistance to stress relaxation</li>",
+      "note": "unsourced 95 % claim removed"
+    },
+    {
+      "find": "During solution treatment at 790-815°C, beryllium atoms dissolve completely into the copper matrix, creating a supersaturated solid solution. The critical transformation occurs during aging at 315-325°C, where coherent beryllium-rich precipitates form throughout the copper lattice.</p>",
+      "replace": "During solution treatment at about 775-800 °C followed by a water quench, the beryllium dissolves in the copper matrix and is retained as a supersaturated solid solution. The strengthening happens during ageing, typically at about 315 °C, when fine coherent beryllium-rich precipitates form throughout the copper lattice.</p>",
+      "note": "solution and ageing temperatures aligned with the CDA thermal data (1425-1475 °F, 600 °F)"
+    },
+    {
+      "find": "resulting in the characteristic high yield strength of 1000-1380 MPa.",
+      "replace": "resulting in yield strengths of roughly 1,000 to 1,250 MPa in the hardened tempers.",
+      "note": "yield range aligned with CDA typical values"
+    },
+    {
+      "find": "<p>The aging temperature and time parameters require precise control to optimize spring characteristics. Under-aging at 315°C for 2-3 hours maximizes strength but may reduce conductivity to 18-22% IACS. Peak aging at 325°C for 2 hours provides the optimal balance, achieving 24-28% IACS conductivity while maintaining tensile strengths above 1240 MPa.</p>",
+      "replace": "<p>Ageing time and temperature must be controlled closely. The standard treatment for peak strength is about 315 °C for two to three hours, depending on the temper; material that was cold worked before ageing reaches its peak sooner. Under-ageing leaves the strength below its peak, while over-ageing at a higher temperature or for a longer time lowers strength but raises electrical conductivity, a trade-off some connector designs use deliberately. The table gives typical values for flat products, converted from the CDA data and rounded.</p>",
+      "note": "wrong claim corrected: under-ageing does not maximise strength; unsourced conductivity figures removed"
+    },
+    {
+      "find": "<tbody><tr><td>Solution Treated Only</td><td>380-480</td><td>140-210</td><td>45-60</td><td>Forming operations</td></tr><tr><td>Quarter Hard (TH02)</td><td>520-690</td><td>380-550</td><td>22-28</td><td>Light duty springs</td></tr><tr><td>Half Hard (TH04)</td><td>690-1030</td><td>620-970</td><td>22-28</td><td>Standard connectors</td></tr><tr><td>Full Hard (AT)</td><td>1240-1380</td><td>1000-1310</td><td>22-28</td><td>High-stress applications</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Solution heat treated (TB00)</td><td>about 480</td><td>about 220</td><td>Lower than aged</td><td>Forming before ageing</td></tr><tr><td>Precipitation hardened (TF00, formerly AT)</td><td>about 1,210</td><td>about 1,070</td><td>about 22</td><td>Springs formed soft, aged after forming</td></tr><tr><td>1/2 hard and precipitation heat treated (TH02)</td><td>about 1,340</td><td>about 1,210</td><td>about 22</td><td>Standard connector springs</td></tr><tr><td>Hard and precipitation heat treated (TH04)</td><td>about 1,380</td><td>about 1,240</td><td>about 22</td><td>Highest strength, limited forming</td></tr></tbody>",
+      "note": "temper codes and values were wrong (TH02 is half hard and aged; solution-treated conductivity is lower, not 45-60 % IACS); replaced with CDA typical values"
+    },
+    {
+      "find": "<p>Over-aging beyond 325°C or extended times above 3 hours leads to precipitate coarsening and strength reduction. This metallurgical understanding enables our manufacturing services to specify precise heat treatment cycles that optimize both electrical and mechanical performance for specific connector requirements.</p>",
+      "replace": "<p>Over-ageing coarsens the precipitates and reduces strength. Ageing cycles are therefore specified by temper and checked with hardness and conductivity measurements on samples from each heat-treated batch.</p>",
+      "note": "sales sentence removed; unsourced limits removed"
+    },
+    {
+      "find": "The elastic modulus of 127-131 GPa remains stable across temperature ranges from -196°C to +200°C, ensuring predictable contact forces throughout thermal cycling.</p><p>Critical to connector design is the stress-strain relationship in the elastic region. C17200 exhibits linear elastic behavior up to approximately 95% of its yield strength, providing a substantial working window for spring designers. The proportional limit of 950-1240 MPa (depending on temper) allows for high spring rates while maintaining complete elastic recovery.</p><p>Fatigue resistance represents another crucial parameter for electrical connectors subjected to repeated mating cycles. C17200 demonstrates exceptional endurance limits, typically 35-40% of ultimate tensile strength at 10^7 cycles. This translates to working stresses of 430-550 MPa for applications requiring millions of insertion/extraction cycles.</p><p>The stress relaxation behavior of C17200 proves particularly important for connectors requiring long-term contact pressure stability. At 150°C and initial stress levels of 70% yield strength, typical stress relaxation remains below 5% after 1000 hours. This characteristic enables reliable electrical connections in elevated temperature environments without requiring excessive initial contact forces.</p>",
+      "replace": "The elastic modulus is about 128 GPa (18,500 ksi), much lower than that of steel, so a beryllium copper spring deflects further than a steel spring of the same geometry before it reaches the same stress.</p><p>Critical to connector design is the elastic range. In the hardened tempers the yield strength is high relative to the modulus, so the strain a spring can take before it takes a permanent set is large. The ratio of yield strength to elastic modulus is a useful figure of merit when comparing spring materials.</p><p>Fatigue resistance matters for contacts that are mated repeatedly or vibrate in service. C17200 has high fatigue strength among copper alloys, but the values depend strongly on temper, stress ratio, edge condition and number of cycles, so design data should come from the supplier for the chosen temper and loading mode, for example reverse bending.</p><p>Stress relaxation is particularly important for connectors that must keep their contact force for years. Resistance to stress relaxation and to thermal softening are among the reasons connectors are a typical use of C17200. Relaxation increases with temperature and initial stress, so the supplier's relaxation curves for the chosen temper are the basis for designs that run warm.</p>",
+      "note": "modulus from CDA (18,500 ksi); unsourced proportional limit, fatigue and relaxation figures removed"
+    },
+    {
+      "find": "<p>The temperature coefficient of elastic modulus for C17200 measures approximately -0.4 × 10^-4/°C, indicating minimal variation in spring stiffness across typical connector operating ranges. This stability proves essential for maintaining consistent contact forces in applications experiencing wide temperature swings.</p><p>Yield strength temperature dependence follows predictable patterns, decreasing from peak room temperature values to approximately 80% at 200°C. However, the working stress range for spring applications typically operates well below yield limits, minimizing temperature effects on connector performance.</p><p>Thermal expansion characteristics (17.8 × 10^-6/°C) must be considered",
+      "replace": "<p>The elastic modulus falls only slightly with temperature over typical connector operating ranges, so spring stiffness changes little in service. This helps keep contact forces consistent where temperatures swing widely.</p><p>Strength falls gradually as temperature rises. Because working stresses are kept well below the yield strength, the larger effect at elevated temperature is usually stress relaxation rather than loss of strength.</p><p>Thermal expansion (about 17.8 × 10^-6/K between 20 and 300 °C) must be considered",
+      "note": "unsourced temperature coefficient and 80 % figure removed; expansion coefficient checked against CDA (9.9 × 10^-6/°F)"
+    },
+    {
+      "find": "The electrical conductivity of 22-28% IACS (International Annealed Copper Standard) represents an optimal compromise between mechanical strength and current-carrying capacity.</p><p>Contact resistance stability proves crucial for signal integrity in high-frequency applications. C17200 surfaces maintain low contact resistance values (typically<0.5 milliohms) through thousands of mating cycles, attributed to the alloy's inherent corrosion resistance and stable oxide formation characteristics.</p><p>The thermal conductivity of 105-120 W/m·K enables",
+      "replace": "The electrical conductivity of around 22 % IACS (International Annealed Copper Standard) in the hardened condition is roughly a fifth of that of <a data-link=\"material:copper-cu-etp\">pure copper</a>, but it is a good compromise between mechanical strength and current-carrying capacity.</p><p>Contact resistance depends mainly on the contact finish, the contact force and the cleanliness of the interface, not on the base alloy. Bare copper alloys form oxide and sulphide films, so connector contacts in C17200 are almost always plated; the job of the base alloy is to deliver and keep the contact force.</p><p>The thermal conductivity of about 105-130 W/m·K enables",
+      "note": "contact resistance claim corrected; thermal conductivity aligned with CDA (62-75 Btu/ft·h·°F); material link"
+    },
+    {
+      "find": "<tr><td>Thermal Conductivity (W/m·K)</td><td>105-120</td><td>401</td><td>42-71</td><td>Adequate heat dissipation</td></tr><tr><td>Current Capacity (A/mm²)</td><td>15-25</td><td>25-35</td><td>8-15</td><td>High current with spring function</td></tr>",
+      "replace": "<tr><td>Thermal Conductivity (W/m·K)</td><td>105-130</td><td>401</td><td>about 60-85</td><td>Adequate heat dissipation</td></tr>",
+      "note": "invented current-capacity row removed; thermal conductivity aligned with CDA | reviewer: phosphor bronze thermal conductivity aligned with CDA data (36-48 Btu/ft·h·°F, about 62-84 W/m·K)"
+    },
+    {
+      "find": "<tr><td>Contact Resistance (mΩ)</td><td>0.3-0.5</td><td>0.1-0.2</td><td>0.8-1.2</td><td>Stable over cycling</td></tr>",
+      "replace": "",
+      "note": "contact resistance is set by the plating and force, not the base alloy; invented row removed"
+    },
+    {
+      "find": "<p>The current carrying capacity depends on cross-sectional area, ambient temperature, and thermal dissipation conditions. For continuous duty applications, current densities of 15-25 A/mm² represent practical limits while maintaining acceptable temperature rise and spring property stability.</p>",
+      "replace": "<p>The current-carrying capacity depends on cross-sectional area, ambient temperature and heat dissipation, so it is set by the permissible temperature rise of the connector rather than by a fixed current density. Because C17200 conducts less well than pure copper, a contact of the same cross-section runs hotter at the same current, which matters for power contacts.</p>",
+      "note": "unsourced current densities removed"
+    },
+    {
+      "find": "<p>Surface treatments significantly impact both electrical and mechanical performance of C17200 connectors. Gold plating (1.27-2.54 μm thickness) provides excellent corrosion resistance and contact stability but requires careful consideration of plating stress effects on spring properties.</p><p>Electroless nickel underplate (2.5-5.0 μm) serves as an effective diffusion barrier, preventing gold migration into the beryllium copper substrate. However, the brittle nature of nickel requires thickness limitations to prevent crack initiation under cyclic loading. Advanced <a href=\"/en/blog/hard-chrome-plating-alternatives-hvof-and-trivalent-chrome-solutions\" data-link=\"article:7efaface-8c5b-4240-a319-79aa9dd4aa1b\">hard chrome plating alternatives</a> offer improved wear resistance for high-cycle applications.</p>",
+      "replace": "<p>Surface treatments affect both the electrical and the mechanical performance of C17200 connectors. Gold over nickel is the standard finish for high-reliability contacts; the gold thickness is chosen for the required number of mating cycles and the environment. Plating is normally done after age hardening.</p><p>The nickel underplate acts as a diffusion barrier that stops copper from migrating through the gold to the surface, where it would oxidise, and it supports the thin gold layer mechanically. Nickel is less ductile than the substrate, so its thickness is limited where the spring flexes. Both electrolytic and <a data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel</a> are used; electroless nickel-phosphorus deposits are harder and less ductile.</p>",
+      "note": "diffusion barrier function corrected (copper outward, not gold inward); unsourced thicknesses removed; irrelevant hard chrome link replaced"
+    },
+    {
+      "find": "Design stress levels should remain below 60-70% of yield strength to ensure adequate safety margins and prevent stress relaxation over time. This typically translates to working stresses of 600-900 MPa depending on temper condition.</p><p>Spring rate calculations must account for the actual elastic modulus (127-131 GPa) rather than generic copper values.",
+      "replace": "Design stress is kept well below the yield strength, leaving a margin for tolerances and limiting stress relaxation; the size of the margin depends on temperature, required life and the supplier's relaxation data. For a rectangular beam of width b and thickness t, the tip force is F = 3EIδ/L³ and the maximum stress is 6FL/(bt²).</p><p>Spring rate calculations must use the elastic modulus of beryllium copper (about 128 GPa) rather than generic copper values.",
+      "note": "unsourced design stress percentages removed; standard cantilever formulas added"
+    },
+    {
+      "find": "<p>Contact force requirements drive spring geometry selection. Typical electrical connectors require contact forces of 0.5-2.0 N per contact to ensure reliable electrical connection while minimizing insertion forces.",
+      "replace": "<p>Contact force requirements drive spring geometry selection: the normal force must be high enough for a stable connection with the chosen contact finish, but low enough to keep insertion force and wear acceptable.",
+      "note": "unsourced contact force range removed"
+    },
+    {
+      "find": "The spring geometry must provide this force at the fully mated position while maintaining acceptable stress levels.</p>",
+      "replace": "The spring geometry must provide this force at the fully mated position while maintaining acceptable stress levels.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cantilever contact spring under a tip force</title><rect x=\"60\" y=\"90\" width=\"40\" height=\"180\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"150\" x2=\"560\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><path d=\"M100,150 Q380,150 520,215\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"8\"/><line x1=\"520\" y1=\"105\" x2=\"520\" y2=\"198\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"520,210 514,197 526,197\" fill=\"#1f2a37\"/><text x=\"532\" y=\"125\" fill=\"#1f2a37\" font-size=\"16\">F</text><line x1=\"528\" y1=\"215\" x2=\"615\" y2=\"215\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"600\" y1=\"160\" x2=\"600\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"600,151 595,162 605,162\" fill=\"#1f2a37\"/><polygon points=\"600,214 595,203 605,203\" fill=\"#1f2a37\"/><text x=\"612\" y=\"188\" fill=\"#1f2a37\" font-size=\"16\">δ</text><line x1=\"100\" y1=\"275\" x2=\"100\" y2=\"310\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"520\" y1=\"225\" x2=\"520\" y2=\"310\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"110\" y1=\"300\" x2=\"510\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"101,300 112,295 112,305\" fill=\"#1f2a37\"/><polygon points=\"519,300 508,295 508,305\" fill=\"#1f2a37\"/><text x=\"310\" y=\"292\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">L</text><text x=\"115\" y=\"118\" fill=\"#b45309\">Max. stress</text><line x1=\"118\" y1=\"124\" x2=\"104\" y2=\"145\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"300\" y=\"50\" fill=\"#1f2a37\">F = 3EIδ / L³</text><text x=\"300\" y=\"76\" fill=\"#1f2a37\">σmax = 6FL / (b·t²)</text></svg><figcaption>Illustration: a cantilever contact spring of length L deflected by δ under a tip force F; the bending stress is highest at the fixed end (b = width, t = thickness; not to scale).</figcaption></figure>",
+      "note": "figure: cantilever spring geometry and formulas"
+    },
+    {
+      "find": "Longer springs provide lower spring rates and reduced stress for equivalent deflections, but connector size constraints often limit available length. Typical ratios of 8:1 to 12:1 provide good performance balance.</p>",
+      "replace": "Longer springs provide lower spring rates and reduced stress for equivalent deflections, but connector size constraints often limit available length.</p>",
+      "note": "unsourced length-to-thickness ratio removed"
+    },
+    {
+      "find": "<p>Advanced <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> enable complex spring geometries through precision stamping, photochemical etching, and micro-machining processes. These manufacturing capabilities expand design possibilities while maintaining tight tolerances essential for consistent spring performance.</p>",
+      "replace": "<p>Stamping, photochemical etching and wire EDM, the processes of thin-gauge <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>, produce these geometries. Each leaves a different edge condition, and since fatigue cracks in springs often start at edges, the process choice affects fatigue life.</p>",
+      "note": "sales wording removed; service link kept"
+    },
+    {
+      "find": "<p>Strip or sheet material typically arrives in the solution-treated condition (soft) to enable forming operations. Complex spring geometries may require progressive stamping dies with multiple forming stages to achieve final shape without exceeding material formability limits.</p><p>Post-forming heat treatment becomes critical for achieving final spring properties. The aging cycle must be carefully controlled—temperature variations of ±5°C can significantly affect final mechanical properties.",
+      "replace": "<p>Strip is bought either solution treated or solution treated and cold rolled (TB00 or TD tempers) for forming and later ageing, or mill hardened (TM tempers), already aged by the mill and used without further heat treatment. Complex spring geometries may require <a data-link=\"article:aecb1543-3cc8-487a-8882-82925e450da5\">progressive stamping dies</a> with multiple forming stages to reach the final shape without exceeding the formability of the temper.</p><p>For strip formed before ageing, the post-forming heat treatment sets the final spring properties, so the ageing cycle must be controlled closely.",
+      "note": "supply conditions completed with the mill-hardened tempers listed by CDA; unsourced ±5 °C removed; link"
+    },
+    {
+      "find": "<tr><td>Material Receipt</td><td>Thickness, temper, surface</td><td>±0.013 mm thickness</td><td>Hardness, conductivity verification</td></tr><tr><td>Blanking/Cutting</td><td>Edge quality, burr height</td><td>Burr<0.025 mm</td><td>Edge inspection, dimension check</td></tr><tr><td>Forming Operations</td><td>Bend radii, spring-back</td><td>±0.1° angular tolerance</td><td>Geometric verification</td></tr><tr><td>Heat Treatment</td><td>Temperature, time, atmosphere</td><td>±3°C temperature control</td><td>Hardness testing, property verification</td></tr><tr><td>Plating Operations</td><td>Thickness, adhesion</td><td>±20% thickness variation</td><td>XRF analysis, adhesion testing</td></tr>",
+      "replace": "<tr><td>Material Receipt</td><td>Thickness, temper, surface</td><td>Per strip specification</td><td>Hardness, conductivity verification</td></tr><tr><td>Blanking/Cutting</td><td>Edge quality, burr height</td><td>Burr limit per drawing</td><td>Edge inspection, dimension check</td></tr><tr><td>Forming Operations</td><td>Bend radii, spring-back</td><td>Angles per drawing</td><td>Geometric verification</td></tr><tr><td>Heat Treatment</td><td>Temperature, time, atmosphere</td><td>Close furnace control</td><td>Hardness testing, property verification</td></tr><tr><td>Plating Operations</td><td>Thickness, adhesion</td><td>Per plating specification</td><td>XRF analysis, adhesion testing</td></tr>",
+      "note": "unsourced tolerances removed from the table (±0.1° on formed springs is not realistic; ±3 °C contradicted the text)"
+    },
+    {
+      "find": "<p>Photochemical etching offers exceptional dimensional accuracy for thin spring elements, achieving tolerances of ±0.013 mm on features down to 0.076 mm. This process eliminates mechanical stresses associated with stamping, potentially improving fatigue life.</p><p>Progressive stamping in dedicated tooling provides",
+      "replace": "<p>Photochemical etching offers good dimensional accuracy for thin spring elements and produces burr-free edges without the mechanical stresses of stamping, which can improve fatigue life.</p><p>Progressive stamping in dedicated tooling provides",
+      "note": "unsourced tolerances removed"
+    },
+    {
+      "find": "Temperature cycling from -65°C to +175°C, vibration testing to 2000 Hz, and extended life testing may be required.</p>",
+      "replace": "Temperature cycling, vibration and extended life testing to the relevant connector specification may be required.</p>",
+      "note": "unsourced test limits removed"
+    },
+    {
+      "find": "corrosive atmospheres, and millions of thermal cycles.",
+      "replace": "corrosive atmospheres and many thermal cycles.",
+      "note": "unsourced number removed"
+    },
+    {
+      "find": "<p>Electric vehicle charging connectors represent a rapidly growing application for C17200 springs, combining high current requirements with frequent mating cycles. Power levels approaching 350 kW demand exceptional current density capabilities while maintaining spring functionality.</p><p>5G telecommunications infrastructure requires connectors capable of supporting frequencies up to 100 GHz while maintaining mechanical reliability through thousands of service cycles. The stable electrical properties of C17200 across frequency ranges make it well-suited for these applications.</p><p>Medical device connectors increasingly specify C17200 for applications requiring biocompatibility, corrosion resistance, and reliable electrical connections in sterilization environments. The alloy's inherent antimicrobial properties provide additional benefits in healthcare applications.</p>",
+      "replace": "<p>Electric vehicle charging connectors combine high currents with frequent mating, and spring contact elements are one place where high-strength copper alloys are used. Because of its moderate conductivity, C17200 is used there for the spring function, with the main current path often carried by <a data-link=\"article:e867c90a-88f4-447a-94e8-dd6b26688f85\">higher-conductivity copper grades</a>.</p><p>Telecommunications infrastructure needs connectors that stay mechanically reliable at high signal frequencies, where consistent contact geometry and force are essential.</p><p>Medical device connectors use C17200 for its spring properties and corrosion resistance, normally plated. Beryllium-containing dust and fumes are a health hazard if inhaled, so machining, grinding, welding and heat treatment that can release particles need suitable extraction and handling controls; finished solid parts in normal use do not release particles.</p>",
+      "note": "unsourced power and frequency figures removed; biocompatibility and antimicrobial claims removed; beryllium handling note added"
+    },
+    {
+      "find": "<p>Material costs for C17200 typically range from €45-65 per kilogram, representing a premium of 300-400% over standard copper alloys. However, the superior performance characteristics often justify the investment through reduced connector size, improved reliability, and extended service life.</p>",
+      "replace": "<p>C17200 costs several times more per kilogram than phosphor bronze or spring stainless steel, and beryllium prices make it sensitive to the market. Its performance often justifies the cost through smaller connectors, better reliability and longer service life.</p>",
+      "note": "unsourced prices and percentages removed"
+    },
+    {
+      "find": "<tr><td>Material Cost (€/kg)</td><td>45-65</td><td>12-18</td><td>8-15</td><td>Higher initial investment</td></tr>",
+      "replace": "<tr><td>Material Cost</td><td>Highest</td><td>Medium</td><td>Lowest</td><td>Higher initial investment</td></tr>",
+      "note": "unsourced prices removed from the table"
+    },
+    {
+      "find": "Spring rate testing typically requires accuracy of ±5% to ensure consistent contact forces across production lots.</p>",
+      "replace": "Spring rate tests need force measurement accurate enough to resolve the tolerance band of the contact force across production lots.</p>",
+      "note": "unsourced accuracy removed"
+    },
+    {
+      "find": "<p>The AT (Age Hardened) condition provides optimal spring properties, achieved through solution treatment followed by aging at 315-325°C for 2-3 hours. This treatment delivers tensile strengths of 1240-1380 MPa while maintaining electrical conductivity of 22-28% IACS, providing the ideal balance for electrical connector applications requiring high spring forces and excellent electrical performance.</p>",
+      "replace": "<p>There is no single best temper. For springs formed from solution-treated or cold-rolled strip, ageing after forming at about 315 °C gives the TF00 (formerly AT) or TH tempers, with typical tensile strengths of roughly 1,200 to 1,380 MPa and conductivity around 22 % IACS. Where no heat treatment is wanted after stamping, mill-hardened (TM) strip is used; it has lower strength but higher elongation, so it tolerates more forming.</p>",
+      "note": "values aligned with CDA data"
+    },
+    {
+      "find": "<p>C17200 offers superior electrical conductivity (22-28% IACS vs.<2% for stainless steel) while providing comparable mechanical strength and better corrosion resistance. The thermal conductivity advantage (105-120 W/m·K vs. 16 W/m·K) enables better heat dissipation from contact zones. However, stainless steel 301 costs significantly less and offers slightly better fatigue resistance in some applications.</p>",
+      "replace": "<p>C17200 offers roughly ten times the electrical conductivity of stainless steel 301 (around 22 % IACS against a few percent) at comparable strength, and much higher thermal conductivity, which helps heat leave the contact zone. Stainless steel 301 costs significantly less and is a good choice for springs that do not carry current.</p>",
+      "note": "stainless conductivity corrected (about 2-3 % IACS, not below 2 %); unsupported corrosion and fatigue comparisons removed"
+    },
+    {
+      "find": "<p>C17200 maintains excellent spring properties from -200°C to +200°C continuous operation, with short-term excursions to 260°C acceptable. The elastic modulus decreases minimally with temperature (-0.4 × 10^-4/°C), ensuring consistent contact forces. Yield strength reduces to approximately 80% of room temperature values at 200°C, which still provides adequate safety margins for most connector applications.</p>",
+      "replace": "<p>C17200 keeps its strength well at low temperatures and is widely used for connectors running moderately warm. The upper limit is usually set by stress relaxation, which grows with temperature and initial stress. Use the supplier's relaxation data at the actual service temperature and stress to confirm that the contact force stays above its minimum for the required life.</p>",
+      "note": "unsourced temperature limits and coefficients removed"
+    },
+    {
+      "find": "<p>Properly designed C17200 springs can exceed 10 million mating cycles when operated at stress levels below 60-70% of yield strength. The endurance limit typically measures 35-40% of ultimate tensile strength at 10^7 cycles. Contact force degradation remains below 10% through typical connector lifecycle requirements when springs are designed within established stress guidelines.</p>",
+      "replace": "<p>Mating durability is usually limited by wear of the contact finish rather than by fatigue of the spring. The rated number of mating cycles is set by the connector specification and the plating, the gold thickness in particular. The spring itself should be designed with a stress well below the fatigue strength of the chosen temper for the expected number of deflection cycles.</p>",
+      "note": "unsourced cycle counts and percentages removed"
+    },
+    {
+      "find": "<p>Gold plating (1.27-2.54 μm) over electroless nickel (2.5-5.0 μm) provides optimal corrosion resistance and electrical stability. The nickel underplate prevents gold diffusion while the thickness must be limited to avoid brittleness effects on spring function. Alternative treatments include selective gold plating, silver plating for high-frequency applications, and specialized coatings for specific environmental requirements.</p>",
+      "replace": "<p>Gold over a nickel underplate gives the best corrosion resistance and contact stability. The nickel stops copper diffusing into the gold, and its thickness is limited so that it does not crack where the spring flexes. Alternatives include selective gold plating on the contact zone only, <a data-link=\"article:9cd6d04f-04ed-4437-89f4-6ebb3c395450\">tin or silver plating</a> for power and solderable contacts, and specialised coatings for particular environments.</p>",
+      "note": "unsourced thicknesses removed; diffusion direction corrected; link"
+    },
+    {
+      "find": "<p>C17200 exhibits excellent stress relaxation resistance, with less than 5% relaxation after 1000 hours at 150°C under 70% yield strength loading. This characteristic ensures stable contact forces",
+      "replace": "<p>C17200 has good stress relaxation resistance among copper spring alloys. This keeps contact forces stable",
+      "note": "unsourced relaxation figures removed"
+    },
+    {
+      "find": "<p>Design stress levels should remain below 60-70% of yield strength for reliable long-term performance, typically 600-900 MPa depending on heat treatment condition. This provides adequate safety margins for stress concentrations, manufacturing variations, and environmental effects while ensuring complete elastic recovery through millions of mating cycles. Higher stress levels may be acceptable for limited-cycle applications with appropriate validation testing.</p>",
+      "replace": "<p>Design stress levels should stay well below the yield strength of the chosen temper, with the margin set by stress concentrations, manufacturing variation, service temperature and the required life; the supplier's fatigue and relaxation data are the basis. Higher stress levels may be acceptable for limited-cycle applications with appropriate validation testing. More guides on alloys and finishes are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "unsourced design stress figures removed; topic page link"
+    },
+    {
+      "find": "<tr><td>Conductivity (%IACS)</td><td>22-28</td>",
+      "replace": "<tr><td>Conductivity (%IACS)</td><td>about 22</td>",
+      "note": "aligned with the CDA value for the hardened condition"
+    },
+    {
+      "find": "C17200's stable contact resistance contributes to predictable electrical performance across the frequency spectrum.",
+      "replace": "The stable contact force of C17200 springs keeps contact resistance consistent, which supports predictable electrical performance.",
+      "note": "contact resistance is set by finish and force, not the alloy"
+    },
+    {
+      "find": "The expansion coefficient remains linear across the operational range, enabling accurate prediction of dimensional changes.",
+      "replace": "The coefficient changes little across typical connector operating ranges, so dimensional changes can be predicted well.",
+      "note": "reviewer: a coefficient is not 'linear'; wording corrected"
+    },
+    {
+      "find": "Non-destructive testing techniques including eddy current inspection and ultrasonic examination can detect internal defects or inclusions that might compromise spring performance.",
+      "replace": "Non-destructive testing such as eddy current inspection of strip and wire can detect surface and near-surface defects that might compromise spring performance.",
+      "note": "reviewer: ultrasonic inspection is not practical on thin spring strip"
+    },
+    {
+      "find": "<td>12-18</td><td>Optimal strength/conductivity balance</td>",
+      "replace": "<td>about 13-20</td><td>Optimal strength/conductivity balance</td>",
+      "note": "reviewer: phosphor bronze conductivity aligned with CDA data for C52100, C51000 and C51100 (13, 15, 20 % IACS)"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "cda-c172",
+        "sentence": "The composition of C17200 is 1.80-2.00 % beryllium, at least 0.20 % nickel plus cobalt and no more than 0.6 % nickel, iron and cobalt combined, with the balance copper, as listed with its tempers and typical properties in the Copper Development Association's C17200 alloy data."
+      }
+    ],
+    "internal_links": [
+      "pure copper -> material page copper-cu-etp",
+      "electroless nickel -> Electroless Nickel Plating: Uniform Coverage for Internal Threads",
+      "sheet metal fabrication -> services/sheet-metal",
+      "progressive stamping dies -> Progressive Die Stamping: When Your Volumes Justify Dedicated Tooling",
+      "tin or silver plating -> Tin Plating vs. Silver Plating: Solderability for Electrical Contacts",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales sentence ('our manufacturing services'); hard chrome link (irrelevant to connector springs); biocompatibility and antimicrobial claims; superlatives in the opening; wrong temper table (TH02 called quarter hard, solution-treated conductivity 45-60 % IACS); wrong claim that under-ageing maximises strength; wrong statement that nickel stops gold migrating into the substrate.",
+    "figures": [
+      "Cantilever contact spring of length L deflected by δ under a tip force F, with the maximum stress at the fixed end and the formulas F = 3EIδ/L³ and σmax = 6FL/(bt²)"
+    ],
+    "standards": "none named; temper codes (TB00, TD, TF00, TH01-TH04, TM) aligned with the CDA data",
+    "unsourced": "Removed or softened: 95 % elastic limit, proportional limit 950-1240 MPa, fatigue 35-40 % of UTS, stress relaxation <5 % at 150 °C, modulus temperature coefficient, 80 % yield at 200 °C, -200/+200/260 °C limits, contact resistance values, current densities 15-25 A/mm², gold 1.27-2.54 µm and nickel 2.5-5.0 µm thicknesses, design stress 60-70 % of yield and 600-900 MPa, contact forces 0.5-2.0 N, ratio 8:1-12:1, ±5 °C and table tolerances, etching tolerances, test limits (-65/+175 °C, 2000 Hz), 350 kW, 100 GHz, prices €45-65/kg and 300-400 %, ±5 % spring rate accuracy, 10 million cycles. Table values for C17200 converted from CDA ksi data. Phosphor bronze conductivity and thermal conductivity in the electrical table were kept but not verified. Stainless 301 conductivity of a few % IACS is from general data, not a pool source. Reviewer: phosphor bronze values checked against CDA alloy pages (C52100 13 %, C51000 15 %, C51100 20 % IACS; 36-48.4 Btu/ft·h·°F) and set to about 13-20 % IACS and about 60-85 W/m·K; C17200 conductivity, modulus, CTE and solution/ageing temperatures confirmed on the CDA page; 'many times that of spring steels' corrected."
+  }
+}

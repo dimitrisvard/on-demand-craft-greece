@@ -1,0 +1,248 @@
+{
+  "slug": "brushed-vs-mirror-finish-stainless-scratch-visibility-and-maintenance",
+  "meta_title": "Brushed vs Mirror Stainless: Scratch Visibility and Care",
+  "meta_description": "Brushed vs mirror stainless steel: why scratches show, finish designations and Ra, cleaning and maintenance, grade choice and where each finish fits.",
+  "excerpt": "Why scratches stand out on mirror stainless and hide in a brushed grain: finish designations, roughness, cleaning, restoration and choosing 304 or 316L.",
+  "edits": [
+    {
+      "find": "<p>Stainless steel surface finishes fundamentally determine scratch visibility, maintenance frequency, and long-term aesthetic performance in manufacturing applications. The choice between brushed and mirror finishes affects not only visual appearance but also operational costs, cleaning protocols, and component lifespan across industries from food processing to architectural applications.</p>",
+      "replace": "<p>The surface finish of stainless steel decides how visible scratches are, how often the part needs cleaning and how it looks after years of use. The choice between a brushed and a mirror finish affects not only appearance but also cleaning routines, repair options and cost, in applications from food processing equipment to architectural panels.</p>",
+      "note": "opening tightened"
+    },
+    {
+      "find": "<li>Mirror finishes show scratches more prominently but offer superior corrosion resistance in high-hygiene applications</li><li>Brushed finishes mask minor scratches through directional grain patterns but require specific cleaning techniques</li><li>Surface roughness values (Ra) directly correlate with maintenance requirements and cleaning effectiveness</li><li>Material grade selection (316L vs 304) significantly impacts both finish durability and scratch resistance</li>",
+      "replace": "<li>Mirror finishes show every scratch, but their smooth surface is easy to clean and resists corrosion staining well</li><li>Brushed finishes mask minor scratches in their directional grain, provided cleaning and repairs follow the grain</li><li>Lower surface roughness (Ra) generally makes surfaces easier to clean</li><li>Grade selection (304 or 316L) mainly affects corrosion resistance; both grades take brushed and mirror finishes well</li>",
+      "note": "takeaways corrected: grade does not change scratch resistance"
+    },
+    {
+      "find": "<p>Surface finish classification in stainless steel manufacturing follows ISO 4287 standards, with specific roughness parameters that directly influence scratch visibility and maintenance requirements. The arithmetic average roughness (Ra) serves as the primary measurement criterion, with mirror finishes typically achieving Ra values between 0.05-0.15 micrometers, while brushed finishes range from 0.3-1.6 micrometers depending on grit specifications.</p>",
+      "replace": "<p>Surface roughness is described with profile parameters such as the arithmetical mean height Ra, now defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021, which replaced ISO 4287</a>. Ra is the usual criterion on drawings: mirror finishes are typically well below 0.2 micrometers, while brushed finishes are coarser, depending on the abrasive grit. The comparison of <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">what Ra 0.8 and 3.2 µm look like</a> helps to translate these numbers into appearance.</p>",
+      "note": "ISO 4287 replaced by ISO 21920-2:2021; source; Ra ranges softened"
+    },
+    {
+      "find": "<p>Mirror finishes, designated as 8K or BA (Bright Annealed) in ASTM A480 classifications, undergo progressive polishing stages using increasingly fine abrasives, culminating in diamond paste applications.",
+      "replace": "<p>Mirror finishes, designated No. 8 in <a data-link=\"src:astm-a480\">ASTM A480, the general requirements specification for flat-rolled stainless plate, sheet and strip</a>, and often sold under the trade name 8K, are produced by <a data-link=\"page:services/surface-finishes\">mechanical polishing</a> with progressively finer abrasives followed by buffing. Bright annealed (BA) sheet is reflective as rolled but is not a polished mirror finish.",
+      "note": "8K is a trade name, BA is not a mirror polish; buffing, not diamond paste; service link | reviewer: BSSA page replaced by A480 catalogue page, cited for its scope"
+    },
+    {
+      "find": "<p>Brushed finishes, commonly specified as 4 directional or 240-320 grit classifications, maintain",
+      "replace": "<p>Brushed finishes, commonly specified as No. 4 or by abrasive grit, maintain",
+      "note": "designation corrected"
+    },
+    {
+      "find": "while maintaining the characteristic satin appearance.</p>",
+      "replace": "while maintaining the characteristic satin appearance. European standards such as EN 10088-2 use their own finish codes rather than the American numbers, and finish numbers alone leave room for variation between suppliers. The Ra and grit values in the table are indicative; where roughness matters, specify a maximum Ra on the drawing or order.</p>",
+      "note": "second source; table values labelled as indicative | reviewer: BSSA page lists standards only and does not explain finish designations; citation removed"
+    },
+    {
+      "find": "<td>8K/BA</td>",
+      "replace": "<td>No. 8 (8K)</td>",
+      "note": "BA is not a mirror polish"
+    },
+    {
+      "find": "<td>4 Directional</td>",
+      "replace": "<td>No. 4</td>",
+      "note": "designation corrected"
+    },
+    {
+      "find": "<td>6 Directional</td>",
+      "replace": "<td>Finer grit than No. 4</td>",
+      "note": "No. 6 is a Tampico-brushed satin finish, not a finer-grit brushed finish"
+    },
+    {
+      "find": "<td>3 Directional</td>",
+      "replace": "<td>No. 3</td>",
+      "note": "designation corrected"
+    },
+    {
+      "find": "</tbody></table><h2>Scratch Mechanisms and Visibility Factors</h2>",
+      "replace": "</tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Scratch visibility on brushed and mirror stainless</title><text x=\"185\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Brushed (No. 4)</text><rect x=\"40\" y=\"60\" width=\"290\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"75\" x2=\"330\" y2=\"75\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"90\" x2=\"330\" y2=\"90\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"105\" x2=\"330\" y2=\"105\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"120\" x2=\"330\" y2=\"120\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"135\" x2=\"330\" y2=\"135\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"150\" x2=\"330\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"165\" x2=\"330\" y2=\"165\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"180\" x2=\"330\" y2=\"180\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"195\" x2=\"330\" y2=\"195\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"210\" x2=\"330\" y2=\"210\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"225\" x2=\"330\" y2=\"225\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"40\" y1=\"240\" x2=\"330\" y2=\"240\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"70\" y1=\"128\" x2=\"200\" y2=\"128\" stroke=\"#9ca3af\" stroke-width=\"2.5\"/><line x1=\"250\" y1=\"95\" x2=\"262\" y2=\"230\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"535\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Mirror (No. 8)</text><rect x=\"390\" y=\"60\" width=\"290\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"440\" y1=\"128\" x2=\"570\" y2=\"128\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"600\" y1=\"95\" x2=\"612\" y2=\"230\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"50\" y1=\"295\" x2=\"80\" y2=\"295\" stroke=\"#9ca3af\" stroke-width=\"2.5\"/><text x=\"90\" y=\"300\" fill=\"#1f2a37\">Along grain: hidden</text><line x1=\"50\" y1=\"325\" x2=\"80\" y2=\"325\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"90\" y=\"330\" fill=\"#1f2a37\">Across grain: visible</text><line x1=\"400\" y1=\"295\" x2=\"430\" y2=\"295\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"440\" y=\"300\" fill=\"#1f2a37\">Any direction: visible</text></svg><figcaption>Illustration: on a brushed surface a scratch along the grain blends into the polishing lines, while one across the grain stands out; on a mirror surface every scratch is visible (not to scale).</figcaption></figure><h2>Scratch Mechanisms and Visibility Factors</h2>",
+      "note": "figure: scratch visibility on brushed and mirror surfaces"
+    },
+    {
+      "find": "<p>Scratch formation on stainless steel surfaces occurs through three primary mechanisms: abrasive wear, adhesive contact, and fatigue-induced micro-cracking. Understanding these mechanisms enables prediction of scratch visibility patterns and appropriate maintenance strategies for different finish types. Mirror finishes exhibit maximum vulnerability to all three mechanisms due to their uniform surface structure and lack of directional masking features.</p>",
+      "replace": "<p>Scratches on stainless steel surfaces come mainly from abrasive contact, when harder particles or tools are dragged across the surface, and from adhesive contact, when metal-to-metal sliding tears material from the surface. A mirror finish is not easier to scratch than a brushed one of the same grade, but it has no texture to hide the damage.</p>",
+      "note": "invented 'fatigue-induced micro-cracking' mechanism removed; vulnerability claim corrected"
+    },
+    {
+      "find": "<p>The critical depth threshold for scratch visibility varies significantly between finish types. Mirror finishes show scratches as shallow as 0.01 micrometers under optimal lighting conditions, while brushed finishes typically mask scratches up to 0.5 micrometers when aligned with the grain direction. This fundamental difference drives maintenance strategy selection and operational cost considerations across different applications.</p>",
+      "replace": "<p>The depth at which a scratch becomes visible therefore differs strongly between finish types. On a mirror surface even very shallow scratches show under raking light, while a brushed surface hides scratches of a depth similar to its own polishing lines, as long as they run with the grain. This difference drives maintenance strategy and cost.</p>",
+      "note": "unsourced depth thresholds removed"
+    },
+    {
+      "find": "Grade 316L stainless steel, with typical Vickers hardness values of 140-180 HV, exhibits different scratch characteristics compared to precipitation-hardened grades like 17-4 PH, which can achieve 350-450 HV after heat treatment. Higher hardness values generally reduce scratch susceptibility but increase the visibility of scratches that do occur due to their sharper, more defined edges.</p>",
+      "replace": "Annealed austenitic grades such as 316L are relatively soft, while <a data-link=\"article:5f517fc0-da06-4f31-b76f-6a510904f520\">precipitation-hardened grades like 17-4 PH</a> reach far higher hardness after ageing. Higher hardness reduces the depth of scratches from a given contact, but it does not stop harder particles such as sand from marking the surface.</p>",
+      "note": "unsourced hardness values and claim about sharper scratch edges removed; link"
+    },
+    {
+      "find": "<p>Daily maintenance of mirror finishes involves pH-neutral cleaners with surfactant concentrations between 0.5-2.0% to ensure effective soil removal without aggressive chemical action. Microfiber cloths with fiber diameters below 1 micrometer prevent micro-scratching during wiping operations, while circular motion cleaning patterns distribute contact pressure evenly across the surface. Rinse water quality becomes critical, with total dissolved solids (TDS) levels below 50 ppm recommended to prevent mineral spotting that mimics scratch patterns.</p>",
+      "replace": "<p>Routine cleaning of mirror finishes uses mild, pH-neutral detergents and soft, clean microfibre cloths, with no abrasive pads or scouring powders. Rinsing with clean water and drying the surface prevents mineral spots from hard water, which can look like defects on a reflective surface.</p>",
+      "note": "unsourced concentrations, fibre diameters and TDS limits removed"
+    },
+    {
+      "find": "Abrasive cleaning compounds can be used more aggressively on brushed surfaces, with aluminum oxide concentrations up to 5% acceptable for heavy soil removal without significant aesthetic impact.</p>",
+      "replace": "Mild abrasive cleaners can be used on brushed surfaces for heavy soil, always applied along the grain and tested first on a hidden area.</p>",
+      "note": "unsourced concentration removed"
+    },
+    {
+      "find": "<td>Daily</td><td>€2-4/m²</td>",
+      "replace": "<td>Daily</td><td>Low</td>",
+      "note": "unsourced price removed"
+    },
+    {
+      "find": "<td>Weekly</td><td>€8-15/m²</td>",
+      "replace": "<td>Periodic</td><td>Medium</td>",
+      "note": "unsourced price removed | reviewer: invented weekly interval replaced"
+    },
+    {
+      "find": "<td>As needed</td><td>€25-60/m²</td>",
+      "replace": "<td>As needed</td><td>High</td>",
+      "note": "unsourced price removed"
+    },
+    {
+      "find": "<td>Monthly</td><td>€5-12/m²</td>",
+      "replace": "<td>Periodic</td><td>Low to medium</td>",
+      "note": "unsourced price removed | reviewer: invented monthly interval replaced"
+    },
+    {
+      "find": "FDA regulations under 21 CFR 110.40 specify that food contact surfaces must be smooth, non-absorbent, and easily cleanable, favoring mirror finishes despite their high scratch visibility and maintenance requirements.</p><p>In pharmaceutical manufacturing facilities operating under cGMP (Current Good Manufacturing Practice) guidelines, surface roughness specifications typically limit Ra values to 0.8 micrometers maximum, with many applications requiring Ra ≤ 0.4 micrometers. These requirements generally exclude coarse brushed finishes from direct product contact applications, while fine brushed or mirror finishes become mandatory despite increased maintenance costs.</p>",
+      "replace": "US food GMP rules (21 CFR part 117, which superseded part 110) require food-contact surfaces to be corrosion resistant and cleanable, without prescribing a particular finish. Hygienic design guidelines commonly use Ra 0.8 micrometers as the upper limit for product-contact surfaces, which a fine brushed finish can meet without a full mirror polish.</p><p>Pharmaceutical and biotech process equipment is usually specified smoother still, often with electropolishing, using the surface finish designations of ASME BPE. Coarse brushed finishes are therefore excluded from product-contact surfaces, while fine polished or electropolished finishes are the norm.</p>",
+      "note": "superseded 21 CFR 110 updated; regulations do not favour mirror finishes; unsourced pharma limits softened"
+    },
+    {
+      "find": "<p>Marine environments introduce additional complexity through salt spray exposure and galvanic corrosion potential. Mirror finishes provide superior corrosion resistance through reduced surface area and improved passivation layer uniformity, while brushed finishes create micro-crevices that can initiate localized corrosion under certain conditions. ASTM B117 salt spray testing typically shows 20-30% longer corrosion initiation times for mirror finishes compared to equivalent brushed surfaces.</p><p>When selecting stainless steel components through our manufacturing services, understanding these application-specific requirements enables optimal finish selection that balances performance, maintenance, and cost considerations over the component lifecycle.</p>",
+      "replace": "<p>Marine and coastal environments add salt deposits. Smooth finishes hold fewer chloride deposits and are washed clean more easily by rain, so they resist pitting and tea staining better than coarse finishes, whose grooves trap salt and dirt. Where a brushed look is wanted near the sea, a fine grit, a smooth cut and regular washing help, and the grade matters as much as the finish, as the test of <a data-link=\"article:7c224b47-5517-4f87-8cf4-109df208fee5\">304 and 316L in marine environments</a> shows.</p>",
+      "note": "unsourced salt spray percentage removed; sales paragraph removed; link"
+    },
+    {
+      "find": "<p>Initial finishing costs represent only a fraction of total lifecycle expenses when comparing brushed versus mirror finishes in manufacturing applications. Mirror finish production requires 3-5 additional processing steps beyond standard mill finish, increasing initial costs by €15-35 per square meter depending on material thickness and complexity. However, these initial costs must be evaluated against long-term maintenance requirements and operational impacts.</p><p>Labor costs for maintenance present the most significant economic differentiator between finish types. Mirror finish cleaning requires specialized training and premium cleaning materials, increasing operational costs by approximately 60-80% compared to brushed surface maintenance. In high-volume applications such as commercial kitchen equipment or pharmaceutical processing vessels, annual maintenance costs can exceed initial finishing premiums within 12-18 months of operation.</p><p>Replacement frequency analysis reveals additional cost implications often overlooked in initial selection processes. Components with mirror finishes in demanding environments may require refinishing every 2-3 years, while equivalent brushed surfaces can maintain acceptable appearance for 5-7 years before requiring restoration. This difference becomes particularly significant in applications where component removal for refinishing involves production downtime costs.</p><p>Through <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a>, components can be designed with finish-specific geometries that optimize both performance and maintenance accessibility, reducing long-term operational costs regardless of surface finish selection.</p>",
+      "replace": "<p>Initial finishing costs are only part of the lifecycle cost. A mirror finish needs several more polishing and buffing steps than a brushed finish, so it costs more to produce, and the difference grows with part size and complexity. These costs must be weighed against long-term maintenance.</p><p>Maintenance labour is often the larger differentiator. Mirror surfaces need more careful cleaning to stay presentable, while brushed surfaces tolerate routine cleaning and minor wear. In heavily used equipment such as commercial kitchens, the running cost of keeping mirror surfaces looking good can outweigh the initial finishing premium.</p><p>Restoration also differs. A scratched brushed surface can often be refreshed locally by re-brushing along the grain, while damage to a mirror surface usually means re-polishing a whole panel or part. This matters most where removing a part for refinishing causes downtime.</p><p>For machined stainless parts, accessible surfaces, generous radii and no deep, narrow recesses make both the initial finishing and later refinishing easier, whichever finish is chosen.</p>",
+      "note": "unsourced prices, percentages and intervals removed; second service link removed (one service link only)"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Mirror Finish (€/m²)</th><th scope=\"col\">Brushed Finish (€/m²)</th><th scope=\"col\">5-Year Total</th><th scope=\"col\">ROI Impact</th></tr></thead><tbody><tr><td>Initial Finishing</td><td>€45-75</td><td>€20-35</td><td>One-time</td><td>-40% Mirror</td></tr><tr><td>Annual Maintenance</td><td>€180-240</td><td>€100-140</td><td>Recurring</td><td>-45% Mirror</td></tr><tr><td>Restoration Cycles</td><td>€120-180 (2x)</td><td>€80-120 (1x)</td><td>As needed</td><td>-35% Mirror</td></tr><tr><td>Downtime Costs</td><td>€200-350/cycle</td><td>€150-250/cycle</td><td>Variable</td><td>-25% Mirror</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Mirror Finish</th><th scope=\"col\">Brushed Finish</th><th scope=\"col\">Occurrence</th><th scope=\"col\">Advantage</th></tr></thead><tbody><tr><td>Initial Finishing</td><td>Higher (more steps)</td><td>Lower</td><td>One-time</td><td>Brushed</td></tr><tr><td>Routine Maintenance</td><td>Higher</td><td>Lower</td><td>Recurring</td><td>Brushed</td></tr><tr><td>Restoration</td><td>Full re-polish</td><td>Local re-brushing</td><td>As needed</td><td>Brushed</td></tr><tr><td>Cleanability</td><td>Easiest</td><td>Good along grain</td><td>Every clean</td><td>Mirror</td></tr></tbody>",
+      "note": "invented prices and ROI percentages removed from the table"
+    },
+    {
+      "find": "Grade 316L stainless steel, containing 2-3% molybdenum, exhibits superior polishing characteristics compared to standard 304 grades due to its refined microstructure and reduced sulfur content specifications (≤0.03% vs ≤0.08% in standard grades).</p><p>The chromium oxide passivation layer formation varies between grades, affecting scratch visibility and self-healing characteristics. Grade 316L develops a more uniform, thicker passivation layer (typically 3-5 nanometers) compared to 304 grades (2-3 nanometers), providing enhanced corrosion resistance but also influencing light reflection characteristics in mirror finishes.</p>",
+      "replace": "<a data-link=\"material:stainless-steel-316l\">316L stainless steel</a> contains 2-3 % molybdenum, which improves its resistance to pitting in chloride environments; 304 stainless steel has none. Both grades polish well. What spoils a mirror finish is inclusions: free-machining grades such as 303, with deliberately high sulphur, leave pits and comet tails when polished.</p><p>Both grades rely on a very thin chromium-rich passive film that re-forms in air after a scratch, provided the surface is clean. The molybdenum in 316L makes this film more resistant to breakdown by chlorides, which is why 316L keeps its appearance better near the sea.</p>",
+      "note": "wrong sulphur limits (304 is also limited to 0.030 %) and invented film thicknesses removed; material links | reviewer: brief allows one material page link"
+    },
+    {
+      "find": "<p>Precipitation-hardened grades such as 17-4 PH present unique finishing challenges",
+      "replace": "<p>Precipitation-hardened grades present unique finishing challenges",
+      "note": "17-4 PH already linked above"
+    },
+    {
+      "find": "Electropolishing represents the current state-of-the-art for mirror finish production, removing material through controlled anodic dissolution rather than mechanical abrasion. This process achieves Ra values as low as 0.02 micrometers while simultaneously improving corrosion resistance through preferential removal of surface contaminants and work-hardened material.</p><p>Electropolishing parameters require precise control across multiple variables including current density (typically 20-100 A/dm²), electrolyte temperature (45-75°C), and processing time (3-15 minutes depending on initial surface condition). The process preferentially removes high points and inclusions, creating a truly smooth surface that exhibits superior scratch resistance compared to mechanically polished equivalents.</p>",
+      "replace": "Electropolishing removes material by controlled anodic dissolution rather than mechanical abrasion. It smooths micro-roughness and brightens the surface, and it improves corrosion resistance by removing embedded contaminants and the disturbed surface layer left by mechanical polishing. It does not turn a coarse surface into a mirror, so a mechanically polished starting surface is still needed for a reflective result.</p><p>Electropolishing parameters, including current density, electrolyte temperature and time, must be controlled for each alloy and starting condition. The process preferentially dissolves peaks, which leaves a smooth, clean surface; it does not make the steel harder or more scratch resistant.</p>",
+      "note": "unsourced Ra and process parameters removed; scratch resistance claim corrected"
+    },
+    {
+      "find": "Quality control methodologies for finished surfaces extend beyond simple Ra measurements to include skewness (Rsk) and kurtosis (Rku) parameters that characterize surface texture distribution. Mirror finishes should exhibit Rsk values near zero (indicating symmetrical height distribution) and Rku values between 2.5-3.5 (normal distribution characteristics). Deviations from these parameters often indicate process inconsistencies that will affect long-term scratch visibility and maintenance requirements.</p>",
+      "replace": "Quality control of finished surfaces can go beyond Ra to parameters such as skewness (Rsk) and kurtosis (Rku), which describe the shape of the height distribution. A shift in these values between batches can reveal a change in the polishing process even when Ra is unchanged.</p>",
+      "note": "unsourced target values removed"
+    },
+    {
+      "find": "These systems employ multiple lighting angles and wavelength spectra to detect surface defects as small as 0.005 millimeters in diameter, ensuring finished components meet specified appearance standards before shipment. Integration with <a href=\"/en/blog/sheet-metal-prototyping-brake-forming-vs-hydroforming-for-low-volume\" data-link=\"article:954cd63f-4bcd-4986-9502-06bc8ae159b9\">sheet metal prototyping processes</a> allows for finish optimization during development phases rather than requiring post-production corrections.</p>",
+      "replace": "These systems use several lighting angles to detect small surface defects, so finished parts can be checked against agreed appearance standards. Finish requirements are best settled during development; for formed parts, <a data-link=\"article:954cd63f-4bcd-4986-9502-06bc8ae159b9\">sheet metal prototyping</a> is the stage to check how the finish survives bending and handling.</p>",
+      "note": "unsourced detection limit removed"
+    },
+    {
+      "find": "<p>Chemical consumption patterns vary dramatically between finish types. Electropolishing operations typically consume 15-25 liters of electrolyte per square meter of processed surface, with solution replacement required every 200-500 processing cycles depending on contamination levels. Mechanical brushing requires minimal chemical inputs beyond occasional degreasing operations, reducing both chemical costs and waste disposal requirements.</p><p>Energy consumption analysis shows mechanical brushing requiring 2-4 kWh per square meter for typical finishing operations, while electropolishing demands 8-15 kWh per square meter including heating, pumping, and rectification requirements. This 3-4x energy differential becomes significant in large-scale production operations where sustainability metrics influence supplier selection decisions.</p><p>Lifecycle assessment studies indicate that despite higher initial processing energy requirements, mirror finishes may offer superior overall environmental performance in applications where extended service life offsets initial processing impacts. The improved corrosion resistance and cleanability of mirror finishes can extend component service life by 25-40% in demanding environments, reducing overall material consumption over extended timeframes.</p>",
+      "replace": "<p>Chemical consumption differs too. Electropolishing uses concentrated acid electrolytes that have to be maintained, replaced and treated, while mechanical brushing needs few chemicals beyond degreasing, which reduces both chemical costs and waste disposal.</p><p>Energy use depends on the process: electropolishing needs rectifier power, heating and pumping, while mechanical finishing uses motor power for the polishing heads. For large production volumes it is worth comparing both on the actual parts.</p><p>Over the whole life of a part, the cleaner and more corrosion-resistant surface of a fine or mirror finish can offset its higher processing effort in demanding environments, because the part keeps its appearance and function longer.</p>",
+      "note": "unsourced consumption, energy and service-life figures removed"
+    },
+    {
+      "find": "Scratch depth below 5 micrometers typically doesn't significantly impact corrosion resistance in either finish type when proper grade selection (316L for chloride environments) is maintained.</p>",
+      "replace": "Because the passive film re-forms on clean stainless steel, shallow scratches rarely start corrosion when the grade suits the environment (316L for chloride environments). The bigger risk is iron embedded by steel tools or abrasives used on carbon steel, which rusts and stains the surface.</p>",
+      "note": "unsourced depth threshold removed"
+    },
+    {
+      "find": "<p>Avoid chloride-containing cleaners (bleach, hydrochloric acid), abrasive compounds with particles larger than 1 micrometer for mirror finishes, and steel wool or carbon steel brushes that can cause galvanic contamination. Fluoride-containing compounds and strong acids (pH< 3) can cause pitting. Always test cleaning products on inconspicuous areas first, and maintain cleaning solution temperatures below 60°C to prevent thermal damage.</p>",
+      "replace": "<p>Avoid chloride-containing cleaners such as bleach and hydrochloric acid, abrasive compounds on mirror finishes, and steel wool or carbon steel brushes, which leave iron particles that rust. Fluoride-containing compounds and strong acids can cause pitting or etching. Always test cleaning products on an inconspicuous area first and rinse thoroughly afterwards.</p>",
+      "note": "unsourced limits removed; 'galvanic contamination' corrected to iron contamination"
+    },
+    {
+      "find": "The process typically involves 6-8 polishing stages starting with 120-grit to remove existing grain, progressing through 3000-grit or finer. Cost ranges from €35-65 per square meter depending on initial surface condition and required final quality level.</p>",
+      "replace": "The process involves several polishing stages, starting coarse enough to remove the existing grain and progressing to very fine abrasives and buffing. The cost depends on the initial surface condition, the part geometry and the required final quality.</p>",
+      "note": "unsourced stage count and price removed"
+    },
+    {
+      "find": "<p>Thinner materials (< 2 millimeters) are more prone to distortion during finishing operations, potentially affecting surface flatness and scratch resistance. Thick sections (>10 millimeters) require longer processing times for uniform finish quality. Optimal thickness for both finish types ranges from 3-8 millimeters, where processing parameters can be optimized without material handling complications affecting final surface quality.</p>",
+      "replace": "<p>Thin sheet is more prone to distortion from the heat and pressure of polishing, which can show as waviness in a mirror finish, so it needs lighter passes and good support. Thickness does not change scratch resistance itself; large, heavy sections mainly take longer to handle and finish uniformly.</p>",
+      "note": "unsourced thickness limits removed"
+    },
+    {
+      "find": "<p>FDA regulations favor smooth surfaces with Ra ≤ 0.8 micrometers for food contact applications. Mirror finishes (Ra 0.05-0.15 μm) exceed requirements and offer superior cleanability but require intensive maintenance. Fine brushed finishes (Ra 0.3-0.4 μm) provide acceptable hygiene performance with reduced maintenance while meeting regulatory requirements. Grade 316L is mandatory for applications involving acidic foods or cleaning chemicals.</p>",
+      "replace": "<p>Hygienic design guidelines commonly ask for Ra ≤ 0.8 micrometers on food-contact surfaces; the regulations themselves require cleanable, corrosion-resistant surfaces. Mirror finishes exceed this and are easiest to clean, but they show wear quickly. Fine brushed finishes meet the usual limit with less visible wear. Grade 316L is often specified for acidic or salty foods and aggressive cleaning chemicals.</p>",
+      "note": "regulatory claims corrected; 'mandatory' softened"
+    },
+    {
+      "find": "Heat-affected zones may show slight color variations regardless of finish type, particularly in grades containing titanium or niobium stabilizers.</p>",
+      "replace": "Heat tint in the weld zone must be removed by <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">pickling and passivation</a> or polishing, both for appearance and to restore corrosion resistance.</p>",
+      "note": "unsupported stabiliser remark replaced; link"
+    },
+    {
+      "find": "During fabrication, use dedicated tooling for finished surfaces and implement staging protocols that minimize material handling after finishing operations are complete.</p>",
+      "replace": "During fabrication, use dedicated tooling for finished surfaces and minimize handling after finishing is complete. More articles on finishes and grades are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "Bright annealed (BA) sheet is reflective as rolled but is not a polished mirror finish. This process creates",
+      "replace": "Polishing creates",
+      "note": "sentence order"
+    },
+    {
+      "find": "becomes immediately apparent under standard lighting conditions.</p>",
+      "replace": "becomes immediately apparent under standard lighting conditions. Bright annealed (BA) sheet is also reflective as rolled, but it is not a polished mirror finish.</p>",
+      "note": "BA clarified"
+    },
+    {
+      "find": "<p>Scratches compromise corrosion resistance differently based on finish type. Mirror finishes maintain better passivation layer integrity, so scratches create more localized vulnerability. Brushed finishes have inherently more surface area for corrosion initiation, but scratches blend with existing texture. Because",
+      "replace": "<p>Less than is often feared. A scratch on a mirror finish is a local groove that can trap deposits, while a brushed finish already has fine grooves everywhere. Because",
+      "note": "unsupported passivation claims removed"
+    },
+    {
+      "find": "Mirror finish electropolishing generates",
+      "replace": "Electropolishing, often used after mechanical polishing, generates",
+      "note": "mirror finishes are not necessarily electropolished"
+    },
+    {
+      "find": "<td>0.3-0.8</td><td>120-320</td>",
+      "replace": "<td>0.3-0.8</td><td>120-180</td>",
+      "note": "reviewer: No. 4 is a 120-180 grit class finish; 320 grit overlapped the fine brushed row"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Surface roughness is described with profile parameters such as the arithmetical mean height Ra, now defined in ISO 21920-2:2021, which replaced ISO 4287."
+      },
+      {
+        "pool_id": "astm-a480",
+        "sentence": "Mirror finishes, designated No. 8 in ASTM A480, the general requirements specification for flat-rolled stainless plate, sheet and strip, and often sold under the trade name 8K, are produced by mechanical polishing..."
+      }
+    ],
+    "internal_links": [
+      "what Ra 0.8 and 3.2 µm look like -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "mechanical polishing -> services/surface-finishes",
+      "precipitation-hardened grades like 17-4 PH -> Heat Treatment of 17-4 PH Stainless: H900 vs. H1150 Conditions",
+      "304 and 316L in marine environments -> Stainless Steel 304 vs. 316L in Marine Environments",
+      "316L stainless steel -> material page stainless-steel-316l",
+      "sheet metal prototyping -> Sheet Metal Prototyping (existing link, kept)",
+      "pickling and passivation -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales paragraph ('our manufacturing services'); CNC machining service link (replaced by the surface finishes service link where polishing is first discussed); wrong claims: BA as a mirror finish, diamond paste for mirror polish, 'fatigue-induced micro-cracking' as a scratch mechanism, 304 sulphur limit of 0.08 %, passive film thicknesses, FDA rules favouring mirror finishes, electropolishing making surfaces scratch resistant, 'galvanic contamination' from steel wool.",
+    "figures": [
+      "Top view of a brushed and a mirror panel: a scratch along the grain blends in, a scratch across the grain stands out, and every scratch shows on the mirror surface"
+    ],
+    "standards": "ISO 4287 replaced by ISO 21920-2:2021; ASTM A480 finish numbers corrected (No. 8 mirror, No. 4 brushed, No. 3; 8K as trade name; BA not a polish; No. 6 is not a finer-grit brush); 21 CFR 110.40 updated to 21 CFR part 117.",
+    "unsourced": "Removed: scratch visibility depths (0.01 / 0.5 µm), surfactant 0.5-2 %, microfibre <1 µm, TDS <50 ppm, alumina 5 %, all € costs and ROI percentages, 60-80 % labour increase, 12-18 month payback, refinishing intervals 2-3 / 5-7 years, salt spray 20-30 %, passive film 3-5 / 2-3 nm, hardness values, electropolishing Ra 0.02 µm and process parameters, Rsk/Rku targets, 0.005 mm detection, electrolyte and energy consumption, 25-40 % life extension, 5 µm scratch depth, pH and 60 °C limits, 6-8 stages, thickness limits. Kept but not verified: indicative Ra and grit values in the finish table (now labelled indicative), Ra 0.8 µm as common hygienic design limit, ASME BPE reference. The BSSA page could not be read (bot challenge on plain fetch); it is cited only for the existence of differing British and American finish designations, as its pool title states. Reviewer: the BSSA page was read (HTTP 200) but is only a list of standards and does not explain finish designations, so it was replaced by the ASTM A480 catalogue page (scope only); the No. 4 grit range was narrowed to the usual 120-180 class; maintenance frequencies in the table made non-specific."
+  }
+}
