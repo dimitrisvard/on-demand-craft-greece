@@ -869,6 +869,18 @@ export interface ServiceDetailView {
 
 const joinList = (items: string[], max: number) => items.filter(Boolean).slice(0, max).join(', ');
 
+/** Every row text the service page prints, for the list of standards it names (standardLinks.ts). */
+export function serviceViewTexts(view: Pick<ServiceDetailView, 'overview' | 'capabilities' | 'materials' | 'tolerances' | 'applications' | 'faq'>): string[] {
+  return [
+    view.overview,
+    ...view.capabilities.flatMap((c) => [c.label, c.detail]),
+    ...view.materials.flatMap((m) => [m.grade, m.properties, m.uses]),
+    ...view.tolerances.flatMap((x) => [x.spec, x.value, x.notes]),
+    ...view.applications.map((a) => a.description),
+    ...view.faq.flatMap((f) => [f.question, f.answer]),
+  ];
+}
+
 export function serviceDetailView(slug: string, row: ServiceDetailRowLike | null, labels: ServicePageLabels, t: Translate): ServiceDetailView {
   const line = serviceLine(slug);
   const name = line ? t(line.key, line.label) : slug;
