@@ -503,3 +503,73 @@ Read this file first in every session. Newest entry on top.
 - The console numbers of section 12 (MANUAL.md item 3).
 - The rendered DOM: it reads the Worker HTML, as a crawler does.
 - Certificate claims in the other 13 languages: those were reviewed by hand in Phase 1 (cert-changes.md).
+
+## Phase 4: titles, descriptions and markup of all articles (15 Dec, code)
+
+### Found
+- The cuts of R4 were already removed in Phase 2 part 2: `meta-rules.ts`, the translator's meta retry, and the
+  generator's rejection of out-of-range values.
+- Stored values still carry the old cuts. Snapshot of 15 Dec, 2,451 published rows:
+  - 2,174 titles over 60 characters or cut;
+  - 1,918 descriptions out of range;
+  - 2,173 excerpts out of range (mostly 160 to 250 characters, or cut).
+- Markup in the snapshot:
+  - 35,571 `<br>`, most of them spacers between blocks (998 rows);
+  - 1,032 inline `style` attributes (43 rows, almost all on tables);
+  - 17 empty paragraphs;
+  - 1 body `<h1>` (the 5-axis article);
+  - 49 rows whose first heading is an H3;
+  - 1 Spanish row with Markdown `**`.
+- The `blog-post` wrapper: the only rule that uses it (`src/styles/blog-content.css`, mobile table scrolling) is
+  already covered by `.prose`, so the template does not depend on the wrapper. No wrapper is added (the work order's
+  "or better" option).
+
+### What changed
+- **`workers/shared/src/content/markup.ts`, `cleanArticleMarkup()`**, token-based like the spacing function. It:
+  - removes spacer `<br>` (the neighbours, past blanks and other `<br>`, are a block tag or the edge of the body;
+    never inside table cells);
+  - removes empty paragraphs and inline `style` attributes;
+  - turns a body `<h1>` into `<h2>`;
+  - fixes heading order (the first heading is H2, no jump of more than one level);
+  - adds `scope="col"` on `thead th`;
+  - converts Markdown `**bold**`.
+  
+  It runs at the start of `linkPass()`, so the generator, the translator, the editor save and the nightly pass all
+  store clean bodies, and tonight's 03:20 pass repairs every stored row with the previous body in `article_revisions`.
+  Tests: `workers/shared/test/content/markup.test.ts`, with a corpus property (`SEO_CORPUS`): every table keeps
+  every tag, no text changes, and a second run is idempotent. It was run green over all 2,451 rows.
+- **Markup dry run** over the snapshot:
+  - 2,420 rows change (most only by `scope="col"`);
+  - `<br>` drops from 35,571 to 305 (the rest are line breaks inside text or table cells);
+  - `style` drops from 1,032 to 0;
+  - body `<h1>` drops from 1 to 0.
+  
+  Diff samples (two per language) were read: only spacers, styles, scope and the heading change.
+- **`workers/ops/src/content/meta-repair.ts`** with prompt `content_daily.meta_repair@v1` (new LOCK entry,
+  `prompts/meta_repair.v1.md`).
+  - Titles by rule first: a title over 60 without an ellipsis loses " | Microns Hub" when the topic fits; a cut title
+    becomes the article's own H1 (with the suffix when it fits) when the H1 fits.
+  - Everything else goes to the model, which writes natively in the page's language from the H1 and the article
+    opening: a title shorter than the H1, a description of 130 to 155 characters and an excerpt by the same rule.
+  - Every value is checked by `meta-rules.ts`, with up to two calls. A value still out of range is left as it was
+    and retried the next night. Nothing is cut.
+  - The previous value of each changed field goes to `article_revisions` (change set `meta-<date>`), then one update
+    per row, guarded by `updated_at`.
+- **Nightly run.** Steps `meta-plan` and `meta-<n>` of `ContentLinksWorkflow` run after the link pass: 20 rows per
+  step, at most 900 rows a night, English first. A dry run (`links_pass "scan"` or shadow mode) only counts.
+  `value.meta_repair "off"` skips it. A failing meta step is recorded as `meta_error` and does not fail the link
+  pass.
+- **Dry run of the plan** over the snapshot: 2,398 rows need a fix. Rules fix 797 titles. The model is needed for
+  1,377 titles, 1,918 descriptions and 2,173 excerpts (2,345 rows), so about three nights at 900 rows.
+- **Tests:**
+  - new `test/p5/content/meta-repair.test.ts` (12);
+  - `content-links.test.ts` now counts only body revisions, because the meta repair keeps its own;
+  - `prompts.test.ts` lists the new prompt.
+
+### Still open in Phase 4
+- The 4 translations with English paragraphs are replaced by the retranslation of Phase 8 (the work order allows
+  either).
+- Topic-page titles and descriptions belong to Phase 5.6; the two long education descriptions to Phase 6.1.
+- The generator accepts excerpts of 100 to 200 characters, while the repair holds them to 130 to 160. New articles
+  with a 161 to 200 character excerpt are corrected by the next night's repair. The generator is left lenient so it
+  does not reject more articles.
