@@ -64,7 +64,7 @@ export const CASE_FIGURES_CONFIRMED = false;
 // these patterns apply to content pages only. Sentences that match are dropped in both renderers.
 // ---------------------------------------------------------------------------------------------------------
 
-const FREE_WORDS = 'free|kostenlos|gratuit|gratis|gratuito|grátis|bezpłatn|darmow|kostnadsfri|ilmai|ingyenes|zdarma|bezplatn|vederlagsfri|uden beregning';
+const FREE_WORDS = 'free|kostenlos|gratuit|gratis|gratuito|grátis|bezpłatn|darmow|kostnadsfri|ilmai|ingyenes|zdarma|bezplatn|vederlagsfri|uden beregning|maksut';
 
 export const CONTENT_CLAIM_RES: RegExp[] = [
   // tolerance promises
@@ -72,7 +72,7 @@ export const CONTENT_CLAIM_RES: RegExp[] = [
   // payment terms
   /NET\s?-?[36]0|Zahlungsziel|échéance\s+\d|(?<![\p{L}])(?:30|60)\s?\/\s?(?:30|60)(?![\p{L}\d])/iu,
   // discounts, special prices, sponsorship
-  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár|tarifas? preferen|tariffe preferenzial|voorkeurstarie|stawki preferencyjn|fortrinstakst|etuhinnoittel|fortrinnsbeting/iu,
+  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár|tarifas? preferen|tariffe preferenzial|voorkeurstarie|stawki preferencyjn|fortrinstakst|etuhinnoittel|fortrinnsbeting|bildungspreis|tarifs? éducati|prezzi per l['’]istruzione|onderwijstarie|cen(?:y|ami|ach) edukacyjn|preços? educativ|utbildningspris|uddannelsespris|koulutushin|utdanningspris|oktatási ár|vzdělávací(?:mi|ch)? cen|tarifs? (?:éducation|education)|precios? para educación|preços? para educação|education pricing|patrocin|patrocín|sponzor|scont[oi]|onderwijsprijz|oppilaitoshin|fortrinnstakst/iu,
   // a free DFM review
   new RegExp(`(?:${FREE_WORDS})\\p{L}*[^.!?]{0,40}DFM|DFM[^.!?]{0,40}(?:${FREE_WORDS})`, 'iu'),
   // market, volume and count figures
@@ -1005,6 +1005,20 @@ export function contentPageH2s(view: ContentPageView): string[] {
  * Head title and description from a row after the rule 8 filter (legal pages unfiltered). Used by both SEO
  * handlers (Worker and Vercel middleware) and the React pages, so both heads agree. Null without a row.
  */
+/**
+ * A head description of whole sentences, at most 160 characters (SEO work order Phase 6.1): a lead paragraph used as
+ * the fallback is cut at a sentence end, never mid-word; empty when its first sentence alone is longer.
+ */
+export function fitDescription(text: string, max = 160): string {
+  let out = '';
+  for (const sentence of splitSentences(text)) {
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
+  }
+  return out;
+}
+
 export function contentHeadMeta(
   slug: string,
   row: { title?: string | null; meta_description?: string | null; h1?: string | null; lead_paragraph?: string | null; tagline?: string | null } | null | undefined,
@@ -1021,9 +1035,9 @@ export function contentHeadMeta(
   const L = contentLabelsFor(lang);
   const description = legal
     ? (row.meta_description ?? '')
-    : stripContentClaims(row.meta_description)
+    : fitDescription(stripContentClaims(row.meta_description))
       || (slug === 'contact' ? L.contactLead : '')
-      || stripContentClaims(row.lead_paragraph) || stripContentClaims(row.tagline)
+      || fitDescription(stripContentClaims(row.lead_paragraph)) || fitDescription(stripContentClaims(row.tagline))
       || (slug === 'about' ? L.aboutLead : '');
   return { title, description };
 }
