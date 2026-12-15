@@ -71,7 +71,7 @@ describe('material pages: standards named on the page (pool links)', () => {
       for (const lang of materialLanguages()) {
         const v = materialView(slug, lang, materialsText(lang))!;
         expect(v.standards.map((x) => x.id), `${slug} ${lang}`).toEqual(en.map((x) => x.id));
-        const html = renderMaterialDetail(slug, lang)!.bodyHtml;
+        const html = renderMaterialDetail(slug, lang as Parameters<typeof renderMaterialDetail>[1])!.bodyHtml;
         for (const x of v.standards) expect(html).toContain(`href="${x.href.replace(/&/g, '&amp;')}" rel="noopener"`);
         expect(html).toContain(v.standardsTitle);
       }
