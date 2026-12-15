@@ -47,11 +47,13 @@ function fromRaw(s: ContentPageSection, i: number): ViewSection | null {
   }
 }
 
-/** Workshop photos stand in for the stock pictures of the rows: illustrative, so decorative (alt=""). */
+/** Workshop photos stand in for the stock pictures of the rows; the alt text says what the photo shows (SEO audit
+ *  Phase 5.2, the same text as the Worker HTML). */
 function Photo({ photo }: { photo: PhotoRef }) {
+  const { t } = useTranslation();
   return (
     <div className="aspect-[4/3] overflow-hidden rounded-[10px]">
-      <img src={photo.src} alt="" width={photo.width} height={photo.height} loading="lazy" decoding="async" className="mh-photo" />
+      <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 400px, 100vw" alt={photo.alt ? t(photo.alt[0], photo.alt[1]) : ''} width={photo.width} height={photo.height} loading="lazy" decoding="async" className="mh-photo" />
     </div>
   );
 }
@@ -225,7 +227,7 @@ function body(s: ViewSection, c: Ctx): React.ReactNode {
             <li key={g.photo.src} className="mh-card overflow-hidden">
               <figure className="m-0">
                 <div className="aspect-[4/3] overflow-hidden">
-                  <img src={g.photo.src} alt={g.caption} width={g.photo.width} height={g.photo.height} loading="lazy" decoding="async" className="mh-photo !rounded-none" />
+                  <img src={g.photo.src} srcSet={g.photo.srcSet} sizes="(min-width: 1024px) 400px, 100vw" alt={g.caption} width={g.photo.width} height={g.photo.height} loading="lazy" decoding="async" className="mh-photo !rounded-none" />
                 </div>
                 <figcaption className="px-5 py-4 text-[15px] font-semibold text-mh-graphite border-t border-mh-rule">{g.caption}</figcaption>
               </figure>

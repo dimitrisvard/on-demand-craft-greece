@@ -138,6 +138,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
                   height={photo.height}
                   alt={alt ? t(alt[0], alt[1]) : ''}
                   loading="eager"
+                  {...{ fetchpriority: 'high' }}
                   decoding="async"
                   className="mh-photo !rounded-none"
                 />

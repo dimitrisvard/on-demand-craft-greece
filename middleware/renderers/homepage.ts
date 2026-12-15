@@ -5,6 +5,7 @@ import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks } from './common';
 import { itemListSchema, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
+import { imgTag, workshopPhoto } from '../images';
 
 // Navigation slugs of the six processes, in menu order, with the i18n keys the React header uses.
 const SERVICE_NAV: { id: ServiceId; key: string; label: string; descKey: string; desc: string }[] = [
@@ -33,6 +34,17 @@ export function renderHomepage(lang: Lang): { bodyHtml: string; jsonLd: string[]
   const faq = c.faq.items.map((f) => `      <dt>${escapeHtml(f.q)}</dt>\n      <dd>${escapeHtml(f.a)}</dd>`).join('\n');
   const quote = localizedPath(lang, 'quote');
 
+  // The part gallery React shows (src/pages/HomePage.tsx PartGallery), same photos, captions as alt text.
+  const gallery = ([
+    ['milling-turning-52', 600, 800, c.parts.captions.housing],
+    ['sheet-metal-fabrication-28', 601, 800, c.parts.captions.trays],
+    ['milling-turning-47', 800, 600, c.parts.captions.shaft],
+    ['injection-molding-3', 600, 800, c.parts.captions.mould],
+    ['sheet-metal-fabrication-24', 601, 800, c.parts.captions.profiles],
+    ['milling-turning-44', 600, 800, c.parts.captions.flanges],
+  ] as const).map(([name, w, h, caption], i) =>
+    `      <li><figure>${imgTag(workshopPhoto(name, w, h), caption, { sizes: i === 0 ? '(min-width: 1024px) 800px, 100vw' : '(min-width: 1024px) 400px, 50vw' })}<figcaption>${escapeHtml(caption)}</figcaption></figure></li>`).join('\n');
+
   const bodyHtml = `
   <header>
     <h1>${escapeHtml(c.h1)}</h1>
@@ -56,6 +68,9 @@ ${serviceRows}
   <section>
     <h2>${escapeHtml(c.parts.title)}</h2>
     <p>${escapeHtml(c.parts.intro)}</p>
+    <ul>
+${gallery}
+    </ul>
     <p><a href="${localizedPath(lang, 'our-work')}">${escapeHtml(c.parts.more)}</a></p>
   </section>
   <section>

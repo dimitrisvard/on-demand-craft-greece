@@ -271,7 +271,7 @@ describe('category pages (Worker HTML)', () => {
     expect(h).toContain(`<link rel="canonical" href="${SITE}/en/blog/category/sheet-metal" />`);
     expect(h).toContain(`hreflang="sv" href="${SITE}/sv/blogg/category/sheet-metal"`);
     expect(h).toContain(`hreflang="x-default" href="${SITE}/en/blog/category/sheet-metal"`);
-    expect(h).toContain('<title>Sheet metal and fabrication: technical articles | Microns Hub</title>');
+    expect(h).toContain('<title>Sheet metal articles and guides | Microns Hub</title>');
     const rows = categorise(EN, englishIndexFromRows(EN)).filter((r) => r.category === 'sheet-metal');
     expect(articleLinks(html, 'en')).toEqual(rows.slice(0, 18).map((r) => r.slug));
     const nodes = jsonLd(html);

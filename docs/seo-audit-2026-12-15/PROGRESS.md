@@ -573,3 +573,108 @@ Read this file first in every session. Newest entry on top.
 - The generator accepts excerpts of 100 to 200 characters, while the repair holds them to 130 to 160. New articles
   with a 161 to 200 character excerpt are corrected by the next night's repair. The generator is left lenient so it
   does not reject more articles.
+
+## Phase 5: technical SEO in the templates (15 Dec)
+
+Two commits: `4cc592c` (part 1, deployed in run 49552289070) and part 2 (this section's second half).
+
+### What changed
+**5.1 Same links for crawlers and visitors.** `middleware/nav.ts` holds the one header and footer link set: six
+services and the services hub; materials, blog, education and industries; about, our work, contact and quote; the
+four legal pages. React re-exports it (`src/design/nav.ts`). The Worker prints the whole set in the page language
+inside `<nav aria-label="site">` (`renderFooterLinks`), with `hreflang="en"` where a language has no own page.
+
+**5.2 Images in the Worker HTML.** `middleware/images.ts` (`workshopPhoto`, `imgTag`) prints the same `<img>` React
+shows, with `src`, `srcset`, `sizes`, `width`, `height`, `loading`, `decoding` and translated alt text:
+- home: the six part-gallery photos, with the captions as alt text;
+- services hub: the five process photos;
+- service pages: the hero photo, `loading="eager" fetchpriority="high"` (React gets `fetchpriority` too);
+- content pages (industries, our work, about, education): the stand-in workshop photos now say what they show
+  (`PHOTO_ALT` in `middleware/labels/contentPageLabels.ts`, nine existing i18n keys plus `mh_photo_links` in 14
+  languages), in React and in the Worker. This clears the 19 images without alt text per language.
+- `middleware/servicePhotos.ts` (moved from `src/design/`) is shared by both.
+- 3D printing keeps no photo (manual item 5).
+
+**5.3 One preview image per page.** `/og/v1/<page path>.png`:
+- The route renders the page through the SEO handler and takes heading, topic label and background from it
+  (`handleSeo(..., out)`), so a card only shows what its page shows; unknown paths answer 404.
+- The card is a 1200×630 SVG (`workers/site/src/og/card.ts`): workshop photo of the topic, dark gradient, teal
+  label, white title in Liberation Sans Bold (wrapped by measured glyph widths), logo panel. 3D printing gets a
+  plain card.
+- It is rendered with resvg-wasm (`render.ts`, loaded lazily) and stored in R2 `microns-storage` under
+  `og-cards/v1/<path>-<hash>.png`. The hash covers title, label and background, so a new title makes a new card.
+  `Cache-Control` is one day.
+- Every SSR page prints `og:image`, `twitter:image`, `og:image:alt` and `twitter:image:alt`. Articles with a real
+  featured image in R2 keep it.
+- Bundle: +2.4 MB wasm and 0.4 MB font. The Workers limit is 64 MiB with no compressed limit; startup is unchanged
+  because the wasm is instantiated only when a card is requested.
+- Live check: `/og/v1/en/blog/category/sheet-metal.png` and `/og/v1/fi/palvelut/cnc-ty%C3%B6st%C3%B6.png` answer
+  200 `image/png` in about 1 s on the first request; an unknown path answers 404. A card weighs 0.7 to 0.9 MB (PNG
+  with photo), well inside the platforms' limits.
+
+**5.4 Structured data.**
+- Articles: `TechArticle` with `wordCount`, `citation` (the pool sources: url, name, publisher) and `image` (the
+  card).
+- Service: `image` is the own hero photo. The 3D-printing stock picture is no longer used; that page has no image.
+- Material pages: a new `TechArticle` node (headline, description, `about` the material, the company as author and
+  publisher, the card as image; no dates, because the pages have no recorded edit date).
+- Validation: `workers/site/test/seo-structured-data.test.ts` parses every node of every fixture page and checks
+  the required fields per type: Organization, WebSite, TechArticle, Service, BreadcrumbList (positions, names,
+  items), FAQPage (question and answer text), ItemList and the page types. It also checks og:image and its alt.
+- Not done:
+  - `areaServed` stays "Europe": FACTS.md has no confirmed delivery list.
+  - `sameAs`, `founder` and `author` need the owner's data (manual items 7 and 8).
+
+**5.5 Article template.**
+- A "Sources" list (publisher, cited title, address) is built from the compiled `src:` anchors. They now carry
+  `data-src-publisher` and `data-src-title`, which `compileLinks` rewrites on every pass.
+- One call-to-action block follows the body: the 24-hour quote and "made by us in Heraklion", in 14 languages.
+- "Last updated" is shown when the modified day is later than the published day.
+- Related articles are ranked by shared title terms within the topic.
+- The author line prints nothing until real author data exists.
+- The featured image slot already renders only a usable (non-AWS) image.
+
+**5.6 Topic pages.** `middleware/labels/blogTopicSeo.ts`:
+- Titles follow the shape "<topic>: articles and guides" in every language, all 70 at 60 characters or fewer with
+  the brand (before: 41 over 60).
+- 16 new descriptions replace those under 130 characters; all 70 are now 130 to 155 characters.
+- Every topic page links the materials hub and its material pages, in the Worker HTML and in React. React loads
+  the material names lazily.
+- Pagination already had `rel="prev"`/`rel="next"`. Hreflang stays on page 1 only: the languages have different
+  page counts, so the same page number is not the same content (the rebuild Phase 2 decision).
+
+**5.7**
+- Soft hyphens: D1 migration `0017_seo_soft_hyphens.sql` removes U+00AD (and its JSON escape) from every text and
+  JSON column of `service_pages` and `content_pages`. Before: 136 field values in da, fi and nb service pages and 6
+  in fi content pages. The headings already have `hyphens: auto`. Tested on the real schema in SQLite; a second run
+  changes nothing.
+- `/terms` stays noindex (manual item 6).
+- A Content-Security-Policy beyond `frame-ancestors` is not added: the app loads scripts, styles, frames and
+  connections from several hosts (Turnstile, analytics, the data plane) and uses inline styles, and a wrong policy
+  breaks the quote form without an error the owner would see. Left as a follow-up.
+
+### Found and fixed on the way
+- **The article page downloaded all 14 translation files.** Part 1's `middleware/articleExtras.ts` imported the
+  Worker's `middleware/i18n.ts`, which imports every locale file statically, so the React `BlogPost` chunk pulled
+  in about 3 MB. It was live between the two deploys. The module now takes a translator from its caller. The guard
+  test `workers/site/test/react-shared-modules.test.ts` fails if a module React imports does that again. After
+  `vite build`, no chunk imports a locale file statically.
+- **The post-deploy audit never started.** The `pull_request` and `workflow_run` triggers of `seo-audit.yml` do not
+  fire for the bot-made merges: the runs ended with zero jobs. `seo-audit.yml` is now a reusable workflow, called
+  by `cf-deploy-main.yml` after the site release (with `always()`, because a skipped ops job would skip it
+  otherwise). Node runs the TypeScript scripts with `--experimental-strip-types`.
+
+### Tests changed on purpose
+- `p2-blog` and `p2-seo-tech`: the type is `TechArticle`, the schema image is the card when no featured image
+  exists, and the topic title has its new form. The React head-tag check now allows `hrefLang` on `<a>` (source
+  links), still not on `<link>`.
+- The ops `content` test: compiled source anchors carry publisher and title.
+- The root `middleware.ts` mirrors the head changes, so the parity suite still compares byte for byte.
+
+### Verified
+- `cf:typecheck:all` is clean.
+- `cf:test:all`: shared 2,614, site 2,163 and ops 3,590 passed. The timer-based CAD route test fails under
+  full-suite load and passes on its own, as in Phase 3.
+- `seo:audit:test` passed 6/6, and the e2e SEO suite passed 8/8.
+- The bundle guard is OK.
+- Jest (`npm test`) is not installed in this container.

@@ -97,7 +97,8 @@ jobs:
   seo-audit:
     name: SEO audit (fast)
     needs: site
-    if: needs.site.result == 'success'
+    # always(): ops is skipped on site-only pushes, and a skipped ancestor would skip this job by default.
+    if: always() && needs.site.result == 'success'
     uses: ./.github/workflows/seo-audit.yml
     with:
       mode: fast

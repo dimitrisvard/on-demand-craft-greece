@@ -8,6 +8,9 @@ import { CATEGORY_SERVICE, blogCategoryPath, blogIndexPath, isBlogCategory, page
 import { blogCategoryCopy, blogCategoryTitle, blogCopy } from '../../middleware/labels/blogLabels';
 import { localizedPath } from '../../middleware/slugs';
 import { pagedTitle, withBrand } from '../../middleware/titles';
+import { topicMaterialLinks } from '../../middleware/labels/blogTopicSeo';
+import { MATERIALS_NAV } from '../../middleware/nav';
+import { useMaterialsText } from '@/lib/materialsText';
 
 /**
  * Blog category page /{lang}/{blog}/category/<slug>?page=N (rebuild Phase 2 item 8): introduction of the topic,
@@ -21,6 +24,7 @@ const BlogCategory = () => {
   const l = blogLang(lang);
   const valid = !!category && isBlogCategory(category);
   const { data } = useBlogData(l);
+  const materialTexts = useMaterialsText(l);
   const rows = useMemo(() => (data && valid ? data.rows.filter((r) => r.category === category) : null), [data, valid, category]);
 
   if (!valid) return <NotFound />;
@@ -33,6 +37,8 @@ const BlogCategory = () => {
   const serviceId = CATEGORY_SERVICE[cat];
   const service = serviceId ? localizedPath(l, 'service-detail', serviceId) : localizedPath(l, 'services-index');
   if (data && data.ok && page > pages) return <NotFound />;
+  // Same links as the Worker HTML (SEO audit Phase 5.6): materials hub and the topic's material pages.
+  const mats = topicMaterialLinks(l, cat, t(MATERIALS_NAV.key, MATERIALS_NAV.label), (slug) => materialTexts?.materials[slug]?.name ?? slug);
 
   return (
     <BlogListingLayout
@@ -43,6 +49,12 @@ const BlogCategory = () => {
         <div className="flex flex-col gap-4 max-w-[68ch] text-[17px] leading-[1.6] text-mh-slate">
           {copy.intro.map((para, i) => <p key={i} className="m-0">{para}</p>)}
           <p className="m-0"><Link to={service} className="mh-link font-semibold">{copy.service}</Link></p>
+          <p className="m-0">
+            <Link to={mats.hub.href} className="mh-link font-semibold">{mats.hub.label}</Link>:{' '}
+            {mats.items.map((m, i) => (
+              <React.Fragment key={m.href}>{i > 0 ? ', ' : ''}<Link to={m.href} className="mh-link">{m.label}</Link></React.Fragment>
+            ))}
+          </p>
         </div>
       }
       crumbs={[
