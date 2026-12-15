@@ -45,17 +45,19 @@ const TIME_UNIT_RE = word(TIME_UNITS);
 const DIGIT_RE = /\d/;
 
 // Claims that do not depend on a number.
-const CLAIM_RES: RegExp[] = [
+export const CLAIM_RES: RegExp[] = [
   // supplier network / partners (contradicts the confirmed direct-manufacturer positioning)
   /partner|partenaire|parceir|kumppan|socios? de producción/iu,
-  /network|netzwerk|réseau|red de proveedores|rete di|netwerk|sieć|siec(?:i|ią|iach|iami)(?![\p{L}])|rede de|nätverk|netværk|verkosto|nettverk|hálózat|síť|sít[ěi]/iu,
+  /network|netzwerk|réseau|(?<![\p{L}])(?:red de proveedores|rete di|rede de)|netwerk|sieć|siec(?:i|ią|iach|iami)(?![\p{L}])|nätverk|netværk|verkosto|nettverk|hálózat|(?<![\p{L}])(?:síť|sít[ěi])/iu,
   /marketplace|marktplatz|place de marché|marktplaats|marknadsplats|markedsplads|markedsplass|markkinapaikka|piactér|tržiště|plattform|platform|plateforme|plataforma|piattaforma|platforma|platformu?/iu,
   // certifications, certificates and inspection documents (FACTS F-09)
   /ISO\s*9001|ISO\s*13485|AS\s*9100|EN\s*9100|IATF|EN\s*10204|PPAP|ISO-standard/iu,
-  /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection/iu,
+  /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection|werkstoffzeugnis|materialzeugnis|prüfzeugnis|(?<![\p{L}])zeugnis|(?<![\p{L}])atest|materialintyg|todistu|bizonylat|analyserapport/iu,
   // competitor comparisons and price promises
-  /xometry|proto\s?labs|sculpteo|(?<![\p{L}])(?<!Microns\s)hubs(?![\p{L}])|guarant|garant|gwaranc|takuu|záruk/iu,
-  /competitor|wettbewerber|konkurrent|concurrent|competidor|concorrent|konkurencj|kilpailij|versenytárs/iu,
+  /xometry|proto\s?labs|sculpteo|guarant|garant|gwaranc|takuu|záruk/iu,
+  // The competitor Hubs is a capitalised name; lowercase "hubs" is a machine part, and "Microns Hubs" is the brand's own possessive (nb, sv).
+  /(?<![\p{L}])(?<!Microns\s)Hubs(?:in|'|’)?(?![\p{L}])/u,
+  /competitor|wettbewerber|konkurrent|konkurent|concurrent|competidor|concorrent|konkurencj|kilpailij|versenytárs/iu,
   // instant or automatic prices (the quote is made by an engineer, see the home FAQ)
   /instant|quoting engine|sofort|automatisch|immédiat|instantan|istantane|natychmiast|välittöm|azonnal|okamžit|omedelbar|øyeblikkelig|umiddelbar|øjeblikkelig/iu,
   // example prices (not confirmed)
