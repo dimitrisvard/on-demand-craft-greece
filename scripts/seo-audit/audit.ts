@@ -333,7 +333,7 @@ async function main() {
 
   // Main pages (everything that is not an article).
   const mainRows: unknown[][] = [];
-  const main = { total: 0, titleBad: 0, descBad: 0, h1Bad: 0, noImage: 0, imgNoAlt: 0, topicTitleBad: 0 };
+  const main = { total: 0, titleBad: 0, descBad: 0, h1Bad: 0, noImage: 0, imgNoAlt: 0, topicTitleBad: 0, h2Differs: 0, fewerLinks: 0, serviceFewLinks: 0 };
   const ogImages = new Set<string>();
   for (const f of pages) {
     const x = f.facts!;
@@ -348,9 +348,20 @@ async function main() {
     if (x.images === 0) { main.noImage++; issues.push('NO_IMAGES_IN_HTML'); }
     if (x.imagesWithoutAlt) { main.imgNoAlt += x.imagesWithoutAlt; issues.push(`IMAGES_WITHOUT_ALT(${x.imagesWithoutAlt})`); }
     if (/noindex/i.test(x.robots ?? '')) issues.push('NOINDEX');
-    mainRows.push([type, lang, f.url, x.title, [...(x.title ?? '')].length, x.description, [...(x.description ?? '')].length, x.h1Count, x.anchors.length, x.images, x.imagesWithoutAlt, issues.join(' | ')]);
+    if (x.softHyphenInHeading) issues.push('SOFT_HYPHEN_IN_HEADING');
+    // Phase 6: the same page in English (through its hreflang) as the reference for H2 count and links in <main>.
+    if (lang !== 'en') {
+      const enHref = x.hreflang.find((h) => h.lang === 'en')?.href;
+      const en = enHref ? seen.get(toPath(enHref, f.url) ?? '') : undefined;
+      if (en?.facts) {
+        if (en.facts.h2Count !== x.h2Count) { main.h2Differs++; issues.push(`H2_COUNT_DIFFERS(${x.h2Count}/${en.facts.h2Count})`); }
+        if (x.mainLinks < en.facts.mainLinks) { main.fewerLinks++; issues.push(`FEWER_LINKS_THAN_EN(${x.mainLinks}/${en.facts.mainLinks})`); }
+      }
+    }
+    if (type === 'service' && x.mainLinks < 25) { main.serviceFewLinks++; issues.push(`SERVICE_LINKS_UNDER_25(${x.mainLinks})`); }
+    mainRows.push([type, lang, f.url, x.title, [...(x.title ?? '')].length, x.description, [...(x.description ?? '')].length, x.h1Count, x.h2Count, x.anchors.length, x.mainLinks, x.images, x.imagesWithoutAlt, issues.join(' | ')]);
   }
-  writeCsv('07_main_pages.csv', ['page_type', 'lang', 'url', 'title', 'title_len', 'description', 'desc_len', 'h1_count', 'links_in_html', 'images_in_html', 'images_without_alt', 'issues'], mainRows);
+  writeCsv('07_main_pages.csv', ['page_type', 'lang', 'url', 'title', 'title_len', 'description', 'desc_len', 'h1_count', 'h2_count', 'links_in_html', 'links_in_main', 'images_in_html', 'images_without_alt', 'issues'], mainRows);
 
   // App routes must carry X-Robots-Tag noindex.
   const appProbe = await pool(['/login', '/en/login', '/dashboard', '/customer', '/partner'], CONCURRENCY, fetchOne);
@@ -378,6 +389,9 @@ async function main() {
     { key: 'titles_articles', label: 'Article titles over 60 or with an ellipsis', value: art.titleBad, target: 0, ok: art.titleBad === 0 },
     { key: 'titles_topics', label: 'Topic page titles over 60 or with an ellipsis', value: main.topicTitleBad, target: 0, ok: main.topicTitleBad === 0 },
     { key: 'titles_main', label: 'Main page titles over 60 or with an ellipsis', value: main.titleBad, target: 0, ok: main.titleBad === 0 },
+    { key: 'main_h2_differs', label: 'Main pages whose H2 count differs from English', value: main.h2Differs, target: 0, ok: main.h2Differs === 0 },
+    { key: 'main_fewer_links', label: 'Main pages with fewer links in <main> than English', value: main.fewerLinks, target: 0, ok: main.fewerLinks === 0 },
+    { key: 'service_links_25', label: 'Service pages with fewer than 25 internal links in <main>', value: main.serviceFewLinks, target: 0, ok: main.serviceFewLinks === 0 },
     { key: 'desc_articles', label: 'Article descriptions with ellipsis, cut, over 160 or under 120', value: art.descBad, target: 0, ok: art.descBad === 0 },
     { key: 'desc_main', label: 'Main page descriptions with ellipsis, cut, over 160 or under 120', value: main.descBad, target: 0, ok: main.descBad === 0 },
     { key: 'h1', label: 'Pages with H1 count other than 1', value: art.h1Bad + main.h1Bad, target: 0, ok: art.h1Bad + main.h1Bad === 0 },
