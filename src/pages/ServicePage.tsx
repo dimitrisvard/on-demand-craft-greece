@@ -8,7 +8,8 @@ import {
   MhButton, SectionHeading, SpecBlock, InPageNav, SpecTable, CapabilityGrid, FaqList, CtaBand, Breadcrumbs, CapabilityList,
 } from '@/design';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
-import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
+import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
+import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../../middleware/labels/standardLinks';
 import { materialHrefForServiceRow } from '../../middleware/data/materialSlugs';
 import { Link } from 'react-router-dom';
 import { serviceLinkSet, type LinkItem } from '../../middleware/serviceLinks';
@@ -40,6 +41,9 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   const mtext = useMaterialsText(lang);
   // Same links as the Worker renderer (middleware/serviceLinks.ts, SEO work order Phase 6.2).
   const links = serviceLinkSet(lang, slug as ServiceId, blog, (s) => mtext?.materials[s]?.name ?? s, (k, d) => t(k, d));
+  // Standards the page names, linked to their pool entries (middleware/labels/standardLinks.ts).
+  const viewTexts = serviceViewTexts(view);
+  const standards = standardsNamed(viewTexts, lang);
   const linkList = (items: LinkItem[]) => (
     <ul className="mt-3 mb-0 grid gap-2 sm:grid-cols-2 list-none p-0">
       {items.map((l) => <li key={l.href}><Link to={l.href} className="mh-link">{l.label}</Link></li>)}
@@ -87,6 +91,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
         );
       case 'tolerances':
         return (
+          <>
           <SpecTable
             caption={labels.tolerances}
             columns={[
@@ -96,6 +101,20 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
             ]}
             rows={view.tolerances.map((x, i) => ({ id: `${x.spec}-${i}`, ...x }))}
           />
+          {standards.length > 0 && (
+            <>
+              <p className="mt-8 mb-0 font-semibold">{STANDARDS_LABELS[lang].title}</p>
+              <ul className="mt-2 mb-0 pl-5 list-disc">
+                {standards.map((x) => (
+                  <li key={x.id}>
+                    <a href={x.href} rel="noopener" hrefLang={x.hreflang} className="mh-link">{x.name}</a>, {x.publisher}: {x.title}
+                  </li>
+                ))}
+              </ul>
+              {namesIso2768(viewTexts) && <p className="mt-4 mb-0">{STANDARDS_LABELS[lang].iso2768}</p>}
+            </>
+          )}
+          </>
         );
       case 'applications':
         return (

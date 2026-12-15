@@ -5,7 +5,8 @@ import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { materialHrefForServiceRow } from '../data/materialSlugs';
-import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceDetailView } from '../labels/servicePageLabels';
+import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceDetailView } from '../labels/servicePageLabels';
+import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../labels/standardLinks';
 import { imgTag } from '../images';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
 import { serviceLinkSet, type LinkItem } from '../serviceLinks';
@@ -68,6 +69,17 @@ function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null
   const mtext = materialsText(lang);
   const links = serviceLinkSet(lang, serviceId, blog, (slug) => mtext.materials[slug]?.name ?? slug, tr);
 
+  // Standards the page names, linked to their pool entries (Phase 6.2), under the tolerance table.
+  const texts = serviceViewTexts(view);
+  const standards = standardsNamed(texts, lang);
+  const SL = STANDARDS_LABELS[lang];
+  const standardsBlock = standards.length ? `
+    <p>${escapeHtml(SL.title)}</p>
+    <ul>
+${standards.map((x) => `      <li><a href="${escapeHtml(x.href)}" rel="noopener"${x.hreflang ? ` hreflang="${x.hreflang}"` : ''}>${escapeHtml(x.name)}</a>, ${escapeHtml(x.publisher)}: ${escapeHtml(x.title)}</li>`).join('\n')}
+    </ul>${namesIso2768(texts) ? `
+    <p>${escapeHtml(SL.iso2768)}</p>` : ''}` : '';
+
   const blocks: string[] = [];
   for (const sec of view.sections) {
     switch (sec.id) {
@@ -95,7 +107,7 @@ ${linkList(links.materials)}
       <tbody>
 ${view.tolerances.map((x) => `        <tr><td>${escapeHtml(x.spec)}</td><td>${escapeHtml(x.value)}</td><td>${escapeHtml(x.notes)}</td></tr>`).join('\n')}
       </tbody>
-    </table>`));
+    </table>${standardsBlock}`));
         break;
       case 'applications':
         blocks.push(sectionTag(sec.id, sec.title, `    <ul>\n${view.applications.map((a) =>
