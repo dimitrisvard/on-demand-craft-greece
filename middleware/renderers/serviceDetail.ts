@@ -7,6 +7,20 @@ import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSc
 import { materialHrefForServiceRow } from '../data/materialSlugs';
 import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceDetailView } from '../labels/servicePageLabels';
 import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../labels/standardLinks';
+import { PROTOTYPING_TABLE } from '../labels/prototypingTable';
+
+/** The rapid prototyping page's comparison of processes (Phase 6.2), the same table React prints. */
+function prototypingTable(lang: Lang): string {
+  const tb = PROTOTYPING_TABLE[lang];
+  return `
+    <table>
+      <caption>${escapeHtml(tb.caption)}</caption>
+      <thead><tr>${tb.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>
+${tb.rows.map((r) => `        <tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('\n')}
+      </tbody>
+    </table>`;
+}
 import { imgTag } from '../images';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
 import { serviceLinkSet, type LinkItem } from '../serviceLinks';
@@ -88,7 +102,7 @@ ${standards.map((x) => `      <li><a href="${escapeHtml(x.href)}" rel="noopener"
         break;
       case 'processes':
         blocks.push(sectionTag(sec.id, sec.title, `    <ul>\n${view.capabilities.map((c) =>
-          `      <li><h3>${escapeHtml(c.label)}</h3>${c.detail ? `<p>${escapeHtml(c.detail)}</p>` : ''}</li>`).join('\n')}\n    </ul>`));
+          `      <li><h3>${escapeHtml(c.label)}</h3>${c.detail ? `<p>${escapeHtml(c.detail)}</p>` : ''}</li>`).join('\n')}\n    </ul>${serviceId === 'rapid-prototyping' ? prototypingTable(lang) : ''}`));
         break;
       case 'materials':
         blocks.push(sectionTag(sec.id, sec.title, `    <table>
