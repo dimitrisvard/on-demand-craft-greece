@@ -933,11 +933,14 @@ procedure) before the material pages can link them.
   - energy: ISO 12944-1 and ISO 3834-2.
 
   Finnish lacks ISO 3834-2 in the energy block. Its translation says "ISO 3834-2 -sertifioidun" ("certified"), so the
-  claim filter drops the sentence; the English says "documented weld quality per ISO 3834-2". The Finnish wording
-  will be corrected in a content migration.
+  claim filter drops the sentence; the English says "documented weld quality per ISO 3834-2". Migration 0030 gives the
+  Finnish sentence the English wording ("dokumentoidulla hitsauslaadulla ISO 3834-2:n mukaan"); the previous value is
+  in `industries-fi-before.json`. A scan of every translated content page found no other paragraph that loses more
+  sentences to the filter than its English source and is rendered (the legal pages skip the filter; the home rows
+  are not rendered, because the home template is fixed).
 
-  The certifications table cites "ISO 9001:2015", but the pool lists ISO 9001:2026 as the current edition. This is a
-  customer requirement column, not a claim; the edition is to be updated with the next content migration.
+  The certifications table that cites "ISO 9001:2015" is not rendered: the claim filter drops it in every language.
+  The edition is left as it is in the data.
 - **Pipeline status in the ops deploy log.** The content flag, the retranslation requests and the content runs are
   not publicly readable, so every ops deploy now prints them (read only).
 
