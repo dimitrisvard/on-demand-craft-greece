@@ -1,6 +1,7 @@
 import { Lang } from '../types.js';
 import { cleanTitle, hasUnconfirmedClaim, splitSentences } from './claimFilter.js';
 import { labelsFor as serviceLabelsFor } from './servicePageLabels.js';
+import { industryLinks, type IndustryLinks } from './industryLinks.js';
 
 /**
  * Content pages from the content_pages table (about, contact, our-work, industries, education, legal-notice,
@@ -682,7 +683,7 @@ export type ViewSection =
   | { kind: 'table'; id: string; title: string; intro: string; columns: string[]; rows: string[][] }
   | { kind: 'cards'; id: string; title: string; intro: string; cards: Array<{ title: string; description: string; meta: string; href: string; photo: PhotoRef | null }> }
   | { kind: 'cases'; id: string; title: string; intro: string; note: string; cases: Array<{ title: string; description: string; fields: CaseField[]; photo: PhotoRef | null; process: string }> }
-  | { kind: 'industry'; id: string; title: string; paragraphs: string[]; photo: PhotoRef | null }
+  | { kind: 'industry'; id: string; title: string; paragraphs: string[]; photo: PhotoRef | null; links: IndustryLinks }
   | { kind: 'audience'; id: string; title: string; items: Array<{ title: string; text: string }> }
   | { kind: 'where'; id: string; title: string; text: string }
   | { kind: 'who'; id: string; title: string; text: string }
@@ -846,7 +847,7 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
       const paragraphs = (s.paragraphs ?? []).map(strip).filter(Boolean);
       if (!paragraphs.length) return;
       const anchor = industryCount === INDUSTRY_ANCHORS.length ? INDUSTRY_ANCHORS[i] : slugify(title);
-      sections.push({ kind: 'industry', id: uniqueId(anchor, i), title, paragraphs, photo: photoFor(s.image_url, i) ?? STAND_IN_PHOTOS[i % STAND_IN_PHOTOS.length] });
+      sections.push({ kind: 'industry', id: uniqueId(anchor, i), title, paragraphs, photo: photoFor(s.image_url, i) ?? STAND_IN_PHOTOS[i % STAND_IN_PHOTOS.length], links: industryLinks(anchor, paragraphs, lang) });
       return;
     }
 
@@ -930,7 +931,7 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
   if (!row && slug === 'industries') {
     INDUSTRY_FALLBACK.forEach((ind, i) => {
       const text = strip(t(`industry_${ind.key}_desc`, ''));
-      sections.push({ kind: 'industry', id: uniqueId(ind.anchor, i), title: t(`industry_${ind.key}`, ind.name), paragraphs: text ? [text] : [], photo: STAND_IN_PHOTOS[i % STAND_IN_PHOTOS.length] });
+      sections.push({ kind: 'industry', id: uniqueId(ind.anchor, i), title: t(`industry_${ind.key}`, ind.name), paragraphs: text ? [text] : [], photo: STAND_IN_PHOTOS[i % STAND_IN_PHOTOS.length], links: industryLinks(ind.anchor, text ? [text] : [], lang) });
     });
   }
 

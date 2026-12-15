@@ -9,6 +9,8 @@ import { contentLabelsFor, photoFor, type PhotoRef, type ViewSection } from '../
 import { LANGUAGES, type Lang } from '../../../middleware/types';
 import { IconTile } from './HeroGrid';
 import { industryIcon } from './industryIcons';
+import { INDUSTRY_LINK_LABELS } from '../../../middleware/labels/industryLinks';
+import { useMaterialsText } from '@/lib/materialsText';
 
 /**
  * One section of a content page in the design system (rebuild Phase 4, mockups About / Contact / OurWork /
@@ -92,12 +94,28 @@ function RuledRows({ rows, stacked = false }: { rows: Array<{ label: string; val
 const H3 = 'm-0 font-display font-bold text-[19px] leading-[1.3] tracking-[-0.01em] text-mh-graphite [hyphens:auto] [overflow-wrap:anywhere]';
 const CARD = 'mh-card p-6';
 
-interface Ctx { quoteHref: string; quoteLabel: string; industryQuote: string; messageSlot?: React.ReactNode }
+interface Ctx { quoteHref: string; quoteLabel: string; industryQuote: string; lang: Lang; materialName: (slug: string) => string; messageSlot?: React.ReactNode }
 
 function proseText(s: Extract<ViewSection, { kind: 'prose' | 'industry' }>, c: Ctx): React.ReactNode {
   return (
     <div className="max-w-[68ch]">
       {s.paragraphs.map((p, i) => <p key={i} className={`m-0 ${i ? 'mt-4' : ''} text-[17px] leading-[28px] text-mh-slate`}>{p}</p>)}
+      {s.kind === 'industry' && s.links.guides.length > 0 && (
+        <>
+          <p className="m-0 mt-6 font-semibold text-mh-ink">{INDUSTRY_LINK_LABELS[c.lang].guides}</p>
+          <ul className="m-0 mt-2 pl-5 list-disc">
+            {s.links.guides.map((g) => <li key={g.href}><Link to={g.href} className="mh-link">{g.title}</Link></li>)}
+          </ul>
+        </>
+      )}
+      {s.kind === 'industry' && s.links.materials.length > 0 && (
+        <>
+          <p className="m-0 mt-4 font-semibold text-mh-ink">{INDUSTRY_LINK_LABELS[c.lang].materials}</p>
+          <ul className="m-0 mt-2 pl-5 list-disc">
+            {s.links.materials.map((m) => <li key={m.href}><Link to={m.href} className="mh-link">{c.materialName(m.slug)}</Link></li>)}
+          </ul>
+        </>
+      )}
       {s.kind === 'industry' && (
         <p className="m-0 mt-6">
           <Link to={c.quoteHref} className="mh-link">
@@ -254,7 +272,10 @@ function useCtx(messageSlot?: React.ReactNode): Ctx {
   const { t } = useTranslation();
   const { currentLanguage, getLocalizedPath } = useLanguage();
   const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
+  const mtext = useMaterialsText(lang);
   return {
+    lang,
+    materialName: (slug: string) => mtext?.materials[slug as keyof typeof mtext.materials]?.name ?? slug,
     quoteHref: getLocalizedPath('/quote'),
     quoteLabel: t('mh_get_quote', 'Get a quote') as string,
     industryQuote: contentLabelsFor(lang).industryQuote,

@@ -7,6 +7,8 @@ import { contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow } from
 import { contentLabelsFor, contentPageView, contentHeadMeta, type ContentPageView, type ViewSection, type PhotoRef } from '../labels/contentPageLabels';
 import { labelsFor } from '../labels/servicePageLabels';
 import { legalCopy } from '../labels/legalLabels';
+import { INDUSTRY_LINK_LABELS } from '../labels/industryLinks';
+import { materialsText } from '../data/materials-i18n';
 
 interface ProseSection {
   type: 'prose';
@@ -93,6 +95,14 @@ function dlRows(rows: Array<{ label: string; value: string; href?: string }>): s
   return `    <dl>\n${rows.map((r) => `      <dt>${e(r.label)}</dt><dd>${r.href ? `<a href="${e(r.href)}">${e(r.value)}</a>` : e(r.value)}</dd>`).join('\n')}\n    </dl>`;
 }
 
+/** An industry block's articles and material pages (Phase 6.2), the same lists React prints. */
+function industryLinkLists(lang: Lang, links: Extract<ViewSection, { kind: 'industry' }>['links']): string {
+  const IL = INDUSTRY_LINK_LABELS[lang];
+  const names = materialsText(lang).materials;
+  const list = (items: Array<{ href: string; label: string }>) => `\n    <ul>\n${items.map((x) => `      <li><a href="${e(x.href)}">${e(x.label)}</a></li>`).join('\n')}\n    </ul>`;
+  return `${links.guides.length ? `\n    <p>${e(IL.guides)}</p>${list(links.guides.map((g) => ({ href: g.href, label: g.title })))}` : ''}${links.materials.length ? `\n    <p>${e(IL.materials)}</p>${list(links.materials.map((m) => ({ href: m.href, label: names[m.slug]?.name ?? m.slug })))}` : ''}`;
+}
+
 function sectionInner(lang: Lang, s: ViewSection, quoteHref: string): string {
   const L = contentLabelsFor(lang);
   switch (s.kind) {
@@ -101,7 +111,7 @@ function sectionInner(lang: Lang, s: ViewSection, quoteHref: string): string {
       const fig = s.photo ? `    <figure>${img(lang, s.photo)}</figure>\n` : '';
       const ps = s.paragraphs.map((p) => `    <p>${e(p)}</p>`).join('\n');
       const link = s.kind === 'industry' ? `\n    <p><a href="${quoteHref}">${e(L.industryQuote)}</a></p>` : '';
-      return `${fig}${ps}${link}`;
+      return `${fig}${ps}${s.kind === 'industry' ? industryLinkLists(lang, s.links) : ''}${link}`;
     }
     case 'list': {
       const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
