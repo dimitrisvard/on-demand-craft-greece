@@ -63,7 +63,11 @@ function slots(table: Table, r: Json): Slot[] {
         label: `sections[${si}].items[${ii}].description`, get: (x) => x.sections?.[si]?.items?.[ii]?.description ?? '', set: (x, v) => { x.sections[si].items[ii].description = v; },
       }));
     });
-    inArray('faq', ['answer']);
+    // Content page FAQs store { q, a } (older rows { question, answer }).
+    (r.faq ?? []).forEach((f: Json, i: number) => {
+      const k = f && 'a' in f ? 'a' : 'answer';
+      out.push({ label: `faq[${i}].${k}`, get: (x) => x.faq?.[i]?.[k] ?? '', set: (x, v) => { x.faq[i][k] = v; } });
+    });
   } else {
     inArray('capabilities', ['detail']);
     inArray('materials', ['properties', 'uses']);
@@ -112,6 +116,8 @@ for (const table of ['content_pages', 'service_pages'] as Table[]) {
       const dropAt = enSentences.map((s) => !strip(s));
       if (!dropAt.some(Boolean)) return;
       const mine = splitSentences(b[i].get(next));
+      // Already aligned by an earlier run: as many sentences as English keeps.
+      if (mine.length === dropAt.filter((d) => !d).length && mine.length < enSentences.length) return;
       if (mine.length !== enSentences.length && dropAt.every(Boolean)) {
         // English loses the whole text: so does the translation, whatever its sentence count.
         dropped += mine.length;
