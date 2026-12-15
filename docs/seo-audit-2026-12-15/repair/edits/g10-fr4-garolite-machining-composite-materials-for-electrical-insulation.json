@@ -1,0 +1,213 @@
+{
+  "slug": "g10-fr4-garolite-machining-composite-materials-for-electrical-insulation",
+  "meta_title": "G10/FR4 Garolite Machining Guide | Microns Hub",
+  "meta_description": "Machining G10/FR4 garolite for electrical insulation: grades, tools, speeds, delamination control, dust safety, tolerances and dielectric testing.",
+  "excerpt": "How to machine G10/FR4 glass-epoxy laminate: G-10 vs FR-4 grades, carbide and diamond tools, avoiding delamination, dust control, tolerances and quality checks.",
+  "edits": [
+    {
+      "find": "<li>G10/FR4 garolite machining requires carbide tools with positive rake angles and specialized cutting fluids to prevent delamination and fiber pull-out</li><li>Optimal cutting parameters include spindle speeds of 8,000-15,000 RPM with feed rates of 0.05-0.15 mm per tooth for precision results</li><li>Proper workholding and fiber orientation awareness are critical to achieving dimensional tolerances within ±0.05 mm</li><li>Dust collection systems and respiratory protection are mandatory due to hazardous glass fiber particles generated during machining</li>",
+      "replace": "<li>G10/FR4 garolite is usually machined dry with sharp carbide or diamond-coated tools with positive rake, to prevent delamination and fiber pull-out</li><li>High spindle speeds with a real chip load per tooth keep the tools cutting rather than rubbing</li><li>Proper workholding, backing boards and attention to the laminate layers are critical for tight tolerances</li><li>Dust collection and respiratory protection are essential because machining generates fine glass fiber dust</li>",
+      "note": "contradiction (cutting fluids vs dry machining) removed; unsourced parameter ranges and tolerance removed"
+    },
+    {
+      "find": "<p>G10/FR4 garolite represents a specific grade of glass fiber reinforced epoxy laminate conforming to NEMA G-10 and IPC-4101 specifications. The material consists of continuous glass fiber cloth impregnated with flame-retardant epoxy resin, creating a composite with exceptional electrical insulation properties and mechanical strength.</p>",
+      "replace": "<p>G-10 and FR-4 are two grades of woven glass cloth and epoxy laminate. The US grade standard for these industrial laminates, NEMA LI 1, has been replaced by <a data-link=\"src:norplex-ansi-nema-im60000\">ANSI/NEMA IM 60000-2021, which lists G-10 as epoxy glass and FR-4 as flame-retardant epoxy glass</a>; FR-4 printed circuit board laminates are specified separately in IPC-4101. Sheet sold as \"G10/FR4\" or under the trade name Garolite is usually the flame-retardant grade, offered for both callouts, so the certificate should confirm the grade actually supplied. The result is a composite with excellent electrical insulation properties and high mechanical strength.</p>",
+      "note": "G-10 is not flame retardant; grades and the current standard corrected (source 1)"
+    },
+    {
+      "find": "Typical mechanical properties include a flexural strength of 380-450 MPa in the lengthwise direction and 340-380 MPa crosswise, with a compressive strength reaching 415 MPa.</p>",
+      "replace": "Typical data sheet values are given below; they vary with supplier, thickness and test condition, so the supplier's sheet governs for design.</p>",
+      "note": "numbers left to the table, with the caveat"
+    },
+    {
+      "find": "<p>The heterogeneous structure creates varying cutting forces as the tool alternates between cutting glass fibers and epoxy matrix material. Glass fibers require shearing action with sharp cutting edges, while the epoxy matrix responds better to conventional metal cutting mechanics. This dual-nature cutting requirement necessitates specialized tool geometries and cutting parameters.</p><p>Fiber orientation significantly influences machining behavior and surface finish quality. Cutting parallel to fiber direction generally produces superior surface finishes but may result in fiber pull-out at cut edges. Perpendicular cutting creates more aggressive cutting conditions but often yields better edge quality when proper parameters are employed.</p>",
+      "replace": "<p>The heterogeneous structure creates varying cutting forces as the tool alternates between glass fibers and epoxy matrix. The brittle glass fibers fracture cleanly only under a sharp edge, while the matrix softens if the cut runs hot. This combination calls for sharp tools and parameters that keep heat low.</p><p>Layer orientation influences machining behavior and surface quality. Woven cloth behaves similarly in both in-plane directions, but profiling an edge cuts across all layers, while facing and pocketing cut into the layers and expose fibers. The outer layers at the top and bottom of a cut are the ones most likely to fray, because nothing supports them from outside.</p>",
+      "note": "unclear fiber-direction claims replaced by the layer-based explanation"
+    },
+    {
+      "find": "<p>Machining G10/FR4 garolite presents several distinct challenges",
+      "replace": "<p><a data-link=\"page:services/cnc-machining\">CNC machining of G10/FR4</a> presents several distinct challenges",
+      "note": "single service link at the first process mention (the injection molding link is removed below)"
+    },
+    {
+      "find": "Diamond-coated carbide tools provide extended tool life, particularly for high-volume production runs, though the initial investment cost is substantially higher at €150-300 per tool compared to €25-50 for standard carbide.</p>",
+      "replace": "Diamond-coated carbide tools provide much longer tool life, particularly for production runs, at a substantially higher price per tool.</p>",
+      "note": "unsourced tool prices removed"
+    },
+    {
+      "find": "<p>Tool geometry plays a crucial role in achieving quality results. Positive rake angles of 5-15° reduce cutting forces and minimize delamination risk, while sharp cutting edges are essential for clean fiber shearing. Helix angles of 30-45° provide good chip evacuation while maintaining adequate cutting edge support.</p>",
+      "replace": "<p>Tool geometry plays a crucial role in achieving quality results. Positive rake angles reduce cutting forces and minimize delamination risk, while sharp cutting edges are essential for cleanly fracturing the fibers. Compression end mills, with down-cut flutes near the shank and up-cut flutes at the tip, push the top and bottom layers toward the middle of the sheet and are widely used for profiling laminates.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Compression end mill holding both outer layers of a laminate</title><text x=\"360\" y=\"25\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Compression end mill</text><rect x=\"120\" y=\"140\" width=\"360\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"120\" y=\"160\" width=\"360\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"120\" y=\"180\" width=\"360\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"120\" y=\"200\" width=\"360\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"120\" y=\"220\" width=\"360\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"270\" y=\"40\" width=\"60\" height=\"220\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"270\" y1=\"80\" x2=\"330\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"110\" x2=\"330\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"140\" x2=\"330\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"170\" x2=\"330\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"190\" x2=\"330\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"270\" y1=\"205\" x2=\"330\" y2=\"225\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"230\" x2=\"330\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"345\" y=\"60\" fill=\"#1f2a37\">Down-cut flutes</text><text x=\"345\" y=\"285\" fill=\"#1f2a37\">Up-cut flutes</text><line x1=\"180\" y1=\"85\" x2=\"180\" y2=\"125\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"174,125 186,125 180,137\" fill=\"#0f766e\"/><line x1=\"180\" y1=\"295\" x2=\"180\" y2=\"255\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"174,255 186,255 180,243\" fill=\"#0f766e\"/><text x=\"170\" y=\"80\" text-anchor=\"end\" fill=\"#0f766e\">Top held</text><text x=\"170\" y=\"310\" text-anchor=\"end\" fill=\"#0f766e\">Bottom held</text><text x=\"470\" y=\"135\" text-anchor=\"end\" fill=\"#1f2a37\" font-size=\"13\">Laminate</text></svg><figcaption>Illustration: the down-cut flutes press the top layers down and the up-cut flutes press the bottom layers up, so neither outer face frays (not to scale).</figcaption></figure>",
+      "note": "unsourced angle ranges removed from the text; compression cutters added; figure 1"
+    },
+    {
+      "find": "<tr><td>Tool Coating</td><td>TiAlN or Diamond</td><td>Diamond Preferred</td><td>TiAlN</td></tr>",
+      "replace": "<tr><td>Tool Coating</td><td>Uncoated or Diamond</td><td>Diamond Preferred</td><td>Uncoated or Diamond</td></tr>",
+      "note": "table: TiAlN gives little benefit against abrasive glass fibre; uncoated fine-grain carbide or diamond coating are the usual choices"
+    },
+    {
+      "find": "<p>Spindle speed selection requires balancing cutting edge sharpness maintenance with heat generation. Optimal speeds typically range from 8,000-15,000 RPM for end mills, with smaller diameter tools operating at higher speeds to maintain appropriate surface feet per minute (SFM) values of 150-300 m/min.</p><p>Feed rates must be carefully optimized to ensure adequate chip load per tooth while preventing excessive cutting forces. Recommended chip loads range from 0.05-0.15 mm per tooth, with lighter cuts preferred for finishing operations.",
+      "replace": "<p>Spindle speed selection balances edge wear against heat generation. End mills usually run at high spindle speeds, with smaller tools at higher RPM to keep the cutting speed within the range the tool maker recommends for glass-epoxy laminates; the table below gives indicative values.</p><p>Feed rates must give an adequate chip load per tooth without excessive cutting forces, with lighter cuts for finishing operations.",
+      "note": "mixed units (SFM given in m/min) and unsourced ranges removed"
+    },
+    {
+      "find": "<p>Depth of cut significantly impacts cutting forces and heat generation. Axial depths should generally not exceed 50% of tool diameter for roughing operations, with finishing passes limited to 0.1-0.25 mm axial depth. Radial engagement should be limited to 25-40% of tool diameter to maintain stable cutting conditions.</p>",
+      "replace": "<p>Depth of cut significantly impacts cutting forces and heat generation. Roughing passes take moderate axial depths, finishing passes remove only a small, even allowance, and limited radial engagement keeps cutting stable.</p>",
+      "note": "unsourced ratios removed"
+    },
+    {
+      "find": "<p>Conventional milling is generally preferred over climb milling for G10/FR4 applications, as it provides better support to fiber layers at the cut edge and reduces delamination tendency. However, climb milling may be beneficial for finishing operations when achieving superior surface finish is critical.</p>",
+      "replace": "<p>The milling direction affects which edge of the cut frays first. Shops use both conventional and climb milling on G10/FR4, and the better choice for a given tool and fixture is found by trial cuts; compression end mills reduce the sensitivity to direction when profiling through the full thickness.</p>",
+      "note": "unsupported general rule softened"
+    },
+    {
+      "find": "Phenolic or MDF backing materials work effectively while being economical enough for single-use applications.</p>",
+      "replace": "Phenolic or MDF backing materials work effectively while being economical enough for single-use applications.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Drill exit without and with a backing board</title><line x1=\"360\" y1=\"30\" x2=\"360\" y2=\"330\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">No backing</text><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">With backing</text><text x=\"60\" y=\"140\" fill=\"#1f2a37\" font-size=\"13\">Laminate</text><rect x=\"60\" y=\"150\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"60\" y=\"170\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"60\" y=\"190\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"60\" y=\"210\" width=\"80\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"220\" y=\"210\" width=\"80\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"140,210 165,218 162,248 140,230\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"220,210 195,218 198,248 220,230\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"165\" y=\"60\" width=\"30\" height=\"170\" fill=\"#0f766e\"/><polygon points=\"165,230 195,230 180,250\" fill=\"#0f766e\"/><text x=\"180\" y=\"320\" text-anchor=\"middle\" fill=\"#b45309\">Push-out</text><rect x=\"420\" y=\"150\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"420\" y=\"170\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"420\" y=\"190\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"420\" y=\"210\" width=\"240\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"390\" y=\"230\" width=\"300\" height=\"45\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"525\" y=\"60\" width=\"30\" height=\"170\" fill=\"#0f766e\"/><polygon points=\"525,230 555,230 540,250\" fill=\"#0f766e\"/><text x=\"625\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Backing board</text><text x=\"540\" y=\"320\" text-anchor=\"middle\" fill=\"#0f766e\">Clean exit</text></svg><figcaption>Illustration: without support, the drill point pushes the last layers apart as it breaks through; a backing board holds them flat (not to scale).</figcaption></figure>",
+      "note": "figure 2"
+    },
+    {
+      "find": "<p>Minimal quantity lubrication (MQL) systems offer an excellent compromise, providing sufficient lubrication to reduce tool wear while maintaining the dry cutting environment preferred for composite materials. Synthetic lubricants specifically formulated for composite machining show superior performance compared to petroleum-based alternatives.</p><p>Cutting fluid selection must consider both machining performance and worker safety. Many traditional cutting fluids contain additives that can interact negatively with epoxy resins or create hazardous vapor combinations with glass fiber dust. Water-soluble synthetics designed for composite applications provide the safest option while maintaining adequate lubrication properties.</p>",
+      "replace": "<p>Minimum quantity lubrication (MQL) is sometimes used as a compromise, adding a little lubrication while keeping the part almost dry; the lubricant must be compatible with the epoxy and with any later bonding or electrical requirements.</p><p>Where a liquid is used at all, for example to keep dust down, its effect on the laminate must be checked: fluid wicking into cut edges can reduce insulation performance, and residues must be cleaned off before electrical testing.</p>",
+      "note": "unsupported superiority claims removed; contradiction with dry machining resolved"
+    },
+    {
+      "find": "Target temperatures should remain below 80°C to prevent epoxy softening and dimensional changes.</p>",
+      "replace": "Temperatures should stay well below the glass transition temperature of the laminate to prevent epoxy softening and dimensional changes.</p>",
+      "note": "unsourced 80 °C limit tied to Tg instead"
+    },
+    {
+      "find": "<p>Surface finish requirements for electrical insulation applications typically demand Ra values between 0.8-3.2 μm, achievable through proper tool selection and cutting parameter optimization.",
+      "replace": "<p>Surface finish requirements for insulation parts are usually moderate; a <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">surface roughness Ra</a> in the common machined range is achievable through proper tool selection and cutting parameters.",
+      "note": "unsourced range softened; internal link"
+    },
+    {
+      "find": "Proper machining techniques can achieve edge radii of 0.1-0.3 mm without secondary operations, though larger radii may require manual deburring or specialized edge breaking tools.</p>",
+      "replace": "Small edge breaks can be machined with chamfer or radius tools, while larger radii may need dedicated radius cutters or careful manual finishing.</p>",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "Light sanding with 220-400 grit abrasives can remove minor surface imperfections, while chemical etching provides controlled surface roughening for improved adhesion when subsequent bonding or coating operations are required.</p>",
+      "replace": "Light sanding with fine abrasives can remove minor surface imperfections, and abrading followed by cleaning prepares surfaces for subsequent bonding or coating operations.</p>",
+      "note": "chemical etching of glass-epoxy is not a usual preparation; grit sizes softened"
+    },
+    {
+      "find": "<p>Achievable tolerances depend heavily on part geometry, cutting conditions, and heat management during machining. Standard tolerances of ±0.13 mm are readily achievable with conventional machining practices, while precision operations can achieve ±0.05 mm tolerances through careful process control and environmental management.</p><p>Stress relief considerations become important for parts with complex geometries or tight tolerances. Residual stresses from the lamination process can cause dimensional changes when material is removed during machining. Symmetric machining sequences and stress-relief heat treatment at 150°C for 2-4 hours can minimize these effects.</p><p>Moisture absorption, while minimal at 0.10% maximum, can affect dimensional stability over time. Parts requiring long-term dimensional stability should be conditioned at 50% relative humidity and 23°C for 24 hours before final measurement and acceptance.</p>",
+      "replace": "<p>Achievable tolerances depend heavily on part geometry, sheet thickness tolerance, cutting conditions and heat management during machining. General machining tolerances are held with conventional practice, while tighter tolerances need careful process control, sharp tools and measurement at a stable temperature.</p><p>Stress relief considerations become important for parts with complex geometries or tight tolerances. Residual stresses from the lamination process can cause dimensional changes when material is removed during machining. Symmetric machining sequences, removing material from both faces, minimize these effects; any oven treatment must stay below the laminate's glass transition temperature and follow the supplier's advice.</p><p>Moisture absorption is low but can still affect dimensions and electrical properties over time. Parts requiring close dimensional control should be conditioned in a standard laboratory atmosphere (23 °C, 50 % relative humidity) before final measurement and acceptance.</p>",
+      "note": "unsourced tolerances and conditioning time removed; a 150 °C bake would exceed the Tg of standard FR-4 (130-140 °C)"
+    },
+    {
+      "find": "Comprehensive dust collection systems with HEPA filtration are mandatory, not optional, for safe machining operations. Minimum air velocity of 20 m/s at the cutting zone ensures effective particle capture.</p>",
+      "replace": "Local exhaust at the cutting zone with HEPA filtration is essential for safe machining operations, and its capture performance should be designed and checked by a ventilation specialist.</p>",
+      "note": "unsourced capture velocity removed"
+    },
+    {
+      "find": "Personal protective equipment requirements include N95 or P100 respiratory protection,",
+      "replace": "Personal protective equipment includes particulate respirators (N95 or P100 in the US, FFP2 or FFP3 in Europe),",
+      "note": "European designations added"
+    },
+    {
+      "find": "Dielectric strength testing should be performed according to ASTM D149 standards, with test voltages appropriate for the intended application.",
+      "replace": "Dielectric strength is tested by the <a data-link=\"src:astm-d149\">ASTM D149 method for dielectric breakdown voltage and dielectric strength of solid insulating materials</a>, with test conditions appropriate for the intended application.",
+      "note": "source 2"
+    },
+    {
+      "find": "<p>Many manufacturers are exploring how our manufacturing services can complement traditional machining approaches for complex geometries, though G10/FR4's thermosetting nature limits some processing options compared to thermoplastic alternatives like those processed through <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>.</p>",
+      "replace": "<p>Because G10/FR4 is a cured thermoset laminate, it cannot be molded or reshaped after curing; parts are machined or punched from sheet, rod or tube.</p>",
+      "note": "sales sentence and second service link removed; technical point kept"
+    },
+    {
+      "find": "<p>Material utilization represents a significant cost factor in G10/FR4 machining due to the material's relatively high cost of €15-25 per kg compared to common metals. Nesting optimization software can improve material yield by 15-25%, providing substantial cost savings on larger production runs.</p><p>Tool life optimization requires balancing initial tool cost against productivity and part quality. Diamond-coated tools may cost 5-10 times more than standard carbide but can provide 20-50 times longer tool life in appropriate applications. Life cycle cost analysis should include part rejection rates and rework costs, not just tool replacement expenses.</p><p>Setup time minimization becomes crucial for small batch production typical of many G10/FR4 applications. Standardized fixturing systems and proven parameter databases can reduce setup time by 30-50% compared to developing parameters for each new part configuration.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Typical Range</th><th scope=\"col\">Optimization Strategy</th><th scope=\"col\">Potential Savings</th></tr></thead><tbody><tr><td>Material Cost</td><td>€15-25/kg</td><td>Nesting Optimization</td><td>15-25%</td></tr><tr><td>Tool Cost</td><td>€25-300/tool</td><td>Life Cycle Analysis</td><td>20-40%</td></tr><tr><td>Setup Time</td><td>30-120 minutes</td><td>Standardized Fixtures</td><td>30-50%</td></tr><tr><td>Cycle Time</td><td>Variable</td><td>Parameter Optimization</td><td>10-20%</td></tr></tbody></table><p>Batch size optimization requires considering setup costs against inventory carrying costs. Economic batch quantities for G10/FR4 parts typically range from 25-100 pieces, depending on part complexity and setup requirements. Just-in-time manufacturing approaches can reduce inventory costs while maintaining delivery flexibility.</p>",
+      "replace": "<p>Material utilization is a significant cost factor, because laminate sheet is not cheap and is bought in standard sheet sizes and thicknesses. Nesting parts on the sheet improves material yield, especially on larger runs.</p><p>Tool life optimization balances tool cost against productivity and part quality. Diamond-coated tools cost several times more than uncoated carbide but last much longer in abrasive laminates. Life cycle cost analysis should include part rejection and rework, not just tool replacement.</p><p>Setup time matters for the small batches typical of many G10/FR4 applications. Standardized fixtures, such as vacuum plates with sacrificial spoil boards, and proven parameters shorten setups compared with developing parameters for each new part.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Optimization Strategy</th></tr></thead><tbody><tr><td>Material Cost</td><td>Nesting, choosing standard sheet thicknesses</td></tr><tr><td>Tool Cost</td><td>Life cycle analysis, diamond coating for longer runs</td></tr><tr><td>Setup Time</td><td>Standardized fixtures and parameters</td></tr><tr><td>Cycle Time</td><td>Parameter optimization, compression cutters for single-pass profiling</td></tr></tbody></table><p>Batch size balances setup costs against inventory carrying costs, depending on part complexity and setup requirements.</p>",
+      "note": "invented prices, savings percentages and batch sizes removed; table reduced to the strategies"
+    },
+    {
+      "find": "<p>High-frequency electrical applications benefit from G10/FR4's low dielectric constant (4.2-5.2 at 1 MHz) and low loss tangent (0.018-0.025). However, surface roughness directly impacts electrical performance at microwave frequencies, requiring exceptional surface finish control with Ra values below 0.4 μm.</p>",
+      "replace": "<p>For electrical applications, G10/FR4 has a moderate dielectric constant (about 4.2-5.2 at 1 MHz) and loss tangent (about 0.018-0.025). At microwave frequencies its loss and the spread of its dielectric constant usually lead designers to dedicated RF laminates; where higher service temperatures or lower moisture uptake are needed, thermoplastics such as <a data-link=\"article:dd81ef34-23eb-49ef-87d8-1c548dc861c5\">PEEK and Ultem</a> are alternatives for machined insulators.</p>",
+      "note": "machined-surface Ra does not govern microwave performance (conductor roughness does); claim corrected; internal link"
+    },
+    {
+      "find": "HSM approaches utilize higher spindle speeds (15,000-25,000 RPM) with reduced depths of cut and higher feed rates, generating less heat per unit volume removed.</p><p>Trochoidal milling strategies distribute",
+      "replace": "HSM approaches use higher spindle speeds with reduced depths of cut and higher feed rates, generating less heat per unit volume removed.</p><p><a data-link=\"article:014bbaae-6002-4453-8de0-dc13a79a8d7b\">Trochoidal milling strategies</a> distribute",
+      "note": "unsourced range removed; internal link"
+    },
+    {
+      "find": "The high-frequency vibration superimposed on conventional cutting action helps fracture glass fibers more cleanly while reducing tool wear rates by 20-40% in research applications.</p>",
+      "replace": "The high-frequency vibration superimposed on conventional cutting action helps fracture glass fibers more cleanly, and research reports lower tool wear, but the method is not yet common in production.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "While slower than conventional machining, waterjet cutting produces excellent edge quality and eliminates heat-affected zones entirely. Typical cutting speeds range from 100-500 mm/min depending on material thickness and quality requirements.</p>",
+      "replace": "It leaves no heat-affected zone, but piercing can delaminate the sheet and water can wick into cut edges, so parts for electrical use should be dried and checked afterwards.</p><p>Other insulating materials, metals and coatings are covered in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "unsourced speeds removed; waterjet risks for laminates added; topic page link"
+    },
+    {
+      "find": "<p>Optimal spindle speeds range from 8,000-15,000 RPM for most end milling operations, with smaller diameter tools requiring higher speeds to maintain proper surface feet per minute. Drilling operations typically use lower speeds of 1,000-3,000 RPM to prevent overheating and maintain hole quality. The key is balancing cutting edge sharpness with heat generation.</p>",
+      "replace": "<p>End mills run at high spindle speeds, with smaller diameter tools at higher RPM to keep the cutting speed in the tool maker's recommended range; the parameter table above gives indicative values. Drilling runs at lower speeds to prevent overheating and maintain hole quality. The key is balancing edge wear with heat generation.</p>",
+      "note": "unsourced ranges replaced by a reference to the table"
+    },
+    {
+      "find": "maintain light axial depths of cut (0.1-0.25 mm for finishing), and ensure tools remain sharp",
+      "replace": "keep finishing passes light, use compression cutters for profiling, and ensure tools remain sharp",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "<p>Essential safety equipment includes HEPA-filtered dust collection systems with minimum 20 m/s air velocity at the cutting zone, N95 or P100 respiratory protection,",
+      "replace": "<p>Essential safety equipment includes HEPA-filtered local exhaust at the cutting zone, particulate respirators (N95 or P100, FFP2 or FFP3),",
+      "note": "unsourced velocity removed"
+    },
+    {
+      "find": "<p>Standard tolerances of ±0.13 mm are readily achievable with conventional machining practices, while precision operations can achieve ±0.05 mm tolerances through careful process control and environmental management.",
+      "replace": "<p>General machining tolerances are readily held with conventional practice, while tighter tolerances need careful process control, sharp tools and stable temperature.",
+      "note": "unsourced tolerances removed"
+    },
+    {
+      "find": "<p>Fiber orientation significantly influences surface finish quality and machining forces. Cutting parallel to fiber direction generally produces superior surface finishes but may result in fiber pull-out at cut edges. Perpendicular cutting creates more aggressive conditions but often yields better edge quality when proper parameters are employed. Understanding fiber direction in your workpiece is essential for optimal results.</p>",
+      "replace": "<p>Layer orientation influences surface quality and machining forces. Edges cut across all layers, while facing and pocketing cut into them and expose fibers, and the unsupported top and bottom layers fray first. Backing boards, compression cutters and sharp tools address most of these problems.</p>",
+      "note": "made consistent with the body"
+    },
+    {
+      "find": "<p>Diamond coatings provide the longest tool life and best surface finish quality, though initial costs are higher at €150-300 per tool. TiAlN coatings offer a good compromise between performance and cost for most applications. Uncoated carbide tools work well for short runs but wear quickly due to the abrasive nature of glass fibers.",
+      "replace": "<p>Diamond coatings provide the longest tool life and keep edges sharp longest, at a higher price per tool. Uncoated fine-grain carbide tools work well for short runs but wear faster due to the abrasive glass fibers; coatings designed for metals, such as TiAlN, add little in this material.",
+      "note": "unsourced prices removed; TiAlN recommendation corrected"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "norplex-ansi-nema-im60000",
+      "publisher": "Norplex-Micarta",
+      "kind": "manufacturer",
+      "title": "ANSI/NEMA IM 600000-2021 - Norplex-Micarta",
+      "url": "https://www.norplex-micarta.com/electrical-materials/electrical-industry-standards/ansi-nema/",
+      "lang": "en",
+      "supports": "ANSI/NEMA IM 60000-2021 is the new US standard for thermoset composites in sheet, tube and rod form, previously designated NEMA LI 1-1998 (R2011); sheet grades table lists G-10 as epoxy glass and FR-4 as epoxy glass flame retardant",
+      "verified": "HTTP 200 2026-12-15, title read: ANSI/NEMA IM 600000-2021 - Norplex-Micarta"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "norplex-ansi-nema-im60000",
+        "sentence": "The US grade standard for these industrial laminates, NEMA LI 1, has been replaced by ANSI/NEMA IM 60000-2021, which lists G-10 as epoxy glass and FR-4 as flame-retardant epoxy glass; FR-4 printed circuit board laminates are specified separately in IPC-4101."
+      },
+      {
+        "pool_id": "astm-d149",
+        "sentence": "Dielectric strength is tested by the ASTM D149 method for dielectric breakdown voltage and dielectric strength of solid insulating materials, with test conditions appropriate for the intended application."
+      }
+    ],
+    "internal_links": [
+      "surface roughness Ra -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "PEEK and Ultem -> Peek vs. Ultem: High-Performance Plastics for Aerospace Components",
+      "Trochoidal milling strategies -> Trochoidal Milling: Constant Engagement Strategies for Slotting",
+      "Alodine chemical film treatments -> Alodine (Chem Film): Conductive Coating for Electronics Chassis (existing)",
+      "CNC machining of G10/FR4 -> service page cnc-machining (replaces the injection molding service link)",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales sentence ('Many manufacturers are exploring how our manufacturing services...') with the injection molding service link; tool prices (€25-50, €150-300), material price (€15-25/kg), savings percentages (15-25 %, 20-40 %, 30-50 %, 10-20 %), tool life multipliers, setup times, batch sizes, waterjet speeds, ultrasonic tool wear percentage, 20 m/s capture velocity, 80 °C limit, 150 °C stress relief (above the Tg of standard FR-4), tolerance values and parameter ranges in the text.",
+    "figures": [
+      "Compression end mill in a laminate: down-cut flutes press the top layers down, up-cut flutes press the bottom layers up",
+      "Drill breakthrough without backing (exit layers pushed apart) and with a backing board (clean exit)"
+    ],
+    "standards": "G-10 and FR-4 described as separate grades (G-10 is not flame retardant); NEMA LI 1 noted as replaced by ANSI/NEMA IM 60000-2021; IPC-4101 placed as the PCB base-material specification; ASTM D149 linked for dielectric strength.",
+    "unsourced": "Property table values (flexural, tensile, compressive, dielectric strength, water absorption, density), Tg range, CTE values, dielectric constant and loss tangent were kept from the original as typical data sheet values; they are plausible against supplier sheets but not checked against a linkable maker's data sheet. Tool geometry and parameter tables kept as indicative values. Compression cutter and waterjet statements are general practice."
+  }
+}

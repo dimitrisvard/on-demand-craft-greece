@@ -1,0 +1,214 @@
+{
+  "slug": "black-oxide-vs-zinc-plating-corrosion-resistance-for-steel-parts",
+  "meta_title": "Black Oxide vs Zinc Plating for Steel Parts | Microns Hub",
+  "meta_description": "Black oxide vs zinc plating for steel parts: how each protects, salt spray testing, ASTM B633 thickness classes, passivates, dimensions and cost.",
+  "excerpt": "Black oxide or zinc plating? How a thin conversion layer and a sacrificial zinc deposit protect steel, what salt spray results mean, and how to choose.",
+  "edits": [
+    {
+      "find": "<p>Steel parts requiring corrosion protection face a critical decision between black oxide and zinc plating surface treatments. Each process offers distinct advantages in specific applications, but understanding their corrosion resistance mechanisms, cost implications, and performance limitations determines optimal selection for your manufacturing requirements.</p>",
+      "replace": "<p>Black oxide and zinc plating are two of the most common finishes for steel parts, and they work in completely different ways: black oxide is a thin conversion layer sealed with oil or wax that barely changes dimensions, while zinc plating is a metallic deposit that protects steel sacrificially but adds measurable thickness.</p>",
+      "note": "filler opening rewritten"
+    },
+    {
+      "find": "<ul><li>Black oxide provides minimal corrosion protection (72-hours salt spray) but maintains dimensional accuracy and offers superior lubricity for mechanical components</li><li>Zinc plating delivers robust corrosion resistance (96-480 hours salt spray depending on thickness) with excellent paint adhesion but adds 12-25 μm thickness per side</li><li>Cost analysis shows zinc plating typically costs 40-60% more than black oxide but provides 3-10x longer corrosion protection lifespan</li><li>Application-specific selection depends on environmental exposure, dimensional tolerances, and aesthetic requirements rather than cost alone</li></ul>",
+      "replace": "<ul><li>Black oxide gives only mild corrosion protection, mostly from its oil or wax seal, but keeps dimensions essentially unchanged and holds lubricant on sliding and threaded surfaces</li><li>Zinc plating protects steel sacrificially and much more robustly, with performance set by zinc thickness and the passivate on top, but it adds roughly 5-25 μm per surface</li><li>Zinc plating usually costs more per part than black oxide and needs more process control, including hydrogen embrittlement relief on high-strength steel</li><li>Selection depends on environmental exposure, dimensional tolerances and appearance rather than cost alone</li></ul>",
+      "note": "unsourced salt spray hours, cost and lifespan ratios removed"
+    },
+    {
+      "find": "<p>Black oxide, technically known as magnetite (Fe₃O₄), forms through a controlled chemical conversion process that transforms the steel surface into a thin, adherent oxide layer. This process operates at temperatures between 135-150°C using alkaline solutions containing sodium hydroxide, nitrates, and nitrites according to ASTM A967 specifications.</p>",
+      "replace": "<p>Black oxide, technically magnetite (Fe₃O₄), forms through a chemical conversion process that transforms the steel surface into a thin, adherent oxide layer. In the common hot process, parts are immersed in a boiling alkaline solution of sodium hydroxide with nitrates and nitrites at about 135-150 °C. It is one of several <a data-link=\"page:services/surface-finishes\">surface finishes for machined steel parts</a>, and is specified in documents such as MIL-DTL-13924. ASTM A967, sometimes quoted for it, covers <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation of stainless steel</a>, not black oxide.</p>",
+      "note": "A967 is a stainless passivation standard; corrected; service link"
+    },
+    {
+      "find": "<p>The resulting oxide layer measures approximately 2.5-5.0 μm in thickness, making it virtually dimensionally neutral for precision components. Unlike plating processes, black oxide penetrates the steel surface rather than adding material, preserving critical tolerances in <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> applications.</p>",
+      "replace": "<p>The resulting oxide layer is very thin, in the order of a micrometre, which makes it virtually dimensionally neutral. Unlike plating, black oxide converts the existing steel surface rather than depositing a new layer, so critical tolerances of precision machined parts are preserved.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-sections of black oxide and zinc plating on steel</title><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Black oxide (conversion)</text><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc plating (deposit)</text><line x1=\"360\" y1=\"25\" x2=\"360\" y2=\"335\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"30\" y=\"200\" width=\"300\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"30\" y=\"196\" width=\"300\" height=\"8\" fill=\"#1f2a37\"/><line x1=\"30\" y1=\"191\" x2=\"330\" y2=\"191\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"20\" y1=\"200\" x2=\"340\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"180\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Steel</text><line x1=\"110\" y1=\"150\" x2=\"110\" y2=\"188\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"110\" y=\"140\" text-anchor=\"middle\" fill=\"#0f766e\">Oil or wax seal</text><line x1=\"250\" y1=\"110\" x2=\"250\" y2=\"194\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"250\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Fe₃O₄ layer</text><rect x=\"390\" y=\"200\" width=\"300\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"390\" y=\"170\" width=\"300\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"390\" y=\"165\" width=\"300\" height=\"5\" fill=\"#0f766e\"/><line x1=\"380\" y1=\"200\" x2=\"700\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"540\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc 5-25 μm</text><text x=\"540\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Steel</text><line x1=\"470\" y1=\"120\" x2=\"470\" y2=\"163\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"470\" y=\"110\" text-anchor=\"middle\" fill=\"#0f766e\">Passivate</text><line x1=\"640\" y1=\"200\" x2=\"640\" y2=\"168\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M640 165 L635 175 L645 175 Z\" fill=\"#1f2a37\"/><text x=\"640\" y=\"130\" text-anchor=\"middle\" fill=\"#1f2a37\">Adds size</text><line x1=\"40\" y1=\"345\" x2=\"70\" y2=\"345\" stroke=\"#b45309\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"80\" y=\"350\" fill=\"#b45309\">Original surface</text></svg><figcaption>Illustration: black oxide converts a very thin surface layer of the steel and is sealed with oil or wax, so the size barely changes; zinc plating deposits a metal layer with a passivate on top and grows each plated surface by the zinc thickness (not to scale).</figcaption></figure>",
+      "note": "unsourced 2.5-5 μm thickness corrected; CNC service link removed (one service link); figure 1"
+    },
+    {
+      "find": "<p>Black oxide corrosion resistance relies on pore sealing with oils or waxes post-treatment. Without proper sealing, bare black oxide provides minimal protection, typically showing red rust within 24-48 hours in standard atmospheric conditions. Properly sealed black oxide achieves 72-96 hours salt spray resistance per ASTM B117 testing protocols.</p>",
+      "replace": "<p>Black oxide corrosion resistance relies on sealing the porous oxide with oil, wax or a lacquer after treatment. Unsealed black oxide gives very little protection and can rust quickly in humid air. Even sealed, it gives only modest results in the neutral salt spray test, and those results depend strongly on the type and amount of sealant.</p>",
+      "note": "unsourced hours removed"
+    },
+    {
+      "find": "<p>The magnetite layer exhibits excellent lubricity characteristics, reducing friction coefficients by 15-25% compared to untreated steel. This property makes black oxide particularly valuable for sliding components, gears, and threaded fasteners where reduced galling and wear are critical performance factors.</p>",
+      "replace": "<p>The porous magnetite layer holds the sealing oil on the surface, which helps during running-in and assembly. This makes black oxide useful for sliding components, gears and threaded fasteners where galling and wear during assembly are a concern.</p>",
+      "note": "unsourced friction reduction removed; mechanism stated"
+    },
+    {
+      "find": "<p>Standard zinc plating thickness ranges from 8-25 μm per side, with Class 2 (12 μm minimum) and Class 3 (25 μm minimum) specifications per ASTM B633. Thicker deposits provide proportionally longer corrosion protection, with Class 3 zinc achieving 240-480 hours salt spray resistance depending on chromate conversion coating application.</p>",
+      "replace": "<p>ASTM B633 defines four standard thickness classes for electroplated zinc on steel, from service condition SC 1 (Fe/Zn 5, 5 μm) through SC 2 (8 μm) and SC 3 (12 μm) to SC 4 (Fe/Zn 25, 25 μm) for severe exposure. Because zinc protects by being consumed, a thicker deposit lasts roughly in proportion to its thickness in a given environment, while the passivate on top delays the first white corrosion of the zinc.</p>",
+      "note": "class designations corrected to B633 service conditions; unsourced salt spray hours removed"
+    },
+    {
+      "find": "<p>Chromate conversion coatings applied over zinc significantly enhance corrosion resistance while providing color options. Clear chromate (Type II) adds minimal protection but maintains appearance, while yellow chromate (Type III) provides optimal corrosion resistance with 480+ hours salt spray performance per ASTM B117 standards.</p>",
+      "replace": "<p>Conversion coatings applied over zinc significantly improve corrosion resistance and set the colour. In ASTM B633, Type II is a coloured (yellow) chromate and Type III a colourless chromate, the coloured film giving more protection; Types V and VI are non-chromate passivates that replace hexavalent chromium, which is now restricted in the EU. Trivalent passivates, often with a sealer, are the usual choice for new designs.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Sacrificial protection of steel by zinc at a scratch</title><rect x=\"40\" y=\"120\" width=\"640\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"60\" y=\"145\" fill=\"#1f2a37\">Moisture film</text><rect x=\"40\" y=\"190\" width=\"290\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"390\" y=\"190\" width=\"290\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"40\" y=\"220\" width=\"640\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"185\" y=\"210\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc (anode)</text><text x=\"535\" y=\"210\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc (anode)</text><text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Steel</text><line x1=\"300\" y1=\"186\" x2=\"300\" y2=\"158\" stroke=\"#b45309\" stroke-width=\"2.5\"/><path d=\"M300 150 L294 162 L306 162 Z\" fill=\"#b45309\"/><line x1=\"420\" y1=\"186\" x2=\"420\" y2=\"158\" stroke=\"#b45309\" stroke-width=\"2.5\"/><path d=\"M420 150 L414 162 L426 162 Z\" fill=\"#b45309\"/><text x=\"250\" y=\"100\" text-anchor=\"middle\" fill=\"#b45309\">Zn → Zn²⁺ + 2e⁻</text><text x=\"470\" y=\"100\" text-anchor=\"middle\" fill=\"#b45309\">Zn²⁺</text><path d=\"M300 230 Q330 260 355 228\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M358 222 L350 232 L360 234 Z\" fill=\"#1f2a37\"/><text x=\"300\" y=\"262\" text-anchor=\"end\" fill=\"#1f2a37\">e⁻</text><line x1=\"360\" y1=\"218\" x2=\"360\" y2=\"60\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"360\" y=\"50\" text-anchor=\"middle\" fill=\"#0f766e\">Scratch: steel protected</text><rect x=\"330\" y=\"216\" width=\"60\" height=\"4\" fill=\"#0f766e\"/></svg><figcaption>Illustration: where a scratch exposes the steel, the surrounding zinc corrodes in its place and supplies electrons to the exposed steel, which stays protected as long as zinc remains nearby (not to scale).</figcaption></figure>",
+      "note": "Type II and Type III were swapped; unsourced 480 h removed; figure 2"
+    },
+    {
+      "find": "<tr><td>Salt Spray Resistance (ASTM B117)</td><td>72-96 hours</td><td>96-240 hours</td><td>240-480 hours</td></tr><tr><td>Coating Thickness</td><td>2.5-5.0 μm</td><td>8-12 μm</td><td>20-25 μm</td></tr><tr><td>Dimensional Change</td><td>±0.002 mm</td><td>±0.015 mm</td><td>±0.025 mm</td></tr><tr><td>Temperature Resistance</td><td>200°C continuous</td><td>150°C maximum</td><td>150°C maximum</td></tr><tr><td>Galvanic Protection</td><td>None</td><td>Active to 25 μm</td><td>Active to 50 μm</td></tr>",
+      "replace": "<tr><td>Salt Spray Resistance (ASTM B117)</td><td>Low; depends on sealant</td><td>Moderate; depends on passivate</td><td>Highest of the three</td></tr><tr><td>Coating Thickness</td><td>About 1 μm (conversion)</td><td>8-12 μm</td><td>20-25 μm</td></tr><tr><td>Dimensional Change</td><td>Negligible</td><td>+8-12 μm per surface</td><td>+20-25 μm per surface</td></tr><tr><td>Temperature Resistance</td><td>Limited by sealing oil</td><td>Passivate may degrade when hot</td><td>Passivate may degrade when hot</td></tr><tr><td>Galvanic Protection</td><td>None</td><td>Yes (sacrificial)</td><td>Yes (sacrificial)</td></tr>",
+      "note": "unsourced hours, wrong oxide thickness and meaningless galvanic values replaced; plating grows each surface"
+    },
+    {
+      "find": "<th scope=\"col\">Zinc Plating (Class 2)</th><th scope=\"col\">Zinc Plating (Class 3)</th>",
+      "replace": "<th scope=\"col\">Zinc Plating (8-12 μm)</th><th scope=\"col\">Zinc Plating (20-25 μm)</th>",
+      "note": "class names did not match ASTM B633"
+    },
+    {
+      "find": "However, outdoor applications or high-humidity environments quickly overwhelm the limited barrier protection, leading to coating failure within weeks.</p>",
+      "replace": "However, outdoor applications or high-humidity environments quickly overwhelm the limited barrier protection, and rust appears once the oil film is lost. Salt spray hours are useful for comparing coatings, but <a data-link=\"src:astm-b117\">ASTM B117 salt spray (fog) testing</a> defines only the test environment: it does not prescribe exposure periods or how results translate to service life.</p>",
+      "note": "unsourced 'within weeks' removed; source on the meaning of salt spray results"
+    },
+    {
+      "find": "<p>Zinc plating demonstrates superior performance in diverse environmental conditions, including marine environments, industrial atmospheres, and outdoor exposure. The sacrificial protection mechanism provides self-healing properties that black oxide cannot match, making zinc plating the preferred choice for components requiring long-term reliability.</p>",
+      "replace": "<p>Zinc plating performs far better than black oxide in damp, industrial and outdoor exposure, and its sacrificial action protects scratches and cut edges in a way black oxide cannot. Thin electroplated zinc is still limited in marine environments, where thicker zinc, hot-dip galvanizing or <a data-link=\"article:e782aec0-4ce2-48f3-9362-4c5b9d9a9803\">zinc-nickel plating</a> are used.</p>",
+      "note": "overclaim on marine performance corrected; article link"
+    },
+    {
+      "find": "Applications include bearing races, precision shafts, gauge blocks, and measuring instruments where coating thickness directly affects functional performance. The enhanced lubricity also benefits threaded fasteners, reducing installation torque and preventing galling in stainless steel assemblies.</p>",
+      "replace": "Applications include precision shafts, tooling components, fixtures and instrument parts where coating thickness directly affects function. The retained oil also benefits threaded fasteners and helps against galling during assembly.</p>",
+      "note": "dubious examples and stainless reference removed"
+    },
+    {
+      "find": "Exterior components including body panels, chassis parts, and exposed fasteners require zinc plating for adequate service life.</p>",
+      "replace": "Exterior and underbody parts such as brackets and exposed fasteners need zinc-based coatings for adequate service life; car body panels themselves are made from galvanised sheet rather than plated after forming.</p>",
+      "note": "body panels are not zinc plated parts"
+    },
+    {
+      "find": "<p>Electronic enclosures present unique requirements balancing corrosion protection with electromagnetic compatibility (EMC). Black oxide maintains excellent conductivity while providing basic protection for indoor equipment. Zinc plating may require additional EMC considerations due to potential galvanic effects with aluminum chassis components, requiring careful material selection and grounding design.</p>",
+      "replace": "<p>Electronic enclosures balance corrosion protection with electrical bonding for EMC. Zinc plating with a thin passivate generally suits steel parts that must make electrical contact better than oiled black oxide. Aluminium chassis are usually given an <a data-link=\"article:e7843370-afc4-446b-87ef-cda480b21293\">alodine chromate conversion coating</a> instead, and any mix of metals needs <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion isolation</a> where moisture is present.</p>",
+      "note": "unsupported conductivity claim corrected; article links"
+    },
+    {
+      "find": "<tbody><tr><td>Processing Cost per m²</td><td>€8-12</td><td>€12-20</td><td>1.5-1.7x</td></tr><tr><td>Setup Time (hours)</td><td>2-3</td><td>4-6</td><td>2x</td></tr><tr><td>Post-Treatment Requirements</td><td>Oil/Wax Sealing</td><td>Chromate Conversion</td><td>Variable</td></tr><tr><td>Masking/Fixturing Complexity</td><td>Low</td><td>Medium-High</td><td>2-3x</td></tr><tr><td>Expected Service Life (Indoor)</td><td>2-5 years</td><td>8-15 years</td><td>3-4x</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Processing Cost</td><td>Lower</td><td>Higher</td><td>Depends on batch size and part geometry</td></tr><tr><td>Process Steps</td><td>Clean, blacken, seal</td><td>Clean, activate, plate, passivate, bake if needed</td><td>Zinc needs more control</td></tr><tr><td>Post-Treatment Requirements</td><td>Oil/Wax Sealing</td><td>Passivate (chromate or Cr(VI)-free)</td><td>Variable</td></tr><tr><td>Masking/Fixturing Complexity</td><td>Low</td><td>Medium-High</td><td>Racking and masking for plating</td></tr><tr><td>Service Life</td><td>Dry indoor use</td><td>Indoor and moderate outdoor use</td><td>Set by environment and zinc thickness</td></tr></tbody>",
+      "note": "invented prices, setup hours and service life replaced by qualitative comparison"
+    },
+    {
+      "find": "<th scope=\"col\">Premium Ratio</th>",
+      "replace": "<th scope=\"col\">Note</th>",
+      "note": "header follows the qualitative table"
+    },
+    {
+      "find": "Black oxide's lower initial cost becomes less attractive when considering service life and replacement costs in critical applications. A component with €50 manufacturing cost experiences €8-12 black oxide processing versus €15-25 for zinc plating, but zinc's extended service life often justifies the premium.</p>",
+      "replace": "Black oxide's lower initial cost becomes less attractive when service life and replacement costs are considered in exposed applications, where zinc's longer protection usually justifies the extra cost.</p>",
+      "note": "invented euro example removed"
+    },
+    {
+      "find": "These additional quality measures add €2-5 per batch for zinc plating versus €1-2 for black oxide.</p>",
+      "replace": "These additional checks add cost to zinc plating.</p>",
+      "note": "invented euro figures removed"
+    },
+    {
+      "find": "<p>Black oxide processing requires careful pH control (11.5-12.5), temperature maintenance (±5°C), and solution concentration monitoring for consistent results.",
+      "replace": "<p>Hot black oxide processing requires control of solution concentration, usually monitored through the boiling temperature of the strongly alkaline bath, for consistent results.",
+      "note": "pH 11.5-12.5 is wrong for a concentrated caustic bath"
+    },
+    {
+      "find": "<p>Hydrogen embrittlement considerations become critical for high-strength steels (>1000 MPa tensile strength). Post-plating baking at 190-200°C for 3-24 hours removes absorbed hydrogen, preventing delayed cracking failures. This additional processing step adds cost and cycle time but ensures component reliability in critical applications.</p>",
+      "replace": "<p>Hydrogen embrittlement becomes critical for high-strength steels, commonly from about 1000 MPa tensile strength. Baking soon after plating, typically at around 190-220 °C for several hours depending on strength, removes absorbed hydrogen and prevents delayed cracking. Zinc plating standards such as <a data-link=\"src:iso-88302\">ISO 2081 for electroplated zinc on iron and steel</a> include requirements for heat treatment before and after electroplating, and ASTM B633 excludes steels above 1700 MPa altogether.</p>",
+      "note": "baking softened to a range; standard sources"
+    },
+    {
+      "find": "<p>Carbon steel substrates respond excellently to both treatments, with surface preparation requirements varying by process complexity. Black oxide accepts light oil films and moderate surface contamination, while zinc plating demands pristine surface cleanliness for proper adhesion. Surface roughness recommendations differ: Ra 1.6-3.2 μm for black oxide versus Ra 0.8-1.6 μm for optimal zinc plating results.</p>",
+      "replace": "<p>Carbon steels such as <a data-link=\"material:steel-c45\">C45 carbon steel</a> respond well to both treatments. Both need clean surfaces, but zinc plating is the more sensitive process: oil, scale or smut left on the part causes poor adhesion and blistering. The surface finish shows through either coating, since neither levels the surface.</p>",
+      "note": "unsourced Ra recommendations removed; material page link"
+    },
+    {
+      "find": "Silicon-containing steels can produce inconsistent zinc deposits without proper pretreatment including hydrofluoric acid etching for silicon removal.</p>",
+      "replace": "High-silicon steels and cast irons can produce inconsistent zinc deposits without a suitable activation step in pretreatment.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Waste volumes remain relatively low due to long solution life and minimal drag-out losses. Spent solutions typically contain 200-500 mg/L iron requiring standard industrial wastewater treatment.</p>",
+      "replace": "Waste volumes remain relatively low because the solution has a long life.</p>",
+      "note": "unsourced iron concentration removed"
+    },
+    {
+      "find": "Hexavalent chromium regulations (EU RoHS, REACH) drive adoption of trivalent chromium alternatives, impacting both process complexity and corrosion performance. Trivalent chromium systems achieve 60-80% of hexavalent chromium performance while meeting environmental compliance requirements.</p>",
+      "replace": "Restrictions on hexavalent chromium (EU RoHS, REACH and the end-of-life vehicles rules) have moved most platers to trivalent and other Cr(VI)-free passivates, which often use a sealer or topcoat to reach the corrosion performance of the old yellow chromates.</p>",
+      "note": "unsourced 60-80 % removed"
+    },
+    {
+      "find": "<p>Energy consumption analysis shows black oxide requiring 150-200 kWh per m² for heating and solution maintenance versus zinc plating's 80-120 kWh per m² primarily for rectification and ventilation. However, zinc plating's longer cycle times and additional processing steps may increase total energy consumption per part depending on throughput requirements.</p>",
+      "replace": "<p>Energy use differs as well: black oxide tanks are kept near boiling, while zinc plating uses energy mainly for rectifiers, ventilation and baking.</p>",
+      "note": "unsourced kWh figures removed"
+    },
+    {
+      "find": "<p>Duplex coating systems combining zinc plating with organic topcoats achieve superior performance for demanding applications. Zinc-rich primers over zinc plating extend service life to 15-25 years in marine environments while maintaining reasonable costs.",
+      "replace": "<p>Duplex coating systems combining zinc plating with organic topcoats achieve much longer life than either layer alone in demanding applications, because the paint protects the zinc and the zinc protects the steel at paint damage.",
+      "note": "unsourced 15-25 years removed"
+    },
+    {
+      "find": "These combinations excel in aerospace applications requiring precise tolerances, low friction, and moderate corrosion protection.</p>",
+      "replace": "These combinations suit precision mechanisms requiring tight tolerances, low friction and moderate corrosion protection.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Zinc-nickel alloy plating represents an advanced alternative providing enhanced corrosion resistance (720+ hours salt spray) and improved temperature stability to 300°C. While processing costs increase 2-3x over standard zinc plating, the performance improvements justify application in automotive underhood components and industrial machinery exposed to elevated temperatures.</p>",
+      "replace": "<p>Zinc-nickel alloy plating is an advanced alternative with considerably higher corrosion resistance than plain zinc and better behaviour at elevated temperature. It costs more than standard zinc plating, and is used for automotive underhood components, brake parts and fasteners exposed to heat and road salt.</p><p>More guides to coatings and steel finishing are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "unsourced hours, temperature and cost ratio removed; topic page link"
+    },
+    {
+      "find": "<p>Black oxide adds essentially no dimensional change (±0.002 mm) since it converts existing surface material rather than depositing additional layers. Zinc plating adds 8-25 μm per side depending on class specification, requiring tolerance adjustments of ±0.015-0.025 mm for threaded or precision-fit components.</p>",
+      "replace": "<p>Black oxide adds essentially no dimensional change, since it converts existing surface material rather than depositing a layer. Zinc plating adds roughly 5-25 μm per surface depending on the thickness class, so a diameter grows by twice the zinc thickness; threads and precision fits need allowance for it before plating.</p>",
+      "note": "per-side thickness applied correctly to diameters"
+    },
+    {
+      "find": "<p>Black oxide maintains stability to 200°C continuous operation, making it suitable for applications near heat sources or friction-generated temperatures. Zinc plating begins degrading above 150°C with accelerated corrosion and potential coating failure. Cold temperatures below -40°C may cause zinc coating brittleness and cracking under mechanical stress.</p>",
+      "replace": "<p>The black oxide layer itself tolerates heat well, but its corrosion protection depends on the sealing oil, which can burn off or thin out on hot parts. On zinc plating, the passivate is the temperature-sensitive part: heat can degrade conversion coatings and reduce corrosion resistance, so check the passivate supplier's limits for parts that run hot.</p>",
+      "note": "unsourced temperature limits removed"
+    },
+    {
+      "find": "Black oxide requires specific paint systems designed for low-energy surfaces and may need primer application for optimal adhesion. Zinc's micro-roughness significantly improves mechanical bonding with paint systems.</p>",
+      "replace": "Oil-sealed black oxide is a poor paint base; parts to be painted are better given a <a data-link=\"article:7449d6f1-dda6-4b1b-ad13-41ea4a3d376c\">phosphate pre-treatment</a> or zinc plating instead.</p>",
+      "note": "corrected; article link"
+    },
+    {
+      "find": "requiring post-plating baking at 190-200°C within 4 hours of plating to remove absorbed hydrogen and prevent delayed cracking failures.</p>",
+      "replace": "requiring baking as soon as possible after plating to remove absorbed hydrogen and prevent delayed cracking failures.</p>",
+      "note": "consistent with body text"
+    },
+    {
+      "find": "Black oxide costs €8-12 per m² with 2-5 year service life indoors, while zinc plating costs €12-20 per m² with 8-15 year service life. Factor replacement costs, downtime, and criticality to determine optimal selection.</p>",
+      "replace": "Black oxide is the cheaper process and adequate for dry indoor parts; zinc plating costs more but protects far longer where moisture is present. Factor replacement costs, downtime and criticality into the selection.</p>",
+      "note": "invented prices and service lives removed"
+    },
+    {
+      "find": "Common applications include threaded fasteners with black oxide threads for lubricity and zinc-plated heads for corrosion resistance, or precision shafts with black oxide bearing surfaces and zinc-plated mounting areas.</p>",
+      "replace": "Because of that, it is rarely worthwhile: usually one finish is chosen for the whole part, and precision surfaces that cannot take zinc are masked or plated undersize instead.</p>",
+      "note": "invented dual-finish examples removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-b117",
+        "sentence": "ASTM B117 salt spray (fog) testing defines only the test environment: it does not prescribe exposure periods or how results translate to service life."
+      },
+      {
+        "pool_id": "iso-88302",
+        "sentence": "Zinc plating standards such as ISO 2081 for electroplated zinc on iron and steel include requirements for heat treatment before and after electroplating."
+      }
+    ],
+    "internal_links": [
+      "surface finishes for machined steel parts -> services/surface-finishes",
+      "passivation of stainless steel -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "zinc-nickel plating -> Zinc Nickel Plating: Why Automotive OEMs Are Abandoning Cadmium",
+      "alodine chromate conversion coating -> Alodine (Chem Film): Conductive Coating for Electronics Chassis",
+      "galvanic corrosion isolation -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "C45 carbon steel -> material page steel-c45",
+      "phosphate pre-treatment -> Phosphate Coating: Pre-Treatment for Paint Adhesion on Carbon Steel",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "filler opening; CNC machining service link (replaced by the surface finishes link); invented cost, energy and waste figures; dubious examples (gauge blocks, plated body panels)",
+    "figures": [
+      "cross-sections: thin black oxide conversion layer with oil seal versus zinc deposit with passivate growing the surface",
+      "sacrificial protection of steel by zinc at a scratch"
+    ],
+    "standards": "ASTM A967 corrected (stainless passivation, not black oxide; MIL-DTL-13924 named for black oxide); ASTM B633 classes corrected to service conditions SC 1-4 (5, 8, 12, 25 μm), Type II coloured / Type III colourless chromate swapped back, Types V and VI Cr(VI)-free, 1700 MPa exclusion from the B633 scope; ASTM B117 linked for the meaning of salt spray results; ISO 2081 linked for heat treatment requirements",
+    "unsourced": "removed: salt spray hours for black oxide and zinc (72-96, 96-480, 480+, 720+), 2.5-5 μm oxide thickness (corrected to about 1 μm, not verified against a source), 24-48 h rusting, 15-25 % friction, euro costs, setup hours, service lives, 40-60 % cost and 3-10x life, pH 11.5-12.5, Ra recommendations, iron concentration, trivalent 60-80 %, kWh per m², 15-25 years marine, zinc-nickel 300 °C and 2-3x cost, 200 °C/150 °C/-40 °C limits. Not verified: baking at about 190-220 °C (stated as a typical range), 1000 MPa threshold, current density 2-6 A/dm², black oxide bath temperature 135-150 °C."
+  }
+}

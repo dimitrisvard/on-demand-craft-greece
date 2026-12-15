@@ -1,0 +1,229 @@
+{
+  "slug": "surface-roughness-ra-what-0-8-m-looks-like-vs-3-2-m",
+  "meta_title": "Surface Roughness Ra: 0.8 μm vs 3.2 μm | Microns Hub",
+  "meta_description": "Ra 0.8 μm vs Ra 3.2 μm: what Ra measures under ISO 21920, how each finish looks and is machined, cut-off lengths, functional effects and cost drivers.",
+  "excerpt": "What Ra 0.8 μm and Ra 3.2 μm surfaces look like, how Ra is defined and measured, which processes reach each finish, and when the finer one is worth paying for.",
+  "edits": [
+    {
+      "find": "<ul><li>Ra 0.8μm delivers mirror-like finish suitable for precision sealing surfaces and optical applications</li><li>Ra 3.2μm provides standard machined finish adequate for general mechanical components with 60-75% cost savings</li>",
+      "replace": "<ul><li>Ra 0.8μm is a fine turned or ground finish with faint tool marks, used for fits, bearing seats and many sealing surfaces; it is not a mirror finish</li><li>Ra 3.2μm is a standard machined finish with clearly visible tool marks, adequate for general mechanical components and noticeably cheaper to produce</li>",
+      "note": "Ra 0.8 is not mirror-like; unsourced 60-75 % saving removed"
+    },
+    {
+      "find": "<p>Surface roughness Ra (Roughness Average) represents the arithmetic mean of absolute values of surface profile deviations measured from the mean line, expressed in micrometers (μm). This ISO 4287 standard measurement quantifies microscopic irregularities that remain after machining, grinding, or other manufacturing processes.</p>",
+      "replace": "<p>Surface roughness Ra (arithmetic mean height) is the arithmetic mean of the absolute values of the profile deviations from the mean line, expressed in micrometres (μm). It is now defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021, the standard for profile surface texture terms and parameters</a>, which replaced the former ISO 4287. Ra quantifies the microscopic irregularities that remain after machining, grinding or other manufacturing processes.</p>",
+      "note": "ISO 4287 replaced by ISO 21920-2:2021; source"
+    },
+    {
+      "find": "<p>The measurement process involves a stylus profilometer scanning across the surface at constant speed, recording vertical deviations every few nanometers along a specified evaluation length. For most applications, the evaluation length spans 4.0mm with a sampling length of 0.8mm, providing statistically relevant data about surface texture characteristics.</p>",
+      "replace": "<p>The measurement uses a stylus profilometer that traces across the surface at constant speed and records the vertical deviations along a specified evaluation length. Under the former ISO 4288 rules, a roughness around Ra 0.8 μm was measured with a 0.8 mm cut-off over a 4 mm evaluation length, and Ra 3.2 μm with a 2.5 mm cut-off over 12.5 mm. Those rules are now replaced by <a data-link=\"src:iso-72228\">ISO 21920-3:2021, which defines the specification operator for profile surface texture</a>, so where the measuring conditions matter they should be stated on the drawing.</p>",
+      "note": "'every few nanometers' removed; cut-off depends on the Ra range; ISO 4288 replaced by ISO 21920-3:2021; source"
+    },
+    {
+      "find": "<p>Ra 0.8μm surfaces exhibit peak-to-valley variations averaging 0.8 micrometers from the mean surface line. Under 100x magnification, these surfaces appear nearly mirror-like with barely visible machining marks. The surface feels smooth to touch, similar to fine-polished stainless steel or precision-ground bearing surfaces.</p>",
+      "replace": "<p>An Ra of 0.8 μm does not mean that peaks and valleys are 0.8 μm apart: Ra is an average deviation, and the peak-to-valley height (Rz) of a machined surface is typically several times larger. To the eye, an Ra 0.8μm surface shows faint, fine machining marks and a semi-bright sheen; it feels smooth to the touch, like a fine-turned shaft or a ground bearing seat, but it is far from a mirror finish.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Ra compared with peak-to-valley height on a roughness profile</title><polygon points=\"100,180 124,150 148,195 172,165 196,215 220,160 244,190 268,140 292,200 316,175 340,225 364,170 388,155 412,205 436,185 460,145 484,210 508,165 532,195 556,160 580,180\" fill=\"#e5e7eb\" stroke=\"none\"/><polyline points=\"100,180 124,150 148,195 172,165 196,215 220,160 244,190 268,140 292,200 316,175 340,225 364,170 388,155 412,205 436,185 460,145 484,210 508,165 532,195 556,160 580,180\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"90\" y1=\"180\" x2=\"600\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1.5\" stroke-dasharray=\"8 4\"/><line x1=\"90\" y1=\"162\" x2=\"600\" y2=\"162\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"90\" y1=\"198\" x2=\"600\" y2=\"198\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"608\" y=\"166\" fill=\"#0f766e\">+Ra</text><text x=\"608\" y=\"185\" fill=\"#1f2a37\">Mean line</text><text x=\"608\" y=\"204\" fill=\"#0f766e\">−Ra</text><line x1=\"60\" y1=\"140\" x2=\"268\" y2=\"140\" stroke=\"#b45309\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"60\" y1=\"225\" x2=\"340\" y2=\"225\" stroke=\"#b45309\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"70\" y1=\"148\" x2=\"70\" y2=\"217\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M70 140 L64 152 L76 152 Z\" fill=\"#b45309\"/><path d=\"M70 225 L64 213 L76 213 Z\" fill=\"#b45309\"/><text x=\"56\" y=\"187\" text-anchor=\"end\" fill=\"#b45309\">Rz</text><line x1=\"100\" y1=\"270\" x2=\"580\" y2=\"270\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"262\" x2=\"100\" y2=\"278\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"580\" y1=\"262\" x2=\"580\" y2=\"278\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"340\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">Sampling length</text><text x=\"340\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Height (vertical scale exaggerated)</text></svg><figcaption>Illustration: Ra is the average distance of the profile from its mean line (teal band), while the peak-to-valley height Rz within the same length is several times larger (not to scale).</figcaption></figure>",
+      "note": "wrong peak-to-valley definition and 'mirror-like' corrected; figure 1"
+    },
+    {
+      "find": "<p>Ra 3.2μm surfaces show more pronounced texture variations, with peak-to-valley deviations averaging 3.2 micrometers.",
+      "replace": "<p>Ra 3.2μm surfaces show a much more pronounced texture, four times rougher by the same average measure.",
+      "note": "definition corrected"
+    },
+    {
+      "find": "<p>Achieving Ra 0.8μm requires precision machining operations with specific tooling, cutting parameters, and often secondary finishing processes. CNC turning operations utilize sharp carbide inserts with 0.1-0.2mm nose radius, cutting speeds of 200-300 m/min, and feed rates below 0.05mm/rev. Surface grinding operations employ 46-60 grit aluminum oxide wheels operating at 30-35 m/s with table speeds around 0.3-0.5 times wheel speed.</p>",
+      "replace": "<p>Achieving Ra 0.8μm requires controlled finishing operations in <a data-link=\"page:services/cnc-machining\">CNC turning and milling</a>, or grinding. In turning, the feed marks left by the tool nose set the theoretical roughness: the peak-to-valley height is about h ≈ f²/(8r) and Ra about f²/(32r), where f is the feed per revolution and r the nose radius. With a 0.8 mm nose radius, a feed of about 0.14 mm/rev gives a theoretical Ra of roughly 0.8 μm, and doubling the feed to 0.28 mm/rev gives roughly 3.2 μm. Real surfaces come out rougher because of tool wear, vibration and built-up edge, so finishing passes use sharp inserts and stable set-ups. Precision grinding with fine wheels reaches Ra 0.8 μm and below routinely.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Feed marks left by a round tool nose in turning</title><path d=\"M95 183.5 A100 100 0 0 0 205 183.5 A100 100 0 0 0 315 183.5 A100 100 0 0 0 425 183.5 A100 100 0 0 0 535 183.5 A100 100 0 0 0 645 183.5 L645 290 L95 290 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"480\" cy=\"100\" r=\"100\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><circle cx=\"590\" cy=\"100\" r=\"100\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"480\" cy=\"100\" r=\"3\" fill=\"#1f2a37\"/><circle cx=\"590\" cy=\"100\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"590\" y1=\"100\" x2=\"590\" y2=\"200\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"598\" y=\"155\" fill=\"#0f766e\">r</text><line x1=\"488\" y1=\"100\" x2=\"582\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M482 100 L492 95 L492 105 Z\" fill=\"#1f2a37\"/><path d=\"M588 100 L578 95 L578 105 Z\" fill=\"#1f2a37\"/><text x=\"535\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">f</text><text x=\"590\" y=\"40\" text-anchor=\"middle\" fill=\"#0f766e\">Tool nose</text><line x1=\"535\" y1=\"183.5\" x2=\"700\" y2=\"183.5\" stroke=\"#b45309\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"590\" y1=\"200\" x2=\"700\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><text x=\"690\" y=\"226\" text-anchor=\"middle\" fill=\"#b45309\">h</text><text x=\"250\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Turned surface</text><text x=\"250\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Feed direction →</text><text x=\"360\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">h ≈ f² / (8 r)      Ra ≈ f² / (32 r)</text></svg><figcaption>Illustration: each revolution the round tool nose (radius r) advances by the feed f and leaves a scallop of height h; halving the feed cuts the theoretical roughness to a quarter (not to scale).</figcaption></figure>",
+      "note": "unsourced parameter lists replaced by the standard feed-mark relation (worked example computed from it); wrong grinding table speed removed; service link; figure 2"
+    },
+    {
+      "find": "<p>Post-machining operations frequently include superfinishing, lapping, or polishing to consistently achieve Ra 0.8μm. Superfinishing removes 2-5μm of material using 280-400 grit abrasive stones oscillating at 1500-1800 strokes/minute. This process requires 30-120 seconds per surface depending on initial roughness and part geometry.</p>",
+      "replace": "<p>Superfinishing, honing, lapping and polishing are needed for finishes much finer than Ra 0.8μm, or where Ra 0.8 μm must be held on materials that do not cut cleanly. Superfinishing removes only a few micrometres with fine abrasive stones that oscillate against the rotating part, taking off the peaks left by grinding.</p>",
+      "note": "overstated need for secondary finishing at Ra 0.8 corrected; unsourced parameters removed"
+    },
+    {
+      "find": "CNC milling operations using 12-16mm end mills at 0.2-0.4mm/tooth feed rates consistently produce Ra 3.2μm on steel and aluminum surfaces. Turning operations with 0.4-0.8mm nose radius inserts at feed rates of 0.1-0.2mm/rev achieve this finish specification reliably.</p>",
+      "replace": "Ordinary finishing passes in milling produce it on steel and aluminium, and in turning a 0.4-0.8 mm nose radius at moderate feeds reaches it with margin, as the feed-mark relation above shows.</p>",
+      "note": "unsourced milling parameters removed"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Cost Multiplier</th></tr></thead><tbody><tr><td>CNC Turning</td><td>Fine feeds, sharp tools, secondary finishing</td><td>Standard parameters, conventional tooling</td><td>2.5-3.5x</td></tr><tr><td>CNC Milling</td><td>High-speed finishing passes, ball-end mills</td><td>Standard roughing/finishing cycle</td><td>2.0-2.8x</td></tr><tr><td>Surface Grinding</td><td>Fine grit wheels, multiple passes</td><td>Standard grinding parameters</td><td>1.8-2.2x</td></tr><tr><td>Cylindrical Grinding</td><td>Superfinishing required</td><td>Standard grinding cycle</td><td>3.0-4.0x</td></tr></tbody>",
+      "replace": "<th scope=\"col\">Relative Effort for Ra 0.8μm</th></tr></thead><tbody><tr><td>CNC Turning</td><td>Fine feeds, sharp tools, stable set-up</td><td>Standard parameters, conventional tooling</td><td>Moderate: extra finishing pass</td></tr><tr><td>CNC Milling</td><td>High-speed finishing passes, small stepover</td><td>Standard roughing/finishing cycle</td><td>Moderate to high on large faces</td></tr><tr><td>Surface Grinding</td><td>Fine grit wheels, multiple passes</td><td>Coarser than grinding needs</td><td>Low: grinding reaches it routinely</td></tr><tr><td>Cylindrical Grinding</td><td>Standard fine grinding</td><td>Coarser than grinding needs</td><td>Low: grinding reaches it routinely</td></tr></tbody>",
+      "note": "invented cost multipliers replaced; cylindrical grinding does not need superfinishing for Ra 0.8"
+    },
+    {
+      "find": "<p>Aluminum alloy 6061-T6 machines easily to Ra 0.8μm due to its soft, ductile characteristics.",
+      "replace": "<p><a data-link=\"material:aluminium-6061\">Aluminium alloy 6061-T6</a> machines easily to Ra 0.8μm.",
+      "note": "material page link"
+    },
+    {
+      "find": "<p>Stainless steel grades like AISI 316L present challenges achieving Ra 0.8μm due to work hardening tendencies and abrasive carbide particles. <a href=\"/en/blog/tool-steel-selection-d2-vs-a2-for-stamping-dies\" data-link=\"article:31588333-dc7a-471e-930d-c1ff05c86cab\">Tool steel selection</a> becomes critical, with cobalt-enhanced grades or ceramic inserts providing superior performance in stainless steel applications.</p>",
+      "replace": "<p>Austenitic stainless steels such as AISI 316L make Ra 0.8μm harder to reach because they work harden and tend to form built-up edge. The <a data-link=\"article:edf3fe17-fe20-4582-a126-bfe87327e67d\">cutting tool material</a> matters here: sharp, positive-rake coated carbide grades and a light but sufficient depth of cut avoid rubbing on the work-hardened layer.</p>",
+      "note": "316L has no abrasive carbides; the link pointed to die steels, retargeted to cutting tool materials; ceramics are not a stainless choice"
+    },
+    {
+      "find": "The graphite flakes in gray iron can cause surface tearing if cutting speeds drop below 120 m/min or if tools become dull.</p>",
+      "replace": "The graphite flakes in grey iron can pull out and leave a torn-looking surface, especially with dull tools.</p>",
+      "note": "unsourced speed threshold removed"
+    },
+    {
+      "find": "<p>Ra 0.8μm surface finish provides superior sealing performance in hydraulic and pneumatic applications. The reduced surface irregularities create intimate contact with O-rings, gaskets, and sealing surfaces, minimizing leak paths. Hydraulic cylinder rods with Ra 0.8μm finish experience 40-60% longer seal life compared to Ra 3.2μm surfaces.</p><p>Friction characteristics differ significantly between these roughness levels. Ra 0.8μm surfaces exhibit coefficient of friction values 15-25% lower than Ra 3.2μm when operating with boundary lubrication. This reduction translates to decreased wear, lower operating temperatures, and extended component life in applications like precision slides, bearing surfaces, and rotating shafts.</p>",
+      "replace": "<p>A finer finish generally seals better in hydraulic and pneumatic applications, because smaller irregularities leave fewer leak paths under O-rings and gaskets. Seal makers publish recommended finishes for grooves and counter-surfaces: static faces often accept finishes around Ra 0.8-1.6 μm, while dynamic rod and bore surfaces are usually specified finer than Ra 0.8 μm, and a surface that is too smooth can hold too little lubricant.</p><p>Friction and wear also depend on roughness. Rougher surfaces wear in faster and wear seals and mating parts more, which is why sliding and rotating surfaces such as precision slides, bearing seats and shafts are usually specified finer than general machined faces.</p>",
+      "note": "unsourced seal life and friction percentages removed; general seal-maker practice stated without numbers from a specific catalogue"
+    },
+    {
+      "find": "Medical device components, particularly those contacting body tissues or fluids, require Ra 0.8μm to prevent bacterial adhesion and enable effective sterilization.",
+      "replace": "Medical device components that contact body tissues or fluids are often specified with fine finishes to make cleaning and sterilization easier.",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Portable stylus profilometers like the Mitutoyo SJ-210 provide field measurement capability for both roughness specifications. The diamond stylus (2μm radius) traces across the surface at 0.5mm/s, recording profile deviations with 0.01μm resolution.",
+      "replace": "<p>Portable stylus profilometers measure both roughness specifications on the shop floor. A diamond stylus with a tip radius of a few micrometres traces across the surface at low speed and records the profile.",
+      "note": "brand and unverified instrument figures removed"
+    },
+    {
+      "find": "These instruments separate waviness from roughness using 2RC or Gaussian filters with 0.8mm cutoff length per ISO 4288 standards.",
+      "replace": "These instruments separate waviness from roughness with a Gaussian filter (older instruments used the 2RC filter), with the cut-off chosen for the roughness range as described above.",
+      "note": "fixed 0.8 mm cut-off and ISO 4288 reference corrected"
+    },
+    {
+      "find": "Steel comparison blocks certified to Ra 0.8μm ±10% and Ra 3.2μm ±10% enable operators to tactilely assess surface quality.",
+      "replace": "Roughness comparison specimens for each machining process let operators assess surface quality by touch and by eye.",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Cost Range (€)</th></tr></thead><tbody><tr><td>Portable Stylus Profilometer</td><td>±0.05μm accuracy</td><td>±0.1μm accuracy</td><td>€2,500 - €5,000</td></tr><tr><td>Laboratory Profilometer</td><td>±0.01μm accuracy</td><td>±0.02μm accuracy</td><td>€15,000 - €35,000</td></tr><tr><td>Comparison Blocks</td><td>±10% reference</td><td>±10% reference</td><td>€150 - €300</td></tr><tr><td>Optical Interferometry</td><td>Sub-nanometer resolution</td><td>Nanometer resolution</td><td>€45,000 - €120,000</td></tr></tbody>",
+      "replace": "<th scope=\"col\">Relative Cost</th></tr></thead><tbody><tr><td>Portable Stylus Profilometer</td><td>Suitable</td><td>Suitable</td><td>Low to moderate</td></tr><tr><td>Laboratory Profilometer</td><td>Suitable; best for disputes</td><td>Suitable</td><td>Higher</td></tr><tr><td>Comparison Blocks</td><td>Visual and tactile check only</td><td>Visual and tactile check only</td><td>Lowest</td></tr><tr><td>Optical Interferometry</td><td>Suitable; areal data</td><td>Suitable; areal data</td><td>Highest</td></tr></tbody>",
+      "note": "unverified accuracy figures and invented prices replaced"
+    },
+    {
+      "find": "Achieving Ra 0.8μm typically requires 60-150% additional machining time compared to Ra 3.2μm, depending on material, geometry, and production volume.</p><p>Tool life decreases substantially when pursuing finer finishes. Carbide inserts lasting 200-300 parts at Ra 3.2μm may only produce 80-120 parts when achieving Ra 0.8μm due to increased cutting forces and thermal stress. Premium coated inserts with TiAlN or diamond-like carbon coatings extend tool life but increase per-piece tooling costs by €0.15-0.40.</p><p>Secondary finishing operations add €5-25 per surface depending on size and complexity.",
+      "replace": "Achieving Ra 0.8μm usually needs lower feeds or an extra finishing pass, so machining time rises; how much depends on material, geometry and the area to be finished.</p><p>Tool changes also come sooner, because an insert that is still fine for Ra 3.2 μm may already be too worn to hold Ra 0.8 μm.</p><p>Secondary finishing operations, where they are needed, add further cost per surface.",
+      "note": "unsourced time, tool life and euro figures removed"
+    },
+    {
+      "find": "Ra 0.8μm requires measurement at multiple locations with documented certification, adding €2-8 per part depending on complexity.",
+      "replace": "Ra 0.8μm surfaces are often measured at several locations with documented results, which adds inspection time.",
+      "note": "unsourced euro figure removed"
+    },
+    {
+      "find": "<p>Aerospace applications frequently specify Ra 0.8μm for sealing surfaces, bearing races, and hydraulic components operating at pressures above 210 bar (3,000 psi). Boeing and Airbus specifications require documented surface finish verification with traceability to calibrated measurement equipment. Fuel system components demand Ra 0.8μm to prevent contamination retention and ensure leak-tight performance over 20+ year service intervals.</p><p>Automotive engine components utilize both specifications strategically. Cylinder bore surfaces require Ra 0.8μm in the ring reversal zones to minimize oil consumption and maximize ring seal effectiveness. Connecting rod bearing journals specify Ra 0.8μm to ensure hydrodynamic lubrication film formation. Non-critical surfaces like timing chain guides function adequately with Ra 3.2μm specifications.</p>",
+      "replace": "<p>Aerospace drawings commonly specify Ra 0.8μm or finer for sealing surfaces, bearing seats and hydraulic components, with measurement traceable to calibrated equipment.</p><p>Automotive engine components use a range of finishes. Cylinder bores are plateau-honed and specified with dedicated bearing-ratio parameters rather than Ra alone, and bearing journals are ground and polished finer than Ra 0.8 μm, while non-critical surfaces function adequately at Ra 3.2μm.</p>",
+      "note": "unsourced OEM, pressure and service-life claims removed; bore and journal statements corrected"
+    },
+    {
+      "find": "FDA guidance documents specify surface finish requirements for orthopedic implants, with Ra 0.8μm representing the threshold between smooth and rough surfaces for biological response. <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">Injection molding services</a> for medical devices often require mold surfaces polished to Ra 0.2μm to achieve the necessary part finish.</p>",
+      "replace": "Moulded medical parts take their finish from the mould, whose cavities are polished to grades described in <a data-link=\"article:b3da0b22-2820-466a-a471-5688af2bc94c\">SPI polishing standards</a>, much finer than Ra 0.8 μm for glossy parts.</p>",
+      "note": "unverified FDA claim removed; second service link removed; article link"
+    },
+    {
+      "find": "<p>Precision measurement equipment and metrology standards require Ra 0.8μm or better on reference surfaces. Gauge blocks, coordinate measuring machine (CMM) probe styli, and optical flat surfaces demand exceptional surface quality to maintain measurement accuracy and prevent interference effects.</p>",
+      "replace": "<p>Metrology reference surfaces such as gauge blocks, CMM probe styli and optical flats are lapped or polished far finer than Ra 0.8μm.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<a href=\"/en/blog/black-oxide-vs-zinc-plating-corrosion-resistance-for-steel-parts\" data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">Black oxide vs. zinc plating</a> applications show distinct performance characteristics based on initial surface preparation.",
+      "replace": "Thin conversion layers and platings such as <a data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">black oxide and zinc plating</a> show the underlying texture.",
+      "note": "anchor no longer the target title"
+    },
+    {
+      "find": "<p>Electroless nickel plating builds 12-25μm thickness, effectively masking substrate roughness variations between Ra 0.8μm and Ra 3.2μm. The final surface finish primarily depends on plating parameters and post-treatment rather than substrate preparation. However, smooth substrates reduce plating time and improve coating uniformity.</p>",
+      "replace": "<p>Electroless nickel plating deposits a uniform layer that follows the substrate closely and levels it very little, so the final finish largely reflects the surface underneath; a part that must be smooth after plating must be smooth before it.</p>",
+      "note": "EN does not mask roughness; corrected"
+    },
+    {
+      "find": "<p>Hard anodizing of aluminum components requires Ra 3.2μm or rougher substrate finish for optimal coating adhesion. The anodizing process creates 25-75μm oxide layer thickness, with surface roughness promoting mechanical interlocking. Attempting hard anodizing on Ra 0.8μm surfaces may result in coating delamination under thermal cycling or mechanical stress.</p>",
+      "replace": "<p><a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">Hard anodizing</a> of aluminium grows the oxide partly into the metal, so its adhesion does not depend on a rough substrate. The thick hard coat usually comes out somewhat rougher than the machined surface, so parts that need a fine finish after anodizing are often lapped or honed afterwards.</p>",
+      "note": "wrong adhesion and delamination claims corrected"
+    },
+    {
+      "find": "require Ra 3.2μm minimum substrate roughness for adequate bond strength. Surface preparation typically involves grit blasting to Ra 6.3-12.5μm followed by coating application, making initial finish specifications less critical for these applications.</p>",
+      "replace": "need a rough substrate for adequate bond strength. Surface preparation involves grit blasting to a coarse profile before spraying, so the machined finish matters little; finer blasted textures for appearance are covered in the guide to <a data-link=\"article:55d6aaa8-95f7-4d36-a7e8-7354dea7abff\">bead blasting media and grits</a>.</p>",
+      "note": "unsourced Ra range removed; article link"
+    },
+    {
+      "find": "<p>Statistical process control (SPC) implementation differs significantly between roughness specifications. Ra 3.2μm achieves process capability indices (Cpk) of 1.5-2.0 with standard machining parameters and conventional tooling. Control charts typically show natural variation of ±0.3-0.5μm around the target value.</p><p>Ra 0.8μm requires enhanced process control with capability indices targeting 1.33-1.67 to ensure consistent results. Process variation typically ranges ±0.1-0.2μm, demanding tighter control over cutting parameters, tool condition monitoring, and environmental factors like temperature stability and vibration isolation.</p>",
+      "replace": "<p>Statistical process control (SPC) is easier for Ra 3.2μm, which standard machining parameters hold with a wide margin. Ra 0.8μm leaves less margin, so a capability index of at least 1.33 is a common target and it demands tighter control over cutting parameters, tool condition and vibration.</p>",
+      "note": "unsourced Cpk and variation figures removed"
+    },
+    {
+      "find": "Documentation includes surface profile traces, statistical analysis, and correlation studies between different measurement methods. Our manufacturing services include comprehensive documentation packages meeting aerospace, medical, and automotive industry requirements.</p>",
+      "replace": "Documentation includes surface profile traces, statistical analysis and correlation studies between measurement methods.</p>",
+      "note": "sales sentence removed; topic page link"
+    },
+    {
+      "find": "<p>CNC turning with sharp carbide inserts and fine feeds (0.02-0.05mm/rev), precision grinding with fine abrasive wheels (60-100 grit), and superfinishing operations consistently achieve Ra 0.8μm. Milling operations require high-speed finishing passes with ball-end mills and flood coolant. Secondary processes like lapping or polishing are often necessary for consistent results across different materials and geometries.</p>",
+      "replace": "<p>CNC turning with sharp inserts and a feed matched to the nose radius, precision grinding and superfinishing all achieve Ra 0.8μm reliably. Milling needs light finishing passes with a small stepover. Lapping or polishing is needed mainly for finer finishes or difficult materials.</p>",
+      "note": "consistent with body text"
+    },
+    {
+      "find": "<p>Ra 0.8μm surfaces provide 40-60% longer O-ring life compared to Ra 3.2μm by reducing microscopic leak paths and minimizing seal wear. Smoother surfaces create more intimate contact with elastomeric seals, reducing extrusion tendencies and preventing spiral failure modes. Hydraulic applications above 140 bar typically require Ra 0.8μm for reliable long-term sealing.</p>",
+      "replace": "<p>Smoother counter-surfaces reduce leak paths and seal wear: static O-ring faces often accept around Ra 0.8-1.6 μm, while dynamic surfaces are usually specified finer. Follow the seal maker's recommendations for the seal type and pressure, and avoid surfaces so smooth that they cannot hold a lubricant film.</p>",
+      "note": "unsourced percentages and pressure threshold removed"
+    },
+    {
+      "find": "<p>Ra 0.8μm measurement requires instruments with ±0.02μm accuracy or better, typically laboratory-grade profilometers with environmental isolation. Ra 3.2μm can be verified using portable instruments with ±0.1μm accuracy.",
+      "replace": "<p>Both Ra 0.8μm and Ra 3.2μm can be verified with a calibrated portable stylus instrument; laboratory profilometers are used for disputes, very fine finishes and detailed profile analysis.",
+      "note": "overstated instrument requirement corrected"
+    },
+    {
+      "find": "<p>Ra 0.8μm typically increases manufacturing costs by 80-200% compared to Ra 3.2μm due to additional machining time, premium tooling requirements, and secondary finishing operations.",
+      "replace": "<p>Ra 0.8μm costs more than Ra 3.2μm because of additional machining time, more frequent tool changes and, where needed, secondary finishing operations.",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Thick coatings like electroless nickel (12-25μm) or hard chrome (25-50μm) effectively mask substrate roughness differences. Thin treatments like black oxide (0.5-1.0μm) or passivation preserve underlying surface texture.",
+      "replace": "<p>Mostly not. Electroless nickel follows the substrate closely, and hard chrome is usually ground after plating when a fine finish is required. Thin treatments like black oxide or passivation preserve the underlying surface texture.",
+      "note": "masking claim corrected"
+    },
+    {
+      "find": "Optical and aesthetic applications demand Ra 0.8μm or better to minimize light scattering and achieve reflective finishes.",
+      "replace": "Optical and decorative surfaces that must look reflective need finishes well below Ra 0.8μm.",
+      "note": "Ra 0.8 is not reflective"
+    },
+    {
+      "find": "<p>Medical device manufacturing demands Ra 0.8μm for implantable components and instruments contacting sterile environments.",
+      "replace": "<p>Medical device drawings often specify fine finishes for implant and instrument surfaces.",
+      "note": "unsourced requirement softened"
+    },
+    {
+      "find": "Validation protocols for critical applications require measurement at 5-10 locations per surface",
+      "replace": "Validation protocols for critical applications require measurement at several locations per surface",
+      "note": "unsourced count removed"
+    },
+    {
+      "find": "remains below 10% of total specification tolerance.</p>",
+      "replace": "remains below 10% of total specification tolerance.</p><p>More guides on finishes, coatings and materials are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "topic page link after the section"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-72226",
+        "sentence": "It is now defined in ISO 21920-2:2021, the standard for profile surface texture terms and parameters, which replaced the former ISO 4287."
+      },
+      {
+        "pool_id": "iso-72228",
+        "sentence": "Those rules are now replaced by ISO 21920-3:2021, which defines the specification operator for profile surface texture."
+      }
+    ],
+    "internal_links": [
+      "CNC turning and milling -> services/cnc-machining",
+      "Aluminium alloy 6061-T6 -> material page aluminium-6061",
+      "cutting tool material -> Tungsten Carbide vs. Ceramic Inserts: Cutting Tool Material Selection",
+      "SPI polishing standards -> Polishing Standards: SPI Finishes (A1 to D3) and Cost Impact",
+      "black oxide and zinc plating -> Black Oxide vs. Zinc Plating: Corrosion Resistance for Steel Parts",
+      "Hard anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "bead blasting media and grits -> Bead Blasting: Standard Media Grits and Surface Texture",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "sales sentence on documentation packages; injection molding service link (one service link kept: CNC machining); link to the D2/A2 die steel article that sat on a cutting-tool sentence; brand name of a portable instrument",
+    "figures": [
+      "roughness profile with mean line, ±Ra band and peak-to-valley Rz over a sampling length",
+      "turning feed marks: tool nose radius r, feed f and scallop height h with h ≈ f²/(8r) and Ra ≈ f²/(32r)"
+    ],
+    "standards": "ISO 4287 replaced by ISO 21920-2:2021 (Ra definition); ISO 4288 replaced by ISO 21920-3:2021 (specification operator), with the former ISO 4288 cut-offs (0.8 mm for Ra up to 2 μm, 2.5 mm above) stated as former values",
+    "unsourced": "removed: 60-75 % saving, 60-150 % time, 80-200 % cost, tool life 200-300 vs 80-120 parts, euro figures for tooling, finishing, inspection and instruments, instrument accuracies, ±10 % comparison blocks, 40-60 % seal life, 15-25 % friction, 140 and 210 bar thresholds, Boeing/Airbus and FDA claims, superfinishing parameters, grinding wheel and table speed, milling parameters, cast iron 120 m/min, Cpk and variation figures, Ra 6.3-12.5 blasting. Corrected: Ra is not peak-to-valley; Ra 0.8 is not mirror-like; cut-off depends on the Ra range; EN plating and hard chrome do not mask roughness; hard anodizing adhesion does not need a rough substrate; 316L has no abrasive carbides. The feed-mark example (r 0.8 mm, f 0.14 and 0.28 mm/rev) is computed from the standard theoretical relation. Seal-finish ranges (static about Ra 0.8-1.6 μm, dynamic finer) are general seal-maker practice, not taken from a specific catalogue in the pool."
+  }
+}
