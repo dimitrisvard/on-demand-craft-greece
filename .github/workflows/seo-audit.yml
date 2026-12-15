@@ -1,19 +1,21 @@
 name: SEO audit (live site)
 
-# SEO work order 2026-12-15, Phase 9: keep it fixed.
-#   - pull requests touching the audit: unit tests of the checks
-#   - after every successful deploy: fast audit of production (sitemap sample, no crawl closure)
+# SEO work order 2026-12-15, Phase 9: keep it fixed. Every run starts with the unit tests of the checks.
+#   - after every successful site release: fast audit of production (sitemap sample, no crawl closure), called by
+#     cf-deploy-main.yml (pull_request and workflow_run triggers never fire for the bot-made merges)
 #   - nightly 04:40 UTC (after the 03:20 link pass): full crawl to closure
 # Every audit run uploads the CSV files and summary as an artifact (layout of docs/seo-audit-2026-12-15/) and
 # writes the summary table to the job summary. A check listed in scripts/seo-audit/baseline.json as at target
 # that is no longer at target fails the run (regression guard); open items are reported, not failed.
 
 on:
-  pull_request:
-    paths: ['scripts/seo-audit/**']
-  workflow_run:
-    workflows: ['Deploy to Cloudflare on push to main']
-    types: [completed]
+  # After every site release: called by cf-deploy-main.yml (job seo-audit) with mode fast.
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: false
+        default: fast
   schedule:
     - cron: '40 4 * * *'
   workflow_dispatch:
@@ -28,10 +30,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: seo-audit
-  cancel-in-progress: false
-
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -40,13 +38,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/seo-audit/checks.test.ts
+      - run: node --experimental-strip-types --test scripts/seo-audit/checks.test.ts
 
   audit:
     needs: unit
-    if: >-
-      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -56,11 +51,11 @@ jobs:
           node-version: '22'
       - name: Audit https://www.micronshub.eu
         env:
-          MODE: ${{ github.event_name == 'workflow_run' && 'fast' || (github.event.inputs.mode || 'full') }}
+          MODE: ${{ inputs.mode || 'full' }}
         run: |
           flags=""
           if [ "$MODE" = "fast" ]; then flags="--fast"; fi
-          node scripts/seo-audit/audit.ts $flags --out seo-audit-out --strict scripts/seo-audit/baseline.json
+          node --experimental-strip-types scripts/seo-audit/audit.ts $flags --out seo-audit-out --strict scripts/seo-audit/baseline.json
       - name: Job summary
         if: always()
         run: cat seo-audit-out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
