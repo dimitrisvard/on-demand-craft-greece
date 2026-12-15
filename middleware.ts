@@ -589,13 +589,16 @@ export default async function middleware(request: Request): Promise<Response | u
     }
 
     case 'service-detail': {
-      const row = await fetchServicePage(route.lang, route.serviceId!);
+      const [row, svcBlog] = await Promise.all([
+        fetchServicePage(route.lang, route.serviceId!),
+        loadBlogData(route.lang, () => fetchBlogList(route.lang), () => fetchEnglishIndex()),
+      ]);
       meta = getMeta(route, row);
       canonicalPath = localizedPath(route.lang, 'service-detail', route.serviceId);
       hreflangTags = staticHreflangs((l) => localizedPath(l, 'service-detail', route.serviceId));
       seoSource = row ? 'db' : 'i18n';
       cardBackground = backgroundForService(route.serviceId!);
-      const rendered = renderServiceDetail(route.lang, route.serviceId!, row);
+      const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog);
       bodyHtml = rendered.bodyHtml;
       jsonLdBlocks = rendered.jsonLd;
       break;

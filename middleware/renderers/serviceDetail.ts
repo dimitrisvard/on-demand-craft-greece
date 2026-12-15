@@ -4,10 +4,13 @@ import { localizedPath } from '../slugs';
 import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
-import { materialHrefForRowName } from '../data/materialSlugs';
+import { materialHrefForServiceRow } from '../data/materialSlugs';
 import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceDetailView } from '../labels/servicePageLabels';
 import { imgTag } from '../images';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
+import { serviceLinkSet, type LinkItem } from '../serviceLinks';
+import { materialsText } from '../data/materials-i18n';
+import type { BlogData } from '../blog';
 
 interface ServicePageRow {
   slug: string;
@@ -29,11 +32,15 @@ interface ServicePageRow {
   cross_links: Array<{ slug: string; label: string; description: string }>;
 }
 
-// Material pages exist in English only (Phase 4.4): link the row name there when it matches, as the React page does.
-function materialCell(lang: Lang, name: string): string {
-  const href = lang === 'en' ? materialHrefForRowName(name) : null;
+// The material page of a row, in the page's language (through the English row at the same position), as the
+// React page does (src/pages/ServicePage.tsx).
+function materialCell(lang: Lang, serviceId: ServiceId, rows: readonly { material: string }[], index: number): string {
+  const name = rows[index]?.material ?? '';
+  const href = materialHrefForServiceRow(serviceId, rows, index, lang);
   return href ? `<a href="${href}">${escapeHtml(name)}</a>` : escapeHtml(name);
 }
+
+const linkList = (items: LinkItem[]) => `    <ul>\n${items.map((l) => `      <li><a href="${l.href}">${escapeHtml(l.label)}</a></li>`).join('\n')}\n    </ul>`;
 
 const sectionTag = (id: string, title: string, inner: string) => `  <section id="${id}">
     <h2>${escapeHtml(title)}</h2>
@@ -44,7 +51,7 @@ ${inner}
  * Body of the service page, from the shared view model (middleware/labels/servicePageLabels.ts) that the
  * React page also uses: same H1, same ordered H2s, same section contents (work order 2.3).
  */
-function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null): { bodyHtml: string; crumbs: { label: string; href: string }[]; view: ServiceDetailView } {
+function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null, blog: BlogData | null): { bodyHtml: string; crumbs: { label: string; href: string }[]; view: ServiceDetailView } {
   const labels = labelsFor(lang);
   const tr = (k: string, d: string) => t(lang, k, d);
   const view = serviceDetailView(serviceId, row, labels, tr);
@@ -57,6 +64,9 @@ function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null
   const contactHref = localizedPath(lang, 'contact');
   const serviceHref = (slug: string) => SERVICE_IDS.includes(slug as ServiceId)
     ? localizedPath(lang, 'service-detail', slug as ServiceId) : localizedPath(lang, 'services-index');
+
+  const mtext = materialsText(lang);
+  const links = serviceLinkSet(lang, serviceId, blog, (slug) => mtext.materials[slug]?.name ?? slug, tr);
 
   const blocks: string[] = [];
   for (const sec of view.sections) {
@@ -72,9 +82,12 @@ function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null
         blocks.push(sectionTag(sec.id, sec.title, `    <table>
       <thead><tr><th>${escapeHtml(labels.materialHeader)}</th><th>${escapeHtml(labels.gradeHeader)}</th><th>${escapeHtml(labels.propertiesHeader)}</th><th>${escapeHtml(labels.commonUsesHeader)}</th></tr></thead>
       <tbody>
-${view.materials.map((m) => `        <tr><td>${materialCell(lang, m.material)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
+${view.materials.map((m, i) => `        <tr><td>${materialCell(lang, serviceId, view.materials, i)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
       </tbody>
-    </table>`));
+    </table>
+    <p>${escapeHtml(labels.materialPagesTitle)}</p>
+${linkList(links.materials)}
+    <p><a href="${links.materialsHub}">${escapeHtml(labels.allMaterials)}</a></p>`));
         break;
       case 'tolerances':
         blocks.push(sectionTag(sec.id, sec.title, `    <table>
@@ -87,6 +100,8 @@ ${view.tolerances.map((x) => `        <tr><td>${escapeHtml(x.spec)}</td><td>${es
       case 'applications':
         blocks.push(sectionTag(sec.id, sec.title, `    <ul>\n${view.applications.map((a) =>
           `      <li><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(a.description)}</p></li>`).join('\n')}\n    </ul>
+    <p>${escapeHtml(labels.industriesTitle)}</p>
+${linkList(links.industries)}
     <p><a href="${localizedPath(lang, 'industries')}">${escapeHtml(labels.industriesLink)}</a></p>`));
         break;
       case 'questions':
@@ -98,7 +113,10 @@ ${view.tolerances.map((x) => `        <tr><td>${escapeHtml(x.spec)}</td><td>${es
       case 'related':
         blocks.push(sectionTag(sec.id, sec.title, `    <ul>\n${view.related.map((l) =>
           `      <li><h3><a href="${serviceHref(l.slug)}">${escapeHtml(l.label)}</a></h3>${l.description ? `<p>${escapeHtml(l.description)}</p>` : ''}</li>`).join('\n')}\n    </ul>
-    <p><a href="${localizedPath(lang, 'services-index')}">${escapeHtml(labels.allServices)}</a></p>`));
+    <p><a href="${localizedPath(lang, 'services-index')}">${escapeHtml(labels.allServices)}</a></p>${links.guides.length ? `
+    <p>${escapeHtml(labels.guidesTitle)}</p>
+${linkList(links.guides)}` : ''}
+    <p><a href="${links.topic}">${escapeHtml(labels.topicLink)}</a></p>`));
         break;
     }
   }
@@ -137,8 +155,8 @@ function heroImageUrl(serviceId: ServiceId): string | undefined {
   return photo ? `${SITE_BASE}${photo.src}` : undefined;
 }
 
-function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow): { bodyHtml: string; jsonLd: string[] } {
-  const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row);
+function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow, blog: BlogData | null): { bodyHtml: string; jsonLd: string[] } {
+  const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row, blog);
   const canonicalUrl = `${SITE_BASE}${localizedPath(lang, 'service-detail', serviceId)}`;
   const jsonLd: string[] = [
     // Service JSON-LD description after the rule 8 filter (same text as the meta description).
@@ -150,8 +168,8 @@ function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow): {
   return { bodyHtml, jsonLd };
 }
 
-function renderFromI18nFallback(lang: Lang, serviceId: ServiceId): { bodyHtml: string; jsonLd: string[] } {
-  const { bodyHtml, crumbs } = renderView(lang, serviceId, null);
+function renderFromI18nFallback(lang: Lang, serviceId: ServiceId, blog: BlogData | null): { bodyHtml: string; jsonLd: string[] } {
+  const { bodyHtml, crumbs } = renderView(lang, serviceId, null, blog);
   const jsonLd = [
     serviceSchema(lang, serviceId),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
@@ -163,7 +181,8 @@ export function renderServiceDetail(
   lang: Lang,
   serviceId: ServiceId,
   row: ServicePageRow | null,
+  blog: BlogData | null = null,
 ): { bodyHtml: string; jsonLd: string[] } {
-  if (row) return renderFromRow(lang, serviceId, row);
-  return renderFromI18nFallback(lang, serviceId);
+  if (row) return renderFromRow(lang, serviceId, row, blog);
+  return renderFromI18nFallback(lang, serviceId, blog);
 }

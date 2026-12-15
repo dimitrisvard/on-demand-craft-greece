@@ -9,8 +9,11 @@ import {
 } from '@/design';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
 import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
-import { materialHrefForRowName } from '../../middleware/data/materialSlugs';
+import { materialHrefForServiceRow } from '../../middleware/data/materialSlugs';
 import { Link } from 'react-router-dom';
+import { serviceLinkSet, type LinkItem } from '../../middleware/serviceLinks';
+import { useBlogData } from '@/hooks/useBlogData';
+import { useMaterialsText } from '@/lib/materialsText';
 import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 // Sections on the desk ground. Tables stay on the white sheet (their sticky first column is white).
@@ -33,6 +36,15 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   const { data: content, isLoading } = useServicePage(slug, currentLanguage);
   const labels = labelsFor(lang);
   const view = serviceDetailView(slug, content ?? null, labels, (k, d) => t(k, d));
+  const { data: blog } = useBlogData(lang);
+  const mtext = useMaterialsText(lang);
+  // Same links as the Worker renderer (middleware/serviceLinks.ts, SEO work order Phase 6.2).
+  const links = serviceLinkSet(lang, slug as ServiceId, blog, (s) => mtext?.materials[s]?.name ?? s, (k, d) => t(k, d));
+  const linkList = (items: LinkItem[]) => (
+    <ul className="mt-3 mb-0 grid gap-2 sm:grid-cols-2 list-none p-0">
+      {items.map((l) => <li key={l.href}><Link to={l.href} className="mh-link">{l.label}</Link></li>)}
+    </ul>
+  );
 
   if (isLoading) {
     return <main id="main" className="mh min-h-[70vh]" aria-busy="true" />;
@@ -53,6 +65,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
         return <CapabilityGrid items={view.capabilities.map((c) => ({ title: c.label, text: c.detail }))} />;
       case 'materials':
         return (
+          <>
           <SpecTable
             caption={labels.materials}
             columns={[
@@ -62,11 +75,15 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
               { key: 'uses', header: labels.commonUsesHeader },
             ]}
             rows={view.materials.map((m, i) => {
-              // Material pages exist in English only (Phase 4.4); the Worker renderer links the same rows.
-              const href = lang === 'en' ? materialHrefForRowName(m.material) : null;
+              // The material page in the page's language; the Worker renderer links the same rows.
+              const href = materialHrefForServiceRow(slug, view.materials, i, lang);
               return { id: `${m.material}-${i}`, ...m, material: href ? <Link to={href} className="mh-link">{m.material}</Link> : m.material };
             })}
           />
+          <p className="mt-8 mb-0 font-semibold">{labels.materialPagesTitle}</p>
+          {linkList(links.materials)}
+          <p className="mt-4 mb-0"><Link to={links.materialsHub} className="mh-link">{labels.allMaterials}</Link></p>
+          </>
         );
       case 'tolerances':
         return (
@@ -84,6 +101,8 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
         return (
           <>
             <CapabilityGrid items={view.applications.map((a) => ({ title: a.name, text: a.description }))} />
+            <p className="mt-8 mb-0 font-semibold">{labels.industriesTitle}</p>
+            {linkList(links.industries)}
             <p className="mt-6 mb-0"><a href={getLocalizedPath('/industries')} className="mh-link">{labels.industriesLink}</a></p>
           </>
         );
@@ -97,6 +116,13 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
               items={view.related.map((r) => ({ to: getLocalizedPath(`/services/${r.slug}`), name: r.label, summary: r.description }))}
             />
             <p className="mt-6 mb-0"><a href={getLocalizedPath('/services')} className="mh-link">{labels.allServices}</a></p>
+            {links.guides.length > 0 && (
+              <>
+                <p className="mt-8 mb-0 font-semibold">{labels.guidesTitle}</p>
+                {linkList(links.guides)}
+              </>
+            )}
+            <p className="mt-6 mb-0"><Link to={links.topic} className="mh-link">{labels.topicLink}</Link></p>
           </>
         );
       default:

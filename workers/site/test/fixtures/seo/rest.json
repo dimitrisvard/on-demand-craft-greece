@@ -5239,6 +5239,1563 @@
    }
   ]
  },
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.fr&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+  "status": 200,
+  "body": [
+   {
+    "title": "Usinage CNC de céramiques : Stratégies de rectification pour l'alumine et la zircone",
+    "slug": "usinage-cnc-ceramiques-rectification-alumine-zircone",
+    "excerpt": "Un guide technique des stratégies de rectification diamantée pour l'usinage CNC d'alumine et de zircone, couvrant la sélection des meules, les taux d'avance, le liquide de refroidissement et les tolérances.",
+    "created_at": "2026-10-16T08:01:11.297708+00:00",
+    "featured_image": null,
+    "translation_id": "546a9179-53ce-4f16-901b-77088c788741"
+   },
+   {
+    "title": "Outils à arrosage par l'intérieur : Avantages pour l'usinage de cavités profondes et de trous transversaux",
+    "slug": "outils-arrosage-interieur-usinage-cavites-profondes-trous-transversaux",
+    "excerpt": "Percez un trou de 3 mm de diamètre sur une profondeur de 45 mm dans du Ti-6Al-4V sans arrosage délivré au tranchant, et vous assisterez à la défaillance de l'outil en quelques secondes.",
+    "created_at": "2026-10-15T08:01:05.83541+00:00",
+    "featured_image": null,
+    "translation_id": "4b6407c8-1dda-43aa-88e8-39b2b1a45964"
+   },
+   {
+    "title": "Dimensionnement et Tolérancement Géométriques (DTG) : Communiquer l'intention aux ateliers d'usinage",
+    "slug": "dimensionnement-et-tolerancement-geometriques-dtg-communiquer-lintention-aux-ateliers-dusinage",
+    "excerpt": "Guide du mécanicien sur le DTG : données, trames de contrôle de caractéristique, CMM et limites ISO 2768 — comment spécifier des tolérances que les ateliers d'usinage peuvent réellement coter et vérifier.",
+    "created_at": "2026-10-14T08:00:55.392527+00:00",
+    "featured_image": null,
+    "translation_id": "2b3b7faa-42ff-470d-9e7f-ece71b79f89f"
+   },
+   {
+    "title": "CNC Multi-Broches : Quand le Volume Justifie une Configuration Machine Dédiée",
+    "slug": "cnc-multi-broches-quand-le-volume-justifie-une-configuration-machine-dediee",
+    "excerpt": "Une analyse technique de la rentabilité des plateformes CNC multi-broches par rapport au tournage à broche unique, avec les seuils de volume et les données de tolérance.",
+    "created_at": "2026-10-13T08:00:57.77536+00:00",
+    "featured_image": null,
+    "translation_id": "1fc3ac55-e114-44d3-b6d4-6a6cf1e7f040"
+   },
+   {
+    "title": "Stratégies d'ébavurage pour les trous qui se croisent : méthodes thermiques, abrasives et manuelles",
+    "slug": "strategies-debavurage-trous-qui-se-croisent-thermique-abrasif-manuel",
+    "excerpt": "Une comparaison technique des stratégies d'ébavurage thermique, abrasive et manuelle pour les trous qui se croisent dans les composants usinés CNC de précision.",
+    "created_at": "2026-10-12T08:01:09.621652+00:00",
+    "featured_image": null,
+    "translation_id": "92ae560b-d999-448c-a9e3-e131c7b23f06"
+   },
+   {
+    "title": "L'électroérosion à fil pour les coins internes serrés : quand le fraisage ne peut pas atteindre",
+    "slug": "l-electroerosion-a-fil-pour-les-coins-internes-serres-quand-le-fraisage-ne-peut-pas-atteindre",
+    "excerpt": "Découvrez pourquoi les fraises ne peuvent pas produire de coins internes nets et comment l'électroérosion à fil réalise des rayons inférieurs à 0,1 mm avec une tolérance de ±0,005 mm.",
+    "created_at": "2026-10-11T08:00:47.253802+00:00",
+    "featured_image": null,
+    "translation_id": "55267cb5-51ed-4433-8439-13cd05d3916c"
+   },
+   {
+    "title": "Stratégie de Datum pour les Pièces Multi-Montages : Maintien de l'Alignement entre les Opérations",
+    "slug": "strategie-datum-pieces-multi-montages-alignement-operations",
+    "excerpt": "Un guide technique pour maintenir la continuité des datums dans les opérations CNC multi-montages, couvrant le bridage, le GD&T ISO 1101 et le contrôle de l'empilement des tolérances.",
+    "created_at": "2026-10-10T08:00:45.636499+00:00",
+    "featured_image": null,
+    "translation_id": "6b4a67d6-8275-4c36-bf06-cae867ce52d1"
+   },
+   {
+    "title": "Fraisage Trochoïdal : Stratégies d'Engagement Constant pour le Rainurage",
+    "slug": "fraisage-trochoidal-strategies-engagement-constant-rainurage",
+    "excerpt": "Un fraise de 10 mm coupant une rainure de 10 mm avec un engagement radial complet fonctionne à la limite absolue de ses capacités mécaniques.",
+    "created_at": "2026-10-09T08:00:58.724459+00:00",
+    "featured_image": null,
+    "translation_id": "014bbaae-6002-4453-8de0-dc13a79a8d7b"
+   },
+   {
+    "title": "Sondage CNC et mesure en cours de fabrication : Rattraper la dérive avant la mise au rebut",
+    "slug": "sondage-cnc-et-mesure-en-cours-de-fabrication-rattraper-la-derive-avant-la-mise-au-rebut",
+    "excerpt": "Comment le sondage CNC sur machine et la mesure en cours de fabrication détectent la dérive thermique et l'usure des outils avant que les pièces ne deviennent de la ferraille, avec des données de tolérance réelles.",
+    "created_at": "2026-10-08T08:01:00.157264+00:00",
+    "featured_image": null,
+    "translation_id": "b6100386-3b0c-4de5-a347-6f6671c744c9"
+   },
+   {
+    "title": "Électrodes pour EDM par enfonçage : Les compromis entre le cuivre et le graphite",
+    "slug": "electrodes-pour-edm-par-enfoncage-cuivre-vs-graphite",
+    "excerpt": "Une électrode qui s'use 8 % plus rapidement que prévu peut transformer une opération de 20 heures en une cavité ratée avec une ligne de marche visible.",
+    "created_at": "2026-10-07T08:01:12.514495+00:00",
+    "featured_image": null,
+    "translation_id": "05b356f2-6a62-4d4b-a320-f4bd5eff35ee"
+   },
+   {
+    "title": "Usinage de rattrapage : Nettoyer les coins laissés par les gros outils d'ébauche",
+    "slug": "usinage-de-rattrapage-nettoyer-les-coins-laisses-par-les-gros-outils-debauche",
+    "excerpt": "Un fraise à surfacer d'un diamètre de 25 mm retire rapidement de la matière, mais elle ne peut physiquement pas pénétrer dans un coin interne à 90 degrés.",
+    "created_at": "2026-10-06T08:00:54.607629+00:00",
+    "featured_image": null,
+    "translation_id": "1a134b26-17e0-4e46-bc5c-e6ee7909c9e0"
+   },
+   {
+    "title": "Chucks à vide contre bridage adhésif pour tôles fines",
+    "slug": "chucks-a-vide-contre-bridage-adhesif-pour-toles-fines",
+    "excerpt": "Une plaque d'aluminium de 0,5 mm bridée dans un étau standard fléchira sous la charge de la broche bien avant que la fraise n'atteigne la surface.",
+    "created_at": "2026-10-05T08:01:08.916587+00:00",
+    "featured_image": null,
+    "translation_id": "ba09370c-6e4b-4930-ac55-10fc837284c6"
+   },
+   {
+    "title": "Perçage de Gabarit vs Fraisage CNC : Atteindre une Précision de Position de Trou Inférieure à 5 Microns",
+    "slug": "percage-gabarit-vs-fraisage-cnc-precision-trou-microns",
+    "excerpt": "Le perçage de gabarit offre une précision de position de trou de 1 à 3 microns contre 8 à 15 microns sur les fraiseuses CNC. Découvrez les compromis techniques, les coûts et quand chaque processus s'applique.",
+    "created_at": "2026-10-04T08:00:56.091636+00:00",
+    "featured_image": null,
+    "translation_id": "6b7c4853-3efa-44d4-9b48-9b41b6ec9aea"
+   },
+   {
+    "title": "Stratégies d'évacuation des copeaux : Perçage par passes (Peck Drilling) vs. Perçage au canon (Gun Drilling) pour les trous profonds",
+    "slug": "percage-par-passes-vs-percage-au-canon-trous-profonds",
+    "excerpt": "Lorsqu'un trou dépasse environ 3 fois son diamètre, le perçage conventionnel avec foret hélicoïdal commence à échouer — non pas parce que le tranchant ne peut pas enlever de matière, mais parce que les copeaux qu'il génère n'ont nulle…",
+    "created_at": "2026-10-03T08:01:05.969786+00:00",
+    "featured_image": null,
+    "translation_id": "db54336c-c636-4441-ac20-30df5c04da4b"
+   },
+   {
+    "title": "Tournage de type Suisse : quand choisir la tête mobile pour les pièces de petit diamètre",
+    "slug": "tournage-suisse-tete-mobile-petites-pieces",
+    "excerpt": "Un arbre de 3 mm de diamètre avec une longueur de coupe de 45 mm présente un rapport L:D de 15:1.",
+    "created_at": "2026-10-02T08:00:58.778167+00:00",
+    "featured_image": null,
+    "translation_id": "15319660-8476-44ec-af20-adfcaf102213"
+   },
+   {
+    "title": "Le montage de pierre tombale : Maximiser le temps de fonctionnement de la broche sur les fraiseuses horizontales",
+    "slug": "le-montage-de-pierre-tombale-maximiser-le-temps-de-fonctionnement-de-la-broche-sur-les-fraiseuses-horizontales",
+    "excerpt": "Un centre d'usinage horizontal générant 85 € par heure de broche ne rapporte rien au moment où la porte s'ouvre pour un chargement manuel.",
+    "created_at": "2026-10-01T08:01:02.974793+00:00",
+    "featured_image": null,
+    "translation_id": "8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67"
+   },
+   {
+    "title": "Coulée sous pression pour le blindage EMI : obtention d'enceintes conductrices continues",
+    "slug": "coulee-sous-pression-blindage-emi-enceintes-conductrices",
+    "excerpt": "Une enceinte blindée n'est aussi bonne que sa couture la plus faible. Les ingénieurs spécifient couramment des alliages d'aluminium ou de magnésium à haute conductivité pour les boîtiers critiques pour les EMI, pour voir les chiffres…",
+    "created_at": "2026-09-30T08:00:55.122396+00:00",
+    "featured_image": null,
+    "translation_id": "70095a2f-3843-4f6a-ba9f-4353d534330d"
+   },
+   {
+    "title": "Nodularité dans les pièces moulées en fonte malléable : méthodes de vérification de la microstructure",
+    "slug": "nodularite-dans-les-pieces-moulees-en-fonte-malleable-verification-microstructure",
+    "excerpt": "Une pièce moulée en fonte malléable peut passer tous les contrôles dimensionnels, atteindre sa dureté cible et néanmoins échouer catastrophiquement en service si la morphologie du graphite est incorrecte.",
+    "created_at": "2026-09-29T08:01:04.700985+00:00",
+    "featured_image": null,
+    "translation_id": "b08e5a67-0d19-4280-b9d8-dc28d1c438e4"
+   },
+   {
+    "title": "Prétraitement des surfaces coulées poreuses pour le placage et la peinture",
+    "slug": "pretraitement-surfaces-coulees-poreuses-placage-peinture",
+    "excerpt": "Un support de pare-chocs plaqué de classe A cloque 48 heures après un test de brouillard salin. Un corps de pompe peint par poudlage présente des cratères de dégazage de micropores sur 15 % de sa surface après cuisson.",
+    "created_at": "2026-09-28T08:01:00.069118+00:00",
+    "featured_image": null,
+    "translation_id": "0d4f3a7b-be50-4978-9207-f961799e510d"
+   },
+   {
+    "title": "Moulage sous pression à parois minces inférieur à 1,5 mm : limites de longueur de flux et vitesse de grille",
+    "slug": "moulage-par-pression-parois-minces-1-5mm-longueur-flux-vitesse-grille",
+    "excerpt": "Une section de paroi passe de 2,0 mm à 1,2 mm et soudain, votre simulation de remplissage montre une augmentation de 40 % de la vitesse de grille requise, une fissure à froid se formant à 60 mm de la grille, et une fenêtre de temps de…",
+    "created_at": "2026-09-27T08:01:05.644847+00:00",
+    "featured_image": null,
+    "translation_id": "8b977b80-d18b-4ca0-a18a-a44fc67d9b5f"
+   },
+   {
+    "title": "Conception des évents de coulée sous pression : Capturer la contamination du premier remplissage",
+    "slug": "conception-des-events-de-coulee-sous-pression-capturer-la-contamination-du-premier-remplissage",
+    "excerpt": "Guide d'ingénierie de la conception des puisards d'évents de coulée sous pression : stratégies de dimensionnement, de placement et de ventilation qui capturent le métal contaminé du premier remplissage avant qu'il n'atteigne la",
+    "created_at": "2026-09-26T08:00:54.477403+00:00",
+    "featured_image": null,
+    "translation_id": "32b7bd50-a93e-422a-b1f6-bf96ea3e4bbf"
+   },
+   {
+    "title": "Du prototypage rapide à la coulée de production : Faire le pont entre les impressions 3D et les moules permanents",
+    "slug": "du-prototypage-rapide-a-la-coulee-de-production-faire-le-pont-entre-les-impressions-3d-et-les-moules-permanents",
+    "excerpt": "Un prototype imprimé en 3D qui s'adapte parfaitement sur l'établi échoue souvent de manière catastrophique lorsque sa géométrie est transférée directement dans un moule permanent.",
+    "created_at": "2026-09-25T08:01:26.194643+00:00",
+    "featured_image": null,
+    "translation_id": "48d843da-4fe3-4349-a434-352adb46acf1"
+   },
+   {
+    "title": "Réparation de pièces moulées en aluminium : Techniques de soudage et d'imprégnation pour le sauvetage",
+    "slug": "reparation-moulages-aluminium-soudage-impregnation",
+    "excerpt": "Une seule pièce moulée A356-T6 mise au rebut, sur laquelle un investissement de 40 heures de post-usinage a déjà été effectué, représente une perte directe qu'aucun responsable de production ne souhaite expliquer lors d'une revue…",
+    "created_at": "2026-09-24T08:01:07.726986+00:00",
+    "featured_image": null,
+    "translation_id": "00a9fa52-2920-4a08-aea7-13039069c8c5"
+   },
+   {
+    "title": "Datums d'usinage post-fonderie : Conception de surfaces de référence moulées",
+    "slug": "datums-usinage-post-fonderie-conception-surfaces-reference-moulees",
+    "excerpt": "Une pièce moulée arrive de la fonderie avec une belle finition de surface organique et pas un seul plat sur lequel s'appuyer.",
+    "created_at": "2026-09-23T08:01:03.40732+00:00",
+    "featured_image": null,
+    "translation_id": "515e3b9d-abbc-427e-be9d-82147c4da70c"
+   },
+   {
+    "title": "Alliages Zamak (3, 5, 7) : Choisir le bon grade pour la quincaillerie décorative",
+    "slug": "alliages-zamak-3-5-7-choisir-bon-grade-quincaillerie-decorative",
+    "excerpt": "Spécifiez le mauvais grade de Zamak et vous ne vous en rendrez compte qu'à la chaîne d'assemblage : des charnières qui se fissurent sous contrainte après six mois de cycles thermiques, des poignées de porte qui perdent leur stabilité…",
+    "created_at": "2026-09-22T08:00:54.739963+00:00",
+    "featured_image": null,
+    "translation_id": "b18f357a-8d93-49cd-92d1-8b0377444da9"
+   },
+   {
+    "title": "Conception de trous noyés : Diamètres minimums et rapports profondeur/largeur",
+    "slug": "conception-trous-noyes-diametres-minimums-rapports-profondeur-largeur",
+    "excerpt": "Guide technique sur les diamètres minimums des trous noyés et les rapports profondeur/largeur dans la fonderie sous pression, en sable et à cire perdue pour les ingénieurs.",
+    "created_at": "2026-09-21T08:00:45.511273+00:00",
+    "featured_image": null,
+    "translation_id": "d1e3b0e7-6db3-46dc-803b-15101bb5c6db"
+   },
+   {
+    "title": "Coulée en coquille : Avantages de l'état de surface par rapport au sable vert",
+    "slug": "coulee-en-coquille-avantages-etat-surface-sable-vert",
+    "excerpt": "La coulée en coquille offre des surfaces Ra 3,2-6,3 µm et des tolérances CT5-CT6 par rapport aux Ra 12,5-25 µm du sable vert, réduisant considérablement la marge d'usinage.",
+    "created_at": "2026-09-20T08:00:47.329415+00:00",
+    "featured_image": null,
+    "translation_id": "1de47dcd-9487-4099-9ef8-513c1fec1b5b"
+   },
+   {
+    "title": "Conception de systèmes de coulée pilotée par simulation : prédire les défauts de peau froide avant le premier tir",
+    "slug": "conception-systemes-coulee-simulation-peau-froide",
+    "excerpt": "Prédisez et éliminez les défauts de peau froide avant la découpe de l'outillage grâce à une simulation de flux calibrée, une cartographie de la vitesse du système de coulée et une analyse de la température de cohérence.",
+    "created_at": "2026-09-19T08:00:50.710113+00:00",
+    "featured_image": null,
+    "translation_id": "e3bd903c-afdf-4ecf-9b87-eb16f395bd34"
+   },
+   {
+    "title": "Coulée sous pression par gravité vs. Basse pression : Contrôle du remplissage pour les pièces à parois épaisses",
+    "slug": "coulee-sous-pression-gravite-vs-basse-pression-controle-remplissage-pieces-parois-epaisse",
+    "excerpt": "Lorsque l'épaisseur de paroi dépasse 8 mm sur une pièce en alliage d'aluminium ou de cuivre, la physique du remplissage du moule change fondamentalement.",
+    "created_at": "2026-09-18T08:00:57.3635+00:00",
+    "featured_image": null,
+    "translation_id": "62d2b501-b40a-4880-bcb1-70b7e2564e2b"
+   },
+   {
+    "title": "Radiographie et Tomodensitométrie X : Détection de la Porosité Interne dans les Pièces Moulées Critiques pour la Sécurité",
+    "slug": "radiographie-et-tomodensitometrie-x-detection-porosite-interne-pieces-moulees-critiques",
+    "excerpt": "Guide technique de l'inspection par rayons X et CT pour la porosité interne dans les pièces moulées critiques pour la sécurité, couvrant les normes, la résolution et les critères d'acceptation.",
+    "created_at": "2026-09-17T08:00:53.379136+00:00",
+    "featured_image": null,
+    "translation_id": "862a814e-7993-4593-9aa9-77ea35666d72"
+   },
+   {
+    "title": "Goupilles d'insertion pour moulage sous pression : Intégration de filetages en acier dans les boîtiers en aluminium",
+    "slug": "goupilles-insertion-moulage-sous-pression-filetages-acier-boitiers-aluminium",
+    "excerpt": "Guide d'ingénierie pour l'intégration de goupilles d'insertion en acier dans les pièces moulées sous pression en aluminium – matériaux, tolérances, conception par retrait et normes de test de qualité.",
+    "created_at": "2026-09-16T08:01:07.57969+00:00",
+    "featured_image": null,
+    "translation_id": "e762e81b-42ae-4001-bfe0-fe020bacac10"
+   },
+   {
+    "title": "Casting Centrifuge : Production de Tubes Sans Soudure et de Coussinets Cylindriques",
+    "slug": "casting-centrifuge-production-de-tubes-sans-soudure-et-de-coussinets-cylindriques",
+    "excerpt": "Une analyse technique de la coulée centrifuge pour les tubes et coussinets sans soudure : physique du processus, tolérances, matériaux et facteurs de coût expliqués.",
+    "created_at": "2026-09-15T08:00:49.902748+00:00",
+    "featured_image": null,
+    "translation_id": "80c63bc8-747e-4bcd-b818-85ca17680314"
+   },
+   {
+    "title": "Placement de la ligne de joint et du flash : Minimiser les coûts de finition secondaires",
+    "slug": "placement-ligne-joint-flash-minimiser-couts-finition-secondaires",
+    "excerpt": "Apprenez comment un placement stratégique de la ligne de joint réduit le volume du flash, la main-d'œuvre de déflashage et les coûts de retouche pour les programmes de moulage sous pression et de moulage.",
+    "created_at": "2026-09-14T08:00:56.285647+00:00",
+    "featured_image": null,
+    "translation_id": "8ad00e4b-8410-46ba-88a4-6515ff0e7468"
+   },
+   {
+    "title": "Parcours d'usinage à débourrage adaptatif : Réduction du temps de cycle dans les poches en acier trempé",
+    "slug": "parcours-usinage-debourrage-adaptatif-reduction-temps-cycle-poches-acier-trempe",
+    "excerpt": "Comment les parcours d'usinage à débourrage adaptatif réduisent le temps de cycle des poches en acier trempé de 45 à 65 % grâce à un contrôle constant de la charge de copeau et une gestion précise de l'engagement.",
+    "created_at": "2026-09-11T11:12:48.116366+00:00",
+    "featured_image": null,
+    "translation_id": "5a0eeb35-36ef-4900-ad43-94b633a90066"
+   },
+   {
+    "title": "Casting sous pression : Éliminer la porosité pour des corps hydrauliques étanches à la pression",
+    "slug": "coulee-sous-pression-corps-hydrauliques-etanches-pression",
+    "excerpt": "Un distributeur hydraulique qui échoue à 350 bars n'est pas un échec de conception, c'est un échec de microstructure.",
+    "created_at": "2026-09-11T10:31:02.561955+00:00",
+    "featured_image": null,
+    "translation_id": "d7187056-3a12-45c3-994c-ae4be1bd8f0e"
+   },
+   {
+    "title": "Formage de filet dans la tôle : Trous extrudés vs. Écrous soudés vs. Écrous rivet",
+    "slug": "formage-de-filet-dans-la-tole-trous-extrudes-vs-ecrous-soude-vs-ecrous-rivet",
+    "excerpt": "Le formage de filet dans les composants en tôle présente un défi d'ingénierie fondamental : comment créer des connexions filetées fiables et porteuses dans des substrats à paroi mince où le taraudage traditionnel échoue souvent.",
+    "created_at": "2026-06-15T08:01:15.760874+00:00",
+    "featured_image": null,
+    "translation_id": "f68792b8-1ee2-4c5e-bb0e-2b52e003a052"
+   },
+   {
+    "title": "Bords roulés et ourlets filés : Renforcement des bords de tôle exposés",
+    "slug": "bords-roules-et-ourlets-files-renforcement-bords-tole",
+    "excerpt": "Les bords de tôle exposés présentent un point de défaillance critique dans les applications de fabrication, où les coupes brutes créent des concentrations de contraintes qui peuvent se propager en défaillances catastrophiques sous…",
+    "created_at": "2026-06-14T08:01:15.115762+00:00",
+    "featured_image": null,
+    "translation_id": "964430d4-1a4e-491f-adfb-dfd0880df70e"
+   },
+   {
+    "title": "Corrosion Galvanique dans les Assemblages Mixtes : Stratégies d'Isolation",
+    "slug": "corrosion-galvanique-assemblages-mixtes-isolation",
+    "excerpt": "Guide complet pour prévenir la corrosion galvanique dans les assemblages mixtes grâce à des stratégies d'isolation éprouvées, une sélection de matériaux et des techniques de protection avancées.",
+    "created_at": "2026-06-13T08:01:51.084168+00:00",
+    "featured_image": null,
+    "translation_id": "ed86a487-5003-4265-b4ce-66e7f9a87f98"
+   },
+   {
+    "title": "Conception de charnières en tôle : Charnières intégrées vs. Charnières matérielles pour panneaux d'accès",
+    "slug": "conception-de-charnieres-en-tole-integrees-vs-materiel",
+    "excerpt": "La conception de panneaux d'accès représente l'un des aspects les plus critiques mais négligés de la fabrication de tôles, où le choix entre les charnières intégrées et les charnières matérielles peut déterminer à la fois le coût de…",
+    "created_at": "2026-06-12T08:01:17.461591+00:00",
+    "featured_image": null,
+    "translation_id": "1c625c01-4048-486a-aa13-cc20a5bc3e09"
+   },
+   {
+    "title": "Métal déployé vs. tôle perforée : rapport résistance/poids pour les protections et les écrans",
+    "slug": "metal-deploye-vs-tole-perforee-rapport-resistance-poids-protections-ecrans",
+    "excerpt": "Comparez les rapports résistance/poids du métal déployé et de la tôle perforée pour une conception optimale des protections et des écrans. Analyse technique des performances structurelles et des matériaux.",
+    "created_at": "2026-06-11T08:00:45.598317+00:00",
+    "featured_image": null,
+    "translation_id": "d7342dd9-684d-45c9-a1ee-37ac0d86f356"
+   },
+   {
+    "title": "Soudage TIG Pulsé de l'Acier Inoxydable Fin : Réglages pour Prévenir la Perforation",
+    "slug": "soudage-tig-inox-fin-parametres-pulsation-prevenir-perforation",
+    "excerpt": "La perforation reste le défi le plus critique lors du soudage d'acier inoxydable de faible épaisseur, même les fabricants expérimentés peinant à équilibrer la pénétration et le contrôle de la chaleur sur des matériaux de moins de 1,5 mm…",
+    "created_at": "2026-06-10T08:01:11.903931+00:00",
+    "featured_image": null,
+    "translation_id": "e623ef61-8872-477a-a3b5-d5a5ce6f7b11"
+   },
+   {
+    "title": "Conception de supports en tôle : Optimisation du chemin de charge avec l'AFE",
+    "slug": "conception-supports-tole-optimisation-chemin-charge-afe",
+    "excerpt": "Les défaillances de conception des supports en tôle se produisent généralement aux points de concentration de contraintes où les ingénieurs négligent les principes fondamentaux du chemin de charge lors de la phase de conception initiale.",
+    "created_at": "2026-06-09T08:01:07.489303+00:00",
+    "featured_image": null,
+    "translation_id": "9b1d8999-ae9c-46ce-b65d-fa09c896d678"
+   },
+   {
+    "title": "Estampage à Froid Progressif : Quand Vos Volumes Justifient un Outillage Dédié",
+    "slug": "estampage-a-froid-progressif-volumes-outillage-dedie",
+    "excerpt": "L'estampage à froid progressif devient économiquement viable lorsque les volumes de production atteignent environ 10 000 pièces par an, bien que le seuil de rentabilité dépende fortement de la complexité de la pièce et des coûts des…",
+    "created_at": "2026-06-08T08:01:17.792457+00:00",
+    "featured_image": null,
+    "translation_id": "aecb1543-3cc8-487a-8882-82925e450da5"
+   },
+   {
+    "title": "Acier inoxydable : Finition brossée ou miroir – Visibilité des rayures et entretien",
+    "slug": "acier-inoxydable-finition-brossee-ou-miroir-visibilite-des-rayures-et-entretien",
+    "excerpt": "Les finitions de surface de l'acier inoxydable déterminent fondamentalement la visibilité des rayures, la fréquence d'entretien et les performances esthétiques à long terme dans les applications de fabrication.",
+    "created_at": "2026-06-07T08:01:05.7944+00:00",
+    "featured_image": null,
+    "translation_id": "4673faef-cd2b-411c-8074-0bf682e48a20"
+   },
+   {
+    "title": "Entretoises auto-fraisantes : Spécifier la hauteur et la taille du filetage pour le montage de PCB",
+    "slug": "entretoises-auto-fraisantes-specifier-hauteur-taille-filetage-montage-pcb",
+    "excerpt": "Maîtrisez la spécification des entretoises auto-fraisantes avec des conseils d'experts sur le calcul de la hauteur, la sélection du filetage et l'optimisation des matériaux pour un montage de PCB fiable.",
+    "created_at": "2026-06-06T08:00:43.281902+00:00",
+    "featured_image": null,
+    "translation_id": "895ee743-eb7b-4a46-aa07-93382719537e"
+   },
+   {
+    "title": "Prototypage de tôlerie : Formage par pliage vs. hydroformage pour faibles volumes",
+    "slug": "prototypage-tolerie-pliage-vs-hydroformage-faibles-volumes",
+    "excerpt": "Le prototypage de tôlerie nécessite des méthodes de fabrication de précision qui équilibrent la rentabilité et la précision dimensionnelle.",
+    "created_at": "2026-06-05T08:01:09.519216+00:00",
+    "featured_image": null,
+    "translation_id": "954cd63f-4bcd-4986-9502-06bc8ae159b9"
+   },
+   {
+    "title": "Laser Fibre vs. Laser CO2 : Différences de qualité de coupe sur les métaux réfléchissants",
+    "slug": "laser-fibre-vs-laser-co2-differences-qualite-coupe-metaux-reflectants",
+    "excerpt": "Analyse complète des différences de qualité de coupe laser à fibre vs CO2 sur les métaux réfléchissants, couvrant les caractéristiques d'absorption, les métriques de qualité des bords et les applications.",
+    "created_at": "2026-06-04T08:00:50.510272+00:00",
+    "featured_image": null,
+    "translation_id": "783fd22a-cd7f-4e1d-9db5-c06ca8364010"
+   },
+   {
+    "title": "Embossage et Perçage : Ajout de Caractéristiques Structurelles aux Panneaux Plats",
+    "slug": "embossage-et-percage-caracteristiques-structurelles-panneaux-plats",
+    "excerpt": "Maîtrisez les opérations d'embossage et de perçage pour ajouter efficacement des caractéristiques structurelles, des languettes de montage et des nervures de raidissement aux panneaux plats. Guide expert couvrant les matériaux",
+    "created_at": "2026-06-03T08:00:53.807969+00:00",
+    "featured_image": null,
+    "translation_id": "6a347f1c-bdb8-400b-a5ea-c676e9923c24"
+   },
+   {
+    "title": "Contrôle de la déformation de soudage : Planification de séquence pour les grands assemblages de tôlerie",
+    "slug": "controle-de-la-deformation-de-soudage-planification-de-sequence-pour-les-grands-assemblages-de-tolerie",
+    "excerpt": "Les grands assemblages de tôlerie sont confrontés à un défi fondamental : la déformation thermique lors du soudage peut introduire des déviations géométriques dépassant ±5 mm sur une portée de 2 mètres, transformant des fabrications…",
+    "created_at": "2026-06-02T08:01:05.025435+00:00",
+    "featured_image": null,
+    "translation_id": "8e30e06a-c6ca-4dec-84f9-6ccd0f9aded4"
+   },
+   {
+    "title": "Empilement des tolérances dans les pièces à plusieurs pliages : budgets d'erreur cumulatifs",
+    "slug": "empilement-des-tolerances-pieces-plusieurs-pliages-budgets-erreurs-cumulatives",
+    "excerpt": "Les pièces en tôle à plusieurs pliages présentent l'un des aspects les plus difficiles de la fabrication de précision : la gestion des tolérances cumulatives sur des opérations séquentielles.",
+    "created_at": "2026-06-01T08:01:31.098911+00:00",
+    "featured_image": null,
+    "translation_id": "7c625869-60de-407e-952a-04a1c8a44269"
+   },
+   {
+    "title": "Garnitures de tôle : Caractéristiques de ventilation estampées sans opérations secondaires",
+    "slug": "garnitures-de-tole-caracteristiques-de-ventilation-estampees-sans-operations-secondaires",
+    "excerpt": "L'estampage à matrice progressive permet une production de garnitures rentable avec une précision de ±0,13 mm. Optimisez la sélection des matériaux, les angles et l'espacement pour un flux d'air maximal.",
+    "created_at": "2026-05-31T08:00:52.163139+00:00",
+    "featured_image": null,
+    "translation_id": "3253d9f6-496d-4aa1-b5ec-59ad05ea8cda"
+   },
+   {
+    "title": "Poinçonnage vs. Soudage par Points : Assemblage de Tôles de Matériaux Dissimilaires",
+    "slug": "poinconnage-vs-soudage-par-points-assemblage-materiaux-dissimilaires",
+    "excerpt": "Comparez le poinçonnage et le soudage par points pour l'assemblage de tôles dissimilaires. Analyse technique des combinaisons aluminium-acier, acier inoxydable avec données de résistance, co",
+    "created_at": "2026-05-30T08:00:55.303536+00:00",
+    "featured_image": null,
+    "translation_id": "19884796-d9e9-4ed2-9d7e-36760a0751d1"
+   },
+   {
+    "title": "Compensation du retour élastique : Stratégies de sur-pliage pour l'acier inoxydable",
+    "slug": "compensation-retour-elastique-sur-pliage-acier-inoxydable",
+    "excerpt": "Le retour élastique de l'acier inoxydable représente l'un des défis les plus importants dans les opérations de formage de tôles de précision.",
+    "created_at": "2026-05-28T08:01:08.673085+00:00",
+    "featured_image": null,
+    "translation_id": "73cc5145-8f31-4707-94c7-275d56f3b5b9"
+   },
+   {
+    "title": "Tôle perforée : Motifs de trous, surface ouverte et résistance structurelle",
+    "slug": "tole-perforee-motifs-de-trous-surface-ouverte-et-resistance-structurelle",
+    "excerpt": "Maîtrisez la conception de tôles perforées avec une analyse complète des motifs de trous, des calculs de surface ouverte, des considérations de résistance structurelle et de fabrication.",
+    "created_at": "2026-05-27T08:01:02.965118+00:00",
+    "featured_image": null,
+    "translation_id": "aff6a3ce-e442-4f45-a3ae-29f72bcd580d"
+   },
+   {
+    "title": "Biseautage vs. Alésage : Quand les fixations affleurantes comptent en tôlerie",
+    "slug": "biseautage-vs-alesage-tolerie-fixations-affleurantes",
+    "excerpt": "Les exigences de précision de la fabrication moderne ne laissent aucune place à l'improvisation lors du choix des méthodes de préparation des fixations.",
+    "created_at": "2026-05-26T08:01:09.194573+00:00",
+    "featured_image": null,
+    "translation_id": "69dae789-3b62-4ee1-9330-6afdfbf5250a"
+   },
+   {
+    "title": "Empilement de tolérances dans les assemblages multipièces : GD&T pour les systèmes de clips en plastique",
+    "slug": "empilement-de-tolerances-gd-t-pour-systemes-de-clips-en-plastique",
+    "excerpt": "Maîtrisez l'analyse de l'empilement des tolérances pour les assemblages de clips en plastique en utilisant les principes GD&T. Apprenez les méthodes RSS, l'impact de la sélection des matériaux et l'optimisation coût-performance.",
+    "created_at": "2026-05-25T08:01:16.342555+00:00",
+    "featured_image": null,
+    "translation_id": "cc9d79a9-4fb2-4fef-a511-ce3debe1bded"
+   },
+   {
+    "title": "Protocoles de séchage des résines sensibles à l'humidité pour le PC, le PBT et le nylon",
+    "slug": "protocoles-de-sechage-resines-sensibles-humidite-pc-pbt-nylon",
+    "excerpt": "Maîtrisez le séchage des résines sensibles à l'humidité pour le PC, le PBT et le nylon avec un contrôle précis de la température, du timing et des techniques de surveillance pour un moulage par injection sans défaut.",
+    "created_at": "2026-05-24T08:01:15.780013+00:00",
+    "featured_image": null,
+    "translation_id": "726adc59-fe42-4466-91fc-09ab143c0006"
+   },
+   {
+    "title": "Moulage de qualité médicale : Exigences de salle blanche et traçabilité des matériaux",
+    "slug": "moulage-qualite-medicale-salle-blanche-traceabilite-materiaux",
+    "excerpt": "Guide complet des normes de salle blanche ISO 14644 et des exigences de traçabilité de la FDA pour les opérations de moulage de dispositifs médicaux, couvrant les environnements de Classe 5-7.",
+    "created_at": "2026-05-23T08:01:36.468245+00:00",
+    "featured_image": null,
+    "translation_id": "b6afec0c-9fb2-4492-a0e9-7678b45adb6a"
+   },
+   {
+    "title": "Conception de filetages dans les pièces moulées par injection : Noyaux à dévissage vs Noyaux rétractables",
+    "slug": "conception-filetages-moulage-injection-noyaux-devissage-retractables",
+    "excerpt": "Les caractéristiques filetées dans les pièces moulées par injection représentent l'une des géométries les plus difficiles à fabriquer économiquement tout en maintenant la précision.",
+    "created_at": "2026-05-22T08:01:29.437075+00:00",
+    "featured_image": null,
+    "translation_id": "3e6f5848-5c84-48c6-860d-21c2735213aa"
+   },
+   {
+    "title": "Moulage par Injection Réactionnelle (RIM) : Grands Enceintes Sans Presses de Mégatonnes",
+    "slug": "moulage-par-injection-reactionnelle-grands-enceintes-sans-presses-de-megatonnes",
+    "excerpt": "La fabrication de grandes enceintes en plastique nécessite traditionnellement des presses d'injection massives dépassant 1 000 tonnes de force de serrage.",
+    "created_at": "2026-05-21T08:00:54.460538+00:00",
+    "featured_image": null,
+    "translation_id": "da0f6b80-5952-4e5a-a86e-e6eccab37828"
+   },
+   {
+    "title": "Ratios de Granulés Recyclés : Quelle Quantité de Matière Recyclée Avant la Dégradation des Propriétés",
+    "slug": "ratios-granules-recycles-degradation-proprietes",
+    "excerpt": "Découvrez les seuils critiques où les ratios de granulés recyclés commencent à dégrader les propriétés des polymères. Analyse technique des mécanismes de dégradation, des limites spécifiques aux matériaux",
+    "created_at": "2026-05-20T08:01:13.1787+00:00",
+    "featured_image": null,
+    "translation_id": "7ecb4a3e-2fb9-4816-ae8e-a92d921dbb42"
+   },
+   {
+    "title": "Deux Plaques vs Trois Plaques : Quand la Complexité Supplémentaire est Rentable",
+    "slug": "deux-plaques-vs-trois-plaques-quand-la-complexite-supplementaire-est-rentable",
+    "excerpt": "Guide technique complet comparant les moules d'injection à deux et trois plaques, couvrant l'analyse des coûts, les critères de conception et quand la complexité ajoutée offre un retour sur investissement.",
+    "created_at": "2026-05-19T08:01:23.465831+00:00",
+    "featured_image": null,
+    "translation_id": "b0ca6518-22a8-4397-af97-5935113d8404"
+   },
+   {
+    "title": "Force des lignes de soudure : Conception autour des points faibles dans les pièces multi-points d'injection",
+    "slug": "force-des-lignes-de-soudure-conception-autour-des-points-faibles-dans-les-pieces-multi-points-d-injection",
+    "excerpt": "Les lignes de soudure représentent le talon d'Achille des pièces moulées par injection multi-points, se formant là où les fronts de polymère convergent et créent des points faibles intrinsèques avec des propriétés mécaniques réduites.",
+    "created_at": "2026-05-18T08:01:14.614939+00:00",
+    "featured_image": null,
+    "translation_id": "936d26de-d75c-454e-8fef-22379def2208"
+   },
+   {
+    "title": "Correspondance des couleurs entre les lots de résine : Spécifier le RAL et le Pantone pour les mouleurs",
+    "slug": "correspondance-couleur-resine-ral-pantone-mouleurs",
+    "excerpt": "La constance des couleurs entre les lots de résine reste l'un des aspects les plus difficiles du moulage par injection, avec des variations de couleur dépassant les valeurs ΔE de 2,0 entraînant des taux de rejet allant jusqu'à 15 % dans…",
+    "created_at": "2026-05-17T08:01:06.133257+00:00",
+    "featured_image": null,
+    "translation_id": "0554de00-c0fa-450d-8fb5-903bbbf476ae"
+   },
+   {
+    "title": "Moulage par Mousse Structurelle : Réduire le Poids sans Perdre de Rigidité",
+    "slug": "moulage-par-mousse-structurelle-reduction-poids-rigidite",
+    "excerpt": "Les exigences de réduction de poids dans la fabrication automobile, aérospatiale et électronique ont propulsé le moulage par mousse structurelle au premier plan des techniques de moulage par injection avancées.",
+    "created_at": "2026-05-16T08:01:10.138634+00:00",
+    "featured_image": null,
+    "translation_id": "f8513c4b-a141-41dd-af27-1f2c9cfe84f9"
+   },
+   {
+    "title": "Planification de la maintenance des moules : Prévenir les temps d'arrêt à 50 000, 100 000 et 500 000 cycles",
+    "slug": "planification-maintenance-moules-cycles",
+    "excerpt": "Prévenez les défaillances coûteuses des moules grâce à une maintenance structurée à 50 000, 100 000 et 500 000 cycles. Réduisez les temps d'arrêt de 78 % et prolongez la durée de vie des moules de 40 % avec des protocoles européens éprouvés.",
+    "created_at": "2026-05-15T08:00:44.886208+00:00",
+    "featured_image": null,
+    "translation_id": "6612d731-d724-427a-9672-adea22c53208"
+   },
+   {
+    "title": "Moulage à parois fines : Descendre sous le millimètre avec des résines à haut débit",
+    "slug": "moulage-parois-fines-sous-1mm-resines-haut-debit",
+    "excerpt": "Les épaisseurs de paroi inférieures à 1 mm représentent la frontière extrême du moulage par injection, où la physique de l'écoulement des polymères rencontre les limites de précision des outillages modernes.",
+    "created_at": "2026-05-14T08:01:12.927427+00:00",
+    "featured_image": null,
+    "translation_id": "416c8a30-27fe-440c-926e-00c6d4a82e8e"
+   },
+   {
+    "title": "Mécanismes de tirage de noyau : Conception de filetages internes sans actions latérales",
+    "slug": "mecanismes-de-tirage-de-noyau-filetages-internes",
+    "excerpt": "Les filetages internes posent un défi fondamental dans le moulage par injection : les actions latérales traditionnelles créent des outillages complexes, des temps de cycle prolongés et des coûts de production accrus.",
+    "created_at": "2026-05-13T08:01:23.270785+00:00",
+    "featured_image": null,
+    "translation_id": "a23b2169-6d5c-4159-8ce2-8cefc5bdf803"
+   },
+   {
+    "title": "Réduction du Temps de Cycle : Cinq Optimisations de Refroidissement Qui Font Gagner des Secondes",
+    "slug": "reduction-temps-cycle-optimisations-refroidissement",
+    "excerpt": "Cinq optimisations de refroidissement éprouvées qui réduisent les temps de cycle de moulage par injection de 15 à 30 % grâce à des canaux conformes, un placement stratégique et des stratégies spécifiques aux matériaux.",
+    "created_at": "2026-05-12T08:00:52.136944+00:00",
+    "featured_image": null,
+    "translation_id": "39210ce2-5526-4b2f-8907-6c72f52974f4"
+   },
+   {
+    "title": "Nylon chargé de verre (PA66-GF30) : Stratégies de compensation du gauchissement",
+    "slug": "nylon-charge-de-verre-pa66-gf30-strategies-de-compensation-du-gauchissement",
+    "excerpt": "Le nylon chargé de verre PA66-GF30 présente l'un des scénarios de contrôle du gauchissement les plus difficiles en moulage par injection.",
+    "created_at": "2026-05-11T08:01:19.259377+00:00",
+    "featured_image": null,
+    "translation_id": "ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2"
+   },
+   {
+    "title": "Marquage dans le moule (IML) : Décoration sans opérations secondaires",
+    "slug": "marquage-dans-le-moule-iml-decoration-sans-operations-secondaires",
+    "excerpt": "Le marquage dans le moule (IML) élimine les opérations secondaires qui affectent les méthodes de décoration traditionnelles, en intégrant le placement de l'étiquette directement dans le cycle de moulage par injection.",
+    "created_at": "2026-05-10T08:01:16.251675+00:00",
+    "featured_image": null,
+    "translation_id": "ea6493b3-1874-481e-aea4-ebe5c65291aa"
+   },
+   {
+    "title": "Prévention du flash : Calcul du tonnage de serrage pour la taille de votre pièce",
+    "slug": "prevention-du-flash-calcul-du-tonnage-de-serrage-pour-la-taille-de-votre-piece",
+    "excerpt": "Maîtrisez la prévention du flash grâce à un calcul précis du tonnage de serrage. Apprenez les facteurs de pression spécifiques aux matériaux, les méthodes de surface projetée et les marges de sécurité pour une optimisation.",
+    "created_at": "2026-05-09T08:01:02.674291+00:00",
+    "featured_image": null,
+    "translation_id": "97859d0b-a3d7-4037-98c2-8c3174e0c13a"
+   },
+   {
+    "title": "Règles de conception des boss : Rapports de profondeur d'engagement de vis et d'épaisseur de paroi",
+    "slug": "regles-de-conception-des-boss-rapports-engagement-vis-epaisseur-paroi",
+    "excerpt": "Les défaillances de conception des boss dans le moulage par injection représentent l'une des erreurs d'ingénierie les plus coûteuses dans la fabrication.",
+    "created_at": "2026-05-08T08:01:27.613662+00:00",
+    "featured_image": null,
+    "translation_id": "08d70942-6c53-444c-8527-3b625aa4b3bd"
+   },
+   {
+    "title": "Moulage Multi-Injections : Combiner Plastiques Rigides et Flexibles en un Seul Cycle",
+    "slug": "moulage-multi-injections-plastiques-rigides-flexibles",
+    "excerpt": "Combiner des matériaux plastiques rigides et flexibles en un seul cycle de moulage par injection représente l'un des défis les plus sophistiqués de la fabrication moderne.",
+    "created_at": "2026-05-07T08:01:10.86252+00:00",
+    "featured_image": null,
+    "translation_id": "f1167848-3460-40b1-9ca0-d2521095b8b3"
+   },
+   {
+    "title": "Conception des canaux de refroidissement : Différences entre les agencements conformes et en ligne droite",
+    "slug": "conception-canaux-refroidissement-conforme-ligne-droite",
+    "excerpt": "La dissipation thermique reste le goulot d'étranglement critique dans les temps de cycle de moulage par injection, le refroidissement représentant 60 à 80 % de la durée totale du cycle.",
+    "created_at": "2026-05-06T08:01:33.24006+00:00",
+    "featured_image": null,
+    "translation_id": "ef5ed0c6-e7a0-423b-a077-cddc9ff33bd4"
+   },
+   {
+    "title": "Grades de Fonte Expliquées : Gris vs Ductile vs CGI pour les Blocs Moteurs",
+    "slug": "grades-de-fonte-gris-vs-ductile-vs-cgi-pour-blocs-moteurs",
+    "excerpt": "La sélection du matériau du bloc moteur détermine fondamentalement la durabilité, les caractéristiques de performance et les coûts de fabrication.",
+    "created_at": "2026-05-05T08:01:22.607978+00:00",
+    "featured_image": null,
+    "translation_id": "54fa1cd8-e530-4d77-bc12-ea7c5d6d6199"
+   },
+   {
+    "title": "Anodisation Imprégnée de Téflon : Revêtements à Faible Friction pour Surfaces Glissantes",
+    "slug": "anodisation-impregnee-de-teflon-revetements-faible-friction-surfaces-coulissantes",
+    "excerpt": "L'anodisation imprégnée de Téflon réduit les coefficients de friction à 0,02-0,05 μ sur les surfaces glissantes en aluminium, offrant une amélioration de 300 à 500 % de la résistance à l'usure pour les composants pré-",
+    "created_at": "2026-05-04T08:01:26.164556+00:00",
+    "featured_image": null,
+    "translation_id": "b0ce76e7-3284-447f-b367-46158634da3c"
+   },
+   {
+    "title": "Métallurgie des poudres vs. forgé : Quand les pièces frittées surpassent les pièces usinées",
+    "slug": "metallurgie-poudres-vs-forge-pieces-frittees-vs-usinees",
+    "excerpt": "Guide d'ingénierie complet comparant la métallurgie des poudres vs le traitement des matériaux forgés. Découvrez quand les pièces frittées surpassent les composants usinés en termes de coût et de performance.",
+    "created_at": "2026-05-03T08:01:02.55678+00:00",
+    "featured_image": null,
+    "translation_id": "e8139f61-d32c-466f-86de-378953f9a366"
+   },
+   {
+    "title": "Cuivre au béryllium C17200 : Propriétés de ressort pour connecteurs électriques",
+    "slug": "cuivre-au-beryllium-c17200-proprietes-de-ressort-pour-connecteurs-electriques",
+    "excerpt": "Le cuivre au béryllium C17200 offre des propriétés de ressort inégalées pour les connecteurs électriques, combinant une résistance à la traction de 1380 MPa avec une conductivité de 22-28 % IACS pour une utilisation répétée.",
+    "created_at": "2026-04-28T08:00:59.786006+00:00",
+    "featured_image": null,
+    "translation_id": "654641a8-f006-4702-89ae-2f3ae99b5709"
+   },
+   {
+    "title": "Alternatives au chromage dur : solutions HVOF et chrome trivalent",
+    "slug": "alternatives-au-chromage-dur-hvof-et-chrome-trivalent",
+    "excerpt": "Les restrictions sur le chrome hexavalent (Cr6+) dans le cadre des réglementations REACH ont contraint les fabricants européens à abandonner le chromage dur traditionnel pour les composants critiques.",
+    "created_at": "2026-04-27T11:56:32.485037+00:00",
+    "featured_image": null,
+    "translation_id": "7efaface-8c5b-4240-a319-79aa9dd4aa1b"
+   },
+   {
+    "title": "Nylon 12 vs. PEEK pour le pétrole et le gaz en fond de puits : Limites de température et chimiques",
+    "slug": "nylon-12-vs-peek-fond-de-puits-limites-temperature-chimiques",
+    "excerpt": "Le PEEK résiste à 250 °C et à l'H₂S, là où le Nylon 12 cède au-delà de 120 °C. Malgré un coût 8 à 12 fois plus élevé, sa longévité le rend souvent rentable.",
+    "created_at": "2026-04-26T08:01:12.694198+00:00",
+    "featured_image": null,
+    "translation_id": "d2fd9cc9-1c8f-43f7-a506-804856797ebf"
+   },
+   {
+    "title": "Magnésium AZ31 vs AZ91 : Compromis de corrosion dans les structures légères",
+    "slug": "magnesium-az31-vs-az91-compromis-corrosion-structures-legeres",
+    "excerpt": "Les alliages de magnésium AZ31 et AZ91 représentent des choix de matériaux critiques dans les applications structurelles légères, mais leurs profils de résistance à la corrosion diffèrent considérablement.",
+    "created_at": "2026-04-25T08:01:04.854949+00:00",
+    "featured_image": null,
+    "translation_id": "8e74d576-9fa5-4628-8912-987ceb1be6e7"
+   },
+   {
+    "title": "Soulagement des contraintes après soudage : températures et temps de maintien pour l'acier doux",
+    "slug": "soulagement-des-contraintes-apres-soudage-acier-doux",
+    "excerpt": "Les contraintes résiduelles issues des opérations de soudage peuvent réduire la durée de vie en fatigue des composants jusqu'à 80 % et créer une instabilité dimensionnelle qui persiste pendant des années après la fabrication.",
+    "created_at": "2026-04-24T08:01:07.170273+00:00",
+    "featured_image": null,
+    "translation_id": "d22bd2bc-5bd3-42fc-a20b-7856dfdbdd19"
+   },
+   {
+    "title": "Placage à l'étain contre placage à l'argent : Soudabilité pour les contacts électriques",
+    "slug": "placage-a-l-tain-contre-placage-a-l-argent-soudabilite-pour-les-contacts-electriques",
+    "excerpt": "Guide complet comparant le placage à l'étain et à l'argent pour les contacts électriques, couvrant la soudabilité, la formation d'IMC, la stabilité environnementale et l'analyse des coûts.",
+    "created_at": "2026-04-23T08:00:44.947633+00:00",
+    "featured_image": null,
+    "translation_id": "9cd6d04f-04ed-4437-89f4-6ebb3c395450"
+   },
+   {
+    "title": "Usinage du PVDF (Kynar) : Résistance chimique pour les bancs de lavage de semi-conducteurs",
+    "slug": "usinage-pvdf-kynar-resistance-chimique-bancs-lavage-semi-conducteurs",
+    "excerpt": "Guide complet de l'usinage du PVDF pour les bancs de lavage de semi-conducteurs, couvrant les paramètres de coupe optimaux, les exigences de finition de surface et l'optimisation de la résistance chimique.",
+    "created_at": "2026-04-22T08:00:49.994499+00:00",
+    "featured_image": null,
+    "translation_id": "4db1098c-0501-4be0-9d6a-c2d6e8af11c7"
+   },
+   {
+    "title": "Carbure de tungstène contre plaquettes en céramique : sélection des matériaux pour outils de coupe",
+    "slug": "carbure-de-tungstene-vs-plaquettes-en-ceramique-selection-materiaux-outils-coupe",
+    "excerpt": "La sélection des matériaux pour les plaquettes d'outils de coupe a un impact direct sur l'efficacité de la production, la durée de vie de l'outil et l'économie de l'usinage.",
+    "created_at": "2026-04-21T08:01:06.107376+00:00",
+    "featured_image": null,
+    "translation_id": "edf3fe17-fe20-4582-a126-bfe87327e67d"
+   },
+   {
+    "title": "Polissage par vapeur du PETG et du polycarbonate : Obtenir une clarté optique",
+    "slug": "polissage-vapeur-petg-polycarbonate-clarte-optique",
+    "excerpt": "Obtenir une clarté optique dans les composants en PETG et en polycarbonate par polissage à la vapeur représente l'un des défis les plus exigeants en matière de finition des thermoplastiques.",
+    "created_at": "2026-04-20T08:00:37.963947+00:00",
+    "featured_image": null,
+    "translation_id": "a8639f26-7c05-4bf5-a5d9-ec5f14e4c5f7"
+   },
+   {
+    "title": "Hastelloy C-276 : Quand l'acier inoxydable ne peut pas supporter la chimie",
+    "slug": "hastelloy-c-276-quand-l-acier-inoxydable-ne-peut-pas-supporter-la-chimie",
+    "excerpt": "L'Hastelloy C-276 offre une résistance exceptionnelle à la corrosion là où l'acier inoxydable échoue. Ce guide complet couvre la composition, les performances, les coûts et les applications.",
+    "created_at": "2026-04-19T08:00:41.172565+00:00",
+    "featured_image": null,
+    "translation_id": "60c350cf-f05f-46f4-9eaf-5a93bf91c462"
+   },
+   {
+    "title": "Revêtement au Phosphate : Pré-traitement pour l'Adhérence de la Peinture sur l'Acier au Carbone",
+    "slug": "revetement-au-phosphate-pre-traitement-adherence-peinture-acier-carbone",
+    "excerpt": "Maîtrisez les processus de revêtement au phosphate pour une adhérence de peinture supérieure sur l'acier au carbone. Guide technique complet couvrant la chimie, le contrôle des processus et l'optimisation de la qualité.",
+    "created_at": "2026-04-18T08:00:47.306573+00:00",
+    "featured_image": null,
+    "translation_id": "7449d6f1-dda6-4b1b-ad13-41ea4a3d376c"
+   },
+   {
+    "title": "Placage Zinc-Nickel : Pourquoi les équipementiers automobiles abandonnent le Cadmium",
+    "slug": "placage-zinc-nickel-pourquoi-les-equipementiers-automobiles-abandonnent-le-cadmium",
+    "excerpt": "La domination du placage au cadmium dans la protection contre la corrosion automobile touche à sa fin.",
+    "created_at": "2026-04-17T14:07:32.885327+00:00",
+    "featured_image": null,
+    "translation_id": "e782aec0-4ce2-48f3-9362-4c5b9d9a9803"
+   },
+   {
+    "title": "Aluminium 2024-T3 vs 6082-T6 : Choix structurels pour les marchés européens",
+    "slug": "aluminium-2024-t3-vs-6082-t6-choix-structurels-marches-europeens",
+    "excerpt": "Les ingénieurs européens des secteurs aérospatial et automobile sont confrontés à une décision critique en matière de sélection de matériaux, qui peut faire ou défaire le succès d'un projet : choisir entre l'aluminium 2024-T3 et le…",
+    "created_at": "2026-04-17T14:00:27.479213+00:00",
+    "featured_image": null,
+    "translation_id": "52770caa-335e-4b53-b8d5-7b748252cc39"
+   },
+   {
+    "title": "Revêtements Cerakote vs DLC : Protection contre l'usure pour les pièces mécaniques mobiles",
+    "slug": "revetements-cerakote-vs-dlc-protection-usure-pieces-mecaniques",
+    "excerpt": "Les composants mécaniques mobiles sont confrontés à un paradoxe d'ingénierie : plus ils travaillent dur, plus ils s'usent rapidement.",
+    "created_at": "2026-04-17T13:51:36.259721+00:00",
+    "featured_image": null,
+    "translation_id": "9eb7a3ff-ba84-414d-8947-1761f254ffc0"
+   },
+   {
+    "title": "Aluminium 6061-T6 vs 7075-T6 : Quand payer pour la résistance supplémentaire",
+    "slug": "aluminium-6061-t6-vs-7075-t6-quand-payer-pour-la-resistance-supplementaire",
+    "excerpt": "Guide d'ingénierie comparant l'aluminium 6061-T6 vs 7075-T6 : avantages de résistance, analyse des coûts, usinabilité et critères de sélection spécifiques aux applications pour une fabrication optimale.",
+    "created_at": "2026-04-17T13:41:59.506081+00:00",
+    "featured_image": null,
+    "translation_id": "16fc4c26-ad57-4d3a-9028-44dac2289b68"
+   },
+   {
+    "title": "Nitruration : Augmenter la dureté de surface sans déformation due à la trempe",
+    "slug": "nitruration-augmentation-durete-surface-sans-deformation-trempe",
+    "excerpt": "Maîtrisez les techniques de nitruration pour obtenir une dureté de surface de 850-1200 HV tout en maintenant une stabilité dimensionnelle à ±0,02 mm, éliminant ainsi les déformations coûteuses dues à la trempe.",
+    "created_at": "2026-04-17T13:21:05.932901+00:00",
+    "featured_image": null,
+    "translation_id": "4bb4b1dc-41a1-43ef-8b90-684f5398bb19"
+   },
+   {
+    "title": "HDPE vs. UHMW : Résistance à l'usure pour les glissières de convoyeur",
+    "slug": "hdpe-vs-uhmw-resistance-usure-glissieres-convoyeur",
+    "excerpt": "Les défaillances des systèmes de convoyage dues à l'usure aux points de contact des glissières coûtent aux fabricants européens en moyenne 45 000 € par an en temps d'arrêt et en remplacement de composants.",
+    "created_at": "2026-04-17T13:12:59.884244+00:00",
+    "featured_image": null,
+    "translation_id": "84ae1b0b-40a7-456c-95d6-289b1003b42f"
+   },
+   {
+    "title": "Grenaillage : Granulométries de Médias Standard et Texture de Surface",
+    "slug": "grenaillage-granulometries-medias-texture-surface",
+    "excerpt": "Maîtrisez la sélection des médias de grenaillage et le contrôle de la rugosité de surface. Découvrez comment les tailles de mesh de 70 à 270 créent des valeurs Ra de 0,8 à 3,2 μm pour une adhérence optimale du revêtement.",
+    "created_at": "2026-04-17T13:05:36.01127+00:00",
+    "featured_image": null,
+    "translation_id": "55d6aaa8-95f7-4d36-a7e8-7354dea7abff"
+   },
+   {
+    "title": "Titane Grade 5 vs Grade 2 : Usinabilité et Applications Médicales",
+    "slug": "titane-grade-5-vs-grade-2-usinabilite-et-applications-medicales",
+    "excerpt": "Comparaison technique complète du titane de Grade 2 vs Grade 5 axée sur les différences d'usinabilité, les propriétés mécaniques et la fabrication de dispositifs médicaux.",
+    "created_at": "2026-04-17T12:58:05.439613+00:00",
+    "featured_image": null,
+    "translation_id": "1368415d-0c83-4e05-9e0e-67e1710bd997"
+   },
+   {
+    "title": "Cuivre C110 vs C101 : Conductivité Thermique pour Dissipateurs Thermiques",
+    "slug": "cuivre-c110-vs-c101-conductivite-thermique-dissipateurs-thermiques",
+    "excerpt": "Les performances d'un dissipateur thermique sont directement corrélées à ses valeurs de conductivité thermique, faisant de la sélection du matériau entre le Cuivre C110 et le C101 une décision d'ingénierie critique.",
+    "created_at": "2026-04-17T12:46:40.867054+00:00",
+    "featured_image": null,
+    "translation_id": "e867c90a-88f4-447a-94e8-dd6b26688f85"
+   },
+   {
+    "title": "G10/FR4 Garolite : Usinage de matériaux composites pour l'isolation électrique",
+    "slug": "usinage-g10-fr4-garolite-isolation-electrique",
+    "excerpt": "Le garolite G10/FR4 présente des défis d'usinage uniques qui exigent des stratégies d'outillage de précision et des paramètres de coupe spécialisés.",
+    "created_at": "2026-04-17T12:38:44.269442+00:00",
+    "featured_image": null,
+    "translation_id": "8612648b-1cbc-4179-a9c5-b55cf50d645c"
+   },
+   {
+    "title": "Inconel 718 : Stratégies d'usinage pour superalliages",
+    "slug": "inconel-718-strategies-usinage-superalliages",
+    "excerpt": "L'Inconel 718 représente l'un des superalliages les plus difficiles à usiner, avec des taux d'écrouissage 5 à 10 fois supérieurs à ceux des aciers conventionnels et une conductivité thermique 85 % inférieure à celle de l'aluminium.",
+    "created_at": "2026-04-17T12:29:49.30433+00:00",
+    "featured_image": null,
+    "translation_id": "a59373ff-3808-485b-9d7d-ecc13c70d522"
+   },
+   {
+    "title": "Alodine (Film Chimique) : Revêtement Conducteur pour Châssis Électroniques",
+    "slug": "alodine-film-chimique-revetement-conducteur-chassis-electroniques",
+    "excerpt": "La fabrication de châssis électroniques exige des traitements de surface qui offrent à la fois une protection contre la corrosion et une conductivité électrique – deux exigences qui entrent souvent en conflit dans les processus de…",
+    "created_at": "2026-04-17T12:21:38.19076+00:00",
+    "featured_image": null,
+    "translation_id": "e7843370-afc4-446b-87ef-cda480b21293"
+   },
+   {
+    "title": "Rugosité de Surface Ra : Ce à quoi ressemblent 0,8 µm par rapport à 3,2 µm",
+    "slug": "rugosite-surface-ra-0-8-microns-vs-3-2-microns",
+    "excerpt": "Comparez la rugosité de surface Ra 0,8 µm vs 3,2 µm dans l'usinage de précision. Apprenez les processus de fabrication, l'impact sur les coûts et les exigences d'application pour une surface optimale.",
+    "created_at": "2026-04-17T12:03:16.915358+00:00",
+    "featured_image": null,
+    "translation_id": "7e7aace4-b7f0-481b-86b2-598f09b06db2"
+   },
+   {
+    "title": "Sélection d'acier à outils : D2 vs A2 pour les matrices d'emboutissage",
+    "slug": "d2-vs-a2-acier-outillage-matrices-emboutissage",
+    "excerpt": "Choisir entre les aciers à outils D2 et A2 pour les matrices d'emboutissage représente l'une des décisions les plus critiques dans la fabrication de matrices, impactant directement les coûts de production, la longévité de la matrice et la…",
+    "created_at": "2026-04-17T11:42:43.829256+00:00",
+    "featured_image": null,
+    "translation_id": "31588333-dc7a-471e-930d-c1ff05c86cab"
+   },
+   {
+    "title": "Oxyde Noir vs. Placage au Zinc : Résistance à la Corrosion pour Pièces en Acier",
+    "slug": "oxyde-noir-vs-placage-au-zinc-resistance-corrosion-acier",
+    "excerpt": "Les pièces en acier nécessitant une protection contre la corrosion font face à une décision critique entre les traitements de surface par oxyde noir et par placage au zinc.",
+    "created_at": "2026-04-17T10:55:11.833215+00:00",
+    "featured_image": null,
+    "translation_id": "2878b4cc-df43-4df3-9854-6b016c226643"
+   },
+   {
+    "title": "Anodisation du titane : Codage couleur des instruments médicaux par taille",
+    "slug": "anodisation-titane-codage-couleur-instruments-medicaux-taille",
+    "excerpt": "Les taux d'échec de stérilisation des instruments médicaux diminuent de 73 % lorsque des systèmes d'organisation basés sur la taille sont mis en œuvre.",
+    "created_at": "2026-04-17T08:01:15.780643+00:00",
+    "featured_image": null,
+    "translation_id": "4c8464bf-b9eb-4cb9-bde2-45f3d2876045"
+   },
+   {
+    "title": "PEEK vs. Ultem : Plastiques haute performance pour composants aérospatiaux",
+    "slug": "peek-vs-ultem-plastiques-haute-performance-composants-aerospaciaux",
+    "excerpt": "Les défaillances de composants aérospatiaux dues à la dégradation des matériaux dans des conditions de fonctionnement extrêmes coûtent à l'industrie des milliards chaque année.",
+    "created_at": "2026-04-16T22:21:30.608122+00:00",
+    "featured_image": null,
+    "translation_id": "dd81ef34-23eb-49ef-87d8-1c548dc861c5"
+   },
+   {
+    "title": "POM-C vs. Nylon 6/6 : Stabilité Dimensionnelle dans les Coussinets de Précision",
+    "slug": "pom-c-vs-nylon-6-6-stabilite-dimensionnelle-coussinets-precision",
+    "excerpt": "La stabilité dimensionnelle des coussinets de précision représente la différence critique entre un composant qui maintient sa fonction pendant des années de service et un composant qui échoue en quelques mois.",
+    "created_at": "2026-04-16T21:17:38.972203+00:00",
+    "featured_image": null,
+    "translation_id": "0f63f93c-2dff-4e82-a0df-057646b140de"
+   },
+   {
+    "title": "Traitement cryogénique des aciers à outils : le froid extrême fonctionne-t-il vraiment ?",
+    "slug": "traitement-cryogenique-aciers-outils-froid-extreme",
+    "excerpt": "Le traitement thermique des aciers à outils atteint ses limites théoriques lorsque l'austénite se transforme en martensite aux températures de trempe conventionnelles.",
+    "created_at": "2026-04-16T17:35:11.348534+00:00",
+    "featured_image": null,
+    "translation_id": "86487483-59df-4f3e-ae12-f7af8327a5bf"
+   },
+   {
+    "title": "Laiton C360 : pourquoi c'est le roi de l'usinage de vis à haute vitesse",
+    "slug": "laiton-c360-roi-usinage-vis-haute-vitesse",
+    "excerpt": "Le laiton C360 domine l'usinage de vis à haute vitesse avec une part de marché de 90 % grâce à une usinabilité supérieure, une réduction du temps de cycle de 40 à 60 % et un état de surface exceptionnel",
+    "created_at": "2026-03-26T08:01:35.126694+00:00",
+    "featured_image": null,
+    "translation_id": "15b64b39-af3a-4599-8fc5-ef5f25d0f104"
+   },
+   {
+    "title": "Placage au nickel autocatalytique : Couverture uniforme pour les filetages internes",
+    "slug": "placage-au-nickel-autocatalytique-couverture-uniforme-filetages-internes",
+    "excerpt": "Obtenez une épaisseur de revêtement uniforme de nickel autocatalytique de 5 à 15 μm sur les filetages internes grâce au dépôt autocatalytique. Supérieur au dépôt électrolytique pour les géométries confinées.",
+    "created_at": "2026-03-25T08:01:32.994898+00:00",
+    "featured_image": null,
+    "translation_id": "c70d2007-1838-43db-aa26-70383c28707c"
+   },
+   {
+    "title": "Traitement thermique de l'acier inoxydable 17-4 PH : Conditions H900 vs. H1150",
+    "slug": "traitement-thermique-acier-inoxydable-17-4-ph-h900-vs-h1150",
+    "excerpt": "Comparaison du traitement thermique de l'acier inoxydable 17-4 PH : H900 offre une résistance à la traction de 1310 MPa tandis que H1150 offre une ténacité et une résistance à la corrosion supérieures à 107",
+    "created_at": "2026-03-24T08:01:23.053732+00:00",
+    "featured_image": null,
+    "translation_id": "5f517fc0-da06-4f31-b76f-6a510904f520"
+   },
+   {
+    "title": "Passivation de l'acier inoxydable : Normes d'acide citrique vs acide nitrique",
+    "slug": "passivation-acier-inoxydable-acide-citrique-vs-acide-nitrique",
+    "excerpt": "Comparez les normes de passivation à l'acide citrique et à l'acide nitrique, les paramètres de processus, les coûts et les mesures de performance pour une résistance optimale à la corrosion de l'acier inoxydable dans la fabrication",
+    "created_at": "2026-03-23T08:01:26.172706+00:00",
+    "featured_image": null,
+    "translation_id": "94e4ca0a-c3e3-4faa-b492-082b8c662315"
+   },
+   {
+    "title": "Types d'anodisation : Durabilité de Type II (Couleur) vs. Type III (Revêtement Dur)",
+    "slug": "types-anodisation-type-ii-couleur-vs-type-iii-revetement-dur",
+    "excerpt": "Comparez la durabilité de l'anodisation décorative de type II et de l'anodisation à revêtement dur de type III, les spécifications d'épaisseur, les coûts et les données de performance pour une sélection optimale du traitement de surface de l'aluminium",
+    "created_at": "2026-03-22T08:01:13.563983+00:00",
+    "featured_image": null,
+    "translation_id": "9b1fc438-affe-45da-bd5b-f4799e34caa1"
+   },
+   {
+    "title": "Acetron GP vs. Delrin : Choisir le bon copolymère acétal",
+    "slug": "acetron-gp-vs-delrin-choisir-le-bon-copolymere-acetal",
+    "excerpt": "Comparaison technique complète des copolymères acétals Acetron GP et Delrin couvrant les propriétés mécaniques, la résistance chimique, les paramètres de traitement et l'application",
+    "created_at": "2026-03-21T08:01:27.420434+00:00",
+    "featured_image": null,
+    "translation_id": "7739d26c-8434-402d-9943-b437b0b71d2a"
+   },
+   {
+    "title": "Acier inoxydable 304 vs. 316L : Le test en environnement marin",
+    "slug": "acier-inoxydable-304-vs-316l-le-test-en-environnement-marin",
+    "excerpt": "Des tests complets de corrosion marine révèlent que le 316L surpasse le 304 de 2 à 3 fois dans les environnements de brouillard salin. Guide de sélection des matériaux basé sur les données pour l'ingénieur marin",
+    "created_at": "2026-03-20T08:01:15.212883+00:00",
+    "featured_image": null,
+    "translation_id": "7c224b47-5517-4f87-8cf4-109df208fee5"
+   },
+   {
+    "title": "Uniformité de l'épaisseur de paroi : Prévenir le gauchissement des grandes pièces plates",
+    "slug": "uniformite-de-l-epaisseur-de-paroi-prevenir-gauchissement-grandes-pieces-plates",
+    "excerpt": "Maîtriser les principes d'uniformité de l'épaisseur de paroi pour prévenir le gauchissement des grandes pièces plates moulées par injection. Guide technique complet couvrant l'optimisation de la conception,",
+    "created_at": "2026-03-19T08:01:58.499638+00:00",
+    "featured_image": null,
+    "translation_id": "c2849448-bae4-4915-bae2-0829b45f904b"
+   },
+   {
+    "title": "Moules Familiaux : Avantages et Inconvénients du Moulage de Plusieurs Pièces Simultanément",
+    "slug": "moules-familiaux-avantages-inconvenients-moulage-plusieurs-pieces",
+    "excerpt": "Les moules familiaux permettent la production simultanée de plusieurs pièces, réduisant les coûts de 30 à 60 % tout en maintenant une précision de ±0,05 mm grâce à une conception avancée des canaux d'alimentation et à l'écoulement.",
+    "created_at": "2026-03-18T15:17:05.519798+00:00",
+    "featured_image": null,
+    "translation_id": "8d5ee710-23f6-4f5a-9a7a-4a09ee03dd76"
+   },
+   {
+    "title": "Contre-dépouilles en Moulage par Injection : Conception des Actions Latérales et des Poussoirs",
+    "slug": "contre-depouilles-en-moulage-par-injection-actions-laterales-poussoirs",
+    "excerpt": "Maîtrisez la conception des contre-dépouilles en moulage par injection avec des actions latérales et des poussoirs. Guide technique complet couvrant les mécanismes, les matériaux, les coûts et le dépannage",
+    "created_at": "2026-03-17T07:19:37.29549+00:00",
+    "featured_image": null,
+    "translation_id": "ad642765-039c-4eee-a9fa-b77268f8b962"
+   },
+   {
+    "title": "Marques d'éjecteurs : Négociation des \"zones de sécurité\" sur les surfaces esthétiques",
+    "slug": "marques-d-ejecteurs-zones-de-securite-sur-surfaces-esthetiques",
+    "excerpt": "Maîtrisez les stratégies de placement des éjecteurs pour les surfaces esthétiques. Apprenez la négociation des zones de sécurité, les techniques d'atténuation des marques et les méthodes avancées de contrôle de la qualité pour",
+    "created_at": "2026-03-16T11:22:51.491774+00:00",
+    "featured_image": "",
+    "translation_id": "8ed8871b-07ce-41da-a60a-6989a63c4c0d"
+   },
+   {
+    "title": "Charnières intégrées : Sélection des matériaux (PP) et règles de géométrie",
+    "slug": "charnieres-integrees-selection-materiaux-pp-regles-geometrie",
+    "excerpt": "Maîtrisez la conception de charnières intégrées en polypropylène grâce à une sélection précise des matériaux, des règles de géométrie critiques et des techniques de fabrication éprouvées pour des performances de fatigue optimales.",
+    "created_at": "2026-03-16T10:35:45.269884+00:00",
+    "featured_image": "",
+    "translation_id": "6dc284a3-ead3-4e5a-8bf6-f011526f13e2"
+   },
+   {
+    "title": "Angles de dépouille 101 : Prévenir le collage des pièces dans les moules à cavités profondes",
+    "slug": "angles-de-depouille-moules-cavites-profondes",
+    "excerpt": "Maîtrisez les angles de dépouille pour les moules à cavités profondes. Empêchez le collage coûteux des pièces avec des angles appropriés de 1 à 3°, la sélection des matériaux et des systèmes d'éjection avancés pour une fiabilité",
+    "created_at": "2026-03-16T08:02:04.113809+00:00",
+    "featured_image": null,
+    "translation_id": "be7c366b-ae21-47f5-ade5-4104c11c4235"
+   },
+   {
+    "title": "Direction du grain de la tôle : comment elle affecte la résistance à la flexion",
+    "slug": "direction-du-grain-de-la-tole-comment-elle-affecte-la-resistance-a-la-flexion",
+    "excerpt": "La direction du grain de la tôle détermine la résistance à la flexion et la résistance à la fissuration. Découvrez comment une orientation appropriée améliore la durée de vie en fatigue de 200 à 300 % et réduit le minimum",
+    "created_at": "2026-03-15T21:39:52.273898+00:00",
+    "featured_image": "",
+    "translation_id": "9c560c5d-09b6-4efd-a8f4-b99883b2461c"
+   },
+   {
+    "title": "Bords ourlés : Techniques de sécurité et de rigidité pour la tôle",
+    "slug": "bords-ourles-techniques-securite-rigidite-tole",
+    "excerpt": "Maîtrisez les techniques d'ourlage avancées pour les bords de tôle. Apprenez les protocoles de sécurité, l'optimisation de la rigidité et la sélection des matériaux pour un résultat de fabrication supérieur",
+    "created_at": "2026-03-15T21:08:05.11624+00:00",
+    "featured_image": "",
+    "translation_id": "961718dc-f4ca-4113-924c-54b958a91781"
+   },
+   {
+    "title": "Outillage souple (aluminium) vs. Outillage dur (acier) : Coûts du cycle de vie",
+    "slug": "outillage-souple-aluminium-vs-outillage-dur-acier-couts-du-cycle-de-vie",
+    "excerpt": "Guide d'ingénierie comparant les coûts du cycle de vie de l'outillage de moulage par injection en aluminium et en acier, l'analyse du seuil de rentabilité du volume et la compatibilité des matériaux pour une fabrication optimale",
+    "created_at": "2026-03-15T08:01:38.059364+00:00",
+    "featured_image": null,
+    "translation_id": "097f2ced-bbfb-4fbf-b737-b25d6321beb3"
+   },
+   {
+    "title": "Systèmes à canaux chauds vs systèmes à canaux froids : gaspillage de matériaux vs coût d'outillage",
+    "slug": "systemes-a-canaux-chauds-vs-systemes-a-canaux-froids",
+    "excerpt": "Analyse technique complète des systèmes à canaux chauds vs froids : réduction du gaspillage de matériaux jusqu'à 40 %, différences de coûts d'outillage de 15 000 € à 150 000 €, calculs du seuil de rentabilité, un",
+    "created_at": "2026-03-14T08:01:09.92939+00:00",
+    "featured_image": null,
+    "translation_id": "600124da-7585-41ff-82be-7f379fea13f2"
+   },
+   {
+    "title": "Micro-Moulage : Tolérances pour les pièces pesant moins de 1 gramme",
+    "slug": "micro-moulage-tolerances-pieces-moins-1-gramme",
+    "excerpt": "Maîtrisez les tolérances de micro-moulage pour les pièces de moins d'un gramme grâce aux conseils d'experts sur la réalisation d'une précision de ±0,003 mm grâce à des matériaux, une conception d'outillage et un processus optimisés.",
+    "created_at": "2026-03-13T08:00:48.450228+00:00",
+    "featured_image": null,
+    "translation_id": "2bd70fa7-c108-4a85-b55e-e9e51eec3c0f"
+   },
+   {
+    "title": "Emplacement de la carotte d'injection : Comment masquer les vestiges et prévenir les lignes de flux",
+    "slug": "emplacement-carotte-injection-masquer-vestiges-lignes-flux",
+    "excerpt": "Maîtrisez les stratégies de placement des carottes pour éliminer les vestiges et prévenir les lignes de flux dans le moulage par injection. Guide technique complet couvrant les techniques avancées, les matériaux",
+    "created_at": "2026-03-12T08:01:39.194394+00:00",
+    "featured_image": null,
+    "translation_id": "f312e790-3c82-45c5-9c65-ff2a087a4a8b"
+   },
+   {
+    "title": "Moulage par injection assisté par gaz : Création de pièces creuses pour la réduction du poids",
+    "slug": "moulage-par-injection-assiste-par-gaz-creation-pieces-creuses-reduction-poids",
+    "excerpt": "Le moulage par injection assisté par gaz crée des pièces creuses réduisant le poids de 20 à 40 % tout en maintenant la résistance grâce à l'injection contrôlée d'azote gazeux et à",
+    "created_at": "2026-03-11T08:01:47.629488+00:00",
+    "featured_image": null,
+    "translation_id": "7c834be4-5e6a-4e06-bc80-2a2d89d5d82a"
+   },
+   {
+    "title": "Encliquetages : Conception de clips cantilever durables pour les assemblages en plastique",
+    "slug": "encliquetages-conception-clips-cantilever-assemblages-plastique",
+    "excerpt": "Maîtrisez la conception des encliquetages cantilever avec des calculs précis, la sélection des matériaux et des stratégies de prévention des défaillances pour des assemblages en plastique durables dans la fabrication",
+    "created_at": "2026-03-10T08:01:36.450788+00:00",
+    "featured_image": null,
+    "translation_id": "4e0596e6-8fc5-454d-8e3c-f027dfb870e7"
+   },
+   {
+    "title": "Guide de surmoulage : Liaison de grips en TPE à des substrats en plastique dur",
+    "slug": "guide-de-surmoulage-liaison-tpe-plastique-dur",
+    "excerpt": "Guide technique complet du surmoulage de TPE sur des plastiques durs, couvrant la sélection des matériaux, la préparation de la surface, les paramètres de traitement et l'optimisation de la résistance de la liaison",
+    "created_at": "2026-03-09T08:01:40.329101+00:00",
+    "featured_image": "",
+    "translation_id": "0238ab58-724b-4b46-ba39-a7e9d83226f3"
+   },
+   {
+    "title": "Bioplastiques dans le moulage par injection : Traitement du PLA et du PHA",
+    "slug": "bioplastiques-moulage-par-injection-traitement-pla-pha",
+    "excerpt": "Maîtrisez le moulage par injection de PLA et de PHA grâce à un contrôle précis de la température, des configurations d'équipement modifiées et des paramètres de traitement spécialisés pour un bioplastique réussi",
+    "created_at": "2026-03-08T08:01:53.980505+00:00",
+    "featured_image": null,
+    "translation_id": "2d706a2d-30d4-46d1-8efd-38fe322d1f77"
+   },
+   {
+    "title": "Analyse de l'écoulement de la matière : Identifier les lignes de soudure avant la découpe de l'acier",
+    "slug": "analyse-de-l-ecoulement-de-la-matiere-identifier-les-lignes-de-soudure-avant-la-decoupe-de-l-acier",
+    "excerpt": "Maîtrisez les techniques d'analyse de l'écoulement de la matière pour prédire et éliminer les lignes de soudure problématiques avant la découpe de l'acier, évitant ainsi des modifications coûteuses et des problèmes de qualité.",
+    "created_at": "2026-03-07T08:01:47.69501+00:00",
+    "featured_image": null,
+    "translation_id": "243cbf07-a235-432f-9b0a-e2306410ec63"
+   },
+   {
+    "title": "Profondeur de texture : Comment la texturation du moule affecte les exigences d'angle de dépouille",
+    "slug": "profondeur-de-texture-comment-la-texturation-du-moule-affecte-les-exigences-d-angle-de-depouille",
+    "excerpt": "Maîtrisez la relation complexe entre la profondeur de la texture du moule et les exigences d'angle de dépouille. Apprenez les normes VDI, les facteurs de matériau et les méthodes de calcul pour une opti",
+    "created_at": "2026-03-05T08:01:26.484077+00:00",
+    "featured_image": "",
+    "translation_id": "8de648d9-e142-42b2-984e-75833b10e983"
+   },
+   {
+    "title": "Normes de polissage : Finitions SPI (A1 à D3) et impact sur les coûts",
+    "slug": "normes-de-polissage-finitions-spi-a1-a-d3-et-impact-sur-les-couts",
+    "excerpt": "Guide complet des normes de polissage SPI A1-D3, spécifications techniques, analyse des coûts et processus de fabrication pour les finitions de surface de moulage par injection.",
+    "created_at": "2026-03-03T08:03:05.981228+00:00",
+    "featured_image": "",
+    "translation_id": "b3da0b22-2820-466a-a471-5688af2bc94c"
+   },
+   {
+    "title": "Moulage par insertion : Encapsulation d'inserts filetés en laiton",
+    "slug": "moulage-par-insertion-encapsulation-inserts-filetes-laiton",
+    "excerpt": "Maîtrisez le moulage par insertion d'inserts filetés en laiton grâce à un contrôle précis de la température, une sélection appropriée des matériaux et des paramètres de processus optimisés pour une force de rétention maximale",
+    "created_at": "2026-03-02T08:02:42.301472+00:00",
+    "featured_image": "",
+    "translation_id": "5a0be10e-c18d-4fc7-b9e5-a91c35edc86f"
+   },
+   {
+    "title": "Moulage sous vide vs. Moulage par injection : La stratégie du pont de 50 pièces",
+    "slug": "moulage-sous-vide-vs-moulage-par-injection-strategie-50-pieces",
+    "excerpt": "Maîtrisez la décision critique de fabrication de 50 pièces entre le moulage sous vide et le moulage par injection. Analyse technique des coûts, des délais et des propriétés des matériaux",
+    "created_at": "2026-03-01T08:01:28.047217+00:00",
+    "featured_image": "",
+    "translation_id": "babc3f5a-60aa-4acc-b94c-adf3e4176e67"
+   },
+   {
+    "title": "Marques de retrait : Comment les rapports nervure/paroi ruinent la finition de surface",
+    "slug": "marques-de-retrait-rapports-nervure-paroi-finition-surface",
+    "excerpt": "Maîtrisez les rapports d'épaisseur nervure/paroi pour éliminer les marques de retrait dans le moulage par injection. Découvrez les directives de conception optimales, la sélection des matériaux et les techniques de moule avancées.",
+    "created_at": "2026-02-28T08:01:13.042795+00:00",
+    "featured_image": "",
+    "translation_id": "284c153f-f2bd-4bf9-b059-d9afe8fa6fe0"
+   },
+   {
+    "title": "Stratégies d'imbrication : Comment la géométrie des pièces affecte le gaspillage de matériaux et les coûts",
+    "slug": "strategies-d-imbrication-geometrie-pieces-gaspillage-materiaux-couts",
+    "excerpt": "Découvrez comment la géométrie des pièces affecte le gaspillage de matériaux dans la fabrication de tôles. Apprenez des stratégies d'imbrication avancées qui réduisent le gaspillage de 12 à 25 % et optimisent la fabrication.",
+    "created_at": "2026-02-27T08:01:55.241033+00:00",
+    "featured_image": "",
+    "translation_id": "547f3f49-54c3-4258-bb80-1050ae196931"
+   },
+   {
+    "title": "Poinçonnage vs. Découpe Laser : Quand l'outillage est rentable",
+    "slug": "poinconnage-vs-decoupe-laser-quand-l-outillage-est-rentable",
+    "excerpt": "Analyse d'expert comparant le poinçonnage et la découpe laser pour la fabrication de tôles. Couvre les coûts d'outillage, les volumes de seuil de rentabilité, la compatibilité des matériaux et la qualité",
+    "created_at": "2026-02-24T08:02:09.793019+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/01df8b65-759f-444f-9f56-0ef1c1021d70/1773608075682_Punching_vs._Laser_Cutting_When_Tooling_Up_Makes_Sense.jpg",
+    "translation_id": "7da04141-e343-48ce-a396-6a2bd619c999"
+   },
+   {
+    "title": "Emboutissage profond vs. Repoussage : Fabrication de formes métalliques cylindriques",
+    "slug": "emboutissage-profond-vs-repoussage-fabrication-formes-metalliques-cylindriques",
+    "excerpt": "Comparez l’emboutissage profond et le repoussage pour les pièces métalliques cylindriques. Analyse d’experts des tolérances, des coûts, des matériaux et des volumes de production pour une sélection optimale des procédés",
+    "created_at": "2026-02-23T08:02:26.187866+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/d5bb6a91-a109-4ae3-a49d-69e98d4f91fa/1773606138297_Deep_Drawing_vs._Spinning_Manufacturing_Cylindrical_Metal_Shapes.jpg",
+    "translation_id": "da11d700-4614-49be-bfab-d73cb8073745"
+   },
+   {
+    "title": "Soudage par points contre rivetage : Comparaisons de résistance pour l'assemblage",
+    "slug": "soudage-par-points-contre-rivetage-comparaisons-de-resistance-pour-l-assemblage",
+    "excerpt": "Comparaison technique des caractéristiques de résistance du soudage par points et du rivetage, des modes de défaillance et des critères de sélection des applications pour des performances d'assemblage optimales.",
+    "created_at": "2026-02-22T08:01:24.553074+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/c1c1f9d3-49fe-49b3-a5aa-f71eb6957a53/1773407828176_Spot_Welding_vs._Riveting_Strength_Comparisons_for_Assembly.jpg",
+    "translation_id": "f81bf596-49c9-4f8b-bf0a-6c73dd0e267c"
+   },
+   {
+    "title": "Conception de motifs de ventilation : compromis entre blindage EMI et débit d'air",
+    "slug": "conception-motifs-de-ventilation-blindage-emi-debit-air",
+    "excerpt": "Maîtrisez les compromis entre le blindage EMI et le débit d'air dans la conception des motifs de ventilation. Guide technique couvrant le dimensionnement des ouvertures, la sélection des matériaux et les stratégies d'optimisation",
+    "created_at": "2026-02-21T08:01:18.038937+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/5c34facf-41be-4c29-8d70-6c88975a7c2d/1771678150900_Designing_Vent_Patterns_EMI_Shielding_vs._Airflow_Trade-offs.jpg",
+    "translation_id": "acf39851-0a35-4cd7-a23e-33d0288912e7"
+   },
+   {
+    "title": "Normes d'ébavurage : Spécification des états de bord pour une manipulation sûre",
+    "slug": "normes-ebavurage-etat-bord-manipulation-sure",
+    "excerpt": "Guide complet des normes d'ébavurage et des spécifications d'état de bord pour une manipulation sûre des pièces. Couvre les normes ISO, la sélection des processus et les stratégies d'optimisation des coûts",
+    "created_at": "2026-02-20T08:34:23.261053+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/2b71a24e-510d-4a72-a5d9-d84a5313bea0/1771576668532_Deburring_Standards_Specifying_Edge_Conditions_for_Safe_Handling.jpg",
+    "translation_id": "b3314069-ad47-45c8-b669-f7fb17367f11"
+   },
+   {
+    "title": "Rainurage en V : Création de plis nets dans la tôle architecturale",
+    "slug": "rainurage-en-v-plis-nets-tole-architecturale",
+    "excerpt": "Le rainurage en V permet de réaliser des plis nets dans la tôle architecturale avec des rayons aussi faibles que 0,5 mm tout en maintenant l'intégrité structurelle de l'aluminium et de l'acier inoxydable.",
+    "created_at": "2026-02-20T08:01:36.459244+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/2b4b2540-aee0-4ea4-b29a-326ec1552ef5/1771587569759_V-Grooving_Creating_Sharp_Bends_in_Architectural_Sheet_Metal.jpg",
+    "translation_id": "86c56f21-f701-44f9-ad11-67d77b54794f"
+   },
+   {
+    "title": "Revêtement en poudre de la tôle : tenir compte de l'accumulation d'épaisseur dans les tolérances",
+    "slug": "revetement-en-poudre-tole-epaisseur-tolerances",
+    "excerpt": "Maîtrisez la gestion de l'épaisseur du revêtement en poudre dans la fabrication de tôles. Découvrez comment les revêtements de 50 à 150 microns ont un impact sur les tolérances, la précision dimensionnelle et le contrôle de la qualité.",
+    "created_at": "2026-02-19T08:01:16.569698+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/0024df4d-138c-497a-a6a1-73eb8ed375a2/1771581043670_Powder_Coating_Sheet_Metal_Accounting_for_Thickness_Build-up_in_Tolerances.jpg",
+    "translation_id": "59538c31-a4f4-4f7a-aaf5-0c4cef957487"
+   },
+   {
+    "title": "Le Facteur K Expliqué : Calcul des Allocations de Pliage pour la Tôle Métallique de Précision",
+    "slug": "facteur-k-explique-calcul-allocations-pliage-tole-metallique-precision",
+    "excerpt": "Maîtrisez les calculs du facteur K pour des allocations de pliage précises de la tôle métallique. Apprenez les méthodes de validation empirique, les effets de l'outillage et les techniques d'optimisation de la précision.",
+    "created_at": "2026-02-18T13:11:31.519507+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/79eb4547-4ce9-44ef-b959-4e535da433a9/1771444463472_K-Factor_Explained_Calculating_Bend_Allowances_for_Precision_Sheet_Metal.jpg",
+    "translation_id": "1368b98d-6632-4281-879a-5bb1064b4967"
+   },
+   {
+    "title": "Construction à tenons et mortaises : conceptions auto-positionnantes pour les assemblages soudés",
+    "slug": "construction-a-tenons-et-mortaises-conceptions-auto-positionnantes-pour-les-assemblages-soudes",
+    "excerpt": "Découvrez les techniques professionnelles de construction à tenons et mortaises pour les assemblages soudés auto-positionnants. Guide complet couvrant les principes de conception, la sélection des matériaux",
+    "created_at": "2026-02-18T10:21:18.094471+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/09f7ea49-db69-46e6-8f2c-e457fdc69184/1771420163563_Tab_and_Slot_Construction_Self-Fixturing_Designs_for_Welded_Assemblies.jpg",
+    "translation_id": "d4a4327c-fafc-46ad-96bc-c93d2410641c"
+   },
+   {
+    "title": "Fixations PEM : Sélectionner les écrous à sertir adaptés à l’aluminium mince",
+    "slug": "fixations-pem-ecrous-a-sertir-aluminium-mince",
+    "excerpt": "Maîtrisez la sélection des fixations PEM pour les applications en aluminium mince. Découvrez les paramètres d’installation, la compatibilité des matériaux et les méthodes de contrôle de la qualité pour une pr",
+    "created_at": "2026-02-18T09:32:08.495826+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/a3ab1666-6d44-43b1-94c5-139eabc31e32/1771409873184_PEM_Fasteners_Selecting_the_Right_Press-Fit_Nuts_for_Thin_Aluminum.jpg",
+    "translation_id": "0a1f86bd-e1d6-4af0-8963-61ca11ad44c1"
+   },
+   {
+    "title": "Rayons de courbure minimum : éviter les fissures dans l’aluminium 5052 par rapport à l’aluminium 6061",
+    "slug": "rayons-de-courbure-minimum-eviter-les-fissures-dans-l-aluminium-5052-par-rapport-a-l-aluminium-6061",
+    "excerpt": "Maîtrisez les rayons de courbure minimum pour l’aluminium 5052 par rapport à l’aluminium 6061 afin d’éviter les défaillances de fissuration coûteuses. Le guide technique couvre les calculs, l’outillage et les méthodes de contrôle de la qualité",
+    "created_at": "2026-02-18T08:01:58.27153+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/bb2a7c92-7bde-4cf4-aea9-d95cd0e98f55/1771579738597_Minimum_Bend_Radii_Avoiding_Cracks_in_Aluminum_5052_vs._6061.jpg",
+    "translation_id": "a442207e-1c8c-47f2-9590-122b666c8c7a"
+   },
+   {
+    "title": "Découpe laser vs jet d'eau : Choisir la bonne méthode pour les plaques épaisses",
+    "slug": "decoupe-laser-vs-jet-d-eau-choisir-la-bonne-methode-pour-les-plaques-epaisses",
+    "excerpt": "Comparez la découpe laser et le jet d'eau pour les plaques épaisses. Analyse technique des capacités, des coûts, de la qualité des bords et des critères de sélection pour les plaques de plus de 25 mm d'épaisseur",
+    "created_at": "2026-02-17T08:01:26.971764+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/aa4c2c75-644e-4013-8771-c01506e50b4b/1771578153490_Laser_Cutting_vs._Waterjet_Choosing_the_Right_Method_for_Thick_Plate.jpg",
+    "translation_id": "ffcf3e84-ad2b-4439-829d-7b8f10ec3048"
+   },
+   {
+    "title": "Fabrication de barres omnibus en cuivre : pliage et poinçonnage pour la distribution électrique",
+    "slug": "fabrication-barres-omnibus-cuivre-pliage-poinconnage",
+    "excerpt": "Guide technique complet couvrant les rayons de courbure des barres omnibus en cuivre, les tolérances de poinçonnage, la sélection des matériaux et le contrôle de la qualité pour l'application de distribution électrique",
+    "created_at": "2026-02-15T08:01:22.621323+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/af806f14-6ad9-4787-917e-2cc86ade95df/1771575439368_Copper_Busbar_Fabrication_Bending_and_Punching_for_Electrical_Distribution.jpg",
+    "translation_id": "46aca48e-b030-4dd8-ba2d-44e3a194418e"
+   },
+   {
+    "title": "Renforts de panneaux : Ajout de nervures et de brides pour éviter le \"voilage\"",
+    "slug": "renforts-de-panneaux-ajout-de-nervures-et-de-brides-pour-eviter-le-voilage",
+    "excerpt": "Guide complet pour prévenir le voilage des panneaux en tôle grâce à une conception stratégique des nervures et des brides, couvrant les calculs d'ingénierie et la fabrication",
+    "created_at": "2026-02-14T08:01:37.250518+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/03aaa6d1-eb53-4910-b5bf-27133c79d098/1771446819463_Panel_Stiffeners_Adding_Ribs_and_Flanges_to_Prevent_Oil_Canning.jpg",
+    "translation_id": "9b0b39c5-ef8a-4934-8065-d100b03c3741"
+   },
+   {
+    "title": "Acier galvanisé vs acier inoxydable : résistance à la corrosion dans les boîtiers extérieurs",
+    "slug": "acier-galvanise-vs-acier-inoxydable-resistance-corrosion-boitiers-exterieurs",
+    "excerpt": "Comparaison technique complète de l'acier galvanisé et de l'acier inoxydable pour les boîtiers extérieurs, couvrant les mécanismes de corrosion, les coûts du cycle de vie et la sélection des matériaux.",
+    "created_at": "2026-02-13T08:02:28.087102+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/4ce9623d-2687-4908-b7a6-b62efcce319e/1771446048309_Galvanized_vs._Stainless_Steel_Corrosion_Resistance_in_Outdoor_Enclosures.jpg",
+    "translation_id": "59fdbfe9-f97c-42ca-a9a4-cf4c03e7cf0c"
+   },
+   {
+    "title": "Conception de dégagements d'angle : Dégagements rectangulaires vs. circulaires pour des pliages nets",
+    "slug": "conception-degagements-angle-rectangulaires-vs-circulaires",
+    "excerpt": "Maîtrisez la conception des dégagements d'angle grâce à une analyse complète des dégagements rectangulaires vs circulaires, y compris la répartition des contraintes, les coûts de fabrication et les spécificités des matériaux",
+    "created_at": "2026-02-12T20:44:33.356414+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/deecd1f6-338f-41e9-bee3-9bf97d708de1/1771444816412_Corner_Relief_Designs_Rectangular_vs._Circular_Reliefs_for_Clean_Bends.jpg",
+    "translation_id": "8905735d-3a62-49a7-81b7-0bb780987fa6"
+   },
+   {
+    "title": "Conception de boîtiers personnalisés : Stratégies d'étanchéité IP65 pour la tôle",
+    "slug": "conception-boitiers-personnalises-etancheite-ip65-tole",
+    "excerpt": "Maîtrisez les stratégies d'étanchéité IP65 pour les boîtiers en tôle avec une conception de rainure précise, des taux de compression de joint optimaux et des techniques de gestion de la dilatation thermique",
+    "created_at": "2026-02-08T08:02:01.695448+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/7d50292c-ac89-4264-b807-5e170bffd8eb/1771406900477_Designing_Custom_Enclosures_IP65_Sealing_Strategies_for_Sheet_Metal.jpg",
+    "translation_id": "3a3774e3-58b8-4ebb-99ff-e7b35ae54365"
+   },
+   {
+    "title": "Moulage sous pression de magnésium : Stratégies d'allègement pour les composants automobiles",
+    "slug": "moulage-sous-pression-magnesium-allegement-composants-automobiles",
+    "excerpt": "Guide complet du moulage sous pression de magnésium pour l'allègement automobile : sélection des alliages, optimisation des processus et stratégies de conception permettant une réduction de poids de 25 à 40 %.",
+    "created_at": "2026-02-07T08:01:28.999797+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/5d627306-2af8-4947-ab6f-7dd551c35431/1771405526794_Magnesium_Die_Casting_Lightweighting_Strategies_for_Automotive_Components.jpg",
+    "translation_id": "68407f3d-8236-45ab-b9e2-626b8094b7e6"
+   },
+   {
+    "title": "Réduire les coûts d'outillage : Stratégie des matrices modulaires et des outils familiaux",
+    "slug": "reduire-couts-outillage-matrices-modulaires-outils-familiaux",
+    "excerpt": "Réduisez les coûts d'outillage de 25 à 60 % grâce aux matrices modulaires et aux outils familiaux. Stratégies d'experts pour l'optimisation des coûts, la sélection des matériaux et la maximisation du retour sur investissement dans la fabrication.",
+    "created_at": "2026-02-06T08:01:43.414743+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/d0db00d8-54b9-4b2b-ac0f-f100df37ee1f/1771404481317_Reducing_Tooling_Costs_Modular_Dies_and_Family_Tools_Strategy.jpg",
+    "translation_id": "8c113551-2d46-462b-becb-8a251c9e869b"
+   },
+   {
+    "title": "Uniformité de l'épaisseur de paroi : Prévenir les défauts de retrait en production",
+    "slug": "uniformite-de-l-epaisseur-de-paroi-prevenir-les-defauts-de-retrait-en-production",
+    "excerpt": "Maîtrisez les principes d'uniformité de l'épaisseur de paroi pour éliminer 85 % des défauts de retrait dans la fonderie métallique. Guide d'ingénierie essentiel avec des stratégies spécifiques aux matériaux",
+    "created_at": "2026-02-05T08:01:32.915478+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/0bae3beb-4e07-41a2-813a-97b6a08573ca/1771158060352_Wall_Thickness_Uniformity_Preventing_Shrinkage_Defects_in_Production.jpg",
+    "translation_id": "93644d49-d494-46a2-9820-acdb6e1da5fb"
+   },
+   {
+    "title": "Thixoformage (Moulage semi-solide) : Solutions à haute résistance et faible porosité",
+    "slug": "thixoformage-moulage-semi-solide-solutions-haute-resistance-faible-porosite",
+    "excerpt": "Le thixoformage atteint des niveaux de porosité inférieurs à 0,5 % grâce au traitement semi-solide des métaux, offrant une résistance et une précision supérieures par rapport à la coulée conventionnelle.",
+    "created_at": "2026-02-04T08:03:08.6675+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/8962a20b-cc0b-44bb-b2f1-07d2ce0c3aba/1770239897628_Thixoforming__Semi-Solid_Casting__High_Strength__Low_Porosity_Solutions.jpg",
+    "translation_id": "daaef22a-5f09-4d2d-bb95-faa2cd8313fc"
+   },
+   {
+    "title": "Moulage de métal en petite série : alternatives à l’outillage rigide pour moins de 500 unités",
+    "slug": "moulage-metal-petite-serie-alternatives-outillage-rigide",
+    "excerpt": "Découvrez des alternatives rentables à l’outillage rigide pour la production de moulage de métal de moins de 500 unités. Comparez le moulage au sable, le moulage à la cire perdue et l’approche hybride",
+    "created_at": "2026-02-03T08:01:36.161249+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/68b0ce37-a5bf-4b86-a62d-4177fc37d212/1771404100991_Short-Run_Metal_Casting_Alternatives_to_Hard_Tooling_for_500_Units.jpg",
+    "translation_id": "a741d67f-42e3-4d82-96c2-531c150b5dbb"
+   },
+   {
+    "title": "Moulage en coquille : Le \"juste milieu\" pour la production en volume moyen",
+    "slug": "moulage-en-coquille-le-juste-milieu-pour-la-production-en-volume-moyen",
+    "excerpt": "Le moulage en coquille offre des tolérances de ±0,13 mm pour les volumes moyens (500 à 50 000 unités), faisant le lien entre la flexibilité du moulage au sable et la précision du moulage sous pression à un coût optimal.",
+    "created_at": "2026-02-02T08:02:54.429432+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/d71cdf02-8c7d-419e-bf6c-6e4b1dab511c/1770069002196_Permanent_Mold_Casting_The_Middle_Ground_for_Medium_Volume_Production.jpg",
+    "translation_id": "cce6f2a4-7b81-4c87-854f-2b51cd5a8d85"
+   },
+   {
+    "title": "Imprégnation sous vide : étanchéité des voies de fuite dans les pièces moulées hydrauliques",
+    "slug": "impregnation-sous-vide-etancheite-pieces-moulees-hydrauliques",
+    "excerpt": "Maîtrisez l'imprégnation sous vide pour sceller la porosité des pièces moulées hydrauliques. Le guide technique couvre les paramètres du processus, la sélection des résines, le contrôle qualité et l'analyse des coûts.",
+    "created_at": "2026-02-01T21:30:59.739669+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/a02a7acd-7b08-4503-a145-a79d38614946/1769982351390_Vacuum_Impregnation_Sealing_Leak_Paths_in_Hydraulic_Castings.jpg",
+    "translation_id": "86449a32-60dd-4c39-92e3-a0db8ab663b2"
+   },
+   {
+    "title": "Aluminium A380 vs A356 : Choisir le bon alliage pour la résistance et la fluidité",
+    "slug": "aluminium-a380-vs-a356-choisir-alliage-resistance-fluidite",
+    "excerpt": "Comparez les alliages d'aluminium A380 et A356 pour des performances de fonderie optimales. L'analyse technique couvre la résistance, les propriétés d'écoulement, les coûts et les critères de sélection des applications",
+    "created_at": "2026-02-01T08:01:27.81399+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/2e638976-c897-43e8-af0e-3d191396a60c/1769973543654_Aluminum_A380_vs._A356_Selecting_the_Right_Alloy_for_Strength_and_Flow.jpg",
+    "translation_id": "40f209a4-7bb3-4fce-abe1-3efdb590c190"
+   },
+   {
+    "title": "Conception des angles de dépouille pour les pièces moulées en métal : Un guide pratique pour les ingénieurs",
+    "slug": "conception-angles-depouille-pieces-moulees-metal",
+    "excerpt": "Maîtrisez la conception des angles de dépouille pour les pièces moulées en métal. Découvrez les exigences spécifiques au processus, les considérations relatives aux matériaux et les techniques d'optimisation des coûts pour la fabrication de précision",
+    "created_at": "2026-01-31T08:01:13.229913+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/034b245a-a391-4dbf-990b-bffe4ce4a29d/1769974873477_Designing_Draft_Angles_for_Metal_Castings_A_Practical_Guide_for_Engineers.jpg",
+    "translation_id": "1b27cdf0-08eb-4445-b900-ee289f9341d9"
+   },
+   {
+    "title": "Usinage CNC Post-Coulée : Maintien de Tolérances Serrées sur les Faces Coulées",
+    "slug": "usinage-cnc-post-coulee-maintien-tolerances-serrees-faces-coulees",
+    "excerpt": "Maîtrisez les défis de l'usinage CNC des faces coulées pour atteindre des tolérances serrées. Informations d'experts sur la sélection des outils, le maintien en position et le contrôle de la qualité pour les composants coulés",
+    "created_at": "2026-01-30T08:01:35.209505+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/39a9803b-bba5-484d-a3ad-9ae55def2ef3/1769979907209_CNC_Machining_Post-Casting_Holding_Tight_Tolerances_on_Cast_Faces.jpg",
+    "translation_id": "860c7359-9e2e-4680-8a78-f2fc41286e38"
+   },
+   {
+    "title": "Zinc contre aluminium moulé sous pression : Pourquoi le zinc offre une durée de vie d'outil supérieure",
+    "slug": "zinc-contre-aluminium-moule-sous-pression-duree-de-vie-outil-superieure",
+    "excerpt": "Découvrez pourquoi les outils de moulage sous pression de zinc durent 6 à 10 fois plus longtemps que les alternatives en aluminium, avec une analyse détaillée de la gestion thermique, des implications financières et de la production.",
+    "created_at": "2026-01-28T09:37:40.38393+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/e240f5dd-5c50-4002-a5a6-73c69b5b516a/1769981242691_Zinc_vs._Aluminum_Die_Casting_Why_Zinc_Offers_Superior_Tool_Life.jpg",
+    "translation_id": "c84154a1-a484-4a7c-8d39-932804b70622"
+   },
+   {
+    "title": "Conception de nervures pour la rigidité : Renforcer les pièces moulées sous pression à parois minces",
+    "slug": "conception-de-nervures-pour-la-rigidite-renforcer-les-pieces-moulees-sous-pression-a-parois-minces",
+    "excerpt": "La conception stratégique des nervures transforme les pièces moulées à parois minces faibles en composants robustes, augmentant la rigidité de 300 à 400 % avec une pénalité de poids minimale grâce à une g optimisée",
+    "created_at": "2026-01-27T08:01:51.399675+00:00",
+    "featured_image": null,
+    "translation_id": "2e3b8245-2255-47ed-845b-bdce9160c323"
+   },
+   {
+    "title": "Moulage à la cire perdue (Investment Casting) : Réaliser des géométries impossibles en acier",
+    "slug": "moulage-cire-perdue-acier-geometries-impossibles",
+    "excerpt": "Maîtrisez les techniques de moulage à la cire perdue pour des géométries d'acier impossibles. Réalisez des canaux internes complexes, des contre-dépouilles multidirectionnelles et des tolérances de précision.",
+    "created_at": "2026-01-26T08:01:36.076624+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/c2af7564-1212-4867-a458-a8ae42af4a13/1769420397945_Investment_Casting__Lost_Wax__Achieving_Impossible_Geometries_in_Steel.jpg",
+    "translation_id": "60b9c7ed-1f78-4347-aa15-6450ab4188b2"
+   },
+   {
+    "title": "Moulage sous pression vs. Usinage CNC : où se situe le seuil de rentabilité ?",
+    "slug": "moulage-sous-pression-vs-usinage-cnc-seuil-de-rentabilite",
+    "excerpt": "Analyse mathématique des seuils de rentabilité du moulage sous pression par rapport à l'usinage CNC, couvrant les seuils de volume, les facteurs de coûts et les facteurs techniques pour une fabrication optimale",
+    "created_at": "2026-01-25T08:01:56.058683+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/a0c43d4b-30ae-4789-8335-47ade7443a0a/1769419710775_Die_Casting_vs._CNC_Machining_Where_is_the_Price_Break-Even_Point.jpg",
+    "translation_id": "38d3efe4-4889-4e46-9ee3-26b236eddbe6"
+   },
+   {
+    "title": "Marques d'éjecteurs : Conception de \"zones de sécurité\" sur les surfaces moulées esthétiques",
+    "slug": "marques-d-ejecteurs-conception-zones-securite-surfaces-moulees",
+    "excerpt": "Maîtrisez la prévention des marques d'éjecteurs dans les pièces moulées grâce à une conception stratégique des zones de sécurité, un dimensionnement approprié des éjecteurs et des techniques d'éjection avancées pour des surfaces esthétiques impeccables.",
+    "created_at": "2026-01-24T08:01:27.336396+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/092c7335-366b-45e9-8688-a5a7b3f42605/1769418805365_Ejector_Pin_Marks_Designing_Safe_Zones_on_Cosmetic_Cast_Surfaces_1_.jpg",
+    "translation_id": "3d5e6d7e-fb29-438e-8d3a-a08e0a8e8c62"
+   },
+   {
+    "title": "Traitement thermique de l'aluminium moulé : Explication du revenu T6 pour les pièces structurelles",
+    "slug": "traitement-thermique-aluminium-moule-revenu-t6-pieces-structurelles",
+    "excerpt": "Guide complet du traitement thermique de revenu T6 pour les pièces structurelles en aluminium moulé. Découvrez le traitement de mise en solution, les paramètres de vieillissement et le contrôle qualité pour une résistance optimale.",
+    "created_at": "2026-01-23T08:01:43.154701+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/b0548310-2435-4606-a91e-f4da6e48de01/1769172676570_Heat_Treating_Cast_Aluminum_T6_Temper_Explained_for_Structural_Parts.jpg",
+    "translation_id": "aef1aa6b-b6da-41a7-8727-1cb0c3cde057"
+   },
+   {
+    "title": "Moulage au sable pour les grandes pièces : Limites de conception et avantages",
+    "slug": "moulage-au-sable-pour-grandes-pieces-limites-conception-avantages",
+    "excerpt": "Guide complet du moulage au sable pour les grandes pièces couvrant les limites de conception, les exigences d'épaisseur de paroi, les tolérances et les avantages économiques par rapport aux alternatives",
+    "created_at": "2026-01-22T08:01:44.332799+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/b3fe6cb6-c31c-4b53-b913-206499988a8b/1769169580073_Sand_Casting_for_Large_Parts_Design_Limitations_and_Benefits.jpg",
+    "translation_id": "92a939ca-58cc-410f-b46e-ab00494d4b03"
+   },
+   {
+    "title": "Tolérances en Moulage Sous Pression : Qu'est-ce qui est Réaliste pour les Normes NADCA ?",
+    "slug": "tolerances-en-moulage-sous-pression-normes-nadca",
+    "excerpt": "Guide technique complet des normes de tolérance NADCA en moulage sous pression, couvrant les attentes réalistes, les impacts des matériaux et les implications financières pour la précision",
+    "created_at": "2026-01-21T08:01:34.502096+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/6ec527a0-3bc5-49b1-852a-6eb9c9d4f281/1769170336852_Tolerances_in_Die_Casting_What_is_Realistic_for_NADCA_Standards.jpg",
+    "translation_id": "66ae73db-d8cc-46b6-bc91-a7b0e0aa2637"
+   },
+   {
+    "title": "Finitions de surface pour les pièces moulées : du grenaillage au revêtement en poudre",
+    "slug": "finitions-de-surface-pieces-moulees-grenaillage-revettement-poudre",
+    "excerpt": "Les pièces moulées nécessitent une finition de surface spécialisée, du grenaillage au revêtement en poudre. Découvrez les techniques optimales, les méthodes de contrôle qualité et l'optimisation des coûts",
+    "created_at": "2026-01-20T08:01:22.3222+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/a0ca0116-3af4-4077-9b9a-9c2f78d7f081/1768910899585_Surface_Finishes_for_Cast_Parts_From_Shot_Peening_to_Powder_Coat.jpg",
+    "translation_id": "8185c5cd-613a-4c1b-add0-a032c2a3834e"
+   },
+   {
+    "title": "Usinage CNC du magnésium : Protocoles de sécurité et avantages de conception",
+    "slug": "usinage-cnc-magnesium-securite-avantages",
+    "excerpt": "Guide complet de l'usinage CNC des alliages de magnésium couvrant les protocoles de sécurité critiques, la prévention des incendies, les paramètres de coupe optimaux et les avantages de conception pour l",
+    "created_at": "2026-01-19T08:01:48.109139+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/19ce0806-2104-475f-a4fa-e7adccce9d0c/1768857632015_CNC_Machining_of_Magnesium_Safety_Protocols_and_Design_Benefits.jpg",
+    "translation_id": "135edca2-77c7-4ab4-88cb-db7ab0ac59e6"
+   },
+   {
+    "title": "Chanfreins vs Congés : Quelle méthode d'arête brisée est la moins chère à usiner ?",
+    "slug": "chanfreins-vs-conges-quelle-methode-d-arete-brisee-est-la-moins-chere-a-usiner",
+    "excerpt": "Découvrez quelle méthode d'arête brisée (chanfreins ou congés) offre des coûts d'usinage inférieurs. Comparez l'outillage, les temps de cycle et les considérations relatives aux matériaux pour un produit optimal",
+    "created_at": "2026-01-18T08:01:31.167874+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/95c704ba-d9f6-4fa0-8d27-6bcdcf965470/1768856865003_Chamfers_vs._Fillets_Which_Edge_Break_Method_is_Cheaper_to_Machine.jpg",
+    "translation_id": "223f5605-d9c6-4d91-abc3-8b1b22134ca0"
+   },
+   {
+    "title": "Trous borgnes vs trous débouchants : implications de coût dans le perçage CNC",
+    "slug": "trous-borgnes-vs-trous-debouchants-cout-percage-cnc",
+    "excerpt": "Les trous débouchants coûtent 20 à 30 % de moins que les trous borgnes dans le perçage CNC en raison de la simplification de l'outillage, de la réduction des temps de cycle et de la facilité du contrôle qualité - analyse complète des coûts",
+    "created_at": "2026-01-17T08:01:34.858394+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/f45f9e41-bfb1-4b19-ac40-6f83b6b518a6/1768856188987_Blind_Holes_vs._Through_Holes_Cost_Implications_in_CNC_Drilling.jpg",
+    "translation_id": "3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4"
+   },
+   {
+    "title": "La vérité sur le fraisage de filetage CNC par rapport au taraudage pour les aciers trempés",
+    "slug": "fraisage-de-filetage-cnc-vs-taraudage-acier-trempe",
+    "excerpt": "Analyse complète du fraisage de filetage CNC par rapport au taraudage pour les aciers trempés supérieurs à 35 HRC, couvrant la durée de vie des outils, les coûts, la qualité et les recommandations spécifiques à l'application",
+    "created_at": "2026-01-16T08:01:35.955687+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/f17e5ad0-7fb5-480f-b204-13172651a85b/1768554809178_The_Truth_About_CNC_Thread_Milling_vs._Tapping_for_Hardened_Steels.jpg",
+    "translation_id": "d25f251d-568f-477e-a8c8-626d37a9ea83"
+   },
+   {
+    "title": "Fraisage CNC 5 axes vs. 3 axes : quand le coût supplémentaire est rentable",
+    "slug": "fraisage-cnc-5-axes-vs-3-axes-quand-le-cout-supplementaire-est-rentable",
+    "excerpt": "Analyse complète du moment où le fraisage CNC 5 axes justifie sa prime par rapport aux systèmes 3 axes, couvrant les calculs de retour sur investissement, les capacités techniques et la mise en œuvre",
+    "created_at": "2026-01-15T08:01:50.066964+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/d77f52cb-510b-4785-85e2-f51e09bde1e2/1768478608868_5-Axis_vs._3-Axis_CNC_Milling_When_the_Extra_Cost_Pays_for_Itself.jpg",
+    "translation_id": "db4af954-1d5c-46b8-8c2e-8415f08d902e"
+   },
+   {
+    "title": "Tours à outils rotatifs : combiner le tournage et le fraisage pour des géométries complexes",
+    "slug": "tours-a-outils-rotatifs-tournage-fraisage-geometries-complexes",
+    "excerpt": "Les tours à outils rotatifs combinent les opérations de tournage et de fraisage en une seule configuration, réalisant des géométries complexes avec une précision de ±0,02 mm tout en réduisant le temps de configuration de 50 %",
+    "created_at": "2026-01-14T08:01:44.52851+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/5acac120-e2fb-4e6d-a272-d7cdada16328/1768420889036_Live_Tooling_Lathes_Combining_Turning_and_Milling_for_Complex_Geometries.jpg",
+    "translation_id": "251408ab-d517-4b75-86cb-0e031e60c09f"
+   },
+   {
+    "title": "Rigidité des pièces CNC : Comment l'épaisseur des parois affecte les vibrations d'usinage",
+    "slug": "rigidite-pieces-cnc-epaisseur-parois-vibrations-usinage",
+    "excerpt": "Maîtrisez l'usinage CNC de parois minces : seuils d'épaisseur de paroi, stratégies de contrôle des vibrations et optimisation des paramètres pour des résultats de fabrication de haute précision.",
+    "created_at": "2026-01-13T08:01:54.195457+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/7e31c674-a3bd-42af-a847-6a910384e601/1768306415126_Rigidity_in_CNC_Parts_How_Wall_Thickness_Affects_Machining_Vibration.jpg",
+    "translation_id": "133e79c5-6014-4bb6-b0d2-855bc35627d7"
+   },
+   {
+    "title": "Usinage à Grande Vitesse (UGV) : Avantages de la finition de surface pour les moules en aluminium",
+    "slug": "usinage-a-grande-vitesse-ugv-finition-surface-moules-aluminium",
+    "excerpt": "L'UGV réduit la rugosité de la surface des moules en aluminium de 60 à 80 % grâce à une mécanique de coupe optimisée, offrant des valeurs Ra inférieures à 0,2 μm sans opérations de finition secondaires.",
+    "created_at": "2026-01-12T07:36:08.269182+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/212b1a6f-d768-4205-988b-88e81eadf722/1768305360389_High-Speed_Machining__HSM__Surface_Finish_Benefits_for_Aluminum_Molds.jpg",
+    "translation_id": "c27bc2ac-1e2e-417a-a97b-15797f6e176c"
+   },
+   {
+    "title": "Directives de micro-usinage : Conception de caractéristiques plus petites que 0,1 mm",
+    "slug": "directives-de-microusinage-conception-de-caracteristiques-plus-petites-que-0-1-mm",
+    "excerpt": "Maîtrisez les exigences techniques pour l'usinage de caractéristiques inférieures à 0,1 mm. Guide complet couvrant l'outillage, les matériaux, les paramètres et le contrôle qualité pour le micro",
+    "created_at": "2026-01-11T08:01:21.027747+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/7ff6fceb-e707-4e09-98c3-2bafbef3013b/1768305080572_Micromachining_Guidelines_Designing_Features_Smaller_than_0.1mm.jpg",
+    "translation_id": "f000650a-8a42-4e08-b86e-dc618d2afd4d"
+   },
+   {
+    "title": "Normes d'usinage aérospatial : répondre aux exigences de la norme AS9100",
+    "slug": "normes-usinage-aerospatial-exigences-as9100",
+    "excerpt": "Maîtrisez les normes d'usinage aérospatial AS9100 grâce à des conseils complets sur la traçabilité des matériaux, l'inspection du premier article, la gestion des risques et la documentation de la qualité.",
+    "created_at": "2026-01-10T08:01:14.832442+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/d8cf5ae3-2fc8-412f-a412-d0d90b0adb3b/1768304505517_Aerospace_Machining_Standards_Meeting_AS9100_Requirements.jpg",
+    "translation_id": "a3a80a4f-69dc-4c61-b905-f41eba0fb9c6"
+   },
+   {
+    "title": "Opérations de moletage : Conception pour les motifs en losange et droits",
+    "slug": "operations-de-moletage-conception-motifs-losange-droits",
+    "excerpt": "Maîtrisez la sélection des motifs de moletage grâce à une analyse complète des motifs en losange par rapport aux motifs droits, couvrant la performance de la prise, les coûts de fabrication et l'optimisation de la conception",
+    "created_at": "2026-01-09T08:01:17.163679+00:00",
+    "featured_image": "",
+    "translation_id": "c7cd0b9f-c256-426d-947b-798fb9bd62be"
+   },
+   {
+    "title": "Atteindre ±0,005 mm : Guide du concepteur pour l'usinage à tolérances serrées",
+    "slug": "atteindre-0005mm-guide-concepteur-usinage-tolerances-serrees",
+    "excerpt": "Maîtrisez les principes d'ingénierie et les techniques pratiques nécessaires pour atteindre de manière cohérente des tolérances de ±0,005 mm dans les applications d'usinage de précision.",
+    "created_at": "2026-01-08T08:01:41.693656+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/500adf46-1439-4bc2-9d52-1f19e7281a21/1767869597027_Achieving__0.005mm_A_Designer_s_Guide_to_Tight_Tolerance_Machining.jpg",
+    "translation_id": "1000dd8f-2119-4299-85df-d89cf44900e9"
+   },
+   {
+    "title": "Du STEP au code G : comment nous vérifions la fabricabilité de votre CAO",
+    "slug": "du-step-au-code-g-comment-nous-verifions-la-fabricabilite-de-votre-cao",
+    "excerpt": "Guide technique complet de la validation des fichiers STEP, de l'analyse DFM et de la vérification du code G pour la fabrication de précision. Découvrez notre approche systématique de la fabrication CAO",
+    "created_at": "2026-01-07T16:46:30.498057+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/2f0e25d3-5ab0-44b2-8284-0aeb268e2bd8/1767798866728_From_STEP_to_G-Code_How_We_Verify_Your_CAD_for_Manufacturability.jpg",
+    "translation_id": "f71c86b7-2055-498e-a7b2-384ce81b5097"
+   },
+   {
+    "title": "Minimiser le broutage lors du fraisage de poches profondes : Conseils de conception pour les ingénieurs",
+    "slug": "minimiser-le-broutage-fraisage-poches-profondes",
+    "excerpt": "Maîtrisez le fraisage de poches profondes grâce à des techniques éprouvées de suppression du broutage. Conseils de conception technique, paramètres de coupe et stratégies de maintien de pièce pour un usinage stable.",
+    "created_at": "2026-01-07T00:24:16.189991+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/5721f2f6-b06f-4641-8ade-1eaadd27d89e/1767748082302_Minimizing_Chatter_in_Deep_Pocket_Milling_Design_Tips_for_Engineers.jpg",
+    "translation_id": "8d469778-6269-4804-a951-5eea1f6a9724"
+   },
+   {
+    "title": "Contre-dépouilles en usinage CNC : Fraises à rainurer en T vs. Stratégies 5 axes",
+    "slug": "contre-depouilles-en-usinage-cnc-fraises-a-rainurer-en-t-vs-strategies-5-axes",
+    "excerpt": "Maîtrisez l'usinage des contre-dépouilles avec les fraises à rainurer en T par rapport aux stratégies 5 axes. Comparez les performances, les coûts et les applications pour des résultats de fabrication CNC optimaux.",
+    "created_at": "2026-01-07T00:09:41.625485+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/9218f9b6-aef0-41e5-8fed-b2c662e1061e/1767747537611_Undercuts_in_CNC_Machining_T-Slot_Cutters_vs._5-Axis_Strategies.jpg",
+    "translation_id": "3d4f51a0-aa13-4396-a96c-fb4458dbcc9c"
+   },
+   {
+    "title": "Usinage de cannelures : Taillage à la fraise-mère vs. Électroérosion à fil pour engrenages de précision",
+    "slug": "usinage-cannelures-taillage-fraise-mere-vs-electroerosion-fil",
+    "excerpt": "Comparez le taillage à la fraise-mère et l'électroérosion à fil pour l'usinage de cannelures de précision. Analyse technique des tolérances, des coûts, des matériaux et des critères de sélection des processus pour des résultats optimaux",
+    "created_at": "2026-01-06T08:02:00.505471+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/237c2925-daad-469f-9633-68d62aa74b06/1767748172679_Spline_Machining_Hobbing_vs._Wire_EDM_for_Precision_Gears.jpg",
+    "translation_id": "bb03cd15-1cb5-4ad1-bd41-06dc149d2081"
+   },
+   {
+    "title": "Réduire l'usure des outils dans l'usinage du titane : Stratégies CAD optimisées",
+    "slug": "reduire-usure-outils-usinage-titane-strategies-cad",
+    "excerpt": "Guide complet des stratégies d'optimisation CAD pour l'usinage du titane, réduisant l'usure des outils grâce à une conception stratégique des caractéristiques, une optimisat",
+    "created_at": "2026-01-05T23:39:02.324128+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/5a184654-2b37-4aa5-8eb0-0d1c5fad2db9/1767747415839_Reducing_Tool_Wear_in_Titanium_Machining_Optimized_CAD_Strategies.jpg",
+    "translation_id": "5bc39440-34d6-422b-93d0-0102ac8984ab"
+   },
+   {
+    "title": "Conception pour la fixation : Comment ajouter des languettes de maintien aux pièces CNC complexes",
+    "slug": "conception-fixation-languettes-maintien-pieces-cnc-complexes",
+    "excerpt": "Maîtrisez la conception de la fixation avec des languettes de maintien conçues pour les pièces CNC complexes. Apprenez les calculs de dimensionnement, le placement stratégique et l'optimisation spécifique aux matériaux",
+    "created_at": "2026-01-05T23:23:12.604813+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/7eeb6827-5c60-4424-997d-7745efc0ef2f/1767747256853_Designing_for_Fixturing_How_to_Add_Holding_Tabs_to_Complex_CNC_Parts.jpg",
+    "translation_id": "5f218461-c550-4c15-80e1-3fe686595eef"
+   },
+   {
+    "title": "Minimiser la porosité dans la coulée sous pression (HPDC) : Stratégies de conception",
+    "slug": "minimiser-la-porosite-coulage-sous-pression-hpdc-strategies-conception",
+    "excerpt": "Maîtrisez la prévention de la porosité dans le HPDC grâce à une optimisation stratégique de la conception. Informations d'ingénierie d'experts sur l'épaisseur des parois, les systèmes de seuils et le contrôle des processus pour",
+    "created_at": "2026-01-05T23:05:34.582101+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/95d9c175-9385-415e-ada5-f53aa4b8585f/1767747093658_Minimizing_Porosity_in_High-Pressure_Die_Casting__HPDC__Design_Strategies.jpg",
+    "translation_id": "d366b052-d32e-4d68-b3fc-956f8f1bed36"
+   },
+   {
+    "title": "Facteurs de coût de l'usinage CNC : 7 ajustements de conception pour réduire le prix des pièces de 30 %",
+    "slug": "facteurs-de-cout-de-l-usinage-cnc-7-ajustements-de-conception-pour-reduire-le-prix-des-pieces-de-30",
+    "excerpt": "Maîtrisez 7 stratégies de conception éprouvées qui réduisent les coûts d'usinage CNC de 30 %. Apprenez l'optimisation des tolérances, la sélection des matériaux et la consolidation des caractéristiques à partir de plus de 20 ans",
+    "created_at": "2026-01-05T22:48:24.909389+00:00",
+    "featured_image": "https://odc-articles.s3.eu-north-1.amazonaws.com/featured/1df2e50c-2436-4979-870e-07a0527ab2c5/1767746914828_CNC_Cost_Reduction_7_Design_Tweaks_Cut_Parts_30__Microns_Hub.jpg",
+    "translation_id": "7d48c466-092b-4e6c-90d9-f4b2fcc0b478"
+   }
+  ]
+ },
  "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.sv&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
   "status": 200,
   "body": [
