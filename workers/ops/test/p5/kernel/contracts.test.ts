@@ -77,6 +77,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['xometry', '0 6,8,10,12,14,16,18 * * *', 'agent.growth.xometry', 'scrape'],
       ['content-daily', '0 7 * * *', 'agent.content_daily', 'workflow'],
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
+      ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],

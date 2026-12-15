@@ -128,3 +128,93 @@ Read this file first in every session. Newest entry on top.
 ### Not yet done in Phase 1
 - Generator prompt v2 comes with Phase 2, because it depends on the `data-link` reference format. The generator stays
   paused until then.
+
+### Phase 1 live check (after deploy run 49528580420, second attempt; the first failed on a timing flake in
+`test/p5/cad/compat-route.test.ts`, 5,015 ms against a 5,000 ms limit, unrelated)
+- **Backup** taken before the migrations, bucket `microns-private` (EU):
+  - `backups/d1/2026-12-15T113023Z-68d5406/articles.sql`: 65,766,353 bytes, sha256 `2165e92ee549885a88b67410045b0fd1bdbc10254c11fdbbc685c341532eec56`
+  - `backups/d1/2026-12-15T113023Z-68d5406/content_pages.sql`: 1,609,981 bytes, sha256 `cbf48bcc8a1c09f59687fb0eb6d2f37bb035d6a6c2dcac23465f9136d1a98d71`
+  - `backups/d1/2026-12-15T113023Z-68d5406/service_pages.sql`: 1,132,941 bytes, sha256 `f39f011cb78719ad73c13d4a90062385bdef5cae2bae7159250f6f4abcfa3e8c`
+- Migrations 0007, 0008, 0009 applied (305 statements for 0009). `feature_flags` is not publicly readable, so the pause
+  is verified by the 07:00 job not running tomorrow (agent_runs).
+- **A recheck found claims the first pass missed.** It searched the live and post-migration corpus for
+  "certified/compliant" forms in all languages, and for sentences that name a standard together with a first-person word.
+  It found 12 more: Swiss-type turning in 7 languages ("combined with ISO 9001-certified process documentation", right
+  after "our engineering team"), squeeze casting in pt, da and nb ("our ISO 9001-certified quality system"), wire EDM in
+  it ("aligned with our ISO 9001 quality management system"), and centrifugal casting in de ("allows us to certify parts
+  to ISO 9001"). They are fixed by migration `0012_seo_cert_followup.sql`
+  (`tools/cert_followup_migration.py`, logged at the end of `cert-changes.md`, change set `seo-2026-12-15-cert-2`).
+  Neutral mentions stay: the AS9100 article and its FAQ, "process control expected under an ISO 9001-certified quality
+  system", and lists of supplier criteria.
+  Two related problems are left for Phase 7: the zinc-nickel lists still name ISO/TS 16949 (to become IATF 16949), and the
+  mold-maintenance figure "according to ISO 9001 certified facilities" has no source, so it will be softened.
+
+## Phase 2, part 1: links as references, spacing, the link pass (15 December 2026)
+
+### What changed
+- **`workers/shared/src/content/links.ts`.** This is the reference module:
+  - Reference forms: `data-link="article:<translation_id>"`, `page:<key>`, `material:<slug>`, `src:<pool id>`.
+  - `resolveLink(ref, lang)` computes the address. Articles resolve through their translation group to the slug in that
+    language and the right blog folder (`blogi` for fi, `blogg` for sv and nb). Pages and materials resolve through
+    `middleware/slugs.ts`. Sources resolve through the pool, using the language variant when there is one.
+  - `compileLinks(html, lang)` writes the hrefs. Internal links get `href` only. Sources get `rel="noopener"`, plus
+    `hreflang` when their language differs from the page. A reference that cannot be resolved becomes
+    `<span data-link>`: the text stays, and the link comes back when its target exists. It never links to another
+    language as a fallback.
+  - `hrefToRef` maps a legacy address back to a reference. It covers blog slugs of any language and either folder, the
+    service, quote and material addresses, and the old Finnish/Danish/Norwegian/Swedish service slugs.
+- **`workers/shared/src/content/spacing.ts`** (pushed with Phase 1, used here). `normalizeInlineSpacing` works on
+  tokens, never across tags. Tests cover the comma, label, bracket, quote, unit and table cases, idempotence, and the
+  14 languages.
+- **`workers/shared/src/content/link-pass.ts`.** `linkPass(html, lang, ctx, index)` runs three steps: legacy anchors
+  become references (`target`/`rel` dropped, and an address that cannot be mapped is reported, never guessed), then
+  `compileLinks`, then `normalizeInlineSpacing`.
+- **`workers/ops/src/content/link-pass-db.ts`.** Runs the pass over stored rows, per language or per translation group.
+  For a changed row it saves the previous body to `article_revisions` first, then writes the update guarded by the
+  `updated_at` it read. A row changed in between is skipped and counted.
+- **`fix-links.ts` deleted (R2)**, with its test. `addTargetBlankToInternalLinks`, the regex spacing, the wrong
+  `/fi|sv|nb/blog/` folders and the "save only when a slug changed" rule are gone. The frozen oracle
+  `test/oracles/fix-article-links.v15.ts` stays as history.
+  - `content-daily`'s fix_links step now runs the link pass.
+  - The dashboard "Fix Links" endpoint (`fix-article-links`) keeps its request and answer shape and runs the same pass.
+    `links_fixed` is now the number of anchors converted.
+- **Nightly link pass.** New workflow `content-links` (`ContentLinksWorkflow`), scheduled `20 3 * * *` behind the
+  `agent.content_daily` flag:
+  - It also runs while generation is paused.
+  - `value.links_pass: "scan"` or shadow mode turns it into a dry run.
+  - Per-language steps, change set `links-<date>`, agent run `content_daily.links`.
+  - Because it is idempotent, a second night changes nothing.
+- **Data fixes found while preparing the migration (migrations 0010, 0011):**
+  - 0010: 26 links in `01_link_fixes.csv` pointed at slugs that never existed; they get the CSV's new address. Four
+    translations were cut off inside an unclosed anchor that swallowed the rest of the page (fi, fr, de, es); each is
+    trimmed to its last complete sentence and closed.
+  - 0011: 361 translations still carried the model's delimiters (`===SLUG===`, `===CONTENT===`) followed by a second,
+    cut-off copy of the article. Each is cut at the delimiter after the complete first copy.
+  - `retranslate-cut-bodies.csv` lists 36 translations that still end mid-sentence after these fixes: 15 with
+    delimiters in an unusual place, plus rows cut without delimiters. They are retranslated first in Phase 8.
+
+### Dry run on the post-migration corpus (all 2,451 rows, before deploy)
+- 2,450 rows change. 10,839 legacy anchors become references, and 0 internal addresses are left unmapped.
+- 44 anchors have no target in their language and become spans.
+- 0 hand-written external links exist.
+- Tag sequences are unchanged (counting a↔span), tables are unchanged, and the result is idempotent.
+- 0 `target` attributes remain.
+- All 866 REPLACE targets of `01_link_fixes.csv` appear in the compiled output.
+- The CSV's 53 "unlink" rows fall under the same rule: a target with no version in that language becomes a span. A
+  per-row check is part of the Phase 9 audit and was not done one by one here.
+- The unclosed anchors (the CSV's "malformed anchor" rows) are in the bodies 0010 trims. They are retranslated in
+  Phase 8.
+
+### Verified
+- `npm run cf:typecheck:all`: 0 errors. `npm run cf:test:all`: shared 2,598 passed (1 skipped), site 2,143 passed, ops
+  3,560 passed (20 skipped), including the new tests `test/content/links.test.ts` (shared) and
+  `test/p5/content/content-links.test.ts` (ops). The `fix-article-links` endpoint tests and the schedule tests were
+  updated for the new behaviour.
+- `npm run cf:p7:tools`: 141 passed. `generate.mjs --check`: up to date.
+- All migrations apply on empty tables. 0012 was run twice on the post-0011 corpus: 12 rows changed, 12 revisions saved.
+
+### Still to do in Phase 2
+- Translation tokens (`<lN>`) and `translate.v2.md`; generator prompt v2. After both, lift the pause.
+- Delete `SERVICE_SLUGS` and derive it from the route table (R5).
+- Seed the pool from file 08; the validator; the weekly pool check; the "Sources" list.
+- The editor guard for tables (R8).

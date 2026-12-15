@@ -132,6 +132,7 @@
     // Phase 5
     { "name": "content-daily", "binding": "CONTENT_DAILY", "class_name": "ContentDailyWorkflow" },
     { "name": "sitemap", "binding": "SITEMAP", "class_name": "SitemapWorkflow" },
+    { "name": "content-links", "binding": "CONTENT_LINKS", "class_name": "ContentLinksWorkflow" },
     { "name": "ops-digest", "binding": "OPS_DIGEST", "class_name": "OpsDigestWorkflow" }
   ],
   "durable_objects": {

@@ -1,11 +1,11 @@
 // fix-article-links, generate-daily-article, generate-sitemap and translate-article (PHASE7_SPEC.md §4.11 rows 7, 9,
 // 11, 32) on the Phase 5 content modules (content/*.ts), with the requests and answers of the dashboard buttons.
 //
-//   fix-article-links       {translation_id} -> the links of every article of that group (English included): open
-//                           tables closed, links fixed with the complete slug mapping, a row written when a link
-//                           changed or its content otherwise differs; {fix_all: true} -> the full pass of every
-//                           translation language (content/fix-links.ts) -> {success, articles_updated, links_fixed,
-//                           execution_time_ms}; neither -> 400 {error: "Provide translation_id or fix_all=true"}
+//   fix-article-links       {translation_id} -> every article of that group (English included): open tables closed,
+//                           then the link pass of content/link-pass-db.ts (legacy anchors to data-link references,
+//                           addresses computed for the row's language, spacing around inline elements; the previous
+//                           body saved to article_revisions); {fix_all: true} -> the same pass over every language
+//                           -> {success, articles_updated, links_fixed (anchors converted), execution_time_ms}; neither -> 400 {error: "Provide translation_id or fix_all=true"}
 //   generate-daily-article  {} or {title_id[, queue_job_id]} -> the English master article, synchronously: the given
 //                           title, else the next article queue job (rpc get_next_queue_job), else the oldest
 //                           unprocessed title of the rotation silo (count of today's English articles mod 5), of
@@ -45,7 +45,8 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
 import { CONTENT_FLAG, snapshotFlag, tenantOf } from '../../content/flag';
-import { buildSlugMapping, fixLinksForLanguage, fixLinksInContent } from '../../content/fix-links';
+import { linkPassForGroup, linkPassForLanguage, loadLinkData } from '../../content/link-pass-db';
+import { LANGUAGES } from '../../../../../middleware/types';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
 import {
   ArticleRejectedError,
@@ -129,39 +130,38 @@ export function closeOpenTables(content: string): string {
   return out;
 }
 
+/** The change set of a manual pass: one saved previous body per row and day. */
+function manualChangeSet(): string {
+  return `links-manual-${new Date().toISOString().slice(0, 10)}`;
+}
+
+// SEO work order 2026-12-15: the link pass (content/link-pass-db.ts) replaces fix-links. Open tables are still closed
+// first (the button's earlier contract); the pass itself never changes table structure.
 async function fixGroup(db: Db, translationId: string): Promise<{ updated: number; links: number }> {
-  const mapping = await buildSlugMapping(db);
-  const rows = await db.select<{ id: string; content: string | null; language: string; slug: string }>('articles', {
-    columns: 'id,content,language,slug',
-    filters: [['translation_id', 'eq', translationId]],
-  });
-  let updated = 0;
-  let links = 0;
+  const rows = await db.select<{ id: string; content: string | null }>('articles', { columns: 'id,content', filters: [['translation_id', 'eq', translationId]] });
   for (const article of rows) {
     const original = article.content ?? '';
-    const { content: fixed, linksFixed } = fixLinksInContent(closeOpenTables(original), article.language, mapping);
-    const final = closeOpenTables(fixed);
-    if (linksFixed === 0 && final === original) continue;
+    const closed = closeOpenTables(original);
+    if (closed === original) continue;
     try {
-      await db.update('articles', { content: final }, { filters: [['id', 'eq', article.id]] });
+      await db.update('articles', { content: closed }, { filters: [['id', 'eq', article.id]] });
     } catch (e) {
       if (!(e instanceof DbError) || e.status >= 500) throw e;
-      continue;
     }
-    updated++;
-    links += linksFixed;
   }
-  return { updated, links };
+  const data = await loadLinkData(db);
+  const r = await linkPassForGroup(db, translationId, data, { write: true, changeSet: manualChangeSet() });
+  return { updated: r.written, links: r.converted };
 }
 
 async function fixAll(db: Db): Promise<{ updated: number; links: number }> {
-  const mapping = await buildSlugMapping(db);
+  const data = await loadLinkData(db);
   let updated = 0;
   let links = 0;
-  for (const lang of TARGET_LANGS) {
-    const r = await fixLinksForLanguage(db, lang, mapping, { write: true });
-    updated += r.updated;
-    links += r.links;
+  for (const lang of LANGUAGES) {
+    const r = await linkPassForLanguage(db, lang, data, { write: true, changeSet: manualChangeSet() });
+    updated += r.written;
+    links += r.converted;
   }
   return { updated, links };
 }
