@@ -233,6 +233,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // SEO work order 2026-12-15: previous values of fields changed by the SEO scripts (server only), and the
   // verified outside sources articles may cite with their per-article assignment (public read, staff write).
   article_revisions: SERVER,
+  // Re-translation requests the article repair writes for each language (server only: the ops cron drains them).
+  article_retranslate_requests: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

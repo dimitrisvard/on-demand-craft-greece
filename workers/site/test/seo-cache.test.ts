@@ -358,7 +358,8 @@ describe('handleSeo with KV SEO_CACHE', () => {
       const run = await runWorker(path, options);
       expect(run.fixture.calls.some((c) => c.includes('service_pages?')), path).toBe(true); // Supabase answered "no row"
     }
-    expect(seoCache.puts).toEqual([]);
+    // The blog list the service page reads for its guides (Phase 6.2) is a separate lookup with its own caching.
+    expect(seoCache.puts.filter((p) => kindOf(p.key) === 'sp' || kindOf(p.key) === 'splist')).toEqual([]);
     const spGets = seoCache.gets.filter((k) => kindOf(k) === 'sp' || kindOf(k) === 'splist').sort();
     expect(spGets).toEqual([
       'seo:v1:sp:de:index', 'seo:v1:sp:en:cnc-machining', 'seo:v1:sp:en:index', 'seo:v1:sp:fi:cnc-machining', 'seo:v1:sp:fr:cnc-machining',
@@ -482,7 +483,7 @@ describe('handleSeo with KV SEO_CACHE', () => {
     const failures: Failure[] = [{ match: 'service_pages?slug=eq.cnc-machining&language=eq.en&', mode: 'status500' }];
     const run = await runWorker('/en/services/cnc-machining', { handler, seoCache, failures });
     expect(run.outcome!.headers).toContainEqual(['x-seo-source', 'i18n']);
-    expect(run.seoCache.puts).toEqual([]);
+    expect(run.seoCache.puts.filter((p) => kindOf(p.key) === 'sp')).toEqual([]);
     expect(handler.caches.sp.peek(['en', 'cnc-machining'])).toEqual({ data: null, failed: true });
     // Same isolate within 30 s: the cached failure, no REST call (middleware.ts:224-235).
     const again = await runWorker('/en/services/cnc-machining', { handler, seoCache });
@@ -490,7 +491,7 @@ describe('handleSeo with KV SEO_CACHE', () => {
     expect(again.outcome).toEqual(run.outcome);
     // Another isolate asks Supabase and serves the DB document.
     const other = await runWorker('/en/services/cnc-machining', { seoCache, handler: createSeoHandler() });
-    expect(other.fixture.calls).toHaveLength(1);
+    expect(other.fixture.calls.filter((c) => c.includes('service_pages?'))).toHaveLength(1);
     expect(other.outcome!.headers).toContainEqual(['x-seo-source', 'db']);
   });
 
@@ -558,7 +559,7 @@ describe('KV reads cannot stretch the 2.5 s bound of middleware.ts', () => {
     const wk = await runWorker(path, { failures, seoCache, advance });
     expect(wk.outcome!.headers).toContainEqual(['x-seo-source', 'i18n']);
     expect(wk.outcome).toEqual(mw.outcome);
-    expect(seoCache.puts).toEqual([]); // the timeout negative is per isolate
+    expect(seoCache.puts.filter((p) => kindOf(p.key) === 'sp')).toEqual([]); // the timeout negative is per isolate
   });
 
   it('stalled KV, healthy Supabase: KV is skipped after KV_GET_TIMEOUT_MS and the DB document is served', async () => {

@@ -594,7 +594,7 @@
     }
   },
   "server_tables": [
-    "article_generation_queue", "article_revisions", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "article_generation_queue", "article_retranslate_requests", "article_revisions", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "inventory_settings", "lead_activity", "lead_notifications", "logs", "low_stock_alerts",
     "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "rfq_part_files", "rfq_parts", "scan_logs", "stock_items",
     "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",

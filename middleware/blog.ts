@@ -144,6 +144,8 @@ export interface BlogData {
   rows: CategorisedRow[];
   // false when the list could not be read (failed lookup or timeout): render without a list, never a 404
   ok: boolean;
+  /** translation_id -> English slug, used to rank articles language-neutrally (service page guides). */
+  enIndex?: EnglishIndex;
 }
 
 export const BLOG_LIST_TIMEOUT_MS = 2500;
@@ -166,7 +168,7 @@ export async function loadBlogData(
     const [list, enIndex] = got;
     if (!list || !enIndex) return { rows: [], ok: false };
     const index = lang === 'en' ? englishIndexFromRows(list) : enIndex;
-    return { rows: categorise(list, index), ok: true };
+    return { rows: categorise(list, index), ok: true, enIndex: index };
   } catch {
     return { rows: [], ok: false };
   } finally {

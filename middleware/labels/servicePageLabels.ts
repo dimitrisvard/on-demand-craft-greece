@@ -74,6 +74,12 @@ export interface ServicePageLabels {
   chooseText: string;
   onThisPage: string;
   allServices: string;
+  /** Phase 6: lead-in of the article list, material page list, materials hub link and topic page link. */
+  guidesTitle: string;
+  materialPagesTitle: string;
+  allMaterials: string;
+  topicLink: string;
+  industriesTitle: string;
   /** Selection table rows (Services index), keyed by service slug: engineering guidance, no quantities or lead times. */
   selection: Record<ServiceSlug, { bestFor: string; materials: string }>;
 }
@@ -116,6 +122,11 @@ const EN: ServicePageLabels = {
   chooseText: "As a direct manufacturer, we review your file ourselves, with no middlemen between you and production. Tell us the quantity, the material and what the part has to do, and an engineer recommends the process that fits, or compares more than one in the quote.",
   onThisPage: "On this page",
   allServices: "All services",
+  guidesTitle: "Guides on this process",
+  materialPagesTitle: "Material pages",
+  allMaterials: "All materials",
+  topicLink: "All articles on this topic",
+  industriesTitle: "Industries we make parts for",
   selection: {
     'cnc-machining': { bestFor: "Precise parts in metal and plastic, tight fits and bores", materials: "Aluminium, steel, stainless steel, brass, POM, PEEK" },
     'sheet-metal': { bestFor: "Enclosures, brackets, panels and frames", materials: "Steel, stainless steel, aluminium" },
@@ -166,6 +177,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Als direkter Hersteller prüfen wir Ihre Datei selbst, ohne Zwischenhändler zwischen Ihnen und der Fertigung. Nennen Sie uns Stückzahl, Werkstoff und die Funktion des Teils, und ein Ingenieur empfiehlt das passende Verfahren oder vergleicht im Angebot mehrere Möglichkeiten.",
     onThisPage: "Auf dieser Seite",
     allServices: "Alle Leistungen",
+    guidesTitle: "Fachartikel zu diesem Verfahren",
+    materialPagesTitle: "Werkstoffseiten",
+    allMaterials: "Alle Werkstoffe",
+    topicLink: "Alle Artikel zu diesem Thema",
+    industriesTitle: "Branchen, für die wir Teile fertigen",
     selection: {
       'cnc-machining': { bestFor: "Präzise Teile aus Metall und Kunststoff, enge Passungen und Bohrungen", materials: "Aluminium, Stahl, Edelstahl, Messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Gehäuse, Halterungen, Paneele und Rahmen", materials: "Stahl, Edelstahl, Aluminium" },
@@ -213,6 +229,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "En tant que fabricant direct, nous examinons votre fichier nous-mêmes, sans intermédiaire entre vous et la production. Indiquez-nous la quantité, le matériau et la fonction de la pièce : un ingénieur recommande le procédé adapté, ou en compare plusieurs dans le devis.",
     onThisPage: "Sur cette page",
     allServices: "Tous les services",
+    guidesTitle: "Guides sur ce procédé",
+    materialPagesTitle: "Fiches matériaux",
+    allMaterials: "Tous les matériaux",
+    topicLink: "Tous les articles sur ce sujet",
+    industriesTitle: "Secteurs pour lesquels nous fabriquons",
     selection: {
       'cnc-machining': { bestFor: "Pièces précises en métal et en plastique, ajustements serrés et alésages", materials: "Aluminium, acier, acier inoxydable, laiton, POM, PEEK" },
       'sheet-metal': { bestFor: "Boîtiers, supports, panneaux et châssis", materials: "Acier, acier inoxydable, aluminium" },
@@ -260,6 +281,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Como fabricante directo, revisamos su archivo nosotros mismos, sin intermediarios entre usted y la producción. Indíquenos la cantidad, el material y la función de la pieza, y un ingeniero le recomienda el proceso adecuado o compara varios en la oferta.",
     onThisPage: "En esta página",
     allServices: "Todos los servicios",
+    guidesTitle: "Guías sobre este proceso",
+    materialPagesTitle: "Fichas de materiales",
+    allMaterials: "Todos los materiales",
+    topicLink: "Todos los artículos sobre este tema",
+    industriesTitle: "Sectores para los que fabricamos",
     selection: {
       'cnc-machining': { bestFor: "Piezas precisas en metal y plástico, ajustes y taladros exactos", materials: "Aluminio, acero, acero inoxidable, latón, POM, PEEK" },
       'sheet-metal': { bestFor: "Carcasas, soportes, paneles y bastidores", materials: "Acero, acero inoxidable, aluminio" },
@@ -307,6 +333,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Come produttore diretto, esaminiamo noi stessi il tuo file, senza intermediari tra te e la produzione. Indicaci quantità, materiale e funzione del pezzo: un ingegnere ti consiglia il processo adatto o ne confronta più di uno nel preventivo.",
     onThisPage: "In questa pagina",
     allServices: "Tutti i servizi",
+    guidesTitle: "Guide su questo processo",
+    materialPagesTitle: "Schede dei materiali",
+    allMaterials: "Tutti i materiali",
+    topicLink: "Tutti gli articoli su questo tema",
+    industriesTitle: "Settori per cui produciamo",
     selection: {
       'cnc-machining': { bestFor: "Pezzi precisi in metallo e plastica, accoppiamenti e fori di precisione", materials: "Alluminio, acciaio, acciaio inox, ottone, POM, PEEK" },
       'sheet-metal': { bestFor: "Involucri, staffe, pannelli e telai", materials: "Acciaio, acciaio inox, alluminio" },
@@ -354,6 +385,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Als directe fabrikant beoordelen we uw bestand zelf, zonder tussenpersonen tussen u en de productie. Vertel ons de aantallen, het materiaal en wat het onderdeel moet doen, en een engineer adviseert het passende proces of vergelijkt er meerdere in de offerte.",
     onThisPage: "Op deze pagina",
     allServices: "Alle diensten",
+    guidesTitle: "Artikelen over dit proces",
+    materialPagesTitle: "Materiaalpagina's",
+    allMaterials: "Alle materialen",
+    topicLink: "Alle artikelen over dit onderwerp",
+    industriesTitle: "Sectoren waarvoor we onderdelen maken",
     selection: {
       'cnc-machining': { bestFor: "Nauwkeurige onderdelen in metaal en kunststof, nauwe passingen en boringen", materials: "Aluminium, staal, roestvast staal, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Behuizingen, beugels, panelen en frames", materials: "Staal, roestvast staal, aluminium" },
@@ -401,6 +437,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Jako bezpośredni producent sami sprawdzamy Twój plik, bez pośredników między Tobą a produkcją. Podaj ilość, materiał i funkcję części, a inżynier zaproponuje odpowiedni proces lub porówna kilka w ofercie.",
     onThisPage: "Na tej stronie",
     allServices: "Wszystkie usługi",
+    guidesTitle: "Poradniki o tym procesie",
+    materialPagesTitle: "Karty materiałów",
+    allMaterials: "Wszystkie materiały",
+    topicLink: "Wszystkie artykuły na ten temat",
+    industriesTitle: "Branże, dla których wykonujemy części",
     selection: {
       'cnc-machining': { bestFor: "Precyzyjne części z metalu i tworzyw, ciasne pasowania i otwory", materials: "Aluminium, stal, stal nierdzewna, mosiądz, POM, PEEK" },
       'sheet-metal': { bestFor: "Obudowy, wsporniki, panele i ramy", materials: "Stal, stal nierdzewna, aluminium" },
@@ -448,6 +489,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Como fabricante direto, analisamos o seu ficheiro nós próprios, sem intermediários entre si e a produção. Indique-nos a quantidade, o material e a função da peça, e um engenheiro recomenda o processo adequado ou compara vários no orçamento.",
     onThisPage: "Nesta página",
     allServices: "Todos os serviços",
+    guidesTitle: "Guias sobre este processo",
+    materialPagesTitle: "Fichas de materiais",
+    allMaterials: "Todos os materiais",
+    topicLink: "Todos os artigos sobre este tema",
+    industriesTitle: "Setores para os quais fabricamos",
     selection: {
       'cnc-machining': { bestFor: "Peças precisas em metal e plástico, ajustes e furos exatos", materials: "Alumínio, aço, aço inoxidável, latão, POM, PEEK" },
       'sheet-metal': { bestFor: "Caixas, suportes, painéis e estruturas", materials: "Aço, aço inoxidável, alumínio" },
@@ -495,6 +541,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Som direkt tillverkare granskar vi din fil själva, utan mellanhänder mellan dig och produktionen. Berätta antal, material och vad detaljen ska göra, så rekommenderar en ingenjör rätt process eller jämför flera i offerten.",
     onThisPage: "På den här sidan",
     allServices: "Alla tjänster",
+    guidesTitle: "Guider om den här processen",
+    materialPagesTitle: "Materialsidor",
+    allMaterials: "Alla material",
+    topicLink: "Alla artiklar om ämnet",
+    industriesTitle: "Branscher vi tillverkar detaljer för",
     selection: {
       'cnc-machining': { bestFor: "Precisa detaljer i metall och plast, snäva passningar och hål", materials: "Aluminium, stål, rostfritt stål, mässing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kapslingar, fästen, paneler och ramar", materials: "Stål, rostfritt stål, aluminium" },
@@ -542,6 +593,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Som direkte producent gennemgår vi selv din fil, uden mellemled mellem dig og produktionen. Fortæl os antal, materiale og hvad emnet skal kunne, så anbefaler en ingeniør den rette proces eller sammenligner flere i tilbuddet.",
     onThisPage: "På denne side",
     allServices: "Alle ydelser",
+    guidesTitle: "Guides om denne proces",
+    materialPagesTitle: "Materialesider",
+    allMaterials: "Alle materialer",
+    topicLink: "Alle artikler om emnet",
+    industriesTitle: "Brancher, vi laver emner til",
     selection: {
       'cnc-machining': { bestFor: "Præcise emner i metal og plast, snævre pasninger og boringer", materials: "Aluminium, stål, rustfrit stål, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kabinetter, beslag, paneler og rammer", materials: "Stål, rustfrit stål, aluminium" },
@@ -589,6 +645,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Suorana valmistajana tarkistamme tiedostosi itse, ilman välikäsiä sinun ja tuotannon välillä. Kerro meille määrä, materiaali ja osan tehtävä, niin insinööri suosittelee sopivaa menetelmää tai vertailee tarjouksessa useampaa vaihtoehtoa.",
     onThisPage: "Tällä sivulla",
     allServices: "Kaikki palvelut",
+    guidesTitle: "Oppaita tästä menetelmästä",
+    materialPagesTitle: "Materiaalisivut",
+    allMaterials: "Kaikki materiaalit",
+    topicLink: "Kaikki aiheen artikkelit",
+    industriesTitle: "Toimialat, joille valmistamme osia",
     selection: {
       'cnc-machining': { bestFor: "Tarkat osat metallista ja muovista, tiukat sovitteet ja reiät", materials: "Alumiini, teräs, ruostumaton teräs, messinki, POM, PEEK" },
       'sheet-metal': { bestFor: "Kotelot, kiinnikkeet, paneelit ja rungot", materials: "Teräs, ruostumaton teräs, alumiini" },
@@ -636,6 +697,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Som direkte produsent går vi gjennom filen din selv, uten mellomledd mellom deg og produksjonen. Fortell oss antall, materiale og hva delen skal gjøre, så anbefaler en ingeniør riktig prosess eller sammenligner flere i tilbudet.",
     onThisPage: "På denne siden",
     allServices: "Alle tjenester",
+    guidesTitle: "Veiledninger om denne prosessen",
+    materialPagesTitle: "Materialsider",
+    allMaterials: "Alle materialer",
+    topicLink: "Alle artikler om emnet",
+    industriesTitle: "Bransjer vi lager deler for",
     selection: {
       'cnc-machining': { bestFor: "Presise deler i metall og plast, trange pasninger og boringer", materials: "Aluminium, stål, rustfritt stål, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kabinetter, braketter, paneler og rammer", materials: "Stål, rustfritt stål, aluminium" },
@@ -683,6 +749,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Közvetlen gyártóként mi magunk ellenőrizzük a fájlját, közvetítők nélkül Ön és a gyártás között. Adja meg a darabszámot, az anyagot és az alkatrész feladatát, és egy mérnök javasolja a megfelelő eljárást, vagy az ajánlatban több lehetőséget is összevet.",
     onThisPage: "Ezen az oldalon",
     allServices: "Összes szolgáltatás",
+    guidesTitle: "Útmutatók erről az eljárásról",
+    materialPagesTitle: "Anyagoldalak",
+    allMaterials: "Összes anyag",
+    topicLink: "Minden cikk a témában",
+    industriesTitle: "Iparágak, amelyeknek alkatrészeket gyártunk",
     selection: {
       'cnc-machining': { bestFor: "Pontos fém- és műanyag alkatrészek, szoros illesztések és furatok", materials: "Alumínium, acél, rozsdamentes acél, sárgaréz, POM, PEEK" },
       'sheet-metal': { bestFor: "Házak, konzolok, panelek és keretek", materials: "Acél, rozsdamentes acél, alumínium" },
@@ -730,6 +801,11 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     chooseText: "Jako přímý výrobce kontrolujeme váš soubor sami, bez prostředníků mezi vámi a výrobou. Sdělte nám množství, materiál a funkci dílu a inženýr doporučí vhodnou technologii, nebo v nabídce porovná několik možností.",
     onThisPage: "Na této stránce",
     allServices: "Všechny služby",
+    guidesTitle: "Návody k tomuto procesu",
+    materialPagesTitle: "Stránky materiálů",
+    allMaterials: "Všechny materiály",
+    topicLink: "Všechny články k tématu",
+    industriesTitle: "Odvětví, pro která vyrábíme díly",
     selection: {
       'cnc-machining': { bestFor: "Přesné díly z kovu a plastu, těsná uložení a otvory", materials: "Hliník, ocel, nerezová ocel, mosaz, POM, PEEK" },
       'sheet-metal': { bestFor: "Kryty, držáky, panely a rámy", materials: "Ocel, nerezová ocel, hliník" },

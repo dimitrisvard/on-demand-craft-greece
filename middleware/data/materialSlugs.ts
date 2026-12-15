@@ -65,10 +65,31 @@ const SERVICE_ROW_LINKS: ReadonlyArray<[RegExp, string]> = [
 ];
 
 /** Path of the material page or index section for a service-page material row name, or null. */
-export function materialHrefForRowName(name: string): string | null {
+export function materialHrefForRowName(name: string, lang: string = MATERIALS_LANG): string | null {
   const n = name.trim();
   for (const [re, target] of SERVICE_ROW_LINKS) {
-    if (re.test(n)) return target.startsWith('#') ? `${materialsIndexPath()}${target}` : `${materialsIndexPath()}/${target}`;
+    if (re.test(n)) return target.startsWith('#') ? `${materialsIndexPath(lang)}${target}` : `${materialsIndexPath(lang)}/${target}`;
   }
   return null;
+}
+
+/**
+ * English names of the service pages' materials rows, in row order (live service_pages, 15 Dec 2026). Every
+ * language has the same rows in the same order, so a row of another language is linked through the English name
+ * at its position (SEO work order 2026-12-15, Phase 6.1: the material links existed in English only). Used only
+ * when the row count matches, so an edited table never links a wrong row.
+ */
+export const SERVICE_MATERIAL_ROWS_EN: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  'cnc-machining': ['Aluminum', 'Stainless steel', 'Carbon steel', 'Tool steel', 'Titanium', 'Brass', 'Copper', 'POM (Delrin)', 'PEEK', 'Nylon'],
+  'sheet-metal': ['Mild steel', 'Galvanized steel', 'Stainless steel', 'Aluminum', 'Brass', 'Copper', 'Spring steel'],
+  '3d-printing': ['ABS', 'PLA', 'PETG', 'PC', 'ASA', 'TPU (flexible)', 'Tough Resin (ABS-like)', 'Rigid Resin (GF-reinforced)', 'Clear Resin', 'High-Temp Resin', 'PA12 Nylon', 'PA12 Glass-Filled'],
+  'injection-molding': ['ABS', 'Polycarbonate (PC)', 'PC/ABS blend', 'Polypropylene (PP)', 'Polyethylene (PE)', 'POM (Acetal / Delrin)', 'Nylon (PA6, PA66)', 'TPE / TPU', 'PMMA (Acrylic)'],
+});
+
+/** Link of row `index` of a service page's materials table in `lang` (the material pages of that language). */
+export function materialHrefForServiceRow(serviceId: string, rows: readonly { material: string }[], index: number, lang: string): string | null {
+  if (lang === MATERIALS_LANG) return materialHrefForRowName(rows[index]?.material ?? '', lang);
+  const en = SERVICE_MATERIAL_ROWS_EN[serviceId];
+  if (!en || en.length !== rows.length) return null;
+  return materialHrefForRowName(en[index] ?? '', lang);
 }
