@@ -178,7 +178,7 @@
         "Tjock grovplåt har restspänningar som kan få tunna detaljer att slå sig när material tas bort. Sträckt T651-plåt håller detta litet, vilket är viktigt för långa, tunna eller djupt fickfrästa detaljer.",
         "Tunna frästa väggar på ca 1 mm fungerar när detaljen är väl uppstödd; under det blir vibrationer och deformation gränsen."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 6061 normalt till ±0,05 mm, och utvalda mått som lagersäten till ±0,01 till ±0,02 mm mot merkostnad. Sätt snäva toleranser bara där funktionen kräver det.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i 6061 normalt till ±0,05 mm, och utvalda mått som lagersäten till ±0,01 till ±0,02 mm mot merkostnad. Sätt snäva toleranser bara där funktionen kräver det.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -264,7 +264,7 @@
         "Vassa, polerade hårdmetallverktyg och rikligt med skärvätska ger bäst yta; det mjuka tillståndet O är kladdigt och används inte för bearbetade detaljer.",
         "Finns brett i lager som rund-, fyrkant- och plattstång i Europa, vilket hjälper materialkostnad och tillgänglighet."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 6082 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i 6082 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -347,7 +347,7 @@
         "Tjock T6-plåt har höga restspänningar. T651- eller T7351-plåt är bättre utgångsmaterial för detaljer med djupa fickor.",
         "Populär för tunnväggiga, högt belastade detaljer eftersom den höga hållfastheten tillåter tunnare tvärsnitt."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 7075 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i 7075 normalt till ±0,05 mm, och utvalda mått till ±0,01 till ±0,02 mm mot merkostnad.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -426,7 +426,7 @@
         "Spånorna är långa och sega och kräver spånbrytare. När korrosionskraven tillåter är 1.4305 (303) automatalternativet.",
         "Låg värmeledningsförmåga håller värmen kvar i skäreggen, så skärhastigheterna är lägre än för kolstål och bearbetningen tar längre tid."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i austenitiskt rostfritt stål normalt till ±0,05 mm; snävare toleranser är möjliga på utvalda mått mot merkostnad, på grund av deformationshårdnande och lägre skärdata.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i austenitiskt rostfritt stål normalt till ±0,05 mm; snävare toleranser är möjliga på utvalda mått mot merkostnad, på grund av deformationshårdnande och lägre skärdata.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -509,7 +509,7 @@
         "Spånorna är långa och sega; spånbrytare och avbrutna cykler håller dem under kontroll vid svarvning och borrning.",
         "Graderna är sega och kräver noggrann gradning, särskilt vid korsande hål."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i 316L normalt till ±0,05 mm; snävare toleranser på utvalda mått kostar mer på grund av låga skärdata och deformationshårdnande.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i 316L normalt till ±0,05 mm; snävare toleranser på utvalda mått kostar mer på grund av låga skärdata och deformationshårdnande.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -593,7 +593,7 @@
         "Bearbetas bra; S235 är mjukare och kan kladda vid låga skärhastigheter, S355 ger bättre yta.",
         "Svetsbart med alla vanliga metoder; grova S355-tvärsnitt kan behöva förvärmning, beroende på kolekvivalenten."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. För laserskurna och bockade detaljer är EN ISO 9013 (termisk skärning) och ISO 2768 de vanliga referenserna. Bearbetade mått i dessa stål hålls i allmän praxis normalt till ±0,05 mm.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. För laserskurna och bockade detaljer är EN ISO 9013 (termisk skärning) och ISO 2768:2026 de vanliga referenserna. Bearbetade mått i dessa stål hålls i allmän praxis normalt till ±0,05 mm.",
       "finishes": [
         {
           "name": "Pulverlackering",
@@ -675,7 +675,7 @@
         "För härdade axlar och tappar är den vanliga ordningen grovbearbetning, induktions- eller flamhärdning och sedan slipning av funktionsdiametrarna.",
         "Blankdragen stång (+C) ger snäva materialtoleranser och en bra yta för små svarvdetaljer."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls svarvade diametrar i C45 normalt till ±0,02 till ±0,05 mm; ISO-passningar som h6 eller k6 på lagersäten slipas normalt efter härdning.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls svarvade diametrar i C45 normalt till ±0,02 till ±0,05 mm; ISO-passningar som h6 eller k6 på lagersäten slipas normalt efter härdning.",
       "finishes": [
         {
           "name": "Svartoxidering",
@@ -759,7 +759,7 @@
         "Den låga elasticitetsmodulen gör att tunna väggar fjädrar undan från verktyget och vibrerar; styv uppspänning och vassa verktyg är avgörande.",
         "Fina titanspånor och titandamm kan antändas. Bearbetningen sker med skärvätska och god ordning."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. Toleranssatta mått i titan hålls i allmän bearbetningspraxis normalt till ±0,05 mm; snävare toleranser är möjliga men ökar kostnaden betydligt på grund av låga skärdata.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. Toleranssatta mått i titan hålls i allmän bearbetningspraxis normalt till ±0,05 mm; snävare toleranser är möjliga men ökar kostnaden betydligt på grund av låga skärdata.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -839,7 +839,7 @@
         "Små diametrar, fina gängor och skarpa kanter blir rena, vilket är skälet till att den används för precisionssvarvade detaljer.",
         "Mässing är mjuk; detaljerna måste spännas försiktigt och skyddas mot märken efter bearbetning."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls svarvade mässingsdetaljer normalt till ±0,02 till ±0,05 mm, och snävare på utvalda diametrar, eftersom materialet skärs så rent.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls svarvade mässingsdetaljer normalt till ±0,02 till ±0,05 mm, och snävare på utvalda diametrar, eftersom materialet skärs så rent.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -919,7 +919,7 @@
         "Grader bildas lätt; ange kantbrytning på ritningen där det spelar roll.",
         "För många små svarvdetaljer bearbetas tellurkoppar CuTeP (CW118C) mycket bättre, med bara en liten förlust i ledningsförmåga."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän bearbetningspraxis hålls toleranssatta mått i ren koppar normalt till ±0,05 mm; mycket snäva toleranser är svårare än i mässing eftersom materialet deformeras av spänn- och skärkrafter.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän bearbetningspraxis hålls toleranssatta mått i ren koppar normalt till ±0,05 mm; mycket snäva toleranser är svårare än i mässing eftersom materialet deformeras av spänn- och skärkrafter.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -998,7 +998,7 @@
         "Låg fuktupptagning håller de bearbetade måtten stabila, till skillnad från nylon.",
         "Värmeutvidgningen är ungefär tio gånger stålets: en detalj på 100 mm växer ca 0,1 mm vid en ökning på 10 °C. Snäva toleranser mäts vid rumstemperatur."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän praxis hålls bearbetade POM-detaljer normalt till ±0,05 till ±0,1 mm; snävare värden är möjliga på små mått men påverkas av temperatur och inre spänningar.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän praxis hålls bearbetade POM-detaljer normalt till ±0,05 till ±0,1 mm; snävare värden är möjliga på små mått men påverkas av temperatur och inre spänningar.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",
@@ -1077,7 +1077,7 @@
         "Glas- och kolfiberfyllda kvaliteter är nötande och sliter snabbt på verktygen.",
         "För snäva toleranser glödgas materialet före bearbetning, och ibland mellan grov- och finbearbetning, för att avlägsna spänningar."
       ],
-      "tolerances": "ISO 2768-m (medel) är den vanliga allmäntoleransen för mått utan individuell tolerans. I allmän praxis hålls bearbetade PEEK-detaljer normalt till ±0,05 mm; snävare värden på små mått kräver glödgat material.",
+      "tolerances": "För mått utan individuell tolerans anger ritningar oftast medelklassen av allmäntoleranserna, skriven ISO 2768-m; beteckningen kommer från ISO 2768-1:1989, som har ersatts av ISO 2768:2026. I allmän praxis hålls bearbetade PEEK-detaljer normalt till ±0,05 mm; snävare värden på små mått kräver glödgat material.",
       "finishes": [
         {
           "name": "Obehandlad (som bearbetad)",

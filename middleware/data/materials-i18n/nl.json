@@ -178,7 +178,7 @@
         "Dikke plaat bevat restspanningen waardoor dunne onderdelen kunnen kromtrekken zodra materiaal is weggenomen. Gerekte T651-plaat houdt dit beperkt, wat van belang is bij lange, dunne of diep uitgekamerde onderdelen.",
         "Dunne gefreesde wanden van ongeveer 1 mm zijn haalbaar als het onderdeel goed wordt ondersteund; daaronder worden trillingen en vervorming de beperking."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 6061 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten zoals lagerzittingen binnen ±0,01 tot ±0,02 mm tegen meerkosten. Schrijf nauwe toleranties alleen voor waar de functie erom vraagt.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in 6061 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten zoals lagerzittingen binnen ±0,01 tot ±0,02 mm tegen meerkosten. Schrijf nauwe toleranties alleen voor waar de functie erom vraagt.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -264,7 +264,7 @@
         "Scherpe, gepolijste hardmetalen gereedschappen en ruim koelsmeermiddel geven het beste oppervlak; de zachte toestand O is taai en smerend en wordt niet gebruikt voor verspaande onderdelen.",
         "In Europa ruim op voorraad als ronde, vierkante en platte staf, wat gunstig is voor de materiaalkosten en de verkrijgbaarheid."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 6082 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in 6082 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -347,7 +347,7 @@
         "Dikke plaat in T6 bevat hoge restspanningen. Plaat in T651 of T7351 is het betere uitgangsmateriaal voor onderdelen met diepe kamers.",
         "Veel gebruikt voor dunwandige, zwaar belaste onderdelen, omdat de hoge sterkte dunnere doorsneden toelaat."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 7075 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in 7075 doorgaans binnen ±0,05 mm gehouden, en geselecteerde maten binnen ±0,01 tot ±0,02 mm tegen meerkosten.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -426,7 +426,7 @@
         "De spanen zijn lang en draderig en vragen om spaanbrekers. Als de corrosie-eisen het toelaten, is 1.4305 (303) het goed verspaanbare alternatief.",
         "Door de lage warmtegeleiding blijft de warmte bij de snijkant, waardoor de snijsnelheden lager liggen dan bij koolstofstaal en het verspanen langer duurt."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in austenitisch roestvast staal doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn op geselecteerde maten mogelijk tegen meerkosten, vanwege de versteviging en het tragere verspanen.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in austenitisch roestvast staal doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn op geselecteerde maten mogelijk tegen meerkosten, vanwege de versteviging en het tragere verspanen.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -509,7 +509,7 @@
         "De spanen zijn lang en taai; spaanbrekers en onderbroken cycli houden ze bij draaien en boren onder controle.",
         "Bramen zijn taai en vragen om gericht ontbramen, vooral bij kruisende boringen."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in 316L doorgaans binnen ±0,05 mm gehouden; nauwere toleranties op geselecteerde maten kosten extra vanwege het trage verspanen en de versteviging.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in 316L doorgaans binnen ±0,05 mm gehouden; nauwere toleranties op geselecteerde maten kosten extra vanwege het trage verspanen en de versteviging.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -593,7 +593,7 @@
         "Goed te verspanen; S235 is zachter en kan bij lage snijsnelheden smeren, S355 geeft een betere oppervlaktekwaliteit.",
         "Lasbaar met alle gangbare processen; dikke doorsneden in S355 moeten soms worden voorgewarmd, afhankelijk van het koolstofequivalent."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. Voor lasergesneden en gezette delen zijn EN ISO 9013 (thermisch snijden) en ISO 2768 de gebruikelijke referenties. Verspaande maten in deze staalsoorten worden in de gangbare praktijk doorgaans binnen ±0,05 mm gehouden.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. Voor lasergesneden en gezette delen zijn EN ISO 9013 (thermisch snijden) en ISO 2768:2026 de gebruikelijke referenties. Verspaande maten in deze staalsoorten worden in de gangbare praktijk doorgaans binnen ±0,05 mm gehouden.",
       "finishes": [
         {
           "name": "Poedercoaten",
@@ -675,7 +675,7 @@
         "Voor geharde assen en pennen is de gebruikelijke volgorde voorbewerken, inductie- of vlamharden en daarna slijpen van de functionele diameters.",
         "Blankgetrokken staf (+C) heeft nauwe maattoleranties en een goed oppervlak voor kleine draaidelen."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden gedraaide diameters in C45 doorgaans binnen ±0,02 tot ±0,05 mm gehouden; ISO-passingen zoals h6 of k6 op lagerzittingen worden normaal gesproken na het harden geslepen.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden gedraaide diameters in C45 doorgaans binnen ±0,02 tot ±0,05 mm gehouden; ISO-passingen zoals h6 of k6 op lagerzittingen worden normaal gesproken na het harden geslepen.",
       "finishes": [
         {
           "name": "Zwarten (bruneren)",
@@ -759,7 +759,7 @@
         "Door de lage elasticiteitsmodulus veren dunne wanden weg van het gereedschap en gaan ze trillen; een stijve opspanning en scherp gereedschap zijn onmisbaar.",
         "Fijne titaniumspanen en titaniumstof kunnen ontbranden. Er wordt met koelsmeermiddel verspaand en de machine wordt schoon gehouden."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. Getolereerde maten in titanium worden in de gangbare verspaningspraktijk doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn mogelijk, maar verhogen de kosten aanzienlijk vanwege het trage verspanen.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. Getolereerde maten in titanium worden in de gangbare verspaningspraktijk doorgaans binnen ±0,05 mm gehouden; nauwere toleranties zijn mogelijk, maar verhogen de kosten aanzienlijk vanwege het trage verspanen.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -839,7 +839,7 @@
         "Kleine diameters, fijne schroefdraad en scherpe kanten komen er schoon uit; daarom wordt het gebruikt voor precisiedraaidelen.",
         "Messing is zacht; onderdelen moeten voorzichtig worden opgespannen en na het verspanen tegen deuken worden beschermd."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden messing draaidelen doorgaans binnen ±0,02 tot ±0,05 mm gehouden, en nauwer op geselecteerde diameters, omdat het materiaal zo schoon snijdt.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden messing draaidelen doorgaans binnen ±0,02 tot ±0,05 mm gehouden, en nauwer op geselecteerde diameters, omdat het materiaal zo schoon snijdt.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -919,7 +919,7 @@
         "Er ontstaan snel bramen; geef op de tekening aan waar kanten gebroken moeten worden.",
         "Voor veel kleine draaidelen verspaant telluurkoper CuTeP (CW118C) veel beter, met slechts een klein verlies aan geleidbaarheid."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare verspaningspraktijk worden getolereerde maten in zuiver koper doorgaans binnen ±0,05 mm gehouden; zeer nauwe toleranties zijn lastiger dan bij messing, omdat het materiaal vervormt onder opspan- en snijkrachten.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare verspaningspraktijk worden getolereerde maten in zuiver koper doorgaans binnen ±0,05 mm gehouden; zeer nauwe toleranties zijn lastiger dan bij messing, omdat het materiaal vervormt onder opspan- en snijkrachten.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -998,7 +998,7 @@
         "Door de lage vochtopname blijven verspaande maten stabiel, anders dan bij nylon.",
         "De thermische uitzetting is ongeveer tien keer die van staal: een onderdeel van 100 mm wordt ongeveer 0,1 mm langer bij een temperatuurstijging van 10 °C. Nauwe toleranties worden bij kamertemperatuur gemeten."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare praktijk worden verspaande onderdelen van POM doorgaans binnen ±0,05 tot ±0,1 mm gehouden; nauwere waarden zijn mogelijk op kleine details, maar worden beïnvloed door temperatuur en inwendige spanningen.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare praktijk worden verspaande onderdelen van POM doorgaans binnen ±0,05 tot ±0,1 mm gehouden; nauwere waarden zijn mogelijk op kleine details, maar worden beïnvloed door temperatuur en inwendige spanningen.",
       "finishes": [
         {
           "name": "Zoals verspaand",
@@ -1077,7 +1077,7 @@
         "Glas- en koolstofvezelgevulde typen zijn abrasief en laten gereedschap snel slijten.",
         "Voor nauwe toleranties wordt het halffabricaat vóór het verspanen getemperd, en soms ook tussen voor- en nabewerken, om spanningen weg te nemen."
       ],
-      "tolerances": "ISO 2768-m (middel) is de gebruikelijke algemene tolerantie voor maten zonder afzonderlijke tolerantie. In de gangbare praktijk worden verspaande onderdelen van PEEK doorgaans binnen ±0,05 mm gehouden; nauwere waarden op kleine details vragen om getemperd uitgangsmateriaal.",
+      "tolerances": "Voor maten zonder afzonderlijke tolerantie vermelden tekeningen meestal de middelste klasse van de algemene toleranties, geschreven als ISO 2768-m; die aanduiding komt uit ISO 2768-1:1989, die is vervangen door ISO 2768:2026. In de gangbare praktijk worden verspaande onderdelen van PEEK doorgaans binnen ±0,05 mm gehouden; nauwere waarden op kleine details vragen om getemperd uitgangsmateriaal.",
       "finishes": [
         {
           "name": "Zoals verspaand",

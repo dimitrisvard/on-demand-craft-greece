@@ -178,7 +178,7 @@
         "A vastag lemezben belső feszültség van, amely az anyag leválasztása után elhúzhatja a vékony alkatrészeket. A nyújtott T651 lemez ezt kis mértéken tartja, ami hosszú, vékony vagy mélyen zsebelt alkatrészeknél fontos.",
         "A kb. 1 mm-es mart falak jó alátámasztás mellett kivitelezhetők; ez alatt a rezgés és az alakváltozás szab határt."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6061-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket, például csapágyfészkeket, felárért ±0,01 – ±0,02 mm-en belül. Szűk tűrést csak ott adjon meg, ahol a funkció megköveteli.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6061-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket, például csapágyfészkeket, felárért ±0,01 – ±0,02 mm-en belül. Szűk tűrést csak ott adjon meg, ahol a funkció megköveteli.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -264,7 +264,7 @@
         "A legjobb felületet éles, polírozott keményfém szerszámok és bőséges hűtés adják; a lágy O állapot kenődik, forgácsolt alkatrészekhez nem használják.",
         "Európában kör-, négyzet- és laposrúdként széles körben kapható, ami az anyagköltségnek és a beszerezhetőségnek is kedvez."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6082-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket 6082-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -347,7 +347,7 @@
         "A vastag T6 lemezben nagy a belső feszültség. Mély zsebes alkatrészekhez a T651 vagy T7351 lemez a jobb alapanyag.",
         "Kedvelt vékony falú, nagy igénybevételű alkatrészekhez, mert a nagy szilárdság vékonyabb keresztmetszetet tesz lehetővé."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 7075-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket 7075-ből jellemzően ±0,05 mm-en belül tartják, a kiválasztott elemeket felárért ±0,01 – ±0,02 mm-en belül.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -426,7 +426,7 @@
         "A forgács hosszú és szalagos, forgácstörőt igényel. Ha a korróziós követelmények megengedik, az automataacél-változat az 1.4305 (303).",
         "A kis hővezető képesség miatt a hő a vágóélnél marad, ezért a forgácsolási sebesség kisebb, mint szénacélnál, és a megmunkálás tovább tart."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket ausztenites rozsdamentes acélból jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken szűkebb tűrés is lehetséges felárért, az alakítási keményedés és a lassabb forgácsolás miatt.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket ausztenites rozsdamentes acélból jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken szűkebb tűrés is lehetséges felárért, az alakítási keményedés és a lassabb forgácsolás miatt.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -509,7 +509,7 @@
         "A forgács hosszú és szívós; forgácstörővel és megszakított ciklusokkal esztergáláskor és fúráskor is kézben tartható.",
         "A sorja szívós, gondos sorjázást igényel, különösen a keresztfuratoknál."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket 316L-ből jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken a szűkebb tűrés a lassú forgácsolás és az alakítási keményedés miatt többe kerül.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket 316L-ből jellemzően ±0,05 mm-en belül tartják; kiválasztott elemeken a szűkebb tűrés a lassú forgácsolás és az alakítási keményedés miatt többe kerül.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -593,7 +593,7 @@
         "Jól forgácsolható; az S235 lágyabb, és kis forgácsolási sebességnél kenődhet, az S355 jobb felületet ad.",
         "Minden szokásos eljárással hegeszthető; a vastag S355 keresztmetszetek a szénegyenértéktől függően előmelegítést igényelhetnek."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Lézervágott és hajlított alkatrészeknél a szokásos hivatkozás az EN ISO 9013 (termikus vágás) és az ISO 2768. Ezekből az acélokból a forgácsolt elemeket az általános gyakorlatban jellemzően ±0,05 mm-en belül tartják.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Lézervágott és hajlított alkatrészeknél a szokásos hivatkozás az EN ISO 9013 (termikus vágás) és az ISO 2768:2026. Ezekből az acélokból a forgácsolt elemeket az általános gyakorlatban jellemzően ±0,05 mm-en belül tartják.",
       "finishes": [
         {
           "name": "Porfestés",
@@ -675,7 +675,7 @@
         "Edzett tengelyeknél és csapoknál a szokásos sorrend: nagyolás, indukciós vagy lángedzés, majd a funkcionális átmérők köszörülése.",
         "A húzott rúd (+C) szűk mérettűrést és jó felületet ad kis esztergált alkatrészekhez."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a C45-ből esztergált átmérőket jellemzően ±0,02 – ±0,05 mm-en belül tartják; az ISO illesztéseket, például a csapágyfészkek h6 vagy k6 tűrését, rendszerint edzés után köszörülik.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a C45-ből esztergált átmérőket jellemzően ±0,02 – ±0,05 mm-en belül tartják; az ISO illesztéseket, például a csapágyfészkek h6 vagy k6 tűrését, rendszerint edzés után köszörülik.",
       "finishes": [
         {
           "name": "Feketítés (barnítás)",
@@ -759,7 +759,7 @@
         "A kis rugalmassági modulus miatt a vékony falak kitérnek a szerszám elől és berezegnek; merev befogás és éles szerszámok nélkülözhetetlenek.",
         "A finom titánforgács és -por meggyulladhat. A megmunkálás hűtő-kenő folyadékkal és rendezett munkahelyen történik."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Titánból a tűrésezett méreteket az általános forgácsolási gyakorlatban jellemzően ±0,05 mm-en belül tartják; szűkebb tűrés is lehetséges, de a lassú forgácsolás miatt jelentősen növeli a költséget.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Titánból a tűrésezett méreteket az általános forgácsolási gyakorlatban jellemzően ±0,05 mm-en belül tartják; szűkebb tűrés is lehetséges, de a lassú forgácsolás miatt jelentősen növeli a költséget.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -839,7 +839,7 @@
         "Kis átmérők, finom menetek és éles élek tisztán kialakíthatók, ezért precíziós esztergált alkatrészekhez használják.",
         "A sárgaréz lágy; az alkatrészeket kíméletesen kell befogni, és megmunkálás után óvni kell a benyomódástól."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban az esztergált sárgaréz alkatrészeket jellemzően ±0,02 – ±0,05 mm-en belül tartják, kiválasztott átmérőkön szűkebben is, mert az anyag nagyon tisztán forgácsolható.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban az esztergált sárgaréz alkatrészeket jellemzően ±0,02 – ±0,05 mm-en belül tartják, kiválasztott átmérőkön szűkebben is, mert az anyag nagyon tisztán forgácsolható.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -919,7 +919,7 @@
         "Könnyen sorjásodik; ahol számít, írja elő a rajzon az élletörést.",
         "Sok kis esztergált alkatrészhez a tellúros réz, CuTeP (CW118C) sokkal jobban forgácsolható, csupán kis vezetőképesség-veszteséggel."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános forgácsolási gyakorlatban a tűrésezett méreteket tiszta rézből jellemzően ±0,05 mm-en belül tartják; a nagyon szűk tűrések nehezebbek, mint sárgaréznél, mert az anyag a befogó- és forgácsolóerők hatására deformálódik.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános forgácsolási gyakorlatban a tűrésezett méreteket tiszta rézből jellemzően ±0,05 mm-en belül tartják; a nagyon szűk tűrések nehezebbek, mint sárgaréznél, mert az anyag a befogó- és forgácsolóerők hatására deformálódik.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -998,7 +998,7 @@
         "Kis nedvességfelvétele miatt a megmunkált méretek stabilak maradnak, a poliamiddal ellentétben.",
         "Hőtágulása kb. tízszerese az acélénak: egy 100 mm-es alkatrész 10 °C-os melegedésnél kb. 0,1 mm-t nyúlik. A szűk tűréseket szobahőmérsékleten mérik."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános gyakorlatban a forgácsolt POM alkatrészeket jellemzően ±0,05 – ±0,1 mm-en belül tartják; kis elemeken szűkebb érték is lehetséges, de azt befolyásolja a hőmérséklet és a belső feszültség.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános gyakorlatban a forgácsolt POM alkatrészeket jellemzően ±0,05 – ±0,1 mm-en belül tartják; kis elemeken szűkebb érték is lehetséges, de azt befolyásolja a hőmérséklet és a belső feszültség.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",
@@ -1077,7 +1077,7 @@
         "Az üvegszál- és szénszálerősítésű típusok koptatóak, és gyorsan koptatják a szerszámot.",
         "Szűk tűrésekhez a félgyártmányt megmunkálás előtt, és néha a nagyolás és a simítás között is temperálják a feszültség csökkentésére."
       ],
-      "tolerances": "Az egyedi tűrés nélküli méretekre szokásos általános tűrés az ISO 2768-m (közepes). Az általános gyakorlatban a forgácsolt PEEK alkatrészeket jellemzően ±0,05 mm-en belül tartják; kis elemeken a szűkebb értékekhez temperált félgyártmány kell.",
+      "tolerances": "Az egyedi tűrés nélküli méretekre a rajzok általában az általános tűrések közepes osztályát adják meg, ISO 2768-m jelöléssel; ez a jelölés az ISO 2768-1:1989 szabványból származik, amelyet az ISO 2768:2026 váltott fel. Az általános gyakorlatban a forgácsolt PEEK alkatrészeket jellemzően ±0,05 mm-en belül tartják; kis elemeken a szűkebb értékekhez temperált félgyártmány kell.",
       "finishes": [
         {
           "name": "Forgácsolt állapot",

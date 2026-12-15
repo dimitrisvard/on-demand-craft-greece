@@ -178,7 +178,7 @@
         "Grube płyty mają naprężenia własne, które po zdjęciu materiału mogą wygiąć cienkie części. Płyta T651 odprężona przez rozciąganie ogranicza ten efekt, co ma znaczenie przy długich, cienkich lub głęboko kieszeniowanych częściach.",
         "Frezowane ścianki grubości ok. 1 mm są wykonalne, jeśli część jest dobrze podparta; poniżej tej wartości granicą stają się drgania i odkształcenia."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6061 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane, np. gniazda łożysk, w granicach ±0,01 do ±0,02 mm za dopłatą. Wąskie tolerancje podawaj tylko tam, gdzie wymaga tego funkcja.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6061 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane, np. gniazda łożysk, w granicach ±0,01 do ±0,02 mm za dopłatą. Wąskie tolerancje podawaj tylko tam, gdzie wymaga tego funkcja.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -264,7 +264,7 @@
         "Najlepszą powierzchnię dają ostre, polerowane narzędzia z węglików spiekanych i obfite chłodzenie; miękki stan O jest ciągliwy i nie stosuje się go na części obrabiane.",
         "W Europie powszechnie dostępny w prętach okrągłych, kwadratowych i płaskownikach, co obniża koszt materiału i ułatwia zaopatrzenie."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6082 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 6082 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -347,7 +347,7 @@
         "Gruba płyta T6 ma wysokie naprężenia własne. Na części z głębokimi kieszeniami lepszym materiałem jest płyta T651 lub T7351.",
         "Chętnie stosowany na cienkościenne, silnie obciążone części, bo wysoka wytrzymałość pozwala na cieńsze przekroje."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 7075 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 7075 utrzymuje się zwykle w granicach ±0,05 mm, a wybrane w granicach ±0,01 do ±0,02 mm za dopłatą.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -426,7 +426,7 @@
         "Wióry są długie i ciągłe, wymagają łamaczy wióra. Gdy wymagania korozyjne na to pozwalają, automatową alternatywą jest 1.4305 (303).",
         "Niska przewodność cieplna zatrzymuje ciepło przy ostrzu, więc prędkości skrawania są niższe niż dla stali węglowej, a obróbka trwa dłużej."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w austenitycznej stali nierdzewnej utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach są możliwe za dopłatą ze względu na umocnienie zgniotowe i wolniejsze skrawanie.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w austenitycznej stali nierdzewnej utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach są możliwe za dopłatą ze względu na umocnienie zgniotowe i wolniejsze skrawanie.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -509,7 +509,7 @@
         "Wióry są długie i twarde; łamacze wióra i cykle z przerwami pozwalają je kontrolować przy toczeniu i wierceniu.",
         "Zadziory są twarde i wymagają starannego gratowania, zwłaszcza przy otworach poprzecznych."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 316L utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach kosztują więcej ze względu na wolne skrawanie i umocnienie zgniotowe.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w 316L utrzymuje się zwykle w granicach ±0,05 mm; węższe tolerancje na wybranych wymiarach kosztują więcej ze względu na wolne skrawanie i umocnienie zgniotowe.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -593,7 +593,7 @@
         "Dobrze się obrabia skrawaniem; S235 jest bardziej miękka i przy niskich prędkościach skrawania może się mazać, S355 daje lepszą powierzchnię.",
         "Spawalna wszystkimi typowymi metodami; grube przekroje z S355 mogą wymagać podgrzewania wstępnego, zależnie od równoważnika węgla."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. Dla części ciętych laserem i giętych typowym odniesieniem są EN ISO 9013 (cięcie termiczne) i ISO 2768. Wymiary obrabiane skrawaniem w tych stalach utrzymuje się w ogólnej praktyce zwykle w granicach ±0,05 mm.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. Dla części ciętych laserem i giętych typowym odniesieniem są EN ISO 9013 (cięcie termiczne) i ISO 2768:2026. Wymiary obrabiane skrawaniem w tych stalach utrzymuje się w ogólnej praktyce zwykle w granicach ±0,05 mm.",
       "finishes": [
         {
           "name": "Malowanie proszkowe",
@@ -675,7 +675,7 @@
         "Dla hartowanych wałów i sworzni typowa kolejność to obróbka zgrubna, hartowanie indukcyjne lub płomieniowe, a następnie szlifowanie średnic funkcjonalnych.",
         "Pręt ciągniony (+C) ma wąskie tolerancje wymiarowe i dobrą powierzchnię do drobnych części toczonych."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem toczone średnice w C45 utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm; pasowania ISO, takie jak h6 lub k6 na gniazdach łożysk, zwykle szlifuje się po hartowaniu.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem toczone średnice w C45 utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm; pasowania ISO, takie jak h6 lub k6 na gniazdach łożysk, zwykle szlifuje się po hartowaniu.",
       "finishes": [
         {
           "name": "Czernienie (oksydowanie)",
@@ -759,7 +759,7 @@
         "Niski moduł sprawia, że cienkie ścianki odginają się od narzędzia i drgają; sztywne mocowanie i ostre narzędzia są niezbędne.",
         "Drobne wióry i pył tytanowy mogą się zapalić. Obróbka odbywa się z chłodzeniem i przy utrzymaniu porządku na stanowisku."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. Tolerowane wymiary w tytanie utrzymuje się w ogólnej praktyce obróbki skrawaniem zwykle w granicach ±0,05 mm; węższe tolerancje są możliwe, ale znacząco podnoszą koszt ze względu na wolne skrawanie.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. Tolerowane wymiary w tytanie utrzymuje się w ogólnej praktyce obróbki skrawaniem zwykle w granicach ±0,05 mm; węższe tolerancje są możliwe, ale znacząco podnoszą koszt ze względu na wolne skrawanie.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -839,7 +839,7 @@
         "Małe średnice, drobne gwinty i ostre krawędzie wychodzą czysto, dlatego stosuje się go na precyzyjne części toczone.",
         "Mosiądz jest miękki; części trzeba mocować delikatnie i chronić przed wgnieceniami po obróbce."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem toczone części z mosiądzu utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm, a na wybranych średnicach węziej, bo materiał skrawa się bardzo czysto.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem toczone części z mosiądzu utrzymuje się zwykle w granicach ±0,02 do ±0,05 mm, a na wybranych średnicach węziej, bo materiał skrawa się bardzo czysto.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -919,7 +919,7 @@
         "Zadziory powstają łatwo; tam, gdzie ma to znaczenie, określ na rysunku stępienie krawędzi.",
         "Dla wielu drobnych części toczonych miedź tellurowa CuTeP (CW118C) obrabia się znacznie lepiej przy niewielkiej utracie przewodności."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w czystej miedzi utrzymuje się zwykle w granicach ±0,05 mm; bardzo wąskie tolerancje są trudniejsze niż w mosiądzu, bo materiał odkształca się pod siłami mocowania i skrawania.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obróbki skrawaniem tolerowane wymiary w czystej miedzi utrzymuje się zwykle w granicach ±0,05 mm; bardzo wąskie tolerancje są trudniejsze niż w mosiądzu, bo materiał odkształca się pod siłami mocowania i skrawania.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -998,7 +998,7 @@
         "Niska nasiąkliwość utrzymuje stabilne wymiary po obróbce, w przeciwieństwie do poliamidu.",
         "Rozszerzalność cieplna jest ok. dziesięć razy większa niż stali: część o długości 100 mm wydłuża się o ok. 0,1 mm przy wzroście temperatury o 10 °C. Wąskie tolerancje mierzy się w temperaturze pokojowej."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obrabiane części z POM utrzymuje się zwykle w granicach ±0,05 do ±0,1 mm; węższe wartości są możliwe na małych elementach, ale wpływają na nie temperatura i naprężenia własne.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obrabiane części z POM utrzymuje się zwykle w granicach ±0,05 do ±0,1 mm; węższe wartości są możliwe na małych elementach, ale wpływają na nie temperatura i naprężenia własne.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",
@@ -1077,7 +1077,7 @@
         "Gatunki z włóknem szklanym i węglowym są ścierne i szybko zużywają narzędzia.",
         "Przy wąskich tolerancjach półwyrób wygrzewa się przed obróbką, a czasem także między obróbką zgrubną a wykańczającą, aby usunąć naprężenia."
       ],
-      "tolerances": "ISO 2768-m (średnia) to zwykła tolerancja ogólna dla wymiarów bez indywidualnej tolerancji. W ogólnej praktyce obrabiane części z PEEK utrzymuje się zwykle w granicach ±0,05 mm; węższe wartości na małych elementach wymagają wygrzanego półwyrobu.",
+      "tolerances": "Dla wymiarów bez indywidualnej tolerancji rysunki zwykle podają średnią klasę tolerancji ogólnych, zapisywaną jako ISO 2768-m; oznaczenie to pochodzi z ISO 2768-1:1989, którą zastąpiła ISO 2768:2026. W ogólnej praktyce obrabiane części z PEEK utrzymuje się zwykle w granicach ±0,05 mm; węższe wartości na małych elementach wymagają wygrzanego półwyrobu.",
       "finishes": [
         {
           "name": "Po obróbce skrawaniem",

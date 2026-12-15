@@ -178,7 +178,7 @@
         "Paksussa levyssä on jäännösjännityksiä, jotka voivat taivuttaa ohuita osia, kun ainetta poistetaan. Venytetyssä T651-levyssä ne ovat pieniä, millä on merkitystä pitkissä, ohuissa tai syvätaskuisissa osissa.",
         "Noin 1 mm:n ohuet jyrsityt seinämät onnistuvat, kun osa on hyvin tuettu; sitä ohuemmissa värinä ja muodonmuutos tulevat rajaksi."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 6061:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat, kuten laakeripaikat, ±0,01–±0,02 mm:n tarkkuudessa lisähintaan. Merkitse tiukat toleranssit vain sinne, missä toiminta niitä vaatii.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä 6061:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat, kuten laakeripaikat, ±0,01–±0,02 mm:n tarkkuudessa lisähintaan. Merkitse tiukat toleranssit vain sinne, missä toiminta niitä vaatii.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -264,7 +264,7 @@
         "Terävät, kiillotetut kovametalliterät ja runsas leikkuuneste antavat parhaan pinnan; pehmeä O-tila on tahmea, eikä sitä käytetä koneistettaviin osiin.",
         "Laajasti varastoitu Euroopassa pyörö-, neliö- ja lattatankona, mikä pitää materiaalikustannukset ja saatavuuden hyvinä."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 6082:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä 6082:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -347,7 +347,7 @@
         "Paksussa T6-levyssä on suuret jäännösjännitykset. T651- tai T7351-levy on parempi aihio syvätaskuisiin osiin.",
         "Suosittu ohutseinäisissä, voimakkaasti kuormitetuissa osissa, koska suuri lujuus sallii ohuemmat poikkileikkaukset."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 7075:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä 7075:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa ja valitut mitat ±0,01–±0,02 mm:n tarkkuudessa lisähintaan.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -426,7 +426,7 @@
         "Lastut ovat pitkiä ja sitkeitä ja vaativat lastunmurtajia. Kun korroosiovaatimukset sallivat, 1.4305 (303) on automaattiterästyyppinen vaihtoehto.",
         "Pieni lämmönjohtavuus pitää lämmön terässä, joten lastuamisnopeudet ovat pienempiä kuin hiiliteräksellä ja koneistus kestää kauemmin."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä austeniittisen ruostumattoman teräksen toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia valituissa mitoissa lisähintaan muokkauslujittumisen ja hitaamman lastuamisen vuoksi.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä austeniittisen ruostumattoman teräksen toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia valituissa mitoissa lisähintaan muokkauslujittumisen ja hitaamman lastuamisen vuoksi.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -509,7 +509,7 @@
         "Lastut ovat pitkiä ja sitkeitä; lastunmurtajat ja katkotut työkierrot pitävät ne hallinnassa sorvauksessa ja porauksessa.",
         "Purseet ovat sitkeitä ja vaativat huolellista purseenpoistoa, erityisesti risteävissä rei'issä."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä 316L:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit valituissa mitoissa maksavat enemmän hitaan lastuamisen ja muokkauslujittumisen vuoksi.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä 316L:n toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit valituissa mitoissa maksavat enemmän hitaan lastuamisen ja muokkauslujittumisen vuoksi.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -593,7 +593,7 @@
         "Koneistuu hyvin; S235 on pehmeämpi ja voi tahrata pienillä lastuamisnopeuksilla, S355 antaa paremman pinnan.",
         "Hitsattavissa kaikilla tavallisilla menetelmillä; paksut S355-poikkileikkaukset voivat vaatia esilämmityksen hiiliekvivalentista riippuen."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Laserleikatuissa ja särmätyissä osissa tavalliset viitteet ovat EN ISO 9013 (termiset leikkausmenetelmät) ja ISO 2768. Näiden terästen koneistetut mitat pidetään yleisessä käytännössä yleensä ±0,05 mm:n tarkkuudessa.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Laserleikatuissa ja särmätyissä osissa tavalliset viitteet ovat EN ISO 9013 (termiset leikkausmenetelmät) ja ISO 2768:2026. Näiden terästen koneistetut mitat pidetään yleisessä käytännössä yleensä ±0,05 mm:n tarkkuudessa.",
       "finishes": [
         {
           "name": "Jauhemaalaus",
@@ -675,7 +675,7 @@
         "Karkaistuissa akseleissa ja tapeissa tavallinen järjestys on rouhinta, induktio- tai liekkikarkaisu ja sitten toimintahalkaisijoiden hionta.",
         "Kylmävedetty tanko (+C) antaa tiukat aihiotoleranssit ja hyvän pinnan pieniin sorvattuihin osiin."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä C45:n sorvatut halkaisijat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa; ISO-sovitteet, kuten h6 tai k6, hiotaan laakeripaikoissa yleensä karkaisun jälkeen.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä C45:n sorvatut halkaisijat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa; ISO-sovitteet, kuten h6 tai k6, hiotaan laakeripaikoissa yleensä karkaisun jälkeen.",
       "finishes": [
         {
           "name": "Mustaoksidointi (brunistus)",
@@ -759,7 +759,7 @@
         "Pieni kimmokerroin saa ohuet seinämät joustamaan terän edestä ja värähtelemään; jäykkä kiinnitys ja terävät terät ovat välttämättömiä.",
         "Hienot titaanilastut ja -pöly voivat syttyä. Koneistuksessa käytetään leikkuunestettä ja pidetään työpiste siistinä."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Titaanin toleroidut mitat pidetään yleisessä koneistuskäytännössä yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia, mutta ne nostavat hintaa merkittävästi hitaan lastuamisen vuoksi.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Titaanin toleroidut mitat pidetään yleisessä koneistuskäytännössä yleensä ±0,05 mm:n tarkkuudessa; tiukemmat toleranssit ovat mahdollisia, mutta ne nostavat hintaa merkittävästi hitaan lastuamisen vuoksi.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -839,7 +839,7 @@
         "Pienet halkaisijat, hienot kierteet ja terävät reunat syntyvät siististi, minkä vuoksi sitä käytetään tarkkuussorvattuihin osiin.",
         "Messinki on pehmeää; osat on kiinnitettävä varovasti ja suojattava kolhuilta koneistuksen jälkeen."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä sorvatut messinkiosat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa ja valitut halkaisijat tätäkin tarkempina, koska materiaali lastuuntuu niin puhtaasti.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä sorvatut messinkiosat pidetään yleensä ±0,02–±0,05 mm:n tarkkuudessa ja valitut halkaisijat tätäkin tarkempina, koska materiaali lastuuntuu niin puhtaasti.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -919,7 +919,7 @@
         "Purseita syntyy helposti; merkitse särmien viisteet piirustukseen, missä niillä on merkitystä.",
         "Moniin pieniin sorvattuihin osiin telluurikupari CuTeP (CW118C) koneistuu paljon paremmin, ja johtavuus heikkenee vain vähän."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä koneistuskäytännössä puhtaan kuparin toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; erittäin tiukat toleranssit ovat vaikeampia kuin messingissä, koska materiaali muotoutuu kiinnitys- ja lastuamisvoimien vaikutuksesta.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä koneistuskäytännössä puhtaan kuparin toleroidut mitat pidetään yleensä ±0,05 mm:n tarkkuudessa; erittäin tiukat toleranssit ovat vaikeampia kuin messingissä, koska materiaali muotoutuu kiinnitys- ja lastuamisvoimien vaikutuksesta.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -998,7 +998,7 @@
         "Vähäinen kosteudenotto pitää koneistetut mitat vakaina toisin kuin nailonilla.",
         "Lämpölaajeneminen on noin kymmenkertainen teräkseen verrattuna: 100 mm:n osa kasvaa noin 0,1 mm, kun lämpötila nousee 10 °C. Tiukat toleranssit mitataan huoneenlämmössä."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä käytännössä koneistetut POM-osat pidetään yleensä ±0,05–±0,1 mm:n tarkkuudessa; tiukemmat arvot ovat mahdollisia pienissä muodoissa, mutta lämpötila ja sisäiset jännitykset vaikuttavat niihin.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä käytännössä koneistetut POM-osat pidetään yleensä ±0,05–±0,1 mm:n tarkkuudessa; tiukemmat arvot ovat mahdollisia pienissä muodoissa, mutta lämpötila ja sisäiset jännitykset vaikuttavat niihin.",
       "finishes": [
         {
           "name": "Koneistettu pinta",
@@ -1077,7 +1077,7 @@
         "Lasi- ja hiilikuitutäytteiset laadut ovat hiovia ja kuluttavat teriä nopeasti.",
         "Tiukkoja toleransseja varten aihio hehkutetaan ennen koneistusta ja joskus rouhinnan ja viimeistelyn välillä jännitysten poistamiseksi."
       ],
-      "tolerances": "ISO 2768-m (keskitarkka) on tavallinen yleistoleranssi mitoille, joilla ei ole omaa toleranssia. Yleisessä käytännössä koneistetut PEEK-osat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat arvot pienissä muodoissa vaativat hehkutetun aihion.",
+      "tolerances": "Mitoille, joilla ei ole omaa toleranssia, piirustuksissa ilmoitetaan yleensä yleistoleranssien keskitarkka luokka, merkittynä ISO 2768-m; merkintä on peräisin standardista ISO 2768-1:1989, jonka on korvannut ISO 2768:2026. Yleisessä käytännössä koneistetut PEEK-osat pidetään yleensä ±0,05 mm:n tarkkuudessa; tiukemmat arvot pienissä muodoissa vaativat hehkutetun aihion.",
       "finishes": [
         {
           "name": "Koneistettu pinta",

@@ -178,7 +178,7 @@
         "Silné desky obsahují vnitřní pnutí, které po odebrání materiálu může tenké díly zkroutit. Protažená deska T651 tento jev omezuje, což je důležité u dlouhých, tenkých nebo hluboce kapsovaných dílů.",
         "Frézované stěny tloušťky cca 1 mm jsou proveditelné, pokud je díl dobře podepřen; pod touto hodnotou jsou limitem chvění a deformace."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 6061 obvykle drží v rozmezí ±0,05 mm a vybrané prvky, např. uložení ložisek, v rozmezí ±0,01 až ±0,02 mm za příplatek. Úzké tolerance předepisujte jen tam, kde je vyžaduje funkce.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v 6061 obvykle drží v rozmezí ±0,05 mm a vybrané prvky, např. uložení ložisek, v rozmezí ±0,01 až ±0,02 mm za příplatek. Úzké tolerance předepisujte jen tam, kde je vyžaduje funkce.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -264,7 +264,7 @@
         "Nejlepší povrch dávají ostré leštěné nástroje ze slinutého karbidu a dostatek chladicí kapaliny; měkký stav O je mazlavý a pro obráběné díly se nepoužívá.",
         "V Evropě se běžně dodává jako kulatina, čtyřhran a plochá tyč, což snižuje cenu materiálu a usnadňuje jeho zajištění."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 6082 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v 6082 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -347,7 +347,7 @@
         "Silná deska T6 obsahuje vysoké vnitřní pnutí. Pro díly s hlubokými kapsami je lepším polotovarem deska T651 nebo T7351.",
         "Oblíbená pro tenkostěnné, vysoce namáhané díly, protože vysoká pevnost umožňuje tenčí průřezy."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 7075 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v 7075 obvykle drží v rozmezí ±0,05 mm a vybrané prvky v rozmezí ±0,01 až ±0,02 mm za příplatek.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -426,7 +426,7 @@
         "Třísky jsou dlouhé a plynulé a vyžadují utvařeče třísky. Pokud to korozní požadavky dovolí, automatovou alternativou je 1.4305 (303).",
         "Nízká tepelná vodivost drží teplo u břitu, proto jsou řezné rychlosti nižší než u uhlíkové oceli a obrábění trvá déle."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v austenitické korozivzdorné oceli obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou možné za příplatek kvůli deformačnímu zpevnění a pomalejšímu řezání.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v austenitické korozivzdorné oceli obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou možné za příplatek kvůli deformačnímu zpevnění a pomalejšímu řezání.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -509,7 +509,7 @@
         "Třísky jsou dlouhé a houževnaté; utvařeče třísky a přerušované cykly je udrží pod kontrolou při soustružení i vrtání.",
         "Otřepy jsou houževnaté a vyžadují důkladné odjehlení, zejména u příčných otvorů."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v 316L obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou dražší kvůli pomalému řezání a deformačnímu zpevnění.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v 316L obvykle drží v rozmezí ±0,05 mm; užší tolerance na vybraných prvcích jsou dražší kvůli pomalému řezání a deformačnímu zpevnění.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -593,7 +593,7 @@
         "Dobře se obrábí; S235 je měkčí a při nízkých řezných rychlostech se může mazat, S355 dává lepší povrch.",
         "Svařitelná všemi běžnými metodami; silné průřezy z S355 mohou podle uhlíkového ekvivalentu vyžadovat předehřev."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. Pro laserem řezané a ohýbané díly jsou obvyklým podkladem EN ISO 9013 (tepelné dělení) a ISO 2768. Obráběné prvky v těchto ocelích se v běžné praxi obvykle drží v rozmezí ±0,05 mm.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. Pro laserem řezané a ohýbané díly jsou obvyklým podkladem EN ISO 9013 (tepelné dělení) a ISO 2768:2026. Obráběné prvky v těchto ocelích se v běžné praxi obvykle drží v rozmezí ±0,05 mm.",
       "finishes": [
         {
           "name": "Práškové lakování",
@@ -675,7 +675,7 @@
         "U kalených hřídelí a čepů je obvyklý postup hrubování, indukční kalení nebo kalení plamenem a poté broušení funkčních průměrů.",
         "Tažená tyč (+C) má úzké rozměrové tolerance a dobrý povrch pro malé soustružené díly."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se soustružené průměry v C45 obvykle drží v rozmezí ±0,02 až ±0,05 mm; uložení ISO, jako h6 nebo k6 pro ložiska, se obvykle brousí po kalení.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se soustružené průměry v C45 obvykle drží v rozmezí ±0,02 až ±0,05 mm; uložení ISO, jako h6 nebo k6 pro ložiska, se obvykle brousí po kalení.",
       "finishes": [
         {
           "name": "Černění",
@@ -759,7 +759,7 @@
         "Nízký modul způsobuje, že tenké stěny uhýbají před nástrojem a chvějí se; tuhé upnutí a ostré nástroje jsou nezbytné.",
         "Jemné titanové třísky a prach se mohou vznítit. Obrábí se s chladicí kapalinou a při důsledném pořádku na pracovišti."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. Tolerované rozměry v titanu se v běžné praxi obrábění obvykle drží v rozmezí ±0,05 mm; užší tolerance jsou možné, ale kvůli pomalému řezání výrazně zvyšují cenu.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. Tolerované rozměry v titanu se v běžné praxi obrábění obvykle drží v rozmezí ±0,05 mm; užší tolerance jsou možné, ale kvůli pomalému řezání výrazně zvyšují cenu.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -839,7 +839,7 @@
         "Malé průměry, jemné závity a ostré hrany vycházejí čistě, proto se používá pro přesné soustružené díly.",
         "Mosaz je měkká; díly je třeba upínat šetrně a po obrobení chránit před otlačením."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se soustružené mosazné díly obvykle drží v rozmezí ±0,02 až ±0,05 mm a na vybraných průměrech i úžeji, protože se materiál řeže velmi čistě.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se soustružené mosazné díly obvykle drží v rozmezí ±0,02 až ±0,05 mm a na vybraných průměrech i úžeji, protože se materiál řeže velmi čistě.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -919,7 +919,7 @@
         "Otřepy vznikají snadno; tam, kde na tom záleží, předepište na výkresu sražení hran.",
         "Pro mnoho malých soustružených dílů se mnohem lépe obrábí telurová měď CuTeP (CW118C), jen s malou ztrátou vodivosti."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi obrábění se tolerované rozměry v čisté mědi obvykle drží v rozmezí ±0,05 mm; velmi úzké tolerance jsou obtížnější než u mosazi, protože se materiál deformuje pod upínacími a řeznými silami.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi obrábění se tolerované rozměry v čisté mědi obvykle drží v rozmezí ±0,05 mm; velmi úzké tolerance jsou obtížnější než u mosazi, protože se materiál deformuje pod upínacími a řeznými silami.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -998,7 +998,7 @@
         "Nízká nasákavost udržuje obrobené rozměry stabilní, na rozdíl od polyamidu.",
         "Tepelná roztažnost je zhruba desetkrát vyšší než u oceli: díl o délce 100 mm se při nárůstu teploty o 10 °C prodlouží o cca 0,1 mm. Úzké tolerance se měří při pokojové teplotě."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi se obráběné díly z POM obvykle drží v rozmezí ±0,05 až ±0,1 mm; užší hodnoty jsou možné u malých prvků, ale ovlivňuje je teplota a vnitřní pnutí.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi se obráběné díly z POM obvykle drží v rozmezí ±0,05 až ±0,1 mm; užší hodnoty jsou možné u malých prvků, ale ovlivňuje je teplota a vnitřní pnutí.",
       "finishes": [
         {
           "name": "Po obrábění",
@@ -1077,7 +1077,7 @@
         "Typy plněné skelnými a uhlíkovými vlákny jsou abrazivní a rychle opotřebovávají nástroje.",
         "Pro úzké tolerance se polotovar před obráběním temperuje, někdy i mezi hrubováním a dokončováním, aby se uvolnilo pnutí."
       ],
-      "tolerances": "ISO 2768-m (střední) je obvyklá všeobecná tolerance pro rozměry bez individuální tolerance. V běžné praxi se obráběné díly z PEEK obvykle drží v rozmezí ±0,05 mm; užší hodnoty u malých prvků vyžadují temperovaný polotovar.",
+      "tolerances": "Pro rozměry bez individuální tolerance výkresy obvykle uvádějí střední třídu všeobecných tolerancí, zapsanou jako ISO 2768-m; toto označení pochází z ISO 2768-1:1989, kterou nahradila ISO 2768:2026. V běžné praxi se obráběné díly z PEEK obvykle drží v rozmezí ±0,05 mm; užší hodnoty u malých prvků vyžadují temperovaný polotovar.",
       "finishes": [
         {
           "name": "Po obrábění",
