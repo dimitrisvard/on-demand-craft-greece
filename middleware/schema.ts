@@ -1,3 +1,4 @@
+import { DIRECT_MANUFACTURER_TEXT } from './labels/directManufacturer';
 import { Lang, SITE_BASE, DEFAULT_IMAGE, ServiceId } from './types';
 import { t } from './i18n';
 import { SERVICES } from './services';
@@ -22,7 +23,8 @@ export function organizationObject(): Record<string, unknown> {
     legalName: COMPANY.legalName,
     url: SITE_BASE,
     logo: { '@type': 'ImageObject', url: `${SITE_BASE}/logo.png` },
-    description: 'Direct manufacturer of custom parts in Heraklion, Greece: CNC machining, sheet metal, 3D printing, injection molding and surface finishing, from one part to series production.',
+    // Same wording as the About page (work order Phase 5.4 and 6.2).
+    description: DIRECT_MANUFACTURER_TEXT.en,
     address: {
       '@type': 'PostalAddress',
       streetAddress: COMPANY.streetAddress,
