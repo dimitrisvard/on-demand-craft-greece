@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Ruler, ShieldCheck, Truck, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useContentPage } from '@/hooks/useContentPage';
 import { supabase } from '@/integrations/supabase/client';
 import { translateUrlSlug } from '@/utils/urlSlugTranslator';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../../middleware/labels/homeLabels';
+import { MATERIAL_SLUGS, materialPath, materialsIndexPath } from '../../middleware/data/materialSlugs';
+import { useMaterialsText } from '@/lib/materialsText';
 import { rowTitle, staticPageTitle } from '../../middleware/titles';
 import {
   HeroSheet, MhButton, SectionHeading, CapabilityList, PartGallery, ProcessSteps, DimensionLine,
@@ -26,6 +29,7 @@ export default function HomePage() {
   const { currentLanguage, getLocalizedPath } = useLanguage();
   const { data: home } = useContentPage('home');
   const c = homeCopy((k, d) => t(k, d));
+  const materialsText = useMaterialsText(currentLanguage);
   const [guides, setGuides] = useState<GuideRow[]>([]);
 
   useEffect(() => {
@@ -107,7 +111,16 @@ export default function HomePage() {
         <div className="mh-wrap">
           <SectionHeading id="h-industries" title={c.industries.title} intro={c.industries.intro}
             aside={<p className="m-0"><a href={getLocalizedPath('/industries')} className={ASIDE_LINK}>{c.industries.all}<Arrow /></a></p>} />
-          <RuledLinks columns={4} items={HOME_INDUSTRY_KEYS.map(([k, d]) => ({ to: getLocalizedPath('/industries'), label: t(`industry_${k}`, d) }))} />
+          {/* Each industry by its own section of the industries page (SEO work order Phase 6.2). */}
+          <RuledLinks columns={4} items={HOME_INDUSTRY_KEYS.map(([k, d]) => ({ to: `${getLocalizedPath('/industries')}#${k}`, label: t(`industry_${k}`, d) }))} />
+        </div>
+      </section>
+
+      <section className="mh-section" aria-labelledby="h-materials">
+        <div className="mh-wrap">
+          <SectionHeading id="h-materials" title={c.materials.title} intro={c.materials.intro}
+            aside={<p className="m-0"><Link to={materialsIndexPath(currentLanguage)} className={ASIDE_LINK}>{c.materials.all}<Arrow /></Link></p>} />
+          <RuledLinks columns={4} items={MATERIAL_SLUGS.map((m) => ({ to: materialPath(m, currentLanguage), label: materialsText?.materials[m]?.name ?? m }))} />
         </div>
       </section>
 

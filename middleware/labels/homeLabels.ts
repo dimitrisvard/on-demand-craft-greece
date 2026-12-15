@@ -71,6 +71,11 @@ export function homeCopy(t: Translate) {
       intro: t('mh_home_industries_intro', 'Each sector has its own typical parts, materials and paperwork.'),
       all: t('mh_home_all_industries', 'All industries'),
     },
+    materials: {
+      title: t('mh_home_materials_title', 'Materials we work with'),
+      intro: t('mh_home_materials_intro', 'Metals and plastics with their own data pages: properties, machining notes and typical tolerances.'),
+      all: t('mh_home_all_materials', 'All materials'),
+    },
     guides: {
       title: t('mh_home_guides_title', 'Guides for designing parts'),
       all: t('mh_home_all_articles', 'All articles'),
