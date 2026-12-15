@@ -1,4 +1,8 @@
 import { Lang, ServiceId, SITE_BASE } from '../types';
+import { materialsIndexPath } from '../data/materialSlugs';
+import { blogCategoryPath } from '../blog';
+import { BLOG_CATEGORIES } from '../types';
+import { blogCopy, blogCategoryCopy } from '../labels/blogLabels';
 import { t } from '../i18n';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
@@ -66,7 +70,12 @@ ${view.processes.map((p) => `        <tr><td><a href="${href(p.slug)}">${escapeH
         break;
       case 'choose':
         inner = `    <p>${escapeHtml(labels.chooseText)}</p>
-    <p><a href="${quoteHref}">${escapeHtml(view.cta.quote)}</a> <a href="${localizedPath(lang, 'industries')}">${escapeHtml(labels.industriesLink)}</a></p>`;
+    <p><a href="${quoteHref}">${escapeHtml(view.cta.quote)}</a> <a href="${localizedPath(lang, 'industries')}">${escapeHtml(labels.industriesLink)}</a></p>
+    <p><a href="${materialsIndexPath(lang)}">${escapeHtml(labels.allMaterials)}</a></p>
+    <p>${escapeHtml(blogCopy(lang).topics)}</p>
+    <ul>
+${BLOG_CATEGORIES.map((c) => `      <li><a href="${blogCategoryPath(lang, c)}">${escapeHtml(blogCategoryCopy(lang, c).name)}</a></li>`).join('\n')}
+    </ul>`;
         break;
       case 'questions':
         inner = view.faq.map((f) => `    <details>

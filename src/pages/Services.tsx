@@ -8,7 +8,10 @@ import { withBrand, staticPageTitle } from '../../middleware/titles';
 import { MhButton, SectionHeading, SpecTable, FaqList, CtaBand, Breadcrumbs } from '@/design';
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
 import { labelsFor, servicesIndexView, serviceHeadMeta, type ServicesIndexSectionId } from '../../middleware/labels/servicePageLabels';
-import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
+import { LANGUAGES, BLOG_CATEGORIES, type Lang, type ServiceId } from '../../middleware/types';
+import { materialsIndexPath } from '../../middleware/data/materialSlugs';
+import { blogCategoryPath } from '../../middleware/blog';
+import { blogCopy, blogCategoryCopy } from '../../middleware/labels/blogLabels';
 import { HERO_CLS, HeroGrid, IconTile } from '@/components/content/HeroGrid';
 import { serviceIcon } from '@/components/content/serviceIcons';
 
@@ -107,6 +110,12 @@ const Services = () => {
               <MhButton to={quote}>{view.cta.quote}</MhButton>
               <MhButton to={getLocalizedPath('/industries')} variant="outline">{labels.industriesLink}</MhButton>
             </div>
+            {/* Materials hub and the five blog topics (SEO work order Phase 6.2); the Worker renderer prints the same. */}
+            <p className="mt-8 mb-0"><Link to={materialsIndexPath(lang)} className="mh-link">{labels.allMaterials}</Link></p>
+            <p className="mt-6 mb-0 font-semibold">{blogCopy(lang).topics}</p>
+            <ul className="mt-3 mb-0 grid gap-2 sm:grid-cols-2 list-none p-0">
+              {BLOG_CATEGORIES.map((c) => <li key={c}><Link to={blogCategoryPath(lang, c)} className="mh-link">{blogCategoryCopy(lang, c).name}</Link></li>)}
+            </ul>
           </div>
         );
       case 'questions':
