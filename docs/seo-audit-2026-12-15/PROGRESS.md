@@ -793,3 +793,84 @@ Not verified, listed per article in the log:
 - The services test expects the new English H2 set.
 - The our-work test expects the example-project labels.
 - Policy: `article_retranslate_requests` is server only (rules and expected matrix).
+
+## Phase 6, continued, and batch 3 (15 Dec 2026, afternoon)
+
+### Batch 3
+- 20 materials and surface engineering articles: migration 0023, log in `article-repair-log.md`. Every article prints
+  OK in `apply.ts`. Five new pool entries, each opened on the publisher's own page:
+  - mcam-acetron-gp-datasheet;
+  - delrin-product-reference-guide;
+  - clf-17-4-ph-bulletin;
+  - victrex-peek-guide;
+  - henkel-bonderite-1200s;
+  - and, from the other agents, norplex-ansi-nema-im60000 and mcam-tivar-1000.
+- Corrected technical errors found against data sheets are listed per article in the log. Examples:
+  - copper C110 and C101 have the same conductivity (the old article claimed a difference);
+  - D2 is air-hardened, not oil-quenched;
+  - ASTM D5048 is a flame test, not a smoke density test;
+  - the ASTM B633 service conditions SC 1 to 4.
+- Batch 4 (20 more materials and surface articles) is being repaired.
+
+### Same sections in every language (claim filter)
+The renderers drop sentences and whole items with an unconfirmed claim. The patterns read each language's own words,
+so the 14 versions of a page did not show the same sections. This explains the H2 and H3 deviations of the work
+order's table: nb service pages with 7 H2, da rapid prototyping with 17 H3, education with 7 H2 in eight languages,
+and hu industries with 15 H2.
+
+False positives fixed in the patterns:
+- "Microns Hubs" (nb, sv possessive) and lowercase "hubs" (shafts, hubs, bushings) were read as the competitor Hubs;
+- Portuguese "rede de" matched Danish "-rede dele";
+- Czech "síti" matched Hungarian "részesítik".
+
+Missing words added:
+- certification (hu "minősít");
+- material certificates (Werkstoffzeugnis, atest, materialintyg, todistu, bizonylat, analyserapport);
+- competitors (pl, cs "konkurent");
+- preferential and educational pricing, sponsorship and "free" (maksut) in all languages.
+
+After this, every service and content page has the same number of sections and items as English in all 14 languages
+(checked against the live rows).
+
+### Translations carried claims English drops
+Sentence-level differences remained: sponsorship, "highest-volume segment", "11 industries", material certificates,
+same-day quotes.
+
+`scripts/seo-repair/content-claims.ts` removes, in each translated text with as many sentences as its English text,
+the sentences English loses to the filter. Migration 0024 changes 131 rows and removes 822 sentences. Previous values
+are in `content-claims-before.json`, and the report is `content-claims-report.md`. The eight texts that do not align
+were checked by hand; none needs a change.
+
+Content-page FAQ answers (`{q, a}`) were not covered by 0024. A follow-up migration is generated from the live rows
+once 0024 is applied.
+
+### Education descriptions
+Twelve of the 14 education descriptions stated "educational pricing", which is unconfirmed:
+- in English and Spanish, the filter emptied the description and the head printed the 304- and 339-character lead
+  paragraph;
+- the other languages showed the claim.
+
+All 14 are rewritten (151 to 158 characters, confirmed facts only: made in Heraklion, no minimum order), inside
+migration 0024. A lead paragraph used as a fallback description is now cut at a sentence end, at most 160 characters
+(`fitDescription`).
+
+### Our work FAQ
+Three of the five items presented the examples as NDA-covered customer case studies and offered customer references.
+Migration 0025 removes them in all 14 languages; previous values are in `our-work-faq-before.json`.
+
+### Standards on service pages
+A list under the tolerance table, "Standards named on this page", in 14 languages. It links each standard the page
+names to its pool entry: ISO 2768:2026 (with "ISO 2768-1:1989 has been withdrawn and replaced by ISO 2768:2026"),
+ISO 20457:2026, ASTM A967-25 and AMS 2700. ISO links go to the French catalogue page on French pages; otherwise the
+link carries `hreflang="en"`.
+
+Not linked, because the pool has no entry yet: MIL-A-8625, DIN 16742, and the EN material standards of the material
+pages (EN 573-3, EN 10088, EN 755-2, EN 10025-2, EN 10083-2, EN 12164). These need an admission (Phase 2.4
+procedure) before the material pages can link them.
+
+### Checked, no change needed
+- `/fi` and `/fi/yhteys` have fewer words than English (451 against 611, 199 against 282). They have the same sections
+  and more characters (3,917 against 3,712; 1,807 against 1,764): Finnish builds long compound words. Nothing is
+  untranslated.
+- The `SEO audit (fast)` job fails only on `sitemap_missing` (14 cookie-policy pages). Today's sitemap was built
+  before they were added, and it regenerates at 07:00 tomorrow. The Workers deploy.
