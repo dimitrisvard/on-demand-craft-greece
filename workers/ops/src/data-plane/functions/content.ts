@@ -6,6 +6,13 @@
 //                           addresses computed for the row's language, spacing around inline elements; the previous
 //                           body saved to article_revisions); {fix_all: true} -> the same pass over every language
 //                           -> {success, articles_updated, links_fixed (anchors converted), execution_time_ms}; neither -> 400 {error: "Provide translation_id or fix_all=true"}
+//   save-article            {id, fields: {title, slug, content, …}, tables_edited?} -> the dashboard editor's save of an
+//                           existing article: a body that would lose a <table>, <tr> or cell is refused unless
+//                           tables_edited is true (409 {code: "tables_removed", removed}); the body goes through the link
+//                           pass for the row's language and the outbound-link validator (422 {code: "outbound_links",
+//                           problems}); the previous body is saved to article_revisions; a changed slug, status or
+//                           language recompiles that language's articles -> {success, content (as stored), links_converted,
+//                           links_unresolved, relinked}; unknown id -> 404; a slug taken in that language -> 409
 //   generate-daily-article  {} or {title_id[, queue_job_id]} -> the English master article, synchronously: the given
 //                           title, else the next article queue job (rpc get_next_queue_job), else the oldest
 //                           unprocessed title of the rotation silo (count of today's English articles mod 5), of
@@ -45,6 +52,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
 import { CONTENT_FLAG, snapshotFlag, tenantOf } from '../../content/flag';
+import { prepareArticleBody, tablesRemoved } from '../../content/article-save';
 import { linkPassForGroup, linkPassForLanguage, loadLinkData, type LinkData } from '../../content/link-pass-db';
 import { LANGUAGES } from '../../../../../middleware/types';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
@@ -163,6 +171,20 @@ async function fixAll(db: Db): Promise<{ updated: number; links: number }> {
     links += r.converted;
   }
   return { updated, links };
+}
+
+// ----- save-article -----
+
+/** Columns the editor may set through save-article (anything else in fields is ignored). */
+export const EDITOR_COLUMNS = ['title', 'slug', 'content', 'excerpt', 'language', 'status', 'meta_title', 'meta_description', 'featured_image', 'featured_image_alt', 'translation_id', 'author_id'] as const;
+
+interface SavedRow extends Record<string, unknown> {
+  id: string;
+  language: string;
+  slug: string;
+  status: string | null;
+  content: string | null;
+  updated_at: string | null;
 }
 
 // ----- generate-daily-article -----
@@ -284,6 +306,7 @@ function translationError(e: unknown): string {
 
 export function createContentFunctions(deps: ContentFnDeps = {}): {
   fixArticleLinks: FnHandler;
+  saveArticle: FnHandler;
   generateDailyArticle: FnHandler;
   generateSitemap: FnHandler;
   translateArticle: FnHandler;
@@ -311,6 +334,68 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     }
     log('fix-article-links', { mode: fix_all === true ? 'all' : 'group', updated: result.updated, links: result.links });
     return jsonResponse(200, { success: true, articles_updated: result.updated, links_fixed: result.links, execution_time_ms: fc.now().getTime() - started });
+  };
+
+  const saveArticle: FnHandler = async (request, _rest, fc) => {
+    const denied = roleGate(fc, 'STAFF', CONTENT_BODIES);
+    if (denied) return denied;
+    const body = await readJsonObject(request);
+    if (!body.ok) return jsonResponse(400, { error: 'Invalid JSON body' });
+    const { id, fields, tables_edited } = body.value;
+    if (typeof id !== 'string' || !UUID_PATTERN.test(id)) return jsonResponse(400, { error: 'id must be a UUID' });
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return jsonResponse(400, { error: 'fields must be an object' });
+    const patch: Record<string, unknown> = {};
+    for (const col of EDITOR_COLUMNS) {
+      const v = (fields as Record<string, unknown>)[col];
+      if (v === undefined) continue;
+      if (v !== null && typeof v !== 'string') return jsonResponse(400, { error: `${col} must be a string` });
+      patch[col] = col === 'translation_id' || col === 'author_id' ? (v === '' ? null : v) : v;
+    }
+    if (Object.keys(patch).length === 0) return jsonResponse(400, { error: 'Nothing to save' });
+    const db = dbOf(fc);
+    const [row] = await db.select<SavedRow>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
+    if (!row) return jsonResponse(404, { error: 'Article not found' });
+    const lang = typeof patch.language === 'string' && patch.language ? patch.language : row.language;
+    let converted = 0;
+    let unresolved = 0;
+    const data = await loadLinkData(db);
+    if (typeof patch.content === 'string') {
+      const removed = tablesRemoved(row.content ?? '', patch.content);
+      if (removed && tables_edited !== true) {
+        return jsonResponse(409, {
+          error: `This save would remove ${removed.table} table(s), ${removed.tr} row(s) and ${removed.td} cell(s). Open the article in source view, or confirm that the tables were edited on purpose.`,
+          code: 'tables_removed',
+          removed,
+        });
+      }
+      const prepared = prepareArticleBody(patch.content, lang, data);
+      if (prepared.errors.length > 0) {
+        return jsonResponse(422, { error: 'The outbound links break the source rules (at most two pool sources, none hand-written, none in the first paragraph or a heading, one per paragraph).', code: 'outbound_links', problems: prepared.errors });
+      }
+      patch.content = prepared.html;
+      converted = prepared.converted;
+      unresolved = prepared.unresolved;
+      if (prepared.html !== (row.content ?? '')) {
+        await db.insert('article_revisions', { article_id: row.id, language: row.language, field: 'content', old_value: row.content ?? '', change_set: `editor-${fc.now().toISOString()}` }, { onConflict: ['article_id', 'field', 'change_set'], ignoreDuplicates: true });
+      }
+    }
+    try {
+      await db.update('articles', patch, { filters: [['id', 'eq', row.id]] });
+    } catch (e) {
+      if (e instanceof DbError && e.code === '23505') return jsonResponse(409, { error: 'Another article in this language already has this slug', code: 'slug_conflict' });
+      throw e;
+    }
+    // A new address or a newly published article: the other articles of that language link to it by reference;
+    // recompile them now rather than at the nightly pass.
+    let relinked = 0;
+    const moved = (patch.slug !== undefined && patch.slug !== row.slug) || (patch.status !== undefined && patch.status !== row.status) || lang !== row.language;
+    if (moved) {
+      const fresh = await loadLinkData(db);
+      const r = await linkPassForLanguage(db, lang, fresh, { write: true, changeSet: manualChangeSet() });
+      relinked = r.written;
+    }
+    log('save-article', { lang, converted, unresolved, relinked, tables_edited: tables_edited === true });
+    return jsonResponse(200, { success: true, content: patch.content ?? row.content, links_converted: converted, links_unresolved: unresolved, relinked });
   };
 
   const generateDailyArticle: FnHandler = async (request, _rest, fc) => {
@@ -756,13 +841,15 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     return jsonResponse(200, answer);
   };
 
-  return { fixArticleLinks, generateDailyArticle, generateSitemap, translateArticle };
+  return { fixArticleLinks, saveArticle, generateDailyArticle, generateSitemap, translateArticle };
 }
 
 const defaults = createContentFunctions();
 
 /** /functions/v1/fix-article-links (STAFF). */
 export const fixArticleLinks: FnHandler = defaults.fixArticleLinks;
+/** /functions/v1/save-article (STAFF). */
+export const saveArticle: FnHandler = defaults.saveArticle;
 /** /functions/v1/generate-daily-article (STAFF). */
 export const generateDailyArticle: FnHandler = defaults.generateDailyArticle;
 /** /functions/v1/generate-sitemap (STAFF). */

@@ -121,6 +121,67 @@ describe('fix-article-links', () => {
   });
 });
 
+// ----- save-article -----
+
+describe('save-article', () => {
+  let h: H;
+  const ID = uuid('a', 2);
+  const save = (json: unknown) => h.call(h.fns.saveArticle, 'save-article', { method: 'POST', json });
+  beforeEach(() => {
+    h = harness();
+    seedLinks(h);
+    h.db.seed('outbound_link_pool', [
+      { id: 'iso-2768', publisher: 'ISO', kind: 'standard', title: 'ISO 2768', url: 'https://www.iso.org/standard/1.html', url_by_lang: null, lang: 'en', supports: 'x', status: 'active', verified: 'iso_open_data', added_by: 'seed' },
+    ]);
+  });
+
+  it('stores the body with references compiled for the row\'s language, keeps the previous body, answers what it stored', async () => {
+    const a = await save({ id: ID, fields: { content: '<p>Siehe <a href="/en/blog/steel-guide" target="_blank">Stahl</a>.</p><table><tr><td>x</td></tr></table>', title: 'Neu', updated_at: 'ignored' } });
+    expect(a.status).toBe(200);
+    const want = `<p>Siehe <a href="/de/blog/stahl-leitfaden" data-link="article:${G2}">Stahl</a>.</p><table><tr><td>x</td></tr></table>`;
+    expect(a.body).toMatchObject({ success: true, content: want, links_converted: 1, links_unresolved: 0, relinked: 0 });
+    const row = h.db.rows('articles').find((r) => r.id === ID)!;
+    expect(row.content).toBe(want);
+    expect(row.title).toBe('Neu');
+    expect(h.db.rows('article_revisions').map((r) => r.old_value)).toEqual(['<p>Siehe <a href="/en/blog/steel-guide">Stahl</a>.</p><table><tr><td>x</td></tr>']);
+  });
+
+  it('refuses a save that would drop a table, row or cell unless tables_edited is true', async () => {
+    const a = await save({ id: ID, fields: { content: '<p>Siehe Stahl.</p>' } });
+    expect(a.status).toBe(409);
+    expect(a.body).toMatchObject({ code: 'tables_removed', removed: { table: 1, tr: 1, td: 1 } });
+    expect(h.db.rows('articles').find((r) => r.id === ID)!.content).toContain('<table>');
+    const b = await save({ id: ID, fields: { content: '<p>Siehe Stahl.</p>' }, tables_edited: true });
+    expect(b.status).toBe(200);
+    expect(h.db.rows('articles').find((r) => r.id === ID)!.content).toBe('<p>Siehe Stahl.</p>');
+  });
+
+  it('refuses hand-written external links and sources that break the rules; pool sources are compiled', async () => {
+    const bad = await save({ id: ID, fields: { content: '<p>Intro.</p><p>Siehe <a href="https://example.com/x">hier</a>.</p><table><tr><td>x</td></tr></table>' } });
+    expect(bad.status).toBe(422);
+    expect(bad.body.code).toBe('outbound_links');
+    expect(bad.body.problems.map((p: { problem: string }) => p.problem)).toEqual(['hand_written_external']);
+    const ok = await save({ id: ID, fields: { content: '<p>Intro.</p><p>Nach <a data-link="src:iso-2768">ISO 2768</a>.</p><table><tr><td>x</td></tr></table>' } });
+    expect(ok.status).toBe(200);
+    expect(ok.body.content).toContain('<a href="https://www.iso.org/standard/1.html" rel="noopener" hreflang="en" data-link="src:iso-2768">ISO 2768</a>');
+  });
+
+  it('a new slug recompiles the links of that language to the new address', async () => {
+    const a = await save({ id: uuid('a', 4), fields: { slug: 'stahl-neu' } });
+    expect(a.status).toBe(200);
+    expect(a.body.relinked).toBe(1);
+    expect(h.db.rows('articles').find((r) => r.id === ID)!.content).toContain(`href="/de/blog/stahl-neu" data-link="article:${G2}"`);
+  });
+
+  it('400 for a bad id, fields or a non-string value; 404 for an unknown article', async () => {
+    expect((await save({ id: 'x', fields: {} })).status).toBe(400);
+    expect((await save({ id: ID, fields: [] })).status).toBe(400);
+    expect((await save({ id: ID, fields: { title: 3 } })).status).toBe(400);
+    expect((await save({ id: ID, fields: { nothing: 'x' } })).status).toBe(400);
+    expect((await save({ id: uuid('f', 9), fields: { title: 'x' } })).status).toBe(404);
+  });
+});
+
 // ----- generate-daily-article -----
 
 const ARTICLE = articleHtml(2300, { seed: 3 });

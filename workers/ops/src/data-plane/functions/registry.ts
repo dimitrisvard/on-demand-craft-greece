@@ -14,7 +14,7 @@ import type { DataPlaneEnv } from '../env';
 import { extractFlatPattern, generateManufacturingPdf } from './cad';
 import { sendCampaign } from './campaign';
 import { hnCollector, redditCollector } from './collectors';
-import { fixArticleLinks, generateDailyArticle, generateSitemap, translateArticle } from './content';
+import { fixArticleLinks, generateDailyArticle, generateSitemap, saveArticle, translateArticle } from './content';
 import { leadsApi } from './leads';
 import { createPartnerAuthUser, updatePartnerPassword } from './partner-auth';
 import { sendUserEmail } from './send-user-email';
@@ -45,7 +45,7 @@ export interface FnContext {
 /** `rest` is the path after /functions/v1/<name> ('' or '/…'). */
 export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promise<Response>;
 
-/** The 17 routed names of §4.11 (the 17 dropped names answer 404). */
+/** The 17 routed names of §4.11, plus save-article (SEO work order 2026-12-15); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'create-partner-auth-user': createPartnerAuthUser,
   'extract-flat-pattern': extractFlatPattern,
@@ -57,6 +57,7 @@ export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'leads-api': leadsApi,
   'post-to-social-media': postToSocialMedia,
   'reddit-collector': redditCollector,
+  'save-article': saveArticle,
   'send-campaign': sendCampaign,
   'send-user-email': sendUserEmail,
   'telegram-leads-bot': telegramBot,

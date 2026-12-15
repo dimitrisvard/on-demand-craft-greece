@@ -307,3 +307,58 @@ Read this file first in every session. Newest entry on top.
 - Weekly pool verification job. The validator on the article save path. The editor table guard (R8), with source view
   for articles with tables. The "Fix Links" button must stop reloading Quill. The "Sources" list. Assigning sources to
   the 199 articles is done with the article repair (Phase 7, file 09).
+
+### Live check of part 2 (deploy run 49538052491, success)
+- The public read of `outbound_link_pool` returns 296 rows: 287 `active`, 9 `blocked_check`.
+- No article body contains a `===…===` delimiter any more (0015 applied).
+
+## Phase 2, part 3: editor save path, table guard, weekly pool check (15 December 2026)
+
+### What changed
+- **New server function `save-article` (STAFF)** in `workers/ops/src/data-plane/functions/content.ts`, with the logic in
+  `content/article-save.ts`. The dashboard editor now saves existing articles through it instead of writing the
+  `articles` table directly. It:
+  - refuses a body that would remove a `<table>`, `<tr>` or cell (R8). The answer is 409 `tables_removed` with the
+    counts, unless the request carries `tables_edited: true`;
+  - runs the link pass for the article's language (references, computed hrefs, inline spacing), then the outbound-link
+    validator. A body that breaks the source rules gets 422 `outbound_links` with the problems;
+  - stores the previous body in `article_revisions` (change set `editor-<time>`);
+  - recompiles the other articles of that language when the slug, status or language changes, so links follow the
+    new address at once;
+  - answers 409 `slug_conflict` for a slug already taken in that language.
+- **Editor (`src/pages/dashboard/BlogEditor.tsx`).**
+  - Saves go through `save-article`. A refused table removal asks for confirmation before resending.
+  - An article containing a table opens in source view.
+  - The stored body is put back into the editor only in source view.
+  - Fix Links no longer reloads the article into ReactQuill; in source view only the body text is refreshed.
+  - New articles are still inserted directly, since an insert cannot remove tables. The next save or the nightly pass
+    compiles their links.
+  - Replacing ReactQuill with an editor that supports tables stays a follow-up, as the work order says.
+- **Weekly pool check (2.4 item 4)** in `content/pool-check.ts`. The nightly `content-links` workflow runs it on
+  Mondays (UTC):
+  - ISO catalogue pages (142) are checked against ISO Open Data. The 80 MB JSON-lines file is streamed and only the
+    lines of pool ids are parsed. A withdrawn standard (stage 95.99) keeps its link and gets `replacement_id` set to
+    its successor's pool entry; the report lists the articles citing it.
+  - Other entries are fetched in steps of 40. A 200 updates `last_checked_at` and `last_title`; a title with no word
+    in common with the entry is reported.
+  - A 403, 202 or 429 from iso.org, eur-lex, thefabricator.com or iec.ch sets `blocked_check`.
+  - Two consecutive 404 or 410 set `dead`; `compileLinks` then prints the anchors as text. A later 200 sets `active`
+    again.
+  - Nothing is deleted. The report goes into the run output (`agent_runs`, agent `content_daily.links`), which the
+    dashboard shows. A failing pool step is recorded as `pool_error` and does not fail the link pass.
+
+### Verified
+- `cf:typecheck:all`: 0 errors.
+- `cf:test:all`: shared 2,606 passed, site 2,143 passed, ops 3,578 passed (20 skipped). New tests:
+  - `save-article` (5) in `test/data-plane/functions/content.test.ts`;
+  - `test/p5/content/pool-check.test.ts` (6);
+  - the router test now includes `save-article`.
+- The frontend type error at `BlogEditor.tsx` (Quill `setSelection(number)`) was already there before this change.
+
+### Phase 2: deferred to later phases
+- The "Sources" list under the article is rendered in Phase 5 with the other template additions.
+- `article_outbound_links` is filled when the 199 articles are repaired (Phase 7, file 09). Until then no article
+  has a source, so the acceptance check "a French, a Finnish and a Hungarian article show the same sources as their
+  English master" is run after the first Phase 7 batch.
+- 0 internal `href` without `data-link` is reached after the first nightly pass (03:20 UTC). That pass converts
+  the 10,839 legacy anchors counted in the dry run. It is checked in the Phase 9 audit.
