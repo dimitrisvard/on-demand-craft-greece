@@ -262,3 +262,22 @@ describe('content pages: review fixes', () => {
     }
   });
 });
+
+describe('content pages: claims found in the nb, hu, cs and sv education rows', () => {
+  it('drops a statement that the Heraklion office is not a production facility, in any language', () => {
+    for (const s of [
+      'Hovedkontoret vårt i Heraklion er ikke en produksjonsanlegg — det er der ingeniørteamene sitter.',
+      'Naše centrála v Heraklionu není výrobním závodem — sídlí tam inženýrský tým.',
+      'Our Heraklion office is not a production facility.',
+      'Unser Büro ist keine Produktionsstätte.',
+    ]) expect(stripContentClaims(s), s).toBe('');
+  });
+  it('keeps ordinary sentences that only say "not" near a manufacturing word', () => {
+    const s = 'You do not need to manufacture extras "for volume" — ask for the one part you need.';
+    expect(stripContentClaims(s)).toBe(s);
+  });
+  it('drops sponsorship offers in Hungarian and Swedish', () => {
+    expect(stripContentClaims('Szponzorálnák a Formula Student csapatunkat?')).toBe('');
+    expect(stripContentClaims('Vi svarar med villkoren och diskuterar sponsring om det är relevant.')).toBe('');
+  });
+});
