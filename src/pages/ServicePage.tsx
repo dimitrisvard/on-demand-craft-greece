@@ -10,6 +10,7 @@ import {
 import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '@/design/servicePhotos';
 import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceSectionId } from '../../middleware/labels/servicePageLabels';
 import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../../middleware/labels/standardLinks';
+import { PROTOTYPING_TABLE } from '../../middleware/labels/prototypingTable';
 import { materialHrefForServiceRow } from '../../middleware/data/materialSlugs';
 import { Link } from 'react-router-dom';
 import { serviceLinkSet, type LinkItem } from '../../middleware/serviceLinks';
@@ -66,7 +67,24 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
       case 'overview':
         return <p className="mh-lead m-0">{view.overview}</p>;
       case 'processes':
-        return <CapabilityGrid items={view.capabilities.map((c) => ({ title: c.label, text: c.detail }))} />;
+        return (
+          <>
+            <CapabilityGrid items={view.capabilities.map((c) => ({ title: c.label, text: c.detail }))} />
+            {slug === 'rapid-prototyping' && (
+              <div className="mt-8">
+                <SpecTable
+                  caption={PROTOTYPING_TABLE[lang].caption}
+                  columns={[
+                    { key: 'process', header: PROTOTYPING_TABLE[lang].headers[0] },
+                    { key: 'best', header: PROTOTYPING_TABLE[lang].headers[1] },
+                    { key: 'materials', header: PROTOTYPING_TABLE[lang].headers[2] },
+                  ]}
+                  rows={PROTOTYPING_TABLE[lang].rows.map(([process, best, materials]) => ({ id: process, process, best, materials }))}
+                />
+              </div>
+            )}
+          </>
+        );
       case 'materials':
         return (
           <>

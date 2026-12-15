@@ -1,10 +1,9 @@
 // Phase 6.2 of the SEO work order (2026-12-15): main pages link the standards they name to the verified pool.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STANDARD_ENTRIES, STANDARDS_LABELS, standardsNamed, namesIso2768 } from '../../../middleware/labels/standardLinks';
 import { LANGUAGES } from '../../../middleware/types';
 
-const seed = readFileSync(new URL('../../ops/migrations/0013_seo_pool_seed.sql', import.meta.url), 'utf8');
+import seed from '../../ops/migrations/0013_seo_pool_seed.sql?raw';
 
 describe('standards named on main pages', () => {
   it('every entry is an active pool row with the same address', () => {
