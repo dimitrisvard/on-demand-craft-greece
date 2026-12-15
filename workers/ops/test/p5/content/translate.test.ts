@@ -318,3 +318,47 @@ describe('translateToLanguage v2: meta title and description', () => {
     expect(r.notes).toEqual([]);
   });
 });
+
+describe('translateToLanguage: figure drawings (SEO work order Phase 7.1 item 8)', () => {
+  const SVG = '<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 720 360" width="720" height="360"><title>Tab layout on a plate</title><rect x="10" y="10" width="100" height="50" fill="#e5e7eb"/><text x="20" y="40">Holding tab</text><text x="20" y="80">0.5 mm</text></svg>';
+  const FIG = `<figure class="article-figure">${SVG}<figcaption>Illustration: tabs between the part and the frame.</figcaption></figure>`;
+  const body = Array.from({ length: 20 }, (_, i) => `<p>Paragraph ${i} about holding tabs and fixtures.</p>`).join('');
+
+  it('hides the drawing from the main call, puts it back and translates its words only', async () => {
+    const prompts: string[] = [];
+    const deps: TranslateDeps = {
+      now: () => 0,
+      call: async (prompt, kind) => {
+        prompts.push(prompt);
+        if (kind === 'main') {
+          expect(prompt).not.toContain('<svg');
+          expect(prompt).toContain('<!--SVG_0-->');
+          const content = /<!--SVG_0-->/.test(prompt) ? `<figure class="article-figure"><!--SVG_0--><figcaption>Abbildung: Stege.</figcaption></figure>${body}` : body;
+          return delimiterAnswer({ title: 'Haltestege', slug: 'haltestege', content });
+        }
+        if (kind === 'table') return 'Steglage auf einer Platte\n---CELL---\nHaltesteg';
+        return '';
+      },
+    };
+    const r = await translateToLanguage({ title: 'Tabs', content: FIG + body, excerpt: 'x', metaTitle: 'Tabs', metaDescription: DEFAULT_META_DESCRIPTION }, 'German', 'de', deps);
+    expect(r.content).toContain('<title>Steglage auf einer Platte</title>');
+    expect(r.content).toContain('>Haltesteg</text>');
+    expect(r.content).toContain('>0.5 mm</text>');
+    expect(r.content).toContain('viewBox="0 0 720 360"');
+    expect(r.notes).not.toContain('svg_labels_kept');
+  });
+
+  it('a lost placeholder goes back into its empty figure; a failed label call keeps the English words', async () => {
+    const deps: TranslateDeps = {
+      now: () => 0,
+      call: async (_prompt, kind) => {
+        if (kind === 'main') return delimiterAnswer({ title: 'Haltestege', slug: 'haltestege', content: `<figure class="article-figure"><figcaption>Abbildung.</figcaption></figure>${body}` });
+        throw new Error('down');
+      },
+    };
+    const r = await translateToLanguage({ title: 'Tabs', content: FIG + body, excerpt: 'x', metaTitle: 'Tabs', metaDescription: DEFAULT_META_DESCRIPTION }, 'German', 'de', deps);
+    expect(r.content).toContain('<figure class="article-figure"><svg');
+    expect(r.content).toContain('<title>Tab layout on a plate</title>');
+    expect(r.notes).toContain('svg_labels_kept');
+  });
+});

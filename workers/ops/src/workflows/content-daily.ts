@@ -42,7 +42,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isAlreadyExists, isFinal, mergeUsage, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
-import { englishMasters, planBackfill, presentLanguages, recentPairOutcomes } from '../content/backfill';
+import { englishMasters, incompleteGroups, INCOMPLETE_AFTER_DAYS, planBackfill, presentLanguages, recentPairOutcomes } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf, type ContentFlagSnap } from '../content/flag';
 import { linkPassForLanguage, loadLinkData } from '../content/link-pass-db';
 import {
@@ -102,6 +102,8 @@ export interface ContentDailyResult {
 }
 
 export interface ContentDailyOutput {
+  /** English articles older than three days without all 13 versions (alerted), when any. */
+  incomplete_groups?: number;
   article_id: string | null;
   slug: string | null;
   words: number | null;
@@ -197,6 +199,8 @@ export const contentAlerts = {
   generateFailed: (date: string, code: string) =>
     `Content daily ${date}: English article generation failed after 3 attempts (${code}). The queue job is marked failed and the title stays unprocessed.`,
   runFailed: (date: string, step: string, code: string) => `Content daily ${date}: run failed at step ${step} (${code}).`,
+  incomplete: (date: string, groups: number, versions: number) =>
+    `Content daily ${date}: ${groups} English article(s) older than ${INCOMPLETE_AFTER_DAYS} days still lack ${versions} language version(s). The daily backfill and the retranslation queue add them; check the translations runs if this number does not fall.`,
 };
 
 export async function runContentDaily(p: ContentDailyParams, instanceId: string, d: ContentDailyDeps): Promise<ContentDailyResult> {
@@ -384,7 +388,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       const today = todays;
       const fan = await run('fan-out', DB, async () => {
         const f = await live();
-        if (!f) return { halted: true as const, daily: 0, backfill: 0, groups: [] as string[] };
+        if (!f) return { halted: true as const, daily: 0, backfill: 0, groups: [] as string[], incomplete: { groups: 0, versions: 0 } };
         need(env, 'TRANSLATIONS');
         const messages: TranslationMessageV1[] = [];
         if (today) {
@@ -405,9 +409,18 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
         for (let i = 0; i < messages.length; i += SEND_BATCH_MAX) {
           await env.TRANSLATIONS.sendBatch(messages.slice(i, i + SEND_BATCH_MAX).map((body) => ({ body })));
         }
-        return { halted: false as const, daily, backfill: backfill.length, groups: [...new Set(backfill.map((m) => m.translation_id))] };
+        const incomplete = incompleteGroups(masters, present, Date.parse(`${date}T00:00:00Z`));
+        return { halted: false as const, daily, backfill: backfill.length, groups: [...new Set(backfill.map((m) => m.translation_id))], incomplete };
       });
       if (fan.halted) throw new Halt('fan-out');
+      // SEO work order 2026-12-15, Phase 8 item 1: an English article older than three days without all 13 versions
+      if (fan.incomplete.groups > 0) {
+        out.incomplete_groups = fan.incomplete.groups;
+        await run('alert-incomplete', NOTIFY, async () => {
+          await p5.telegramText.send(contentAlerts.incomplete(date, fan.incomplete.groups, fan.incomplete.versions));
+          return true;
+        });
+      }
       out.daily_queued = fan.daily;
       out.backfilled = fan.backfill;
       backfillGroups = fan.groups;

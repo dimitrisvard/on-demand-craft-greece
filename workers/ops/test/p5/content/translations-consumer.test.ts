@@ -272,3 +272,46 @@ describe('translations consumer', () => {
     expect(runByKey(h, translateRunKey(TID, 'fi', DATE))!.output).toMatchObject({ done_event: true });
   });
 });
+
+describe('translations consumer: retranslate (SEO work order Phase 8)', () => {
+  const CS = 'seo-repair-b01';
+  const DE = uuid('d', 9);
+  function withRow(h: ContentHarness) {
+    h.db.seed('articles', [{ id: DE, title: 'Alt', slug: 'de-alt-slug', content: '<p>alt</p>', excerpt: 'alt', meta_title: 'Alt | Microns Hub', meta_description: 'alt', language: 'de', status: 'published', translation_id: TID, updated_at: '2026-12-01T00:00:00Z' }]);
+    h.db.seed('article_retranslate_requests', [{ translation_id: TID, language: 'de', change_set: CS, status: 'queued', attempts: 0 }]);
+  }
+
+  it('the message shape: retranslate needs a change_set', async () => {
+    const h = setup();
+    const m = await deliver(h, body({ origin: 'retranslate' }));
+    expect(m.acked).toBe(true);
+    expect(h.p5.textLlm.calls).toEqual([]);
+  });
+
+  it('updates the existing row in place: slug and status kept, previous values in article_revisions, request done', async () => {
+    const h = setup();
+    withRow(h);
+    const m = await deliver(h, body({ origin: 'retranslate', change_set: CS }));
+    expect(m.acked).toBe(true);
+    const rows = h.db.rows('articles').filter((a) => a.language === 'de');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: DE, slug: 'de-alt-slug', status: 'published', title: 'German Eloxieren' });
+    expect(String(rows[0].content)).toContain('Eloxiert');
+    const revs = h.db.rows('article_revisions').filter((r) => r.article_id === DE);
+    expect(revs.map((r) => r.field).sort()).toEqual(['content', 'excerpt', 'meta_description', 'meta_title', 'title']);
+    expect(revs.every((r) => r.change_set === `retranslate-${CS}`)).toBe(true);
+    expect(revs.find((r) => r.field === 'content')!.old_value).toBe('<p>alt</p>');
+    expect(h.db.rows('article_retranslate_requests')[0]).toMatchObject({ status: 'done' });
+    const run = h.db.rows('agent_runs').find((r) => r.agent === 'content_daily.translate')!;
+    expect(run).toMatchObject({ status: 'succeeded', idempotency_key: `content_daily.retranslate:${TID}:de:${CS}:${DATE}` });
+    expect(JSON.parse(h.p5.sources.requests[0].body!).urlList).toEqual([`${SITE}/en/blog/anodising-guide`, `${SITE}/de/blog/de-alt-slug`]);
+  });
+
+  it('a missing language is inserted and the request closed', async () => {
+    const h = setup();
+    h.db.seed('article_retranslate_requests', [{ translation_id: TID, language: 'de', change_set: CS, status: 'queued', attempts: 0 }]);
+    await deliver(h, body({ origin: 'retranslate', change_set: CS }));
+    expect(h.db.rows('articles').filter((a) => a.language === 'de')).toHaveLength(1);
+    expect(h.db.rows('article_retranslate_requests')[0]).toMatchObject({ status: 'done' });
+  });
+});

@@ -135,3 +135,28 @@ export function backfillCap(value: Record<string, unknown>): number {
   const cap = value.backfill_per_language_per_day;
   return typeof cap === 'number' && Number.isSafeInteger(cap) && cap >= 0 ? cap : DEFAULT_BACKFILL_PER_LANGUAGE;
 }
+
+/** Days after which an English article should have all 13 versions (SEO work order 2026-12-15, Phase 8 item 1). */
+export const INCOMPLETE_AFTER_DAYS = 3;
+
+/** Published English articles created more than INCOMPLETE_AFTER_DAYS before `at` that lack a language version. */
+export function incompleteGroups(
+  masters: readonly EnglishArticleRef[],
+  present: ReadonlyMap<string, ReadonlySet<string>>,
+  at: number,
+  langs: readonly TargetLang[] = TARGET_LANGS,
+): { groups: number; versions: number } {
+  let groups = 0;
+  let versions = 0;
+  for (const m of masters) {
+    const created = Date.parse(m.created_at);
+    if (!Number.isFinite(created) || at - created < INCOMPLETE_AFTER_DAYS * 86_400_000) continue;
+    const have = present.get(m.translation_id);
+    const missing = langs.filter((l) => !have?.has(l)).length;
+    if (missing > 0) {
+      groups++;
+      versions += missing;
+    }
+  }
+  return { groups, versions };
+}

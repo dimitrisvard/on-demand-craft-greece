@@ -437,7 +437,7 @@ describe('inline marketing jobs', () => {
 });
 
 describe('a simulated week of minute ticks (10,080) with every gate open', () => {
-  it('fires reddit-t1 672, reddit-t2 336, reddit-t3 168, hn 336, tenders 7, xometry 49, content-daily 7, ops-digest 1, follow-ups 168, warm-up 7; sitemap 0', async () => {
+  it('fires reddit-t1 672, reddit-t2 336, reddit-t3 168, hn 336, tenders 7, xometry 49, content-daily 7, ops-digest 1, follow-ups 168, warm-up 7, retranslate 672; sitemap 0', async () => {
     const w = world({ MARKETING_FOLLOWUPS_ENABLED: 'true', MARKETING_WARMUP_ENABLED: 'true' });
     for (const key of ALL_FLAGS) setFlag(w, key, true, key === 'agent.content_daily' ? { steps: ['generate', 'translate', 'fix_links', 'sitemap'] } : {});
     const counts: Record<string, number> = {};
@@ -452,7 +452,7 @@ describe('a simulated week of minute ticks (10,080) with every gate open', () =>
     }
     expect(counts).toEqual({
       'reddit-t1': 672, 'reddit-t2': 336, 'reddit-t3': 168, hn: 336, tenders: 7, xometry: 49,
-      'content-daily': 7, 'ops-digest': 1, 'marketing-followups': 168, 'marketing-warmup': 7,
+      'content-daily': 7, 'ops-digest': 1, 'marketing-followups': 168, 'marketing-warmup': 7, retranslate: 672,
     });
     expect(firstAt['ops-digest']).toEqual(['2026-10-05T06:30']);
     expect(w.content.created).toHaveLength(7);

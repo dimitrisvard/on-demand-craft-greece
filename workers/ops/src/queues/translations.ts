@@ -32,7 +32,7 @@ import { CONTENT_FLAG, errorCode, snapshotFlag, tenantOf } from '../content/flag
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../content/gemini-chain';
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
-import { translateRunKey } from '../content/report';
+import { retranslateRunKey, translateRunKey } from '../content/report';
 import { loadLinkData } from '../content/link-pass-db';
 import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage } from '../content/translate';
 import { DbError } from '../db/postgrest';
@@ -71,7 +71,7 @@ export function isTranslationMessage(b: unknown): b is TranslationMessageV1 {
     typeof x.translation_id === 'string' && UUID.test(x.translation_id) &&
     typeof x.en_article_id === 'string' && UUID.test(x.en_article_id) &&
     isTargetLang(x.language) &&
-    (x.origin === 'daily' || x.origin === 'backfill' || x.origin === 'manual') &&
+    (x.origin === 'daily' || x.origin === 'backfill' || x.origin === 'manual' || (x.origin === 'retranslate' && typeof x.change_set === 'string' && /^[a-z0-9-]{1,64}$/.test(x.change_set))) &&
     typeof x.for_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.for_date) &&
     typeof x.parent_run_id === 'string' && UUID.test(x.parent_run_id)
   );
@@ -120,7 +120,7 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     const opened = await openRun(db, {
       agent: 'content_daily.translate',
       trigger: 'queue',
-      idempotency_key: translateRunKey(m.translation_id, m.language, m.for_date),
+      idempotency_key: m.origin === 'retranslate' ? retranslateRunKey(m.translation_id, m.language, m.change_set ?? '', m.for_date) : translateRunKey(m.translation_id, m.language, m.for_date),
       parent_run_id: m.parent_run_id,
       subject_type: 'article',
       subject_id: m.en_article_id,
@@ -156,9 +156,10 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     if (!flag.enabled || !flag.steps.includes('translate')) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'flag_off' });
     if (flag.mode === 'shadow') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'shadow' });
 
-    // 3 exists
-    const existing = await db.select<{ id: string }>('articles', { columns: 'id', filters: [['translation_id', 'eq', m.translation_id], ['language', 'eq', m.language]], limit: 1 });
-    if (existing.length > 0) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'exists' });
+    // 3 exists (a retranslation updates the existing row in place)
+    const existing = await db.select<ExistingRow>('articles', { columns: 'id,language,slug,title,content,excerpt,meta_title,meta_description,updated_at', filters: [['translation_id', 'eq', m.translation_id], ['language', 'eq', m.language]], limit: 1 });
+    if (existing.length > 0 && m.origin !== 'retranslate') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'exists' });
+    const target = existing[0] ?? null;
 
     // 4 master
     const masters = await db.select<{ id: string; title: string; slug: string; content: string | null; excerpt: string | null; meta_title: string | null; meta_description: string | null; translation_id: string | null; featured_image: string | null; featured_image_alt: string | null }>('articles', {
@@ -213,6 +214,27 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     );
     if (translation.notes.length > 0) log('translation notes', { ...fields, notes: translation.notes.join(' ') });
 
+    // 6r retranslation of an existing row: previous values to article_revisions, then one guarded update (slug and
+    //    status kept); a row changed by someone else since step 3 is not overwritten (the request fails and is retried)
+    if (target) {
+      const fields = retranslatedFields(target, translation);
+      const changeSet = `retranslate-${m.change_set}`;
+      for (const k of Object.keys(fields) as Array<keyof typeof fields>) {
+        await db.insert('article_revisions', { article_id: target.id, language: target.language, field: k, old_value: target[k] ?? '', change_set: changeSet }, { onConflict: ['article_id', 'field', 'change_set'], ignoreDuplicates: true });
+      }
+      if (Object.keys(fields).length > 0) {
+        const done = await db.update('articles', { ...fields, updated_at: new Date(now()).toISOString() }, { filters: [['id', 'eq', target.id], ['updated_at', 'eq', target.updated_at]], returning: 'id' });
+        if (done.length !== 1) throw new Error('retranslate_row_changed');
+      }
+      await markRequest(db, m, 'done', null, now);
+      const indexnow: IndexNowResult = await submitIndexNow(p5.sources, {
+        key: env.INDEXNOW_KEY,
+        siteOrigin: env.SITE_ORIGIN,
+        urls: translationUrls(env.SITE_ORIGIN, master.slug, m.language, target.slug),
+      });
+      throw new Done('succeeded', { language: m.language, origin: m.origin, slug: target.slug, updated: Object.keys(fields), indexnow, model: modelUsed, tables_translated: translation.tablesTranslated, notes: translation.notes });
+    }
+
     // 6 insert (23505 = success when the group's row exists; else the slug is taken by another article)
     let inserted = true;
     try {
@@ -238,6 +260,8 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
         throw new Done('failed', { language: m.language, origin: m.origin, slug: translation.slug, model: modelUsed, tables_translated: translation.tablesTranslated }, SLUG_CONFLICT);
       }
     }
+
+    if (m.origin === 'retranslate') await markRequest(db, m, 'done', null, now);
 
     // 7 IndexNow
     const indexnow: IndexNowResult = await submitIndexNow(p5.sources, {
@@ -295,6 +319,13 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
       } catch {
         // the alert and the DLQ still follow
       }
+      if (m.origin === 'retranslate') {
+        try {
+          await markRequest(db, m, 'failed', code, now);
+        } catch {
+          // the cron re-queues a request left 'queued' for a day
+        }
+      }
       await p5.telegramText.send(translationAlerts.failed(m.language, slug, code));
       msg.retry();
       return;
@@ -307,4 +338,38 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     if (overloaded) msg.retry({ delaySeconds: OVERLOAD_DELAY_S * msg.attempts });
     else msg.retry();
   }
+}
+
+type ExistingRow = {
+  id: string;
+  language: string;
+  slug: string;
+  title: string;
+  content: string | null;
+  excerpt: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  updated_at: string;
+};
+
+/** The fields of a retranslated row that change (slug and status never). */
+export function retranslatedFields(
+  row: Pick<ExistingRow, 'title' | 'content' | 'excerpt' | 'meta_title' | 'meta_description'>,
+  t: { title: string; content: string; excerpt: string; metaTitle: string; metaDescription: string },
+): Partial<Record<'title' | 'content' | 'excerpt' | 'meta_title' | 'meta_description', string>> {
+  const next = { title: t.title, content: t.content, excerpt: t.excerpt, meta_title: t.metaTitle, meta_description: t.metaDescription };
+  const out: Partial<typeof next> = {};
+  for (const k of Object.keys(next) as Array<keyof typeof next>) if (next[k] && next[k] !== (row[k] ?? '')) out[k] = next[k];
+  return out;
+}
+
+/** Closes the article_retranslate_requests row of a retranslate message. */
+async function markRequest(db: Ports['db'], m: TranslationMessageV1, status: 'done' | 'failed', error: string | null, now: () => number): Promise<void> {
+  if (m.origin !== 'retranslate' || !m.change_set) return;
+  const at = new Date(now()).toISOString();
+  await db.update(
+    'article_retranslate_requests',
+    status === 'done' ? { status, done_at: at, error: null } : { status, error },
+    { filters: [['translation_id', 'eq', m.translation_id], ['language', 'eq', m.language], ['change_set', 'eq', m.change_set]] },
+  );
 }
