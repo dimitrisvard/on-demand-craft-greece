@@ -190,3 +190,20 @@ describe('SEO cache purge', () => {
     expect(await purgeSeoKeys(broken, [listKey('en')])).toEqual({ deleted: 0, failed: 1, configured: true });
   });
 });
+
+describe('incompleteGroups (SEO work order Phase 8 item 1)', () => {
+  it('counts English articles older than three days that lack a language, and the missing versions', async () => {
+    const { incompleteGroups } = await import('../../../src/content/backfill');
+    const at = Date.parse('2026-12-15T00:00:00Z');
+    const masters = [
+      { id: 'a', translation_id: 'g1', slug: 'a', created_at: '2026-12-01T07:00:00Z' },
+      { id: 'b', translation_id: 'g2', slug: 'b', created_at: '2026-12-01T07:00:00Z' },
+      { id: 'c', translation_id: 'g3', slug: 'c', created_at: '2026-12-13T07:00:00Z' },
+    ];
+    const present = new Map<string, Set<string>>([
+      ['g1', new Set(['de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs'])],
+      ['g2', new Set(['de', 'fr'])],
+    ]);
+    expect(incompleteGroups(masters, present, at)).toEqual({ groups: 1, versions: 11 });
+  });
+});

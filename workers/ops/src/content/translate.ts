@@ -287,14 +287,15 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
   const translateStartTime = deps.now();
   const hasSpecialChars = langCode === 'hu' || langCode === 'fi' || langCode === 'cs' || langCode === 'pl';
 
-  // 1. table placeholders
+  // 1. figure drawings (inline SVG) and table placeholders
+  const svg = hideSvgs(original.content);
   const tableBlocks: Array<{ original: string; placeholder: string }> = [];
   const tablePattern = /<table[^>]*>[\s\S]*?<\/table>/gi;
   let tableMatch: RegExpExecArray | null;
-  let contentForTranslation = original.content;
+  let contentForTranslation = svg.html;
   let tableIndex = 0;
   const tableMatches: Array<{ match: string; index: number }> = [];
-  while ((tableMatch = tablePattern.exec(original.content)) !== null) tableMatches.push({ match: tableMatch[0], index: tableMatch.index });
+  while ((tableMatch = tablePattern.exec(svg.html)) !== null) tableMatches.push({ match: tableMatch[0], index: tableMatch.index });
   for (let i = tableMatches.length - 1; i >= 0; i--) {
     const { match, index } = tableMatches[i];
     const placeholder = `<!--TABLE_${tableIndex}-->`;
@@ -457,6 +458,16 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
   // broken tables -> originals
   content = repairBrokenTables(content, tableBlocks);
 
+  // figure drawings back, their labels translated (English labels kept when the call fails)
+  if (svg.blocks.length > 0) {
+    const restored = restoreSvgs(content, svg.blocks);
+    content = restored.html;
+    if (restored.missing > 0) notes.push(`svg_missing:${restored.missing}`);
+    const labels = await translateSvgLabels(content, langName, deps);
+    content = labels.html;
+    if (!labels.ok) notes.push('svg_labels_kept');
+  }
+
   // 7. addresses for the language, spacing around inline elements
   if (deps.links) {
     const r = linkPass(content, langCode, deps.links.ctx, deps.links.index);
@@ -565,4 +576,86 @@ function repairBrokenTables(input: string, tableBlocks: ReadonlyArray<{ original
     }
   }
   return content;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Figure drawings (SEO work order 2026-12-15, Phase 7.1 item 8): inline <svg> in <figure class="article-figure">.
+// The drawing never goes to the main call (a model rewrites coordinates); it is hidden behind <!--SVG_n-->, put
+// back afterwards, and only the words of its <title>, <desc>, <text> and <tspan> elements are translated, through
+// the table-cell prompt. The figcaption is ordinary text and goes through the main call.
+
+const SVG_RE = /<svg\b[\s\S]*?<\/svg>/gi;
+
+export function hideSvgs(html: string): { html: string; blocks: string[] } {
+  const blocks: string[] = [];
+  const out = html.replace(SVG_RE, (m) => {
+    blocks.push(m);
+    return `<!--SVG_${blocks.length - 1}-->`;
+  });
+  return { html: out, blocks };
+}
+
+/** Puts the drawings back; a lost placeholder is put into the next figure that has no drawing, in order. */
+export function restoreSvgs(html: string, blocks: readonly string[]): { html: string; missing: number } {
+  let out = html;
+  const lost: number[] = [];
+  blocks.forEach((b, i) => {
+    const re = new RegExp(`<!--\\s*SVG_?\\s*${i}\\s*-->`, 'i');
+    if (re.test(out)) out = out.replace(re, () => b);
+    else lost.push(i);
+  });
+  let missing = 0;
+  for (const i of lost) {
+    // the first figure whose content (up to its </figure>) has no drawing or photo
+    let placed = false;
+    const figRe = /<figure\b[^>]*class="article-figure"[^>]*>([\s\S]*?)<\/figure>/gi;
+    let f: RegExpExecArray | null;
+    while ((f = figRe.exec(out)) !== null) {
+      if (/<svg\b|<img\b/i.test(f[1])) continue;
+      const at = f.index + f[0].indexOf('>') + 1;
+      out = out.slice(0, at) + blocks[i] + out.slice(at);
+      placed = true;
+      break;
+    }
+    if (!placed) missing++;
+  }
+  out = out.replace(/<!--\s*SVG_?\s*\d+\s*-->/gi, '');
+  return { html: out, missing };
+}
+
+/** The words right after an opening <title>, <desc>, <text> or <tspan> (labels are one text node each). */
+const SVG_TEXT_RE = /(<(title|desc|text|tspan)\b[^>]*>)([^<]+)(?=<)/gi;
+
+/** Translates the words of every drawing (labels with no letters stay as they are). */
+export async function translateSvgLabels(html: string, langName: string, deps: TranslateDeps): Promise<{ html: string; ok: boolean }> {
+  const svgs = [...html.matchAll(SVG_RE)];
+  if (svgs.length === 0) return { html, ok: true };
+  const texts: string[] = [];
+  // a label with a word of three letters or more (units such as mm, Ra, µm and numbers stay as they are)
+  const wanted = (t: string) => /\p{L}{3,}/u.test(t);
+  for (const m of svgs) for (const t of m[0].matchAll(SVG_TEXT_RE)) if (wanted(t[3])) texts.push(t[3].trim());
+  if (texts.length === 0) return { html, ok: true };
+  const translated: string[] = [];
+  try {
+    for (let i = 0; i < texts.length; i += CELL_CHUNK_SIZE) {
+      const chunk = texts.slice(i, i + CELL_CHUNK_SIZE);
+      const answer = await deps.call(renderTablePrompt(langName, chunk), 'table');
+      let lines = answer.split('\n---CELL---\n').map((l) => l.trim());
+      if (lines.length !== chunk.length) lines = answer.split(/---CELL---/gi).map((l) => l.trim()).filter((l) => l.length > 0);
+      if (lines.length !== chunk.length) return { html, ok: false };
+      translated.push(...lines);
+    }
+  } catch {
+    return { html, ok: false };
+  }
+  let k = 0;
+  const esc = (t: string) => t.replace(/<[^>]*>/g, '').replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const out = html.replace(SVG_RE, (block) =>
+    block.replace(SVG_TEXT_RE, (all, open: string, _tag: string, text: string) => {
+      if (!wanted(text)) return all;
+      const t = translated[k++];
+      return t ? `${open}${esc(t)}` : all;
+    }),
+  );
+  return { html: out, ok: true };
 }

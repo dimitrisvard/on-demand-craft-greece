@@ -33,6 +33,7 @@ import { DbError } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { enqueueDueFollowups } from '../marketing/followups';
 import { runWarmup } from '../marketing/warmup';
+import { enqueueRetranslations } from '../content/retranslate';
 import { makePorts, type Ports } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
 import type { P5ScrapeKind, P5ScrapeMessage } from '../queues/messages';
@@ -243,7 +244,9 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
     ? { agent: 'marketing.followups' as const, key: `marketing.followups:${slot}`, run: (run_id: string) => enqueueDueFollowups(t.env, slot, { run_id, ports }) }
     : job === 'marketing-warmup'
       ? { agent: 'marketing.warmup' as const, key: `marketing.warmup:${date}`, run: (run_id: string) => runWarmup(t.env, date, { run_id, ports }) }
-      : null;
+      : job === 'retranslate'
+        ? { agent: 'content_daily.retranslate_queue' as const, key: `content_daily.retranslate_queue:${slot}`, run: (run_id: string) => enqueueRetranslations(t.env, date, { run_id, ports }) }
+        : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
   if (!run.created) return 'exists';

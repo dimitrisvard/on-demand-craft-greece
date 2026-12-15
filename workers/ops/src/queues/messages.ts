@@ -144,7 +144,11 @@ export interface TranslationMessageV1 {
   translation_id: string;
   en_article_id: string;
   language: TargetLang;
-  origin: 'daily' | 'backfill' | 'manual';
+  /** retranslate: from a repaired English master (article_retranslate_requests); updates the existing row in place
+   *  (slug kept, previous values in article_revisions) or inserts the missing one. */
+  origin: 'daily' | 'backfill' | 'manual' | 'retranslate';
+  /** retranslate only: article_retranslate_requests.change_set of the request. */
+  change_set?: string;
   /** content-daily date (YYYY-MM-DD) of the group this message belongs to. */
   for_date: string;
   parent_run_id: string;

@@ -1,0 +1,100 @@
+{
+  "description": "SEO work order 2026-12-15 (Phase 8): article_retranslate_requests lists the (translation group, language) pairs to translate again from a repaired English master, or to create when missing. Written by the article repair migrations; drained by the ops cron into the translations queue, which updates the existing row in place (slug kept, previous values in article_revisions) or inserts the missing one (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "article_retranslate_requests",
+        "origin": "internal",
+        "source": "docs/seo-audit-2026-12-15/PROMPT.md Phase 8",
+        "notes": [
+          "One row per translation group, language and change set; status pending -> queued -> done or failed (attempts counts deliveries that ended in failure)."
+        ],
+        "columns": [
+          {
+            "name": "translation_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "change_set",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'pending'::text"
+          },
+          {
+            "name": "attempts",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "requested_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "queued_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "done_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "article_retranslate_requests_pkey",
+          "columns": [
+            "translation_id",
+            "language",
+            "change_set"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "article_retranslate_requests_status_check",
+            "sqlite": "\"status\" IN ('pending', 'queued', 'done', 'failed')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "article_retranslate_requests",
+      "index": {
+        "name": "idx_article_retranslate_requests_status",
+        "unique": false,
+        "keys": [
+          "status",
+          "requested_at"
+        ]
+      }
+    }
+  ]
+}

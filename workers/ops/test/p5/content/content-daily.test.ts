@@ -109,7 +109,8 @@ describe('ContentDailyWorkflow', () => {
     expect(out.translations.es).toBe('missing');
     expect(out.lag_days).toMatchObject({ de: 0, fr: 25, hu: 25, fi: null });
     expect(Object.keys(out.fix_links)).toEqual([...TARGET_LANGS]);
-    expect(h.p5.telegramText.messages).toEqual([]);
+    // the three seeded groups older than three days lack 15 versions (SEO work order Phase 8 alert)
+    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.incomplete(DATE, 3, 15)]);
     const call = h.p5.textLlm.calls[0];
     expect(call).toMatchObject({ provider: 'anthropic', model: 'claude-sonnet-5', maxTokens: 16384, timeoutMs: 310_000, gatewayTimeoutMs: 300_000, meta: { agent: 'content_daily', run_id: runRow.id, step: 'generate-en', prompt: 'content_daily.generate_en@v2' } });
     expect(call.input).toContain(`Write a technical article on: "${TITLE_1}"`);
@@ -120,7 +121,7 @@ describe('ContentDailyWorkflow', () => {
     const h = setup({ titles: false });
     const { r, step } = await run(h);
     expect(r.outcome).toBe('succeeded');
-    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.noTitles(DATE)]);
+    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.noTitles(DATE), contentAlerts.incomplete(DATE, 3, 15)]);
     expect(h.p5.textLlm.calls).toEqual([]);
     expect(sent(h).every((m) => m.origin === 'backfill')).toBe(true);
     expect(step.calls.some((c) => c.kind === 'waitForEvent')).toBe(false);
@@ -139,7 +140,7 @@ describe('ContentDailyWorkflow', () => {
     expect(String(h.db.rows('article_generation_queue')[0].error_message)).toMatch(/^Article too short: \d+ words/);
     expect(h.db.rows('article_titles').find((t) => t.title === TITLE_1)).toMatchObject({ processed: false });
     expect(h.db.rows('articles').some((a) => a.title === TITLE_1)).toBe(false);
-    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.generateFailed(DATE, 'ArticleRejectedError')]);
+    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.generateFailed(DATE, 'ArticleRejectedError'), contentAlerts.incomplete(DATE, 3, 15)]);
     expect(sent(h).length).toBe(15);
     expect(sent(h).every((m) => m.origin === 'backfill')).toBe(true);
     expect(step.calls.some((c) => c.kind === 'waitForEvent')).toBe(false);
@@ -394,7 +395,7 @@ describe('ContentDailyWorkflow', () => {
     expect(step.calls.find((c) => c.name === 'generate-en')).toMatchObject({ attempts: 1, outcome: 'threw' });
     expect(h.db.rows('article_generation_queue')).toMatchObject([{ status: 'failed' }]);
     expect(h.db.rows('articles').some((a) => a.title === TITLE_1)).toBe(false);
-    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.generateFailed(DATE, 'title_processed')]);
+    expect(h.p5.telegramText.texts()).toEqual([contentAlerts.generateFailed(DATE, 'title_processed'), contentAlerts.incomplete(DATE, 3, 15)]);
   });
 
   it('report: sitemap urls only from a succeeded sitemap run (null while it runs or after it failed)', async () => {

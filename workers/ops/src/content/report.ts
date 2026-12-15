@@ -15,6 +15,11 @@ export function translateRunKey(translationId: string, lang: string, forDate: st
   return `content_daily.translate:${translationId}:${lang}:${forDate}`;
 }
 
+/** Run key of a retranslation (group, language, change set, day queued); not read by the backfill planner. */
+export function retranslateRunKey(translationId: string, lang: string, changeSet: string, forDate: string): string {
+  return `content_daily.retranslate:${translationId}:${lang}:${changeSet}:${forDate}`;
+}
+
 export async function translationStatus(db: Db, translationId: string, forDate: string): Promise<Record<TargetLang, TranslationState>> {
   const rows = await db.select<{ language: string }>('articles', { columns: 'language', filters: [['translation_id', 'eq', translationId]] });
   const present = new Set(rows.map((r) => r.language));

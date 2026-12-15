@@ -401,3 +401,26 @@ table caption {
 .prose hr {
     border-color: #E2E8F0;
 }
+
+/* Article figures (SEO work order 2026-12-15, Phase 7.1 item 8): inline SVG diagrams labelled "Illustration"
+   and own photos, stored in the article body as <figure class="article-figure">. The SVG carries width and height
+   (no layout shift); here it scales down to the column. */
+.prose figure.article-figure {
+    margin: 2rem 0;
+}
+
+.prose figure.article-figure svg,
+.prose figure.article-figure img {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.prose figure.article-figure figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.875em;
+    color: #4b5563;
+    text-align: center;
+}

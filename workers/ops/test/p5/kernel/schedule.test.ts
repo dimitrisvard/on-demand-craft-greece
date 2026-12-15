@@ -92,7 +92,7 @@ describe('slotFor and the catch-up window', () => {
     });
     const windows = Object.fromEntries(SCHEDULE.map((e) => [e.job, catchUpWindow(e)]));
     expect(windows).toEqual({
-      'reddit-t1': 0, 'reddit-t2': 0, 'reddit-t3': 0, hn: 0, 'marketing-followups': 0,
+      'reddit-t1': 0, 'reddit-t2': 0, 'reddit-t3': 0, hn: 0, 'marketing-followups': 0, retranslate: 0,
       tenders: 60, xometry: 60, 'content-daily': 60, sitemap: 60, 'content-links': 60, 'ops-digest': 60, 'marketing-warmup': 60,
     });
   });
@@ -134,12 +134,12 @@ describe('dueJobs over a simulated week (10,080 minute ticks)', () => {
     return slots;
   }
 
-  it('one slot per expected firing: reddit-t1 672, reddit-t2 336, reddit-t3 168, hn 336, tenders 7, xometry 49, content-daily 7, sitemap 7, content-links 7, ops-digest 1, follow-ups 168, warm-up 7', () => {
+  it('one slot per expected firing: reddit-t1 672, reddit-t2 336, reddit-t3 168, hn 336, tenders 7, xometry 49, content-daily 7, sitemap 7, content-links 7, retranslate 672, ops-digest 1, follow-ups 168, warm-up 7', () => {
     const slots = simulate();
     const counts = Object.fromEntries(SCHEDULE.map((e) => [e.job, slots.get(e.job)?.size ?? 0]));
     expect(counts).toEqual({
       'reddit-t1': 672, 'reddit-t2': 336, 'reddit-t3': 168, hn: 336, tenders: 7, xometry: 49,
-      'content-daily': 7, sitemap: 7, 'content-links': 7, 'ops-digest': 1, 'marketing-followups': 168, 'marketing-warmup': 7,
+      'content-daily': 7, sitemap: 7, 'content-links': 7, retranslate: 672, 'ops-digest': 1, 'marketing-followups': 168, 'marketing-warmup': 7,
     });
     expect([...(slots.get('ops-digest')?.keys() ?? [])]).toEqual(['2026-10-05T06:30Z']);
     expect([...(slots.get('xometry')?.keys() ?? [])].slice(0, 7)).toEqual(['06', '08', '10', '12', '14', '16', '18'].map((h) => `2026-10-05T${h}:00Z`));
