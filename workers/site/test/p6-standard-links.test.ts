@@ -36,3 +36,16 @@ describe('standards named on main pages', () => {
     }
   });
 });
+
+describe('industry blocks link articles and material pages', () => {
+  it('three articles in every language and the materials the text names', async () => {
+    const { industryLinks } = await import('../../../middleware/labels/industryLinks');
+    for (const l of LANGUAGES) {
+      const x = industryLinks('aerospace', ['Brackets in aluminium 7075 and titanium Grade 5, seals in PEEK.'], l);
+      expect(x.guides.length, l).toBe(3);
+      expect(x.materials.map((m) => m.slug), l).toEqual(['aluminium-7075', 'titanium-grade-5', 'peek']);
+      for (const g of x.guides) expect(g.href.startsWith(`/${l}/`), g.href).toBe(true);
+    }
+    expect(industryLinks('robotics', ['A 3040 mm frame.'], 'en').materials).toEqual([]);
+  });
+});

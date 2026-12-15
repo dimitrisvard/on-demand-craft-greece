@@ -1,0 +1,1762 @@
+{
+ "aerospace": [
+  {
+   "cs": {
+    "slug": "strategie-obrabeni-inconel-718-superslitiny",
+    "title": "Inconel 718: Strategie obrábění pro superslitiny"
+   },
+   "da": {
+    "slug": "inconel-718-bearbejdningsstrategier-superlegeringer",
+    "title": "Inconel 718: Bearbejdningsstrategier for Superlegeringer"
+   },
+   "de": {
+    "slug": "inconel-718-bearbeitungsstrategien-superlegierungen",
+    "title": "Inconel 718: Bearbeitungsstrategien für Superlegierungen"
+   },
+   "en": {
+    "slug": "inconel-718-machining-strategies-for-superalloys",
+    "title": "Inconel 718: Machining Strategies for Superalloys"
+   },
+   "es": {
+    "slug": "inconel-718-estrategias-de-mecanizado-para-superaleaciones",
+    "title": "Inconel 718: Estrategias de Mecanizado para Superaleaciones"
+   },
+   "fi": {
+    "slug": "inconel-718-koneistusstrategiat-superseoksille",
+    "title": "Inconel 718: Koneistusstrategiat superseoksille"
+   },
+   "fr": {
+    "slug": "inconel-718-strategies-usinage-superalliages",
+    "title": "Inconel 718 : Stratégies d'usinage pour superalliages"
+   },
+   "hu": {
+    "slug": "inconel-718-megmunkalasi-strategiak-szuperotvozetekhez",
+    "title": "Inconel 718: Megmunkálási stratégiák szuperötvözetekhez"
+   },
+   "it": {
+    "slug": "inconel-718-strategie-di-lavorazione-per-superleghe",
+    "title": "Inconel 718: Strategie di Lavorazione per Superleghe"
+   },
+   "nb": {
+    "slug": "inconel-718-maskineringsstrategier-for-superlegeringer",
+    "title": "Inconel 718: Maskineringsstrategier for Superlegeringer"
+   },
+   "nl": {
+    "slug": "inconel-718-machiningstrategieen-voor-superalloys",
+    "title": "Inconel 718: Machiningstrategieën voor Superalloys"
+   },
+   "pl": {
+    "slug": "obrobka-inconel-718-strategie-superstopy",
+    "title": "Inconel 718: Strategie obróbki superstopów"
+   },
+   "pt": {
+    "slug": "inconel-718-estrategias-de-usinagem-para-superligas",
+    "title": "Inconel 718: Estratégias de Usinagem para Superligas"
+   },
+   "sv": {
+    "slug": "inconel-718-maskineringsstrategier-superlegeringar",
+    "title": "Inconel 718: Maskineringsstrategier för Superlegeringar"
+   }
+  },
+  {
+   "cs": {
+    "slug": "normy-pro-obrabeni-v-leteckem-prumyslu-splneni-pozadavku-as9100",
+    "title": "Normy pro obrábění v leteckém průmyslu: Splnění požadavků AS9100"
+   },
+   "da": {
+    "slug": "luft-og-rumfartsbearbejdningsstandarder-opfyldelse-af-as9100-kravene",
+    "title": "Luft- og rumfartsbearbejdningsstandarder: Opfyldelse af AS9100-kravene"
+   },
+   "de": {
+    "slug": "luft-und-raumfahrtbearbeitungsstandards-erfuellung-der-as9100-anforderungen",
+    "title": "Luft- und Raumfahrtbearbeitungsstandards: Erfüllung der AS9100-Anforderungen"
+   },
+   "en": {
+    "slug": "aerospace-machining-standards-meeting-as9100-requirements",
+    "title": "Aerospace Machining Standards: Meeting AS9100 Requirements"
+   },
+   "es": {
+    "slug": "estandares-de-mecanizado-aeroespacial-cumplimiento-as9100",
+    "title": "Estándares de Mecanizado Aeroespacial: Cumplimiento de los Requisitos AS9100"
+   },
+   "fi": {
+    "slug": "ilmailu-ja-avaruusteollisuuden-koneistusstandardit",
+    "title": "Ilmailu- ja avaruusteollisuuden koneistusstandardit: AS9100-vaatimusten täyttäminen"
+   },
+   "fr": {
+    "slug": "normes-usinage-aerospatial-exigences-as9100",
+    "title": "Normes d'usinage aérospatial : répondre aux exigences de la norme AS9100"
+   },
+   "hu": {
+    "slug": "repulogepipari-megmunkalasi-szabvanyok-as9100-kovetelmenyeinek-teljesitese",
+    "title": "Repülőgépipari megmunkálási szabványok: Az AS9100 követelményeinek teljesítése"
+   },
+   "it": {
+    "slug": "standard-di-lavorazione-aerospaziale-conformita-ai-requisiti-as9100",
+    "title": "Standard di Lavorazione Aerospaziale: Conformità ai Requisiti AS9100"
+   },
+   "nb": {
+    "slug": "standarder-for-maskinering-innen-luftfart-oppfylle-as9100-kravene",
+    "title": "Standarder for maskinering innen luftfart: Oppfylle AS9100-kravene"
+   },
+   "nl": {
+    "slug": "lucht-en-ruimtevaart-bewerkingsnormen-voldoen-aan-as9100-vereisten",
+    "title": "Lucht- en ruimtevaart bewerkingsnormen: voldoen aan AS9100-vereisten"
+   },
+   "pl": {
+    "slug": "standardy-obrobki-skrawaniem-w-lotnictwie-spelnianie-wymagan-as9100",
+    "title": "Standardy obróbki skrawaniem w lotnictwie: Spełnianie wymagań AS9100"
+   },
+   "pt": {
+    "slug": "padroes-de-usinagem-aeroespacial-atendendo-aos-requisitos-da-as9100",
+    "title": "Padrões de Usinagem Aeroespacial: Atendendo aos Requisitos da AS9100"
+   },
+   "sv": {
+    "slug": "flygindustrins-bearbetningsstandarder-uppfylla-kraven-i-as9100",
+    "title": "Flygindustrins bearbetningsstandarder: Uppfylla kraven i AS9100"
+   }
+  },
+  {
+   "cs": {
+    "slug": "peek-vs-ultem-vysoce-vykonne-plasty-pro-letecke-komponenty",
+    "title": "PEEK vs. Ultem: Vysoce výkonné plasty pro letecké komponenty"
+   },
+   "da": {
+    "slug": "peek-vs-ultem-hoejtydende-plast-til-luftfartskomponenter",
+    "title": "PEEK vs. Ultem: Højtydende plast til luftfartskomponenter"
+   },
+   "de": {
+    "slug": "peek-vs-ultem-hochleistungskunststoffe-fur-luft-und-raumfahrtkomponenten",
+    "title": "PEEK vs. Ultem: Hochleistungskunststoffe für Luft- und Raumfahrtkomponenten"
+   },
+   "en": {
+    "slug": "peek-vs-ultem-high-performance-plastics-for-aerospace-components",
+    "title": "Peek vs. Ultem: High-Performance Plastics for Aerospace Components"
+   },
+   "es": {
+    "slug": "peek-vs-ultem-plasticos-alto-rendimiento-componentes-aeroespaciales",
+    "title": "PEEK vs. Ultem: Plásticos de Alto Rendimiento para Componentes Aeroespaciales"
+   },
+   "fi": {
+    "slug": "peek-vs-ultem-korkean-suorituskyvyn-muovit-ilmailu-ja-avaruuskomponenteille",
+    "title": "PEEK vs. Ultem: Korkean suorituskyvyn muovit ilmailu- ja avaruuskomponenteille"
+   },
+   "fr": {
+    "slug": "peek-vs-ultem-plastiques-haute-performance-composants-aerospaciaux",
+    "title": "PEEK vs. Ultem : Plastiques haute performance pour composants aérospatiaux"
+   },
+   "hu": {
+    "slug": "peek-vs-ultem-nagy-teljesitmenyu-muanyagok-repulogepalkatreszekhez",
+    "title": "PEEK vs. Ultem: Nagy teljesítményű műanyagok repülőgépalkatrészekhez"
+   },
+   "it": {
+    "slug": "peek-vs-ultem-plastiche-alte-prestazioni-componenti-aerospaziali",
+    "title": "PEEK vs. Ultem: Plastiche ad Alte Prestazioni per Componenti Aerospaziali"
+   },
+   "nb": {
+    "slug": "peek-vs-ultem-hoyytelsesplast-for-flykomponenter",
+    "title": "Peek vs. Ultem: Høyytelsesplast for flykomponenter"
+   },
+   "nl": {
+    "slug": "peek-vs-ultem-high-performance-kunststoffen-voor-luchtvaartcomponenten",
+    "title": "PEEK vs. Ultem: High-Performance Kunststoffen voor Luchtvaartcomponenten"
+   },
+   "pl": {
+    "slug": "peek-vs-ultem-wysokowydajne-tworzywa-sztuczne-do-komponentow-lotniczych",
+    "title": "PEEK vs. Ultem: Wysokowydajne tworzywa sztuczne do komponentów lotniczych"
+   },
+   "pt": {
+    "slug": "peek-vs-ultem-plasticos-de-alto-desempenho-para-componentes-aeroespaciais",
+    "title": "PEEK vs. Ultem: Plásticos de Alto Desempenho para Componentes Aeroespaciais"
+   },
+   "sv": {
+    "slug": "peek-vs-ultem-hogpresterande-plaster-for-flygkomponenter",
+    "title": "PEEK vs. Ultem: Högpresterande plaster för flygkomponenter"
+   }
+  }
+ ],
+ "automotive": [
+  {
+   "cs": {
+    "slug": "zink-niklovani-proc-automobilovi-vyrobci-opousteji-kadmium",
+    "title": "Zink-niklování: Proč automobiloví výrobci OEM opouštějí kadmium"
+   },
+   "da": {
+    "slug": "zink-nikkel-belgning-hvorfor-bilproducenter-dropper-cadmium",
+    "title": "Zink-nikkel-belægning: Hvorfor bilproducenter dropper cadmium"
+   },
+   "de": {
+    "slug": "zink-nickel-beschichtung-warum-automobil-oems-auf-cadmium-verzichten",
+    "title": "Zink-Nickel-Beschichtung: Warum Automobil-OEMs auf Cadmium verzichten"
+   },
+   "en": {
+    "slug": "zinc-nickel-plating-why-automotive-oems-are-abandoning-cadmium",
+    "title": "Zinc Nickel Plating: Why Automotive OEMs Are Abandoning Cadmium"
+   },
+   "es": {
+    "slug": "niquelado-de-zinc-por-que-los-fabricantes-de-automoviles-estan-abandonando-el-cadmio",
+    "title": "Niquelado de Zinc: Por Qué los Fabricantes de Automóviles Están Abandonando el Cadmio"
+   },
+   "fi": {
+    "slug": "sinkki-nikkelipinnoitus-miksi-autoteollisuuden-oem-valmistajat-hylkaavat-kadmiumia",
+    "title": "Sinkki-nikkelipinnoitus: Miksi autoteollisuuden OEM-valmistajat hylkäävät kadmiumia"
+   },
+   "fr": {
+    "slug": "placage-zinc-nickel-pourquoi-les-equipementiers-automobiles-abandonnent-le-cadmium",
+    "title": "Placage Zinc-Nickel : Pourquoi les équipementiers automobiles abandonnent le Cadmium"
+   },
+   "hu": {
+    "slug": "cink-nikkel-bevonat-miert-hagyjak-el-az-autoipari-oem-ek-a-kadmiumot",
+    "title": "Cink-nikkel bevonat: Miért hagyják el az autóipari OEM-ek a kadmiumot"
+   },
+   "it": {
+    "slug": "placcatura-zinco-nichel-perche-oem-abbandonano-cadmio",
+    "title": "Placcatura Zinco-Nichel: Perché gli OEM Automobilistici Stanno Abbandonando il Cadmio"
+   },
+   "nb": {
+    "slug": "sink-nikkelbelegging-hvorfor-bilprodusenter-dropper-kadmium",
+    "title": "Sink-nikkelbelegging: Hvorfor bilprodusenter dropper kadmium"
+   },
+   "nl": {
+    "slug": "zink-nikkel-plating-waarom-autofabrikanten-cadmium-links-laten-liggen",
+    "title": "Zink-nikkel plating: Waarom autofabrikanten cadmium links laten liggen"
+   },
+   "pl": {
+    "slug": "cynk-nikiel-dlaczego-producenci-samochodow-odchodza-od-kadmu",
+    "title": "Cynk-nikiel: Dlaczego producenci samochodów odchodzą od kadmu"
+   },
+   "pt": {
+    "slug": "revestimento-de-zinco-niquel-por-que-os-oems-automotivos-estao-abandonando-o-cadmio",
+    "title": "Revestimento de Zinco-Níquel: Por que os OEMs Automotivos Estão Abandonando o Cádmio"
+   },
+   "sv": {
+    "slug": "zinknickelplatering-varfor-biltillverkare-overger-kadmium",
+    "title": "Zinknickelplätering: Varför biltillverkare överger kadmium"
+   }
+  },
+  {
+   "cs": {
+    "slug": "horcikove-tlakove-liti-strategie-pro-snizeni-hmotnosti-automobilovych-komponentu",
+    "title": "Hořčíkové tlakové lití: Strategie pro snížení hmotnosti automobilových komponentů"
+   },
+   "da": {
+    "slug": "magnesiumtrykstobning-letvaegtsstrategier-til-bilkomponenter",
+    "title": "Magnesiumtrykstøbning: Letvægtsstrategier til bilkomponenter"
+   },
+   "de": {
+    "slug": "magnesium-druckguss-leichtbaustrategien-fuer-automobilkomponenten",
+    "title": "Magnesium-Druckguss: Leichtbaustrategien für Automobilkomponenten"
+   },
+   "en": {
+    "slug": "magnesium-die-casting-lightweighting-strategies-for-automotive-components",
+    "title": "Magnesium Die Casting: Lightweighting Strategies for Automotive Components"
+   },
+   "es": {
+    "slug": "fundicion-a-presion-de-magnesio-estrategias-de-aligeramiento-para-componentes-automotrices",
+    "title": "Fundición a presión de magnesio: Estrategias de aligeramiento para componentes automotrices"
+   },
+   "fi": {
+    "slug": "magnesium-painevalu-kevytrakenneratkaisut-autoteollisuuden-komponenteille",
+    "title": "Magnesium-painevalu: Kevytrakenneratkaisut autoteollisuuden komponenteille"
+   },
+   "fr": {
+    "slug": "moulage-sous-pression-magnesium-allegement-composants-automobiles",
+    "title": "Moulage sous pression de magnésium : Stratégies d'allègement pour les composants automobiles"
+   },
+   "hu": {
+    "slug": "magnezium-presontes-konnyusulyu-strategiak-autoipari-alkatreszekhez",
+    "title": "Magnézium Présöntés: Könnyűsúlyú Stratégiák Autóipari Alkatrészekhez"
+   },
+   "it": {
+    "slug": "pressocolata-di-magnesio-strategie-di-alleggerimento-componenti-automobilistici",
+    "title": "Pressocolata di magnesio: Strategie di alleggerimento per componenti automobilistici"
+   },
+   "nb": {
+    "slug": "magnesiumstoping-lettvektsstrategier-for-bilkomponenter",
+    "title": "Magnesiumstøping: Lettvektsstrategier for bilkomponenter"
+   },
+   "nl": {
+    "slug": "magnesium-spuitgieten-lichtgewichtstrategieen-voor-auto-onderdelen",
+    "title": "Magnesium Spuitgieten: Lichtgewichtstrategieën voor Auto-onderdelen"
+   },
+   "pl": {
+    "slug": "odlewanie-magnezu-pod-cisnieniem-strategie-odciazania-komponentow-samochodowych",
+    "title": "Odlewanie magnezu pod ciśnieniem: Strategie odciążania komponentów samochodowych"
+   },
+   "pt": {
+    "slug": "fundicao-sob-pressao-de-magnesio-estrategias-de-alivio-de-peso-para-componentes-automotivos",
+    "title": "Fundição Sob Pressão de Magnésio: Estratégias de Alívio de Peso para Componentes Automotivos"
+   },
+   "sv": {
+    "slug": "magnesium-pressgjutning-viktminskning-fordonskomponenter",
+    "title": "Magnesium Pressgjutning: Strategier för viktminskning för fordonskomponenter"
+   }
+  },
+  {
+   "cs": {
+    "slug": "minimalizace-porovitosti-ve-vysokotlakem-liti-hpdc-strategie-navrhu",
+    "title": "Minimalizace pórovitosti ve vysokotlakém lití (HPDC): Strategie návrhu"
+   },
+   "da": {
+    "slug": "minimering-af-porositet-i-hojtryksstobning-hpdc-designstrategier",
+    "title": "Minimering af porøsitet i højtryksstøbning (HPDC): Designstrategier"
+   },
+   "de": {
+    "slug": "minimierung-der-porositaet-beim-hochdruck-druckguss-designstrategien",
+    "title": "Minimierung der Porosität beim Hochdruck-Druckguss (HPDC): Designstrategien"
+   },
+   "en": {
+    "slug": "minimizing-porosity-in-high-pressure-die-casting-hpdc-design-strategies",
+    "title": "Minimizing Porosity in High-Pressure Die Casting (HPDC): Design Strategies"
+   },
+   "es": {
+    "slug": "minimizacion-de-la-porosidad-en-la-fundicion-a-presion-estrategias-de-diseno",
+    "title": "Minimización de la porosidad en la fundición a presión (HPDC): Estrategias de diseño"
+   },
+   "fi": {
+    "slug": "huokoisuuden-minimointi-korkeapainevalussa-suunnittelustrategiat",
+    "title": "Huokoisuuden minimointi korkeapainevalussa (HPDC): Suunnittelustrategiat"
+   },
+   "fr": {
+    "slug": "minimiser-la-porosite-coulage-sous-pression-hpdc-strategies-conception",
+    "title": "Minimiser la porosité dans la coulée sous pression (HPDC) : Stratégies de conception"
+   },
+   "hu": {
+    "slug": "a-porozitas-minimalizalasa-nagynyomasu-ontesben-hpdc-tervezesi-strategiak",
+    "title": "A porozitás minimalizálása nagynyomású öntésben (HPDC): Tervezési stratégiák"
+   },
+   "it": {
+    "slug": "minimizzare-la-porosita-nella-pressofusione-ad-alta-pressione-hpdc-strategie-di-progettazione",
+    "title": "Minimizzare la porosità nella pressofusione ad alta pressione (HPDC): Strategie di progettazione"
+   },
+   "nb": {
+    "slug": "minimering-av-porositet-i-hoytrykksstoping-designstrategier",
+    "title": "Minimering av porøsitet i høytrykksstøping (HPDC): Designstrategier"
+   },
+   "nl": {
+    "slug": "minimaliseren-van-porositeit-in-hogedrukspuitgieten-ontwerpstrategieen",
+    "title": "Minimaliseren van porositeit in hogedrukspuitgieten (HPDC): ontwerpstrategieën"
+   },
+   "pl": {
+    "slug": "minimalizacja-porowatosci-w-odlewaniu-cisnieniowym-hpdc-strategie-projektowania",
+    "title": "Minimalizacja Porowatości w Odlewaniu Ciśnieniowym (HPDC): Strategie Projektowania"
+   },
+   "pt": {
+    "slug": "minimizando-a-porosidade-na-fundicao-sob-pressao-hpdc-estrategias-de-design",
+    "title": "Minimizando a Porosidade na Fundição Sob Pressão (HPDC): Estratégias de Design"
+   },
+   "sv": {
+    "slug": "minimera-porositet-hogtrycksgjutning-designstrategier",
+    "title": "Minimera Porositet i Högtrycksgjutning (HPDC): Designstrategier"
+   }
+  }
+ ],
+ "medical": [
+  {
+   "cs": {
+    "slug": "titanova-anodizace-barevne-kodovani-lekarskych-nastroju-podle-velikosti",
+    "title": "Titanová anodizace: Barevné kódování lékařských nástrojů podle velikosti"
+   },
+   "da": {
+    "slug": "titatananodisering-farvekodning-medicinsk-udstyr-storrelse",
+    "title": "Titatananodisering: Farvekodning af medicinsk udstyr efter størrelse"
+   },
+   "de": {
+    "slug": "titan-anodisierung-farbcodierung-medizinischer-instrumente-nach-groesse",
+    "title": "Titan-Anodisierung: Farbcodierung medizinischer Instrumente nach Größe"
+   },
+   "en": {
+    "slug": "titanium-anodizing-color-coding-medical-instruments-by-size",
+    "title": "Titanium Anodizing: Color Coding Medical Instruments by Size"
+   },
+   "es": {
+    "slug": "anodizado-de-titanio-codificacion-por-colores-instrumentos-medicos-por-tamano",
+    "title": "Anodizado de Titanio: Codificación por Colores de Instrumentos Médicos por Tamaño"
+   },
+   "fi": {
+    "slug": "titaaninanodisointi-laaketieteellisten-instrumenttien-varikoodaus-koon-mukaan",
+    "title": "Titaaninanodisointi: Lääketieteellisten instrumenttien värikoodaus koon mukaan"
+   },
+   "fr": {
+    "slug": "anodisation-titane-codage-couleur-instruments-medicaux-taille",
+    "title": "Anodisation du titane : Codage couleur des instruments médicaux par taille"
+   },
+   "hu": {
+    "slug": "titan-anodizalas-orvosi-muszerek-szinkodolasa-meret-alapjan",
+    "title": "Titán Anodizálás: Orvosi Műszerek Színkódolása Méret Alapján"
+   },
+   "it": {
+    "slug": "anodizzazione-titanio-codifica-colori-strumenti-medici-dimensioni",
+    "title": "Anodizzazione del Titanio: Codifica a Colori degli Strumenti Medici per Dimensioni"
+   },
+   "nb": {
+    "slug": "titananodisering-fargekoding-medisinsk-utstyr-storrelse",
+    "title": "Titananodisering: Fargekoding av medisinsk utstyr etter størrelse"
+   },
+   "nl": {
+    "slug": "titanium-anodiseren-kleurcodering-medische-instrumenten-grootte",
+    "title": "Titanium Anodiseren: Kleurcodering van Medische Instrumenten op Grootte"
+   },
+   "pl": {
+    "slug": "anodyzowanie-tytanu-kodowanie-kolorami-instrumentow-medycznych-wedlug-rozmiaru",
+    "title": "Anodyzowanie Tytanu: Kodowanie Kolorami Instrumentów Medycznych Według Rozmiaru"
+   },
+   "pt": {
+    "slug": "anodizacao-de-titanio-codificacao-por-cores-de-instrumentos-medicos-por-tamanho",
+    "title": "Anodização de Titânio: Codificação por Cores de Instrumentos Médicos por Tamanho"
+   },
+   "sv": {
+    "slug": "titananodisering-fargkodning-medicinska-instrument-storlek",
+    "title": "Titananodisering: Färgkodning av medicinska instrument efter storlek"
+   }
+  },
+  {
+   "cs": {
+    "slug": "titanium-grade-5-vs-grade-2-obrobitelnost-a-lekarske-aplikace",
+    "title": "Titanium Grade 5 vs. Grade 2: Obrobitelnost a lékařské aplikace"
+   },
+   "da": {
+    "slug": "titanium-grade-5-vs-grade-2-bearbejdelighed-medicinske-anvendelser",
+    "title": "Titanium Grade 5 vs. Grade 2: Bearbejdelighed og medicinske anvendelser"
+   },
+   "de": {
+    "slug": "titan-grade-5-vs-grade-2-bearbeitbarkeit-und-medizinische-anwendungen",
+    "title": "Titan Grade 5 vs. Grade 2: Bearbeitbarkeit und medizinische Anwendungen"
+   },
+   "en": {
+    "slug": "titanium-grade-5-vs-grade-2-machinability-and-medical-applications",
+    "title": "Titanium Grade 5 vs. Grade 2: Machinability and Medical Applications"
+   },
+   "es": {
+    "slug": "titanio-grado-5-vs-grado-2-maquinabilidad-aplicaciones-medicas",
+    "title": "Titanio Grado 5 vs. Grado 2: Maquinabilidad y Aplicaciones Médicas"
+   },
+   "fi": {
+    "slug": "titaani-grade-5-vs-grade-2-tyostettavyys-ja-laaketieteelliset-sovellukset",
+    "title": "Titaani Grade 5 vs. Grade 2: Työstettävyys ja lääketieteelliset sovellukset"
+   },
+   "fr": {
+    "slug": "titane-grade-5-vs-grade-2-usinabilite-et-applications-medicales",
+    "title": "Titane Grade 5 vs Grade 2 : Usinabilité et Applications Médicales"
+   },
+   "hu": {
+    "slug": "titanium-5-es-es-2-es-fokozat-megmunkalhatosag-es-orvosi-alkalmazasok",
+    "title": "Titánium 5. és 2. fokozat: Megmunkálhatóság és orvosi alkalmazások"
+   },
+   "it": {
+    "slug": "titanio-grado-5-vs-grado-2-lavorabilita-applicazioni-mediche",
+    "title": "Titanio Grado 5 vs Grado 2: Lavorabilità e Applicazioni Mediche"
+   },
+   "nb": {
+    "slug": "titanium-grad-5-vs-grad-2-maskinering-medisinske-bruksomrader",
+    "title": "Titanium Grad 5 vs. Grad 2: Maskineringsegenskaper og Medisinske Bruksområder"
+   },
+   "nl": {
+    "slug": "titanium-grade-5-vs-grade-2-bewerkbaarheid-medische-toepassingen",
+    "title": "Titanium Grade 5 vs. Grade 2: Bewerkbaarheid en Medische Toepassingen"
+   },
+   "pl": {
+    "slug": "tytan-klasa-5-vs-klasa-2-skrawalnosc-i-zastosowania-medyczne",
+    "title": "Tytan Klasy 5 vs Klasa 2: Skrawalność i Zastosowania Medyczne"
+   },
+   "pt": {
+    "slug": "titanio-grau-5-vs-grau-2-usinabilidade-e-aplicacoes-medicas",
+    "title": "Titânio Grau 5 vs. Grau 2: Usinabilidade e Aplicações Médicas"
+   },
+   "sv": {
+    "slug": "titanium-grad-5-vs-grad-2-bearbetbarhet-medicinska-applikationer",
+    "title": "Titanium Grad 5 vs Grad 2: Bearbetbarhet och medicinska applikationer"
+   }
+  },
+  {
+   "cs": {
+    "slug": "vyroba-pro-lekarske-ucely-pozadavky-na-ciste-prostory-a-sledovatelnost-materialu",
+    "title": "Výroba pro lékařské účely: Požadavky na čisté prostory a sledovatelnost materiálů"
+   },
+   "da": {
+    "slug": "medicinsk-formning-renrum-sporbarhed-materialer",
+    "title": "Medicinsk Formning af Medicinsk Kvalitet: Krav til Renrum og Sporbarhed af Materialer"
+   },
+   "de": {
+    "slug": "medizinische-formgebung-reinraumanforderungen-materialrueckverfolgbarkeit",
+    "title": "Medizinische Spritzgussteile: Reinraumanforderungen und Materialrückverfolgbarkeit"
+   },
+   "en": {
+    "slug": "medical-grade-molding-cleanroom-requirements-and-material-traceability",
+    "title": "Medical-Grade Molding: Cleanroom Requirements and Material Traceability"
+   },
+   "es": {
+    "slug": "moldeo-grado-medico-sala-limpia-trazabilidad-materiales",
+    "title": "Moldeo de Grado Médico: Requisitos de Sala Limpia y Trazabilidad de Materiales"
+   },
+   "fi": {
+    "slug": "laaketieteellinen-muovaus-puhdastilavaatimukset-ja-materiaalin-jaljitettavyys",
+    "title": "Lääketieteellinen muovaus: puhdastilavaatimukset ja materiaalin jäljitettävyys"
+   },
+   "fr": {
+    "slug": "moulage-qualite-medicale-salle-blanche-traceabilite-materiaux",
+    "title": "Moulage de qualité médicale : Exigences de salle blanche et traçabilité des matériaux"
+   },
+   "hu": {
+    "slug": "orvosi-minosegu-frocsoentes-tisztater-kovetelmenyek-anyagkovethetoseg",
+    "title": "Orvosi minőségű fröccsöntés: Tisztatér követelmények és anyagkövethetőség"
+   },
+   "it": {
+    "slug": "stampaggio-grado-mediale-camere-bianche-tracciabilita-materiali",
+    "title": "Stampaggio di Grado Medicale: Requisiti delle Camere Bianche e Tracciabilità dei Materiali"
+   },
+   "nb": {
+    "slug": "medisinsk-grad-stping-renrom-krav-materialsporing",
+    "title": "Medisinsk-grad støping: Krav til renrom og materialsporing"
+   },
+   "nl": {
+    "slug": "medische-spuitgietonderdelen-cleanroom-materiaal-traceerbaarheid",
+    "title": "Medische Spuitgietonderdelen: Eisen voor Cleanrooms en Materiaal Traceerbaarheid"
+   },
+   "pl": {
+    "slug": "formowanie-medyczne-wymagania-czystych-pomieszczen-i-identyfikowalnosc-materiaow",
+    "title": "Formowanie Medyczne: Wymagania Czystych Pomieszczeń i Identyfikowalność Materiałów"
+   },
+   "pt": {
+    "slug": "moldagem-grau-medico-requisitos-sala-limpa-rastreabilidade-materiais",
+    "title": "Moldagem de Grau Médico: Requisitos de Sala Limpa e Rastreabilidade de Materiais"
+   },
+   "sv": {
+    "slug": "medicinsk-formning-renrum-materialsparbarhet",
+    "title": "Medicinsk formning: Krav på renrum och materialspårbarhet"
+   }
+  }
+ ],
+ "robotics": [
+  {
+   "cs": {
+    "slug": "pom-c-vs-nylon-6-6-rozmerova-stabilita-u-presnych-pouzder",
+    "title": "POM-C vs. Nylon 6/6: Rozměrová stabilita u přesných pouzder"
+   },
+   "da": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitet-praecisionsbsninger",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilitet i præcisionsbøsninger"
+   },
+   "de": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitat-prazisionsbuchsen",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilität bei Präzisionsbuchsen"
+   },
+   "en": {
+    "slug": "pom-c-vs-nylon-6-6-dimensional-stability-in-precision-bushings",
+    "title": "POM-C vs. Nylon 6/6: Dimensional Stability in Precision Bushings"
+   },
+   "es": {
+    "slug": "pom-c-vs-nylon-6-6-estabilidad-dimensional-casquillos-precision",
+    "title": "POM-C vs. Nylon 6/6: Estabilidad Dimensional en Casquillos de Precisión"
+   },
+   "fi": {
+    "slug": "pom-c-vs-nylon-6-6-dimensioiden-vakaus-tarkkuuslaakereissa",
+    "title": "POM-C vs. Nylon 6/6: Dimensioiden vakaus tarkkuuslaakereissa"
+   },
+   "fr": {
+    "slug": "pom-c-vs-nylon-6-6-stabilite-dimensionnelle-coussinets-precision",
+    "title": "POM-C vs. Nylon 6/6 : Stabilité Dimensionnelle dans les Coussinets de Précision"
+   },
+   "hu": {
+    "slug": "pom-c-vs-nylon-6-6-alaktartas-precizios-perselyekben",
+    "title": "POM-C vs. Nylon 6/6: Alaktartás precíziós perselyekben"
+   },
+   "it": {
+    "slug": "pom-c-vs-nylon-6-6-stabilita-dimensionale-boccole-precisione",
+    "title": "POM-C vs. Nylon 6/6: Stabilità Dimensionale nei Boccole di Precisione"
+   },
+   "nb": {
+    "slug": "pom-c-vs-nylon-6-6-dimensjonal-stabilitet-i-presisjonsforinger",
+    "title": "POM-C vs. Nylon 6/6: Dimensjonal Stabilitet i Presisjonsforinger"
+   },
+   "nl": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionale-stabiliteit-precisie-bussen",
+    "title": "POM-C versus Nylon 6/6: Dimensionale Stabiliteit in Precisiebussen"
+   },
+   "pl": {
+    "slug": "pom-c-vs-nylon-6-6-stabilnosc-wymiarowa-w-precyzyjnych-tulejach",
+    "title": "POM-C vs. Nylon 6/6: Stabilność wymiarowa w precyzyjnych tulejach"
+   },
+   "pt": {
+    "slug": "pom-c-vs-nylon-6-6-estabilidade-dimensional-buchas-precisao",
+    "title": "POM-C vs. Nylon 6/6: Estabilidade Dimensional em Buchas de Precisão"
+   },
+   "sv": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitet-precisionsbussningar",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilitet i precisionsbussningar"
+   }
+  },
+  {
+   "cs": {
+    "slug": "obrabeni-drazkovani-odvalovani-vs-dratove-edm-pro-presne-ozubeni",
+    "title": "Obrábění drážkování: Odvalování vs. drátové EDM pro přesné ozubení"
+   },
+   "da": {
+    "slug": "splinebearbejdning-fraesning-vs-traadgnistbearbejdning-for-praecisionsgear",
+    "title": "Splinebearbejdning: Fræsning vs. trådgnistbearbejdning for præcisionsgear"
+   },
+   "de": {
+    "slug": "verzahnung-waelzfraesen-vs-drahterodieren",
+    "title": "Verzahnen: Wälzfräsen vs. Drahterodieren für Präzisionszahnräder"
+   },
+   "en": {
+    "slug": "spline-machining-hobbing-vs-wire-edm-for-precision-gears",
+    "title": "Spline Machining: Hobbing vs. Wire EDM for Precision Gears"
+   },
+   "es": {
+    "slug": "mecanizado-estrias-tallado-fresa-madre-vs-electroerosion-por-hilo",
+    "title": "Mecanizado de estrías: Tallado con fresa madre vs. Electroerosión por hilo para engranajes de precisión"
+   },
+   "fi": {
+    "slug": "ura-akselin-tyosto-kierrejyrsinta-vs-lanka-edm",
+    "title": "Ura-akselin työstö: Kierrejyrsintä vs. lanka-EDM tarkkuusvaihteille"
+   },
+   "fr": {
+    "slug": "usinage-cannelures-taillage-fraise-mere-vs-electroerosion-fil",
+    "title": "Usinage de cannelures : Taillage à la fraise-mère vs. Électroérosion à fil pour engrenages de précision"
+   },
+   "hu": {
+    "slug": "ekhornyok-megmunkalasa-forgacsolas-vs-huzalos-edm-a-precizios-fogaskerekekhez",
+    "title": "Ékhornyok megmunkálása: Forgácsolás vs. huzalos EDM a precíziós fogaskerekekhez"
+   },
+   "it": {
+    "slug": "lavorazione-di-scanalature-stozzatura-vs-elettroerosione-a-filo-per-ingranaggi-di-precisione",
+    "title": "Lavorazione di scanalature: stozzatura vs. elettroerosione a filo per ingranaggi di precisione"
+   },
+   "nb": {
+    "slug": "splinebearbeiding-hobbing-mot-wire-edm-for-presisjonsgir",
+    "title": "Splinebearbeiding: H обbing mot Wire EDM for presisjonsgir"
+   },
+   "nl": {
+    "slug": "splinebewerking-frezen-vs-draadvonken-voor-precisietandwielen",
+    "title": "Splinebewerking: Frezen vs. Draadvonken voor precisietandwielen"
+   },
+   "pl": {
+    "slug": "obrobka-wielowypustow-frezowanie-obwiedniowe-vs-elektroerozyjne-ciecie-drutem",
+    "title": "Obróbka wielowypustów: obwiedniowe frezowanie vs. elektroerozyjne cięcie drutem (WEDM) dla precyzyjnych kół zębatych"
+   },
+   "pt": {
+    "slug": "usinagem-de-estrias-hobbing-vs-eletroerosao-a-fio",
+    "title": "Usinagem de Estrias: Hobbing vs. Eletroerosão a Fio para Engrenagens de Precisão"
+   },
+   "sv": {
+    "slug": "splinebearbetning-frasning-kontra-traderodering-for-precisionsvaxlar",
+    "title": "Splinebearbetning: Fräsning kontra tråderodering för precisionsväxlar"
+   }
+  },
+  {
+   "cs": {
+    "slug": "acetron-gp-vs-delrin-vyber-spravneho-acetaloveho-kopolymeru",
+    "title": "Acetron GP vs. Delrin: Výběr správného acetalového kopolymeru"
+   },
+   "da": {
+    "slug": "acetron-gp-vs-delrin-valg-af-den-rigtige-acetalcopolymer",
+    "title": "Acetron GP vs. Delrin: Valg af den rigtige acetalcopolymer"
+   },
+   "de": {
+    "slug": "acetron-gp-vs-delrin-die-wahl-des-richtigen-acetal-copolymers",
+    "title": "Acetron GP vs. Delrin: Die Wahl des richtigen Acetal-Copolymers"
+   },
+   "en": {
+    "slug": "acetron-gp-vs-delrin-choosing-the-right-acetal-copolymer",
+    "title": "Acetron GP vs. Delrin: Choosing the Right Acetal Copolymer"
+   },
+   "es": {
+    "slug": "acetron-gp-vs-delrin-copolimero-acetal-correcto",
+    "title": "Acetron GP vs. Delrin: Elegir el Copolímero de Acetal Correcto"
+   },
+   "fi": {
+    "slug": "acetron-gp-vs-delrin-oikean-asetaalipolymeerin-valinta",
+    "title": "Acetron GP vs. Delrin: Oikean asetaalipolymeerin valinta"
+   },
+   "fr": {
+    "slug": "acetron-gp-vs-delrin-choisir-le-bon-copolymere-acetal",
+    "title": "Acetron GP vs. Delrin : Choisir le bon copolymère acétal"
+   },
+   "hu": {
+    "slug": "acetron-gp-kontra-delrin-a-megfelelo-acetal-kopolimer-kivalasztasa",
+    "title": "Acetron GP kontra Delrin: A megfelelő acetál kopolimer kiválasztása"
+   },
+   "it": {
+    "slug": "acetron-gp-vs-delrin-scegliere-il-copolimero-acetalico-giusto",
+    "title": "Acetron GP vs. Delrin: Scegliere il Copolimero Acetalico Giusto"
+   },
+   "nb": {
+    "slug": "acetron-gp-vs-delrin-velge-riktig-acetal-kopolymer",
+    "title": "Acetron GP vs. Delrin: Velge riktig acetal kopolymer"
+   },
+   "nl": {
+    "slug": "acetron-gp-versus-delrin-de-juiste-acetal-copolymeer-kiezen",
+    "title": "Acetron GP versus Delrin: De juiste acetal copolymeer kiezen"
+   },
+   "pl": {
+    "slug": "acetron-gp-kontra-delrin-wybor-wlasciwego-kopolimeru-acetalowego",
+    "title": "Acetron GP kontra Delrin: Wybór właściwego kopolimeru acetalowego"
+   },
+   "pt": {
+    "slug": "acetron-gp-vs-delrin-escolhendo-o-copolimero-de-acetal-certo",
+    "title": "Acetron GP vs. Delrin: Escolhendo o Copolímero de Acetal Certo"
+   },
+   "sv": {
+    "slug": "acetron-gp-jamfort-med-delrin-valja-ratt-acetalcopolymer",
+    "title": "Acetron GP jämfört med Delrin: Välja rätt acetalcopolymer"
+   }
+  }
+ ],
+ "electronics": [
+  {
+   "cs": {
+    "slug": "beryllium-copper-c17200-pruzne-vlastnosti-pro-elektricke-konektory",
+    "title": "Beryllium Copper C17200: Pružné vlastnosti pro elektrické konektory"
+   },
+   "da": {
+    "slug": "beryllium-kobber-c17200-fjeder-egenskaber-elektriske-stik",
+    "title": "Beryllium Kobber C17200: Fjeder-egenskaber til Elektriske Stik"
+   },
+   "de": {
+    "slug": "beryllium-kupfer-c17200-federeigenschaften-elektrische-steckverbinder",
+    "title": "Beryllium-Kupfer C17200: Federeigenschaften für elektrische Steckverbinder"
+   },
+   "en": {
+    "slug": "beryllium-copper-c17200-spring-properties-for-electrical-connectors",
+    "title": "Beryllium Copper C17200: Spring Properties for Electrical Connectors"
+   },
+   "es": {
+    "slug": "cobre-berilio-c17200-propiedades-resorte-conectores-electricos",
+    "title": "Cobre de Berilio C17200: Propiedades de Resorte para Conectores Eléctricos"
+   },
+   "fi": {
+    "slug": "beryllium-kupari-c17200-jousiominaisuudet-sahkolittimiin",
+    "title": "Beryllium-kupari C17200: Jousiominaisuudet sähköliittimiin"
+   },
+   "fr": {
+    "slug": "cuivre-au-beryllium-c17200-proprietes-de-ressort-pour-connecteurs-electriques",
+    "title": "Cuivre au béryllium C17200 : Propriétés de ressort pour connecteurs électriques"
+   },
+   "hu": {
+    "slug": "berillium-rez-c17200-rugos-tulajdonsagok-elektromos-csatlakozokhoz",
+    "title": "Beryllium-réz C17200: Rugós tulajdonságok elektromos csatlakozókhoz"
+   },
+   "it": {
+    "slug": "rame-berillio-c17200-proprieta-elastiche-connettori-elettrici",
+    "title": "Rame-Berillio C17200: Proprietà Elastiche per Connettori Elettrici"
+   },
+   "nb": {
+    "slug": "berylliumkobber-c17200-fjregenskaper-elektriske-kontakter",
+    "title": "Berylliumkobber C17200: Fjæregenskaper for elektriske kontakter"
+   },
+   "nl": {
+    "slug": "berylliumkoper-c17200-veereigenschappen-elektrische-connectoren",
+    "title": "Berylliumkoper C17200: Veereigenschappen voor Elektrische Connectoren"
+   },
+   "pl": {
+    "slug": "miedz-berylowa-c17200-wlasciwosci-sprezyste-dla-zlaczy-elektrycznych",
+    "title": "Miedź berylowa C17200: Właściwości sprężyste dla złączy elektrycznych"
+   },
+   "pt": {
+    "slug": "cobre-berilio-c17200-propriedades-de-mola-para-conectores-eletricos",
+    "title": "Cobre Berílio C17200: Propriedades de Mola para Conectores Elétricos"
+   },
+   "sv": {
+    "slug": "berylliumkoppar-c17200-fjader-egenskaper-elektriska-kontakter",
+    "title": "Berylliumkoppar C17200: Fjäder­egenskaper för elektriska kontakter"
+   }
+  },
+  {
+   "cs": {
+    "slug": "pocinovani-vs-postribreni-pajitelnost-pro-elektricke-kontakty",
+    "title": "Pocínování vs. Postříbření: Pájitelnost pro elektrické kontakty"
+   },
+   "da": {
+    "slug": "tinbelgning-vs-solvbelgning-lodbarhed-for-elektriske-kontakter",
+    "title": "Tinbelægning vs. Sølvbelægning: Lodbarhed for Elektriske Kontakter"
+   },
+   "de": {
+    "slug": "zinnbeschichtung-vs-silberbeschichtung-loetbarkeit-elektrische-kontakte",
+    "title": "Zinnbeschichtung vs. Silberbeschichtung: Lötbarkeit für elektrische Kontakte"
+   },
+   "en": {
+    "slug": "tin-plating-vs-silver-plating-solderability-for-electrical-contacts",
+    "title": "Tin Plating vs. Silver Plating: Solderability for Electrical Contacts"
+   },
+   "es": {
+    "slug": "plata-estaniada-vs-plata-plateada-soldabilidad-para-contactos-electricos",
+    "title": "Plata estañada vs. Plata plateada: Soldabilidad para contactos eléctricos"
+   },
+   "fi": {
+    "slug": "tinapinnoite-vs-hopeapinnoite-juotettavuus-sahkolittimille",
+    "title": "Tinapinnoite vs. Hopeapinnoite: Juotettavuus sähköliittimille"
+   },
+   "fr": {
+    "slug": "placage-a-l-tain-contre-placage-a-l-argent-soudabilite-pour-les-contacts-electriques",
+    "title": "Placage à l'étain contre placage à l'argent : Soudabilité pour les contacts électriques"
+   },
+   "hu": {
+    "slug": "onlemezelez-vs-ezustozes-forraszthatosag-elektromos-erintkezok-eseten",
+    "title": "Ónlemezelés vs. Ezüstözés: Forraszthatóság elektromos érintkezők esetén"
+   },
+   "it": {
+    "slug": "placcatura-stagno-vs-argento-saldabilita-contatti-elettrici",
+    "title": "Placcatura in Stagno vs. Placcatura in Argento: Saldabilità per Contatti Elettrici"
+   },
+   "nb": {
+    "slug": "tinnbelegg-vs-solvbelegg-loddebarhet-for-elektriske-kontakter",
+    "title": "Tinnbelegg vs. Sølvbelegg: Loddebarhet for elektriske kontakter"
+   },
+   "nl": {
+    "slug": "tin-plating-vs-zilver-plating-soldeerbaarheid-elektrische-contacten",
+    "title": "Tin Plating vs. Silver Plating: Soldeerbaarheid voor Elektrische Contacten"
+   },
+   "pl": {
+    "slug": "platerowanie-cyna-vs-srebro-lutownosc-stykow-elektrycznych",
+    "title": "Platerowanie cyną a platerowanie srebrem: Lutowność stykową elektrycznych"
+   },
+   "pt": {
+    "slug": "folheagem-de-estanho-vs-folheagem-de-prata-soldabilidade-para-contatos-eletricos",
+    "title": "Folheagem de Estanho vs. Folheagem de Prata: Soldabilidade para Contatos Elétricos"
+   },
+   "sv": {
+    "slug": "tennplatering-vs-silverplatering-lodbarhet-elektriska-kontakter",
+    "title": "Tennplätering vs. Silverplätering: Lödbarhet för elektriska kontakter"
+   }
+  },
+  {
+   "cs": {
+    "slug": "vyroba-medenych-prpojnic-ohybanie-a-derovani-pro-elektrickou-distribuci",
+    "title": "Výroba měděných přípojnic: Ohýbání a děrování pro elektrickou distribuci"
+   },
+   "da": {
+    "slug": "kobber-samleskinne-fremstilling-bukning-og-stansning-til-elektrisk-distribution",
+    "title": "Fremstilling af kobber samleskinner: Bukning og stansning til elektrisk distribution"
+   },
+   "de": {
+    "slug": "kupfersammelschienen-fertigung-biegen-stanzen-elektrische-energieverteilung",
+    "title": "Kupfersammelschienen-Fertigung: Biegen und Stanzen für die elektrische Energieverteilung"
+   },
+   "en": {
+    "slug": "copper-busbar-fabrication-bending-and-punching-for-electrical-distribution",
+    "title": "Copper Busbar Fabrication: Bending and Punching for Electrical Distribution"
+   },
+   "es": {
+    "slug": "fabricacion-barras-colectoras-cobre-doblado-punzonado",
+    "title": "Fabricación de barras colectoras de cobre: doblado y punzonado para distribución eléctrica"
+   },
+   "fi": {
+    "slug": "kuparisten-virtakiskojen-valmistus-taivutus-ja-lavistys",
+    "title": "Kuparisten virtakiskojen valmistus: Taivutus ja lävistys sähkönjakelua varten"
+   },
+   "fr": {
+    "slug": "fabrication-barres-omnibus-cuivre-pliage-poinconnage",
+    "title": "Fabrication de barres omnibus en cuivre : pliage et poinçonnage pour la distribution électrique"
+   },
+   "hu": {
+    "slug": "rez-sinek-gyartasa-hajlitas-es-lyukasztas-az-elektromos-elosztashoz",
+    "title": "Réz sínek gyártása: Hajlítás és lyukasztás az elektromos elosztáshoz"
+   },
+   "it": {
+    "slug": "fabbricazione-barre-di-rame-piegatura-punzonatura",
+    "title": "Fabbricazione di barre di rame: Piegatura e punzonatura per la distribuzione elettrica"
+   },
+   "nb": {
+    "slug": "kobber-skinnefabrikasjon-boying-og-stansing-for-elektrisk-distribusjon",
+    "title": "Kobber Skinnefabrikasjon: Bøying og Stansing for Elektrisk Distribusjon"
+   },
+   "nl": {
+    "slug": "koperen-stroomrailfabricage-buigen-en-ponsen-voor-elektrische-distributie",
+    "title": "Koperen stroomrailfabricage: buigen en ponsen voor elektrische distributie"
+   },
+   "pl": {
+    "slug": "produkcja-szyn-zbiorczych-miedzianych-giecie-i-wykrawanie",
+    "title": "Produkcja szyn zbiorczych miedzianych: Gięcie i wykrawanie dla dystrybucji energii elektrycznej"
+   },
+   "pt": {
+    "slug": "fabricacao-de-barramento-de-cobre-dobramento-e-puncionamento-para-distribuicao-eletrica",
+    "title": "Fabricação de Barramento de Cobre: Dobramento e Punção para Distribuição Elétrica"
+   },
+   "sv": {
+    "slug": "tillverkning-av-kopparskenor-bockning-och-stansning-for-elektrisk-distribution",
+    "title": "Tillverkning av kopparskenor: Bockning och stansning för elektrisk distribution"
+   }
+  }
+ ],
+ "energy": [
+  {
+   "cs": {
+    "slug": "hastelloy-c-276-kdyz-nerezova-ocel-nezvladne-chemii",
+    "title": "Hastelloy C-276: Když nerezová ocel nezvládne chemii"
+   },
+   "da": {
+    "slug": "hastelloy-c-276-nar-rustfrit-stal-ikke-kan-handtere-kemien",
+    "title": "Hastelloy C-276: Når rustfrit stål ikke kan håndtere kemien"
+   },
+   "de": {
+    "slug": "hastelloy-c-276-wenn-edelstahl-der-chemie-nicht-standhalt",
+    "title": "Hastelloy C-276: Wenn Edelstahl der Chemie nicht standhält"
+   },
+   "en": {
+    "slug": "hastelloy-c-276-when-stainless-steel-can-t-handle-the-chemistry",
+    "title": "Hastelloy C-276: When Stainless Steel Can't Handle the Chemistry"
+   },
+   "es": {
+    "slug": "hastelloy-c-276-cuando-el-acero-inoxidable-no-puede-manejar-la-quimica",
+    "title": "Hastelloy C-276: Cuando el acero inoxidable no puede manejar la química"
+   },
+   "fi": {
+    "slug": "hastelloy-c-276-kun-ruostumaton-teras-ei-kesta-kemikaaleja",
+    "title": "Hastelloy C-276: Kun ruostumaton teräs ei kestä kemikaaleja"
+   },
+   "fr": {
+    "slug": "hastelloy-c-276-quand-l-acier-inoxydable-ne-peut-pas-supporter-la-chimie",
+    "title": "Hastelloy C-276 : Quand l'acier inoxydable ne peut pas supporter la chimie"
+   },
+   "hu": {
+    "slug": "hastelloy-c-276-amikor-a-rozsdamentes-acel-nem-birja-a-kemia",
+    "title": "Hastelloy C-276: Amikor a rozsdamentes acél nem bírja a kémiát"
+   },
+   "it": {
+    "slug": "hastelloy-c-276-quando-lacciaio-inossidabile-non-regge-la-chimica",
+    "title": "Hastelloy C-276: Quando l'acciaio inossidabile non regge la chimica"
+   },
+   "nb": {
+    "slug": "hastelloy-c-276-nar-rustfritt-stal-ikke-taler-kjemien",
+    "title": "Hastelloy C-276: Når rustfritt stål ikke tåler kjemien"
+   },
+   "nl": {
+    "slug": "hastelloy-c-276-wanneer-roestvrij-staal-de-chemie-niet-aankan",
+    "title": "Hastelloy C-276: Wanneer roestvrij staal de chemie niet aankan"
+   },
+   "pl": {
+    "slug": "hastelloy-c-276-kiedy-stal-nierdzewna-nie-radzi-sobie-z-chemia",
+    "title": "Hastelloy C-276: Kiedy stal nierdzewna nie radzi sobie z chemią"
+   },
+   "pt": {
+    "slug": "hastelloy-c-276-quando-o-aco-inoxidavel-nao-lida-com-a-quimica",
+    "title": "Hastelloy C-276: Quando o Aço Inoxidável Não Lida com a Química"
+   },
+   "sv": {
+    "slug": "hastelloy-c-276-nar-rostfritt-stal-inte-klarar-kemin",
+    "title": "Hastelloy C-276: När rostfritt stål inte klarar kemin"
+   }
+  },
+  {
+   "cs": {
+    "slug": "nylon-12-vs-peek-pro-ropny-a-plynarensky-prumysl-v-podzemi-teplotni-a-chemicke-limity",
+    "title": "Nylon 12 vs. PEEK pro ropný a plynárenský průmysl v podzemí: Teplotní a chemické limity"
+   },
+   "da": {
+    "slug": "nylon-12-vs-peek-til-olie-og-gasboringer-temperatur-og-kemiske-grnser",
+    "title": "Nylon 12 vs. PEEK til olie- og gasboringer: Temperatur- og kemiske grænser"
+   },
+   "de": {
+    "slug": "nylon-12-vs-peek-untertage-temperatur-chemie",
+    "title": "Nylon 12 vs. PEEK für den Einsatz unter Tage in der Öl- und Gasindustrie: Temperaturgrenzen und chemische Beständigkeit"
+   },
+   "en": {
+    "slug": "nylon-12-vs-peek-for-downhole-oil-gas-temperature-and-chemical-limits",
+    "title": "Nylon 12 vs. PEEK for Downhole Oil & Gas: Temperature and Chemical Limits"
+   },
+   "es": {
+    "slug": "nylon-12-vs-peek-para-operaciones-subterraneas-en-petroleo-y-gas-limites-de-temperatura-y-quimicos",
+    "title": "Nylon 12 vs. PEEK para Operaciones Subterráneas en Petróleo y Gas: Límites de Temperatura y Químicos"
+   },
+   "fi": {
+    "slug": "nylon-12-vs-peek-holen-oljy-ja-kaasuteollisuudessa-lampotila-ja-kemialliset-rajat",
+    "title": "Nylon 12 vs. PEEK forholen öljy- ja kaasuteollisuudessa: Lämpötila- ja kemialliset rajat"
+   },
+   "fr": {
+    "slug": "nylon-12-vs-peek-fond-de-puits-limites-temperature-chimiques",
+    "title": "Nylon 12 vs. PEEK pour le pétrole et le gaz en fond de puits : Limites de température et chimiques"
+   },
+   "hu": {
+    "slug": "nylon-12-vs-peek-olaj-es-gaz-melyfurasi-alkalmazasokhoz-homersekleti-es-kemiai-hatrok",
+    "title": "Nylon 12 vs. PEEK mélyfúrási olaj- és gázipari alkalmazásokhoz: Hőmérsékleti és kémiai határok"
+   },
+   "it": {
+    "slug": "nylon-12-vs-peek-downhole-limiti-temperatura-chimici",
+    "title": "Nylon 12 vs. PEEK per le applicazioni Oil & Gas Downhole: Limiti di Temperatura e Chimici"
+   },
+   "nb": {
+    "slug": "nylon-12-vs-peek-for-olje-og-gassbroenner-temperatur-og-kjemiske-grenser",
+    "title": "Nylon 12 vs. PEEK for olje- og gassbrønner: Temperatur- og kjemiske grenser"
+   },
+   "nl": {
+    "slug": "nylon-12-vs-peek-downhole-temperatuur-en-chemische-limieten",
+    "title": "Nylon 12 versus PEEK voor Downhole Olie & Gas: Temperatuur- en Chemische Limieten"
+   },
+   "pl": {
+    "slug": "nylon-12-vs-peek-dla-zastosowan-wiertniczych-limity-temperatury-i-odpornosci-chemicznej",
+    "title": "Nylon 12 vs. PEEK dla zastosowań wiertniczych w przemyśle naftowym i gazowym: Limity temperatury i odporności chemicznej"
+   },
+   "pt": {
+    "slug": "nylon-12-vs-peek-para-oleo-e-gas-subterraneo-limites-de-temperatura-e-quimicos",
+    "title": "Nylon 12 vs. PEEK para Petróleo e Gás Subterrâneo: Limites de Temperatura e Químicos"
+   },
+   "sv": {
+    "slug": "nylon-12-vs-peek-for-borrbrunnar-temperatur-och-kemiska-granser",
+    "title": "Nylon 12 vs. PEEK för borrbrunnar inom olja och gas: Temperatur- och kemiska gränser"
+   }
+  },
+  {
+   "cs": {
+    "slug": "cerneni-vs-zinkovani-odolnost-proti-korozi-ocelove-dily",
+    "title": "Černění vs. zinkování: Odolnost proti korozi pro ocelové díly"
+   },
+   "da": {
+    "slug": "sort-oxid-vs-zinkbelgning-korrosionsbestandighed-staalkomponenter",
+    "title": "Sort oxid vs. zinkbelægning: Korrosionsbestandighed for stålkomponenter"
+   },
+   "de": {
+    "slug": "schwarzoxid-vs-verzinkung-korrosionsschutz-stahlteile",
+    "title": "Schwarzoxid vs. Verzinkung: Korrosionsschutz für Stahlteile"
+   },
+   "en": {
+    "slug": "black-oxide-vs-zinc-plating-corrosion-resistance-for-steel-parts",
+    "title": "Black Oxide vs. Zinc Plating: Corrosion Resistance for Steel Parts"
+   },
+   "es": {
+    "slug": "oxido-negro-vs-zincado-resistencia-corrosion-piezas-acero",
+    "title": "Óxido Negro vs. Zincado: Resistencia a la Corrosión para Piezas de Acero"
+   },
+   "fi": {
+    "slug": "musta-oksidi-vs-sinkkipinnoitus-terasosien-korroosionkestavyys",
+    "title": "Musta oksidi vs. sinkkipinnoitus: Teräsosien korroosionkestävyys"
+   },
+   "fr": {
+    "slug": "oxyde-noir-vs-placage-au-zinc-resistance-corrosion-acier",
+    "title": "Oxyde Noir vs. Placage au Zinc : Résistance à la Corrosion pour Pièces en Acier"
+   },
+   "hu": {
+    "slug": "fekete-oxidacio-vs-cink-bevonat-acel-korroziovedelem",
+    "title": "Fekete oxidáció vs. cink bevonat: Acél alkatrészek korrózióállósága"
+   },
+   "it": {
+    "slug": "ossido-nero-vs-zincatura-resistenza-corrosione-acciaio",
+    "title": "Ossido Nero vs. Zincatura: Resistenza alla Corrosione per Componenti in Acciaio"
+   },
+   "nb": {
+    "slug": "svartoksidering-vs-sinkbelegg-korrosjonsmotstand-for-stalkomponenter",
+    "title": "Svartoksidering vs. sinkbelegg: Korrosjonsmotstand for stålkomponenter"
+   },
+   "nl": {
+    "slug": "zwarte-oxide-versus-verzinken-corrosiebestendigheid-stalen-onderdelen",
+    "title": "Zwarte Oxide versus Verzinken: Corrosiebestendigheid voor Stalen Onderdelen"
+   },
+   "pl": {
+    "slug": "czarny-tlenek-a-cynkowanie-odpornosc-na-korozje-czesci-stalowych",
+    "title": "Czarny tlenek a cynkowanie: Odporność na korozję części stalowych"
+   },
+   "pt": {
+    "slug": "oxido-preto-vs-galvanizacao-a-zinco-resistencia-a-corrosao-para-pecas-de-aco",
+    "title": "Óxido Preto vs. Galvanização a Zinco: Resistência à Corrosão para Peças de Aço"
+   },
+   "sv": {
+    "slug": "svartoxid-vs-zinkplatering-korrosionsskydd-for-staldelar",
+    "title": "Svartoxid vs. Zinkplätering: Korrosionsskydd för Ståldelar"
+   }
+  }
+ ],
+ "consumer-goods": [
+  {
+   "cs": {
+    "slug": "stopy-po-vyhazovacich-navrh-bezpecnych-zon-na-kosmetickych-litych-povrsich",
+    "title": "Stopy po vyhazovačích: Návrh \"bezpečných zón\" na kosmetických litých površích"
+   },
+   "da": {
+    "slug": "udskubberstiftmaerker-design-af-sikre-zoner-pa-kosmetiske-stoebeoverflader",
+    "title": "Udskubberstiftmærker: Design af \"sikre zoner\" på kosmetiske støbeoverflader"
+   },
+   "de": {
+    "slug": "auswerferstiftmarkierungen-sicherheitszonen-gestaltung-gussoberflaechen",
+    "title": "Auswerferstiftmarkierungen: Gestaltung von \"Sicherheitszonen\" auf kosmetischen Gussoberflächen"
+   },
+   "en": {
+    "slug": "ejector-pin-marks-designing-safe-zones-on-cosmetic-cast-surfaces",
+    "title": "Ejector Pin Marks: Designing \"Safe Zones\" on Cosmetic Cast Surfaces"
+   },
+   "es": {
+    "slug": "marcas-de-expulsores-diseno-de-zonas-seguras-en-superficies-esteticas-de-fundicion",
+    "title": "Marcas de expulsores: Diseño de \"zonas seguras\" en superficies estéticas de fundición"
+   },
+   "fi": {
+    "slug": "ulostustappien-jaljet-turva-alueiden-suunnittelu-kosmeettisille-valupinnoille",
+    "title": "Ulostustappien jäljet: \"Turva-alueiden\" suunnittelu kosmeettisille valupinnoille"
+   },
+   "fr": {
+    "slug": "marques-d-ejecteurs-conception-zones-securite-surfaces-moulees",
+    "title": "Marques d'éjecteurs : Conception de \"zones de sécurité\" sur les surfaces moulées esthétiques"
+   },
+   "hu": {
+    "slug": "kidobocsap-nyomok-biztonsagos-zonak-tervezese-kozmetikai-ontott-feluleteken",
+    "title": "Kidobócsap-nyomok: \"Biztonságos zónák\" tervezése kozmetikai öntött felületeken"
+   },
+   "it": {
+    "slug": "segni-dei-perni-di-espulsione-progettazione-di-zone-sicure-su-superfici-estetiche-fuse",
+    "title": "Segni dei perni di espulsione: progettazione di \"zone sicure\" su superfici estetiche fuse"
+   },
+   "nb": {
+    "slug": "utstoterstiftmerker-designe-sikre-soner-pa-kosmetiske-stopeoverflater",
+    "title": "Utstøterstiftmerker: Designe \"sikre soner\" på kosmetiske støpeoverflater"
+   },
+   "nl": {
+    "slug": "uitwerppenmarkeringen-veilige-zones-ontwerpen-op-cosmetische-gietoppervlakken",
+    "title": "Uitwerppenmarkeringen: \"Veilige zones\" ontwerpen op cosmetische gietoppervlakken"
+   },
+   "pl": {
+    "slug": "slady-po-wypychaczach-projektowanie-bezpiecznych-stref-na-kosmetycznych-powierzchniach-odlewow",
+    "title": "Ślady po wypychaczach: Projektowanie \"bezpiecznych stref\" na kosmetycznych powierzchniach odlewów"
+   },
+   "pt": {
+    "slug": "marcas-de-pinos-ejetores-projetando-zonas-seguras-em-superficies-fundidas-cosmeticas",
+    "title": "Marcas de Pinos Ejetores: Projetando \"Zonas Seguras\" em Superfícies Fundidas Cosméticas"
+   },
+   "sv": {
+    "slug": "utstotarmarken-designa-sakra-zoner-pa-kosmetiska-gjutytor",
+    "title": "Utstötarmärken: Designa \"säkra zoner\" på kosmetiska gjutytor"
+   }
+  },
+  {
+   "cs": {
+    "slug": "otisky-vyhazovacu-bezpecne-zony-na-kosmetickych-povrsich",
+    "title": "Otisky vyhazovačů: Vyjednávání \"bezpečných zón\" na kosmetických površích"
+   },
+   "da": {
+    "slug": "udskubberstiftmaerker-forhandling-af-sikre-zoner-pa-kosmetiske-overflader",
+    "title": "Udskubberstiftmærker: Forhandling af \"sikre zoner\" på kosmetiske overflader"
+   },
+   "de": {
+    "slug": "auswerferstiftmarkierungen-sichere-zonen-auf-kosmetischen-oberflaechen",
+    "title": "Auswerferstiftmarkierungen: \"Sichere Zonen\" auf kosmetischen Oberflächen aushandeln"
+   },
+   "en": {
+    "slug": "ejector-pin-marks-negotiating-safe-zones-on-cosmetic-surfaces",
+    "title": "Ejector Pin Marks: Negotiating \"Safe Zones\" on Cosmetic Surfaces"
+   },
+   "es": {
+    "slug": "marcas-de-expulsores-zonas-seguras-superficies-cosmeticas",
+    "title": "Marcas de expulsores: Negociación de \"Zonas Seguras\" en Superficies Cosméticas"
+   },
+   "fi": {
+    "slug": "ulostintappien-jaljet-turva-alueiden-neuvotteleminen-kosmeettisilla-pinnoilla",
+    "title": "Ulostintappien jäljet: \"Turva-alueiden\" neuvotteleminen kosmeettisilla pinnoilla"
+   },
+   "fr": {
+    "slug": "marques-d-ejecteurs-zones-de-securite-sur-surfaces-esthetiques",
+    "title": "Marques d'éjecteurs : Négociation des \"zones de sécurité\" sur les surfaces esthétiques"
+   },
+   "hu": {
+    "slug": "kidobocsap-nyomok-biztonsagos-zonak-kozmetikai-feluleteken",
+    "title": "Kidobócsap-nyomok: \"Biztonságos zónák\" kialakítása kozmetikai felületeken"
+   },
+   "it": {
+    "slug": "segni-dei-perni-di-espulsione-zone-sicure-superfici-estetiche",
+    "title": "Segni dei perni di espulsione: negoziare le \"zone sicure\" sulle superfici estetiche"
+   },
+   "nb": {
+    "slug": "utstoterstiftmerker-sikre-soner-pa-kosmetiske-overflater",
+    "title": "Utstøterstiftmerker: Forhandle \"sikre soner\" på kosmetiske overflater"
+   },
+   "nl": {
+    "slug": "uitwerppenmarkeringen-veilige-zones-op-cosmetische-oppervlakken",
+    "title": "Uitwerppenmarkeringen: Onderhandelen over \"veilige zones\" op cosmetische oppervlakken"
+   },
+   "pl": {
+    "slug": "slady-wypychaczy-bezpieczne-strefy-na-powierzchniach-kosmetycznych",
+    "title": "Ślady wypychaczy: Negocjowanie \"bezpiecznych stref\" na powierzchniach kosmetycznych"
+   },
+   "pt": {
+    "slug": "marcas-de-pinos-ejetores-zonas-seguras-superficies-cosmeticas",
+    "title": "Marcas de Pinos Ejetores: Negociando \"Zonas Seguras\" em Superfícies Cosméticas"
+   },
+   "sv": {
+    "slug": "utstarstiftmarken-forhandla-sakra-zoner-pa-kosmetiska-ytor",
+    "title": "Utstötarstiftmärken: Förhandla \"Säkra zoner\" på kosmetiska ytor"
+   }
+  },
+  {
+   "cs": {
+    "slug": "parni-sleseni-petg-a-polykarbonatu-dosazeni-opticke-cistoty",
+    "title": "Parní leštění PETG a polykarbonátu: Dosažení optické čistoty"
+   },
+   "da": {
+    "slug": "damp-polering-petg-polycarbonat-optisk-klarhed",
+    "title": "Damp-polering af PETG og polycarbonat: Opnåelse af optisk klarhed"
+   },
+   "de": {
+    "slug": "dampfpolieren-petg-polycarbonat-optische-klarheit",
+    "title": "Dampfpolieren von PETG und Polycarbonat: Optische Klarheit erzielen"
+   },
+   "en": {
+    "slug": "vapor-polishing-petg-and-polycarbonate-achieving-optical-clarity",
+    "title": "Vapor Polishing PETG and Polycarbonate: Achieving Optical Clarity"
+   },
+   "es": {
+    "slug": "pulido-por-vapor-petg-policarbonato-claridad-optica",
+    "title": "Pulido por Vapor de PETG y Policarbonato: Logrando Claridad Óptica"
+   },
+   "fi": {
+    "slug": "hoyrykiillotus-petg-polykarbonaatti-optinen-kirkkaus",
+    "title": "Höyrykiillotus PETG:lle ja polykarbonaatille: Optisen kirkkauden saavuttaminen"
+   },
+   "fr": {
+    "slug": "polissage-vapeur-petg-polycarbonate-clarte-optique",
+    "title": "Polissage par vapeur du PETG et du polycarbonate : Obtenir une clarté optique"
+   },
+   "hu": {
+    "slug": "petg-es-polikarbonat-gozfenysege-optikai-tisztasag-elerese",
+    "title": "PETG és polikarbonát gőzfénysége: Optikai tisztaság elérése"
+   },
+   "it": {
+    "slug": "lucidatura-a-vapore-petg-policarbonato-chiarezza-ottica",
+    "title": "Lucidatura a Vapore di PETG e Policarbonato: Raggiungere la Chiarezza Ottica"
+   },
+   "nb": {
+    "slug": "damppolering-petg-polykarbonat-optisk-klarhet",
+    "title": "Damppolering av PETG og polykarbonat: Oppnå optisk klarhet"
+   },
+   "nl": {
+    "slug": "dampolijsten-petg-polycarbonaat-optische-helderheid",
+    "title": "Dampolijsten van PETG en Polycarbonaat: Optische Helderheid Bereiken"
+   },
+   "pl": {
+    "slug": "polerowanie-parowe-petg-poliweglan-przejrzystosc-optyczna",
+    "title": "Polerowanie parowe PETG i poliwęglanu: Osiąganie przejrzystości optycznej"
+   },
+   "pt": {
+    "slug": "polimento-por-vapor-petg-policarbonato-clareza-optica",
+    "title": "Polimento por Vapor de PETG e Policarbonato: Alcançando Clareza Óptica"
+   },
+   "sv": {
+    "slug": "angpolering-petg-polykarbonat-optisk-klarhet",
+    "title": "Ångpolering av PETG och polykarbonat: Uppnå optisk klarhet"
+   }
+  }
+ ],
+ "industrial-equipment": [
+  {
+   "cs": {
+    "slug": "odlehceni-pnuti-po-svareni-teploty-a-doby-vydrze-pro-nizkouhlikovou-ocel",
+    "title": "Odlehčení pnutí po svařování: Teploty a doby výdrže pro nízkouhlíkovou ocel"
+   },
+   "da": {
+    "slug": "aflastning-af-spaendinger-efter-svejsning-temperaturer-og-holdetider-for-blodt-staal",
+    "title": "Aflastning af spændinger efter svejsning: Temperaturer og holdetider for blødt stål"
+   },
+   "de": {
+    "slug": "spannungsarmgluehen-nach-dem-schweissen-temperaturen-und-haltezeiten-fuer-baustahl",
+    "title": "Spannungsarmglühen nach dem Schweißen: Temperaturen und Haltezeiten für Baustahl"
+   },
+   "en": {
+    "slug": "stress-relieving-after-welding-temperatures-and-hold-times-for-mild-steel",
+    "title": "Stress Relieving After Welding: Temperatures and Hold Times for Mild Steel"
+   },
+   "es": {
+    "slug": "alivio-tensiones-soldadura-temperaturas-tiempos-acero-dulce",
+    "title": "Alivio de Tensiones Después de la Soldadura: Temperaturas y Tiempos de Mantenimiento para Acero Dulce"
+   },
+   "fi": {
+    "slug": "jannityksenpoisto-hitsauksen-jalkeen-lampotilat-ja-pitoajat-vahahiiliselle-terakselle",
+    "title": "Jännityksenpoisto hitsauksen jälkeen: Lämpötilat ja pitoajat vähähiiliselle teräkselle"
+   },
+   "fr": {
+    "slug": "soulagement-des-contraintes-apres-soudage-acier-doux",
+    "title": "Soulagement des contraintes après soudage : températures et temps de maintien pour l'acier doux"
+   },
+   "hu": {
+    "slug": "hegesztes-utan-feszultsegcsokkentes-homero-tartasi-ido-lagyacel",
+    "title": "Hegesztés utáni feszültségcsökkentés: Hőmérsékletek és tartási idők lágyacélhoz"
+   },
+   "it": {
+    "slug": "alleviamento-tensioni-saldatura-acciaio-dolce-temperature-tempi-mantenimento",
+    "title": "Alleviamento delle Tensioni dopo la Saldatura: Temperature e Tempi di Mantenimento per l'Acciaio Dolce"
+   },
+   "nb": {
+    "slug": "avspenning-etter-sveising-temperaturer-og-holdetider-for-bltt-stal",
+    "title": "Avspenning etter sveising: Temperaturer og holdetider for bløtt stål"
+   },
+   "nl": {
+    "slug": "spanningsarm-maken-na-lassen-temperaturen-en-houd-tijden-voor-constructiestaal",
+    "title": "Spanningsarm maken na lassen: Temperaturen en houd tijden voor constructiestaal"
+   },
+   "pl": {
+    "slug": "odprezanie-po-spawaniu-temperatury-i-czasy-wygrzewania-dla-stali-miekkiej",
+    "title": "Odprężanie po spawaniu: Temperatury i czasy wygrzewania dla stali miękkiej"
+   },
+   "pt": {
+    "slug": "alivio-de-tensao-apos-soldagem-temperaturas-e-tempos-de-permanencia-para-aco-carbono",
+    "title": "Alívio de Tensão Após Soldagem: Temperaturas e Tempos de Permanência para Aço Carbono"
+   },
+   "sv": {
+    "slug": "spanningsglodgning-efter-svetsning-temperaturer-och-haltider-for-kolstal",
+    "title": "Spänningsglödgning efter svetsning: Temperaturer och hålltider för kolstål"
+   }
+  },
+  {
+   "cs": {
+    "slug": "vyber-oceli-d2-vs-a2-pro-lisovaci-nastroje",
+    "title": "Výběr nástrojové oceli: D2 vs. A2 pro lisovací nástroje"
+   },
+   "da": {
+    "slug": "vaerktjsstaal-valg-d2-vs-a2-til-stansningsvaerktjer",
+    "title": "Valg af værktøjsstål: D2 vs. A2 til stansningsværktøjer"
+   },
+   "de": {
+    "slug": "werkzeugstahl-auswahl-d2-vs-a2-fuer-stanzwerkzeuge",
+    "title": "Werkzeugstahl-Auswahl: D2 vs. A2 für Stanzwerkzeuge"
+   },
+   "en": {
+    "slug": "tool-steel-selection-d2-vs-a2-for-stamping-dies",
+    "title": "Tool Steel Selection: D2 vs. A2 for Stamping Dies"
+   },
+   "es": {
+    "slug": "seleccion-aceros-herramienta-d2-vs-a2-troqueles-estampado",
+    "title": "Selección de aceros para herramientas: D2 vs. A2 para troqueles de estampado"
+   },
+   "fi": {
+    "slug": "tyokaluteraksen-valinta-d2-vs-a2-leikkausmuottia-varten",
+    "title": "Työkaluteräksen valinta: D2 vs. A2 leikkausmuottia varten"
+   },
+   "fr": {
+    "slug": "d2-vs-a2-acier-outillage-matrices-emboutissage",
+    "title": "Sélection d'acier à outils : D2 vs A2 pour les matrices d'emboutissage"
+   },
+   "hu": {
+    "slug": "d2-vs-a2-szerszamacel-stancszerszamokhoz",
+    "title": "Szerszámacél kiválasztása: D2 vs. A2 stancszerszámokhoz"
+   },
+   "it": {
+    "slug": "d2-vs-a2-per-stampi-di-tranciatura",
+    "title": "Selezione dell'acciaio per utensili: D2 vs A2 per stampi di tranciatura"
+   },
+   "nb": {
+    "slug": "valg-av-verktoy-stal-d2-vs-a2-for-stansverkty",
+    "title": "Valg av verktøystål: D2 vs. A2 for stansverktøy"
+   },
+   "nl": {
+    "slug": "d2-vs-a2-gereedschapsstaal-voor-stempelmatrijzen",
+    "title": "D2 vs A2 Gereedschapsstaal Selectie: Voor Stempelmatrijzen"
+   },
+   "pl": {
+    "slug": "wybor-stali-narzedziowej-d2-vs-a2-do-matryc-do-tloczenia",
+    "title": "Wybór stali narzędziowej: D2 kontra A2 do matryc do tłoczenia"
+   },
+   "pt": {
+    "slug": "aco-ferramenta-d2-vs-a2-para-matrizes-de-estampagem",
+    "title": "Seleção de Aço Ferramenta: D2 vs. A2 para Matrizes de Estampagem"
+   },
+   "sv": {
+    "slug": "val-av-verktygsstal-d2-vs-a2-for-stansverktyg",
+    "title": "Val av verktygsstål: D2 vs A2 för stansverktyg"
+   }
+  },
+  {
+   "cs": {
+    "slug": "lisovani-vs-bodove-svarovani-nesourode-plechove-materialy",
+    "title": "Lisování vs. Bodové svařování: Spojování nesourodých plechových materiálů"
+   },
+   "da": {
+    "slug": "klinkning-vs-punktsvejsning-samling-af-forskellige-plademetalmaterialer",
+    "title": "Klinkning vs. Punktsvejsning: Samling af Forskellige Plademetalmaterialer"
+   },
+   "de": {
+    "slug": "cinching-vs-punktschweien-unterschiedliche-blechmaterialien",
+    "title": "Cinching vs. Punktschweißen: Verbinden unterschiedlicher Blechmaterialien"
+   },
+   "en": {
+    "slug": "clinching-vs-spot-welding-joining-dissimilar-sheet-metal-materials",
+    "title": "Clinching vs. Spot Welding: Joining Dissimilar Sheet Metal Materials"
+   },
+   "es": {
+    "slug": "clincha-vs-soldadura-por-puntos-materiales-desiguales",
+    "title": "Clinching vs. Soldadura por Puntos: Unión de Materiales Metálicos de Chapa Desiguales"
+   },
+   "fi": {
+    "slug": "niittaus-vs-pistejuotos-erilaisten-peltimateriaalien-liittaminen",
+    "title": "Niittaus vs. Pistejuotos: Erilaisten peltimateriaalien liittäminen"
+   },
+   "fr": {
+    "slug": "poinconnage-vs-soudage-par-points-assemblage-materiaux-dissimilaires",
+    "title": "Poinçonnage vs. Soudage par Points : Assemblage de Tôles de Matériaux Dissimilaires"
+   },
+   "hu": {
+    "slug": "szegecseles-vs-ponthegesztes-kulonbozo-femlemezek-illesztese",
+    "title": "Szegecselés vs. Ponthegesztés: Különböző fémlemezek illesztése"
+   },
+   "it": {
+    "slug": "clinching-vs-saldatura-a-punti-unire-materiali-lamiera-dissimili",
+    "title": "Clinching vs. Saldatura a Punti: Unire Materiali Lamiera Dissimili"
+   },
+   "nb": {
+    "slug": "klinking-vs-punktsveising-sammenfoying-av-ulike-metallplater",
+    "title": "Klinking vs. Punktsveising: Sammenføying av ulike metallplater"
+   },
+   "nl": {
+    "slug": "klinken-versus-puntlassen-ongelijke-plaatmetalen-verbindingen",
+    "title": "Klinken versus puntlassen: Verbindingen van ongelijke plaatmetalen materialen"
+   },
+   "pl": {
+    "slug": "zgrzewanie-punktowe-vs-zgrzewanie-dociskowe-laczenie-roznych-materialow-blaszanych",
+    "title": "Zgrzewanie punktowe a zgrzewanie dociskowe: łączenie różnych materiałów blaszanych"
+   },
+   "pt": {
+    "slug": "clinche-vs-soldagem-por-ponto-uniao-de-materiais-dissimilares",
+    "title": "Clinching vs. Soldagem por Ponto: União de Materiais de Chapa Metálica Dissimilares"
+   },
+   "sv": {
+    "slug": "klamning-vs-punktsvetsning-foga-olika-platmaterial",
+    "title": "Klämma vs. Punktsvetsning: Att Foga Olika Plåtmaterial"
+   }
+  }
+ ],
+ "research": [
+  {
+   "cs": {
+    "slug": "tvoreni-plechu-ohybani-vs-hydrotvoreni-pro-nizke-objemy",
+    "title": "Tváření plechu pro prototypy: Ohýbání vs. hydrotváření pro nízké objemy"
+   },
+   "da": {
+    "slug": "prototyping-af-plademetal-bremseformning-vs-hydroformning-til-lavvolumenproduktion",
+    "title": "Prototyping af plademetal: Bremseformning vs. hydroformning til lavvolumenproduktion"
+   },
+   "de": {
+    "slug": "blech-prototyping-biegeumformung-vs-hydroforming-fuer-kleinserien",
+    "title": "Blech-Prototyping: Biegeumformung vs. Hydroforming für Kleinserien"
+   },
+   "en": {
+    "slug": "sheet-metal-prototyping-brake-forming-vs-hydroforming-for-low-volume",
+    "title": "Sheet Metal Prototyping: Brake Forming vs. Hydroforming for Low Volume"
+   },
+   "es": {
+    "slug": "prototipado-chapa-plegado-vs-hidroformado-bajos-volumenes",
+    "title": "Prototipado de Chapa Metálica: Formado por Plegado vs. Hidroformado para Bajos Volúmenes"
+   },
+   "fi": {
+    "slug": "levymetallin-prototyyppien-valmistus-jarru-muovaus-vs-hydro-muovaus-pienille-sarjoille",
+    "title": "Levymetallin prototyyppien valmistus: Jarru-muovaus vs. Hydro-muovaus pienille sarjoille"
+   },
+   "fr": {
+    "slug": "prototypage-tolerie-pliage-vs-hydroformage-faibles-volumes",
+    "title": "Prototypage de tôlerie : Formage par pliage vs. hydroformage pour faibles volumes"
+   },
+   "hu": {
+    "slug": "lemezalkatresz-prototipusgyartas-fekhajlitas-vs-hidroformazas-kis-szeriakhoz",
+    "title": "Lemezalkatrész prototípusgyártás: Fékhajlítás vs. Hidroformázás kis szériákhoz"
+   },
+   "it": {
+    "slug": "prototipazione-lamiera-formatura-piegatura-vs-idroformatura-bassi-volumi",
+    "title": "Prototipazione Lamiera: Formatura a Piegatura vs. Idroformatura per Bassi Volumi"
+   },
+   "nb": {
+    "slug": "prototyping-av-metallplater-bremseforming-kontra-hydroforming-for-lavvolumproduksjon",
+    "title": "Prototyping av metallplater: Bremseforming kontra hydroforming for lavvolumproduksjon"
+   },
+   "nl": {
+    "slug": "prototyping-plaatwerk-remvorming-vs-hydrovorming-kleine-series",
+    "title": "Prototyping van plaatwerk: remvorming versus hydrovorming voor kleine series"
+   },
+   "pl": {
+    "slug": "prototypowanie-blach-formowanie-krawedziowe-kontra-hydroformowanie-dla-malych-serii",
+    "title": "Prototypowanie blach: formowanie krawędziowe kontra hydroformowanie dla małych serii"
+   },
+   "pt": {
+    "slug": "prototipagem-chapas-metalicas-dobra-vs-hidroconformacao-baixos-volumes",
+    "title": "Prototipagem de Chapas Metálicas: Conformação por Dobra vs. Hidroconformação para Baixos Volumes"
+   },
+   "sv": {
+    "slug": "platprototyper-bromsbojning-vs-hydroformning-for-lag-volym",
+    "title": "Plåtprototyper: Bromsböjning kontra hydroformning för låg volym"
+   }
+  },
+  {
+   "cs": {
+    "slug": "dosazeni-0-005mm-pruvodce-pro-konstruktery-k-obrabeni-s-uzkymi-tolerancemi",
+    "title": "Dosažení ±0,005 mm: Průvodce pro konstruktéry k obrábění s úzkými tolerancemi"
+   },
+   "da": {
+    "slug": "opnaelse-af-0005-mm-en-designerguide-til-bearbejdning-med-snaevre-tolerancer",
+    "title": "Opnåelse af ±0,005 mm: En designerguide til bearbejdning med snævre tolerancer"
+   },
+   "de": {
+    "slug": "0005-mm-erreichen-leitfaden-fur-konstrukteure-zur-bearbeitung-mit-engen-toleranzen",
+    "title": "±0,005 mm erreichen: Ein Leitfaden für Konstrukteure zur Bearbeitung mit engen Toleranzen"
+   },
+   "en": {
+    "slug": "achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining",
+    "title": "Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining"
+   },
+   "es": {
+    "slug": "lograr-tolerancias-ajustadas-guia-para-disenadores",
+    "title": "Lograr ±0.005 mm: Guía para diseñadores sobre mecanizado de tolerancias ajustadas"
+   },
+   "fi": {
+    "slug": "plusminus-0005-mm-n-saavuttaminen-suunnittelijan-opas-tiukkoihin-toleransseihin-koneistuksessa",
+    "title": "±0,005 mm:n saavuttaminen: Suunnittelijan opas tiukkoihin toleransseihin koneistuksessa"
+   },
+   "fr": {
+    "slug": "atteindre-0005mm-guide-concepteur-usinage-tolerances-serrees",
+    "title": "Atteindre ±0,005 mm : Guide du concepteur pour l'usinage à tolérances serrées"
+   },
+   "hu": {
+    "slug": "0005-mm-elerese-tervezoi-utmutato-a-szuk-turesu-megmunkalashoz",
+    "title": "±0,005 mm elérése: Tervezői útmutató a szűk tűrésű megmunkáláshoz"
+   },
+   "it": {
+    "slug": "ottenere-0005mm-guida-progettisti-lavorazione-tolleranze-strette",
+    "title": "Ottenere ±0,005 mm: Guida per progettisti alla lavorazione con tolleranze strette"
+   },
+   "nb": {
+    "slug": "oppna-0-005mm-en-designers-guide-til-maskinering-med-snevretoleranser",
+    "title": "Oppnå ±0.005mm: En designers guide til maskinering med snevre toleranser"
+   },
+   "nl": {
+    "slug": "0005-mm-bereiken-een-ontwerpgids-voor-machinaal-bewerken-met-nauwe-toleranties",
+    "title": "±0,005 mm bereiken: een ontwerpgids voor machinaal bewerken met nauwe toleranties"
+   },
+   "pl": {
+    "slug": "osiagniecie-0005mm-przewodnik-po-obrobce-z-waska-tolerancja",
+    "title": "Osiągnięcie ±0,005 mm: Przewodnik dla projektantów po obróbce z wąską tolerancją"
+   },
+   "pt": {
+    "slug": "alcancando-0005mm-guia-para-designers-sobre-usinagem-de-tolerancia-estreita",
+    "title": "Alcançando ±0,005mm: Um Guia para Designers sobre Usinagem de Tolerância Estreita"
+   },
+   "sv": {
+    "slug": "uppna-0005mm-en-designers-guide-till-bearbetning-med-sava-toleranser",
+    "title": "Uppnå ±0.005mm: En designers guide till bearbetning med snäva toleranser"
+   }
+  },
+  {
+   "cs": {
+    "slug": "cnc-obrabeni-po-odlevani-udrzeni-presnych-toleranci-na-odlevanych-povrsich",
+    "title": "CNC Obrábění Po Odlévání: Udržení Přesných Tolerancí na Odlévaných Površích"
+   },
+   "da": {
+    "slug": "cnc-bearbejdning-efter-stobning-opnaelse-af-sn-vre-tolerancer-pa-stobte-overflader",
+    "title": "CNC-bearbejdning efter støbning: Opnåelse af snævre tolerancer på støbte overflader"
+   },
+   "de": {
+    "slug": "cnc-bearbeitung-nach-giessen-enge-toleranzen-auf-gussoberflaechen-einhalten",
+    "title": "CNC-Bearbeitung nach dem Gießen: Enge Toleranzen auf Gussoberflächen einhalten"
+   },
+   "en": {
+    "slug": "cnc-machining-post-casting-holding-tight-tolerances-on-cast-faces",
+    "title": "CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces"
+   },
+   "es": {
+    "slug": "mecanizado-cnc-post-fundicion-tolerancias-estrictas",
+    "title": "Mecanizado CNC Post-Fundición: Manteniendo Tolerancias Estrictas en Caras Fundidas"
+   },
+   "fi": {
+    "slug": "cnc-tyostoe-valun-jalkeen-tiukkojen-toleranssien-saavuttaminen-valupinnoilla",
+    "title": "CNC-työstö valun jälkeen: Tiukkojen toleranssien saavuttaminen valupinnoilla"
+   },
+   "fr": {
+    "slug": "usinage-cnc-post-coulee-maintien-tolerances-serrees-faces-coulees",
+    "title": "Usinage CNC Post-Coulée : Maintien de Tolérances Serrées sur les Faces Coulées"
+   },
+   "hu": {
+    "slug": "cnc-megmunkalas-ontes-utan-szoros-toleranciak-tartasa-ontott-feluleteken",
+    "title": "CNC Megmunkálás Öntés Után: Szoros Toleranciák Tartása Öntött Felületeken"
+   },
+   "it": {
+    "slug": "lavorazione-cnc-post-fusione-tolleranze-strette-facce-fuse",
+    "title": "Lavorazione CNC post-fusione: Mantenere tolleranze strette su facce fuse"
+   },
+   "nb": {
+    "slug": "cnc-maskinering-etter-stoping-opprettholde-strenge-toleranser-pa-stopte-flater",
+    "title": "CNC-maskinering etter støping: Opprettholde strenge toleranser på støpte flater"
+   },
+   "nl": {
+    "slug": "cnc-bewerking-na-het-gieten-nauwe-toleranties-aanhouden-op-gegoten-vlakken",
+    "title": "CNC-bewerking na het gieten: Nauwe toleranties aanhouden op gegoten vlakken"
+   },
+   "pl": {
+    "slug": "obrobka-cnc-po-odlewaniu-utrzymywanie-waskich-tolerancji-na-powierzchniach-odlewanych",
+    "title": "Obróbka CNC po odlewaniu: Utrzymywanie wąskich tolerancji na powierzchniach odlewanych"
+   },
+   "pt": {
+    "slug": "usinagem-cnc-pos-fundicao-mantendo-tolerancias-estreitas-em-faces-fundidas",
+    "title": "Usinagem CNC Pós-Fundição: Mantendo Tolerâncias Estreitas em Faces Fundidas"
+   },
+   "sv": {
+    "slug": "cnc-bearbetning-efter-gjutning-halla-snava-toleranser-pa-gjutna-ytor",
+    "title": "CNC-bearbetning efter gjutning: Hålla snäva toleranser på gjutna ytor"
+   }
+  }
+ ],
+ "marine": [
+  {
+   "cs": {
+    "slug": "nerezova-ocel-304-vs-316l-test-v-morskem-prostredi",
+    "title": "Nerezová ocel 304 vs. 316L: Test v mořském prostředí"
+   },
+   "da": {
+    "slug": "rustfrit-stal-304-vs-316l-test-i-havmiljo",
+    "title": "Rustfrit stål 304 vs. 316L: Test i havmiljø"
+   },
+   "de": {
+    "slug": "edelstahl-304-vs-316l-der-seewassertest",
+    "title": "Edelstahl 304 vs. 316L: Der Seewassertest"
+   },
+   "en": {
+    "slug": "stainless-steel-304-vs-316l-the-marine-environment-test",
+    "title": "Stainless Steel 304 vs. 316L in Marine Environments"
+   },
+   "es": {
+    "slug": "acero-inoxidable-304-vs-316l-la-prueba-del-entorno-marino",
+    "title": "Acero inoxidable 304 vs. 316L: La prueba del entorno marino"
+   },
+   "fi": {
+    "slug": "ruostumaton-teras-304-vs-316l-merellinen-ymparistotesti",
+    "title": "Ruostumaton teräs 304 vs. 316L: Merellinen ympäristötesti"
+   },
+   "fr": {
+    "slug": "acier-inoxydable-304-vs-316l-le-test-en-environnement-marin",
+    "title": "Acier inoxydable 304 vs. 316L : Le test en environnement marin"
+   },
+   "hu": {
+    "slug": "rozsdamentes-acel-304-vs-316l-a-tengeri-kornyezeti-teszt",
+    "title": "Rozsdamentes acél 304 vs. 316L: A tengeri környezeti teszt"
+   },
+   "it": {
+    "slug": "acciaio-inossidabile-304-vs-316l-test-ambiente-marino",
+    "title": "Acciaio Inossidabile 304 vs. 316L: Il Test in Ambiente Marino"
+   },
+   "nb": {
+    "slug": "rustfritt-stal-304-vs-316l-test-i-marint-miljo",
+    "title": "Rustfritt stål 304 vs. 316L: Test i marint miljø"
+   },
+   "nl": {
+    "slug": "roestvast-staal-304-vs-316l-de-test-in-een-maritieme-omgeving",
+    "title": "Roestvast staal 304 vs. 316L: De test in een maritieme omgeving"
+   },
+   "pl": {
+    "slug": "stal-nierdzewna-304-a-316l-test-w-srodowisku-morskim",
+    "title": "Stal nierdzewna 304 a 316L: Test w środowisku morskim"
+   },
+   "pt": {
+    "slug": "aco-inoxidavel-304-vs-316l-teste-ambiente-marinho",
+    "title": "Aço Inoxidável 304 vs. 316L: O Teste em Ambiente Marinho"
+   },
+   "sv": {
+    "slug": "rostfritt-stal-304-vs-316l-test-i-marin-miljo",
+    "title": "Rostfritt stål 304 vs. 316L: Test i marin miljö"
+   }
+  },
+  {
+   "cs": {
+    "slug": "galvanicka-koroze-ve-smisenych-kovovych-sestavach-strategie-izolace",
+    "title": "Galvanická koroze ve smíšených kovových sestavách: Strategie izolace"
+   },
+   "da": {
+    "slug": "galvanisk-korrosion-i-blandede-metalmonteringer-isoleringsstrategier",
+    "title": "Galvanisk Korrosion i Blandede Metalmonteringer: Isoleringsstrategier"
+   },
+   "de": {
+    "slug": "galvanische-korrosion-in-mischmetall-baugruppen-isolationsstrategien",
+    "title": "Galvanische Korrosion in Mischmetall-Baugruppen: Isolationsstrategien"
+   },
+   "en": {
+    "slug": "galvanic-corrosion-in-mixed-metal-assemblies-isolation-strategies",
+    "title": "Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies"
+   },
+   "es": {
+    "slug": "corrosion-galvanica-conjuntos-metales-mixtos-aislamiento",
+    "title": "Corrosión Galvánica en Conjuntos de Metales Mixtos: Estrategias de Aislamiento"
+   },
+   "fi": {
+    "slug": "galvaaninen-korroosio-seosmetallikokoonpanoissa-eristysstrategiat",
+    "title": "Galvaaninen korroosio seosmetallikokoonpanoissa: Eristysstrategiat"
+   },
+   "fr": {
+    "slug": "corrosion-galvanique-assemblages-mixtes-isolation",
+    "title": "Corrosion Galvanique dans les Assemblages Mixtes : Stratégies d'Isolation"
+   },
+   "hu": {
+    "slug": "galvanikus-korrozio-izolacios-strategiak-vegyes-femekbol-allo-szerelv",
+    "title": "Galvánkorrózió vegyes fémekből álló szerelvényekben: Izolációs stratégiák"
+   },
+   "it": {
+    "slug": "corrosione-galvanica-assemblaggi-multimetallici-isolamento",
+    "title": "Corrosione Galvanica negli Assemblaggi Multimetallici: Strategie di Isolamento"
+   },
+   "nb": {
+    "slug": "galvanisk-korrosjon-i-blandede-metallmonteringer-isolasjonsstrategier",
+    "title": "Galvanisk korrosjon i blandede metallmonteringer: Isolasjonsstrategier"
+   },
+   "nl": {
+    "slug": "galvanische-corrosie-isolatiestrategieen-gemengde-metaalconstructies",
+    "title": "Galvanische Corrosie in Gemengde Metaalconstructies: Isolatiestrategieën"
+   },
+   "pl": {
+    "slug": "galwaniczne-korozja-w-zespolach-z-metali-mieszanych-strategie-izolacji",
+    "title": "Galwaniczne korozja w zespołach z metali mieszanych: strategie izolacji"
+   },
+   "pt": {
+    "slug": "corrosao-galvanica-em-montagens-de-metais-mistos-estrategias-de-isolamento",
+    "title": "Corrosão Galvânica em Montagens de Metais Mistos: Estratégias de Isolamento"
+   },
+   "sv": {
+    "slug": "galvanisk-korrosion-i-blandade-metallkonstruktioner-isoleringsstrategier",
+    "title": "Galvanisk korrosion i blandade metallkonstruktioner: Isolationsstrategier"
+   }
+  },
+  {
+   "cs": {
+    "slug": "hdpe-vs-uhmw-odolnost-proti-opotrebeni-vodici-listy-dopravniku",
+    "title": "HDPE vs. UHMW: Odolnost proti opotřebení pro vodicí lišty dopravníků"
+   },
+   "da": {
+    "slug": "hdpe-vs-uhmw-slidstyrke-til-transportbaand-styrskinner",
+    "title": "HDPE vs. UHMW: Slidstyrke til transportbåndsstyrskinner"
+   },
+   "de": {
+    "slug": "hdpe-vs-uhmw-verschleissfestigkeit-fuehrungsschienen",
+    "title": "HDPE vs. UHMW: Verschleißfestigkeit für Förderband-Führungsschienen"
+   },
+   "en": {
+    "slug": "hdpe-vs-uhmw-wear-resistance-for-conveyor-guide-rails",
+    "title": "HDPE vs. UHMW: Wear Resistance for Conveyor Guide Rails"
+   },
+   "es": {
+    "slug": "hdpe-vs-uhmw-resistencia-al-desgaste-para-rieles-guia-de-transportadores",
+    "title": "HDPE vs. UHMW: Resistencia al Desgaste para Rieles Guía de Transportadores"
+   },
+   "fi": {
+    "slug": "hdpe-vs-uhmw-kulutuskestaavyys-kuljetinohjainkiskoissa",
+    "title": "HDPE vs. UHMW: Kulutuskestävyys kuljetinohjainkiskoissa"
+   },
+   "fr": {
+    "slug": "hdpe-vs-uhmw-resistance-usure-glissieres-convoyeur",
+    "title": "HDPE vs. UHMW : Résistance à l'usure pour les glissières de convoyeur"
+   },
+   "hu": {
+    "slug": "hdpe-vs-uhmw-kopasallosag-szallitoszalag-vezetosineihez",
+    "title": "HDPE vs. UHMW: Kopásállóság szállítószalag-vezetősínekhez"
+   },
+   "it": {
+    "slug": "hdpe-vs-uhmw-resistenza-usura-guide-nastri-trasportatori",
+    "title": "HDPE vs. UHMW: Resistenza all'usura per guide di scorrimento per nastri trasportatori"
+   },
+   "nb": {
+    "slug": "hdpe-vs-uhmw-slitasjemotstand-for-foringsriller-pa-transportband",
+    "title": "HDPE vs. UHMW: Slitasjemotstand for føringsriller på transportbånd"
+   },
+   "nl": {
+    "slug": "hdpe-vs-uhmw-slijtvastheid-geleiderails-transportbanden",
+    "title": "HDPE versus UHMW: Slijtvastheid voor geleiderails van transportbanden"
+   },
+   "pl": {
+    "slug": "hdpe-vs-uhmw-odpornosc-na-scieranie-dla-prowadznic-przenosnikow",
+    "title": "HDPE vs. UHMW: Odporność na ścieranie dla prowadnic przenośników"
+   },
+   "pt": {
+    "slug": "hdpe-vs-uhmw-resistencia-ao-desgaste-para-trilhos-guia-de-transportadores",
+    "title": "HDPE vs. UHMW: Resistência ao Desgaste para Trilhos Guia de Transportadores"
+   },
+   "sv": {
+    "slug": "hdpe-vs-uhmw-slittaghet-styrskenor-transportband",
+    "title": "HDPE vs. UHMW: Slittålighet för styrskenor i transportband"
+   }
+  }
+ ]
+}
