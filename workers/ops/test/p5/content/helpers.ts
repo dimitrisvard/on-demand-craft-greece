@@ -10,7 +10,7 @@ import type { TranslationMessageV1 } from '../../../src/queues/messages';
 import { agentBindings, agentPorts, FakeClock, FakeKV, FakeQueue, FakeWorkflow, type AgentTestPorts } from '../../helpers/agent-env';
 import { FakeStep } from '../../helpers/fake-step';
 import { opsEnv } from '../../helpers/ops';
-import { materialEntries } from '../../../src/content/sitemap-xml';
+import { materialEntries, serviceSubEntries } from '../../../src/content/sitemap-xml';
 
 /** FakeStep that runs a test hook once before the named step starts (e.g. to switch the flag between two steps). */
 export class HookedStep extends FakeStep {
@@ -147,5 +147,5 @@ export function withMaterialPages(oracleXml: string, today: string, staticCount 
     if (at < 0) throw new Error('withMaterialPages: fewer static entries than expected');
   }
   at += '</url>'.length;
-  return `${oracleXml.slice(0, at)}\n${materialEntries(SITE, today).join('\n')}${oracleXml.slice(at)}`;
+  return `${oracleXml.slice(0, at)}\n${[...materialEntries(SITE, today), ...serviceSubEntries(SITE)].join('\n')}${oracleXml.slice(at)}`;
 }

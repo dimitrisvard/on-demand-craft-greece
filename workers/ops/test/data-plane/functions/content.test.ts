@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GENERATE_PROMPT_ID, SILO_ROTATION, todaysSilo } from '../../../src/content/generate-en';
 import { TARGET_LANGS } from '../../../src/content/languages';
-import { MATERIAL_URL_COUNT, STATIC_URL_COUNT } from '../../../src/content/sitemap-xml';
+import { MATERIAL_URL_COUNT, SERVICE_SUB_URL_COUNT, STATIC_URL_COUNT } from '../../../src/content/sitemap-xml';
 import { TRANSLATE_PROMPT_ID } from '../../../src/content/translate';
 import { closeOpenTables, createContentFunctions, SITEMAP_STORAGE_KEY, SLUG_CONFLICT_MESSAGE, TRANSLATE_BUDGET_MS } from '../../../src/data-plane/functions/content';
 import type { FnHandler } from '../../../src/data-plane/functions/registry';
@@ -327,7 +327,7 @@ describe('generate-sitemap', () => {
     expect(a.body).toEqual({
       success: true,
       message: 'Sitemap generated and saved successfully',
-      stats: { type: 'complete', urls: STATIC_URL_COUNT + MATERIAL_URL_COUNT + 5 * 2 + 2 /* + 5 blog category pages for each of the 2 languages with articles */, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
+      stats: { type: 'complete', urls: STATIC_URL_COUNT + MATERIAL_URL_COUNT + SERVICE_SUB_URL_COUNT + 5 * 2 + 2 /* + 5 blog category pages for each of the 2 languages with articles */, languages: 14, articles: 2, monitoredUrlsSynced: 2 },
       storage: { uploaded: [{ filename: 'sitemap-complete.xml', success: true, publicUrl }], publicUrls: { sitemap: publicUrl } },
       sitemap: xml,
     });

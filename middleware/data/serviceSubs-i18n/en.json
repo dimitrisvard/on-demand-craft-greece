@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-milling",
+    "name": "CNC milling",
+    "h1": "CNC Milling: Design Rules, Materials and Tolerances for Milled Parts",
+    "metaTitle": "CNC Milling: Design Rules and Tolerances | Microns Hub",
+    "metaDescription": "CNC milling guide: corner radii, pocket depth, wall thickness, materials, ISO 2768:2026, ISO 286 fits and surface texture, and what to send for a quote.",
+    "lead": "CNC milling removes material from a clamped workpiece with rotating multi-tooth cutters, producing flat faces, pockets, slots, holes and contours on prismatic parts. This page covers when to choose milling, what to send for a quote, design rules, materials and tolerances.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What CNC milling is and when to choose it",
+        "paragraphs": [
+          "On a 3-axis machine the cutter reaches the part from one direction per setup, so features on other faces need re-clamping. Indexed 3+2 or simultaneous 5-axis milling tilts the tool or the part to reach angled faces and freeform surfaces in fewer setups.",
+          "Milling suits prismatic parts from one-off prototypes to series. Mainly round parts such as shafts are usually cheaper on a lathe, flat plate profiles are often quicker by laser or waterjet cutting, and very small internal radii or deep narrow slots in hardened material may call for EDM."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typical CNC milled parts and what to send for a quote",
+        "paragraphs": [
+          "Typical milled parts include enclosures, brackets, adapter plates, fixtures, manifolds, heat sinks and mould inserts.",
+          "Microns Hub makes the parts itself in Heraklion, Greece, quotes from a 3D model or a drawing, and accepts single parts. A complete request contains the items listed below; if the model and drawing differ, state which one governs."
+        ],
+        "bullets": [
+          "A 3D model in STEP or another neutral format.",
+          "A 2D drawing (PDF) with toleranced dimensions, threads, datums and surface texture.",
+          "The quantity, including expected repeat orders.",
+          "The material and condition, for example aluminium 6082-T6.",
+          "The finish: as-machined, bead blasted, anodised or plated, and any masked faces."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Design rules for CNC milled parts",
+        "paragraphs": [
+          "These are common rules of thumb for standard tools, not hard limits; tighter values often cost more.",
+          "Undercuts need special cutters such as T-slot or dovetail cutters, and each extra machined face usually adds a setup. Define edge breaks with a chamfer or radius callout."
+        ],
+        "table": {
+          "caption": "Common design rules for CNC milling",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Internal corner radius",
+              "About 1/3 of pocket depth or more, slightly above the cutter radius",
+              "Allows a stiffer cutter, less chatter"
+            ],
+            [
+              "Pocket depth",
+              "Up to about 4 × cutter diameter",
+              "Long tools deflect"
+            ],
+            [
+              "Wall thickness",
+              "Roughly 0.8 mm in metals, 1.5 mm in plastics, minimum",
+              "Thin walls flex"
+            ],
+            [
+              "Drilled hole depth",
+              "About 4 × diameter; deeper needs peck drilling",
+              "Chip evacuation, drill wander"
+            ],
+            [
+              "Hole diameter",
+              "Standard drill sizes",
+              "Avoids interpolation or reaming"
+            ],
+            [
+              "Thread depth",
+              "About 1.5 × nominal diameter, more in soft materials",
+              "Longer threads add little strength"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for CNC milling",
+        "paragraphs": [
+          "Aluminium is the most commonly milled metal because it cuts quickly with low tool wear. Aluminium 6082 and 6061 are general-purpose grades that anodise well; 7075 suits highly loaded parts.",
+          "Structural steel S235/S355 suits fixtures and base plates; C45 is a medium-carbon steel that can be quenched and tempered. Stainless steel 304 and 316L resist corrosion but work-harden, so they need sharp tools and a steady chip load. Titanium Grade 5 is strong and light, but its low thermal conductivity concentrates heat at the cutting edge.",
+          "Brass CuZn39Pb3 is free-cutting; copper Cu-ETP is chosen for conductivity but is soft and burrs easily. POM (acetal) machines cleanly, PEEK withstands high temperatures and aggressive chemicals, and PA12 absorbs less moisture than PA6 or PA66. Plastics usually need wider tolerances than metals because they expand more with heat."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerances and surface texture for CNC milling",
+        "paragraphs": [
+          "Dimensions without an individual tolerance are covered by a general tolerance note. The current standard is ISO 2768:2026, which replaced ISO 2768-1:1989; many drawings still carry old class letters such as \"ISO 2768-m\", so state which edition applies.",
+          "Fits for bores and pins use the ISO code system of ISO 286-1:2010, for example a Ø10 H7 bore for a locating pin. Flatness of a sealing face or the position of a hole pattern relative to datums is specified with geometrical tolerances to ISO 1101:2017. A clear datum scheme matters on multi-setup parts, because re-clamping can shift features.",
+          "Surface texture is indicated with the symbols of ISO 21920-1:2021. As-milled faces are typically around Ra 3.2 µm, Ra 1.6 µm is common with finishing passes, and Ra 0.8 µm or finer usually needs extra finishing work. Specify fine values only on functional faces."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is the difference between 3-axis and 5-axis milling?",
+        "a": "3-axis milling reaches the part from one direction per setup. 5-axis milling tilts the tool or the part, so angled holes and contoured surfaces need fewer re-clampings."
+      },
+      {
+        "q": "Do I need a drawing if I send a 3D model?",
+        "a": "A 3D model defines geometry but normally carries no tolerances, thread specifications or surface texture. Without a drawing, one general tolerance applies to every dimension. A drawing is recommended whenever features are critical, such as bearing bores or sealing faces."
+      },
+      {
+        "q": "Why can a CNC milled pocket not have sharp internal corners?",
+        "a": "End mills are round, so a vertical internal corner keeps at least the cutter radius. Smaller cutters leave a smaller radius but cannot cut as deep without deflecting. If the mating part has a sharp corner, add a dog-bone relief or chamfer the mating part. Very small corner radii usually need EDM."
+      },
+      {
+        "q": "What does \"ISO 2768-m\" on a milling drawing mean today?",
+        "a": "The letter refers to a tolerance class in ISO 2768-1:1989, which has been withdrawn and replaced by ISO 2768:2026. For new drawings, check the classes in the current edition before carrying over an old letter, and name the edition in the tolerance note."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-turning",
+    "name": "CNC turning",
+    "h1": "CNC turning: design guide for shafts, bushings and threaded parts",
+    "metaTitle": "CNC Turning: Design Guide for Turned Parts | Microns Hub",
+    "metaDescription": "Design rules for CNC turned shafts, bushings and pins: lengths, radii, threads, materials, and how to specify ISO 286 fits and surface finish on drawings.",
+    "lead": "CNC turning makes rotational parts by spinning the workpiece against a cutting tool. It is the usual route for shafts, bushings, pins and threaded parts with round, concentric diameters. This guide covers when to choose turning, the design rules for turned parts and how to specify them on a drawing.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What CNC turning is and when to choose it",
+        "paragraphs": [
+          "On a CNC lathe the stock, usually bar, is held in a chuck or collet and rotated while the tool moves along and across the axis. Facing, turning, boring, grooving, threading and parting off are often done in one clamping, which keeps diameters coaxial. Live tooling adds driven tools that drill cross holes or mill flats without a second setup.",
+          "Turning suits parts whose features mostly share one axis; a mainly prismatic part is usually better milled. Long, slender small-diameter parts may suit Swiss-type turning, and diameters needing tighter tolerances or finer finishes than turning gives are typically ground."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typical CNC turning parts and what to send for a quote",
+        "paragraphs": [
+          "Typical turned parts include shafts, bushings, pins, spacers, threaded adaptors and fittings, often with a milled flat or cross hole.",
+          "Microns Hub is a direct manufacturer that makes parts itself in Heraklion, Greece, and quotes from a 3D model or a drawing; single parts are accepted. For a quote, send:"
+        ],
+        "bullets": [
+          "A 3D model, preferably STEP.",
+          "A PDF drawing for fits, threads, roughness and geometric tolerances.",
+          "The quantity, including expected repeats.",
+          "The material grade and the required finish."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Design rules for CNC turned parts",
+        "paragraphs": [
+          "These are common shop practice, not hard limits. Put critical diameters on features turned in one clamping, dimension them from one datum axis, and use standard metric threads and drill sizes."
+        ],
+        "table": {
+          "caption": "Common design rules for CNC turning (typical values)",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Unsupported length",
+              "About 3 to 4 × diameter from the chuck; beyond that, tailstock support",
+              "Slender parts deflect and chatter"
+            ],
+            [
+              "Internal corner radius",
+              "A standard insert nose radius, e.g. 0.4 or 0.8 mm",
+              "Standard tools, lower stress concentration"
+            ],
+            [
+              "Thread end",
+              "Relief groove or runout of roughly 2 to 3 pitches",
+              "The tool needs room to stop"
+            ],
+            [
+              "Groove width",
+              "A standard insert width, e.g. 2 or 3 mm",
+              "One plunge gives the width"
+            ],
+            [
+              "Bore depth",
+              "Roughly 3 to 4 × bore diameter",
+              "Long boring bars vibrate"
+            ],
+            [
+              "Sleeve wall thickness",
+              "Around 1 mm or more in metals, more in plastics",
+              "Thin walls distort when clamped"
+            ],
+            [
+              "Edge break",
+              "0.2 to 0.5 mm × 45° chamfer",
+              "Removes burrs, eases assembly"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for CNC turning",
+        "paragraphs": [
+          "Bar materials differ mainly in chip control, tool wear and heat behaviour. Aluminium 6061 and 6082 suit general shafts and spacers, and 7075 adds strength. Brass CuZn39Pb3 is free-machining because its lead breaks chips short. Steel C45 is a standard shaft material that can be quenched and tempered or induction hardened. Stainless 304 and 316L work-harden and form stringy chips, so they need sharp tools and a steady feed. Titanium grade 5 conducts heat poorly and is turned at low cutting speeds. POM holds size well for bushings, PA12 absorbs less moisture than PA6 or PA66, and PEEK suits high temperatures and aggressive chemicals."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerances and surface finish for CNC turning",
+        "paragraphs": [
+          "Untoleranced sizes are covered by a general tolerance note. The current standard for general tolerances on linear and angular sizes is ISO 2768:2026, which replaced ISO 2768-1:1989. Many drawings still cite the 1989 edition, so state which one applies.",
+          "Fits on diameters use the code system of ISO 286-1:2010, with limit deviations tabulated in ISO 286-2:2010. A bearing or pin bore is often H7; a g6 shaft gives a sliding fit, h6 a close locating fit, k6 a transition fit and p6 a light press fit.",
+          "Geometric tolerances suit what turning does well: run-out, cylindricity and coaxiality to a datum axis. On bearing seats, run-out often describes the function better than tight diameters alone.",
+          "Surface texture is indicated with the graphical symbols of ISO 21920-1:2021, usually with an Ra value. Ra 3.2 µm is a typical turned finish; Ra 1.6 or 0.8 µm is common for running and sealing surfaces."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "When should I choose CNC turning over milling?",
+        "a": "When most features share one axis, as on shafts, pins, bushings and discs, because turning produces concentric diameters in one clamping. A mostly prismatic part is usually milled. Parts with both can often be made on a lathe with live tooling, or turned and then milled."
+      },
+      {
+        "q": "What is live tooling on a lathe?",
+        "a": "Live tooling means driven drills, end mills or taps in the lathe turret, rotating on their own spindle while the workpiece is held or indexed. They add cross holes, flats and keyways without a separate milling setup, keeping those features aligned with the turned axis."
+      },
+      {
+        "q": "How should I specify turned threads?",
+        "a": "Use the standard designation, for example M10 for coarse pitch or M10×1.25 for fine pitch, add a tolerance class such as 6g for external threads, and give the full thread length. Standard threads are easy to check with gauges; non-standard pitches are harder to inspect."
+      },
+      {
+        "q": "Do I need a drawing if I send a 3D model?",
+        "a": "For simple parts held to general tolerances, a model is enough. A drawing is needed when fits, threads, roughness, run-out or hardness matter, because a model does not carry this reliably. Without one, every dimension is treated as falling under general tolerances."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "laser-cutting",
+    "name": "Laser cutting",
+    "h1": "Laser Cutting of Sheet Metal: Design Rules for Fibre-Cut Blanks",
+    "metaTitle": "Laser Cutting Sheet Metal: Design Guide | Microns Hub",
+    "metaDescription": "How fibre laser cutting of sheet metal works: kerf, heat-affected zone, hole and web sizes, ISO 9013 cut quality and what to send for a quote.",
+    "lead": "Laser cutting turns flat sheet into finished blanks, or into flat patterns for later bending, by melting a narrow line with a focused beam and blowing the melt out with an assist gas. This guide covers when to choose fibre laser cutting, design rules, suitable materials and how to specify cut quality.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What fibre laser cutting is and when to choose it",
+        "paragraphs": [
+          "A fibre laser focuses its beam to a small spot, pierces the sheet, then follows a short lead-in onto the contour. With oxygen as assist gas, steel burns in the cut and adds heat; with nitrogen, the gas only expels the melt and leaves an oxide-free edge. TWI's job knowledge article on laser cutting describes the process.",
+          "The cut removes a narrow strip, the kerf, and leaves a thin heat-affected zone (HAZ) along the edge. Because no tooling is needed, laser cutting suits flat profiles of almost any outline in small and medium quantities. Waterjet is the better choice where heat input must be avoided, punching for large volumes of simple features, and machining for close-tolerance bores, threads or 3D features."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typical laser-cut parts and what to send for a quote",
+        "paragraphs": [
+          "Typical parts include brackets, mounting plates, flanges, shims, cover panels, enclosure flat patterns and tab-and-slot frame parts.",
+          "Microns Hub is a direct manufacturer that makes parts itself in Heraklion, Greece, quotes from a 3D model or drawing and accepts single parts. For a quote, send:"
+        ],
+        "bullets": [
+          "a 3D model (STEP) of the finished part, or a DXF of the flat pattern",
+          "a drawing with tolerances, cut quality requirements and any bends",
+          "material grade and sheet thickness",
+          "the quantity",
+          "any finish, such as deburring or powder coating"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Design rules for laser-cut sheet metal",
+        "paragraphs": [
+          "The values below are common shop guidelines relative to sheet thickness t, not limits from a standard; they vary with material. Draw the part at nominal size, because kerf compensation is set in the cutting program. Microjoints that hold small parts in the sheet leave a small witness mark."
+        ],
+        "table": {
+          "caption": "Typical design guidelines for fibre laser cutting",
+          "head": [
+            "Feature",
+            "Typical guideline",
+            "Reason"
+          ],
+          "rows": [
+            [
+              "Minimum hole diameter",
+              "about 1 × t, more in thick or stainless sheet",
+              "small holes overheat and come out tapered"
+            ],
+            [
+              "Hole or slot to part edge",
+              "about 1 × t",
+              "a thin bridge distorts from heat"
+            ],
+            [
+              "Web between cut-outs",
+              "about 1 × t",
+              "narrow webs warp"
+            ],
+            [
+              "Hole edge to bend line",
+              "about 2 × t plus inside bend radius",
+              "nearby holes stretch during bending"
+            ],
+            [
+              "Inside corners",
+              "a small radius rather than a sharp corner",
+              "reduces stress concentration and corner burning"
+            ],
+            [
+              "Kerf",
+              "roughly 0.1 to 0.3 mm on thin sheet",
+              "matters for tight slot fits"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for laser cutting",
+        "paragraphs": [
+          "Structural steel S235 and S355 cuts readily with oxygen or nitrogen. Steel C45 also cuts well, but its higher carbon content can harden the cut edge. Stainless steel 304 and 316L are usually cut with nitrogen for a bright, oxide-free edge.",
+          "Aluminium 6061 and 6082 are reflective, which fibre lasers handle better than CO2 lasers. Aluminium 7075 cuts, but its edge can develop fine cracks, so critical edges are often machined. Copper Cu-ETP and brass CuZn39Pb3 are reflective and conductive, so thinner gauges are the norm. Titanium grade 5 is usually cut with argon to avoid a brittle edge. Most plastics are machined instead."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Specifying laser cut tolerances and cut quality",
+        "paragraphs": [
+          "ISO 9013:2017 classifies thermal cuts, including laser cuts from 0.5 to 32 mm thick. It grades the cut face by perpendicularity or angularity tolerance and by mean height of profile (Rz5), and gives tolerance classes for cut dimensions; calling it up with the required ranges defines the acceptable edge.",
+          "For general linear and angular sizes, ISO 2768:2026 sets tolerance limits and replaces the withdrawn ISO 2768-1:1989; older drawings may still cite the 1989 edition, so state which applies. A laser-cut hole has a slight taper, so a hole needing an ISO 286-1:2010 tolerance class such as H7 is cut undersize, then drilled or reamed. Specify flatness only where needed, since heat can bow thin parts."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is the smallest hole that can be laser cut in sheet metal?",
+        "a": "A common guideline is a diameter of at least the sheet thickness, more in thick stainless steel. Smaller holes come out tapered and slightly out of round. For an accurate or threaded small hole, cut a pilot hole and drill, ream or tap it."
+      },
+      {
+        "q": "Does laser cutting change the material properties near the edge?",
+        "a": "Yes, within a narrow heat-affected zone. In low-carbon and stainless steels this usually has little practical effect. In C45 the edge can harden, and in aluminium 7075 it can crack. Where the edge carries fatigue loads, specify removal of the affected material."
+      },
+      {
+        "q": "Should I send a DXF or a 3D model for a laser-cut part?",
+        "a": "For a flat part, a 1:1 DXF with clean, closed contours is enough. If the part is bent afterwards, a 3D model is more useful, because the flat pattern can be developed with bend allowances that suit the press brake tooling. In both cases, add a drawing."
+      },
+      {
+        "q": "Does the assist gas matter if the part will be painted or welded?",
+        "a": "It can. Oxygen-cut mild steel has a thin edge oxide that can flake off under powder coating and affect weld quality, so it is often ground or blasted off. Nitrogen-cut edges are oxide-free and usually need less preparation."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "sheet-metal-bending",
+    "name": "Sheet metal bending",
+    "h1": "Sheet metal bending on a press brake: design rules for engineers",
+    "metaTitle": "Sheet Metal Bending Design Rules | Microns Hub",
+    "metaDescription": "Press brake bending for designers: inside radius, K-factor, bend allowance, minimum flange length, hole-to-bend distance, bend relief and grain direction.",
+    "lead": "Press brake bending turns a flat, laser-cut or punched blank into a formed part by pressing it into a V-die with a punch. This guide covers what designers should settle before ordering: inside radius, K-factor and bend allowance, minimum flange length, hole-to-bend distance, bend relief and grain direction.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What press brake bending is and when to choose it",
+        "paragraphs": [
+          "Most press brake work is air bending: the punch pushes the sheet into a V-die without bottoming it, and the punch depth sets the angle. One tool set produces many angles, which suits prototypes and small to medium batches. The trade-off is springback, compensated by bending slightly past the target angle.",
+          "Bending suits parts of constant thickness. Other processes fit better for varying wall thickness or tight fits on many faces (machining), seamless cylinders (deep drawing or spinning), or very high volumes of a small part (progressive die stamping)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Sheet metal bending: typical parts and what to send for a quote",
+        "paragraphs": [
+          "Typical bent parts include mounting brackets, electronics enclosures, panels with return flanges, machine guards and copper busbars. Microns Hub is a direct manufacturer that makes parts itself in Heraklion, Greece, quotes from a 3D model or drawing, and accepts single parts. Send us:"
+        ],
+        "bullets": [
+          "A 3D model (STEP) built as sheet metal with constant thickness",
+          "A drawing with critical dimensions, tolerances, bend angles and the side each dimension refers to",
+          "Quantity, material grade, temper and thickness",
+          "Any required finish, and which face is cosmetic, since die shoulders can mark the outer surface"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Sheet metal bending design rules",
+        "paragraphs": [
+          "The values below are common rules of thumb for air bending, where t is sheet thickness; guides differ. In air bending the inside radius follows the die opening rather than the punch tip. For mild steel it is often estimated at roughly 15 to 17 % of the V-opening, and a V-opening of about 8 t is a common default. Bend allowance is BA = (π/180) × A × (R + K × t), where A is the bend angle in degrees and the K-factor locates the neutral axis."
+        ],
+        "table": {
+          "caption": "Typical press brake design rules (t = sheet thickness, R = inside radius)",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Inside bend radius",
+              "About 1 t for mild steel, often a little more for stainless; larger for hard tempers",
+              "Tighter radii risk outside cracking"
+            ],
+            [
+              "K-factor",
+              "About 0.3 to 0.5",
+              "Sets bend allowance and blank length"
+            ],
+            [
+              "Minimum flange length",
+              "About 4 t, and more than half the die opening",
+              "The flange must stay on the die shoulder"
+            ],
+            [
+              "Hole-to-bend distance",
+              "About 2.5 t + R or more",
+              "Closer holes distort"
+            ],
+            [
+              "Bend relief",
+              "Width at least t; depth about t + R past the bend",
+              "Prevents tearing at edges"
+            ],
+            [
+              "Grain direction",
+              "Bend line across the rolling direction",
+              "Bending along the grain raises cracking risk"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for press brake bending",
+        "paragraphs": [
+          "Structural steel S235 to S355 bends readily, though S355 generally needs a larger radius. Stainless steel 304 and 316L form well but spring back more and need more force. Copper Cu-ETP is very ductile and common for busbars.",
+          "Aluminium 6061 and 6082 in the T6 temper can crack at tight radii; a generous radius, a bend across the grain or a softer temper helps. 7075 has poor cold formability and is usually machined instead. Titanium grade 5 needs large radii and is often formed warm. Leaded brass CuZn39Pb3 is a free-machining alloy with limited cold formability, so it is rarely bent."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Specifying tolerances for sheet metal bending",
+        "paragraphs": [
+          "ISO 2768:2026 sets tolerance limits for general linear and angular sizes. Many existing drawings still call up the withdrawn ISO 2768-1:1989, so state which edition applies. Dimension from a datum on the same flange where possible, because dimensions that cross several bends accumulate error, and state whether a dimension is to the inside or outside of the flange.",
+          "Use geometrical tolerances to ISO 1101:2017 for flatness of panels, perpendicularity of flanges and position of holes relative to bent faces. Holes that need a fit are often finished after forming."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What inside radius should I put on my bent part?",
+        "a": "A common starting point is an inside radius equal to the sheet thickness for mild steel, slightly more for stainless, and larger for hard aluminium tempers and titanium. A radius that suits standard tooling is easier to produce than an arbitrary value, so mark it as critical only if fit depends on it."
+      },
+      {
+        "q": "Do I need to supply a flat pattern?",
+        "a": "It helps but is not essential, because it shows the bend allowance you assumed. The manufacturer will usually recalculate the blank with its own K-factor for the actual material and tooling, so the formed dimensions on the model or drawing govern the part, not the flat-pattern length."
+      },
+      {
+        "q": "Why does my bend crack on the outside?",
+        "a": "Cracking usually comes from a radius that is too tight for the material and temper, a bend line running parallel to the rolling direction, or both. Increasing the inside radius, nesting the part so the bend crosses the grain, or choosing a softer temper are the usual remedies."
+      },
+      {
+        "q": "How close to a bend can I place a hole or slot?",
+        "a": "A common rule is to keep the hole edge at least about 2.5 times the sheet thickness plus the inside radius away from the bend. Closer holes tend to stretch into ovals. If a feature must sit nearer, it can be cut after bending, or a relief cut can be made between the hole and the bend."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "welding",
+    "name": "Welding",
+    "h1": "Welding of sheet metal parts and fabrications: TIG, MIG/MAG and spot welding",
+    "metaTitle": "Welding Sheet Metal: TIG, MIG and Spot Welds | Microns Hub",
+    "metaDescription": "Design guide to welding sheet metal: TIG, MIG/MAG and spot welding, ISO 2553 weld symbols, distortion control and ISO 5817 quality levels.",
+    "lead": "Welding joins sheet metal parts into permanent assemblies, typically by TIG, MIG/MAG or resistance spot welding. This guide covers process choice, sizing and placing welds to limit distortion, weldable materials, and how weld symbols, quality levels and tolerances are given on the drawing.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What TIG, MIG/MAG and spot welding are, and when welding is the right choice",
+        "paragraphs": [
+          "TIG welding (GTAW) uses a non-consumable tungsten electrode under inert gas, usually argon, with filler added separately. Heat input is easy to control and welds are clean, so it is the usual choice for thin stainless steel, aluminium and visible joints, though it is slow.",
+          "MIG/MAG welding feeds a consumable wire through the torch: MIG with inert gas, typically for aluminium, and MAG with an active mixture such as argon and carbon dioxide, typically for steel. It is faster and suits longer seams and thicker sections.",
+          "Resistance spot welding fuses overlapping sheets between two electrodes, forming a nugget without filler. It needs a lap joint and usually access from both sides.",
+          "Welding fits joints that must be permanent, sealed or stiff. Bolts suit parts that must come apart; rivets or clinching often suit coated or dissimilar sheets. A shape folded from one blank avoids welding altogether."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Welded sheet metal parts and what to send for a welding quote",
+        "paragraphs": [
+          "Typical welded parts include frames, enclosures, leak-tight trays and tanks, gusseted brackets and machine guards.",
+          "Microns Hub makes parts itself in Heraklion, Greece, quotes from a 3D model or drawing and accepts single parts. To quote a welded part, send us:"
+        ],
+        "bullets": [
+          "A 3D model (STEP) of the assembly, with each sheet part as a separate body.",
+          "A drawing with weld symbols, the quality level and dimensions to hold after welding.",
+          "Material grade and thickness of each part.",
+          "The quantity required.",
+          "The finish: as-welded, ground flush, brushed, passivated or coated."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Design rules for welded sheet metal and weld distortion",
+        "paragraphs": [
+          "Weld metal shrinks as it cools and pulls the part out of shape. Common design guidance is to avoid overwelding, place welds near or balanced about the neutral axis, and use intermittent welds where a continuous seam is not needed.",
+          "Faces and holes that must stay accurate are commonly machined or straightened after welding."
+        ],
+        "table": {
+          "caption": "Rules of thumb for welded sheet metal (starting points, not limits)",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Fillet weld size",
+              "Leg ≈ thinner part; throat a ≈ 0.7 × leg",
+              "Oversized welds add heat and distortion"
+            ],
+            [
+              "Square butt joint",
+              "No bevel up to about 3 mm, one side",
+              "Thicker joints need a bevel"
+            ],
+            [
+              "Spot weld nugget",
+              "d ≈ 5√t (t in mm)",
+              "Sets strength and flange width"
+            ],
+            [
+              "Spot weld pitch",
+              "About 3 nugget diameters or more",
+              "Limits current shunting"
+            ],
+            [
+              "Spot-welded thickness ratio",
+              "Up to about 3:1",
+              "Keeps heat balance workable"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for TIG, MIG/MAG and spot welding",
+        "paragraphs": [
+          "Structural steel S235 and S355 welds readily by all three processes and is the usual choice for frames. Medium-carbon steel C45 needs preheat and controlled cooling to avoid hard, crack-prone zones, so it is more often machined than welded.",
+          "Stainless steels 304 and 316L weld well by all three processes but distort more than carbon steel because of higher thermal expansion and lower thermal conductivity. Low-carbon 316L reduces the risk of sensitisation near the weld; heat tint is removed by pickling and passivation.",
+          "Aluminium 6061 and 6082 are TIG or MIG welded with 4xxx or 5xxx series filler, but the heat-affected zone loses much of its T6 strength. Aluminium 7075 is generally regarded as unsuitable for fusion welding because of hot cracking. Titanium grade 5 can be TIG welded with inert gas shielding on both sides of the weld, since contamination by air embrittles the joint."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Weld symbols, weld quality levels and tolerances for welded constructions",
+        "paragraphs": [
+          "ISO 2553:2019 sets the rules for showing welded joints on drawings, including geometry, manufacture, quality and testing. Fillet size is commonly given as throat thickness (for example a3) or leg length (for example z4). It allows two designation systems, so the drawing should state which one is used.",
+          "Accepted imperfections are set by quality level: ISO 5817:2023 for fusion-welded steel, nickel, titanium and their alloys, and ISO 10042:2018 for arc-welded aluminium. Both cover material from about 0.5 mm thick and use levels B, C and D, with B the most demanding. Resistance spot welds fall outside both and are usually specified by nugget size and testing.",
+          "General tolerances for lengths, angles, shape and position of welded assemblies can be called up from ISO 13920:2023, which has four classes based on customary workshop accuracy. Mounting faces and bores need individual geometric tolerances to a datum."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Should I specify TIG or MIG/MAG welding on my drawing?",
+        "a": "Usually it is better to specify weld size, quality level and finish and leave the process to the fabricator. TIG is typically chosen for thin sheet, stainless steel, aluminium and visible welds; MIG/MAG for longer seams and thicker steel, where deposition rate matters more than appearance."
+      },
+      {
+        "q": "How much will welding distort a sheet metal part?",
+        "a": "No single figure applies: it depends on material, thickness, weld size and layout. Smaller, balanced and intermittent welds with fixturing reduce distortion. If a face or hole pattern must be accurate after welding, mark it on the drawing so it can be machined or straightened afterwards."
+      },
+      {
+        "q": "Is a 3D model enough, or do I need weld symbols?",
+        "a": "A 3D model shows geometry but usually not the weld type, size, length or quality level, so the fabricator would have to choose them. A drawing with ISO 2553 symbols, or a note giving weld size, extent and quality level, removes that ambiguity."
+      },
+      {
+        "q": "Does welding weaken aluminium 6061 or 6082?",
+        "a": "Yes, locally. In the T6 condition the heat-affected zone loses a significant part of its strength, and the weld metal is typically weaker than the parent alloy. Designers use reduced strength values near welds, place welds in lower-stress areas or, where practical, solution treat and age the part after welding."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodizing",
+    "name": "Anodizing",
+    "h1": "Anodizing aluminium parts: design guide for sulfuric and hard anodizing",
+    "metaTitle": "Aluminium anodizing: design guide | Microns Hub",
+    "metaDescription": "Anodizing of aluminium: sulfuric and hard coat, dyeing and sealing to ISO 7599 and ISO 10074. Design rules for growth, masking, threads and alloy choice.",
+    "lead": "Anodizing converts the surface of an aluminium part into a hard, porous oxide layer grown from the metal itself rather than applied on top. This guide covers sulfuric and hard anodizing, dyeing and sealing, and the growth, masking and alloy decisions to settle on the drawing before ordering.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What anodizing is and when to choose it",
+        "paragraphs": [
+          "In anodizing the part is the anode in an acid electrolyte, usually sulfuric acid. The current converts the surface to oxide; part of the layer grows outward and part penetrates the metal, so it cannot peel like paint. Hard anodizing runs colder at higher current density to give thicker, denser, wear-resistant films. The US specification MIL-PRF-8625 calls these Type II and Type III.",
+          "Anodizing suits aluminium parts that need corrosion resistance, a dyed colour, electrical insulation or a wear surface. Another process is better where the surface must stay conductive (a conversion coating), where the part is welded or bent afterwards, or where fatigue is critical, since anodic films, hard coats in particular, lower fatigue strength."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Anodized parts and what to send for a quote",
+        "paragraphs": [
+          "Typical anodized parts are machined housings, front panels, brackets, optical mounts, fixtures, pistons and sliding guides. Microns Hub makes parts itself in Heraklion, Greece, quotes from a 3D model or drawing and accepts single parts. To quote an anodized part, send:"
+        ],
+        "bullets": [
+          "3D model (STEP) and drawing",
+          "alloy and temper, for example 6082-T6",
+          "quantity",
+          "finish: sulfuric or hard, thickness, colour, sealed or unsealed",
+          "surfaces to mask and acceptable contact points"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Anodizing design rules for growth, edges and masking",
+        "paragraphs": [
+          "A common rule is that about half of a hard coat builds up above the original surface and half penetrates it; thinner sulfuric films build up by a smaller share. The values below are common shop practice, not limits from a standard; for tight features use the anodizer's own data.",
+          "Mark masked features such as fitted bores, threads and ground faces on the drawing, and show where a contact clamp may sit, since that spot stays bare. Anodizing reproduces tool marks, so finish the surface first; bead blasting gives an even matte look. Dye goes in before sealing, and hard coats for wear are often left unsealed because sealing reduces abrasion resistance."
+        ],
+        "table": {
+          "caption": "Typical anodizing design values",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Decorative and protective film thickness",
+              "about 5 to 25 µm",
+              "thicker films for outdoor exposure"
+            ],
+            [
+              "Hard coat thickness",
+              "about 25 to 75 µm, often 50 µm",
+              "thicker films become brittle and rough"
+            ],
+            [
+              "Diameter change",
+              "about 2 × build-up",
+              "growth occurs on both sides"
+            ],
+            [
+              "60° thread pitch diameter change",
+              "about 4 × build-up",
+              "flank angle multiplies growth; mask or pre-size"
+            ],
+            [
+              "External edge radius, hard anodizing",
+              "about 0.5 mm or more",
+              "film cracks and burns on sharp edges"
+            ],
+            [
+              "Blind holes and slots",
+              "film thins, often beyond about one diameter deep",
+              "electrolyte and current reach the bottom poorly"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminium alloys for anodizing and their effect on colour",
+        "paragraphs": [
+          "6061 and 6082 give a clear, even film that takes dye consistently, so they are the usual choice for coloured and cosmetic parts. 7075 accepts sulfuric and hard anodizing and is chosen for strength, but clear films can look slightly yellow and dyed colours can differ from the same dye on 6061 or 6082. Copper-rich 2xxx and high-silicon casting alloys give darker, less uniform films.",
+          "Hard coats are naturally grey to dark bronze; black is the usual dyed hard coat. Other metals need other finishes: 304 and 316L stainless steel are passivated, C45 and S235/S355 steels are plated or painted, and titanium grade 5 is anodized by a different process, used for interference colours or anti-galling."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Specifying tolerances and coating thickness for anodized parts",
+        "paragraphs": [
+          "State whether dimensions apply before or after anodizing; finished dimensions, with growth left to the machinist, are safer. General tolerances are now covered by ISO 2768:2026, which replaced ISO 2768-1:1989; drawings often still cite \"ISO 2768-m\", so state the edition intended. Fit tolerances such as H7 can be narrower than the coating growth, so those features are masked or machined to an agreed pre-anodize size.",
+          "Specify the coating by standard: ISO 7599:2018 for decorative and protective films, which defines their properties, test methods and minimum performance requirements, and ISO 10074:2021 for hard anodic coatings, whose Annex A lists the information the customer supplies to the anodizer. Thickness is commonly checked by eddy-current measurement, as described in ASTM B244, on named significant surfaces."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Does anodizing change the size of my part?",
+        "a": "Yes. The film grows partly outward, so external dimensions increase and holes become smaller. A common rule for hard anodizing is that about half the film is build-up, so a 50 µm coat adds roughly 50 µm to a diameter. Sulfuric films change a diameter by less, usually a few to about twenty micrometres, which matters for fits and threads."
+      },
+      {
+        "q": "Can an anodized part be electrically grounded?",
+        "a": "The anodic film is an electrical insulator, so an anodized surface will not make a reliable ground contact. Where contact is needed, mask those areas so they stay bare, remove the film locally by machining after anodizing, or choose a conductive conversion coating instead."
+      },
+      {
+        "q": "Why do two parts dyed the same colour look different?",
+        "a": "Colour depends on alloy, temper, surface finish, film thickness and dye bath condition. Different alloys or bar batches take the same dye differently, and a blasted surface looks lighter than a machined one. To keep a match, use one alloy and pre-finish, anodize the parts together and agree a reference sample."
+      },
+      {
+        "q": "Should I choose hard anodizing or sulfuric anodizing?",
+        "a": "Choose sulfuric anodizing for corrosion protection, appearance and dyed colours. Choose hard anodizing for sliding or abrasive contact, such as pistons and guides, accepting a darker natural colour, more growth and lower fatigue strength."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "powder-coating",
+    "name": "Powder coating",
+    "h1": "Powder coating for steel and aluminium parts: a design guide",
+    "metaTitle": "Powder Coating: Design Guide for Metal Parts | Microns Hub",
+    "metaDescription": "Powder coating for steel and aluminium parts: pre-treatment, film thickness, hole allowances, edge radii, masking, adhesion tests and corrosivity.",
+    "lead": "Powder coating sprays a dry thermoset powder electrostatically onto a metal part and cures it in an oven into a continuous film, typically 60 to 120 µm thick. This guide covers when it suits steel and aluminium parts, how to design for pre-treatment, edges and masking, and what to specify on the drawing.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "What powder coating is and when to choose it",
+        "paragraphs": [
+          "The powder, usually a polyester, epoxy or hybrid resin, is charged in a spray gun and attracted to the earthed part. In the oven, commonly at around 160 to 200 °C metal temperature for roughly 10 to 20 minutes depending on the powder, it melts, flows and cross-links into a solvent-free film with good impact and chemical resistance.",
+          "It suits brackets, frames, enclosures and housings that need colour and corrosion protection. Choose another process when the finish must be thin or conductive (anodising or conversion coating on aluminium, plating on steel), when the part cannot take the cure temperature, or when steel needs sacrificial zinc protection (hot-dip galvanising, alone or under powder). Outdoor parts normally use polyester, because epoxy chalks in sunlight."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Parts made with powder coating and what to send for a quote",
+        "paragraphs": [
+          "Typical parts are sheet-metal enclosures, welded frames, machine guards, brackets and machined aluminium housings. Microns Hub makes parts itself in Heraklion, Greece, quotes from a 3D model or drawing, and accepts single parts. Send us:"
+        ],
+        "bullets": [
+          "a 3D model (STEP) and a drawing marking threads, holes and faces to be masked",
+          "the quantity, base material and temper",
+          "powder type, colour (for example a RAL code), gloss and texture",
+          "target film thickness and the corrosivity category of the service environment"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Design rules for powder coating",
+        "paragraphs": [
+          "Treat these as rules of thumb and confirm them with the coater.",
+          "Castings and galvanised steel can release gas during cure and blister the film; preheating, or a degassing powder, is a common remedy."
+        ],
+        "table": {
+          "caption": "Typical powder coating design rules",
+          "head": [
+            "Rule",
+            "Typical value",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Film thickness, visible faces",
+              "About 60 to 80 µm, one coat",
+              "Coverage without excess build-up"
+            ],
+            [
+              "Holes and slots",
+              "Enlarge by about twice the film thickness, or mask",
+              "Coating builds on both sides"
+            ],
+            [
+              "Outside edges",
+              "Radius of about 0.5 to 1 mm or more",
+              "Film thins on sharp edges"
+            ],
+            [
+              "Recess depth",
+              "Ideally no greater than its width",
+              "The Faraday cage effect keeps powder out of deep, narrow recesses"
+            ],
+            [
+              "Hanging point",
+              "A small hole on a hidden face",
+              "Parts are hung and earthed through bare contact"
+            ],
+            [
+              "Hollow sections and lap joints",
+              "Drain and vent holes; seal-weld overlaps",
+              "Trapped fluid and air bleed out in the oven"
+            ],
+            [
+              "Threads, mating and earthing faces",
+              "Mask, or re-tap and re-ream after coating",
+              "Coating changes fits and blocks electrical contact"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materials for powder coating",
+        "paragraphs": [
+          "Carbon steels such as S235 and S355 structural steel and C45 are the most common substrates. Blast cleaning, often to preparation grade Sa 2½ of ISO 8501-1:2007, gives a clean, profiled surface that is coated before flash rust forms; degreasing and phosphating is the usual alternative for sheet.",
+          "Aluminium alloys 6061 and 6082 coat well after a chromate-free conversion pre-treatment. 7075 can be coated, but the cure cycle may slightly over-age the T6 temper, so check strength where margins are tight.",
+          "Stainless steels 304 and 316L rarely need coating for corrosion resistance; for colour, a sweep blast or primer is used because the passive surface gives weak adhesion. Most plastics are unsuitable: they are not conductive and many cannot take the cure temperature."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Specifying powder coating on drawings: tolerances and tests",
+        "paragraphs": [
+          "State whether dimensions apply before or after coating. ISO 2768:2026, which replaced ISO 2768-1:1989, sets general tolerance limits for linear and angular sizes but does not account for film build-up, so give toleranced bores (for example an H7 fit) and datum faces a masking note or a tolerance after coating.",
+          "Specify film thickness as a minimum and maximum in µm, measured on agreed faces with a magnetic gauge on steel or an eddy-current gauge on aluminium. Adhesion is commonly checked with the cross-cut test of ISO 2409:2020, often accepting classification 0 or 1. ISO 12944-2:2017 classifies atmospheric corrosivity for steel structures from C1 (very low) to C5 (very high) plus CX (extreme); naming the category lets pre-treatment and film build be matched to it."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How much does powder coating add to part dimensions?",
+        "a": "A typical single coat adds about 60 to 80 µm to each coated surface, so a hole or slot loses roughly twice that, while edges and deep recesses receive less. Where a fit matters, mask the feature or state its tolerance after coating."
+      },
+      {
+        "q": "Can threaded holes be powder coated?",
+        "a": "They are usually masked with silicone plugs so the thread stays clean and gauges correctly. Alternatively the thread is coated over and re-tapped, leaving bare metal. Mark every thread to be masked on the drawing."
+      },
+      {
+        "q": "Is powder coating enough for outdoor or coastal parts?",
+        "a": "It depends on the site's corrosivity category. For mild exposure, a single polyester coat on phosphated or blasted steel is common. For C4 and C5, coaters often recommend a zinc-rich primer or galvanised steel under the powder and a higher film build."
+      },
+      {
+        "q": "How is the adhesion of a powder coating checked?",
+        "a": "Usually with the cross-cut test of ISO 2409:2020: a lattice is cut through the film to the metal, loose coating is removed by brushing or tape, and the result is classified from 0 (no detachment) to 5. Agree the faces tested and the sample size."
+      }
+    ]
+  }
+}

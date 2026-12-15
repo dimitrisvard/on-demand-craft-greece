@@ -8,6 +8,8 @@ import { materialHrefForServiceRow } from '../data/materialSlugs';
 import { labelsFor, serviceDetailView, serviceHeadMeta, serviceViewTexts, type ServiceDetailView } from '../labels/servicePageLabels';
 import { standardsNamed, namesIso2768, STANDARDS_LABELS } from '../labels/standardLinks';
 import { PROTOTYPING_TABLE } from '../labels/prototypingTable';
+import { SUB_PAGES_TITLE, subPageLinks } from '../labels/serviceSubLabels';
+import { serviceSubsText } from '../data/serviceSubs-i18n';
 
 /** The rapid prototyping page's comparison of processes (Phase 6.2), the same table React prints. */
 function prototypingTable(lang: Lang): string {
@@ -94,6 +96,9 @@ ${standards.map((x) => `      <li><a href="${escapeHtml(x.href)}" rel="noopener"
     </ul>${namesIso2768(texts) ? `
     <p>${escapeHtml(SL.iso2768)}</p>` : ''}` : '';
 
+  // Sub-pages of this service (Phase 6.2), in the languages that have them, under the processes list.
+  const subs = subPageLinks(serviceId, lang, serviceSubsText(lang));
+
   const blocks: string[] = [];
   for (const sec of view.sections) {
     switch (sec.id) {
@@ -102,7 +107,9 @@ ${standards.map((x) => `      <li><a href="${escapeHtml(x.href)}" rel="noopener"
         break;
       case 'processes':
         blocks.push(sectionTag(sec.id, sec.title, `    <ul>\n${view.capabilities.map((c) =>
-          `      <li><h3>${escapeHtml(c.label)}</h3>${c.detail ? `<p>${escapeHtml(c.detail)}</p>` : ''}</li>`).join('\n')}\n    </ul>${serviceId === 'rapid-prototyping' ? prototypingTable(lang) : ''}`));
+          `      <li><h3>${escapeHtml(c.label)}</h3>${c.detail ? `<p>${escapeHtml(c.detail)}</p>` : ''}</li>`).join('\n')}\n    </ul>${serviceId === 'rapid-prototyping' ? prototypingTable(lang) : ''}${subs.length ? `
+    <p>${escapeHtml(SUB_PAGES_TITLE[lang])}</p>
+${linkList(subs.map((x) => ({ href: x.href, label: x.name })))}` : ''}`));
         break;
       case 'materials':
         blocks.push(sectionTag(sec.id, sec.title, `    <table>

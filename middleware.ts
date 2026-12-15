@@ -51,6 +51,7 @@ import { contentAliasRedirectTarget } from './middleware/legal';
 import { legalStaticDocument } from './middleware/renderers/legalPage';
 import { contentHeadMeta } from './middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from './middleware/renderers/materials';
+import { renderServiceSubRoute } from './middleware/renderers/serviceSub';
 import { articleSources, wordCountOf } from './middleware/articleExtras';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from './workers/site/src/og/card';
 
@@ -749,6 +750,19 @@ export default async function middleware(request: Request): Promise<Response | u
       if (!rendered) return undefined;
       meta = rendered.meta;
       cardBackground = 'materials';
+      canonicalPath = rendered.canonicalPath;
+      hreflangTags = rendered.hreflangTags;
+      bodyHtml = rendered.bodyHtml;
+      jsonLdBlocks = rendered.jsonLd;
+      break;
+    }
+
+    case 'service-sub': {
+      // Service sub-pages: static, from middleware/data/serviceSubs.ts and the language files (no Supabase lookup).
+      const rendered = renderServiceSubRoute(route);
+      if (!rendered) return undefined;
+      meta = rendered.meta;
+      cardBackground = backgroundForService(route.serviceId!);
       canonicalPath = rendered.canonicalPath;
       hreflangTags = rendered.hreflangTags;
       bodyHtml = rendered.bodyHtml;

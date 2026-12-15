@@ -732,6 +732,8 @@ job until then reports the same regression. No code change was needed.
 |---|---|---|---|---|
 | b01 | CNC machining strategy | 20 | 0019_seo_repair_b01.sql | 65a6772 |
 | b02 | CNC machining strategy | 20 | 0020_seo_repair_b02.sql | 1853dd7 |
+| b03 | Materials and surface engineering | 20 | 0023_seo_repair_b03.sql | 9573d0c |
+| b04 | Materials and surface engineering | 20 | 0027_seo_repair_b04.sql | 9681aa5 |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -874,3 +876,71 @@ procedure) before the material pages can link them.
   untranslated.
 - The `SEO audit (fast)` job fails only on `sitemap_missing` (14 cookie-policy pages). Today's sitemap was built
   before they were added, and it regenerates at 07:00 tomorrow. The Workers deploy.
+
+## Phase 6 and 8, evening (15 Dec 2026)
+
+### Done
+- **0026: translated FAQs follow English** (c9f6fa2). A translated FAQ item is cleared when English drops the whole
+  item. Exception: the nb, hu and cs education FAQs ask different questions from English, so they are left alone.
+  The filter also drops "the office is not a production facility" sentences and the Hungarian and Swedish
+  sponsorship words.
+- **One direct-manufacturer sentence** (203bc1e): `middleware/directManufacturer.ts`, in 14 languages. It is used on
+  About, in the home parts section, in Organization structured data and in `llms.txt`.
+- **ISO 2768 on material pages** (339aabb): every language now says that ISO 2768-m is a class of ISO 2768-1:1989,
+  which ISO 2768:2026 replaced.
+- **Batch 4** (9681aa5): materials and surface engineering, 20 articles, migration 0027.
+- **Pool: 25 standards added** (0028, e605aa0). They are the EN material standards (EN 573-3, 755-2, 12164, 12168,
+  13601, 1652, 10088-1/-3, 10025-2, EN ISO 683-1, 1993-1-1/-2, 10204, 10028-1, EN ISO 1461), plus ISO 1183-1,
+  1043-1, 683-1, 3834-2, ASTM B348 and F138, SAE AMS 2488, IEC 60297-3-100/-101 and MIL-PRF-8625.
+  - CEN, ASTM, SAE, IEC and DLA pages were read with a live request (reference, title, status). ISO pages answer 403
+    to scripts, so they were checked against the ISO Open Data file.
+  - Source: `pool-admission-2026-12-15.json`; generator: `tools/pool_admission_migration.py`.
+  - Four entries (ISO 527-1, ISO 1461, ISO 20457 and ISO 9013) were already in the pool and were left unchanged.
+- **Service sub-pages, English.** Seven pages (CNC milling, CNC turning, laser cutting, sheet metal bending, welding,
+  anodizing, powder coating) at `/en/services/<parent>/<sub>`.
+  - Writing: one writer per page, then an independent reviewer who corrected it. The reviewed text is in
+    `service-subs/en-reviewed.json`.
+  - Each page has 855 to 900 words (the reviewer's count), five sections, four FAQ items, two to four pool
+    standards, material page links and five related articles.
+  - Company facts are limited to the confirmed ones: direct manufacturer, Heraklion, quotes from a model or drawing,
+    single parts (the site FAQ already says this).
+  - The reviewers listed the rule-of-thumb values they could not source (in "unverified" per page). These values
+    are written as typical values, not as limits.
+  - Code:
+    - `middleware/data/serviceSubs.ts` (route data);
+    - `serviceSubs-i18n/` (words per language);
+    - `labels/serviceSubLabels.ts` (shared view);
+    - `renderers/serviceSub.ts` (Worker HTML with Service, BreadcrumbList and FAQPage);
+    - `src/pages/ServiceSubPage.tsx`, with an App route.
+  - Links:
+    - the parent service page lists its sub-pages under its processes;
+    - the services hub lists them on each card;
+    - sub-pages link to each other.
+  - The sitemap entries come from the same route data.
+  - Every generated file comes from `scripts/seo-repair/service-subs.ts`.
+  - A language is routed and linked only once its file is complete. The 13 translations come next.
+- **Pipeline status in the ops deploy log.** The content flag, the retranslation requests and the content runs are
+  not publicly readable, so every ops deploy now prints them (read only).
+
+### Found: translations fail since October
+The ops deploy log of e605aa0 shows the state:
+- **Flag:** `agent.content_daily` is enabled, mode assist, all steps on.
+- **Queue:** the retranslation queue works; 37 drains have run.
+- **Translations:** every translation fails. There were 1,010 failed `content_daily.translate` runs in three days,
+  all `GeminiCallError`.
+- **Requests:**
+  - b01: 260 queued;
+  - b02: 190 failed, 30 pending, 40 queued;
+  - b03: 230 failed, 30 pending;
+  - b04: 260 pending.
+- **Earlier:** no translation has been written since 17 October, and no English article since 19 October.
+
+`GeminiCallError` is the failure that switching to another model does not fix: a refused call (a 4xx other than 404
+and 429), a blocked answer or an empty answer. The stored code used to drop the HTTP status. It now keeps it (for
+example "GeminiCallError other 403"), and the deploy log prints failed runs grouped by that code.
+
+Failed requests are retried automatically, six hours after failing and up to three attempts. So once the cause is
+fixed, the repaired batches and the 336 missing versions are translated without any other step. If the code turns
+out to be an authentication refusal (401 or 403), the Gemini provider key in the Cloudflare AI Gateway has to be
+renewed by the owner (MANUAL.md).
+

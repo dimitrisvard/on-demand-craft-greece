@@ -18,6 +18,7 @@ import {
   STATIC_PAGES,
   STATIC_URL_COUNT,
   MATERIAL_URL_COUNT,
+  SERVICE_SUB_URL_COUNT,
   MATERIAL_SITEMAP_LANGUAGES,
   MATERIAL_SITEMAP_SLUGS,
   materialEntries,
@@ -145,7 +146,7 @@ describe('sitemap XML against the live builders', () => {
     const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
     expect(port.xml).toBe(expected);
     expect(port.categoryUrls).toBe(70);
-    expect(port.urls).toBe(252 + MATERIAL_URL_COUNT + 70 + 299);
+    expect(port.urls).toBe(252 + MATERIAL_URL_COUNT + SERVICE_SUB_URL_COUNT + 70 + 299);
     expect(MATERIAL_URL_COUNT).toBe((1 + MATERIAL_SITEMAP_SLUGS.length) * MATERIAL_SITEMAP_LANGUAGES.length);
     // One <url> per page and language with material pages; no URL for any other language.
     const others = SITEMAP_LANGUAGES.filter((l) => !MATERIAL_SITEMAP_LANGUAGES.includes(l));

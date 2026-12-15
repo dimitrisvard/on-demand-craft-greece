@@ -23,7 +23,8 @@
 //   - hreflang links come after <priority> (sitemap schema order); a group of one article has none.
 //   - The XML never leaves the step that builds it (6 MB against the 1 MiB step-result limit).
 
-import { SLUGS as ROUTE_SLUGS } from '../../../../middleware/slugs';
+import { SLUGS as ROUTE_SLUGS, localizedPath } from '../../../../middleware/slugs';
+import { SERVICE_SUB_IDS, SERVICE_SUB_PAGES_LASTMOD, serviceSubLanguages } from '../../../../middleware/data/serviceSubs';
 import type { Lang } from '../../../../middleware/types';
 
 export const SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']);
@@ -116,6 +117,36 @@ export const MATERIAL_PAGES_LASTMOD = '2026-12-14';
 
 /** Number of material <url> entries: every material page in every language that has material pages. */
 export const MATERIAL_URL_COUNT = MATERIAL_PAGES.length * MATERIAL_SITEMAP_LANGUAGES.length;
+
+/**
+ * Service sub-pages (SEO work order 2026-12-15, Phase 6.2): /{lang}/<services>/<parent>/<sub> for every language that
+ * has the sub-pages (middleware/data/serviceSubs.ts, the module the router reads), hreflang among those languages
+ * plus x-default (English), lastmod SERVICE_SUB_PAGES_LASTMOD (they have no row). Counted with the material pages.
+ */
+export function serviceSubEntries(siteUrl: string, languages: readonly string[] = serviceSubLanguages()): string[] {
+  if (!languages.includes('en')) return [];
+  const entries: string[] = [];
+  for (const id of SERVICE_SUB_IDS) {
+    const urlFor = (lang: string) => escapeXml(encodeSitemapUrl(`${siteUrl}${localizedPath(lang as Lang, 'service-sub', id)}`));
+    const hreflang = [
+      ...languages.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${urlFor(lang)}"/>`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en')}"/>`,
+    ].join('\n');
+    for (const lang of languages) {
+      entries.push(`  <url>
+    <loc>${urlFor(lang)}</loc>
+    <lastmod>${SERVICE_SUB_PAGES_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+${hreflang}
+  </url>`);
+    }
+  }
+  return entries;
+}
+
+/** Number of service sub-page <url> entries. */
+export const SERVICE_SUB_URL_COUNT = serviceSubLanguages().includes('en') ? SERVICE_SUB_IDS.length * serviceSubLanguages().length : 0;
 
 /** Number of static <url> entries (18 pages x 14 languages; the material pages are not counted). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
@@ -337,7 +368,7 @@ export interface SitemapBuild {
   urls: number;
   /** Blog category <url> entries (5 per language with articles); not counted by the regression guard. */
   categoryUrls: number;
-  /** Material page <url> entries (0 with materialPages: false); not counted by the regression guard. */
+  /** Material and service sub-page <url> entries (0 with materialPages: false); not counted by the regression guard. */
   materialUrls: number;
   /** Rows read (every language, as the live stats count them). */
   articles: number;
@@ -405,7 +436,7 @@ export function buildSitemapXml(
   }
   let materialUrls = 0;
   if (o.materialPages !== false) {
-    const entries = materialEntries(siteUrl, MATERIAL_PAGES_LASTMOD);
+    const entries = [...materialEntries(siteUrl, MATERIAL_PAGES_LASTMOD), ...serviceSubEntries(siteUrl)];
     materialUrls = entries.length;
     staticEntries.push(...entries);
   }

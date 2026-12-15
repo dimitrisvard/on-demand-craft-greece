@@ -204,7 +204,7 @@ describe('translations consumer', () => {
     const m6 = await deliver(h, body(), 6);
     expect(m6.retried).toEqual([undefined]);
     const run = runByKey(h, translateRunKey(TID, 'de', DATE))!;
-    expect(run).toMatchObject({ status: 'failed', error: 'GeminiCallError', llm_calls: 2, input_tokens: 1800, output_tokens: 10 });
+    expect(run).toMatchObject({ status: 'failed', error: 'GeminiCallError blocked 200', llm_calls: 2, input_tokens: 1800, output_tokens: 10 });
     expect(Number(run.cost_cents)).toBeCloseTo(0.06, 6);
   });
 

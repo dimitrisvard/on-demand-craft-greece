@@ -36,6 +36,7 @@ const Services = lazy(() => import('./pages/Services'));
 const ServicePage = lazy(() => import('./pages/ServicePage'));
 const MaterialsIndex = lazy(() => import('./pages/MaterialsIndex'));
 const MaterialPage = lazy(() => import('./pages/MaterialPage'));
+const ServiceSubPage = lazy(() => import('./pages/ServiceSubPage'));
 // Content-pages-backed pages. Used for every language now that content_pages
 // is seeded in all 14 languages — useContentPage keys off i18n.language so
 // the same component renders the correct localized row.
@@ -243,6 +244,9 @@ function AppContent() {
                 
                 {/* Catch-all routes for translated URLs - placed AFTER specific English routes */}
                 {/* These will match translated slugs like /de/dienstleistungen and reverse-translate them */}
+                {/* Service sub-pages, /{lang}/<services>/<parent>/<sub> in every language (SEO work order Phase 6.2): the
+                    page resolves the path through middleware/slugs.ts and shows the 404 page for anything else. */}
+                <Route path="/:lang/:slug/:subslug/:subsub" element={<ServiceSubPage />} />
                 <Route path="/:lang/:slug/:subslug" element={<TranslatedRouteMatcher />} />
                 <Route path="/:lang/:slug" element={<TranslatedRouteMatcher />} />
 
