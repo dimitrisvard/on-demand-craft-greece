@@ -1,0 +1,600 @@
+{
+ "aluminium-6061": [
+  {
+   "cs": {
+    "slug": "hlinik-6061-t6-vs-7075-t6-kdy-zaplatit-za-extra-pevnost",
+    "title": "Hliník 6061-T6 vs. 7075-T6: Kdy zaplatit za extra pevnost"
+   },
+   "da": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-hvornar-skal-man-betyale-for-den-ekstra-styrke",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Hvornår skal man betale for den ekstra styrke"
+   },
+   "de": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-wann-lohnt-sich-die-zusaetzliche-festigkeit",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Wann lohnt sich die zusätzliche Festigkeit?"
+   },
+   "en": {
+    "slug": "aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength",
+    "title": "Aluminum 6061-T6 vs. 7075-T6: When to Pay for the Extra Strength"
+   },
+   "es": {
+    "slug": "aluminio-6061-t6-vs-7075-t6-cuando-pagar-resistencia-adicional",
+    "title": "Aluminio 6061-T6 vs. 7075-T6: Cuándo Pagar por la Resistencia Adicional"
+   },
+   "fi": {
+    "slug": "alumiini-6061-t6-vs-7075-t6-milloin-maksaa-ylimaraisesta-lujuudesta",
+    "title": "Alumiini 6061-T6 vs. 7075-T6: Milloin maksaa ylimääräisestä lujuudesta"
+   },
+   "fr": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-quand-payer-pour-la-resistance-supplementaire",
+    "title": "Aluminium 6061-T6 vs 7075-T6 : Quand payer pour la résistance supplémentaire"
+   },
+   "hu": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-mikor-eri-meg-a-plusz-szilardsagert-fizetni",
+    "title": "Alumínium 6061-T6 vs. 7075-T6: Mikor éri meg a plusz szilárdságért fizetni"
+   },
+   "it": {
+    "slug": "alluminio-6061-t6-vs-7075-t6-guida-alla-scelta-ingegneristica",
+    "title": "Alluminio 6061-T6 vs 7075-T6: Quando pagare per la resistenza extra"
+   },
+   "nb": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-nar-skal-man-betale-for-den-ekstra-styrken",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Når skal man betale for den ekstra styrken"
+   },
+   "nl": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-wanneer-te-betalen-voor-extra-sterkte",
+    "title": "Aluminium 6061-T6 versus 7075-T6: Wanneer te betalen voor de extra sterkte"
+   },
+   "pl": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-kiedy-warto-zaplacic-za-dodatkowa-wytrzymalosc",
+    "title": "Aluminium 6061-T6 vs 7075-T6: Kiedy warto zapłacić za dodatkową wytrzymałość"
+   },
+   "pt": {
+    "slug": "aluminio-6061-t6-vs-7075-t6-quando-pagar-pela-resistencia-extra",
+    "title": "Alumínio 6061-T6 vs. 7075-T6: Quando Pagar pela Resistência Extra"
+   },
+   "sv": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-nar-ska-man-betala-for-den-extra-styrkan",
+    "title": "Aluminium 6061-T6 vs 7075-T6: När ska man betala för den extra styrkan"
+   }
+  }
+ ],
+ "aluminium-7075": [
+  {
+   "cs": {
+    "slug": "hlinik-6061-t6-vs-7075-t6-kdy-zaplatit-za-extra-pevnost",
+    "title": "Hliník 6061-T6 vs. 7075-T6: Kdy zaplatit za extra pevnost"
+   },
+   "da": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-hvornar-skal-man-betyale-for-den-ekstra-styrke",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Hvornår skal man betale for den ekstra styrke"
+   },
+   "de": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-wann-lohnt-sich-die-zusaetzliche-festigkeit",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Wann lohnt sich die zusätzliche Festigkeit?"
+   },
+   "en": {
+    "slug": "aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength",
+    "title": "Aluminum 6061-T6 vs. 7075-T6: When to Pay for the Extra Strength"
+   },
+   "es": {
+    "slug": "aluminio-6061-t6-vs-7075-t6-cuando-pagar-resistencia-adicional",
+    "title": "Aluminio 6061-T6 vs. 7075-T6: Cuándo Pagar por la Resistencia Adicional"
+   },
+   "fi": {
+    "slug": "alumiini-6061-t6-vs-7075-t6-milloin-maksaa-ylimaraisesta-lujuudesta",
+    "title": "Alumiini 6061-T6 vs. 7075-T6: Milloin maksaa ylimääräisestä lujuudesta"
+   },
+   "fr": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-quand-payer-pour-la-resistance-supplementaire",
+    "title": "Aluminium 6061-T6 vs 7075-T6 : Quand payer pour la résistance supplémentaire"
+   },
+   "hu": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-mikor-eri-meg-a-plusz-szilardsagert-fizetni",
+    "title": "Alumínium 6061-T6 vs. 7075-T6: Mikor éri meg a plusz szilárdságért fizetni"
+   },
+   "it": {
+    "slug": "alluminio-6061-t6-vs-7075-t6-guida-alla-scelta-ingegneristica",
+    "title": "Alluminio 6061-T6 vs 7075-T6: Quando pagare per la resistenza extra"
+   },
+   "nb": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-nar-skal-man-betale-for-den-ekstra-styrken",
+    "title": "Aluminium 6061-T6 vs. 7075-T6: Når skal man betale for den ekstra styrken"
+   },
+   "nl": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-wanneer-te-betalen-voor-extra-sterkte",
+    "title": "Aluminium 6061-T6 versus 7075-T6: Wanneer te betalen voor de extra sterkte"
+   },
+   "pl": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-kiedy-warto-zaplacic-za-dodatkowa-wytrzymalosc",
+    "title": "Aluminium 6061-T6 vs 7075-T6: Kiedy warto zapłacić za dodatkową wytrzymałość"
+   },
+   "pt": {
+    "slug": "aluminio-6061-t6-vs-7075-t6-quando-pagar-pela-resistencia-extra",
+    "title": "Alumínio 6061-T6 vs. 7075-T6: Quando Pagar pela Resistência Extra"
+   },
+   "sv": {
+    "slug": "aluminium-6061-t6-vs-7075-t6-nar-ska-man-betala-for-den-extra-styrkan",
+    "title": "Aluminium 6061-T6 vs 7075-T6: När ska man betala för den extra styrkan"
+   }
+  }
+ ],
+ "stainless-steel-304": [
+  {
+   "cs": {
+    "slug": "nerezova-ocel-304-vs-316l-test-v-morskem-prostredi",
+    "title": "Nerezová ocel 304 vs. 316L: Test v mořském prostředí"
+   },
+   "da": {
+    "slug": "rustfrit-stal-304-vs-316l-test-i-havmiljo",
+    "title": "Rustfrit stål 304 vs. 316L: Test i havmiljø"
+   },
+   "de": {
+    "slug": "edelstahl-304-vs-316l-der-seewassertest",
+    "title": "Edelstahl 304 vs. 316L: Der Seewassertest"
+   },
+   "en": {
+    "slug": "stainless-steel-304-vs-316l-the-marine-environment-test",
+    "title": "Stainless Steel 304 vs. 316L: The Marine Environment Test"
+   },
+   "es": {
+    "slug": "acero-inoxidable-304-vs-316l-la-prueba-del-entorno-marino",
+    "title": "Acero inoxidable 304 vs. 316L: La prueba del entorno marino"
+   },
+   "fi": {
+    "slug": "ruostumaton-teras-304-vs-316l-merellinen-ymparistotesti",
+    "title": "Ruostumaton teräs 304 vs. 316L: Merellinen ympäristötesti"
+   },
+   "fr": {
+    "slug": "acier-inoxydable-304-vs-316l-le-test-en-environnement-marin",
+    "title": "Acier inoxydable 304 vs. 316L : Le test en environnement marin"
+   },
+   "hu": {
+    "slug": "rozsdamentes-acel-304-vs-316l-a-tengeri-kornyezeti-teszt",
+    "title": "Rozsdamentes acél 304 vs. 316L: A tengeri környezeti teszt"
+   },
+   "it": {
+    "slug": "acciaio-inossidabile-304-vs-316l-test-ambiente-marino",
+    "title": "Acciaio Inossidabile 304 vs. 316L: Il Test in Ambiente Marino"
+   },
+   "nb": {
+    "slug": "rustfritt-stal-304-vs-316l-test-i-marint-miljo",
+    "title": "Rustfritt stål 304 vs. 316L: Test i marint miljø"
+   },
+   "nl": {
+    "slug": "roestvast-staal-304-vs-316l-de-test-in-een-maritieme-omgeving",
+    "title": "Roestvast staal 304 vs. 316L: De test in een maritieme omgeving"
+   },
+   "pl": {
+    "slug": "stal-nierdzewna-304-a-316l-test-w-srodowisku-morskim",
+    "title": "Stal nierdzewna 304 a 316L: Test w środowisku morskim"
+   },
+   "pt": {
+    "slug": "aco-inoxidavel-304-vs-316l-teste-ambiente-marinho",
+    "title": "Aço Inoxidável 304 vs. 316L: O Teste em Ambiente Marinho"
+   },
+   "sv": {
+    "slug": "rostfritt-stal-304-vs-316l-test-i-marin-miljo",
+    "title": "Rostfritt stål 304 vs. 316L: Test i marin miljö"
+   }
+  }
+ ],
+ "stainless-steel-316l": [
+  {
+   "cs": {
+    "slug": "nerezova-ocel-304-vs-316l-test-v-morskem-prostredi",
+    "title": "Nerezová ocel 304 vs. 316L: Test v mořském prostředí"
+   },
+   "da": {
+    "slug": "rustfrit-stal-304-vs-316l-test-i-havmiljo",
+    "title": "Rustfrit stål 304 vs. 316L: Test i havmiljø"
+   },
+   "de": {
+    "slug": "edelstahl-304-vs-316l-der-seewassertest",
+    "title": "Edelstahl 304 vs. 316L: Der Seewassertest"
+   },
+   "en": {
+    "slug": "stainless-steel-304-vs-316l-the-marine-environment-test",
+    "title": "Stainless Steel 304 vs. 316L: The Marine Environment Test"
+   },
+   "es": {
+    "slug": "acero-inoxidable-304-vs-316l-la-prueba-del-entorno-marino",
+    "title": "Acero inoxidable 304 vs. 316L: La prueba del entorno marino"
+   },
+   "fi": {
+    "slug": "ruostumaton-teras-304-vs-316l-merellinen-ymparistotesti",
+    "title": "Ruostumaton teräs 304 vs. 316L: Merellinen ympäristötesti"
+   },
+   "fr": {
+    "slug": "acier-inoxydable-304-vs-316l-le-test-en-environnement-marin",
+    "title": "Acier inoxydable 304 vs. 316L : Le test en environnement marin"
+   },
+   "hu": {
+    "slug": "rozsdamentes-acel-304-vs-316l-a-tengeri-kornyezeti-teszt",
+    "title": "Rozsdamentes acél 304 vs. 316L: A tengeri környezeti teszt"
+   },
+   "it": {
+    "slug": "acciaio-inossidabile-304-vs-316l-test-ambiente-marino",
+    "title": "Acciaio Inossidabile 304 vs. 316L: Il Test in Ambiente Marino"
+   },
+   "nb": {
+    "slug": "rustfritt-stal-304-vs-316l-test-i-marint-miljo",
+    "title": "Rustfritt stål 304 vs. 316L: Test i marint miljø"
+   },
+   "nl": {
+    "slug": "roestvast-staal-304-vs-316l-de-test-in-een-maritieme-omgeving",
+    "title": "Roestvast staal 304 vs. 316L: De test in een maritieme omgeving"
+   },
+   "pl": {
+    "slug": "stal-nierdzewna-304-a-316l-test-w-srodowisku-morskim",
+    "title": "Stal nierdzewna 304 a 316L: Test w środowisku morskim"
+   },
+   "pt": {
+    "slug": "aco-inoxidavel-304-vs-316l-teste-ambiente-marinho",
+    "title": "Aço Inoxidável 304 vs. 316L: O Teste em Ambiente Marinho"
+   },
+   "sv": {
+    "slug": "rostfritt-stal-304-vs-316l-test-i-marin-miljo",
+    "title": "Rostfritt stål 304 vs. 316L: Test i marin miljö"
+   }
+  }
+ ],
+ "titanium-grade-5": [
+  {
+   "cs": {
+    "slug": "titanium-grade-5-vs-grade-2-obrobitelnost-a-lekarske-aplikace",
+    "title": "Titanium Grade 5 vs. Grade 2: Obrobitelnost a lékařské aplikace"
+   },
+   "da": {
+    "slug": "titanium-grade-5-vs-grade-2-bearbejdelighed-medicinske-anvendelser",
+    "title": "Titanium Grade 5 vs. Grade 2: Bearbejdelighed og medicinske anvendelser"
+   },
+   "de": {
+    "slug": "titan-grade-5-vs-grade-2-bearbeitbarkeit-und-medizinische-anwendungen",
+    "title": "Titan Grade 5 vs. Grade 2: Bearbeitbarkeit und medizinische Anwendungen"
+   },
+   "en": {
+    "slug": "titanium-grade-5-vs-grade-2-machinability-and-medical-applications",
+    "title": "Titanium Grade 5 vs. Grade 2: Machinability and Medical Applications"
+   },
+   "es": {
+    "slug": "titanio-grado-5-vs-grado-2-maquinabilidad-aplicaciones-medicas",
+    "title": "Titanio Grado 5 vs. Grado 2: Maquinabilidad y Aplicaciones Médicas"
+   },
+   "fi": {
+    "slug": "titaani-grade-5-vs-grade-2-tyostettavyys-ja-laaketieteelliset-sovellukset",
+    "title": "Titaani Grade 5 vs. Grade 2: Työstettävyys ja lääketieteelliset sovellukset"
+   },
+   "fr": {
+    "slug": "titane-grade-5-vs-grade-2-usinabilite-et-applications-medicales",
+    "title": "Titane Grade 5 vs Grade 2 : Usinabilité et Applications Médicales"
+   },
+   "hu": {
+    "slug": "titanium-5-es-es-2-es-fokozat-megmunkalhatosag-es-orvosi-alkalmazasok",
+    "title": "Titánium 5. és 2. fokozat: Megmunkálhatóság és orvosi alkalmazások"
+   },
+   "it": {
+    "slug": "titanio-grado-5-vs-grado-2-lavorabilita-applicazioni-mediche",
+    "title": "Titanio Grado 5 vs Grado 2: Lavorabilità e Applicazioni Mediche"
+   },
+   "nb": {
+    "slug": "titanium-grad-5-vs-grad-2-maskinering-medisinske-bruksomrader",
+    "title": "Titanium Grad 5 vs. Grad 2: Maskineringsegenskaper og Medisinske Bruksområder"
+   },
+   "nl": {
+    "slug": "titanium-grade-5-vs-grade-2-bewerkbaarheid-medische-toepassingen",
+    "title": "Titanium Grade 5 vs. Grade 2: Bewerkbaarheid en Medische Toepassingen"
+   },
+   "pl": {
+    "slug": "tytan-klasa-5-vs-klasa-2-skrawalnosc-i-zastosowania-medyczne",
+    "title": "Tytan Klasy 5 vs Klasa 2: Skrawalność i Zastosowania Medyczne"
+   },
+   "pt": {
+    "slug": "titanio-grau-5-vs-grau-2-usinabilidade-e-aplicacoes-medicas",
+    "title": "Titânio Grau 5 vs. Grau 2: Usinabilidade e Aplicações Médicas"
+   },
+   "sv": {
+    "slug": "titanium-grad-5-vs-grad-2-bearbetbarhet-medicinska-applikationer",
+    "title": "Titanium Grad 5 vs Grad 2: Bearbetbarhet och medicinska applikationer"
+   }
+  }
+ ],
+ "pom-acetal": [
+  {
+   "cs": {
+    "slug": "acetron-gp-vs-delrin-vyber-spravneho-acetaloveho-kopolymeru",
+    "title": "Acetron GP vs. Delrin: Výběr správného acetalového kopolymeru"
+   },
+   "da": {
+    "slug": "acetron-gp-vs-delrin-valg-af-den-rigtige-acetalcopolymer",
+    "title": "Acetron GP vs. Delrin: Valg af den rigtige acetalcopolymer"
+   },
+   "de": {
+    "slug": "acetron-gp-vs-delrin-die-wahl-des-richtigen-acetal-copolymers",
+    "title": "Acetron GP vs. Delrin: Die Wahl des richtigen Acetal-Copolymers"
+   },
+   "en": {
+    "slug": "acetron-gp-vs-delrin-choosing-the-right-acetal-copolymer",
+    "title": "Acetron GP vs. Delrin: Choosing the Right Acetal Copolymer"
+   },
+   "es": {
+    "slug": "acetron-gp-vs-delrin-copolimero-acetal-correcto",
+    "title": "Acetron GP vs. Delrin: Elegir el Copolímero de Acetal Correcto"
+   },
+   "fi": {
+    "slug": "acetron-gp-vs-delrin-oikean-asetaalipolymeerin-valinta",
+    "title": "Acetron GP vs. Delrin: Oikean asetaalipolymeerin valinta"
+   },
+   "fr": {
+    "slug": "acetron-gp-vs-delrin-choisir-le-bon-copolymere-acetal",
+    "title": "Acetron GP vs. Delrin : Choisir le bon copolymère acétal"
+   },
+   "hu": {
+    "slug": "acetron-gp-kontra-delrin-a-megfelelo-acetal-kopolimer-kivalasztasa",
+    "title": "Acetron GP kontra Delrin: A megfelelő acetál kopolimer kiválasztása"
+   },
+   "it": {
+    "slug": "acetron-gp-vs-delrin-scegliere-il-copolimero-acetalico-giusto",
+    "title": "Acetron GP vs. Delrin: Scegliere il Copolimero Acetalico Giusto"
+   },
+   "nb": {
+    "slug": "acetron-gp-vs-delrin-velge-riktig-acetal-kopolymer",
+    "title": "Acetron GP vs. Delrin: Velge riktig acetal kopolymer"
+   },
+   "nl": {
+    "slug": "acetron-gp-versus-delrin-de-juiste-acetal-copolymeer-kiezen",
+    "title": "Acetron GP versus Delrin: De juiste acetal copolymeer kiezen"
+   },
+   "pl": {
+    "slug": "acetron-gp-kontra-delrin-wybor-wlasciwego-kopolimeru-acetalowego",
+    "title": "Acetron GP kontra Delrin: Wybór właściwego kopolimeru acetalowego"
+   },
+   "pt": {
+    "slug": "acetron-gp-vs-delrin-escolhendo-o-copolimero-de-acetal-certo",
+    "title": "Acetron GP vs. Delrin: Escolhendo o Copolímero de Acetal Certo"
+   },
+   "sv": {
+    "slug": "acetron-gp-jamfort-med-delrin-valja-ratt-acetalcopolymer",
+    "title": "Acetron GP jämfört med Delrin: Välja rätt acetalcopolymer"
+   }
+  },
+  {
+   "cs": {
+    "slug": "pom-c-vs-nylon-6-6-rozmerova-stabilita-u-presnych-pouzder",
+    "title": "POM-C vs. Nylon 6/6: Rozměrová stabilita u přesných pouzder"
+   },
+   "da": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitet-praecisionsbsninger",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilitet i præcisionsbøsninger"
+   },
+   "de": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitat-prazisionsbuchsen",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilität bei Präzisionsbuchsen"
+   },
+   "en": {
+    "slug": "pom-c-vs-nylon-6-6-dimensional-stability-in-precision-bushings",
+    "title": "POM-C vs. Nylon 6/6: Dimensional Stability in Precision Bushings"
+   },
+   "es": {
+    "slug": "pom-c-vs-nylon-6-6-estabilidad-dimensional-casquillos-precision",
+    "title": "POM-C vs. Nylon 6/6: Estabilidad Dimensional en Casquillos de Precisión"
+   },
+   "fi": {
+    "slug": "pom-c-vs-nylon-6-6-dimensioiden-vakaus-tarkkuuslaakereissa",
+    "title": "POM-C vs. Nylon 6/6: Dimensioiden vakaus tarkkuuslaakereissa"
+   },
+   "fr": {
+    "slug": "pom-c-vs-nylon-6-6-stabilite-dimensionnelle-coussinets-precision",
+    "title": "POM-C vs. Nylon 6/6 : Stabilité Dimensionnelle dans les Coussinets de Précision"
+   },
+   "hu": {
+    "slug": "pom-c-vs-nylon-6-6-alaktartas-precizios-perselyekben",
+    "title": "POM-C vs. Nylon 6/6: Alaktartás precíziós perselyekben"
+   },
+   "it": {
+    "slug": "pom-c-vs-nylon-6-6-stabilita-dimensionale-boccole-precisione",
+    "title": "POM-C vs. Nylon 6/6: Stabilità Dimensionale nei Boccole di Precisione"
+   },
+   "nb": {
+    "slug": "pom-c-vs-nylon-6-6-dimensjonal-stabilitet-i-presisjonsforinger",
+    "title": "POM-C vs. Nylon 6/6: Dimensjonal Stabilitet i Presisjonsforinger"
+   },
+   "nl": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionale-stabiliteit-precisie-bussen",
+    "title": "POM-C versus Nylon 6/6: Dimensionale Stabiliteit in Precisiebussen"
+   },
+   "pl": {
+    "slug": "pom-c-vs-nylon-6-6-stabilnosc-wymiarowa-w-precyzyjnych-tulejach",
+    "title": "POM-C vs. Nylon 6/6: Stabilność wymiarowa w precyzyjnych tulejach"
+   },
+   "pt": {
+    "slug": "pom-c-vs-nylon-6-6-estabilidade-dimensional-buchas-precisao",
+    "title": "POM-C vs. Nylon 6/6: Estabilidade Dimensional em Buchas de Precisão"
+   },
+   "sv": {
+    "slug": "pom-c-vs-nylon-6-6-dimensionsstabilitet-precisionsbussningar",
+    "title": "POM-C vs. Nylon 6/6: Dimensionsstabilitet i precisionsbussningar"
+   }
+  }
+ ],
+ "peek": [
+  {
+   "cs": {
+    "slug": "peek-vs-ultem-vysoce-vykonne-plasty-pro-letecke-komponenty",
+    "title": "PEEK vs. Ultem: Vysoce výkonné plasty pro letecké komponenty"
+   },
+   "da": {
+    "slug": "peek-vs-ultem-hoejtydende-plast-til-luftfartskomponenter",
+    "title": "PEEK vs. Ultem: Højtydende plast til luftfartskomponenter"
+   },
+   "de": {
+    "slug": "peek-vs-ultem-hochleistungskunststoffe-fur-luft-und-raumfahrtkomponenten",
+    "title": "PEEK vs. Ultem: Hochleistungskunststoffe für Luft- und Raumfahrtkomponenten"
+   },
+   "en": {
+    "slug": "peek-vs-ultem-high-performance-plastics-for-aerospace-components",
+    "title": "Peek vs. Ultem: High-Performance Plastics for Aerospace Components"
+   },
+   "es": {
+    "slug": "peek-vs-ultem-plasticos-alto-rendimiento-componentes-aeroespaciales",
+    "title": "PEEK vs. Ultem: Plásticos de Alto Rendimiento para Componentes Aeroespaciales"
+   },
+   "fi": {
+    "slug": "peek-vs-ultem-korkean-suorituskyvyn-muovit-ilmailu-ja-avaruuskomponenteille",
+    "title": "PEEK vs. Ultem: Korkean suorituskyvyn muovit ilmailu- ja avaruuskomponenteille"
+   },
+   "fr": {
+    "slug": "peek-vs-ultem-plastiques-haute-performance-composants-aerospaciaux",
+    "title": "PEEK vs. Ultem : Plastiques haute performance pour composants aérospatiaux"
+   },
+   "hu": {
+    "slug": "peek-vs-ultem-nagy-teljesitmenyu-muanyagok-repulogepalkatreszekhez",
+    "title": "PEEK vs. Ultem: Nagy teljesítményű műanyagok repülőgépalkatrészekhez"
+   },
+   "it": {
+    "slug": "peek-vs-ultem-plastiche-alte-prestazioni-componenti-aerospaziali",
+    "title": "PEEK vs. Ultem: Plastiche ad Alte Prestazioni per Componenti Aerospaziali"
+   },
+   "nb": {
+    "slug": "peek-vs-ultem-hoyytelsesplast-for-flykomponenter",
+    "title": "Peek vs. Ultem: Høyytelsesplast for flykomponenter"
+   },
+   "nl": {
+    "slug": "peek-vs-ultem-high-performance-kunststoffen-voor-luchtvaartcomponenten",
+    "title": "PEEK vs. Ultem: High-Performance Kunststoffen voor Luchtvaartcomponenten"
+   },
+   "pl": {
+    "slug": "peek-vs-ultem-wysokowydajne-tworzywa-sztuczne-do-komponentow-lotniczych",
+    "title": "PEEK vs. Ultem: Wysokowydajne tworzywa sztuczne do komponentów lotniczych"
+   },
+   "pt": {
+    "slug": "peek-vs-ultem-plasticos-de-alto-desempenho-para-componentes-aeroespaciais",
+    "title": "PEEK vs. Ultem: Plásticos de Alto Desempenho para Componentes Aeroespaciais"
+   },
+   "sv": {
+    "slug": "peek-vs-ultem-hogpresterande-plaster-for-flygkomponenter",
+    "title": "PEEK vs. Ultem: Högpresterande plaster för flygkomponenter"
+   }
+  }
+ ],
+ "brass-cuzn39pb3": [
+  {
+   "cs": {
+    "slug": "mosaz-c360-proc-je-kralem-vysokorychlostniho-automatoveho-soustruzeni",
+    "title": "Mosaz C360: Proč je králem vysokorychlostního automatového soustružení"
+   },
+   "da": {
+    "slug": "messing-c360-hvorfor-det-er-kongen-af-hoejhastigheds-skruebearbejdning",
+    "title": "Messing C360: Hvorfor det er kongen af højhastigheds-skruebearbejdning"
+   },
+   "de": {
+    "slug": "messing-c360-koenig-hochgeschwindigkeits-drehautomatenbearbeitung",
+    "title": "Messing C360: Warum es der König der Hochgeschwindigkeits-Drehautomatenbearbeitung ist"
+   },
+   "en": {
+    "slug": "brass-c360-why-it-s-the-king-of-high-speed-screw-machining",
+    "title": "Brass C360: Why it's the King of High-Speed Screw Machining"
+   },
+   "es": {
+    "slug": "laton-c360-por-que-es-el-rey-del-mecanizado-de-tornillos-de-alta-velocidad",
+    "title": "Latón C360: Por qué es el rey del mecanizado de tornillos de alta velocidad"
+   },
+   "fi": {
+    "slug": "messinkiseos-c360-miksi-se-on-huippunopean-ruuvikoneistuksen-kuningas",
+    "title": "Messinkiseos C360: Miksi se on huippunopean ruuvikoneistuksen kuningas"
+   },
+   "fr": {
+    "slug": "laiton-c360-roi-usinage-vis-haute-vitesse",
+    "title": "Laiton C360 : pourquoi c'est le roi de l'usinage de vis à haute vitesse"
+   },
+   "hu": {
+    "slug": "sargarez-c360-miert-ez-a-kiraly-a-nagy-sebessegu-esztergalasban",
+    "title": "Sárgaréz C360: Miért ez a király a nagy sebességű esztergálásban?"
+   },
+   "it": {
+    "slug": "ottone-c360-perche-e-il-re-della-lavorazione-ad-alta-velocita-con-macchine-a-vite",
+    "title": "Ottone C360: Perché è il Re della Lavorazione ad Alta Velocità con Macchine a Vite"
+   },
+   "nb": {
+    "slug": "messing-c360-kongen-av-hoyhastighets-skruemaskinering",
+    "title": "Messing C360: Hvorfor den er kongen av høyhastighets skruemaskinering"
+   },
+   "nl": {
+    "slug": "messing-c360-koning-hogesnelheids-automatendraaien",
+    "title": "Messing C360: Waarom het de koning van hogesnelheids-automatendraaien is"
+   },
+   "pl": {
+    "slug": "mosiadz-c360-krol-szybkiej-obrobki-automatowej",
+    "title": "Mosiądz C360: Dlaczego jest królem szybkiej obróbki automatowej"
+   },
+   "pt": {
+    "slug": "latao-c360-rei-usinagem-alta-velocidade",
+    "title": "Latão C360: Por que é o Rei da Usinagem de Parafusos de Alta Velocidade"
+   },
+   "sv": {
+    "slug": "massing-c360-varfor-den-ar-kungen-av-hoghastighetsskruvbearbetning",
+    "title": "Mässing C360: Varför den är kungen av höghastighetsskruvbearbetning"
+   }
+  }
+ ],
+ "copper-cu-etp": [
+  {
+   "cs": {
+    "slug": "med-c110-vs-c101-tepelna-vodivost-pro-chladice",
+    "title": "Měď C110 vs. C101: Tepelná vodivost pro chladiče"
+   },
+   "da": {
+    "slug": "kobber-c110-vs-c101-termisk-ledningsevne-koeleplader",
+    "title": "Kobber C110 vs. C101: Termisk Ledningsevne til Køleplader"
+   },
+   "de": {
+    "slug": "kupfer-c110-vs-c101-thermische-leitfaehigkeit-kuehlkoerper",
+    "title": "Kupfer C110 vs. C101: Thermische Leitfähigkeit für Kühlkörper"
+   },
+   "en": {
+    "slug": "copper-c110-vs-c101-thermal-conductivity-for-heat-sinks",
+    "title": "Copper C110 vs. C101: Thermal Conductivity for Heat Sinks"
+   },
+   "es": {
+    "slug": "cobre-c110-vs-c101-conductividad-termica-disipadores-calor",
+    "title": "Cobre C110 vs. C101: Conductividad Térmica para Disipadores de Calor"
+   },
+   "fi": {
+    "slug": "kupari-c110-vs-c101-lammonjohtavuus-jahdytyssiirtimiin",
+    "title": "Kupari C110 vs. C101: Lämmönjohtavuus jäähdytyselementteihin"
+   },
+   "fr": {
+    "slug": "cuivre-c110-vs-c101-conductivite-thermique-dissipateurs-thermiques",
+    "title": "Cuivre C110 vs C101 : Conductivité Thermique pour Dissipateurs Thermiques"
+   },
+   "hu": {
+    "slug": "rez-c110-vs-c101-hozam-hutobordakhoz",
+    "title": "Réz C110 vs. C101: Hővezető képesség hűtőbordákhoz"
+   },
+   "it": {
+    "slug": "rame-c110-vs-c101-conduttivita-termica-dissipatori-calore",
+    "title": "Rame C110 vs C101: Conduttività Termica per Dissipatori di Calore"
+   },
+   "nb": {
+    "slug": "kobber-c110-vs-c101-termisk-ledningsevne-kjleribber",
+    "title": "Kobber C110 vs. C101: Termisk ledningsevne for kjøleribber"
+   },
+   "nl": {
+    "slug": "koper-c110-vs-c101-thermische-geleidbaarheid-koellichamen",
+    "title": "Koper C110 vs C101: Thermische geleidbaarheid voor koellichamen"
+   },
+   "pl": {
+    "slug": "miedz-c110-vs-c101-przewodnosc-cieplna-radiatorow",
+    "title": "Miedź C110 vs C101: Przewodność cieplna dla radiatorów"
+   },
+   "pt": {
+    "slug": "cobre-c110-vs-c101-condutividade-termica-dissipadores-calor",
+    "title": "Cobre C110 vs. C101: Condutividade Térmica para Dissipadores de Calor"
+   },
+   "sv": {
+    "slug": "koppar-c110-vs-c101-termisk-konduktivitet-kylflansar",
+    "title": "Koppar C110 vs C101: Termisk konduktivitet för kylflänsar"
+   }
+  }
+ ]
+}

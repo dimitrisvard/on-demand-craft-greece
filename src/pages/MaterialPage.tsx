@@ -126,6 +126,14 @@ const MaterialPage: React.FC = () => {
       case 'others':
         return (
           <>
+            {view.guides.length > 0 && (
+              <>
+                <p className="mt-0 mb-3 font-semibold">{view.guidesLabel}</p>
+                <ul className="mt-0 mb-8 list-none p-0 grid gap-2">
+                  {view.guides.map((g) => <li key={g.href}><Link to={g.href} className="mh-link">{g.title}</Link></li>)}
+                </ul>
+              </>
+            )}
             <RuledLinks columns={2} items={view.others.map((o) => ({ to: o.href, label: o.name, meta: o.family }))} />
             <p className="mt-6 mb-0"><Link to={view.crumbs[1].href} className="mh-link">{l.allMaterials}</Link></p>
           </>
