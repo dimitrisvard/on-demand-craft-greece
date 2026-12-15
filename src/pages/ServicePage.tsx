@@ -122,6 +122,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
                 {linkList(links.guides)}
               </>
             )}
+            {links.relatedTopics.length > 0 && linkList(links.relatedTopics)}
             <p className="mt-6 mb-0"><Link to={links.topic} className="mh-link">{labels.topicLink}</Link></p>
           </>
         );

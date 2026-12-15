@@ -13,6 +13,7 @@ import { localizedPath } from './slugs';
 import { MATERIALS } from './data/materials';
 import { materialPath, materialsIndexPath, type MaterialSlug } from './data/materialSlugs';
 import { blogArticlePath, blogCategoryPath, blogIndexPath, type BlogCategory, type BlogData } from './blog';
+import { blogCategoryCopy } from './labels/blogLabels';
 
 export const SERVICE_GUIDES_MAX = 6;
 
@@ -26,14 +27,24 @@ export const SERVICE_TOPIC: Record<ServiceId, BlogCategory | null> = {
   'rapid-prototyping': null,
 };
 
+/** Services without a topic of their own link the topics closest to them (by name, besides the blog index). */
+export const SERVICE_RELATED_TOPICS: Record<ServiceId, readonly BlogCategory[]> = {
+  'cnc-machining': [],
+  'sheet-metal': [],
+  'injection-molding': [],
+  'surface-finishes': [],
+  '3d-printing': ['injection-molding', 'casting'],
+  'rapid-prototyping': ['cnc-machining', 'sheet-metal', 'injection-molding'],
+};
+
 /** Words of the English article slugs that mark an article about the service. */
 export const SERVICE_TERMS: Record<ServiceId, readonly string[]> = {
   'cnc-machining': ['cnc', 'machining', 'milling', 'turning', 'lathe', 'drilling', 'tolerance', 'fixturing', 'toolpath'],
   'sheet-metal': ['sheet', 'bending', 'bend', 'laser', 'punching', 'welding', 'flange', 'hemming', 'fabrication'],
   'injection-molding': ['injection', 'molding', 'moulding', 'mold', 'mould', 'gate', 'ejector', 'draft', 'tooling'],
   'surface-finishes': ['anodizing', 'anodising', 'coating', 'plating', 'finish', 'passivation', 'powder', 'roughness', 'surface'],
-  '3d-printing': ['3d', 'printing', 'additive', 'sls', 'fdm', 'sla', 'printed', 'prototype'],
-  'rapid-prototyping': ['prototype', 'prototyping', 'rapid', '3d', 'printing', 'additive', 'low-volume', 'bridge'],
+  '3d-printing': ['3d', 'printing', 'prints', 'additive', 'sls', 'fdm', 'sla', 'mjf', 'printed', 'prototype', 'prototyping', 'vacuum', 'bridging'],
+  'rapid-prototyping': ['prototype', 'prototyping', 'rapid', '3d', 'prints', 'bridge', 'bridging', 'low-volume', 'short-run', 'soft', 'vacuum'],
 };
 
 /** The eight industries of the industries page: i18n key of the name, anchor of the section. */
@@ -56,6 +67,8 @@ export interface ServiceLinkSet {
   materialsHub: string;
   guides: LinkItem[];
   topic: string;
+  /** Related topic pages, named (only for services without a topic of their own). */
+  relatedTopics: LinkItem[];
 }
 
 type Translate = (key: string, fallback: string) => string;
@@ -103,5 +116,6 @@ export function serviceLinkSet(
     materialsHub: materialsIndexPath(lang),
     guides: serviceGuides(lang, serviceId, blog),
     topic: topic ? blogCategoryPath(lang, topic) : blogIndexPath(lang),
+    relatedTopics: SERVICE_RELATED_TOPICS[serviceId].map((c) => ({ href: blogCategoryPath(lang, c), label: blogCategoryCopy(lang, c).name })),
   };
 }
