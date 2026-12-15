@@ -1,0 +1,208 @@
+{
+  "slug": "reducing-tool-wear-in-titanium-machining-optimized-cad-strategies",
+  "meta_title": "Reducing Tool Wear in Titanium Machining | Microns Hub",
+  "meta_description": "How design reduces tool wear in titanium machining: corner radii, pocket proportions, even walls, tool access and coolant reach for Ti-6Al-4V parts.",
+  "excerpt": "Titanium wears cutting tools fast. Corner radii, pocket proportions, even walls and open features let a shop use stiffer tools with steadier engagement.",
+  "edits": [
+    {
+      "find": "<p>Titanium machining presents one of manufacturing's greatest challenges: balancing the exceptional properties of Ti-6Al-4V and other titanium alloys against their notorious tendency to destroy cutting tools. Tool wear rates in titanium can exceed steel machining by 300-500%, with carbide tools lasting mere minutes under suboptimal conditions. The solution lies not just in cutting parameters, but in strategic CAD design decisions that fundamentally alter the machining dynamics.</p>",
+      "replace": "<p>Titanium machining presents one of manufacturing's greatest challenges: balancing the exceptional properties of <a data-link=\"material:titanium-grade-5\">Ti-6Al-4V</a> and other titanium alloys against their notorious tendency to destroy cutting tools. Tools wear far faster than in steel, and poor conditions finish a carbide end mill quickly. The solution lies not just in cutting parameters, but in CAD design decisions that change how the tool engages the material.</p>",
+      "note": "unsupported 300-500% removed; material link"
+    },
+    {
+      "find": "<li>Strategic feature orientation in CAD can reduce tool engagement time by up to 40%, dramatically extending tool life</li><li>Proper corner radius design (minimum 0.5 mm) eliminates stress concentrators that accelerate carbide tool failure</li>",
+      "replace": "<li>Feature orientation and access decide how long and how hard each tool engages the material</li><li>Internal corner radii larger than the tool radius avoid the sudden rise in engagement that overloads cutters in corners</li>",
+      "note": "unsupported percentage and wrong mechanism corrected"
+    },
+    {
+      "find": "<li>Integrated cooling channel design in complex parts enables continuous flood coolant access to critical cutting zones</li>",
+      "replace": "<li>Open, accessible features let coolant reach the cutting edge and let chips leave the cut</li>",
+      "note": "'cooling channels in the part' has no technical basis"
+    },
+    {
+      "find": "<p>Titanium's low thermal conductivity (16.4 W/m·K compared to aluminum's 237 W/m·K) creates a perfect storm for tool degradation. Heat generated at the cutting zone cannot dissipate through the workpiece, concentrating at the tool-chip interface where temperatures reach 800-1000°C. This thermal loading combines with titanium's chemical reactivity to create adhesive wear, where titanium atoms bond directly to carbide surfaces.</p>",
+      "replace": "<p>Titanium alloys conduct heat poorly: far less than steel and an order of magnitude less than aluminium. Heat generated at the cutting zone cannot flow away through the workpiece or the short chip, so it concentrates at the cutting edge. Heat and abrasion are the main causes of <a data-link=\"src:hp-toolwear\">cutting tool wear</a>, and at high temperature titanium's chemical affinity for tool materials adds adhesion, where workpiece material bonds to the edge. Commercially pure grades are softer than Ti-6Al-4V, but the <a data-link=\"article:1368415d-0c83-4e05-9e0e-67e1710bd997\">differences between Grade 2 and Grade 5</a> still matter for tool choice.</p>",
+      "note": "16.4 W/m·K is the value of commercially pure titanium, not Ti-6Al-4V; unsupported temperatures removed; source; article link"
+    },
+    {
+      "find": "<p>The work hardening characteristics of Ti-6Al-4V compound this challenge. Under cutting forces, the material's microstructure transforms from a relatively machinable α+β phase to a hardened structure that can reach 45-50 HRC in the immediate subsurface. This hardened layer, typically 0.05-0.15 mm deep, creates abrasive wear on subsequent tool passes.</p>",
+      "replace": "<p>The low elastic modulus of titanium alloys compounds this challenge. The workpiece springs back against the flank of the tool and thin sections deflect away from the cutter, which adds rubbing and heat. A tool that rubs rather than cuts, for example at too light a feed, wears quickly.</p>",
+      "note": "invented phase transformation and hardness values replaced by an accepted mechanism"
+    },
+    {
+      "find": "Smart CAD design considers the cutting tool's path length and engagement angle for every feature.</p>",
+      "replace": "Smart CAD design considers the cutting tool's path length and engagement angle for every feature. Toolpaths that hold a low, constant radial engagement, such as <a data-link=\"article:014bbaae-6002-4453-8de0-dc13a79a8d7b\">trochoidal milling</a>, spread wear along the flute, but they need room to move.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Pocket depth optimization represents a critical design decision. Deep pockets (depth-to-width ratios exceeding 3:1) create challenging evacuation conditions where chips cannot escape effectively. This leads to re-cutting, elevated temperatures, and rapid tool degradation. Design alternatives include stepped pocket configurations or multi-level machining strategies that maintain optimal depth-to-width ratios below 2:1.</p>",
+      "replace": "<p>Pocket depth is a critical design decision. Deep, narrow pockets make chip evacuation difficult: chips stay in the cut and are re-cut, temperatures rise and the tool degrades quickly. Stepped pockets, wider openings or multi-level designs keep the depth-to-width ratio moderate and allow shorter tools.</p>",
+      "note": "fixed ratios without source softened"
+    },
+    {
+      "find": "<p>Wall thickness consistency across part geometry eliminates varying cutting loads that cause tool deflection and premature wear. Maintaining uniform wall thickness of 2.0-3.0 mm throughout the design allows for consistent cutting parameters and predictable tool life. When thickness variation is unavoidable, gradual transitions over distances of at least 10 mm prevent sudden load changes.</p>",
+      "replace": "<p>Consistent wall thickness avoids varying cutting loads that cause tool deflection and premature wear, and it allows one set of cutting parameters with predictable tool life. When thickness must vary, gradual transitions prevent sudden load changes.</p>",
+      "note": "fixed thickness and transition length without source removed"
+    },
+    {
+      "find": "<p>Corner radii deserve particular attention in titanium applications. Sharp internal corners create stress concentrators that lead to tool breakage, while radii below 0.3 mm require small diameter tools prone to deflection and rapid wear. Optimal internal corner radii range from 0.5-1.5 mm, matching available carbide tool geometries while providing adequate strength for titanium's cutting forces.</p>",
+      "replace": "<p>Corner radii deserve particular attention in titanium. When the corner radius equals the tool radius, the tool wraps around the corner and its engagement rises sharply, which overloads the edge just where heat is already high. A corner radius somewhat larger than the radius of the finishing tool keeps engagement under control, and a generous radius allows a larger, stiffer tool. Very small radii force small tools that deflect and wear quickly.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Tool contact in a corner whose radius equals the tool radius and in a larger corner radius</title><text x=\"185\" y=\"35\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Corner R = tool R</text><text x=\"555\" y=\"35\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Corner R &gt; tool R</text><path d=\"M 40 50 L 330 50 L 330 300 L 270 300 L 270 150 A 40 40 0 0 0 230 110 L 40 110 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"230\" cy=\"150\" r=\"40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><path d=\"M 270 150 A 40 40 0 0 0 230 110\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"7\"/><circle cx=\"230\" cy=\"150\" r=\"3\" fill=\"#0f766e\"/><text x=\"130\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Long contact</text><path d=\"M 196 82 L 255 118\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"140\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><path d=\"M 160 248 L 205 181\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M 410 50 L 700 50 L 700 300 L 640 300 L 640 170 A 60 60 0 0 0 580 110 L 410 110 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"594\" cy=\"156\" r=\"40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><path d=\"M 614 121 A 40 40 0 0 1 629 136\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"7\"/><circle cx=\"594\" cy=\"156\" r=\"3\" fill=\"#0f766e\"/><text x=\"500\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Short contact</text><path d=\"M 566 82 L 618 122\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"510\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><path d=\"M 530 248 L 570 188\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/></svg><figcaption>Illustration: a tool that fits the corner radius exactly is in contact along the whole corner arc, while a larger corner radius keeps the contact short (not to scale).</figcaption></figure>",
+      "note": "wrong mechanism (stress concentrators do not break tools) and unsupported radii corrected; figure"
+    },
+    {
+      "find": "<p>Feature TypeTraditional DesignOptimized DesignTool Life ImprovementInternal Corners0.1-0.3 mm radius0.5-1.5 mm radius200-300%Pocket DepthDepth/Width &gt; 3:1Depth/Width&lt; 2:1150-250%Wall ThicknessVariable (1-5 mm)Consistent (2-3 mm)100-200%Surface TransitionsSharp changesGradual (&gt;10 mm)75-150%</p>",
+      "replace": "<table><thead><tr><th>Feature</th><th>Avoid</th><th>Prefer</th></tr></thead><tbody><tr><td>Internal corners</td><td>Radius equal to or smaller than the tool radius</td><td>Radius larger than the tool radius</td></tr><tr><td>Pockets</td><td>Deep and narrow</td><td>Stepped or wider</td></tr><tr><td>Walls</td><td>Very thin or abruptly changing</td><td>Even thickness</td></tr><tr><td>Surface transitions</td><td>Sharp steps</td><td>Gradual transitions</td></tr></tbody></table>",
+      "note": "table text without markup rebuilt with qualitative columns; invented tool life gains removed"
+    },
+    {
+      "find": "<p>Ramping strategies must be considered during the CAD phase to ensure optimal tool entry conditions. Vertical plunge cuts into titanium create maximum cutting loads and thermal shock. Design features should incorporate ramping surfaces with angles between 2-5 degrees, allowing gradual tool engagement that distributes cutting forces over extended contact length.</p>",
+      "replace": "<p>Tool entry is programmed in CAM, but the design decides whether there is room for a good one. Plunging straight down into titanium loads the tool heavily; a helical or ramped entry spreads the load, and it needs an opening or a pocket wide enough for the ramp. Closed pockets that are barely wider than the tool leave no room for it.</p>",
+      "note": "ramps are toolpaths, not CAD surfaces; corrected"
+    },
+    {
+      "find": "<p>Hole design requires particular consideration for titanium machining. Standard drilling operations create significant tool wear due to poor chip evacuation and concentrated heat generation. CAD designs should incorporate pre-machined chamfers or counterbores that enable drilling operations to start with reduced cutting loads. For critical holes, helical interpolation geometry should be designed into surrounding features to enable this superior machining approach.</p>",
+      "replace": "<p>Hole design requires particular consideration for titanium machining. Drilling creates significant tool wear because heat is concentrated in a confined space with poor chip evacuation. Use standard drill sizes, keep holes no deeper than the function needs, and where a hole is large enough, leave room around it for helical interpolation with an end mill.</p>",
+      "note": "unclear advice simplified"
+    },
+    {
+      "find": "<p>Thread design modifications can dramatically impact tool life in titanium applications. Standard metric threads with 60-degree included angles create high cutting forces during threading operations. Where possible, modified thread forms with 45-50 degree included angles reduce cutting loads while maintaining adequate thread strength for most applications. Thread run-out geometry should provide adequate length (minimum 3 thread pitches) for gradual tool withdrawal.</p>",
+      "replace": "<p>Threads should stay standard: a special thread form needs special tools and gauges. Leave a run-out of a few pitches below the last full thread in blind holes so the tool does not bottom out, and consider <a data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">thread milling rather than tapping</a>, where a broken tap would scrap an expensive titanium part.</p>",
+      "note": "advice to use non-standard 45-50 degree thread forms removed; article link"
+    },
+    {
+      "find": "<p>For applications requiring <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a>, feature accessibility becomes paramount.",
+      "replace": "<p>In <a data-link=\"page:services/cnc-machining\">CNC machining of titanium parts</a>, feature accessibility is paramount.",
+      "note": "service link kept with a descriptive anchor"
+    },
+    {
+      "find": "<p>Roughing allowances should be incorporated into the initial design to enable efficient material removal strategies. Rather than machining final dimensions directly from solid material, designs should include intermediate geometries that allow roughing operations with robust tools, followed by finishing passes with optimized cutting conditions. Typical roughing allowances for titanium range from 0.5-1.5 mm per surface, depending on part complexity.</p>",
+      "replace": "<p>Roughing and finishing are separate stages: robust tools remove the bulk, then finishing passes take a small, even allowance with optimized cutting conditions. Designs with even wall thickness and open features make it easy to leave that uniform allowance.</p>",
+      "note": "allowance is set in CAM; unsupported values removed"
+    },
+    {
+      "find": "<p>Rib and web configurations significantly impact machining efficiency. Traditional rib designs with constant thickness often require extensive semi-finishing operations that accelerate tool wear. Tapered rib designs with thickness reducing from base to tip enable more efficient machining sequences while maintaining structural requirements. Base thickness should match available tool diameters (6-12 mm typical) while tip thickness can reduce to 2-3 mm minimum.</p>",
+      "replace": "<p>Rib and web configurations significantly impact machining efficiency. Tall, thin ribs deflect under the cutter, forcing light cuts and extra semi-finishing passes that wear the tool. Ribs only as tall as the function needs, or slightly thicker at the base, stay stiff during finishing.</p>",
+      "note": "unsupported dimensions removed"
+    },
+    {
+      "find": "<p>Coolant channels should be integrated into part geometry during the design phase rather than added as afterthoughts. These channels, typically 4-6 mm diameter, provide directed coolant flow to critical cutting zones. Channel placement must consider machining sequence to ensure they remain intact through roughing operations while providing cooling for finishing passes.</p>",
+      "replace": "<p>In open features, flood or through-tool coolant reaches the cutting edge and washes chips away. In deep, enclosed features it does not, and chips stay in the cut. Through-spindle coolant helps, but the more effective design step is to keep features open and shallow enough for coolant to get in and chips to get out.</p>",
+      "note": "'coolant channels in the part' replaced by the actual design lever"
+    },
+    {
+      "find": "<p>Material thickness affects thermal mass and heat absorption characteristics. Thick sections (&gt;20 mm) provide better heat sinking but may require internal cooling features. Thin sections (&lt;5 mm) offer rapid heat dissipation but may suffer thermal distortion. Optimal thickness ranges for titanium applications fall between 8-15 mm, providing adequate thermal mass while enabling effective cooling.</p><p>Surface area optimization through design modifications can enhance natural convection cooling. Ribbed surfaces, stepped geometries, and integrated heat sink features increase surface area available for heat transfer. These modifications must be balanced against machining complexity, but can provide 15-30% improvements in cutting zone temperatures.</p>",
+      "replace": "<p>Thin sections heat up during cutting and can distort, while thick sections absorb more heat. The part geometry is rarely chosen for this reason, but thin walls in titanium benefit from finishing in light passes with plenty of coolant.</p>",
+      "note": "invented thickness ranges and convection-cooling claim removed"
+    },
+    {
+      "find": "Ra values below 0.8 μm typically require multiple finishing passes with minimal material removal per pass.",
+      "replace": "Fine Ra values typically require several finishing passes with minimal material removal per pass.",
+      "note": "unsupported threshold softened"
+    },
+    {
+      "find": "<p>Tolerance RangeRecommended ApproachExpected Tool LifeCost Impact±0.1 mmSingle finish passMaximum+15-25%±0.05 mmLight finish passesGood+25-35%±0.025 mmMultiple light passesModerate+40-60%±0.01 mmSpecialized toolingLimited+75-100%</p>",
+      "replace": "",
+      "note": "table text without markup and invented cost impacts removed"
+    },
+    {
+      "find": "This approach requires careful consideration of draft angles, parting lines, and feature accessibility from multiple directions.</p>",
+      "replace": "This approach requires careful consideration of feature accessibility from multiple directions.</p>",
+      "note": "moulding terms out of place"
+    },
+    {
+      "find": "Tool life improvements of 200-400% translate to reduced machine downtime, lower labor costs for tool changes, and improved part consistency through stable cutting conditions.",
+      "replace": "Longer tool life means less machine downtime, fewer tool changes and better part consistency through stable cutting conditions.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<p>Machining time reduction through optimized designs typically ranges from 20-50% compared to traditional approaches. This improvement comes from reduced tool changes, optimized cutting parameters, and elimination of challenging machining operations.",
+      "replace": "<p>Optimized designs also shorten machining time, through fewer tool changes, better cutting parameters and the elimination of difficult operations.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<h2>Case Studies and Implementation Examples</h2><p>A typical aerospace bracket redesign demonstrates the impact of systematic CAD optimization for titanium machining. The original design featured sharp internal corners (0.2 mm radius), variable wall thickness (1-4 mm), and deep pockets with 4:1 depth-to-width ratios. Tool life averaged 15-20 minutes with frequent breakage due to thermal shock and cutting load variations.</p><p>The optimized design incorporated 0.8 mm internal radii, consistent 2.5 mm wall thickness, and stepped pocket geometry maintaining 1.8:1 maximum depth-to-width ratios. Integrated coolant channels provided direct cooling to critical cutting zones. Tool life improved to 80-120 minutes while maintaining all functional requirements and reducing total machining time by 35%.</p>",
+      "replace": "<h2>Applying the Principles</h2><p>Consider a typical aerospace bracket with small internal corner radii, uneven walls and deep, narrow pockets. Applying the rules above means internal radii larger than the radius of the finishing tool, an even wall thickness and stepped pockets with a moderate depth-to-width ratio. Each change lets the shop use a shorter, larger tool with steadier engagement, which is what extends tool life in titanium.</p>",
+      "note": "invented case study with invented results replaced by a worked example without numbers"
+    },
+    {
+      "find": "<p>Tool wear analysis should examine both gradual wear patterns and catastrophic failure modes.",
+      "replace": "<p>Tool-life testing has defined procedures and wear criteria, for example <a data-link=\"src:iso-16092\">ISO 8688-2 for tool-life testing in end milling</a>, which was written for high-speed steel tools in steel and cast iron. An informal version of the same idea (same tool, same parameters, wear measured at fixed intervals) gives a fair comparison between design variants. Tool wear analysis should examine both gradual wear patterns and catastrophic failure modes.",
+      "note": "source"
+    },
+    {
+      "find": "Regular design reviews with manufacturing input can identify optimization opportunities early in the design cycle when changes remain cost-effective.</p><p>For organizations utilizing our manufacturing services, we provide comprehensive design review and optimization recommendations to ensure your titanium parts achieve optimal machinability while maintaining all functional requirements.</p>",
+      "replace": "Regular design reviews with manufacturing input can identify optimization opportunities early in the design cycle when changes remain cost-effective. More <a data-link=\"page:blog/category/cnc-machining\">CNC machining design articles</a> cover individual features in more depth.</p>",
+      "note": "sales paragraph removed; topic page link"
+    },
+    {
+      "find": "<p>Internal corner radii should be minimum 0.5 mm for titanium machining applications. Smaller radii require delicate cutting tools prone to breakage and thermal damage. Optimal radii range from 0.8-1.5 mm, matching standard carbide tool geometries while providing adequate strength for titanium's cutting forces. Sharp corners below 0.3 mm typically result in tool life reductions of 70-80% compared to properly radiused features.</p>",
+      "replace": "<p>There is no single value: the radius should be somewhat larger than the radius of the tool that finishes the feature, and that tool must be stiff enough for the depth. Very small radii require small, delicate tools prone to breakage and thermal damage, so use the largest radius the function allows.</p>",
+      "note": "unsupported radii and tool life figures removed"
+    },
+    {
+      "find": "<p>Pocket depth-to-width ratios should remain below 2:1 for optimal tool life in titanium applications. Ratios exceeding 3:1 create poor chip evacuation conditions, leading to re-cutting, elevated temperatures, and accelerated tool wear.",
+      "replace": "<p>The deeper and narrower the pocket, the harder chip evacuation becomes, leading to re-cutting, elevated temperatures and accelerated tool wear.",
+      "note": "unsupported ratios removed"
+    },
+    {
+      "find": "<p>Consistent wall thickness between 2.0-3.0 mm provides optimal balance for titanium machining. Thinner walls lack rigidity and may vibrate during cutting, while thicker walls require excessive material removal. Thickness variations should be gradual over minimum 10 mm distances to prevent sudden cutting load changes that accelerate tool wear. Variable thickness designs often reduce tool life by 40-60% compared to consistent thickness approaches.</p>",
+      "replace": "<p>A consistent wall thickness that is stiff enough for its height gives the best balance. Thinner walls lack rigidity and may vibrate during cutting, while needlessly thick walls mean more material to remove. Where thickness must change, gradual transitions prevent sudden cutting load changes that accelerate tool wear.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "<p>Standard 60-degree metric threads can be modified to 45-50 degree included angles where functionally acceptable, reducing cutting loads during threading operations. Thread run-out should provide minimum 3 pitch lengths for gradual tool withdrawal.",
+      "replace": "<p>Keep threads to standard forms and sizes so standard taps, thread mills and gauges apply. Leave a run-out of a few pitches below the last full thread in blind holes.",
+      "note": "non-standard thread advice removed"
+    },
+    {
+      "find": "<h3>What role do coolant channels play in CAD design for titanium machining?</h3><p>Integrated coolant channels, typically 4-6 mm diameter, should be designed into part geometry to provide directed cooling to critical cutting zones. Channel placement must consider machining sequence to remain intact through roughing while cooling finishing operations. Proper coolant delivery can reduce cutting zone temperatures by 150-250°C, extending tool life by 200-300%. Channels should be positioned within 10-15 mm of critical cutting areas for maximum effectiveness.</p>",
+      "replace": "<h3>How does part design affect coolant delivery in titanium machining?</h3><p>Coolant only helps where it reaches the cutting edge. Open features and moderate pocket depths let flood or through-tool coolant reach the edge and flush chips out; deep, enclosed features trap chips and heat. Opening up a feature is a design lever; coolant pressure is only a process one.</p>",
+      "note": "invented coolant-channel answer replaced"
+    },
+    {
+      "find": "Tolerance optimization can reduce machining costs by 25-40% while maintaining functional requirements.</p>",
+      "replace": "Applying tight tolerances only where the function needs them reduces machining cost.</p>",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "Blind holes deeper than 5 diameters and internal threads in deep bores should be redesigned as external features when functionally acceptable. These problematic features can reduce tool life by 60-80% compared to optimized alternatives.</p>",
+      "replace": "Deep blind holes and internal threads in deep bores deserve a second look, since they combine poor chip evacuation with concentrated heat.</p>",
+      "note": "unsupported limits and percentages removed"
+    },
+    {
+      "find": "<p>Avoid sharp internal corners below 0.3 mm radius,",
+      "replace": "<p>Avoid very small internal corner radii,",
+      "note": "unsupported threshold softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "hp-toolwear",
+        "sentence": "Heat and abrasion are the main causes of cutting tool wear, and at high temperature titanium's chemical affinity for tool materials adds adhesion, where workpiece material bonds to the edge."
+      },
+      {
+        "pool_id": "iso-16092",
+        "sentence": "Tool-life testing has defined procedures and wear criteria, for example ISO 8688-2 for tool-life testing in end milling, which was written for high-speed steel tools in steel and cast iron."
+      }
+    ],
+    "internal_links": [
+      "differences between Grade 2 and Grade 5 -> Titanium Grade 5 vs. Grade 2: Machinability and Medical Applications",
+      "trochoidal milling -> Trochoidal Milling: Constant Engagement Strategies for Slotting",
+      "thread milling rather than tapping -> The Truth About CNC Thread Milling vs. Tapping for Hardened Steels",
+      "Holding tabs and clamping surfaces -> Designing for Fixturing (existing link kept)",
+      "cost reduction strategies -> CNC Machining Cost Drivers (existing link kept)",
+      "CNC machining of titanium parts -> page:services/cnc-machining (existing link, anchor rewritten)",
+      "Ti-6Al-4V -> material:titanium-grade-5",
+      "CNC machining design articles -> page:blog/category/cnc-machining"
+    ],
+    "removed": "Sales paragraph ('For organizations utilizing our manufacturing services...'); invented aerospace bracket case study; coolant channels designed into the part; natural convection cooling; two run-on tables of invented tool-life and cost figures. Word count moved only about 3 %, so no length note is needed.",
+    "figures": [
+      "Top view of an end mill in a pocket corner whose radius equals the tool radius (long contact) and in a larger corner radius (short contact)."
+    ],
+    "standards": "ISO 8688-2 cited with its actual scope (HSS tools, steel and cast iron).",
+    "unsourced": "Removed: 300-500% wear rate, 16.4 W/m·K (value of commercially pure titanium, not Ti-6Al-4V), 800-1000 °C, 45-50 HRC subsurface layer, depth-to-width limits, 2-3 mm walls, 0.5-1.5 mm radii, 2-5 degree ramps, 45-50 degree thread forms, roughing allowances, rib dimensions, 4-6 mm coolant channels, 8-15 mm sections, all tool-life, time and cost percentages."
+  }
+}

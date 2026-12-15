@@ -1,0 +1,267 @@
+{
+  "slug": "chamfers-vs-fillets-which-edge-break-method-is-cheaper-to-machine",
+  "meta_title": "Chamfers vs Fillets: Cheapest Edge Break to Machine",
+  "meta_description": "Chamfers vs fillets in CNC machining: how tooling, toolpaths, materials, inspection and drawing callouts decide which edge break is cheaper for your part.",
+  "excerpt": "Chamfer or fillet? How tooling, toolpaths, materials, inspection and the drawing callout decide which edge break is cheaper to machine, and when a radius pays.",
+  "edits": [
+    {
+      "find": "This seemingly minor detail can swing production costs by 15-40% depending on part geometry, material selection, and production volume.",
+      "replace": "This seemingly minor detail can change production cost noticeably on parts with many edges, depending on part geometry, material selection and production volume.",
+      "note": "unsourced 15-40 % removed"
+    },
+    {
+      "find": "<p>Most engineers default to chamfers for their apparent simplicity, but this assumption often leads to suboptimal cost outcomes. The reality involves complex interactions",
+      "replace": "<p>Most engineers default to chamfers for their apparent simplicity, and in most cases that is the cheaper choice, but the size of the gap is not obvious. It depends on interactions",
+      "note": "the original contradicted the article's own conclusion"
+    },
+    {
+      "find": "Dedicated fixtures, specialized tooling, and optimized programs can reduce per-part fillet costs below chamfer alternatives in specific applications.",
+      "replace": "Dedicated fixtures, specialized tooling and optimized programs can bring per-part fillet costs close to chamfer costs in specific applications.",
+      "note": "unsupported 'below' softened"
+    },
+    {
+      "find": "<li>Chamfers typically reduce machining time by 25-35% compared to fillets in standard CNC operations</li>\n <li>Fillet radii below 0.5 mm require specialized tooling that increases costs by €0.15-€0.45 per linear meter</li>\n <li>Material hardness above 45 HRC significantly favors chamfer geometry for tool life optimization</li>\n <li>Production volumes above 500 units often justify fillet tooling investments despite higher setup costs</li>",
+      "replace": "<li>One 45° chamfer mill cuts chamfers of many sizes, while a corner-rounding end mill cuts only one radius, so chamfers need fewer tools and tool changes</li>\n <li>On straight and 2D edges both are single-pass operations; fillets become expensive when they follow 3D edges and need ball end mill toolpaths</li>\n <li>Material hardness above about 45 HRC favors chamfer geometry for tool life</li>\n <li>Where the exact edge shape does not matter, specifying an undefined edge lets the shop choose the cheapest method</li>",
+      "note": "invented percentages, euro amounts and volume thresholds replaced"
+    },
+    {
+      "find": "From a manufacturing perspective, controlled edge breaks eliminate the microscopic burrs and sharp projections that inevitably result from machining operations.</p>",
+      "replace": "From a manufacturing perspective, controlled edge breaks in <a data-link=\"page:services/cnc-machining\">CNC machining</a> remove the burrs and sharp projections that milling and drilling leave on edges. External edge breaks mainly remove burrs and crack initiation sites; the strongest effect of a radius on stress concentration is at internal corners, where a fillet joins a wall to a floor or a shaft to a shoulder.</p>",
+      "note": "service link; external vs internal fillets clarified"
+    },
+    {
+      "find": "<p>Chamfers represent the simplest geometric solution—a straight angular cut that removes the sharp edge intersection. Standard chamfer angles range from 30° to 60°, with 45° being most common due to tooling availability and ease of inspection. Chamfer dimensions typically follow the notation \"C0.5\" indicating a 0.5 mm chamfer at 45°, though other angles require specific callouts like \"0.5 x 30°\".</p>",
+      "replace": "<p>Chamfers represent the simplest geometric solution, a straight angular cut that removes the sharp edge intersection. Standard chamfer angles range from 30° to 60°, with 45° being most common due to tooling availability and ease of inspection. Chamfer dimensions often follow the notation \"C0.5\" for a 0.5 mm chamfer at 45°, while other angles require specific callouts like \"0.5 x 30°\". Where the exact shape does not matter, the drawing can instead use the edge symbol for <a data-link=\"src:iso-61328\">edges of undefined shape in ISO 13715</a>, which limits only the size of the burr or edge break and leaves the method to the shop.</p>",
+      "note": "source 1: ISO 13715 undefined edges"
+    },
+    {
+      "find": "<p>The manufacturing implications differ significantly between these approaches. Chamfers can often be created using standard end mills or chamfer tools in a single pass, while fillets require ball end mills or radius tools with carefully programmed toolpaths to maintain consistent surface finish.</p>",
+      "replace": "<p>The manufacturing implications differ between these approaches. Chamfers are cut with a chamfer mill in a single pass, and one tool covers many chamfer sizes. Edge fillets on straight or 2D edges are also cut in a single pass, with a corner-rounding end mill, but each radius needs its own tool. Fillets on 3D edges or blends need ball end mills and 3D toolpaths.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Chamfer mill and corner-rounding end mill on a part edge</title><text x=\"160\" y=\"30\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Chamfer</text><text x=\"520\" y=\"30\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Fillet (edge radius)</text><polygon points=\"40,150 230,150 260,180 260,320 40,320\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"250\" y=\"45\" width=\"50\" height=\"80\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"205,125 345,125 275,195\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"222\" y=\"190\" font-size=\"16\" text-anchor=\"end\" fill=\"#1f2a37\">C</text><text x=\"150\" y=\"345\" text-anchor=\"middle\" fill=\"#1f2a37\">One tool, many sizes</text><path d=\"M 380 150 L 530 150 A 30 30 0 0 1 560 180 L 560 320 L 380 320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"585\" y=\"45\" width=\"50\" height=\"75\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M 530 120 L 690 120 L 690 150 A 30 30 0 0 0 660 180 L 660 195 L 560 195 L 560 180 A 30 30 0 0 0 530 150 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"530\" y1=\"180\" x2=\"551\" y2=\"159\" stroke=\"#b45309\" stroke-width=\"1.5\"/><circle cx=\"530\" cy=\"180\" r=\"2.5\" fill=\"#b45309\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"522\" y=\"200\" font-size=\"16\" text-anchor=\"end\" fill=\"#b45309\">R</text><text x=\"470\" y=\"345\" text-anchor=\"middle\" fill=\"#1f2a37\">One tool per radius</text></svg><figcaption>Illustration: a 45° chamfer mill can cut chamfers of many sizes by changing its depth, while a corner-rounding end mill cuts only the edge radius ground into it (not to scale).</figcaption></figure>",
+      "note": "corrected: edge fillets are usually cut with corner-rounding tools, not 3D ball toolpaths; figure"
+    },
+    {
+      "find": "Standard chamfer tools feature single-point cutting edges ground to precise angles, allowing full-width cuts in a single pass.",
+      "replace": "Chamfer mills have cutting edges ground to a precise angle, allowing the full chamfer to be cut in a single pass, and the chamfer size is set simply by the depth of the tool.",
+      "note": "chamfer mills are usually multi-flute"
+    },
+    {
+      "find": "<p>For chamfers up to 2.0 mm on materials like aluminum 6061-T6, typical cutting parameters include:</p>",
+      "replace": "<p>For chamfers up to 2.0 mm on materials like <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a>, indicative starting parameters are shown below; the tool maker's data for the specific cutter takes precedence.</p>",
+      "note": "material link; table framed as indicative"
+    },
+    {
+      "find": "<td>Tool Life</td>\n <td>15-25 linear meters</td>",
+      "replace": "<td>Tool Life</td>\n <td>Long</td>",
+      "note": "invented tool life replaced"
+    },
+    {
+      "find": "<p>Fillet machining presents greater complexity due to the curved geometry requirements. Ball end mills must follow precise 3D toolpaths to maintain consistent radius dimensions. Surface finish quality depends heavily on stepover distance—tighter spacing improves finish but increases machining time exponentially.</p>",
+      "replace": "<p>Fillet machining needs more care. A corner-rounding end mill must be set precisely in depth and in offset so that the radius blends into both faces without a step; a small error leaves a visible lip. Where a fillet follows a 3D edge, ball end mills must follow 3D toolpaths, and surface finish depends on stepover distance: a smaller stepover improves finish, but the number of passes, and with it the machining time, rises as the stepover shrinks.</p>",
+      "note": "'exponentially' corrected; corner-rounding setup explained"
+    },
+    {
+      "find": "A 2.0 mm ball end mill extending 15 mm from the spindle can deflect 0.02-0.05 mm under normal cutting loads, directly affecting radius accuracy. This necessitates shorter, more rigid tooling or reduced cutting parameters.</p>",
+      "replace": "A small ball end mill with a long reach deflects under cutting loads, which directly affects radius accuracy and invites chatter. This necessitates shorter, more rigid tooling or reduced cutting parameters.</p>",
+      "note": "unsourced deflection numbers removed"
+    },
+    {
+      "find": "<p>Our <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> utilize specialized fixtures and shortened tool holders to minimize deflection issues while maintaining optimal cutting parameters for both chamfer and fillet operations.</p>",
+      "replace": "<p>Short tool holders, minimal stick-out and rigid fixturing reduce deflection for both chamfer and fillet operations, the same measures used against <a data-link=\"article:8d469778-6269-4804-a951-5eea1f6a9724\">chatter in deep pocket milling</a>.</p>",
+      "note": "first-person sales sentence rewritten; service link moved to the first mention of the process"
+    },
+    {
+      "find": "<p>Tool acquisition costs show immediate differences between chamfer and fillet operations. Standard chamfer tools range from €45-85 per tool for quality carbide options, with each tool capable of processing 15-25 linear meters in aluminum or 8-12 meters in steel. Specialized fillet tooling costs €65-150 per tool, depending on radius size and coating specifications.</p>",
+      "replace": "<p>Tool acquisition costs show differences between chamfer and fillet operations. Chamfer mills are standard catalog tools. Corner-rounding end mills are also catalog items for common radii, but cost depends on radius size and coating, and unusual radii may need a special tool.</p>",
+      "note": "invented prices and tool life removed"
+    },
+    {
+      "find": "Fillet operations require dedicated tools for each radius size, multiplying inventory requirements. A typical job shop maintains 3-4 chamfer tools versus 12-18 radius tools for equivalent capability coverage.</p>",
+      "replace": "Fillet operations require a dedicated tool for each radius size, multiplying inventory requirements and tool changes on parts that use several radii.</p>",
+      "note": "invented inventory counts removed"
+    },
+    {
+      "find": "<p>Machining time differences prove even more significant than tooling costs in high-volume production. Chamfers typically require 0.8-1.2 minutes per linear meter of edge break, while fillets demand 2.5-4.5 minutes per linear meter due to the complex toolpath requirements and slower feed rates necessitated by ball end mill geometry.</p>",
+      "replace": "<p>Machining time differences matter more than tooling costs in high-volume production. On 2D edges, a chamfer mill and a corner-rounding tool cut at similar speed; the time difference appears when fillets need 3D toolpaths with a ball end mill, which take many passes where a chamfer takes one. The table below compares the operations qualitatively.</p>",
+      "note": "invented minutes per meter removed"
+    },
+    {
+      "find": "<td>Chamfer (Standard)</td>\n <td>8-12 minutes</td>\n <td>0.8-1.2 minutes</td>\n <td>€45-85</td>\n <td>15-25 meters</td>",
+      "replace": "<td>Chamfer (Standard)</td>\n <td>Short</td>\n <td>Single pass</td>\n <td>Standard catalog tool</td>\n <td>Long</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Chamfer (Complex)</td>\n <td>12-18 minutes</td>\n <td>1.2-1.8 minutes</td>\n <td>€65-120</td>\n <td>12-18 meters</td>",
+      "replace": "<td>Chamfer (Complex)</td>\n <td>Moderate</td>\n <td>Single pass, longer toolpath</td>\n <td>Standard or special angle</td>\n <td>Long</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Fillet R0.5-2.0</td>\n <td>15-25 minutes</td>\n <td>2.5-3.5 minutes</td>\n <td>€85-140</td>\n <td>8-15 meters</td>",
+      "replace": "<td>Fillet R0.5-2.0</td>\n <td>Moderate (one tool per radius)</td>\n <td>Single pass on 2D edges; many passes in 3D</td>\n <td>Corner-rounding tool per radius</td>\n <td>Shorter for small radii</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Fillet R2.0-5.0</td>\n <td>12-20 minutes</td>\n <td>1.8-2.8 minutes</td>\n <td>€95-150</td>\n <td>12-22 meters</td>",
+      "replace": "<td>Fillet R2.0-5.0</td>\n <td>Moderate (one tool per radius)</td>\n <td>Single pass on 2D edges; fewer 3D passes</td>\n <td>Larger corner-rounding tool</td>\n <td>Moderate</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<p>Secondary operations also influence total cost equations. Chamfered edges often require light deburring to remove minor tool marks, adding €0.08-0.15 per linear meter in manual finishing costs. Well-executed fillet operations typically need no secondary finishing, though achieving this quality level demands precise machine setup and optimal cutting parameters.</p>",
+      "replace": "<p>Secondary operations also influence total cost. Both chamfers and fillets can leave a small secondary burr where the cut exits, and removing it by hand adds labor per part. Producing the edge break and the deburring pass on the machine, with dedicated tools, gives more consistent edges than <a data-link=\"src:hp-deburr\">deburring by hand</a>, and burrs at hole intersections need their own <a data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategy for intersecting holes</a>.</p>",
+      "note": "invented costs removed; source 2; article link"
+    },
+    {
+      "find": "The material's work-hardening tendency favors chamfer geometry, where consistent cutting engagement prevents the formation of hardened layers that can damage subsequent cuts. Fillet operations in stainless steel require careful attention to cutting speed and feed rate relationships to maintain proper chip formation and avoid work hardening in the curved transition zones.</p>",
+      "replace": "The material work-hardens when a tool rubs instead of cutting, so both operations need sharp tools and a feed high enough to keep a real chip. Ball end mill toolpaths for 3D fillets are the most sensitive, because the engagement changes continuously and light finishing passes can slide over the surface instead of cutting it.</p>",
+      "note": "unsupported claim reworded"
+    },
+    {
+      "find": "Fillet cutting in hardened materials often produces chatter due to varying cutting forces throughout the curved toolpath, leading to poor surface finish and accelerated tool wear.</p>",
+      "replace": "A corner-rounding tool has a longer contact length along its radius than a chamfer mill of similar size, and 3D fillet toolpaths change engagement continuously, so in hardened materials fillets are more prone to chatter, poor surface finish and accelerated tool wear.</p>",
+      "note": "mechanism stated"
+    },
+    {
+      "find": "<p>For challenging materials, the approach selection can impact costs by 200-300%. In Inconel 718, chamfer operations might cost €2.50-3.20 per linear meter, while equivalent fillet operations could reach €7.50-9.80 per linear meter due to specialized tooling requirements and dramatically reduced cutting parameters.</p>\n\n<p>When working with exotic materials or critical applications, <a href=\"/en/blog/the-truth-about-cnc-thread-milling-vs-tapping-for-hardened-steels\" data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">specialized machining strategies</a> become essential for maintaining both quality and cost-effectiveness.</p>",
+      "replace": "<p>In difficult materials such as nickel alloys like Inconel 718, the gap widens further, because cutting speeds are low, tool wear is rapid and every additional tool or pass is expensive. A chamfer is the cheaper choice there unless the function requires a radius.</p>",
+      "note": "invented costs removed; filler paragraph with link removed"
+    },
+    {
+      "find": "<p>Feature accessibility significantly impacts machining efficiency. Chamfers on external edges require minimal tool clearance and can often be machined with standard tooling. Internal fillets demand consideration for tool access, clearance requirements, and potential interference with workholding fixtures.</p>",
+      "replace": "<p>Feature accessibility significantly impacts machining efficiency. Chamfers on external edges require minimal tool clearance and can often be machined with standard tooling. Internal fillets demand consideration for tool access, clearance requirements, and potential interference with workholding fixtures. Internal vertical corners always keep at least the radius of the end mill, and a smaller corner radius than the roughing tool leaves needs a <a data-link=\"article:1a134b26-17e0-4e46-bc5c-e6ee7909c9e0\">rest machining pass with a smaller tool</a>.</p>",
+      "note": "internal corner fact added; article link"
+    },
+    {
+      "find": "<p>Tolerance specifications also affect cost relationships. Chamfers can typically be held to ±0.1 mm without special consideration, while fillet radius tolerances below ±0.05 mm may require specialized measurement equipment and tighter process control, adding €0.25-0.45 per feature to inspection costs.</p>",
+      "replace": "<p>Tolerance specifications also affect cost relationships. A chamfer with an ordinary general tolerance needs no special attention, while a tight radius tolerance requires precise tool setting, tighter process control and measurement equipment that can actually verify a radius, which adds inspection cost per feature.</p>",
+      "note": "unsourced tolerances and costs removed"
+    },
+    {
+      "find": "<p>At moderate volumes (50-500 parts), the decision point shifts based on part-specific factors.",
+      "replace": "<p>At moderate volumes, the decision point shifts based on part-specific factors.",
+      "note": "arbitrary thresholds removed"
+    },
+    {
+      "find": "<p>High-volume production above 1,000 parts opens additional optimization possibilities.",
+      "replace": "<p>High-volume production opens additional optimization possibilities.",
+      "note": "arbitrary threshold removed"
+    },
+    {
+      "find": "<th scope=\"col\">Chamfer Cost/Part</th>\n <th scope=\"col\">Fillet Cost/Part</th>",
+      "replace": "<th scope=\"col\">Chamfer Cost</th>\n <th scope=\"col\">Fillet Cost</th>",
+      "note": "invented euro values replaced by relative costs"
+    },
+    {
+      "find": "<td>1-25 parts</td>\n <td>€0.85-1.20</td>\n <td>€1.85-3.20</td>",
+      "replace": "<td>Prototypes</td>\n <td>Low</td>\n <td>Higher (tool per radius, setup)</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>25-100 parts</td>\n <td>€0.65-0.95</td>\n <td>€1.25-2.10</td>",
+      "replace": "<td>Small batches</td>\n <td>Low</td>\n <td>Higher</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>100-500 parts</td>\n <td>€0.45-0.75</td>\n <td>€0.85-1.45</td>",
+      "replace": "<td>Medium batches</td>\n <td>Low</td>\n <td>Moderately higher</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>500-2000 parts</td>\n <td>€0.35-0.55</td>\n <td>€0.55-0.95</td>",
+      "replace": "<td>Large batches</td>\n <td>Low</td>\n <td>Close, on 2D edges</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>2000+ parts</td>\n <td>€0.25-0.45</td>\n <td>€0.35-0.65</td>",
+      "replace": "<td>Series production</td>\n <td>Low</td>\n <td>Close, with dedicated tools</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "The curved geometry makes it difficult to establish clear measurement datums, potentially leading to interpretation differences between supplier and customer quality standards.</p>",
+      "replace": "The curved geometry makes it difficult to establish clear measurement datums, potentially leading to interpretation differences between supplier and customer. A clear callout, using <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">geometric dimensioning and tolerancing</a> where the radius matters functionally, avoids this.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "Chamfers typically achieve Ra 1.6-3.2 μm directly from machining operations, suitable for most applications without secondary finishing.",
+      "replace": "A chamfer cut in one pass with a sharp chamfer mill usually needs no secondary finishing.",
+      "note": "unsourced Ra range removed"
+    },
+    {
+      "find": "<p>For applications requiring superior surface finish (Ra 0.8 μm or better), fillets may actually provide cost advantages. The smooth curved transition eliminates the angular intersection that can collect contaminants or create cleaning difficulties in food-grade or pharmaceutical applications.</p>",
+      "replace": "<p>For hygienic applications, fillets may still be the better choice. The smooth curved transition eliminates the angular intersections that can collect contaminants or create cleaning difficulties in food-grade or pharmaceutical equipment.</p>",
+      "note": "unsupported cost claim removed"
+    },
+    {
+      "find": "Quality certificates can clearly state \"C1.0 ±0.1\" with confidence, while fillet documentation",
+      "replace": "Inspection reports can state a chamfer such as \"C1.0\" with its tolerance unambiguously, while fillet documentation",
+      "note": "unsourced tolerance example removed"
+    },
+    {
+      "find": "The smooth stress transition provided by properly designed fillets can extend component life by 200-400% compared to equivalent chamfered designs.",
+      "replace": "A properly sized fillet at an internal corner lowers the stress concentration and with it the risk of fatigue cracks, which a chamfer cannot do as well.",
+      "note": "unsourced 200-400 % removed"
+    },
+    {
+      "find": "<p>The relationship between edge breaks and other manufacturing processes like <a href=\"/en/blog/blind-holes-vs-through-holes-cost-implications-in-cnc-drilling\" data-link=\"article:3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4\">drilling operations</a> should be considered during design optimization to ensure overall manufacturing efficiency.</p>\n\n<p>Our comprehensive approach through our manufacturing services ensures that edge break selection aligns with your specific application requirements while optimizing overall production costs.</p>",
+      "replace": "<p>Edge breaks also interact with other operations: hole entries usually get a chamfer from the spot drill or a countersink, and the exit edges of <a data-link=\"article:3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4\">blind and through holes</a> need deburring of their own, so specifying a chamfer there is usually the cheaper choice.</p>",
+      "note": "sales paragraph removed; link kept with a concrete point"
+    },
+    {
+      "find": " Machine learning algorithms can now optimize cutting parameters in real-time, reducing the expertise gap between chamfer and fillet machining.</p>",
+      "replace": "</p>",
+      "note": "unsupported claim removed"
+    },
+    {
+      "find": "<p>Industry 4.0 implementation with real-time monitoring and predictive maintenance capabilities favors more complex operations like fillets by providing the process control necessary for consistent, repeatable results. Smart tooling with embedded sensors can optimize cutting parameters continuously, reducing the process knowledge gap that traditionally favored simpler chamfer operations.</p>",
+      "replace": "<p>For more on toolpaths, tooling and design for cost, see the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "generic paragraph removed; topic link"
+    },
+    {
+      "find": "<p>Chamfers typically cost 40-60% less than equivalent fillets in standard machining operations. For aluminum parts, chamfers average €0.45-0.75 per linear meter while fillets range from €0.85-1.45 per linear meter, including tooling, setup, and machining time. The exact difference depends on material, geometry complexity, and production volume.</p>",
+      "replace": "<p>On straight or 2D edges the difference is modest: both are single-pass operations, but a fillet needs a dedicated tool for each radius and more careful setup. On 3D edges, fillets machined with ball end mills cost considerably more than chamfers because they need many passes. The exact difference depends on material, geometry and production volume.</p>",
+      "note": "invented percentages and prices removed"
+    },
+    {
+      "find": "<p>Larger fillet radii (R2.0 mm and above) approach chamfer cost-effectiveness due to more aggressive cutting parameters and improved tool life. Small radii below R0.8 mm require specialized tooling and conservative cutting parameters that significantly increase costs. The crossover point typically occurs around R1.5-2.0 mm depending on material and production volume.</p>",
+      "replace": "<p>Fillets are closest to chamfers in cost when they sit on 2D edges, use a common radius available as a standard corner-rounding tool, and repeat across the part so one tool serves many edges. Very small radii need small, fragile tools and conservative cutting parameters, which increases cost.</p>",
+      "note": "unsourced crossover radii removed"
+    },
+    {
+      "find": "Soft, gummy materials like pure aluminum may actually favor fillet operations because the continuous cutting action prevents built-up edge formation. Stainless steels and work-hardening alloys generally machine more economically with chamfer geometry due to their sensitivity to interrupted cuts.</p>",
+      "replace": "In soft aluminum alloys both operations are easy and the difference is small. Stainless steels and work-hardening alloys need sharp tools and a steady feed for either geometry, and chamfers are usually the more economical choice there.</p>",
+      "note": "unsupported built-up edge claim removed"
+    },
+    {
+      "find": "<p>Low volumes below 100 parts heavily favor chamfers due to reduced setup and tooling costs. Medium volumes of 100-1000 parts create a decision point where part complexity and performance requirements determine optimal selection. High volumes above 1000 parts can justify fillet tooling investments",
+      "replace": "<p>Low volumes favor chamfers due to reduced setup and tooling costs. At medium volumes, part complexity and performance requirements determine the choice. High volumes can justify fillet tooling investments",
+      "note": "arbitrary thresholds removed"
+    },
+    {
+      "find": "This difference adds €0.15-0.35 per feature to inspection costs for fillet geometry, particularly important in high-precision or certified applications requiring full dimensional reports.</p>",
+      "replace": "This difference adds inspection cost per feature for fillet geometry, particularly where full dimensional reports are required.</p>",
+      "note": "invented costs removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-61328", "sentence": "Where the exact shape does not matter, the drawing can instead use the edge symbol for edges of undefined shape in ISO 13715, which limits only the size of the burr or edge break and leaves the method to the shop." },
+      { "pool_id": "hp-deburr", "sentence": "Producing the edge break and the deburring pass on the machine, with dedicated tools, gives more consistent edges than deburring by hand, and burrs at hole intersections need their own deburring strategy for intersecting holes." }
+    ],
+    "internal_links": [
+      "CNC machining -> service page CNC machining (moved from the first-person sales sentence)",
+      "chatter in deep pocket milling -> Minimizing Chatter in Deep Pocket Milling: Design Tips for Engineers",
+      "deburring strategy for intersecting holes -> Deburring Strategies for Intersecting Holes: Thermal, Abrasive, and Manual Methods",
+      "rest machining pass with a smaller tool -> Rest Machining: Cleaning Up Corners Left by Large Roughing Tools",
+      "geometric dimensioning and tolerancing -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "blind and through holes -> Blind Holes vs. Through Holes: Cost Implications in CNC Drilling (kept, anchor rewritten)",
+      "6061-T6 aluminum -> material aluminium-6061",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "'Our precision CNC machining services' sentence, 'our manufacturing services' paragraph, filler paragraph linking 'specialized machining strategies' (thread milling article link dropped), machine learning and Industry 4.0 filler; all invented euro amounts, minutes per meter, tool life in meters, inventory counts, deflection values, percentages (15-40 %, 25-35 %, 200-300 %, 200-400 %, 40-60 %), volume thresholds, Ra ranges and tolerance figures.",
+    "figures": [
+      "A 45 degree chamfer mill cutting a chamfer C on a part edge beside a corner-rounding end mill whose ground radius produces the edge radius R: one chamfer tool covers many sizes, one corner-rounding tool per radius."
+    ],
+    "standards": "ISO 13715 (edges of undefined shape) added as the drawing method that leaves the edge break to the shop.",
+    "unsourced": "The main technical correction (edge fillets on 2D edges are cut in one pass with corner-rounding end mills; ball end mill 3D toolpaths are only needed for 3D edges) is standard practice, not sourced. Cutting parameter table: spindle speed and feed ranges for 6061 kept as indicative, tool life replaced by 'Long'. The two cost tables were converted to qualitative entries. The C0.5 notation is kept as a common drawing convention."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "slug": "rigidity-in-cnc-parts-how-wall-thickness-affects-machining-vibration",
+  "meta_title": "Rigidity in CNC Parts: Wall Thickness and Vibration",
+  "meta_description": "How wall thickness sets the rigidity of CNC parts: why thin walls vibrate and chatter, and how ribs, step-down tool paths, tooling and fixturing help.",
+  "excerpt": "Wall thickness controls how stiff a CNC part is while it is cut. See why thin walls deflect and chatter and which design and machining choices keep them stable.",
+  "edits": [
+    {
+      "find": " <li>Wall thickness below 1.5 mm significantly increases vibration amplitude, requiring specialized fixturing and reduced cutting parameters</li>\n <li>Optimal wall-to-span ratios of 1:8 to 1:12 provide the best balance between material efficiency and machining stability</li>",
+      "replace": " <li>Thin walls deflect and vibrate far more than thick ones, often requiring specialized fixturing and reduced cutting parameters</li>\n <li>The ratio of unsupported height to wall thickness matters more than either value alone, because deflection grows with the cube of that ratio</li>",
+      "note": "unsourced thresholds replaced with the beam-theory relationship the article explains"
+    },
+    {
+      "find": " <li>Strategic ribbing patterns can increase effective rigidity by 300-400% while adding minimal material cost</li>",
+      "replace": " <li>Ribs and flanges raise the second moment of area and can stiffen a wall considerably while adding little material</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>The fundamental physics governing CNC machining vibration stems from the dynamic interaction between cutting forces and workpiece stiffness.",
+      "replace": "<p>The fundamental physics governing CNC machining vibration stems from the dynamic interaction between cutting forces and the stiffness of tool and workpiece; <a data-link=\"src:iso-55987\">vibration between the tool and the workpiece</a>, and its effect on surface finish and accuracy, is described in ISO/TR 230-8.",
+      "note": "ISO/TR 230-8 catalogue scope supports this statement"
+    },
+    {
+      "find": "<p>For thin-walled components, the workpiece becomes the limiting factor in overall system rigidity. The relationship follows basic beam theory, where deflection increases proportionally to the cube of the unsupported length and inversely to the cube of the wall thickness. This cubic relationship explains why seemingly small reductions in wall thickness can dramatically increase vibration problems.</p>",
+      "replace": "<p>For thin-walled components in <a data-link=\"page:services/cnc-machining\">CNC machining</a>, the workpiece often becomes the limiting factor in overall system rigidity. The relationship follows basic beam theory: for a wall fixed at its base and loaded at its free edge, deflection increases with the cube of the unsupported height and decreases with the cube of the wall thickness. Halving the thickness therefore makes the wall eight times more flexible, which explains why seemingly small reductions in wall thickness can dramatically increase vibration problems.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Thin wall deflecting as a cantilever under cutting force</title><rect x=\"120\" y=\"290\" width=\"420\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"470\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Fixed base</text><rect x=\"300\" y=\"90\" width=\"20\" height=\"200\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><path d=\"M310 290 Q310 190 350 90\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"20\"/><line x1=\"236\" y1=\"100\" x2=\"324\" y2=\"100\" stroke=\"#b45309\" stroke-width=\"2.5\"/><path d=\"M334 100 L322 94 L322 106 Z\" fill=\"#b45309\"/><text x=\"226\" y=\"105\" text-anchor=\"end\" fill=\"#b45309\">F</text><line x1=\"310\" y1=\"66\" x2=\"350\" y2=\"66\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"310\" y1=\"58\" x2=\"310\" y2=\"86\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"350\" y1=\"58\" x2=\"350\" y2=\"86\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"330\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">δ</text><line x1=\"440\" y1=\"90\" x2=\"440\" y2=\"290\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"352\" y1=\"90\" x2=\"448\" y2=\"90\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M440 90 L435 100 L445 100 Z\" fill=\"#1f2a37\"/><path d=\"M440 290 L435 280 L445 280 Z\" fill=\"#1f2a37\"/><text x=\"452\" y=\"195\" fill=\"#1f2a37\">L</text><line x1=\"272\" y1=\"250\" x2=\"298\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M300 250 L290 245 L290 255 Z\" fill=\"#1f2a37\"/><line x1=\"322\" y1=\"250\" x2=\"348\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M320 250 L330 245 L330 255 Z\" fill=\"#1f2a37\"/><text x=\"262\" y=\"255\" text-anchor=\"end\" fill=\"#1f2a37\">t</text><text x=\"40\" y=\"40\" fill=\"#1f2a37\">δ = 4·F·L³ / (E·b·t³)</text><text x=\"40\" y=\"64\" fill=\"#1f2a37\">b = wall length</text><text x=\"520\" y=\"150\" fill=\"#9ca3af\">Unloaded</text><text x=\"520\" y=\"175\" fill=\"#0f766e\">Deflected</text><line x1=\"490\" y1=\"145\" x2=\"512\" y2=\"145\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"490\" y1=\"170\" x2=\"512\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"6\"/></svg><figcaption>Illustration: a thin wall of height L and thickness t bends like a cantilever under the cutting force F; the deflection δ grows with L³ and falls with t³ (not to scale).</figcaption></figure>",
+      "note": "service link at the first mention of the process; cantilever formula delta = F L^3/(3EI), I = b t^3/12; figure"
+    },
+    {
+      "find": "Material properties play a crucial role in this dynamic. Aluminum 6061-T6, with its modulus of elasticity of 68.9 GPa,",
+      "replace": "Material properties play a crucial role in this dynamic. <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a>, with its modulus of elasticity of 68.9 GPa,",
+      "note": "material link"
+    },
+    {
+      "find": "The higher modulus materials provide inherently better vibration resistance, but design optimization remains critical regardless of material selection.</p>",
+      "replace": "At the same geometry, a wall in steel is roughly three times stiffer than one in aluminum, but design optimization remains critical regardless of material selection.</p>",
+      "note": "made the modulus comparison concrete (200 / 68.9)"
+    },
+    {
+      "find": "<p>Through extensive production experience at Microns Hub, we've identified specific wall thickness thresholds where machining behavior changes dramatically. These thresholds vary by material but follow predictable patterns that enable proactive manufacturing planning.</p>\n\n<p>For aluminum alloys, the critical threshold occurs at approximately 1.2 mm wall thickness. Below this point, vibration amplitude increases exponentially, particularly in features with unsupported lengths exceeding 15 mm. The vibration frequency typically matches the tool's passing frequency, creating resonant conditions that amplify surface roughness and dimensional variation.</p>\n\n<p>Steel components exhibit different behavior due to their higher density and modulus. The critical threshold for carbon steels occurs around 0.8 mm, while stainless grades like 316L can maintain reasonable stability down to 0.6 mm due to their work-hardening characteristics that provide additional damping.</p>\n\n<p>Titanium alloys present unique challenges, with critical thresholds around 1.5 mm due to their combination of low thermal conductivity and high strength.",
+      "replace": "<p>There is no single wall thickness at which machining behavior changes for every part. The practical limit depends on the material, the unsupported height of the wall, the tool and the tolerance, so thresholds are better expressed as a height-to-thickness ratio than as a fixed value in millimetres.</p>\n\n<p>For aluminum alloys, the low modulus makes thin walls flexible: a tall, thin wall deflects away from the cutter and springs back, leaving the wall thicker than programmed and marking the surface. The cutting force pulses at the tooth passing frequency, and when that frequency or one of its harmonics approaches a natural frequency of the wall, the vibration builds up into chatter.</p>\n\n<p>Steel components are stiffer at the same geometry because of their higher modulus, so the same wall can be machined thinner or taller, but the higher cutting forces of steel use up part of that margin. Stainless grades such as 316L add work hardening, which punishes rubbing cuts on a wall that deflects away from the tool.</p>\n\n<p>Titanium alloys present unique challenges due to their combination of low thermal conductivity, high strength and a modulus well below that of steel.",
+      "note": "invented company experience and unsourced thresholds removed; wrong damping claim removed"
+    },
+    {
+      "find": "The key principle involves maximizing the second moment of area while maintaining functional requirements.</p>",
+      "replace": "The key principle involves maximizing the second moment of area while maintaining functional requirements. Design for machining therefore overlaps with avoiding <a data-link=\"article:8d469778-6269-4804-a951-5eea1f6a9724\">chatter in deep pockets</a>, where tall walls and long tools meet.</p>",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Ribbing represents the most effective strategy for improving thin-wall rigidity. Longitudinal ribs with a height equal to 2-3 times the wall thickness can increase effective rigidity by 300-400%. The optimal rib spacing ranges from 20-40 mm, depending on the overall feature dimensions and machining access requirements.</p>",
+      "replace": "<p>Ribbing is one of the most effective strategies for improving thin-wall rigidity. A rib shortens the unsupported span of the wall and adds material far from the bending axis, which raises the second moment of area. Rib height and spacing are chosen from the wall dimensions and from the access the cutter needs between ribs.</p>",
+      "note": "unsourced percentages and spacing removed"
+    },
+    {
+      "find": "<p>Cross-sectional shape optimization provides another powerful approach. Converting rectangular thin walls to T-sections or L-sections can double the rigidity while adding minimal material. This approach works particularly well for <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> where formed features can be integrated into the manufacturing process.</p>",
+      "replace": "<p>Cross-sectional shape optimization provides another powerful approach. Adding a flange to the free edge of a wall, turning it into an L- or T-section, raises its stiffness considerably while adding little material. Sheet metal parts use the same principle with formed flanges.</p>",
+      "note": "unsourced 'double' removed; second service link removed"
+    },
+    {
+      "find": "A slight curvature with radius equal to 10-15 times the wall thickness can improve rigidity significantly while maintaining design intent.",
+      "replace": "Even a slight curvature can improve rigidity significantly while maintaining design intent.",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "<p>Spindle speed selection requires careful consideration of both tool dynamics and workpiece natural frequency. For thin-wall features, the workpiece natural frequency often becomes the limiting factor. A general guideline involves maintaining spindle speeds at least 20% above or below the calculated workpiece natural frequency to avoid resonance conditions.</p>",
+      "replace": "<p>Spindle speed selection requires careful consideration of both tool dynamics and workpiece natural frequency. For thin-wall features, the workpiece natural frequency often becomes the limiting factor. The quantity to compare is the tooth passing frequency, spindle speed in RPM times the number of flutes divided by 60, in hertz: keeping it away from the natural frequency of the wall, or choosing a speed from a stability lobe diagram, avoids resonance conditions.</p>",
+      "note": "corrected: spindle speed (RPM) cannot be compared with a frequency directly"
+    },
+    {
+      "find": "<p>Feed rate optimization follows different rules for thin-wall machining. Higher feed rates can actually improve stability by reducing the time spent in unstable cutting zones, but this must be balanced against increased cutting forces that can deflect thin sections.",
+      "replace": "<p>Feed rate optimization follows different rules for thin-wall machining. Too low a feed per tooth makes the edge rub instead of cut, while too high a feed raises the cutting forces that deflect thin sections.",
+      "note": "dubious claim replaced"
+    },
+    {
+      "find": "<p>Axial depth of cut becomes particularly critical for thin walls. Shallow passes of 0.1-0.3 mm are often necessary, even though this significantly increases machining time. The trade-off between productivity and quality requires careful economic analysis, but the cost of rework typically justifies conservative approaches.</p>",
+      "replace": "<p>Axial depth of cut becomes particularly critical for thin walls. A common technique is to finish both sides of a wall in alternating steps from the top down, so that the uncut material below always supports the section being cut. Shallow passes increase machining time, and the trade-off between productivity and quality requires careful economic analysis, but the cost of rework often justifies a conservative approach.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Thin wall finished in alternating step-downs</title><path d=\"M180 240 L350 240 L350 60 L370 60 L370 240 L540 240 L540 300 L180 300 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"180\" y=\"60\" width=\"170\" height=\"180\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"370\" y=\"60\" width=\"170\" height=\"180\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"180\" y1=\"120\" x2=\"350\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"180\" y1=\"180\" x2=\"350\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"370\" y1=\"120\" x2=\"540\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"370\" y1=\"180\" x2=\"540\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"180\" y=\"240\" width=\"360\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"350\" y=\"60\" width=\"20\" height=\"180\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"265\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">1</text><text x=\"455\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">2</text><text x=\"265\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">3</text><text x=\"455\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">4</text><text x=\"265\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">5</text><text x=\"455\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">6</text><text x=\"360\" y=\"277\" text-anchor=\"middle\" fill=\"#1f2a37\">Uncut stock supports the wall</text><text x=\"360\" y=\"40\" text-anchor=\"middle\" fill=\"#0f766e\">Thin wall</text><text x=\"40\" y=\"95\" fill=\"#1f2a37\">Step 1-2</text><text x=\"40\" y=\"155\" fill=\"#1f2a37\">Step 3-4</text><text x=\"40\" y=\"215\" fill=\"#1f2a37\">Step 5-6</text></svg><figcaption>Illustration: cross-section of a thin wall whose two sides are finished in numbered steps from the top down, alternating sides, while the stock below still supports it (not to scale).</figcaption></figure>",
+      "note": "unsourced depth range replaced with the alternating step-down technique; figure"
+    },
+    {
+      "find": "Modern vacuum systems can generate holding forces of 0.1 MPa across the entire part surface, providing excellent stability without point loading that could cause local deformation.</p>",
+      "replace": "Because the holding pressure can never exceed atmospheric pressure, roughly 0.1 MPa, <a data-link=\"article:ba09370c-6e4b-4930-ac55-10fc837284c6\">vacuum workholding</a> relies on a large sealed area, and in return it avoids the point loads that cause local deformation.</p>",
+      "note": "unit confusion (force vs pressure) corrected; internal link"
+    },
+    {
+      "find": "The key involves using fine-pole magnetic chucks with pole spacing of 3-5 mm to provide uniform support across thin sections.</p>",
+      "replace": "Fine-pole magnetic chucks, with closely spaced poles, give more uniform holding across thin sections.</p>",
+      "note": "unsourced pole pitch removed"
+    },
+    {
+      "find": "These supports are designed with break-away features that allow removal after machining completion.",
+      "replace": "These supports, often designed like <a data-link=\"article:5f218461-c550-4c15-80e1-3fe686595eef\">holding tabs</a>, have break-away features that allow removal after machining completion.",
+      "note": "internal link"
+    },
+    {
+      "find": "Its higher strength (yield strength 503 MPa) increases cutting forces, while its tendency toward work hardening requires careful parameter selection.",
+      "replace": "Its higher strength (yield strength 503 MPa) increases cutting forces, which requires careful parameter selection on thin sections.",
+      "note": "dubious work-hardening claim removed"
+    },
+    {
+      "find": "<p>End mill geometry plays a crucial role in thin-wall success. Variable helix angles help break up harmonic vibrations, while unequal spacing reduces chatter tendency.",
+      "replace": "<p>End mill geometry plays a crucial role in thin-wall success. <a data-link=\"src:hp-chatter\">Variable helix or variable pitch end mills</a> vary the time between flute contacts, which breaks up the harmonics that cause chatter, and a tool only as long as the job needs keeps the tool-holder connection stiff.",
+      "note": "Harvey Performance source supports variable helix/pitch and overhang statements"
+    },
+    {
+      "find": "Sharp edges minimize cutting forces but may provide inadequate tool life. A slight edge radius of 2-5 micrometers often provides the optimal balance between cutting force and tool longevity. This preparation works particularly well with <a href=\"/en/blog/high-speed-machining-hsm-surface-finish-benefits-for-aluminum-molds\" data-link=\"article:c27bc2ac-1e2e-417a-a97b-15797f6e176c\">high-speed machining approaches</a> that minimize thermal effects.</p>",
+      "replace": "Sharp edges minimize cutting forces but may provide inadequate tool life, so a very small edge hone is a common compromise. Sharp tools pair well with <a data-link=\"article:c27bc2ac-1e2e-417a-a97b-15797f6e176c\">high-speed machining approaches</a> that use light, fast cuts.</p>",
+      "note": "unsourced edge radius removed; link kept as reference"
+    },
+    {
+      "find": "<p>Tool length-to-diameter ratios should remain below 4:1 whenever possible for thin-wall applications. Longer tools amplify vibration problems through their reduced stiffness.",
+      "replace": "<p>Tool length-to-diameter ratios should be kept as low as the geometry allows. The bending stiffness of an end mill falls with the cube of its overhang, so longer tools amplify vibration problems.",
+      "note": "unsourced 4:1 removed; cantilever relation stated instead"
+    },
+    {
+      "find": "Modern CMMs allow measurement force adjustment down to 0.1 N, which minimizes deflection while maintaining measurement accuracy.",
+      "replace": "Many CMM probes allow a low measurement force, which minimizes deflection while maintaining measurement accuracy.",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "These systems can measure surface roughness values down to Ra 0.01 micrometers while providing complete surface topography information.</p>",
+      "replace": "These systems also provide complete surface topography information.</p>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "<p>Machining time increases substantially for thin-wall features, often requiring 2-3 times longer than equivalent thick-wall components.",
+      "replace": "<p>Machining time increases substantially for thin-wall features compared with equivalent thick-wall components.",
+      "note": "unsourced multiplier removed; the table below keeps the illustrative values"
+    },
+    {
+      "find": "Investment in proper equipment, tooling, and process development typically provides positive returns through reduced scrap and rework costs.</p>",
+      "replace": "Investment in proper equipment, tooling, and process development typically provides positive returns through reduced scrap and rework costs. The table below gives illustrative multipliers.</p>",
+      "note": "table introduced as illustrative"
+    },
+    {
+      "find": "Our manufacturing services include hybrid approaches where 3D printing creates near-net shapes that are finish-machined for critical surfaces and features.</p>",
+      "replace": "Hybrid approaches use 3D printing for near-net shapes that are then finish-machined on critical surfaces and features.</p>",
+      "note": "first-person sales sentence rewritten"
+    },
+    {
+      "find": "The process can achieve wall thickness down to 0.025 mm with excellent dimensional control, though material options are limited compared to machining.</p>",
+      "replace": "The process works on thin sheet with good dimensional control, though material options and geometries are limited compared to machining.</p>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "Early results indicate force reductions of 30-50% for thin-wall aluminum machining, enabling thinner walls and better surface quality.</p>",
+      "replace": "Lower cutting forces could allow thinner walls with better surface quality.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Real-world applications of thin-wall machining demonstrate the practical implementation of the principles discussed throughout this guide. These examples provide insight into successful strategies and common pitfalls encountered in production environments.</p>\n\n<p>Aerospace structural components frequently require thin walls for weight optimization while maintaining structural integrity. A recent project involved machining aluminum 7075-T6 ribs with 0.8 mm wall thickness and 150 mm unsupported length. Success required custom vacuum fixturing, specialized 3-flute end mills with 15-degree helix angles, and cutting parameters reduced to 40% of standard values.</p>\n\n<p>Medical device manufacturing presents particularly demanding thin-wall requirements due to biocompatibility and precision demands. Titanium Ti-6Al-4V components with 0.5 mm walls require specialized approaches including flood coolant, extremely sharp tools, and climb milling techniques.",
+      "replace": "<p>Typical applications of thin-wall machining show how the principles discussed throughout this guide combine in practice.</p>\n\n<p>Aerospace structural components frequently require thin walls for weight optimization while maintaining structural integrity. Long, thin ribs in aluminum 7075-T6 typically call for supporting fixtures such as vacuum plates, variable-helix end mills, step-down tool paths and much lighter cutting parameters than solid parts.</p>\n\n<p>Medical device manufacturing presents particularly demanding thin-wall requirements due to biocompatibility and precision demands. Thin titanium Ti-6Al-4V walls require specialized approaches including generous coolant, very sharp tools, and climb milling techniques.",
+      "note": "invented project case rewritten as general practice; unsourced numbers removed"
+    },
+    {
+      "find": "<p>Electronics enclosures represent high-volume thin-wall applications where cost optimization becomes critical. Aluminum 6061-T6 enclosures with 1.2 mm walls benefit",
+      "replace": "<p>Electronics enclosures represent high-volume thin-wall applications where cost optimization becomes critical. Thin-walled aluminum 6061-T6 enclosures benefit",
+      "note": "specific example value removed"
+    },
+    {
+      "find": "Success requires close collaboration between design and manufacturing teams to optimize both functionality and manufacturability.</p>",
+      "replace": "Success requires close collaboration between design and manufacturing teams to optimize both functionality and manufacturability. Related design topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>The minimum achievable wall thickness depends on material, geometry, and quality requirements. Generally, aluminum walls down to 0.3 mm are possible with specialized techniques, while steel can be machined to 0.2 mm minimum thickness. However, practical considerations usually limit production parts to 0.8-1.0 mm minimum thickness for consistent quality and reasonable economics.</p>",
+      "replace": "<p>The minimum achievable wall thickness depends on material, geometry, and quality requirements. Very thin walls are possible with specialized fixturing and step-down tool paths, but the unsupported height matters as much as the thickness: a thin wall that is short machines far more easily than the same wall standing tall. For production parts, the thickness should be agreed with the shop for the material and height in question.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Reducing wall thickness below 2 mm typically increases machining time by 50-200% due to reduced cutting parameters and additional setup requirements. Costs increase proportionally, with very thin walls (&lt;1 mm) often costing 3-4 times more to machine than standard thick walls.",
+      "replace": "<p>Thin walls increase machining time because of reduced cutting parameters, shallow step-downs and additional setup requirements, and costs rise accordingly; the cost table above gives illustrative multipliers.",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>For aluminum walls below 1.5 mm thickness, reduce spindle speeds by 20-30% from standard parameters, limit axial depth of cut to 0.1-0.2 mm, and use feed rates of 300-800 mm/min depending on wall thickness. Three-flute end mills with sharp edges and positive rake angles typically provide optimal results.",
+      "replace": "<p>For thin aluminum walls, use light axial step-downs on alternating sides, a spindle speed chosen to keep the tooth passing frequency away from the wall's natural frequency, and a feed that keeps the edge cutting rather than rubbing; the parameter table above gives illustrative starting values. Sharp end mills with positive rake angles and variable helix typically provide good results.",
+      "note": "unsourced values removed; refer to the table"
+    },
+    {
+      "find": "When contact measurement is necessary, reduce probe force to 0.1 N minimum and use support tooling to prevent deflection.",
+      "replace": "When contact measurement is necessary, use a low probe force and support tooling to prevent deflection.",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "For complex 3D geometries requiring tight tolerances, CNC machining often provides the best solution despite higher costs. <a href=\"/en/blog/micromachining-guidelines-designing-features-smaller-than-0-1mm\" data-link=\"article:f000650a-8a42-4e08-b86e-dc618d2afd4d\">Micromachining approaches</a> can optimize both capability and economics for specific applications.</p>",
+      "replace": "For complex 3D geometries requiring tight tolerances, CNC machining often provides the best solution despite higher costs. For very small parts, the guidelines for <a data-link=\"article:f000650a-8a42-4e08-b86e-dc618d2afd4d\">micromachining features below 0.1 mm</a> apply as well.</p>",
+      "note": "link kept as reference with a clearer sentence"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-55987",
+        "sentence": "The fundamental physics governing CNC machining vibration stems from the dynamic interaction between cutting forces and the stiffness of tool and workpiece; vibration between the tool and the workpiece, and its effect on surface finish and accuracy, is described in ISO/TR 230-8."
+      },
+      {
+        "pool_id": "hp-chatter",
+        "sentence": "Variable helix or variable pitch end mills vary the time between flute contacts, which breaks up the harmonics that cause chatter, and a tool only as long as the job needs keeps the tool-holder connection stiff."
+      }
+    ],
+    "internal_links": [
+      "chatter in deep pockets -> Minimizing Chatter in Deep Pocket Milling: Design Tips for Engineers",
+      "vacuum workholding -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "holding tabs -> Designing for Fixturing: How to Add Holding Tabs to Complex CNC Parts",
+      "high-speed machining approaches -> High-Speed Machining (HSM): Surface Finish Benefits for Aluminum Molds",
+      "micromachining features below 0.1 mm -> Micromachining Guidelines: Designing Features Smaller than 0.1mm",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "CNC machining -> service page CNC machining",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "\"Through extensive production experience at Microns Hub, we've identified...\" and the invented thresholds that followed; the invented \"recent project\" case study; \"Our manufacturing services include hybrid approaches\"; the sheet metal service link (one service link kept, CNC machining); wrong claims (work hardening of 316L as damping, spindle speed compared with a frequency, vacuum 'force' in MPa, higher feed improving stability).",
+    "figures": [
+      "Cantilever wall of height L and thickness t deflecting by δ under cutting force F, with δ = 4·F·L³ / (E·b·t³)",
+      "Cross-section of a thin wall finished in alternating step-downs (steps 1-6) with uncut stock supporting it"
+    ],
+    "standards": "No withdrawn standards. ISO/TR 230-8 named by its catalogue scope only.",
+    "unsourced": "Removed or softened unsourced numbers in prose and FAQ: 1.5 mm and 1.2/0.8/0.6/1.5 mm thresholds, 1:8-1:12 ratios, ribs +300-400 %, rib spacing 20-40 mm, T/L sections 'double', curvature 10-15 t, 20 % speed rule, 0.1-0.3 mm passes, pole pitch 3-5 mm, edge radius 2-5 µm, L/D 4:1, 0.1 N probe force, Ra 0.01 µm, 2-3x time, 0.025 mm etching, 30-50 % ultrasonic force reduction, minimum wall values, cost multipliers in FAQ. Tables (wall thickness strategy, parameters per thickness, cost multipliers) kept unchanged; their values have no source and the cost table is now introduced as illustrative."
+  }
+}

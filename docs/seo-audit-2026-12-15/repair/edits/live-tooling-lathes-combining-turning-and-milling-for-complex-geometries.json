@@ -1,0 +1,199 @@
+{
+  "slug": "live-tooling-lathes-combining-turning-and-milling-for-complex-geometries",
+  "meta_title": "Live Tooling Lathes: Turning and Milling in One Setup",
+  "meta_description": "Live tooling lathes add driven tools and a C-axis to the lathe, so cross holes, flats and keyways are machined in the same setup as the turned diameters.",
+  "excerpt": "Live tooling lathes combine turning, milling and drilling in one setup. See how driven tools and the C-axis work, which parts benefit and what limits accuracy.",
+  "edits": [
+    {
+      "find": "<p>Live tooling lathes eliminate the traditional limitation of separating turning and milling operations by integrating powered cutting tools directly into the lathe spindle system. This technology enables manufacturers to complete complex geometries requiring both rotational and linear cutting motions in a single setup, reducing handling errors and dramatically improving part accuracy for components with tight tolerances below ±0.02 mm.</p>",
+      "replace": "<p>Live tooling lathes remove the traditional separation of turning and milling operations by adding powered cutting tools to the lathe turret. This enables manufacturers to complete parts that need both turned diameters and milled or drilled features in a single setup, which reduces handling and keeps the features on one common reference.</p>",
+      "note": "factual fix (tools sit in the turret, not the spindle); unsourced tolerance removed"
+    },
+    {
+      "find": " <li>Proper tool selection and spindle speed coordination between main and sub-spindles is critical for achieving surface finishes below Ra 0.8 μm</li>",
+      "replace": " <li>Tool selection, rigid workholding and the torque and speed limits of the driven tools decide the achievable surface finish and accuracy</li>",
+      "note": "unsourced Ra value removed"
+    },
+    {
+      "find": "Unlike static tooling that relies solely on workpiece rotation, live tools receive independent rotational power from electric or hydraulic motors mounted within the turret assembly. This dual-motion capability enables operations such as radial drilling, cross-milling, and complex contouring while the workpiece remains chucked in the main spindle.</p>",
+      "replace": "Unlike static tooling that relies solely on workpiece rotation, live tools are driven by a motor in the turret, usually through gearing in the tool holder. Combined with a C-axis that indexes or rotates the main spindle under control, this enables operations such as radial drilling, cross-milling, and complex contouring while the workpiece remains chucked in the main spindle.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Axial and radial live tools on a lathe with C-axis</title><line x1=\"30\" y1=\"180\" x2=\"470\" y2=\"180\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"40\" y=\"100\" width=\"70\" height=\"160\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"110\" y=\"145\" width=\"320\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"75\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Main spindle</text><path d=\"M200 130 A16 50 0 1 0 200 230\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.5\"/><path d=\"M206 230 L194 224 L194 236 Z\" fill=\"#b45309\"/><text x=\"200\" y=\"118\" text-anchor=\"middle\" fill=\"#b45309\">C-axis</text><rect x=\"275\" y=\"25\" width=\"50\" height=\"35\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"293\" y=\"60\" width=\"14\" height=\"65\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M293 125 L307 125 L300 139 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"340\" y=\"48\" fill=\"#1f2a37\">Radial live tool</text><rect x=\"560\" y=\"155\" width=\"50\" height=\"50\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"466\" y=\"173\" width=\"94\" height=\"14\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M466 173 L466 187 L452 180 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"585\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">Axial live tool</text><text x=\"270\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Workpiece</text><line x1=\"560\" y1=\"310\" x2=\"650\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M660 310 L648 304 L648 316 Z\" fill=\"#1f2a37\"/><text x=\"670\" y=\"315\" fill=\"#1f2a37\">Z</text><line x1=\"560\" y1=\"310\" x2=\"560\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M560 240 L554 252 L566 252 Z\" fill=\"#1f2a37\"/><text x=\"560\" y=\"232\" text-anchor=\"middle\" fill=\"#1f2a37\">X</text></svg><figcaption>Illustration: a workpiece held in the main spindle, which the C-axis can index or rotate, with one driven tool drilling along the Z axis into the face and one drilling radially along X into the diameter (not to scale).</figcaption></figure>",
+      "note": "corrected drive description (hydraulic live tools are not the norm); C-axis introduced; figure"
+    },
+    {
+      "find": "Modern live tooling lathes typically feature 8-12 live tool positions with spindle speeds ranging from 50-6,000 RPM, depending on the specific tooling requirements and workpiece material.</p>",
+      "replace": "The number of driven tool positions and the live tool speed and torque differ widely between machines, and they limit which milling and drilling operations a given lathe can take on.</p>",
+      "note": "unsourced machine figures removed"
+    },
+    {
+      "find": "<p>Power transmission to live tools occurs through either direct-drive electric motors or hydraulic systems. Electric drive systems offer superior speed control precision and are preferred for applications requiring consistent surface finishes below Ra 1.6 μm. Hydraulic systems provide higher torque output, making them suitable for heavy-duty milling operations on materials like hardened steel or titanium alloys where cutting forces exceed 2,000 N.</p>",
+      "replace": "<p>Power transmission to live tools usually runs from a servo motor in the turret through the tool holder's gears and bearings. Holders with a gear ratio trade speed for torque: a speed-increasing holder helps small end mills and drills, while a reducing holder gives more torque for larger cutters in steel or titanium. Because the holder overhangs the turret, a live tool is generally less rigid than the spindle of a machining center.</p>",
+      "note": "unsourced and doubtful electric vs hydraulic comparison replaced with the general drive arrangement"
+    },
+    {
+      "find": "<p>The integration of live tooling significantly impacts <a href=\"/en/blog/rigidity-in-cnc-parts-how-wall-thickness-affects-machining-vibration\" data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">machining vibration characteristics</a>, particularly when cutting thin-walled sections where wall thickness falls below 3 mm.",
+      "replace": "<p>The integration of live tooling therefore affects <a data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">machining vibration</a>, particularly when cutting thin-walled sections.",
+      "note": "link kept as reference; unsourced threshold removed"
+    },
+    {
+      "find": "This capability proves essential for components like hydraulic manifolds, where precise hole positioning tolerances of ±0.05 mm must be maintained across multiple drilling operations.",
+      "replace": "This capability is valuable for components like hydraulic fittings and manifolds, where the hole positions must be held relative to the turned diameters.",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "The combination of workpiece rotation and live tool motion allows for helical milling, which produces superior surface finishes compared to conventional broaching or EDM processes. Helical interpolation techniques can achieve surface roughness values below Ra 0.4 μm on aluminum alloys like 6061-T6 when properly implemented.</p>",
+      "replace": "The combination of C-axis rotation and live tool motion also allows helical milling, for example of helical grooves or threads, on <a data-link=\"material:aluminium-6061\">6061 aluminium</a> and other alloys without moving the part to a milling machine.</p>",
+      "note": "unsupported comparison with broaching and EDM and Ra value removed; material link"
+    },
+    {
+      "find": "This capability proves particularly valuable for aerospace components and precision instrumentation parts where geometric complexity directly impacts functional performance.</p>",
+      "replace": "This capability proves particularly valuable for aerospace components and precision instrumentation parts where geometric complexity directly impacts functional performance. When the milled content outgrows a lathe, the comparison in <a data-link=\"article:1aa0dc67-1c6c-4417-b21b-76b0c4b0c72b\">choosing between a VMC, HMC and turn-mill</a> applies.</p>",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Live tooling system performance depends heavily on spindle specifications, power transmission efficiency, and thermal management capabilities. Understanding these technical parameters enables proper system selection and optimal process planning for specific manufacturing requirements.</p>",
+      "replace": "<p>Live tooling system performance depends heavily on spindle specifications, power transmission efficiency, and thermal management capabilities. The geometric accuracy of the machine itself is checked with the <a data-link=\"src:iso-69009\">geometric tests for NC turning machines and turning centres in ISO 13041-1</a>. The values below are indicative ranges rather than the data of a specific machine.</p>",
+      "note": "ISO 13041-1 catalogue scope supports the statement; table introduced as indicative"
+    },
+    {
+      "find": " <td>Tool Holder Taper</td>\n <td>BT30, BT40</td>\n <td>HSK-A63, HSK-E40</td>",
+      "replace": " <td>Tool Holder Interface</td>\n <td>VDI, BMT (turret)</td>\n <td>HSK-A63, Capto (milling spindle)</td>",
+      "note": "table corrected: turret live tools use VDI or BMT holders, BT tapers are machining-center spindle tapers"
+    },
+    {
+      "find": "<p>Spindle power requirements vary significantly based on material type and cutting parameters. Aluminum alloys typically require 2-5 kW for effective milling operations, while hardened steels and titanium alloys may demand 10-15 kW for comparable material removal rates. The power-to-weight ratio of the live tooling system directly impacts achievable cutting speeds and overall productivity.</p>",
+      "replace": "<p>Spindle power requirements vary significantly based on material type and cutting parameters. Aluminum alloys need little power for a given removal rate, while steels and titanium alloys need much more, so the available live tool power and torque often limit the cut in harder materials.</p>",
+      "note": "unsourced power values removed"
+    },
+    {
+      "find": "Spindle temperature increases above 60°C can cause dimensional drift and premature tool wear.",
+      "replace": "Heat in the live tool holder and spindle can cause dimensional drift and premature wear.",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "<p>Tool holder interface selection significantly impacts system rigidity and tool change efficiency. HSK systems provide superior clamping force and repeatability compared to traditional BT tapers, making them preferred for precision applications requiring tool change accuracy within ±0.003 mm.</p>",
+      "replace": "<p>Tool holder interface selection significantly impacts system rigidity and tool change efficiency. Turret live tools are usually held in VDI or BMT interfaces, with BMT holders bolted directly to the turret face. Multi-tasking machines with a separate milling spindle use machining-center interfaces such as HSK or polygonal tapers.</p>",
+      "note": "corrected interface description; unsourced value removed"
+    },
+    {
+      "find": "Stainless steel processing demands careful attention to work hardening prevention. The interrupted cutting nature of live tooling operations can cause surface hardening if cutting speeds drop below the minimum chip thickness threshold.",
+      "replace": "Stainless steel processing demands careful attention to work hardening prevention. Milling with live tools is an interrupted cut, and the surface hardens if the feed per tooth drops so low that the edge rubs instead of cutting.",
+      "note": "corrected: chip thickness depends on feed, not cutting speed"
+    },
+    {
+      "find": "The low thermal conductivity of Ti-6Al-4V causes rapid heat buildup at cutting edges, leading to premature tool failure. Specialized cutting strategies involving trochoidal milling patterns and constant engagement angles help distribute heat load more effectively.</p>",
+      "replace": "The low thermal conductivity of Ti-6Al-4V causes rapid heat buildup at cutting edges, leading to premature tool failure. Specialized cutting strategies involving trochoidal milling patterns and constant engagement angles, and the other measures for <a data-link=\"article:5bc39440-34d6-422b-93d0-0102ac8984ab\">reducing tool wear in titanium</a>, help distribute heat load more effectively.</p>",
+      "note": "internal link"
+    },
+    {
+      "find": "End mill selection for live tooling applications differs significantly from conventional milling operations. Tools must withstand the centrifugal forces generated by workpiece rotation while maintaining cutting efficiency during radial engagement. Carbide tools with TiAlN coatings provide optimal performance for most applications, offering wear resistance and thermal stability up to 800°C cutting temperatures.</p>",
+      "replace": "End mill selection for live tooling applications differs from conventional milling operations mainly because the driven tool is less rigid and has less torque than a machining-center spindle. Short, sharp carbide end mills with light radial engagement work best; coated carbide such as TiAlN suits steels, while uncoated or DLC-coated tools suit aluminum.</p>",
+      "note": "wrong centrifugal force claim removed; unsourced temperature removed"
+    },
+    {
+      "find": "Through-coolant drills prove essential for holes deeper than 3× diameter, as chip evacuation becomes difficult due to the compound motion of workpiece rotation and drill advance. Hole tolerance capabilities typically range from IT7 to IT9 depending on drill quality and setup rigidity.</p>",
+      "replace": "Through-coolant drills, or <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">peck drilling cycles</a>, help on deeper holes, where chips are hard to clear, and not every driven holder can pass coolant through the tool. Hole tolerances are expressed as <a data-link=\"src:iso-45975\">IT grades of the ISO code system for tolerances</a>; drilled holes usually need reaming or boring for the finer grades.</p>",
+      "note": "wrong compound-motion reason removed; ISO 286-1 catalogue page supports the IT grade system; internal link"
+    },
+    {
+      "find": "Live tool systems require presetting tolerances within ±0.005 mm to maintain positional accuracy across multiple cutting operations.",
+      "replace": "Live tools need accurate presetting of length and centre height to maintain positional accuracy across multiple cutting operations.",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "Dedicated workholding fixtures designed for specific part geometries often provide superior results, particularly for components requiring concentricity tolerances below 0.02 mm.</p>",
+      "replace": "Dedicated workholding fixtures designed for specific part geometries often provide superior results, particularly for components with tight concentricity requirements.</p>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "<p>On-machine probing systems offer real-time verification capabilities that enable process adjustment during manufacturing.",
+      "replace": "<p><a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">On-machine probing</a> offers in-process verification that enables process adjustment during manufacturing.",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Initial equipment costs for live tooling lathes range from €150,000 for basic systems to €800,000 for advanced multi-axis configurations. The cost premium over conventional lathes typically ranges from 40-70%, depending on the number of live tool positions and system complexity. This investment must be evaluated against the potential savings in setup time, labor costs, and improved quality consistency.</p>",
+      "replace": "<p>A lathe with driven tools and a C-axis costs more than a plain turning lathe, and the premium grows with the number of driven positions, a Y-axis or a sub-spindle. This investment must be evaluated against the potential savings in setup time, labor costs, and improved quality consistency. The table below gives an illustrative comparison.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Separate machines compared with one live tooling setup</title><text x=\"30\" y=\"50\" fill=\"#1f2a37\" font-size=\"16\">Separate machines</text><rect x=\"30\" y=\"70\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"85\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Lathe</text><rect x=\"170\" y=\"70\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#ffffff\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"225\" y=\"105\" text-anchor=\"middle\" fill=\"#b45309\">Re-clamp</text><rect x=\"310\" y=\"70\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"365\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Mill</text><rect x=\"450\" y=\"70\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#ffffff\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"505\" y=\"105\" text-anchor=\"middle\" fill=\"#b45309\">Re-clamp</text><rect x=\"590\" y=\"70\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"645\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Drill</text><line x1=\"142\" y1=\"100\" x2=\"160\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M168 100 L158 95 L158 105 Z\" fill=\"#1f2a37\"/><line x1=\"282\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M308 100 L298 95 L298 105 Z\" fill=\"#1f2a37\"/><line x1=\"422\" y1=\"100\" x2=\"440\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M448 100 L438 95 L438 105 Z\" fill=\"#1f2a37\"/><line x1=\"562\" y1=\"100\" x2=\"580\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M588 100 L578 95 L578 105 Z\" fill=\"#1f2a37\"/><text x=\"700\" y=\"160\" text-anchor=\"end\" fill=\"#1f2a37\">3 setups</text><text x=\"30\" y=\"220\" fill=\"#1f2a37\" font-size=\"16\">Live tooling lathe</text><rect x=\"30\" y=\"240\" width=\"670\" height=\"60\" rx=\"6\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"365\" y=\"275\" text-anchor=\"middle\" fill=\"#ffffff\">Turn, mill and drill</text><text x=\"700\" y=\"330\" text-anchor=\"end\" fill=\"#1f2a37\">1 setup</text></svg><figcaption>Illustration: an example part turned, milled and drilled on three machines with re-clamping between them, compared with the same operations in one setup on a live tooling lathe (not to scale).</figcaption></figure>",
+      "note": "unsourced prices removed; process comparison figure"
+    },
+    {
+      "find": "<p>Tool costs represent a significant ongoing expense in live tooling operations. The specialized cutting tools required for live tooling applications typically cost 20-40% more than conventional tools due to their enhanced design requirements and lower production volumes. However, improved tool life resulting from better cutting conditions often offsets this initial cost premium.</p>",
+      "replace": "<p>Tool costs represent a significant ongoing expense in live tooling operations. The driven tool holders contain bearings and gears, cost far more than static holders and need periodic maintenance, while the cutting tools themselves are largely the same end mills and drills used on machining centers.</p>",
+      "note": "unsourced percentage removed; corrected the cost driver"
+    },
+    {
+      "find": "<p>Many live tooling applications complement other manufacturing processes such as <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> where precision mold components require the complex geometries achievable through combined turning and milling operations. Our comprehensive manufacturing services enable seamless integration across multiple production technologies.</p>",
+      "replace": "<p>Live tooling also serves other processes: round mold components such as cores, ejector parts and inserts often combine turned diameters with milled flats or cross holes, which suits <a data-link=\"page:services/cnc-machining\">CNC machining</a> on a turn-mill lathe.</p>",
+      "note": "sales sentence removed; one service link, CNC machining"
+    },
+    {
+      "find": "Inadequate cooling can cause thermal growth in both the workpiece and machine structure, leading to dimensional errors exceeding ±0.1 mm in critical features.</p>",
+      "replace": "Inadequate cooling can cause thermal growth in both the workpiece and machine structure, leading to dimensional errors in critical features.</p>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "These systems enable automatic tool change scheduling and process parameter adjustment to maintain consistent quality throughout production runs.</p>",
+      "replace": "These systems enable automatic tool change scheduling and process parameter adjustment to maintain consistent quality throughout production runs. More process comparisons are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Live tooling lathes eliminate multiple setups by combining turning and milling in one operation, reducing handling errors and improving accuracy to ±0.02 mm. Setup time typically decreases by 50-65%, while dimensional consistency improves significantly due to single-point referencing throughout all cutting operations.</p>",
+      "replace": "<p>Live tooling lathes remove setups by combining turning and milling in one clamping, which reduces handling errors. Setup time falls, and the relationship between turned and milled features improves because all of them are machined from the same reference.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Turning operations typically use surface speed programming (150-300 m/min for steel), while milling operations require spindle speed programming (500-3000 RPM).",
+      "replace": "<p>Turning operations typically use constant surface speed programming, while live tool milling is programmed in live tool RPM within the speed limit of the driven holder.",
+      "note": "unsourced ranges removed"
+    },
+    {
+      "find": "<p>Modern live tooling lathes achieve positioning accuracy of ±0.005 mm and repeatability of ±0.002 mm. Dimensional tolerances of IT7-IT8 are routinely achievable, with IT6 possible under optimal conditions. Surface finish capabilities range from Ra 0.4-1.6 μm depending on material and cutting parameters.</p>",
+      "replace": "<p>Tolerance capability depends on the machine, the material, the feature and whether it is turned, milled or drilled. Turned diameters are generally held more tightly than features milled with a live tool, whose rigidity is lower, so critical milled features should be discussed with the shop before the design is fixed.</p>",
+      "note": "unsourced capability claims removed"
+    },
+    {
+      "find": "<p>Live tooling applications often experience more uniform tool wear due to interrupted cutting conditions and better heat dissipation. However, tool selection becomes critical as tools must handle varying cutting forces and chip loads. Proper programming can extend tool life by 20-40% compared to conventional separate operations.</p>",
+      "replace": "<p>The milling tools in a live tool holder work with less rigidity and torque than on a machining center, so chatter and edge chipping are more common causes of wear. Light radial engagement, short tools and correct feed per tooth help keep wear predictable.</p>",
+      "note": "dubious claim and unsourced percentage removed"
+    },
+    {
+      "find": "<p>High-pressure coolant systems (20-80 bar) provide optimal results for most live tooling applications. Through-tool cooling proves essential for drilling operations deeper than 3× diameter.",
+      "replace": "<p>High-pressure coolant helps clear chips in most live tooling applications. Through-tool cooling helps on deeper drilled holes where the driven holder supports it.",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "Programming time typically increases 30-50% but setup time decreases significantly, resulting in overall time savings.</p>",
+      "replace": "Programming takes longer, but setup time decreases, which often results in overall time savings.</p>",
+      "note": "unsourced percentage removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-69009",
+        "sentence": "The geometric accuracy of the machine itself is checked with the geometric tests for NC turning machines and turning centres in ISO 13041-1."
+      },
+      {
+        "pool_id": "iso-45975",
+        "sentence": "Hole tolerances are expressed as IT grades of the ISO code system for tolerances; drilled holes usually need reaming or boring for the finer grades."
+      }
+    ],
+    "internal_links": [
+      "machining vibration -> Rigidity in CNC Parts: How Wall Thickness Affects Machining Vibration",
+      "choosing between a VMC, HMC and turn-mill -> Machine Selection for Your Part: VMC vs. HMC vs. Turn-Mill Decision Guide",
+      "reducing tool wear in titanium -> Reducing Tool Wear in Titanium Machining: Optimized CAD Strategies",
+      "peck drilling cycles -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes",
+      "On-machine probing -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "6061 aluminium -> material page aluminium-6061",
+      "CNC machining -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "\"Our comprehensive manufacturing services enable seamless integration\" pitch and the injection molding service link (replaced by one CNC machining service link); wrong claims: live tools in the lathe spindle, hydraulic live tool drives with >2,000 N, centrifugal forces from workpiece rotation on end mills, compound motion in radial drilling, cutting speed below minimum chip thickness, BT tapers on turrets, power-to-weight ratio.",
+    "figures": [
+      "Side view of a lathe with main spindle and C-axis, an axial live tool drilling into the face along Z and a radial live tool drilling along X",
+      "Process comparison: lathe, re-clamp, mill, re-clamp, drill on separate machines versus turn, mill and drill in one live tooling setup"
+    ],
+    "standards": "No withdrawn standards. ISO 13041-1 and ISO 286-1 cited by catalogue scope only. Table row 'Tool Holder Taper' corrected to 'Tool Holder Interface': VDI, BMT (turret) and HSK-A63, Capto (milling spindle), because BT30/BT40 are machining-center spindle tapers, not turret interfaces (tables_edited).",
+    "unsourced": "Removed or softened: ±0.02 mm, Ra values, 8-12 positions, 50-6,000 RPM, ±0.05 mm hole positions, 2-5 kW and 10-15 kW, 60 °C, ±0.003 mm, 800 °C, 3xD, IT7-IT9 and IT6-IT8 claims, ±0.005 mm presetting, 0.02 mm concentricity, €150,000-800,000 and 40-70 % premium, tools +20-40 %, ±0.1 mm thermal error, FAQ percentages and ranges. Remaining tables (spindle ranges, material speeds and feeds, cost comparison) have no source and are introduced as indicative or illustrative. The statement that HSK and polygonal (Capto) interfaces are used on milling spindles of multi-tasking machines is general knowledge, not taken from a pool source."
+  }
+}

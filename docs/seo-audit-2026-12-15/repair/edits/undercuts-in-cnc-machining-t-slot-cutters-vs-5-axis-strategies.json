@@ -1,0 +1,203 @@
+{
+  "slug": "undercuts-in-cnc-machining-t-slot-cutters-vs-5-axis-strategies",
+  "meta_title": "Undercuts in CNC: T-Slot Cutters vs 5-Axis | Microns Hub",
+  "meta_description": "Undercuts in CNC machining: when T-slot, dovetail and lollipop cutters do the job, when 5-axis access helps, and how geometry and material decide.",
+  "excerpt": "T-slot cutters handle straight undercuts; 5-axis machining reaches features that open toward a tilted tool. How geometry, material and volume decide.",
+  "edits": [
+    {
+      "find": "<li>T-slot cutters excel for simple undercuts but are limited to specific geometries and depths up to 15-20 mm</li><li>5-axis simultaneous machining enables complex undercut profiles with superior surface finish (Ra 0.8-1.6 μm)</li><li>Hybrid approaches combining both methods can reduce cycle times by 25-40% for complex components</li>",
+      "replace": "<li>T-slot, dovetail and lollipop cutters handle straight, open undercuts; their reach is limited by the narrow neck of the tool</li><li>5-axis machining reaches surfaces that open toward a tilted tool direction, often with standard end mills</li><li>Many parts combine both: 5-axis positioning for access and form cutters for the true undercuts</li>",
+      "note": "unsupported numbers removed"
+    },
+    {
+      "find": "<p>Undercuts in CNC machining fall into three primary categories:",
+      "replace": "<p>Undercuts in <a data-link=\"page:services/cnc-machining\">CNC milling</a> fall into three primary categories:",
+      "note": "service link at first discussion"
+    },
+    {
+      "find": "<p>Simple linear undercuts, such as T-slots and dovetail profiles, feature straight-line geometry accessible through specialized end mills. These typically range from 2-25 mm in depth with wall angles between 45-90 degrees. The ISO 2768-m standard applies to general tolerances, while specific features may require tighter controls down to ±0.05 mm.</p>",
+      "replace": "<p>Simple linear undercuts, such as T-slots and dovetail profiles, follow straight lines and are cut with form tools of matching profile: T-slot cutters, dovetail cutters or lollipop cutters. Untoleranced sizes fall under general tolerances, now <a data-link=\"src:iso-85741\">ISO 2768:2026 tolerance limits for linear and angular sizes</a>, which replaced the withdrawn ISO 2768-1:1989, while functional surfaces may need tighter individual callouts.</p>",
+      "note": "unsupported ranges removed; ISO 2768 edition corrected"
+    },
+    {
+      "find": "These geometries cannot be machined with conventional 3-axis strategies and require continuous multi-axis tool paths to maintain proper chip evacuation and surface quality.</p>",
+      "replace": "These geometries usually need multi-axis tool paths, or lollipop cutters where the shape allows, to reach the surface with acceptable chip evacuation and surface quality.</p>",
+      "note": "overstatement softened"
+    },
+    {
+      "find": "Medical implants, turbine blades, and injection mold cores frequently incorporate these challenging geometries that push the limits of both tooling and machine capability.</p>",
+      "replace": "Medical implants, turbine blades, and injection mold cores frequently incorporate these challenging geometries that push the limits of both tooling and machine capability. In the moulded part itself, an undercut needs <a data-link=\"article:ad642765-039c-4eee-a9fa-b77268f8b962\">side actions or lifters in the mould</a>, and requirements on the moulded part are indicated with the conventions of <a data-link=\"src:iso-33258\">ISO 10135 for drawing indications of moulded parts</a>.</p>",
+      "note": "article link and source"
+    },
+    {
+      "find": "<p>Standard T-slot cutters range from 6-50 mm in head diameter, with shank diameters typically 30-50% of the head size to provide necessary rigidity. Carbide grades like K20-K30 offer optimal wear resistance for steel components, while PCD-tipped tools excel in aluminum alloys like 6061-T6 and 7075-T6.</p>",
+      "replace": "<p>The neck of a T-slot cutter must be narrower than the slot opening, so it is the weak point of the tool: the wider the head relative to the neck, the deeper the undercut it reaches and the more it deflects. HSS and carbide versions are common, and PCD-tipped tools are used in aluminium alloys such as <a data-link=\"material:aluminium-6061\">6061</a> and 7075.</p>",
+      "note": "K20-K30 grades are for cast iron, not steel; unsupported dimensions removed"
+    },
+    {
+      "find": "<p>Cutting parameters for T-slot operations require careful consideration of tool deflection and vibration. Recommended surface speeds range from 80-150 m/min for steel (depending on hardness), with feed rates between 0.1-0.3 mm per tooth. The extended tool geometry limits depth of cut to 0.5-2.0 mm per pass, significantly impacting cycle times for deep undercuts.</p><p>Tool TypeMax Depth (mm)Surface Speed (m/min)Feed Rate (mm/tooth)Typical Cost (€)HSS T-Slot Cutter1560-800.05-0.1545-85Carbide T-Slot Cutter25120-1800.15-0.25120-220PCD T-Slot Cutter20200-4000.2-0.4350-650</p>",
+      "replace": "<p>Cutting parameters for T-slot operations require careful consideration of tool deflection and vibration. Start from the tool maker's data and expect lower values than for a standard end mill of the same diameter, because the narrow neck deflects; deep undercuts need several passes, which adds cycle time.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a T-slot with a T-slot cutter in the undercut</title><path d=\"M 100 70 L 310 70 L 310 170 L 230 170 L 230 240 L 490 240 L 490 170 L 410 170 L 410 70 L 620 70 L 620 300 L 100 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"337\" y=\"20\" width=\"46\" height=\"162\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"252\" y=\"182\" width=\"216\" height=\"50\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"440\" y=\"45\" fill=\"#1f2a37\">Neck</text><path d=\"M 434 40 L 386 40\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"360\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Cutting head</text><path d=\"M 360 320 L 360 232\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"150\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Undercut</text><path d=\"M 165 320 L 240 206\" stroke=\"#b45309\" stroke-width=\"2\" fill=\"none\"/><text x=\"570\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Overhang</text><path d=\"M 555 320 L 450 150\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/></svg><figcaption>Illustration: cross-section of a T-slot; the narrow neck is cut first with an end mill, then the T-slot cutter reaches under the overhang to cut the undercut (not to scale).</figcaption></figure>",
+      "note": "unsupported speeds, feeds, depths and run-on table of invented costs removed; figure"
+    },
+    {
+      "find": "<p>Five-axis simultaneous machining transforms undercut accessibility by enabling continuous tool orientation changes throughout the cutting path.",
+      "replace": "<p><a data-link=\"article:db4af954-1d5c-46b8-8c2e-8415f08d902e\">Five-axis simultaneous machining</a> transforms undercut accessibility by enabling continuous tool orientation changes throughout the cutting path.",
+      "note": "article link"
+    },
+    {
+      "find": "<p>The fundamental advantage lies in tool axis manipulation. By tilting and rotating the workpiece or spindle, cutting tools maintain perpendicular engagement with complex surfaces, eliminating the geometric limitations inherent in T-slot cutter approaches. This results in improved chip evacuation, reduced cutting forces, and enhanced surface quality.</p>",
+      "replace": "<p>The fundamental advantage lies in tool axis manipulation. By tilting the tool or the workpiece, a standard end mill can reach surfaces that face partly away from the spindle, as long as there is a straight line of access for the tool and its holder. A short, stiff end mill in a tilted position usually cuts better than a slender form cutter. An undercut that is closed in every direction, such as the bottom of a T-slot, still needs a T-slot or lollipop cutter, even on a 5-axis machine.</p>",
+      "note": "overclaim corrected: 5-axis does not remove all undercut limits"
+    },
+    {
+      "find": "Lead and lag angles must be carefully controlled to prevent gouging while ensuring complete material removal. Typical lead angles range from 2-5 degrees, with lag angles adjusted based on material properties and desired surface finish.</p>",
+      "replace": "Lead and lag angles must be carefully controlled to prevent gouging while ensuring complete material removal; they are kept small and adjusted to the material and the desired surface finish.</p>",
+      "note": "unsupported angles softened"
+    },
+    {
+      "find": "<p>Machine kinematics play a crucial role in strategy selection. Table-table configurations (A and C axes on the table) excel for heavy workpieces but may have limited tool access angles. Head-head configurations (B and C axes on the spindle) provide superior accessibility but are typically limited to lighter components due to spindle loading constraints.</p>",
+      "replace": "<p>Machine kinematics play a crucial role in strategy selection. Table-table machines, with both rotary axes in the table, tilt the workpiece and therefore suit smaller, lighter parts. Head-head machines, with both rotary axes in the spindle head, leave the workpiece still and suit large, heavy parts. Head-table designs sit between the two.</p>",
+      "note": "kinematics were stated the wrong way round; corrected"
+    },
+    {
+      "find": "<p>FactorT-Slot Cutters5-Axis SimultaneousImpact on SelectionSetup Time15-30 minutes45-90 minutesHigh volume favors T-slotProgramming ComplexityLowHighSkill requirements differ significantlySurface Finish (Ra)1.6-3.2 μm0.8-1.6 μmCritical for visible surfacesTool Cost per Feature€2-8€0.50-3Volume and complexity dependentCycle Time (simple undercut)100%150-200%T-slot advantage for basic geometry</p>",
+      "replace": "<table><thead><tr><th>Factor</th><th>T-slot and form cutters</th><th>5-axis strategies</th></tr></thead><tbody><tr><td>Geometry</td><td>Straight undercuts with a constant profile</td><td>Surfaces open toward a tilted tool direction</td></tr><tr><td>Tools</td><td>A special cutter per profile</td><td>Mostly standard end mills</td></tr><tr><td>Machine</td><td>3-axis is enough</td><td>5-axis machine needed</td></tr><tr><td>Programming</td><td>Simple</td><td>Complex, with collision checking</td></tr><tr><td>Tool stiffness</td><td>Limited by the narrow neck</td><td>Short tools where access allows</td></tr></tbody></table>",
+      "note": "run-on table of invented values rebuilt with qualitative columns"
+    },
+    {
+      "find": "<p>Material considerations significantly influence strategy selection. Work-hardening alloys like Inconel 718 benefit from the continuous cutting action possible with 5-axis approaches, while aluminum alloys may achieve acceptable results with either method. The enhanced chip evacuation characteristics of 5-axis machining become particularly valuable when working with materials prone to work hardening or those generating long, stringy chips.</p>",
+      "replace": "<p>Material considerations influence strategy selection, but less than geometry. Aluminium alloys give acceptable results with either method. In difficult alloys such as Inconel 718, the slender neck of a T-slot cutter limits the cut even more, which favours short, rigid tools in a tilted position wherever the geometry allows.</p>",
+      "note": "unsupported work-hardening claim corrected"
+    },
+    {
+      "find": "Simple T-slots, dovetails, and linear undercuts with depths under 15 mm typically favor specialized cutters.",
+      "replace": "Simple T-slots, dovetails and shallow linear undercuts typically favor specialized cutters.",
+      "note": "unsupported number removed"
+    },
+    {
+      "find": "<p>When evaluating comprehensive manufacturing solutions, consider how undercut machining integrates with other processes. Components requiring both precision CNC features and formed elements may benefit from our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for hybrid manufacturing approaches.</p>",
+      "replace": "",
+      "note": "sales paragraph with an unrelated service link removed"
+    },
+    {
+      "find": "The superior chip evacuation and reduced tool stress enable aggressive material removal rates of 15-25 cm³/min in aluminum alloys. Final profiling then employs specialized T-slot cutters to achieve precise dimensional control and improved surface finish on critical surfaces.</p>",
+      "replace": "Short, stiff tools allow much higher material removal rates than a slender form cutter. Final profiling then employs specialized T-slot cutters for precise dimensional control on the true undercut surfaces.</p>",
+      "note": "unsupported rate removed"
+    },
+    {
+      "find": "Flood coolant systems with flow rates of 15-25 liters per minute help maintain consistent temperatures while providing adequate chip evacuation for both cutting methods.</p>",
+      "replace": "Flood or through-tool coolant helps maintain consistent temperatures and clears chips out of the undercut for both cutting methods.</p>",
+      "note": "unsupported flow rate removed"
+    },
+    {
+      "find": "PCD-tipped tools excel in aluminum applications, offering tool life improvements of 300-500% compared to carbide alternatives.</p><p>Material GradePreferred StrategyTypical Tool LifeSurface Speed (m/min)Special ConsiderationsAl 6061-T6Either/Hybrid2000-4000 parts200-400Built-up edge preventionSteel 4140 (HRC 30)5-Axis preferred150-300 parts120-180Work hardening controlStainless 316L5-Axis required80-150 parts80-120Continuous cutting essentialInconel 7185-Axis only25-60 parts45-80Thermal management critical</p>",
+      "replace": "PCD-tipped tools last much longer than carbide in aluminium, which pays off in larger batches.</p>",
+      "note": "unsupported percentage and run-on table of invented values removed"
+    },
+    {
+      "find": "<p>Stainless steel grades like 316L and 17-4 PH present unique challenges due to work-hardening characteristics. T-slot cutters operating with intermittent cutting action can induce work hardening, leading to rapid tool wear and poor surface quality. Five-axis continuous cutting strategies maintain consistent engagement, preventing work hardening while achieving acceptable tool life and surface finish.</p>",
+      "replace": "<p>Austenitic stainless steels such as 316L work-harden when the tool rubs instead of cutting, and precipitation-hardening grades such as 17-4 PH are strong and abrasive. With any strategy, keep a positive chip load and avoid dwelling; the flexible neck of a T-slot cutter makes rubbing more likely if feeds are cut back too far.</p>",
+      "note": "unsupported mechanism corrected"
+    },
+    {
+      "find": "For detailed titanium machining strategies, reference our guide on <a href=\"/en/blog/reducing-tool-wear-in-titanium-machining-optimized-cad-strategies\" data-link=\"article:5bc39440-34d6-422b-93d0-0102ac8984ab\">reducing tool wear in titanium machining</a> for comprehensive CAD optimization approaches.</p>",
+      "replace": "Design choices for <a data-link=\"article:5bc39440-34d6-422b-93d0-0102ac8984ab\">reducing tool wear in titanium machining</a> apply to undercuts as well.</p>",
+      "note": "first person removed"
+    },
+    {
+      "find": "Supplementary support systems, including steady rests and anti-vibration fixtures, help maintain dimensional accuracy and extend tool life.",
+      "replace": "Supplementary supports under thin sections and damped tool holders help maintain dimensional accuracy and extend tool life.",
+      "note": "steady rests are lathe accessories"
+    },
+    {
+      "find": "Touch probe systems with 2-5 mm ball diameters typically provide optimal balance between access capability and measurement accuracy.</p>",
+      "replace": "Stylus length and ball size are a compromise between reach into the undercut and measurement accuracy.</p>",
+      "note": "unsupported sizes softened"
+    },
+    {
+      "find": "These systems capture complete surface geometry data, enabling comprehensive comparison against CAD models with accuracy typically within ±0.025 mm for most industrial applications.</p>",
+      "replace": "These systems capture complete surface geometry data for comparison against the CAD model, but they need a line of sight into the undercut.</p>",
+      "note": "unsupported accuracy removed"
+    },
+    {
+      "find": "<p>Tooling costs vary dramatically between approaches. T-slot cutters range from €45-650 depending on size and coating, with typical tool life of 150-4000 parts based on material and cutting conditions. Five-axis strategies utilize conventional end mills costing €15-150, but may require multiple tools for complete undercut machining.</p>",
+      "replace": "<p>Tooling costs vary between approaches. A T-slot or dovetail cutter is a special tool for one profile, and its price rises with size and with carbide or PCD cutting edges. Five-axis strategies mostly use conventional end mills, but may need several tools to finish one undercut.</p>",
+      "note": "invented prices and tool life removed"
+    },
+    {
+      "find": "<p>For comprehensive cost analysis covering various manufacturing processes, reference our detailed guide on <a href=\"/en/blog/cnc-machining-cost-drivers-7-design-tweaks-to-reduce-part-price-by-30\" data-link=\"article:7d48c466-092b-4e6c-90d9-f4b2fcc0b478\">CNC machining cost drivers</a> which provides specific strategies for reducing part prices through design optimization.</p>",
+      "replace": "<p>Undercuts are one of the main <a data-link=\"article:7d48c466-092b-4e6c-90d9-f4b2fcc0b478\">CNC machining cost drivers</a>; removing an undercut through a design change is often cheaper than any machining strategy.</p>",
+      "note": "first person removed"
+    },
+    {
+      "find": "<h2>Integration with Manufacturing Services</h2><p>Undercut machining often represents one component of comprehensive manufacturing programs that may include multiple processes and technologies. Understanding how undercut strategies integrate with broader manufacturing capabilities helps optimize overall project execution and cost effectiveness.</p><p>Many components requiring complex undercuts also incorporate features better suited to alternative manufacturing processes. Sheet metal components with machined undercuts, cast parts requiring finish machining, and assemblies combining multiple manufacturing technologies benefit from integrated production planning that considers all process interactions.</p><p>Lead time optimization frequently drives process selection decisions. Components requiring both precision undercuts and other manufacturing operations may benefit from parallel processing strategies where different features are produced simultaneously using appropriate technologies. This approach minimizes overall project duration while maintaining quality standards across all features.</p><p>Quality system integration ensures consistent standards across multiple manufacturing processes. When undercut machining represents one element of complex manufacturing programs, maintaining traceability and documentation becomes critical for industries with stringent regulatory requirements such as aerospace, medical devices, and automotive applications.</p><p>Explore how undercut machining integrates with our manufacturing services to develop comprehensive solutions that optimize both individual part quality and overall project efficiency.</p>",
+      "replace": "<h2>Combining Undercuts with Other Processes</h2><p>Many components with undercuts also carry features better suited to other processes, such as cast parts that need finish machining or assemblies that combine machined and formed parts. Where an undercut exists only to join or retain another component, splitting the part into two simpler pieces can remove it altogether. Other <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a> cover these design trade-offs in more depth.</p>",
+      "note": "sales section reduced to its technical point; topic page link"
+    },
+    {
+      "find": "<p>T-slot cutters are typically limited to depths of 15-25 mm due to tool rigidity and vibration constraints. The extended tool geometry creates significant deflection that impacts dimensional accuracy beyond these depths. Five-axis machining using conventional end mills can achieve virtually unlimited undercut depths, as tools maintain perpendicular engagement with surfaces regardless of feature depth. However, workpiece rigidity and fixturing accessibility may impose practical limitations for extremely deep features.</p>",
+      "replace": "<p>A T-slot cutter reaches sideways under the overhang by the difference between its head radius and its neck radius, and downward by the length of its neck; a long neck deflects and limits accuracy. Five-axis machining does not remove these limits for a closed undercut. It helps where the undercut opens toward a direction the tool can be tilted to, and then the limits are tool length and holder clearance.</p>",
+      "note": "unsupported depths and 'virtually unlimited' claim corrected"
+    },
+    {
+      "find": "<p>Five-axis simultaneous machining typically produces superior surface finishes ranging from Ra 0.8-1.6 μm due to continuous tool engagement and optimal cutting geometry. T-slot cutters generally achieve Ra 1.6-3.2 μm finishes due to tool deflection and interrupted cutting action.",
+      "replace": "<p>Where the geometry allows it, a short end mill in a tilted position usually leaves a better finish than a T-slot cutter, whose slender neck deflects and vibrates more.",
+      "note": "unsupported Ra ranges removed"
+    },
+    {
+      "find": "<p>Work-hardening materials including austenitic stainless steels (316L, 321), Inconel alloys, and Hastelloy grades perform poorly with T-slot cutters due to intermittent cutting action that induces work hardening. These materials require continuous cutting engagement possible only with 5-axis strategies. Additionally, materials with poor machinability like hardened tool steels above HRC 45 may cause excessive tool wear when using the extended geometries typical of T-slot cutters.</p>",
+      "replace": "<p>No common material is ruled out, but tough, work-hardening alloys such as austenitic stainless steels (316L, 321), Inconel and Hastelloy, and hardened tool steels, are hard on the slender neck of a T-slot cutter. They need rigid setups, conservative but positive chip loads, and sometimes a design change that opens the undercut to a tilted tool.</p>",
+      "note": "unsupported mechanism and threshold corrected"
+    },
+    {
+      "find": "<p>Low-volume production (1-50 parts) typically favors 5-axis strategies despite higher programming costs, as tooling investments remain reasonable and setup flexibility provides advantages. Medium volumes (50-500 parts) require detailed cost analysis considering tool life, cycle times, and quality requirements. High-volume production (&gt;500 parts) often justifies dedicated T-slot tooling and optimized fixtures when geometry permits, as the reduced per-part programming and setup costs offset higher initial tooling investments.</p>",
+      "replace": "<p>For prototypes and small batches, the choice usually follows the machines and tools already available, since a special cutter or a long 5-axis programming effort is spread over few parts. At medium volumes, compare tool life, cycle time and quality for the actual part. High-volume production often justifies dedicated form tools and optimized fixtures when the geometry permits.</p>",
+      "note": "unsupported volume bands removed"
+    },
+    {
+      "find": "Using 5-axis rough machining for bulk material removal followed by T-slot cutter finishing can reduce cycle times by 25-40% while maintaining dimensional accuracy.",
+      "replace": "Using 5-axis roughing for bulk material removal followed by T-slot cutter finishing shortens the time the slender cutter spends in the cut while maintaining dimensional accuracy.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "Components with wall thickness below 2-3 mm typically require 5-axis approaches with specialized thin-wall machining techniques to maintain acceptable tolerances and prevent workpiece distortion.</p>",
+      "replace": "Thin-walled components benefit from 5-axis access with short tools and light finishing passes to maintain tolerances and prevent workpiece distortion.</p>",
+      "note": "unsupported threshold removed"
+    },
+    {
+      "find": "<p>Advanced CAM systems now offer integrated hybrid programming capabilities that automatically optimize tool selection and cutting strategies based on feature geometry analysis. These systems evaluate factors including material removal rates, tool access angles, and surface finish requirements to generate optimized machining sequences.</p>",
+      "replace": "<p>CAM systems with feature recognition can suggest tools and strategies for each feature, weighing material removal rate, tool access angles and surface finish requirements, but the programmer still decides the sequence and checks it in simulation.</p>",
+      "note": "overclaim softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Untoleranced sizes fall under general tolerances, now ISO 2768:2026 tolerance limits for linear and angular sizes, which replaced the withdrawn ISO 2768-1:1989, while functional surfaces may need tighter individual callouts."
+      },
+      {
+        "pool_id": "iso-33258",
+        "sentence": "In the moulded part itself, an undercut needs side actions or lifters in the mould, and requirements on the moulded part are indicated with the conventions of ISO 10135 for drawing indications of moulded parts."
+      }
+    ],
+    "internal_links": [
+      "side actions or lifters in the mould -> Undercuts in Injection Molding: Designing Side Actions and Lifters",
+      "Five-axis simultaneous machining -> 5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself",
+      "reducing tool wear in titanium machining -> Reducing Tool Wear in Titanium Machining (existing link, first person removed)",
+      "holding tabs for complex CNC parts -> Designing for Fixturing (existing link kept)",
+      "CNC machining cost drivers -> CNC Machining Cost Drivers (existing link, first person removed)",
+      "CNC milling -> page:services/cnc-machining (replaces an unrelated sheet metal service link)",
+      "6061 -> material:aluminium-6061",
+      "CNC machining articles -> page:blog/category/cnc-machining"
+    ],
+    "removed": "Sheet metal service pitch; 'Integration with Manufacturing Services' section reduced to its technical point (split the part); 'our guide' wording; three run-on tables of invented speeds, tool lives and costs (one rebuilt with qualitative columns).",
+    "figures": [
+      "Cross-section of a T-slot with a T-slot cutter: narrow neck, cutting head in the undercut, overhang above."
+    ],
+    "standards": "ISO 2768-m replaced by ISO 2768:2026 (ISO 2768-1:1989 withdrawn).",
+    "unsourced": "Removed: depth limits 15-25 mm, Ra ranges per strategy, 25-40% hybrid saving, head and shank sizes, cutting speeds and feeds, tool prices and tool lives, 15-25 cm3/min, 15-25 l/min, probe ball sizes, +-0.025 mm optical accuracy, volume bands, 2-3 mm wall limit. Corrected: K20-K30 carbide is a cast-iron grade; table-table vs head-head kinematics were reversed; 5-axis does not give 'virtually unlimited' undercut depth; 'intermittent cutting causes work hardening' claim."
+  }
+}

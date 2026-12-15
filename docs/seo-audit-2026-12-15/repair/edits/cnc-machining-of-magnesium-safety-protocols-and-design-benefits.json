@@ -1,0 +1,318 @@
+{
+  "slug": "cnc-machining-of-magnesium-safety-protocols-and-design-benefits",
+  "meta_title": "Magnesium Machining: Safety and Design Benefits",
+  "meta_description": "CNC machining of magnesium: how to control the fire risk of chips, choose dry cutting or coolant, respond to a fire and use its low density in part design.",
+  "excerpt": "Magnesium machines easily, but its fine chips can burn. A guide to chip control, coolant choice, fire response, cutting parameters and the design benefits.",
+  "edits": [
+    {
+      "find": "<p>Magnesium presents unique challenges in CNC machining that demand specialized safety protocols and technical expertise.",
+      "replace": "<p>Magnesium presents unique challenges in <a data-link=\"page:services/cnc-machining\">CNC machining</a> that demand specialized safety protocols and technical expertise.",
+      "note": "service link at the first mention of the process"
+    },
+    {
+      "find": "<li>Magnesium alloys like AZ31B and AZ91D offer 35% weight reduction compared to aluminum 6061-T6 while maintaining comparable strength properties</li>\n <li>Fire prevention requires continuous coolant flow, chip evacuation systems, and inert atmosphere machining for complex geometries</li>\n <li>Proper tooling selection and cutting parameters can achieve surface finishes of Ra 0.8 μm with tolerances to ±0.025 mm</li>\n <li>Cost benefits emerge in high-volume production despite higher raw material costs due to excellent machinability and reduced cycle times</li>",
+      "replace": "<li>Magnesium alloys such as AZ31B are about one third less dense than aluminum 6061-T6, but lower stiffness and yield strength often call for thicker sections, which reduces the weight saving</li>\n <li>The main hazard is fire from fine chips and dust: sharp tools, coarse feeds, regular chip removal and dry, closed chip storage control it</li>\n <li>Magnesium needs much less cutting force than aluminum and can be machined dry with good surface finish and long tool life</li>\n <li>Higher material cost per kilogram is partly offset by fast machining; the balance depends on the part</li>",
+      "note": "35 % claim corrected against the density table; inert atmosphere and unsourced finish/tolerance values removed"
+    },
+    {
+      "find": "<p>Magnesium alloys exhibit remarkable machinability characteristics that surpass most engineering materials when proper protocols are followed. The hexagonal close-packed crystal structure of magnesium allows for clean chip formation and reduced cutting forces compared to aluminum or steel alternatives.</p>",
+      "replace": "<p>Magnesium alloys are among the easiest metals to machine when proper protocols are followed. Cutting forces are lower than for aluminum or steel, and at heavy feeds the chips break into short, well formed pieces.</p>",
+      "note": "unsupported crystal structure explanation removed"
+    },
+    {
+      "find": "<p>AZ31B magnesium alloy, containing 3% aluminum and 1% zinc, provides tensile strength of 290 MPa with a density of only 1.78 g/cm³. This translates to a specific strength ratio that exceeds aluminum 6061-T6 by approximately 15%.",
+      "replace": "<p>AZ31B magnesium alloy, containing 3% aluminum and 1% zinc, provides tensile strength of 290 MPa in the H24 sheet temper with a density of only 1.78 g/cm³. Using the values in the table below, its specific strength is about 40% higher than that of aluminum 6061-T6, although its yield strength and stiffness are lower.",
+      "note": "15 % was a calculation error: 163 / 115 kN·m/kg from the article's own table is about 1.4"
+    },
+    {
+      "find": "<p>The superior machinability of magnesium stems from its low cutting forces and excellent thermal conductivity. Cutting forces typically measure 30-40% lower than equivalent aluminum operations, reducing tool wear and enabling higher feed rates. This characteristic allows for aggressive machining parameters while maintaining dimensional accuracy.</p>",
+      "replace": "<p>The machinability of magnesium stems from its low specific cutting force, much lower than that of aluminum, and its good thermal conductivity, which carries heat away from the cut. Lower forces reduce the load on the tool, allowing higher cutting speeds and feed rates while maintaining dimensional accuracy.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Density of magnesium AZ31B, aluminum 6061-T6 and steel 1045</title><text x=\"360\" y=\"32\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Density (g/cm³)</text><text x=\"188\" y=\"110\" text-anchor=\"end\" fill=\"#1f2a37\">Magnesium AZ31B</text><rect x=\"200\" y=\"80\" width=\"106.8\" height=\"46\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"316.8\" y=\"110\" text-anchor=\"start\" fill=\"#1f2a37\">1.78</text><text x=\"188\" y=\"195\" text-anchor=\"end\" fill=\"#1f2a37\">Aluminum 6061-T6</text><rect x=\"200\" y=\"165\" width=\"162\" height=\"46\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"372\" y=\"195\" text-anchor=\"start\" fill=\"#1f2a37\">2.70</text><text x=\"188\" y=\"280\" text-anchor=\"end\" fill=\"#1f2a37\">Steel 1045</text><rect x=\"200\" y=\"250\" width=\"471\" height=\"46\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"681\" y=\"280\" text-anchor=\"start\" fill=\"#1f2a37\">7.85</text><line x1=\"200\" y1=\"65\" x2=\"200\" y2=\"320\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/></svg><figcaption>Illustration: densities of magnesium AZ31B, aluminum 6061-T6 and steel 1045 from the property table above, drawn to a common scale.</figcaption></figure>",
+      "note": "unsourced 30-40 % replaced by the producer's qualitative statement; figure 1 from the table data"
+    },
+    {
+      "find": "However, wrought alloys like AZ31B provide superior mechanical properties for structural applications requiring <a href=\"/en/blog/chamfers-vs-fillets-which-edge-break-method-is-cheaper-to-machine\" data-link=\"article:223f5605-d9c6-4d91-abc3-8b1b22134ca0\">precise edge treatments</a> and complex geometries.</p>",
+      "replace": "However, wrought alloys like AZ31B provide better mechanical properties for machined structural parts with complex geometries.</p>",
+      "note": "forced link anchor removed"
+    },
+    {
+      "find": "<p>Fire prevention remains the paramount safety concern when machining magnesium alloys. Magnesium chips ignite at approximately 650°C, creating intense fires that cannot be extinguished with water or standard CO₂ systems. Proper safety protocols must address chip management, coolant systems, and emergency response procedures.</p>",
+      "replace": "<p>Fire prevention remains the paramount safety concern when machining magnesium alloys. Magnesium melts at about 650°C, and fine chips and dust that reach such temperatures can ignite, creating intense fires that cannot be extinguished with water or carbon dioxide. The hazards of magnesium and other combustible metals are addressed in <a data-link=\"src:nfpa-484\">NFPA 484, the standard for combustible metals</a>. Proper safety protocols must address chip management, coolant choice and emergency response.</p>",
+      "note": "ignition statement softened; source 1"
+    },
+    {
+      "find": "<p>Continuous chip evacuation prevents accumulation of fine particles that present the highest fire risk. Chips should be removed immediately from the cutting zone using flood coolant or dedicated vacuum systems with appropriate filtration. Wet chip collection systems using water-miscible coolants maintain chip temperatures below ignition threshold while preventing static electricity buildup.</p>",
+      "replace": "<p>Fine swarf and dust present the highest fire risk, so the first measure is not to produce them: sharp tools and coarse feeds give large, well broken chips rather than fine swarf, while very light feeds rub and heat the material. Chips should be removed regularly from the cutting zone and the machine and never left to accumulate.</p>",
+      "note": "unsafe recommendation of water-miscible coolant for chip collection removed"
+    },
+    {
+      "find": "<p>For high-volume production, automated chip conveyors with enclosed designs minimize operator exposure while ensuring consistent removal rates. These systems must incorporate spark detection and suppression capabilities, automatically stopping machining operations when abnormal conditions are detected.</p>",
+      "replace": "<p>For high-volume production, enclosed chip conveyors minimize operator exposure while ensuring consistent removal. Magnesium chips should never be mixed with chips of other metals, both for safety and because segregated chips keep their recycling value.</p>",
+      "note": "unsupported 'must' requirement removed; segregation added (Luxfer guide)"
+    },
+    {
+      "find": "<p>Storage of magnesium chips requires sealed, moisture-controlled containers to prevent hydrogen gas generation. Chips should never exceed 48-hour storage periods without proper treatment or disposal through certified recycling channels.</p>",
+      "replace": "<p>Dry magnesium chips are stored in dry, tightly closed, non-combustible containers, such as steel drums with removable lids, never in sacks, and away from flammable materials. Wet or oily chips are better stored outdoors, because moisture reacts with magnesium to form hydrogen.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Safe handling of magnesium chips from cutting to recycling</title><rect x=\"20\" y=\"70\" width=\"150\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"95\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Coarse</text><text x=\"95\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\">feeds</text><rect x=\"200\" y=\"70\" width=\"150\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"275\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Large, broken</text><text x=\"275\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\">chips</text><rect x=\"380\" y=\"70\" width=\"150\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"455\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Closed</text><text x=\"455\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\">steel drum</text><rect x=\"560\" y=\"70\" width=\"150\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"635\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Separate</text><text x=\"635\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\">recycling</text><line x1=\"172\" y1=\"105\" x2=\"192\" y2=\"105\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><polygon points=\"199,105 190,100.5 190,109.5\" fill=\"#0f766e\"/><line x1=\"352\" y1=\"105\" x2=\"372\" y2=\"105\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><polygon points=\"379,105 370,100.5 370,109.5\" fill=\"#0f766e\"/><line x1=\"532\" y1=\"105\" x2=\"552\" y2=\"105\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><polygon points=\"559,105 550,100.5 550,109.5\" fill=\"#0f766e\"/><text x=\"360\" y=\"40\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Chip handling</text><text x=\"360\" y=\"205\" font-size=\"16\" text-anchor=\"middle\" fill=\"#b45309\">If chips burn</text><rect x=\"110\" y=\"225\" width=\"230\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"225\" y=\"256\" text-anchor=\"middle\" fill=\"#1f2a37\">Use: NaCl or</text><text x=\"225\" y=\"276\" text-anchor=\"middle\" fill=\"#1f2a37\">graphite powder</text><rect x=\"380\" y=\"225\" width=\"230\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"495\" y=\"256\" text-anchor=\"middle\" fill=\"#b45309\">Never: water,</text><text x=\"495\" y=\"276\" text-anchor=\"middle\" fill=\"#b45309\">CO₂ or nitrogen</text></svg><figcaption>Illustration: coarse feeds give large, well broken chips that are stored dry in closed steel drums and recycled separately; burning chips are smothered with sodium chloride or graphite powder, never water, carbon dioxide or nitrogen.</figcaption></figure>",
+      "note": "invented 48-hour rule and sealed wet storage corrected; figure 2"
+    },
+    {
+      "find": "<p>Synthetic coolants specifically formulated for magnesium machining provide optimal heat dissipation while maintaining chemical stability. These coolants typically contain corrosion inhibitors and biocides to prevent degradation that could compromise safety or part quality.</p>",
+      "replace": "<p>Magnesium can be machined dry, which avoids hydrogen formation and keeps the chips clean and recyclable, and good finish and tool life are possible without cutting fluid. Where cooling is needed, for example to limit distortion or to reduce the chance of fine chips igniting at very high speeds, mineral oil is the traditional choice. Water-based coolants react with magnesium chips to release hydrogen, so they are used only in formulations made for magnesium and under the supplier's guidance. The table below summarizes the options; concentrations and pH are indicative.</p>",
+      "note": "coolant guidance corrected"
+    },
+    {
+      "find": "<th scope=\"col\">Safety Rating</th>",
+      "replace": "<th scope=\"col\">Safety Note</th>",
+      "note": "the original ratings ranked water-based coolant above mineral oil, which is misleading"
+    },
+    {
+      "find": "<td>Flood</td>\n <td>Excellent</td>",
+      "replace": "<td>Flood</td>\n <td>Only if made for magnesium (hydrogen)</td>",
+      "note": "safety note corrected"
+    },
+    {
+      "find": "<td>Flood/Mist</td>\n <td>Good</td>",
+      "replace": "<td>Flood/Mist</td>\n <td>Only if made for magnesium (hydrogen)</td>",
+      "note": "safety note corrected"
+    },
+    {
+      "find": "<td>Flood</td>\n <td>Fair</td>",
+      "replace": "<td>Flood</td>\n <td>Traditional choice; generous supply</td>",
+      "note": "safety note corrected"
+    },
+    {
+      "find": "<td>Air/Inert Gas</td>\n <td>Requires Expertise</td>",
+      "replace": "<td>Air/Inert Gas</td>\n <td>Common; keep chips coarse</td>",
+      "note": "safety note corrected"
+    },
+    {
+      "find": "<p>Coolant flow rates must exceed 40 liters per minute for roughing operations to ensure adequate heat removal and chip flushing. Multiple coolant nozzles positioned strategically around the cutting zone provide uniform coverage while maintaining visibility for operator monitoring.</p>",
+      "replace": "<p>Where coolant is used, the supply must be generous and continuous rather than intermittent, so that hot chips are always covered and flushed away. Several nozzles positioned around the cutting zone provide uniform coverage.</p>",
+      "note": "invented flow rate removed"
+    },
+    {
+      "find": "<h3>Inert Atmosphere Machining</h3>\n<p>Complex geometries requiring <a href=\"/en/blog/blind-holes-vs-through-holes-cost-implications-in-cnc-drilling\" data-link=\"article:3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4\">deep hole drilling</a> or enclosed cutting operations benefit from inert atmosphere machining using argon or nitrogen environments. This approach eliminates oxygen that supports combustion while enabling dry machining techniques that produce superior surface finishes.</p>",
+      "replace": "<h3>Fire Response and Extinguishing Agents</h3>\n<p>Burning magnesium must not be fought with water, which intensifies the fire by releasing hydrogen, nor with carbon dioxide or nitrogen, in which magnesium continues to burn. An alloy producer's machining guide recommends <a data-link=\"src:luxfer-mg-machining\">sodium chloride or graphite-based metal fire powders</a>, applied gently so that the burning swarf is smothered rather than scattered; dry sand is a fallback only if it is kept free of moisture. Argon, which does not react with magnesium, can be used through a purge system in enclosed spaces.</p>",
+      "note": "inert atmosphere section corrected: nitrogen does not stop burning magnesium; source 2 (new pool entry)"
+    },
+    {
+      "find": "<p>Inert atmosphere systems require precise gas flow control and continuous monitoring to maintain oxygen levels below 2% throughout the machining envelope. While initial setup costs are substantial, the technique enables machining of thin-walled components and intricate features that would be impossible with conventional flood coolant methods.</p>",
+      "replace": "<p>Deep holes and enclosed cuts need particular care, because chips collect where they cannot be seen. Drilling <a data-link=\"article:3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4\">deep blind holes</a> with regular chip clearing, as in the <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">peck drilling strategies for deep holes</a>, keeps chips moving out of the hole instead of packing and heating at the bottom.</p>",
+      "note": "invented oxygen limit and claims removed; article links"
+    },
+    {
+      "find": "Uncoated carbide tools with polished surfaces typically outperform coated alternatives due to magnesium's low cutting forces and excellent heat dissipation properties.</p>",
+      "replace": "Uncoated carbide tools with polished, sharp edges are widely used, because magnesium's low cutting forces and heat dissipation make wear-resistant coatings less necessary than in steel.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Cutting edge preparation should include light honing (0.005-0.010 mm radius) to prevent micro-chipping while maintaining sharpness. Larger core diameters improve tool rigidity for high-feed applications.</p>",
+      "replace": "Only a very light edge hone should be used, enough to prevent micro-chipping without losing sharpness. Larger core diameters improve tool rigidity for high-feed applications.</p>",
+      "note": "unsourced hone size removed"
+    },
+    {
+      "find": "<p>For finishing operations, four-flute end mills with variable pitch designs reduce chatter while achieving surface finishes of Ra 0.4 μm. Tool runout must not exceed 0.005 mm TIR to maintain surface quality and prevent premature tool wear.</p>",
+      "replace": "<p>For finishing operations, four-flute end mills with variable pitch designs reduce chatter and give fine surface finishes, and low tool runout helps both finish and tool life. The values below are indicative starting points; the tool maker's data take precedence, and feeds so light that the tool rubs instead of cutting should be avoided because they generate heat.</p>",
+      "note": "unsourced Ra and runout limits removed; table framed as indicative"
+    },
+    {
+      "find": "<p>Spindle speeds can reach 3000-5000 RPM for small-diameter workpieces without vibration concerns. Feed rates of 0.3-0.5 mm/rev are achievable with proper setup, resulting in cycle times significantly shorter than comparable aluminum operations.</p>",
+      "replace": "<p>High spindle speeds and heavy feeds are possible on small-diameter workpieces with a rigid setup, and heavy feeds also produce the short, well broken chips that are safest to handle.</p>",
+      "note": "unsourced rpm and feed values removed"
+    },
+    {
+      "find": "<p>In automotive applications, replacing aluminum components with magnesium equivalents typically achieves 35-45% weight reduction while maintaining structural integrity. This weight savings directly translates to improved fuel efficiency, reduced emissions, and enhanced performance characteristics.</p>",
+      "replace": "<p>Replacing an aluminum component with a magnesium part of the same geometry saves about one third of its mass, in proportion to the densities shown above. In practice, sections are often thickened to recover stiffness and strength, so the net saving is smaller. In vehicles, the saved mass improves efficiency and performance.</p>",
+      "note": "35-45 % exceeded the density ratio; corrected"
+    },
+    {
+      "find": "Acceleration response improves dramatically, while braking distances decrease due to lower kinetic energy storage.</p>",
+      "replace": "Lower rotational inertia improves acceleration response and reduces the energy that the brakes must absorb.</p>",
+      "note": "overclaim softened"
+    },
+    {
+      "find": "<p>Aerospace applications leverage magnesium's high specific strength for brackets, housings, and structural components where every gram matters. The material's excellent fatigue resistance under cyclic loading conditions makes it particularly suitable for engine mounts and control system components.</p>",
+      "replace": "<p>Aerospace applications use magnesium's high specific strength for brackets and housings where every gram matters, subject to the corrosion protection and fire-safety requirements of the application.</p>",
+      "note": "unsupported fatigue claim removed"
+    },
+    {
+      "find": "<p>Magnesium alloys provide superior electromagnetic interference (EMI) shielding compared to aluminum or steel alternatives. The material's conductivity and magnetic permeability characteristics make it ideal for electronic enclosures requiring both weight reduction and signal isolation.</p>\n\n<p>Shielding effectiveness typically ranges from 80-100 dB across frequencies from 10 MHz to 10 GHz, depending on wall thickness and alloy composition. This performance enables thin-walled designs that maximize internal volume while meeting stringent EMI requirements.</p>",
+      "replace": "<p>Magnesium alloys are electrically conductive, so magnesium enclosures provide electromagnetic interference (EMI) shielding much like other metal housings, which is one reason they are used for portable electronics where weight matters. Shielding performance depends mainly on wall continuity, seams and openings, so the enclosure design matters more than the choice between magnesium and aluminum.</p>",
+      "note": "'superior to aluminum or steel' and dB figures removed (magnesium is less conductive than aluminum)"
+    },
+    {
+      "find": "The thermal conductivity of magnesium alloys (approximately 96 W/m⋅K for AZ31B) approaches that of aluminum while offering significantly lower weight. This combination proves valuable for heat sink applications where convective cooling depends on both surface area and overall system weight.</p>\n\n<p>Heat dissipation efficiency per unit weight exceeds aluminum by 30-40% in natural convection applications. For forced air cooling systems, the reduced weight allows for larger heat sink geometries without exceeding system weight budgets.</p>",
+      "replace": "The thermal conductivity of magnesium alloys (approximately 96 W/m⋅K for AZ31B) is lower than that of common aluminum alloys, but it is sufficient for housings that must also spread heat. The benefit lies in combining a load-bearing, conductive housing with low weight, rather than in conductivity itself.</p>",
+      "note": "'approaches aluminum' and unsourced 30-40 % per-weight claim corrected"
+    },
+    {
+      "find": "<p>HAE (Hazardous Application Electroplating) anodizing provides excellent corrosion protection while maintaining dimensional precision. Coating thickness typically ranges from 5-25 μm, requiring careful tolerance management during design phases.</p>",
+      "replace": "<p>Anodizing processes developed for magnesium, such as HAE and Dow 17, provide corrosion protection and a base for paint. The coating thickness must be allowed for in the tolerances of fitted features.</p>",
+      "note": "HAE is a magnesium anodizing process, not 'Hazardous Application Electroplating'; unsourced thickness removed"
+    },
+    {
+      "find": "<p>Chromate conversion coatings offer lighter-weight protection suitable for indoor applications or temporary corrosion resistance. These coatings add minimal thickness (0.5-2.0 μm) while providing an excellent base for paint systems.</p>",
+      "replace": "<p>Conversion coatings offer lighter protection suitable for indoor applications or as a paint base, and they add very little thickness. Traditional chromate treatments contain hexavalent chromium, which is restricted in the EU, so chromium-free conversion coatings are increasingly specified.</p>",
+      "note": "unsourced thickness removed; hexavalent chromium restriction noted"
+    },
+    {
+      "find": "hard anodizing achieves coating thickness up to 50 μm with surface hardness approaching 400 HV. However, this treatment requires post-machining operations to restore critical dimensions.</p>",
+      "replace": "hard-coat anodizing gives a thicker, harder coating. However, the build-up must be allowed for, or critical dimensions restored by post-machining.</p>",
+      "note": "unsourced thickness and hardness removed"
+    },
+    {
+      "find": "UV-resistant formulations maintain appearance and protection in outdoor applications for 5-10 years depending on environmental conditions.</p>\n\n<p>Many manufacturers combine magnesium machining with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> to create hybrid assemblies that optimize material properties for specific load paths and functional requirements.</p>",
+      "replace": "UV-resistant formulations are needed for outdoor applications.</p>",
+      "note": "unsourced service life and unrelated sheet metal service link removed"
+    },
+    {
+      "find": "<p>While magnesium raw material costs exceed aluminum by 100-150%, the economic analysis must consider total manufacturing costs including machining time, tool life, and secondary operations. Magnesium's superior machinability often offsets higher material costs in medium to high-volume production scenarios.</p>",
+      "replace": "<p>Magnesium stock usually costs more per kilogram than <a data-link=\"material:aluminium-6061\">6061 aluminum</a>, although a given volume weighs less. The economic analysis must therefore consider total manufacturing cost, including machining time, tool life, chip handling and surface treatment. Fast machining can offset part of the higher material cost.</p>",
+      "note": "unsourced 100-150 % removed; material link"
+    },
+    {
+      "find": "<p>Reduced cutting forces and higher allowable feed rates enable 40-60% faster machining compared to aluminum 6061-T6 for equivalent geometries. Tool life often exceeds aluminum applications due to lower cutting temperatures and reduced abrasive wear.</p>",
+      "replace": "<p>Reduced cutting forces and higher allowable feed rates often allow faster machining than aluminum 6061-T6 for equivalent geometries, and tool life is long. The table below compares the cost factors qualitatively; the actual balance depends on the part.</p>",
+      "note": "unsourced 40-60 % removed"
+    },
+    {
+      "find": "<th scope=\"col\">Advantage (%)</th>",
+      "replace": "<th scope=\"col\">Advantage</th>",
+      "note": "invented percentages replaced"
+    },
+    {
+      "find": "<td>Material Cost (€/kg)</td>\n <td>8.50</td>\n <td>4.20</td>\n <td>-102</td>",
+      "replace": "<td>Material Cost per kg</td>\n <td>Higher</td>\n <td>Lower</td>\n <td>Aluminum</td>",
+      "note": "invented prices replaced"
+    },
+    {
+      "find": "<td>Machining Time (min)</td>\n <td>45</td>\n <td>75</td>\n <td>+40</td>",
+      "replace": "<td>Machining Time</td>\n <td>Often shorter</td>\n <td>Reference</td>\n <td>Magnesium</td>",
+      "note": "invented times replaced"
+    },
+    {
+      "find": "<td>Tool Life (parts)</td>\n <td>850</td>\n <td>650</td>\n <td>+31</td>",
+      "replace": "<td>Tool Life</td>\n <td>Long</td>\n <td>Long</td>\n <td>Similar</td>",
+      "note": "invented tool life replaced"
+    },
+    {
+      "find": "<td>Medium</td>\n <td>+25</td>",
+      "replace": "<td>Medium</td>\n <td>Magnesium</td>",
+      "note": "invented percentage replaced"
+    },
+    {
+      "find": "<td>Total Part Cost (€)</td>\n <td>125</td>\n <td>135</td>\n <td>+7</td>",
+      "replace": "<td>Total Part Cost</td>\n <td>Depends on part</td>\n <td>Depends on part</td>\n <td>Case by case</td>",
+      "note": "invented costs replaced"
+    },
+    {
+      "find": "<p>Energy consumption during machining operations decreases by approximately 25% due to lower spindle loads and reduced cutting forces. For high-volume production, these energy savings contribute measurably to overall cost reduction.</p>",
+      "replace": "<p>Lower cutting forces also mean lower spindle power for a given removal rate. Against these savings stand the costs of chip handling, fire precautions and the corrosion protection that magnesium parts need.</p>",
+      "note": "unsourced 25 % removed"
+    },
+    {
+      "find": "<p>Break-even analysis typically shows magnesium becoming cost-competitive with aluminum at production volumes exceeding 500-1000 pieces, depending on part complexity and secondary operations required. The exact crossover point depends on specific geometries, tolerance requirements, and surface treatment specifications.</p>",
+      "replace": "<p>Whether magnesium is cost-competitive with aluminum depends on part complexity, the share of machining time in the part cost, secondary operations and surface treatment. Parts where machining time dominates material cost favor magnesium most.</p>",
+      "note": "unsourced break-even volumes removed"
+    },
+    {
+      "find": "<p>For prototype and low-volume applications, magnesium's rapid machining capabilities reduce lead times significantly, often justifying premium material costs through faster time-to-market advantages.</p>",
+      "replace": "<p>For prototype and low-volume applications, material availability and surface treatment lead times usually matter more than machining speed, so they should be checked early.</p>",
+      "note": "unsupported claim replaced by a practical point"
+    },
+    {
+      "find": "Coordinate measuring machines (CMM) must use reduced probe forces to prevent part deflection that could compromise measurement validity.</p>",
+      "replace": "Coordinate measuring machines (CMM) should use low probe forces on thin sections to prevent deflection, and thin plates need low-distortion clamping, such as the methods compared in this article on <a data-link=\"article:ba09370c-6e4b-4930-ac55-10fc837284c6\">workholding for thin plates</a>.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Achievable tolerances with properly controlled magnesium machining typically range from ±0.025 mm for general dimensions to ±0.013 mm for critical features with appropriate process controls. These tolerances match or exceed those achievable with aluminum while requiring less machining time.</p>",
+      "replace": "<p>Tolerances comparable to those of aluminum parts are achievable with controlled processes. The practical limits come from the low stiffness of thin sections, which deflect and vibrate under cutting forces, as explained in this article on <a data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">wall thickness and machining vibration</a>, and from thermal expansion.</p>",
+      "note": "unsourced tolerance values removed; article link"
+    },
+    {
+      "find": "<p>Stress relief through controlled aging (150°C for 2-4 hours) improves dimensional stability",
+      "replace": "<p>Stress relief by a low-temperature heat treatment, with time and temperature chosen for the alloy and temper, improves dimensional stability",
+      "note": "unsourced heat treatment values removed"
+    },
+    {
+      "find": "<p>Our comprehensive approach at Microns Hub extends beyond basic machining to include complete project management through our manufacturing services, ensuring every aspect of your magnesium component production meets the highest industry standards.</p>",
+      "replace": "<p>Related <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a> cover chip control, coolant and thin-wall machining in more detail.</p>",
+      "note": "sales paragraph naming the company removed; topic link"
+    },
+    {
+      "find": "<p>Magnesium's primary challenge stems from its flammability risk rather than machining difficulty. Magnesium chips ignite at 650°C, requiring specialized safety protocols including continuous coolant flow, immediate chip evacuation, and emergency suppression systems. However, magnesium actually machines easier than aluminum with 30-40% lower cutting forces and excellent surface finish capabilities.</p>",
+      "replace": "<p>Magnesium's primary challenge stems from its flammability rather than machining difficulty. Fine chips and dust can ignite, so the safety protocols cover coarse feeds and sharp tools, regular chip removal, dry closed chip storage and metal-fire extinguishing powders at hand. In terms of cutting, magnesium machines more easily than aluminum, with much lower cutting forces and good surface finish.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Yes, standard CNC equipment works well for magnesium with proper safety modifications. Key requirements include flood coolant systems with adequate flow rates (40+ liters/minute), enclosed chip collection, and spark detection systems. The machine structure often requires less rigidity than aluminum machining due to lower cutting forces.</p>",
+      "replace": "<p>Yes, standard CNC equipment works for magnesium with proper precautions: sharp tools, chip removal from the machine, chip storage in closed steel containers, suitable extinguishing powder nearby and, if coolant is used, a fluid suitable for magnesium. Lower cutting forces put less load on the machine than aluminum does.</p>",
+      "note": "invented flow rate and unsupported requirements removed"
+    },
+    {
+      "find": "<p>Magnesium alloys like AZ31B offer approximately 15% better specific strength than aluminum 6061-T6. While aluminum has higher absolute strength (310 MPa vs 290 MPa tensile), magnesium's 35% lower density (1.78 g/cm³ vs 2.70 g/cm³) results in superior strength-per-unit-weight performance.</p>",
+      "replace": "<p>Based on the tensile strengths and densities in the table above, AZ31B offers about 40% higher specific strength than aluminum 6061-T6. While aluminum has higher absolute strength (310 MPa vs 290 MPa tensile), magnesium's roughly 34% lower density (1.78 g/cm³ vs 2.70 g/cm³) gives it more strength per unit weight. Aluminum is stiffer in absolute terms; per unit weight the stiffness of the two is nearly equal.</p>",
+      "note": "calculation corrected"
+    },
+    {
+      "find": "<p>Properly executed magnesium machining can achieve surface finishes of Ra 0.4-0.8 μm with standard tooling and parameters. The material's excellent machinability characteristics, combined with appropriate cutting speeds (1200-2000 m/min for finishing), enable mirror-like finishes that often eliminate secondary polishing operations.</p>",
+      "replace": "<p>Fine surface finishes are achievable with sharp tools and suitable parameters, often without secondary polishing, even when machining dry. Very light feeds should be avoided, because they rub instead of cutting and heat the chips.</p>",
+      "note": "unsourced Ra values and speeds removed"
+    },
+    {
+      "find": "<p>Deep pockets, enclosed cavities, and thin walls require special attention due to heat buildup and chip evacuation challenges. Inert atmosphere machining may be necessary for complex internal geometries. Design guidelines recommend maintaining wall thickness above 0.5 mm and incorporating adequate draft angles for effective coolant access.</p>",
+      "replace": "<p>Deep pockets, enclosed cavities and thin walls require special attention, because chips collect where they are hard to see and remove, and thin walls deflect. Regular chip clearing, coarse feeds and wall thicknesses suited to the cutting forces reduce the risk.</p>",
+      "note": "inert atmosphere, invented wall limit and draft angle advice removed"
+    },
+    {
+      "find": "<p>While magnesium raw material costs 100-150% more than aluminum, total part costs often favor magnesium in medium to high-volume production due to 40-60% faster machining times and improved tool life. Break-even typically occurs around 500-1000 pieces depending on part complexity and specifications.</p>",
+      "replace": "<p>Magnesium stock costs more per kilogram than aluminum, but faster machining and long tool life can offset part of that, especially where machining time dominates the part cost. Chip handling, fire precautions and corrosion protection add cost, so the comparison has to be made part by part.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "Controlled aging at 150°C for 2-4 hours after machining minimizes residual stress effects.",
+      "replace": "A stress relief treatment suited to the alloy and temper minimizes residual stress effects.",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "The material's lower elastic modulus requires careful handling during inspection but does not significantly impact service performance.</p>",
+      "replace": "The material's lower elastic modulus requires careful handling during inspection and must be allowed for in the design of loaded parts.</p>",
+      "note": "unsourced values removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "luxfer-mg-machining",
+      "publisher": "Luxfer MEL Technologies",
+      "kind": "manufacturer",
+      "title": "Machined Magnesium Guide | Luxfer MEL Technologies",
+      "url": "https://www.luxfermeltechnologies.com/knowledge-hub/machined-magnesium-guide/",
+      "lang": "en",
+      "supports": "machining magnesium: dry machining, coarse feeds for large well broken chips, specific cutting force lower than aluminium, swarf storage in closed steel drums (never sacks), extinguishing with sodium chloride or graphite powder and never water, CO2 or nitrogen, argon purge in enclosed spaces",
+      "verified": "HTTP 200 2026-12-15, title read: Machined Magnesium Guide | Luxfer MEL Technologies"
+    }
+  ],
+  "log": {
+    "sources": [
+      { "pool_id": "nfpa-484", "sentence": "The hazards of magnesium and other combustible metals are addressed in NFPA 484, the standard for combustible metals." },
+      { "pool_id": "luxfer-mg-machining", "sentence": "An alloy producer's machining guide recommends sodium chloride or graphite-based metal fire powders, applied gently so that the burning swarf is smothered rather than scattered; dry sand is a fallback only if it is kept free of moisture." }
+    ],
+    "internal_links": [
+      "CNC machining -> service page CNC machining",
+      "deep blind holes -> Blind Holes vs. Through Holes: Cost Implications in CNC Drilling (kept, moved)",
+      "peck drilling strategies for deep holes -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes",
+      "workholding for thin plates -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "wall thickness and machining vibration -> Rigidity in CNC Parts: How Wall Thickness Affects Machining Vibration",
+      "6061 aluminum -> material aluminium-6061",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Paragraph naming Microns Hub and 'our manufacturing services'; sheet metal service link; forced 'precise edge treatments' link to the chamfer article; the inert-atmosphere machining claims (argon or nitrogen, oxygen below 2 %); the recommendation of water-miscible coolant for chip collection and sealed wet chip storage; all invented numbers (35-45 % weight saving, 30-40 % lower forces, 40 l/min, 48 hours, hone and runout values, Ra values, tolerances, rpm and feed, dB shielding, 30-40 % thermal per weight, coating thicknesses and hardness, 5-10 years paint life, 100-150 % material cost, 40-60 % faster, 25 % energy, 500-1000 break-even, 150 °C for 2-4 h, prices in the cost table).",
+    "figures": [
+      "Bar chart of density (g/cm3) for magnesium AZ31B 1.78, aluminum 6061-T6 2.70 and steel 1045 7.85, values from the article's own property table.",
+      "Chip handling flow: coarse feeds, large broken chips, closed steel drum, separate recycling; if chips burn use sodium chloride or graphite powder, never water, CO2 or nitrogen (Luxfer MEL guide)."
+    ],
+    "standards": "NFPA 484 named for combustible metals; HAE corrected to a magnesium anodizing process.",
+    "unsourced": "Corrected errors: specific strength advantage is about 40 % from the article's own table (not 15 %); weight saving cannot exceed the density ratio; magnesium is not a better EMI shield or heat conductor than aluminum; nitrogen does not protect burning magnesium. Kept without a source: the property table (AZ31B H24, 6061-T6, 1045 values), ZK60A-T5 tensile strength of about 365 MPa, AZ31B thermal conductivity 96 W/m·K and expansion 26e-6/°C, the milling parameter table (indicative), and coolant concentration and pH values. The EU restriction on hexavalent chromium is stated without a linked source. Hydrogen release from water-based coolants is standard chemistry, also reflected in the Luxfer guide's statement that dry machining eliminates hydrogen."
+  }
+}

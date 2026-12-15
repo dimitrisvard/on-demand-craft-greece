@@ -1,0 +1,288 @@
+{
+  "slug": "aerospace-machining-standards-meeting-as9100-requirements",
+  "meta_title": "AS9100 Aerospace Machining Standards Guide | Microns Hub",
+  "meta_description": "What AS9100 asks of aerospace machining: material traceability, AS9102 first article inspection, key characteristics, change control and quality records.",
+  "excerpt": "How AS9100 shapes aerospace machining: material bought to AMS specifications, AS9102 first article inspection, process control, change control and records.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "A single machining defect in a critical flight component can result in catastrophic failure, making AS9100 compliance not just a business requirement but a matter of safety. The standard extends ISO 9001 with aerospace-specific requirements that govern everything from material traceability to first article inspection protocols.",
+      "replace": "A single machining defect in a flight-critical component can have serious consequences, which is why aviation, space and defence customers expect their suppliers to work under a quality management system built for that risk. The usual reference is AS9100, which takes ISO 9001 as its base and adds aerospace requirements on product safety, configuration management, traceability and the control of suppliers. First article inspection of new parts is normally carried out to the companion standard AS9102.",
+      "note": "intro: removed overstatement, named both standards neutrally"
+    },
+    {
+      "find": "<li>AS9100 requires full material traceability from raw stock to finished component with documented chain of custody</li>",
+      "replace": "<li>Aerospace customers expect traceability from the material certificate to the finished part, so that a part can be linked to its material heat and every part from that heat can be found</li>",
+      "note": "takeaway reworded"
+    },
+    {
+      "find": "<li>First Article Inspection (FAI) must validate 100% of drawing dimensions before production release</li>",
+      "replace": "<li>First article inspection (FAI) to AS9102 verifies every design characteristic on the drawing, not only the dimensions, before series production</li>",
+      "note": "takeaway corrected: FAI covers all design characteristics"
+    },
+    {
+      "find": "AS9100 Rev D represents the current standard for aerospace quality management systems, building upon ISO 9001:2015 with aviation-specific clauses. The standard addresses critical aerospace concerns including product safety, configuration management, and risk-based thinking throughout the manufacturing lifecycle.",
+      "replace": "<a data-link=\"src:as9100d\">AS9100D</a>, published by SAE International as Quality Management Systems: Requirements for Aviation, Space, and Defense Organizations, is built on ISO 9001:2015 and adds aerospace clauses to its structure. Revision D made product safety and the prevention of counterfeit parts explicit requirements, brought human factors into the analysis of nonconformities, and keeps the aerospace requirements for configuration management and operational risk alongside the risk-based thinking of ISO 9001. ISO 9001 itself was revised in 2026 and the aerospace standard is revised on its own schedule, so it is worth checking which revision a customer's contract calls up.",
+      "note": "source as9100d; revision status stated without claiming a new AS9100 edition"
+    },
+    {
+      "find": "Unlike general manufacturing where defects might be acceptable within certain limits, aerospace machining operates under zero-defect expectations. This translates to rigorous process controls, extensive documentation requirements, and comprehensive verification at each manufacturing stage.",
+      "replace": "Where a commercial customer may accept an occasional reject caught at incoming inspection, an aerospace customer expects nonconforming parts to be found and contained before shipment, and expects the root cause to be removed.",
+      "note": "zero-defect slogan replaced by a concrete statement"
+    },
+    {
+      "find": "Material certification requirements under AS9100 go beyond basic chemical composition verification. Each raw material batch must include heat lot traceability, mechanical property certification, and compliance with aerospace material specifications such as AMS 4037 for aluminum 6061-T6 or AMS 4911 for titanium Ti-6Al-4V. The certification chain must remain unbroken from mill source to final machined component.",
+      "replace": "AS9100 does not list material specifications itself; the drawing and the purchase order do. In practice aerospace raw material is bought to a named specification, often an SAE Aerospace Material Specification such as AMS 4037 for 2024 aluminium sheet and plate or AMS 4911 for annealed Ti-6Al-4V sheet, strip and plate, and each batch arrives with a certificate that identifies the heat or lot and reports the chemical composition and mechanical properties. That identification must stay unbroken from the mill to the finished part.",
+      "note": "corrected: AMS 4037 is 2024 aluminium, not 6061-T6"
+    },
+    {
+      "find": "Process validation requirements mandate that critical machining parameters be identified, monitored, and controlled within established limits. For precision aerospace components requiring tolerances of ",
+      "replace": "Process control means that the machining parameters which affect a critical feature are identified, documented and kept within established limits. For precision aerospace components with tolerances of ",
+      "note": "softened"
+    },
+    {
+      "find": ", this includes spindle thermal monitoring, tool wear tracking, and real-time dimensional verification during production runs.",
+      "replace": ", that usually extends to the thermal stability of the machine, tool wear tracking and <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">in-process probing</a> of critical features.",
+      "note": "article link probing"
+    },
+    {
+      "find": "mechanical properties, and compliance with applicable specifications.",
+      "replace": "mechanical properties, and compliance with applicable specifications. The specification depends on the product form as well as the alloy, so bar, sheet and forgings of the same alloy are bought to different documents, as the examples below show for aluminium alloys, <a data-link=\"material:titanium-grade-5\">Ti-6Al-4V</a> and <a data-link=\"article:a59373ff-3808-485b-9d7d-ecc13c70d522\">Inconel 718</a>.",
+      "note": "material page and Inconel article link; context for the table"
+    },
+    {
+      "find": "<th scope=\"col\">Material Grade</th>",
+      "replace": "<th scope=\"col\">Alloy</th>",
+      "note": "table 1 header"
+    },
+    {
+      "find": "<th scope=\"col\">Specification</th>",
+      "replace": "<th scope=\"col\">Example AMS specification</th>",
+      "note": "table 1 header"
+    },
+    {
+      "find": "<th scope=\"col\">Required Certifications</th>\n <th scope=\"col\">Typical Cost Premium</th>",
+      "replace": "<th scope=\"col\">Product form and condition covered</th>",
+      "note": "invented cost premium column removed"
+    },
+    {
+      "find": "<td>Aluminum 6061-T6</td>\n <td>AMS 4037</td>\n <td>Chemical analysis, mechanical properties, heat treatment records</td>\n <td>€2.50-€3.20/kg</td>",
+      "replace": "<td>Aluminium 2024</td>\n <td>AMS 4037</td>\n <td>Sheet (T3) and plate (T351), solution heat treated</td>",
+      "note": "corrected alloy for AMS 4037; invented price removed"
+    },
+    {
+      "find": "<td>Aluminum 7075-T6</td>\n <td>AMS 4045</td>\n <td>Chemical analysis, mechanical properties, stress corrosion testing</td>\n <td>€4.80-€6.10/kg</td>",
+      "replace": "<td>Aluminium 7075</td>\n <td>AMS 4045</td>\n <td>Sheet (T6) and plate (T651), solution and precipitation heat treated</td>",
+      "note": "invented price removed"
+    },
+    {
+      "find": "<td>Chemical analysis, mechanical properties, microstructure verification</td>\n <td>€28.50-€35.40/kg</td>",
+      "replace": "<td>Sheet, strip and plate, annealed</td>",
+      "note": "invented price removed"
+    },
+    {
+      "find": "<td>Chemical analysis, mechanical properties, grain size verification</td>\n <td>€45.20-€58.70/kg</td>",
+      "replace": "<td>Bars, forgings and rings, solution heat treated, precipitation hardenable</td>",
+      "note": "invented price removed"
+    },
+    {
+      "find": "Material handling procedures must prevent contamination or mixing of different grades. Segregated storage areas, clearly marked tooling, and dedicated cutting fluids for different material families help maintain material integrity. Cross-contamination between materials like aluminum and steel can create galvanic corrosion issues in service, making strict separation protocols essential.",
+      "replace": "Material handling must prevent the mixing of grades that look alike: 2024 and 7075 bar, or two titanium grades, cannot be told apart by eye. Segregated and labelled storage, marking that survives sawing, and a check of the heat number at each operation keep the material identity intact. Remnants returned to stock need the same marking, or they become material of unknown origin.",
+      "note": "unsupported galvanic corrosion claim replaced by practical identity control"
+    },
+    {
+      "find": "The process validates that manufacturing methods can consistently produce parts meeting all engineering requirements before full production begins. FAI documentation must demonstrate capability across dimensional, material, and functional characteristics.",
+      "replace": "It gives objective evidence that the production process, as planned and documented, produces a part that meets every engineering requirement before series production begins. It covers dimensional, material, special-process and functional requirements.",
+      "note": "FAI is one article, not a capability study"
+    },
+    {
+      "find": "The inspection process follows AS9102 standard, requiring measurement of 100% of drawing dimensions on the first production article. This includes not only critical dimensions but also general tolerances, surface finish requirements, and any special characteristics identified on the engineering drawing. Measurement uncertainty analysis ensures that inspection equipment capability is adequate for the required tolerance verification.</p>",
+      "replace": "<a data-link=\"src:as9102\">AS9102</a>, Aerospace First Article Inspection Requirement, sets out how this is done and recorded. Every design characteristic on the drawing is numbered, usually with balloons, and verified on a representative part from the first production run: not only critical dimensions but also general tolerances, surface finish, notes, material and process requirements. The results are recorded on three forms, shown below. A partial FAI repeats the affected characteristics after a change in design, process, tooling or location, or after a long break in production.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Structure of an AS9102 first article inspection report: a ballooned drawing feeding Forms 1, 2 and 3</title><text x=\"150\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\" font-weight=\"bold\">Ballooned drawing</text><rect x=\"20\" y=\"45\" width=\"260\" height=\"290\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M 70 120 L 230 120 L 230 160 L 200 160 L 200 260 L 100 260 L 100 160 L 70 160 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"130\" y=\"120\" width=\"40\" height=\"140\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"150\" y1=\"105\" x2=\"150\" y2=\"275\" stroke=\"#9ca3af\" stroke-width=\"1\" stroke-dasharray=\"10 4 2 4\"/><line x1=\"60\" y1=\"90\" x2=\"70\" y2=\"120\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><circle cx=\"60\" cy=\"90\" r=\"13\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"60\" y=\"95\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">1</text><line x1=\"250\" y1=\"100\" x2=\"230\" y2=\"135\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><circle cx=\"250\" cy=\"100\" r=\"13\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"250\" y=\"105\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">2</text><line x1=\"250\" y1=\"210\" x2=\"200\" y2=\"210\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><circle cx=\"250\" cy=\"210\" r=\"13\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"250\" y=\"215\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">3</text><line x1=\"150\" y1=\"300\" x2=\"150\" y2=\"260\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><circle cx=\"150\" cy=\"300\" r=\"13\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"150\" y=\"305\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">4</text><line x1=\"50\" y1=\"230\" x2=\"100\" y2=\"240\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"230\" r=\"13\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"50\" y=\"235\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">5</text><text x=\"150\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Each requirement gets a number</text><text x=\"530\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\" font-weight=\"bold\">First article inspection report</text><rect x=\"360\" y=\"60\" width=\"340\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"530\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\" font-weight=\"bold\">Form 1: Part number accountability</text><text x=\"530\" y=\"112\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Part number, revision, sub-assemblies</text><rect x=\"360\" y=\"150\" width=\"340\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"530\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-weight=\"bold\">Form 2: Product accountability</text><text x=\"530\" y=\"202\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Raw material, special processes, functional tests</text><rect x=\"360\" y=\"240\" width=\"340\" height=\"70\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"530\" y=\"270\" text-anchor=\"middle\" fill=\"#ffffff\" font-weight=\"bold\">Form 3: Characteristic accountability</text><text x=\"530\" y=\"292\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"13\">Each numbered requirement and its result</text><line x1=\"280\" y1=\"275\" x2=\"348\" y2=\"275\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"358,275 348,269 348,281\" fill=\"#0f766e\"/><line x1=\"280\" y1=\"185\" x2=\"348\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><polygon points=\"358,185 348,179 348,191\" fill=\"#1f2a37\"/><text x=\"318\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">material</text></svg><figcaption>Illustration: in an AS9102 first article inspection, every requirement on the drawing is numbered and its measured or verified result is recorded on Form 3, while Forms 1 and 2 cover the part identity, materials and special processes (not to scale).</figcaption></figure>",
+      "note": "source as9102; FAI scope and partial FAI; figure 1"
+    },
+    {
+      "find": "For high-precision aerospace components, measurement equipment selection becomes crucial. Coordinate measuring machines (CMMs) with measurement uncertainty ratios of 10:1 or better relative to part tolerance provide adequate discrimination. Components with tolerances approaching ±0.01 mm may require specialized metrology equipment such as laser interferometry or optical measurement systems.",
+      "replace": "For precision components, the choice of measuring equipment matters as much as the machining. A common rule of thumb asks for a measurement uncertainty that is a small fraction of the tolerance, so the tighter the tolerance, the more the inspection method, the coordinate measuring machine (CMM) programme and the temperature of the inspection room matter.",
+      "note": "removed laser interferometry claim for ±0.01 mm parts"
+    },
+    {
+      "find": "Documentation requirements include detailed measurement reports, statistical process control charts demonstrating process stability, and correlation studies between different measurement methods. The FAI package must be approved by both manufacturing and quality organizations before production release, with copies maintained for the life of the manufacturing program.",
+      "replace": "The FAI package includes the ballooned drawing, the measurement results, the material and special-process certificates and any functional test results. It is reviewed and signed by the supplier and, where the contract requires it, submitted to the customer for approval before production parts are shipped. The record is kept for as long as the contract requires.",
+      "note": "FAI package content corrected (no SPC charts in an FAI)"
+    },
+    {
+      "find": "AS9100 mandates statistical process control (SPC) for critical manufacturing processes, requiring ongoing monitoring of process capability and stability. Key machining parameters such as spindle speed, feed rate, cutting depth, and coolant flow must be monitored and controlled within established limits to ensure consistent part quality.",
+      "replace": "AS9100 requires critical items and key characteristics to be identified and controlled, and many aerospace customers specify statistical process control (SPC) for key characteristics. In machining, that means monitoring the dimensions that matter and keeping what drives them, such as the program, tooling, work holding and cutting data, under change control.",
+      "note": "AS9100 does not mandate SPC itself"
+    },
+    {
+      "find": "For aerospace components, control limits are typically set tighter than specification limits to provide early warning of potential issues. A process capability index (Cpk) of 1.67 or higher is often required for critical characteristics.",
+      "replace": "Control limits are calculated from the process's own variation, not taken from the drawing, so a capable process shows its control limits well inside the specification and signals drift before a part is out of tolerance. Capability is expressed as Cpk, the distance from the process mean to the nearest specification limit divided by three standard deviations; minimum values for key characteristics, such as 1.33 or 1.67, are set by the customer, not by AS9100 itself.",
+      "note": "corrected: control limits are not 'set' tighter than specification"
+    },
+    {
+      "find": "[Image of failure mode and effects analysis FMEA workflow diagram]",
+      "replace": "",
+      "note": "image placeholder removed"
+    },
+    {
+      "find": "In aerospace manufacturing, unauthorized changes can void airworthiness certifications and create significant liability exposure.",
+      "replace": "In aerospace work, an unauthorised change can leave a part outside its approved design data, which makes it unusable however well it is made.",
+      "note": "softened"
+    },
+    {
+      "find": "Modern aerospace components often require advanced machining techniques such as 5-axis simultaneous machining, high-speed machining, or specialized processes like <a href=\"/en/blog/knurling-operations-designing-for-diamond-vs-straight-patterns\" data-link=\"article:c7cd0b9f-c256-426d-947b-798fb9bd62be\">precision knurling operations</a> for control surfaces.",
+      "replace": "Modern aerospace components often require <a data-link=\"article:db4af954-1d5c-46b8-8c2e-8415f08d902e\">5-axis simultaneous machining</a> or high-speed machining, often on thin-walled parts machined from solid.",
+      "note": "nonsensical knurling-for-control-surfaces link replaced by 5-axis article"
+    },
+    {
+      "find": "Spindle thermal growth compensation, cutting fluid management, and workpiece temperature monitoring help maintain process control under high-speed conditions.",
+      "replace": "Spindle thermal growth compensation, cutting fluid management, and workpiece temperature monitoring help maintain process control under high-speed conditions. More on these processes is collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a>.",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>When aerospace projects require integration with other manufacturing processes, our comprehensive manufacturing services ensure seamless coordination.</p>",
+      "replace": "",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "Statistical tolerance analysis techniques account for variation in both processes, ensuring",
+      "replace": "Statistical tolerance analysis accounts for variation in both processes, including the <a data-link=\"article:7c625869-60de-407e-952a-04a1c8a44269\">cumulative error of multi-bend parts</a>, ensuring",
+      "note": "article link tolerance stacking in bent parts"
+    },
+    {
+      "find": "<p>Our specialized <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> work seamlessly with precision machining operations to deliver complete aerospace assemblies.</p>",
+      "replace": "",
+      "note": "sales paragraph and service link removed"
+    },
+    {
+      "find": "<th scope=\"col\">Document Type</th>\n <th scope=\"col\">Retention Period</th>\n <th scope=\"col\">Required Content</th>\n <th scope=\"col\">Distribution</th>",
+      "replace": "<th scope=\"col\">Record</th>\n <th scope=\"col\">Typical content</th>\n <th scope=\"col\">Usually held by</th>",
+      "note": "invented retention periods removed"
+    },
+    {
+      "find": "<td>Material Certifications</td>\n <td>Life of aircraft + 10 years</td>",
+      "replace": "<td>Material certificates</td>",
+      "note": "invented retention removed"
+    },
+    {
+      "find": "<td>First Article Inspection</td>\n <td>Life of production program</td>\n <td>Complete dimensional report, process validation data</td>",
+      "replace": "<td>First article inspection report</td>\n <td>AS9102 forms, ballooned drawing, measurement results</td>",
+      "note": "invented retention removed"
+    },
+    {
+      "find": "<td>In-Process Inspection</td>\n <td>7-10 years minimum</td>",
+      "replace": "<td>In-process inspection</td>",
+      "note": "invented retention removed"
+    },
+    {
+      "find": "<td>Final Inspection Reports</td>\n <td>Life of aircraft + 10 years</td>",
+      "replace": "<td>Final inspection reports</td>",
+      "note": "invented retention removed"
+    },
+    {
+      "find": "<p>Electronic document management systems provide secure storage, version control, and rapid retrieval capabilities essential for aerospace documentation. Backup procedures ensure document availability even in case of system failures or natural disasters.</p>",
+      "replace": "<p>AS9100 itself does not fix retention periods; the customer contract and the applicable regulations do, and for flight hardware they are often long. Whatever the period, records must stay legible and retrievable, with backups held separately.</p>",
+      "note": "retention explained without numbers; paragraph shortened"
+    },
+    {
+      "find": "Aerospace suppliers must demonstrate AS9100 certification or equivalent quality system implementation, with regular surveillance audits to ensure continued compliance.",
+      "replace": "Many aerospace customers require their suppliers to hold AS9100 certification, or accept an equivalent quality system only for defined work, and certified status can be checked in the IAQG OASIS database.",
+      "note": "neutral supplier statement"
+    },
+    {
+      "find": "<h2>Advantages of Direct Manufacturing Partnerships</h2>",
+      "replace": "",
+      "note": "empty sales heading removed"
+    },
+    {
+      "find": "The standard adds 106 aerospace requirements to the base ISO 9001 framework, addressing critical aviation concerns such as product safety and airworthiness.",
+      "replace": "The aerospace additions sit inside the ISO 9001 clause structure, so an organisation that meets AS9100 also meets the ISO 9001 requirements it contains, but not the other way round.",
+      "note": "unverified count of 106 requirements removed"
+    },
+    {
+      "find": "<h3>How long does AS9100 certification typically take for a machine shop?</h3>",
+      "replace": "<h3>How does a machine shop obtain AS9100 certification?</h3>",
+      "note": "question changed to drop invented durations"
+    },
+    {
+      "find": "AS9100 certification typically requires 12-18 months for implementation, depending on existing quality system maturity. The process includes gap analysis, system development, internal audits, management review, and third-party certification audit. Ongoing surveillance audits occur every 6 months with recertification every 3 years.",
+      "replace": "Certification is granted by an accredited certification body after a gap analysis, implementation of the required processes, internal audits, a management review and a certification audit. The time this takes depends on how mature the existing quality system is. Certificates run on a three-year cycle with surveillance audits in between, and certified organisations are listed in the IAQG OASIS database.",
+      "note": "invented 12-18 months and 6-month surveillance removed"
+    },
+    {
+      "find": "First Article Inspection requires AS9102 forms documenting 100% dimensional verification, material compliance, functional testing results, and process validation data. The package includes detailed measurement reports, statistical capability studies, and correlation analysis between different measurement methods, all approved by qualified personnel.",
+      "replace": "An AS9102 first article inspection report uses three forms: Form 1 for part number accountability, Form 2 for raw material, special processes and functional testing, and Form 3 for every design characteristic and its result. It is supported by the ballooned drawing, the material and process certificates and the measurement reports, and it is signed by the person responsible and approved as the contract requires.",
+      "note": "FAQ corrected: no capability studies in an FAI"
+    },
+    {
+      "find": "AS9100 requires complete material traceability from mill source through finished component using heat lot numbers or unique identifiers.",
+      "replace": "AS9100 requires the traceability that the customer and the applicable regulations demand, which in aerospace normally means linking each part to its material heat or lot through a unique identifier.",
+      "note": "FAQ softened to what the standard says"
+    },
+    {
+      "find": "AS9100 requires statistical process control for critical manufacturing processes with control charts monitoring key parameters over time. Process capability studies must demonstrate Cpk values typically 1.67 or higher for critical characteristics. Statistical analysis includes measurement system analysis, designed experiments for process optimization, and correlation studies between process parameters and quality outcomes.",
+      "replace": "AS9100 requires key characteristics to be identified and controlled but does not prescribe a statistical method or a capability value. Customers commonly ask for control charts on key characteristics and set minimum Cpk values, such as 1.33 or 1.67. Measurement system analysis is often requested alongside them.",
+      "note": "FAQ corrected"
+    },
+    {
+      "find": "<p>Process validation studies demonstrate that machining processes can consistently meet specification requirements under normal production conditions. These studies include designed experiments to optimize cutting parameters, capability studies to verify process stability, and correlation analysis between process parameters and part quality characteristics.</p>",
+      "replace": "",
+      "note": "generic validation paragraph removed for length"
+    },
+    {
+      "find": "<p>Machine tool reliability programs include predictive maintenance schedules, spare parts inventory management, and backup capacity planning. Critical machining operations may require redundant equipment capability to prevent production disruptions that could impact aircraft delivery schedules.</p>",
+      "replace": "",
+      "note": "generic maintenance paragraph removed for length"
+    },
+    {
+      "find": "<p>Management commitment to quality and continuous improvement must be demonstrated through resource allocation, training investments, and active participation in quality system activities. Leadership engagement ensures that quality considerations receive appropriate priority in business decisions.</p>",
+      "replace": "",
+      "note": "generic leadership paragraph removed for length"
+    },
+    {
+      "find": "This becomes critical during failure investigations where the ability to identify all components manufactured from the same material batch can prevent widespread aircraft groundings.</p>",
+      "replace": "This becomes critical during failure investigations, where the ability to identify every component made from the same material batch limits the scope of a recall to the parts that are actually affected.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Material traceability chain from mill heat number to delivered part</title><rect x=\"15\" y=\"150\" width=\"100\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"65.0\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Mill heat</text><text x=\"65.0\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">or lot number</text><line x1=\"115\" y1=\"185\" x2=\"132\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"134,185 124,179 124,191\" fill=\"#1f2a37\"/><rect x=\"134\" y=\"150\" width=\"100\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"184.0\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Material</text><text x=\"184.0\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">certificate</text><line x1=\"234\" y1=\"185\" x2=\"251\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"253,185 243,179 243,191\" fill=\"#1f2a37\"/><rect x=\"253\" y=\"150\" width=\"100\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"303.0\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Stock marked</text><text x=\"303.0\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">with heat no.</text><line x1=\"353\" y1=\"185\" x2=\"370\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"372,185 362,179 362,191\" fill=\"#1f2a37\"/><rect x=\"372\" y=\"150\" width=\"100\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"422.0\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Job traveller</text><text x=\"422.0\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">and blanks</text><line x1=\"472\" y1=\"185\" x2=\"489\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"491,185 481,179 481,191\" fill=\"#1f2a37\"/><rect x=\"491\" y=\"150\" width=\"100\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"541.0\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Machined and</text><text x=\"541.0\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">inspected parts</text><line x1=\"591\" y1=\"185\" x2=\"608\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"610,185 600,179 600,191\" fill=\"#1f2a37\"/><rect x=\"610\" y=\"150\" width=\"100\" height=\"70\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"660.0\" y=\"180\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"13\">Delivery with</text><text x=\"660.0\" y=\"200\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"13\">certificate</text><text x=\"360\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"15\">Forward trace: the same identifier travels with the material</text><line x1=\"65\" y1=\"115\" x2=\"640\" y2=\"115\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"650,115 640,109 640,121\" fill=\"#1f2a37\"/><line x1=\"70\" y1=\"265\" x2=\"655\" y2=\"265\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><polygon points=\"60,265 70,259 70,271\" fill=\"#b45309\"/><text x=\"360\" y=\"295\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"15\">Backward trace in an investigation: from a part to its heat,</text><text x=\"360\" y=\"317\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"15\">then forward again to every other part made from that heat</text></svg><figcaption>Illustration: a heat or lot number recorded on the material certificate is carried through stock marking, the job traveller and inspection records, so a part can be traced back to its material and every part from the same heat can be found (not to scale).</figcaption></figure>",
+      "note": "overstatement softened; figure 2 placed in the traceability section"
+    },
+    {
+      "find": "This includes Failure Mode and Effects Analysis (FMEA), process risk assessment, supplier risk evaluation, and contingency planning.",
+      "replace": "AS9100 does not prescribe the tools; common choices are Failure Mode and Effects Analysis (FMEA), process risk assessment, supplier risk evaluation and contingency planning.",
+      "note": "FMEA is a common tool, not a named AS9100 requirement"
+    },
+    {
+      "find": "Standardized work instructions, operator certification programs, and mistake-proofing techniques",
+      "replace": "Standardized work instructions, operator qualification, and mistake-proofing techniques",
+      "note": "wording"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "as9100d",
+        "sentence": "AS9100D, published by SAE International as Quality Management Systems: Requirements for Aviation, Space, and Defense Organizations, is built on ISO 9001:2015 and adds aerospace clauses to its structure."
+      },
+      {
+        "pool_id": "as9102",
+        "sentence": "AS9102, Aerospace First Article Inspection Requirement, sets out how this is done and recorded."
+      }
+    ],
+    "internal_links": [
+      "±0.005 mm or tighter -> Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining (kept)",
+      "in-process probing -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "Inconel 718 -> Inconel 718: Machining Strategies for Superalloys",
+      "5-axis simultaneous machining -> 5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself",
+      "cumulative error of multi-bend parts -> Tolerance Stacking in Multi-Bend Parts: Cumulative Error Budgets",
+      "Ti-6Al-4V -> material page titanium-grade-5",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "Sales sentence on 'comprehensive manufacturing services', sales paragraph with the sheet-metal service link, empty 'Advantages of Direct Manufacturing Partnerships' heading, image placeholder text, knurling link 'for control surfaces' (nonsensical); invented euro-per-kg cost premiums, invented retention periods (life of aircraft + 10 years, 7-10 years), '106 aerospace requirements', 12-18 months implementation and 6-month surveillance, laser interferometry for ±0.01 mm parts, SPC charts and capability studies as FAI content. Claim that batch traceability prevents 'widespread aircraft groundings' softened; generic paragraphs on process validation studies, machine reliability and management commitment removed for length.",
+    "figures": [
+      "Structure of an AS9102 first article inspection report: ballooned drawing feeding Form 1 (part number accountability), Form 2 (product accountability) and Form 3 (characteristic accountability)",
+      "Material traceability chain from mill heat number through certificate, marked stock, job traveller and inspection to delivery, with forward and backward trace"
+    ],
+    "standards": "No corrections listed. Corrected AMS 4037, which covers 2024 aluminium sheet and plate (pool entry ams-4037 title), not 6061-T6. AMS 4045 (7075-T6 sheet, T651 plate), AMS 4911 (Ti-6Al-4V sheet, strip and plate, annealed) and AMS 5662 (718 bars, forgings and rings, solution heat treated) checked against SAE Mobilus listing titles and a distributor specification table via web search, not linked. AS9100D linked (SAE page); noted that ISO 9001 was revised in 2026 without claiming a new AS9100 revision.",
+    "unsourced": "AS9100D changes (product safety, counterfeit parts prevention, human factors in nonconformity analysis) confirmed from certification-body summaries found by web search, not from the standard text; the SAE pages render no abstract. AS9102 three-form structure and partial FAI triggers, three-year certificate cycle, IAQG OASIS listing, Cpk definition and the 1.33/1.67 customer values are general industry knowledge without a pool source. Nothing in the body says or implies that any supplier, including the site owner, holds AS9100 or any certificate."
+  }
+}

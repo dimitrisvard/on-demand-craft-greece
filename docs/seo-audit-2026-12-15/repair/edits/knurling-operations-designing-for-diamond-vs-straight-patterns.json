@@ -1,0 +1,219 @@
+{
+  "slug": "knurling-operations-designing-for-diamond-vs-straight-patterns",
+  "meta_title": "Knurling: Diamond vs Straight Pattern Design | Microns Hub",
+  "meta_description": "Diamond or straight knurl? How each pattern grips, how form and cut knurling work, why the blank diameter matters, and which materials knurl well.",
+  "excerpt": "Straight knurls resist rotation, diamond knurls grip in every direction. How the patterns differ, how form and cut knurling work and what to put on the drawing.",
+  "edits": [
+    {
+      "find": " <li>Diamond knurling provides superior grip performance with 25-40% better torque transmission compared to straight patterns</li>",
+      "replace": " <li>A straight knurl has ridges parallel to the axis and resists rotation; a diamond knurl has crossed ridges and grips against both rotation and axial slip</li>",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": " <li>Straight knurling offers better chip evacuation and 15-20% longer tool life in high-volume production</li>",
+      "replace": " <li>Form knurling displaces material, so the knurled diameter ends up larger than the blank, and the blank diameter has to suit the pitch</li>",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": " <li>Pattern pitch selection between 0.5-2.0 mm directly correlates with grip effectiveness and manufacturing feasibility</li>",
+      "replace": " <li>Specify the pattern and the pitch on the drawing rather than leaving them open</li>",
+      "note": "unsupported range removed"
+    },
+    {
+      "find": " <li>Material hardness above 35 HRC requires modified knurling parameters to prevent pattern deformation</li>",
+      "replace": " <li>Hard and strongly work-hardening materials need higher forces or cut knurling</li>",
+      "note": "unsupported HRC limit removed"
+    },
+    {
+      "find": "The process generates raised ridges and valleys that enhance grip while maintaining dimensional accuracy within ±0.05 mm tolerances. Modern <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> employ both form knurling and cut knurling methods depending on material properties and surface requirements.</p>",
+      "replace": "The process generates raised ridges and valleys that enhance grip. On <a data-link=\"page:services/cnc-machining\">CNC lathes and turning centres</a>, both form knurling and cut knurling are used, depending on material properties and surface requirements.</p>",
+      "note": "unsupported tolerance removed; service link anchor made descriptive"
+    },
+    {
+      "find": "<p>Form knurling displaces material through compression, creating raised patterns without removing material. This method works effectively on materials with yield strengths below 400 MPa, including aluminum alloys 6061-T6 and mild steels. Cut knurling removes material to form the pattern, providing better dimensional control but requiring more robust machine setups and higher cutting forces.</p>",
+      "replace": "<p>Form knurling displaces material through compression, creating raised patterns without removing material. This method works best on ductile materials such as <a data-link=\"material:aluminium-6061\">6061 aluminium</a>, brass and mild steels. Because the displaced material rises above the original surface, the knurled diameter is larger than the blank, and the blank diameter has to suit the pitch so that the wheel tracks cleanly instead of splitting the pattern (double tracking). Cut knurling removes material to form the pattern, giving better dimensional control with a lower radial force on the part.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Profile of a form-knurled surface with 90 degree teeth, showing crests above and roots below the original blank surface</title><polygon points=\"60,220 100,180 140,220 180,180 220,220 260,180 300,220 340,180 380,220 420,180 460,220 500,180 540,220 580,180 620,220 660,180 660,300 60,300\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"40\" y1=\"200\" x2=\"690\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"8 5\"/><text x=\"690\" y=\"150\" text-anchor=\"end\" fill=\"#b45309\">Blank surface</text><line x1=\"640\" y1=\"155\" x2=\"625\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"1\"/><line x1=\"260\" y1=\"150\" x2=\"340\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"260\" y1=\"142\" x2=\"260\" y2=\"176\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"340\" y1=\"142\" x2=\"340\" y2=\"176\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"300\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">Pitch p</text><path d=\"M 125.9 205.9 A 20 20 0 0 1 154.1 205.9\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"140\" y=\"194\" text-anchor=\"middle\" fill=\"#0f766e\">90°</text><text x=\"120\" y=\"80\" text-anchor=\"middle\" fill=\"#1f2a37\">Crests rise</text><line x1=\"120\" y1=\"88\" x2=\"100\" y2=\"176\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"360\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Roots sink below the blank surface</text></svg><figcaption>Illustration: in form knurling the wheel displaces material, so the crests rise above the original blank surface and the roots sink below it; the finished diameter is therefore larger than the blank (not to scale).</figcaption></figure>",
+      "note": "unsupported 400 MPa threshold removed; wrong claim that cut knurling needs higher forces corrected; diameter growth and tracking added; figure 2 (form-knurl profile) added"
+    },
+    {
+      "find": "<p>The knurling process generates significant radial forces ranging from 2,000-8,000 N depending on material hardness and pattern depth. These forces necessitate proper workholding and machine rigidity to prevent deflection and maintain pattern consistency. <a href=\"/en/blog/achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining\" data-link=\"article:1000dd8f-2119-4299-85df-d89cf44900e9\">Achieving tight tolerances</a> requires careful consideration of these process forces during setup planning.</p>",
+      "replace": "<p>Form knurling generates high radial forces that grow with material strength and pattern depth. These forces call for proper workholding and machine rigidity to prevent deflection and keep the pattern consistent. Where the knurl sits next to <a data-link=\"article:1000dd8f-2119-4299-85df-d89cf44900e9\">tight tolerance features</a>, it is often better to knurl before finishing the precise diameters nearby.</p>",
+      "note": "unsupported force range removed"
+    },
+    {
+      "find": "<p>Pattern geometry follows specific mathematical relationships where pitch (P) and helix angle (α) determine the final diamond size and density. Standard diamond pitches range from 0.5-2.0 mm, with finer pitches providing better grip but requiring higher forming forces. The relationship between pitch and diamond geometry follows: Diamond width = P / (2 × sin α), where α represents the helix angle.</p>",
+      "replace": "<p>Pattern geometry is set by the pitch and the helix angle of the ridges. To avoid an unnecessary variety of tools, <a data-link=\"src:iso-53788\">ISO 13444 restricts knurls to a 90° profile angle and a limited series of pitches</a>, and it specifies how knurling is dimensioned and indicated on drawings. A finer pitch gives a finer, smoother-feeling pattern; a coarser pitch gives a more aggressive grip and suits larger diameters.</p>",
+      "note": "unverified diamond-width formula removed; pitch and profile tied to ISO 13444"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Diamond Pitch (mm)</th>\n <th scope=\"col\">Helix Angle (degrees)</th>\n <th scope=\"col\">Diamond Width (mm)</th>\n <th scope=\"col\">Grip Performance</th>\n <th scope=\"col\">Manufacturing Difficulty</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5</td>\n <td>30</td>\n <td>0.50</td>\n <td>Excellent</td>\n <td>High</td>\n </tr>\n <tr>\n <td>0.8</td>\n <td>30</td>\n <td>0.80</td>\n <td>Very Good</td>\n <td>Medium</td>\n </tr>\n <tr>\n <td>1.0</td>\n <td>45</td>\n <td>0.71</td>\n <td>Good</td>\n <td>Medium</td>\n </tr>\n <tr>\n <td>1.5</td>\n <td>45</td>\n <td>1.06</td>\n <td>Moderate</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>2.0</td>\n <td>45</td>\n <td>1.41</td>\n <td>Basic</td>\n <td>Low</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table><thead><tr><th scope=\"col\">Feature</th><th scope=\"col\">Straight knurl</th><th scope=\"col\">Diamond knurl</th></tr></thead><tbody><tr><td>Ridge direction</td><td>Parallel to the axis</td><td>Two crossed helical sets</td></tr><tr><td>Grip</td><td>Against rotation</td><td>Against rotation and axial slip</td></tr><tr><td>Form knurling tools</td><td>One straight wheel</td><td>A left-hand and a right-hand wheel, or one diamond wheel</td></tr><tr><td>Typical uses</td><td>Press-fit pins, inserts, knobs</td><td>Hand grips, thumb screws, tool handles</td></tr><tr><td>Cleaning</td><td>Grooves run out at the ends</td><td>Pockets trap dirt more easily</td></tr></tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Side view of a turned part with a straight knurl and a part with a diamond knurl</title><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"340\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"50\" y=\"140\" width=\"20\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"70\" y=\"110\" width=\"220\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"290\" y=\"140\" width=\"40\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"70\" y1=\"122\" x2=\"290\" y2=\"122\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"134\" x2=\"290\" y2=\"134\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"146\" x2=\"290\" y2=\"146\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"158\" x2=\"290\" y2=\"158\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"170\" x2=\"290\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"182\" x2=\"290\" y2=\"182\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"194\" x2=\"290\" y2=\"194\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"206\" x2=\"290\" y2=\"206\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"218\" x2=\"290\" y2=\"218\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"230\" x2=\"290\" y2=\"230\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"70\" y1=\"242\" x2=\"290\" y2=\"242\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"30\" y1=\"180\" x2=\"350\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"10 4 2 4\"/><rect x=\"410\" y=\"140\" width=\"20\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"430\" y=\"110\" width=\"220\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"650\" y=\"140\" width=\"40\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"624.0\" y1=\"110.0\" x2=\"650.0\" y2=\"125.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"596.3\" y1=\"110.0\" x2=\"650.0\" y2=\"141.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"568.6\" y1=\"110.0\" x2=\"650.0\" y2=\"157.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"540.9\" y1=\"110.0\" x2=\"650.0\" y2=\"173.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"513.1\" y1=\"110.0\" x2=\"650.0\" y2=\"189.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"485.4\" y1=\"110.0\" x2=\"650.0\" y2=\"205.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"457.7\" y1=\"110.0\" x2=\"650.0\" y2=\"221.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"110.0\" x2=\"650.0\" y2=\"237.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"126.0\" x2=\"644.8\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"126.0\" x2=\"457.7\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"142.0\" x2=\"617.1\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"142.0\" x2=\"485.4\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"158.0\" x2=\"589.3\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"158.0\" x2=\"513.1\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"174.0\" x2=\"561.6\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"174.0\" x2=\"540.9\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"190.0\" x2=\"533.9\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"190.0\" x2=\"568.6\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"206.0\" x2=\"506.2\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"206.0\" x2=\"596.3\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"222.0\" x2=\"478.5\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"222.0\" x2=\"624.0\" y2=\"110.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"238.0\" x2=\"450.8\" y2=\"250.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"238.0\" x2=\"650.0\" y2=\"111.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"436.9\" y1=\"250.0\" x2=\"650.0\" y2=\"127.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"464.6\" y1=\"250.0\" x2=\"650.0\" y2=\"143.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"492.4\" y1=\"250.0\" x2=\"650.0\" y2=\"159.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"520.1\" y1=\"250.0\" x2=\"650.0\" y2=\"175.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"547.8\" y1=\"250.0\" x2=\"650.0\" y2=\"191.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"575.5\" y1=\"250.0\" x2=\"650.0\" y2=\"207.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"603.2\" y1=\"250.0\" x2=\"650.0\" y2=\"223.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"630.9\" y1=\"250.0\" x2=\"650.0\" y2=\"239.0\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"180\" x2=\"710\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"10 4 2 4\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Straight knurl</text><text x=\"540\" y=\"40\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Diamond knurl</text><text x=\"180\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Ridges parallel to axis</text><text x=\"540\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Crossed ridges</text></svg><figcaption>Illustration: a straight knurl has ridges parallel to the axis of the part, while a diamond knurl has two sets of crossed helical ridges (not to scale).</figcaption></figure>",
+      "note": "table of unverified widths and invented ratings replaced by a qualitative comparison table; figure 1 (straight vs diamond) added"
+    },
+    {
+      "find": " Surface roughness typically ranges from Ra 3.2-12.5 μm depending on pitch and material properties.</p>",
+      "replace": "</p>",
+      "note": "unsupported roughness range removed"
+    },
+    {
+      "find": "<p>Straight knurling produces parallel ridges oriented perpendicular to the component axis, creating uniform linear grip surfaces. This pattern offers simpler tooling requirements and more predictable manufacturing outcomes compared to diamond configurations. Ridge spacing follows standard pitches from 0.5-3.0 mm, with coarser patterns suitable for heavy-duty applications.</p>\n<p>The linear ridge geometry provides directional grip characteristics that excel in axial loading applications. Ridge height typically ranges from 0.1-0.4 mm depending on material properties and forming method. Straight patterns generate lower radial forces during manufacturing, reducing machine requirements and improving dimensional stability.</p>\n<p>Chip evacuation represents a significant advantage of straight knurling, particularly in cut knurling operations. The parallel groove structure allows efficient coolant flow and chip removal, extending tool life by 15-20% compared to diamond patterns. This benefit becomes critical in high-volume production where tool wear directly impacts cost per component.</p>",
+      "replace": "<p>Straight knurling produces ridges parallel to the component axis. The pattern needs only one wheel and gives a predictable result. It resists rotation well, which is why straight knurls are used where a part must not turn, for example on press-fit pins and on <a data-link=\"article:5a0be10e-c18d-4fc7-b9e5-a91c35edc86f\">threaded inserts encapsulated in plastic</a>, often combined with a groove or a diamond section to resist pull-out.</p><p>The ridge geometry gives directional grip: high against rotation, low along the axis. Ridge height depends on pitch, material and forming method. With a single wheel in contact, straight knurling is generally the simpler operation to set up.</p><p>In cut knurling, the straight grooves also make chip removal and coolant flow easier than the pockets of a diamond pattern, which helps tool life in high-volume production.</p>",
+      "note": "wrong orientation corrected (straight knurl ridges run parallel to the axis, not perpendicular) and the grip direction corrected accordingly; unsupported ranges and percentages removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Straight Pitch (mm)</th>\n <th scope=\"col\">Ridge Height (mm)</th>\n <th scope=\"col\">Axial Grip</th>\n <th scope=\"col\">Radial Grip</th>\n <th scope=\"col\">Tool Life</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5</td>\n <td>0.15</td>\n <td>Excellent</td>\n <td>Poor</td>\n <td>Very Good</td>\n </tr>\n <tr>\n <td>0.8</td>\n <td>0.20</td>\n <td>Very Good</td>\n <td>Fair</td>\n <td>Very Good</td>\n </tr>\n <tr>\n <td>1.2</td>\n <td>0.25</td>\n <td>Good</td>\n <td>Fair</td>\n <td>Good</td>\n </tr>\n <tr>\n <td>2.0</td>\n <td>0.35</td>\n <td>Moderate</td>\n <td>Good</td>\n <td>Good</td>\n </tr>\n <tr>\n <td>3.0</td>\n <td>0.40</td>\n <td>Basic</td>\n <td>Very Good</td>\n <td>Excellent</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "",
+      "note": "table removed: invented ridge heights and ratings based on the wrong orientation (axial grip rated excellent for a straight knurl)"
+    },
+    {
+      "find": "Aluminum alloys 6061-T6 and 2024-T4 respond well to form knurling due to their favorable work-hardening characteristics and yield strengths around 270-370 MPa. These materials allow pattern formation without excessive tool wear while maintaining dimensional stability.</p>",
+      "replace": "Aluminium alloys such as 6061-T6 and 2024-T4 respond well to form knurling: they are ductile enough to flow into the wheel profile without excessive tool wear.</p>",
+      "note": "unsupported strength range removed"
+    },
+    {
+      "find": "Low-carbon steels (1018, 1020) with hardness below 25 HRC accommodate both diamond and straight patterns effectively. Medium-carbon steels (4140, 4340) require careful parameter optimization",
+      "replace": "Low-carbon steels (1018, 1020) accommodate both diamond and straight patterns effectively. Medium-carbon and alloy steels (1045, 4140, 4340) need higher forces and careful parameter optimization",
+      "note": "wrong HRC value removed (1018 is below the HRC scale)"
+    },
+    {
+      "find": "The austenitic structure transforms to martensite under plastic deformation, creating harder surface layers that can damage knurling tools.",
+      "replace": "Grade 304 in particular can partly transform to martensite under plastic deformation, creating harder surface layers that load the knurling tools heavily.",
+      "note": "overgeneralisation corrected (316L austenite is more stable than 304)"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Hardness (HRC)</th>\n <th scope=\"col\">Recommended Method</th>\n <th scope=\"col\">Pattern Limitation</th>\n <th scope=\"col\">Surface Quality</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Al 6061-T6</td>\n <td>15</td>\n <td>Form Knurling</td>\n <td>None</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>Steel 1018</td>\n <td>20</td>\n <td>Form Knurling</td>\n <td>Pitch &gt;0.5mm</td>\n <td>Very Good</td>\n </tr>\n <tr>\n <td>Steel 4140</td>\n <td>30</td>\n <td>Cut Knurling</td>\n <td>Pitch &gt;0.8mm</td>\n <td>Good</td>\n </tr>\n <tr>\n <td>SS 316L</td>\n <td>25</td>\n <td>Cut Knurling</td>\n <td>Straight Only</td>\n <td>Good</td>\n </tr>\n <tr>\n <td>Ti 6Al-4V</td>\n <td>35</td>\n <td>Cut Knurling</td>\n <td>Coarse Pitch</td>\n <td>Fair</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table><thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Usual Method</th><th scope=\"col\">Remark</th></tr></thead><tbody><tr><td>Al 6061-T6</td><td>Form knurling</td><td>Forms easily</td></tr><tr><td>Steel 1018</td><td>Form knurling</td><td>Forms well</td></tr><tr><td>Steel 4140</td><td>Form or cut knurling</td><td>Higher forces, especially when pre-hardened</td></tr><tr><td>SS 316L</td><td>Form or cut knurling</td><td>Work hardens; avoid repeated light passes</td></tr><tr><td>Ti 6Al-4V</td><td>Cut knurling often preferred</td><td>High strength, tendency to gall</td></tr></tbody></table>",
+      "note": "wrong HRC values (aluminium, 1018 and annealed 316L are below the HRC scale) and invented limitations removed"
+    },
+    {
+      "find": "Form knurling typically operates at surface speeds between 15-30 m/min with forming pressures from 1,000-4,000 N per wheel. These parameters require adjustment based on material properties and desired pattern depth.</p>",
+      "replace": "Form knurling runs at low surface speeds compared with turning, and the pressure is set by the material and the desired pattern depth; tool makers publish starting values for their wheels.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "Flood coolant at flow rates above 20 L/min prevents heat buildup",
+      "replace": "Plenty of flood coolant prevents heat buildup",
+      "note": "unsupported flow rate removed"
+    },
+    {
+      "find": "Tailstock support becomes essential for length-to-diameter ratios exceeding 3:1 to prevent deflection-induced pattern variations. Custom fixtures may be required for complex geometries or thin-walled components.</p>",
+      "replace": "Tailstock support is needed on long, slender parts to prevent deflection-induced pattern variations; cut knurling, with its lower radial force, is the alternative where no support is possible. Chamfering the ends of the knurled zone beforehand gives the wheel a clean start and avoids ragged edges, the same <a data-link=\"article:223f5605-d9c6-4d91-abc3-8b1b22134ca0\">edge-break choice between chamfers and fillets</a> that applies elsewhere on the part.</p>",
+      "note": "unsupported 3:1 rule softened; chamfer advice and internal link added"
+    },
+    {
+      "find": "Ridge height measurement uses stylus profilometers with 2 μm tip radius to accurately characterize surface texture parameters including Ra, Rz, and Rt values.",
+      "replace": "Ridge height measurement uses stylus profilometers that also characterize surface texture parameters such as Ra and Rz.",
+      "note": "unsupported detail removed"
+    },
+    {
+      "find": "<p>Pitch accuracy verification employs optical comparators or vision systems capable of measuring ridge spacing within ±0.01 mm tolerances. This accuracy level ensures proper mating with corresponding surfaces and consistent grip performance across production batches.</p>",
+      "replace": "<p>Pitch verification employs optical comparators or vision systems that measure ridge spacing. This ensures proper mating with corresponding surfaces and consistent grip performance across production batches.</p>",
+      "note": "unsupported value removed"
+    },
+    {
+      "find": "Standardized torque tests measure rotational resistance under controlled normal forces, typically ranging from 50-500 N depending on application requirements. Diamond patterns consistently demonstrate 25-40% higher torque transmission compared to equivalent straight patterns.</p>",
+      "replace": "Torque tests measure rotational resistance under a controlled normal force chosen for the application.</p>",
+      "note": "unsupported force range and percentage removed"
+    },
+    {
+      "find": "Diamond knurling requires matched wheel sets with precise angular alignment, increasing tool costs by 40-60% compared to straight pattern wheels. This initial investment must be amortized across production volumes to determine cost effectiveness.</p>\n<p>Cycle time differences emerge from the forming process complexity and required surface finish quality. Diamond patterns typically require 20-30% longer cycle times due to higher forming forces and potential need for multiple passes.",
+      "replace": "Diamond form knurling needs a matched pair of left- and right-hand wheels, or a single diamond wheel, in correct alignment, so tooling costs more than for a straight knurl. This investment is spread over the production volume.</p><p>Cycle time differences emerge from the forming process complexity and required surface finish quality. Diamond patterns can take longer because of the higher forming forces and the occasional need for multiple passes.",
+      "note": "unsupported percentages removed"
+    },
+    {
+      "find": "Straight knurling tools generally provide 15-20% longer service life due to more uniform wear patterns and better chip evacuation. This advantage compounds in production environments where tool changes interrupt manufacturing flow.</p>\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Cost Factor</th>\n <th scope=\"col\">Diamond Pattern</th>\n <th scope=\"col\">Straight Pattern</th>\n <th scope=\"col\">Difference (%)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Initial Tooling (€)</td>\n <td>450-650</td>\n <td>280-420</td>\n <td>+45-55%</td>\n </tr>\n <tr>\n <td>Cycle Time (min)</td>\n <td>2.5-4.0</td>\n <td>1.8-3.0</td>\n <td>+25-35%</td>\n </tr>\n <tr>\n <td>Tool Life (parts)</td>\n <td>8,000-12,000</td>\n <td>10,000-15,000</td>\n <td>-15-20%</td>\n </tr>\n <tr>\n <td>Per Part Cost (€)</td>\n <td>0.85-1.20</td>\n <td>0.65-0.95</td>\n <td>+20-30%</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "Straight knurling tools generally last longer because they wear more evenly and, in cut knurling, clear chips more easily. This advantage compounds in production environments where tool changes interrupt manufacturing flow.</p>",
+      "note": "invented cost table and percentages removed"
+    },
+    {
+      "find": "Pattern pitch selection between 0.8-1.2 mm offers optimal balance between grip effectiveness and user comfort during extended use periods. Surface treatment with anodizing or powder coating maintains pattern definition while providing corrosion protection.</p>",
+      "replace": "A medium pitch balances grip and comfort during extended use. Thin coatings such as <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">anodizing</a> keep the pattern sharp while adding corrosion protection; thick coatings such as powder coating fill the grooves and blunt the grip.</p>",
+      "note": "unsupported pitch range removed; wrong claim that powder coating keeps pattern definition corrected"
+    },
+    {
+      "find": "Fine diamond patterns with 0.5-0.8 mm pitch provide precise tactile feedback",
+      "replace": "Fine diamond patterns provide precise tactile feedback",
+      "note": "unsupported range removed"
+    },
+    {
+      "find": "Coarse patterns with 1.5-2.0 mm pitch accommodate gloved operation",
+      "replace": "Coarse patterns accommodate gloved operation",
+      "note": "unsupported range removed"
+    },
+    {
+      "find": "<p>Our comprehensive our manufacturing services include knurling pattern optimization based on specific application requirements and performance criteria.</p>",
+      "replace": "<p>More turning and milling design guides are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a> of this blog.</p>",
+      "note": "sales sentence replaced by the topic page link"
+    },
+    {
+      "find": "These patterns typically feature diamond sections for rotational grip with straight sections for axial control.",
+      "replace": "These patterns typically combine straight sections, which resist rotation, with diamond sections, which also resist axial slip, for example on inserts that must neither turn nor pull out.",
+      "note": "wrong grip directions corrected"
+    },
+    {
+      "find": "<p>Variable pitch knurling creates patterns with gradually changing ridge spacing to accommodate ergonomic requirements or functional transitions. This technique finds application in tool handles where grip requirements vary along the length. Manufacturing complexity increases significantly, requiring specialized tooling and CNC control.</p>",
+      "replace": "",
+      "note": "unsupported technique description removed"
+    },
+    {
+      "find": "Most surface treatments including anodizing, powder coating, and electroplating work well with knurled surfaces.",
+      "replace": "Thin treatments such as anodizing, electroplating and passivation work well with knurled surfaces.",
+      "note": "contradiction on powder coating removed"
+    },
+    {
+      "find": "<p>Maximum knurling depth depends on material ductility and yield strength. Aluminum alloys accommodate depths up to 0.4 mm, while harder steels limit depth to 0.15-0.25 mm to prevent pattern cracking or tool damage. Material thickness must exceed 3-4 times the pattern depth to prevent distortion.</p>",
+      "replace": "<p>Maximum knurling depth depends on material ductility, yield strength and pitch: with a 90° profile, a coarser pitch means a deeper tooth. Ductile aluminium alloys and mild steels accept full-depth patterns more readily than hard steels, where cracking and tool damage limit the depth. Thin walls under the knurl need support to avoid distortion.</p>",
+      "note": "unsupported depth values and wall rule removed"
+    },
+    {
+      "find": "<p>Diamond patterns create deeper stress concentrations due to intersecting ridge geometry, potentially reducing fatigue life by 15-25% compared to straight patterns. Applications involving cyclic loading require fatigue analysis considering pattern geometry and stress concentration factors ranging from 2.5-4.0.</p>",
+      "replace": "<p>Any knurl acts as a series of notches and lowers the fatigue strength of the section it sits on. For cyclic loading, keep knurls away from highly stressed sections or check them with a fatigue analysis that accounts for the notch effect of the pattern.</p>",
+      "note": "unsupported percentages and stress concentration factors removed"
+    },
+    {
+      "find": "<p>Thin-walled components with wall thickness below 2.0 mm require specialized fixturing and reduced knurling forces. Cut knurling often provides better dimensional control than form knurling, though cycle times increase by 40-60%. Internal mandrels may be necessary to support the component during pattern formation.</p>",
+      "replace": "<p>Thin-walled components need reduced knurling forces and support. Cut knurling, with its lower radial force, often gives better dimensional control than form knurling, and internal mandrels can support the wall during pattern formation.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "Pattern geometry may require adjustment to accommodate coating thickness, typically adding 0.02-0.05 mm to ridge dimensions.",
+      "replace": "Pattern geometry may require adjustment for coating thickness, and thick coatings blunt the pattern.",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "Straight patterns with 45-degree chamfered ridges facilitate cleaning and reduce contamination retention. Pattern pitch above 1.2 mm generally improves cleanability for food service and medical applications.</p>",
+      "replace": "Coarser pitches are generally easier to clean than fine ones, which matters for food service and medical applications.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "<p>Straight patterns perpendicular to the spindle axis require simpler tooling and shorter cycle times. Angled or helical patterns need specialized tool holders and may require component rotation during knurling. Setup complexity increases manufacturing costs by 20-40% for non-standard orientations.</p>",
+      "replace": "<p>Straight patterns parallel to the spindle axis require the simplest tooling and shortest cycle times. Angled or helical patterns need suitable wheels and holders, and the extra setup work raises cost for non-standard orientations.</p>",
+      "note": "wrong orientation corrected; unsupported percentage removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-53788",
+        "sentence": "To avoid an unnecessary variety of tools, ISO 13444 restricts knurls to a 90° profile angle and a limited series of pitches, and it specifies how knurling is dimensioned and indicated on drawings."
+      }
+    ],
+    "internal_links": [
+      "tight tolerance features -> Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining",
+      "threaded inserts encapsulated in plastic -> Insert Molding: Encapsulating Threaded Brass Inserts",
+      "edge-break choice between chamfers and fillets -> Chamfers vs. Fillets: Which Edge Break Method is Cheaper to Machine?",
+      "anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "6061 aluminium -> material page aluminium-6061",
+      "CNC lathes and turning centres -> service page cnc-machining",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "Sales sentence 'Our comprehensive our manufacturing services…'; invented numbers (25-40 % torque, 15-20 % tool life, 0.5-2.0 mm pitch rule, 35 HRC, ±0.05 mm, 400 MPa, 2,000-8,000 N, 1,000-4,000 N, 15-30 m/min, 20 L/min, 3:1, 2 μm stylus, ±0.01 mm, 50-500 N, cost table in euros, cycle-time and fatigue percentages, stress concentration factors, coating and depth values); straight-knurl table built on the wrong orientation; unverified diamond-width formula and table. Speculative variable-pitch knurling paragraph.",
+    "figures": [
+      "Side view of a turned part with a straight knurl (ridges parallel to the axis) next to one with a diamond knurl (crossed helical ridges)",
+      "Profile of a form-knurled surface with 90° teeth, pitch p, crests above and roots below the original blank surface"
+    ],
+    "standards": "No corrections listed. ISO 13444:2012 linked for knurl dimensioning, 90° profile angle and restricted pitch series.",
+    "unsourced": "Corrected a basic error: the article said straight knurl ridges run perpendicular to the axis and give axial grip; they run parallel to the axis and resist rotation. Corrected wrong hardness values (Al 6061, 1018 and annealed 316L are not measured on the HRC scale) and the claim that cut knurling needs higher forces than form knurling. Statements on double tracking, diameter growth in form knurling, galling of titanium and strain-induced martensite in 304 are general process knowledge without a pool source. Hybrid-pattern paragraph corrected to the same grip directions; FAQ on coatings no longer lists powder coating as working well."
+  }
+}
