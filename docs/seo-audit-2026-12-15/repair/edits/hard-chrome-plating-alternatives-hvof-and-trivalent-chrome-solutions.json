@@ -1,0 +1,254 @@
+{
+  "slug": "hard-chrome-plating-alternatives-hvof-and-trivalent-chrome-solutions",
+  "meta_title": "Hard Chrome Alternatives: HVOF and Trivalent Chrome",
+  "meta_description": "Hard chrome alternatives compared: how HVOF carbide coatings and trivalent chrome differ in wear, fatigue, corrosion, machining allowance and cost drivers.",
+  "excerpt": "Hard chrome alternatives explained: HVOF carbide and trivalent chrome compared for wear, fatigue, corrosion, grinding allowance, inspection and cost drivers.",
+  "edits": [
+    {
+      "find": "<p>Hexavalent chromium (Cr6+) restrictions under REACH regulations have forced European manufacturers to abandon traditional hard chrome plating for critical components. This regulatory shift impacts aerospace, automotive, hydraulic, and tooling industries where chrome plating previously provided essential wear resistance and corrosion protection on precision-machined surfaces.</p>",
+      "replace": "<p>Hard chrome plating is deposited from chromic acid baths, and the hexavalent chromium (Cr6+) compounds they use are subject to authorisation under the EU REACH regulation. That pressure is pushing European aerospace, automotive, hydraulic and tooling suppliers to qualify alternatives, mainly HVOF thermal spray coatings and trivalent chromium plating.</p>",
+      "note": "overstated 'forced to abandon' corrected to the authorisation regime"
+    },
+    {
+      "find": "<ul><li>HVOF (High Velocity Oxygen Fuel) coatings deliver superior hardness (800-1200 HV) compared to traditional chrome plating (850-1000 HV) with better adhesion strength</li><li>Trivalent chrome plating eliminates Cr6+ toxicity while maintaining corrosion resistance, though with reduced thickness capability (maximum 25 μm vs. 250 μm for hexavalent chrome)</li><li>HVOF tungsten carbide coatings cost €45-85 per dm², while trivalent chrome ranges €15-35 per dm², compared to €20-40 per dm² for traditional hard chrome</li><li>Both alternatives integrate seamlessly with existing <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> and post-processing workflows</li></ul>",
+      "replace": "<ul><li>HVOF (High Velocity Oxygen Fuel) carbide coatings are far more abrasion resistant than hard chrome, but are applied thick and ground to size</li><li>Trivalent chrome removes Cr6+ from the bath; decorative processes are established, functional trivalent hard chrome is newer and needs qualification</li><li>HVOF costs more per part; its case rests on longer life in abrasive or fatigue-critical service</li><li>HVOF changes the machining plan: undersize machining, then diamond grinding</li></ul>",
+      "note": "unsourced prices and thickness limits removed; sales bullet and CNC service link removed"
+    },
+    {
+      "find": "<p>High Velocity Oxygen Fuel (HVOF) thermal spray technology accelerates coating particles to velocities exceeding 800 m/s, creating dense, well-adhered coatings with minimal oxidation. The process combusts oxygen and fuel (typically propylene, propane, or hydrogen) in a combustion chamber, generating high-temperature gases that accelerate powder particles through a converging-diverging nozzle.</p>",
+      "replace": "<p>High Velocity Oxygen Fuel (HVOF) is a thermal spray process. Oxygen and a fuel (propylene, propane, hydrogen or, in some guns, kerosene) burn in a combustion chamber, and the hot gas expands through a converging-diverging nozzle at supersonic speed. Injected powder is heated and accelerated to several hundred metres per second and flattens on impact into a dense, well-bonded coating. It is one of several <a data-link=\"page:services/surface-finishes\">surface treatments for machined parts</a> that can take over from hard chrome.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Schematic of an HVOF thermal spray gun</title><rect x=\"150\" y=\"130\" width=\"150\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M300 130 L360 165 L440 150\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"4\"/><path d=\"M300 230 L360 195 L440 210\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"4\"/><path d=\"M440 165 L600 120 L600 240 L440 195 Z\" fill=\"#e5e7eb\" stroke=\"none\"/><circle cx=\"470\" cy=\"180\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"500\" cy=\"170\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"515\" cy=\"192\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"545\" cy=\"160\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"555\" cy=\"200\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"580\" cy=\"180\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"585\" cy=\"145\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"585\" cy=\"215\" r=\"4\" fill=\"#0f766e\"/><rect x=\"610\" y=\"100\" width=\"10\" height=\"160\" fill=\"#0f766e\"/><rect x=\"620\" y=\"90\" width=\"50\" height=\"180\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"155\" x2=\"148\" y2=\"155\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M150 155 L140 150 L140 160 Z\" fill=\"#1f2a37\"/><line x1=\"100\" y1=\"205\" x2=\"148\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M150 205 L140 200 L140 210 Z\" fill=\"#1f2a37\"/><text x=\"92\" y=\"160\" text-anchor=\"end\" fill=\"#1f2a37\">Oxygen</text><text x=\"92\" y=\"210\" text-anchor=\"end\" fill=\"#1f2a37\">Fuel</text><line x1=\"385\" y1=\"95\" x2=\"385\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M385 174 L380 164 L390 164 Z\" fill=\"#0f766e\"/><text x=\"385\" y=\"85\" text-anchor=\"middle\" fill=\"#0f766e\">Powder</text><text x=\"225\" y=\"265\" text-anchor=\"middle\" fill=\"#1f2a37\">Combustion chamber</text><text x=\"370\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Nozzle</text><text x=\"520\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Particle jet</text><line x1=\"615\" y1=\"70\" x2=\"615\" y2=\"98\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"615\" y=\"60\" text-anchor=\"middle\" fill=\"#0f766e\">Coating</text><text x=\"645\" y=\"295\" text-anchor=\"middle\" fill=\"#1f2a37\">Substrate</text></svg><figcaption>Illustration: oxygen and fuel burn in the chamber, the gas accelerates through the nozzle and carries the injected powder onto the substrate (not to scale).</figcaption></figure>",
+      "note": "particle velocity softened; fuel list completed; service link; figure 1"
+    },
+    {
+      "find": "<p>HVOF coatings achieve remarkable properties through controlled particle impact. Tungsten carbide-cobalt (WC-Co) represents the most common HVOF coating for chrome replacement, offering hardness values between 900-1200 HV depending on cobalt content. The 88WC-12Co composition provides optimal balance between hardness and toughness for most applications.</p>",
+      "replace": "<p>The coating properties come from this high-energy particle impact. Tungsten carbide-cobalt (WC-Co) is the most common HVOF coating for chrome replacement, with hardness in the region of 900-1200 HV depending on cobalt content and spray conditions. WC-12Co and WC-17Co are common compositions, and WC-10Co-4Cr adds chromium to the binder for better corrosion resistance.</p>",
+      "note": "'optimal for most applications' removed"
+    },
+    {
+      "find": "<p>Critical process parameters include:</p><ul><li>Oxygen flow rate: 250-350 L/min</li><li>Fuel flow rate: 65-85 L/min (propylene)</li><li>Powder feed rate: 50-120 g/min</li><li>Spray distance: 300-380 mm</li><li>Surface preparation: Sa 3 blast cleaning (ISO 8501-1)</li></ul>",
+      "replace": "<p>The parameters that a qualified coating procedure fixes include:</p><ul><li>Oxygen and fuel flow rates, which set flame temperature and gas velocity</li><li>Powder feed rate and carrier gas flow</li><li>Spray distance and gun traverse speed</li><li>Part temperature, usually limited by cooling between passes</li><li>Surface preparation, normally grit blasting to a high cleanliness grade</li></ul>",
+      "note": "gun-specific flow and feed numbers without source removed"
+    },
+    {
+      "find": "<p>HVOF coating thickness typically ranges from 150-500 μm, with post-coating grinding achieving surface finishes of Ra 0.1-0.4 μm. The dense microstructure (porosity<1%) provides excellent wear resistance, particularly under abrasive conditions where traditional chrome plating fails prematurely.</p>",
+      "replace": "<p>HVOF coatings for chrome replacement are usually applied a few tenths of a millimetre thick or less and then ground, and a ground and superfinished carbide surface can reach very low <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">Ra roughness values</a>. The dense, low-porosity microstructure gives excellent wear resistance, particularly under abrasive conditions where hard chrome wears quickly.</p>",
+      "note": "unsourced thickness, Ra and porosity numbers softened; article link"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Coating Material</th><th scope=\"col\">Hardness (HV)</th><th scope=\"col\">Max Thickness (μm)</th><th scope=\"col\">Primary Application</th><th scope=\"col\">Cost (€/dm²)</th></tr></thead><tbody><tr><td>WC-17Co</td><td>900-1000</td><td>500</td><td>General wear resistance</td><td>45-60</td></tr><tr><td>WC-12Co</td><td>1000-1200</td><td>400</td><td>High wear applications</td><td>50-65</td></tr><tr><td>Cr3C2-25NiCr</td><td>800-900</td><td>300</td><td>High temperature wear</td><td>40-55</td></tr><tr><td>Inconel 625</td><td>250-350</td><td>600</td><td>Corrosion resistance</td><td>65-85</td></tr><tr><td>316L Stainless</td><td>200-280</td><td>800</td><td>Dimensional restoration</td><td>35-50</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Coating Material</th><th scope=\"col\">Typical Hardness (HV)</th><th scope=\"col\">Primary Application</th></tr></thead><tbody><tr><td>WC-17Co</td><td>900-1000</td><td>General wear resistance</td></tr><tr><td>WC-12Co</td><td>1000-1200</td><td>High wear applications</td></tr><tr><td>Cr3C2-25NiCr</td><td>800-900</td><td>High temperature wear</td></tr><tr><td>Inconel 625</td><td>250-350</td><td>Corrosion resistance</td></tr><tr><td>316L Stainless</td><td>200-280</td><td>Dimensional restoration</td></tr></tbody></table>",
+      "note": "unsourced price column and unsourced maximum thickness column removed (thickness limits depend on powder, gun and part)"
+    },
+    {
+      "find": "<p>Material selection depends on operating conditions. WC-Co excels in dry sliding wear, while Cr3C2-NiCr performs better at elevated temperatures above 500°C. For applications requiring both wear and corrosion resistance, such as hydraulic components in marine environments, Inconel 625 provides superior performance despite higher costs.",
+      "replace": "<p>Material selection depends on operating conditions. WC-Co excels in abrasive and sliding wear, while Cr3C2-NiCr performs better at elevated temperatures, where WC-Co begins to oxidise. Where wear and corrosion act together, as on marine hydraulic components, WC-10Co-4Cr is a common compromise; a soft nickel-alloy coating such as Inconel 625 is chosen when corrosion, not wear, dominates.",
+      "note": "unsourced temperature threshold removed; Inconel 625 (250-350 HV) is not a wear coating, contradiction with the table corrected"
+    },
+    {
+      "find": "<p>Trivalent chrome plating utilizes chromium sulfate or chromium chloride electrolytes instead of chromic acid, eliminating hexavalent chromium formation. The electrochemical reduction occurs at lower current densities (2-6 A/dm²) compared to hexavalent chrome (15-30 A/dm²), resulting in different deposit characteristics.</p>",
+      "replace": "<p>Trivalent chrome plating uses chromium(III) sulfate or chloride electrolytes with complexing agents instead of chromic acid, so the bath contains no hexavalent chromium. The logic resembles <a data-link=\"article:e782aec0-4ce2-48f3-9362-4c5b9d9a9803\">the move from cadmium to zinc-nickel plating</a>, but the different chemistry changes deposit structure and bath control.</p>",
+      "note": "unsourced current densities removed; article link"
+    },
+    {
+      "find": "<p>The trivalent chrome process operates within narrower parameter windows:</p><ul><li>Temperature: 25-35°C (vs. 45-55°C for hexavalent)</li><li>Current density: 2-6 A/dm²</li><li>pH range: 3.0-4.5</li><li>Plating rate: 15-25 μm/hour</li></ul>",
+      "replace": "<p>Compared with a hexavalent bath, a trivalent process typically involves:</p><ul><li>A narrower operating window for temperature, pH and current density, set by the chemistry supplier</li><li>Close control of metallic impurities and of the complexing agents</li><li>Anode arrangements chosen to stop chromium(III) being oxidised back to chromium(VI)</li><li>Regular bath analysis, because deposit quality drifts with bath composition</li></ul>",
+      "note": "bath values vary by proprietary chemistry; unsourced numbers removed"
+    },
+    {
+      "find": "<p>Deposit properties differ significantly from hexavalent chrome. Trivalent chrome exhibits lower internal stress, reducing cracking tendency but limiting maximum thickness to approximately 25 μm. Hardness ranges from 400-600 HV, lower than hexavalent chrome's 850-1000 HV, but sufficient for many decorative and light-duty functional applications.</p>",
+      "replace": "<p>Deposit properties also differ from hexavalent chrome, whose hard deposits are typically quoted at around 850-1000 HV. Decorative trivalent deposits are very thin and normally plated over nickel, so they offer little wear allowance. Functional trivalent processes aim at thicker, harder deposits, but hardness and maximum thickness depend on the proprietary chemistry: request test data rather than assuming hexavalent values.</p>",
+      "note": "unsourced 25 μm limit and 400-600 HV removed"
+    },
+    {
+      "find": "<p>Multiple trivalent chrome processes exist, each with distinct advantages:</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Process Type</th><th scope=\"col\">Electrolyte Base</th><th scope=\"col\">Hardness (HV)</th><th scope=\"col\">Max Thickness (μm)</th><th scope=\"col\">Appearance</th></tr></thead><tbody><tr><td>Sulfate-based</td><td>Cr2(SO4)3</td><td>400-550</td><td>25</td><td>Bright, decorative</td></tr><tr><td>Chloride-based</td><td>CrCl3</td><td>450-600</td><td>20</td><td>Semi-bright</td></tr><tr><td>Formate-based</td><td>Cr(COOH)3</td><td>350-500</td><td>30</td><td>Satin finish</td></tr><tr><td>Mixed salt</td><td>Sulfate/Chloride</td><td>500-650</td><td>22</td><td>Bright chrome-like</td></tr></tbody></table><p>Sulfate-based systems dominate commercial applications due to solution stability and deposit appearance closely resembling traditional chrome. However, chloride-based systems offer slightly higher hardness for functional applications where appearance matters less than performance.</p>",
+      "replace": "<p>Commercial trivalent processes fall into two main bath families:</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Bath Type</th><th scope=\"col\">Chromium Salt</th><th scope=\"col\">Practical Notes</th></tr></thead><tbody><tr><td>Chloride-based</td><td>CrCl3</td><td>Widely used for decorative work; anode reactions must be controlled to avoid chlorine evolution</td></tr><tr><td>Sulfate-based</td><td>Cr2(SO4)3</td><td>Often run with insoluble, sometimes separated anodes to limit oxidation back to Cr(VI)</td></tr></tbody></table><p>Both families rely on organic complexing agents, formate and other carboxylates being typical, to keep chromium(III) plateable. Performance data should come from the supplier for the specific process.</p>",
+      "note": "table with invented hardness and thickness values and a wrong formate formula replaced by a qualitative table"
+    },
+    {
+      "find": "<p>Direct performance comparison between HVOF, trivalent chrome, and traditional hexavalent chrome reveals distinct application niches. Wear resistance testing using pin-on-disk methodology (ASTM G99) demonstrates HVOF's superiority under high-load conditions, while corrosion testing per ASTM B117 shows varying results depending on coating selection.</p>",
+      "replace": "<p>HVOF, trivalent chrome and hexavalent hard chrome each have their own application niche. Coatings are typically compared with abrasion tests such as ASTM G65 (dry sand and rubber wheel), sliding wear tests such as pin-on-disk to ASTM G99, and neutral salt spray to ASTM B117 or ISO 9227. Results depend heavily on the test conditions, so compare data only from the same test.</p>",
+      "note": "test methods described neutrally"
+    },
+    {
+      "find": "<p>HVOF tungsten carbide coatings demonstrate exceptional wear performance, particularly under abrasive conditions. Testing against 120-grit alumina abrasive shows wear rates 5-10 times lower than hard chrome plating. However, under pure sliding conditions with adequate lubrication, the difference narrows significantly.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Test Condition</th><th scope=\"col\">Hard Chrome</th><th scope=\"col\">HVOF WC-Co</th><th scope=\"col\">Trivalent Chrome</th><th scope=\"col\">Test Standard</th></tr></thead><tbody><tr><td>Abrasive wear (mg lost)</td><td>15.2</td><td>2.8</td><td>42.5</td><td>ASTM G65</td></tr><tr><td>Sliding wear (mm³/Nm × 10⁻⁶)</td><td>3.2</td><td>1.8</td><td>8.9</td><td>ASTM G99</td></tr><tr><td>Impact resistance (J)</td><td>2.1</td><td>4.5</td><td>1.8</td><td>ASTM G211</td></tr><tr><td>Fatigue resistance (cycles)</td><td>1.2 × 10⁶</td><td>2.8 × 10⁶</td><td>0.8 × 10⁶</td><td>ASTM D7791</td></tr></tbody></table><p>Impact resistance testing reveals HVOF's advantage in dynamic loading applications. The coating's higher toughness prevents spallation under shock loads that commonly cause chrome plating failure in hydraulic cylinder applications.</p>",
+      "replace": "<p>HVOF tungsten carbide coatings perform best under abrasive conditions. In its summary of the published work, TWI reports that a <a data-link=\"src:twi-hvof-chrome\">WC-Co-Cr HVOF coating has four to five times the abrasion resistance of hard chrome</a>, and that HVOF coatings have negligible effect on substrate fatigue performance, whereas hard chrome plating reduces it by 30 to 50 %. Under well-lubricated pure sliding, the difference between the coatings narrows.</p><p>Fatigue and hydrogen embrittlement often decide the case for high-strength steel parts. Hard-chrome-plated high-strength steels need a baking treatment after plating to prevent hydrogen embrittlement, a step that HVOF coatings do not require. Carbide coatings are hard rather than tough, however: under point impact or heavy shock loading they can crack or spall, so coating thickness and support from a hard substrate matter.</p>",
+      "note": "table of invented test results with wrong standards (ASTM D7791 is a plastics fatigue method) removed; claims tied to TWI; wrong toughness claim corrected"
+    },
+    {
+      "find": "<p>Salt spray testing (ASTM B117) demonstrates:</p><ul><li>Trivalent chrome: 240-480 hours to 5% red rust (depending on substrate preparation)</li><li>HVOF WC-Co: 72-120 hours unsealed, 480-720 hours with polymer sealing</li><li>HVOF Inconel 625: 1000+ hours in marine environments</li><li>Traditional hard chrome: 168-336 hours (baseline comparison)</li></ul><p>The porous nature of thermal spray coatings requires sealing for optimal corrosion protection. Polymer impregnation or sol-gel sealing increases processing costs by €8-15 per dm² but dramatically improves corrosion resistance.</p>",
+      "replace": "<p>In salt spray testing to ASTM B117, the ranking depends on the details:</p><ul><li>Trivalent chrome results depend on the nickel or other undercoat and on substrate preparation, because the chromium layer itself is thin</li><li>Unsealed HVOF WC-Co can let electrolyte reach the steel through connected porosity; sealing improves results markedly</li><li>HVOF nickel-alloy coatings such as Inconel 625 are chosen when corrosion, not wear, is the main threat</li><li>Hard chrome is micro-cracked, and the crack network can let corrosive media reach the substrate unless the deposit is thick enough or plated over nickel</li></ul><p>The porous nature of thermal spray coatings is why sealing is specified for corrosive service. Polymer impregnation or sol-gel sealants add a processing step and cost, but they substantially improve corrosion resistance.</p>",
+      "note": "unsourced salt spray hours and sealing price removed"
+    },
+    {
+      "find": "<p>HVOF coating success depends critically on substrate preparation. Grit blasting to Sa 3 cleanliness (ISO 8501-1) creates the anchor pattern necessary for mechanical bonding. Surface roughness of Ra 3.2-6.3 μm provides optimal adhesion for most coating materials.</p>",
+      "replace": "<p>HVOF coating success depends critically on substrate preparation. The surface is degreased and grit blasted, typically to Sa 3, the highest of the visual <a data-link=\"src:iso-43426\">preparation grades defined in ISO 8501-1</a>. Blasting also creates the coarse anchor profile that the coating bonds to mechanically; the required roughness is set in the coating procedure.</p>",
+      "note": "unsourced Ra range removed; source"
+    },
+    {
+      "find": "<li>Post-blast surface activation timing (maximum 4 hours before coating)</li>",
+      "replace": "<li>Time between blasting and spraying, kept as short as possible to avoid re-oxidation and contamination</li>",
+      "note": "unsourced 4 hour limit softened"
+    },
+    {
+      "find": "<p>Chrome alternative selection significantly impacts dimensional control strategies. HVOF coatings require substantial finish machining allowances due to as-sprayed surface roughness (Ra 6-12 μm), while trivalent chrome deposits with surface finishes comparable to traditional plating.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Coating Process</th><th scope=\"col\">As-Applied Roughness (Ra μm)</th><th scope=\"col\">Finish Machining Required</th><th scope=\"col\">Typical Tolerance (±μm)</th><th scope=\"col\">Dimensional Change</th></tr></thead><tbody><tr><td>HVOF WC-Co</td><td>6-12</td><td>Grinding/turning</td><td>±25</td><td>+200-400 μm</td></tr><tr><td>Trivalent Chrome</td><td>0.1-0.3</td><td>Light polishing</td><td>±10</td><td>+10-25 μm</td></tr><tr><td>Hard Chrome</td><td>0.05-0.2</td><td>Polishing only</td><td>±5</td><td>+25-100 μm</td></tr></tbody></table><p>For components with tight dimensional requirements, such as hydraulic pistons with tolerances of ±0.013 mm, careful coating thickness control becomes essential. HVOF requires pre-machining undersize by the coating thickness plus grinding allowance, while trivalent chrome enables closer size control similar to traditional plating.</p>",
+      "replace": "<p>Chrome alternative selection significantly affects dimensional control. HVOF coatings need a finish grinding allowance because the as-sprayed surface is rough, whereas plated deposits largely follow the finish of the substrate.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Coating Process</th><th scope=\"col\">As-Applied Surface</th><th scope=\"col\">Finish Machining Required</th><th scope=\"col\">Size Planning</th></tr></thead><tbody><tr><td>HVOF WC-Co</td><td>Rough thermal spray texture</td><td>Diamond grinding, often superfinishing</td><td>Machine undersize, spray oversize, grind to size</td></tr><tr><td>Trivalent chrome (decorative)</td><td>Follows the substrate finish</td><td>None or light polishing</td><td>Very thin; substrate finished to size before plating</td></tr><tr><td>Hard chrome</td><td>Smooth when thin, rougher and nodular when thick</td><td>Grinding for thick deposits, polishing for thin ones</td><td>Plate oversize and grind, or plate to size for thin deposits</td></tr></tbody></table><p>For tight-tolerance parts such as hydraulic piston rods, HVOF requires machining undersize by the finished coating thickness, spraying oversize and grinding back to size. A thin plated deposit can be applied close to size, and for internal bores that a line-of-sight HVOF gun cannot reach, <a data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel</a> is a common substitute.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Machining sequence for an HVOF-coated surface</title><text x=\"130\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">1. Undersize</text><text x=\"360\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">2. Spray</text><text x=\"590\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">3. Grind</text><rect x=\"40\" y=\"220\" width=\"180\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"270\" y=\"220\" width=\"180\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M270 220 L270 150 L285 145 L300 152 L315 144 L330 151 L345 145 L360 153 L375 146 L390 152 L405 144 L420 151 L435 146 L450 150 L450 220 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"500\" y=\"220\" width=\"180\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"500\" y=\"180\" width=\"180\" height=\"40\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"30\" y1=\"180\" x2=\"230\" y2=\"180\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"8 5\"/><line x1=\"260\" y1=\"180\" x2=\"460\" y2=\"180\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"8 5\"/><line x1=\"490\" y1=\"180\" x2=\"690\" y2=\"180\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"8 5\"/><line x1=\"130\" y1=\"184\" x2=\"130\" y2=\"216\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M130 182 L125 192 L135 192 Z\" fill=\"#1f2a37\"/><path d=\"M130 218 L125 208 L135 208 Z\" fill=\"#1f2a37\"/><text x=\"140\" y=\"204\" fill=\"#1f2a37\" font-size=\"13\">Undersize</text><text x=\"130\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Substrate</text><text x=\"360\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Substrate</text><text x=\"590\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Substrate</text><text x=\"360\" y=\"130\" text-anchor=\"middle\" fill=\"#0f766e\">Coating oversize</text><text x=\"590\" y=\"160\" text-anchor=\"middle\" fill=\"#0f766e\">Coating at size</text><line x1=\"40\" y1=\"320\" x2=\"80\" y2=\"320\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"8 5\"/><text x=\"90\" y=\"325\" fill=\"#b45309\">Final size</text></svg><figcaption>Illustration: the surface is machined undersize, sprayed beyond final size and ground back, so the coating thickness equals the undersize (not to scale).</figcaption></figure>",
+      "note": "invented tolerance and roughness numbers replaced by a qualitative table (hard chrome is often ground, not only polished); article link; figure 2"
+    },
+    {
+      "find": "<p>Initial coating costs vary substantially between processes, but secondary operations often represent larger cost drivers:</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Element</th><th scope=\"col\">HVOF (€/dm²)</th><th scope=\"col\">Trivalent Chrome (€/dm²)</th><th scope=\"col\">Hard Chrome (€/dm²)</th></tr></thead><tbody><tr><td>Base coating process</td><td>45-65</td><td>15-25</td><td>20-30</td></tr><tr><td>Substrate preparation</td><td>12-18</td><td>5-8</td><td>5-8</td></tr><tr><td>Post-coating machining</td><td>25-40</td><td>8-12</td><td>8-15</td></tr><tr><td>Quality control/inspection</td><td>8-12</td><td>3-5</td><td>3-5</td></tr><tr><td>Sealing/post-treatment</td><td>8-15</td><td>2-4</td><td>0-2</td></tr><tr><td><strong>Total Process Cost</strong></td><td><strong>98-150</strong></td><td><strong>33-54</strong></td><td><strong>36-60</strong></td></tr></tbody></table><p>HVOF's higher costs reflect equipment complexity and post-coating machining requirements. However, for high-wear applications, the extended service life often justifies the premium. Component life testing shows HVOF-coated hydraulic cylinders lasting 3-5 times longer than hard chrome equivalents in abrasive service conditions.</p>",
+      "replace": "<p>The coating itself is only one cost element; secondary operations are often the larger drivers:</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Element</th><th scope=\"col\">HVOF</th><th scope=\"col\">Trivalent Chrome</th><th scope=\"col\">Hard Chrome</th></tr></thead><tbody><tr><td>Base coating process</td><td>Gun time, carbide powder</td><td>Process dependent</td><td>Long plating times</td></tr><tr><td>Substrate preparation</td><td>Blasting, masking</td><td>Cleaning, activation</td><td>Cleaning, masking</td></tr><tr><td>Post-coating machining</td><td>Diamond grinding</td><td>Little or none</td><td>Grinding if thick</td></tr><tr><td>Quality control/inspection</td><td>Test coupons</td><td>Thickness, appearance</td><td>Thickness, adhesion</td></tr><tr><td>Sealing/post-treatment</td><td>Sealing if corrosive</td><td>Usually none</td><td>Embrittlement bake</td></tr></tbody></table><p>For high-wear applications, longer service life can justify the HVOF premium; build the business case from service data, not coating price alone.</p>",
+      "note": "invented price table replaced by qualitative cost drivers; unsourced 3-5x life claim removed"
+    },
+    {
+      "find": "<p>Capital equipment costs vary dramatically between alternatives. Trivalent chrome plating adapts existing hexavalent chrome lines with electrolyte changes and minor parameter adjustments, while HVOF requires specialized thermal spray equipment costing €250,000-500,000 for industrial systems.</p><p>For component manufacturers, outsourcing decisions depend on volume projections and coating complexity. Break-even analysis typically shows in-house HVOF becoming economical at coating volumes exceeding 500 dm² monthly, while trivalent chrome benefits from lower break-even thresholds around 200 dm² monthly.</p><p>Our manufacturing services eliminate the need for substantial capital investment while providing access to both HVOF and trivalent chrome capabilities with full quality control documentation.</p>",
+      "replace": "<p>Capital requirements also differ. Converting a plating line to trivalent chrome needs a new electrolyte, anodes and process control, whereas HVOF needs a gun, gas supply, acoustic booth with extraction, manipulator and grinding capacity.</p><p>For component manufacturers, outsourcing decisions depend on volume projections and coating complexity. Many machine shops buy HVOF and plating from specialist coaters, and bringing HVOF in-house only pays at sustained high coating volumes.</p>",
+      "note": "unsourced equipment prices and break-even volumes removed; sales paragraph deleted"
+    },
+    {
+      "find": "<p>Optimal chrome alternative selection requires careful analysis of operating conditions, performance requirements, and economic constraints. Different industries show distinct preferences based on their specific needs and regulatory environments.</p>",
+      "replace": "<p>Choosing a chrome alternative requires careful analysis of operating conditions, performance requirements and economic constraints. Industries show distinct preferences, and for small sliding parts thin PVD coatings, compared in <a data-link=\"article:9eb7a3ff-ba84-414d-8947-1761f254ffc0\">DLC and Cerakote wear coatings</a>, are a further option.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Aerospace components demand exceptional reliability and often operate under extreme conditions. Landing gear components benefit from HVOF tungsten carbide coatings that resist fretting wear and impact damage. For aircraft hydraulic systems, <a href=\"/en/blog/nylon-12-vs-peek-for-downhole-oil-gas-temperature-and-chemical-limits\" data-link=\"article:d2fd9cc9-1c8f-43f7-a506-804856797ebf\">temperature-resistant materials</a> combined with appropriate surface treatments ensure long-term reliability.</p><p>Military specifications increasingly reference HVOF coatings for critical applications:</p><ul><li>MIL-STD-865: HVOF tungsten carbide for wear-resistant surfaces</li><li>AMS-C-83488: Carbide coatings for aerospace applications</li><li>ASTM F1378: Standard specification for shoulder prostheses</li></ul>",
+      "replace": "<p>Aerospace components demand exceptional reliability and often operate under extreme conditions. Aircraft landing gear, propeller hubs and gas turbine journals are among the components for which HVOF carbide coatings have been considered, because they resist fretting wear and avoid the fatigue penalty of hard chrome.</p><p>Aerospace and defence users qualify HVOF coatings against their own material and process specifications, which define the powder, spray parameters, thickness, hardness, bond strength and grinding practice. Confirm the exact specification on the drawing before substituting a coating, and check that a cited document really covers thermal spraying.</p>",
+      "note": "unrelated article link removed; list of wrong standards removed (MIL-STD-865 covers brush plating, ASTM F1378 shoulder prostheses)"
+    },
+    {
+      "find": "<p>Trivalent chrome finds limited aerospace application due to thickness limitations and lower hardness, typically restricted to decorative or light-duty functional uses where environmental compliance outweighs performance requirements.</p>",
+      "replace": "<p>Trivalent chrome finds limited aerospace application because functional trivalent processes have a short qualification history; it is mostly used for decorative or light-duty functional parts where environmental compliance outweighs performance requirements.</p>",
+      "note": "reason softened"
+    },
+    {
+      "find": "<p>Automotive manufacturers increasingly adopt HVOF for engine components requiring wear resistance. Piston rings, cylinder liners, and valve components benefit from the superior wear characteristics of carbide coatings. However, cost pressure in automotive applications limits HVOF to high-performance or premium applications.</p><p>Trivalent chrome serves automotive decorative needs effectively, replacing hexavalent chrome for trim pieces, wheel applications, and interior components. The automotive industry's high-volume production benefits from trivalent chrome's faster processing and lower equipment requirements.</p>",
+      "replace": "<p>Thermal spray coatings are used on some automotive engine components that need wear resistance, such as piston rings and cylinder bores. Cost pressure, however, limits HVOF carbide to performance-critical or premium parts.</p><p>Trivalent chrome serves automotive decorative needs effectively, replacing hexavalent chrome on trim pieces, wheels and interior components, and it suits high-volume production because it runs on conventional plating lines.</p>",
+      "note": "overstated adoption claims softened"
+    },
+    {
+      "find": "Piston rods coated with WC-Co demonstrate 300-500% longer service life in mobile hydraulic applications compared to traditional chrome plating.</p>",
+      "replace": "Hydraulic piston rods, commonly made from induction-hardened <a data-link=\"material:steel-c45\">C45 medium-carbon steel</a> and then hard chrome plated, are the classic case: HVOF carbide rods are used in mobile, marine and offshore hydraulics where abrasive contamination and corrosion shorten the life of chrome, and they can extend seal life.</p>",
+      "note": "unsourced 300-500 % claim removed; material link"
+    },
+    {
+      "find": "<tbody><tr><td>Thickness</td><td>Magnetic induction</td><td>±20% of specification</td><td>100% inspection</td></tr><tr><td>Hardness</td><td>Vickers HV0.3</td><td>Per material specification</td><td>1 per 10 parts</td></tr><tr><td>Porosity</td><td>Metallographic analysis</td><td><1% by area</td><td>1 per batch</td></tr><tr><td>Adhesion</td><td>ASTM C633</td><td>>70 MPa</td><td>1 per batch</td></tr>",
+      "replace": "<tbody><tr><td>Thickness</td><td>Magnetic or eddy current gauge, micrometer</td><td>Per drawing tolerance</td><td>Each part</td></tr><tr><td>Hardness</td><td>Vickers HV0.3</td><td>Per material specification</td><td>Coupon per lot</td></tr><tr><td>Porosity</td><td>Metallographic analysis</td><td>Per coating specification</td><td>Coupon per lot</td></tr><tr><td>Adhesion</td><td>ASTM C633</td><td>Per specification (limited by the adhesive strength)</td><td>Coupon per lot</td></tr>",
+      "note": "invented acceptance values and frequencies replaced by specification references"
+    },
+    {
+      "find": "<p>For lightweight applications requiring careful material selection, understanding the trade-offs between different alloy systems, such as <a href=\"/en/blog/magnesium-az31-vs-az91-corrosion-trade-offs-in-lightweight-structures\" data-link=\"article:8e74d576-9fa5-4628-8912-987ceb1be6e7\">corrosion resistance versus mechanical properties</a>, becomes essential for optimal coating substrate selection.</p>",
+      "replace": "<p>The substrate deserves the same attention as the coating. A carbide or nickel-alloy coating is more noble than steel or aluminium, so if electrolyte reaches the base metal through porosity or damage, <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion between coating and substrate</a> can undercut the coating.</p>",
+      "note": "unrelated link paragraph replaced by a relevant substrate point"
+    },
+    {
+      "find": "<p>Next-generation HVOF coatings incorporate nanostructured materials and composite approaches. Nanostructured WC-Co coatings achieve higher hardness and improved toughness compared to conventional microstructured materials.",
+      "replace": "<p>Research on HVOF coatings includes nanostructured materials and composite approaches. Nanostructured WC-Co coatings are being studied for a better combination of hardness and toughness than conventional powders give.",
+      "note": "claim softened to research"
+    },
+    {
+      "find": "<ul><li>Cryogenic HVOF processing for enhanced particle velocity and coating density</li><li>Suspension HVOF enabling nanomaterial deposition</li><li>Multi-layer coating systems combining different materials</li><li>Smart coatings with embedded sensors for condition monitoring</li></ul>",
+      "replace": "<ul><li>Suspension HVOF, which sprays fine particles carried in a liquid</li><li>Multi-layer coating systems combining different materials</li><li>Finer carbide powders for smoother as-sprayed surfaces</li></ul>",
+      "note": "speculative items removed"
+    },
+    {
+      "find": "<li>Increased maximum thickness capability beyond current 25 μm limits</li>",
+      "replace": "<li>Thicker functional deposits for wear applications</li>",
+      "note": "unsourced limit removed"
+    },
+    {
+      "find": "<li>Reduced energy consumption through lower current density operation</li></ul>",
+      "replace": "<li>Reduced energy consumption</li></ul><p>For related comparisons of coatings, treatments and alloys, see the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>HVOF coatings can achieve thicknesses up to 500 μm for tungsten carbide systems, significantly exceeding the typical 25-100 μm range of hard chrome plating. However, very thick HVOF coatings may develop residual stresses requiring stress relief treatments. For most applications, HVOF thickness of 200-300 μm provides optimal performance balance.</p>",
+      "replace": "<p>Tungsten carbide HVOF coatings can be built up to several tenths of a millimetre, which also makes HVOF useful for dimensional restoration, but very thick coatings build up residual stress and become prone to cracking. Engineering hard chrome thickness is designated in ISO 6158 according to the application. In practice, the HVOF thickness is set by the wear allowance needed plus the grinding stock.</p>",
+      "note": "unsourced thickness values removed"
+    },
+    {
+      "find": "<p>Trivalent chrome provides comparable corrosion resistance to hexavalent chrome when properly applied over appropriate substrates. Salt spray testing demonstrates 240-480 hours to red rust formation, similar to traditional chrome plating. However, the maximum thickness limitation of 25 μm may reduce long-term protection compared to thicker hexavalent chrome deposits.</p>",
+      "replace": "<p>For decorative systems, trivalent chrome over a suitable nickel undercoat can give corrosion performance comparable to hexavalent chrome, because the nickel layers do most of the work. For functional, thick-deposit applications, corrosion resistance depends on the specific process and must be verified by testing.</p>",
+      "note": "unsourced salt spray hours removed"
+    },
+    {
+      "find": "<p>While HVOF initial costs are 150-250% higher than hard chrome, the extended service life often improves total cost of ownership. In high-wear applications, HVOF components last 3-5 times longer, making the lifecycle cost competitive or superior to traditional chrome plating when including replacement and downtime costs.</p>",
+      "replace": "<p>HVOF usually costs considerably more per part than hard chrome, mainly because of blasting, grinding and inspection. In high-wear or fatigue-critical applications, the longer service life can make the lifecycle cost competitive or lower once replacement and downtime costs are included.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Trivalent chrome meets FDA requirements for food-contact surfaces when properly applied and finished. HVOF coatings require careful material selection, with stainless steel or Inconel-based coatings preferred over tungsten carbide for food applications. Both alternatives eliminate the hexavalent chromium health concerns associated with traditional chrome plating.</p>",
+      "replace": "<p>Food-contact suitability depends on the specific coating, the applicable food-contact rules and the supplier's declaration, so confirm it for the exact process rather than assuming it. For HVOF, stainless steel or nickel-alloy coatings are generally preferred over cobalt-bonded tungsten carbide. Both alternatives remove hexavalent chromium from the plating process.</p>",
+      "note": "unsourced FDA claim softened"
+    },
+    {
+      "find": "Design considerations should include adequate grinding stock allowance (25-50 μm) for finish operations.</p>",
+      "replace": "The design should include a grinding stock allowance agreed with the coater for finish operations.</p>",
+      "note": "unsourced number removed"
+    },
+    {
+      "find": "<p>HVOF coatings generally exhibit better thermal cycling resistance than hard chrome due to lower residual stress and better thermal expansion matching with substrates. Trivalent chrome performs similarly to hexavalent chrome under thermal cycling. For high-temperature applications above 200°C, HVOF chrome carbide or Inconel-based coatings provide superior stability compared to any chrome plating option.</p>",
+      "replace": "<p>Thermal cycling stresses any coating whose thermal expansion differs from the substrate's, and both thick carbide coatings and micro-cracked chrome can crack under severe cycling. Behaviour depends on coating type, thickness and substrate, so qualify it for the duty cycle. For high-temperature service, chromium carbide-nickel chromium or nickel-alloy HVOF coatings are the usual choice.</p>",
+      "note": "unsourced comparison and temperature removed"
+    },
+    {
+      "find": "<h3>Staff Training and Skill Development</h3><p>HVOF and trivalent chrome processes require different skills compared to traditional plating operations. HVOF demands understanding of thermal spray principles, powder handling, and spray parameter optimization. Trivalent chrome requires knowledge of new chemistry and tighter process control requirements.</p><p>Training programs should address:</p><ul><li>Process fundamentals and parameter interactions</li><li>Equipment operation and maintenance procedures</li><li>Quality control techniques and inspection methods</li><li>Safety protocols specific to new materials and processes</li><li>Troubleshooting common defects and process variations</li></ul>",
+      "replace": "",
+      "note": "generic training section removed (says nothing specific)"
+    },
+    {
+      "find": "<p>HVOF requires grit blasting to Sa 3 cleanliness per ISO 8501-1 with surface roughness of Ra 3.2-6.3 μm for proper mechanical bonding.",
+      "replace": "<p>HVOF requires degreasing and grit blasting, typically to Sa 3 cleanliness per ISO 8501-1, with the anchor profile specified in the coating procedure.",
+      "note": "unsourced Ra range removed"
+    },
+    {
+      "find": "Trivalent chrome provides excellent barrier protection when properly applied over appropriate substrates, while",
+      "replace": "Trivalent chrome protects mainly through its undercoat system, while",
+      "note": "softened"
+    },
+    {
+      "find": "Conventional machining is possible but causes rapid tool wear.",
+      "replace": "Single-point machining of carbide coatings is generally impractical.",
+      "note": "corrected"
+    },
+    {
+      "find": "Additionally, functionally graded coatings with varying composition through thickness optimize both substrate bonding and surface performance.",
+      "replace": "Functionally graded coatings, whose composition varies through the thickness, are also being investigated.",
+      "note": "softened"
+    },
+    {
+      "find": "The lower current densities used in trivalent processes make the coating more sensitive to surface contamination and oxide formation.",
+      "replace": "Trivalent processes are generally more sensitive to surface contamination and oxide films.",
+      "note": "unsourced mechanism softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "twi-hvof-chrome",
+        "sentence": "In its summary of the published work, TWI reports that a WC-Co-Cr HVOF coating has four to five times the abrasion resistance of hard chrome, and that HVOF coatings have negligible effect on substrate fatigue performance, whereas hard chrome plating reduces it by 30 to 50 %."
+      },
+      {
+        "pool_id": "iso-43426",
+        "sentence": "The surface is degreased and grit blasted, typically to Sa 3, the highest of the visual preparation grades defined in ISO 8501-1."
+      }
+    ],
+    "internal_links": [
+      "Ra roughness values -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "the move from cadmium to zinc-nickel plating -> Zinc Nickel Plating: Why Automotive OEMs Are Abandoning Cadmium",
+      "electroless nickel -> Electroless Nickel Plating: Uniform Coverage for Internal Threads",
+      "DLC and Cerakote wear coatings -> Cerakote vs. DLC Coatings: Wear Protection for Moving Mechanical Parts",
+      "galvanic corrosion between coating and substrate -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "surface treatments for machined parts -> page services/surface-finishes",
+      "C45 medium-carbon steel -> material steel-c45",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales bullet and 'Our manufacturing services' paragraph; the CNC service link (replaced by one surface-finishes link); unrelated links to the nylon/PEEK and magnesium articles; invented price tables, test-result table, salt spray hours, equipment prices and break-even volumes. Generic staff-training section removed.",
+    "figures": [
+      "Schematic of an HVOF gun: oxygen and fuel into a combustion chamber, converging-diverging nozzle, powder injection, particle jet onto a substrate building a coating",
+      "Three-step machining sequence for an HVOF surface: machine undersize, spray beyond final size, grind back to final size"
+    ],
+    "standards": "Removed a list of wrongly cited specifications (MIL-STD-865 is a brush plating standard, AMS-C-83488 / MIL-C-83488 covers ion vapour deposited aluminium, ASTM F1378 covers shoulder prostheses); removed ASTM D7791 (fatigue of plastics) and ASTM G211 from a fabricated coating test table; ASTM G65 described as dry sand/rubber wheel abrasion; ISO 6158 named for hard chrome thickness designation; ISO 9227 added beside ASTM B117.",
+    "unsourced": "Removed or softened: all € per dm² prices and the € equipment price; break-even volumes; HVOF gun flow and feed values; trivalent bath temperatures, current densities, pH and plating rates; trivalent 25 μm thickness limit and 400-650 HV hardness values (functional trivalent processes vary by supplier); salt spray hours for all coatings; 5-10x and 3-5x life claims and 300-500 % rod life; 4 hour post-blast window; Ra ranges for blasting and as-sprayed surfaces; grinding stock 25-50 μm; FDA food-contact claim; the 30-50 % fatigue reduction and 4-5x abrasion figures are kept only as TWI statements. The hardness ranges in the HVOF material table and the 850-1000 HV for hard chrome are kept as commonly quoted values but were not checked against a source. Reviewer: unsourced maximum-thickness column removed from the HVOF material table; landing gear wording aligned with TWI ('considered for'), Inconel 625 no longer presented as a wear coating."
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "slug": "zinc-nickel-plating-why-automotive-oems-are-abandoning-cadmium",
+  "meta_title": "Zinc Nickel Plating: Why OEMs Drop Cadmium | Microns Hub",
+  "meta_description": "Zinc nickel plating replaced cadmium on vehicles: EU rules behind the change, how the 12-15 % nickel alloy protects steel, passivates, testing and baking.",
+  "excerpt": "Why zinc-nickel replaced cadmium on cars: the EU rules, how the gamma-phase alloy protects steel, bath types, Cr(VI)-free passivates, testing and fasteners.",
+  "edits": [
+    {
+      "find": "<p>Cadmium plating's dominance in automotive corrosion protection is ending. European OEMs are mandating zinc-nickel alternatives as RoHS compliance, worker safety regulations, and environmental liability costs make cadmium economically unsustainable. This transition represents the most significant shift in automotive surface finishing since the introduction of electrogalvanizing in the 1980s.</p>",
+      "replace": "<p>Cadmium plating once protected many automotive fasteners and brackets, but it has all but disappeared from cars. Regulation, worker safety and waste costs pushed vehicle makers away from cadmium, and zinc-nickel alloy plating became the main replacement where plain zinc is not good enough. This article explains why, and how zinc-nickel is specified, processed and tested.</p>",
+      "note": "unsupported historical claims and RoHS premise rewritten"
+    },
+    {
+      "find": "<ul><li>Zinc-nickel plating delivers 5-8x longer corrosion resistance than standard zinc, matching cadmium performance without toxicity concerns</li><li>European automotive OEMs report 15-25% cost reduction when factoring disposal, handling, and regulatory compliance expenses</li><li>ISO 4042 Grade Fe/Zn12-Ni standards ensure consistent performance across suppliers and applications</li><li>Critical fastener applications require 12-15% nickel content for optimal salt spray resistance exceeding 1000 hours</li></ul>",
+      "replace": "<ul><li>Zinc-nickel with about 12-15 % nickel gives much longer corrosion protection than plain zinc of the same thickness and is used as a cadmium replacement</li><li>In the EU, cadmium in vehicles is banned by the End-of-Life Vehicles Directive, apart from listed exemptions, and hexavalent chromium passivates are banned too</li><li>Coatings are specified to ISO 19598 or, for fasteners, ISO 4042, together with the OEM's own standard</li><li>High-strength steel parts still need hydrogen embrittlement precautions, including baking after plating</li></ul>",
+      "note": "invented multipliers, cost savings and salt spray hours removed; designation 'Fe/Zn12-Ni' does not exist"
+    },
+    {
+      "find": "<p>The European Union's Restriction of Hazardous Substances (RoHS) Directive 2011/65/EU fundamentally altered the automotive industry's approach to corrosion protection. While automotive applications received temporary exemptions under Annex II, these exemptions are systematically being withdrawn. The most recent amendment removed cadmium plating exemptions for electronic control units and wiring harnesses, forcing manufacturers to identify alternatives rapidly.</p>",
+      "replace": "<p>For vehicles, the decisive EU rule is not RoHS (Directive 2011/65/EU, which covers electrical and electronic equipment) but the End-of-Life Vehicles Directive 2000/53/EC. It bans lead, mercury, cadmium and hexavalent chromium in vehicle materials and components, apart from the exemptions listed in its Annex II, which are reviewed and narrowed over time. REACH adds a restriction on cadmium plating in many sectors, with exemptions for uses such as aerospace.</p>",
+      "note": "RoHS does not govern vehicles; ELV Directive named; invented amendment removed"
+    },
+    {
+      "find": "<p>Beyond regulatory compliance, the true cost drivers are less obvious. Cadmium plating facilities require specialized ventilation systems costing €150,000-€300,000 per production line, worker health monitoring programs, and hazardous waste disposal at €2,50-€4,00 per kilogram. These hidden costs typically add 35-45% to the base plating cost, making zinc-nickel alternatives economically attractive even before considering performance benefits.</p>",
+      "replace": "<p>Beyond regulatory compliance, cadmium carries costs that are less obvious. Cadmium and its compounds are toxic and carcinogenic, so plating lines need extensive exhaust and wastewater treatment, worker health monitoring and hazardous waste disposal. These costs make zinc-nickel attractive even before its performance is considered.</p>",
+      "note": "invented costs and percentages removed"
+    },
+    {
+      "find": "<p>German automotive suppliers report that insurance premiums for cadmium operations increased by 40% between 2019 and 2023, with several major insurers refusing coverage entirely. This trend accelerated adoption timelines across European manufacturing networks, particularly for Tier 1 suppliers serving multiple OEMs.</p>",
+      "replace": "",
+      "note": "invented insurance statistic removed"
+    },
+    {
+      "find": "<h3>Timeline of European OEM Transitions</h3><p>Volkswagen Group initiated its cadmium phase-out in 2018, completing the transition by 2022 across all European facilities. BMW followed with a 2020 mandate requiring zinc-nickel alternatives for all new part numbers. Mercedes-Benz established the most aggressive timeline, eliminating cadmium from existing part numbers by 2024.</p>",
+      "replace": "<h3>How the Transition Spread Through the Supply Chain</h3><p>Because the ban applies to the whole vehicle, OEMs wrote it into their material and coating standards and passed it down to every supplier, together with the parallel move away from hexavalent chromium passivates. Cadmium plating survives mainly in sectors with exemptions, such as aerospace and defense.</p>",
+      "note": "invented OEM dates removed"
+    },
+    {
+      "find": "When major OEMs specify zinc-nickel plating to ISO 4042 standards, suppliers must invest in new processes or risk losing contracts.",
+      "replace": "When major OEMs specify zinc-nickel plating, suppliers and platers must invest in new processes or risk losing contracts.",
+      "note": "neutral wording"
+    },
+    {
+      "find": "<p>Zinc-nickel alloy plating achieves superior corrosion resistance through a fundamentally different electrochemical mechanism than pure zinc or cadmium coatings. The optimal alloy composition contains 12-15% nickel, creating a gamma-phase intermetallic structure that provides barrier protection while maintaining sacrificial characteristics.</p>",
+      "replace": "<p>Zinc-nickel alloy plating achieves its corrosion resistance through a different mechanism than pure zinc. The usual alloy contains about 12-15 % nickel, which forms a single gamma-phase structure that corrodes much more slowly than zinc while staying sacrificial to steel. Electroplated zinc and zinc-alloy coatings of this kind with Cr(VI)-free passivation are specified in <a data-link=\"src:iso-65445\">ISO 19598 for zinc and zinc-nickel coatings on steel</a>.</p>",
+      "note": "softened; source"
+    },
+    {
+      "find": "<tbody><tr><td>Salt Spray Resistance (hrs)</td><td>500-720</td><td>720-1200</td><td>96-240</td></tr><tr><td>Operating Temperature Range</td><td>-55°C to +200°C</td><td>-40°C to +300°C</td><td>-40°C to +150°C</td></tr><tr><td>Hydrogen Embrittlement Risk</td><td>High</td><td>Low (with proper baking)</td><td>Medium</td></tr><tr><td>Coating Thickness (μm)</td><td>5-25</td><td>8-15</td><td>8-25</td></tr><tr><td>Hardness (HV)</td><td>40-70</td><td>200-400</td><td>50-90</td></tr><tr><td>Processing Cost Index</td><td>1.0</td><td>0.75</td><td>0.45</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Neutral Salt Spray Resistance</td><td>Good</td><td>Very good, depends on passivate and sealer</td><td>Moderate, depends on passivate</td></tr><tr><td>Performance After Heat Exposure</td><td>Limited</td><td>Retains protection better than zinc</td><td>Passivate degrades when hot</td></tr><tr><td>Hydrogen Embrittlement Risk</td><td>Present; baking needed</td><td>Present; baking needed on high-strength steel</td><td>Present; baking needed on high-strength steel</td></tr><tr><td>Hardness</td><td>Soft</td><td>Harder</td><td>Soft</td></tr><tr><td>Toxicity</td><td>Toxic, restricted</td><td>No cadmium restriction</td><td>No cadmium restriction</td></tr><tr><td>Processing Cost</td><td>High (handling, waste)</td><td>Higher than zinc</td><td>Lowest</td></tr></tbody>",
+      "note": "invented hours, temperature limits, hardness and cost index replaced by a qualitative comparison"
+    },
+    {
+      "find": "At 12-15% nickel content, the coating forms a gamma-phase (Ni₅Zn₂₁) structure that provides excellent adhesion and uniform corrosion product formation. Below 10% nickel, the coating reverts to predominantly zinc behavior. Above 18%, the coating becomes too noble and loses sacrificial protection characteristics.</p>",
+      "replace": "At about 12-15 % nickel, the coating forms the gamma phase (Ni₅Zn₂₁), which corrodes slowly and evenly. At lower nickel contents, more zinc-rich phase is present and the coating behaves more like zinc. At much higher contents, the coating becomes too noble and loses its sacrificial protection of steel.</p>",
+      "note": "unsourced thresholds softened"
+    },
+    {
+      "find": "<p>Temperature stability represents a significant advantage over cadmium. While cadmium begins oxidizing rapidly above 150°C, zinc-nickel maintains protective properties to 300°C, making it suitable for exhaust system components and turbocharger hardware where <a href=\"/en/blog/cerakote-vs-dlc-coatings-wear-protection-for-moving-mechanical-parts\" data-link=\"article:9eb7a3ff-ba84-414d-8947-1761f254ffc0\">advanced coating systems</a> are critical for performance.</p>",
+      "replace": "<p>Zinc-nickel also keeps its corrosion protection after heat exposure better than plain zinc, which is why it is used for parts in the engine compartment, such as brake and fuel system components and fasteners near hot zones. The passivate on top is usually the temperature-limiting part, so the supplier's limits should be checked for parts that run hot.</p>",
+      "note": "unsourced 150/300 °C claims removed; unrelated link removed"
+    },
+    {
+      "find": "As the coating ages, nickel-rich corrosion products form a stable, adherent oxide layer that provides excellent barrier protection.</p>",
+      "replace": "As the coating corrodes, its surface becomes enriched in nickel and the corrosion products are dense and adherent, which slows further attack.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Sacrificial protection of steel by zinc-nickel at a scratch</title><path d=\"M270 172 C290 100 430 100 450 172 L390 172 L390 220 L330 220 L330 172 Z\" fill=\"#e5e7eb\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"220\" width=\"600\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"180\" width=\"270\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"390\" y=\"180\" width=\"270\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"172\" width=\"270\" height=\"8\" fill=\"#0f766e\"/><rect x=\"390\" y=\"172\" width=\"270\" height=\"8\" fill=\"#0f766e\"/><path d=\"M318 205 C326 214 334 218 345 218 M402 205 C394 214 386 218 375 218\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"350,218 340,212 340,224\" fill=\"#b45309\"/><polygon points=\"370,218 380,212 380,224\" fill=\"#b45309\"/><text x=\"360\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Moisture in scratch</text><path d=\"M150 172 L150 140\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"150\" y=\"132\" text-anchor=\"middle\" fill=\"#0f766e\">Passivate</text><text x=\"195\" y=\"205\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc-nickel</text><text x=\"525\" y=\"205\" text-anchor=\"middle\" fill=\"#1f2a37\">Zinc-nickel</text><text x=\"200\" y=\"272\" text-anchor=\"middle\" fill=\"#1f2a37\">Steel substrate</text><text x=\"360\" y=\"340\" text-anchor=\"middle\" fill=\"#b45309\">Coating corrodes, steel protected</text></svg><figcaption>Illustration: where a scratch exposes the steel, the surrounding zinc-nickel corrodes sacrificially and protects the bare steel (not to scale).</figcaption></figure>",
+      "note": "mechanism softened; figure 1"
+    },
+    {
+      "find": "<p>This mechanism explains why zinc-nickel outperforms pure zinc coatings of equivalent thickness. Independent testing by the German Association of Automotive Industries (VDA) demonstrates that 10 μm zinc-nickel provides equivalent protection to 25 μm pure zinc, with significantly better performance retention after thermal cycling.</p>",
+      "replace": "<p>This mechanism explains why zinc-nickel outperforms <a data-link=\"article:2878b4cc-df43-4df3-9854-6b016c226643\">plain zinc plating</a> of equivalent thickness, so thinner zinc-nickel layers can replace thicker zinc where thread fits and tolerances leave little room. Sacrificial action also matters where steel parts meet other metals, a question covered in more depth under <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion isolation</a>.</p>",
+      "note": "invented VDA test attribution removed; article links"
+    },
+    {
+      "find": "<p>Zinc-nickel electroplating requires precise control of bath chemistry, current density, and temperature to achieve consistent alloy composition. Unlike cadmium plating, which tolerates significant process variations, zinc-nickel demands rigorous process control to maintain the critical 12-15% nickel range.</p>",
+      "replace": "<p>Zinc-nickel electroplating requires precise control of bath chemistry, current density and temperature to achieve a consistent alloy composition, because the nickel content of the deposit shifts with these variables. It is one of the <a data-link=\"page:services/surface-finishes\">surface finishes for machined steel parts</a> that is normally subcontracted to specialist platers with automotive process control.</p>",
+      "note": "service link"
+    },
+    {
+      "find": "<p>The electroplating bath typically contains zinc sulfate (200-250 g/L), nickel sulfate (15-25 g/L), and proprietary organic additives that control grain structure and throwing power. Bath temperature must be maintained at 25-35°C with current densities of 2-6 A/dm² to achieve uniform composition across complex geometries.</p>",
+      "replace": "<p>Two bath families are used. Alkaline, cyanide-free zinc-nickel baths give the most uniform thickness and alloy composition on complex parts and are the usual automotive choice for rack and barrel work. Acid chloride baths plate faster with higher efficiency and are used for cast iron and heat-treated parts that alkaline baths cover poorly. Both rely on proprietary additives from the chemical supplier, whose operating windows define the process.</p>",
+      "note": "invented sulfate bath recipe replaced by the two real bath families"
+    },
+    {
+      "find": "<ul><li>Bath pH: 5.8-6.2 (controlled via sulfuric acid addition)</li><li>Current efficiency: 92-96% (indicating proper additive balance)</li><li>Agitation rate: 0.3-0.5 m/s (for uniform mass transport)</li><li>Filtration: Continuous at 2-3 bed volumes per hour</li></ul>",
+      "replace": "<ul><li>Zinc and nickel concentrations and their ratio, which set the alloy composition</li><li>Additive and complexing agent levels, controlled by analysis and automatic dosing</li><li>Temperature and current density, which affect both thickness and nickel content</li><li>Agitation, filtration and, in alkaline baths, anode management to limit breakdown products</li></ul>",
+      "note": "invented numeric parameters removed"
+    },
+    {
+      "find": "<p>Post-plating treatment significantly impacts performance. Chromate conversion coatings, applied immediately after plating, improve corrosion resistance by 200-300%. Trivalent chromium systems, compliant with RoHS requirements, provide 80-90% of hexavalent chromium performance while eliminating toxicity concerns.</p>",
+      "replace": "<p>Post-plating treatment significantly impacts performance. A passivate is applied immediately after plating and delays white corrosion of the coating; on vehicles it must be free of hexavalent chromium, so trivalent passivates are used, often with a sealer or topcoat. The same move away from Cr(VI) drives the search for <a data-link=\"article:7efaface-8c5b-4240-a319-79aa9dd4aa1b\">hard chrome plating alternatives</a>.</p>",
+      "note": "invented percentages removed; ELV, not RoHS, governs vehicles; article link"
+    },
+    {
+      "find": "<p>ISO 4042 Grade Fe/Zn12-Ni specifies comprehensive testing requirements for automotive applications. Salt spray testing per ISO 9227 must demonstrate white corrosion resistance exceeding 720 hours for Grade 12 coatings. Red corrosion resistance, indicating substrate attack, must exceed 1000 hours.</p>",
+      "replace": "<p>Corrosion performance is checked in the <a data-link=\"src:iso-81744\">neutral salt spray test of ISO 9227</a>, with separate limits for white corrosion of the coating and red rust of the steel. The required hours come from ISO 19598, ISO 4042 for fasteners or, most often, the OEM's own coating standard, and depend on thickness, passivate and sealer.</p>",
+      "note": "non-existent designation and invented hour limits removed; source"
+    },
+    {
+      "find": "Coating thickness measurement via magnetic induction must demonstrate uniformity within ±20% across all surfaces, with minimum thickness requirements based on the specific application's corrosion category.</p>",
+      "replace": "Coating thickness is measured by XRF or magnetic induction at defined reference areas, against the minimum local thickness in the specification.</p>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<p>Adhesion testing per ISO 2819 (bend test) and ISO 4624 (pull-off test) ensures coating integrity under mechanical stress. Automotive fasteners must withstand 180° bending without coating fracture or delamination.</p>",
+      "replace": "<p>Adhesion is checked with the qualitative methods reviewed in ISO 2819, such as bend, file or heat-quench tests. ISO 4624, sometimes cited here, is a pull-off test for paints and varnishes, not for plated coatings.</p>",
+      "note": "ISO 4624 is a paint test; invented 180° requirement removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Application</th><th scope=\"col\">Coating Thickness (μm)</th><th scope=\"col\">Nickel Content (%)</th><th scope=\"col\">Post-Treatment</th><th scope=\"col\">Salt Spray Requirement (hrs)</th></tr></thead><tbody><tr><td>Engine Bay Fasteners</td><td>8-12</td><td>12-15</td><td>Trivalent Chromate</td><td>720</td></tr><tr><td>Chassis Components</td><td>10-15</td><td>13-15</td><td>Chromate + Sealant</td><td>1000</td></tr><tr><td>Brake System Hardware</td><td>5-8</td><td>12-14</td><td>Trivalent Chromate</td><td>480</td></tr><tr><td>Transmission Components</td><td>8-12</td><td>14-16</td><td>Chromate + Topcoat</td><td>720</td></tr><tr><td>Suspension Fasteners</td><td>12-15</td><td>13-15</td><td>Chromate + Wax</td><td>1000</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Application</th><th scope=\"col\">Main Exposure</th><th scope=\"col\">Post-Treatment</th><th scope=\"col\">Key Consideration</th></tr></thead><tbody><tr><td>Engine Bay Fasteners</td><td>Heat, oils, coolants</td><td>Trivalent passivate, sealer</td><td>Corrosion protection after heat exposure</td></tr><tr><td>Chassis Components</td><td>Road salt, stone chips</td><td>Trivalent passivate, sealer or topcoat</td><td>Highest corrosion class</td></tr><tr><td>Brake System Hardware</td><td>Heat, salt, brake fluid</td><td>Trivalent passivate</td><td>Coverage of tube ends and fittings</td></tr><tr><td>Transmission Components</td><td>Oils, moderate heat</td><td>Trivalent passivate, topcoat</td><td>Dimensional allowance on threads and fits</td></tr><tr><td>Suspension Fasteners</td><td>Road salt, cyclic loads</td><td>Trivalent passivate, lubricated topcoat</td><td>Hydrogen embrittlement, torque-tension</td></tr></tbody></table>",
+      "note": "invented thicknesses, inconsistent nickel ranges and hour requirements replaced; Cr(VI) 'chromate' replaced by trivalent passivate"
+    },
+    {
+      "find": "The 12-15% nickel range provides optimal performance, with lower nickel content reducing high-temperature stability and higher content compromising galvanic protection.</p>",
+      "replace": "The gamma-phase alloy is chosen for this reason, together with a passivate and sealer that tolerate the operating temperature.</p>",
+      "note": "repetition shortened"
+    },
+    {
+      "find": "These applications typically specify the highest coating thicknesses (12-15 μm) with comprehensive post-treatments including chromate conversion and wax sealants.</p>",
+      "replace": "These applications typically specify the thickest coatings in the OEM standard, with a passivate plus sealer or topcoat.</p>",
+      "note": "unsourced thickness removed; chromate wording corrected"
+    },
+    {
+      "find": "Parts machined from high-strength steels must undergo stress relief at 190-200°C for 3-4 hours after plating to minimize hydrogen embrittlement risk.</p>",
+      "replace": "High-strength steel parts are stress relieved before plating if needed and baked soon after plating, typically at around 200 °C for several hours, to drive out absorbed hydrogen. For fasteners, ISO 4042 gives requirements and recommendations to minimize the risk of hydrogen embrittlement.</p>",
+      "note": "post-plate treatment is de-embrittlement baking, not stress relief; topic page link"
+    },
+    {
+      "find": "<p>When combined with <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for plastic components requiring metal inserts, zinc-nickel provides excellent adhesion for secondary assembly operations. The coating's hardness (200-400 HV) resists galling during automated assembly, reducing line stoppages compared to softer cadmium coatings.</p>",
+      "replace": "<p>For threaded fasteners, the coating changes friction. Zinc-nickel is harder than cadmium, which lubricated naturally, so fasteners usually receive a topcoat or sealer with integrated lubricant to give a controlled coefficient of friction, verified by torque-tension testing.</p>",
+      "note": "unrelated injection molding link and unsourced hardness removed"
+    },
+    {
+      "find": "<p>Material selection impacts plating performance significantly. <a href=\"/en/blog/aluminum-2024-t3-vs-6082-t6-structural-choices-for-european-markets\" data-link=\"article:52770caa-335e-4b53-b8d5-7b748252cc39\">Advanced aluminum alloys</a> require different surface preparation protocols, but steel components from grades 8.8 through 12.9 achieve excellent results with standard zinc-nickel processes.</p>",
+      "replace": "<p>Material selection impacts plating performance significantly. Machined parts in carbon steels such as <a data-link=\"material:steel-c45\">C45</a> and fasteners of property classes 8.8 and 10.9 are commonly zinc-nickel plated. For class 12.9 and other very high-strength parts, the hydrogen embrittlement risk leads many specifications to non-electrolytic zinc flake coatings instead.</p>",
+      "note": "unrelated aluminum link removed; 12.9 claim corrected; material page link"
+    },
+    {
+      "find": "While zinc-nickel plating costs approximately 15-25% more than standard zinc, the lifecycle benefits justify the investment for critical applications.</p>",
+      "replace": "Zinc-nickel plating costs more than standard zinc, but the longer protection justifies it for critical and exposed parts.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Cadmium (€/m²)</th><th scope=\"col\">Zinc-Nickel (€/m²)</th><th scope=\"col\">Standard Zinc (€/m²)</th></tr></thead><tbody><tr><td>Base Processing</td><td>2,80</td><td>2,10</td><td>1,20</td></tr><tr><td>Environmental Compliance</td><td>1,20</td><td>0,15</td><td>0,10</td></tr><tr><td>Waste Disposal</td><td>0,85</td><td>0,08</td><td>0,05</td></tr><tr><td>Worker Safety</td><td>0,45</td><td>0,05</td><td>0,05</td></tr><tr><td>Insurance/Liability</td><td>0,65</td><td>0,02</td><td>0,05</td></tr><tr><td>Total Cost</td><td>5,95</td><td>2,40</td><td>1,45</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">Cadmium</th><th scope=\"col\">Zinc-Nickel</th><th scope=\"col\">Standard Zinc</th></tr></thead><tbody><tr><td>Base Processing</td><td>High</td><td>Medium to high</td><td>Low</td></tr><tr><td>Environmental Compliance</td><td>Very high</td><td>Moderate</td><td>Moderate</td></tr><tr><td>Waste Disposal</td><td>Hazardous, costly</td><td>Standard plating waste</td><td>Standard plating waste</td></tr><tr><td>Worker Safety</td><td>Health monitoring needed</td><td>Standard plating controls</td><td>Standard plating controls</td></tr><tr><td>Legal Use on Vehicles</td><td>Banned except exemptions</td><td>Permitted</td><td>Permitted</td></tr></tbody></table>",
+      "note": "invented euro figures replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Volume economics favor zinc-nickel adoption. Large automotive suppliers report 20-30% cost reductions when transitioning entire product lines due to simplified facility management, reduced regulatory overhead, and improved worker productivity from elimination of special handling procedures.</p>",
+      "replace": "<p>Volume economics also favor zinc-nickel, since high-volume automated lines spread the cost of analysis, dosing and testing over many parts.</p>",
+      "note": "invented savings removed"
+    },
+    {
+      "find": "<li>Certified testing laboratory with salt spray capabilities</li><li>ISO/TS 16949 automotive quality certification</li>",
+      "replace": "<li>Testing laboratory with salt spray and thickness measurement capability</li><li>An automotive quality management system, commonly IATF 16949</li>",
+      "note": "ISO/TS 16949 is withdrawn, replaced by IATF 16949"
+    },
+    {
+      "find": "<p>Geographic considerations affect supplier selection in Europe. Eastern European facilities often provide cost advantages but may require additional quality oversight. German and Swiss suppliers typically command premium pricing but offer superior process control and technical support. The optimal approach often involves dual-sourcing strategies that balance cost and risk.</p>",
+      "replace": "<p>For critical parts, buyers often qualify two platers so that a process problem at one does not stop production, and they audit each against the same specification.</p>",
+      "note": "unsupported regional generalisations removed"
+    },
+    {
+      "find": "Leading OEMs report that phased implementation reduces risk while maintaining production continuity.</p>",
+      "replace": "A phased implementation reduces risk while maintaining production continuity.</p>",
+      "note": "unsourced attribution removed"
+    },
+    {
+      "find": "Documentation requirements exceed those for cadmium replacement. Automotive customers demand",
+      "replace": "Documentation is essential. Automotive customers demand",
+      "note": "sentence did not make sense"
+    },
+    {
+      "find": "Initial sample testing includes salt spray per ISO 9227, thermal cycling per ISO 4541, and mechanical testing per customer specifications. These tests typically require 6-12 weeks to complete, necessitating early planning for product transitions.</p>",
+      "replace": "Initial sample testing includes salt spray per ISO 9227, heat exposure followed by salt spray, and mechanical tests per customer specifications. Long salt spray tests alone run for weeks, so transitions need early planning.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Layers of a zinc-nickel coating system on steel</title><rect x=\"80\" y=\"230\" width=\"360\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"160\" width=\"360\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"140\" width=\"360\" height=\"20\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"110\" width=\"360\" height=\"30\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M440 125 L470 125 M440 150 L470 150 M440 195 L470 195 M440 275 L470 275\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"478\" y=\"130\" fill=\"#1f2a37\">Sealer or topcoat</text><text x=\"478\" y=\"155\" fill=\"#0f766e\">Trivalent passivate</text><text x=\"478\" y=\"200\" fill=\"#1f2a37\">Zinc-nickel alloy</text><text x=\"478\" y=\"280\" fill=\"#1f2a37\">Steel part</text><text x=\"260\" y=\"70\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Coating system</text></svg><figcaption>Illustration: a typical automotive zinc-nickel system, with the alloy layer on steel, a Cr(VI)-free passivate and an optional sealer or lubricated topcoat (not to scale).</figcaption></figure>",
+      "note": "ISO 4541 is the Corrodkote test, not thermal cycling; unsourced duration softened; figure 2"
+    },
+    {
+      "find": "Production part approval process (PPAP) documentation must demonstrate process capability studies showing Cpk ≥ 1.33 for coating thickness and composition measurements.",
+      "replace": "Production part approval process (PPAP) documentation includes process capability studies for coating thickness and composition, with the capability index required by the customer, often Cpk of at least 1.33.",
+      "note": "softened"
+    },
+    {
+      "find": "Electric vehicle applications present new challenges including electromagnetic compatibility concerns and battery chemistry interactions that traditional coatings must address.</p>",
+      "replace": "Electric vehicles bring new needs, such as coatings for battery housings, busbar fasteners and parts where electrical conductivity or contact resistance matters.</p>",
+      "note": "vague claim made concrete and neutral"
+    },
+    {
+      "find": "<p>Advanced our manufacturing services integration enables simultaneous optimization of part design, material selection, and surface treatment for maximum performance and cost-effectiveness. This holistic approach represents the future of automotive component development.</p>",
+      "replace": "<p>Choosing the coating early, at the design stage, lets thread allowances, drainage holes and racking points be planned together with the material and the part geometry. More guides on plating and coatings are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "leftover services pitch replaced by a technical point"
+    },
+    {
+      "find": "Below 12%, the coating behaves more like pure zinc with reduced corrosion resistance. Above 15%, the coating becomes too noble and loses its sacrificial protection characteristics, potentially leading to localized corrosion at coating defects.</p>",
+      "replace": "At lower nickel contents the coating behaves more like zinc, with less corrosion resistance; at much higher contents it becomes too noble to protect steel sacrificially at coating defects.</p>",
+      "note": "consistent with body"
+    },
+    {
+      "find": "<p>Zinc-nickel typically requires 8-12 μm thickness to match the corrosion resistance of 8-15 μm cadmium coatings. However, zinc-nickel often outperforms equivalent thickness cadmium in salt spray testing, achieving 720-1200 hours white corrosion resistance compared to cadmium's 500-720 hours. The exact thickness requirements depend on the specific application environment and performance requirements.</p>",
+      "replace": "<p>Zinc-nickel coatings in the usual range of several micrometers to over ten micrometers, with a suitable passivate and sealer, generally match or exceed cadmium of similar thickness in neutral salt spray testing. The exact thickness depends on the application environment and the OEM standard.</p>",
+      "note": "invented hours removed"
+    },
+    {
+      "find": "<p>Automotive zinc-nickel applications typically require trivalent chromate conversion coatings applied immediately after plating. This treatment improves corrosion resistance by 200-300% and provides the characteristic golden or iridescent appearance.",
+      "replace": "<p>Automotive zinc-nickel applications typically require a trivalent passivate applied immediately after plating. It delays white corrosion of the coating and gives a clear, iridescent or black appearance depending on type.",
+      "note": "invented percentage removed; yellow golden color is a Cr(VI) chromate feature"
+    },
+    {
+      "find": "<p>While zinc-nickel base processing costs are 15-25% higher than cadmium, total cost of ownership is 40-60% lower when including regulatory compliance, waste disposal, worker safety, and insurance costs.",
+      "replace": "<p>Cost comparisons with cadmium are now largely theoretical for vehicles, because cadmium is banned there except for listed exemptions. Where both are possible, cadmium's handling, waste, health monitoring and compliance costs weigh heavily against it.",
+      "note": "invented percentages removed; contradicted the body"
+    },
+    {
+      "find": "Statistical process control systems should maintain Cpk ≥ 1.33 for all critical parameters to meet automotive quality requirements.</p>",
+      "replace": "Statistical process control should show the process capability the customer requires for critical characteristics.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Tank materials and rectifiers typically require no modification, making conversion economically attractive for most facilities.</p>",
+      "replace": "Any cadmium contamination must be removed completely, and whether tanks, anodes and rectifiers can be reused depends on the chosen zinc-nickel chemistry.</p>",
+      "note": "unsupported claim softened"
+    },
+    {
+      "find": "<p>Zinc-nickel coatings maintain protective properties up to 300°C, significantly exceeding cadmium's 200°C limit. This makes zinc-nickel suitable for exhaust system components, turbocharger hardware, and other high-temperature applications where cadmium would fail. However, prolonged exposure above 250°C may require additional topcoats or specialized post-treatments to maintain optimal performance.</p>",
+      "replace": "<p>Zinc-nickel keeps its corrosion protection after heat exposure better than plain zinc, which suits it to engine compartment parts. The passivate and any sealer or topcoat usually set the temperature limit, so check the supplier's data for the actual operating temperature.</p>",
+      "note": "unsourced temperature limits removed"
+    },
+    {
+      "find": "requires systematic approach addressing",
+      "replace": "requires a systematic approach addressing",
+      "note": "grammar"
+    },
+    {
+      "find": " This market consolidation accelerated technology development and reduced per-unit costs through economies of scale.",
+      "replace": "",
+      "note": "reviewer: unsupported economic claim removed"
+    },
+    {
+      "find": "Zinc-nickel plating integrates seamlessly with existing automotive manufacturing processes, but requires",
+      "replace": "Zinc-nickel plating fits into existing automotive process chains, but requires",
+      "note": "reviewer: promotional wording"
+    },
+    {
+      "find": "to confirm nickel content within the 12-15% range",
+      "replace": "to confirm that the nickel content is within the range given in the specification",
+      "note": "reviewer: ranges differ between ISO 19598 and OEM standards; do not depend on an exact range"
+    },
+    {
+      "find": "The optimal nickel content ranges from 12-15% for automotive applications.",
+      "replace": "Most automotive specifications call for roughly 12-15 % nickel; the exact range is set by the coating standard or the OEM.",
+      "note": "reviewer: hedge the range"
+    },
+    {
+      "find": "Most cadmium plating equipment can be converted for zinc-nickel processing, but requires",
+      "replace": "Cadmium plating equipment can sometimes be converted for zinc-nickel processing, but this requires",
+      "note": "reviewer: 'most' unsupported"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-65445",
+        "sentence": "Electroplated zinc and zinc-alloy coatings of this kind with Cr(VI)-free passivation are specified in ISO 19598 for zinc and zinc-nickel coatings on steel."
+      },
+      {
+        "pool_id": "iso-81744",
+        "sentence": "Corrosion performance is checked in the neutral salt spray test of ISO 9227, with separate limits for white corrosion of the coating and red rust of the steel."
+      }
+    ],
+    "internal_links": [
+      "plain zinc plating -> Black Oxide vs. Zinc Plating: Corrosion Resistance for Steel Parts",
+      "galvanic corrosion isolation -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "surface finishes for machined steel parts -> services/surface-finishes",
+      "hard chrome plating alternatives -> Hard Chrome Plating Alternatives: HVOF and Trivalent Chrome Solutions",
+      "materials and surface engineering -> topic page materials-and-surfaces",
+      "C45 -> material page steel-c45"
+    ],
+    "removed": "invented OEM phase-out dates (VW, BMW, Mercedes), insurance and cost statistics, euro cost table, VDA test attribution, regional supplier generalisations, leftover 'our manufacturing services' words, unrelated Cerakote, injection molding and aluminum links; eu-reach (link_2) not used because its pool status is blocked_check, ISO 19598 used instead",
+    "figures": [
+      "sacrificial protection: zinc-nickel corroding around a scratch that exposes steel",
+      "zinc-nickel coating system layers: steel, zinc-nickel alloy, trivalent passivate, sealer or topcoat"
+    ],
+    "standards": "RoHS replaced by the End-of-Life Vehicles Directive 2000/53/EC as the rule for vehicles; non-existent 'ISO 4042 Grade Fe/Zn12-Ni' removed; ISO/TS 16949 -> IATF 16949; ISO 4541 (Corrodkote test) was cited for thermal cycling, corrected; ISO 4624 noted as a paint pull-off test",
+    "unsourced": "ELV Directive content (ban on Cd and Cr(VI) with Annex II exemptions) and the REACH cadmium plating restriction are stated from regulatory knowledge without a linked source (EUR-Lex entry is blocked_check). Removed all salt spray hours, temperature limits (150, 200, 300 °C), hardness values, bath recipes, pH and efficiency values, percentage improvements and costs. Baking at around 200 °C for several hours kept as a typical value. The H1 'abandoning' is kept, though in Europe the move largely happened after 2003; the body now says so. Reviewer: the 12-15 % nickel range is hedged as typical (standards and OEM specifications differ); unsupported economies-of-scale sentence removed."
+  }
+}

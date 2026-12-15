@@ -1,0 +1,273 @@
+{
+  "slug": "magnesium-az31-vs-az91-corrosion-trade-offs-in-lightweight-structures",
+  "meta_title": "Magnesium AZ31 vs AZ91: Corrosion Trade-offs | Microns Hub",
+  "meta_description": "AZ31 vs AZ91 magnesium compared: microstructure, corrosion mechanisms, galvanic isolation, surface treatments, mechanical properties and processing routes.",
+  "excerpt": "Wrought AZ31 or die-cast AZ91? How the two magnesium alloys differ in microstructure, corrosion, protection, strength and processing, and how to choose.",
+  "edits": [
+    {
+      "find": "<p>Magnesium alloys AZ31 and AZ91 represent critical material choices in lightweight structural applications, yet their corrosion resistance profiles differ significantly. Understanding these trade-offs becomes essential when selecting between these alloys for automotive components, aerospace structures, and consumer electronics where weight reduction cannot compromise long-term durability.</p>",
+      "replace": "<p>AZ31 and AZ91 are the two most widely used magnesium-aluminium-zinc alloys: AZ31 mostly as wrought sheet, plate and extrusions, AZ91 mostly as die castings. Both offer the low density that makes magnesium attractive for lightweight structures, but their corrosion behaviour, strength and processing routes differ, and those differences decide which alloy suits automotive, electronics or equipment parts that must stay light without losing durability.</p>",
+      "note": "filler opening rewritten"
+    },
+    {
+      "find": "<ul><li>AZ31 offers superior formability and moderate corrosion resistance, making it ideal for complex geometries requiring post-forming operations</li><li>AZ91 provides enhanced strength and better corrosion resistance due to higher aluminum content, suitable for structural components</li><li>Corrosion protection strategies vary significantly between alloys, with surface treatments being more critical for AZ31 applications</li><li>Cost implications extend beyond material pricing to include processing, finishing, and long-term maintenance considerations</li></ul>",
+      "replace": "<ul><li>AZ31 is the formable wrought alloy, used for sheet, plate, extrusions and machined parts</li><li>AZ91 is the castable alloy; its higher aluminium content generally gives better corrosion resistance in high-purity form, but its β-phase network sets up micro-galvanic cells</li><li>For both alloys, impurity control, galvanic isolation and a proper surface treatment matter more than the choice between them</li><li>Costs depend more on the process route and the finishing system than on the alloy price</li></ul>",
+      "note": "takeaways corrected (AZ91 die-cast is not stronger in yield than wrought AZ31)"
+    },
+    {
+      "find": "This composition difference creates distinct precipitation patterns that directly influence corrosion behavior.</p>",
+      "replace": "Both also contain a little manganese, which binds iron into less harmful particles. This composition difference creates distinct precipitation patterns that directly influence corrosion behavior.</p>",
+      "note": "manganese role added"
+    },
+    {
+      "find": "<p>The grain structure also differs notably between these alloys. AZ31 typically exhibits finer, more equiaxed grains after proper processing, while AZ91 tends toward coarser grains with more pronounced dendritic structures in cast conditions. This microstructural difference affects corrosion propagation patterns, with AZ31 showing more uniform corrosion and AZ91 exhibiting localized attack patterns.</p>",
+      "replace": "<p>The grain structure also differs notably between these alloys. Wrought AZ31 typically has fine, recrystallized grains, while cast AZ91 has coarser grains with a dendritic structure. This affects how corrosion spreads: in AZ91, attack tends to concentrate in the magnesium matrix next to the β phase, while in AZ31 it tends to spread more evenly across the surface.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Schematic microstructures of wrought AZ31 and cast AZ91</title><text x=\"190\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">AZ31 (wrought)</text><text x=\"530\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">AZ91 (cast)</text><rect x=\"40\" y=\"60\" width=\"300\" height=\"220\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M40.0 280.0 L40.0 260.0 M282.5 80.0 L299.8 70.0 M74.6 220.0 L57.3 230.0 M282.5 200.0 L282.5 220.0 M317.1 200.0 L299.8 190.0 M143.9 220.0 L126.6 230.0 M195.9 70.0 L178.6 80.0 M126.6 190.0 L109.3 200.0 M230.5 170.0 L247.8 160.0 M265.2 230.0 L265.2 250.0 M57.3 170.0 L40.0 160.0 M299.8 190.0 L299.8 170.0 M213.2 220.0 L230.5 230.0 M195.9 170.0 L213.2 160.0 M178.6 260.0 L195.9 250.0 M334.4 70.0 L317.1 80.0 M161.2 130.0 L178.6 140.0 M213.2 160.0 L230.5 170.0 M213.2 200.0 L230.5 190.0 M109.3 140.0 L92.0 130.0 M40.0 140.0 L57.3 130.0 M265.2 190.0 L247.8 200.0 M40.0 160.0 L40.0 140.0 M195.9 110.0 L195.9 130.0 M265.2 230.0 L247.8 220.0 M247.8 140.0 L230.5 130.0 M109.3 280.0 L109.3 260.0 M109.3 160.0 L92.0 170.0 M92.0 70.0 L74.6 80.0 M282.5 260.0 L265.2 250.0 M230.5 110.0 L247.8 100.0 M213.2 100.0 L195.9 110.0 M161.2 250.0 L143.9 260.0 M299.8 130.0 L299.8 110.0 M247.8 200.0 L247.8 220.0 M161.2 70.0 L178.6 80.0 M92.0 170.0 L74.6 160.0 M213.2 140.0 L230.5 130.0 M195.9 170.0 L178.6 160.0 M40.0 80.0 L57.3 70.0 M143.9 100.0 L143.9 80.0 M230.5 110.0 L213.2 100.0 M92.0 230.0 L74.6 220.0 M265.2 190.0 L265.2 170.0 M195.9 230.0 L178.6 220.0 M143.9 160.0 L161.2 170.0 M143.9 160.0 L143.9 140.0 M109.3 160.0 L109.3 140.0 M230.5 170.0 L213.2 160.0 M161.2 170.0 L178.6 160.0 M265.2 250.0 L265.2 230.0 M247.8 140.0 L247.8 160.0 M334.4 190.0 L317.1 200.0 M57.3 250.0 L74.6 260.0 M282.5 260.0 L282.5 280.0 M126.6 190.0 L126.6 170.0 M109.3 260.0 L92.0 250.0 M178.6 260.0 L178.6 280.0 M143.9 100.0 L161.2 110.0 M126.6 190.0 L143.9 200.0 M143.9 200.0 L143.9 220.0 M213.2 200.0 L213.2 220.0 M126.6 250.0 L109.3 260.0 M317.1 80.0 L317.1 100.0 M74.6 80.0 L74.6 100.0 M265.2 70.0 L282.5 80.0 M213.2 100.0 L213.2 80.0 M161.2 250.0 L161.2 230.0 M109.3 80.0 L92.0 70.0 M213.2 200.0 L195.9 190.0 M299.8 250.0 L317.1 260.0 M334.4 130.0 L317.1 140.0 M230.5 110.0 L230.5 130.0 M317.1 200.0 L317.1 220.0 M92.0 130.0 L109.3 140.0 M265.2 130.0 L247.8 140.0 M40.0 100.0 L40.0 80.0 M213.2 260.0 L230.5 250.0 M126.6 70.0 L109.3 80.0 M299.8 130.0 L282.5 140.0 M109.3 200.0 L92.0 190.0 M317.1 260.0 L317.1 280.0 M230.5 170.0 L230.5 190.0 M195.9 110.0 L213.2 100.0 M74.6 100.0 L57.3 110.0 M213.2 140.0 L213.2 160.0 M213.2 140.0 L195.9 130.0 M109.3 80.0 L126.6 70.0 M213.2 160.0 L195.9 170.0 M74.6 160.0 L57.3 170.0 M126.6 250.0 L126.6 230.0 M161.2 190.0 L178.6 200.0 M143.9 260.0 L126.6 250.0 M126.6 170.0 L109.3 160.0 M143.9 160.0 L126.6 170.0 M317.1 80.0 L334.4 70.0 M57.3 130.0 L57.3 110.0 M282.5 140.0 L299.8 130.0 M334.4 230.0 L334.4 250.0 M213.2 100.0 L230.5 110.0 M57.3 190.0 L57.3 170.0 M143.9 200.0 L161.2 190.0 M57.3 110.0 L40.0 100.0 M109.3 100.0 L109.3 80.0 M230.5 70.0 L213.2 80.0 M247.8 160.0 L265.2 170.0 M317.1 80.0 L299.8 70.0 M265.2 170.0 L282.5 160.0 M57.3 170.0 L57.3 190.0 M299.8 190.0 L317.1 200.0 M126.6 110.0 L109.3 100.0 M143.9 100.0 L126.6 110.0 M282.5 140.0 L265.2 130.0 M178.6 100.0 L178.6 80.0 M92.0 70.0 L109.3 80.0 M57.3 230.0 L57.3 250.0 M40.0 220.0 L57.3 230.0 M178.6 100.0 L195.9 110.0 M109.3 140.0 L109.3 160.0 M126.6 250.0 L143.9 260.0 M178.6 140.0 L195.9 130.0 M74.6 200.0 L92.0 190.0 M143.9 260.0 L143.9 280.0 M265.2 110.0 L282.5 100.0 M247.8 200.0 L230.5 190.0 M213.2 260.0 L195.9 250.0 M213.2 260.0 L213.2 280.0 M178.6 220.0 L161.2 230.0 M317.1 140.0 L317.1 160.0 M317.1 140.0 L334.4 130.0 M265.2 70.0 L247.8 80.0 M213.2 160.0 L213.2 140.0 M92.0 170.0 L109.3 160.0 M299.8 250.0 L299.8 230.0 M299.8 130.0 L317.1 140.0 M195.9 110.0 L178.6 100.0 M282.5 80.0 L265.2 70.0 M92.0 230.0 L109.3 220.0 M282.5 220.0 L282.5 200.0 M317.1 140.0 L299.8 130.0 M247.8 160.0 L247.8 140.0 M178.6 80.0 L195.9 70.0 M74.6 140.0 L92.0 130.0 M265.2 250.0 L247.8 260.0 M74.6 280.0 L74.6 260.0 M282.5 280.0 L282.5 260.0 M282.5 140.0 L282.5 160.0 M109.3 220.0 L126.6 230.0 M74.6 200.0 L57.3 190.0 M178.6 160.0 L161.2 170.0 M126.6 170.0 L143.9 160.0 M299.8 230.0 L317.1 220.0 M178.6 140.0 L178.6 160.0 M143.9 200.0 L126.6 190.0 M265.2 110.0 L265.2 130.0 M57.3 250.0 L40.0 260.0 M126.6 130.0 L109.3 140.0 M265.2 170.0 L265.2 190.0 M92.0 110.0 L92.0 130.0 M299.8 250.0 L282.5 260.0 M178.6 260.0 L161.2 250.0 M143.9 260.0 L161.2 250.0 M57.3 70.0 L74.6 80.0 M74.6 220.0 L74.6 200.0 M282.5 80.0 L282.5 100.0 M334.4 170.0 L334.4 190.0 M74.6 140.0 L57.3 130.0 M247.8 220.0 L265.2 230.0 M247.8 260.0 L265.2 250.0 M282.5 220.0 L299.8 230.0 M299.8 230.0 L299.8 250.0 M161.2 230.0 L178.6 220.0 M74.6 100.0 L92.0 110.0 M109.3 200.0 L109.3 220.0 M178.6 200.0 L195.9 190.0 M74.6 260.0 L92.0 250.0 M74.6 160.0 L92.0 170.0 M265.2 110.0 L247.8 100.0 M109.3 260.0 L109.3 280.0 M126.6 110.0 L143.9 100.0 M178.6 80.0 L178.6 100.0 M74.6 80.0 L57.3 70.0 M161.2 130.0 L143.9 140.0 M92.0 190.0 L92.0 170.0 M161.2 190.0 L143.9 200.0 M247.8 220.0 L247.8 200.0 M299.8 190.0 L282.5 200.0 M299.8 70.0 L317.1 80.0 M230.5 250.0 L230.5 230.0 M57.3 190.0 L74.6 200.0 M334.4 170.0 L317.1 160.0 M92.0 190.0 L74.6 200.0 M143.9 220.0 L143.9 200.0 M143.9 80.0 L143.9 100.0 M57.3 110.0 L57.3 130.0 M74.6 260.0 L57.3 250.0 M40.0 100.0 L57.3 110.0 M334.4 110.0 L334.4 130.0 M92.0 110.0 L74.6 100.0 M213.2 80.0 L230.5 70.0 M178.6 200.0 L178.6 220.0 M143.9 140.0 L143.9 160.0 M282.5 220.0 L265.2 230.0 M161.2 70.0 L143.9 80.0 M126.6 230.0 L109.3 220.0 M230.5 130.0 L230.5 110.0 M195.9 250.0 L213.2 260.0 M195.9 250.0 L195.9 230.0 M317.1 280.0 L317.1 260.0 M230.5 190.0 L230.5 170.0 M57.3 130.0 L74.6 140.0 M334.4 110.0 L317.1 100.0 M282.5 100.0 L282.5 80.0 M299.8 110.0 L282.5 100.0 M161.2 170.0 L143.9 160.0 M126.6 130.0 L143.9 140.0 M74.6 160.0 L74.6 140.0 M230.5 250.0 L247.8 260.0 M161.2 130.0 L161.2 110.0 M213.2 80.0 L213.2 100.0 M213.2 80.0 L195.9 70.0 M109.3 100.0 L126.6 110.0 M161.2 230.0 L143.9 220.0 M299.8 230.0 L282.5 220.0 M161.2 190.0 L161.2 170.0 M40.0 160.0 L57.3 170.0 M40.0 200.0 L57.3 190.0 M40.0 220.0 L40.0 200.0 M109.3 220.0 L92.0 230.0 M230.5 130.0 L247.8 140.0 M74.6 200.0 L74.6 220.0 M161.2 170.0 L161.2 190.0 M126.6 70.0 L143.9 80.0 M247.8 80.0 L265.2 70.0 M74.6 100.0 L74.6 80.0 M230.5 190.0 L247.8 200.0 M161.2 230.0 L161.2 250.0 M92.0 250.0 L92.0 230.0 M299.8 110.0 L317.1 100.0 M282.5 100.0 L299.8 110.0 M57.3 230.0 L74.6 220.0 M299.8 110.0 L299.8 130.0 M247.8 260.0 L247.8 280.0 M282.5 260.0 L299.8 250.0 M57.3 70.0 L40.0 80.0 M92.0 250.0 L74.6 260.0 M143.9 80.0 L161.2 70.0 M195.9 250.0 L178.6 260.0 M109.3 160.0 L126.6 170.0 M74.6 140.0 L74.6 160.0 M265.2 130.0 L282.5 140.0 M109.3 220.0 L109.3 200.0 M230.5 190.0 L213.2 200.0 M143.9 140.0 L161.2 130.0 M126.6 230.0 L143.9 220.0 M247.8 100.0 L265.2 110.0 M334.4 250.0 L317.1 260.0 M178.6 280.0 L178.6 260.0 M247.8 280.0 L247.8 260.0 M57.3 170.0 L74.6 160.0 M317.1 220.0 L334.4 230.0 M161.2 110.0 L178.6 100.0 M247.8 160.0 L230.5 170.0 M195.9 190.0 L195.9 170.0 M265.2 170.0 L247.8 160.0 M282.5 160.0 L282.5 140.0 M299.8 170.0 L282.5 160.0 M247.8 100.0 L247.8 80.0 M109.3 140.0 L126.6 130.0 M109.3 80.0 L109.3 100.0 M299.8 70.0 L282.5 80.0 M247.8 200.0 L265.2 190.0 M178.6 80.0 L161.2 70.0 M230.5 130.0 L213.2 140.0 M317.1 220.0 L317.1 200.0 M213.2 220.0 L195.9 230.0 M317.1 220.0 L299.8 230.0 M299.8 170.0 L299.8 190.0 M317.1 160.0 L334.4 170.0 M178.6 100.0 L161.2 110.0 M178.6 140.0 L161.2 130.0 M178.6 220.0 L178.6 200.0 M143.9 140.0 L126.6 130.0 M92.0 190.0 L109.3 200.0 M92.0 110.0 L109.3 100.0 M40.0 260.0 L57.3 250.0 M282.5 100.0 L265.2 110.0 M57.3 190.0 L40.0 200.0 M195.9 230.0 L195.9 250.0 M230.5 230.0 L213.2 220.0 M195.9 190.0 L213.2 200.0 M317.1 160.0 L299.8 170.0 M195.9 130.0 L195.9 110.0 M74.6 260.0 L74.6 280.0 M265.2 250.0 L282.5 260.0 M230.5 230.0 L247.8 220.0 M247.8 140.0 L265.2 130.0 M74.6 80.0 L92.0 70.0 M317.1 160.0 L317.1 140.0 M317.1 100.0 L334.4 110.0 M299.8 170.0 L317.1 160.0 M282.5 160.0 L299.8 170.0 M178.6 160.0 L178.6 140.0 M143.9 80.0 L126.6 70.0 M126.6 230.0 L126.6 250.0 M282.5 200.0 L299.8 190.0 M195.9 70.0 L213.2 80.0 M143.9 220.0 L161.2 230.0 M57.3 250.0 L57.3 230.0 M57.3 130.0 L40.0 140.0 M126.6 130.0 L126.6 110.0 M195.9 170.0 L195.9 190.0 M195.9 130.0 L213.2 140.0 M317.1 100.0 L299.8 110.0 M178.6 220.0 L195.9 230.0 M143.9 280.0 L143.9 260.0 M265.2 190.0 L282.5 200.0 M109.3 260.0 L126.6 250.0 M178.6 200.0 L161.2 190.0 M265.2 230.0 L282.5 220.0 M213.2 280.0 L213.2 260.0 M126.6 110.0 L126.6 130.0 M109.3 100.0 L92.0 110.0 M195.9 190.0 L178.6 200.0 M282.5 160.0 L265.2 170.0 M317.1 260.0 L334.4 250.0 M282.5 200.0 L265.2 190.0 M247.8 100.0 L230.5 110.0 M126.6 170.0 L126.6 190.0 M92.0 230.0 L92.0 250.0 M161.2 250.0 L178.6 260.0 M195.9 230.0 L213.2 220.0 M230.5 70.0 L247.8 80.0 M178.6 160.0 L195.9 170.0 M74.6 220.0 L92.0 230.0 M161.2 110.0 L161.2 130.0 M161.2 110.0 L143.9 100.0 M92.0 130.0 L92.0 110.0 M247.8 220.0 L230.5 230.0 M230.5 250.0 L213.2 260.0 M247.8 260.0 L230.5 250.0 M57.3 110.0 L74.6 100.0 M317.1 260.0 L299.8 250.0 M109.3 200.0 L126.6 190.0 M213.2 220.0 L213.2 200.0 M317.1 100.0 L317.1 80.0 M92.0 130.0 L74.6 140.0 M195.9 130.0 L178.6 140.0 M317.1 200.0 L334.4 190.0 M265.2 130.0 L265.2 110.0 M230.5 230.0 L230.5 250.0 M92.0 250.0 L109.3 260.0 M57.3 230.0 L40.0 220.0 M247.8 80.0 L230.5 70.0 M92.0 170.0 L92.0 190.0 M334.4 230.0 L317.1 220.0 M247.8 80.0 L247.8 100.0\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"75\" cy=\"95\" r=\"3\" fill=\"#0f766e\"/><circle cx=\"160\" cy=\"150\" r=\"3\" fill=\"#0f766e\"/><circle cx=\"250\" cy=\"110\" r=\"3\" fill=\"#0f766e\"/><circle cx=\"300\" cy=\"230\" r=\"3\" fill=\"#0f766e\"/><circle cx=\"120\" cy=\"240\" r=\"3\" fill=\"#0f766e\"/><circle cx=\"210\" cy=\"200\" r=\"3\" fill=\"#0f766e\"/><rect x=\"380\" y=\"60\" width=\"300\" height=\"220\" fill=\"#e5e7eb\" stroke=\"none\"/><path d=\"M380.0 60.0 L380.0 98.0 M380.0 174.0 L380.0 212.0 M380.0 212.0 L412.9 231.0 M393.9 280.0 L412.9 269.0 M412.9 117.0 L445.8 98.0 M412.9 231.0 L412.9 269.0 M445.8 60.0 L445.8 98.0 M445.8 98.0 L478.7 117.0 M445.8 174.0 L478.7 155.0 M445.8 212.0 L478.7 231.0 M459.7 280.0 L478.7 269.0 M478.7 117.0 L478.7 155.0 M478.7 117.0 L511.6 98.0 M478.7 155.0 L511.6 174.0 M478.7 231.0 L511.6 212.0 M478.7 269.0 L497.7 280.0 M511.6 174.0 L511.6 212.0 M511.6 174.0 L544.5 155.0 M525.5 280.0 L544.5 269.0 M544.5 117.0 L544.5 155.0 M544.5 117.0 L577.5 98.0 M544.5 155.0 L577.5 174.0 M577.5 60.0 L577.5 98.0 M577.5 98.0 L610.4 117.0 M577.5 174.0 L577.5 212.0 M577.5 174.0 L610.4 155.0 M577.5 212.0 L610.4 231.0 M591.4 280.0 L610.4 269.0 M610.4 117.0 L610.4 155.0 M610.4 117.0 L643.3 98.0 M610.4 155.0 L643.3 174.0 M610.4 231.0 L610.4 269.0 M610.4 231.0 L643.3 212.0 M610.4 269.0 L629.4 280.0 M643.3 60.0 L643.3 98.0 M643.3 98.0 L676.2 117.0 M643.3 174.0 L643.3 212.0 M643.3 212.0 L676.2 231.0 M657.2 280.0 L676.2 269.0 M676.2 117.0 L680.0 114.8 M676.2 231.0 L676.2 269.0 M676.2 231.0 L680.0 228.8 M676.2 269.0 L680.0 271.2\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"5\"/><rect x=\"380\" y=\"60\" width=\"300\" height=\"220\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"120\" y=\"305\" width=\"18\" height=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"146\" y=\"319\" fill=\"#1f2a37\">α-Mg matrix</text><rect x=\"400\" y=\"305\" width=\"18\" height=\"18\" fill=\"#0f766e\"/><text x=\"426\" y=\"319\" fill=\"#1f2a37\">β-Mg₁₇Al₁₂ phase</text></svg><figcaption>Illustration: wrought AZ31 has fine α-magnesium grains with few second-phase particles, while cast AZ91 has larger α-magnesium grains surrounded by a semi-continuous network of β-Mg₁₇Al₁₂, which is cathodic to the matrix (not to scale).</figcaption></figure>",
+      "note": "softened; figure 1 (reviewer redrew the AZ91 panel: beta phase as a semi-continuous grain-boundary network around coarse alpha grains instead of a continuous teal matrix, and removed an ellipse drawn outside the frame)"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">AZ31</th><th scope=\"col\">AZ91</th><th scope=\"col\">Engineering Impact</th></tr></thead><tbody><tr><td>Aluminum Content (%)</td><td>2,5-3,5</td><td>8,5-9,5</td><td>Higher Al improves oxide stability</td></tr><tr><td>Primary Phases</td><td>α-Mg + minor Mg₁₇Al₁₂</td><td>α-Mg + significant Mg₁₇Al₁₂</td><td>More precipitates = stronger but less uniform</td></tr><tr><td>Grain Size (μm)</td><td>15-25</td><td>25-50</td><td>Finer grains improve formability</td></tr><tr><td>Density (g/cm³)</td><td>1,77</td><td>1,81</td><td>Minimal weight difference</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">AZ31</th><th scope=\"col\">AZ91</th><th scope=\"col\">Engineering Impact</th></tr></thead><tbody><tr><td>Aluminum Content (%)</td><td>2.5-3.5</td><td>8.5-9.5</td><td>Higher Al improves oxide stability</td></tr><tr><td>Primary Phases</td><td>α-Mg + minor Mg₁₇Al₁₂</td><td>α-Mg + significant Mg₁₇Al₁₂</td><td>More precipitates = stronger but less uniform</td></tr><tr><td>Grain Structure</td><td>Fine, recrystallized (wrought)</td><td>Coarser, dendritic (cast)</td><td>Finer grains improve formability</td></tr><tr><td>Density (g/cm³)</td><td>1.77</td><td>1.81</td><td>Minimal weight difference</td></tr></tbody></table>",
+      "note": "unsourced grain sizes replaced by a description; decimal commas corrected"
+    },
+    {
+      "find": "<p>AZ31 demonstrates high susceptibility to uniform corrosion in chloride environments, with corrosion rates typically ranging from 0,5 to 2,0 mm/year in marine atmospheres without protection. The relatively homogeneous microstructure promotes uniform attack across the surface, making corrosion prediction more straightforward but requiring comprehensive surface protection. The alloy shows particular vulnerability to stress corrosion cracking when exposed to tensile stresses above 60% of yield strength in humid environments.</p>",
+      "replace": "<p>Without protection, AZ31 corrodes readily in chloride environments. Its relatively homogeneous wrought microstructure tends to spread attack more evenly over the surface, which makes corrosion easier to predict but still calls for comprehensive surface protection. Like other magnesium-aluminium alloys, it can suffer stress corrosion cracking under sustained tensile stress in humid or chloride-bearing environments, so residual stresses from forming and welding matter.</p>",
+      "note": "unsourced corrosion rates and 60 % threshold removed"
+    },
+    {
+      "find": "<p>Galvanic corrosion represents a significant concern for AZ31 when coupled with more noble metals. The electrochemical potential of -1,6V versus standard calomel electrode makes it highly anodic compared to steel, aluminum, and copper alloys. This characteristic necessitates careful design considerations when joining dissimilar metals, often requiring isolation gaskets or barrier coatings.</p>",
+      "replace": "<p>Galvanic corrosion is a major concern for both alloys when they are coupled with more noble metals. Magnesium has one of the most negative corrosion potentials of any structural metal, so it is strongly anodic to steel, aluminium and copper alloys. Joints with dissimilar metals therefore need <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic isolation</a> such as insulating washers and sleeves, sealants or barrier coatings.</p>",
+      "note": "unsourced potential value softened; article link"
+    },
+    {
+      "find": "<p>AZ91 exhibits enhanced corrosion resistance due to its higher aluminum content, with typical corrosion rates of 0,2 to 0,8 mm/year in similar marine environments.",
+      "replace": "<p>AZ91 generally shows better corrosion resistance than AZ31, which is attributed to its higher aluminum content. This depends on purity: high-purity grades such as AZ91D keep iron, nickel and copper below tight limits, because small amounts of these elements sharply increase the corrosion rate of magnesium alloys.",
+      "note": "unsourced corrosion rates removed; impurity control added"
+    },
+    {
+      "find": "Pit depths can reach 0,5-1,5 mm in aggressive environments, potentially compromising structural integrity more rapidly than uniform corrosion.</p>",
+      "replace": "In aggressive environments, pits can compromise thin sections faster than general corrosion would.</p>",
+      "note": "unsourced pit depths removed"
+    },
+    {
+      "find": "<tbody><tr><td>Uniform Corrosion</td><td>High (0,5-2,0 mm/year)</td><td>Moderate (0,2-0,8 mm/year)</td><td>Barrier coatings, anodizing</td></tr><tr><td>Pitting Corrosion</td><td>Low to Moderate</td><td>High</td><td>Surface homogenization, protective films</td></tr><tr><td>Galvanic Corrosion</td><td>Very High (-1,6V SCE)</td><td>High (-1,55V SCE)</td><td>Isolation, sacrificial anodes</td></tr><tr><td>Stress Corrosion</td><td>Moderate above 60% yield</td><td>Low to Moderate</td><td>Stress relief, environmental control</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Uniform Corrosion</td><td>High</td><td>Moderate</td><td>Barrier coatings, anodizing</td></tr><tr><td>Pitting Corrosion</td><td>Low to Moderate</td><td>High (at β-phase interfaces)</td><td>Impurity control, protective films</td></tr><tr><td>Galvanic Corrosion</td><td>Very High</td><td>Very High</td><td>Isolation, sealants, barrier coatings</td></tr><tr><td>Stress Corrosion</td><td>Possible under sustained tensile stress</td><td>Possible under sustained tensile stress</td><td>Stress relief, environmental control</td></tr></tbody>",
+      "note": "unsourced rates, potentials and thresholds removed; 'sacrificial anodes' for magnesium (itself the anode) corrected"
+    },
+    {
+      "find": "<p>Surface treatment selection becomes critical for both alloys, with different approaches optimized for each material's specific corrosion challenges.",
+      "replace": "<p>The choice of <a data-link=\"page:services/surface-finishes\">surface finishes for magnesium parts</a> is critical for both alloys, with different approaches suited to each material's corrosion challenges.",
+      "note": "service link"
+    },
+    {
+      "find": "<p>Chemical conversion coatings represent the most common protection method for both alloys. Chromate conversion coatings provide excellent corrosion resistance with coating thicknesses of 1-3 μm, offering 500-1000 hours salt spray resistance on AZ31 and 800-1500 hours on AZ91. However, environmental regulations increasingly restrict hexavalent chromium use, driving adoption of trivalent chromium and chrome-free alternatives.</p><p>Phosphate-permanganate treatments offer environmentally acceptable alternatives, though with reduced performance compared to chromates. These treatments typically provide 200-500 hours salt spray resistance on AZ31 and 400-800 hours on AZ91. The treatment creates a crystalline coating structure that provides good paint adhesion and moderate barrier protection.</p>",
+      "replace": "<p>Chemical conversion coatings are the most common protection method for both alloys. Chromate conversion coatings have long been the reference: thin, protective and an excellent paint base. Environmental regulations increasingly restrict hexavalent chromium, however, driving adoption of trivalent chromium and chrome-free alternatives.</p><p>Phosphate-permanganate treatments are one such alternative, generally with somewhat lower performance than chromates. They form a crystalline coating that gives good paint adhesion and moderate barrier protection on its own.</p>",
+      "note": "unsourced salt spray hours removed"
+    },
+    {
+      "find": "<p>Anodizing processes specifically developed for magnesium alloys show excellent results on both materials. Plasma electrolytic oxidation (PEO) creates thick, ceramic-like coatings of 10-50 μm thickness with superior corrosion and wear resistance. AZ91 responds better to PEO treatment due to its aluminum content, achieving coating hardness values of 200-400 HV compared to 150-300 HV on AZ31.</p>",
+      "replace": "<p>Anodizing processes developed specifically for magnesium work on both alloys and differ from <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">Type II and Type III anodizing of aluminium</a>; hard anodic coatings for magnesium engineering parts are covered by ASTM B893. Plasma electrolytic oxidation (PEO) creates thick, ceramic-like coatings, typically tens of micrometres, with good corrosion and wear resistance, especially when sealed or top-coated. The aluminium content of the substrate influences coating composition and quality.</p>",
+      "note": "unsourced hardness values removed; article link; ASTM B893 named"
+    },
+    {
+      "find": "<p>For applications requiring <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, proper surface treatment timing becomes crucial. Pre-forming treatments may crack during bending operations, while post-forming treatments require careful masking of critical dimensions. Our experience shows that AZ31 benefits from forming-friendly treatments like thin phosphate coatings, while AZ91 can accommodate thicker protective systems.</p>",
+      "replace": "<p>For formed AZ31 parts, the timing of surface treatment matters. Coatings applied before forming may crack during bending, while treatments applied after forming require masking of critical dimensions. Thin conversion coatings tolerate forming better than thick protective systems, which are better applied to the finished part.</p>",
+      "note": "sheet metal service link and invented first-person experience removed"
+    },
+    {
+      "find": "Powder coatings achieve excellent durability with coating thicknesses of 60-120 μm, providing 2000+ hours salt spray resistance when applied over suitable conversion coatings. The thermal expansion differences between substrate and coating must be considered, particularly for AZ91's higher thermal expansion coefficient.</p>",
+      "replace": "Powder coatings applied over a suitable conversion coating give durable barrier protection. Any coating damage that exposes bare magnesium next to a noble fastener quickly becomes a corrosion site, so edges and fastener holes need particular care.</p>",
+      "note": "unsourced salt spray hours and expansion claim removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Treatment Type</th><th scope=\"col\">AZ31 Performance</th><th scope=\"col\">AZ91 Performance</th><th scope=\"col\">Typical Thickness</th><th scope=\"col\">Cost Factor</th></tr></thead><tbody><tr><td>Chromate Conversion</td><td>500-1000h salt spray</td><td>800-1500h salt spray</td><td>1-3 μm</td><td>1,0x baseline</td></tr><tr><td>Chrome-free Conversion</td><td>200-500h salt spray</td><td>400-800h salt spray</td><td>2-5 μm</td><td>1,2x baseline</td></tr><tr><td>PEO Anodizing</td><td>1500-3000h salt spray</td><td>2000-4000h salt spray</td><td>10-50 μm</td><td>3,0-4,0x baseline</td></tr><tr><td>Powder Coating System</td><td>2000+h salt spray</td><td>2500+h salt spray</td><td>60-120 μm</td><td>2,0-2,5x baseline</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Treatment Type</th><th scope=\"col\">Protection on Its Own</th><th scope=\"col\">Main Use</th><th scope=\"col\">Relative Thickness</th></tr></thead><tbody><tr><td>Chromate Conversion</td><td>Moderate</td><td>Paint base, temporary protection; restricted</td><td>Very thin</td></tr><tr><td>Chrome-free Conversion</td><td>Low to moderate</td><td>Paint base</td><td>Very thin</td></tr><tr><td>PEO Anodizing</td><td>Good, better when sealed</td><td>Corrosion and wear protection</td><td>Thick</td></tr><tr><td>Powder Coating System</td><td>High barrier protection</td><td>Outdoor and cosmetic parts</td><td>Thickest</td></tr></tbody>",
+      "note": "invented salt spray hours and cost factors replaced by qualitative columns"
+    },
+    {
+      "find": "<p>AZ31 exhibits excellent formability with elongation values of 15-25% in annealed condition, making it suitable for complex forming operations.",
+      "replace": "<p>Both alloys have an elastic modulus of about 45 GPa, roughly two thirds of that of <a data-link=\"material:aluminium-6061\">6061 aluminium</a>, so stiffness-critical parts need deeper sections or ribs. AZ31 is the more formable alloy, with elongation values of roughly 15-25 % depending on temper, although magnesium's hexagonal crystal structure limits forming at room temperature and demanding shapes are usually formed warm.",
+      "note": "material link; room-temperature formability limit added"
+    },
+    {
+      "find": "Fatigue strength at 10⁷ cycles typically reaches 80-100 MPa, though this value decreases significantly in corrosive environments due to corrosion fatigue interactions.</p>",
+      "replace": "Fatigue strength decreases significantly in corrosive environments because of corrosion fatigue.</p>",
+      "note": "unsourced fatigue values removed"
+    },
+    {
+      "find": "<p>AZ91 offers superior strength properties with yield strengths of 230-275 MPa and ultimate tensile strengths of 275-380 MPa in die-cast condition. However, the elongation is limited to 3-8%, restricting its use in applications requiring significant plastic deformation. The higher strength makes AZ91 suitable for structural components where load-bearing capacity takes priority over formability.</p>",
+      "replace": "<p>Die-cast AZ91D typically reaches a yield strength of about 150-160 MPa and a tensile strength of about 230-250 MPa, with elongation of only about 3 %. Its yield strength is therefore similar to or below that of wrought AZ31, and its low ductility restricts it to parts that are not deformed after casting. Its advantage is the ability to cast complex, thin-walled shapes in one piece.</p>",
+      "note": "wrong AZ91 die-cast strength values corrected to commonly published typical values"
+    },
+    {
+      "find": "<p>Creep resistance differs notably between these alloys, with AZ91 maintaining better dimensional stability at elevated temperatures due to its precipitation-strengthened microstructure. At 150°C under 50 MPa stress, AZ31 exhibits creep rates approximately 3-5 times higher than AZ91, making the higher-aluminum alloy preferable for elevated temperature applications.</p>",
+      "replace": "<p>Neither alloy is a creep-resistant grade. Both lose creep resistance at moderately elevated temperatures, which is why hot powertrain castings use dedicated creep-resistant magnesium alloys instead of AZ91.</p>",
+      "note": "unsourced creep comparison removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Mechanical Property</th><th scope=\"col\">AZ31 (Wrought)</th><th scope=\"col\">AZ91 (Cast)</th><th scope=\"col\">Design Implication</th></tr></thead><tbody><tr><td>Yield Strength (MPa)</td><td>160-220</td><td>230-275</td><td>AZ91 supports higher loads</td></tr><tr><td>Ultimate Tensile (MPa)</td><td>240-310</td><td>275-380</td><td>Both suitable for moderate stress</td></tr><tr><td>Elongation (%)</td><td>15-25</td><td>3-8</td><td>AZ31 enables complex forming</td></tr><tr><td>Fatigue Strength (MPa)</td><td>80-100</td><td>70-90</td><td>Similar endurance limits</td></tr><tr><td>Elastic Modulus (GPa)</td><td>45</td><td>45</td><td>Identical stiffness</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Mechanical Property</th><th scope=\"col\">AZ31 (Wrought)</th><th scope=\"col\">AZ91D (Die Cast, Typical)</th><th scope=\"col\">Design Implication</th></tr></thead><tbody><tr><td>Yield Strength (MPa)</td><td>160-220</td><td>150-160</td><td>Wrought AZ31 is not weaker</td></tr><tr><td>Ultimate Tensile (MPa)</td><td>240-310</td><td>230-250</td><td>Both suitable for moderate stress</td></tr><tr><td>Elongation (%)</td><td>15-25</td><td>About 3</td><td>AZ31 enables forming</td></tr><tr><td>Elastic Modulus (GPa)</td><td>45</td><td>45</td><td>Identical stiffness</td></tr></tbody>",
+      "note": "AZ91 values corrected; unsourced fatigue row removed"
+    },
+    {
+      "find": "The excellent hot working characteristics allow for processing temperatures of 300-400°C with minimal risk of cracking or surface defects. Cold working is also possible, though work hardening occurs rapidly and intermediate annealing may be required for complex forming operations.</p>",
+      "replace": "It is hot rolled and extruded at elevated temperature, and sheet is often formed warm. Limited cold forming is possible, but work hardening occurs rapidly and intermediate annealing may be required.</p>",
+      "note": "unsourced temperature range removed"
+    },
+    {
+      "find": "Proper stress relief treatments at 250-300°C become essential, similar to",
+      "replace": "A stress relief treatment at a temperature suited to the temper is therefore often specified, similar to",
+      "note": "unsourced temperatures removed"
+    },
+    {
+      "find": "<p>AZ91 is predominantly used in cast form, typically through high-pressure die casting processes. The casting process allows for complex geometries and thin wall sections, but introduces porosity and segregation that can compromise corrosion resistance. Porosity levels of 2-8% are common in die-cast AZ91, creating preferential corrosion sites that can accelerate material degradation.</p>",
+      "replace": "<p>AZ91 is predominantly used in cast form, typically through high-pressure die casting, a route described in more detail under <a data-link=\"article:68407f3d-8236-45ab-b9e2-626b8094b7e6\">magnesium die casting for automotive lightweighting</a>. Magnesium casting alloys of this family, with their chemical composition and the properties of separately cast test bars, are specified in <a data-link=\"src:iso-70697\">ISO 16220 for magnesium alloy ingots and castings</a>. The process allows complex geometries and thin walls, but introduces porosity and segregation; once machining opens up subsurface porosity, those pores become preferential corrosion sites.</p>",
+      "note": "unsourced porosity percentage removed; source; article link"
+    },
+    {
+      "find": "Sharp, properly maintained cutting tools and appropriate cutting fluids become essential for maintaining surface integrity.</p>",
+      "replace": "Sharp, properly maintained cutting tools are essential for surface integrity. Fine magnesium chips and dust are combustible, so chip handling, storage and fire precautions follow <a data-link=\"src:nfpa-484\">NFPA 484 for combustible metals</a>; practical measures are described in <a data-link=\"article:135edca2-77c7-4ab4-88cb-db7ab0ac59e6\">safe CNC machining of magnesium</a>.</p>",
+      "note": "fire safety added with source; article link"
+    },
+    {
+      "find": "The Mg₁₇Al₁₂ precipitates can cause tool wear issues, particularly when using conventional carbide tooling. Proper machining parameters help maintain surface integrity critical for subsequent protective treatments.</p>",
+      "replace": "Hard β-phase particles and the oxide-rich cast skin add some abrasive wear, although magnesium alloys are among the easiest metals to machine. Proper machining parameters help maintain the surface integrity needed for subsequent protective treatments.</p>",
+      "note": "tool wear claim softened"
+    },
+    {
+      "find": "<p>Heat treatment opportunities differ significantly between the alloys. AZ31 benefits from solution treatment at 415°C followed by rapid cooling, which homogenizes the microstructure and improves corrosion resistance. AZ91 can be artificially aged at 168°C for 16-24 hours to optimize strength, though this may slightly reduce corrosion resistance due to precipitate coarsening.</p>",
+      "replace": "<p>Heat treatment opportunities differ significantly between the alloys. AZ31 is not age-hardenable: it is supplied annealed or strain-hardened and can only be annealed or stress relieved. Cast AZ91 can be solution treated and aged to raise strength, which also changes the β-phase distribution and therefore the corrosion behaviour. High-pressure die castings are usually used as-cast, because entrapped gas can blister during solution treatment.</p>",
+      "note": "wrong claim that AZ31 is solution treated corrected; unsourced times removed"
+    },
+    {
+      "find": "<p>Raw material costs typically favor AZ31, with pricing approximately 15-25% lower than AZ91 due to reduced aluminum content and simpler processing requirements. Current European pricing ranges from €4,50-6,20 per kilogram for AZ31 compared to €5,80-7,40 per kilogram for AZ91, though these values fluctuate with aluminum market conditions.</p>",
+      "replace": "<p>Raw material prices for both alloys follow the magnesium market, and the difference between them is usually small compared with processing and finishing costs. Quotes should be obtained for the actual product form: sheet, plate, extrusion or casting alloy ingot.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "Basic conversion coatings add €0,50-1,20 per square meter, while advanced PEO treatments cost €8,00-15,00 per square meter. AZ91's better response to surface treatments may justify higher treatment costs through extended service life.</p>",
+      "replace": "Basic conversion coatings are inexpensive, while PEO and multi-layer paint systems cost considerably more but last longer in harsh service.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "<tbody><tr><td>Material Cost (€/kg)</td><td>4,50-6,20</td><td>5,80-7,40</td><td>AZ31 advantage: 15-25%</td></tr><tr><td>Processing Complexity</td><td>Low (formable)</td><td>Medium (casting)</td><td>Depends on geometry</td></tr><tr><td>Surface Treatment</td><td>Essential (€2-15/m²)</td><td>Beneficial (€2-15/m²)</td><td>Similar requirements</td></tr>",
+      "replace": "<tbody><tr><td>Material Cost</td><td>Follows magnesium market</td><td>Follows magnesium market</td><td>Small difference</td></tr><tr><td>Processing Complexity</td><td>Low (formable)</td><td>Medium (casting)</td><td>Depends on geometry</td></tr><tr><td>Surface Treatment</td><td>Essential</td><td>Essential</td><td>Similar requirements</td></tr>",
+      "note": "unsourced prices removed; AZ91 also needs surface treatment"
+    },
+    {
+      "find": "<p>Automotive applications typically favor AZ91 for structural components like transmission cases, engine blocks, and suspension components where strength and dimensional stability are paramount. The die-casting capability allows for complex internal passages and integrated mounting features.",
+      "replace": "<p>Automotive applications typically use die-cast AZ91D for housings, covers, brackets and similar parts that are not exposed to high temperatures. The die-casting capability allows complex shapes and integrated mounting features.",
+      "note": "engine block and suspension claims softened"
+    },
+    {
+      "find": "<p>Aerospace applications demand the highest corrosion resistance and reliability, often favoring AZ31 for its predictable corrosion behavior and excellent fatigue resistance. The ability to apply effective surface treatments and the uniform corrosion characteristics make maintenance planning more straightforward, critical for aircraft applications with strict inspection schedules.</p>",
+      "replace": "<p>Aerospace use of magnesium is more limited and is dominated by rare-earth casting alloys for parts such as helicopter gearbox housings. Where AZ alloys are used, strict surface protection and inspection schedules apply.</p>",
+      "note": "unsupported aerospace preference for AZ31 removed"
+    },
+    {
+      "find": "<p>For complex manufacturing requirements involving multiple processes, our manufacturing services can provide integrated solutions that optimize material selection, processing, and finishing to meet specific application demands while minimizing total project costs.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "<p>Magnesium production requires significant energy input, approximately 35-40 kWh per kilogram for primary production from ore. However, recycling energy requirements drop to only 5-8 kWh per kilogram, making recycled content highly beneficial from sustainability perspectives.",
+      "replace": "<p>Primary magnesium production is energy-intensive, while remelting clean scrap needs only a fraction of that energy, which makes recycled content highly beneficial from a sustainability perspective.",
+      "note": "unsourced energy values removed"
+    },
+    {
+      "find": "Test duration should reflect expected service life, with 500-1000 hours typically representing 2-5 years of moderate atmospheric exposure. Extended testing up to 3000 hours may be warranted for critical applications.</p>",
+      "replace": "Neutral salt spray to ISO 9227 is useful for ranking coatings, but test hours do not translate reliably into years of service, so test duration should follow the coating specification.</p>",
+      "note": "unsourced hours-to-years conversion removed"
+    },
+    {
+      "find": "Rare earth additions show promise for both alloys, with yttrium and neodymium improving corrosion resistance through grain boundary purification and oxide film stabilization.</p>",
+      "replace": "Rare earth additions such as yttrium and neodymium are studied for their effect on oxide film stability and corrosion resistance.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "may exhibit different corrosion characteristics requiring new protection strategies.</p>",
+      "replace": "may exhibit different corrosion characteristics requiring new protection strategies. More comparisons of alloys and coatings are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering section</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "AZ31 exhibits higher uniform corrosion rates of 0,5-2,0 mm/year compared to AZ91's 0,2-0,8 mm/year in marine environments, but AZ91 is more susceptible",
+      "replace": "AZ31 generally corrodes faster in chloride environments, but AZ91 is more susceptible",
+      "note": "unsourced rates removed"
+    },
+    {
+      "find": "AZ31 is significantly better for complex forming operations due to its excellent ductility with 15-25% elongation compared to AZ91's 3-8% elongation.",
+      "replace": "AZ31 is significantly better for forming because of its much higher elongation than die-cast AZ91, which reaches only about 3 %; demanding shapes are usually formed warm.",
+      "note": "corrected"
+    },
+    {
+      "find": "AZ91 responds better to surface treatments, achieving 800-1500 hours salt spray resistance with chromate conversion coatings versus 500-1000 hours for AZ31.",
+      "replace": "In practice, the coating system, the pre-treatment and galvanic isolation decide the result for both alloys.",
+      "note": "unsourced hours removed"
+    },
+    {
+      "find": "AZ31 typically costs 15-25% less than AZ91 for raw materials (€4,50-6,20/kg vs €5,80-7,40/kg), but total cost depends on processing requirements and service life.",
+      "replace": "Raw material prices are usually close, so total cost depends mainly on processing requirements, finishing and service life.",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "AZ91's precipitation-strengthened structure provides better mechanical properties and overall corrosion resistance but creates galvanic cells leading to localized attack.",
+      "replace": "AZ91's β-phase network gives higher hardness and generally better overall corrosion resistance but low ductility, and it creates micro-galvanic cells leading to localized attack.",
+      "note": "corrected"
+    },
+    {
+      "find": "The ductility advantage of AZ31 extends to its fatigue behavior, where the more homogeneous microstructure provides better crack initiation resistance.",
+      "replace": "Wrought AZ31 is free of casting porosity, which lowers the fatigue strength of die-cast AZ91.",
+      "note": "unsupported mechanism softened"
+    },
+    {
+      "find": "For applications with difficult access or high replacement costs, the enhanced corrosion resistance of AZ91 may justify the higher initial investment despite greater material costs.",
+      "replace": "For applications with difficult access or high replacement costs, the generally better corrosion resistance of high-purity AZ91 can be an argument for it, provided the part can be cast.",
+      "note": "reviewer: contradicted the corrected statement that raw material prices are close"
+    },
+    {
+      "find": "AZ91's enhanced corrosion resistance may provide environmental benefits through extended service intervals, despite higher initial production energy requirements.",
+      "replace": "Better corrosion protection, whichever alloy is used, extends service intervals and therefore reduces the environmental burden.",
+      "note": "reviewer: unsupported energy comparison removed"
+    },
+    {
+      "find": "However, AZ31 finds applications in body panels, brackets, and interior components where formability and weight reduction take priority over ultimate strength.",
+      "replace": "AZ31 sheet and extrusions are used in smaller numbers for panels, brackets and interior components where formability matters.",
+      "note": "reviewer: overstated body-panel use softened; 'ultimate strength' contrast removed (die-cast AZ91 is not stronger)"
+    },
+    {
+      "find": "AZ31 suits applications requiring frequent disassembly or modification, while AZ91 works better for permanent installations where strength and dimensional stability are critical.",
+      "replace": "AZ31 suits plate, sheet and extruded or machined parts, while AZ91 die castings suit complex housings made in volume.",
+      "note": "reviewer: strength claim for AZ91 contradicted the corrected property data"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70697",
+        "sentence": "Magnesium casting alloys of this family, with their chemical composition and the properties of separately cast test bars, are specified in ISO 16220 for magnesium alloy ingots and castings."
+      },
+      {
+        "pool_id": "nfpa-484",
+        "sentence": "Fine magnesium chips and dust are combustible, so chip handling, storage and fire precautions follow NFPA 484 for combustible metals."
+      }
+    ],
+    "internal_links": [
+      "galvanic isolation -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "Type II and Type III anodizing of aluminium -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "stress relieving requirements in steel applications -> Stress Relieving After Welding: Temperatures and Hold Times for Mild Steel (kept)",
+      "magnesium die casting for automotive lightweighting -> Magnesium Die Casting: Lightweighting Strategies for Automotive Components",
+      "safe CNC machining of magnesium -> CNC Machining of Magnesium: Safety Protocols and Design Benefits",
+      "surface finishes for magnesium parts -> page services/surface-finishes",
+      "6061 aluminium -> material aluminium-6061",
+      "materials and surface engineering section -> topic page materials-and-surfaces"
+    ],
+    "removed": "'Our experience shows' first-person claim, sheet-metal service link, 'our manufacturing services' paragraph; invented corrosion rates, salt spray hours, prices, cost factors, energy figures and hours-to-years conversion.",
+    "figures": [
+      "Schematic microstructures: wrought AZ31 with fine alpha-Mg grains and few particles versus cast AZ91 with coarser alpha-Mg grains outlined by a semi-continuous beta-Mg17Al12 grain-boundary network (AZ91 panel redrawn by reviewer)"
+    ],
+    "standards": "ISO 16220 linked for magnesium casting alloys; NFPA 484 for combustible metal chips; ASTM B893 named for hard anodizing of magnesium; ISO 9227 named for salt spray.",
+    "unsourced": "Corrected without a linked source: die-cast AZ91D yield about 150-160 MPa, tensile about 230-250 MPa, elongation about 3 % (the article claimed 230-275 / 275-380 / 3-8 %; values from commonly published die-casting data such as the AZ91D figures summarised in a web search, not from a pool entry); AZ31 is not solution treated (the 415 °C / 168 °C data belong to cast AZ91). Kept but not verified: AZ31 strength and elongation ranges, 45 GPa modulus, densities, Al ranges. Removed: corrosion rates in mm/year, -1.6 V SCE potentials, 60 % yield SCC threshold, pit depths, salt spray hours for all treatments, PEO hardness, grain sizes, fatigue values, creep ratio, hot-working and stress-relief temperatures, porosity percentage, € prices, kWh figures, salt-spray-to-years conversion, sacrificial anodes for magnesium. The uniform-versus-localized corrosion contrast between AZ31 and AZ91 is a simplification kept in softened form."
+  }
+}

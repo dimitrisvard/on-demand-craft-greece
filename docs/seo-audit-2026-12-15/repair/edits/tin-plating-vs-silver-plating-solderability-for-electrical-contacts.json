@@ -1,0 +1,288 @@
+{
+  "slug": "tin-plating-vs-silver-plating-solderability-for-electrical-contacts",
+  "meta_title": "Tin vs Silver Plating: Solderability Guide | Microns Hub",
+  "meta_description": "Tin vs silver plating for electrical contacts: how each wets lead-free solder, ages in storage, tarnishes and forms intermetallics, and when to use it.",
+  "excerpt": "Tin or silver plating for soldered contacts? How each finish wets, ages, tarnishes and forms intermetallics, plus testing, whiskers and the standards to cite.",
+  "edits": [
+    {
+      "find": "<p>Electrical contact failures in high-reliability applications often trace back to solderability degradation at the plating interface. With silver and tin plating representing the dominant protective coatings for electrical contacts, understanding their distinct soldering characteristics becomes critical for design engineers specifying connection systems that must perform reliably across thermal cycling, environmental exposure, and extended service life.</p>",
+      "replace": "<p>Tin and silver are the two most common finishes for copper electrical contacts that must be soldered, and they behave very differently on the solder line and in storage. Knowing how each finish wets, ages and forms intermetallic compounds helps design engineers specify contacts that stay solderable and reliable through thermal cycling, environmental exposure and long service life.</p>",
+      "note": "filler opening and unsupported failure claim rewritten"
+    },
+    {
+      "find": "<ul><li>Silver plating provides superior electrical conductivity (0.016 µΩ⋅cm) but requires flux activation due to oxide formation</li><li>Tin plating offers excellent solderability with minimal flux requirements but higher resistivity (0.115 µΩ⋅cm)</li><li>Intermetallic compound formation rates differ significantly between silver-solder (Ag₃Sn) and tin-solder (Cu₆Sn₅) interfaces</li><li>Cost differential ranges from €2-8 per square meter depending on thickness and substrate material</li></ul>",
+      "replace": "<ul><li>Silver has the highest electrical conductivity of any metal, about seven times that of tin, but it tarnishes in sulfur-bearing air, and the sulfide film degrades solderability</li><li>Fresh tin plating solders very easily with mild fluxes, but its solderability declines in storage as surface oxide grows and copper-tin intermetallic consumes the free tin</li><li>Both finishes react with lead-free solder: tin melts into the joint, which bonds to the copper as Cu₆Sn₅, while silver dissolves quickly and forms Ag₃Sn</li><li>Silver costs far more per part than tin, so it is reserved for contacts that need its conductivity, current capacity or high-temperature performance</li></ul>",
+      "note": "resistivity units wrong by a factor of 100; silver does not need flux because of oxide (tarnish is sulfide); invented cost range removed"
+    },
+    {
+      "find": "Both metals serve as barrier layers protecting the underlying copper substrate from oxidation",
+      "replace": "Both metals serve as barrier layers protecting the underlying <a data-link=\"material:copper-cu-etp\">copper substrate</a> from oxidation",
+      "note": "material page link"
+    },
+    {
+      "find": "<p>Silver plating typically ranges from 0.5 to 5.0 µm thickness on electrical contacts, with 2.5 µm being the most common specification for standard applications. The plating process follows ASTM B700 standards, requiring specific current densities between 1.0-3.0 A/dm² to achieve uniform grain structure. Silver's face-centered cubic crystal structure provides exceptional electrical conductivity, measuring 63.0 × 10⁶ S/m at 20°C.</p>",
+      "replace": "<p>Silver plating on electrical contacts is usually a few micrometers thick, with the value set by the drawing and the plating specification; engineering silver deposits are specified in ASTM B700 and ISO 4521. Silver has a face-centered cubic structure and the highest electrical conductivity of any metal, about 63 × 10⁶ S/m at 20 °C.</p>",
+      "note": "unsourced 'most common' thickness and current density removed; ASTM B700 does not prescribe current densities"
+    },
+    {
+      "find": "<p>Tin plating applications typically specify thicknesses between 2.5-15.0 µm, with 7.5 µm being standard for high-reliability connections. The electroplating process adheres to ASTM B545 specifications, utilizing alkaline or acid bath chemistries depending on substrate requirements. Tin's tetragonal crystal structure results in lower conductivity (9.17 × 10⁶ S/m) but provides superior corrosion resistance in many environments.</p>",
+      "replace": "<p>Tin plating for solderable contacts is usually thicker than silver, typically several micrometers, partly so that enough free tin remains after intermetallic growth during storage. Electrodeposited tin is specified in ASTM B545 and in <a data-link=\"src:iso-6880\">ISO 2093 for electroplated tin coatings</a>, and is plated from acid or alkaline baths. At room temperature tin has a tetragonal structure (β-tin) and a much lower conductivity of about 9.2 × 10⁶ S/m, but it resists sulfide tarnish far better than silver.</p>",
+      "note": "unsourced 'standard' thickness removed; source for the tin coating standard"
+    },
+    {
+      "find": "<tbody><tr><td>Electrical Resistivity</td><td>0.016</td><td>0.115</td><td>µΩ⋅cm</td></tr><tr><td>Thermal Conductivity</td><td>429</td><td>67</td><td>W/m⋅K</td></tr><tr><td>Melting Point</td><td>961.8</td><td>231.9</td><td>°C</td></tr><tr><td>Standard Thickness</td><td>2.5</td><td>7.5</td><td>µm</td></tr><tr><td>Hardness (Vickers)</td><td>25-40</td><td>5-15</td><td>HV</td></tr><tr><td>Cost per m² (5µm)</td><td>€45-65</td><td>€8-12</td><td>Euro</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Electrical Resistivity (20 °C)</td><td>1.6</td><td>About 11</td><td>µΩ⋅cm</td></tr><tr><td>Thermal Conductivity</td><td>429</td><td>67</td><td>W/m⋅K</td></tr><tr><td>Melting Point</td><td>961.8</td><td>231.9</td><td>°C</td></tr><tr><td>Typical Thickness</td><td>A few µm</td><td>Several µm</td><td>Set by drawing</td></tr><tr><td>Hardness</td><td>Depends on bath; well above tin</td><td>Very soft</td><td>-</td></tr><tr><td>Relative Cost</td><td>High (precious metal)</td><td>Low</td><td>-</td></tr></tbody>",
+      "note": "resistivity values were 100 times too low; invented 'standard' thicknesses, annealed-silver hardness and per-m² prices replaced"
+    },
+    {
+      "find": "<p>The fundamental difference in soldering behavior between silver and tin plating stems from their distinct interaction mechanisms with common lead-free solders. When SAC305 (Sn96.5/Ag3.0/Cu0.5) solder contacts silver plating at reflow temperatures (240-260°C), rapid intermetallic compound (IMC) formation occurs at the interface.</p>",
+      "replace": "<p>Soldering differs from brazing in that <a data-link=\"src:twi-braze-solder\">solders melt below 450 °C</a>, so the base metal never melts and the joint depends on the solder wetting and reacting with the plated surface. With SAC305 (Sn96.5/Ag3.0/Cu0.5), which melts at about 217-220 °C and is reflowed at around 240-260 °C, intermetallic compound (IMC) formation starts as soon as the molten solder touches the plating.</p>",
+      "note": "second pool source on soldering temperature; SAC305 melting range added for context"
+    },
+    {
+      "find": "<p>Silver-tin intermetallic compounds form according to the binary phase diagram, primarily creating Ag₃Sn (ε-phase) at the plating interface. This IMC layer grows at approximately 0.1-0.3 µm thickness during typical reflow profiles (60-90 seconds above 217°C). The Ag₃Sn layer exhibits moderate brittleness but maintains good electrical conductivity, with resistivity increasing only 2-3 times compared to pure silver.</p>",
+      "replace": "<p>Silver dissolves quickly in molten tin-rich solder. Where silver plating meets the solder, Ag₃Sn (the ε-phase of the silver-tin system) forms at the interface and as particles in the joint, and a thin silver layer can dissolve completely, leaving the solder to bond to the copper or nickel beneath. Like other intermetallics, Ag₃Sn is harder and more brittle than the solder, and large Ag₃Sn plates can weaken a joint.</p>",
+      "note": "unsourced IMC thickness and resistivity ratio removed; silver dissolution explained"
+    },
+    {
+      "find": "<p>Tin plating interactions with SAC305 solder involve copper substrate diffusion through the tin layer, creating Cu₆Sn₅ (η-phase) intermetallics at both the solder-plating and plating-substrate interfaces. The dual IMC structure provides mechanical strength but introduces multiple interfaces where thermal expansion mismatches can create stress concentrations during thermal cycling.</p>",
+      "replace": "<p>Tin plating melts during reflow (tin melts at 231.9 °C) and mixes into the solder, so the metallurgical bond forms at the copper substrate as a Cu₆Sn₅ (η-phase) layer, with a thin Cu₃Sn layer next to the copper as the joint ages or sees heat. Copper and tin also react slowly in the solid state, so Cu₆Sn₅ grows during storage and consumes free tin. Intermetallic layers are stiffer and more brittle than the solder, and thick layers are a common crack path under thermal cycling and mechanical shock.</p>",
+      "note": "the 'dual IMC at both interfaces' description was wrong: tin plating melts into the solder"
+    },
+    {
+      "find": "<p>Advanced semiconductor packaging applications, similar to those requiring <a href=\"/en/blog/pvdf-kynar-machining-chemical-resistance-for-semiconductor-wet-benches\" data-link=\"article:4db1098c-0501-4be0-9d6a-c2d6e8af11c7\">precision chemical resistance</a>, demand careful IMC thickness control to prevent brittle failure modes. The growth kinetics follow parabolic relationships with time and temperature, allowing predictive modeling of long-term reliability.</p>",
+      "replace": "<p>Because IMC growth is diffusion-controlled, layer thickness grows roughly with the square root of time and increases strongly with temperature, which allows long-term growth to be estimated from accelerated tests.</p>",
+      "note": "unrelated PVDF link removed; parabolic growth stated plainly"
+    },
+    {
+      "find": "<p>Wetting behavior determines initial solder joint formation quality and directly impacts manufacturing yield in automated assembly processes. Silver plating typically exhibits contact angles between 20-35° with SAC305 solder at 250°C, provided proper flux activation removes surface oxides. Without flux, silver oxide formation increases contact angles to 45-60°, significantly reducing wetting forces.</p>",
+      "replace": "<p>Wetting determines how well the initial joint forms and directly affects yield in automated assembly. It is usually described by the contact angle between the solder and the surface: the lower the angle, the better the wetting. Clean, untarnished silver wets readily with lead-free solders and mild fluxes. The problem is tarnish: a silver sulfide film is hard to remove with mild fluxes and raises the contact angle sharply.</p>",
+      "note": "unsourced contact angles removed; silver oxide is not the issue at room temperature, sulfide tarnish is"
+    },
+    {
+      "find": "<p>Fresh tin plating demonstrates excellent wetting with contact angles below 15° even with minimal flux activity. However, tin plating storage time critically affects solderability due to organic contamination and oxide thickening. After 6-12 months storage in ambient conditions, tin plating contact angles increase to 25-40°, requiring enhanced flux systems or surface preparation.</p>",
+      "replace": "<p>Fresh tin plating wets very well even with low-activity fluxes. Its solderability declines with storage, however: the surface oxide thickens, and copper-tin intermetallic growing from below can reach the surface, where it wets poorly. The rate depends on tin thickness, any nickel underlayer and storage conditions, so aged parts may need a more active flux or a fresh solderability test.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Solder contact angle for good and poor wetting</title><rect x=\"30\" y=\"250\" width=\"300\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"390\" y=\"250\" width=\"300\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M60 250 A284 284 0 0 1 300 250 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M460 250 A85.1 85.1 0 1 1 620 250 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M60 250 L142 212\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M100 250 A40 40 0 0 0 96 233\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"114\" y=\"246\" fill=\"#0f766e\" font-size=\"14\">θ</text><path d=\"M460 250 L436 184\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M490 250 A30 30 0 0 0 449.7 221.8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"474\" y=\"240\" fill=\"#b45309\" font-size=\"14\">θ</text><text x=\"200\" y=\"244\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Solder</text><text x=\"545\" y=\"210\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Solder</text><text x=\"180\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Plated surface</text><text x=\"540\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Plated surface</text><text x=\"180\" y=\"322\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Good wetting</text><text x=\"180\" y=\"344\" text-anchor=\"middle\" fill=\"#0f766e\">Low contact angle</text><text x=\"540\" y=\"322\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Poor wetting</text><text x=\"540\" y=\"344\" text-anchor=\"middle\" fill=\"#b45309\">High contact angle</text></svg><figcaption>Illustration: solder spreads at a low contact angle on a solderable surface and beads up on a tarnished one (not to scale).</figcaption></figure>",
+      "note": "unsourced angles and storage times removed; real ageing mechanism stated; figure 1"
+    },
+    {
+      "find": "while tin plating faces challenges from whisker growth and organic contamination.",
+      "replace": "while tin plating faces oxide and intermetallic growth and, over longer periods, whisker growth.",
+      "note": "consistent with the ageing mechanisms"
+    },
+    {
+      "find": "<p>Silver sulfide (Ag₂S) formation occurs rapidly in sulfur-containing environments, creating a non-wettable surface layer that severely degrades solderability. Industrial environments with H₂S concentrations above 10 ppb can form 50-100 nm Ag₂S layers within weeks, requiring protective organic solderability preservatives (OSP) or additional barrier coatings.</p>",
+      "replace": "<p>Silver sulfide (Ag₂S) forms readily in air containing hydrogen sulfide or other sulfur compounds, even at low concentrations, and creates a poorly wettable surface film that degrades solderability. Silver contacts are therefore often given an anti-tarnish post-treatment or packed in sulfur-free packaging.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Ageing films on tin-plated and silver-plated copper</title><text x=\"115\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Tin on copper</text><text x=\"475\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Silver on copper</text><path d=\"M360 30 L360 340\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"40\" y=\"120\" width=\"150\" height=\"8\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"40\" y=\"128\" width=\"150\" height=\"72\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"40\" y=\"200\" width=\"150\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"40\" y=\"218\" width=\"150\" height=\"72\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M190 124 L205 124 M190 164 L205 164 M190 209 L205 209 M190 254 L205 254\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"210\" y=\"129\" fill=\"#1f2a37\">Tin oxide film</text><text x=\"210\" y=\"169\" fill=\"#1f2a37\">Free tin</text><text x=\"210\" y=\"214\" fill=\"#1f2a37\">Cu₆Sn₅ IMC</text><text x=\"210\" y=\"259\" fill=\"#1f2a37\">Copper base</text><rect x=\"400\" y=\"120\" width=\"150\" height=\"8\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"400\" y=\"128\" width=\"150\" height=\"72\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"400\" y=\"200\" width=\"150\" height=\"90\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M550 124 L565 124 M550 164 L565 164 M550 245 L565 245\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"570\" y=\"129\" fill=\"#1f2a37\">Ag₂S tarnish</text><text x=\"570\" y=\"169\" fill=\"#1f2a37\">Silver</text><text x=\"570\" y=\"250\" fill=\"#1f2a37\">Copper base</text><text x=\"180\" y=\"325\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"13\">IMC grows with time and heat</text><text x=\"540\" y=\"325\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"13\">Sulfur in air causes tarnish</text></svg><figcaption>Illustration: in storage, tin on copper grows an oxide and a copper-tin intermetallic, while silver forms a sulfide tarnish (not to scale).</figcaption></figure>",
+      "note": "unsourced H2S level, film thickness and time removed; OSP is a copper finish, replaced by anti-tarnish treatment; figure 2"
+    },
+    {
+      "find": "<p>Tin whisker formation presents the most significant long-term reliability concern for tin plating applications. Compressive stress in electroplated tin layers drives whisker growth at rates up to 1-9 mm per year under worst-case conditions. While whiskers don't directly affect solderability, they create short-circuit risks in fine-pitch applications and indicate underlying stress conditions that may impact joint reliability.</p>",
+      "replace": "<p>Tin whiskers are the main long-term reliability concern for pure tin plating. Compressive stress in electroplated tin, often caused by intermetallic growth at the copper interface, drives the growth of thin conductive filaments that can reach millimeter lengths over months or years. Whiskers do not affect solderability directly, but they can short adjacent conductors in fine-pitch assemblies.</p>",
+      "note": "unsourced growth rate removed; stress source stated"
+    },
+    {
+      "find": "<tbody><tr><td>Sulfur Contamination</td><td>Severe degradation</td><td>Minimal effect</td><td>Conformal coating/OSP</td></tr><tr><td>Humidity (85°C/85% RH)</td><td>Moderate tarnishing</td><td>Whisker acceleration</td><td>Stress relief/alloying</td></tr><tr><td>Thermal Cycling</td><td>IMC brittleness</td><td>Plating delamination</td><td>Thickness optimization</td></tr><tr><td>Organic Contamination</td><td>Flux residue issues</td><td>Poor wetting</td><td>Cleaning protocols</td></tr></tbody>",
+      "replace": "<tbody><tr><td>Sulfur Contamination</td><td>Severe degradation</td><td>Minimal effect</td><td>Anti-tarnish treatment, sealed packaging</td></tr><tr><td>Humidity (85°C/85% RH)</td><td>Speeds tarnish where sulfur is present</td><td>Oxide growth, whisker acceleration</td><td>Stress relief/alloying, dry storage</td></tr><tr><td>Thermal Cycling</td><td>IMC cracking in joints</td><td>IMC cracking in joints, whiskers</td><td>Nickel underlayer, joint design</td></tr><tr><td>Organic Contamination</td><td>Poor wetting</td><td>Poor wetting</td><td>Cleaning protocols</td></tr></tbody>",
+      "note": "OSP is not a silver treatment; delamination under cycling was unsupported"
+    },
+    {
+      "find": "These manufacturing differences directly impact total cost of ownership beyond raw material costs.</p>",
+      "replace": "These manufacturing differences directly impact total cost of ownership beyond raw material costs. Machined terminals are plated as one of the <a data-link=\"page:services/surface-finishes\">surface finishes applied after machining</a>.</p>",
+      "note": "single service link where the plating process is discussed"
+    },
+    {
+      "find": "<p>Silver plating processes typically utilize potassium silver cyanide or silver nitrate chemistries, requiring sophisticated waste treatment systems due to cyanide toxicity regulations under EU directive 2000/60/EC. Bath maintenance costs range from €0.15-0.25 per ampere-hour, with dragout losses contributing significantly to operating expenses. Temperature control within ±2°C becomes critical for uniform deposit structure, necessitating precision heating systems.</p>",
+      "replace": "<p>Silver is plated mostly from cyanide baths based on potassium silver cyanide, with cyanide-free chemistries also available. Cyanide baths need strict handling and wastewater treatment, and bath temperature and agitation must be controlled for a uniform deposit structure. Drag-out of precious metal is a real cost item, so rinse recovery is usual.</p>",
+      "note": "2000/60/EC is the Water Framework Directive, not a plating rule; invented per-Ah costs and tolerance removed"
+    },
+    {
+      "find": "<p>Modern <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> often integrate plated electrical contacts directly into plastic housings, requiring plating processes compatible with polymer substrates and moderate cure temperatures. Tin plating offers advantages in these applications due to lower processing temperatures and reduced chemical hazards.</p>",
+      "replace": "<p>Plated contacts are often insert-molded or overmolded into plastic housings. The contacts are plated before molding, frequently on stamped strip, so the plating must survive the molding heat and the later soldering step. Plating is also commonly applied selectively, only on the contact and solder zones, to save precious metal.</p>",
+      "note": "contacts are plated before moulding, not on polymer; second service link removed"
+    },
+    {
+      "find": "<p>Tin plating utilizes acid sulfate or alkaline stannate baths with significantly reduced environmental impact compared to cyanide-based silver systems. Operating costs range from €0.05-0.12 per ampere-hour, with simpler waste treatment requirements. However, tin plating requires careful current distribution control to prevent nodular deposits and ensure uniform thickness across complex geometries.</p>",
+      "replace": "<p>Tin is plated from acid sulfate or alkaline stannate baths, which avoid cyanide and are simpler to treat than silver cyanide systems. Current distribution still needs care to prevent nodular deposits and to keep thickness uniform across complex geometries.</p>",
+      "note": "invented operating costs removed"
+    },
+    {
+      "find": "IPC-TM-650 Method 2.4.46 provides standardized procedures, but test parameters require adjustment based on plating type and intended application environment.</p>",
+      "replace": "Component terminations are commonly tested to IPC/JEDEC J-STD-002, which combines optional steam conditioning to simulate storage with dip-and-look and wetting balance tests; the conditioning should reflect the plating type and the expected storage.</p>",
+      "note": "uncertain test method reference replaced by the solderability standard for terminations"
+    },
+    {
+      "find": "<p>Silver plating solderability assessment typically employs steam aging (8 hours at 93°C) followed by wetting balance testing using rosin-based flux (ROL0 per IPC classification). Acceptance criteria require minimum wetting force of 0.7 mN/mm width and time-to-wet below 2 seconds. Additional testing may include sulfide exposure simulation using sodium sulfide solutions to evaluate tarnish resistance.</p>",
+      "replace": "<p>For silver plating, steam conditioning followed by wetting balance testing is often supplemented by exposure to a sulfur-bearing atmosphere or solution, to check tarnish resistance and the protection given by the packaging.</p>",
+      "note": "unsourced acceptance values removed"
+    },
+    {
+      "find": "<p>Tin plating evaluation uses longer steam aging periods (16-24 hours) due to slower degradation kinetics, with wetting balance testing performed using weaker flux systems (ROL0 or water-soluble ORL0). The extended aging protocols help identify whisker-prone deposits and organic contamination issues that affect long-term reliability.</p>",
+      "replace": "<p>For tin plating, oxide and intermetallic growth are the main aging mechanisms, so the conditioning time matters most. Whisker propensity is assessed separately, with long-term storage and temperature-cycling tests described in JEDEC JESD22-A121 and acceptance criteria in JESD201.</p>",
+      "note": "unsourced ageing times removed; steam ageing does not reveal whiskers, whisker test standards named"
+    },
+    {
+      "find": "<p>RF and microwave applications benefit from silver's superior conductivity, particularly at frequencies above 1 GHz where skin effect losses become significant. The 6:1 conductivity advantage translates to measurably lower insertion loss in critical signal paths. However, applications in automotive or industrial environments may require protective overcoatings to prevent sulfide tarnishing.</p>",
+      "replace": "<p>RF and microwave parts benefit from silver because of the skin effect: in the gigahertz range current flows in a surface layer only a few micrometers deep, so the plating itself carries the signal and silver's higher conductivity lowers losses. In automotive or industrial environments such parts may need anti-tarnish protection.</p>",
+      "note": "conductivity ratio corrected (63 vs 9.2 MS/m is about 7:1); skin effect explained"
+    },
+    {
+      "find": "<p>Power electronics applications requiring high current capacity (>10A) typically specify silver plating on main current paths, with tin plating acceptable for control signals and low-current connections. The thermal conductivity advantage (429 vs. 67 W/m⋅K) helps manage hot-spot formation in high-power switching circuits.</p>",
+      "replace": "<p>High-current contacts and busbar joints, usually made from <a data-link=\"article:e867c90a-88f4-447a-94e8-dd6b26688f85\">high-conductivity copper grades</a>, are often silver plated on the main current paths, because silver keeps contact resistance low at temperatures where tin softens and its intermetallic grows quickly; tin remains common for signal and low-current connections.</p>",
+      "note": "invented 10 A threshold removed; article link"
+    },
+    {
+      "find": "<p>Silver pricing volatility (€18-28 per troy ounce typical range) creates supply chain challenges requiring careful inventory management and forward purchasing strategies. Tin pricing remains relatively stable (€18-25 per kilogram) but faces supply concentration risks from primary producing regions. These factors influence long-term procurement strategies for high-volume manufacturers.</p>",
+      "replace": "<p>Silver is a traded precious metal with a volatile price, so quotes for silver-plated parts change more over time than those for tin, and platers often pass the metal price through as a surcharge. Tin is far cheaper per kilogram, though its price also moves with supply from a small number of producing countries. These factors influence long-term procurement strategies for high-volume manufacturers.</p>",
+      "note": "stale and unsourced metal prices removed"
+    },
+    {
+      "find": "<p>Processing cost differentials extend beyond chemistry expenses to include environmental compliance, waste treatment, and facility infrastructure requirements. Silver plating facilities require specialized ventilation systems and waste treatment capabilities adding €50,000-150,000 capital investment compared to tin plating operations.</p>",
+      "replace": "<p>Processing cost differentials extend beyond chemistry expenses to include environmental compliance, waste treatment and facility infrastructure. Silver cyanide lines need more extensive ventilation and wastewater treatment than tin lines, which raises the plater's fixed costs.</p>",
+      "note": "invented capital figure removed"
+    },
+    {
+      "find": "<p>Silver-palladium alloy plating (typically 5-15% Pd) significantly improves tarnish resistance while maintaining excellent conductivity. The palladium addition raises material costs by 40-60% but eliminates the need for additional protective coatings in moderate sulfur environments. Solderability remains excellent with slightly increased IMC formation temperatures due to palladium's higher melting point (1554°C).</p>",
+      "replace": "<p>Silver alloy deposits and anti-tarnish post-treatments are used to improve tarnish resistance while keeping conductivity high. They add cost, and their solderability with the chosen solder and flux should be confirmed by testing.</p>",
+      "note": "unsourced alloy content, cost increase and solderability claims removed"
+    },
+    {
+      "find": "<p>Tin-silver alloy plating systems incorporate 3-5% silver content to suppress whisker formation through microstructural refinement. The alloy approach eliminates the compressive stress driving whisker growth while maintaining good solderability characteristics. Cost increases of 15-25% over pure tin provide significant reliability improvements in high-reliability applications.</p>",
+      "replace": "<p>Whisker mitigation for tin includes matte rather than bright tin, a nickel underlayer that limits copper-tin intermetallic growth, post-plate annealing, and alloyed tin such as tin-silver or tin-bismuth. These measures reduce whisker growth rather than eliminate it.</p>",
+      "note": "'eliminates' overclaim and unsourced cost increase removed"
+    },
+    {
+      "find": "<p>Multilayer plating strategies utilize thin nickel barrier layers (1.3-2.5 µm) beneath silver or tin topcoats to prevent substrate copper diffusion and improve adhesion.",
+      "replace": "<p>Multilayer plating uses nickel barrier layers a few micrometers thick, electroplated or <a data-link=\"article:c70d2007-1838-43db-aa26-70383c28707c\">electroless nickel</a>, beneath silver or tin topcoats to slow copper diffusion and improve adhesion.",
+      "note": "unsourced range softened; article link"
+    },
+    {
+      "find": "<p>REACH regulation (EC 1907/2006) impacts silver plating operations through cyanide restrictions and authorization requirements. Many manufacturers transition to low-cyanide or cyanide-free silver chemistry to avoid complex authorization procedures, though these alternative processes may require modified operating parameters affecting cost and quality.</p>",
+      "replace": "<p>Cyanide silver baths fall under chemical safety, occupational exposure and wastewater rules rather than a product ban, and many platers have moved to low-cyanide or cyanide-free silver chemistries to simplify compliance. These alternative processes may need modified operating parameters that affect cost and quality.</p>",
+      "note": "cyanide is not on the REACH authorisation list; corrected"
+    },
+    {
+      "find": "<p>Military and aerospace specifications (MIL-DTL-45204, ASTM B700) provide detailed requirements for silver plating thickness, adhesion, and solderability performance. Tin plating specifications (ASTM B545, IPC-4552) emphasize whisker testing and long-term stability assessment protocols increasingly adopted by commercial manufacturers seeking high reliability.</p>",
+      "replace": "<p>Silver plating for engineering use is specified in ASTM B700 and ISO 4521, and tin plating in ASTM B545 and ISO 2093, with requirements for thickness, adhesion and appearance. Whisker test methods and acceptance criteria for tin finishes are given in JEDEC JESD22-A121 and JESD201. MIL-DTL-45204 (gold plating) and IPC-4552 (ENIG), sometimes quoted here, cover other finishes.</p>",
+      "note": "MIL-DTL-45204 (gold) and IPC-4552 (ENIG) were cited for silver and tin; corrected"
+    },
+    {
+      "find": "Contact angle measurements exceeding 35° suggest surface contamination requiring cleaning protocols or stronger flux systems. Dewetting phenomena during reflow often indicates IMC layer brittleness from excessive silver dissolution into the solder joint.</p>",
+      "replace": "A visibly high contact angle points to tarnish or contamination that needs cleaning or a more active flux. Dewetting, where solder first wets and then pulls back, can occur when a thin silver layer dissolves completely and exposes an oxidized or contaminated layer beneath.</p>",
+      "note": "unsourced threshold removed; dewetting mechanism corrected"
+    },
+    {
+      "find": "Joint brittleness after thermal cycling points to excessive IMC formation from elevated tin concentrations in the solder matrix.</p>",
+      "replace": "Joint brittleness after thermal cycling or high-temperature service usually points to thick intermetallic layers and cracks along them.</p>",
+      "note": "mechanism corrected"
+    },
+    {
+      "find": "<p>Similar to precision manufacturing challenges addressed in <a href=\"/en/blog/tungsten-carbide-vs-ceramic-inserts-cutting-tool-material-selection\" data-link=\"article:edf3fe17-fe20-4582-a126-bfe87327e67d\">cutting tool applications</a>, surface engineering solutions require systematic analysis of root causes rather than symptomatic treatments. Our comprehensive manufacturing services include failure analysis capabilities to identify optimal plating solutions for specific application requirements.</p>",
+      "replace": "<p>As with other surface engineering problems, the fix is to find the root cause, such as tarnish, aged stock, contamination or an unsuitable flux, rather than to change several process variables at once. More guides on coatings and plating are collected under <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering</a>.</p>",
+      "note": "unrelated cutting tool link and services pitch removed; topic page link"
+    },
+    {
+      "find": "<p>For most electrical contact applications, 2.5-3.8 µm silver plating thickness provides excellent solderability while minimizing precious metal consumption. Thicker deposits (5.0+ µm) offer extended shelf life in contaminated environments but increase material costs proportionally.",
+      "replace": "<p>A few micrometers of silver is usual for solderable contacts. Thicker deposits give more margin against tarnish and wear but raise precious metal cost roughly in proportion to thickness.",
+      "note": "unsourced ranges softened"
+    },
+    {
+      "find": "<p>Tin whiskers don't directly impact solderability but indicate underlying compressive stress in the plating that can cause joint reliability issues. Whisker-prone deposits often exhibit poor adhesion and may delaminate during thermal cycling. Proper stress control through annealing (150°C for 1 hour) or bismuth alloying effectively suppresses whisker formation.</p>",
+      "replace": "<p>Tin whiskers do not directly affect solderability; their main risk is short circuits between adjacent conductors. Stress control reduces whisker growth: matte tin, a nickel underlayer, post-plate annealing (commonly about 150 °C for one hour soon after plating) or alloying with bismuth or silver.</p>",
+      "note": "unsupported delamination claim removed; 'effectively suppresses' softened"
+    },
+    {
+      "find": "However, galvanic corrosion risks increase when dissimilar metals contact in humid environments.",
+      "replace": "However, the risk of <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic corrosion</a> increases when dissimilar metals touch in humid environments.",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Silver plating requires more aggressive flux systems (ROL1 or ORL1) to remove oxide layers and achieve consistent wetting. Tin plating performs well with milder flux formulations (ROL0 or water-soluble) due to its inherently good solderability. No-clean flux systems work effectively with both platings when storage time remains below 6 months.</p>",
+      "replace": "<p>Clean silver and fresh tin both solder well with low-activity rosin or no-clean fluxes, for example the ROL0 and ROL1 types of the J-STD-004 classification. More active fluxes are kept for aged or lightly tarnished parts. Heavy sulfide tarnish on silver, or intermetallic at the surface of tin, may not be recoverable with flux at all.</p>",
+      "note": "silver does not need aggressive flux for oxide; unsourced 6 months removed"
+    },
+    {
+      "find": "<p>RoHS and REACH regulations significantly impact silver plating operations due to cyanide content in traditional chemistry systems. Many manufacturers adopt cyanide-free alternatives or implement closed-loop systems to maintain compliance. Tin plating faces fewer regulatory constraints, making it attractive for facilities seeking simplified environmental management.</p>",
+      "replace": "<p>Environmental rules affect silver plating mainly through the handling and wastewater treatment of cyanide baths, which pushes many platers towards cyanide-free chemistries or closed-loop rinsing. Both finishes suit RoHS lead-free assembly, and tin needs simpler effluent treatment.</p>",
+      "note": "RoHS does not regulate cyanide; corrected"
+    },
+    {
+      "find": "<p>Steam aging per IPC-TM-650 Method 2.4.46 provides standardized evaluation, but test parameters should match expected storage conditions. Silver plating benefits from sulfide exposure testing using dilute sodium sulfide solutions. Tin plating requires extended aging periods (16-24 hours) to identify organic contamination effects.",
+      "replace": "<p>Steam conditioning followed by solderability testing, as in J-STD-002, provides a standardized evaluation, but the conditioning should match the expected storage. Silver plating benefits from an additional sulfur exposure test. For tin plating, the conditioning time should reflect the expected shelf life, because oxide and intermetallic growth are the main aging mechanisms.",
+      "note": "consistent with the testing section; unsourced hours removed"
+    },
+    {
+      "find": "<p>Copper and copper alloy substrates work well with both silver and tin plating systems. Aluminum substrates require nickel barrier layers due to oxide formation issues that prevent direct plating adhesion. Steel substrates benefit from copper strike layers before final plating to improve adhesion and prevent iron diffusion that can degrade joint reliability over time.</p>",
+      "replace": "<p>Copper and copper alloys, including <a data-link=\"article:654641a8-f006-4702-89ae-2f3ae99b5709\">beryllium copper spring contacts</a>, work well with both silver and tin plating. Aluminum needs a zincate pretreatment and usually a nickel or copper underlayer, because its oxide film prevents direct plating adhesion. Steel parts benefit from a copper strike or nickel underlayer before the final plating to improve adhesion and solderability.</p>",
+      "note": "unsupported iron diffusion claim removed; article link"
+    },
+    {
+      "find": "a much lower conductivity of about 9.2 × 10⁶ S/m",
+      "replace": "a much lower conductivity of roughly 9 × 10⁶ S/m (about 15 % IACS)",
+      "note": "reviewer: tin conductivity at 20 °C is about 8.7 MS/m; hedge"
+    },
+    {
+      "find": "<td>About 11</td>",
+      "replace": "<td>About 11-12</td>",
+      "note": "reviewer: tin resistivity at 20 °C is about 11.5-12 µΩ·cm"
+    },
+    {
+      "find": "in the gigahertz range current flows in a surface layer only a few micrometers deep",
+      "replace": "at 1 GHz current flows in a surface layer only about two micrometers deep, and thinner still at higher frequencies",
+      "note": "reviewer: skin depth in silver/copper at 1 GHz is about 2 µm"
+    },
+    {
+      "find": "<tr><td>RF/Microwave (>1GHz)</td><td>Silver</td><td>2.5-5.0 µm</td><td>Skin depth, tarnish protection</td></tr><tr><td>Power Electronics (>10A)</td><td>Silver</td><td>5.0-7.5 µm</td><td>Current density, thermal management</td></tr><tr><td>Consumer Electronics</td><td>Tin</td><td>5.0-10.0 µm</td><td>Cost optimization, assembly compatibility</td></tr><tr><td>Automotive (underhood)</td><td>Tin</td><td>7.5-15.0 µm</td><td>Environmental durability, whisker control</td></tr><tr><td>Aerospace/Military</td><td>Silver + barrier</td><td>3.8-5.0 µm</td><td>Reliability, contamination resistance</td></tr>",
+      "replace": "<tr><td>RF/Microwave (>1GHz)</td><td>Silver</td><td>A few µm (several skin depths)</td><td>Skin depth, tarnish protection</td></tr><tr><td>High-current contacts, busbars</td><td>Silver</td><td>A few µm, thicker for wear</td><td>Contact resistance, operating temperature</td></tr><tr><td>Consumer Electronics</td><td>Tin</td><td>Several µm (matte tin)</td><td>Cost optimization, assembly compatibility</td></tr><tr><td>Automotive (underhood)</td><td>Tin or silver</td><td>Several µm, per OEM specification</td><td>Temperature, fretting, whisker control</td></tr><tr><td>Aerospace/Military</td><td>Silver over nickel</td><td>Per drawing and plating specification</td><td>Reliability, contamination resistance</td></tr>",
+      "note": "reviewer: unverified precise thickness ranges and the 10 A threshold replaced by indicative wording"
+    },
+    {
+      "find": "Tin is plated from acid sulfate or alkaline stannate baths",
+      "replace": "Tin is plated from acid baths (sulfate or methanesulfonate) or alkaline stannate baths",
+      "note": "reviewer: MSA baths are the common acid tin chemistry"
+    },
+    {
+      "find": "RoHS directive 2011/65/EU restrictions on lead content drove widespread adoption",
+      "replace": "The RoHS restriction on lead, first in Directive 2002/95/EC and now in Directive 2011/65/EU, drove widespread adoption",
+      "note": "reviewer: the lead-free transition was driven by the original 2002 RoHS directive; 2011/65/EU is the recast"
+    },
+    {
+      "find": ">IMC grows with time and heat</text>",
+      "replace": ">IMC grows with heat</text>",
+      "note": "reviewer: shorter label"
+    },
+    {
+      "find": ">Sulfur in air causes tarnish</text>",
+      "replace": ">Sulfur causes tarnish</text>",
+      "note": "reviewer: shorter label"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-6880",
+        "sentence": "Electrodeposited tin is specified in ASTM B545 and in ISO 2093 for electroplated tin coatings, and is plated from acid or alkaline baths."
+      },
+      {
+        "pool_id": "twi-braze-solder",
+        "sentence": "Soldering differs from brazing in that solders melt below 450 °C, so the base metal never melts and the joint depends entirely on the solder wetting the plated surface and reacting with it."
+      }
+    ],
+    "internal_links": [
+      "copper substrate -> material page copper-cu-etp",
+      "surface finishes applied after machining -> services/surface-finishes",
+      "high-conductivity copper grades -> Copper C110 vs. C101: Thermal Conductivity for Heat Sinks",
+      "electroless nickel -> Electroless Nickel Plating: Uniform Coverage for Internal Threads",
+      "galvanic corrosion -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "beryllium copper spring contacts -> Beryllium Copper C17200: Spring Properties for Electrical Connectors",
+      "materials and surface engineering -> topic page materials-and-surfaces"
+    ],
+    "removed": "services pitch and leftover 'manufacturing services' words; unrelated PVDF and cutting tool links; injection moulding service link (one service link kept); invented prices per m2, per Ah, per ounce and capital costs; invented percentages for alloy cost increases",
+    "figures": [
+      "contact angle of solder on a solderable surface (low angle) versus a tarnished surface (high angle)",
+      "cross-sections of ageing films: tin oxide and Cu6Sn5 intermetallic on tin-plated copper versus Ag2S tarnish on silver-plated copper"
+    ],
+    "standards": "MIL-DTL-45204 is a gold plating specification and IPC-4552 covers ENIG: both were cited for silver and tin, corrected to ASTM B700/ISO 4521 and ASTM B545/ISO 2093 with JEDEC JESD22-A121 and JESD201 for whiskers; IPC-TM-650 2.4.46 replaced by J-STD-002; EU directive 2000/60/EC (water framework) and REACH authorisation of cyanide removed as wrong; RoHS cyanide claim corrected",
+    "unsourced": "resistivity values were 100 times too low (corrected to 1.6 and about 11 µΩ·cm, consistent with the stated conductivities); removed contact angles, IMC thickness and resistivity ratio, H2S level and tarnish film thickness, whisker growth rate, storage times, steam ageing hours, wetting force acceptance values, plating current densities, bath temperature tolerance, 10 A threshold, 6:1 ratio (now about seven times), cost figures and alloy percentages. Reviewer replaced the unverified thickness ranges and the >10 A row in the application table with indicative wording; tin conductivity hedged to roughly 9 MS/m (about 15 % IACS) and resistivity to about 11-12 µΩ·cm; skin depth stated as about 2 µm at 1 GHz."
+  }
+}

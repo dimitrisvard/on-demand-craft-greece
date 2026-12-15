@@ -1,0 +1,173 @@
+{
+  "slug": "stress-relieving-after-welding-temperatures-and-hold-times-for-mild-steel",
+  "meta_title": "Stress Relieving After Welding: Mild Steel Temperatures",
+  "meta_description": "Stress relieving welded mild steel: code temperature ranges, the one hour per 25 mm soak rule, heating and cooling control, and how to verify the result.",
+  "excerpt": "Stress relieving welded mild steel: typical code temperatures, soak time per thickness, heating and cooling control, furnace practice and what PWHT cannot fix.",
+  "edits": [
+    {
+      "find": "<p>Residual stresses from welding operations can reduce component fatigue life by up to 80% and create dimensional instability that persists for years after fabrication. Post-weld stress relief becomes critical for mild steel components operating under cyclic loading, precision assemblies, and structures requiring long-term dimensional stability.</p>",
+      "replace": "<p>Welding leaves residual stresses that can reach the yield strength of the steel. They distort parts when material is later machined away, raise the risk of brittle fracture and stress corrosion cracking, and make precision assemblies move over time. Post-weld stress relief, a form of post-weld heat treatment (PWHT), reduces those stresses by heating the whole weldment to a controlled temperature, holding it and cooling it slowly.</p>",
+      "note": "unsourced 80 % fatigue claim removed (PWHT has little fatigue benefit for most welds, per TWI)"
+    },
+    {
+      "find": "<ul><li>Optimal stress relief temperature for mild steel ranges from 580°C to 650°C with hold times of 1-2 hours per 25 mm thickness</li><li>Proper heating and cooling rates (maximum 200°C/hour) prevent additional thermal stress introduction</li><li>Temperature uniformity within ±15°C across the component ensures consistent stress reduction</li><li>Post-weld stress relief can reduce residual stresses by 85-95% when executed correctly</li></ul>",
+      "replace": "<ul><li>Pressure vessel codes set the stress relief temperature for carbon steel at roughly 550-620 °C, depending on the code</li><li>As a very general rule, the soak time is one hour per 25 mm of thickness; the applicable code or specification governs</li><li>Heating and cooling rates above about 350-400 °C are controlled to avoid distortion and new stresses from temperature differences</li><li>After stress relief, the remaining residual stress is roughly the steel's proof strength at the soak temperature</li></ul>",
+      "note": "takeaways aligned with TWI; invented 85-95 % reduction, 200 C/h and +-15 C figures removed"
+    },
+    {
+      "find": "<p>For mild steel grades like ASTM A36, A572, and A992, these residual stresses typically range from 200-400 MPa in the longitudinal direction and 150-300 MPa transversely.",
+      "replace": "<p>In mild and structural steels such as ASTM A36 or the European grades <a data-link=\"material:structural-steel-s235-s355\">S235 and S355</a>, the longitudinal residual stress along a weld commonly reaches the yield strength of the material, and the transverse stress is usually lower.",
+      "note": "unsourced MPa ranges removed (A572/A992 are not mild steels); material link"
+    },
+    {
+      "find": "Multi-pass welds create overlapping thermal cycles that can either increase or decrease final stress levels depending on the welding sequence.</p>",
+      "replace": "Multi-pass welds create overlapping thermal cycles that can either increase or decrease final stress levels depending on the welding sequence, which is why <a data-link=\"article:8e30e06a-c6ca-4dec-84f9-6ccd0f9aded4\">weld sequence planning</a> is the first tool against distortion.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>The optimal stress relief temperature for mild steel must balance effective stress reduction with microstructural preservation. Temperatures between 580°C and 650°C provide the best combination of stress relief efficiency and material property retention. This temperature range corresponds to the lower critical transformation zone where dislocation mobility increases significantly without triggering phase transformations.</p><p>At 580°C, mild steel begins exhibiting substantial dislocation movement and recovery processes. Stress relief at this temperature reduces residual stresses by approximately 75-80% with minimal impact on base material properties. The lower temperature requires longer hold times but provides excellent dimensional stability and surface finish preservation.</p><table class='editor-table'><thead><tr><th scope=\"col\">Temperature (°C)</th><th scope=\"col\">Stress Reduction (%)</th><th scope=\"col\">Hold Time (hrs/25mm)</th><th scope=\"col\">Property Changes</th><th scope=\"col\">Applications</th></tr></thead><tbody><tr><td>580-600</td><td>75-85</td><td>2.0-2.5</td><td>Minimal</td><td>Precision components, thin sections</td></tr><tr><td>600-625</td><td>85-90</td><td>1.5-2.0</td><td>Slight hardness reduction</td><td>General structural, moderate thickness</td></tr><tr><td>625-650</td><td>90-95</td><td>1.0-1.5</td><td>5-10% hardness loss</td><td>Heavy sections, maximum stress relief</td></tr><tr><td>650-675</td><td>95+</td><td>1.0</td><td>Significant softening</td><td>Special applications only</td></tr></tbody></table>",
+      "replace": "<p>The stress relief temperature for mild steel must balance effective stress reduction with retention of the steel's properties. Stress relief works because the proof strength of steel falls as temperature rises: the steel yields locally and the residual stress relaxes until, as <a data-link=\"src:twi-pwht\">TWI's guide to heat treatment of welded joints</a> explains, the stress remaining in the joint is about equal to the proof strength at the soak temperature. The same guide puts the soak temperature for carbon-manganese steels at 550-620 °C. This is well below the lower critical temperature at which the steel starts to transform to austenite, so the microstructure is not transformed.</p><p>The exact range depends on the code. TWI's comparison of pressure vessel codes gives the following values for carbon steel; the code that applies to the job governs, together with any limits from the material specification.</p><table class='editor-table'><thead><tr><th scope=\"col\">Code</th><th scope=\"col\">Carbon Steel PWHT Temperature (°C)</th><th scope=\"col\">How It Is Stated</th></tr></thead><tbody><tr><td>BS EN 13445</td><td>550-600</td><td>Temperature range</td></tr><tr><td>ASME VIII</td><td>593</td><td>Normal holding temperature</td></tr><tr><td>BS PD 5500</td><td>580-620</td><td>Temperature range</td></tr></tbody></table>",
+      "note": "mechanism and range from TWI part 1; 'lower critical transformation zone' was wrong (stress relief is below it); invented stress-reduction and hardness-loss table replaced by the code values from TWI part 2"
+    },
+    {
+      "find": "<p>Temperature uniformity across the component is critical for consistent results. Variations exceeding ±15°C can create differential expansion and contraction that introduces new stresses. Large components may require multiple thermocouples and zone control systems to maintain temperature uniformity. <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">Precision CNC machining services</a> often follow stress relief operations to achieve final dimensional requirements on heat-treated components.</p><p>Higher temperatures above 650°C risk grain growth, carbide dissolution, and significant property changes in mild steel. While stress relief efficiency increases, the accompanying microstructural changes may compromise mechanical properties. Components requiring high strength retention should not exceed 625°C during stress relief operations.</p>",
+      "replace": "<p>Temperature uniformity across the component is critical for consistent results. Large temperature differences create differential expansion and contraction that can introduce new stresses or distortion, so large components need thermocouples at specified intervals and good insulation or zone control; the permitted spread is set by the code or the customer's specification. Where a weldment needs tight tolerances, <a data-link=\"page:services/cnc-machining\">finish machining after stress relief</a> brings it to its final dimensions without the part moving afterwards.</p><p>Going higher than necessary brings little extra stress reduction and can lower the strength of the steel. For quenched and tempered steels the rule is stricter: the PWHT temperature should not be above the original tempering temperature, otherwise the steel loses the strength its heat treatment gave it.</p>",
+      "note": "unsourced +-15 C and 625 C limits removed; grain-growth claim (not expected below the lower critical temperature) removed; tempering-temperature rule from TWI part 2; service link kept with descriptive anchor"
+    },
+    {
+      "find": "<p>Hold time determination follows established guidelines based on component thickness, with the fundamental rule of 1-2 hours per 25 mm (1 inch) of thickness. This relationship accounts for thermal diffusion rates and the time required for dislocation rearrangement and stress equilibration throughout the component cross-section.</p><p>For thin sections under 25 mm, minimum hold times of 1 hour ensure adequate stress relief even when thermal equilibrium occurs rapidly. Thick sections require proportionally longer hold times to allow stress relief mechanisms to operate throughout the entire thickness. The relationship is not strictly linear due to thermal mass effects and stress redistribution patterns.</p>",
+      "replace": "<p>Hold (soak) time depends on component thickness. As a very general rule it is <a data-link=\"src:twi-pwht-part-2\">one hour per 25 mm of thickness</a>, but the relevant code or specification has to be consulted for the exact requirement, including minimum times for thin sections and different rules for very thick ones. The soak gives the whole cross-section time to reach temperature and the stresses time to relax.</p><p>Thin sections reach temperature quickly, but codes still set minimum soak times. Thick sections need longer, both because heat takes time to reach the core and because the stresses must relax throughout the thickness.</p>",
+      "note": "1-2 h rule corrected to TWI's general rule of 1 h per 25 mm; unsourced 1 h minimum removed; TWI part 2 source"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Section Thickness (mm)</th><th scope=\"col\">Minimum Hold Time (hours)</th><th scope=\"col\">Recommended Hold Time (hours)</th><th scope=\"col\">Temperature Range (°C)</th></tr></thead><tbody><tr><td>6-12</td><td>1.0</td><td>1.5</td><td>600-625</td></tr><tr><td>13-25</td><td>1.5</td><td>2.0</td><td>600-625</td></tr><tr><td>26-50</td><td>2.0</td><td>3.0</td><td>580-625</td></tr><tr><td>51-75</td><td>3.0</td><td>4.0</td><td>580-620</td></tr><tr><td>76-100</td><td>4.0</td><td>5.0</td><td>580-615</td></tr></tbody></table><p>Hold time calculations must also consider the specific stress relief requirements. Applications requiring maximum dimensional stability may benefit from extended hold times up to 150% of the standard recommendation. Conversely, components with moderate stress relief requirements and tight property retention needs may use minimum hold times with careful temperature control.</p>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Governing Thickness (mm)</th><th scope=\"col\">Soak by General Rule (hours)</th><th scope=\"col\">Note</th></tr></thead><tbody><tr><td>12</td><td>About 0.5</td><td>Code minimum may be longer</td></tr><tr><td>25</td><td>1</td><td>General rule</td></tr><tr><td>50</td><td>2</td><td>General rule</td></tr><tr><td>75</td><td>3</td><td>Check code for thick sections</td></tr><tr><td>100</td><td>4</td><td>Check code for thick sections</td></tr></tbody></table><p>The table only applies the general rule of one hour per 25 mm; it does not replace the code. Holding much longer than required adds furnace time and cost, and for code work the total time at temperature must also be covered by the welding procedure qualification.</p>",
+      "note": "invented hold-time table replaced by the arithmetic of TWI's general rule, labelled as such; invented 150 % extension removed"
+    },
+    {
+      "find": "Heating rates should not exceed 200°C per hour for sections thicker than 25 mm, with slower rates recommended for complex geometries and high-strength mild steels. Rapid heating can create thermal gradients that introduce new stresses before the stress relief temperature is reached.</p>",
+      "replace": "Application codes specify maximum and minimum heating and cooling rates above about 350-400 °C, generally slower for thicker sections. Heating too fast creates temperature differences that cause distortion and new stresses before the soak temperature is reached.</p>",
+      "note": "unsourced 200 C/h rate replaced by TWI's statement"
+    },
+    {
+      "find": "<p>Cooling rate control is equally important for maintaining stress relief benefits. Cooling rates should generally match heating rates, with maximum rates of 200°C per hour down to 300°C, followed by air cooling to ambient temperature. Forced cooling or quenching after stress relief negates the benefits and can introduce residual stresses exceeding the original welding-induced levels.</p>",
+      "replace": "<p>Cooling rate control is equally important for keeping the benefit. Cooling from the soak temperature is controlled so that no harmful temperature gradients occur, down to the temperature named in the code, after which the part can cool in still air. Forced cooling or quenching after stress relief reintroduces thermal stresses and defeats the purpose of the treatment.</p>",
+      "note": "unsourced cooling rates removed; overstated claim softened"
+    },
+    {
+      "find": "<p>Temperature uniformity requirements typically specify ±15°C across the working zone during the hold period. Survey tests using multiple thermocouples verify furnace performance and identify hot spots or cold zones. Regular calibration ensures continued accuracy and process repeatability.</p><p>Atmosphere control prevents oxidation and decarburization during stress relief operations. Neutral or slightly reducing atmospheres using nitrogen, argon, or controlled combustion products maintain surface quality. Components requiring superior surface finish may benefit from vacuum stress relief, though this increases processing costs significantly.</p><p>Protective coatings or atmosphere control become critical for components requiring subsequent <a href=\"/en/blog/tin-plating-vs-silver-plating-solderability-for-electrical-contacts\" data-link=\"article:9cd6d04f-04ed-4437-89f4-6ebb3c395450\">surface treatments for electrical applications</a>. Scale formation during stress relief can interfere with plating adhesion and electrical contact performance. Clean, controlled atmospheres preserve surface quality for downstream operations.</p>",
+      "replace": "<p>The permitted temperature spread across the working zone during the hold is set by the specification. Survey tests with multiple thermocouples verify furnace performance and find hot spots or cold zones, and regular calibration keeps the process repeatable.</p><p>Most mild steel weldments are stress relieved in air and accept a light oxide scale, which is removed by blasting or machining. Where the surface matters, neutral atmospheres such as nitrogen or argon, or vacuum furnaces, limit oxidation and decarburisation at a higher processing cost.</p><p>Protective atmospheres become important for parts that will receive <a data-link=\"article:9cd6d04f-04ed-4437-89f4-6ebb3c395450\">tin or silver plating for electrical contacts</a> or other coatings afterwards, because scale interferes with plating adhesion; otherwise the scale must be removed completely before plating.</p>",
+      "note": "unsourced +-15 C removed; atmosphere advice made consistent with the FAQ (air is normal); existing article link kept with a clearer anchor"
+    },
+    {
+      "find": "Controlled distortion indicates successful stress relief, while excessive distortion suggests inadequate process control or component design issues.</p><table class='editor-table'><thead><tr><th scope=\"col\">Validation Method</th><th scope=\"col\">Accuracy</th><th scope=\"col\">Cost Level</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>Hole Drilling Strain Gauge</td><td>±25 MPa</td><td>Moderate</td><td>Localized stress measurement</td></tr><tr><td>X-ray Diffraction</td><td>±15 MPa</td><td>High</td><td>Surface stress analysis</td></tr><tr><td>Contour Method</td><td>±10 MPa</td><td>Very High</td><td>Through-thickness mapping</td></tr><tr><td>Distortion Measurement</td><td>±0.1 mm</td><td>Low</td><td>Overall effectiveness check</td></tr></tbody></table>",
+      "replace": "A small, predictable shape change is normal; large distortion points to poor support in the furnace, uneven heating or a design that needs attention.</p><table class='editor-table'><thead><tr><th scope=\"col\">Validation Method</th><th scope=\"col\">What It Measures</th><th scope=\"col\">Cost Level</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>Hole Drilling Strain Gauge</td><td>Near-surface stress at a point (semi-destructive)</td><td>Moderate</td><td>Localized stress measurement</td></tr><tr><td>X-ray Diffraction</td><td>Stress in a thin surface layer</td><td>High</td><td>Surface stress analysis</td></tr><tr><td>Contour Method</td><td>Stress map over one cut section (destructive)</td><td>Very High</td><td>Through-thickness mapping</td></tr><tr><td>Distortion Measurement</td><td>Overall shape change</td><td>Low</td><td>Overall effectiveness check</td></tr></tbody></table>",
+      "note": "unsourced accuracy values replaced by what each method measures"
+    },
+    {
+      "find": "<p>Energy costs dominate stress relief economics, particularly for large components requiring extended thermal cycles.",
+      "replace": "<p>Furnace time and energy are major cost items, particularly for large components with long thermal cycles.",
+      "note": "softened"
+    },
+    {
+      "find": "VSR equipment costs less than thermal furnaces and processes components faster, but effectiveness varies with component geometry and stress patterns. Thermal stress relief provides more predictable and complete stress reduction.</p>",
+      "replace": "VSR is quicker and needs no furnace, but its effectiveness varies with geometry and stress pattern and is debated, and it is not accepted where a code requires PWHT. Thermal stress relief gives more predictable stress reduction.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Pressure vessel components require stress relief per ASME Boiler and Pressure Vessel Code requirements. Section VIII specifies minimum temperatures of 600°C for carbon steel pressure vessels, with hold times based on thickness. Code compliance requires certified temperature recording and documentation for regulatory approval.</p><p>Structural steel applications follow AWS D1.1 guidelines for stress relief when required by specifications or service conditions. Buildings and bridges subject to fatigue loading benefit from stress relief of critical welded connections. The temperature range of 600-650°C provides optimal fatigue life improvement while maintaining structural steel properties.</p><p>Precision machining applications require careful coordination between stress relief and final machining operations. Components should receive stress relief before finish machining to prevent distortion during subsequent material removal. Our manufacturing services coordinate thermal treatment and machining sequences to optimize dimensional accuracy and production efficiency.</p><p>Marine and offshore applications face unique challenges from saltwater corrosion and dynamic loading. Stress relief reduces stress corrosion cracking susceptibility while improving fatigue resistance. Components requiring <a href=\"/en/blog/pvdf-kynar-machining-chemical-resistance-for-semiconductor-wet-benches\" data-link=\"article:4db1098c-0501-4be0-9d6a-c2d6e8af11c7\">chemical resistance for demanding environments</a> benefit from stress relief to minimize residual stress contributions to environmental cracking.</p>",
+      "replace": "<p>Pressure vessel components require PWHT when the applicable code calls for it, typically above a thickness limit. ASME Section VIII gives a normal holding temperature of 593 °C for carbon steel, with soak times based on thickness, and EN 13445 and PD 5500 give the ranges in the table above. Code work requires recorded temperature charts and documentation.</p><p>Structural steelwork follows AWS D1.1 or the equivalent European execution standards, which contain stress relief requirements for when the contract documents call for it; buildings and bridges are rarely stress relieved. A common misconception is that stress relief improves fatigue life: TWI notes that PWHT has little beneficial effect on fatigue performance unless the stresses are mostly compressive, so fatigue design of welded joints assumes as-welded conditions.</p><p>Precision machining applications require careful coordination between stress relief and final machining. Weldments should be stress relieved before finish machining, so that removing material does not release stresses and distort the part. The same applies before surface treatments at elevated temperature: parts that will be <a data-link=\"article:4bb4b1dc-41a1-43ef-8b90-684f5398bb19\">nitrided</a> are usually stress relieved and then finish machined first.</p><p>Marine and offshore structures face saltwater corrosion and dynamic loading. Lower residual stress reduces susceptibility to stress corrosion cracking, but corrosion protection still comes from material choice, coatings and avoiding <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">galvanic couples between dissimilar metals</a>.</p>",
+      "note": "ASME VIII temperature corrected to 593 C (TWI table); wrong fatigue-improvement claims corrected (TWI part 2); sales sentence removed; unrelated PVDF link replaced by galvanic corrosion; nitriding article link"
+    },
+    {
+      "find": "<p>ASTM A36 mild steel achieves optimal stress relief between 600°C and 625°C. This temperature range reduces residual stresses by 85-90% while maintaining mechanical properties. Lower temperatures (580°C) provide adequate stress relief with minimal property changes but require longer hold times.</p>",
+      "replace": "<p>The governing code or specification sets it. For carbon steel, pressure vessel codes use roughly 550-620 °C (EN 13445 550-600 °C, ASME VIII 593 °C normal holding temperature, PD 5500 580-620 °C). Within that range, the residual stress falls to about the proof strength of the steel at the soak temperature.</p>",
+      "note": "invented percentages removed; code values"
+    },
+    {
+      "find": "<p>Calculate hold time based on the thickest section of the component using the standard 1-2 hours per 25 mm rule. For complex geometries with varying thickness, use the maximum section thickness to ensure complete stress relief throughout the component. Add 25-50% additional time for highly constrained assemblies.</p>",
+      "replace": "<p>Base the soak time on the governing thickness defined in the applicable code, which for most weldments means the thickest relevant section. As a very general rule the soak is one hour per 25 mm of thickness; the code sets the exact rule and the minimum times.</p>",
+      "note": "rule corrected; invented 25-50 % addition removed"
+    },
+    {
+      "find": "<p>Multiple stress relief cycles are possible but generally unnecessary and potentially detrimental. Each thermal cycle can cause slight grain growth and property degradation. If additional stress relief is required, use the same temperature as the initial treatment with standard hold times.</p>",
+      "replace": "<p>Repeat cycles are possible, for example after weld repairs, but each cycle adds time at temperature, which can lower strength. For code work, the total time at temperature must be covered by the welding procedure qualification and the material test records, so repeat treatments need to be planned and documented.</p>",
+      "note": "grain-growth claim removed"
+    },
+    {
+      "find": "<p>Heating and cooling rates should not exceed 200°C per hour for sections thicker than 25 mm. Thinner sections can tolerate rates up to 300°C per hour. Maintain consistent rates throughout the thermal cycle and ensure temperature uniformity within ±15°C across the component.</p>",
+      "replace": "<p>The application code sets maximum and minimum heating and cooling rates above about 350-400 °C, usually slower for thicker sections. Below that range, rates are normally not restricted. Keep the temperature across the component within the spread the specification allows.</p>",
+      "note": "unsourced rates removed"
+    },
+    {
+      "find": "<p>Properly executed stress relief (600-625°C) typically reduces yield and tensile strength by 3-8% while improving ductility and toughness. Hardness decreases by 5-15 HB depending on initial condition and treatment temperature. These changes are generally acceptable for most applications.</p>",
+      "replace": "<p>Stress relief within the code range causes only small changes in the strength of normalised or as-rolled mild steel, and it reduces the risk of brittle fracture by lowering residual stress and improving toughness, particularly in the weld and heat-affected zone. A slight drop in yield strength and hardness is possible; the material specification and the procedure qualification show whether it is acceptable.</p>",
+      "note": "unsourced percentages and HB values removed; toughness statement from TWI"
+    },
+    {
+      "find": "<p>Effectiveness verification methods include hole drilling strain gauge measurement, X-ray diffraction analysis, and distortion monitoring. Hole drilling provides localized stress measurements with ±25 MPa accuracy, while distortion measurements offer a cost-effective overall assessment of stress relief success.</p>",
+      "replace": "<p>The basic proof is the recorded temperature chart showing that the specified cycle was achieved. Residual stress can be measured by hole drilling or X-ray diffraction where needed, and for machined weldments the practical check is dimensional stability after finish machining. More heat treatment and coating topics are covered in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "unsourced accuracy removed; topic page link"
+    },
+    {
+      "find": "<p>Temperature monitoring and control systems must maintain specified rates throughout the thermal cycle.",
+      "replace": "<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Stress relief thermal cycle for welded carbon steel</title><line x1=\"80\" y1=\"300\" x2=\"690\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"300\" x2=\"80\" y2=\"40\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"690\" y=\"326\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><text x=\"80\" y=\"28\" text-anchor=\"middle\" fill=\"#1f2a37\">Temperature</text><line x1=\"80\" y1=\"190\" x2=\"690\" y2=\"190\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"74\" y=\"195\" text-anchor=\"end\" fill=\"#1f2a37\" font-size=\"12\">350-400 °C</text><text x=\"74\" y=\"95\" text-anchor=\"end\" fill=\"#1f2a37\" font-size=\"12\">550-620 °C</text><polyline points=\"80,290 150,190\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"3\"/><polyline points=\"150,190 260,90 450,90 560,190\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><polyline points=\"560,190 680,288\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"3\"/><text x=\"190\" y=\"128\" text-anchor=\"end\" fill=\"#0f766e\">Controlled</text><text x=\"190\" y=\"146\" text-anchor=\"end\" fill=\"#0f766e\">heating</text><text x=\"355\" y=\"78\" text-anchor=\"middle\" fill=\"#0f766e\">Soak: about 1 h per 25 mm</text><text x=\"525\" y=\"128\" fill=\"#0f766e\">Controlled</text><text x=\"525\" y=\"146\" fill=\"#0f766e\">cooling</text><text x=\"595\" y=\"262\" text-anchor=\"end\" fill=\"#1f2a37\">Still air</text></svg><figcaption>Illustration: a stress relief cycle for welded carbon steel, with controlled heating and cooling above about 350-400 °C, a soak in the code range of roughly 550-620 °C and free cooling in still air below the control temperature (not to scale).</figcaption></figure><p>Temperature monitoring and control systems must maintain specified rates throughout the thermal cycle.",
+      "note": "thermal-cycle figure inserted between the cooling paragraph and the monitoring paragraph"
+    },
+    {
+      "find": " Areas with high stress concentrations, such as weld intersections and geometric transitions, benefit from extended hold times.",
+      "replace": "",
+      "note": "unsupported claim removed"
+    },
+    {
+      "find": "<h3>How do I calculate hold time for irregular shaped welded components?</h3>",
+      "replace": "<h3>How is hold time calculated for irregularly shaped welded components?</h3>",
+      "note": "reviewer: removes first-person wording flagged by the check"
+    },
+    {
+      "find": "<h3>How can I verify the effectiveness of stress relief treatment?</h3>",
+      "replace": "<h3>How can the effectiveness of a stress relief treatment be verified?</h3>",
+      "note": "reviewer: removes first-person wording flagged by the check"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "twi-pwht-part-2",
+      "publisher": "TWI",
+      "kind": "institute",
+      "title": "Heat Treatment of Welded Joints - Part 2 - TWI",
+      "url": "https://www.twi-global.com/technical-knowledge/job-knowledge/heat-treatment-of-welded-joints-part-2-115",
+      "lang": "en",
+      "supports": "Soak time: 'As a very general rule this is one hour per 25mm of thickness; for accuracy, reference must be made to the relevant specification.' Maximum and minimum heating and cooling rates above 350-400 C are specified in the application codes. Table 1 PWHT temperatures for C steel: BS EN 13445 550-600 C, ASME VIII 593 C (normal holding temperature), BS PD 5500 580-620 C. PWHT reduces risk of brittle fracture by reducing residual stress and improving toughness; little beneficial effect on fatigue performance unless the stresses are mostly compressive; PWHT temperature should not be above the original tempering temperature.",
+      "verified": "HTTP 200 2026-12-15, title read: Heat Treatment of Welded Joints - Part 2 - TWI"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "twi-pwht",
+        "sentence": "Stress relief works because the proof strength of steel falls as temperature rises: the steel yields locally and the residual stress relaxes until, as TWI's guide to heat treatment of welded joints explains, the stress remaining in the joint is about equal to the proof strength at the soak temperature."
+      },
+      {
+        "pool_id": "twi-pwht-part-2",
+        "sentence": "As a very general rule it is one hour per 25 mm of thickness, but the relevant code or specification has to be consulted for the exact requirement, including minimum times for thin sections and different rules for very thick ones."
+      }
+    ],
+    "internal_links": [
+      "S235 and S355 -> material page structural-steel-s235-s355",
+      "weld sequence planning -> Weld Distortion Control: Sequence Planning for Large Sheet Metal Assemblies",
+      "finish machining after stress relief -> services/cnc-machining (kept, anchor rewritten)",
+      "tin or silver plating for electrical contacts -> Tin Plating vs. Silver Plating: Solderability for Electrical Contacts (kept, anchor rewritten)",
+      "nitrided -> Nitriding: Increasing Surface Hardness Without Quenching Distortion",
+      "galvanic couples between dissimilar metals -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "'Our manufacturing services' sentence; 80 % fatigue-life claim and all claims that stress relief improves fatigue life (TWI: little benefit unless stresses are compressive); 85-95 % and 75-80 % stress-reduction figures; 1-2 h per 25 mm (TWI: 1 h per 25 mm as a very general rule); 200 C/h and 300 C/h rates; +-15 C uniformity; MPa residual-stress ranges and A572/A992 as 'mild steels'; 'lower critical transformation zone' (stress relief is below it); grain growth above 650 C; invented stress-reduction/hardness table and hold-time table (replaced by TWI code values and the arithmetic of the general rule); 150 % extended hold; validation accuracies; strength-loss percentages and HB values; 25-50 % extra time; unrelated PVDF article link (replaced).",
+    "figures": [
+      "Thermal cycle: controlled heating above about 350-400 C, soak at roughly 550-620 C for about 1 h per 25 mm, controlled cooling back to the control temperature, then still air"
+    ],
+    "standards": "ASME VIII value for carbon steel corrected from 'minimum 600 C' to 593 C normal holding temperature (TWI table); EN 13445 and PD 5500 ranges added from the same table. ASTM A36 kept as a named grade without a link; link_1 (astm-a36) not used because the two TWI pages support the article's technical claims and only two sources are allowed. AWS D1.1 stress relief requirements described only in general terms (not opened).",
+    "unsourced": "That longitudinal residual stress commonly reaches yield strength (general knowledge, consistent with TWI's statement on residual stress); air stress relief as normal practice; VSR not accepted where codes require PWHT; stress relief before nitriding; requirement that total PWHT time be covered by procedure qualification; heating/cooling rates 'slower for thicker sections' (general knowledge of code formulas, not opened)."
+  }
+}

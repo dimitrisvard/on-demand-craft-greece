@@ -1,0 +1,269 @@
+{
+  "slug": "galvanic-corrosion-in-mixed-metal-assemblies-isolation-strategies",
+  "meta_title": "Galvanic Corrosion in Mixed-Metal Assemblies: Isolation",
+  "meta_description": "Galvanic corrosion in mixed-metal assemblies: the galvanic series, area ratio, insulating washers and sleeves, coatings, sealing and testing of joints.",
+  "excerpt": "How galvanic corrosion attacks mixed-metal joints and how to stop it: galvanic series, area ratio, insulating parts, coatings, sealing, design and testing.",
+  "edits": [
+    {
+      "find": "<p>Mixed-metal assemblies present one of manufacturing's most persistent challenges: galvanic corrosion. When dissimilar metals contact in the presence of an electrolyte, electrochemical reactions create corrosion cells that can destroy components in months rather than decades. This phenomenon affects everything from aerospace fasteners to marine equipment, demanding precise isolation strategies.</p>",
+      "replace": "<p>Galvanic corrosion is one of the most common causes of premature failure in mixed-metal assemblies. When dissimilar metals are in electrical contact and wetted by an electrolyte, they form a corrosion cell in which the less noble metal corrodes faster than it would on its own, sometimes far faster than the design assumed. It affects everything from aerospace fasteners to marine equipment, and it is prevented by material choice, isolation and sealing.</p>",
+      "note": "opening tightened; unsupported time claim removed"
+    },
+    {
+      "find": "<li>Galvanic corrosion occurs when metals with different electrode potentials contact in corrosive environments, with potential differences above 0.25V requiring immediate isolation</li><li>Effective isolation requires both electrical separation and environmental barriers, using materials like PTFE gaskets, anodized coatings, or ceramic insulators</li><li>Material selection based on galvanic series positioning can eliminate corrosion risk entirely when compatible metals are chosen within 0.15V potential difference</li><li>Advanced isolation techniques including sacrificial anodes and cathodic protection extend service life in marine and industrial applications by 300-500%</li>",
+      "replace": "<li>Galvanic corrosion needs three things: two metals with different potentials, electrical contact between them, and an electrolyte bridging them; removing any one stops it</li><li>Effective isolation combines electrical separation (insulating washers, sleeves, coatings) with environmental barriers (sealants, drainage)</li><li>Choosing metals close together in the galvanic series for the actual environment reduces the risk; a small anode coupled to a large cathode is the worst case</li><li>Sacrificial anodes and impressed-current cathodic protection protect large structures in seawater and soil</li>",
+      "note": "unsourced voltage thresholds and 300-500 % claim removed"
+    },
+    {
+      "find": "<p>The galvanic series provides essential guidance for material compatibility. Metals separated by more than 0.25 volts in the series require isolation measures, while differences exceeding 0.50 volts create severe corrosion risk. For example, aluminum (electrode potential -1.66V) coupled with stainless steel 316L (-0.05V) creates a 1.61V difference, resulting in rapid aluminum degradation.</p>",
+      "replace": "<p>The galvanic series provides the essential guidance for material compatibility. It ranks metals by their corrosion potential measured in a particular electrolyte, usually seawater, and <a data-link=\"src:astm-g82\">ASTM G82, the guide for developing and using a galvanic series</a>, describes how such a series is built and used to predict the effect of one metal on another. Standard electrode potentials of pure elements, such as -1.66 V for aluminium, are not suitable for this purpose, because alloys in real environments are covered by oxide films. In seawater, aluminium alloys and passive <a data-link=\"material:stainless-steel-316l\">316L stainless steel</a> are several tenths of a volt apart, which is enough for serious attack on the aluminium. Design guides based on the anodic index allow smaller differences in harsh, wet or salty environments than in dry, controlled ones.</p>",
+      "note": "standard electrode potentials wrongly used as a galvanic series; corrected; source; material link"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Metal/Alloy</th><th scope=\"col\">Electrode Potential (V)</th><th scope=\"col\">Galvanic Risk Level</th><th scope=\"col\">Common Applications</th></tr></thead><tbody><tr><td>Magnesium AZ31B</td><td>-2.37</td><td>Very High (Anodic)</td><td>Aerospace, Automotive</td></tr><tr><td>Aluminum 6061-T6</td><td>-1.66</td><td>High (Anodic)</td><td>Structural, Marine</td></tr><tr><td>Zinc (Hot-Dip)</td><td>-1.10</td><td>Moderate (Anodic)</td><td>Fasteners, Coatings</td></tr><tr><td>Carbon Steel A36</td><td>-0.74</td><td>Moderate</td><td>General Construction</td></tr><tr><td>Stainless 304L</td><td>-0.08</td><td>Low (Cathodic)</td><td>Food, Chemical</td></tr><tr><td>Titanium Grade 2</td><td>-0.05</td><td>Very Low (Cathodic)</td><td>Medical, Aerospace</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Metal/Alloy</th><th scope=\"col\">Position in Seawater Series</th><th scope=\"col\">Galvanic Risk Level</th><th scope=\"col\">Common Applications</th></tr></thead><tbody><tr><td>Magnesium AZ31B</td><td>Most anodic</td><td>Very High (Anodic)</td><td>Aerospace, Automotive</td></tr><tr><td>Zinc (Hot-Dip)</td><td>Very anodic</td><td>High (Anodic)</td><td>Fasteners, Coatings</td></tr><tr><td>Aluminum 6061-T6</td><td>Anodic</td><td>High (Anodic)</td><td>Structural, Marine</td></tr><tr><td>Carbon Steel A36</td><td>Anodic to stainless steels</td><td>Moderate</td><td>General Construction</td></tr><tr><td>Stainless 304L (passive)</td><td>Cathodic</td><td>Low (Cathodic)</td><td>Food, Chemical</td></tr><tr><td>Titanium Grade 2</td><td>Most cathodic of these</td><td>Very Low (Cathodic)</td><td>Medical, Aerospace</td></tr></tbody>",
+      "note": "standard electrode potentials replaced by qualitative positions; zinc and aluminium order corrected"
+    },
+    {
+      "find": "<p>Environmental factors significantly influence corrosion rates. Marine environments with 3.5% salt content accelerate galvanic corrosion by 10-50 times compared to dry indoor conditions. Temperature increases also accelerate reactions, with corrosion rates doubling for every 10°C rise in many systems.</p>",
+      "replace": "<p>Environmental factors strongly influence corrosion rates. Galvanic attack needs an electrolyte, so it is negligible in dry indoor conditions and severe in seawater, splash zones and places where salty water collects. Higher temperatures and conductive, chloride-rich water generally speed it up. Magnesium is the extreme case, as the comparison of <a data-link=\"article:8e74d576-9fa5-4628-8912-987ceb1be6e7\">magnesium AZ31 and AZ91</a> shows.</p>",
+      "note": "unsourced acceleration factors removed; link"
+    },
+    {
+      "find": "A small aluminum fastener in a large stainless steel assembly experiences extreme localized attack, often failing within months in corrosive environments.</p>",
+      "replace": "A small aluminium fastener in a large stainless steel assembly suffers severe localized attack, while a stainless steel fastener in a large aluminium panel is often acceptable, because the large anode spreads the current.</p>",
+      "note": "unsourced time removed; reverse case added"
+    },
+    {
+      "find": "</p><h2>Physical Isolation Methods</h2>",
+      "replace": "</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Bolted joint with direct contact and with isolation</title><text x=\"180\" y=\"70\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Direct contact</text><rect x=\"60\" y=\"150\" width=\"108\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"192\" y=\"150\" width=\"108\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"168\" y=\"134\" width=\"24\" height=\"102\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"150\" y=\"134\" width=\"60\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"150\" y=\"200\" width=\"60\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"128\" y=\"150\" width=\"20\" height=\"6\" fill=\"#b45309\"/><rect x=\"212\" y=\"150\" width=\"20\" height=\"6\" fill=\"#b45309\"/><rect x=\"162\" y=\"165\" width=\"6\" height=\"20\" fill=\"#b45309\"/><rect x=\"192\" y=\"165\" width=\"6\" height=\"20\" fill=\"#b45309\"/><rect x=\"128\" y=\"194\" width=\"20\" height=\"6\" fill=\"#b45309\"/><rect x=\"212\" y=\"194\" width=\"20\" height=\"6\" fill=\"#b45309\"/><text x=\"520\" y=\"70\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Isolated joint</text><rect x=\"400\" y=\"150\" width=\"100\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"540\" y=\"150\" width=\"100\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"500\" y=\"150\" width=\"8\" height=\"50\" fill=\"#0f766e\"/><rect x=\"532\" y=\"150\" width=\"8\" height=\"50\" fill=\"#0f766e\"/><rect x=\"508\" y=\"128\" width=\"24\" height=\"114\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"486\" y=\"144\" width=\"68\" height=\"6\" fill=\"#0f766e\"/><rect x=\"490\" y=\"128\" width=\"60\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"486\" y=\"200\" width=\"68\" height=\"6\" fill=\"#0f766e\"/><rect x=\"490\" y=\"206\" width=\"60\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"278\" width=\"18\" height=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"86\" y=\"290\" fill=\"#1f2a37\">Aluminium</text><rect x=\"300\" y=\"278\" width=\"18\" height=\"14\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"326\" y=\"290\" fill=\"#1f2a37\">Stainless steel</text><rect x=\"60\" y=\"310\" width=\"18\" height=\"14\" fill=\"#b45309\"/><text x=\"86\" y=\"322\" fill=\"#1f2a37\">Corrosion</text><rect x=\"300\" y=\"310\" width=\"18\" height=\"14\" fill=\"#0f766e\"/><text x=\"326\" y=\"322\" fill=\"#1f2a37\">Insulating washer, sleeve</text></svg><figcaption>Illustration: a stainless steel bolt in direct contact with an aluminium plate forms a galvanic couple when wet, while insulating washers and a sleeve break the metallic path (not to scale).</figcaption></figure><h2>Physical Isolation Methods</h2>",
+      "note": "figure: bolted joint with direct contact and with isolation | reviewer: figure: bolt head in the direct-contact joint floated 16 px above the plate; now seated on it"
+    },
+    {
+      "find": "With dielectric strength exceeding 60 kV/mm and chemical resistance to virtually all industrial environments, PTFE maintains isolation integrity for decades. Gasket thickness typically ranges from 0.5 to 3.0 mm, with durometer values between 50-70 Shore D for optimal sealing and electrical isolation.</p>",
+      "replace": "With high dielectric strength and resistance to almost all industrial chemicals, PTFE keeps its insulating properties over a long service life. Its weakness is cold flow under sustained bolt load, which is why filled PTFE grades are often used.</p>",
+      "note": "unsourced service life and dimensions removed"
+    },
+    {
+      "find": "G-10 fiberglass composite provides tensile strength of 415 MPa with excellent electrical insulation properties. These washers maintain dimensional stability under thermal cycling from -40°C to +130°C, critical for outdoor assemblies experiencing seasonal temperature variations.</p>",
+      "replace": "G-10 glass-epoxy laminate combines high compressive and flexural strength with good electrical insulation and keeps its dimensions under thermal cycling, which suits outdoor assemblies with seasonal temperature swings.</p>",
+      "note": "415 MPa is a flexural, not tensile, value; numbers removed"
+    },
+    {
+      "find": "These insulators find applications in exhaust systems and industrial furnaces where <a href=\"/en/blog/sheet-metal-hinge-design-integrated-vs-hardware-hinges-for-access-panels\" data-link=\"article:1c625c01-4048-486a-aa13-cc20a5bc3e09\">metal fabrication techniques</a> must accommodate extreme operating conditions.</p>",
+      "replace": "These insulators find applications in exhaust systems and industrial furnaces, where organic materials would degrade.</p>",
+      "note": "unrelated link removed"
+    },
+    {
+      "find": "<th scope=\"col\">Cost per Unit (€)</th><th scope=\"col\">Service Life (Years)</th></tr></thead><tbody><tr><td>PTFE Gaskets</td><td>260</td><td>60</td><td>€2.50-15.00</td><td>15-25</td></tr><tr><td>Silicone Rubber</td><td>200</td><td>25</td><td>€1.25-8.00</td><td>10-20</td></tr><tr><td>G-10 Composite</td><td>130</td><td>35</td><td>€3.00-20.00</td><td>20-30</td></tr><tr><td>Aluminum Oxide</td><td>1500</td><td>15</td><td>€15.00-75.00</td><td>25-50</td></tr><tr><td>Polyimide Film</td><td>400</td><td>150</td><td>€5.00-25.00</td><td>15-25</td></tr>",
+      "replace": "<th scope=\"col\">Relative Cost</th><th scope=\"col\">Main Limitation</th></tr></thead><tbody><tr><td>PTFE Gaskets</td><td>260</td><td>60</td><td>Medium</td><td>Cold flow under load</td></tr><tr><td>Silicone Rubber</td><td>200</td><td>25</td><td>Low</td><td>Low strength</td></tr><tr><td>G-10 Composite</td><td>130</td><td>35</td><td>Medium</td><td>Temperature limit</td></tr><tr><td>Aluminum Oxide</td><td>1500</td><td>15</td><td>High</td><td>Brittle</td></tr><tr><td>Polyimide Film</td><td>400</td><td>150</td><td>Medium to high</td><td>Thin film only</td></tr>",
+      "note": "invented prices and service lives removed from the table"
+    },
+    {
+      "find": "Over-torquing can cause gasket failure or create metal-to-metal contact at bolt edges. Torque specifications typically range from 40-80% of standard values when using isolation materials with lower compressive strength.</p>",
+      "replace": "Over-torquing can crush washers or sleeves and create metal-to-metal contact at bolt edges, so the tightening torque must respect the compressive strength of the insulating material, as given by its supplier.</p>",
+      "note": "unsourced torque percentages removed"
+    },
+    {
+      "find": "Type III hard anodizing produces coatings 50-100 micrometers thick with exceptional wear resistance and electrical insulation properties. The process involves controlled oxidation in sulfuric acid electrolyte at current densities of 2-4 A/dm², creating barrier layers with breakdown voltage exceeding 1000V.</p>",
+      "replace": "<a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">Type III hard anodizing</a> produces thick, hard oxide coatings that are electrical insulators, with a breakdown voltage that rises with thickness. The protection lasts only while the coating is intact: anodize cracked under a bolt head or scratched during assembly exposes bare aluminium, so anodizing is usually combined with insulating washers or sealant at fasteners.</p>",
+      "note": "unsourced thickness, current density and voltage removed; limitation added; link"
+    },
+    {
+      "find": "Chromate conversion coatings on aluminum provide excellent corrosion protection while maintaining electrical conductivity when required. Modern trivalent chromium processes meet environmental regulations while delivering protection equivalent to hexavalent chromium systems.</p>",
+      "replace": "<a data-link=\"article:e7843370-afc4-446b-87ef-cda480b21293\">Chromate conversion coatings</a> on aluminium improve corrosion resistance and paint adhesion while staying electrically conductive, so they do not isolate; they reduce attack rather than stop the galvanic current. Trivalent chromium processes, which avoid the restrictions on hexavalent chromium, are increasingly replacing hexavalent ones.</p>",
+      "note": "conversion coatings do not isolate; equivalence claim softened; link | reviewer: hexavalent chromate is still used under authorisation, notably in aerospace; 'largely replaced' overstated"
+    },
+    {
+      "find": "Powder coatings applied at 50-100 micrometer thickness offer excellent dielectric properties combined with mechanical protection. Polyester-urethane hybrid systems provide optimal balance of hardness, flexibility, and chemical resistance for outdoor applications.</p>",
+      "replace": "Powder coatings offer good dielectric properties combined with mechanical protection. Polyester powders are the usual choice outdoors, because epoxy powders chalk under UV light. Where only one of the two metals is coated, coat the cathode (the more noble metal) as well if possible: a coated anode with a small defect next to a bare cathode concentrates the attack at that defect.</p>",
+      "note": "unsourced claims removed; cathode-coating rule added"
+    },
+    {
+      "find": "This process creates ceramic-like oxide layers 20-200 micrometers thick with exceptional hardness and corrosion resistance. PEO coatings exhibit microhardness values of 1000-2000 HV, rivaling hard chrome plating while providing superior electrical isolation.</p>",
+      "replace": "This process creates thick, ceramic-like oxide layers with high hardness, good corrosion resistance and electrical insulation, usually sealed or top-coated for corrosion service.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<th scope=\"col\">Isolation Resistance (Ω·cm²)</th><th scope=\"col\">Process Cost (€/m²)</th></tr></thead><tbody><tr><td>Hard Anodizing</td><td>50-100</td><td>400-600</td><td>10¹²-10¹⁴</td><td>€25-45</td></tr><tr><td>Chromate Conversion</td><td>0.5-3</td><td>Base Material</td><td>10⁶-10⁸</td><td>€8-15</td></tr><tr><td>Powder Coating</td><td>50-100</td><td>150-250</td><td>10¹³-10¹⁵</td><td>€15-30</td></tr><tr><td>PEO Treatment</td><td>20-200</td><td>1000-2000</td><td>10¹⁴-10¹⁶</td><td>€45-85</td></tr><tr><td>Electroless Nickel</td><td>10-50</td><td>500-900</td><td>10⁹-10¹¹</td><td>€35-65</td></tr>",
+      "replace": "<th scope=\"col\">Electrical Behaviour</th><th scope=\"col\">Relative Cost</th></tr></thead><tbody><tr><td>Hard Anodizing</td><td>25-100</td><td>400-600</td><td>Insulating while intact</td><td>Medium</td></tr><tr><td>Chromate Conversion</td><td>Below 1</td><td>Base Material</td><td>Conductive</td><td>Low</td></tr><tr><td>Powder Coating</td><td>50-100</td><td>Polymer</td><td>Insulating while intact</td><td>Low to medium</td></tr><tr><td>PEO Treatment</td><td>20-200</td><td>High</td><td>Insulating while intact</td><td>High</td></tr><tr><td>Electroless Nickel</td><td>10-50</td><td>500-900</td><td>Conductive (metallic)</td><td>Medium to high</td></tr>",
+      "note": "wrong isolation resistances (conversion coatings and electroless nickel conduct) and invented prices removed"
+    },
+    {
+      "find": "Anode sizing calculations consider protected surface area, current density requirements, and service life targets. Typical current densities range from 20-150 mA/m² depending on environmental exposure.</p>",
+      "replace": "Anode sizing calculations consider protected surface area, the design current density for the environment and coating condition, and the required service life.</p>",
+      "note": "unsourced current densities removed"
+    },
+    {
+      "find": "Explosion-welded aluminum-steel transitions eliminate galvanic interfaces while providing full structural continuity. These joints exhibit tensile strengths exceeding 250 MPa with metallurgical bonding across the interface. Manufacturing requires precise explosive energy control and post-weld heat treatment for optimal properties.</p>",
+      "replace": "Explosion-welded aluminium-steel transition strips let the aluminium structure be welded to the aluminium side and the steel structure to the steel side. The dissimilar interface remains, but it is a crevice-free metallurgical bond that is painted and sealed, instead of a wet mechanical joint. The strips must not be overheated during welding, because brittle intermetallic compounds form at the interface.</p>",
+      "note": "'eliminate galvanic interfaces' corrected; unsourced strength and wrong post-weld heat treatment claim removed"
+    },
+    {
+      "find": "Aerospace fastener systems combine anodized aluminum bodies with passivated stainless steel threads and fluoropolymer isolation sleeves. This triple-barrier approach provides redundant protection with service life exceeding 30 years in marine environments.</p><p>Advanced materials like conductive polymers enable selective isolation strategies. These materials provide electrical conductivity for grounding while blocking galvanic current flow between dissimilar metals. Conductivity ranges from 10⁻³ to 10² S/cm allow customization for specific applications requiring controlled electrical behavior.</p>",
+      "replace": "Aerospace practice, for example, combines coated fasteners, wet installation with sealant or primer, and sealant on the faying surfaces, so that a failure of one barrier does not expose the joint. Where an electrical bond is needed for grounding, the bonding path is made deliberately with a strap or a conductive finish at a protected location, and the rest of the joint is sealed.</p>",
+      "note": "unsourced service life removed; physically contradictory conductive-polymer claim removed"
+    },
+    {
+      "find": "<p>Advanced <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> enable fabrication of complex isolation components with tight tolerances. Multi-axis machining produces intricate geometries impossible with conventional manufacturing methods, optimizing isolation effectiveness through precise fit and finish.</p>",
+      "replace": "<p>Isolation sleeves, washers and bushings are often produced by <a data-link=\"page:services/cnc-machining\">CNC machining</a> from PTFE, PEEK or G-10, which allows them to match the exact bolt and hole sizes of the joint.</p>",
+      "note": "sales wording removed; service link kept; material link | reviewer: brief allows one material page link (316L kept)"
+    },
+    {
+      "find": "<tr><td>Cost Factor</td><td>3x</td><td>8x</td><td>2x</td><td>1x</td><td>12x</td></tr>",
+      "replace": "<tr><td>Relative Cost</td><td>Medium</td><td>High</td><td>Low to medium</td><td>Low</td><td>Very high</td></tr>",
+      "note": "invented cost factors replaced by qualitative ratings"
+    },
+    {
+      "find": "Torque specifications for isolated fasteners typically require 25-40% reduction compared to direct metal contact to prevent isolation material damage.</p>",
+      "replace": "Tightening torques for isolated fasteners must respect the limits of the insulating material to prevent damage.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "Drainage holes positioned at low points remove accumulated water while maintaining structural integrity. Hole sizing follows ISO 3952 standards for adequate drainage without compromising assembly strength.</p>",
+      "replace": "Drainage holes positioned at low points remove accumulated water; they must be large enough not to clog with dirt.</p>",
+      "note": "wrong standard removed (ISO 3952 covers kinematic diagram symbols)"
+    },
+    {
+      "find": "Resistance values below 1 MΩ indicate potential isolation failure requiring investigation.",
+      "replace": "A reading near zero shows a metallic path; the acceptance value should be stated in the design.",
+      "note": "unsourced threshold softened"
+    },
+    {
+      "find": "Seal groove design follows AS568 standards for proper compression and retention.",
+      "replace": "O-ring sizes are standardized in AS568 and ISO 3601-1, and the groove must give the compression recommended by the seal supplier.",
+      "note": "AS568 defines O-ring sizes, not groove design"
+    },
+    {
+      "find": "<p>Manufacturing integration of isolation features through our manufacturing services ensures optimal fit and performance. Precision machining of gasket grooves and isolation recesses maintains dimensional accuracy critical for effective sealing. Surface finish specifications of 1.6 μm Ra or better optimize gasket seating and isolation effectiveness.</p>",
+      "replace": "<p>Gasket grooves and recesses for insulating parts should be dimensioned and toleranced so that the parts are neither loose nor crushed, with a smooth surface finish on sealing faces.</p>",
+      "note": "sales sentence removed; unsourced value removed"
+    },
+    {
+      "find": "<p>Salt spray testing per ASTM B117 provides baseline corrosion resistance evaluation. Extended exposure periods of 1000-2000 hours simulate years of service in marine environments.",
+      "replace": "<p>Salt spray testing in <a data-link=\"src:astm-b117\">the salt spray (fog) apparatus of ASTM B117</a> is a common comparative test. Hours in the cabinet do not translate into years of service, so the test ranks protection systems against each other rather than predicting life.",
+      "note": "wrong claim that cabinet hours simulate years removed; source"
+    },
+    {
+      "find": "Impedance measurements from 10 mHz to 100 kHz reveal coating defects and degradation mechanisms. Barrier resistance values above 10⁸ Ω·cm² indicate effective isolation, while decreasing values signal deterioration requiring attention.</p>",
+      "replace": "A high impedance at low frequency indicates an intact barrier, while falling values over time signal deterioration requiring attention.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<th scope=\"col\">Cost (€)</th></tr></thead><tbody><tr><td>Salt Spray</td><td>ASTM B117</td><td>1000-2000 hrs</td><td>No corrosion at interface</td><td>€450-850</td></tr><tr><td>EIS Analysis</td><td>ASTM G106</td><td>1-4 hrs</td><td>R > 10⁸ Ω·cm²</td><td>€250-400</td></tr><tr><td>Thermal Cycling</td><td>ASTM D573</td><td>168-500 hrs</td><td>No isolation failure</td><td>€300-600</td></tr><tr><td>UV Exposure</td><td>ASTM G154</td><td>500-2000 hrs</td><td>Minimal property change</td><td>€200-450</td></tr><tr><td>Vibration</td><td>ASTM D999</td><td>50-200 hrs</td><td>No mechanical failure</td><td>€350-650</td></tr>",
+      "replace": "<th scope=\"col\">Relative Cost</th></tr></thead><tbody><tr><td>Salt Spray</td><td>ASTM B117</td><td>As specified</td><td>No corrosion at interface</td><td>Moderate</td></tr><tr><td>EIS Analysis</td><td>ASTM G106 (equipment check)</td><td>Hours</td><td>Stable high impedance</td><td>Moderate</td></tr><tr><td>Heat Ageing of Elastomers</td><td>ASTM D573</td><td>As specified</td><td>Limited property change</td><td>Moderate</td></tr><tr><td>UV Exposure</td><td>ASTM G154</td><td>As specified</td><td>Minimal property change</td><td>Moderate</td></tr><tr><td>Vibration</td><td>Product specification</td><td>As specified</td><td>No mechanical failure</td><td>Moderate</td></tr>",
+      "note": "invented prices removed; D573 is air-oven ageing of rubber, not thermal cycling; D999 is for shipping containers"
+    },
+    {
+      "find": "<p>Initial implementation costs vary significantly between isolation methods. Simple gasket solutions cost €5-25 per joint while advanced coating systems require €50-200 per square meter. However, failure costs often exceed initial protection investment by 10-100 times, justifying comprehensive protection strategies.</p>",
+      "replace": "<p>Initial costs vary widely between isolation methods: insulating washers and sleeves add little per joint, while coating systems are priced by area and process. A galvanic failure, with repair, downtime and possibly safety consequences, usually costs far more than the protection would have.</p>",
+      "note": "invented prices and factors removed"
+    },
+    {
+      "find": "Critical structural failures can cost €10,000-1,000,000 depending on application and safety implications.",
+      "replace": "The cost of a critical structural failure depends on the application and its safety implications.",
+      "note": "invented figures removed"
+    },
+    {
+      "find": "<p>The enhanced <a href=\"/en/blog/expanded-metal-vs-perforated-sheet-strength-to-weight-for-guards-and-screens\" data-link=\"article:d7342dd9-684d-45c9-a1ee-37ac0d86f356\">metalworking capabilities</a> at Microns Hub enable cost-effective implementation of sophisticated isolation strategies through optimized manufacturing processes and material selection.</p>",
+      "replace": "<p>For outdoor enclosures, the comparison of <a data-link=\"article:59fdbfe9-f97c-42ca-a9a4-cf4c03e7cf0c\">galvanized and stainless steel</a> shows how the choice of material itself can avoid a mixed-metal problem, and more <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a> cover the coatings mentioned here.</p>",
+      "note": "company claim and unrelated link removed; topic page link"
+    },
+    {
+      "find": "<p>Metals with electrode potential differences exceeding 0.25V require isolation measures in corrosive environments. Differences above 0.50V create severe corrosion risk demanding immediate protection. The actual threshold depends on environmental factors, with marine conditions requiring protection at lower potential differences than dry indoor applications.</p>",
+      "replace": "<p>There is no single threshold. Design guides based on the anodic index allow smaller potential differences in harsh, wet or salty environments than in dry, controlled ones, and the area ratio matters as much as the voltage. Use the galvanic series for the actual environment, and isolate whenever a small anodic part meets a large cathodic one in a wet location.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "Hard anodizing offers 15-25 year service life in most environments, while powder coatings last 10-20 years with proper surface preparation.",
+      "replace": "Their life depends on the environment, the thickness and the surface preparation, and on avoiding damage at fasteners and edges.",
+      "note": "unsourced service lives removed"
+    },
+    {
+      "find": "<p>For aluminum-steel joints, zinc-rich primer on steel surfaces combined with EPDM gaskets provides excellent protection at moderate cost. This combination costs €15-30 per joint compared to €50-100 for ceramic isolation or specialized coatings. The approach offers 15-20 year service life in typical industrial environments.</p>",
+      "replace": "<p>For aluminium-steel joints, zinc-coated steel parts or fasteners, for example with <a data-link=\"article:e782aec0-4ce2-48f3-9362-4c5b9d9a9803\">zinc-nickel plating</a>, bring the steel closer to aluminium in the galvanic series. Combined with non-absorbent insulating gaskets (check that the elastomer grade is not electrically conductive) and sealant, this gives good protection at moderate cost.</p>",
+      "note": "invented prices and service lives removed; link"
+    },
+    {
+      "find": "Acceptable resistance exceeds 1 MΩ for most applications, with higher values indicating better isolation.",
+      "replace": "The acceptance value should be stated in the design; a reading near zero shows a metallic path.",
+      "note": "unsourced threshold softened"
+    },
+    {
+      "find": "Regular inspection intervals of 6-12 months ensure continued effectiveness.",
+      "replace": "Regular inspection at intervals set for the exposure keeps them effective.",
+      "note": "unsourced interval removed"
+    },
+    {
+      "find": "Stainless steel fasteners in stainless assemblies avoid aluminum-steel galvanic couples. Bi-metallic transition pieces provide gradual potential change reducing galvanic driving force.",
+      "replace": "Stainless steel fasteners in stainless assemblies avoid aluminium-steel galvanic couples. Bimetallic transition joints move the dissimilar interface to a bonded, sealed location.",
+      "note": "wrong 'gradual potential change' claim corrected"
+    },
+    {
+      "find": "These methods can eliminate galvanic potential differences or create protective barriers",
+      "replace": "These methods can reduce the galvanic driving force or create protective barriers",
+      "note": "'eliminate' overstated"
+    },
+    {
+      "find": "Aluminum oxide (Al₂O₃) insulators withstand temperatures to 1500°C while maintaining electrical resistivity above 10¹⁴ ohm-cm. These insulators find applications in exhaust systems and industrial furnaces, where organic materials would degrade.",
+      "replace": "Aluminium oxide (Al₂O₃) insulators can be used well above 1,000 °C and have a very high electrical resistivity at room temperature, although their resistivity falls considerably as temperature rises. They find applications in exhaust systems and industrial furnaces, where organic materials would degrade. Dielectric strength depends strongly on thickness and test method, so the values in the table are indicative only.",
+      "note": "reviewer: alumina does not keep a resistivity above 10^14 ohm-cm at high temperature; dielectric values flagged as thickness-dependent"
+    },
+    {
+      "find": "These systems maintain steel potentials between -850 to -1100 mV vs. copper/copper sulfate reference, ensuring adequate protection without overprotection damage.",
+      "replace": "They typically hold buried or immersed steel more negative than about -850 mV against a copper/copper sulfate reference, the classic protection criterion, while avoiding excessively negative potentials that can cause coating disbondment or hydrogen embrittlement.",
+      "note": "reviewer: the -1100 mV limit varies between standards and steels; wording no longer depends on it"
+    },
+    {
+      "find": "How do I select appropriate gasket materials for metal isolation?",
+      "replace": "How should gasket materials for metal isolation be selected?",
+      "note": "reviewer: first-person FAQ heading made neutral"
+    },
+    {
+      "find": "How do I verify isolation effectiveness during assembly?",
+      "replace": "How can isolation effectiveness be verified during assembly?",
+      "note": "reviewer: first-person FAQ heading made neutral"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "astm-g82",
+      "publisher": "ASTM International",
+      "kind": "standard",
+      "title": "G82 Standard Guide for Development and Use of a Galvanic Series for Predicting Galvanic Corrosion Performance",
+      "url": "https://store.astm.org/g0082-98r21e01.html",
+      "lang": "en",
+      "supports": "ASTM G82 covers the development of a galvanic series and its use to predict the effect one metal can have on another when they are in electrical contact while immersed in an electrolyte",
+      "verified": "HTTP 200 2026-12-15, title read: G82 Standard Guide for Development and Use of a Galvanic Series for Predicting Galvanic Corrosion Performance"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-g82",
+        "sentence": "It ranks metals by their corrosion potential measured in a particular electrolyte, usually seawater, and ASTM G82, the guide for developing and using a galvanic series, describes how such a series is built and used to predict the effect of one metal on another."
+      },
+      {
+        "pool_id": "astm-b117",
+        "sentence": "Salt spray testing in the salt spray (fog) apparatus of ASTM B117 is a common comparative test."
+      }
+    ],
+    "internal_links": [
+      "316L stainless steel -> material page stainless-steel-316l",
+      "magnesium AZ31 and AZ91 -> Magnesium AZ31 vs. AZ91: Corrosion Trade-offs in Lightweight Structures",
+      "Type III hard anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "Chromate conversion coatings -> Alodine (Chem Film): Conductive Coating for Electronics Chassis",
+      "CNC machining -> services/cnc-machining",
+      "galvanized and stainless steel -> Galvanized vs. Stainless Steel: Corrosion Resistance in Outdoor Enclosures",
+      "materials and surface engineering articles -> topic page materials-and-surfaces",
+      "zinc-nickel plating -> Zinc Nickel Plating: Why Automotive OEMs Are Abandoning Cadmium"
+    ],
+    "removed": "Paragraph naming Microns Hub ('enhanced metalworking capabilities') and 'our manufacturing services' sentence; two unrelated article links (sheet metal hinges, expanded metal); wrong claims: standard electrode potentials used as a galvanic series (Al -1.66 V vs 316L -0.05 V = 1.61 V), zinc listed as less anodic than aluminium, conversion coatings and electroless nickel given isolation resistances, 'conductive polymers that conduct but block galvanic current', explosion-welded joints that 'eliminate galvanic interfaces' with post-weld heat treatment, ISO 3952 for drain holes, AS568 for groove design, B117 hours simulating years, D573 as thermal cycling, D999 for joint vibration, transition pieces giving a 'gradual potential change'.",
+    "figures": [
+      "Cross-section of a bolted aluminium plate with a stainless steel bolt: direct contact with corrosion sites, and an isolated joint with insulating washers and sleeve"
+    ],
+    "standards": "ISO 3952 (kinematic diagram symbols) removed; AS568 described as O-ring sizes, ISO 3601-1 added; ASTM D573 labelled as rubber heat ageing; ASTM D999 replaced by product specification; ASTM G106 labelled as equipment verification; ASTM G82 added for the galvanic series.",
+    "unsourced": "Removed: voltage thresholds (0.15/0.25/0.50 V, softened to 'design guides based on the anodic index'), 300-500 % life extension, 10-50x marine acceleration, doubling per 10 °C, PTFE 60 kV/mm and 'decades', gasket thickness and Shore D, G-10 415 MPa, torque reductions, anodize thickness, current density and 1000 V, PEO hardness, all € prices, service lives, current densities for anodes, transition joint strength, 30-year fastener life, conductive polymer conductivity, 1 MΩ limit, Ra 1.6 µm, B117 durations, EIS frequencies and 10^8 Ω·cm², 10-100x failure cost, 6-12 month inspections. Kept unverified: dielectric strengths and temperatures in the isolation and polymer tables, the -850 to -1100 mV CSE cathodic protection range, alumina resistivity. 'Several tenths of a volt' between aluminium alloys and passive stainless in seawater is general knowledge, not from the cited page. Reviewer: the -850 to -1100 mV range was reworded to the -850 mV CSE criterion only (the negative limit differs between standards); alumina 10^14 ohm-cm at 1500 °C corrected (resistivity falls with temperature); dielectric strengths in the tables flagged as thickness-dependent and indicative. ASTM G82 catalogue page re-fetched: HTTP 200, scope matches."
+  }
+}

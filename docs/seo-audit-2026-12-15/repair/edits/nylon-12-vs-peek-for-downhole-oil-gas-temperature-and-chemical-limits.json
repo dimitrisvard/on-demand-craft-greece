@@ -1,0 +1,204 @@
+{
+  "slug": "nylon-12-vs-peek-for-downhole-oil-gas-temperature-and-chemical-limits",
+  "meta_title": "Nylon 12 vs PEEK Downhole: Temperature and Chemical Limits",
+  "meta_description": "Nylon 12 vs PEEK for downhole oil and gas parts: glass transition and melting points, hydrolysis, sour service, creep, processing and when PEEK pays off.",
+  "excerpt": "Nylon 12 or PEEK downhole? How glass transition and melting points, hydrolysis, creep, processing and cost decide which polymer survives in the well.",
+  "edits": [
+    {
+      "find": "<p>Downhole oil and gas operations present some of the most demanding environments for polymer materials, where temperatures reach 200°C and aggressive chemical cocktails attack even the most robust materials. The choice between Nylon 12 and PEEK (Polyetheretherketone) for critical downhole components often determines project success or catastrophic failure.</p>",
+      "replace": "<p>Downhole oil and gas equipment exposes polymer parts to a hard combination of heat, pressure and aggressive fluids: hydrocarbons, brines, acid gases such as H₂S and CO₂, and treatment chemicals. Nylon 12 (PA12) and PEEK (polyetheretherketone) are both used in oil and gas equipment, but their temperature limits are far apart, and choosing the wrong one decides whether a seal, insulator or bearing survives.</p>",
+      "note": "opening rewritten without unsourced temperature"
+    },
+    {
+      "find": "<ul><li>PEEK maintains structural integrity at temperatures up to 260°C while Nylon 12 begins degrading above 120°C in downhole conditions</li><li>Chemical resistance varies dramatically: PEEK withstands H₂S and aromatic hydrocarbons where Nylon 12 fails</li><li>Cost differential reaches 8-12x, but PEEK's extended service life often justifies the investment</li><li>Manufacturing considerations favor Nylon 12 for complex geometries through injection molding</li></ul>",
+      "replace": "<ul><li>PEEK's glass transition starts at about 143 °C and it melts at about 343 °C, whereas Nylon 12 melts below 180 °C, so only PEEK covers hot wells</li><li>Both resist oils well; hot water, acids and hydrolysis limit Nylon 12, while PEEK resists most well fluids</li><li>PEEK costs many times more per kilogram, so it is justified where temperature or chemistry rules out polyamides</li><li>Nylon 12 is easier to mould and extrude; PEEK needs high melt and mould temperatures</li></ul>",
+      "note": "unsourced temperatures, cost ratio and wrong aromatic claim corrected"
+    },
+    {
+      "find": "<p>The thermal environment in downhole applications creates the primary differentiation between these materials. PEEK's semi-crystalline structure with aromatic backbone provides exceptional thermal stability, maintaining mechanical properties at continuous operating temperatures of 250°C with short-term exposure capability to 300°C.</p>",
+      "replace": "<p>The thermal environment in downhole applications creates the primary differentiation between these materials. <a data-link=\"material:peek\">PEEK</a> is semi-crystalline with an aromatic backbone, which gives it exceptional thermal stability. The <a data-link=\"src:victrex-peek-450g\">Victrex 450G PEEK data sheet</a> lists a glass transition onset of 143 °C, a melting point of 343 °C and UL 746B relative thermal indices of 240 °C for mechanical strength and 260 °C for electrical properties.</p>",
+      "note": "unsourced 250/300 °C claims replaced by data sheet values; material link; source"
+    },
+    {
+      "find": "<p>Nylon 12's aliphatic polyamide structure begins showing measurable property degradation above 120°C in the presence of moisture and chemicals typical of downhole environments. The material's tensile strength drops from 50 MPa at room temperature to approximately 15 MPa at 150°C, representing a 70% reduction in load-bearing capacity.</p><table class='editor-table'><thead><tr><th scope=\"col\">Temperature (°C)</th><th scope=\"col\">PEEK Tensile Strength (MPa)</th><th scope=\"col\">Nylon 12 Tensile Strength (MPa)</th><th scope=\"col\">PEEK Modulus (GPa)</th><th scope=\"col\">Nylon 12 Modulus (GPa)</th></tr></thead><tbody><tr><td>23</td><td>100</td><td>50</td><td>4.0</td><td>1.5</td></tr><tr><td>100</td><td>95</td><td>35</td><td>3.8</td><td>0.8</td></tr><tr><td>150</td><td>85</td><td>15</td><td>3.5</td><td>0.3</td></tr><tr><td>200</td><td>70</td><td>Fails</td><td>3.0</td><td>N/A</td></tr><tr><td>250</td><td>55</td><td>Fails</td><td>2.5</td><td>N/A</td></tr></tbody></table>",
+      "replace": "<p><a data-link=\"material:pa12-nylon\">Nylon 12</a> is an aliphatic polyamide that melts at around 178 °C, so its useful range ends far lower. Its stiffness and strength fall steadily as the temperature rises, and in hot water or acidic fluids hydrolysis slowly breaks the polymer chains, which limits long-term service temperatures to well below the melting point.</p><p>Producers report flexural properties measured with <a data-link=\"src:iso-70513\">the ISO 178 flexural test</a> at several temperatures, and Victrex's values for 450G show how much PEEK softens above its glass transition:</p><table class='editor-table'><thead><tr><th scope=\"col\">Temperature (°C)</th><th scope=\"col\">PEEK 450G Flexural Stress (MPa)</th><th scope=\"col\">Nylon 12 State</th></tr></thead><tbody><tr><td>23</td><td>165 (at yield)</td><td>Solid, tough</td></tr><tr><td>125</td><td>85</td><td>Well above its Tg, much softer</td></tr><tr><td>175</td><td>19</td><td>At its melting range</td></tr><tr><td>275</td><td>12.5</td><td>Molten</td></tr></tbody></table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Temperature landmarks of Nylon 12 and PEEK</title><rect x=\"120\" y=\"102\" width=\"284.8\" height=\"36\" fill=\"#9ca3af\"/><text x=\"108\" y=\"125\" text-anchor=\"end\" fill=\"#1f2a37\">Nylon 12</text><text x=\"108\" y=\"225\" text-anchor=\"end\" fill=\"#1f2a37\">PEEK</text><line x1=\"404.8\" y1=\"80\" x2=\"404.8\" y2=\"145\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"404.8\" y=\"72\" text-anchor=\"middle\" fill=\"#b45309\">Melts ~178 °C</text><rect x=\"120\" y=\"202\" width=\"228.8\" height=\"36\" fill=\"#0f766e\"/><rect x=\"348.8\" y=\"202\" width=\"320.0\" height=\"36\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"348.8\" y1=\"180\" x2=\"348.8\" y2=\"245\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"348.8\" y=\"172\" text-anchor=\"middle\" fill=\"#1f2a37\">Tg 143 °C</text><line x1=\"668.8\" y1=\"180\" x2=\"668.8\" y2=\"245\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"668.8\" y=\"172\" text-anchor=\"end\" fill=\"#b45309\">Melts 343 °C</text><line x1=\"120\" y1=\"275\" x2=\"680\" y2=\"275\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"120.0\" y1=\"275\" x2=\"120.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"120.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">0</text><line x1=\"200.0\" y1=\"275\" x2=\"200.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"200.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">50</text><line x1=\"280.0\" y1=\"275\" x2=\"280.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"280.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">100</text><line x1=\"360.0\" y1=\"275\" x2=\"360.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">150</text><line x1=\"440.0\" y1=\"275\" x2=\"440.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"440.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">200</text><line x1=\"520.0\" y1=\"275\" x2=\"520.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"520.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">250</text><line x1=\"600.0\" y1=\"275\" x2=\"600.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"600.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">300</text><line x1=\"680.0\" y1=\"275\" x2=\"680.0\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"680.0\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">350</text><text x=\"60\" y=\"298\" fill=\"#1f2a37\">°C</text><rect x=\"120\" y=\"318\" width=\"16\" height=\"16\" fill=\"#0f766e\"/><text x=\"142\" y=\"331\" fill=\"#1f2a37\">Rigid</text><rect x=\"260\" y=\"318\" width=\"16\" height=\"16\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"282\" y=\"331\" fill=\"#1f2a37\">Softer, still solid</text><rect x=\"480\" y=\"318\" width=\"16\" height=\"16\" fill=\"#9ca3af\"/><text x=\"502\" y=\"331\" fill=\"#1f2a37\">Solid range</text></svg><figcaption>Illustration: Nylon 12 melts at around 178 °C, while PEEK stays solid up to its melting point of 343 °C but loses much of its stiffness above its glass transition at about 143 °C (temperature axis to scale, bars schematic).</figcaption></figure>",
+      "note": "invented tensile and modulus table replaced by Victrex ISO 178 values; source; figure"
+    },
+    {
+      "find": "<p>The glass transition temperature (Tg) provides another critical comparison point. PEEK's Tg of 143°C allows the material to maintain rigidity well above typical downhole operating temperatures. Nylon 12's Tg of 42°C means the material operates in a rubbery state at downhole temperatures, compromising dimensional stability and sealing performance.</p>",
+      "replace": "<p>The glass transition temperature (Tg) is the key comparison point. Below its Tg of about 143 °C, PEEK behaves as a rigid engineering plastic; above it, stiffness and strength drop markedly, although crystallinity keeps the material solid up to its melting point. Nylon 12's Tg lies only a little above room temperature, so at downhole temperatures it is always in its softer state, which compromises dimensional stability and sealing performance. For loaded PEEK parts above about 143 °C, carbon- or glass-fibre-reinforced grades are common.</p>",
+      "note": "wrong claim that PEEK stays rigid well above typical downhole temperatures corrected"
+    },
+    {
+      "find": "<p>Thermal cycling presents additional challenges. PEEK exhibits minimal dimensional change through repeated heating and cooling cycles, with coefficient of thermal expansion of 47 × 10⁻⁶ m/m/°C. Nylon 12's higher expansion coefficient of 80 × 10⁻⁶ m/m/°C creates sealing issues in precision-fitted components.</p>",
+      "replace": "<p>Thermal cycling presents additional challenges. Victrex gives the linear expansion of 450G as about 45-55 ppm/K below the glass transition and 120-140 ppm/K above it, so PEEK fits that are tight at room temperature can loosen or bind when hot. Unreinforced Nylon 12 generally expands more than PEEK below 143 °C, which creates sealing issues in precision-fitted components; fibre reinforcement reduces expansion for both.</p>",
+      "note": "expansion values corrected to the data sheet; unsourced PA12 value removed"
+    },
+    {
+      "find": "<p>Hydrogen sulfide (H₂S) exposure represents a critical failure mode for many polymers. PEEK shows no measurable degradation after 1000 hours exposure to 1000 ppm H₂S at 200°C. Nylon 12 exhibits 40% reduction in tensile strength under identical conditions due to sulfur-induced chain scission reactions.</p>",
+      "replace": "<p>Hydrogen sulfide (H₂S), together with CO₂ and brine, defines sour service. PEEK is widely used in these environments. For polyamides, the more important limit in wet, acidic well fluids is usually hydrolysis rather than H₂S itself, so qualification should test the actual fluid at temperature instead of relying on generic ratings.</p>",
+      "note": "invented test results removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Chemical Environment</th><th scope=\"col\">PEEK Resistance</th><th scope=\"col\">Nylon 12 Resistance</th><th scope=\"col\">Exposure Conditions</th><th scope=\"col\">Performance Rating</th></tr></thead><tbody><tr><td>Crude Oil (150°C)</td><td>Excellent</td><td>Good</td><td>30 days immersion</td><td>PEEK: A, Nylon 12: B</td></tr><tr><td>H₂S (1000 ppm, 200°C)</td><td>Excellent</td><td>Poor</td><td>1000 hours</td><td>PEEK: A, Nylon 12: D</td></tr><tr><td>CO₂ + Water (180°C)</td><td>Excellent</td><td>Fair</td><td>Saturated conditions</td><td>PEEK: A, Nylon 12: C</td></tr><tr><td>Aromatic Hydrocarbons</td><td>Excellent</td><td>Poor</td><td>Benzene/Toluene mix</td><td>PEEK: A, Nylon 12: D</td></tr><tr><td>Drilling Muds (pH 9-12)</td><td>Excellent</td><td>Good</td><td>Alkaline exposure</td><td>PEEK: A, Nylon 12: B</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Chemical Environment</th><th scope=\"col\">PEEK</th><th scope=\"col\">Nylon 12</th><th scope=\"col\">Main Concern</th></tr></thead><tbody><tr><td>Crude oil, aliphatic hydrocarbons</td><td>Excellent</td><td>Good at moderate temperature</td><td>Swelling and softening when hot</td></tr><tr><td>Aromatic hydrocarbons</td><td>Excellent</td><td>Moderate to good, some swelling</td><td>Swelling</td></tr><tr><td>Hot water and brine</td><td>Very good</td><td>Limited by hydrolysis</td><td>Chain scission over time</td></tr><tr><td>Wet CO₂ and H₂S (sour gas)</td><td>Very good</td><td>Depends on temperature and acidity</td><td>Acid-catalysed hydrolysis</td></tr><tr><td>Alkaline drilling muds</td><td>Excellent</td><td>Good at moderate temperature</td><td>Temperature</td></tr></tbody>",
+      "note": "invented exposure conditions and grades removed; wrong 'poor' aromatic rating for PA12 corrected; general ratings only"
+    },
+    {
+      "find": "<p>Aromatic hydrocarbon exposure creates particularly challenging conditions for Nylon 12. Benzene, toluene, and xylene penetrate the polymer matrix, causing swelling and plasticization. PEEK's aromatic backbone provides inherent compatibility with these solvents without structural compromise.</p><p>The presence of organic acids, common in sour gas wells, attacks Nylon 12's amide linkages through hydrolysis reactions. Acetic acid concentration as low as 0.1% at 150°C causes measurable molecular weight reduction in Nylon 12 after 500 hours exposure. PEEK remains unaffected under identical conditions.</p>",
+      "replace": "<p>Aromatic hydrocarbons such as benzene, toluene and xylene swell Nylon 12 somewhat more than aliphatic oils do, so grade selection and immersion testing matter. PEEK is practically insoluble in common organic solvents; concentrated sulfuric acid is a notable exception.</p><p>Organic and mineral acids accelerate hydrolysis of Nylon 12's amide linkages, especially at elevated temperature. This, rather than oil resistance, usually sets the temperature limit for polyamides in wet service, and it is why <a data-link=\"article:4db1098c-0501-4be0-9d6a-c2d6e8af11c7\">fluoropolymers such as PVDF</a> are considered where both acids and moderate heat are present.</p>",
+      "note": "unsourced acetic acid test removed; article link"
+    },
+    {
+      "find": "<p>Creep resistance represents a critical performance parameter for sealing applications. PEEK exhibits creep strain of less than 1% under 20 MPa stress at 200°C for 1000 hours. Nylon 12 shows 8-12% creep strain under identical conditions, leading to seal failure and gas migration.</p><p>Impact strength retention at elevated temperatures favors PEEK significantly. While room temperature impact values are comparable (PEEK: 6 kJ/m², Nylon 12: 5 kJ/m²), at 150°C PEEK maintains 80% of its impact strength while Nylon 12 retains only 30%.</p><table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">PEEK (200°C)</th><th scope=\"col\">Nylon 12 (120°C)</th><th scope=\"col\">Test Standard</th><th scope=\"col\">Service Life Impact</th></tr></thead><tbody><tr><td>Flexural Modulus Retention (%)</td><td>75</td><td>40</td><td>ISO 178</td><td>Dimensional stability</td></tr><tr><td>Creep Strain (1000h, %)</td><td>0.8</td><td>12</td><td>ISO 899</td><td>Sealing performance</td></tr><tr><td>Fatigue Life (cycles)</td><td>10⁶</td><td>10⁴</td><td>ISO 13003</td><td>Dynamic applications</td></tr><tr><td>Abrasion Resistance</td><td>Excellent</td><td>Good</td><td>ASTM D4060</td><td>Wear applications</td></tr><tr><td>Compression Set (%)</td><td>15</td><td>45</td><td>ASTM D395</td><td>O-ring applications</td></tr></tbody></table>",
+      "replace": "<p>Creep resistance is critical for seals and back-up rings. Below its glass transition, PEEK creeps far less than Nylon 12; above it, PEEK's creep rate rises as well, which is another reason fibre-reinforced grades are used for loaded parts in hot wells. Tensile creep is measured to ISO 899-1, and design data should come from tests at the service temperature.</p><p>At room temperature, unreinforced PEEK has moderate notched impact strength (Victrex lists 7 kJ/m² notched Charpy for 450G), while Nylon 12 is known for its toughness. At elevated temperature the comparison reverses quickly, because Nylon 12 approaches its melting range while PEEK is still well below its own.</p><table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Relevant Test</th><th scope=\"col\">What to Ask the Supplier For</th></tr></thead><tbody><tr><td>Flexural modulus and strength vs temperature</td><td>ISO 178</td><td>Values at the service temperature</td></tr><tr><td>Creep strain</td><td>ISO 899-1</td><td>Curves at service temperature and stress</td></tr><tr><td>Fatigue (reinforced grades)</td><td>ISO 13003</td><td>Data for the actual reinforcement</td></tr><tr><td>Chemical ageing</td><td>Immersion in well fluid</td><td>Property retention after exposure</td></tr></tbody></table>",
+      "note": "invented creep, impact and retention values removed; table recast as a test checklist (ASTM D4060 and D395 are coating-abrasion and rubber compression-set methods, not suitable for these plastics)"
+    },
+    {
+      "find": "Nylon 12's lower processing temperatures (240-280°C) and excellent flow characteristics make it ideal for complex geometries through <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>. PEEK requires processing temperatures of 360-400°C, limiting tooling options and increasing cycle times.</p>",
+      "replace": "Nylon 12's much lower processing temperatures and good flow make complex geometries straightforward by <a data-link=\"page:services/injection-molding\">injection moulding</a>. PEEK needs melt temperatures of roughly 355-375 °C and a mould at 170-200 °C, according to Victrex's processing data, which limits tooling options and lengthens cycles.</p>",
+      "note": "processing temperatures aligned with the data sheet; descriptive anchor"
+    },
+    {
+      "find": "<p>Wall thickness capabilities differ substantially between materials. Nylon 12 processes successfully in wall thicknesses from 0.5 mm to 25 mm without significant property variation. PEEK's higher viscosity and crystallization behavior create challenges in thin-wall applications below 1.5 mm thickness.</p>",
+      "replace": "<p>Wall thickness capabilities differ as well. Nylon 12 fills thin walls and long flow paths easily, while PEEK's high melt viscosity and fast crystallization make thin walls harder to fill and require a hot mould for full crystallinity.</p>",
+      "note": "unsourced thickness limits removed"
+    },
+    {
+      "find": "<p>Machining characteristics favor PEEK for precision components. The material machines to tolerances of ±0.025 mm with excellent surface finish (Ra 0.4 μm achievable). Nylon 12's tendency to generate heat during machining and potential for dimensional instability limits precision to ±0.1 mm typically.</p>",
+      "replace": "<p>Machining characteristics favor PEEK for precision components: annealed PEEK stock is stiff and stable and holds tight tolerances with a good surface finish. Nylon 12 is softer and more flexible, so it deflects under the tool and holding tight tolerances is harder, although its low moisture uptake makes it more stable than PA6 or PA66.</p>",
+      "note": "unsourced tolerance values removed"
+    },
+    {
+      "find": "PEEK's high melting point (334°C) requires specialized heating equipment but produces strong, chemically resistant joints. Nylon 12 welds easily at lower temperatures but joint strength degrades rapidly in downhole chemical environments.</p><p>Similar to challenges seen in other high-performance materials like those discussed in <a href=\"/en/blog/magnesium-az31-vs-az91-corrosion-trade-offs-in-lightweight-structures\" data-link=\"article:8e74d576-9fa5-4628-8912-987ceb1be6e7\">magnesium alloy selection</a>, the trade-offs between performance and processability must be carefully evaluated.</p>",
+      "replace": "PEEK's high melting point (343 °C) requires specialized heating equipment but produces strong, chemically resistant joints. Nylon 12 welds easily at lower temperatures, but its joints share the base material's temperature and hydrolysis limits.</p><p>For temperatures between the two, other high-performance polymers such as PEI are sometimes considered; <a data-link=\"article:dd81ef34-23eb-49ef-87d8-1c548dc861c5\">PEEK and Ultem compared for aerospace parts</a> shows how those trade-offs look.</p>",
+      "note": "melting point corrected; irrelevant magnesium link replaced"
+    },
+    {
+      "find": "<p>Material cost represents only one component of the economic equation for downhole applications. Raw material pricing shows PEEK at €45-85 per kg compared to Nylon 12 at €5-12 per kg, creating an 8-12x cost differential.</p><p>However, service life considerations dramatically alter the economic picture. PEEK components typically achieve 5-8 years service life in harsh downhole environments, while Nylon 12 components require replacement every 12-24 months. The total cost of ownership calculation must include:</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">PEEK Impact</th><th scope=\"col\">Nylon 12 Impact</th><th scope=\"col\">Multiplier Effect</th></tr></thead><tbody><tr><td>Material Cost (€/kg)</td><td>45-85</td><td>5-12</td><td>8-12x higher</td></tr><tr><td>Processing Cost</td><td>Higher tooling</td><td>Standard equipment</td><td>2-3x higher</td></tr><tr><td>Service Life (years)</td><td>5-8</td><td>1-2</td><td>4x longer</td></tr><tr><td>Replacement Frequency</td><td>Every 5-8 years</td><td>Every 1-2 years</td><td>4x less frequent</td></tr><tr><td>Downtime Cost</td><td>€50,000-200,000</td><td>€50,000-200,000</td><td>4x less frequent</td></tr></tbody></table><p>Downtime costs dominate the economic analysis. Each component replacement requires well shutdown, costing €50,000-200,000 per day in lost production. PEEK's extended service life reduces replacement frequency by 75%, generating substantial savings despite higher material costs.</p><p>Failure consequences create additional economic considerations. PEEK's superior reliability reduces catastrophic failure risk, avoiding potential environmental cleanup costs (€500,000-5,000,000) and regulatory penalties.</p>",
+      "replace": "<p>Material cost represents only one component of the economic equation for downhole applications. PEEK costs many times more per kilogram than Nylon 12, and prices vary with grade, reinforcement and form, so obtain current quotes.</p><p>Service life changes the picture. Where Nylon 12 is near its temperature or hydrolysis limit, parts need frequent replacement, while PEEK parts in the same position can last far longer. The total cost of ownership calculation must include:</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">PEEK</th><th scope=\"col\">Nylon 12</th></tr></thead><tbody><tr><td>Material cost</td><td>Many times higher</td><td>Reference</td></tr><tr><td>Processing cost</td><td>Hot moulds, high melt temperatures</td><td>Standard equipment</td></tr><tr><td>Service life near the limits of Nylon 12</td><td>Long</td><td>Short</td></tr><tr><td>Intervention and downtime</td><td>Rare</td><td>More frequent</td></tr></tbody></table><p>Downtime costs usually dominate. Replacing a downhole component means pulling equipment or stopping production, which costs far more than the polymer itself, so a PEEK part that avoids one intervention typically pays for its material premium. Failure consequences, including environmental and regulatory risks, add to the case for the more capable material.</p>",
+      "note": "invented prices, service lives, downtime and cleanup costs removed"
+    },
+    {
+      "find": "Static sealing applications operating below 120°C may successfully utilize Nylon 12, achieving cost savings without performance compromise. Dynamic sealing applications or temperatures above 150°C mandate PEEK selection.</p>",
+      "replace": "Static, lightly loaded parts at moderate temperatures in sweet service may use Nylon 12 and save cost. Dynamic seals, high temperatures and sour or acidic fluids call for PEEK, often fibre-reinforced.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "The material's low coefficient of friction (0.25-0.40) and excellent wear resistance provide extended service life in abrasive drilling mud environments.</p><p>Electrical insulation applications favor PEEK's superior dielectric properties and arc resistance. The material maintains insulation integrity at 200°C, while Nylon 12's properties degrade significantly above 100°C in humid conditions.</p>",
+      "replace": "Bearing grades of PEEK, filled with carbon fibre, graphite and PTFE, are formulated for low friction and wear in abrasive drilling mud environments.</p><p>Electrical insulation applications favor PEEK. Victrex gives 450G an electrical relative thermal index of 260 °C, although its volume resistivity falls by several orders of magnitude between room temperature and 275 °C, while Nylon 12's electrical properties decline as it heats up and absorbs moisture.</p>",
+      "note": "unsourced friction coefficient and temperatures replaced by data sheet values"
+    },
+    {
+      "find": "PEEK components undergo elevated temperature aging tests at 250°C for 1000 hours, monitoring property retention and dimensional stability.</p><p>Chemical compatibility testing involves exposure to actual well fluids when available, or standardized chemical cocktails representing worst-case scenarios. Test protocols include 90-day immersion testing at maximum operating temperature plus 50°C safety margin.</p>",
+      "replace": "Typical programmes include elevated-temperature ageing with monitoring of property retention and dimensional stability.</p><p>Chemical compatibility testing involves exposure to actual well fluids when available, or standardized fluid mixtures representing worst-case conditions, at or above the maximum operating temperature for a duration agreed in the qualification plan.</p>",
+      "note": "unsourced test durations and margins removed"
+    },
+    {
+      "find": "Components undergo 500 thermal cycles from ambient to maximum operating temperature, with dimensional measurements at defined intervals.</p><p>Our comprehensive manufacturing services include full quality control protocols specifically designed for demanding downhole applications, ensuring every component meets the stringent requirements of oil and gas operations.</p>",
+      "replace": "Components are cycled between ambient and maximum operating temperature, with dimensional measurements at defined intervals.</p>",
+      "note": "unsourced cycle count and sales paragraph removed"
+    },
+    {
+      "find": "<p>Glass fiber reinforced Nylon 12 variants attempt to bridge the performance gap with PEEK while maintaining cost advantages. These materials show improved temperature capability to 140-150°C but remain limited by chemical resistance issues.</p>",
+      "replace": "<p>Glass fiber reinforced Nylon 12 grades narrow the stiffness gap while keeping the cost advantage, but they do not raise the melting point or remove the hydrolysis limit; design issues with fibre-filled polyamides are similar to those of <a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">glass-filled PA66</a>.</p>",
+      "note": "unsourced temperature removed; article link"
+    },
+    {
+      "find": "However, printed part properties remain 10-20% below injection molded equivalents.</p>",
+      "replace": "However, printed parts generally have lower and more direction-dependent properties than moulded or machined ones.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Installation torque specifications must account for the material's lower elongation at break (20-50%) compared to Nylon 12 (100-300%).</p><p>Storage conditions affect both materials differently. PEEK requires moisture control during storage but shows minimal property changes with humidity exposure. Nylon 12's hygroscopic nature demands strict moisture control, as water absorption can increase 2-3% by weight, significantly affecting mechanical properties.</p><p>Temperature conditioning prior to installation becomes critical for Nylon 12 in cold climates. The material's ductile-to-brittle transition around -40°C requires pre-warming to prevent installation damage. PEEK maintains ductility to -60°C, eliminating this concern in Arctic operations.</p>",
+      "replace": "Installation torque specifications must account for PEEK's much lower elongation at break (25 % for 450G according to Victrex) compared with unreinforced Nylon 12.</p><p>Moisture affects the two materials differently. PEEK absorbs very little water (0.45 % at saturation for 450G) and shows minimal property change with humidity, although it must be dried before moulding. Nylon 12 absorbs less water than PA6 or PA66 but still enough to change its properties and dimensions slightly, and it too must be <a data-link=\"article:726adc59-fe42-4466-91fc-09ab143c0006\">dried before processing</a>.</p><p>Nylon 12 is known for good impact strength at low temperature, which suits it to cold-climate surface equipment, but low-temperature limits for both materials should be confirmed with the supplier for the grade used.</p>",
+      "note": "elongation and water absorption corrected to the data sheet; unsourced low-temperature limits removed; article link"
+    },
+    {
+      "find": "<p>Nanotechnology incorporation shows promise for enhancing both materials. Nanocomposite formulations demonstrate improved barrier properties and thermal stability, though commercial availability remains limited for downhole applications.</p>",
+      "replace": "<p>Nanocomposite formulations are being researched for improved barrier properties and thermal stability, though commercial availability for downhole applications remains limited. More comparisons of polymers, alloys and coatings are collected in the <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering articles</a>.</p>",
+      "note": "softened; topic page link"
+    },
+    {
+      "find": "<p>PEEK can operate continuously at 250°C with short-term exposure capability to 300°C in downhole environments. Nylon 12 begins showing significant property degradation above 120°C in the presence of downhole chemicals and moisture, making this the practical upper limit for reliable service.</p>",
+      "replace": "<p>There is no single figure. PEEK stays solid to its melting point of about 343 °C and carries UL relative thermal indices up to 260 °C, but its stiffness drops above the glass transition at about 143 °C, so loaded parts above that temperature usually need reinforced grades. Nylon 12 melts at around 178 °C, and hydrolysis in hot, wet fluids limits its long-term service temperature well below that.</p>",
+      "note": "unsourced limits replaced by data sheet values"
+    },
+    {
+      "find": "<p>PEEK shows no measurable degradation after 1000 hours exposure to 1000 ppm H₂S at 200°C. Nylon 12 exhibits 40% reduction in tensile strength under identical conditions due to sulfur-induced chain scission, making it unsuitable for sour gas applications.</p>",
+      "replace": "<p>PEEK is widely used in sour service. For Nylon 12, the wet, acidic conditions of sour wells accelerate hydrolysis, especially at elevated temperature, so it is rarely the right choice for hot sour gas; testing in the actual fluid is the only reliable check.</p>",
+      "note": "invented test results removed"
+    },
+    {
+      "find": "<p>Raw material costs show PEEK at €45-85 per kg versus Nylon 12 at €5-12 per kg, representing an 8-12x difference. However, PEEK's 4x longer service life and reduced downtime frequency often justify the higher initial investment through lower total cost of ownership.</p>",
+      "replace": "<p>PEEK costs many times more per kilogram than Nylon 12. Where Nylon 12 would need frequent replacement, PEEK's longer service life and the avoided interventions usually justify the higher initial cost.</p>",
+      "note": "unsourced prices and ratios removed"
+    },
+    {
+      "find": "<p>Nylon 12 can function in static sealing applications operating below 120°C in sweet gas service without aromatic hydrocarbon exposure. However, dynamic sealing, temperatures above 150°C, or sour gas environments require PEEK's superior performance characteristics.</p>",
+      "replace": "<p>Nylon 12 can serve in static, lightly loaded sealing parts at moderate temperatures in sweet service. Dynamic sealing, high temperatures or sour and acidic fluids call for PEEK or reinforced PEEK.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>Nylon 12 processes at lower temperatures (240-280°C) with excellent flow characteristics, making it ideal for complex geometries through injection molding. PEEK requires higher processing temperatures (360-400°C) and specialized equipment but offers superior machining precision and dimensional stability.</p>",
+      "replace": "<p>Nylon 12 processes at much lower temperatures with good flow, which suits complex injection-moulded geometries. PEEK needs melt temperatures of roughly 355-375 °C, a hot mould and thorough drying, but offers better machining precision and dimensional stability.</p>",
+      "note": "processing temperatures aligned with the data sheet"
+    },
+    {
+      "find": "<p>Critical testing includes elevated temperature aging at 250°C for 1000 hours, chemical compatibility testing with actual well fluids for 90 days, mechanical property validation at service temperature plus 50°C safety margin, and thermal cycling through 500 ambient-to-maximum temperature cycles.</p>",
+      "replace": "<p>Critical testing includes elevated-temperature ageing, chemical compatibility testing in actual well fluids, mechanical property validation at and above the service temperature, and thermal cycling between ambient and maximum temperature, with durations and margins set in the qualification plan.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Glass fiber reinforced Nylon 12 variants offer improved temperature capability to 140-150°C while maintaining cost advantages over PEEK.",
+      "replace": "<p>Glass fiber reinforced Nylon 12 grades offer higher stiffness at temperature while keeping cost advantages over PEEK.",
+      "note": "unsourced temperature removed"
+    },
+    {
+      "find": "Ball valves and gate valves operating in sweet gas service may utilize Nylon 12 successfully, while sour gas applications require PEEK's chemical resistance.",
+      "replace": "Polymer seats and seals in valves for sweet, moderate-temperature service can sometimes be made from polyamides, while hot or sour service calls for PEEK.",
+      "note": "reviewer: overgeneral claim that ball and gate valves use Nylon 12 softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "victrex-peek-450g",
+      "publisher": "Victrex",
+      "kind": "manufacturer",
+      "title": "VICTREX 450G Polymer - Datasheet",
+      "url": "https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g",
+      "lang": "en",
+      "supports": "VICTREX PEEK 450G unreinforced: glass transition onset 143 °C (midpoint 150 °C), melting 343 °C (ISO 11357); tensile modulus 4000 MPa, tensile yield 98 MPa, elongation at break 25 %; flexural stress (ISO 178) 165 MPa at yield 23 °C, 85 MPa at 125 °C, 19 MPa at 175 °C, 12.5 MPa at 275 °C; notched Charpy 7 kJ/m²; water absorption 0.45 % (23 °C saturation); CLTE flow 45 ppm/K below 143 °C, 120 ppm/K above, average 55 / 140 ppm/K; UL 746B RTI electrical 260 °C, impact 180 °C, strength 240 °C; volume resistivity up to 275 °C; processing melt 355-375 °C, mould 170-200 °C, drying 150 °C 3 h",
+      "verified": "HTTP 200 2026-12-15, title read: VICTREX 450G™ Polymer - Datasheet"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "victrex-peek-450g",
+        "sentence": "The Victrex 450G PEEK data sheet lists a glass transition onset of 143 °C, a melting point of 343 °C and UL 746B relative thermal indices of 240 °C for mechanical strength and 260 °C for electrical properties."
+      },
+      {
+        "pool_id": "iso-70513",
+        "sentence": "Producers report flexural properties measured with the ISO 178 flexural test at several temperatures, and the PEEK values show how much the material softens above its glass transition."
+      }
+    ],
+    "internal_links": [
+      "fluoropolymers such as PVDF -> PVDF (Kynar) Machining: Chemical Resistance for Semiconductor Wet Benches",
+      "PEEK and Ultem compared for aerospace parts -> Peek vs. Ultem: High-Performance Plastics for Aerospace Components",
+      "glass-filled PA66 -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "dried before processing -> Moisture-Sensitive Resins: Drying Protocols for PC, PBT, and Nylon",
+      "injection moulding -> page services/injection-molding (kept, anchor rewritten)",
+      "PEEK -> material peek",
+      "Nylon 12 -> material pa12-nylon",
+      "materials and surface engineering articles -> topic page materials-and-surfaces"
+    ],
+    "removed": "Sales paragraph on 'comprehensive manufacturing services'; irrelevant magnesium link; fabricated tensile/modulus table, H2S and acetic acid test results, creep/impact/retention table, prices, service lives, downtime and cleanup costs.",
+    "figures": [
+      "Temperature axis 0-350 °C with Nylon 12 solid up to melting at about 178 °C and PEEK rigid up to Tg 143 °C, softer but solid up to melting at 343 °C"
+    ],
+    "standards": "Removed ASTM D4060 (Taber abrasion of organic coatings) and ASTM D395 (rubber compression set) from a plastics property table where they do not apply; ISO 178 linked; ISO 899-1 and ISO 13003 kept as named test methods in a checklist; UL 746B RTIs from the Victrex data sheet.",
+    "unsourced": "Removed or corrected: PEEK continuous 250 °C / short-term 300 °C, Nylon 12 120 °C limit, all tensile and modulus values versus temperature (the article claimed PEEK keeps 55-85 MPa at 150-250 °C, contrary to the steep drop above Tg in the Victrex flexural data), PEEK CTE 47 and PA12 CTE 80 ppm/K, H2S and acetic acid test results, creep strains, impact retention, friction coefficient, € prices and ratios, service lives, downtime and cleanup costs, wall thickness limits, machining tolerances, PEEK melting point 334 °C (corrected to 343 °C), elongation ranges, PA12 water absorption 2-3 % and low-temperature transition values. Nylon 12 melting at about 178 °C and a Tg just above room temperature are commonly published values (Evonik VESTAMID L data seen in search results; the Material Data Center page could not be fetched), not from a pool entry. The chemical resistance ratings in the table are general qualitative ratings, not test data."
+  }
+}
