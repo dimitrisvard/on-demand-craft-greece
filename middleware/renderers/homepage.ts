@@ -5,6 +5,7 @@ import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks } from './common';
 import { itemListSchema, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
+import { DIRECT_MANUFACTURER_TEXT } from '../labels/directManufacturer';
 import { imgTag, workshopPhoto } from '../images';
 import { MATERIAL_SLUGS, materialPath, materialsIndexPath } from '../data/materialSlugs';
 import { materialsText } from '../data/materials-i18n';
@@ -72,7 +73,7 @@ ${serviceRows}
   </section>
   <section>
     <h2>${escapeHtml(c.parts.title)}</h2>
-    <p>${escapeHtml(c.parts.intro)}</p>
+    <p>${escapeHtml(`${DIRECT_MANUFACTURER_TEXT[lang]} ${c.parts.intro}`)}</p>
     <ul>
 ${gallery}
     </ul>

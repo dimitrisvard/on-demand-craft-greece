@@ -1,8 +1,9 @@
 # Microns Hub
 
-> Microns Hub is a direct manufacturer of custom parts, based in Heraklion, Greece. It makes parts to the
-> customer's 3D model or drawing with CNC machining, sheet metal fabrication, 3D printing, injection molding
-> and surface finishing, from a single prototype to series production, for customers across Europe.
+> Microns Hub is a direct manufacturer. We make your parts ourselves in Heraklion, Crete, Greece, with no middlemen between your drawing and the machine.
+
+Parts are made to the customer's 3D model or drawing with CNC machining, sheet metal fabrication, 3D printing,
+injection molding and surface finishing, from a single prototype to series production, for customers across Europe.
 
 Requests for quotation are sent through the quote form with a CAD file (STEP, STL, DXF, PDF and other formats);
 each request is quoted individually. The site is published in 14 languages.

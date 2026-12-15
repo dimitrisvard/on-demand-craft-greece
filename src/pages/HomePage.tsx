@@ -8,6 +8,8 @@ import { useContentPage } from '@/hooks/useContentPage';
 import { supabase } from '@/integrations/supabase/client';
 import { translateUrlSlug } from '@/utils/urlSlugTranslator';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../../middleware/labels/homeLabels';
+import { DIRECT_MANUFACTURER_TEXT } from '../../middleware/labels/directManufacturer';
+import type { Lang } from '../../middleware/types';
 import { MATERIAL_SLUGS, materialPath, materialsIndexPath } from '../../middleware/data/materialSlugs';
 import { useMaterialsText } from '@/lib/materialsText';
 import { rowTitle, staticPageTitle } from '../../middleware/titles';
@@ -84,7 +86,7 @@ export default function HomePage() {
 
       <section className="pb-[88px] max-lg:pb-16 max-sm:pb-12" aria-labelledby="h-parts">
         <div className="mh-wrap">
-          <SectionHeading id="h-parts" title={c.parts.title} intro={c.parts.intro}
+          <SectionHeading id="h-parts" title={c.parts.title} intro={`${DIRECT_MANUFACTURER_TEXT[(currentLanguage as Lang) in DIRECT_MANUFACTURER_TEXT ? (currentLanguage as Lang) : 'en']} ${c.parts.intro}`}
             aside={<a href={getLocalizedPath('/our-work')} className={ASIDE_LINK}>{c.parts.more}<Arrow /></a>} />
           <PartGallery items={[
             { photo: 'milling-turning-52', caption: c.parts.captions.housing },
