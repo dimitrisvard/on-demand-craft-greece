@@ -119,6 +119,12 @@
     "title": "Heat-treatable steels, alloy steels and free-cutting steels - Part 1: Non-alloy steels for quenching and tempering (ISO 683-1:2016)",
     "url": "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:63669,734440&cs=1E30D8286135B8A6366C0C7331608C4AB"
   },
+  "iec-60297-3-100": {
+    "name": "IEC 60297-3-100:2008",
+    "publisher": "IEC",
+    "title": "Mechanical structures for electronic equipment - Dimensions of mechanical structures of the 482,6 mm (19 in) series - Part 3-100: Basic dimensions of front panels, subracks, chassis, racks and cabinets",
+    "url": "https://webstore.iec.ch/en/publication/1283"
+  },
   "iso-43426": {
     "name": "ISO 8501-1:2007",
     "publisher": "ISO",
@@ -155,6 +161,15 @@
       "fr": "https://www.iso.org/fr/standard/54915.html"
     }
   },
+  "iso-59752": {
+    "name": "ISO 13485:2016",
+    "publisher": "ISO",
+    "title": "Medical devices — Quality management systems — Requirements for regulatory purposes",
+    "url": "https://www.iso.org/standard/59752.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/59752.html"
+    }
+  },
   "iso-60321": {
     "name": "ISO 9013:2017",
     "publisher": "ISO",
@@ -162,6 +177,15 @@
     "url": "https://www.iso.org/standard/60321.html",
     "urlByLang": {
       "fr": "https://www.iso.org/fr/standard/60321.html"
+    }
+  },
+  "iso-64833": {
+    "name": "ISO 12944-1:2017",
+    "publisher": "ISO",
+    "title": "Paints and varnishes — Corrosion protection of steel structures by protective paint systems — Part 1: General introduction",
+    "url": "https://www.iso.org/standard/64833.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/64833.html"
     }
   },
   "iso-64834": {
@@ -260,6 +284,15 @@
       "fr": "https://www.iso.org/fr/standard/80209.html"
     }
   },
+  "iso-81651": {
+    "name": "ISO 3834-2:2021",
+    "publisher": "ISO",
+    "title": "Quality requirements for fusion welding of metallic materials — Part 2: Comprehensive quality requirements",
+    "url": "https://www.iso.org/standard/81651.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/81651.html"
+    }
+  },
   "iso-85741": {
     "name": "ISO 2768:2026",
     "publisher": "ISO",
@@ -285,6 +318,15 @@
     "url": "https://www.iso.org/standard/86032.html",
     "urlByLang": {
       "fr": "https://www.iso.org/fr/standard/86032.html"
+    }
+  },
+  "iso-88464": {
+    "name": "ISO 9001:2026",
+    "publisher": "ISO",
+    "title": "Quality management systems — Requirements",
+    "url": "https://www.iso.org/standard/88464.html",
+    "urlByLang": {
+      "fr": "https://www.iso.org/fr/standard/88464.html"
     }
   },
   "sae-ams2488f": {

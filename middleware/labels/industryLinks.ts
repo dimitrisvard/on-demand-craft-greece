@@ -7,10 +7,14 @@ import INDUSTRY_GUIDES from '../data/industryGuides.json';
 import { blogArticlePath } from '../blog';
 import { MATERIAL_SLUGS, materialPath, type MaterialSlug } from '../data/materialSlugs';
 import type { Lang } from '../types';
+import { namedStandardIds } from '../data/namedStandards';
+import { standardsById, type StandardLink } from './standardLinks';
 
 export interface IndustryLinks {
   guides: Array<{ href: string; title: string }>;
   materials: Array<{ slug: MaterialSlug; href: string }>;
+  /** Standards the block's text names, linked to their pool entries. */
+  standards: StandardLink[];
 }
 
 const MATERIAL_RES: Record<MaterialSlug, RegExp> = {
@@ -39,7 +43,7 @@ export function industryLinks(anchor: string, paragraphs: string[], lang: Lang):
   const text = paragraphs.join('\n');
   const materials = MATERIAL_SLUGS.filter((slug) => MATERIAL_RES[slug].test(text)).slice(0, MAX_MATERIALS)
     .map((slug) => ({ slug, href: materialPath(slug, lang) }));
-  return { guides, materials };
+  return { guides, materials, standards: standardsById(namedStandardIds(paragraphs), lang) };
 }
 
 export const INDUSTRY_LINK_LABELS: Record<Lang, { guides: string; materials: string }> = {

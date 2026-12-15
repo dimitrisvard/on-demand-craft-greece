@@ -29,6 +29,11 @@ export const NAMED_STANDARDS: ReadonlyArray<{ id: string; re: RegExp }> = [
   { id: 'iso-75824', re: /ISO\s?527(?!\d)/u },
   { id: 'iso-60321', re: /ISO\s?9013/u },
   { id: 'iso-74514', re: /52900/u },
+  { id: 'iso-64833', re: /ISO\s?12944/u },
+  { id: 'iec-60297-3-100', re: /IEC\s?60297/u },
+  { id: 'iso-81651', re: /ISO\s?3834/u },
+  { id: 'iso-59752', re: /ISO\s?13485/u },
+  { id: 'iso-88464', re: /ISO\s?9001/u },
 ];
 
 /** Pool ids of the standards named in the texts, in list order. */

@@ -10,6 +10,7 @@ import { LANGUAGES, type Lang } from '../../../middleware/types';
 import { IconTile } from './HeroGrid';
 import { industryIcon } from './industryIcons';
 import { INDUSTRY_LINK_LABELS } from '../../../middleware/labels/industryLinks';
+import { STANDARDS_LABELS } from '../../../middleware/labels/standardLinks';
 import { useMaterialsText } from '@/lib/materialsText';
 
 /**
@@ -113,6 +114,16 @@ function proseText(s: Extract<ViewSection, { kind: 'prose' | 'industry' }>, c: C
           <p className="m-0 mt-4 font-semibold text-mh-ink">{INDUSTRY_LINK_LABELS[c.lang].materials}</p>
           <ul className="m-0 mt-2 pl-5 list-disc">
             {s.links.materials.map((m) => <li key={m.href}><Link to={m.href} className="mh-link">{c.materialName(m.slug)}</Link></li>)}
+          </ul>
+        </>
+      )}
+      {s.kind === 'industry' && s.links.standards.length > 0 && (
+        <>
+          <p className="m-0 mt-4 font-semibold text-mh-ink">{STANDARDS_LABELS[c.lang].title}</p>
+          <ul className="m-0 mt-2 pl-5 list-disc">
+            {s.links.standards.map((x) => (
+              <li key={x.id}><a href={x.href} rel="noopener" hrefLang={x.hreflang} className="mh-link">{x.name}</a>, {x.publisher}: {x.title}</li>
+            ))}
           </ul>
         </>
       )}
