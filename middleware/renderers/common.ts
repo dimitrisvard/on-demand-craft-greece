@@ -1,28 +1,31 @@
-import { escapeHtml } from '../inject.js';
+import { encodePath, escapeHtml } from '../inject.js';
 import { Lang } from '../types.js';
 import { t } from '../i18n.js';
 import { localizedPath } from '../slugs.js';
 import { SERVICES, SERVICE_IDS } from '../services.js';
 import { legalLine } from '../company.js';
+import { siteNavGroups } from '../nav.js';
 
 export { escapeHtml };
 
-/** Render the site-wide SEO footer block: cross-links to major sections. */
+/**
+ * The site-wide navigation of the Worker HTML: the same link set as React's header and footer (middleware/nav.ts),
+ * in the page's language (SEO work order 2026-12-15, Phase 5.1), then the legal-entity line.
+ */
 export function renderFooterLinks(lang: Lang): string {
-  const items: { label: string; href: string }[] = [
-    { label: t(lang, 'seo_services_title', 'Services'), href: localizedPath(lang, 'services-index') },
-    { label: t(lang, 'seo_industries_title', 'Industries'), href: localizedPath(lang, 'industries') },
-    { label: t(lang, 'seo_about_title', 'About'), href: localizedPath(lang, 'about') },
-    { label: t(lang, 'seo_our_work_title', 'Our Work'), href: localizedPath(lang, 'our-work') },
-    { label: t(lang, 'blog_title', 'Blog'), href: localizedPath(lang, 'blog-index') },
-    { label: t(lang, 'seo_contact_title', 'Contact'), href: localizedPath(lang, 'contact') },
-    { label: t(lang, 'seo_quote_title', 'Get a Quote'), href: localizedPath(lang, 'quote') },
-  ];
-  const lis = items.map((i) => `      <li><a href="${i.href}">${escapeHtml(i.label)}</a></li>`).join('\n');
+  const groups = siteNavGroups(lang)
+    .map((g) => {
+      const lis = g.links
+        .map((l) => `        <li><a href="${encodePath(l.href)}"${l.hreflang ? ` hreflang="${l.hreflang}"` : ''}>${escapeHtml(l.label)}</a></li>`)
+        .join('\n');
+      return `      <li>${escapeHtml(g.title)}\n      <ul>\n${lis}\n      </ul>\n      </li>`;
+    })
+    .join('\n');
+  const home = `      <li><a href="${localizedPath(lang, 'homepage')}">Microns Hub</a></li>`;
   // Legal-entity line surfaces company identity to plain-curl / link-preview
   // bots that don't execute the React Footer (confirmed facts, middleware/company.ts).
   const legal = `  <p class="legal">${escapeHtml(legalLine())}</p>`;
-  return `  <nav aria-label="site">\n    <ul>\n${lis}\n    </ul>\n  </nav>\n${legal}`;
+  return `  <nav aria-label="site">\n    <ul>\n${home}\n${groups}\n    </ul>\n  </nav>\n${legal}`;
 }
 
 /** Render a compact list of service links, used on homepage + services index. */

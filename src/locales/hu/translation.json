@@ -2201,5 +2201,9 @@
   "mh_portal_err_declined": "Elutasított ajánlatkérésből nem lehet megrendelés.",
   "mh_portal_err_not_found": "Ez az ajánlatkérés nem található a fiókjában.",
   "mh_portal_err_permission": "A munkamenete lejárt, vagy ez az ajánlatkérés egy másik fiókhoz tartozik. Kérjük, jelentkezzen be újra.",
-  "mh_portal_err_retry": "Kérjük, próbálja újra. Ha továbbra sem sikerül, írjon nekünk."
+  "mh_portal_err_retry": "Kérjük, próbálja újra. Ha továbbra sem sikerül, írjon nekünk.",
+  "mh_article_cta_heading": "Van legyártandó alkatrésze?",
+  "mh_article_cta_text": "Küldje el rajzát vagy CAD-fájlját, és 24 órán belül árajánlatot kap. Az alkatrészeket mi magunk gyártjuk Hérakliónban, Görögországban.",
+  "mh_article_sources": "Források",
+  "mh_article_last_updated": "Utoljára frissítve"
 }

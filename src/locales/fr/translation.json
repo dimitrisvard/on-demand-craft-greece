@@ -2165,5 +2165,9 @@
   "mh_portal_err_declined": "Une demande refusée ne peut pas devenir une commande.",
   "mh_portal_err_not_found": "Cette demande est introuvable dans votre compte.",
   "mh_portal_err_permission": "Votre session a expiré ou cette demande appartient à un autre compte. Veuillez vous reconnecter.",
-  "mh_portal_err_retry": "Veuillez réessayer. Si le problème persiste, écrivez-nous."
+  "mh_portal_err_retry": "Veuillez réessayer. Si le problème persiste, écrivez-nous.",
+  "mh_article_cta_heading": "Vous avez une pièce à fabriquer ?",
+  "mh_article_cta_text": "Envoyez votre plan ou votre fichier CAO et recevez un devis sous 24 heures. Nous fabriquons les pièces nous-mêmes à Héraklion, en Grèce.",
+  "mh_article_sources": "Sources",
+  "mh_article_last_updated": "Dernière mise à jour"
 }

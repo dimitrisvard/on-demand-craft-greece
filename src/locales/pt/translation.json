@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "Um pedido recusado não pode tornar-se uma encomenda.",
   "mh_portal_err_not_found": "Este pedido não foi encontrado na sua conta.",
   "mh_portal_err_permission": "A sua sessão terminou ou este pedido pertence a outra conta. Inicie sessão novamente.",
-  "mh_portal_err_retry": "Tente novamente. Se o erro persistir, escreva-nos."
+  "mh_portal_err_retry": "Tente novamente. Se o erro persistir, escreva-nos.",
+  "mh_article_cta_heading": "Tem uma peça para fabricar?",
+  "mh_article_cta_text": "Envie o seu desenho ou ficheiro CAD e receba um orçamento em 24 horas. Fabricamos as peças nós próprios em Heraklion, na Grécia.",
+  "mh_article_sources": "Fontes",
+  "mh_article_last_updated": "Última atualização"
 }

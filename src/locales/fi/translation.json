@@ -2201,5 +2201,9 @@
   "mh_portal_err_declined": "Hylätystä tarjouspyynnöstä ei voi tehdä tilausta.",
   "mh_portal_err_not_found": "Tätä tarjouspyyntöä ei löytynyt tililtäsi.",
   "mh_portal_err_permission": "Istuntosi on päättynyt tai tarjouspyyntö kuuluu toiselle tilille. Kirjaudu sisään uudelleen.",
-  "mh_portal_err_retry": "Yritä uudelleen. Jos ongelma jatkuu, kirjoita meille."
+  "mh_portal_err_retry": "Yritä uudelleen. Jos ongelma jatkuu, kirjoita meille.",
+  "mh_article_cta_heading": "Onko sinulla valmistettava osa?",
+  "mh_article_cta_text": "Lähetä piirustus tai CAD-tiedosto, niin saat tarjouksen 24 tunnin kuluessa. Valmistamme osat itse Heraklionissa Kreikassa.",
+  "mh_article_sources": "Lähteet",
+  "mh_article_last_updated": "Päivitetty viimeksi"
 }

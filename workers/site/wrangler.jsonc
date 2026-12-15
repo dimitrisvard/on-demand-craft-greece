@@ -21,6 +21,11 @@
   // Must stay >= 2025-04-01 (nodejs_compat populates process.env from that date on).
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
+  // SEO audit Phase 5.3: the preview-card font (src/og/LiberationSans-Bold.ttf) is a Data module; .wasm uses
+  // wrangler's default CompiledWasm rule (src/rules.d.ts).
+  "rules": [
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }
+  ],
   // Phase 1 serves only on microns-site.<WORKERS_SUBDOMAIN>.workers.dev, behind Cloudflare Access and always
   // with X-Robots-Tag: noindex (P1-7, src/preview.ts).
   "workers_dev": true,

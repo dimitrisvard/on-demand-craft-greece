@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "Odrzucone zapytanie nie może stać się zamówieniem.",
   "mh_portal_err_not_found": "Tego zapytania nie znaleziono na Twoim koncie.",
   "mh_portal_err_permission": "Sesja wygasła lub to zapytanie należy do innego konta. Zaloguj się ponownie.",
-  "mh_portal_err_retry": "Spróbuj ponownie. Jeśli błąd się powtarza, napisz do nas."
+  "mh_portal_err_retry": "Spróbuj ponownie. Jeśli błąd się powtarza, napisz do nas.",
+  "mh_article_cta_heading": "Masz część do wykonania?",
+  "mh_article_cta_text": "Prześlij rysunek lub plik CAD i otrzymaj wycenę w ciągu 24 godzin. Części wykonujemy sami w Heraklionie w Grecji.",
+  "mh_article_sources": "Źródła",
+  "mh_article_last_updated": "Ostatnia aktualizacja"
 }

@@ -42,7 +42,7 @@ function metaContent(head: string, key: 'name' | 'property', value: string): str
 }
 
 /** The article body as the Worker prints it: the inner <article> of `<article id="seo-content">` without its
- *  header, breadcrumb, related-articles section and footer. Null when the page has no inner article. */
+ *  header, breadcrumb, Sources and related-articles sections, the call-to-action aside and footer. Null when the page has no inner article. */
 export function articleBodyOf(html: string): string | null {
   const outer = /<article\b[^>]*id=["']seo-content["'][^>]*>/i.exec(html);
   const from = outer ? outer.index + outer[0].length : 0;
@@ -56,6 +56,7 @@ export function articleBodyOf(html: string): string | null {
     .replace(/<header\b[\s\S]*?<\/header>/gi, '')
     .replace(/<nav\b[\s\S]*?<\/nav>/gi, '')
     .replace(/<section\b[\s\S]*?<\/section>/gi, '')
+    .replace(/<aside\b[\s\S]*?<\/aside>/gi, '')
     .replace(/<footer\b[\s\S]*?<\/footer>/gi, '');
 }
 

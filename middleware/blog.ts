@@ -254,17 +254,29 @@ export function blogArticlePath(lang: Lang, slug: string): string {
  * Same-category neighbours of an article in list order (newest first): the articles just before and after it in
  * its category, alternating, up to `max`. Fewer when the category is small; never the article itself.
  */
+/**
+ * Related articles (SEO work order 2026-12-15, Phase 5.5): the same topic, ranked by the terms the titles share
+ * (words of four or more letters, numbers such as 6061 or 2768), ties broken by closeness in the listing; topics with
+ * fewer than `max` other articles are filled with the nearest neighbours. Deterministic, so React and the Worker list
+ * the same six.
+ */
 export function relatedArticles(rows: readonly CategorisedRow[], current: { slug: string; category: BlogCategory }, max = RELATED_MAX): CategorisedRow[] {
   const same = rows.filter((r) => r.category === current.category);
   const at = same.findIndex((r) => r.slug === current.slug);
-  const others = same.filter((r) => r.slug !== current.slug);
-  if (at < 0) return others.slice(0, max);
-  const out: CategorisedRow[] = [];
-  for (let d = 1; out.length < max && (at - d >= 0 || at + d < same.length); d++) {
-    if (at + d < same.length) out.push(same[at + d]);
-    if (out.length < max && at - d >= 0) out.push(same[at - d]);
-  }
-  return out;
+  const self = at >= 0 ? same[at] : null;
+  const terms = (title: string): Set<string> =>
+    new Set((title.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu) ?? []).filter((w) => w.length >= 4 || /\d/.test(w)));
+  const mine = self ? terms(self.title) : new Set<string>();
+  const scored = same
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => r.slug !== current.slug)
+    .map(({ r, i }) => {
+      let shared = 0;
+      for (const w of terms(r.title)) if (mine.has(w)) shared++;
+      return { r, shared, distance: at >= 0 ? Math.abs(i - at) : i };
+    });
+  scored.sort((a, b) => b.shared - a.shared || a.distance - b.distance || a.r.slug.localeCompare(b.r.slug));
+  return scored.slice(0, max).map((x) => x.r);
 }
 
 // ─── Text helpers ───────────────────────────────────────────────────────────────

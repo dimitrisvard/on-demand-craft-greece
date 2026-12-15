@@ -163,7 +163,8 @@ describe('save-article', () => {
     expect(bad.body.problems.map((p: { problem: string }) => p.problem)).toEqual(['hand_written_external']);
     const ok = await save({ id: ID, fields: { content: '<p>Intro.</p><p>Nach <a data-link="src:iso-2768">ISO 2768</a>.</p><table><tr><td>x</td></tr></table>' } });
     expect(ok.status).toBe(200);
-    expect(ok.body.content).toContain('<a href="https://www.iso.org/standard/1.html" rel="noopener" hreflang="en" data-link="src:iso-2768">ISO 2768</a>');
+    // SEO audit Phase 5.5: the compiled source anchor also carries publisher and title for the Sources list.
+    expect(ok.body.content).toContain('<a href="https://www.iso.org/standard/1.html" rel="noopener" hreflang="en" data-link="src:iso-2768" data-src-publisher="ISO" data-src-title="ISO 2768">ISO 2768</a>');
   });
 
   it('a new slug recompiles the links of that language to the new address', async () => {
