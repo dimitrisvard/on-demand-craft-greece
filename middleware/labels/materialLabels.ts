@@ -7,7 +7,9 @@
 // registry (materials-i18n/index.ts), React loads one language (src/lib/materialsText.ts). This module must not
 // import the registry, or the browser bundle would carry every language.
 
-import type { ServiceId } from '../types';
+import MATERIAL_GUIDES from '../data/materialGuides.json';
+import { blogArticlePath } from '../blog';
+import type { Lang, ServiceId } from '../types';
 import {
   MATERIALS, MATERIAL_FAMILY_IDS, getMaterial, materialsInFamily, propertyOf,
   type Material, type MaterialFamily, type MaterialProperty, type PropertyId,
@@ -164,6 +166,9 @@ export interface MaterialView {
   processes: Array<{ id: ServiceId; label: string }>;
   compare: CompareRow[];
   others: Array<{ href: string; name: string; family: string }>;
+  /** Comparison articles about this material in the page's language (middleware/data/materialGuides.json). */
+  guides: Array<{ href: string; title: string }>;
+  guidesLabel: string;
   sections: Array<{ id: MaterialSectionId; title: string }>;
   ctaTitle: string;
   ctaText: string;
@@ -174,6 +179,18 @@ export interface MaterialView {
 }
 
 /** null for an unknown slug, and when the language has no material pages. */
+const GUIDES_LABEL: Record<string, string> = {
+  en: 'Comparison guides', de: 'Vergleichsartikel', fr: 'Guides comparatifs', es: 'Guías comparativas', it: 'Guide comparative',
+  nl: 'Vergelijkende artikelen', pl: 'Porównania materiałów', pt: 'Guias comparativos', sv: 'Jämförande guider', da: 'Sammenlignende guides',
+  fi: 'Vertailuoppaat', nb: 'Sammenlignende veiledninger', hu: 'Összehasonlító útmutatók', cs: 'Srovnávací články',
+};
+
+/** The comparison articles of a material in a language; a language without a version gets no link. */
+export function materialGuides(slug: string, lang: string): Array<{ href: string; title: string }> {
+  const groups = (MATERIAL_GUIDES as Record<string, Array<Record<string, { slug: string; title: string }>>>)[slug] ?? [];
+  return groups.flatMap((g) => (g[lang] ? [{ href: blogArticlePath(lang as Lang, g[lang].slug), title: g[lang].title }] : []));
+}
+
 export function materialView(slug: string, lang: string, text: MaterialsText): MaterialView | null {
   const m = getMaterial(slug);
   if (!m || !isMaterialLanguage(lang)) return null;
@@ -229,6 +246,8 @@ export function materialView(slug: string, lang: string, text: MaterialsText): M
     processes,
     compare,
     others,
+    guides: materialGuides(m.slug, lang),
+    guidesLabel: GUIDES_LABEL[lang] ?? GUIDES_LABEL.en,
     sections,
     ctaTitle: fill(l.ctaTitle, { name: t.shortName }),
     ctaText: l.ctaText,

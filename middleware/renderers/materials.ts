@@ -138,7 +138,11 @@ ${table(
     </details>`).join('\n')));
         break;
       case 'others':
-        blocks.push(section(s.id, s.title, `    <ul>
+        blocks.push(section(s.id, s.title, `${view.guides.length ? `    <p>${e(view.guidesLabel)}</p>
+    <ul>
+${view.guides.map((g) => `      <li><a href="${g.href}">${e(g.title)}</a></li>`).join('\n')}
+    </ul>
+` : ''}    <ul>
 ${view.others.map((o) => `      <li><a href="${o.href}">${e(o.name)}</a></li>`).join('\n')}
     </ul>
     <p><a href="${view.crumbs[1].href}">${e(l.allMaterials)}</a></p>`));
