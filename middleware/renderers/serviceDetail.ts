@@ -116,7 +116,7 @@ ${linkList(links.industries)}
     <p><a href="${localizedPath(lang, 'services-index')}">${escapeHtml(labels.allServices)}</a></p>${links.guides.length ? `
     <p>${escapeHtml(labels.guidesTitle)}</p>
 ${linkList(links.guides)}` : ''}
-    <p><a href="${links.topic}">${escapeHtml(labels.topicLink)}</a></p>`));
+${links.relatedTopics.length ? `${linkList(links.relatedTopics)}\n` : ''}    <p><a href="${links.topic}">${escapeHtml(labels.topicLink)}</a></p>`));
         break;
     }
   }
