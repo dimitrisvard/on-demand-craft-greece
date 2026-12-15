@@ -51,6 +51,7 @@ export type AgentKey =
   | 'content_daily'
   | 'content_daily.translate'
   | 'content_daily.sitemap'
+  | 'content_daily.links'
   | 'growth.reddit'
   | 'growth.hn'
   | 'growth.tenders'

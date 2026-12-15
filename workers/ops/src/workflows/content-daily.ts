@@ -44,7 +44,7 @@ import { readFlag } from '../agents/flags';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isAlreadyExists, isFinal, mergeUsage, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
 import { englishMasters, planBackfill, presentLanguages, recentPairOutcomes } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf, type ContentFlagSnap } from '../content/flag';
-import { buildSlugMapping, fixLinksForLanguage } from '../content/fix-links';
+import { linkPassForLanguage, loadLinkData } from '../content/link-pass-db';
 import {
   fetchSiloNeighbors,
   formatSiloArticlesForPrompt,
@@ -429,11 +429,12 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       for (const lang of TARGET_LANGS) {
         const r = await run(`fix-links-${lang}`, FIX_LINKS_STEP, async () => {
           if (!(await live())) return null;
-          const mapping = await buildSlugMapping(db);
-          return fixLinksForLanguage(db, lang, mapping, { write: !shadow });
+          // SEO work order 2026-12-15: the link pass (references, addresses per language, spacing) replaces fix-links.
+          const data = await loadLinkData(db);
+          return linkPassForLanguage(db, lang, data, { write: !shadow, changeSet: `links-${date}` });
         });
         if (!r) throw new Halt(`fix-links-${lang}`);
-        out.fix_links[lang] = { scanned: r.scanned, updated: shadow ? r.changed : r.updated };
+        out.fix_links[lang] = { scanned: r.scanned, updated: shadow ? r.changed : r.written };
       }
     }
 

@@ -24,6 +24,7 @@ export type JobId =
   | 'xometry'
   | 'content-daily'
   | 'sitemap'
+  | 'content-links'
   | 'ops-digest'
   | 'marketing-followups'
   | 'marketing-warmup';
@@ -53,6 +54,9 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'xometry', cron: '0 6,8,10,12,14,16,18 * * *', gate: { flag: 'agent.growth.xometry' }, action: 'scrape' },
   { job: 'content-daily', cron: '0 7 * * *', gate: { flag: 'agent.content_daily', when: (f) => !sitemapOnly(f) }, action: 'workflow' },
   { job: 'sitemap', cron: '0 9 * * *', gate: { flag: 'agent.content_daily', when: sitemapOnly }, action: 'workflow' },
+  // SEO work order 2026-12-15: the link pass over stored articles. Hourly slot, one instance per day
+  // (content-links-<date>): the first tick of a day runs it, the others find the instance and do nothing.
+  { job: 'content-links', cron: '20 3 * * *', gate: { flag: 'agent.content_daily' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },

@@ -2643,3 +2643,91 @@ Removed the implied claim of an ISO 9001-aligned quality process; the technical 
 ```html
 <p>Yes. For H7 and tighter tolerance work, we provide CMM-based dimensional reports documenting actual measured diameters, roundness, and concentricity against the drawing callouts.</p>
 ```
+
+## Follow-up (migration 0012)
+
+Claims the first pass missed, found by the live check after its deploy.
+
+### en `swiss-type-turning-when-to-choose-sliding-headstock-for-small-diameter-parts`
+
+implied ISO 9001 certificate.
+
+- before: This technical due diligence, combined with ISO 9001-certified process documentation, is what
+- after: This technical due diligence is what
+
+### de `drehen-nach-schweizer-art-wann-man-den-schlittenkopf-fur-kleinteile-mit-kleinem-durchmesser-wahlt`
+
+implied ISO 9001 certificate.
+
+- before: Diese technische Due Diligence, kombiniert mit ISO 9001-zertifizierter Prozessdokumentation, unterscheidet
+- after: Diese technische Due Diligence unterscheidet
+
+### fr `tournage-suisse-tete-mobile-petites-pieces`
+
+implied ISO 9001 certificate.
+
+- before: Cette diligence technique, combinée à une documentation de processus certifiée ISO 9001, est ce qui
+- after: Cette diligence technique est ce qui
+
+### es `torneado-tipo-suizo-cabezal-deslizante-piezas-pequeno-diametro`
+
+implied ISO 9001 certificate.
+
+- before: Esta diligencia técnica, combinada con la documentación de procesos certificada por ISO 9001, es lo que
+- after: Esta diligencia técnica es lo que
+
+### it `tornitura-swiss-type-quando-scegliere-la-testa-scorrevole`
+
+implied ISO 9001 certificate.
+
+- before: Questa due diligence tecnica, combinata con la documentazione di processo certificata ISO 9001, è ciò che
+- after: Questa due diligence tecnica è ciò che
+
+### nl `zwitsers-draaien-wanneer-te-kiezen-voor-schuifkop`
+
+implied ISO 9001 certificate.
+
+- before: Deze technische due diligence, gecombineerd met ISO 9001-gecertificeerde procesdocumentatie, is wat
+- after: Deze technische due diligence is wat
+
+### pt `torneamento-tipo-suico-quando-escolher-cabecote-deslizante-para-pecas-de-pequeno-diametro`
+
+implied ISO 9001 certificate.
+
+- before: Essa diligência técnica, combinada com documentação de processo certificada ISO 9001, é o que
+- after: Essa diligência técnica é o que
+
+### pt `fundicao-por-compressao-corpos-hidraulicos-prova-de-pressao`
+
+"our ISO 9001-certified quality system".
+
+- before: , tudo gerenciado sob nosso sistema de qualidade certificado ISO 9001.
+- after: .
+
+### da `squeeze-casting-eliminering-af-porositet-for-trykttte-hydrauliske-kroppe`
+
+"our ISO 9001-certified quality system".
+
+- before: , alt sammen styret under vores ISO 9001-certificerede kvalitetssystem.
+- after: .
+
+### nb `squeeze-casting-eliminering-av-porositet-for-trykkfaste-hydrauliske-komponenter`
+
+"our ISO 9001-certified quality system".
+
+- before: , alt administrert under vårt ISO 9001-sertifiserte kvalitetssystem.
+- after: .
+
+### it `elettroerosione-a-filo-angoli-interni-acuti-fresatura`
+
+"aligned with our ISO 9001 quality management system".
+
+- before: Noi di Microns Hub, ogni lavoro di elettroerosione a filo viene eseguito tramite una lista di controllo di processo documentata, allineata con il nostro sistema di gestione della qualità ISO 9001, che include
+- after: Ogni lavoro di elettroerosione a filo dovrebbe seguire una lista di controllo di processo documentata, che include
+
+### de `zentrifugalguss-nahtlose-rohre-buchsen`
+
+"allows us to certify parts to ISO 9001" (sentence deleted).
+
+- before: Dieser persönliche, technisch fundierte Ansatz ermöglicht es uns, Teile gemäß den ISO 9001 Qualitätsmanagementanforderungen durchgängig für Bronze-, Eisen- und Edelstahlproduktlinien zu zertifizieren.
+- after: (deleted)

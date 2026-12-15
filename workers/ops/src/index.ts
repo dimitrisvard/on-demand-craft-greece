@@ -76,6 +76,7 @@ export { CadRouter } from './do/cad-router';
 // Phase 5
 export { ContentDailyWorkflow } from './workflows/content-daily';
 export { SitemapWorkflow } from './workflows/sitemap';
+export { ContentLinksWorkflow } from './workflows/content-links';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
 export { SenderLimiter } from './do/sender-limiter';
 export { CadContainer } from './cad-container/cad-container';

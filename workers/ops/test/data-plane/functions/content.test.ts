@@ -76,24 +76,36 @@ describe('fix-article-links', () => {
     seedLinks(h);
   });
 
-  it('{translation_id}: every article of the group, links rewritten with the complete mapping, open tables closed', async () => {
+  it('{translation_id}: every article of the group, links stored as references with computed addresses, open tables closed', async () => {
     const a = await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { translation_id: G1 } });
     expect(a.status).toBe(200);
-    expect(a.body).toMatchObject({ success: true, articles_updated: 2, links_fixed: 1 });
+    expect(a.body).toMatchObject({ success: true, articles_updated: 2, links_fixed: 2 });
     expect(typeof a.body.execution_time_ms).toBe('number');
     const de = h.db.rows('articles').find((r) => r.id === uuid('a', 2))!;
-    expect(de.content).toBe('<p>Siehe <a href="/de/blog/stahl-leitfaden" target="_blank">Stahl</a>.</p><table><tr><td>x</td></tr></tbody></table>');
+    // the English address of an article becomes a reference to its group and the German address of that group
+    expect(de.content).toBe(`<p>Siehe <a href="/de/blog/stahl-leitfaden" data-link="article:${G2}">Stahl</a>.</p><table><tr><td>x</td></tr></tbody></table>`);
     const en = h.db.rows('articles').find((r) => r.id === uuid('a', 1))!;
-    expect(en.content).toBe('<p>See <a href="/en/blog/steel-guide" target="_blank">steel</a>.</p>');
+    expect(en.content).toBe(`<p>See <a href="/en/blog/steel-guide" data-link="article:${G2}">steel</a>.</p>`);
+    // internal links never open a new tab
+    expect(`${de.content}${en.content}`).not.toContain('target=');
+    // the previous bodies are kept, once per row and change set
+    const revs = h.db.rows('article_revisions');
+    expect(revs.map((r) => r.article_id).sort()).toEqual([uuid('a', 1), uuid('a', 2)]);
+    expect(revs.find((r) => r.article_id === uuid('a', 1))!.old_value).toBe('<p>See <a href="/en/blog/steel-guide">steel</a>.</p>');
     // other groups untouched
     expect(h.db.rows('articles').find((r) => r.id === uuid('a', 5))!.content).toBe('<p>Voir <a href="/fr/blog/steel-guide">acier</a>.</p>');
+    // a second press changes nothing
+    const b = await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { translation_id: G1 } });
+    expect(b.body).toMatchObject({ success: true, articles_updated: 0, links_fixed: 0 });
   });
 
-  it('{fix_all: true}: the full pass of every translation language writes only rows whose blog links changed', async () => {
+  it('{fix_all: true}: the full pass of every language; a link to another language\'s slug resolves to the local article', async () => {
     const a = await h.call(h.fns.fixArticleLinks, 'fix-article-links', { method: 'POST', json: { fix_all: true } });
-    expect(a.body).toMatchObject({ success: true, articles_updated: 2, links_fixed: 2 });
-    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 5))!.content).toContain('href="/fr/blog/guide-acier"');
-    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 1))!.content).toBe('<p>See <a href="/en/blog/steel-guide">steel</a>.</p>');
+    expect(a.body).toMatchObject({ success: true, articles_updated: 3, links_fixed: 3 });
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 5))!.content).toBe(`<p>Voir <a href="/fr/blog/guide-acier" data-link="article:${G2}">acier</a>.</p>`);
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 1))!.content).toBe(`<p>See <a href="/en/blog/steel-guide" data-link="article:${G2}">steel</a>.</p>`);
+    // rows without links are not written
+    expect(h.db.rows('articles').find((r) => r.id === uuid('a', 3))!.content).toBe('<p>Steel.</p>');
   });
 
   it('neither field -> 400; a malformed translation_id -> 400; invalid JSON -> 400', async () => {

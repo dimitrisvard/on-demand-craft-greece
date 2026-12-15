@@ -82,6 +82,7 @@ export interface OpsEnv {
   OUTBOUND_MAIL?: Queue<OutboundMailV1>;                 // queue producer "outbound-mail"
   CONTENT_DAILY?: Workflow<ContentDailyParams>;          // workflow "content-daily"
   SITEMAP?: Workflow<SitemapParams>;                     // workflow "sitemap"
+  CONTENT_LINKS?: Workflow<ContentLinksParams>;          // workflow "content-links" (SEO work order 2026-12-15)
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
   CAD_CONTAINER?: DurableObjectNamespace<CadContainer>;
@@ -122,6 +123,11 @@ export interface ContentDailyParams {
 export interface SitemapParams {
   date: string;
   parent_run_id?: string;
+}
+
+/** Parameters of the Workflow "content-links" (instance content-links-<date>). */
+export interface ContentLinksParams {
+  date: string;
 }
 
 /** Parameters of the Workflow "ops-digest" (instance ops-digest-<YYYY>-W<ww>). */

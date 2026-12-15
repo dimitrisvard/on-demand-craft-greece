@@ -626,6 +626,15 @@ const USER_ROLES: TableSpec = {
   unique: [pkey('user_roles'), plainKey('user_roles_user_id_role_key', ['user_id', 'role'])],
 };
 
+// SEO work order 2026-12-15 (schema change 0007): one saved previous value per article, field and change set.
+const ARTICLE_REVISIONS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ created_at: iso(now) }),
+  notNull: ['id', 'article_id', 'field', 'change_set'],
+  checks: [],
+  unique: [pkey('article_revisions'), plainKey('article_revisions_once_key', ['article_id', 'field', 'change_set'])],
+};
+
 /** Columns of the seven agent tables (writes naming another column are refused, as PostgREST does). */
 function withColumns(spec: TableSpec, required: readonly string[]): TableSpec {
   const cols = new Set<string>([...(spec.id ? ['id'] : []), ...Object.keys(spec.defaults(new Date(0))), ...required, ...spec.notNull]);
@@ -650,6 +659,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   materials: MATERIALS,
   nesting_sessions: NESTING_SESSIONS,
   user_roles: USER_ROLES,
+  article_revisions: ARTICLE_REVISIONS,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -678,6 +688,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   materials: [['id']],
   nesting_sessions: [['id']],
   user_roles: [['id'], ['user_id', 'role']],
+  article_revisions: [['id'], ['article_id', 'field', 'change_set']],
 };
 
 /** Foreign-key actions on delete of a parent row that the RPCs and the retention purge exercise. */

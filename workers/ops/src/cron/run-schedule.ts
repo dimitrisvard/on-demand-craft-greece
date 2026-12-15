@@ -223,6 +223,9 @@ async function fireWorkflow(t: TickContext, job: JobId, slot: string): Promise<S
     case 'sitemap':
       need(env, 'SITEMAP');
       return createInstance(env.SITEMAP, `sitemap-${date}`, { date });
+    case 'content-links':
+      need(env, 'CONTENT_LINKS');
+      return createInstance(env.CONTENT_LINKS, `content-links-${date}`, { date });
     case 'ops-digest': {
       need(env, 'OPS_DIGEST');
       const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
