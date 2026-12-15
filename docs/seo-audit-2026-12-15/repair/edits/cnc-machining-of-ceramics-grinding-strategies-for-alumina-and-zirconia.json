@@ -1,0 +1,208 @@
+{
+  "slug": "cnc-machining-of-ceramics-grinding-strategies-for-alumina-and-zirconia",
+  "meta_title": "Ceramic Grinding for Alumina and Zirconia | Microns Hub",
+  "meta_description": "Diamond grinding of alumina and zirconia: wheel bond and grit choice, infeed and speed settings, coolant, fixturing, tolerances and the defects to avoid.",
+  "excerpt": "Sintered alumina and zirconia are finished by diamond grinding. Learn how wheel choice, infeed, coolant and fixturing decide whether a ceramic part survives.",
+  "edits": [
+    {
+      "find": "<p>Technical ceramics do not get milled, drilled, or turned in the way metals do. Once alumina (Al2O3) or zirconia (ZrO2) is sintered to full density, its hardness routinely exceeds 1200-1400 HV, well beyond anything a carbide or coated-carbide tool can cut without catastrophic edge failure within seconds. At Microns Hub, every ceramic component that reaches our shop floor is routed through diamond grinding, not conventional cutting, and the strategy behind that grinding operation is what separates a usable part from a scrapped one. This guide documents the grinding parameters, wheel selection logic, and fixturing decisions we apply when machining alumina and zirconia to engineering tolerances.</p>",
+      "replace": "<p>Technical ceramics are not milled, drilled or turned in the way metals are. Once alumina (Al2O3) or zirconia (ZrO2) is sintered to full density, its hardness is 1200 HV or more, beyond anything a carbide or coated-carbide tool can cut without rapid edge failure. Sintered ceramic components are therefore finished by diamond grinding rather than conventional cutting, and the strategy behind that grinding operation is what separates a usable part from a scrapped one. This guide covers the grinding parameters, wheel selection logic and fixturing decisions that apply when alumina and zirconia are machined to engineering tolerances.</p>",
+      "note": "removed the company claim about its shop floor; softened 'within seconds'"
+    },
+    {
+      "find": "Unlike Al 6061-T6 or 316L stainless steel, which deform plastically before failing,",
+      "replace": "Unlike <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> or 316L stainless steel, which deform plastically before failing,",
+      "note": "material page link"
+    },
+    {
+      "find": "only show up under load, sometimes months after delivery.</p>",
+      "replace": "only show up under load, sometimes long after delivery.</p>",
+      "note": "removed unsupported time"
+    },
+    {
+      "find": "Diamond abrasive grinding is the only industrially viable material removal method for sintered alumina above 90% purity and yttria-stabilized zirconia (3Y-TZP).",
+      "replace": "Diamond abrasive grinding is the standard material removal method for sintered alumina and yttria-stabilized zirconia (3Y-TZP).",
+      "note": "'only viable method' overstated (laser and ultrasonic processes exist)"
+    },
+    {
+      "find": "Alumina at 99,5% purity sits around 1500-1700 HV, and 3Y-TZP zirconia around 1200-1300 HV.",
+      "replace": "Alumina at 99,5% purity sits at roughly 1500 HV or more, and 3Y-TZP zirconia around 1200-1300 HV.",
+      "note": "aligned with the property table"
+    },
+    {
+      "find": "generating flank wear rates that make conventional milling economically and dimensionally unviable within a handful of passes.</p>",
+      "replace": "generating flank wear rates that make conventional milling economically and dimensionally unviable almost at once.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Our <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> at Microns Hub run dedicated ceramic grinding cells separate from our metal machining lines specifically because the spindle dynamics, coolant delivery, and feedback control requirements do not overlap.</p>",
+      "replace": "Because spindle dynamics, coolant delivery, swarf handling and feedback control differ so much, ceramic grinding is best planned as its own process rather than as a variant of metal <a data-link=\"page:services/cnc-machining\">CNC machining</a>.</p>",
+      "note": "removed the invented 'dedicated ceramic grinding cells' claim; one service link kept"
+    },
+    {
+      "find": "Zirconia, by contrast, traps heat at the grinding interface, and if local temperatures exceed roughly 300°C, the tetragonal-to-monoclinic phase transformation that gives 3Y-TZP its exceptional toughness can be triggered prematurely at the surface, creating a compressive layer that later causes dimensional instability or microcracking at the transformed boundary.</p>",
+      "replace": "Zirconia, by contrast, traps heat at the grinding interface. The toughness of 3Y-TZP comes from the stress-induced tetragonal-to-monoclinic phase transformation, and both the force and the heat of grinding change the phase state of the surface layer. An uncontrolled grind can leave a transformed or thermally damaged layer that later shows up as dimensional instability or microcracking at the transformed boundary.</p>",
+      "note": "removed the unsupported 300 °C threshold"
+    },
+    {
+      "find": "<td>Metal bond (bronze/sintered)</td><td>D64-D91</td>",
+      "replace": "<td>Metal bond (bronze/sintered)</td><td>D151-D252</td>",
+      "note": "grit sizes were swapped: in FEPA D designations the number is the grain size in micrometres, so roughing uses the coarse grit"
+    },
+    {
+      "find": "<td>Resin bond</td><td>D151-D252</td>",
+      "replace": "<td>Resin bond</td><td>D64-D91</td>",
+      "note": "finish grinding to Ra 0,1-0,4 µm uses the fine grit"
+    },
+    {
+      "find": "but for zirconia finish passes we frequently drop to 75-concentration resin wheels to reduce cutting force per grain",
+      "replace": "but for zirconia finish passes a lower concentration, such as a 75-concentration resin wheel, can be chosen to reduce cutting force per grain",
+      "note": "removed first-person practice claim"
+    },
+    {
+      "find": "For 96% and 99,5% alumina, we typically run infeed depths of 0,005-0,02 mm per pass during finish operations, climbing to 0,03-0,05 mm per pass during roughing where surface integrity requirements are relaxed because additional finish stock remains.</p>",
+      "replace": "For 96% and 99,5% alumina, finish passes use infeed depths of a few micrometres up to a few hundredths of a millimetre per pass, with deeper passes during roughing, where surface integrity requirements are relaxed because additional finish stock remains.</p>",
+      "note": "unsourced infeed values softened"
+    },
+    {
+      "find": "<p>Table feed rates for alumina grinding on a creep-feed or reciprocating surface grinder typically fall between 200-600 mm/min depending on wheel grit and part geometry. For cylindrical grinding of alumina insulators or feedthroughs, workpiece rotational speeds of 15-40 m/min surface speed are common, balanced against wheel speeds of 25-30 m/s to maintain a speed ratio that favors ductile-mode chip formation at the grain level rather than pure brittle fracture, which reduces subsurface damage depth.</p>",
+      "replace": "<p>Table feed rates on a creep-feed or reciprocating surface grinder depend on wheel grit and part geometry. In surface and cylindrical grinding of alumina insulators or feedthroughs alike, the ratio of wheel speed to workpiece speed is a key setting: a high ratio reduces the depth each diamond grain cuts, which favours more ductile, less fracture-dominated removal and reduces subsurface damage depth.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Surface grinding of a ceramic part with a diamond wheel</title><rect x=\"160\" y=\"230\" width=\"460\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M160 215 L350.3 215 A90 90 0 0 0 400 230 L160 230 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"400\" cy=\"140\" r=\"85\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"10\"/><circle cx=\"400\" cy=\"140\" r=\"12\" fill=\"#1f2a37\"/><path d=\"M304.7 85 A110 110 0 0 1 495.3 85\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M501.3 95.4 L500.5 82 L490.1 88 Z\" fill=\"#1f2a37\"/><text x=\"400\" y=\"22\" text-anchor=\"middle\" fill=\"#1f2a37\">Wheel speed vs</text><text x=\"520\" y=\"125\" fill=\"#0f766e\">Diamond wheel</text><path d=\"M253.5 121.5 L321.5 188.5 L314.5 195.5 L246.5 128.5 Z\" fill=\"#1f2a37\"/><line x1=\"322\" y1=\"196\" x2=\"345\" y2=\"211\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"316\" y1=\"200\" x2=\"338\" y2=\"213\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"240\" y=\"115\" text-anchor=\"end\" fill=\"#1f2a37\">Coolant</text><line x1=\"185\" y1=\"185\" x2=\"185\" y2=\"207\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M185 215 L180 205 L190 205 Z\" fill=\"#1f2a37\"/><line x1=\"185\" y1=\"260\" x2=\"185\" y2=\"238\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M185 230 L180 240 L190 240 Z\" fill=\"#1f2a37\"/><text x=\"172\" y=\"204\" text-anchor=\"end\" fill=\"#1f2a37\">Infeed ae</text><text x=\"545\" y=\"222\" text-anchor=\"middle\" fill=\"#1f2a37\">Ground surface</text><text x=\"390\" y=\"272\" text-anchor=\"middle\" fill=\"#1f2a37\">Ceramic part</text><line x1=\"430\" y1=\"325\" x2=\"562\" y2=\"325\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M574 325 L560 318 L560 332 Z\" fill=\"#1f2a37\"/><text x=\"420\" y=\"330\" text-anchor=\"end\" fill=\"#1f2a37\">Table feed vw</text></svg><figcaption>Illustration: in surface grinding the diamond wheel removes a thin layer of stock (infeed depth ae, grey) as the table feeds the part, with coolant aimed into the contact zone (not to scale).</figcaption></figure>",
+      "note": "unsourced feed and speed ranges removed, speed-ratio principle kept; figure 1"
+    },
+    {
+      "find": "<p>Specific grinding energy for alumina typically falls in the range of 40-80 J/mm3 depending on grit size and dress condition. Values trending toward the high end indicate a dull or loaded wheel, which is the leading cause of subsurface microcracking in alumina parts rejected during dye-penetrant or fluorescent inspection.</p>",
+      "replace": "<p>Specific grinding energy, the energy spent per unit volume of material removed, is a useful process monitor. A value that rises at constant settings indicates a dull or loaded wheel, a frequent cause of subsurface microcracking in alumina parts rejected during dye-penetrant or fluorescent inspection.</p>",
+      "note": "unsourced energy range removed"
+    },
+    {
+      "find": "Our standard approach for 3Y-TZP finish grinding uses infeed depths of 0,003-0,015 mm per pass, finer than alumina, specifically to limit instantaneous thermal spikes.</p>",
+      "replace": "A common approach for 3Y-TZP finish grinding is to use finer infeed depths than for alumina, specifically to limit instantaneous thermal spikes.</p>",
+      "note": "first-person claim and unsourced values removed"
+    },
+    {
+      "find": "<p>Wheel speeds for zirconia are typically held slightly lower, in the 18-24 m/s range, paired with higher coolant flow rates than used for alumina. Table feeds of 150-400 mm/min are standard for finish operations. Dressing frequency is also more aggressive for zirconia tooling: a wheel used on zirconia should be dressed after every 20-30 parts versus 40-60 parts typical for alumina, because a loaded or glazed wheel surface on zirconia accelerates heat buildup far faster than the equivalent condition on alumina.</p>",
+      "replace": "<p>Wheel speeds for zirconia are often held slightly lower, paired with higher coolant flow rates than used for alumina. Dressing is also needed more often: a loaded or glazed wheel surface on zirconia accelerates heat buildup far faster than the equivalent condition on alumina, so dressing intervals are set shorter than for alumina and confirmed on the job.</p>",
+      "note": "unsourced speed, feed and dressing-interval numbers removed"
+    },
+    {
+      "find": "A properly ground 3Y-TZP surface should show minimal monoclinic phase content (ideally under 5-10% as measured by XRD or Raman spectroscopy on critical medical or structural parts). Excessive transformation indicates grinding temperatures exceeded safe thresholds and the part should be flagged for subsurface crack inspection before release.</p>",
+      "replace": "A properly ground 3Y-TZP surface should show minimal monoclinic phase content, which can be measured by X-ray diffraction (XRD) or Raman spectroscopy on critical medical or structural parts. Excessive transformation indicates that the grind was too aggressive, and the part should be flagged for subsurface crack inspection before release.</p>",
+      "note": "unsourced 5-10 % limit removed"
+    },
+    {
+      "find": "For standard production grinding of alumina and zirconia, coolant flow rates of 20-40 L/min at pressures of 4-8 bar directed precisely at the wheel-workpiece interface are standard practice.</p>",
+      "replace": "For standard production grinding of alumina and zirconia, a high coolant flow directed precisely at the wheel-workpiece interface is standard practice.</p>",
+      "note": "unsourced flow and pressure removed"
+    },
+    {
+      "find": "we apply the same principles covered in our guide on <a href=\"/en/blog/coolant-through-tooling-benefits-for-deep-cavity-and-cross-hole-machining\" data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling for deep cavity and cross-hole machining</a>, adapted for grinding spindles rather than rotating cutting tools. Internal coolant channels within the grinding wheel arbor or specialized shoe nozzles become necessary once feature depth exceeds roughly 3-4 times the feature diameter.</p>",
+      "replace": "the principles of <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling for deep cavities and cross holes</a> apply, adapted for grinding wheels rather than drills and end mills. Internal coolant channels within the grinding wheel arbor or specialized shoe nozzles become necessary for deep, narrow features.</p>",
+      "note": "link as reference; unsourced 3-4 x D threshold removed"
+    },
+    {
+      "find": "A fixture torque setting appropriate for a titanium or stainless steel part will crack a ceramic blank before the wheel ever makes contact. Vacuum chucking is the preferred method for flat alumina and zirconia plates, typically generating 0,5-0,8 bar of holding force distributed evenly across the part face, which avoids the point-loading that mechanical clamps introduce.</p>",
+      "replace": "A fixture torque setting appropriate for a titanium or stainless steel part can crack a ceramic blank before the wheel ever makes contact. <a data-link=\"article:ba09370c-6e4b-4930-ac55-10fc837284c6\">Vacuum chucking</a> is a preferred method for flat alumina and zirconia plates, because the holding load is distributed evenly across the part face, which avoids the point-loading that mechanical clamps introduce.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Point clamps compared with a vacuum chuck on a ceramic plate</title><line x1=\"360\" y1=\"40\" x2=\"360\" y2=\"330\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><text x=\"190\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Point clamps</text><rect x=\"60\" y=\"230\" width=\"260\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"70\" y=\"200\" width=\"240\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"170\" width=\"40\" height=\"30\" fill=\"#1f2a37\"/><rect x=\"260\" y=\"170\" width=\"40\" height=\"30\" fill=\"#1f2a37\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"152\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M100 166 L92 150 L108 150 Z\" fill=\"#b45309\"/><line x1=\"280\" y1=\"100\" x2=\"280\" y2=\"152\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M280 166 L272 150 L288 150 Z\" fill=\"#b45309\"/><path d=\"M122 201 L128 210 L124 219 L130 228\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M258 201 L252 210 L256 219 L250 228\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"190\" y=\"310\" text-anchor=\"middle\" fill=\"#b45309\">Load peaks</text><text x=\"530\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Vacuum chuck</text><rect x=\"400\" y=\"230\" width=\"260\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"425\" y=\"230\" width=\"20\" height=\"6\" fill=\"#1f2a37\"/><rect x=\"475\" y=\"230\" width=\"20\" height=\"6\" fill=\"#1f2a37\"/><rect x=\"520\" y=\"230\" width=\"20\" height=\"6\" fill=\"#1f2a37\"/><rect x=\"565\" y=\"230\" width=\"20\" height=\"6\" fill=\"#1f2a37\"/><rect x=\"615\" y=\"230\" width=\"20\" height=\"6\" fill=\"#1f2a37\"/><rect x=\"410\" y=\"200\" width=\"240\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"430\" y1=\"150\" x2=\"430\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M430 196 L425 186 L435 186 Z\" fill=\"#0f766e\"/><line x1=\"463\" y1=\"150\" x2=\"463\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M463 196 L458 186 L468 186 Z\" fill=\"#0f766e\"/><line x1=\"496\" y1=\"150\" x2=\"496\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M496 196 L491 186 L501 186 Z\" fill=\"#0f766e\"/><line x1=\"530\" y1=\"150\" x2=\"530\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M530 196 L525 186 L535 186 Z\" fill=\"#0f766e\"/><line x1=\"563\" y1=\"150\" x2=\"563\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M563 196 L558 186 L568 186 Z\" fill=\"#0f766e\"/><line x1=\"596\" y1=\"150\" x2=\"596\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M596 196 L591 186 L601 186 Z\" fill=\"#0f766e\"/><line x1=\"630\" y1=\"150\" x2=\"630\" y2=\"186\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M630 196 L625 186 L635 186 Z\" fill=\"#0f766e\"/><text x=\"530\" y=\"310\" text-anchor=\"middle\" fill=\"#0f766e\">Even load</text></svg><figcaption>Illustration: point clamps concentrate the holding load at a few contacts on a brittle ceramic plate, while a vacuum chuck spreads it evenly over the whole face (not to scale).</figcaption></figure>",
+      "note": "vacuum 'force in bar' removed; internal link; figure 2"
+    },
+    {
+      "find": "compliant interface layers (typically 0,5-1,0 mm urethane or cork-backed pads)",
+      "replace": "compliant interface layers (such as thin urethane or cork-backed pads)",
+      "note": "unsourced thickness removed"
+    },
+    {
+      "find": "Wherever possible, we design fixtures that locate off as-sintered datum features",
+      "replace": "Wherever possible, fixtures should locate off as-sintered datum features",
+      "note": "neutral voice"
+    },
+    {
+      "find": "<p>Ground technical ceramics routinely achieve dimensional tolerances of ±0,005 to ±0,02 mm on critical features, with general tolerances following a ceramic-adapted interpretation of ISO 2768-m/f principles, since the standard itself was written primarily for metallic parts. Surface finish targets",
+      "replace": "<p>Ground technical ceramics can achieve dimensional tolerances of ±0,02 mm and, with tight process control, <a data-link=\"article:1000dd8f-2119-4299-85df-d89cf44900e9\">tolerances down to ±0,005 mm</a> on critical features. Non-critical sizes can be covered by a general tolerance class of <a data-link=\"src:iso-85741\">ISO 2768:2026, the general tolerance standard for linear and angular sizes</a>; which class is economical on a ground ceramic should be agreed with the supplier, because every ground surface adds cost. Surface finish targets",
+      "note": "withdrawn ISO 2768-m/f replaced by ISO 2768:2026 tolerance classes; source 1"
+    },
+    {
+      "find": "design intent communicated to the machine shop must explicitly call out minimum fillet radii, typically 0,3-0,5 mm minimum on internal transitions. This is exactly the kind of nuance that proper <a href=\"/en/blog/geometric-dimensioning-and-tolerancing-gd-t-communicating-intent-to-machine-shops\" data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">GD&T documentation communicates clearly to the machine shop</a>, preventing",
+      "replace": "design intent communicated to the machine shop must explicitly call out minimum fillet radii on internal transitions, as large as the function allows. This is exactly the kind of nuance that clear <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">GD&amp;T documentation</a> communicates to the machine shop, preventing",
+      "note": "unsourced radius removed; link as reference"
+    },
+    {
+      "find": "<td>15-30% longer due to finer infeed requirements</td>",
+      "replace": "<td>Longer due to finer infeed requirements</td>",
+      "note": "unsourced percentage removed from the cost table"
+    },
+    {
+      "find": "<p>Batch size also materially affects per-part cost. Fixture amortization, wheel dressing setup, and first-article inspection represent fixed costs that spread favorably across larger production runs. For prototype or low-volume ceramic components, expect per-part costs to run notably higher than the equivalent metal part machined through our manufacturing services, reflecting both the slower removal rates and the tighter process control required to avoid scrap.</p>",
+      "replace": "<p>Batch size also materially affects per-part cost. Fixture amortization, wheel dressing setup and first-article inspection represent fixed costs that spread favorably across larger production runs. For prototype or low-volume ceramic components, expect per-part costs to run notably higher than for an equivalent machined metal part, reflecting both the slower removal rates and the tighter process control required to avoid scrap.</p>",
+      "note": "removed 'our manufacturing services'"
+    },
+    {
+      "find": "<p>Dimensional inspection of ground ceramic parts follows standard CMM practice, but non-destructive inspection",
+      "replace": "<p>Dimensional inspection of ground ceramic parts follows standard CMM practice, often supplemented by <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">in-process measurement</a> to compensate for wheel wear, but non-destructive inspection",
+      "note": "internal link at the first mention of in-process gauging"
+    },
+    {
+      "find": "For critical structural or medical-grade zirconia components, we incorporate acoustic emission monitoring during grinding itself, flagging anomalous signal spikes that correlate strongly with crack initiation events in real time.</p>",
+      "replace": "For critical structural or medical-grade zirconia components, acoustic emission monitoring during grinding itself can flag anomalous signal spikes associated with crack initiation as they happen.</p>",
+      "note": "first-person claim removed"
+    },
+    {
+      "find": "<p>Process control is documented, and for medical device components such as zirconia dental implant abutments or orthopedic ceramic bearing surfaces, traceability documentation is provided where the application demands it. Flexural strength validation via four-point bend testing (following ASTM C1161 or equivalent EN 843 methodology) is performed on witness coupons processed alongside production batches to confirm the grinding parameters have not degraded the inherent strength of the sintered material.</p>",
+      "replace": "<p>For medical device components such as zirconia dental implant abutments or orthopedic ceramic bearing surfaces, documented process control and traceability are normally required. Flexural strength can be validated by four-point bend testing to <a data-link=\"src:astm-c1161\">ASTM C1161, the test method for flexural strength of advanced ceramics at ambient temperature</a>, or the equivalent EN 843-1 method, on witness coupons processed alongside production batches, to confirm that the grinding parameters have not degraded the inherent strength of the sintered material.</p>",
+      "note": "company claims made neutral; source 2"
+    },
+    {
+      "find": "</tbody></table><h2>Frequently Asked Questions</h2>",
+      "replace": "</tbody></table><p>Most of these defects trace back to the same few settings: infeed depth, wheel condition, coolant delivery and clamping. Related process topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p><h2>Frequently Asked Questions</h2>",
+      "note": "topic page link"
+    },
+    {
+      "find": "Standard production tolerances of ±0,01 to ±0,02 mm are achievable reliably.",
+      "replace": "Standard production tolerances of ±0,01 to ±0,02 mm are typical.",
+      "note": "softened"
+    },
+    {
+      "find": "Combined with its susceptibility to stress-induced phase transformation above approximately 300°C locally, this requires",
+      "replace": "Combined with the sensitivity of its surface phase state to grinding heat and stress, this requires",
+      "note": "unsourced 300 °C removed"
+    },
+    {
+      "find": "<p>A minimum internal fillet radius of 0,3-0,5 mm is generally recommended for alumina and zirconia components to avoid stress concentration at sharp internal corners, which brittle ceramics cannot tolerate the way ductile metals can. Larger radii are preferred wherever functional requirements allow.</p>",
+      "replace": "<p>Specify an internal fillet radius on every internal transition of alumina and zirconia components to avoid stress concentration at sharp internal corners, which brittle ceramics cannot tolerate the way ductile metals can. Larger radii are preferred wherever functional requirements allow; the smallest practical radius depends on the wheel profile and should be agreed with the supplier.</p>",
+      "note": "unsourced radius removed"
+    },
+    {
+      "find": "Flood coolant at 20-40 L/min is standard practice",
+      "replace": "Flood coolant is standard practice",
+      "note": "unsourced flow removed"
+    },
+    {
+      "find": "provides much more reliable detection of process-induced weakening.</p>",
+      "replace": "gives a far better indication of process-induced weakening.</p>",
+      "note": "wording"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-85741", "sentence": "Non-critical sizes can be covered by a general tolerance class of ISO 2768:2026, the general tolerance standard for linear and angular sizes; which class is economical on a ground ceramic should be agreed with the supplier." },
+      { "pool_id": "astm-c1161", "sentence": "Flexural strength can be validated by four-point bend testing to ASTM C1161, the test method for flexural strength of advanced ceramics at ambient temperature, or the equivalent EN 843-1 method, on witness coupons." }
+    ],
+    "internal_links": [
+      "coolant-through tooling for deep cavities and cross holes -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "Vacuum chucking -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "tolerances down to ±0,005 mm -> Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining",
+      "GD&T documentation -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "in-process measurement -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "CNC machining -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "'At Microns Hub, every ceramic component that reaches our shop floor...'; the invented 'dedicated ceramic grinding cells separate from our metal machining lines'; 'machined through our manufacturing services'; first-person practice claims (75-concentration wheels, standard infeed, acoustic emission monitoring, witness coupon testing, traceability documentation 'provided'); 'the only industrially viable method' overstatement.",
+    "figures": [
+      "Surface grinding: diamond wheel with wheel speed vs, infeed depth ae of the grey stock layer, table feed vw, coolant nozzle aimed into the contact zone",
+      "Ceramic plate held by two point clamps (load peaks at the contacts) compared with a vacuum chuck (evenly distributed load)"
+    ],
+    "standards": "ISO 2768-m/f (withdrawn 1989 edition) replaced by the tolerance classes of ISO 2768:2026, without describing changes; EN 843 named as EN 843-1 (flexural strength part).",
+    "unsourced": "Removed or softened: carbide failure 'within seconds'; 'months after delivery'; 1500-1700 HV (contradicted the table, now 'roughly 1500 HV or more'); 300 °C transformation threshold (text and FAQ); alumina infeed 0,005-0,02 / 0,03-0,05 mm; table feeds 200-600 and 150-400 mm/min; work speeds 15-40 m/min and wheel speeds 25-30 / 18-24 m/s in prose; specific grinding energy 40-80 J/mm3; zirconia infeed 0,003-0,015 mm; dressing every 20-30 vs 40-60 parts; monoclinic content under 5-10 %; coolant 20-40 L/min at 4-8 bar (text and FAQ); 3-4 x D threshold for internal coolant; vacuum 0,5-0,8 bar 'holding force'; 0,5-1,0 mm pads; fillet radii 0,3-0,5 mm (text and FAQ); zirconia cycle time 15-30 % longer (cost table). Corrected in the wheel table: roughing and finishing grit sizes were swapped (roughing now D151-D252, finishing D64-D91). The property table values (hardness, toughness, strength, conductivity, density, grit) and the wheel table speeds are typical handbook ranges kept as they were but not checked against a source."
+  }
+}

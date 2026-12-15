@@ -1,0 +1,202 @@
+{
+  "slug": "deburring-strategies-for-intersecting-holes-thermal-abrasive-and-manual-methods",
+  "meta_title": "Deburring Intersecting Holes: Thermal vs Abrasive",
+  "meta_description": "Deburring intersecting holes: how cross-hole burrs form, and how thermal deburring, abrasive flow, brushing and hand tools compare by reach and volume.",
+  "excerpt": "Burrs at intersecting holes sit inside the part, out of sight. Compare thermal, abrasive flow and manual deburring by geometry, material and batch size.",
+  "edits": [
+    {
+      "find": "At Microns Hub, we treat intersecting-hole deburring as a process-engineering discipline in its own right, not an afterthought bolted onto the end of a CNC program.</p>",
+      "replace": "Intersecting-hole deburring deserves to be treated as a process-engineering discipline in its own right, not an afterthought bolted onto the end of a CNC program.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "achieving cycle times under 20 milliseconds per burr.</li>",
+      "replace": "removing every exposed burr in one short combustion cycle.</li>",
+      "note": "unsourced time removed"
+    },
+    {
+      "find": "matter as much as burr removal, particularly in fuel and hydraulic components.</li><li>Manual deburring remains viable for low-volume or prototype runs but introduces operator-dependent variability that is difficult to certify under ISO 9001 process controls.</li>",
+      "replace": "matter as much as burr removal, particularly in fuel and hydraulic components.</li><li>Manual deburring remains viable for low-volume or prototype runs but introduces operator-dependent variability that is difficult to control as a repeatable process.</li>",
+      "note": "certification wording removed"
+    },
+    {
+      "find": "<li>Abrasive Flow Machining (AFM) is preferred when radius control and surface finish uniformity (Ra 0,2-0,8 µm) matter",
+      "replace": "<li>Abrasive Flow Machining (AFM) is preferred when radius control and surface finish uniformity matter",
+      "note": "unsourced Ra range removed"
+    },
+    {
+      "find": "<p>When a drill or an end mill exits one bore into another, the chip load becomes asymmetric at the point of breakthrough.",
+      "replace": "<p>When a drill or an end mill exits one bore into another during <a data-link=\"page:services/cnc-machining\">CNC machining</a>, the chip load becomes asymmetric at the point of breakthrough.",
+      "note": "single service link where the process is first discussed"
+    },
+    {
+      "find": "commonly called a crown burr or saddle burr, depending on the hole-diameter ratio.</p>",
+      "replace": "commonly called a crown burr or saddle burr, depending on the hole-diameter ratio. Reducing the feed at breakthrough and flushing chips with <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant delivered through the tool</a> make the burr smaller, but they do not prevent it.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Section through a cross hole breaking into a main bore, with the burr at the intersection</title><rect x=\"60\" y=\"70\" width=\"600\" height=\"230\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"62\" y=\"190\" width=\"596\" height=\"60\" fill=\"#ffffff\"/><rect x=\"330\" y=\"72\" width=\"40\" height=\"120\" fill=\"#ffffff\"/><line x1=\"60\" y1=\"190\" x2=\"330\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"370\" y1=\"190\" x2=\"660\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"60\" y1=\"250\" x2=\"660\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"330\" y1=\"70\" x2=\"330\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"370\" y1=\"70\" x2=\"370\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"324,190 332,190 330,208\" fill=\"#b45309\"/><polygon points=\"368,190 376,190 370,210\" fill=\"#b45309\"/><line x1=\"350\" y1=\"18\" x2=\"350\" y2=\"52\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"350,64 342,50 358,50\" fill=\"#0f766e\"/><text x=\"336\" y=\"40\" text-anchor=\"end\" fill=\"#0f766e\">Drill feed</text><text x=\"384\" y=\"110\" fill=\"#1f2a37\">Cross hole</text><text x=\"120\" y=\"225\" fill=\"#1f2a37\">Main bore</text><line x1=\"376\" y1=\"206\" x2=\"470\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"476\" y=\"146\" fill=\"#b45309\">Burr at intersection</text><text x=\"120\" y=\"285\" fill=\"#1f2a37\">Part</text></svg><figcaption>Illustration: section through a cross hole drilled into a main bore; the burr forms where the drill breaks through and projects into the main bore, out of sight from outside (not to scale).</figcaption></figure>",
+      "note": "internal link; figure 1"
+    },
+    {
+      "find": "A 6 mm cross-hole breaking into a 20 mm primary bore in Al 6061-T6 will produce",
+      "replace": "A 6 mm cross-hole breaking into a 20 mm primary bore in <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> will produce",
+      "note": "material link"
+    },
+    {
+      "find": "jam spool valves, or block orifices with tolerances as tight as 0,1 mm. In fuel injection components, the same burr can alter flow coefficients by several percentage points, directly affecting combustion efficiency. This is why burr removal at intersections is frequently called out as a separate inspection criterion on the engineering drawing, independent of general edge-break callouts under ISO 13715.</p>",
+      "replace": "jam spool valves, or block small orifices. In fuel injection components, the same burr can alter flow coefficients, directly affecting combustion. This is why burr removal at intersections is frequently called out as a separate inspection criterion on the engineering drawing, independent of the general <a data-link=\"src:iso-61328\">edge indications of ISO 13715</a> for edges of undefined shape.</p>",
+      "note": "unsourced numbers removed; source for ISO 13715"
+    },
+    {
+      "find": "<p>Before selecting a deburring strategy, you need to correctly classify the burr geometry you are dealing with. Engineers at Microns Hub use a four-category system adapted from VDI 3317 guidelines, which maps burr morphology to recommended removal methods.</p>",
+      "replace": "<p>Before selecting a deburring strategy, you need to correctly classify the burr geometry you are dealing with. A practical four-category classification maps burr morphology to recommended removal methods.</p>",
+      "note": "company claim and unverified VDI reference removed"
+    },
+    {
+      "find": "The process places the part in a sealed chamber filled with a precisely metered mix of oxygen and a combustible gas (typically methane or hydrogen). On ignition, the gas mixture combusts in 10-20 milliseconds, generating a thermal pulse that reaches 3.000-3.300 degrees Celsius for a fraction of a second.</p>",
+      "replace": "The process places the part in a sealed chamber filled with a metered mix of oxygen and a combustible gas such as methane or hydrogen. On ignition, the mixture burns within milliseconds and produces a short, very hot thermal pulse throughout the chamber.</p>",
+      "note": "unsourced times and temperatures softened"
+    },
+    {
+      "find": "experiences only a shallow heat-affected zone, typically under 0,05 mm deep on steel components.",
+      "replace": "experiences only a shallow surface heat effect.",
+      "note": "unsourced depth removed"
+    },
+    {
+      "find": "Typical chamber pressures range from 8 to 22 bar, with gas mixture ratios adjusted per part geometry and material to control the heat pulse duration.</p><table class='editor-table'><thead><tr><th scope=\"col\">Parameter</th><th scope=\"col\">Steel/Cast Iron</th><th scope=\"col\">Aluminum Alloys</th><th scope=\"col\">Brass/Copper</th></tr></thead><tbody><tr><td>Typical chamber pressure</td><td>14-22 bar</td><td>8-14 bar</td><td>10-16 bar</td></tr><tr><td>Heat-affected zone depth</td><td>0,02-0,05 mm</td><td>0,01-0,03 mm</td><td>0,02-0,04 mm</td></tr><tr><td>Cycle time per batch</td><td>15-25 sec</td><td>12-20 sec</td><td>15-22 sec</td></tr><tr><td>Discoloration risk</td><td>Low</td><td>Moderate (requires post-clean)</td><td>Moderate</td></tr></tbody></table>",
+      "replace": "The gas charge and mixture ratio are adjusted per part geometry and material to control the intensity of the heat pulse, and the oxide residue left on the part is removed by cleaning afterwards.</p>",
+      "note": "table of unsourced chamber pressures, heat-affected depths and cycle times removed"
+    },
+    {
+      "find": "This means design teams must specify which edges require a controlled break per ISO 2768-general tolerances before committing to thermal deburring,",
+      "replace": "This means design teams must specify on the drawing, with an ISO 13715 edge indication, which edges require a controlled condition before committing to thermal deburring,",
+      "note": "edge conditions are not covered by ISO 2768; corrected to ISO 13715"
+    },
+    {
+      "find": "back and forth through the intersecting bores under hydraulic pressure, typically 10-200 bar depending on viscosity grade.",
+      "replace": "back and forth through the intersecting bores under hydraulic pressure.",
+      "note": "unsourced pressure range removed"
+    },
+    {
+      "find": "This makes AFM particularly effective for deep, small-diameter cross-drilled holes (3-12 mm) where mechanical tools simply cannot reach.</p><p>Grit selection drives both material removal rate and final radius. A coarse 60-mesh media might remove 0,15-0,30 mm of stock per cycle for aggressive burr knock-down, while a fine 400-mesh finishing media is used afterward to achieve a controlled edge break of 0,05-0,15 mm radius with a surface finish of Ra 0,2-0,8 µm. This two-stage approach is standard practice for fuel rail and common-rail injector bodies,",
+      "replace": "This makes AFM particularly effective for deep, small-diameter cross-drilled holes where mechanical tools simply cannot reach.</p><p>Grit selection drives both material removal rate and final radius. A coarse media is used for aggressive burr knock-down, and a fine finishing media afterwards produces a controlled edge radius and a smoother bore surface. A two-stage approach of this kind is used on fuel rails and common-rail injector bodies,",
+      "note": "unsourced mesh sizes, stock removal, radii and Ra removed"
+    },
+    {
+      "find": "<p>For larger intersecting holes (above 15 mm) or where AFM tooling cost",
+      "replace": "<p>For larger intersecting holes or where AFM tooling cost",
+      "note": "unsourced size limit removed"
+    },
+    {
+      "find": "<td>Burr removal only, no radius control</td><td>50-500 parts/cycle</td>",
+      "replace": "<td>Burr removal only, no radius control</td><td>Many parts per chamber load</td>",
+      "note": "unsourced batch numbers made qualitative"
+    },
+    {
+      "find": "<td>0,05-0,30 mm, highly repeatable</td><td>1-50 parts/cycle</td>",
+      "replace": "<td>Controlled, highly repeatable</td><td>One or a few parts per fixture</td>",
+      "note": "unsourced numbers made qualitative"
+    },
+    {
+      "find": "<td>Inconsistent, 0,1-0,5 mm</td>",
+      "replace": "<td>Inconsistent</td>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<td>Operator-dependent</td><td>1-10 parts</td>",
+      "replace": "<td>Operator-dependent</td><td>Single parts and prototypes</td>",
+      "note": "unsourced numbers made qualitative"
+    },
+    {
+      "find": "and intersections large enough (generally above 20 mm) for a tool or inspection mirror to physically reach. Skilled operators using a 90-degree carbide deburring blade can achieve excellent results on accessible intersections, but the method does not scale economically beyond small batches and introduces part-to-part variability that complicates statistical process control.</p>",
+      "replace": "and intersections large enough for a tool or inspection mirror to physically reach. Skilled operators using a carbide deburring blade can achieve excellent results on accessible intersections, but the method does not scale economically beyond small batches and introduces part-to-part variability that complicates statistical process control. Where a cutter can reach the edge, <a data-link=\"src:hp-deburr\">deburring in the CNC machine with dedicated deburring tools</a> gives more consistent edge breaks than hand work.</p>",
+      "note": "unsourced size removed; source for in-machine deburring"
+    },
+    {
+      "find": "but has limited reach into deep cross-drilled bores below 10 mm diameter, where brush filament stiffness cannot generate sufficient contact pressure at the burr root. For complex internal geometries that neither brushing nor standard mechanical tooling can access, some manufacturers combine deburring strategy with alternative hole-forming methods; our related guide on <a href=\"/en/blog/wire-edm-for-tight-internal-corners-when-milling-can-t-reach\" data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">Wire EDM for tight internal corners</a> covers how EDM can eliminate certain burr-prone geometries at the design stage rather than correcting them after the fact.</p>",
+      "replace": "but has limited reach into deep, small-diameter cross-drilled bores, where brush filament stiffness cannot generate sufficient contact pressure at the burr root. For complex internal geometries that neither brushing nor standard mechanical tooling can access, some manufacturers change the hole-forming method itself: EDM processes, such as <a data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire EDM for tight internal corners</a>, remove material without a cutting edge and so leave no mechanical burr.</p>",
+      "note": "unsourced size removed; link rewritten without first person"
+    },
+    {
+      "find": "and the criticality of the edge radius specification relative to general tolerances under ISO 2768-m or ISO 2768-f.</p>",
+      "replace": "and the criticality of the edge radius specification relative to the general tolerances on the drawing.</p>",
+      "note": "withdrawn ISO 2768-m/-f references removed (edges are not an ISO 2768 subject)"
+    },
+    {
+      "find": "becomes critical to ensure the burrs you're removing are actually at the specified locations; our guide on <a href=\"/en/blog/datum-strategy-for-multi-setup-parts-maintaining-alignment-across-operations\" data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a> covers how to avoid compounding tolerance stack-up errors that make post-process deburring inspection unreliable. Separately, for production runs that pair machined metal components with molded plastic housings or manifolds, coordinating deburring specifications with your <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> partner early avoids mismatched tolerance expectations between the metal and polymer halves of an assembly.</p>",
+      "replace": "becomes critical to ensure the burrs you're removing are actually at the specified locations. A sound <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a> avoids the compounding tolerance stack-up errors that make post-process deburring inspection unreliable. Separately, for production runs that pair machined metal components with molded plastic housings or manifolds, agreeing edge and deburring specifications with the molding supplier early avoids mismatched expectations between the metal and polymer halves of an assembly.</p>",
+      "note": "second service link removed; first person removed"
+    },
+    {
+      "find": "Visual inspection with a borescope (typically 2-6 mm diameter probe) is standard for bores above 8 mm, while destructive sectioning",
+      "replace": "Visual inspection with a borescope is standard wherever the bore admits the probe, while destructive sectioning",
+      "note": "unsourced sizes removed"
+    },
+    {
+      "find": "Edge condition is typically specified per ISO 13715, which defines permissible edge states from sharp (0 k 0) to maximum radius, and this callout should be explicit on the drawing for every intersecting feature, not assumed as a blanket requirement.</p>",
+      "replace": "Edge condition is specified with an ISO 13715 edge indication, which states whether a burr (outward deviation) or an edge break (inward deviation) is permitted and up to what size. As with any <a data-link=\"article:b3314069-ad47-45c8-b669-f7fb17367f11\">specification of edge conditions</a>, this callout should be explicit on the drawing for every intersecting feature, not assumed as a blanket requirement.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Three edge states: burr allowed, sharp edge, edge break</title><text x=\"360\" y=\"40\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Edge states (ISO 13715)</text><rect x=\"40\" y=\"120\" width=\"130\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"152,120 170,120 184,98\" fill=\"#b45309\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"120\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Burr allowed (+)</text><rect x=\"280\" y=\"120\" width=\"130\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"410\" cy=\"120\" r=\"5\" fill=\"#0f766e\"/><text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Sharp edge</text><polygon points=\"520,120 630,120 650,140 650,260 520,260\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"630\" y1=\"120\" x2=\"650\" y2=\"120\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"650\" y1=\"120\" x2=\"650\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"630\" y1=\"120\" x2=\"650\" y2=\"140\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"600\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Edge break (-)</text></svg><figcaption>Illustration: the three edge states an ISO 13715 indication distinguishes, from left to right a permitted burr (outward deviation), a sharp edge, and an edge break (inward deviation) (not to scale).</figcaption></figure>",
+      "note": "invented notation '0 k 0' corrected; internal link; figure 2"
+    },
+    {
+      "find": "<p>For critical hydraulic and pneumatic applications, many Microns Hub clients specify a supplementary flow-test or air-decay test post-deburring,",
+      "replace": "<p>For critical hydraulic and pneumatic applications, drawings often specify a supplementary flow test or air-decay test after deburring,",
+      "note": "company claim removed"
+    },
+    {
+      "find": "but a very low marginal cost per part, making it economical above roughly 200-300 pieces. AFM tooling, by contrast, requires custom fixtures to direct media flow through the specific bore pattern, which raises non-recurring engineering cost but still scales well into production once the fixture is built - it is frequently the better choice for runs between 20 and 500 parts, particularly when radius control is a functional requirement rather than a cosmetic one. Manual deburring has essentially zero fixed cost but the highest labor cost per part, making it the default for one-off prototypes evaluated through our manufacturing services before committing to production tooling.</p>",
+      "replace": "but a very low marginal cost per part, which makes it economical at higher volumes. AFM tooling, by contrast, requires custom fixtures to direct media flow through the specific bore pattern, which raises non-recurring engineering cost but still scales well into production once the fixture is built - it is frequently the better choice for small and medium runs, particularly when radius control is a functional requirement rather than a cosmetic one. Manual deburring has essentially zero fixed cost but the highest labor cost per part, making it the default for one-off prototypes made before production tooling is committed.</p>",
+      "note": "unsourced break-even volumes removed; leftover 'our manufacturing services' removed"
+    },
+    {
+      "find": "Conversely, these same hard materials respond well to thermal deburring since their higher thermal mass reduces the risk of over-burning adjacent precision features during the combustion pulse.</p>",
+      "replace": "Thermal deburring, by contrast, does not depend on cutting, so the hardness of these materials does not slow it down. More <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a> cover the drilling and milling steps that come before deburring.</p>",
+      "note": "unsupported thermal-mass reasoning replaced; topic page"
+    },
+    {
+      "find": "Microns Hub pre-screens part geometry and adjusts gas mixture and pressure to keep the heat-affected zone below 0,05 mm, and recommends masking or process relocation for features that cannot tolerate any thermal exposure.</p>",
+      "replace": "The part geometry should be reviewed before processing, the gas mixture and charge adjusted to limit the heat effect, and features that cannot tolerate any thermal exposure deburred by another method.</p>",
+      "note": "company claim and unsourced depth removed"
+    },
+    {
+      "find": "<p>Most hydraulic manifold specifications call for a 0,1-0,3 mm radius on intersecting bore edges per ISO 13715, balancing burr-free function against flow coefficient preservation. Tighter radii below 0,1 mm are achievable via fine-grit AFM but add cycle time and cost.</p>",
+      "replace": "<p>There is no single value. The radius follows from the function, the flow requirements and the deburring method, and it is written on the drawing with an ISO 13715 edge indication. A small radius is the usual compromise between burr-free function and flow coefficient preservation; very small, controlled radii are achievable with fine AFM media but add cycle time and cost.</p>",
+      "note": "unsourced typical radius removed"
+    },
+    {
+      "find": "<p>Borescope inspection is standard for bores above roughly 8 mm diameter. For smaller intersections,",
+      "replace": "<p>Borescope inspection is standard for bores large enough to admit the probe. For smaller intersections,",
+      "note": "unsourced size removed"
+    },
+    {
+      "find": "Lower chamber pressures (8-14 bar) and reduced gas concentration are used",
+      "replace": "A lower gas charge and reduced gas concentration are used",
+      "note": "unsourced pressures removed"
+    },
+    {
+      "find": "but below roughly 10 mm bore diameter, filament flex prevents adequate force generation at depth.",
+      "replace": "but in small, deep bores filament flex prevents adequate force generation at the burr.",
+      "note": "unsourced size removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-61328", "sentence": "This is why burr removal at intersections is frequently called out as a separate inspection criterion on the engineering drawing, independent of the general edge indications of ISO 13715 for edges of undefined shape." },
+      { "pool_id": "hp-deburr", "sentence": "Where a cutter can reach the edge, deburring in the CNC machine with dedicated deburring tools gives more consistent edge breaks than hand work." }
+    ],
+    "internal_links": [
+      "coolant delivered through the tool -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "wire EDM for tight internal corners -> Wire EDM for Tight Internal Corners: When Milling Can't Reach",
+      "datum strategy for multi-setup parts -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "specification of edge conditions -> Deburring Standards: Specifying Edge Conditions for Safe Handling",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "CNC machining -> service page cnc-machining (replaces the injection molding service link)",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "Company claims (Microns Hub treats deburring as a discipline, engineers use a VDI-based system, clients specify flow tests, pre-screening of geometry); leftover 'our manufacturing services'; injection molding service link; ISO 9001 certification wording; table of TEM chamber pressures, heat-affected depths and cycle times (all unsourced).",
+    "figures": [
+      "Section through a cross hole drilled into a main bore, showing the burr at the intersection projecting into the main bore",
+      "Three edge states distinguished by an ISO 13715 edge indication: permitted burr (+), sharp edge, edge break (-)"
+    ],
+    "standards": "ISO 2768-general / ISO 2768-m / ISO 2768-f references for edges replaced: edge conditions are specified with ISO 13715 indications, not with ISO 2768 general tolerances. The invented '0 k 0' notation attributed to ISO 13715 was replaced by the outward/inward deviation description. VDI 3317 reference removed because it could not be verified as a burr classification guideline.",
+    "unsourced": "Removed or softened: TEM burn time (10-20 ms), flame temperature (3 000-3 300 °C), heat-affected depth (0,05 mm), chamber pressures (8-22 bar), AFM pressures (10-200 bar), mesh sizes and stock removal, Ra ranges, hole size limits (3-12, 15, 20, 10, 8 mm), batch sizes and break-even volumes, 0,1-0,3 mm typical manifold radius, '0,1 mm orifice' and 'several percentage points' flow change. Kept as general process knowledge without a source: TEM gas mixture (methane or hydrogen with oxygen), AFM media composition, ISO 16232 as cleanliness standard for road vehicle components (named, not linked)."
+  }
+}

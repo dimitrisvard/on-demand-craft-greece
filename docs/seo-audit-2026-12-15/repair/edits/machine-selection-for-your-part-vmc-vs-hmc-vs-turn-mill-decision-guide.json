@@ -1,0 +1,198 @@
+{
+  "slug": "machine-selection-for-your-part-vmc-vs-hmc-vs-turn-mill-decision-guide",
+  "meta_title": "Machine Selection: VMC vs HMC vs Turn-Mill | Microns Hub",
+  "meta_description": "Machine selection for CNC parts: when a VMC, an HMC or a turn-mill fits best, judged by part geometry, tolerances, batch size, chip evacuation and cost.",
+  "excerpt": "VMC, HMC or turn-mill? See how part geometry, the faces that carry tolerances, batch size and total cost per part point to the right CNC machining platform.",
+  "edits": [
+    {
+      "find": "can swing production cost by 30-60% and determine whether a critical tolerance is achievable in a single setup or requires three re-fixturing operations.",
+      "replace": "can swing production cost considerably and determine whether a critical tolerance is achievable in a single setup or requires several re-fixturing operations.",
+      "note": "unsourced 30-60 % removed"
+    },
+    {
+      "find": "At Microns Hub, machine selection happens before a single line of G-code is written, because the wrong platform choice cannot be fully corrected by programming skill alone.</p>",
+      "replace": "Machine selection belongs before the first line of G-code is written, because the wrong platform choice cannot be fully corrected by programming skill alone.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "so you can specify the right process for your drawing—whether",
+      "replace": "so you can specify the right <a data-link=\"page:services/cnc-machining\">CNC machining</a> process for your drawing—whether",
+      "note": "one service link, at the first discussion of the process"
+    },
+    {
+      "find": "<li>VMCs are the most cost-effective choice for plate-like, prismatic parts with features accessible from a single top face, typically holding ISO 2768-m to -f tolerance classes economically.</li>",
+      "replace": "<li>VMCs are the most cost-effective choice for plate-like, prismatic parts with features accessible from a single top face, typically holding the medium to fine general tolerance classes economically.</li>",
+      "note": "withdrawn ISO 2768-m/-f reference removed here (the 2026 edition is named in the body)"
+    },
+    {
+      "find": "using pallet-indexing to hold true positional tolerances of ±0,02 mm across faces without re-fixturing error.</li>",
+      "replace": "using pallet-indexing to hold tight positional tolerances across faces without re-fixturing error.</li>",
+      "note": "unsourced value removed"
+    },
+    {
+      "find": "Turn-Mill centers (multi-tasking lathes) are mandatory for rotationally symmetric parts with off-axis features—",
+      "replace": "Turn-Mill centers (multi-tasking lathes) are the natural choice for rotationally symmetric parts with off-axis features: ",
+      "note": "'mandatory' overstated"
+    },
+    {
+      "find": "HMC pallet systems only amortize their higher hourly rate above roughly 50-100 pieces per run.</li>",
+      "replace": "HMC pallet systems only amortize their higher hourly rate once batches are large enough, which depends on fixture cost and cycle time.</li>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "Turn-Mill platforms represent a third architecture entirely: a lathe spindle (C-axis capable) combined with a live-tooling turret",
+      "replace": "Turn-Mill platforms represent a third architecture entirely: a lathe spindle (C-axis capable) combined with a <a data-link=\"article:251408ab-d517-4b75-86cb-0e031e60c09f\">live-tooling turret</a>",
+      "note": "internal link"
+    },
+    {
+      "find": "This lets a single machine perform turning, milling, drilling, and even gear hobbing operations on one part without transferring it between machines.</p>",
+      "replace": "This lets a single machine perform turning, milling, drilling and, on some machines, even gear cutting operations on one part without transferring it between machines.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Spindle and workpiece arrangement of a VMC, an HMC and a turn-mill</title><line x1=\"240\" y1=\"60\" x2=\"240\" y2=\"300\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><line x1=\"480\" y1=\"60\" x2=\"480\" y2=\"300\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><text x=\"120\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">VMC</text><rect x=\"30\" y=\"280\" width=\"180\" height=\"20\" fill=\"#9ca3af\"/><path d=\"M60 220 L95 220 L95 250 L145 250 L145 220 L180 220 L180 280 L60 280 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"105\" y=\"60\" width=\"30\" height=\"110\" fill=\"#1f2a37\"/><rect x=\"114\" y=\"170\" width=\"12\" height=\"74\" fill=\"#0f766e\"/><circle cx=\"101\" cy=\"245\" r=\"3\" fill=\"#b45309\"/><circle cx=\"139\" cy=\"244\" r=\"3\" fill=\"#b45309\"/><circle cx=\"104\" cy=\"237\" r=\"3\" fill=\"#b45309\"/><circle cx=\"136\" cy=\"236\" r=\"3\" fill=\"#b45309\"/><text x=\"120\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Vertical spindle</text><text x=\"120\" y=\"347\" text-anchor=\"middle\" fill=\"#b45309\">Chips stay in pocket</text><text x=\"360\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">HMC</text><rect x=\"270\" y=\"270\" width=\"120\" height=\"20\" fill=\"#9ca3af\"/><path d=\"M290 150 L370 150 L370 190 L345 190 L345 230 L370 230 L370 270 L290 270 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"420\" y=\"195\" width=\"50\" height=\"30\" fill=\"#1f2a37\"/><rect x=\"349\" y=\"204\" width=\"71\" height=\"12\" fill=\"#0f766e\"/><circle cx=\"382\" cy=\"240\" r=\"3\" fill=\"#b45309\"/><circle cx=\"386\" cy=\"255\" r=\"3\" fill=\"#b45309\"/><line x1=\"405\" y1=\"235\" x2=\"405\" y2=\"280\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M405 294 L399 280 L411 280 Z\" fill=\"#0f766e\"/><text x=\"360\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Horizontal spindle</text><text x=\"360\" y=\"347\" text-anchor=\"middle\" fill=\"#0f766e\">Chips fall clear</text><text x=\"600\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Turn-Mill</text><rect x=\"500\" y=\"150\" width=\"30\" height=\"120\" fill=\"#1f2a37\"/><rect x=\"530\" y=\"180\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"495\" y1=\"210\" x2=\"700\" y2=\"210\" stroke=\"#9ca3af\" stroke-width=\"1\"/><rect x=\"580\" y=\"80\" width=\"32\" height=\"30\" fill=\"#1f2a37\"/><rect x=\"590\" y=\"110\" width=\"12\" height=\"70\" fill=\"#0f766e\"/><path d=\"M672 188 A10 22 0 1 1 672 232\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M664 232 L674 226 L674 238 Z\" fill=\"#1f2a37\"/><text x=\"600\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Turning + live tool</text><text x=\"600\" y=\"347\" text-anchor=\"middle\" fill=\"#0f766e\">One chucking</text></svg><figcaption>Illustration: a VMC cuts with a vertical spindle and chips can collect in pockets, an HMC cuts a vertical face with a horizontal spindle so chips fall clear, and a turn-mill turns the part in its chuck and mills it with a live tool in the same setup (not to scale).</figcaption></figure>",
+      "note": "'gear hobbing' limited to some machines; figure 1"
+    },
+    {
+      "find": "HMCs solve this structurally: because the spindle is horizontal and the table is vertical, chips fall",
+      "replace": "HMCs solve this structurally: because the spindle is horizontal and the face being cut is vertical, chips fall",
+      "note": "corrected: on an HMC the pallet is horizontal; the machined face is vertical"
+    },
+    {
+      "find": "This is a primary reason HMCs dominate high-volume automotive and aerospace bracket production, where unattended, multi-hour cycles are standard.</p>",
+      "replace": "This is one reason HMCs are widespread in high-volume automotive and aerospace bracket production, where unattended, multi-hour cycles are standard.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "dimensional drift across an 8-hour unattended shift is more predictable—critical when holding ISO 2768-f tolerances on cast iron or steel housings.</p>",
+      "replace": "dimensional drift across an 8-hour unattended shift is more predictable, which matters when holding fine general tolerances (class f of <a data-link=\"src:iso-85741\">ISO 2768:2026 for linear and angular sizes</a>) on cast iron or steel housings.</p>",
+      "note": "ISO 2768-f replaced by the 2026 edition's tolerance class; source 1"
+    },
+    {
+      "find": "VMCs have lower hourly shop rates than HMCs (typically 20-35% lower in most European job shops) because",
+      "replace": "VMCs have lower hourly shop rates than HMCs because",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "and most 3-axis or 3+2-axis prototype work.",
+      "replace": "and most 3-axis or <a data-link=\"article:db4af954-1d5c-46b8-8c2e-8415f08d902e\">3+2-axis</a> prototype work.",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Achievable general tolerances on a well-maintained VMC, using proper fixturing as detailed in our guide on <a href=\"/en/blog/prototype-to-production-fixturing-scaling-from-vise-to-custom-hydraulic-clamps\" data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">scaling fixturing from vise to custom hydraulic clamps</a>, typically fall in the ±0,02 mm to ±0,05 mm range for position and profile, assuming a single setup. Where parts require a second orientation, cumulative stack-up error from re-fixturing becomes the limiting factor—often doubling positional tolerance to ±0,04-0,08 mm unless datum-referenced soft jaws or modular fixture plates are used.</p>",
+      "replace": "<p>Achievable tolerances on a well-maintained VMC with proper fixturing, <a data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">scaled from vise to custom hydraulic clamps</a> as volume grows, are typically a few hundredths of a millimetre for position and profile in a single setup. Where parts require a second orientation, cumulative stack-up error from re-fixturing becomes the limiting factor and can roughly double the positional error, unless datum-referenced soft jaws or modular fixture plates are used.</p>",
+      "note": "link as reference; prose values softened (the table keeps them as indicative)"
+    },
+    {
+      "find": "A manifold with cross-drilled ports on four faces, for example, requiring true position of ±0,03 mm between bores on different faces, is essentially unachievable economically on a VMC without custom indexing fixtures, but is a standard HMC operation.</p>",
+      "replace": "A manifold with cross-drilled ports on four faces, for example, with a tight <a data-link=\"src:iso-66777\">position tolerance as defined in ISO 1101</a> between bores on different faces, is hard to make economically on a VMC without custom indexing fixtures, but is a standard HMC operation.</p>",
+      "note": "true position is not a ± value; source 2"
+    },
+    {
+      "find": "This is why HMC hourly rates, while higher, often produce a lower total cost per part above the 50-100 unit threshold. For deep bore work on these housings, precision boring strategy becomes critical—see our detailed breakdown on <a href=\"/en/blog/cnc-boring-achieving-h7-tolerance-on-large-diameter-holes\" data-link=\"article:cb78cb82-5107-4faa-b015-0ad788afdbf7\">achieving H7 tolerance on large diameter bores</a> for the tooling and spindle considerations specific to horizontal boring operations.</p>",
+      "replace": "This is why HMC hourly rates, while higher, often produce a lower total cost per part once batches are large enough. For deep bore work on these housings, precision boring strategy becomes critical; the tooling and spindle considerations of <a data-link=\"article:cb78cb82-5107-4faa-b015-0ad788afdbf7\">holding H7 on large-diameter bores</a> apply directly to horizontal boring operations.</p>",
+      "note": "unsourced threshold removed; link as reference"
+    },
+    {
+      "find": "complex medical implant components in Ti-6Al-4V or stainless 316L.</p>",
+      "replace": "complex medical implant components in <a data-link=\"material:titanium-grade-5\">Ti-6Al-4V (grade 5 titanium)</a> or stainless 316L.</p>",
+      "note": "material page link"
+    },
+    {
+      "find": "every re-chucking operation introduces runout error, typically 0,01-0,03 mm per transfer depending on collet or chuck quality. Eliminating two transfers on a precision shaft can mean the difference between holding 0,01 mm TIR and struggling with 0,04 mm TIR.</p>",
+      "replace": "every re-chucking operation introduces runout error, of the order of hundredths of a millimetre per transfer depending on collet or chuck quality. Eliminating two transfers on a precision shaft can mean the difference between holding a tight runout tolerance and struggling to meet it.</p>",
+      "note": "unsourced values softened"
+    },
+    {
+      "find": "This is standard for fittings, connectors, and fasteners produced in volumes exceeding 10,000 units annually, where even a few seconds",
+      "replace": "This is standard for fittings, connectors and fasteners produced in high annual volumes, where even a few seconds",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<h2>Head-to-Head Comparison Table</h2>",
+      "replace": "<h2>Head-to-Head Comparison Table</h2>\n<p>The values below are indicative and vary with machine size, condition and local shop rates; they are a starting point for comparison, not a guarantee.</p>",
+      "note": "table marked as indicative"
+    },
+    {
+      "find": "However, as a baseline reference for quoting decisions under ISO 2768 and ISO 1101 geometric tolerancing, the following ranges represent realistic, repeatable production capability rather than theoretical best-case results from a single sample part.</p>",
+      "replace": "As a rough reference for quoting decisions, the following indicative ranges describe production capability on well-maintained machines rather than best-case results from a single sample part.</p>",
+      "note": "unsupported claim softened; withdrawn ISO 2768 reference removed"
+    },
+    {
+      "find": "A Turn-Mill operation at €85/hour that eliminates a secondary milling setup (which would have cost €55/hour plus 15 minutes of manual transfer and re-indication) frequently produces a lower total part cost than the \"cheaper\" two-machine routing.</p>",
+      "replace": "With assumed rates, a Turn-Mill operation at €85/hour that eliminates a secondary milling setup (which would have cost €55/hour plus 15 minutes of manual transfer and re-indication) can produce a lower total part cost than the \"cheaper\" two-machine routing.</p>",
+      "note": "example marked as assumed"
+    },
+    {
+      "find": "A dedicated multi-part pallet fixture for HMC production can cost €3.000-€15.000 depending on complexity, but across a 5.000-unit annual run, this amortizes to well under €1/part while delivering dramatically tighter positional consistency than manual re-fixturing on a VMC. For low-volume or one-off prototype work, this investment rarely makes sense—which is precisely why VMC remains dominant below the 50-piece threshold.</p>",
+      "replace": "A dedicated multi-part pallet fixture for HMC production represents a fixed investment that grows with complexity; across a 5.000-unit annual run, a fixture costing €3.000 adds €0,60 per part and one costing €15.000 adds €3 per part, while delivering much tighter positional consistency than manual re-fixturing on a VMC. For low-volume or one-off prototype work, this investment rarely makes sense, which is why the VMC remains the usual choice for small batches.</p>",
+      "note": "amortization corrected (15.000 / 5.000 = €3, not 'well under €1'); costs given as an example"
+    },
+    {
+      "find": "Machining Ti-6Al-4V on a Turn-Mill demands lower cutting speeds (typically 30-60 m/min vs 150-300 m/min for Al 6061-T6), directly extending cycle time and shifting the economic crossover point between platforms. Our engineering team evaluates these interactions during every quote generated through <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> at Microns Hub, ensuring the platform recommendation reflects total cost, not just machine availability.</p>",
+      "replace": "Machining Ti-6Al-4V on a Turn-Mill demands far lower cutting speeds than Al 6061-T6, directly extending cycle time and shifting the economic crossover point between platforms. A platform recommendation should therefore reflect the total cost for the actual material, not just machine availability.</p>",
+      "note": "company claim and duplicate service link removed; unsourced speeds removed"
+    },
+    {
+      "find": "If more than 80% of critical features (holes, bosses, pockets) sit on a single face, a VMC is almost always the correct and most economical choice, particularly for batches under 200 pieces. If critical features span three or more faces with positional relationships between them—common in manifolds, gearbox housings, and structural brackets—specify HMC, especially once volume exceeds roughly 50 units, where pallet-based automation starts paying for itself.</p>",
+      "replace": "If nearly all critical features (holes, bosses, pockets) sit on a single face, a VMC is usually the correct and most economical choice, particularly for small and medium batches. If critical features span three or more faces with positional relationships between them, as is common in manifolds, gearbox housings and structural brackets, specify HMC, especially once volume is high enough for pallet-based automation to pay for itself.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "When in doubt, submit your drawing through our manufacturing services portal; our applications engineers review geometry, GD&T callouts, and volume before final platform assignment, not after.</p>",
+      "replace": "When in doubt, review geometry, GD&amp;T callouts and volume together before the platform is fixed, not after.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Simplified decision path between turn-mill, VMC and HMC</title><rect x=\"200\" y=\"30\" width=\"300\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"350\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Mostly a turned part?</text><line x1=\"500\" y1=\"55\" x2=\"548\" y2=\"55\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M560 55 L548 49 L548 61 Z\" fill=\"#1f2a37\"/><text x=\"528\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\">Yes</text><rect x=\"560\" y=\"30\" width=\"140\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"630\" y=\"60\" text-anchor=\"middle\" fill=\"#0f766e\">Turn-Mill</text><line x1=\"350\" y1=\"80\" x2=\"350\" y2=\"118\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M350 130 L344 118 L356 118 Z\" fill=\"#1f2a37\"/><text x=\"362\" y=\"110\" fill=\"#1f2a37\">No</text><rect x=\"200\" y=\"130\" width=\"300\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"350\" y=\"160\" text-anchor=\"middle\" fill=\"#1f2a37\">Features on one face?</text><line x1=\"500\" y1=\"155\" x2=\"548\" y2=\"155\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M560 155 L548 149 L548 161 Z\" fill=\"#1f2a37\"/><text x=\"528\" y=\"145\" text-anchor=\"middle\" fill=\"#1f2a37\">Yes</text><rect x=\"560\" y=\"130\" width=\"140\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"630\" y=\"160\" text-anchor=\"middle\" fill=\"#0f766e\">VMC</text><line x1=\"350\" y1=\"180\" x2=\"350\" y2=\"218\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M350 230 L344 218 L356 218 Z\" fill=\"#1f2a37\"/><text x=\"362\" y=\"210\" fill=\"#1f2a37\">No</text><rect x=\"280\" y=\"230\" width=\"140\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"350\" y=\"260\" text-anchor=\"middle\" fill=\"#0f766e\">HMC</text><text x=\"350\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Then check batch size</text></svg><figcaption>Illustration: a simplified decision path in which turned parts with off-axis features go to a turn-mill, parts with their critical features on one face to a VMC, and multi-face prismatic parts to an HMC, before batch size and cost are checked (not to scale).</figcaption></figure>\n<p>Each of these platforms is covered in more depth in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "portal pitch removed; figure 2; topic page link"
+    },
+    {
+      "find": "A trunnion-equipped VMC can achieve multi-face access on smaller parts (typically under 300 mm envelope) and is more affordable",
+      "replace": "A trunnion-equipped VMC can achieve multi-face access on smaller parts and is more affordable",
+      "note": "unsourced envelope removed"
+    },
+    {
+      "find": "<p>Default to ISO 2768-m (medium) for general dimensions unless a specific function requires tighter control. Reserve ISO 2768-f or explicit GD&T callouts for mating surfaces, bearing bores, or sealing faces, and let Microns Hub's engineering team recommend the appropriate machine platform to meet those specific callouts economically.</p>",
+      "replace": "<p>Default to the medium tolerance class (m) of ISO 2768:2026 for general dimensions unless a specific function requires tighter control. Reserve the fine class (f) or explicit GD&amp;T callouts for mating surfaces, bearing bores or sealing faces, and let the manufacturer recommend the machine platform that meets those callouts economically.</p>",
+      "note": "standard edition corrected; company name removed"
+    },
+    {
+      "find": "<p>The crossover generally falls between 50-100 pieces for moderately complex multi-face parts, though this shifts based on fixture cost,",
+      "replace": "<p>There is no fixed crossover for moderately complex multi-face parts: it shifts with fixture cost,",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>Yes. Modern Turn-Mill platforms with live tooling and boring capability routinely achieve H7-class bores (typically ±0,012 to ±0,025 mm depending on diameter),",
+      "replace": "<p>Yes. Modern Turn-Mill platforms with live tooling and boring capability can achieve H7 bores (a band from zero to +IT7 above the nominal size, for example 0 to +0,025 mm for diameters over 30 to 50 mm),",
+      "note": "corrected: H7 is not a ± tolerance"
+    },
+    {
+      "find": "<h3>How does Microns Hub decide which machine to quote for my part?</h3>\n<p>Our applications engineers evaluate feature distribution across faces, GD&T callouts, batch volume, and material before assigning a platform—ensuring the quoted machine is the one that actually meets your print's tolerance requirements at the lowest justified cost, not simply the machine with open capacity.</p>",
+      "replace": "<h3>What should decide which machine is quoted for a part?</h3>\n<p>Feature distribution across faces, GD&amp;T callouts, batch volume and material should be evaluated before a platform is assigned, so that the quoted machine is the one that actually meets the print's tolerance requirements at the lowest justified cost, not simply the machine with open capacity.</p>",
+      "note": "company question rewritten as a neutral one"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Dimensional drift across an 8-hour unattended shift is more predictable, which matters when holding fine general tolerances (class f of ISO 2768:2026 for linear and angular sizes) on cast iron or steel housings."
+      },
+      {
+        "pool_id": "iso-66777",
+        "sentence": "A manifold with cross-drilled ports on four faces, for example, with a tight position tolerance as defined in ISO 1101 between bores on different faces, is hard to make economically on a VMC without custom indexing fixtures."
+      }
+    ],
+    "internal_links": [
+      "live-tooling turret -> Live Tooling Lathes: Combining Turning and Milling for Complex Geometries",
+      "3+2-axis -> 5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself",
+      "scaled from vise to custom hydraulic clamps -> Prototype-to-Production Fixturing: Scaling from Vise to Custom Hydraulic Clamps",
+      "holding H7 on large-diameter bores -> CNC Boring: Achieving H7 Tolerance on Large Diameter Holes",
+      "Ti-6Al-4V (grade 5 titanium) -> material page titanium-grade-5",
+      "CNC machining -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "'At Microns Hub, machine selection happens before...'; 'Our engineering team evaluates these interactions during every quote ... at Microns Hub' (with its duplicate service link, one kept earlier); 'submit your drawing through our manufacturing services portal; our applications engineers...'; 'let Microns Hub's engineering team recommend'; the FAQ 'How does Microns Hub decide which machine to quote?' rewritten neutrally.",
+    "figures": [
+      "Three panels: VMC with vertical spindle and chips packing in a pocket, HMC with horizontal spindle cutting a vertical face with chips falling clear, turn-mill with the part in the chuck and a live tool milling it in the same chucking",
+      "Decision path: mostly turned part? yes -> turn-mill; no -> features on one face? yes -> VMC; no -> HMC; then check batch size"
+    ],
+    "standards": "ISO 2768-m / -f (withdrawn 1989 edition) replaced by the m and f tolerance classes of ISO 2768:2026 without new numbers; 'true position ±0,03 mm' corrected to a position tolerance per ISO 1101; H7 described as 0 to +IT7, not a ± band.",
+    "unsourced": "Removed or softened: cost swing 30-60 %; HMC ±0,02 mm across faces; HMC crossover 50-100 pieces (bullet, text and FAQ); VMC shop rate 20-35 % lower; VMC ±0,02-0,05 / ±0,04-0,08 mm in prose; runout 0,01-0,03 mm per transfer and 0,01 vs 0,04 mm TIR; 10,000 units; 300 mm trunnion envelope; titanium 30-60 m/min vs aluminium 150-300 m/min; '80 % of features'; 200 and 50 piece thresholds in the framework. Corrected: fixture amortization (€3.000-€15.000 over 5.000 parts is €0,60-€3 per part, not 'well under €1'); H7 in the FAQ is not ±0,012-0,025 mm. The comparison and capability tables (tolerances, batch sizes, relative hourly rates, Ra) are kept unchanged and introduced as indicative; their values are not sourced. Also corrected: 'the table is vertical' on an HMC (the pallet is horizontal; the face being cut is vertical)."
+  }
+}

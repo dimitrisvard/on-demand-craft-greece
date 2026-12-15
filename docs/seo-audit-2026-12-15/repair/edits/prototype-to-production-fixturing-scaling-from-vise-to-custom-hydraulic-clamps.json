@@ -1,0 +1,234 @@
+{
+  "slug": "prototype-to-production-fixturing-scaling-from-vise-to-custom-hydraulic-clamps",
+  "meta_title": "Prototype-to-Production Fixturing: Vise to Hydraulic",
+  "meta_description": "Prototype-to-production fixturing: when to move from a vise to modular plates and hydraulic clamps, with datums, clamp force, materials and breakeven.",
+  "excerpt": "Fixturing has to change as a part moves from prototype to production. See when vise, modular plate and hydraulic clamps fit, and how to model the breakeven.",
+  "edits": [
+    {
+      "find": "Engineers who treat workholding as an afterthought discover this the hard way: a part that held ±0,05 mm in a manual vise during validation starts drifting ±0,15 mm once the same program runs eight hours a day on a different operator's grip pressure. At Microns Hub, we've rebuilt fixturing strategies for clients mid-contract more times than we'd like to admit, and nearly every case traces back to skipping the intermediate bridge-tooling phase between vise and hydraulic clamping.</p>",
+      "replace": "Engineers who treat workholding as an afterthought discover this the hard way: a part that held its tolerance in a manual vise during validation starts drifting once the same program runs eight hours a day on a different operator's grip pressure. A common cause of fixturing rebuilds in the middle of a contract is skipping the intermediate bridge-tooling phase between vise and hydraulic clamping.</p>",
+      "note": "removed the invented company experience; softened the unsupported drift figures"
+    },
+    {
+      "find": "become economically justified typically above 5.000–8.000 annual units, depending on cycle time savings and clamp count per fixture.</li>",
+      "replace": "become economically justified once the cycle-time savings across the annual volume outweigh the tooling cost, which depends on cycle time and clamp count per fixture.</li>",
+      "note": "unsourced volume threshold removed"
+    },
+    {
+      "find": "<p>Every machined component moves through a lifecycle:",
+      "replace": "<p>Every <a data-link=\"page:services/cnc-machining\">CNC machined component</a> moves through a lifecycle:",
+      "note": "one service link, where the process is first discussed"
+    },
+    {
+      "find": "Manual load/unload/clamp cycles on a vise typically add 45–90 seconds per part depending on operator experience and jaw type. Multiply that across 20.000 annual parts and you're looking at 250–500 hours of pure non-cutting time annually—time that a hydraulic clamping system with dual-cylinder actuation reduces to 8–12 seconds per cycle.</p>",
+      "replace": "Every manual load, clamp and unload cycle on a vise is non-cutting time that depends on operator experience and jaw type. Multiplied across tens of thousands of parts a year, even half a minute per part adds up to well over a hundred hours of spindle time; a hydraulic clamping system, actuating all clamps at once, cuts the clamping step to a few seconds per cycle.</p>",
+      "note": "unsourced cycle times softened; the arithmetic kept generic (30 s x 20 000 = 167 h)"
+    },
+    {
+      "find": "We walk through both questions below with concrete thresholds drawn from shop-floor cost data rather than theoretical models.</p>",
+      "replace": "The sections below work through both questions and the cost model behind them.</p>",
+      "note": "invented 'shop-floor cost data' claim removed"
+    },
+    {
+      "find": "A precision machinist vise—typically a Kurt-style double-lock vise with ground jaws—delivers repeatability in the ±0,02 to ±0,05 mm range when properly seated against a keyway or dowel-pinned sub-plate. This is more than adequate for first-article inspection against ISO 2768-mK general tolerances, and it allows rapid iteration:",
+      "replace": "A precision machinist vise, typically a double-lock vise with ground jaws, repeats to a few hundredths of a millimetre when properly seated against a keyway or dowel-pinned sub-plate. This is usually adequate for first-article inspection of parts toleranced with a general tolerance class of <a data-link=\"src:iso-85741\">ISO 2768:2026 for linear and angular sizes</a>, and it allows rapid iteration:",
+      "note": "withdrawn ISO 2768-mK replaced by ISO 2768:2026 tolerance classes; source 1; brand name removed"
+    },
+    {
+      "find": "soft jaws machined in-situ from Al 6061-T6 or mild steel blanks are the standard approach.",
+      "replace": "soft jaws machined in-situ from <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> or mild steel blanks are the standard approach.",
+      "note": "material page link"
+    },
+    {
+      "find": "any <a href=\"/en/blog/cnc-machining-of-ceramics-grinding-strategies-for-alumina-and-zirconia\" data-link=\"article:546a9179-53ce-4f16-901b-77088c788741\">brittle material like technical ceramics</a> that cracks",
+      "replace": "any <a data-link=\"article:546a9179-53ce-4f16-901b-77088c788741\">brittle material like technical ceramics</a> that cracks",
+      "note": "link as reference"
+    },
+    {
+      "find": "dependent entirely on torque applied by hand or torque wrench, typically varying ±15% between operators even with calibrated tools.",
+      "replace": "dependent entirely on torque applied by hand or torque wrench, and it varies between operators even with calibrated tools.",
+      "note": "unsourced ±15 % removed"
+    },
+    {
+      "find": "lies the bridge production phase—typically 50 to 5.000 units—where",
+      "replace": "lies the bridge production phase, from tens to a few thousand units, where",
+      "note": "softened"
+    },
+    {
+      "find": "Modular baseplates (grid-hole or T-slot patterns conforming to standards like DIN 650 or ISO-compliant tooling-plate grids) allow",
+      "replace": "Modular baseplates (grid-hole patterns, or T-slots dimensioned to DIN 650) allow",
+      "note": "vague 'ISO-compliant grids' removed; DIN 650 covers T-slots"
+    },
+    {
+      "find": "<p>Repeatability at this stage typically improves to ±0,01–0,03 mm because locating elements are hardened, ground, and reused across setups rather than relying on jaw friction. Changeover time between part families drops to 10–20 minutes versus the 30–45 minutes often needed to re-indicate a vise setup from scratch. For shops running mixed small-to-medium batch work—which describes the majority of contract manufacturing in Europe—modular systems represent the best capital-efficiency point on the entire fixturing curve.</p>",
+      "replace": "<p>Repeatability at this stage typically improves, because locating elements are hardened, ground and reused across setups rather than relying on jaw friction. Changeover between part families becomes a matter of swapping and pinning components instead of re-indicating a vise setup from scratch. For shops running mixed small-to-medium batch work, modular systems are often the best capital-efficiency point on the entire fixturing curve.</p>",
+      "note": "unsourced repeatability, changeover times and market claim removed"
+    },
+    {
+      "find": "<p>Modular systems also pair well with <a href=\"/en/blog/coolant-through-tooling-benefits-for-deep-cavity-and-cross-hole-machining\" data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling for deep cavity and cross-hole features</a>,",
+      "replace": "<p>Modular systems also pair well with <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling for deep cavity and cross-hole features</a>,",
+      "note": "link as reference"
+    },
+    {
+      "find": "A hydraulic fixture replaces manual or mechanical clamping actions with hydraulic cylinders fed from a central power unit, typically operating at 50–350 bar depending on clamp force requirements and cylinder bore size.</p>",
+      "replace": "A hydraulic fixture replaces manual or mechanical clamping actions with hydraulic cylinders fed from a central power unit, at a pressure chosen for the clamp force required and the cylinder bore size. On horizontal machining centres, the same principle is extended to multi-sided <a data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixtures</a> that carry many parts per load.</p>",
+      "note": "unsourced pressure range removed; internal link"
+    },
+    {
+      "find": "A single hydraulic circuit can actuate 4, 8, or even 16 clamping points simultaneously with force variance under ±3%, something no operator can replicate by hand. This consistency is what allows production lines to hold Cpk ≥1,67 on critical dimensions across three-shift operation without operator-dependent drift.</p>",
+      "replace": "A single hydraulic circuit can actuate many clamping points simultaneously at the same pressure, something no operator can replicate by hand. This consistency is what allows production lines to hold a high process capability (Cpk) on critical dimensions across three-shift operation without operator-dependent drift.</p>",
+      "note": "unsourced ±3 % and Cpk 1,67 claim softened"
+    },
+    {
+      "find": "must exceed the cutting force (F_cut) by a safety factor, typically 2,5–4x depending on interrupted cuts or vibration risk:</p>",
+      "replace": "must exceed the cutting force (F_cut) by a safety factor (SF) that is raised for interrupted cuts or vibration risk:</p>",
+      "note": "unsourced safety factor range removed"
+    },
+    {
+      "find": ", where μ is the coefficient of friction at the clamp-part interface (typically 0,1–0,15 for machined steel-on-steel, higher with serrated jaw inserts) and n is the number of clamping points.</p>",
+      "replace": ", where F_c is the required force per clamp, μ is the coefficient of friction at the clamp-part interface (low for smooth, oiled steel surfaces, higher with serrated jaw inserts) and n is the number of clamping points. The formula applies when friction alone holds the part; where the cutting force pushes the part against a fixed locator, the locator takes that load directly.</p>",
+      "note": "unsourced friction range removed; the formula's scope stated"
+    },
+    {
+      "find": "so a 40 mm bore cylinder at 100 bar delivers approximately 12,5 kN per clamping point—more than sufficient for most milling and drilling operations on steel or aluminum components up to 15 kg.</p>",
+      "replace": "so a 40 mm bore cylinder (1.257 mm²) at 100 bar (10 N/mm²) delivers approximately 12,5 kN per clamping point, sufficient for many milling and drilling operations on steel or aluminium components.</p>",
+      "note": "calculation shown; unsupported '15 kg' removed"
+    },
+    {
+      "find": "<h2>Comparative Overview: Vise vs. Modular vs. Hydraulic Fixturing</h2>",
+      "replace": "<h2>Comparative Overview: Vise vs. Modular vs. Hydraulic Fixturing</h2>\n<p>The values below are indicative orders of magnitude for a mid-sized milled part. Actual repeatability, times and costs depend on the part, the machine and local labour and tooling costs.</p>",
+      "note": "table marked as indicative"
+    },
+    {
+      "find": "three points define a primary plane, two points define a secondary axis, and one point locks the final rotational degree of freedom.",
+      "replace": "three points define a primary plane (one translation and two rotations), two points define a secondary axis (one translation and one rotation), and one point locks the last remaining translation.",
+      "note": "corrected: the single tertiary point removes a translation, not a rotation"
+    },
+    {
+      "find": "Violating this principle—over-constraining with redundant locators—is one of the most common root causes of dimensional variation when fixtures are rebuilt between phases.</p>",
+      "replace": "Violating this principle, by over-constraining with redundant locators, is a common root cause of dimensional variation when fixtures are rebuilt between phases.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>3-2-1 locating principle shown on a rectangular part in top view</title><rect x=\"160\" y=\"100\" width=\"320\" height=\"170\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"320\" y=\"125\" text-anchor=\"middle\" fill=\"#1f2a37\">Part (top view)</text><circle cx=\"210\" cy=\"150\" r=\"12\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><circle cx=\"430\" cy=\"150\" r=\"12\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><circle cx=\"320\" cy=\"235\" r=\"12\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"320\" y=\"195\" text-anchor=\"middle\" fill=\"#0f766e\">Primary (3), below</text><circle cx=\"220\" cy=\"280\" r=\"10\" fill=\"#1f2a37\"/><circle cx=\"420\" cy=\"280\" r=\"10\" fill=\"#1f2a37\"/><text x=\"320\" y=\"312\" text-anchor=\"middle\" fill=\"#1f2a37\">Secondary (2)</text><circle cx=\"150\" cy=\"185\" r=\"10\" fill=\"#1f2a37\"/><text x=\"132\" y=\"190\" text-anchor=\"end\" fill=\"#1f2a37\">Tertiary (1)</text><line x1=\"320\" y1=\"30\" x2=\"320\" y2=\"84\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M320 98 L312 82 L328 82 Z\" fill=\"#b45309\"/><text x=\"334\" y=\"60\" fill=\"#b45309\">Clamp</text><line x1=\"600\" y1=\"185\" x2=\"496\" y2=\"185\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M482 185 L498 177 L498 193 Z\" fill=\"#b45309\"/><text x=\"545\" y=\"172\" text-anchor=\"middle\" fill=\"#b45309\">Clamp</text></svg><figcaption>Illustration: in the 3-2-1 principle the part rests on three primary points, is pushed against two secondary points on its long edge and one tertiary point on its short edge, and the clamps hold it against these locators (not to scale).</figcaption></figure>",
+      "note": "figure 1"
+    },
+    {
+      "find": "If these datums aren't correlated against the part's design datum structure per ISO 1101 geometric dimensioning conventions, the tolerance stack-up compounds silently—often not caught until final inspection shows a 0,08 mm shift in a critical bore position relative to an edge.</p>",
+      "replace": "If these datums aren't correlated against the part's design datum structure, defined with the symbols and rules of <a data-link=\"src:iso-66777\">ISO 1101 geometrical tolerancing</a> and the datum systems of ISO 5459, the tolerance stack-up compounds silently and is often not caught until final inspection shows a shift of a critical bore position relative to an edge.</p>",
+      "note": "source 2; ISO 5459 named for datums; unsupported 0,08 mm removed"
+    },
+    {
+      "find": "<p>Best practice is to lock the datum scheme at the design stage and carry it through every fixturing generation.",
+      "replace": "<p>Best practice is to lock the <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum scheme</a> at the design stage and carry it through every fixturing generation.",
+      "note": "internal link"
+    },
+    {
+      "find": "This single discipline eliminates the majority of transition-related scrap we see reported from clients migrating between fixturing phases.</p>",
+      "replace": "This single discipline removes a common source of transition-related scrap when parts migrate between fixturing phases.</p>",
+      "note": "invented client data removed"
+    },
+    {
+      "find": "<p>For high-cycle hydraulic fixtures running in temperature-variable shop floors, thermal expansion coefficient matters more than engineers often credit. Steel fixture bodies (1.2312, 1.2767) expand at roughly 11–12 µm/m/°C, while aluminum baseplates expand at 23 µm/m/°C—nearly double. On a 500 mm fixture plate experiencing a 10°C shop-floor swing between night and day shifts, that difference alone can introduce 0,06 mm of positional drift on an aluminum base versus 0,03 mm on steel. For tolerances tighter than ±0,02 mm, steel or cast iron bases are the only defensible choice.</p>",
+      "replace": "<p>For high-cycle hydraulic fixtures on shop floors where the temperature changes, the thermal expansion coefficient matters more than engineers often credit. Steel fixture bodies (1.2312, 1.2767) expand by roughly 11–12 µm/m per °C, while aluminium expands by about 23 µm/m per °C, nearly double. Over the 500 mm length of a fixture plate, a 10 °C swing between night and day shifts grows an aluminium base by about 0,115 mm and a steel base by about 0,06 mm. For tight tolerances, steel or cast iron bases are therefore the safer choice.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Thermal growth of a 500 mm aluminium and steel plate for a 10 °C change</title><text x=\"360\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">500 mm plate, ΔT = 10 °C</text><line x1=\"170\" y1=\"90\" x2=\"170\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"155\" y=\"145\" text-anchor=\"end\" fill=\"#1f2a37\">Aluminium</text><rect x=\"170\" y=\"115\" width=\"460\" height=\"44\" fill=\"#b45309\"/><text x=\"620\" y=\"185\" text-anchor=\"end\" fill=\"#1f2a37\">≈ 0,115 mm</text><text x=\"155\" y=\"235\" text-anchor=\"end\" fill=\"#1f2a37\">Steel</text><rect x=\"170\" y=\"205\" width=\"230\" height=\"44\" fill=\"#0f766e\"/><text x=\"390\" y=\"275\" text-anchor=\"end\" fill=\"#1f2a37\">≈ 0,06 mm</text><text x=\"360\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Growth = α × L × ΔT</text></svg><figcaption>Illustration: growth of a 500 mm fixture plate for a 10 °C temperature change, calculated with about 23 µm/m·°C for aluminium and 11,5 µm/m·°C for steel (bar lengths to scale with each other).</figcaption></figure>",
+      "note": "drift figures corrected (23e-6 x 500 x 10 = 0,115 mm; 11,5e-6 x 500 x 10 = 0,0575 mm); figure 2"
+    },
+    {
+      "find": "The breakeven calculation compares the incremental tooling cost against the labor and machine-time savings per part across the full order quantity.</p>",
+      "replace": "The breakeven calculation compares the incremental tooling cost against the labor and machine-time savings per part across the full order quantity. The volumes and costs in the table are indicative and should be replaced by the actual figures of each job.</p>",
+      "note": "table marked as indicative"
+    },
+    {
+      "find": "<p>A practical example: migrating a mid-complexity bracket from a 60-second manual vise cycle to a 10-second hydraulic cycle saves 50 seconds per part. At 10.000 annual units, that's 139 hours of machine time recovered annually—at a typical shop rate of €65–€85/hour, that represents €9.000–€11.800 in recovered capacity per year, often paying back a €12.000 hydraulic fixture investment within 12–14 months, independent of any scrap-rate improvement from better repeatability.</p>",
+      "replace": "<p>A worked example with assumed figures: migrating a mid-complexity bracket from a 60-second manual vise cycle to a 10-second hydraulic cycle saves 50 seconds per part. At 10.000 annual units, that is about 139 hours of machine time recovered per year. At an assumed shop rate of €65–€85 per hour, this represents roughly €9.000–€11.800 in recovered capacity per year, which would pay back a €12.000 hydraulic fixture in about 12 to 16 months, before any scrap-rate improvement from better repeatability is counted.</p>",
+      "note": "example marked as assumed; payback corrected (12.000 / 9.000 per year = 16 months)"
+    },
+    {
+      "find": "Power units typically deliver 50–350 bar through a directional control valve to double-acting cylinders, with flow rates of 2–8 L/min depending on the number of simultaneous clamp actuations required and acceptable actuation time.</p>",
+      "replace": "The power unit feeds single- or double-acting cylinders through a directional control valve, with pressure and flow sized for the number of simultaneous clamp actuations and the acceptable actuation time.</p>",
+      "note": "unsourced pressure and flow ranges removed"
+    },
+    {
+      "find": "Safety-critical design elements include pressure relief valves set 10–15% above maximum operating pressure, pilot-operated check valves to prevent clamp release on hose failure (a mandatory feature per most internal safety audits and aligned with machine safety principles under ISO 12100), and",
+      "replace": "Safety-critical design elements include pressure relief valves set above the maximum operating pressure, pilot-operated check valves to prevent clamp release on hose failure (a measure in line with the risk-reduction principles of ISO 12100), and",
+      "note": "unsourced percentage and 'mandatory' claim removed"
+    },
+    {
+      "find": "<p>Manifold blocks, clamp housings, and protective enclosures around the hydraulic power unit are frequently produced through <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, particularly for guarding panels, oil reservoirs, and cable/hose routing brackets that don't require",
+      "replace": "<p>Guarding panels, oil reservoirs and cable or hose routing brackets around the hydraulic power unit are frequently made from sheet metal, since they don't require",
+      "note": "second service link removed; manifold blocks and clamp housings are machined, not sheet metal"
+    },
+    {
+      "find": "This typically occurs when hydraulic clamp force—often 3–5x higher than manual vise clamping force—is applied",
+      "replace": "This typically occurs when hydraulic clamp force, often considerably higher than manual vise clamping force, is applied",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "Scheduling periodic dimensional verification against a calibrated master part—weekly during initial ramp-up, then monthly once stable—catches this drift before it affects Cpk trending.</p>",
+      "replace": "Periodic dimensional verification against a calibrated master part, frequent during ramp-up and less frequent once the process is stable, together with <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">in-process probing</a>, catches this drift before it affects Cpk trending.</p>",
+      "note": "unsourced intervals removed; internal link"
+    },
+    {
+      "find": "<h2>Quality Assurance and Validation per ISO 9001</h2>\n<p>Every fixture transition should be accompanied by a formal first-article inspection (FAI) cycle, documented per your ISO 9001:2015 quality management system requirements.",
+      "replace": "<h2>Quality Assurance and Validation</h2>\n<p>Every fixture transition should be accompanied by a formal first-article inspection (FAI) cycle, documented under the quality management system in use (for example one that follows ISO 9001:2015).",
+      "note": "heading neutral"
+    },
+    {
+      "find": "This documentation becomes part of your PPAP or equivalent submission package when transitioning a customer-approved part to a new production fixture. Our team at Microns Hub supports this validation process directly as part of our manufacturing services, ensuring the paper trail matches the physical tooling change.</p>",
+      "replace": "This documentation becomes part of the PPAP or equivalent submission package when a customer-approved part moves to a new production fixture, so that the paper trail matches the physical tooling change. Related workholding and process topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "company claim and 'our manufacturing services' removed; topic page link"
+    },
+    {
+      "find": "<p>Generally between 5.000 and 8.000 annual units, though this varies with part complexity and clamp count. The real determinant is cycle-time savings per part multiplied by annual volume compared against tooling investment—we recommend modeling breakeven explicitly rather than relying on volume alone.</p>",
+      "replace": "<p>There is no fixed volume: it varies with part complexity, cycle time and clamp count. The real determinant is cycle-time savings per part multiplied by annual volume, compared against the tooling investment, so the breakeven should be modelled explicitly rather than assumed from volume alone.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>It depends on cutting forces and the number of clamp points, but a common range is 8–15 kN per clamping point for moderate milling operations, calculated with a safety factor of 2,5–4x over expected cutting force and accounting for the friction coefficient at the clamp-part interface.</p>",
+      "replace": "<p>It depends on cutting forces and the number of clamp points. The force per clamp is calculated from the expected cutting force multiplied by a safety factor, divided by the friction coefficient at the clamp-part interface and the number of clamps, and the cylinder bore and pressure are then chosen to deliver it.</p>",
+      "note": "unsourced ranges removed"
+    },
+    {
+      "find": "<p>Yes, for volumes under roughly 200–300 units where changeover speed",
+      "replace": "<p>Yes, for low volumes where changeover speed",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>ISO 2768 governs general tolerances for linear and angular dimensions without individual tolerance indications, ISO 1101 governs geometric dimensioning and tolerancing for datum structures, and ISO 9001:2015 governs",
+      "replace": "<p>ISO 2768:2026 sets general tolerance limits for linear and angular sizes without individual tolerance indications (it replaces the withdrawn ISO 2768-1:1989, and ISO 22081:2021 replaces ISO 2768-2 for general geometrical specifications), ISO 1101 defines the symbols and rules of geometrical tolerancing, ISO 5459 covers datums and datum systems, and ISO 9001:2015 governs",
+      "note": "standards corrected"
+    },
+    {
+      "find": "<p>Lead times typically run 3–6 weeks depending on clamp count,",
+      "replace": "<p>Lead times typically run to several weeks, depending on clamp count,",
+      "note": "softened"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "This is usually adequate for first-article inspection of parts toleranced with a general tolerance class of ISO 2768:2026 for linear and angular sizes."
+      },
+      {
+        "pool_id": "iso-66777",
+        "sentence": "If these datums aren't correlated against the part's design datum structure, defined with the symbols and rules of ISO 1101 geometrical tolerancing and the datum systems of ISO 5459, the tolerance stack-up compounds silently."
+      }
+    ],
+    "internal_links": [
+      "brittle material like technical ceramics -> CNC Machining of Ceramics: Grinding Strategies for Alumina and Zirconia",
+      "coolant-through tooling for deep cavity and cross-hole features -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "tombstone fixtures -> Tombstone Fixturing: Maximizing Spindle Uptime on Horizontal Mills",
+      "datum scheme -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "in-process probing -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "CNC machined component -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "'At Microns Hub, we've rebuilt fixturing strategies for clients mid-contract...'; 'concrete thresholds drawn from shop-floor cost data'; 'the majority of contract manufacturing in Europe'; 'transition-related scrap we see reported from clients'; 'Our team at Microns Hub supports this validation process ... manufacturing services'; the sheet metal service link (one service link kept, CNC machining); the brand name Kurt; the claim that manifold blocks and clamp housings are sheet metal parts.",
+    "figures": [
+      "3-2-1 locating principle in top view: three primary rest points under the part, two secondary pins on the long edge, one tertiary pin on the short edge, two clamps pushing the part against them",
+      "Thermal growth of a 500 mm plate for a 10 °C change: aluminium about 0,115 mm vs steel about 0,06 mm (calculated)"
+    ],
+    "standards": "ISO 2768-mK (withdrawn 1989 parts) replaced by ISO 2768:2026 tolerance classes, with ISO 22081:2021 named as the replacement of ISO 2768-2 in the FAQ; ISO 1101 described as geometrical tolerancing and ISO 5459 added for datums; DIN 650 described as the T-slot standard; ISO 9001 named only as the reader's quality system, not a company certificate.",
+    "unsourced": "Removed or softened: drift from ±0,05 to ±0,15 mm; 5.000-8.000 unit hydraulic threshold (bullet and FAQ); 45-90 s vise cycles and 8-12 s hydraulic cycles and 250-500 h in prose; vise repeatability ±0,02-0,05 and modular ±0,01-0,03 mm in prose; ±15 % operator variation; 50-5.000 unit bridge range; changeover 10-20 vs 30-45 min; 50-350 bar and 2-8 L/min; ±3 % force variance; Cpk ≥1,67; safety factor 2,5-4x; friction 0,1-0,15; '15 kg'; 0,08 mm shift; relief valves 10-15 % above; hydraulic force 3-5x vise force; weekly/monthly verification; 8-15 kN per clamp; 200-300 unit vise limit; 3-6 week lead time. Corrected: thermal drift on a 500 mm plate (0,115 mm aluminium, 0,06 mm steel, not 0,06/0,03 mm) and the payback of the worked example (12-16 months, not 12-14). The three tables (comparison, fixture materials, breakeven) were kept unchanged and are introduced as indicative values; their times, costs and volumes are not sourced. Also corrected: the 3-2-1 description said the single tertiary point locks a rotation; it removes the last translation."
+  }
+}

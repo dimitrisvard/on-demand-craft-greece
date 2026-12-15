@@ -1,0 +1,148 @@
+{
+  "slug": "datum-strategy-for-multi-setup-parts-maintaining-alignment-across-operations",
+  "meta_title": "Datum Strategy for Multi-Setup Parts | Microns Hub",
+  "meta_description": "Datum strategy for multi-setup CNC parts: how to choose datums, transfer them with fixtures, budget the stack-up and verify them between operations.",
+  "excerpt": "Every relocation of a part adds error. Learn how to choose datums, transfer them with pins, tombstones and soft jaws, and keep multi-setup stack-up in check.",
+  "edits": [
+    {
+      "find": "<p>When a part requires five, six, or even eight distinct setups to machine every feature—faces on a 3-axis vertical mill,",
+      "replace": "<p>When a part requires five, six, or even eight distinct setups to machine every feature in <a data-link=\"page:services/cnc-machining\">CNC machining</a>—faces on a 3-axis vertical mill,",
+      "note": "service link moved to the first mention of the process"
+    },
+    {
+      "find": "<p>At Microns Hub, we see this failure mode constantly in parts transferred from suppliers who treat datums as an afterthought rather than a structural element of the process plan.",
+      "replace": "<p>This failure mode is common wherever the process plan treats datums as an afterthought rather than a structural element.",
+      "note": "company claim removed"
+    },
+    {
+      "find": "reduces cumulative tolerance stack-up by an order of magnitude compared to chain-referenced setups.</li>",
+      "replace": "reduces cumulative tolerance stack-up substantially compared to chain-referenced setups.</li>",
+      "note": "unsourced order of magnitude softened"
+    },
+    {
+      "find": "<li>In-process probing between operations is the only reliable method to catch datum shift",
+      "replace": "<li>In-process probing between operations is the most direct way to catch datum shift",
+      "note": "softened"
+    },
+    {
+      "find": "The datum reference frame (DRF) defined on the engineering drawing under ISO 1101 must be physically realizable and repeatable in the fixture at every operation where it is invoked.",
+      "replace": "The datum reference frame (DRF) defined on the engineering drawing, following the rules for <a data-link=\"src:iso-87855\">datums and datum systems</a> in ISO 5459, must be physically realizable and repeatable in the fixture at every operation where it is invoked.",
+      "note": "datums and datum systems are specified in ISO 5459, not ISO 1101; source"
+    },
+    {
+      "find": "<p>The compounding effect is the real danger. A 0,02 mm angular misalignment at Operation 10, transferred imperfectly to Operation 20 through a secondary locating scheme, and then again to Operation 30, does not simply add arithmetically. Depending on part geometry and lever arm length, angular errors can amplify dramatically over distance, turning a seemingly trivial 0,02 mm face-to-face discrepancy into a 0,15 mm positional error at a feature 150 mm away.</p>",
+      "replace": "<p>The compounding effect is the real danger. A small angular misalignment at Operation 10, transferred imperfectly to Operation 20 through a secondary locating scheme, and then again to Operation 30, does not simply add arithmetically. Angular errors grow with the lever arm: a chip of 0,02 mm under one of two locators spaced 20 mm apart tilts the part by 0,001 rad, which moves a feature 150 mm away by about 0,15 mm.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>A small tilt at the locators grows into a large error at a distant feature</title><line x1=\"60\" y1=\"260\" x2=\"700\" y2=\"260\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"560\" y=\"282\" text-anchor=\"middle\" fill=\"#9ca3af\">Nominal position</text><path d=\"M80 260 L72 276 L88 276 Z\" fill=\"#1f2a37\"/><path d=\"M160 260 L152 276 L168 276 Z\" fill=\"#1f2a37\"/><rect x=\"154\" y=\"248\" width=\"12\" height=\"12\" fill=\"#b45309\"/><line x1=\"80\" y1=\"260\" x2=\"680\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"6\"/><text x=\"400\" y=\"195\" text-anchor=\"middle\" fill=\"#0f766e\">Tilted part</text><circle cx=\"680\" cy=\"170\" r=\"7\" fill=\"#1f2a37\"/><text x=\"680\" y=\"150\" text-anchor=\"middle\" fill=\"#1f2a37\">Feature</text><text x=\"174\" y=\"286\" fill=\"#b45309\">Chip 0,02 mm</text><text x=\"60\" y=\"240\" fill=\"#1f2a37\">Locators</text><line x1=\"695\" y1=\"174\" x2=\"695\" y2=\"256\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M695 172 L690 182 L700 182 Z\" fill=\"#1f2a37\"/><path d=\"M695 258 L690 248 L700 248 Z\" fill=\"#1f2a37\"/><text x=\"684\" y=\"225\" text-anchor=\"end\" fill=\"#1f2a37\">≈ 0,15 mm</text><line x1=\"80\" y1=\"300\" x2=\"160\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"80\" y1=\"292\" x2=\"80\" y2=\"308\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"160\" y1=\"292\" x2=\"160\" y2=\"308\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"120\" y=\"322\" text-anchor=\"middle\" fill=\"#1f2a37\">20 mm</text><line x1=\"80\" y1=\"342\" x2=\"680\" y2=\"342\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"80\" y1=\"334\" x2=\"80\" y2=\"350\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"680\" y1=\"334\" x2=\"680\" y2=\"350\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"400\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">150 mm</text></svg><figcaption>Illustration: a 0,02 mm chip under one of two locators 20 mm apart tilts the part by 0,001 rad, which shifts a feature 150 mm away by about 0,15 mm (tilt exaggerated, not to scale).</figcaption></figure>",
+      "note": "lever-arm example made explicit (the original 0,02 to 0,15 mm needs a 20 mm locating base); figure"
+    },
+    {
+      "find": "The table below summarizes the selection logic we apply at Microns Hub when building a process plan for complex multi-setup components.</p>",
+      "replace": "The table below summarizes the selection logic when building a process plan for complex multi-setup components.</p>",
+      "note": "company name removed"
+    },
+    {
+      "find": "Three approaches dominate multi-setup work in our shop, each suited to different volumes and part geometries.</p>",
+      "replace": "Three approaches dominate multi-setup work, each suited to different volumes and part geometries; the choice usually follows the batch size, as in the move <a data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">from vise to custom hydraulic fixtures</a>.</p>",
+      "note": "first person removed; article link"
+    },
+    {
+      "find": "provided the two locating holes were machined in the same original setup to guarantee their true positional relationship.</p>",
+      "replace": "provided the two locating holes were machined in the same original setup to guarantee their true positional relationship.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Round pin and diamond pin locating a part through two holes</title><rect x=\"60\" y=\"60\" width=\"600\" height=\"240\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"180\" x2=\"520\" y2=\"180\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><circle cx=\"200\" cy=\"180\" r=\"30\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"200\" cy=\"180\" r=\"29\" fill=\"#0f766e\"/><circle cx=\"520\" cy=\"180\" r=\"30\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M510 152.8 A29 29 0 0 1 530 152.8 L538 180 L530 207.2 A29 29 0 0 1 510 207.2 L502 180 Z\" fill=\"#0f766e\"/><text x=\"360\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">Hole spacing tolerance</text><line x1=\"545\" y1=\"180\" x2=\"612\" y2=\"180\" stroke=\"#b45309\" stroke-width=\"1.5\"/><path d=\"M541 180 L551 175 L551 185 Z\" fill=\"#b45309\"/><text x=\"600\" y=\"200\" text-anchor=\"middle\" fill=\"#b45309\">Clearance</text><line x1=\"575\" y1=\"128\" x2=\"531\" y2=\"151\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"580\" y=\"124\" fill=\"#1f2a37\">Lands</text><text x=\"200\" y=\"245\" text-anchor=\"middle\" fill=\"#1f2a37\">Round pin</text><text x=\"200\" y=\"268\" text-anchor=\"middle\" fill=\"#0f766e\">Locates X and Y</text><text x=\"520\" y=\"245\" text-anchor=\"middle\" fill=\"#1f2a37\">Diamond pin</text><text x=\"520\" y=\"268\" text-anchor=\"middle\" fill=\"#0f766e\">Locks rotation only</text><text x=\"360\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Plan view of the part on the fixture</text></svg><figcaption>Illustration: the round pin fixes the position of the part, while the diamond pin touches its hole only at two lands across the line between the holes, so it stops rotation but leaves clearance for the hole spacing tolerance (not to scale).</figcaption></figure>",
+      "note": "figure of the round pin and diamond pin layout"
+    },
+    {
+      "find": "<p>For families of parts or high-mix production, tombstone fixturing with standardized datum pucks",
+      "replace": "<p>For families of parts or high-mix production, <a data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixturing</a> with standardized datum pucks",
+      "note": "article link"
+    },
+    {
+      "find": "eliminate clamping-induced runout almost entirely. This technique is standard practice for parts transferring from our <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> turning cells into milling centers, where concentricity between turned and milled features is functionally critical.</p>",
+      "replace": "minimize clamping-induced runout. This technique is common for parts moving from turning to milling, where concentricity between turned and milled features is functionally critical.</p>",
+      "note": "sales link text removed (service link kept once, in the opening); softened"
+    },
+    {
+      "find": "The table below illustrates a representative stack-up for a four-operation aluminum housing with a positional callout of 0,10 mm on a critical bore relative to datum A.</p>",
+      "replace": "The table below uses illustrative values for a four-operation aluminum housing with a position tolerance of Ø0,10 mm on a critical bore relative to datum A.</p>",
+      "note": "values marked as illustrative; position tolerance written as a diameter zone"
+    },
+    {
+      "find": "<p>In this example, the total predicted stack-up of ±0,032 mm leaves comfortable margin against the ±0,10 mm positional tolerance. The critical insight is that Operation 20, which requires a full datum transfer via pin-and-slot, contributes three times more uncertainty than operations that reuse an existing fixture without relocating the part.",
+      "replace": "<p>In this example, the worst-case (arithmetic) stack-up is ±0,032 mm; a statistical root-sum-square estimate of the same contributions gives about ±0,019 mm. A position tolerance of Ø0,10 mm lets the bore axis deviate by up to 0,05 mm from true position, so the plan leaves margin, though less than the figure 0,10 suggests at first glance. The critical insight is that Operation 20, which requires a full datum transfer via pin-and-slot, contributes the largest share, several times more than Operation 40, which reuses the existing fixture without relocating the part.",
+      "note": "corrected: a diameter position zone of 0,10 allows 0,05 radial deviation; RSS value added (sqrt(5^2+15^2+10^2+2^2) = 18,8 micron)"
+    },
+    {
+      "find": "<p>The drawing's feature control frames are the contract that governs how datum continuity is verified. Under ISO 1101, positional tolerance callouts must explicitly reference the datum reference frame in the correct precedence order (A, B, C), and this order should match",
+      "replace": "<p>The drawing's feature control frames are the contract that governs how datum continuity is verified. In ISO notation, the <a data-link=\"src:iso-66777\">symbol language for geometrical tolerances</a> is defined in ISO 1101, and a position tolerance lists its datums in order of precedence (A, B, C). This order should match",
+      "note": "ISO 1101 source; wording precise"
+    },
+    {
+      "find": "When our engineering team reviews a drawing for manufacturability, resequencing the datum structure to match an achievable process flow is one of the first checks performed, often in collaboration with the customer before quoting through our manufacturing services intake process.</p>",
+      "replace": "In a manufacturability review, resequencing the datum structure to match an achievable process flow is one of the first checks, ideally agreed with the designer before quoting; the wider principles of <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">communicating design intent with GD&amp;T</a> apply here.</p>",
+      "note": "first-person sales text removed; article link"
+    },
+    {
+      "find": "The only reliable countermeasure on high-value parts is in-process probing,",
+      "replace": "The most direct countermeasure on high-value parts is in-process probing,",
+      "note": "softened"
+    },
+    {
+      "find": "<p>This practice, detailed further in our guide on <a href=\"/en/blog/cnc-probing-and-in-process-measurement-catching-drift-before-scrap\" data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">CNC probing and in-process measurement</a>, allows the control system to compensate for small, repeatable offsets in real time rather than allowing an operator to discover a problem only after final CMM inspection. For parts with tolerances tighter than ±0,02 mm across more than three operations, we consider in-process probing mandatory, not optional.</p>",
+      "replace": "<p><a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">On-machine probing between operations</a> allows the control system to compensate for small, repeatable offsets in real time rather than allowing an operator to discover a problem only after final CMM inspection. For parts with tight tolerances spread across several operations, it should be planned in from the start rather than treated as an option.</p>",
+      "note": "first person and unsourced threshold removed"
+    },
+    {
+      "find": "<p>For aluminum parts in particular, we recommend a rough machining pass followed by a controlled stress-relief cycle before the final datum-critical finishing operation whenever stock removal exceeds 60% of the original billet volume. Skipping this step is one of the most common root causes of datum drift we encounter when auditing a problematic part that was machined entirely in one aggressive sequence without an intermediate stabilization step.</p>",
+      "replace": "<p>For aluminum parts in particular, and especially for <a data-link=\"material:aluminium-7075\">7075 aluminium</a>, a common approach is to rough machine, unclamp the part and let it relax before the final datum-critical finishing operation, particularly when a large share of the billet is removed. Stress-relieved plate tempers such as T651 help; a thermal stress-relief cycle is used for steels, but on heat-treated aluminium it would change the temper. Skipping the intermediate stabilization step is a common root cause of datum drift in parts machined entirely in one aggressive sequence.</p>",
+      "note": "first person and unsourced 60 % removed; thermal stress relief limited to steels (it would over-age T6 aluminium); material link"
+    },
+    {
+      "find": "<p>There is no fixed number, but risk rises sharply beyond three true relocations, especially when tolerances are tighter than ±0,05 mm.",
+      "replace": "<p>There is no fixed number, but risk rises with every true relocation, especially when tolerances are tight.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>A design datum is the theoretical reference defined on the engineering drawing under ISO 1101, typically tied",
+      "replace": "<p>A design datum is the theoretical reference defined on the engineering drawing, typically tied",
+      "note": "ISO 1101 attribution removed (datums are specified in ISO 5459)"
+    },
+    {
+      "find": "<p>With properly toleranced locating holes (typically H7 fit) and hardened dowel and diamond pins, repeatability of ±0,01 to ±0,02 mm per transfer is achievable. This figure degrades if locating holes are reamed to a looser tolerance or if pins show wear.</p>",
+      "replace": "<p>With properly toleranced locating holes (typically H7) and hardened dowel and diamond pins, the transfer error is limited mainly by the clearance between pins and holes. It grows if locating holes are reamed to a looser tolerance or if pins show wear.</p>",
+      "note": "unsourced repeatability values removed"
+    },
+    {
+      "find": "<h3>How does Microns Hub document datum strategy for customer-reviewed parts?</h3><p>Every multi-setup quote includes a process plan outlining primary, secondary, and tertiary datum features, the fixturing method for each operation, and the predicted tolerance stack-up, allowing customers to review and approve the strategy before production begins.</p>",
+      "replace": "<h3>How should a datum strategy be documented for customer review?</h3><p>A useful process plan lists the primary, secondary, and tertiary datum features, the fixturing method for each operation, and the predicted tolerance stack-up, so the customer can review and approve the strategy before production begins.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<p>ISO 1101 defines the geometric tolerancing framework, including datum reference frames and precedence order, while ISO 2768 provides general tolerances for features not individually toleranced on the drawing.</p>",
+      "replace": "<p>ISO 1101 defines the symbols and rules for geometrical tolerances, and ISO 5459 defines datums and datum systems, including their order of precedence. General tolerances for features not individually toleranced on the drawing are specified in ISO 2768:2026 for linear and angular sizes and in ISO 22081 for geometrical tolerances.</p><p>More fixturing, probing and toolpath topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "standards corrected (ISO 2768-1/-2 replaced by ISO 2768:2026 and ISO 22081); topic page link"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-87855", "sentence": "The datum reference frame (DRF) defined on the engineering drawing, following the rules for datums and datum systems in ISO 5459, must be physically realizable and repeatable in the fixture at every operation where it is invoked." },
+      { "pool_id": "iso-66777", "sentence": "In ISO notation, the symbol language for geometrical tolerances is defined in ISO 1101, and a position tolerance lists its datums in order of precedence (A, B, C)." }
+    ],
+    "internal_links": [
+      "from vise to custom hydraulic fixtures -> Prototype-to-Production Fixturing: Scaling from Vise to Custom Hydraulic Clamps",
+      "tombstone fixturing -> Tombstone Fixturing: Maximizing Spindle Uptime on Horizontal Mills",
+      "trochoidal milling for constant tool engagement -> Trochoidal Milling: Constant Engagement Strategies for Slotting",
+      "communicating design intent with GD&T -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "On-machine probing between operations -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "CNC machining (service) -> page:services/cnc-machining",
+      "7075 aluminium -> material:aluminium-7075",
+      "CNC machining guides -> page:blog/category/cnc-machining"
+    ],
+    "removed": "'At Microns Hub, we see this failure mode constantly...', 'selection logic we apply at Microns Hub', 'in our shop', 'our precision CNC machining services turning cells', 'our engineering team ... manufacturing services intake process', 'we consider in-process probing mandatory', 'we recommend ... we encounter when auditing', FAQ 'How does Microns Hub document...' with its invented promise that every quote includes a process plan.",
+    "figures": [
+      "Lever-arm effect: a 0,02 mm chip under one of two locators 20 mm apart tilts the part by 0,001 rad and shifts a feature 150 mm away by about 0,15 mm",
+      "Plan view of round pin and diamond pin locating: the round pin fixes X and Y, the diamond pin's lands lock rotation and leave clearance along the line between the holes"
+    ],
+    "standards": "ISO 2768 (1989 parts, withdrawn) in the FAQ replaced by ISO 2768:2026 for sizes and ISO 22081 for geometrical tolerances; datum reference frames attributed to ISO 5459 instead of ISO 1101; ISO 1101 kept for the tolerance symbol language.",
+    "unsourced": "Removed or softened: 'order of magnitude' reduction, 'only reliable method', 60 % stock-removal threshold for stress relief, +-0,02 mm / three-operation probing threshold, three relocations / +-0,05 mm risk threshold, +-0,01-0,02 mm pin-and-slot repeatability. Corrected: the 0,02 to 0,15 mm lever-arm example (now with its 20 mm locating base), the comparison of a +-0,032 mm stack-up with a Ø0,10 mm position tolerance (0,05 mm radial allowance; RSS +-0,019 mm added), thermal stress relief for heat-treated aluminium. The tolerance values in the datum selection and stack-up tables are kept as illustrative values, not verified."
+  }
+}

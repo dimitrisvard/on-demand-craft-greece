@@ -1,0 +1,189 @@
+{
+  "slug": "jig-boring-vs-cnc-milling-achieving-hole-position-accuracy-below-5-microns",
+  "meta_title": "Jig Boring vs CNC Milling: Sub-5-Micron Hole Position",
+  "meta_description": "Jig boring vs CNC milling for hole position below 5 microns: machine architecture, scale feedback, thermal control, materials, metrology and cost drivers.",
+  "excerpt": "Why a CNC mill rated at ±5 microns may not hold a hole pattern to 5 microns, and when jig boring, thermal control and traceable metrology are worth the cost.",
+  "edits": [
+    {
+      "find": "<p>A hole positioned 6 microns off its true coordinate on a single part might pass final inspection. The same 6-micron deviation, repeated across a 40-hole bolt pattern on an aerospace fixture plate, compounds into a stack-up error that prevents assembly entirely.",
+      "replace": "<p>A hole positioned 6 microns off its true coordinate on a single part might pass final inspection. On an aerospace fixture plate with a 40-hole pattern that must mate with dowels in a second part, the deviations of the individual holes combine, and a pattern that drifts across the plate can prevent assembly entirely.",
+      "note": "errors do not compound by mere repetition; mechanism corrected"
+    },
+    {
+      "find": "<p>At Microns Hub, we field this question weekly from toolmakers, optical equipment OEMs, and aerospace subcontractors: \"Our CNC mill is rated at ±0,005 mm on the spec sheet—why can't it hold that on our hole pattern?\"",
+      "replace": "<p>Toolmakers, optical equipment OEMs and aerospace subcontractors often ask the same question: \"Our CNC mill is rated at ±0,005 mm on the spec sheet—why can't it hold that on our hole pattern?\"",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<li><strong>Jig boring machines</strong> use granite or cast-iron isolated bases, laser-calibrated glass scale feedback, and thermally stabilized environments (20°C ±0,5°C) to achieve true positional accuracy of 1-3 microns.</li><li><strong>CNC milling centers</strong>, even 5-axis units with good ballscrews, typically realize 8-15 microns of real-world positional accuracy once thermal drift, backlash, and servo following error are accounted for.</li>",
+      "replace": "<li><strong>Jig boring machines</strong> combine rigid, thermally symmetric structures, positioning systems built for absolute coordinate accuracy, and temperature-controlled rooms near the 20 °C reference temperature to reach hole positions within a few microns.</li><li><strong>CNC milling centers</strong>, even 5-axis units with good ballscrews, hold hole positions noticeably less accurately than their spec-sheet figures suggest once thermal drift, backlash, and servo following error are accounted for.</li>",
+      "note": "unsourced 1-3 / 8-15 micron figures and granite claim removed"
+    },
+    {
+      "find": "A machine can have excellent repeatability (±1 micron) while carrying a systematic 10-micron offset across its full travel due to ballscrew pitch error, thermal expansion of the column, or an uncompensated Abbe offset between the scale and the cutting tool.</p>",
+      "replace": "A machine can have excellent repeatability while carrying a systematic offset across its full travel due to ballscrew pitch error, thermal expansion of the column, or an uncompensated Abbe offset between the scale and the cutting tool.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Accuracy compared with repeatability of hole positions</title><circle cx=\"190\" cy=\"170\" r=\"110\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"190\" cy=\"170\" r=\"72\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><circle cx=\"190\" cy=\"170\" r=\"36\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"70\" y1=\"170\" x2=\"310\" y2=\"170\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"190\" y1=\"50\" x2=\"190\" y2=\"290\" stroke=\"#9ca3af\" stroke-width=\"1\"/><circle cx=\"186\" cy=\"166\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"195\" cy=\"168\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"190\" cy=\"176\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"183\" cy=\"174\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"197\" cy=\"177\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"530\" cy=\"170\" r=\"110\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"530\" cy=\"170\" r=\"72\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><circle cx=\"530\" cy=\"170\" r=\"36\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"410\" y1=\"170\" x2=\"650\" y2=\"170\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"530\" y1=\"50\" x2=\"530\" y2=\"290\" stroke=\"#9ca3af\" stroke-width=\"1\"/><circle cx=\"581\" cy=\"121\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"590\" cy=\"124\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"585\" cy=\"131\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"578\" cy=\"129\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"592\" cy=\"132\" r=\"4\" fill=\"#0f766e\"/><line x1=\"530\" y1=\"170\" x2=\"574\" y2=\"134\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"580,129 568,131 574,139\" fill=\"#b45309\"/><text x=\"545\" y=\"232\" fill=\"#b45309\">Systematic offset</text><text x=\"190\" y=\"318\" text-anchor=\"middle\" fill=\"#1f2a37\">Accurate and repeatable</text><text x=\"530\" y=\"318\" text-anchor=\"middle\" fill=\"#1f2a37\">Repeatable, not accurate</text><text x=\"360\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\">Center of each target is the true position</text></svg><figcaption>Illustration: holes from a machine with good repeatability cluster tightly in both cases, but only the left machine places the cluster on the true position; the right one carries a systematic offset (not to scale).</figcaption></figure>",
+      "note": "unsourced micron values removed; figure 1"
+    },
+    {
+      "find": "Over a four-hour production run, thermal growth in the Z-column alone can shift the spindle centerline by 10-20 microns—an order of magnitude larger than your entire tolerance budget. Jig boring machines are explicitly engineered to minimize or compensate for this: symmetric thermal design, oil-cooled ballscrews, and in many cases, a granite machine base with a near-zero coefficient of thermal expansion compared to cast iron.</p>",
+      "replace": "Over a long production run, thermal growth in the Z-column alone can shift the spindle centerline by more than an entire sub-5-micron tolerance budget. Jig boring machines are explicitly engineered to minimize or compensate for this: thermally symmetric structures, cooled drives and spindles, and operation in a temperature-controlled room, so that the machine stays close to one thermal state.</p>",
+      "note": "unsourced 10-20 microns removed; wrong 'granite with near-zero expansion' claim removed"
+    },
+    {
+      "find": "<p>Measurement feedback is the second variable. Most CNC mills use rotary encoders on the servo motor itself, inferring linear position through the ballscrew's known pitch.",
+      "replace": "<p>Measurement feedback is the second variable. Many CNC mills, particularly in the standard price range, use rotary encoders on the servo motor itself, inferring linear position through the ballscrew's known pitch.",
+      "note": "'most' softened: linear scales are common on precision machining centers"
+    },
+    {
+      "find": "Jig borers instead use linear glass scales mounted directly on the axis, providing direct position feedback that is immune to ballscrew error. This is the single biggest architectural reason jig boring achieves 1-3 micron positional accuracy where CNC milling plateaus around 8-15 microns.</p>",
+      "replace": "Modern jig borers and precision machining centers instead use linear glass scales mounted directly on the axis, providing direct position feedback that is largely immune to ballscrew error. Direct feedback, together with thermal control, is the main architectural reason jig boring holds hole positions that a standard machining center cannot.</p>",
+      "note": "unsourced accuracy figures removed"
+    },
+    {
+      "find": "<p>Modern 3-axis and 5-axis CNC machining centers from manufacturers like DMG Mori, Hermle, and Matsuura are extraordinarily capable machines, and for the vast majority of mechanical components, they deliver more than sufficient accuracy. A well-maintained Hermle C42U, for example, can reliably hold positional tolerances of ±0,008 mm to ±0,012 mm on hole patterns under good thermal conditions, which satisfies ISO 2768-f (fine) and even many ISO 2768-m tolerance callouts without issue.</p>",
+      "replace": "<p>Modern 3-axis and 5-axis machining centers used for <a data-link=\"page:services/cnc-machining\">CNC milling and drilling</a> are extraordinarily capable machines, and for the vast majority of mechanical components, they deliver more than sufficient accuracy, including the position tolerances found on most hole patterns.</p>",
+      "note": "unsourced claim about a named machine model and withdrawn ISO 2768-f/-m removed (ISO 2768-1 never covered position); service link moved here"
+    },
+    {
+      "find": "For structural brackets, housings, enclosures, and the overwhelming majority of mechanical parts specified to ISO 2768-m or -f, a quality CNC machining center with proper tool compensation and in-process probing delivers excellent cost-per-part economics. Our <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> team routinely holds ±0,01 mm positional tolerances on production runs using calibrated probing cycles and thermal offset compensation tables built into the Heidenhain or Siemens control.</p>",
+      "replace": "For structural brackets, housings, enclosures, and the overwhelming majority of mechanical parts specified with general tolerances, a quality CNC machining center with proper tool compensation and <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">in-process probing</a> delivers excellent cost-per-part economics. Calibrated probing cycles and the thermal compensation functions of modern controls narrow the gap further on production runs.</p>",
+      "note": "company capability claim, second service link and withdrawn ISO 2768 classes removed; article link"
+    },
+    {
+      "find": "Classic jig borers (Moore, SIP, Hauser) use a granite or specially stabilized cast structure, hydrostatic or hydrodynamic bearings with near-zero friction, and optical or laser-interferometer positioning systems with resolution down to 0,1 micron. Modern CNC jig borers retain this architecture while adding digital control, but the fundamental design philosophy—isolate the machine from thermal and mechanical noise—remains unchanged.</p>",
+      "replace": "Classic jig borers, from makers such as SIP, Hauser and Moore, use heavy, thermally symmetric cast structures, precision spindles, and positioning systems built for absolute coordinates, such as compensated precision lead screws or optical scales. Modern CNC jig borers retain this architecture while adding digital control and linear scales, but the fundamental design philosophy—isolate the machine from thermal and mechanical noise—remains unchanged.</p>",
+      "note": "unsourced bearing and resolution claims softened"
+    },
+    {
+      "find": "This single-point cutting action, combined with extremely low radial cutting force, virtually eliminates the tool deflection that plagues twist-drilling or even end-mill interpolation in a standard machining center. The result is a hole that is not only positioned accurately but is also exceptionally round and cylindrical, often achieving roundness values below 1 micron.</p>",
+      "replace": "This single-point cutting action, combined with a low radial cutting force, greatly reduces the tool deflection that plagues twist-drilling or even end-mill interpolation in a standard machining center. Because the boring tool generates the bore around the spindle axis, it also corrects the position and straightness of the pre-drilled hole. The result is a hole that is not only positioned accurately but is also exceptionally round and cylindrical; the same principle is used on machining centers for <a data-link=\"article:cb78cb82-5107-4faa-b015-0ad788afdbf7\">boring holes to H7 tolerance</a>.</p>",
+      "note": "unsourced roundness value removed; article link"
+    },
+    {
+      "find": "<p>Equally critical is the operating environment. Dedicated jig boring rooms at facilities like Microns Hub are climate-controlled to 20°C ±0,5°C, isolated from vibration sources like stamping presses or forklift traffic, and often located on isolated foundation pads. Parts are allowed to thermally stabilize—soak—in this environment for a minimum of 4-8 hours before machining begins, eliminating the differential expansion between part and machine that would otherwise introduce several microns of error on a steel or aluminum workpiece of any meaningful size.</p>",
+      "replace": "<p>Equally critical is the operating environment. Dedicated jig boring rooms are climate-controlled close to the 20 °C reference temperature, isolated from vibration sources like stamping presses or forklift traffic, and often located on isolated foundation pads. Parts are allowed to thermally stabilize—soak—in this environment before machining begins, eliminating the differential expansion between part and machine that would otherwise introduce several microns of error on a steel or aluminum workpiece of any meaningful size.</p>",
+      "note": "company facility claim and unsourced ±0,5 °C and 4-8 h removed"
+    },
+    {
+      "find": "This is also where deep-hole strategies matter—when hole patterns combine tight position tolerance with significant depth-to-diameter ratios, techniques discussed in our guide to <a href=\"/en/blog/chip-evacuation-strategies-peck-drilling-vs-gun-drilling-for-deep-holes\" data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">chip evacuation strategies for peck drilling versus gun drilling</a> become directly relevant to maintaining both straightness and position simultaneously.</p>",
+      "replace": "This is also where deep-hole strategies matter—when hole patterns combine tight position tolerance with significant depth-to-diameter ratios, the choice between <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">peck drilling and gun drilling for deep holes</a> becomes directly relevant to maintaining both straightness and position simultaneously.</p>",
+      "note": "'our guide' removed; anchor shortened"
+    },
+    {
+      "find": "<tr><td>True Positional Accuracy</td><td>8-15 microns</td><td>1-3 microns</td></tr><tr><td>Repeatability</td><td>±3-5 microns</td><td>±0,5-1 micron</td></tr>",
+      "replace": "<tr><td>True Positional Accuracy</td><td>Good; limited by thermal drift and screw error</td><td>Highest; built for absolute coordinates</td></tr><tr><td>Repeatability</td><td>Good</td><td>Very high</td></tr>",
+      "note": "unsourced micron values replaced by relative terms"
+    },
+    {
+      "find": "<tr><td>Thermal Environment</td><td>Shop floor, 18-28°C variable</td><td>Controlled room, 20°C ±0,5°C</td></tr>",
+      "replace": "<tr><td>Thermal Environment</td><td>Shop floor, temperature varies</td><td>Controlled room near 20 °C</td></tr>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<tr><td>Roundness Achievable</td><td>2-5 microns</td><td>Below 1 micron</td></tr><tr><td>Best Tolerance Class (ISO 2768)</td><td>f (fine)</td><td>Beyond ISO 2768, custom spec</td></tr>",
+      "replace": "<tr><td>Roundness Achievable</td><td>Good with interpolation or boring</td><td>Very high with single-point boring</td></tr><tr><td>Typical Position Callout</td><td>Standard position tolerances</td><td>Tight position tolerances per ISO 1101</td></tr>",
+      "note": "unsourced roundness values removed; withdrawn ISO 2768 class row corrected (position is not an ISO 2768 class)"
+    },
+    {
+      "find": "Steel expands approximately 11-12 microns per meter per degree Celsius; aluminum alloys like Al 6061-T6 expand at roughly 23 microns per meter per degree Celsius—almost double.",
+      "replace": "Steel expands approximately 11-12 microns per meter per degree Celsius; aluminum alloys like <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a> expand at roughly 23 microns per meter per degree Celsius—almost double.",
+      "note": "material link"
+    },
+    {
+      "find": "<p>This is why serious sub-5-micron work mandates a controlled soak period. At Microns Hub, parts destined for jig boring operations are logged into the climate-controlled room and allowed to equalize to 20°C ±0,5°C for a minimum soak time proportional to their mass and section thickness—typically 4 hours for smaller tooling plates and up to 12 hours for large mold base castings. Skipping this step is the most common reason a part measures correctly on the machine but fails inspection once it returns to ambient shop temperature.</p>",
+      "replace": "<p>This is why serious sub-5-micron work mandates a controlled soak period. Parts destined for jig boring are placed in the climate-controlled room and allowed to equalize for a soak time that grows with their mass and section thickness: small tooling plates need hours, large mold base castings considerably longer. Skipping this step is a common reason a part measures correctly on the machine but fails inspection once it returns to ambient shop temperature.</p>",
+      "note": "company process claim and unsourced times removed"
+    },
+    {
+      "find": "it is verified through independent metrology using equipment calibrated to a traceable standard (ISO/IEC 17025). For sub-5-micron positional claims, a standard touch-trigger CMM probe with a typical uncertainty of 2-3 microns is often inadequate on its own; the measurement uncertainty approaches the tolerance itself. High-precision work instead relies on optical CMMs, laser interferometry, or air-bearing CMMs with sub-micron repeatability, combined with a full measurement uncertainty budget documented alongside the inspection report.</p>",
+      "replace": "it is verified through independent metrology using equipment with traceable calibration, typically from laboratories accredited to ISO/IEC 17025. For sub-5-micron positional claims, a standard touch-trigger CMM setup is often inadequate on its own, because its measurement uncertainty approaches the tolerance itself. High-precision work instead relies on high-accuracy CMMs in temperature-controlled rooms, or on laser interferometry, combined with a full measurement uncertainty budget documented alongside the inspection report.</p>",
+      "note": "ISO/IEC 17025 described correctly (laboratory accreditation); unsourced uncertainty values removed"
+    },
+    {
+      "find": "<p>True position is typically reported per ASME Y14.5 or the equivalent ISO 1101 geometric dimensioning framework, expressed as a diameter of tolerance zone within which the hole's actual axis must fall relative to datum references. A callout of Ø0,005 mm true position relative to datums A, B, C is a materially different (and far stricter) requirement than a simple ±0,0025 mm linear tolerance on X and Y independently, and engineers should be precise about which standard they're specifying to avoid ambiguity during quoting and inspection.</p>",
+      "replace": "<p>True position is typically specified per ASME Y14.5 or the <a data-link=\"src:iso-66777\">ISO 1101 geometrical tolerancing</a> system, expressed as a cylindrical tolerance zone of a given diameter within which the hole's actual axis must fall relative to datum references. A callout of Ø0,005 mm position relative to datums A, B, C is a different and stricter requirement than a ±0,0025 mm linear tolerance on X and Y independently: the square zone of the ± tolerance includes corners that lie outside the round zone. Engineers should be precise about which system they're specifying to avoid ambiguity during quoting and inspection, as explained in this guide to <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">communicating GD&amp;T intent to machine shops</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Square plus-minus zone compared with a round position zone</title><path d=\"M 360 80 L 460 80 L 460 180 A 100 100 0 0 0 360 80 Z\" fill=\"#b45309\"/><path d=\"M 360 80 L 260 80 L 260 180 A 100 100 0 0 1 360 80 Z\" fill=\"#b45309\"/><path d=\"M 260 180 L 260 280 L 360 280 A 100 100 0 0 1 260 180 Z\" fill=\"#b45309\"/><path d=\"M 360 280 L 460 280 L 460 180 A 100 100 0 0 1 360 280 Z\" fill=\"#b45309\"/><rect x=\"260\" y=\"80\" width=\"200\" height=\"200\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"180\" r=\"100\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"350\" y1=\"180\" x2=\"370\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"360\" y1=\"170\" x2=\"360\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"360\" y=\"210\" text-anchor=\"middle\" fill=\"#1f2a37\">True position</text><text x=\"245\" y=\"130\" text-anchor=\"end\" fill=\"#1f2a37\">Square zone ±t/2</text><line x1=\"480\" y1=\"125\" x2=\"432\" y2=\"110\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"486\" y=\"130\" fill=\"#0f766e\">Round zone Ø t</text><line x1=\"480\" y1=\"262\" x2=\"448\" y2=\"268\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"486\" y=\"267\" fill=\"#b45309\">Extra area of ±</text><line x1=\"260\" y1=\"305\" x2=\"460\" y2=\"305\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"260,305 268,301 268,309\" fill=\"#1f2a37\"/><polygon points=\"460,305 452,301 452,309\" fill=\"#1f2a37\"/><text x=\"360\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">t</text></svg><figcaption>Illustration: a ±t/2 tolerance on X and Y gives a square zone, while a position tolerance of Ø t gives a round zone; a hole axis in one of the corners passes the ± callout but fails the position callout (not to scale).</figcaption></figure>",
+      "note": "'far stricter' explained geometrically; source; article link; figure 2"
+    },
+    {
+      "find": "<p>A typical cost comparison: drilling and reaming a standard dowel hole pattern on a CNC machining center might run €15-25 per hole in a mid-volume production context. The same hole pattern, specified to true position of 3 microns via jig boring, can run €60-150 per hole depending on material, depth, and inspection requirements. This 3-6x premium is entirely justified when assembly function demands it—for example, in a gauge plate used to certify go/no-go inspection fixtures for an automotive line—but represents wasted budget when applied to a bracket that only needs ISO 2768-m tolerances to function correctly.</p>",
+      "replace": "<p>Drilling and reaming a standard dowel hole pattern on a CNC machining center is a routine, fast operation. The same pattern specified to a position of a few microns via jig boring costs considerably more per hole, depending on material, depth, and inspection requirements. That premium is justified when assembly function demands it—for example, in a gauge plate used to certify go/no-go inspection fixtures for an automotive line—but is wasted budget on a bracket that only needs general tolerances to function correctly.</p>",
+      "note": "invented euro prices and 3-6x removed; withdrawn ISO 2768-m removed"
+    },
+    {
+      "find": "the amortized cost of ultra-precision machine tools that can run into hundreds of thousands of euros,",
+      "replace": "the amortized cost of expensive ultra-precision machine tools,",
+      "note": "unsourced price removed"
+    },
+    {
+      "find": "<p>As a practical rule: if your tolerance callout is ±0,01 mm or looser, and hole count is under 20 features, a quality CNC machining center with in-process probing and thermal compensation will deliver reliable, cost-effective results through our manufacturing services without the premium of dedicated jig boring. If your application involves optical alignment, mold base cavities requiring interchangeable inserts, gauge and inspection fixtures, or any true position callout below 0,005 mm, jig boring is not optional—it is the only process architecture capable of reliably delivering that result, verified against a traceable metrology standard.</p>",
+      "replace": "<p>As a practical rule: for position tolerances of around a hundredth of a millimeter or looser on a modest number of holes, a quality CNC machining center with in-process probing and thermal compensation delivers reliable, cost-effective results without the premium of dedicated jig boring. If the application involves optical alignment, mold base cavities requiring interchangeable inserts, gauge and inspection fixtures, or a position callout below 0,005 mm, jig boring (or jig grinding for hardened parts) is the established route, verified against a traceable metrology standard.</p>",
+      "note": "'our manufacturing services' removed; 'only process' softened; jig grinding named"
+    },
+    {
+      "find": "<p>Yes. Jig boring operations at Microns Hub are documented with full traceability, including machine calibration records, environmental logs, and CMM inspection reports referencing ISO 1101 true position callouts, satisfying both internal quality systems and customer source inspection requirements.</p>",
+      "replace": "<p>Yes. ISO 9001 does not prescribe a machining process; what it needs is documented, traceable work. For jig boring that means machine calibration records, environmental logs, and CMM inspection reports that reference the position callouts of the drawing.</p>",
+      "note": "company documentation claim (certification context) removed"
+    },
+    {
+      "find": "<p>For most mechanical components, ISO 2768-m (medium) covers general dimensions adequately, while ISO 2768-f (fine) is appropriate for mating features and bearing bores. Reserve true position callouts below 0,01 mm",
+      "replace": "<p>For most mechanical components, the general tolerances of <a data-link=\"src:iso-85741\">ISO 2768:2026</a>, with the tolerance class stated on the drawing, cover general linear dimensions adequately, while mating features and bearing bores should carry explicit tolerances such as ISO 286 fits. Reserve position callouts below 0,01 mm",
+      "note": "withdrawn ISO 2768-m/-f replaced; bearing bores need fits, not general tolerances; source"
+    },
+    {
+      "find": "a premium 5-axis center can approach 5 microns on isolated features.",
+      "replace": "a premium 5-axis center can come close to jig boring accuracy on isolated features.",
+      "note": "unsourced figure softened"
+    },
+    {
+      "find": "Without allowing the part to equalize to the machining room's controlled temperature (typically 20°C ±0,5°C) before cutting,",
+      "replace": "Without allowing the part to equalize to the machining room's controlled temperature (close to the 20 °C reference temperature) before cutting,",
+      "note": "unsourced ±0,5 °C removed"
+    },
+    {
+      "find": "<p>Expect a 3-6x cost premium per hole depending on material, depth, and required inspection documentation,",
+      "replace": "<p>Expect a cost per hole well above that of standard drilling and reaming, depending on material, depth, and required inspection documentation,",
+      "note": "unsourced 3-6x removed"
+    },
+    {
+      "find": "because the reduced tool diameter in standard milling increases deflection-related position error proportionally.</p>",
+      "replace": "because tool deflection in standard milling grows sharply as the tool diameter shrinks.</p>",
+      "note": "deflection is not proportional to diameter"
+    },
+    {
+      "find": "since dimensional consistency on both halves of an assembly matters as much as the hole itself.</p>",
+      "replace": "since dimensional consistency on both halves of an assembly matters as much as the hole itself.</p><p>More process comparisons are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-66777",
+        "sentence": "True position is typically specified per ASME Y14.5 or the ISO 1101 geometrical tolerancing system, expressed as a cylindrical tolerance zone of a given diameter within which the hole's actual axis must fall relative to datum references."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "For most mechanical components, the general tolerances of ISO 2768:2026, with the tolerance class stated on the drawing, cover general linear dimensions adequately."
+      }
+    ],
+    "internal_links": [
+      "CNC milling and drilling -> service page CNC machining (moved from the 'our precision CNC machining services team' sentence)",
+      "in-process probing -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "boring holes to H7 tolerance -> CNC Boring: Achieving H7 Tolerance on Large Diameter Holes",
+      "peck drilling and gun drilling for deep holes -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes (kept, anchor shortened)",
+      "communicating GD&T intent to machine shops -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "Swiss-type turning on a sliding headstock -> Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts (kept)",
+      "6061-T6 aluminum -> material aluminium-6061",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Company claims: weekly customer questions, the Microns Hub jig boring room and soak procedure, 'our precision CNC machining services team routinely holds ±0,01 mm', 'through our manufacturing services', and the FAQ answer documenting Microns Hub jig boring for ISO 9001 (certificate context). The unsourced performance claim about a named Hermle machine model. Wrong technical claims: granite bases with near-zero expansion, 'most CNC mills' without scales, errors compounding by repetition, ISO 2768 classes for position, deflection proportional to diameter.",
+    "figures": [
+      "Two targets: holes clustered on the true position (accurate and repeatable) and holes clustered tightly but offset (repeatable, not accurate)",
+      "A ±t/2 square tolerance zone compared with a Ø t round position zone, with the corner areas that pass ± but fail position"
+    ],
+    "standards": "ISO 2768-f/-m (eight mentions) removed or replaced: general linear dimensions refer to ISO 2768:2026, bearing bores to ISO 286 fits, hole position to ISO 1101 (position was never an ISO 2768-1 class). ISO/IEC 17025 described as the accreditation of calibration laboratories. ISO 9001 named neutrally.",
+    "unsourced": "Removed or softened: 1-3 vs 8-15 micron positional accuracy (bullets, body, table); 20 °C ±0,5 °C room tolerance; ±1 micron repeatability with 10 micron offset; 10-20 micron Z-column growth over four hours; ±0,008-0,012 mm on a Hermle C42U; 0,1 micron resolution; roundness below 1 micron and 2-5 microns; 18-28 °C shop floor; 4-8 h and 4-12 h soak times; 2-3 micron CMM probe uncertainty; €15-25 vs €60-150 per hole and the 3-6x premium; 'hundreds of thousands of euros'; ±0,01 mm and under 20 holes as a rule. The 40-hole example is kept as an illustration; thermal expansion values in the material table were kept (standard handbook values), and the 500 mm / 3 °C example was checked (about 35 microns)."
+  }
+}

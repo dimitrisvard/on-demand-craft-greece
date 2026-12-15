@@ -1,0 +1,183 @@
+{
+  "slug": "wire-edm-for-tight-internal-corners-when-milling-can-t-reach",
+  "meta_title": "Wire EDM for Tight Internal Corners | Microns Hub",
+  "meta_description": "Why end mills cannot cut sharp internal corners, how wire EDM gets close with wire radius plus spark gap, and when to combine milling with wire EDM.",
+  "excerpt": "End mills always leave a corner radius equal to their own radius. Learn how wire EDM gets close to a sharp internal corner and when the extra cost is justified.",
+  "edits": [
+    {
+      "find": "the internal fillet radius produced in a pocket corner equals the radius of the tool used to cut it, minus any programmed offset that would leave material behind.",
+      "replace": "the internal fillet radius produced in a pocket corner can be no smaller than the radius of the tool used to cut it.",
+      "note": "unclear offset clause corrected"
+    },
+    {
+      "find": "<p>This is where Wire Electrical Discharge Machining (Wire EDM) becomes the only viable production method. At Microns Hub, we specify wire EDM for a significant percentage of our tooling, aerospace, and precision mechanical component work specifically because our customers' tolerance callouts leave no other option. This guide explains",
+      "replace": "<p>This is where wire electrical discharge machining (wire EDM) becomes the usual production method. It is common in tooling, aerospace and precision mechanical work whenever the drawing leaves no room for a corner radius. This guide explains",
+      "note": "first-person company claim removed"
+    },
+    {
+      "find": "<li>Wire EDM uses a thin conductive wire (typically 0,10–0,30 mm diameter) to erode material via spark discharge, achieving internal corner radii as small as 0,02–0,05 mm.</li>",
+      "replace": "<li>Wire EDM uses a thin conductive wire (typically 0,10–0,30 mm diameter) to erode material via spark discharge; the smallest internal corner radius it can cut is the wire radius plus the spark gap.</li>",
+      "note": "0,02 mm radius contradicts the wire geometry given later"
+    },
+    {
+      "find": "<li>Tolerances of ±0,005 mm and surface finishes down to Ra 0,2 µm are achievable, far exceeding typical ISO 2768-m or -f milling tolerances.</li>",
+      "replace": "<li>With several skim passes, wire EDM holds tolerances of a few micrometres and fine surface finishes, far tighter than the general tolerance classes of ISO 2768:2026.</li>",
+      "note": "unsourced exact values softened; withdrawn standard edition replaced"
+    },
+    {
+      "find": "These are valid in many cases, and we cover design-for-manufacturing alternatives later in this guide.",
+      "replace": "These are valid in many cases, and the design-for-manufacturing alternatives are covered later in this guide.",
+      "note": "first person removed"
+    },
+    {
+      "find": "plunge EDM with a shaped electrode, broaching,",
+      "replace": "plunge EDM with a <a data-link=\"article:05b356f2-6a62-4d4b-a320-f4bd5eff35ee\">shaped copper or graphite electrode</a>, broaching,",
+      "note": "internal link: sinker EDM electrodes"
+    },
+    {
+      "find": "This is precisely the scenario we discuss in our related article on <a href=\"/en/blog/trochoidal-milling-constant-engagement-strategies-for-slotting\" data-link=\"article:014bbaae-6002-4453-8de0-dc13a79a8d7b\">trochoidal milling for slotting operations</a>, where even advanced toolpath strategies cannot overcome the tool-radius constraint at internal corners.</p>",
+      "replace": "The same limit applies to <a data-link=\"article:014bbaae-6002-4453-8de0-dc13a79a8d7b\">trochoidal milling for slotting operations</a>: even advanced toolpath strategies cannot overcome the tool-radius constraint at internal corners.</p>",
+      "note": "first person removed, link kept as reference"
+    },
+    {
+      "find": "<p>This is the critical distinction: a 0,20 mm wire with a typical 0,02–0,03 mm per-side spark gap produces a kerf width of roughly 0,25–0,26 mm, and can trace an internal corner radius down to approximately 0,12–0,15 mm — and with wire diameters as small as 0,10 mm, radii below 0,07 mm are achievable on precision machines. Some tooling applications specify corners that are mathematically \"sharp\" (radius approaching zero); wire EDM gets closer to this ideal than any other subtractive process, limited only by wire diameter, spark gap, and the controller's corner compensation algorithm.</p>",
+      "replace": "<p>This is the critical distinction: the smallest internal corner radius a wire can trace is the wire radius plus the spark gap, and the kerf it cuts is the wire diameter plus twice the gap. A 0,20 mm wire therefore cannot produce an internal radius below 0,10 mm plus the gap, and a 0,10 mm wire brings that limit down to about half. Some tooling applications specify corners that are mathematically \"sharp\" (radius approaching zero); wire EDM gets closer to this ideal than any other subtractive process, limited only by wire diameter, spark gap, and the controller's corner compensation. External corners are not limited in the same way, because the wire travels around the outside of a convex corner and leaves the edge sharp.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Internal pocket corner cut by an end mill compared with a corner cut by wire EDM</title><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"345\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">End milling</text><text x=\"540\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Wire EDM</text><rect x=\"40\" y=\"50\" width=\"280\" height=\"250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M 320 110 L 160 110 A 60 60 0 0 0 100 170 L 100 300 L 320 300 Z\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M 160 110 A 60 60 0 0 0 100 170\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"4\"/><circle cx=\"160\" cy=\"170\" r=\"60\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"160\" cy=\"170\" r=\"3\" fill=\"#0f766e\"/><line x1=\"160\" y1=\"170\" x2=\"202\" y2=\"128\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"190\" y=\"166\" fill=\"#0f766e\">R</text><text x=\"50\" y=\"84\" fill=\"#1f2a37\">Material</text><text x=\"210\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><text x=\"180\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Corner R = tool radius</text><rect x=\"400\" y=\"50\" width=\"280\" height=\"250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M 680 110 L 476 110 A 16 16 0 0 0 460 126 L 460 300 L 680 300 Z\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M 476 110 A 16 16 0 0 0 460 126\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"4\"/><circle cx=\"476\" cy=\"126\" r=\"16\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><circle cx=\"476\" cy=\"126\" r=\"10\" fill=\"#0f766e\"/><line x1=\"488\" y1=\"138\" x2=\"530\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"534\" y=\"200\" fill=\"#1f2a37\">Wire + spark gap</text><text x=\"410\" y=\"84\" fill=\"#1f2a37\">Material</text><text x=\"540\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Corner R = wire r + gap</text></svg><figcaption>Illustration: an end mill leaves an internal corner radius equal to its own radius, while a wire leaves a radius equal to the wire radius plus the spark gap (not to scale).</figcaption></figure>",
+      "note": "invented exact radius ranges replaced by the geometric rule; external corners added; figure 1"
+    },
+    {
+      "find": "<td>±0,05 mm (ISO 2768-m)</td>",
+      "replace": "<td>Hundredths of a millimetre</td>",
+      "note": "±0,05 mm is not the medium class of the former ISO 2768-1 (that is ±0,1 mm up to 6 mm); made qualitative"
+    },
+    {
+      "find": "<td>±0,02–0,03 mm</td>",
+      "replace": "<td>Hundredths of a millimetre</td>",
+      "note": "unsourced tolerance made qualitative"
+    },
+    {
+      "find": "<td>±0,01 mm</td>",
+      "replace": "<td>About a hundredth of a millimetre</td>",
+      "note": "unsourced tolerance made qualitative"
+    },
+    {
+      "find": "<td>Wire EDM (Ø0,20 mm wire)</td><td>0,12–0,15 mm</td><td>±0,005 mm</td>",
+      "replace": "<td>Wire EDM (Ø0,20 mm wire)</td><td>0,10 mm plus spark gap</td><td>A few µm with skim passes</td>",
+      "note": "radius expressed by the geometric rule; tolerance softened"
+    },
+    {
+      "find": "<td>Wire EDM (Ø0,10 mm wire)</td><td>0,06–0,08 mm</td><td>±0,003–0,005 mm</td>",
+      "replace": "<td>Wire EDM (Ø0,10 mm wire)</td><td>0,05 mm plus spark gap</td><td>A few µm with skim passes</td>",
+      "note": "radius expressed by the geometric rule; tolerance softened"
+    },
+    {
+      "find": "For production tooling with sharp corners under 0,15 mm radius, we typically default to 0,20 mm brass wire for roughing passes, then switch to 0,10–0,15 mm wire for a finishing skim pass that sharpens the corner geometry without excessive cycle time on the bulk of the cut.</p>",
+      "replace": "A common approach is to choose the wire by the tightest internal radius on the part: a standard diameter wherever the corners allow it, and a thinner wire only where the radius demands it, because the thinner wire cuts more slowly over the whole profile.</p>",
+      "note": "invented in-house practice removed"
+    },
+    {
+      "find": "is standard practice for tolerances tighter than ±0,01 mm. Each skim pass reduces the spark gap and improves both dimensional accuracy and surface finish, typically bringing Ra values from around 3,2 µm on the rough cut down to 0,4–0,8 µm after two finish passes, and as low as Ra 0,2 µm with specialized fine-finish generator settings on four-pass cycles.</p>",
+      "replace": "is standard practice for tight tolerances. Each skim pass runs at lower discharge energy and improves both dimensional accuracy and surface finish, so the final roughness depends mainly on the number of skim passes and the generator settings.</p>",
+      "note": "unsourced Ra values removed"
+    },
+    {
+      "find": "because material removal is thermal and electrical rather than mechanical, hardened tool steel at 62 HRC cuts at essentially the same rate as the same steel in its annealed state. This is a major advantage over milling, where hardness dictates tool selection, cutting speed, and tool wear.</p>",
+      "replace": "because material removal is thermal and electrical rather than mechanical, hardness has little effect on the cutting rate. This is a major advantage over milling, where hardness dictates tool selection, cutting speed, and tool wear, and it makes wire EDM a standard finishing process for hardened <a data-link=\"src:iso-70646\">cold-work and hot-work tool steels</a>, the materials of most stamping dies and mold inserts.</p>",
+      "note": "62 HRC claim softened; source for tool steel grades"
+    },
+    {
+      "find": "<h2>Dimensional Tolerances and ISO Compliance</h2>",
+      "replace": "<h2>Dimensional Tolerances and General Tolerance Classes</h2>",
+      "note": "heading no longer suggests compliance claims"
+    },
+    {
+      "find": "<p>Wire EDM routinely holds tolerances far tighter than the general tolerance classes defined in ISO 2768. Where ISO 2768-f (fine) permits ±0,05 mm on linear dimensions in the 0,5–6 mm range, a well-maintained wire EDM machine running under climate-controlled conditions achieves ±0,005 mm as a standard capability, with ±0,002 mm achievable on short features using four-axis wire guides and optimized skim-pass sequences.",
+      "replace": "<p>Wire EDM routinely holds tolerances far tighter than the tolerance classes of <a data-link=\"src:iso-85741\">ISO 2768:2026, the general tolerance standard for linear and angular sizes</a>. For comparison, the fine class of the former ISO 2768-1:1989 allowed ±0,05 mm on linear dimensions from 0,5 to 6 mm, while a well-maintained wire EDM machine in a temperature-controlled room, running several skim passes, holds a few micrometres.",
+      "note": "ISO 2768:2026 named, old values marked as former edition, unsourced exact capability softened"
+    },
+    {
+      "find": "<p>Het is belangrijk op te merken dat de precisie van draad-EDM een functie is van thermische stabiliteit, draadspanningsregeling en de toestand van de diëlektrische vloeistof – niet alleen van de machine specificatie. Bij Microns Hub doorloopt elke draad-EDM-taak een gedocumenteerde procescontrole checklist, inclusief verificatie van de draadspanning vóór het snijden, monitoring van de diëlektrische weerstand en dimensionale controles tijdens het proces op het eerste artikel voordat de volledige productie begint.</p>",
+      "replace": "<p>The precision of wire EDM depends on thermal stability, wire tension control and the condition of the dielectric fluid, not only on the machine specification. Typical process controls are a check of wire tension before cutting, monitoring of the dielectric resistivity, and a dimensional check of the first part before the full run starts.</p>",
+      "note": "Dutch paragraph translated; company process claim made neutral"
+    },
+    {
+      "find": "material thickness, and material hardness-to-conductivity ratio affecting spark efficiency.</p>",
+      "replace": "material thickness, and the thermal and electrical properties of the material, which set the cutting speed.</p>",
+      "note": "unclear term replaced"
+    },
+    {
+      "find": "use milling or <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> to rough out the bulk geometry",
+      "replace": "use <a data-link=\"page:services/cnc-machining\">CNC milling</a> or sheet metal cutting to rough out the bulk geometry",
+      "note": "single service link moved to the process the article discusses"
+    },
+    {
+      "find": "redesigning the corner with a 0,5–1 mm radius and finishing the bulk of the part on a 3-axis or 5-axis mill is almost always faster and cheaper. This decision also intersects with how the part is held and re-referenced across operations — a topic we cover in depth in our guide on <a href=\"/en/blog/datum-strategy-for-multi-setup-parts-maintaining-alignment-across-operations\" data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a>,",
+      "replace": "redesigning the corner with a radius the mill can cut and finishing the part on a 3-axis or 5-axis mill is usually faster and cheaper. This decision also intersects with how the part is held and re-referenced across operations, the subject of <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a>,",
+      "note": "first person removed; link as reference"
+    },
+    {
+      "find": "<p>A typical hybrid workflow for a tool steel die insert with sharp internal corners proceeds as follows: the raw blank is first rough-milled to within 0,2–0,3 mm of final profile on all external and non-critical internal features, leaving stock specifically at the sharp-corner locations.",
+      "replace": "<p>A typical hybrid workflow for a die insert in a <a data-link=\"article:31588333-dc7a-471e-930d-c1ff05c86cab\">cold-work tool steel such as D2 or A2</a> with sharp internal corners proceeds as follows: the raw blank is first rough-milled close to the final profile on all external and non-critical internal features, leaving stock at the sharp-corner locations.",
+      "note": "internal link; exact allowance softened"
+    },
+    {
+      "find": "A start hole (typically 1–2 mm diameter) is EDM-drilled or conventionally drilled at each internal pocket requiring wire access. Finally, the wire EDM machine threads through the start hole and cuts the final profile with a rough pass plus two to three skim passes to achieve the specified corner radius and surface finish.</p>",
+      "replace": "A start hole is EDM-drilled or conventionally drilled at each internal pocket requiring wire access. Finally, the wire EDM machine threads through the start hole and cuts the final profile with a main cut plus the skim passes needed for the specified corner radius and surface finish.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Process sequence for a hardened die insert: rough milling, heat treatment, start hole, wire EDM</title><text x=\"360\" y=\"85\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Mill, harden, then wire EDM</text><rect x=\"10\" y=\"165\" width=\"160\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"143\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f766e\">1</text><text x=\"90\" y=\"201\" text-anchor=\"middle\" fill=\"#1f2a37\">Rough mill</text><text x=\"90\" y=\"221\" text-anchor=\"middle\" fill=\"#1f2a37\">leave stock</text><rect x=\"190\" y=\"165\" width=\"160\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"143\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f766e\">2</text><text x=\"270\" y=\"211\" text-anchor=\"middle\" fill=\"#1f2a37\">Heat treat</text><rect x=\"370\" y=\"165\" width=\"160\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"450\" y=\"143\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f766e\">3</text><text x=\"450\" y=\"201\" text-anchor=\"middle\" fill=\"#1f2a37\">Drill</text><text x=\"450\" y=\"221\" text-anchor=\"middle\" fill=\"#1f2a37\">start hole</text><rect x=\"550\" y=\"165\" width=\"160\" height=\"80\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"630\" y=\"143\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f766e\">4</text><text x=\"630\" y=\"201\" text-anchor=\"middle\" fill=\"#ffffff\">Wire EDM</text><text x=\"630\" y=\"221\" text-anchor=\"middle\" fill=\"#ffffff\">+ skim passes</text><line x1=\"170\" y1=\"205\" x2=\"182\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"190,205 181,199 181,211\" fill=\"#1f2a37\"/><line x1=\"350\" y1=\"205\" x2=\"362\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"370,205 361,199 361,211\" fill=\"#1f2a37\"/><line x1=\"530\" y1=\"205\" x2=\"542\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"550,205 541,199 541,211\" fill=\"#1f2a37\"/><text x=\"90\" y=\"285\" text-anchor=\"middle\" fill=\"#1f2a37\">Bulk material</text><text x=\"630\" y=\"285\" text-anchor=\"middle\" fill=\"#1f2a37\">Sharp corners</text></svg><figcaption>Illustration: the usual sequence for a hardened die insert, with milling removing the bulk before hardening and wire EDM cutting the final profile afterwards (not to scale).</figcaption></figure>",
+      "note": "exact start-hole size and pass count softened; figure 2"
+    },
+    {
+      "find": "For non-hardened precision components, such as aluminum fixture plates or stainless steel medical device components, the sequence is simpler: mill the bulk geometry, then wire EDM the sharp corners and precision slots in a single setup using a sub-plate or EDM vise referenced from the same datum used on the mill.</p>",
+      "replace": "For non-hardened precision components, such as <a data-link=\"material:aluminium-6061\">6061 aluminium fixture plates</a> or stainless steel medical device components, the sequence is simpler: mill the bulk geometry, then wire EDM the sharp corners and precision slots in a single setup using a sub-plate or EDM vise referenced from the same datum used on the mill. More <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a> cover the milling side of this workflow.</p>",
+      "note": "material link and topic page"
+    },
+    {
+      "find": "<p>With a 0,10 mm diameter wire and a tight spark gap, internal corner radii of 0,06–0,08 mm are achievable in production conditions. Specialized ultra-fine wire down to 0,05 mm can push this below 0,05 mm, though cutting speed drops significantly and wire breakage risk increases, making this suitable only for low-volume precision tooling.</p>",
+      "replace": "<p>The minimum internal radius is the wire radius plus the spark gap. With a 0,10 mm wire that is a little over 0,05 mm. Finer wires go lower still, though cutting speed drops significantly and wire breakage risk increases, which limits them to small, precise tooling work.</p>",
+      "note": "exact ranges replaced by the geometric rule"
+    },
+    {
+      "find": "<p>Yes, every EDM process produces a thin recast layer (typically 0,002–0,02 mm depending on energy settings and number of passes) from rapidly re-solidified molten material.",
+      "replace": "<p>Yes, every EDM process produces a thin recast layer of rapidly re-solidified molten material, whose thickness depends on the discharge energy and the number of passes.",
+      "note": "unsourced thickness range removed"
+    },
+    {
+      "find": "<p>ISO 2768-f (fine class) permits ±0,05 mm for dimensions between 0,5 mm and 6 mm. Wire EDM standardly achieves ±0,005 mm, roughly ten times tighter than the finest ISO 2768 general class, which is why it is specified for interlocking tooling, gauges, and high-precision mechanical assemblies rather than general fabrication tolerances.</p>",
+      "replace": "<p>In the former ISO 2768-1:1989, the fine class allowed ±0,05 mm for dimensions between 0,5 mm and 6 mm. Wire EDM with skim passes holds a few micrometres, an order of magnitude tighter than the finest general class, which is why it is specified for interlocking tooling, gauges, and high-precision mechanical assemblies rather than general fabrication tolerances. On current drawings, general tolerances refer to ISO 2768:2026.</p>",
+      "note": "withdrawn edition marked as former; capability softened"
+    },
+    {
+      "find": "<p>This multi-pass strategy — rough cut,",
+      "replace": "<p>A multi-pass strategy — rough cut,",
+      "note": "flow after the rewritten paragraph"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Wire EDM routinely holds tolerances far tighter than the tolerance classes of ISO 2768:2026, the general tolerance standard for linear and angular sizes."
+      },
+      {
+        "pool_id": "iso-70646",
+        "sentence": "...it makes wire EDM a standard finishing process for hardened cold-work and hot-work tool steels, the materials of most stamping dies and mold inserts."
+      }
+    ],
+    "internal_links": [
+      "shaped copper or graphite electrode -> Electrode Design for Sinker EDM: Copper vs. Graphite Trade-offs",
+      "trochoidal milling for slotting operations -> Trochoidal Milling: Constant Engagement Strategies for Slotting",
+      "datum strategy for multi-setup parts -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "cold-work tool steel such as D2 or A2 -> Tool Steel Selection: D2 vs. A2 for Stamping Dies",
+      "6061 aluminium fixture plates -> material page aluminium-6061",
+      "CNC milling -> service page cnc-machining (replaces the sheet metal service link)",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "First-person claim about how often Microns Hub specifies wire EDM; Dutch paragraph with a company process-control claim (translated and made neutral); invented in-house wire selection practice; heading 'ISO Compliance'.",
+    "figures": [
+      "Side-by-side plan view of an internal pocket corner: an end mill leaves a radius equal to the tool radius, a wire leaves a radius equal to wire radius plus spark gap",
+      "Four-step sequence for a hardened die insert: rough mill leaving stock, heat treat, drill start hole, wire EDM with skim passes"
+    ],
+    "standards": "ISO 2768-m/-f references replaced by ISO 2768:2026 tolerance classes; the ±0,05 mm fine-class value for 0,5 to 6 mm marked as a value of the former ISO 2768-1:1989. The table cell '±0,05 mm (ISO 2768-m)' was wrong (the former medium class was ±0,1 mm up to 6 mm) and was made qualitative.",
+    "unsourced": "Exact corner radii (0,02–0,05 mm, 0,12–0,15 mm, 0,06–0,08 mm) replaced by the geometric rule radius = wire radius + spark gap. Wire EDM tolerances (±0,005, ±0,002, ±0,003 mm), Ra values (3,2 / 0,4–0,8 / 0,2 µm), recast layer thickness, 62 HRC claim, roughing allowance and start-hole diameter softened or removed. Tolerance column of the process table made qualitative. Kept without a source as general process knowledge: wire diameters 0,10–0,30 mm, brass and coated wire, deionised water dielectric, no cutting of blind pockets, sequence mill-harden-EDM."
+  }
+}

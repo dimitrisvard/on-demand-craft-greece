@@ -1,0 +1,185 @@
+{
+  "slug": "stainless-steel-304-vs-316l-the-marine-environment-test",
+  "title": "Stainless Steel 304 vs. 316L in Marine Environments",
+  "meta_title": "304 vs 316L Stainless Steel for Marine Use | Microns Hub",
+  "meta_description": "304 vs 316L stainless steel in marine service: chloride pitting and PREN, how salt spray and pitting tests compare the grades, finish, welding and cost.",
+  "excerpt": "Why 316L outlasts 304 near seawater: chloride pitting, the role of molybdenum, what corrosion tests show, and how finish, welding and exposure guide the choice.",
+  "edits": [
+    {
+      "find": "<p>Through extensive field testing and laboratory analysis, we've documented the performance characteristics of both alloys under accelerated marine corrosion conditions. This comprehensive analysis provides manufacturing engineers with the precise data needed for material selection in marine applications.</p>",
+      "replace": "<p>This guide compares the two alloys for marine service: why chlorides attack stainless steel, how the compositions of <a data-link=\"material:stainless-steel-304\">304 stainless steel</a> and <a data-link=\"material:stainless-steel-316l\">316L stainless steel</a> change the outcome, how the grades are compared in standard corrosion tests, and how to choose between them for a given exposure.</p>",
+      "note": "invented 'field testing' claim removed; material page links for both subjects"
+    },
+    {
+      "find": "<ul><li><strong>316L demonstrates 40-60% superior pitting resistance</strong> in salt spray environments due to molybdenum content</li><li><strong>304 stainless steel shows acceptable performance</strong> in mild marine conditions but fails rapidly in high-chloride environments</li><li><strong>Cost differential of approximately 15-25%</strong> between 304 and 316L often justifies the upgrade for marine applications</li><li><strong>Surface finish quality significantly impacts</strong> corrosion resistance, with electropolished surfaces showing 3x improvement in both alloys</li></ul>",
+      "replace": "<ul><li><strong>316L resists pitting better than 304</strong> in chloride environments because of its 2-3 % molybdenum</li><li><strong>304 stainless steel can perform acceptably</strong> in mild coastal conditions but is prone to pitting and crevice corrosion where chlorides concentrate</li><li><strong>316L costs more than 304</strong>, mainly because of molybdenum and higher nickel, and in marine service the premium often pays for itself</li><li><strong>Surface finish and cleanliness matter</strong> for both alloys: smooth, clean, passive surfaces resist pitting better than rough or contaminated ones</li></ul>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "creating localized corrosion cells that propagate rapidly once initiated.</p>",
+      "replace": "creating localized corrosion cells that propagate rapidly once initiated. Inside the pit the solution turns acidic, and the surrounding passive surface acts as the cathode.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Chloride pitting cell on a passive stainless steel surface</title><text x=\"360\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">Seawater (Cl⁻, O₂)</text><path d=\"M60 200 L320 200 Q330 200 332 215 L340 270 Q360 292 380 270 L388 215 Q390 200 400 200 L660 200 L660 320 L60 320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"60\" y1=\"200\" x2=\"320\" y2=\"200\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"400\" y1=\"200\" x2=\"660\" y2=\"200\" stroke=\"#0f766e\" stroke-width=\"5\"/><text x=\"560\" y=\"185\" text-anchor=\"middle\" fill=\"#0f766e\">Passive film</text><line x1=\"360\" y1=\"90\" x2=\"360\" y2=\"178\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M360 192 L353 178 L367 178 Z\" fill=\"#b45309\"/><text x=\"374\" y=\"130\" fill=\"#b45309\">Cl⁻</text><text x=\"160\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">Cathode</text><text x=\"160\" y=\"165\" text-anchor=\"middle\" fill=\"#1f2a37\">O₂ + 2H₂O + 4e⁻ → 4OH⁻</text><text x=\"318\" y=\"245\" text-anchor=\"end\" fill=\"#1f2a37\">Acidic, Cl⁻-rich</text><line x1=\"322\" y1=\"241\" x2=\"345\" y2=\"245\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"384\" y1=\"262\" x2=\"428\" y2=\"255\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"434\" y=\"252\" fill=\"#b45309\">Anode: M → M²⁺ + 2e⁻</text><path d=\"M335 300 L150 300 L150 219\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M150 207 L144 219 L156 219 Z\" fill=\"#1f2a37\"/><text x=\"240\" y=\"292\" text-anchor=\"middle\" fill=\"#1f2a37\">e⁻</text><text x=\"560\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Stainless steel</text></svg><figcaption>Illustration: chloride breaks the passive film locally; metal dissolves in the acidic pit (anode) while oxygen is reduced on the passive surface around it (cathode) (not to scale).</figcaption></figure>",
+      "note": "mechanism sentence; figure 1"
+    },
+    {
+      "find": "For 304 stainless steel, PREN = %Cr + 3.3(%Mo) + 16(%N) typically yields values of 18-20. Grade 316L achieves PREN values of 24-26 due to its 2-3% molybdenum content.</p>",
+      "replace": "It is calculated as PREN = %Cr + 3.3 × %Mo + 16 × %N. With the composition ranges in the table below, and ignoring nitrogen, 304 (no molybdenum) comes out at about 18-20, while 316L reaches roughly 23-28 thanks to its 2-3 % molybdenum.</p>",
+      "note": "PREN recalculated from the composition table (16-18 Cr + 3.3 x 2-3 Mo = 22.6-27.9)"
+    },
+    {
+      "find": "such as gasket interfaces, weld heat-affected zones, or debris accumulation points—develop",
+      "replace": "such as gasket interfaces, fastener heads, lap joints or debris accumulation points—develop",
+      "note": "a heat-affected zone is not a crevice"
+    },
+    {
+      "find": "<p>The fundamental difference between 304 and 316L lies in their alloying additions, which directly impact marine performance characteristics.</p>",
+      "replace": "<p>The fundamental difference between 304 and 316L lies in their alloying additions, which directly impact marine performance. The table gives the classic composition ranges; product standards such as <a data-link=\"src:astm-a240\">ASTM A240 for stainless steel plate, sheet and strip</a> may set slightly different limits.</p>",
+      "note": "source 2"
+    },
+    {
+      "find": "This element concentrates at pit initiation sites, forming molybdate ions that inhibit further dissolution.",
+      "replace": "Molybdenum strengthens the passive film and helps pits repassivate; one proposed mechanism is the formation of molybdate species at active sites, which slows further dissolution.",
+      "note": "mechanism stated with appropriate caution"
+    },
+    {
+      "find": "maintaining corrosion resistance in heat-affected zones.</p>",
+      "replace": "maintaining corrosion resistance in heat-affected zones.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>PREN ranges of 304 and 316L calculated from their composition</title><text x=\"375\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">PREN = %Cr + 3.3·%Mo + 16·%N</text><text x=\"135\" y=\"145\" text-anchor=\"end\" fill=\"#1f2a37\">304</text><rect x=\"240\" y=\"120\" width=\"60\" height=\"40\" fill=\"#9ca3af\"/><text x=\"312\" y=\"145\" fill=\"#1f2a37\">18–20</text><text x=\"135\" y=\"225\" text-anchor=\"end\" fill=\"#1f2a37\">316L</text><rect x=\"390\" y=\"200\" width=\"150\" height=\"40\" fill=\"#0f766e\"/><text x=\"552\" y=\"225\" fill=\"#1f2a37\">≈ 23–28</text><line x1=\"150\" y1=\"280\" x2=\"600\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"150\" y1=\"280\" x2=\"150\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"280\" x2=\"300\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"450\" y1=\"280\" x2=\"450\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"600\" y1=\"280\" x2=\"600\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"150\" y=\"306\" text-anchor=\"middle\" fill=\"#1f2a37\">15</text><text x=\"300\" y=\"306\" text-anchor=\"middle\" fill=\"#1f2a37\">20</text><text x=\"450\" y=\"306\" text-anchor=\"middle\" fill=\"#1f2a37\">25</text><text x=\"600\" y=\"306\" text-anchor=\"middle\" fill=\"#1f2a37\">30</text><text x=\"375\" y=\"336\" text-anchor=\"middle\" fill=\"#1f2a37\">PREN (nitrogen ignored)</text></svg><figcaption>Illustration: PREN ranges calculated from the composition ranges of 304 (18-20) and 316L (about 23-28), ignoring nitrogen; bar positions are to scale on the PREN axis.</figcaption></figure>",
+      "note": "figure 2 (values calculated from the composition table)"
+    },
+    {
+      "find": "<h2>Accelerated Marine Testing Protocol</h2><p>Our testing methodology follows ASTM B117 salt spray testing with modifications for marine-specific conditions. Test specimens undergo 1000 hours of continuous exposure to 5% sodium chloride solution at 35°C, with periodic evaluation intervals.</p><p>Critical test parameters include:</p><ul><li>Salt concentration: 5% NaCl solution (50,000 ppm chloride)</li><li>pH range: 6.5-7.2 (neutral salt spray)</li><li>Temperature: 35±2°C continuous</li><li>Relative humidity: 95% minimum</li><li>Solution collection rate: 1.0-2.0 mL/hour per 80 cm²</li></ul><p>Specimen preparation involves standardized surface finishes ranging from 2B mill finish through electropolished surfaces. All samples undergo degreasing with acetone and alcohol, followed by air drying before exposure initiation.</p>",
+      "replace": "<h2>How the Two Grades Are Compared in Corrosion Tests</h2><p>Laboratory comparisons rely on standardized tests, because field exposure takes years and depends on the site. The most common is the neutral salt spray test of ASTM B117 (ISO 9227 is the corresponding ISO method):</p><ul><li>Salt concentration: 5 % NaCl solution (about 30 000 ppm chloride)</li><li>pH of the collected solution: 6.5-7.2</li><li>Chamber temperature: 35 °C</li><li>Solution collection rate: 1.0-2.0 mL/hour per 80 cm²</li></ul><p>Salt spray hours rank grades, finishes and post-weld treatments tested side by side, but they do not translate directly into years of marine service. Specimens should carry the same surface finish as the real part.</p>",
+      "note": "the invented in-house test replaced by a description of the standard test; chloride content corrected (5 % NaCl is about 30 000 ppm chloride, not 50 000)"
+    },
+    {
+      "find": "<h3>Electrochemical Testing Methodology</h3><p>Potentiodynamic polarization testing in synthetic seawater provides quantitative corrosion data. Using a three-electrode cell configuration with platinum counter electrode and saturated calomel reference, we measure pitting potential (Epit) and corrosion current density (Icorr).</p><p>Testing parameters follow ASTM G61 guidelines:</p><ul><li>Scan rate: 0.166 mV/s (10 mV/min)</li><li>Potential range: -0.2V to +1.2V vs. SCE</li><li>Temperature: 25°C ± 2°C</li><li>Solution: Synthetic seawater per ASTM D1141</li></ul>",
+      "replace": "<h3>Electrochemical and Immersion Tests</h3><p>Cyclic potentiodynamic polarization to ASTM G61 gives a faster ranking: the potential of the specimen is scanned upward until pitting starts (the breakdown or pitting potential), then back down to find where pits repassivate. ASTM G48 immerses specimens in ferric chloride solution to rank pitting and crevice corrosion resistance or to find a critical pitting temperature, and ASTM D1141 defines a substitute ocean water for tests that need a solution closer to seawater. A higher pitting potential and a higher critical pitting temperature both indicate better resistance.</p>",
+      "note": "first-person test removed; G61 described by its method"
+    },
+    {
+      "find": "<h2>Marine Performance Test Results</h2><p>After 1000 hours of salt spray exposure, the performance differences between 304 and 316L become dramatically apparent. Visual inspection reveals significant pitting on 304 specimens, while 316L samples show minimal surface degradation.</p><table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">304 Results</th><th scope=\"col\">316L Results</th><th scope=\"col\">Performance Ratio</th></tr></thead><tbody><tr><td>Pitting Potential (mV, SCE)</td><td>+250 to +350</td><td>+400 to +500</td><td>1.6x superior</td></tr><tr><td>Time to First Pit (hours)</td><td>168-240</td><td>400-600</td><td>2.4x longer</td></tr><tr><td>Maximum Pit Depth (μm)</td><td>45-80</td><td>5-15</td><td>5.3x shallower</td></tr><tr><td>Weight Loss (mg/cm²)</td><td>2.8-4.2</td><td>0.3-0.8</td><td>7.0x lower</td></tr><tr><td>Corrosion Rate (mpy)</td><td>0.18-0.26</td><td>0.02-0.05</td><td>6.5x slower</td></tr></tbody></table><p>The electrochemical data supports visual observations, with 316L demonstrating significantly higher pitting potentials and lower corrosion current densities. These results translate directly to extended service life in marine applications.</p>",
+      "replace": "<h2>What the Tests Show</h2><p>In tests of this kind, 316L consistently ranks above 304: it shows a higher pitting potential in chloride solutions, a higher critical pitting temperature and fewer, shallower pits after salt spray exposure, as its higher PREN predicts. The size of the gap depends strongly on surface finish, test solution and temperature, so published figures from different laboratories should not be compared number for number, and none of them predicts a service life on its own.</p>",
+      "note": "table of invented test results removed"
+    },
+    {
+      "find": "<h3>Surface Finish Impact Analysis</h3><p>Surface finish quality dramatically affects marine corrosion performance for both alloys. Our testing evaluated four standard finishes:</p><table class='editor-table'><thead><tr><th scope=\"col\">Surface Finish</th><th scope=\"col\">Ra (μm)</th><th scope=\"col\">304 Performance</th><th scope=\"col\">316L Performance</th></tr></thead><tbody><tr><td>2B Mill Finish</td><td>0.4-0.8</td><td>Baseline (100%)</td><td>Baseline (100%)</td></tr><tr><td>2R Reflective</td><td>0.2-0.4</td><td>1.4x improvement</td><td>1.3x improvement</td></tr><tr><td>BA Bright Annealed</td><td>0.1-0.2</td><td>2.1x improvement</td><td>1.8x improvement</td></tr><tr><td>Electropolished</td><td>0.05-0.1</td><td>3.2x improvement</td><td>2.9x improvement</td></tr></tbody></table><p>Electropolished surfaces show remarkable improvement due to chromium enrichment at the surface and elimination of microscopic crevices that serve as corrosion initiation sites.</p>",
+      "replace": "<h3>Surface Finish and Condition</h3><p>Surface finish strongly affects marine corrosion performance for both alloys, because smooth surfaces give chlorides and deposits fewer places to settle. Bright annealed sheet (2R in EN designations, BA in common usage) is smoother than a 2B finish, and electropolishing goes further. Rough grinding marks, embedded iron and weld heat tint all lower pitting resistance, so <a data-link=\"article:4673faef-cd2b-411c-8074-0bf682e48a20\">the choice between brushed and mirror finishes</a> and the post-weld cleaning route matter as much as the grade.</p><p>Electropolishing removes surface inclusions and micro-crevices that serve as pit initiation sites and leaves a chromium-enriched passive layer.</p>",
+      "note": "table of invented finish ratios removed; it also listed 2R and BA as different finishes, while 2R is the EN designation of bright annealed"
+    },
+    {
+      "find": "<p>The price differential between 304 and 316L varies with market conditions but typically ranges from 15-25% premium for 316L. This cost difference must be evaluated against potential failure costs and replacement intervals in marine service.</p><table class='editor-table'><thead><tr><th scope=\"col\">Cost Factor</th><th scope=\"col\">304 Baseline</th><th scope=\"col\">316L Premium</th><th scope=\"col\">10-Year TCO</th></tr></thead><tbody><tr><td>Material Cost (€/kg)</td><td>€4.20-5.50</td><td>€5.60-7.20</td><td>+25% initial</td></tr><tr><td>Fabrication Cost</td><td>Baseline</td><td>+5-8%</td><td>Minimal impact</td></tr><tr><td>Expected Service Life</td><td>3-5 years</td><td>10-15 years</td><td>3x longer</td></tr><tr><td>Maintenance Frequency</td><td>Annual</td><td>3-5 year intervals</td><td>-60% maintenance</td></tr><tr><td>Total Cost of Ownership</td><td>€100 (normalized)</td><td>€85</td><td>15% savings</td></tr></tbody></table><p>For marine applications requiring <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, the superior performance of 316L typically justifies the initial cost premium through extended service intervals and reduced maintenance requirements.</p>",
+      "replace": "<p>The price differential between 304 and 316L varies with market conditions, mainly through the alloy surcharges for nickel and molybdenum. It must be weighed against inspection, cleaning, maintenance and replacement costs over the planned service life. Where 304 would need early replacement or would fail in a costly or unsafe way, the 316L premium is usually small in comparison; where exposure is mild and parts are cheap to replace, 304 can remain the economical choice.</p><p>For marine parts made by <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>, cutting, forming and welding add to the material cost, so the 316L premium is a smaller share of the finished part price than of the raw material price.</p>",
+      "note": "invented cost and service-life table removed; one service link kept"
+    },
+    {
+      "find": "Our recommendations based on marine environment severity:</p>",
+      "replace": "The three exposure levels below are a practical grouping by severity; for describing a site, <a data-link=\"src:iso-64834\">ISO 12944-2 classifies atmospheric corrosivity into categories</a> based on the mass loss of standard specimens.</p>",
+      "note": "first person removed; source 1"
+    },
+    {
+      "find": "<li>Avoid dissimilar metal couples</li>",
+      "replace": "<li>Avoid <a data-link=\"article:ed86a487-5003-4265-b4ce-66e7f9a87f98\">dissimilar metal couples</a> or isolate them</li>",
+      "note": "internal link"
+    },
+    {
+      "find": "<li>Super-austenitic grades (904L, AL-6XN)</li>",
+      "replace": "<li>Higher-alloyed austenitic grades such as 904L or 6 % molybdenum super-austenitic grades</li><li>Nickel alloys such as <a data-link=\"article:60c350cf-f05f-46f4-9eaf-5a93bf91c462\">Hastelloy C-276</a> for the most aggressive chemistry</li>",
+      "note": "trade name AL-6XN replaced by the grade family; internal link"
+    },
+    {
+      "find": "The higher nickel content in 316L provides improved ductility but may require modified forming parameters.",
+      "replace": "The higher nickel content of 316L changes its forming behaviour slightly.",
+      "note": "'improved ductility' contradicted the equal minimum elongation"
+    },
+    {
+      "find": "<p>316L demonstrates superior deep drawing capabilities due to higher nickel content, while 304 shows slightly better spring-back predictability. Work hardening rates are similar between grades, typically reaching 40-45 HRC after severe cold working.</p>",
+      "replace": "<p>304 is a metastable austenitic grade that can form some strain-induced martensite during heavy forming, raising its work hardening rate; the higher nickel of 316L makes its austenite more stable. Both grades work harden quickly, so forming forces and springback exceed those of carbon steel.</p>",
+      "note": "unsupported claims (spring-back predictability, 40-45 HRC) replaced by the metallurgical difference"
+    },
+    {
+      "find": "<tr><td>Yield Strength (MPa)</td><td>205-275</td><td>205-240</td><td>304 (higher strength)</td></tr><tr><td>Elongation (%)</td><td>40-50</td><td>40-55</td><td>316L (more ductile)</td></tr><tr><td>Deep Drawing Ratio</td><td>2.0-2.2</td><td>2.2-2.4</td><td>316L (better forming)</td></tr><tr><td>Spring-back Angle</td><td>1.2-1.8°</td><td>1.5-2.1°</td><td>304 (more predictable)</td></tr>",
+      "replace": "<tr><td>Minimum Yield Strength (MPa), ASTM A240</td><td>205</td><td>170</td><td>304 (higher strength)</td></tr><tr><td>Minimum Elongation (%), ASTM A240</td><td>40</td><td>40</td><td>Equal minimum</td></tr>",
+      "note": "yield of 316L corrected (A240 minimum 170 MPa, not 205); unverifiable drawing-ratio and spring-back rows removed"
+    },
+    {
+      "find": "<li>Interpass temperature: Maximum 150°C</li><li>Post-weld cleaning: Pickling or electropolishing</li>",
+      "replace": "<li>Interpass temperature: commonly limited to about 150 °C</li><li>Post-weld cleaning: pickling, electropolishing or <a data-link=\"article:94e4ca0a-c3e3-4faa-b492-082b8c662315\">passivation</a></li>",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>When utilizing our manufacturing services, Microns Hub ensures proper welding procedures and post-weld treatment to maintain marine corrosion resistance.</p>",
+      "replace": "<p>Heat tint must be removed before the part goes into service, because the chromium-depleted layer under the oxide pits far more readily than the base metal.</p>",
+      "note": "company claim removed; technical point kept"
+    },
+    {
+      "find": "<li>Pitting resistance testing per ASTM G48</li>",
+      "replace": "<li>Pitting resistance testing per ASTM G48, where specified</li>",
+      "note": "G48 is not part of a standard mill certificate"
+    },
+    {
+      "find": "<p>Recommended inspection frequencies:</p><ul><li>Visual inspection: Monthly for critical components</li><li>Detailed examination: Annually or per service cycle</li><li>Thickness measurement: Every 2-3 years</li><li>Electrochemical monitoring: Continuous for critical applications</li></ul>",
+      "replace": "<p>Inspection intervals should follow the consequence of failure and the severity of exposure:</p><ul><li>Visual inspection: frequent for critical components</li><li>Detailed examination: at planned service intervals</li><li>Thickness measurement: where general corrosion or erosion is expected</li><li>Electrochemical monitoring: for critical applications</li></ul>",
+      "note": "unsourced intervals removed"
+    },
+    {
+      "find": "<li>100% recyclability without property degradation</li>",
+      "replace": "<li>Stainless steel is recyclable at end of life</li>",
+      "note": "unsourced absolute claim softened"
+    },
+    {
+      "find": "<li>Corrosion resistance eliminates need for protective coatings</li></ul>",
+      "replace": "<li>Corrosion resistance eliminates need for protective coatings</li></ul><p>Related alloys, coatings and finishes are covered in the other <a data-link=\"page:blog/category/materials-and-surfaces\">materials and surface engineering guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Based on our accelerated testing and field experience, 316L typically provides 2-3 times longer service life than 304 in marine applications. In direct seawater contact, 304 may show significant pitting within 1-2 years, while 316L maintains integrity for 5-10 years or more depending on specific conditions.</p>",
+      "replace": "<p>There is no single multiplier: service life depends on chloride level, temperature, crevices, finish and maintenance. In splash zones and direct seawater contact, 304 is prone to pitting and crevice corrosion, while 316L lasts considerably longer; in warm seawater or long immersion even 316L may not be enough.</p>",
+      "note": "invented test experience and service-life numbers removed"
+    },
+    {
+      "find": "<p>The 15-25% material cost premium for 316L is typically justified by extended service life and reduced maintenance requirements. Total cost of ownership analysis usually shows 316L as more economical for marine service due to lower replacement and maintenance costs over a 10-year period.</p>",
+      "replace": "<p>The material cost premium for 316L is typically justified by extended service life and reduced maintenance requirements. A total cost of ownership comparison usually favours 316L for marine service because of lower replacement and maintenance costs over the planned service life.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Electropolished 304 performs better than mill finish 316L in mild conditions but still shows inferior performance in aggressive marine environments.</p>",
+      "replace": "A well-finished 304 part can narrow the gap in mild conditions, but it remains inferior to 316L in aggressive marine environments.</p>",
+      "note": "unsupported comparison softened"
+    },
+    {
+      "find": "Direct seawater contact, temperatures above 60°C, crevice conditions, or critical applications typically require 316L minimum.",
+      "replace": "Direct seawater contact, crevices, warm conditions or critical applications call for at least 316L; warm seawater immersion may need higher-alloyed grades.",
+      "note": "the 60 °C threshold was misleading (316L itself is at risk in warm seawater)"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-64834",
+        "sentence": "The three exposure levels below are a practical grouping by severity; for describing a site, ISO 12944-2 classifies atmospheric corrosivity into categories based on the mass loss of standard specimens."
+      },
+      {
+        "pool_id": "astm-a240",
+        "sentence": "The table gives the classic composition ranges; product standards such as ASTM A240 for stainless steel plate, sheet and strip may set slightly different limits."
+      }
+    ],
+    "internal_links": [
+      "the choice between brushed and mirror finishes -> Brushed vs. Mirror Finish Stainless: Scratch Visibility and Maintenance",
+      "dissimilar metal couples -> Galvanic Corrosion in Mixed-Metal Assemblies: Isolation Strategies",
+      "Hastelloy C-276 -> Hastelloy C-276: When Stainless Steel Can't Handle the Chemistry",
+      "passivation -> Passivation of Stainless Steel: Citric vs. Nitric Acid Standards",
+      "304 stainless steel -> material page stainless-steel-304",
+      "316L stainless steel -> material page stainless-steel-316l",
+      "sheet metal fabrication -> service page sheet metal",
+      "materials and surface engineering guides -> topic page materials-and-surfaces"
+    ],
+    "removed": "The article presented an in-house test that was never run: 'Through extensive field testing and laboratory analysis, we've documented...', 'Our testing methodology follows ASTM B117...', 'we measure pitting potential', the results table (pitting potential, time to first pit, pit depth, weight loss, corrosion rate with ratios), the surface finish table with improvement factors, and 'Based on our accelerated testing and field experience'. The testing section now describes what ASTM B117 / ISO 9227, ASTM G61, G48 and D1141 are and what such tests generally show. Also removed: the invented cost table (€/kg, service life 3-5 vs 10-15 years, 15 % TCO savings) and 'When utilizing our manufacturing services, Microns Hub ensures...'. The H1 dropped 'The Marine Environment Test', which promised a test the article no longer reports.",
+    "figures": [
+      "Chloride pitting cell: Cl⁻ breaking the passive film, metal dissolving in the acidic pit (anode), electrons flowing to the passive surface where O₂ is reduced (cathode)",
+      "PREN ranges calculated from the composition table: 304 about 18-20, 316L about 23-28 (nitrogen ignored), to scale on the PREN axis"
+    ],
+    "standards": "ASTM B117 parameters kept as in the standard (5 % NaCl, pH 6.5-7.2, 35 °C, 1.0-2.0 mL/h per 80 cm²), the chloride equivalent corrected to about 30 000 ppm and the non-standard 95 % RH line removed; ISO 9227 named as the corresponding ISO method; ASTM G61 described by its cyclic polarization method (3.5 % NaCl, 25 °C, 0.6 V/h) instead of a 'synthetic seawater' variant; G48 marked 'where specified' on certificates; ASTM A240 minimum yield and elongation used in the forming table.",
+    "unsourced": "Removed: 40-60 % better pitting resistance; 15-25 % cost premium (bullet, text, FAQ); 3x improvement of electropolished surfaces; all values of the invented results, finish and cost tables; 40-45 HRC after cold work; deep drawing ratios and spring-back angles; monthly / annual / 2-3 year inspection intervals; '100 % recyclability'; service life 2-3x and 1-2 vs 5-10 years; 60 °C threshold. Corrected: PREN of 316L (24-26 replaced by the 23-28 range calculated from the table); minimum yield of 316L 170 MPa (was 205-240). Not verified on the publisher's page (paid text): the ASTM G61 test conditions and the ASTM A240 minimum mechanical properties are stated from knowledge of the standards; whether A240's current 304 limits differ from the classic table is hedged as 'may set slightly different limits'."
+  }
+}
