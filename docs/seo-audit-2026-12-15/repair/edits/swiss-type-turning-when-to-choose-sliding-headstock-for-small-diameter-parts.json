@@ -1,0 +1,173 @@
+{
+  "slug": "swiss-type-turning-when-to-choose-sliding-headstock-for-small-diameter-parts",
+  "meta_title": "Swiss-Type Turning: When to Choose Sliding Headstock",
+  "meta_description": "Swiss-type turning vs fixed-headstock lathes for small diameter parts: guide bushing support, L:D ratio, materials, tolerances and cost drivers compared.",
+  "excerpt": "When does a sliding headstock beat a fixed-headstock lathe? L:D ratio, guide bushings, materials, tolerances and cost drivers for small-diameter turned parts.",
+  "edits": [
+    {
+      "find": "The result is barrel-shaped diameters, chatter marks, and a tolerance band that blows past ±0,02 mm before the part even cools down. This single mechanical reality is why Swiss-type turning exists, and why choosing the wrong platform for small-diameter, high L:D parts is one of the most expensive mistakes a sourcing engineer can make.</p>",
+      "replace": "The result is tapered or barrel-shaped diameters, chatter marks, and a tolerance band that is hard to hold. This single mechanical reality is why Swiss-type turning exists, and why choosing the wrong platform for small-diameter, high L:D parts is a costly mistake.</p>",
+      "note": "unsupported tolerance figure and superlative removed"
+    },
+    {
+      "find": "<p>At Microns Hub, we run both fixed-headstock CNC lathes and sliding headstock (Swiss-type) machines on our shop floor, and the decision of which platform to quote a part on is made before a single G-code line is written. This guide breaks down the mechanical, metallurgical, and economic logic behind that decision so you can specify the right process on your next drawing release.</p>",
+      "replace": "<p>The choice between a fixed-headstock lathe and a sliding headstock (Swiss-type) machine is best made before a single line of G-code is written. This guide breaks down the mechanical, metallurgical and economic logic behind that decision in <a data-link=\"page:services/cnc-machining\">CNC turning</a>, so that the right process can be specified on the next drawing release.</p>",
+      "note": "invented machine park claim removed; service link at first mention of the process"
+    },
+    {
+      "find": "<li>Swiss-type turning supports the workpiece near the cutting point via a guide bushing, virtually eliminating deflection on parts with length-to-diameter ratios above 6:1 to 8:1.</li>",
+      "replace": "<li>Swiss-type turning supports the workpiece near the cutting point via a guide bushing, which greatly reduces deflection on long, slender parts; as a rule of thumb it becomes the natural choice above a length-to-diameter ratio of about 6:1 to 8:1.</li>",
+      "note": "'virtually eliminating' softened; ratio stated as a rule of thumb"
+    },
+    {
+      "find": "<li>Fixed-headstock CNC turning remains more cost-effective and often more accurate for shorter, stockier parts below roughly 6:1 L:D and diameters over 20 mm.</li><li>Swiss machines achieve tolerances down to ±0,005 mm on diameter with surface finishes of Ra 0,2 µm or better, directly off the machine without secondary grinding.</li><li>The crossover point is driven by three variables simultaneously: L:D ratio, material stiffness, and tolerance class per ISO 2768-f or tighter.</li>",
+      "replace": "<li>Fixed-headstock CNC turning remains more cost-effective for shorter, stockier parts and for larger diameters.</li><li>On slender parts, Swiss machines hold tighter diameter tolerances and finer surface finishes than a cantilevered setup, often without secondary grinding.</li><li>The crossover point is driven by three variables together: L:D ratio, material stiffness, and the tolerances on the drawing.</li>",
+      "note": "unsourced tolerance and Ra values and withdrawn ISO 2768-f removed"
+    },
+    {
+      "find": "The bar stock feeds axially through a guide bushing mounted directly adjacent to the cutting zone, typically within 1 to 3 mm of the tool contact point. Because the material is clamped in a collet and slides through this precision bushing, the unsupported span at any given moment is reduced to almost zero.",
+      "replace": "The bar stock feeds axially through a guide bushing mounted directly adjacent to the cutting zone, so that the tools work within a short distance of the bushing face. Because the material is clamped in a collet and slides through this precision bushing, the unsupported span at any given moment is reduced to that short overhang.",
+      "note": "unsourced 1-3 mm removed"
+    },
+    {
+      "find": "This is the defining architectural difference, and it is why Swiss-type machines dominate production of pins, shafts, medical components, and connector contacts with diameters from 0,5 mm to roughly 32 mm.</p>",
+      "replace": "This is the defining architectural difference, and it is why Swiss-type machines are widely used for pins, shafts, medical components and connector contacts, from sub-millimeter diameters up to the bar capacity of the machine, roughly 32 mm on many models.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Fixed headstock cantilever compared with a Swiss-type guide bushing</title><text x=\"40\" y=\"30\" font-size=\"16\" fill=\"#1f2a37\">Fixed headstock lathe</text><rect x=\"40\" y=\"50\" width=\"100\" height=\"80\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"140\" y=\"62\" width=\"20\" height=\"56\" fill=\"#1f2a37\"/><rect x=\"160\" y=\"84\" width=\"360\" height=\"12\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M 160 84 Q 380 84 520 100 L 520 112 Q 380 96 160 96 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"493,58 507,58 500,84\" fill=\"#1f2a37\"/><text x=\"514\" y=\"66\" fill=\"#1f2a37\">Tool</text><line x1=\"545\" y1=\"88\" x2=\"545\" y2=\"106\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"545,114 540,104 550,104\" fill=\"#b45309\"/><text x=\"558\" y=\"108\" fill=\"#b45309\">Deflection</text><line x1=\"160\" y1=\"138\" x2=\"500\" y2=\"138\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"160,138 168,134 168,142\" fill=\"#1f2a37\"/><polygon points=\"500,138 492,134 492,142\" fill=\"#1f2a37\"/><text x=\"330\" y=\"158\" text-anchor=\"middle\" fill=\"#1f2a37\">Unsupported length</text><text x=\"90\" y=\"152\" text-anchor=\"middle\" fill=\"#1f2a37\">Headstock</text><line x1=\"20\" y1=\"180\" x2=\"700\" y2=\"180\" stroke=\"#e5e7eb\" stroke-width=\"2\"/><text x=\"40\" y=\"205\" font-size=\"16\" fill=\"#1f2a37\">Swiss-type lathe</text><line x1=\"70\" y1=\"222\" x2=\"170\" y2=\"222\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"60,222 70,217 70,227\" fill=\"#0f766e\"/><polygon points=\"180,222 170,217 170,227\" fill=\"#0f766e\"/><text x=\"190\" y=\"227\" fill=\"#0f766e\">Z</text><rect x=\"40\" y=\"235\" width=\"160\" height=\"70\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"184\" y=\"256\" width=\"16\" height=\"28\" fill=\"#1f2a37\"/><rect x=\"200\" y=\"264\" width=\"280\" height=\"12\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"400\" y=\"240\" width=\"40\" height=\"22\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"400\" y=\"278\" width=\"40\" height=\"22\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"448,238 462,238 455,264\" fill=\"#1f2a37\"/><text x=\"470\" y=\"252\" fill=\"#1f2a37\">Tool</text><text x=\"120\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">Sliding headstock</text><text x=\"420\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">Guide bushing</text></svg><figcaption>Illustration: on a fixed-headstock lathe the bar overhangs the chuck and bends under the cutting force, while on a Swiss-type lathe the headstock feeds the bar through a guide bushing next to the tool (not to scale).</figcaption></figure>",
+      "note": "'dominate' and the diameter range softened; figure 1"
+    },
+    {
+      "find": "<p>Not all guide bushings are equal. Fixed guide bushings require ground bar stock (h6 tolerance) and deliver the tightest roundness and straightness control, often within ±0,003 mm. Adjustable (self-adjusting) guide bushings compensate for standard mill-finish bar stock variation but trade off a small amount of precision, typically landing in the ±0,005 to ±0,008 mm range. For most commercial small-diameter production work, adjustable bushings strike the right balance between raw material cost and achievable tolerance, since ground bar stock commands a 15 to 30 percent premium over commercial cold-drawn bar.</p>",
+      "replace": "<p>Not all guide bushings are equal, and all of them depend on the bar. The clearance between bar and bushing decides how well the bar is supported, so bar stock with a consistent diameter matters. Ground bar with a tight diameter tolerance gives the closest fit and the best roundness and straightness control; adjustable bushings can be set to the actual bar size and accept commercial cold-drawn bar, with some loss of support where the bar diameter varies. Ground bar costs more than cold-drawn bar, so the choice is a trade-off between material cost and achievable tolerance. Many current sliding headstock machines can also run without the guide bushing for short parts, which accepts ordinary bar and shortens the remnant.</p>",
+      "note": "unsourced tolerance values and 15-30 % premium removed; bushing-less mode added"
+    },
+    {
+      "find": "<p>If there is one number that should drive your process selection conversation, it is L:D ratio. Below is the practical framework we apply when quoting incoming drawings at Microns Hub.</p>",
+      "replace": "<p>If there is one number that should drive the process selection, it is the L:D ratio. The table below is a practical rule of thumb, not a standard.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "A free-machining brass CW614N part at 8:1 L:D behaves very differently from a 316L stainless part at the same ratio, because stainless's higher strength and work-hardening tendency actually increase cutting forces and, counterintuitively, increase deflection risk at the same geometry.</p>",
+      "replace": "A part in <a data-link=\"material:brass-cuzn39pb3\">free-machining brass CW614N</a> at 8:1 L:D behaves very differently from a 316L stainless part at the same ratio: stainless is stiffer, but its higher strength and work-hardening raise the cutting forces, so the deflection risk at the same geometry is often higher.</p>",
+      "note": "physics clarified (stainless has the higher modulus); material link"
+    },
+    {
+      "find": "that produce short, manageable chips at high spindle speeds (often 6.000 to 10.000 RPM on sub-6 mm stock).",
+      "replace": "that produce short, manageable chips at the high spindle speeds that small diameters need.",
+      "note": "unsourced rpm range removed"
+    },
+    {
+      "find": "<tr><td>Brass CW614N (CuZn39Pb3)</td><td>Excellent (100% reference)</td><td>Connector pins, fittings</td><td>Ideal &ndash; benchmark material</td></tr><tr><td>Free-machining steel 11SMnPb30</td><td>Very good (~80%)</td><td>Shafts, fasteners</td><td>Ideal</td></tr><tr><td>Stainless steel 303 (1.4305)</td><td>Good (~70%)</td><td>Medical pins, hydraulic components</td><td>Excellent with sulfur additive grade</td></tr><tr><td>Stainless steel 316L (1.4404)</td><td>Fair (~45%)</td><td>Implantable and surgical parts</td><td>Good, requires rigid tooling and coolant pressure above 70 bar</td></tr><tr><td>Titanium Grade 5 (Ti-6Al-4V)</td><td>Poor (~35%)</td><td>Aerospace fasteners, medical implants</td><td>Workable but with reduced feed rates and tool life monitoring</td></tr><tr><td>Aluminium 6061-T6</td><td>Very good (~90%)</td><td>Lightweight bushings, sensor housings</td><td>Excellent, high-speed capable</td></tr>",
+      "replace": "<tr><td>Brass CW614N (CuZn39Pb3)</td><td>Excellent</td><td>Connector pins, fittings</td><td>Ideal &ndash; benchmark material</td></tr><tr><td>Free-machining steel 11SMnPb30</td><td>Very good</td><td>Shafts, fasteners</td><td>Ideal</td></tr><tr><td>Stainless steel 303 (1.4305)</td><td>Good</td><td>Medical pins, hydraulic components</td><td>Excellent (sulfur-bearing free-machining grade)</td></tr><tr><td>Stainless steel 316L (1.4404)</td><td>Fair</td><td>Implantable and surgical parts</td><td>Good, requires rigid tooling and high-pressure coolant</td></tr><tr><td>Titanium Grade 5 (Ti-6Al-4V)</td><td>Poor</td><td>Aerospace fasteners, medical implants</td><td>Workable but with reduced feed rates and tool life monitoring</td></tr><tr><td>Aluminium 6061-T6</td><td>Very good</td><td>Lightweight bushings, sensor housings</td><td>Excellent, high-speed capable</td></tr>",
+      "note": "machinability percentages from mixed reference scales and the 70 bar figure removed"
+    },
+    {
+      "find": "while titanium and nickel-based alloys require a conservative approach &mdash; often reducing spindle speed by 40 percent and relying more heavily on the guide bushing to counteract the elevated cutting forces generated by their low thermal conductivity.</p>",
+      "replace": "while titanium and nickel-based alloys require a conservative approach &mdash; lower cutting speeds, because their low thermal conductivity concentrates heat at the cutting edge, and firm support from the guide bushing against their higher cutting forces.</p>",
+      "note": "unsourced 40 % removed; cause and effect corrected"
+    },
+    {
+      "find": "<p>Quoting engineers frequently ask us what tolerance class a Swiss machine can realistically hold in production, as opposed to on a single inspected sample part. The honest answer depends on thermal stability of the shop floor, bar stock quality, and tool wear compensation cycles, but the following table reflects our production-proven capability bands at Microns Hub.</p>",
+      "replace": "<p>A common question is what tolerance a Swiss machine can realistically hold in production, as opposed to on a single inspected sample part. The answer depends on the thermal stability of the shop floor, bar stock quality and tool wear compensation, and on the accuracy of the machine itself, which is verified with geometric tests such as those of <a data-link=\"src:iso-69009\">ISO 13041-1 for NC turning machines</a>. The table below therefore compares the two platforms in relative terms.</p>",
+      "note": "invented capability claim removed; source"
+    },
+    {
+      "find": "<tr><td>Diameter tolerance</td><td>±0,02 to ±0,03 mm</td><td>±0,005 to ±0,01 mm</td><td>ISO 2768-f / custom</td></tr><tr><td>Concentricity (long shafts)</td><td>±0,05 mm typical</td><td>±0,01 mm typical</td><td>ISO 1101</td></tr><tr><td>Surface finish (Ra)</td><td>0,8 to 1,6 µm</td><td>0,2 to 0,4 µm</td><td>ISO 4287</td></tr><tr><td>Max practical L:D ratio</td><td>4:1 to 6:1 unsupported</td><td>20:1 or higher with bushing</td><td>Shop-floor engineering limit</td></tr>",
+      "replace": "<tr><td>Diameter tolerance</td><td>Good; limited by deflection on slender parts</td><td>Tighter on slender parts, thanks to support at the cut</td><td>ISO 286-1 tolerance grades, or ISO 2768:2026 general tolerances</td></tr><tr><td>Coaxiality (long shafts)</td><td>Limited when the part is flipped and re-chucked</td><td>Good: both ends machined without manual re-chucking</td><td>ISO 1101</td></tr><tr><td>Surface finish (Ra)</td><td>Good; chatter risk on slender parts</td><td>Fine finishes off the machine are common</td><td>ISO 21920-2:2021</td></tr><tr><td>Max practical L:D ratio</td><td>About 4:1 to 6:1 unsupported</td><td>Above 12:1 with the bushing, sometimes with extra support</td><td>Rule of thumb</td></tr>",
+      "note": "unsourced capability values replaced by relative terms; concentricity is not a ± value; withdrawn ISO 2768-f and ISO 4287 replaced; L:D aligned with the first table"
+    },
+    {
+      "find": "Less deflection means a more consistent chip load, which translates into a cleaner shear plane and lower Ra values without requiring a separate grinding or polishing operation. For parts destined for sealing surfaces or press-fit bearings, this can eliminate an entire downstream process step.</p>",
+      "replace": "Less deflection means a more consistent chip load, which translates into a cleaner shear plane and lower values of <a data-link=\"src:iso-72226\">the Ra profile parameter</a>, often without a separate grinding or polishing operation. For parts destined for sealing surfaces or press-fit bearings, this can remove an entire downstream process step.</p>",
+      "note": "source for the surface texture parameter; 'without requiring' softened"
+    },
+    {
+      "find": "<p>Swiss machines do carry a higher hourly rate, often 20 to 40 percent above a comparable fixed-headstock CNC lathe, due to their mechanical complexity (dual spindle, guide bushing synchronization, live tooling axes). However, for parts within their L:D sweet spot, Swiss machining frequently wins on total part cost because it can complete face, turn, drill, mill, and part-off operations in a single cycle without re-chucking &mdash; something a fixed-head lathe cannot do without a secondary operation on a mill or a second lathe setup. This single-setup capability is directly comparable in principle to how <a href=\"/en/blog/tombstone-fixturing-maximizing-spindle-uptime-on-horizontal-mills\" data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixturing maximizes spindle uptime on horizontal mills</a> by reducing non-cutting time between operations.</p>",
+      "replace": "<p>Swiss machines do carry a higher hourly rate than a comparable fixed-headstock CNC lathe, due to their mechanical complexity (dual spindle, guide bushing synchronization, live tooling axes). However, for parts within their L:D sweet spot, Swiss machining frequently wins on total part cost because it can complete face, turn, drill, mill, and part-off operations in a single cycle without re-chucking &mdash; something a basic two-axis lathe cannot do without a secondary operation on a mill or a second lathe setup. For larger diameters, the main alternative is a fixed-headstock turn-mill center, as described in this article on <a data-link=\"article:251408ab-d517-4b75-86cb-0e031e60c09f\">live tooling lathes</a>. The single-setup logic is the same one that makes <a data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixturing on horizontal mills</a> pay off: less non-cutting time between operations.</p>",
+      "note": "unsourced 20-40 % removed; fixed-headstock turn-mill alternative added; article links"
+    },
+    {
+      "find": "Swiss machines consume slightly more bar stock due to the guide bushing requiring a minimum remnant length per bar (commonly 150 to 250 mm of unusable end stock per 3-meter bar). On high-volume runs this waste is negligible as a percentage,",
+      "replace": "Swiss machines with a guide bushing leave a longer remnant per bar than a fixed-headstock lathe: the collet grips the bar behind the guide bushing, so the last section of each bar cannot reach the tools. On high-volume runs this waste is small as a percentage,",
+      "note": "unsourced remnant length removed"
+    },
+    {
+      "find": "<p>When a drawing crosses our desk, we run through a structured checklist before assigning it to a Swiss cell versus a fixed-headstock cell. First, we calculate the L:D ratio on the longest unsupported turned feature, not just the overall part length. Second, we check the tightest diametral and positional tolerance callout against the capability table above. Third, we assess whether the part geometry includes cross-drilling, milled flats, or knurling that would benefit from live tooling synchronized to the main spindle &mdash; a Swiss-native capability. Fourth, we evaluate annual volume, since Swiss setup times (often 2 to 4 hours for guide bushing calibration and cam/sub-spindle programming) only amortize favorably above a few hundred pieces.</p>",
+      "replace": "<p>A structured checklist helps decide between a Swiss machine and a fixed-headstock lathe. First, calculate the L:D ratio on the longest unsupported turned feature, not just the overall part length. Second, compare the tightest diametral and positional tolerance callouts with the capability comparison above. Third, check whether the part includes cross-drilling, milled flats or <a data-link=\"article:c7cd0b9f-c256-426d-947b-798fb9bd62be\">knurling patterns</a> that would benefit from live tooling synchronized to the main spindle &mdash; a Swiss-native capability. Fourth, evaluate the annual volume: a Swiss setup (guide bushing adjustment, main and sub-spindle programs, tooling) takes longer than a simple lathe setup and pays off over larger batches, while very high volumes of simple parts may justify <a data-link=\"article:1fc3ac55-e114-44d3-b6d4-6a6cf1e7f040\">multi-spindle machines</a>.</p>",
+      "note": "first person and unsourced setup times and batch threshold removed; article links"
+    },
+    {
+      "find": "<p>This same systematic approach to process selection applies broadly across our manufacturing services, whether we are deciding between Swiss turning, 5-axis milling, or when a part's geometry actually points toward sheet metal rather than bar stock. In fact, for brackets, enclosures, or clip-style components that share a drawing package with turned pins and shafts, our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> are frequently specified in parallel, since mixed-process assemblies are common in connector, sensor, and instrumentation housings.</p>",
+      "replace": "<p>The same approach applies beyond turning: some parts in a drawing package, such as brackets, enclosures or clips, point to sheet metal rather than bar stock, and mixed-process assemblies are common in connector, sensor and instrumentation housings.</p>",
+      "note": "sales paragraph, 'our manufacturing services' and the unrelated sheet metal service link removed; technical point kept"
+    },
+    {
+      "find": "<p>We regularly receive re-engineering requests for parts originally quoted on fixed-headstock equipment that failed in the field. The most common failure pattern is diameter taper along the length of a pin, caused by progressive tool deflection as the cut progresses away from the chuck.",
+      "replace": "<p>Parts made on the wrong platform tend to fail in recognizable ways. A typical failure pattern is diameter taper along the length of a pin, caused by workpiece deflection that grows as the cut moves away from the chuck.",
+      "note": "invented customer experience removed"
+    },
+    {
+      "find": "a problem Swiss-type's sub-spindle transfer architecture eliminates entirely, since the part is passed from main spindle to sub-spindle without manual re-fixturing, preserving datum integrity within a few microns.</p>",
+      "replace": "a problem Swiss-type's sub-spindle transfer largely avoids, since the part is passed from main spindle to sub-spindle without manual re-fixturing, which keeps both ends on a common axis.</p>",
+      "note": "'eliminates entirely' and unsourced microns removed"
+    },
+    {
+      "find": "These parts are, in our experience, almost never viable on fixed-headstock equipment regardless of operator skill, simply because the physics of the cantilevered cut cannot be overcome through programming alone.</p>",
+      "replace": "These parts are very difficult to make on fixed-headstock equipment regardless of operator skill, because the physics of the cantilevered cut cannot be overcome through programming alone; the general limits of such small features are covered in these <a data-link=\"article:f000650a-8a42-4e08-b86e-dc618d2afd4d\">micromachining guidelines</a>.</p>",
+      "note": "first-person experience removed; article link"
+    },
+    {
+      "find": "and anywhere from 3 to 9 live tooling positions capable of cross-milling, cross-drilling, and even thread whirling for micro-threads below M2.",
+      "replace": "and several live tooling positions capable of cross-milling, cross-drilling, and even thread whirling for fine threads.",
+      "note": "unsourced counts removed"
+    },
+    {
+      "find": "For parts requiring a slotted head, a flat, a side hole, and a chamfer on both ends, this consolidation can reduce total cycle time by 40 to 60 percent compared to a multi-machine routing through a fixed-headstock lathe followed by a manual mill operation.</p>",
+      "replace": "For parts requiring a slotted head, a flat, a side hole, and a chamfer on both ends, this consolidation removes the handling, queuing and re-clamping of a multi-machine routing through a fixed-headstock lathe followed by a separate milling operation.</p><p>More process comparisons are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "unsourced 40-60 % removed; topic page link"
+    },
+    {
+      "find": "<p>Yes. Due to the guide bushing supporting the workpiece near the cutting zone, Swiss-type machines routinely achieve diameter tolerances of ±0,005 to ±0,01 mm compared to ±0,02 to ±0,03 mm on fixed-headstock equipment, along with superior surface finish of Ra 0,2 to 0,4 µm.</p>",
+      "replace": "<p>On slender parts, yes. Because the guide bushing supports the workpiece near the cutting zone, Swiss-type machines hold tighter diameter tolerances and finer surface finishes on long, small-diameter parts than fixed-headstock equipment. On short, stocky parts the difference largely disappears.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Production Swiss machines reliably handle bar stock diameters from approximately 0,5 mm to 32 mm, with the most common production range falling between 1 mm and 20 mm for connector, medical, and precision mechanical components.</p>",
+      "replace": "<p>The range depends on the machine model. Sliding headstock machines handle bar from sub-millimeter diameters up to their bar capacity, roughly 32 mm on many models; very small diameters need machines, tools and bar built for micro work.</p>",
+      "note": "unsourced ranges softened"
+    },
+    {
+      "find": "<p>Fixed guide bushings deliver the tightest tolerance (down to ±0,003 mm) but require pre-ground bar stock at a 15 to 30 percent cost premium. Adjustable guide bushings work with standard commercial bar stock and typically hold ±0,005 to ±0,008 mm, offering the best balance of cost and precision for most production volumes.</p>",
+      "replace": "<p>The bushing supports the bar only as well as the bar fits it. Ground bar with a tight diameter tolerance gives the best support but costs more; adjustable bushings accept commercial bar and are a good balance of cost and precision for most production work. For short parts, many machines can run without the bushing.</p>",
+      "note": "unsourced values and premium removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-69009",
+        "sentence": "The answer depends on the thermal stability of the shop floor, bar stock quality and tool wear compensation, and on the accuracy of the machine itself, which is verified with geometric tests such as those of ISO 13041-1 for NC turning machines."
+      },
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Less deflection means a more consistent chip load, which translates into a cleaner shear plane and lower values of the Ra profile parameter, often without a separate grinding or polishing operation."
+      }
+    ],
+    "internal_links": [
+      "CNC turning -> service page CNC machining (replaces the unrelated sheet metal service link)",
+      "free-machining brass CW614N -> material brass-cuzn39pb3",
+      "live tooling lathes -> Live Tooling Lathes: Combining Turning and Milling for Complex Geometries",
+      "tombstone fixturing on horizontal mills -> Tombstone Fixturing: Maximizing Spindle Uptime on Horizontal Mills (kept, anchor shortened)",
+      "knurling patterns -> Knurling Operations: Designing for Diamond vs. Straight Patterns",
+      "multi-spindle machines -> Multi-Spindle CNC: When Volume Justifies Dedicated Machine Configuration",
+      "micromachining guidelines -> Micromachining Guidelines: Designing Features Smaller than 0.1mm",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Machine park and quoting claims (Microns Hub runs both machine types, 'our production-proven capability', 'when a drawing crosses our desk', 're-engineering requests we receive', 'in our experience'); the sales paragraph on 'our manufacturing services' and the sheet metal service link; the claim that a fixed-head lathe cannot finish a part in one setup (turn-mill centers can).",
+    "figures": [
+      "Two panels: a fixed-headstock lathe with the bar cantilevered from the chuck and bending under the tool, and a Swiss-type lathe with the sliding headstock (Z motion) feeding the bar through a guide bushing next to the tool"
+    ],
+    "standards": "ISO 2768-f (twice) replaced: diameters refer to ISO 286-1 grades or ISO 2768:2026 general tolerances; ISO 4287 replaced by ISO 21920-2:2021; 'concentricity ±' corrected to coaxiality (ISO 1101). ISO 9001 was not in the body.",
+    "unsourced": "Removed or softened: ±0,02 mm example; 1-3 mm bushing distance; ±0,003 / ±0,005-0,008 mm bushing tolerances and the 15-30 % ground bar premium; 6,000-10,000 rpm; machinability percentages (mixed reference scales); 70 bar coolant; 40 % speed reduction; all capability values in the tolerance table (diameter, concentricity, Ra) and in the FAQ; 20-40 % higher hourly rate; 150-250 mm remnant per 3 m bar; 2-4 h setup and 'a few hundred pieces'; 3-9 live tools and 'below M2'; 40-60 % cycle time reduction; the 0,5-32 mm and 1-20 mm ranges (kept only 'roughly 32 mm on many models' as a general bar capacity, not verified against a maker's data sheet). The L:D thresholds are kept and labelled as a rule of thumb."
+  }
+}

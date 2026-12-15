@@ -1,0 +1,179 @@
+{
+  "slug": "cnc-boring-achieving-h7-tolerance-on-large-diameter-holes",
+  "meta_title": "CNC Boring: H7 Tolerance on Large Bores | Microns Hub",
+  "meta_description": "CNC boring to H7 on large-diameter holes: IT7 bands from ISO 286-2, boring bar deflection, machine choice, thermal control, sequencing and measurement.",
+  "excerpt": "Holding H7 on a 300 mm bore is harder than on a 50 mm one. See how bar deflection, heat, machine choice and in-process gauging decide large-bore accuracy.",
+  "edits": [
+    {
+      "find": "This guide documents the process controls, tooling decisions, and verification protocols we use at Microns Hub to hold H7 repeatably on large-diameter bores in production environments, not just in a single qualification part.</p>",
+      "replace": "This guide covers the process controls, tooling decisions and verification steps needed to hold H7 repeatably on large-diameter bores in production, not just on a single qualification part.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<p>This is not a theoretical treatment. Every recommendation below reflects decisions made on real jobs — gearbox housings in Al 6061-T6, hydraulic manifold bores in cast iron GJS-500-7, and bearing seats in 42CrMo4 forgings — where a bore outside H7 means a scrapped casting worth more than the machine time to cut it.</p>",
+      "replace": "<p>Typical large bores in <a data-link=\"page:services/cnc-machining\">CNC machining</a> are bearing bores in gearbox housings of <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a>, hydraulic manifold bores in ductile iron GJS-500-7 and bearing seats in 42CrMo4 forgings, where a bore outside H7 can mean scrapping a casting or forging worth more than the machine time to cut it.</p>",
+      "note": "invented 'real jobs' experience removed; service and material links"
+    },
+    {
+      "find": "anything beyond a 4:1 ratio requires anti-vibration or carbide-reinforced tooling.</li>",
+      "replace": "as a common rule of thumb, steel bars are limited to about 4:1, and longer reaches call for carbide or anti-vibration bars.</li>",
+      "note": "stated as a rule of thumb, consistent with the bar table"
+    },
+    {
+      "find": "Thermal stabilization of both the workpiece and the machine spindle before final finishing passes is mandatory for bores above 150 mm — a 5°C differential can shift a 300 mm bore by 15-20 microns.</li>",
+      "replace": "Thermal stabilization of both the workpiece and the machine spindle before final finishing passes is essential on large bores: a 5 °C difference changes a 300 mm bore by about 17 microns in steel and about 35 microns in aluminium.</li>",
+      "note": "corrected and made consistent with the thermal section (11,5 and 23,6 µm/m·°C x 300 mm x 5 °C)"
+    },
+    {
+      "find": "In-process gauging (air plug gauges or bore probes) beats post-process CMM inspection alone,",
+      "replace": "In-process gauging (air plug gauges or <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">bore probes on the machine</a>) beats post-process CMM inspection alone,",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>H7 is a tolerance grade, not a fixed micron value — it is a multiplier applied to a nominal diameter under ISO 286-2's IT (International Tolerance) grade system.",
+      "replace": "<p>H7 is a tolerance class, not a fixed micron value. The letter H places the tolerance zone of the hole with a lower deviation of zero, and the number 7 is the IT (International Tolerance) grade, whose width in microns depends on the nominal size range.",
+      "note": "corrected: H7 is a fundamental deviation plus an IT grade, not a multiplier"
+    },
+    {
+      "find": "which is the first thing engineers misunderstand when scaling up a part.</p>",
+      "replace": "which is the first thing engineers misunderstand when scaling up a part.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>H7 tolerance zones for two bore size ranges</title><rect x=\"170\" y=\"140\" width=\"120\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"230\" y=\"205\" text-anchor=\"middle\" fill=\"#1f2a37\">30 µm</text><rect x=\"430\" y=\"52\" width=\"120\" height=\"208\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"490\" y=\"161\" text-anchor=\"middle\" fill=\"#1f2a37\">52 µm</text><line x1=\"60\" y1=\"260\" x2=\"660\" y2=\"260\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"60\" y=\"250\" fill=\"#1f2a37\">Zero line</text><text x=\"230\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Ø 50–80 mm</text><text x=\"490\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">Ø 250–315 mm</text><text x=\"360\" y=\"335\" text-anchor=\"middle\" fill=\"#0f766e\">H7: lower deviation 0</text></svg><figcaption>Illustration: the H7 tolerance zone starts at the nominal size (zero line) and its width is the IT7 value of the size range, 30 µm for diameters over 50 to 80 mm and 52 µm over 250 to 315 mm (zone heights to scale).</figcaption></figure>",
+      "note": "figure 2 (values from the ISO 286 table in the article)"
+    },
+    {
+      "find": "<p>Notice the band widens from 30 to 57 microns across this range — roughly double. But boring bar deflection under cutting load follows a cantilever beam relationship where deflection is proportional to the cube of overhang length and inversely proportional to the fourth power of bar diameter. A bar reaching into a 300 mm bore needs far more overhang than one finishing an 80 mm bore, so deflection error can grow 5-10x over the same diameter range — easily consuming the entire widened tolerance band and then some.",
+      "replace": "<p>In the <a data-link=\"src:iso-54915\">ISO 286-2 tables of limit deviations for holes and shafts</a>, the band widens from 30 to 57 microns across this range, roughly double. But boring bar deflection under cutting load follows a cantilever beam relationship in which deflection is proportional to the cube of overhang length and inversely proportional to the fourth power of bar diameter. Large bores are usually deep as well, so the bar needs more overhang, and doubling the overhang at the same bar diameter makes the deflection eight times larger, which can consume the entire widened tolerance band and more.",
+      "note": "source 1; unsupported 5-10x replaced by the cube law"
+    },
+    {
+      "find": "the tolerance gets easier on paper, but the mechanics get harder in practice.</p>",
+      "replace": "the tolerance gets easier on paper, but the mechanics get harder in practice.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Boring bar deflecting as a cantilever under cutting force</title><text x=\"360\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">δ = F·L³ / (3·E·I)</text><text x=\"360\" y=\"72\" text-anchor=\"middle\" fill=\"#1f2a37\">I = π·d⁴ / 64</text><rect x=\"60\" y=\"120\" width=\"90\" height=\"120\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"105\" y=\"265\" text-anchor=\"middle\" fill=\"#1f2a37\">Holder</text><rect x=\"150\" y=\"165\" width=\"420\" height=\"30\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><path d=\"M150 180 Q390 180 570 215\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"26\"/><text x=\"230\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">Bar Ø d</text><line x1=\"575\" y1=\"100\" x2=\"575\" y2=\"183\" stroke=\"#b45309\" stroke-width=\"3\"/><path d=\"M575 199 L567 183 L583 183 Z\" fill=\"#b45309\"/><text x=\"590\" y=\"125\" fill=\"#b45309\">F</text><line x1=\"590\" y1=\"180\" x2=\"640\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"590\" y1=\"215\" x2=\"640\" y2=\"215\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"630\" y1=\"180\" x2=\"630\" y2=\"215\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"648\" y=\"203\" fill=\"#1f2a37\">δ</text><line x1=\"150\" y1=\"275\" x2=\"570\" y2=\"275\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M150 275 L162 269 L162 281 Z\" fill=\"#1f2a37\"/><path d=\"M570 275 L558 269 L558 281 Z\" fill=\"#1f2a37\"/><line x1=\"150\" y1=\"245\" x2=\"150\" y2=\"285\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"570\" y1=\"230\" x2=\"570\" y2=\"285\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Overhang L</text></svg><figcaption>Illustration: a boring bar of diameter d and overhang L bends under the cutting force F; the tip deflection δ grows with L³ and falls with d⁴ (not to scale).</figcaption></figure>",
+      "note": "figure 1, after the deflection paragraph"
+    },
+    {
+      "find": "produces roughly 35 microns of diametral change — enough to blow through an entire IT7 band by itself.</p>",
+      "replace": "produces roughly 35 microns of diametral change, enough to use up most of the 52-micron IT7 band at that size by itself.</p>",
+      "note": "corrected: 35 µm does not exceed the 52 µm band"
+    },
+    {
+      "find": "Beyond that point, you have three realistic options, each with distinct trade-offs in stiffness, cost, and damping capacity.</p>",
+      "replace": "Beyond that point, there are three realistic options, each with distinct trade-offs in stiffness, cost and damping capacity.</p>",
+      "note": "neutral voice"
+    },
+    {
+      "find": "<p>For most large-diameter housings and manifold bores exceeding 200 mm depth, we default to a carbide bar for the semi-finish pass and an anti-vibration bar for the final H7 finishing cut.",
+      "replace": "<p>For deep bores in large housings and manifolds, a common combination is a carbide bar for the semi-finish pass and an anti-vibration bar for the final H7 finishing cut.",
+      "note": "first-person default and unsupported 200 mm threshold removed"
+    },
+    {
+      "find": "<p>Insert geometry matters just as much as bar rigidity. For finishing passes targeting H7, we specify a honed cutting edge with a nose radius between 0.4 mm and 0.8 mm, positive rake geometry to minimize cutting forces, and a wiper flat on the finishing insert to improve surface finish without increasing feed-induced deflection. Cutting parameters for the finishing pass are deliberately conservative: depth of cut held between 0.1 mm and 0.3 mm, feed rate between 0.05 and 0.12 mm/rev, and surface speed tuned to the specific material to avoid built-up edge, which is a major source of dimensional drift in ductile materials like 6061-T6.</p>",
+      "replace": "<p>Insert geometry matters just as much as bar rigidity. Finishing inserts for H7 bores typically combine a small nose radius, positive rake geometry to minimize cutting forces, and a wiper flat to improve surface finish without increasing feed-induced deflection. Cutting parameters for the finishing pass are deliberately conservative: a light depth of cut, a low feed per revolution, and a surface speed tuned to the specific material to avoid built-up edge, which is a major source of dimensional drift in ductile materials like 6061-T6.</p>",
+      "note": "first-person specification and unsourced parameter ranges softened"
+    },
+    {
+      "find": "<p>Not every CNC platform is suited to large-diameter H7 work.",
+      "replace": "<p>Not every CNC platform is suited to large-diameter H7 work, and the general <a data-link=\"article:1aa0dc67-1c6c-4417-b21b-76b0c4b0c72b\">choice between VMC, HMC and turn-mill machines</a> narrows further here.",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>For bores over 200 mm in cast iron or steel housings, we route the job to a horizontal boring mill with a rotary table rather than forcing it onto a VMC. The HBM's spindle is supported on both sides of the cutting zone in many configurations, dramatically reducing the deflection that plagues a vertical spindle reaching deep into a part. This decision alone is often the difference between holding H7 consistently across a production run versus fighting dimensional drift on every third part.</p>",
+      "replace": "<p>Large bores in cast iron or steel housings are usually better placed on a horizontal boring mill with a rotary table than forced onto a VMC. On a horizontal boring mill, a long line-boring bar can be supported at its far end by an outboard support, which greatly reduces the deflection that plagues a tool reaching deep into a part from one side. Where positional accuracy between bores is the critical requirement, <a data-link=\"article:6b7c4853-3efa-44d4-9b48-9b41b6ec9aea\">jig boring</a> is the alternative. This choice is often the difference between holding H7 consistently across a production run and fighting dimensional drift.</p>",
+      "note": "first-person routing removed; corrected the 'spindle supported on both sides' claim (it is the line-boring bar that is supported); internal link"
+    },
+    {
+      "find": "<p>This is why large-bore H7 work requires temperature-controlled machining bays (ideally held at 20°C ± 2°C), a soak time for the workpiece before final finishing (typically 2-4 hours for large castings moving from a warehouse to the shop floor), and measurement performed at the same stabilized temperature as the cut. We also sequence operations to cut the finishing pass last,",
+      "replace": "<p>This is why large-bore H7 work requires temperature-controlled machining bays held close to the 20 °C <a data-link=\"src:iso-80702\">standard reference temperature for geometrical product specification</a>, a soak time for the workpiece before final finishing (several hours for large castings moving from a warehouse to the shop floor, depending on mass), and measurement performed at the same stabilized temperature as the cut. Operations are also sequenced to cut the finishing pass last,",
+      "note": "source 2 (ISO 1); unsourced ±2 °C and 2-4 h softened; neutral voice"
+    },
+    {
+      "find": "For critical bores, we favor through-tool coolant delivery for even thermal distribution around the full circumference of the cut.</p>",
+      "replace": "For critical bores, <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">through-tool coolant delivery</a> is often preferred, because it spreads the cooling evenly around the full circumference of the cut.</p>",
+      "note": "neutral voice; internal link"
+    },
+    {
+      "find": "These fixturing decisions mirror the same escalation path described in <a href=\"/en/blog/prototype-to-production-fixturing-scaling-from-vise-to-custom-hydraulic-clamps\" data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">our guide on scaling fixturing from prototype vises to production hydraulic clamps</a>, where",
+      "replace": "These fixturing decisions follow the same escalation path as <a data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">fixturing that scales from prototype vises to production hydraulic clamps</a>, where",
+      "note": "link as reference"
+    },
+    {
+      "find": "A production-proven sequence for large-diameter H7 bores typically runs as follows: rough bore leaving 1.0-1.5 mm stock, semi-finish bore leaving 0.2-0.3 mm stock, thermal soak period, in-process gauge check, final finish pass at the corrected offset, and final verification. Skipping the semi-finish step and jumping straight from roughing to finishing is the most common root cause of H7 failures we see when auditing a customer's existing process —",
+      "replace": "A typical sequence for large-diameter H7 bores runs as follows: rough bore leaving generous stock, semi-finish bore leaving a few tenths of a millimetre, thermal soak period, in-process gauge check, final finish pass at the corrected offset, and final verification. Skipping the semi-finish step and jumping straight from roughing to finishing is a common root cause of H7 failures:",
+      "note": "invented audit experience and unsourced stock values removed"
+    },
+    {
+      "find": "require measurement equipment with resolution at least 10x finer than the tolerance, meaning 4-6 micron resolution as a practical minimum.",
+      "replace": "call for measurement equipment whose resolution is, by the common 10:1 rule of thumb, at least ten times finer than the tolerance, meaning 4-6 micron resolution as a practical minimum.",
+      "note": "stated as a rule of thumb"
+    },
+    {
+      "find": "<p>We recommend setting a statistical process control (SPC) checkpoint at every 10-20 parts on production runs targeting H7,",
+      "replace": "<p>On production runs targeting H7, a statistical process control (SPC) checkpoint at a fixed part interval,",
+      "note": "first person and unsourced interval removed"
+    },
+    {
+      "find": "tracking the measured diameter against the control limits rather than only the drawing tolerance. This catches",
+      "replace": "tracking the measured diameter against the control limits rather than only the drawing tolerance, catches",
+      "note": "sentence joined after the rewrite"
+    },
+    {
+      "find": "<p>It's also worth noting that precision boring principles share common ground with other tight-tolerance processes across our manufacturing services portfolio. Even processes as different as <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for tooling inserts rely on the same core discipline — thermal stability, measurement rigor, and sequenced finishing — to hold dimensional targets on production parts, just applied to a different material removal or forming mechanism.</p>",
+      "replace": "<p>The same core discipline of thermal stability, measurement rigor and sequenced finishing applies to any tight-tolerance feature, and it recurs throughout the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "sales paragraph and second service link removed; topic page link"
+    },
+    {
+      "find": "<p>Per ISO 286-2, a 200 mm nominal diameter falls in the over-180-to-250 mm range, giving an IT7 band of 46 microns, with the bore allowed to measure between the nominal diameter and +46 microns above it (zero lower deviation, as H-grade tolerances are defined from the basic size upward).</p>",
+      "replace": "<p>Per ISO 286-2, a 200 mm nominal diameter falls in the over-180-to-250 mm range, giving an IT7 band of 46 microns, with the bore allowed to measure between the nominal diameter and +46 microns above it (zero lower deviation, as H tolerance classes start at the nominal size and extend upward).</p>",
+      "note": "wording"
+    },
+    {
+      "find": "A VMC spindle reaching 150-200 mm into a part with a standard boring bar will typically show deflection and thermal drift exceeding the 46-52 micron tolerance band at this diameter. A horizontal boring mill or jig borer with a rigid, supported spindle produces far more consistent results for diameters above roughly 200 mm.</p>",
+      "replace": "A VMC spindle reaching deep into a part with a standard boring bar can show deflection and thermal drift that consume much of the 46-52 micron tolerance band at this diameter. A horizontal boring mill or jig borer with a rigid spindle and supported tooling produces more consistent results on large diameters.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "2-4 hours of soak time is typical before the final finishing pass, depending on part mass.",
+      "replace": "several hours of soak time are typical before the final finishing pass, depending on part mass.",
+      "note": "unsourced time softened"
+    },
+    {
+      "find": "but it is primarily a stock-removal-limited process (typically removing only 0.02-0.1 mm) and requires",
+      "replace": "but it removes only a small amount of stock and requires",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<h3>Does Microns Hub provide full dimensional inspection reports for large-bore parts?</h3>\n<p>Yes. For H7 and tighter tolerance work, we provide CMM-based dimensional reports documenting actual measured diameters, roundness, and concentricity against the drawing callouts.</p>",
+      "replace": "<h3>What should an inspection report for a large H7 bore contain?</h3>\n<p>For H7 and tighter tolerance work, a CMM-based dimensional report should document the actual measured diameters, roundness and concentricity against the drawing callouts, together with the temperature at which the part was measured.</p>",
+      "note": "company question rewritten as a neutral one"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-54915",
+        "sentence": "In the ISO 286-2 tables of limit deviations for holes and shafts, the band widens from 30 to 57 microns across this range, roughly double."
+      },
+      {
+        "pool_id": "iso-80702",
+        "sentence": "This is why large-bore H7 work requires temperature-controlled machining bays held close to the 20 °C standard reference temperature for geometrical product specification."
+      }
+    ],
+    "internal_links": [
+      "bore probes on the machine -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "choice between VMC, HMC and turn-mill machines -> Machine Selection for Your Part: VMC vs. HMC vs. Turn-Mill Decision Guide",
+      "jig boring -> Jig Boring vs. CNC Milling: Achieving Hole Position Accuracy Below 5 Microns",
+      "through-tool coolant delivery -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "fixturing that scales from prototype vises to production hydraulic clamps -> Prototype-to-Production Fixturing: Scaling from Vise to Custom Hydraulic Clamps",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "CNC machining -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "'protocols we use at Microns Hub'; 'Every recommendation below reflects decisions made on real jobs'; first-person tooling defaults, insert specification, routing to a horizontal boring mill, sequencing and SPC recommendations; 'H7 failures we see when auditing a customer's existing process'; the paragraph on 'our manufacturing services portfolio' with the injection molding service link; the FAQ 'Does Microns Hub provide full dimensional inspection reports?'.",
+    "figures": [
+      "Boring bar as a cantilever of overhang L and diameter d deflecting by δ under cutting force F, with δ = F·L³/(3·E·I) and I = π·d⁴/64",
+      "H7 tolerance zones above the zero line for Ø 50-80 mm (IT7 = 30 µm) and Ø 250-315 mm (IT7 = 52 µm), heights to scale"
+    ],
+    "standards": "ISO 286-2 values checked against the IT7 table in the article (25, 30, 35, 40, 46, 52, 57 µm are correct). Corrected the description of H7 (fundamental deviation H plus IT grade 7, not a 'multiplier'). ISO 1 named for the 20 °C reference temperature.",
+    "unsourced": "Removed or softened: 5°C shifting a 300 mm bore by 15-20 µm (recalculated: about 17 µm steel, 35 µm aluminium); 'mandatory above 150 mm'; deflection growing 5-10x (replaced by the L³ law); 200 mm depth/diameter thresholds for tooling and machine routing; nose radius 0.4-0.8 mm, depth of cut 0.1-0.3 mm, feed 0.05-0.12 mm/rev; 20 °C ± 2 °C; soak 2-4 h (text and FAQ); roughing stock 1.0-1.5 mm and semi-finish 0.2-0.3 mm; 'every third part'; SPC every 10-20 parts; VMC reach 150-200 mm; honing stock 0.02-0.1 mm. Corrected: the horizontal boring mill 'spindle supported on both sides' (it is the line-boring bar that takes an outboard support). Kept unchanged and not checked against a source: the bar table (L/D 4:1, 6-7:1, 10-14:1; stiffness ratios), the platform diameter ranges, the measurement resolution table and the Ra 0.8-1.6 µm finish in the FAQ."
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "slug": "cnc-probing-and-in-process-measurement-catching-drift-before-scrap",
+  "meta_title": "CNC Probing and In-Process Measurement: Catching Drift",
+  "meta_description": "CNC probing and in-process measurement explained: where drift comes from, which probe to use, and how offset correction and SPC stop scrap early.",
+  "excerpt": "Thermal growth, tool wear and fixture drift slowly move a CNC process off target. See how on-machine probing, offset correction and SPC catch it early.",
+  "edits": [
+    {
+      "find": "<p>A 0,015 mm thermal offset in a spindle bearing, left undetected for ninety minutes of unattended cycle time, is the difference between a batch of 200 compliant aerospace brackets and a bin of scrap aluminum billed at full material and machine-hour rates.",
+      "replace": "<p>A small thermal offset in a spindle, left undetected through a long stretch of unattended cycle time, can be the difference between a batch of compliant aerospace brackets and a bin of scrap aluminum billed at full material and machine-hour rates.",
+      "note": "invented example numbers removed"
+    },
+    {
+      "find": "<p>At Microns Hub, we treat probing and in-process metrology not as a quality-control afterthought bolted onto a finished part, but as a control loop embedded inside the manufacturing process itself.",
+      "replace": "<p>Probing and in-process metrology work best when they are treated not as a quality-control afterthought bolted onto a finished part, but as a control loop embedded inside the manufacturing process itself.",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<li>A properly configured in-process measurement loop can reduce scrap rates from 3-5% down to below 0,5% on tight-tolerance work (IT6-IT7 per ISO 286), with payback on probing hardware typically inside 6-9 months.</li>",
+      "replace": "<li>A properly configured in-process measurement loop can cut scrap substantially on tight-tolerance work, such as IT6 and IT7 features, and the probing hardware pays back fastest on expensive parts and materials.</li>",
+      "note": "unsourced scrap rates and payback period removed"
+    },
+    {
+      "find": "but in CNC machining it resolves into three distinct and measurable physical phenomena,",
+      "replace": "but in <a data-link=\"page:services/cnc-machining\">CNC machining</a> it resolves into three distinct and measurable physical phenomena,",
+      "note": "service link at the first discussion of the process"
+    },
+    {
+      "find": "A typical vertical machining center can exhibit 0,02 mm to 0,08 mm of Z-axis growth in the spindle housing alone during the first 60-120 minutes of operation, depending on spindle speed, coolant strategy, and ambient shop temperature control.",
+      "replace": "A vertical machining center typically shows measurable Z-axis growth in the spindle housing alone during its warm-up period, by an amount that depends on spindle speed, coolant strategy, and ambient shop temperature control.",
+      "note": "unsourced growth and time ranges removed"
+    },
+    {
+      "find": "Machines built to VDI/DGQ 3441 or ISO 230-3 thermal testing standards document this behavior explicitly, but shop-floor reality rarely matches laboratory test conditions.</p>",
+      "replace": "Thermal tests of machine tools, such as those defined in ISO 230-3, quantify this behavior under controlled conditions, but shop-floor reality rarely matches laboratory test conditions.</p>",
+      "note": "VDI/DGQ 3441 removed (it covers the statistical testing of positioning accuracy, not thermal behavior)"
+    },
+    {
+      "find": "<p>Flank wear on a carbide end mill machining Ti-6Al-4V progresses measurably within 20-40 parts, long before catastrophic failure. As the cutting edge recedes, the actual diameter of material removed shrinks, and radial engagement changes the deflection profile of the tool under load. This produces a tolerance walk—each successive part trends slightly oversize on internal features and undersize on external ones—",
+      "replace": "<p>Flank wear on a carbide end mill machining Ti-6Al-4V progresses measurably within a single batch, long before catastrophic failure. As the cutting edge recedes, the effective cutting diameter shrinks, and the duller edge raises cutting forces and tool deflection. This produces a tolerance walk—each successive part trends slightly undersize on milled internal features such as bores and pockets, and oversize on external ones such as bosses—",
+      "note": "direction of the tolerance walk corrected (a smaller effective tool diameter leaves internal features small and external features large); unsourced 20-40 parts removed"
+    },
+    {
+      "find": "This is especially pronounced in <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> workflows where thin-walled parts are prone to clamping-induced spring-back,",
+      "replace": "This is especially pronounced with thin-walled parts, which are prone to clamping-induced spring-back and need dedicated <a data-link=\"article:ba09370c-6e4b-4930-ac55-10fc837284c6\">workholding for thin plates</a>,",
+      "note": "unrelated sheet metal service link removed; article link"
+    },
+    {
+      "find": "that generates a binary trigger signal the instant the stylus deflects beyond a threshold, typically 1-3 microns of pre-travel.",
+      "replace": "that generates a binary trigger signal the instant the stylus deflects beyond a small trigger threshold.",
+      "note": "unsourced pre-travel figure removed"
+    },
+    {
+      "find": "Repeatability on a quality kinematic probe (Renishaw OMP40-2 class) is typically ±1 micron (2 sigma), which is more than adequate for verifying ISO 2768-medium (m) or fine (f) tolerance classes.</p>",
+      "replace": "The unidirectional repeatability of a quality kinematic probe is of the order of a micron, which is more than adequate for verifying the medium or fine tolerance class of the <a data-link=\"src:iso-85741\">general tolerances for linear and angular sizes</a> in ISO 2768:2026. The measurement uncertainty on the machine is larger than the probe's repeatability, because it also includes the positioning errors and thermal state of the machine itself.</p>",
+      "note": "withdrawn ISO 2768-m/f replaced by ISO 2768:2026 with source; product-specific figure softened; on-machine uncertainty caveat"
+    },
+    {
+      "find": "There are three maturity levels we typically implement for clients, depending on volume and tolerance criticality.</p>",
+      "replace": "Three maturity levels are common, chosen by volume and tolerance criticality.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>In-process measurement loop with three probing levels</title><rect x=\"10\" y=\"60\" width=\"125\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"72\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Load part</text><rect x=\"153\" y=\"60\" width=\"125\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"215\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Datum check</text><rect x=\"296\" y=\"60\" width=\"125\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"358\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Rough</text><rect x=\"439\" y=\"60\" width=\"125\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"501\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Feature check</text><rect x=\"582\" y=\"60\" width=\"125\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"644\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Finish</text><line x1=\"135\" y1=\"85\" x2=\"145\" y2=\"85\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M153 85 L144 80 L144 90 Z\" fill=\"#1f2a37\"/><line x1=\"278\" y1=\"85\" x2=\"288\" y2=\"85\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M296 85 L287 80 L287 90 Z\" fill=\"#1f2a37\"/><line x1=\"421\" y1=\"85\" x2=\"431\" y2=\"85\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M439 85 L430 80 L430 90 Z\" fill=\"#1f2a37\"/><line x1=\"564\" y1=\"85\" x2=\"574\" y2=\"85\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M582 85 L573 80 L573 90 Z\" fill=\"#1f2a37\"/><rect x=\"153\" y=\"230\" width=\"411\" height=\"50\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"358\" y=\"260\" text-anchor=\"middle\" fill=\"#1f2a37\">Offsets and alarms</text><rect x=\"582\" y=\"230\" width=\"125\" height=\"50\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"644\" y=\"260\" text-anchor=\"middle\" fill=\"#1f2a37\">Post-cycle SPC</text><line x1=\"215\" y1=\"110\" x2=\"215\" y2=\"220\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M215 230 L210 219 L220 219 Z\" fill=\"#0f766e\"/><line x1=\"501\" y1=\"110\" x2=\"501\" y2=\"220\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M501 230 L496 219 L506 219 Z\" fill=\"#0f766e\"/><line x1=\"644\" y1=\"110\" x2=\"644\" y2=\"220\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M644 230 L639 219 L649 219 Z\" fill=\"#1f2a37\"/><line x1=\"582\" y1=\"255\" x2=\"574\" y2=\"255\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M564 255 L575 250 L575 260 Z\" fill=\"#0f766e\"/><text x=\"225\" y=\"175\" fill=\"#0f766e\">Level 1</text><text x=\"511\" y=\"175\" fill=\"#0f766e\">Level 2</text><text x=\"654\" y=\"175\" fill=\"#0f766e\">Level 3</text><text x=\"358\" y=\"315\" text-anchor=\"middle\" fill=\"#1f2a37\">Correction: this part or next cycle</text></svg><figcaption>Illustration: the three probing levels in one cycle; the datum check and the mid-cycle feature check feed work and tool offsets directly, while post-cycle SPC sampling watches the trend and raises alarms (not to scale).</figcaption></figure>",
+      "note": "first person removed; figure of the measurement loop"
+    },
+    {
+      "find": "Before the first cutting pass of every part (or every nth part in high-volume runs), the probe verifies the workpiece coordinate system against the fixture datum. This single check catches the most common and costly error in CNC machining:",
+      "replace": "Before the first cutting pass of every part (or every nth part in high-volume runs), the probe verifies the workpiece coordinate system against the fixture datum, the reference that a consistent <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy across setups</a> depends on. This single check catches one of the most common and costly errors in CNC machining:",
+      "note": "article link; superlative softened"
+    },
+    {
+      "find": "if the deviation exceeds a programmed tolerance band, typically set at 50% of the tightest feature tolerance on the part.</p>",
+      "replace": "if the deviation exceeds a programmed tolerance band, usually set at a fraction of the tightest feature tolerance on the part.</p>",
+      "note": "unsourced 50 % softened"
+    },
+    {
+      "find": "automatically adjusts the finishing tool's cutter compensation (the diameter offset register) to split the difference between measured and nominal.",
+      "replace": "automatically adjusts the finishing tool's cutter compensation (the diameter offset register) to remove the difference between measured and nominal.",
+      "note": "wording"
+    },
+    {
+      "find": "holding the process mean within a tight band around nominal regardless of gradual tool degradation.</p>",
+      "replace": "holding the process mean within a tight band around nominal regardless of gradual tool degradation.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Bore size drifting with tool wear, with and without offset correction</title><line x1=\"90\" y1=\"70\" x2=\"90\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"90\" y1=\"310\" x2=\"540\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"20\" y=\"58\" fill=\"#1f2a37\">Bore diameter</text><text x=\"315\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">Parts in sequence</text><line x1=\"90\" y1=\"80\" x2=\"540\" y2=\"80\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"90\" y1=\"170\" x2=\"540\" y2=\"170\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"90\" y1=\"260\" x2=\"540\" y2=\"260\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"550\" y=\"85\" fill=\"#1f2a37\">Upper limit</text><text x=\"550\" y=\"175\" fill=\"#1f2a37\">Nominal</text><text x=\"550\" y=\"265\" fill=\"#1f2a37\">Lower limit</text><line x1=\"90\" y1=\"170\" x2=\"540\" y2=\"290\" stroke=\"#b45309\" stroke-width=\"2.5\"/><polyline points=\"90,170 180,189 180,170 270,189 270,170 360,189 360,170 450,189 450,170 540,189\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"470\" y=\"302\" text-anchor=\"middle\" fill=\"#b45309\">Scrap</text><line x1=\"100\" y1=\"22\" x2=\"130\" y2=\"22\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"138\" y=\"27\" fill=\"#1f2a37\">With offset correction</text><line x1=\"380\" y1=\"22\" x2=\"410\" y2=\"22\" stroke=\"#b45309\" stroke-width=\"2.5\"/><text x=\"418\" y=\"27\" fill=\"#1f2a37\">No correction</text></svg><figcaption>Illustration: as the tool wears, a milled bore trends undersize; without correction it eventually falls below the lower limit, while a mid-cycle check that updates the tool offset keeps it near nominal (schematic, not to scale).</figcaption></figure>",
+      "note": "schematic figure of the tolerance walk (no data)"
+    },
+    {
+      "find": "This is the technique required for IATF 16949 automotive supplier audits and increasingly expected on aerospace work governed by AS9100D, where traceable process capability data is a contractual deliverable, not an optional nicety.</p>",
+      "replace": "SPC and capability data of this kind are commonly requested by automotive customers whose suppliers work under IATF 16949 and by aerospace customers working under AS9100, often as a contractual deliverable rather than an optional nicety.</p>",
+      "note": "softened; standards named neutrally"
+    },
+    {
+      "find": "<p>Titanium alloys are a particularly instructive case: their low thermal conductivity",
+      "replace": "<p>Titanium alloys such as <a data-link=\"material:titanium-grade-5\">Ti-6Al-4V (Grade 5)</a> are a particularly instructive case: their low thermal conductivity",
+      "note": "material link"
+    },
+    {
+      "find": "The same logic that justifies <a href=\"/en/blog/rest-machining-cleaning-up-corners-left-by-large-roughing-tools\" data-link=\"article:1a134b26-17e0-4e46-bc5c-e6ee7909c9e0\">targeted rest machining passes to clean up geometry left by large roughing tools</a> applies here:",
+      "replace": "The same logic that justifies <a data-link=\"article:1a134b26-17e0-4e46-bc5c-e6ee7909c9e0\">targeted rest machining passes</a> after large roughing tools applies here:",
+      "note": "anchor shortened"
+    },
+    {
+      "find": "for EDM-finished components, the same attention to datum consistency discussed when selecting <a href=\"/en/blog/electrode-design-for-sinker-edm-copper-vs-graphite-trade-offs\" data-link=\"article:05b356f2-6a62-4d4b-a320-f4bd5eff35ee\">electrode materials for sinker EDM operations</a>, where thermal behavior during burn cycles introduces its own drift considerations entirely separate from milling thermal growth.",
+      "replace": "for EDM-finished components, the same attention to datum consistency that applies when choosing <a data-link=\"article:05b356f2-6a62-4d4b-a320-f4bd5eff35ee\">electrode materials for sinker EDM</a>, where electrode wear during burn cycles introduces its own drift, separate from milling thermal growth.",
+      "note": "anchor tidied"
+    },
+    {
+      "find": "<p>This layered approach is also why probing strategy should be considered during quoting and process planning, not retrofitted after a scrap incident. When our engineers scope a project across our manufacturing services, probing cycle time, tolerance class, and SPC sampling frequency are built into the cycle time estimate from the outset, which is a more honest and more accurate basis for pricing than quoting a bare machining cycle and discovering the quality overhead later.</p>",
+      "replace": "<p>This layered approach is also why probing strategy should be considered during quoting and process planning, not retrofitted after a scrap incident. Probing cycle time, tolerance class, and SPC sampling frequency belong in the cycle time estimate from the outset, which is a more honest and more accurate basis for pricing than quoting a bare machining cycle and discovering the quality overhead later.</p>",
+      "note": "first-person sales text and 'our manufacturing services' removed"
+    },
+    {
+      "find": "<p>On loose-tolerance work (ISO 2768-c or coarser), in-process probing is rarely justified—",
+      "replace": "<p>On loose-tolerance work, such as parts carrying only coarse general tolerances, in-process probing is rarely justified—",
+      "note": "withdrawn ISO 2768-c removed"
+    },
+    {
+      "find": "The calculus reverses sharply on IT6-IT7 work, particularly in expensive materials like Ti-6Al-4V or Inconel 718, where a single scrapped part can represent €150-€400 in material and machine time alone. At that cost per failure, even a probing cycle adding 15-20 seconds per part pays for itself if it prevents one scrap event per 40-50 parts produced.</p>",
+      "replace": "The calculus reverses sharply on features toleranced to IT6 or IT7 in the <a data-link=\"src:iso-45975\">ISO code system for tolerances on linear sizes</a> (ISO 286-1), the territory of <a data-link=\"article:1000dd8f-2119-4299-85df-d89cf44900e9\">tight tolerance machining</a>, particularly in expensive materials like Ti-6Al-4V or Inconel 718, where a single scrapped part represents a large amount of material and machine time. A probing cycle pays for itself whenever the cost of the scrap it prevents exceeds the cost of the probing time it adds across the batch.</p>",
+      "note": "ISO 286-1 source; article link; unsourced cost figures replaced by the break-even rule"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Tolerance Class (ISO 2768 / ISO 286)</th><th scope=\"col\">Typical Scrap Rate Without Probing</th><th scope=\"col\">Typical Scrap Rate With In-Process Probing</th><th scope=\"col\">Probing ROI Justification</th></tr></thead><tbody><tr><td>Coarse (c) / IT12+</td><td>&lt;1%</td><td>&lt;1%</td><td>Rarely justified</td></tr><tr><td>Medium (m) / IT9-IT11</td><td>1-2%</td><td>&lt;0,5%</td><td>Justified on long runs</td></tr><tr><td>Fine (f) / IT7-IT8</td><td>3-5%</td><td>&lt;0,5%</td><td>Strongly justified</td></tr><tr><td>Precision / IT5-IT6</td><td>5-10%</td><td>&lt;1%</td><td>Mandatory for cost control</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Tolerance Requirement</th><th scope=\"col\">Margin Left for Drift</th><th scope=\"col\">Typical Correction Strategy</th><th scope=\"col\">Probing ROI Justification</th></tr></thead><tbody><tr><td>General tolerances only (coarse or medium class)</td><td>Large</td><td>Periodic checks, no active correction</td><td>Rarely justified</td></tr><tr><td>Fine general tolerances, IT9-IT11 features</td><td>Moderate</td><td>Datum check, occasional feature check</td><td>Justified on long runs</td></tr><tr><td>IT7-IT8 features</td><td>Small</td><td>Mid-cycle feature check with offset correction</td><td>Strongly justified</td></tr><tr><td>IT5-IT6 features</td><td>Very small</td><td>Checks on every part, thermal compensation, SPC</td><td>Usually necessary for cost control</td></tr></tbody>",
+      "note": "table corrected: ISO 2768 classes do not map to IT7-IT8 (fine general tolerances are far wider); invented scrap rates removed"
+    },
+    {
+      "find": "establish a baseline by measuring a statistically valid sample (minimum 30 parts per standard Cpk methodology) under normal production conditions",
+      "replace": "establish a baseline by measuring a statistically meaningful sample under normal production conditions",
+      "note": "unsourced sample size removed"
+    },
+    {
+      "find": "so the control loop survives operator turnover and is auditable under ISO 9001 clause 8.5.1 process control requirements.</p>",
+      "replace": "so the control loop survives operator turnover and can be audited against production-control requirements such as clause 8.5.1 of ISO 9001.</p>",
+      "note": "standard named neutrally"
+    },
+    {
+      "find": "<p>Hardware costs for a quality kinematic touch-trigger probe (spindle probe plus tool setter) typically range from €3.000 to €8.000 installed, excluding programming time for custom macros. On tight-tolerance, high-value work, this is frequently recovered within 6-9 months through reduced scrap and rework alone.</p>",
+      "replace": "<p>The cost of a kinematic touch-trigger system (spindle probe plus tool setter) depends on the probe type, the signal transmission and the controller options, and programming time for custom macros comes on top. On tight-tolerance, high-value work, the investment is usually recovered through reduced scrap and rework.</p>",
+      "note": "unsourced prices and payback removed"
+    },
+    {
+      "find": "<p>A single touch-trigger point typically takes 2-8 seconds depending on approach distance and probe settling time. For most parts, a well-designed probing routine adds under 5% to total cycle time while reducing scrap-driven rework,",
+      "replace": "<p>A single touch-trigger point typically takes a few seconds depending on approach distance and probe settling time. For most parts, a well-designed probing routine adds only a small share to total cycle time while reducing scrap-driven rework,",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Generally, ISO 2768 fine (f) class and tighter, or ISO 286 IT7 and below, benefit most from active in-process control. Coarser tolerance classes are typically already within the natural process capability of a well-maintained CNC machine without active correction.</p>",
+      "replace": "<p>Generally, features toleranced to IT8 or tighter benefit most from active in-process control. Parts that carry only general tolerances are typically already within the natural process capability of a well-maintained CNC machine without active correction.</p>",
+      "note": "withdrawn ISO 2768 reference and the wrong f = IT7 equivalence removed"
+    },
+    {
+      "find": "In-process probing with logged SPC data is one of the most robust and auditable ways to satisfy these requirements on tight-tolerance production work.</p>",
+      "replace": "In-process probing with logged SPC data is one of the most robust and auditable ways to satisfy these requirements on tight-tolerance production work.</p>\n<p>Related tolerance, fixturing and toolpath topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-85741", "sentence": "The unidirectional repeatability of a quality kinematic probe is of the order of a micron, which is more than adequate for verifying the medium or fine tolerance class of the general tolerances for linear and angular sizes in ISO 2768:2026." },
+      { "pool_id": "iso-45975", "sentence": "The calculus reverses sharply on features toleranced to IT6 or IT7 in the ISO code system for tolerances on linear sizes (ISO 286-1), the territory of tight tolerance machining, ..." }
+    ],
+    "internal_links": [
+      "workholding for thin plates -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "datum strategy across setups -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "targeted rest machining passes -> Rest Machining: Cleaning Up Corners Left by Large Roughing Tools",
+      "electrode materials for sinker EDM -> Electrode Design for Sinker EDM: Copper vs. Graphite Trade-offs",
+      "tight tolerance machining -> Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining",
+      "CNC machining (service) -> page:services/cnc-machining",
+      "Ti-6Al-4V (Grade 5) -> material:titanium-grade-5",
+      "CNC machining guides -> page:blog/category/cnc-machining"
+    ],
+    "removed": "'At Microns Hub, we treat probing...', 'three maturity levels we typically implement for clients', 'When our engineers scope a project across our manufacturing services', unrelated sheet metal service link, invented opening example (0,015 mm, ninety minutes, 200 brackets).",
+    "figures": [
+      "Flow of one machining cycle with the three probing levels: datum check (level 1) and mid-cycle feature check (level 2) feeding offsets, post-cycle SPC (level 3) raising alarms",
+      "Schematic trend of a milled bore that drifts undersize with tool wear: without correction it crosses the lower limit, with mid-cycle offset correction it stays near nominal"
+    ],
+    "standards": "ISO 2768-m/-f/-c (1989, withdrawn) replaced by ISO 2768:2026 general tolerance classes without numbers; the table's mapping of ISO 2768 fine to IT7-IT8 removed (fine general tolerances are much wider); VDI/DGQ 3441 removed from the thermal sentence (it covers statistical testing of positioning accuracy); ISO 230-3 kept for thermal tests; ISO 9001 clause 8.5.1, IATF 16949 and AS9100 named neutrally.",
+    "unsourced": "Removed or softened: scrap reduction 3-5 % to 0,5 %, 6-9 month payback, 0,02-0,08 mm Z growth in 60-120 min, 20-40 parts to measurable wear, 1-3 micron pre-travel, OMP40-2 +-1 micron, 50 % alarm band, EUR 150-400 per scrapped part, 15-20 s probing per 40-50 parts, scrap-rate table values, 30-part Cpk minimum, EUR 3.000-8.000 hardware, 2-8 s per point and under 5 % cycle time in the FAQ (the probe table still lists 2-8 s and repeatability values, not verified). Corrected: the tolerance walk direction (tool wear makes milled internal features undersize, external ones oversize)."
+  }
+}

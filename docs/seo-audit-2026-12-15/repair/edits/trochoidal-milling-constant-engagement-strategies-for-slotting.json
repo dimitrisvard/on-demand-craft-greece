@@ -1,0 +1,208 @@
+{
+  "slug": "trochoidal-milling-constant-engagement-strategies-for-slotting",
+  "meta_title": "Trochoidal Milling: Constant Engagement for Slotting",
+  "meta_description": "Trochoidal milling for slotting: how low, constant radial engagement, deep axial cuts and chip thinning compensation cut heat and protect the tool.",
+  "excerpt": "Trochoidal milling keeps radial engagement low and constant while cutting slots. Learn how to set ae, ap and feed, compensate chip thinning and pick tools.",
+  "edits": [
+    {
+      "find": "At 180° of radial contact (ae = 100% of cutter diameter), chip thinning works against you rather than for you, heat concentrates on a single flute arc, and the tool deflects into a cantilevered load it was never designed to absorb.",
+      "replace": "At 180° of radial contact (ae equal to the cutter diameter), every tooth stays in the cut for half a revolution, heat has little time to leave the edge, chips must escape from a closed slot, and the cutting forces load the tool as a cantilever on both flanks at once.",
+      "note": "full slotting has no chip thinning; description corrected"
+    },
+    {
+      "find": "<p>At Microns Hub, we specify trochoidal toolpaths as the default strategy for slotting operations in hardened steels, nickel-based superalloys, and thin-wall aluminum structures where tool deflection or heat buildup would otherwise compromise dimensional accuracy under our manufacturing services. This guide covers the kinematics, the parameter selection logic, and the real cost-versus-cycle-time trade-offs that separate a theoretically correct toolpath from one that actually survives a 40-hour unattended production run.</p>",
+      "replace": "<p>In <a data-link=\"page:services/cnc-machining\">CNC machining</a>, trochoidal toolpaths are a common default for slotting in hardened steels, nickel-based superalloys, and thin-wall aluminum structures, where tool deflection or heat buildup would otherwise compromise dimensional accuracy. This guide covers the kinematics, the parameter selection logic, and the real cost-versus-cycle-time trade-offs that separate a theoretically correct toolpath from one that actually survives a long unattended production run.</p>",
+      "note": "company claim and 'our manufacturing services' removed; service link"
+    },
+    {
+      "find": "<li>Trochoidal milling maintains radial engagement (ae) typically between 10% and 25% of tool diameter, independent of slot width,",
+      "replace": "<li>Trochoidal milling maintains radial engagement (ae) typically between about 10% and 35% of tool diameter, independent of slot width,",
+      "note": "range aligned with the Harvey Performance source"
+    },
+    {
+      "find": "<li>Constant engagement toolpaths allow dramatically higher axial depths of cut (ap) — often 1.5x to 3x the tool diameter — because radial load, not axial load, is the limiting factor in slot milling.</li><li>Material removal rates (MRR) with trochoidal strategies frequently exceed conventional slotting by 30-60% in hardened alloys above 45 HRC, despite the longer apparent toolpath length.</li>",
+      "replace": "<li>Constant engagement toolpaths allow dramatically higher axial depths of cut (ap), often the full flute length of the tool, because radial load, not axial load, is the limiting factor in slot milling.</li><li>In hardened alloys, trochoidal strategies often finish a slot sooner than conventional slotting despite the longer toolpath, because one deep pass replaces several shallow ones and the feed can rise.</li>",
+      "note": "unsourced 30-60 % MRR and 1.5-3x ap removed"
+    },
+    {
+      "find": "This forces the entire circumference of the tool into continuous contact with the workpiece, meaning every tooth passage generates a full chip across its entire engaged arc.",
+      "replace": "This keeps half of the tool's circumference in contact with the workpiece, meaning every tooth passage generates a full chip across a 180° engaged arc.",
+      "note": "corrected: full slotting engages half the circumference"
+    },
+    {
+      "find": "Radial engagement is held in a tight band, commonly 10-20% of diameter for hardened materials and up to 25-30% for softer alloys like Al 6061-T6. Because ae is now a controlled, independent variable, you can push axial depth of cut far beyond what is survivable in conventional slotting, since the limiting stress on the tool shifts from radial bending load to axial compression and torsional load, which solid carbide tooling handles far more gracefully.</p>",
+      "replace": "Radial engagement is held in a tight band, commonly 10-20% of diameter for hardened materials and up to 25-30% for softer alloys like <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a>. Because ae is now a controlled, independent variable, you can push axial depth of cut far beyond what is survivable in conventional slotting: the lower radial force lets the tool use its whole flute length, and heat and wear are spread along the cutting edge instead of being concentrated at the tip.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Contact arc in full-width slotting compared with low radial engagement</title><path d=\"M40 60 H330 V260 H40 V220 H180 A60 60 0 0 0 180 100 H40 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"180\" cy=\"160\" r=\"60\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M180 220 A60 60 0 0 0 180 100\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"5\"/><circle cx=\"180\" cy=\"160\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"140\" y1=\"36\" x2=\"212\" y2=\"36\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M222 36 L210 30 L210 42 Z\" fill=\"#0f766e\"/><text x=\"130\" y=\"41\" text-anchor=\"end\" fill=\"#0f766e\">Feed</text><text x=\"185\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Full slot: 180° contact</text><path d=\"M400 60 H700 V130 H550 A50 50 0 0 0 520 120 H400 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"520\" y1=\"120\" x2=\"700\" y2=\"120\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M400 290 H700 V310 H400 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"520\" cy=\"170\" r=\"50\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M520 120 A50 50 0 0 1 550 130\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"5\"/><circle cx=\"520\" cy=\"170\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"490\" y1=\"36\" x2=\"562\" y2=\"36\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M572 36 L560 30 L560 42 Z\" fill=\"#0f766e\"/><text x=\"480\" y=\"41\" text-anchor=\"end\" fill=\"#0f766e\">Feed</text><line x1=\"640\" y1=\"148\" x2=\"640\" y2=\"127\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"640\" y=\"165\" text-anchor=\"middle\" fill=\"#1f2a37\">ae</text><line x1=\"470\" y1=\"104\" x2=\"528\" y2=\"121\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"440\" y=\"98\" text-anchor=\"middle\" fill=\"#b45309\">Small contact arc</text><text x=\"610\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\">φ ≈ 37° at ae = 0,1 D</text><text x=\"550\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">Trochoidal: low ae</text></svg><figcaption>Illustration: in a full-width slot the cutter is in contact over 180°, while at a radial engagement of 10% of the diameter the contact arc shrinks to about 37° and the slot is wider than the tool (not to scale).</figcaption></figure>",
+      "note": "corrected the load argument (aligned with the Harvey Performance article); material link; figure of the contact arc (phi = arccos(1 - 2ae/D))"
+    },
+    {
+      "find": "Ignoring this compensation is the single most common mistake in trochoidal programming — operators copy a conventional feed per tooth value into a trochoidal program and end up running at 20-30% of the intended chip load, which accelerates flank wear through rubbing rather than shearing.",
+      "replace": "Ignoring this compensation is a common mistake in trochoidal programming — operators copy a conventional feed per tooth value into a trochoidal program and end up running at a fraction of the intended chip load (about 60% at 10% radial engagement, less at lower engagement), which accelerates flank wear through rubbing rather than shearing.",
+      "note": "corrected with the chip thinning formula: hex/fz = sqrt(1 - (1 - 2ae/D)^2) = 0,6 at ae = 0,1 D"
+    },
+    {
+      "find": "but it tends to produce engagement angle variation within each loop — engagement is lowest at the top of the loop and spikes briefly as the path curves back.",
+      "replace": "but it produces engagement angle variation within each loop — engagement peaks as the tool sweeps the fresh wall and drops to zero on the return half of the loop.",
+      "note": "corrected description of circular loops"
+    },
+    {
+      "find": "typically a series of overlapping circular or epicycloidal arcs advancing along the slot centerline",
+      "replace": "typically a series of overlapping circular or trochoidal arcs advancing along the slot centerline",
+      "note": "terminology corrected"
+    },
+    {
+      "find": "<h2>Toolpath Geometry: Circular, Epicycloidal, and Adaptive Clearing Variants</h2>",
+      "replace": "<h2>Toolpath Geometry: Circular, True Trochoidal, and Adaptive Clearing Variants</h2>",
+      "note": "terminology corrected"
+    },
+    {
+      "find": "<h3>Epicycloidal (True Trochoidal) Paths</h3><p>Epicycloidal paths are generated by rolling a smaller circle along a larger reference circle, producing a smoother, more continuously varying arc that holds engagement angle far more consistently across the entire loop. Modern adaptive clearing modules (Mastercam Dynamic Motion, Siemens NX Adaptive, Fusion 360 Adaptive Clearing, hyperMILL MAXX Machining) use this geometry as the mathematical basis for their engagement control algorithms, calculating the exact path curvature needed to hold ae within a specified tolerance band in real time as stock conditions change.</p>",
+      "replace": "<h3>True Trochoidal (Rolling-Circle) Paths</h3><p>A true trochoid is traced by a point on a circle that rolls along the slot centerline, so the loops blend into one another instead of being separate circles joined by straight moves. The engagement still varies within each loop, but more gently, and the direction changes are smoother for the machine to follow.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Trochoidal tool center path advancing along a slot</title><path d=\"M40 30 H700 V330 H40 V290 H472.5 A110 110 0 0 0 472.5 70 H40 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"120,180 123,190 127,199 134,208 142,216 152,222 162,227 174,229 185,230 197,229 208,225 219,220 228,214 236,206 242,197 246,187 248,177 248,167 246,158 243,149 238,142 231,136 224,132 216,130 208,130 200,132 192,136 186,141 180,148 176,157 175,166 174,176 176,186 180,196 186,205 194,213 203,220 213,225 224,228 236,230 247,229 259,227 269,223 279,217 288,209 294,201 299,191 302,181 303,171 302,162 299,153 295,145 289,139 282,134 274,131 266,130 258,131 250,134 243,139 237,145 233,153 230,162 229,172 230,182 233,192 238,201 245,210 254,217 263,223 274,227 286,230 297,230 309,228 320,225 330,219 339,213 347,204 352,195 356,185 358,175 358,166 356,156 352,148 347,141 340,136 333,132 324,130 316,130 308,133 301,137 295,142 289,150 286,158 284,168 285,178 287,187 291,197 297,206 305,214 314,221 325,226 336,229 348,230 359,229 371,226 381,222 391,216 399,208 405,199 410,189 413,180 413,170 412,160 409,151 404,144 398,138 391,133 383,131 375,130 367,131 359,135 352,140 346,147 342,155 340,164 339,173 341,183 344,193 349,203 357,211 365,218 375,224 386,228 398,230 409,230 421,228 432,224 442,218 451,211 458,203 463,194 467,184 468,174 468,164 465,155 461,147 456,140 449,135 441,131 433,130 425,131 417,133 410,138 404,144 399,151 396,160 394,169 395,179 397,189 402,199 408,208 416,215 426,222 437,226 448,229 460,230 471,229 482,226 493,221 502,214 510,206 516,197 521,188 522.5,180\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"522.5\" cy=\"180\" r=\"60\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"522.5\" cy=\"180\" r=\"3\" fill=\"#1f2a37\"/><text x=\"522\" y=\"108\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool</text><line x1=\"300\" y1=\"60\" x2=\"266\" y2=\"128\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"300\" y=\"54\" text-anchor=\"middle\" fill=\"#0f766e\">Tool center path</text><text x=\"641\" y=\"185\" text-anchor=\"middle\" fill=\"#1f2a37\">Uncut stock</text><line x1=\"95\" y1=\"72\" x2=\"95\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M95 70 L90 81 L100 81 Z\" fill=\"#1f2a37\"/><path d=\"M95 290 L90 279 L100 279 Z\" fill=\"#1f2a37\"/><text x=\"88\" y=\"185\" text-anchor=\"end\" fill=\"#1f2a37\">Slot width</text><line x1=\"300\" y1=\"347\" x2=\"410\" y2=\"347\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M420 347 L408 341 L408 353 Z\" fill=\"#0f766e\"/><text x=\"290\" y=\"352\" text-anchor=\"end\" fill=\"#0f766e\">Feed</text></svg><figcaption>Illustration: the tool center follows overlapping loops that advance a small step per revolution of the path, so a cutter of about half the slot width clears the slot with low radial engagement (not to scale).</figcaption></figure>",
+      "note": "an epicycloid is not the trochoidal tool path (a trochoid rolls along a line); unverified CAM product claims removed; figure of the tool center path (R = 50, step 55, tool radius 60 at one scale)"
+    },
+    {
+      "find": "<h3>Adaptive Clearing with Engagement Feedback</h3><p>The most sophisticated implementations continuously sense the remaining stock profile",
+      "replace": "<h3>Adaptive Clearing with Engagement Feedback</h3><p>The most sophisticated implementations, the <a data-link=\"article:5a0eeb35-36ef-4900-ad43-94b633a90066\">adaptive clearing toolpaths</a> of modern CAM systems, continuously track the remaining stock profile",
+      "note": "article link"
+    },
+    {
+      "find": "<td>Pure Circular Loops</td><td>Moderate (varies ±5-8% within loop)</td>",
+      "replace": "<td>Pure Circular Loops</td><td>Moderate (peaks within each loop)</td>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<td>Epicycloidal Paths</td><td>High (varies ±1-3% within loop)</td>",
+      "replace": "<td>True Trochoidal Paths</td><td>High (smoother variation within each loop)</td>",
+      "note": "name corrected; unsourced percentage removed"
+    },
+    {
+      "find": "<p>For hardened tool steels (45-62 HRC) and nickel-based superalloys like Inconel 718, we typically hold ae between 8% and 15% of tool diameter.",
+      "replace": "<p>For hardened tool steels (45-62 HRC) and nickel-based superalloys like Inconel 718, ae is usually held between about 8% and 15% of tool diameter.",
+      "note": "first person removed"
+    },
+    {
+      "find": "For aluminum alloys and softer stainless grades (304, 316L), ae can be pushed to 20-30% without meaningful tool life penalty, since thermal softening of the workpiece keeps shear forces manageable even at higher instantaneous contact.</p>",
+      "replace": "For aluminum alloys, ae can be pushed to 20-30% without a meaningful tool life penalty because the cutting forces are low; austenitic stainless grades such as 304 and 316L sit in between. Published guidance spans a similar range: <a data-link=\"src:hp-trochoidal\">a radial depth of cut of about 10% to 35% of the cutter diameter, with the cutter at 50% to 70% of the slot width</a>, refined with the tool maker's data.</p>",
+      "note": "'thermal softening' explanation removed; Harvey Performance source for the ae range and cutter-to-slot ratio"
+    },
+    {
+      "find": "ap can be extended to 1.5-3x the tool diameter in a single pass for tools with sufficient flute length and core strength — a dramatic increase over the 0.5-1x diameter ceiling typical of conventional slotting in the same material. This is particularly valuable in deep rib and web machining where conventional approaches would require 4-6 separate axial passes.</p>",
+      "replace": "ap can be extended to the full flute length in a single pass for tools with sufficient flute length and core strength — a dramatic increase over the shallow depths that conventional slotting tolerates in the same material. This is particularly valuable in deep rib and web machining where conventional approaches would require several separate axial passes.</p>",
+      "note": "unsourced multiples removed (table values kept)"
+    },
+    {
+      "find": "<td>1.8-2.5x</td>",
+      "replace": "<td>1.1-1.25x</td>",
+      "note": "chip thinning factor corrected: 1/sqrt(1-(1-2ae/D)^2) for ae 20-30 %"
+    },
+    {
+      "find": "<td>2.0-3.0x</td>",
+      "replace": "<td>1.25-1.4x</td>",
+      "note": "chip thinning factor for ae 15-20 %"
+    },
+    {
+      "find": "<td>2.5-3.5x</td>",
+      "replace": "<td>1.4-1.7x</td>",
+      "note": "chip thinning factor for ae 10-15 %"
+    },
+    {
+      "find": "<td>3.0-4.0x</td>",
+      "replace": "<td>1.5-1.85x</td>",
+      "note": "chip thinning factor for ae 8-12 %"
+    },
+    {
+      "find": "At 10% radial engagement, actual chip thickness drops to roughly a third of programmed feed per tooth without compensation, so the programmed feed must be scaled up by the inverse factor to restore true cutting chip load.",
+      "replace": "For radial engagement below half the diameter, the maximum chip thickness is hex = fz × √(1 − (1 − 2·ae/D)²). At 10% radial engagement, actual chip thickness drops to 60% of the programmed feed per tooth without compensation, and at 5% to under half, so the programmed feed must be scaled up by the inverse factor to restore true cutting chip load.",
+      "note": "corrected value (was 'a third') and formula added"
+    },
+    {
+      "find": "<p>Higher flute counts (5-7 flutes) are generally preferred over the 2-4 flute tools common in conventional slotting, because the shallow radial engagement means fewer teeth are needed to maintain continuous chip evacuation per revolution, and the additional flutes increase core diameter and rigidity for the extended axial reach.",
+      "replace": "<p>Higher flute counts (5-7 flutes) are generally preferred over the 2-4 flute tools common in conventional slotting: at shallow radial engagement only one or two teeth are in the cut at a time and each chip is thin, so the smaller flute gullets still clear the chips, while the extra flutes raise the feed rate and the larger core adds rigidity for the extended axial reach.",
+      "note": "reasoning corrected"
+    },
+    {
+      "find": "a uniform helix tool cutting a repeating loop pattern can excite chatter frequencies that a conventional straight-line toolpath would never encounter.</p>",
+      "replace": "a uniform helix tool cutting a repeating loop pattern can excite chatter frequencies that a conventional straight-line toolpath would never encounter, a risk that grows with tool overhang as in <a data-link=\"article:8d469778-6269-4804-a951-5eea1f6a9724\">deep pocket milling</a>.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "to catch dimensional drift from tool wear before it propagates into scrap, since trochoidal tool life curves can be less linear than conventional slotting due to the cyclical load reversal.</p>",
+      "replace": "to catch dimensional drift from tool wear before it propagates into scrap.</p>",
+      "note": "unverified claim removed"
+    },
+    {
+      "find": "Engagement-angle-aware adaptive clearing modules in Mastercam, Fusion 360, Siemens NX, and hyperMILL all calculate engagement dynamically based on stock model comparison, but default parameter sets vary significantly between packages",
+      "replace": "Engagement-angle-aware adaptive clearing modules in the major CAM packages calculate engagement dynamically based on stock model comparison, but default parameter sets vary significantly between packages",
+      "note": "product claims generalized"
+    },
+    {
+      "find": "Controllers with robust look-ahead (typically 200+ blocks) and spline/NURBS interpolation capability",
+      "replace": "Controllers with deep look-ahead and spline/NURBS interpolation capability",
+      "note": "unsourced block count removed"
+    },
+    {
+      "find": "We've measured reductions in total cycle time of 25-40% on these deeper, harder-material jobs once tool breakage risk is factored out of the conventional approach, alongside a 2-4x improvement in tool life due to reduced peak cutting temperature per flute engagement.</p>",
+      "replace": "On these deeper, harder-material jobs, trochoidal milling usually shortens total cycle time once tool breakage risk is factored into the conventional approach, and improves tool life through lower heat per flute engagement. Such comparisons are only meaningful when tool life is judged the same way for both strategies: <a data-link=\"src:iso-16092\">recommended procedures for tool-life testing in end milling</a> are given in ISO 8688-2, written for high-speed steel end mills in steel and cast iron, and the same discipline of fixed wear criteria and controlled conditions applies to carbide trials.</p>",
+      "note": "invented measurements removed; ISO 8688-2 source"
+    },
+    {
+      "find": "<p>For aluminum components destined for enclosures or housings machined alongside parts produced via <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> in mixed-process production runs, matching surface finish expectations between the CNC-milled slots and the molded features often requires a finishing pass at reduced step-forward distance (effectively a semi-finishing trochoidal loop at very low ae, around 5-8%) after the primary roughing trochoidal pass, rather than relying on the roughing geometry to deliver final surface quality directly.</p>",
+      "replace": "<p>For aluminum enclosures and housings with visible slots, meeting the surface finish expectation usually requires a finishing pass along the walls at low radial engagement after the primary roughing trochoidal pass, to remove the cusps left by the looping motion, rather than relying on the roughing geometry to deliver final surface quality directly.</p>",
+      "note": "unrelated service link and unsourced 5-8 % removed"
+    },
+    {
+      "find": "<p>In titanium alloys (Ti-6Al-4V), trochoidal milling delivers an additional benefit beyond cycle time: because peak cutting temperature per engagement cycle is substantially lower than conventional slotting, the heat-affected zone and associated microstructural alteration at the slot wall is reduced, which matters significantly for aerospace components subject to fatigue qualification under standards referencing surface integrity requirements. This is one of the underappreciated reasons trochoidal strategies have become near-standard practice in aerospace structural slotting operations over the past decade.</p>",
+      "replace": "<p>In titanium alloys (Ti-6Al-4V), trochoidal milling delivers an additional benefit beyond cycle time: because the cutting temperature per engagement is lower than in conventional slotting, thermal damage at the slot wall is less likely, which matters for aerospace components with surface integrity requirements. The same heat argument is central to <a data-link=\"article:5bc39440-34d6-422b-93d0-0102ac8984ab\">reducing tool wear in titanium machining</a>.</p>",
+      "note": "softened; unverified history claim removed; article link"
+    },
+    {
+      "find": "<p>5 to 7 flute solid carbide end mills with variable helix geometry are generally preferred over 2-4 flute conventional designs, since the shallow radial engagement needs fewer teeth for chip evacuation while higher flute count improves core rigidity for extended axial depths.</p>",
+      "replace": "<p>5 to 7 flute solid carbide end mills with variable helix geometry are generally preferred over 2-4 flute conventional designs, since at shallow radial engagement the thin chips still clear the smaller flutes, while the higher flute count raises the feed rate and improves core rigidity for extended axial depths.</p>",
+      "note": "reasoning corrected"
+    },
+    {
+      "find": "For cosmetic or tight-tolerance applications, a semi-finishing trochoidal pass at reduced engagement (5-8%) after roughing typically resolves this.</p>",
+      "replace": "For cosmetic or tight-tolerance applications, a finishing pass along the walls at reduced engagement after roughing typically resolves this.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "are often better served by conventional slotting for programming simplicity.</p>",
+      "replace": "are often better served by conventional slotting for programming simplicity.</p><p>More toolpath and tooling topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<td>Shallow (< 0.5x tool Ø)</td><td>Deep (> 1.0x tool Ø)</td>",
+      "replace": "<td>Shallow (&lt; 0.5x tool Ø)</td><td>Deep (&gt; 1.0x tool Ø)</td>",
+      "note": "raw angle brackets escaped"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "hp-trochoidal",
+        "sentence": "Published guidance spans a similar range: a radial depth of cut of about 10% to 35% of the cutter diameter, with the cutter at 50% to 70% of the slot width, refined with the tool maker's data."
+      },
+      {
+        "pool_id": "iso-16092",
+        "sentence": "Such comparisons are only meaningful when tool life is judged the same way for both strategies: recommended procedures for tool-life testing in end milling are given in ISO 8688-2, written for high-speed steel end mills in steel and cast iron, and the same discipline of fixed wear criteria and controlled conditions applies to carbide trials."
+      }
+    ],
+    "internal_links": [
+      "adaptive clearing toolpaths -> Adaptive Clearing Toolpaths: Reducing Cycle Time in Hardened Steel Pockets",
+      "deep pocket milling -> Minimizing Chatter in Deep Pocket Milling: Design Tips for Engineers",
+      "in-process probing routines -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "reducing tool wear in titanium machining -> Reducing Tool Wear in Titanium Machining: Optimized CAD Strategies",
+      "CNC machining (service) -> page:services/cnc-machining",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "CNC machining guides -> page:blog/category/cnc-machining"
+    ],
+    "removed": "'At Microns Hub, we specify trochoidal toolpaths... under our manufacturing services', 'We've measured reductions...', 'we typically hold ae', unrelated injection molding service link, CAM product feature claims.",
+    "figures": [
+      "Contact arc: full-width slot with 180-degree contact versus a side cut at ae = 0,1 D with a contact arc of about 37 degrees (arccos(1 - 2ae/D))",
+      "Trochoidal tool center path: overlapping loops advancing along a slot, tool about 55 % of the slot width, uncut stock ahead"
+    ],
+    "standards": "ISO 8688-2 cited for tool-life testing procedures in end milling, with its scope (HSS tools, steel and cast iron) stated.",
+    "unsourced": "Removed or softened: 30-60 % MRR gain, ap 1.5-3x D and 0.5-1x D ceiling, 4-6 passes, 20-30 % chip load, +-5-8 % / +-1-3 % engagement variation, 200+ block look-ahead, 25-40 % cycle time and 2-4x tool life 'measured', 5-8 % finishing engagement, aerospace adoption history, 40-hour run. Corrected: full slotting engages 180 degrees (not the whole circumference) and has no chip thinning; chip thickness at 10 % ae is 60 % of fz (not a third); chip thinning factor column of the parameter table recomputed from hex = fz sqrt(1 - (1 - 2ae/D)^2) (tables_edited); 'epicycloidal' path renamed true trochoidal (rolling along a line); flute-count reasoning. Table values for ae, ap and Vc kept as given (ae ranges consistent with the Harvey Performance 10-35 % guidance; ap and Vc not verified)."
+  }
+}

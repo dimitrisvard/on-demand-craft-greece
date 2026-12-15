@@ -1,0 +1,183 @@
+{
+  "slug": "multi-spindle-cnc-when-volume-justifies-dedicated-machine-configuration",
+  "meta_title": "Multi-Spindle CNC: When Volume Justifies It | Microns Hub",
+  "meta_description": "Multi-spindle CNC explained: how parallel stations cut cycle time, how tooling cost and changeover set the break-even volume, and which parts suit it.",
+  "excerpt": "Multi-spindle lathes machine six or more bars at once. See how station indexing, tooling cost and per-spindle quality control decide when volume justifies one.",
+  "edits": [
+    {
+      "find": "<p>A single-spindle CNC turning center producing a 15mm brass fitting at a cycle time of 42 seconds will always lose a cost-per-piece battle against a six-spindle cam-driven machine producing the same part in 8 seconds. That is not a marketing claim — it is a function of how many tools simultaneously remove material from six separate bars at once.",
+      "replace": "<p>At high volume, a single-spindle CNC turning center producing a small brass fitting loses the cost-per-piece battle against a six-spindle machine producing the same part. The reason is mechanical, not commercial: on the multi-spindle machine, tools remove material from six separate bars at once, each at a different station.",
+      "note": "invented cycle times removed"
+    },
+    {
+      "find": "<li>Multi-spindle CNC (6- or 8-spindle configurations) typically becomes cost-justified above 50,000–100,000 pieces annually for parts under 40mm diameter, depending on cycle complexity.</li>",
+      "replace": "<li>Multi-spindle CNC (6- or 8-spindle configurations) becomes cost-justified only at high, stable annual volumes; the break-even depends on part size, cycle complexity and tooling cost.</li>",
+      "note": "unsourced volume thresholds removed"
+    },
+    {
+      "find": "CNC-controlled multi-spindle (e.g., Index MS-series, Tornos MultiSwiss) bridges flexibility and throughput.</li><li>Tolerance capability on multi-spindle platforms is inherently tighter on diameter (±0,01mm achievable) but requires compensation strategies for synchronized tool deflection across stations.</li><li>Tooling investment (€15,000–€60,000 per job setup) must be amortized against volume — below threshold, standard <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> on single-spindle platforms remain more economical.</li>",
+      "replace": "CNC-controlled multi-spindle machines bridge flexibility and throughput.</li><li>Each spindle has its own bearings, collet and thermal behaviour, so tolerance capability must be monitored per spindle, with compensation for tool wear and deflection across stations.</li><li>The station tooling of each job is a large non-recurring cost that must be amortized against volume; below that volume, <a data-link=\"page:services/cnc-machining\">single-spindle CNC turning</a> remains more economical.</li>",
+      "note": "brand names, unsourced tolerance and tooling cost removed"
+    },
+    {
+      "find": "This means a part requiring eight discrete operations, which might take 48 seconds on a single-spindle machine with a 6-second toolchange penalty, can complete in as little as 7–9 seconds per part on a six-spindle platform, since the longest station (typically the finish-turning or deep-drilling operation) dictates the index rate.</p>",
+      "replace": "This means a part requiring eight discrete operations, which a single-spindle machine performs one after another with tool changes in between, completes at the rate of the longest station on a six-spindle platform, typically the finish-turning or deep-drilling operation.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cycle time per part on a single-spindle machine compared with a multi-spindle machine</title><text x=\"360\" y=\"44\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2a37\">Cycle time per part</text><text x=\"185\" y=\"125\" text-anchor=\"end\" fill=\"#1f2a37\">Single spindle</text><rect x=\"200\" y=\"100\" width=\"60\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"260\" y=\"100\" width=\"50\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"310\" y=\"100\" width=\"90\" height=\"40\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"400\" y=\"100\" width=\"40\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"440\" y=\"100\" width=\"70\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"510\" y=\"100\" width=\"30\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"370\" y=\"166\" text-anchor=\"middle\" fill=\"#1f2a37\">Sum of all operations</text><text x=\"185\" y=\"225\" text-anchor=\"end\" fill=\"#1f2a37\">Multi-spindle</text><rect x=\"200\" y=\"200\" width=\"90\" height=\"40\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"245\" y=\"266\" text-anchor=\"middle\" fill=\"#1f2a37\">Longest station only</text><line x1=\"200\" y1=\"310\" x2=\"552\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"562,310 550,304 550,316\" fill=\"#1f2a37\"/><text x=\"572\" y=\"315\" fill=\"#1f2a37\">Time</text></svg><figcaption>Illustration: on a single-spindle machine the operations run one after another, while on a multi-spindle machine all stations cut at once and the longest station sets the cycle (not to scale, no measured times).</figcaption></figure>",
+      "note": "invented cycle times removed; figure 1"
+    },
+    {
+      "find": "Station 5 threading, and Station 6 parting off.</p>",
+      "replace": "Station 5 threading, and Station 6 parting off.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>End view of a six-spindle drum with one machining operation at each station</title><circle cx=\"250\" cy=\"185\" r=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"250\" cy=\"100\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"323.6\" cy=\"142.5\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"323.6\" cy=\"227.5\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"250\" cy=\"270\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"176.4\" cy=\"227.5\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"176.4\" cy=\"142.5\" r=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M 215.4 165 A 40 40 0 0 1 284.6 165\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"288.6,171.9 287.9,160.8 279.3,165.8\" fill=\"#1f2a37\"/><text x=\"250\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\">Index</text><text x=\"250\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">1 Face, centre</text><text x=\"378\" y=\"118\" fill=\"#1f2a37\">2 Rough OD</text><text x=\"378\" y=\"262\" fill=\"#1f2a37\">3 Finish OD</text><text x=\"250\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">4 Drill</text><text x=\"122\" y=\"262\" text-anchor=\"end\" fill=\"#1f2a37\">5 Thread</text><text x=\"122\" y=\"118\" text-anchor=\"end\" fill=\"#1f2a37\">6 Part off</text><line x1=\"372\" y1=\"185\" x2=\"466\" y2=\"185\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"474\" y=\"190\" fill=\"#1f2a37\">Spindle drum</text><text x=\"474\" y=\"232\" fill=\"#1f2a37\">One bar per spindle,</text><text x=\"474\" y=\"252\" fill=\"#1f2a37\">all stations cut at once</text></svg><figcaption>Illustration: end view of a six-spindle drum; each spindle holds a bar, each station performs one operation, and the drum indexes all spindles to the next station together (not to scale).</figcaption></figure>",
+      "note": "figure 2: spindle drum"
+    },
+    {
+      "find": "programmable via G-code equivalent, with changeover times reduced from days to hours). The CNC-controlled variant, exemplified by machines like the Tornos MultiSwiss 6x14 or Index MS32C, has largely displaced pure cam machines for mid-volume production because it allows a single asset to serve multiple part families without physical cam-set replacement.</p>",
+      "replace": "programmable via G-code equivalent, with much shorter changeovers). The CNC-controlled variant is widely used for mid-volume production because it allows a single asset to serve multiple part families without physical cam-set replacement.</p>",
+      "note": "brand and model names removed"
+    },
+    {
+      "find": "A dedicated multi-spindle setup — including cam sets, collet systems, guide bushings, and station-specific tooling — commonly requires €15,000 to €60,000 in non-recurring engineering and tooling investment before the first conforming part is produced.",
+      "replace": "A dedicated multi-spindle setup — including cam sets, collet systems, guide bushings, and station-specific tooling — requires a substantial non-recurring engineering and tooling investment before the first conforming part is produced.",
+      "note": "unsourced cost range removed"
+    },
+    {
+      "find": "typically single-spindle CNC turning with live tooling or Swiss-type turning for slender parts.</p>",
+      "replace": "typically single-spindle CNC turning with live tooling or <a data-link=\"article:15319660-8476-44ec-af20-adfcaf102213\">Swiss-type turning for slender parts</a>.</p>",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Our internal cost modeling across typical steel and brass turned components (6mm–25mm OD range) shows the following break-even pattern. Below approximately 30,000 pieces annually, the amortized tooling cost per part on a dedicated multi-spindle job typically exceeds the cycle-time savings, making single-spindle CNC turning the more economical path. Between 30,000 and 80,000 pieces, CNC-controlled multi-spindle machines reach parity, offering both tooling flexibility and throughput gains. Above 80,000–100,000 pieces annually, particularly for parts with five or more discrete features (OD turning, ID boring, cross-drilling, threading, knurling), cam-driven or hybrid multi-spindle configurations deliver the lowest achievable cost-per-piece, often 35–55% below single-spindle equivalents.</p>",
+      "replace": "<p>For steel and brass turned components the break-even follows a common pattern. At low annual volumes, the amortized tooling cost per part on a dedicated multi-spindle job exceeds the cycle-time savings, which makes single-spindle CNC turning the more economical path. At medium volumes, CNC-controlled multi-spindle machines reach parity, offering both tooling flexibility and throughput gains. At high, stable volumes, particularly for parts with five or more discrete features (OD turning, ID boring, cross-drilling, threading, knurling), cam-driven or hybrid multi-spindle configurations deliver the lowest achievable cost per piece. Where these thresholds lie depends on the part, the material and the tooling cost, so they have to be calculated part by part.</p>",
+      "note": "invented internal cost model, thresholds and savings removed"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Annual Volume</th><th scope=\"col\">Recommended Platform</th><th scope=\"col\">Typical Cost-per-Part Index</th><th scope=\"col\">Changeover Flexibility</th></tr></thead><tbody><tr><td>Under 10,000 pcs</td><td>Single-spindle CNC turning</td><td>100 (baseline)</td><td>High — hours</td></tr><tr><td>10,000–30,000 pcs</td><td>Single-spindle CNC with live tooling / Swiss-type</td><td>85–95</td><td>Moderate — hours to 1 day</td></tr><tr><td>30,000–80,000 pcs</td><td>CNC-controlled multi-spindle</td><td>55–70</td><td>Moderate — 1–2 days</td></tr><tr><td>Above 80,000 pcs</td><td>Cam-driven multi-spindle (dedicated)</td><td>40–55</td><td>Low — 3–7 days for full changeover</td></tr></tbody>",
+      "replace": "<thead><tr><th scope=\"col\">Annual Volume</th><th scope=\"col\">Recommended Platform</th><th scope=\"col\">Relative Cost per Part</th><th scope=\"col\">Changeover Flexibility</th></tr></thead><tbody><tr><td>Prototypes and small batches</td><td>Single-spindle CNC turning</td><td>Baseline</td><td>High — hours</td></tr><tr><td>Low to medium</td><td>Single-spindle CNC with live tooling / Swiss-type</td><td>Slightly lower</td><td>Moderate — hours</td></tr><tr><td>Medium</td><td>CNC-controlled multi-spindle</td><td>Lower</td><td>Moderate — longer than single-spindle</td></tr><tr><td>High and stable</td><td>Cam-driven multi-spindle (dedicated)</td><td>Lowest</td><td>Low — days for a full changeover</td></tr></tbody>",
+      "note": "invented volumes and cost index made qualitative"
+    },
+    {
+      "find": "parts produced in Spindle 3 may trend 0,003–0,006mm different in diameter from parts produced in Spindle 6, even running identical tool offsets. This spindle-to-spindle variation, often called \"spindle banding,\" must be actively monitored through SPC sampling that tracks each spindle's output separately, not just the aggregate part population.</p>",
+      "replace": "parts produced in Spindle 3 may trend slightly different in diameter from parts produced in Spindle 6, even running identical tool offsets. This spindle-to-spindle variation must be monitored with <a data-link=\"src:nist-ehandbook\">statistical process control</a> that tracks each spindle's output separately, not just the aggregate part population.</p>",
+      "note": "unsourced numbers and unverified term removed; source for SPC"
+    },
+    {
+      "find": "<p>With proper thermal stabilization (typically a 30–45 minute warm-up cycle) and synchronized tool wear compensation, well-maintained multi-spindle platforms routinely achieve diametral tolerances of ±0,01mm to ±0,02mm per ISO 2768-fine (f) class, with Cpk values above 1,33 sustained across full production runs. Length tolerances controlled by cross-slide stops are typically held to ±0,03mm, while features machined from secondary tooling blocks (cross-drilling, side-milling) fall closer to ±0,05mm due to accumulated stack tolerances from the spindle carrier indexing repeatability.</p>",
+      "replace": "<p>With thermal stabilization after a warm-up cycle and synchronized tool wear compensation, well-maintained multi-spindle platforms hold diameters to individually toleranced values far tighter than the fine class of <a data-link=\"src:iso-85741\">ISO 2768:2026 general tolerances</a>, which only covers dimensions without an individual tolerance. Lengths set by cross-slide stops, and features machined from secondary tooling blocks (cross-drilling, side-milling), are usually held to wider tolerances, because the indexing repeatability of the spindle carrier adds to their tolerance stack.</p>",
+      "note": "±0,01 mm is not an ISO 2768 fine-class value; corrected; unsourced numbers and Cpk claim removed"
+    },
+    {
+      "find": "burr formation at the intersection is unavoidable given the simultaneous drilling cycle and lack of dwell time for chip evacuation. Engineers specifying these parts should reference proven <a href=\"/en/blog/deburring-strategies-for-intersecting-holes-thermal-abrasive-and-manual-methods\" data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategies for intersecting holes</a> early",
+      "replace": "burr formation at the intersection is unavoidable. Engineers specifying these parts should choose among the <a data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategies for intersecting holes</a> early",
+      "note": "link as reference; doubtful causal clause removed"
+    },
+    {
+      "find": "Free-machining materials remain the default choice for multi-spindle production precisely because chip control becomes exponentially harder to manage across six simultaneous cutting zones.</p>",
+      "replace": "Free-machining materials, such as <a data-link=\"material:brass-cuzn39pb3\">CuZn39Pb3 brass</a>, remain the default choice for multi-spindle production precisely because chip control becomes much harder to manage across six simultaneous cutting zones.</p>",
+      "note": "material link; exaggeration softened"
+    },
+    {
+      "find": "<thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Machinability Rating</th><th scope=\"col\">Typical Application</th><th scope=\"col\">Multi-Spindle Suitability</th></tr></thead><tbody><tr><td>CuZn39Pb3 (Brass 360)</td><td>100 (reference)</td><td>Fittings, connectors, valve bodies</td><td>Excellent — self-breaking chips</tr><tr><td>11SMnPb30 (Free-cutting steel)</td><td>70–80</td><td>Fasteners, pins, shafts</td><td>Excellent</td></tr><tr><td>AISI 303 Stainless</td><td>45–60</td><td>Medical fittings, marine hardware</td><td>Good — requires sulfur additive grade</td></tr><tr><td>Al 6061-T6</td><td>90</td><td>Lightweight housings, aerospace bushings</td><td>Good — built-up edge risk at high speed</td></tr><tr><td>AISI 316L</td><td>35–40</td>",
+      "replace": "<thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Machinability</th><th scope=\"col\">Typical Application</th><th scope=\"col\">Multi-Spindle Suitability</th></tr></thead><tbody><tr><td>CuZn39Pb3 (CW614N leaded brass)</td><td>Very high (common reference)</td><td>Fittings, connectors, valve bodies</td><td>Excellent — self-breaking chips</td></tr><tr><td>11SMnPb30 (Free-cutting steel)</td><td>High</td><td>Fasteners, pins, shafts</td><td>Excellent</td></tr><tr><td>AISI 303 Stainless</td><td>Moderate</td><td>Medical fittings, marine hardware</td><td>Good — the added sulfur aids chip breaking</td></tr><tr><td>Al 6061-T6</td><td>High</td><td>Lightweight housings, aerospace bushings</td><td>Good — built-up edge risk at high speed</td></tr><tr><td>AISI 316L</td><td>Low</td>",
+      "note": "CuZn39Pb3 is not 'Brass 360' (C36000 is CuZn36Pb3); 303 is itself the sulfur grade; unsourced ratings made qualitative; missing </td> fixed"
+    },
+    {
+      "find": "Understanding when <a href=\"/en/blog/wire-edm-for-tight-internal-corners-when-milling-can-t-reach\" data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire EDM for tight internal corners</a> becomes necessary",
+      "replace": "Understanding when <a data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire EDM for tight internal corners</a> becomes necessary",
+      "note": "link as reference"
+    },
+    {
+      "find": "and guide bushings matched to bar stock diameter within 0,02mm. This package alone can represent 60–70% of the total non-recurring cost for a new part introduction.</p>",
+      "replace": "and guide bushings matched closely to the bar stock diameter. This package is usually the largest part of the non-recurring cost of a new part introduction.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "cutting new part changeover time from the 3–5 days typical of cam retooling to 4–8 hours of program loading, tool offset calibration, and first-article verification. However, this flexibility comes at a capital premium — CNC-controlled multi-spindle machines typically cost 1,4–1,8 times more than equivalent cam-driven platforms,",
+      "replace": "cutting new part changeover from days of cam retooling to hours of program loading, tool offset calibration, and first-article verification. However, this flexibility comes at a capital premium — CNC-controlled multi-spindle machines cost more than equivalent cam-driven platforms,",
+      "note": "unsourced times and price ratio removed"
+    },
+    {
+      "find": "<p>A practical rule our engineering team applies when evaluating a new part for multi-spindle candidacy: if the annual volume is below 50,000 pieces and the part is expected to run for fewer than three years before a design revision, the NRE tooling cost rarely amortizes favorably, and standard CNC turning or milling via our manufacturing services remains the financially sound path.",
+      "replace": "<p>A practical rule of thumb when evaluating a new part for multi-spindle production: if the annual volume is modest and a design revision is expected within a few years, the NRE tooling cost rarely amortizes favorably, and standard CNC turning or milling remains the financially sound path.",
+      "note": "invented team rule and 'our manufacturing services' removed"
+    },
+    {
+      "find": "<p>Multi-spindle platforms excel at rotationally symmetric parts under roughly 42mm OD with length-to-diameter ratios below 8:1, produced from bar stock in high repetition.",
+      "replace": "<p>Multi-spindle platforms excel at small, rotationally symmetric parts within the bar capacity of the machine, produced from bar stock in high repetition.",
+      "note": "unsourced size limits removed"
+    },
+    {
+      "find": "or non-rotational geometry are better served by machining centers, even at high volume,",
+      "replace": "or non-rotational geometry are better served by <a data-link=\"article:1aa0dc67-1c6c-4417-b21b-76b0c4b0c72b\">vertical or horizontal machining centers</a>, even at high volume,",
+      "note": "internal link"
+    },
+    {
+      "find": "with ongoing monitoring at a sampling frequency proportional to the criticality of the feature — typically every 50th part for critical diameters, every 200th for non-critical lengths.</p>",
+      "replace": "with ongoing monitoring at a sampling frequency proportional to the criticality of the feature.</p>",
+      "note": "invented sampling intervals removed"
+    },
+    {
+      "find": "<p>For parts destined for regulated industries — automotive per IATF 16949 or medical per ISO 13485 — full first-article inspection reports (FAIR) must document spindle-of-origin traceability, which requires either physical part marking or lot segregation by production run. This documentation overhead is a real cost that must be included in the volume-justification calculation, as it adds both cycle time (for marking) and administrative burden that smaller job shops may underestimate when budgeting a multi-spindle transition.</p>",
+      "replace": "<p>For parts destined for regulated industries, such as automotive supply chains working to IATF 16949 or medical device makers working to ISO 13485, customers often require first-article inspection reports and may ask for spindle-of-origin traceability, which needs either physical part marking or lot segregation by production run. This documentation overhead is a real cost that must be included in the volume-justification calculation, as it adds both cycle time (for marking) and administrative burden. Related <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a> cover process planning for turned and milled parts in more detail.</p>",
+      "note": "overstated 'must' softened; topic page"
+    },
+    {
+      "find": "<p>For most turned components under 40mm diameter with moderate feature complexity, the break-even point typically falls between 30,000 and 80,000 pieces per year, depending on whether a cam-driven or CNC-controlled multi-spindle platform is selected and how much NRE tooling investment is required.</p>",
+      "replace": "<p>There is no general figure. The break-even volume depends on part size and feature complexity, on whether a cam-driven or CNC-controlled multi-spindle platform is selected, and on how much NRE tooling investment is required, so it has to be calculated for each part.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>Multi-spindle platforms can achieve diametral tolerances of ±0,01mm to ±0,02mm per ISO 2768-f, comparable to or tighter than single-spindle turning, but require",
+      "replace": "<p>Multi-spindle platforms can hold diametral tolerances comparable to single-spindle turning, but require",
+      "note": "wrong ISO 2768 reference and unsourced values removed"
+    },
+    {
+      "find": "but changeover to a new part requires physical cam replacement taking 3–5 days.",
+      "replace": "but changeover to a new part requires physical cam replacement that takes days.",
+      "note": "unsourced time softened"
+    },
+    {
+      "find": "<p>A complete six-station tooling package, including form tools, cam sets or servo programs, and guide bushings, typically ranges from €15,000 to €60,000 depending on part complexity, and must be amortized against projected volume before committing to the platform.</p>",
+      "replace": "<p>There is no general price. A complete six-station tooling package, including form tools, cam sets or servo programs, and guide bushings, is a significant one-off cost that depends on part complexity, and it must be amortized against projected volume before committing to the platform.</p>",
+      "note": "unsourced price range removed"
+    },
+    {
+      "find": "Stainless steels like AISI 303 perform well with sulfur-additive grades, while AISI 316L requires reduced speeds and careful chip control.</p>",
+      "replace": "The free-machining stainless steel AISI 303, which contains added sulfur, performs well, while AISI 316L requires reduced speeds and careful chip control.</p>",
+      "note": "303 is itself the sulfur-added grade"
+    },
+    {
+      "find": "once amortized tooling cost per piece drops below the cycle-time savings achieved through parallel station processing, typically yielding 35–55% lower cost-per-part compared to single-spindle alternatives at high volumes.</p>",
+      "replace": "once amortized tooling cost per piece drops below the cycle-time savings achieved through parallel station processing.</p>",
+      "note": "unsourced saving removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "nist-ehandbook",
+        "sentence": "This spindle-to-spindle variation must be monitored with statistical process control that tracks each spindle's output separately, not just the aggregate part population."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "...well-maintained multi-spindle platforms hold diameters to individually toleranced values far tighter than the fine class of ISO 2768:2026 general tolerances, which only covers dimensions without an individual tolerance."
+      }
+    ],
+    "internal_links": [
+      "Swiss-type turning for slender parts -> Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts",
+      "deburring strategies for intersecting holes -> Deburring Strategies for Intersecting Holes: Thermal, Abrasive, and Manual Methods",
+      "wire EDM for tight internal corners -> Wire EDM for Tight Internal Corners: When Milling Can't Reach",
+      "vertical or horizontal machining centers -> Machine Selection for Your Part: VMC vs. HMC vs. Turn-Mill Decision Guide",
+      "CuZn39Pb3 brass -> material page brass-cuzn39pb3",
+      "single-spindle CNC turning -> service page cnc-machining",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "'Our internal cost modeling' and 'a practical rule our engineering team applies' (invented company experience); leftover 'our manufacturing services'; machine brand and model names; 'not a marketing claim' framing.",
+    "figures": [
+      "Cycle time per part: single-spindle operations in sequence versus multi-spindle where the longest station sets the cycle (no measured times)",
+      "End view of a six-spindle drum with one operation per station (face and centre, rough OD, finish OD, drill, thread, part off) and the index direction"
+    ],
+    "standards": "'±0,01 mm to ±0,02 mm per ISO 2768-fine (f)' was wrong (the former ISO 2768-1 fine class was ±0,05 to ±0,1 mm in the small size ranges, and general tolerances do not cover individually toleranced diameters); corrected and ISO 2768:2026 named. IATF 16949 and ISO 13485 named neutrally as customer requirements.",
+    "unsourced": "Removed: cycle times (42 s, 8 s, 48 s, 7-9 s), annual volume thresholds (10 000 to 100 000 pcs), cost index, savings (35-55 %), tooling cost (EUR 15 000-60 000), 60-70 % NRE share, changeover times (3-5 days, 4-8 h, 3-7 days), CNC machine price ratio (1,4-1,8x), spindle-to-spindle drift (0,003-0,006 mm), warm-up time, Cpk 1,33, length and cross-drilling tolerances, sampling intervals, 42 mm / 8:1 size limits, machinability ratings (replaced by qualitative grades). 'Spindle banding' removed as an unverified term."
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "slug": "chip-evacuation-strategies-peck-drilling-vs-gun-drilling-for-deep-holes",
+  "meta_title": "Peck Drilling vs Gun Drilling: Deep Hole Guide | Microns Hub",
+  "meta_description": "Peck drilling vs gun drilling for deep holes: how each clears chips, practical L/D limits, material effects, straightness, tolerances and cost compared.",
+  "excerpt": "Peck drilling or gun drilling for a deep hole? How each method clears chips, where the L/D limits lie, and how material, straightness and volume decide.",
+  "edits": [
+    {
+      "find": "This is the engineering reality that separates peck drilling from gun drilling, and choosing incorrectly between them on a 400 mm deep oil gallery or a hydraulic manifold bore costs real money in tooling, cycle time, and rework.</p>",
+      "replace": "This is the engineering reality that separates peck drilling from gun drilling, and choosing incorrectly between them on a deep oil gallery or a hydraulic manifold bore costs real money in tooling, cycle time, and rework.</p>",
+      "note": "arbitrary depth removed"
+    },
+    {
+      "find": "<p>At Microns Hub, we machine deep-hole features daily across tool steels, stainless alloys, and aerospace titanium grades, and the decision between these two strategies is never arbitrary — it is driven by length-to-diameter ratio, material behavior, required straightness, and production volume.",
+      "replace": "<p>In <a data-link=\"page:services/cnc-machining\">CNC drilling of deep holes</a> in tool steels, stainless alloys and titanium, the choice between these two strategies is never arbitrary — it is driven by length-to-diameter ratio, material behavior, required straightness, and production volume.",
+      "note": "company experience claim removed; service link at first mention of the process"
+    },
+    {
+      "find": "<li>Peck drilling (G83/G73 cycles) is economical for L/D ratios up to about 8:1 to 10:1 on standard machining centers, using periodic retraction to clear chips without specialized tooling.</li><li>Gun drilling uses a single-flute carbide tool with high-pressure internal coolant to achieve L/D ratios exceeding 100:1, with superior straightness and surface finish but higher capital equipment cost.</li>",
+      "replace": "<li>Peck drilling (G83/G73 cycles) is economical, as a rule of thumb, for L/D ratios up to about 8:1 to 10:1 on standard machining centers, using periodic retraction to clear chips without specialized tooling.</li><li>Gun drilling uses a single-flute carbide tool with high-pressure internal coolant to reach L/D ratios far beyond those of twist drills, with better straightness and surface finish but higher equipment and tooling cost.</li>",
+      "note": "rule of thumb marked; 100:1 kept only in the body"
+    },
+    {
+      "find": "<li>Tolerance expectations differ sharply: peck drilling typically holds ±0.05 mm to ±0.10 mm diametrically, while gun drilling can achieve ±0.02 mm with straightness under 0.1 mm per 100 mm of depth.</li>",
+      "replace": "<li>Tolerance expectations differ sharply: a peck-drilled hole usually needs reaming or boring for a close diametral tolerance and drifts with depth, while a gun-drilled hole is much straighter and often finished in one pass.</li>",
+      "note": "unsourced tolerance and straightness values removed"
+    },
+    {
+      "find": "Chips begin compacting inside the hole, generating frictional heat that work-hardens the bore wall in stainless steels like 316L, or causes built-up edge (BUE) in ductile materials like Al 6061-T6. Beyond 5:1, drill wander becomes significant because the unsupported tool length flexes under radial cutting forces, producing bellmouthing at the entry and off-axis exit points.</p>",
+      "replace": "Chips begin compacting inside the hole, generating frictional heat that work-hardens the bore wall in stainless steels like <a data-link=\"material:stainless-steel-316l\">316L stainless steel</a>, or causes built-up edge (BUE) in ductile materials like Al 6061-T6. As depth grows, drill wander becomes significant because the long tool flexes under radial cutting forces, producing bellmouthing at the entry and off-axis exit points.</p>",
+      "note": "unsupported 5:1 threshold softened; material link"
+    },
+    {
+      "find": "accelerating flank wear and, in extreme cases, causing thermal cracking in carbide inserts.",
+      "replace": "accelerating flank wear and, in extreme cases, causing thermal cracking of carbide cutting edges.",
+      "note": "drills, not inserts"
+    },
+    {
+      "find": "<p>The critical variable is the peck increment, typically specified as a percentage of drill diameter or an absolute depth value. For Al 6061-T6, increments of 1.0 to 1.5 times diameter are common because chips form long and stringy; for 1045 carbon steel, increments of 0.5 to 0.75 times diameter help manage the shorter, more abrasive chip.",
+      "replace": "<p>The critical variable is the peck increment, typically specified as a multiple of drill diameter or an absolute depth value. Free-cutting steels break their chips easily and tolerate larger pecks; gummy materials such as aluminum alloys and low-carbon steels form long, stringy chips that call for shorter pecks or a chip-breaking cycle (G73); work-hardening stainless steels need small pecks with a constant feed to keep heat low. Drill makers' cutting data give the starting values for each tool and material.",
+      "note": "unsourced increments removed; contradiction (stringy chips with larger pecks) resolved"
+    },
+    {
+      "find": "too deep and you reintroduce the packing problem peck drilling exists to solve.</p>",
+      "replace": "too deep and you reintroduce the packing problem peck drilling exists to solve.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>G83 peck drilling cycle with full retraction</title><rect x=\"60\" y=\"120\" width=\"600\" height=\"180\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"60\" y1=\"95\" x2=\"660\" y2=\"95\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"60\" y=\"85\" fill=\"#1f2a37\">R plane</text><text x=\"660\" y=\"112\" text-anchor=\"end\" fill=\"#1f2a37\">Top surface</text><line x1=\"150\" y1=\"95\" x2=\"150\" y2=\"160\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"180\" y1=\"160\" x2=\"180\" y2=\"103\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"180,95 175,105 185,105\" fill=\"#9ca3af\"/><line x1=\"270\" y1=\"95\" x2=\"270\" y2=\"155\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"270\" y1=\"155\" x2=\"270\" y2=\"200\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"300\" y1=\"200\" x2=\"300\" y2=\"103\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"300,95 295,105 305,105\" fill=\"#9ca3af\"/><line x1=\"390\" y1=\"95\" x2=\"390\" y2=\"195\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"390\" y1=\"195\" x2=\"390\" y2=\"240\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"420\" y1=\"240\" x2=\"420\" y2=\"103\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"420,95 415,105 425,105\" fill=\"#9ca3af\"/><line x1=\"510\" y1=\"95\" x2=\"510\" y2=\"235\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"510\" y1=\"235\" x2=\"510\" y2=\"280\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"540\" y1=\"280\" x2=\"540\" y2=\"103\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"540,95 535,105 545,105\" fill=\"#9ca3af\"/><line x1=\"140\" y1=\"160\" x2=\"190\" y2=\"160\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"260\" y1=\"200\" x2=\"310\" y2=\"200\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"380\" y1=\"240\" x2=\"430\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"500\" y1=\"280\" x2=\"620\" y2=\"280\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"625\" y=\"285\" fill=\"#b45309\">Final</text><line x1=\"600\" y1=\"200\" x2=\"600\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"600,200 596,208 604,208\" fill=\"#1f2a37\"/><polygon points=\"600,240 596,232 604,232\" fill=\"#1f2a37\"/><line x1=\"440\" y1=\"200\" x2=\"605\" y2=\"200\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"612\" y=\"225\" fill=\"#1f2a37\">Q</text><line x1=\"80\" y1=\"330\" x2=\"115\" y2=\"330\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"123\" y=\"335\" fill=\"#1f2a37\">Feed (cutting)</text><line x1=\"320\" y1=\"330\" x2=\"355\" y2=\"330\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"363\" y=\"335\" fill=\"#1f2a37\">Rapid and retract</text></svg><figcaption>Illustration: in a G83 peck cycle the drill feeds one increment Q, retracts fully to the R plane to clear chips, returns rapidly to just above the previous depth and feeds the next increment until the final depth (not to scale).</figcaption></figure>",
+      "note": "figure 1 (G83 cycle)"
+    },
+    {
+      "find": "<p>Peck drilling's practical ceiling sits around L/D 8:1 to 10:1 for standard drills, and up to 20:1 with specialized long-series or aircraft-extension drills, though straightness degrades noticeably past 12:1 due to drill deflection. It remains the default choice for prototype runs, low-to-mid volume production, and holes where tolerance requirements fall within ±0.08 mm to ±0.13 mm, which covers a large share of bracket, housing, and fixture plate drawings we process through our manufacturing services every month.</p>",
+      "replace": "<p>As a rule of thumb, peck drilling's practical ceiling sits around L/D 8:1 to 10:1 for standard drills, and higher with long-series or extension drills, though straightness degrades as the drill gets longer. Solid carbide drills with internal coolant are offered for considerably deeper holes, which blurs the boundary, as explained in this article on <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling</a>. Peck drilling remains the default choice for prototype runs, low-to-mid volume production, and holes with moderate tolerances, which covers a large share of bracket, housing and fixture plate drawings.</p>",
+      "note": "unsourced tolerance range and 'our manufacturing services' removed; article link"
+    },
+    {
+      "find": "High-pressure coolant — typically 20 to 70 bar depending on diameter and material — is forced through the tool body and exits directly at the cutting edge,",
+      "replace": "High-pressure coolant, delivered through the tool as described in this overview of <a data-link=\"src:hp-coolant\">coolant delivery in CNC machining</a>, is forced through the tool body and exits directly at the cutting edge,",
+      "note": "unsourced pressure range removed; source"
+    },
+    {
+      "find": "<p>Because the single cutting edge creates an inherently unbalanced radial force, gun drilling machines incorporate a bushing or pilot sleeve at the hole entry to guide the tool precisely on center from the first micron of engagement. This bushing is non-negotiable; without it, the tool's natural tendency to drift would compromise the entire straightness advantage the process is designed to deliver. Spindle speeds for gun drilling run considerably higher than peck drilling for equivalent diameters, often 3,000 to 8,000 RPM for small-diameter tools in steel, combined with very low feed rates of 0.01 to 0.05 mm per revolution to maintain a thin, consistent chip.</p>",
+      "replace": "<p>Because the single cutting edge creates an inherently unbalanced radial force, the tool head carries guide pads that bear against the bore wall and take up that force, burnishing the surface as they go. At the hole entry, dedicated gun drilling machines guide the tool with a bushing, while on a machining center a short, accurate pilot hole does the same job. This guidance is non-negotiable; without it, the tool's natural tendency to drift would compromise the straightness advantage the process is designed to deliver. Gun drills run at high spindle speeds combined with low feeds per revolution to keep the chip thin and consistent.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Gun drill in section with coolant in and chips out</title><rect x=\"300\" y=\"110\" width=\"380\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"300\" y=\"160\" width=\"300\" height=\"40\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"240\" y=\"135\" width=\"50\" height=\"25\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"240\" y=\"200\" width=\"50\" height=\"25\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"100\" y=\"172\" width=\"460\" height=\"23\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"560\" y=\"168\" width=\"40\" height=\"32\" fill=\"#1f2a37\"/><rect x=\"566\" y=\"196\" width=\"10\" height=\"4\" fill=\"#0f766e\"/><rect x=\"584\" y=\"196\" width=\"10\" height=\"4\" fill=\"#0f766e\"/><line x1=\"110\" y1=\"184\" x2=\"545\" y2=\"184\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><polygon points=\"557,184 545,179 545,189\" fill=\"#0f766e\"/><text x=\"100\" y=\"222\" fill=\"#0f766e\">Coolant in</text><line x1=\"590\" y1=\"165\" x2=\"228\" y2=\"165\" stroke=\"#b45309\" stroke-width=\"2.5\"/><polygon points=\"216,165 228,160 228,170\" fill=\"#b45309\"/><text x=\"208\" y=\"150\" text-anchor=\"end\" fill=\"#b45309\">Chips out</text><text x=\"265\" y=\"125\" text-anchor=\"middle\" fill=\"#1f2a37\">Guide bushing</text><line x1=\"440\" y1=\"195\" x2=\"440\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"440\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">Single-flute tool</text><line x1=\"590\" y1=\"200\" x2=\"620\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"620\" y=\"298\" text-anchor=\"middle\" fill=\"#1f2a37\">Guide pads</text><text x=\"490\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Workpiece</text></svg><figcaption>Illustration: in gun drilling, coolant flows through the tool to the cutting edge and flushes the chips back along the external V-flute, while the bushing and the guide pads keep the tool on axis (not to scale).</figcaption></figure>",
+      "note": "guide pads added (the real balancing mechanism); pilot hole on machining centers; unsourced rpm and feed values removed; figure 2"
+    },
+    {
+      "find": "<p>Gun drilling is the only viable strategy once L/D ratios exceed roughly 20:1, and it remains the standard for gun barrels, hydraulic cylinder bores, spindle cooling channels, and deep fuel injection passages where straightness tolerances under 0.1 mm per 100 mm of length are mandatory. The tradeoff is capital investment: gun drilling requires dedicated machines with high-pressure coolant delivery systems, and tooling costs per drill run considerably higher than standard twist drills, making it less economical for shallow or low-volume holes.</p>",
+      "replace": "<p>Gun drilling becomes the usual strategy once L/D ratios exceed roughly 20:1, it reaches depths of 100 diameters and more, and it remains the standard for gun barrels, hydraulic cylinder bores, spindle cooling channels, and deep fuel injection passages where tight straightness is required. The tradeoff is investment: gun drilling needs high-pressure coolant delivery, and the deepest holes are made on dedicated machines, while tooling costs per drill run considerably higher than standard twist drills, making it less economical for shallow or low-volume holes.</p>",
+      "note": "unsourced straightness value removed; machining centers can gun drill too"
+    },
+    {
+      "find": "<tr><td>Diametral Tolerance</td><td>±0.05 mm to ±0.13 mm</td><td>±0.02 mm to ±0.05 mm</td></tr><tr><td>Straightness</td><td>0.3–0.5 mm per 100 mm depth (typical)</td><td>Under 0.1 mm per 100 mm depth</td></tr><tr><td>Surface Finish (Ra)</td><td>1.6–3.2 µm</td><td>0.4–0.8 µm</td></tr>",
+      "replace": "<tr><td>Diametral Tolerance</td><td>Moderate; ream or bore for close tolerances</td><td>Close, often without a second operation</td></tr><tr><td>Straightness</td><td>Drifts as depth grows</td><td>Much straighter, guided by bushing and pads</td></tr><tr><td>Surface Finish (Ra)</td><td>As drilled, rougher</td><td>Fine, burnished by the guide pads</td></tr>",
+      "note": "unsourced tolerance, straightness and Ra values replaced by relative terms"
+    },
+    {
+      "find": "<tr><td>Machine Requirement</td><td>Standard VMC/HMC with through-coolant optional</td><td>Dedicated gun drilling machine, high-pressure coolant system</td></tr>",
+      "replace": "<tr><td>Machine Requirement</td><td>Standard VMC/HMC with through-coolant optional</td><td>High-pressure coolant; dedicated gun drilling machine for the deepest holes</td></tr>",
+      "note": "corrected: gun drills also run on machining centers"
+    },
+    {
+      "find": "<tr><td>Al 6061-T6</td><td>Peck drilling (up to L/D 10:1), gun drilling for deeper</td><td>Peck increment 1.0–1.5x diameter; watch for BUE</td><td>120–200 m/min</td></tr><tr><td>1045 Carbon Steel</td><td>Both viable; gun drilling above L/D 12:1</td><td>Peck increment 0.5–0.75x diameter</td><td>60–90 m/min</td></tr><tr><td>Stainless Steel 316L</td><td>Gun drilling preferred past L/D 6:1</td><td>Shallow pecks essential; work-hardens rapidly</td><td>30–50 m/min</td></tr><tr><td>Ti-6Al-4V</td><td>Gun drilling strongly preferred</td><td>Low feed rate, high-pressure coolant mandatory for heat dissipation</td><td>20–35 m/min</td></tr><tr><td>Inconel 718</td><td>Gun drilling only above L/D 5:1</td><td>Rigid tooling, coated carbide, continuous coolant flow</td><td>15–25 m/min</td></tr>",
+      "replace": "<tr><td>Al 6061-T6</td><td>Peck drilling for moderate depths, gun drilling for deep holes</td><td>Short pecks or chip-breaking cycle against long chips; watch for BUE</td><td>High</td></tr><tr><td>1045 Carbon Steel</td><td>Both viable; gun drilling for deep holes</td><td>Moderate pecks</td><td>Moderate</td></tr><tr><td>Stainless Steel 316L</td><td>Gun drilling preferred at lower L/D than in carbon steel</td><td>Shallow pecks essential; work-hardens rapidly</td><td>Low</td></tr><tr><td>Ti-6Al-4V</td><td>Gun drilling strongly preferred</td><td>Low feed rate, high-pressure coolant mandatory for heat dissipation</td><td>Low</td></tr><tr><td>Inconel 718</td><td>Gun drilling preferred for deep holes</td><td>Rigid tooling, coated carbide, continuous coolant flow</td><td>Very low</td></tr>",
+      "note": "unsourced cutting speeds, increments and thresholds replaced by relative terms"
+    },
+    {
+      "find": "<p>Note how dramatically the recommended L/D threshold drops as material hardness and work-hardening tendency increase. A 316L bore that could be peck-drilled comfortably at L/D 8:1 in mild steel becomes a candidate for gun drilling at L/D 6:1 because the austenitic structure work-hardens the moment heat accumulates at the cutting edge — exactly the condition peck drilling's intermittent retraction struggles to prevent at depth.</p>",
+      "replace": "<p>Note how the L/D ratio at which gun drilling becomes the safer choice drops as material hardness and work-hardening tendency increase. A bore that peck-drills comfortably in mild steel can become a gun drilling candidate in 316L at a lower ratio, because the austenitic structure work-hardens as soon as the drill rubs and heat accumulates at the cutting edge — exactly the condition peck drilling's repeated re-entry struggles to prevent at depth.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "Per ISO 2768-m general tolerances, a hole diameter between 30 mm and 120 mm carries a default tolerance of ±0.3 mm, which peck drilling comfortably satisfies without additional processing. However, hydraulic and pneumatic bores almost always require tighter callouts than the ISO 2768 general class, which is where the method selection becomes a functional decision rather than a cosmetic one.</p>",
+      "replace": "General tolerances, such as the tolerance classes for linear sizes in <a data-link=\"src:iso-85741\">ISO 2768:2026</a>, are wide enough for most clearance and tapping holes, which peck drilling satisfies without additional processing. However, hydraulic and pneumatic bores almost always require tighter explicit callouts, which is where the method selection becomes a functional decision rather than a cosmetic one.</p>",
+      "note": "withdrawn ISO 2768-m and its value replaced by the 2026 edition without numbers; source"
+    },
+    {
+      "find": "A peck-drilled hole at 300 mm depth can realistically drift 1.0 to 1.5 mm from true center by the exit point, which is unacceptable for a hydraulic cylinder requiring uniform wall thickness around a piston seal. Gun drilling's pilot bushing keeps that same 300 mm hole within 0.3 mm of true center, a difference that directly determines whether the finished part functions or leaks under pressure.</p>",
+      "replace": "A long peck-drilled hole can drift noticeably from true center by the exit point, which is unacceptable for a hydraulic cylinder requiring uniform wall thickness around a piston seal. Gun drilling's bushing and guide pads keep the same hole much closer to its axis, a difference that can decide whether the finished part functions or leaks under pressure.</p>",
+      "note": "unsourced drift values removed"
+    },
+    {
+      "find": "Gun drilling's economics flip once volume rises: the per-hole cycle time is often faster in continuous production because there's no retraction overhead, tool life per regrind is longer due to the controlled, thin chip, and the dramatically tighter tolerance reduces downstream secondary operations like reaming or honing.</p>",
+      "replace": "Gun drilling's economics improve as volume rises: the per-hole cycle time can be shorter in continuous production because there's no retraction overhead, the tool can be reground, and the tighter tolerance and better finish reduce downstream secondary operations like reaming, <a data-link=\"article:cb78cb82-5107-4faa-b015-0ad788afdbf7\">boring to an H7 tolerance</a> or honing.</p>",
+      "note": "unsourced tool life claim softened; article link"
+    },
+    {
+      "find": "<p>This cost crossover typically occurs around 50 to 200 parts depending on hole depth and material, below which peck drilling remains cheaper, and above which gun drilling's efficiency and reduced scrap rate offset its higher machine amortization. Deep-hole features in mold bases destined for <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>— particularly conformal cooling channels — almost always justify gun drilling regardless of volume, because cooling efficiency and cycle time in the molding process itself depend directly on channel straightness and surface finish quality that peck drilling cannot reliably deliver at the required depths.</p>",
+      "replace": "<p>Where the cost crossover lies depends on hole depth, material and batch size: below it peck drilling remains cheaper, and above it gun drilling's efficiency and lower scrap rate offset the higher equipment cost. Long straight cooling channels in mold plates are a classic gun drilling application, because channels that run straight and accurately placed past cavities and ejector holes are hard to achieve with peck drilling at those depths. Truly conformal cooling channels, which follow the cavity in curves, cannot be drilled at all and are made by additive manufacturing.</p>",
+      "note": "unsourced 50-200 parts removed; conformal channels corrected (they cannot be drilled); unrelated injection molding service link removed"
+    },
+    {
+      "find": "<p>Start with L/D ratio as your first filter. Below 8:1, peck drilling on a standard machining center is almost always the economical choice, assuming tolerance requirements fall within ±0.1 mm. Between 8:1 and 15:1, the decision depends on material and tolerance — abrasive or work-hardening materials push you toward gun drilling even at moderate L/D ratios, while free-machining steels and aluminum can often tolerate peck drilling with long-series drills up to 15:1. Beyond 15:1, gun drilling is generally the only reliable path to a usable part, and attempting to peck-drill at these depths typically results in drill breakage, unacceptable bellmouthing, or both.</p>",
+      "replace": "<p>Start with L/D ratio as the first filter. As a rule of thumb, below about 8:1 peck drilling on a standard machining center is almost always the economical choice, unless the tolerance calls for a finishing operation anyway. Between about 8:1 and 20:1, the decision depends on material and tolerance — abrasive or work-hardening materials push toward gun drilling even at moderate L/D ratios, while free-machining steels and aluminum can often be peck-drilled with long-series or coolant-fed drills. Beyond about 20:1, gun drilling is generally the reliable path to a usable part, and attempting to peck-drill at these depths often results in drill breakage, unacceptable bellmouthing, or both.</p>",
+      "note": "thresholds marked as rules of thumb and made consistent with the FAQ; unsourced ±0.1 mm removed"
+    },
+    {
+      "find": "If your deep-hole feature sits on a part already being machined across multiple faces on a horizontal machining center — similar to the fixturing logic discussed in our guide on <a href=\"/en/blog/tombstone-fixturing-maximizing-spindle-uptime-on-horizontal-mills\" data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixturing for horizontal mills</a>— it may be more efficient",
+      "replace": "If the deep-hole feature sits on a part already being machined across multiple faces on a horizontal machining center, for example with <a data-link=\"article:8aa1c94e-b47b-46d7-8d3a-69f2fcdfdb67\">tombstone fixturing for horizontal mills</a>, it may be more efficient",
+      "note": "'our guide' removed; glued spacing fixed"
+    },
+    {
+      "find": "often benefit from the same precision mindset used in <a href=\"/en/blog/swiss-type-turning-when-to-choose-sliding-headstock-for-small-diameter-parts\" data-link=\"article:15319660-8476-44ec-af20-adfcaf102213\">Swiss-type turning for small diameter parts</a>, where rigidity and guide bushing support are the common thread between both processes.</p>",
+      "replace": "often benefit from the same precision mindset used in <a data-link=\"article:15319660-8476-44ec-af20-adfcaf102213\">Swiss-type turning for small diameter parts</a>, where rigidity and guide bushing support are the common thread between both processes. Where a deep hole meets a cross hole, as in manifolds, the burr at the intersection needs its own plan; see these <a data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategies for intersecting holes</a>.</p>",
+      "note": "article link added for cross holes"
+    },
+    {
+      "find": "each cross-referenced to the drawing's ISO 2768 or custom tolerance callout, giving traceability that satisfies both internal quality systems and customer audits under ISO 9001.</p>",
+      "replace": "each cross-referenced to the general or explicit tolerance callout on the drawing, giving the traceability that quality management systems such as ISO 9001 expect.</p><p>Related process comparisons are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "ISO 2768 mention without edition removed; ISO 9001 named neutrally; topic page link"
+    },
+    {
+      "find": "<p>Coolant pressure generally ranges from 20 to 70 bar depending on tool diameter and material hardness, with smaller diameters and harder materials requiring higher pressure",
+      "replace": "<p>The required pressure depends on tool diameter, depth and material, and the tool maker's data for the drill give the value; smaller diameters and harder materials generally need higher pressure",
+      "note": "unsourced pressure range removed"
+    },
+    {
+      "find": "<p>For low volumes and moderate depths, peck drilling is typically 20 to 40 percent cheaper per hole due to lower tooling and machine overhead.",
+      "replace": "<p>For low volumes and moderate depths, peck drilling is usually cheaper per hole due to lower tooling and machine overhead.",
+      "note": "unsourced 20-40 % removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "hp-coolant",
+        "sentence": "High-pressure coolant, delivered through the tool as described in this overview of coolant delivery in CNC machining, is forced through the tool body and exits directly at the cutting edge."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "General tolerances, such as the tolerance classes for linear sizes in ISO 2768:2026, are wide enough for most clearance and tapping holes, which peck drilling satisfies without additional processing."
+      }
+    ],
+    "internal_links": [
+      "CNC drilling of deep holes -> service page CNC machining",
+      "316L stainless steel -> material stainless-steel-316l",
+      "coolant-through tooling -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "boring to an H7 tolerance -> CNC Boring: Achieving H7 Tolerance on Large Diameter Holes",
+      "tombstone fixturing for horizontal mills -> Tombstone Fixturing: Maximizing Spindle Uptime on Horizontal Mills (kept)",
+      "Swiss-type turning for small diameter parts -> Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts (kept)",
+      "deburring strategies for intersecting holes -> Deburring Strategies for Intersecting Holes: Thermal, Abrasive, and Manual Methods",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Company experience claims ('At Microns Hub, we machine deep-hole features daily', drawings 'we process through our manufacturing services'); the injection molding service link; the wrong claim that conformal cooling channels are gun drilled; the claim that gun drilling always needs a dedicated machine; the self-contradiction on peck increments for stringy chips; the inconsistent 15:1 / 20:1 thresholds.",
+    "figures": [
+      "Gun drill in section: guide bushing, workpiece with bore, single-flute tool with internal coolant flow to the tip, chips flushed back along the V-flute, guide pads",
+      "G83 full-retraction peck cycle: feed increments Q, full retracts to the R plane, rapid returns, final depth"
+    ],
+    "standards": "ISO 2768-m with its ±0.3 mm value (withdrawn ISO 2768-1) replaced by ISO 2768:2026 without numbers; 'ISO 2768 or custom tolerance' replaced by general or explicit tolerances; ISO 9001 named neutrally as a quality management system, not as a company claim.",
+    "unsourced": "Removed or softened: 400 mm depth; 5:1 wander threshold; peck increments of 1.0-1.5 and 0.5-0.75 x D; ±0.08-0.13 mm and ±0.1 mm tolerance ranges; 20-70 bar coolant (twice); 3,000-8,000 rpm and 0.01-0.05 mm/rev; straightness under 0.1 mm per 100 mm; all tolerance, straightness, Ra and cutting speed values in the tables; 1.0-1.5 mm vs 0.3 mm drift at 300 mm; 50-200 part crossover; 20-40 % cost difference. Kept as rules of thumb (no source): peck drilling to about 8:1-10:1, gun drilling beyond about 20:1 and to 100 diameters and more."
+  }
+}

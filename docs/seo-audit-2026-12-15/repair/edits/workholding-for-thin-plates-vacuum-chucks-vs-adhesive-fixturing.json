@@ -1,0 +1,179 @@
+{
+  "slug": "workholding-for-thin-plates-vacuum-chucks-vs-adhesive-fixturing",
+  "meta_title": "Vacuum Chucks vs Adhesive Fixturing for Thin Plates",
+  "meta_description": "Thin plate workholding compared: how vacuum chucks and adhesive fixturing hold parts, where each fails, material effects, hybrid setups and cost drivers.",
+  "excerpt": "Vacuum chuck or adhesive fixture for a thin plate? How each holds the part, where each fails, how materials behave, and when a hybrid setup is the answer.",
+  "edits": [
+    {
+      "find": "Mechanical clamps crush thin stock, vibration amplifies chatter on unsupported spans, and even a 0,02 mm clamping-induced bow translates directly into a flatness error once the part is released and the stress relaxes. For thin plate machining — anything typically under 3 mm in wall thickness — the choice",
+      "replace": "Mechanical clamps crush thin stock, vibration amplifies chatter on unsupported spans, and even a small clamping-induced bow translates directly into a flatness error once the part is released and the stress relaxes. For thin plate machining — roughly anything a few millimeters thick or less — the choice",
+      "note": "unsourced values softened"
+    },
+    {
+      "find": "<p>At Microns Hub, we machine thin plates daily for optical mounts, RF shielding enclosures, battery cold-plates, and aerospace skin panels. Every one of those jobs starts with the same question: how do we hold a part that has almost no rigidity without introducing the very distortion we are trying to avoid?",
+      "replace": "<p>Thin plates are common in <a data-link=\"page:services/cnc-machining\">CNC machining</a> of optical mounts, RF shielding enclosures, battery cold-plates, and aerospace skin panels. Every one of those jobs starts with the same question: how to hold a part that has almost no rigidity without introducing the very distortion the process is trying to avoid?",
+      "note": "company experience claim removed; service link at first mention of the process"
+    },
+    {
+      "find": "<li>Vacuum chucks are the default choice for flat, non-porous thin plates requiring repeatable setups and tolerances in the ±0,02–0,05 mm range, but they cap out at roughly 0,7–0,85 bar of effective holding force.</li>",
+      "replace": "<li>Vacuum chucks are the default choice for flat, non-porous thin plates requiring fast, repeatable setups, but their holding pressure can never exceed atmospheric pressure, and every leak reduces it.</li>",
+      "note": "unsourced tolerance range removed; 'bar of force' corrected"
+    },
+    {
+      "find": "<p>Thin plates behave structurally like diaphragms rather than rigid blocks. Below a thickness-to-span ratio of roughly 1:50, the part's own bending stiffness is insufficient to resist even moderate clamping or cutting forces.",
+      "replace": "<p>Thin plates behave structurally like diaphragms rather than rigid blocks. Bending stiffness grows with the cube of the thickness, so as a plate gets thinner relative to its span, its own stiffness quickly becomes insufficient to resist even moderate clamping or cutting forces, the same effect described for <a data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">thin walls and machining vibration</a>.",
+      "note": "unsourced 1:50 replaced by the underlying physics; article link"
+    },
+    {
+      "find": "<p>Tolerance stack-up compounds the issue. ISO 2768-1 general tolerances for flatness on thin sheet stock already assume some as-supplied waviness, and that waviness gets locked in or amplified depending on how the part is restrained during machining. A plate that measures flat on the incoming material certificate can easily exceed 0,15 mm of bow after machining if the workholding strategy wasn't matched to the part's stiffness profile from the start.</p>",
+      "replace": "<p>Tolerance stack-up compounds the issue. Incoming sheet and plate carry their own flatness deviation, set by the product standard of the material, and that waviness gets locked in or amplified depending on how the part is restrained during machining. A plate that is within its supply tolerance can bow well beyond the drawing's <a data-link=\"src:iso-66777\">flatness tolerance as defined in ISO 1101</a> after machining if the workholding strategy wasn't matched to the part's stiffness profile from the start.</p>",
+      "note": "wrong claim corrected (ISO 2768-1 never covered flatness, and general tolerances do not govern supplied sheet); unsourced 0,15 mm removed; source"
+    },
+    {
+      "find": "<p>A vacuum chuck works by creating a pressure differential between the atmosphere and a sealed cavity beneath the workpiece. The theoretical maximum holding force is limited by atmospheric pressure itself — at sea level, roughly 1,013 bar — but in practice, industrial vacuum pumps and venturi generators deliver working vacuum levels of 0,6 to 0,85 bar, translating to a usable clamping pressure of roughly 6 to 8,5 N/cm² of effective contact area.</p><p>For a 300 mm x 200 mm plate, that works out to approximately 3.600 to 5.100 N of total holding force, assuming full seal integrity across the entire surface.",
+      "replace": "<p>A vacuum chuck works by creating a pressure differential between the atmosphere and a sealed cavity beneath the workpiece. The theoretical maximum holding pressure is atmospheric pressure itself — at sea level, roughly 1,013 bar, or about 10 N/cm² — and in practice, vacuum pumps and venturi generators reach only part of that, depending on the pump and on leaks. At a pressure difference of 0,8 bar, for example, each square centimeter of sealed area is pressed down with 8 N.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Vacuum chuck in section holding a thin plate</title><text x=\"320\" y=\"95\" text-anchor=\"middle\" fill=\"#0f766e\">Atmospheric pressure</text><line x1=\"160\" y1=\"115\" x2=\"160\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"160,184 154,172 166,172\" fill=\"#0f766e\"/><line x1=\"224\" y1=\"115\" x2=\"224\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"224,184 218,172 230,172\" fill=\"#0f766e\"/><line x1=\"288\" y1=\"115\" x2=\"288\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"288,184 282,172 294,172\" fill=\"#0f766e\"/><line x1=\"352\" y1=\"115\" x2=\"352\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"352,184 346,172 358,172\" fill=\"#0f766e\"/><line x1=\"416\" y1=\"115\" x2=\"416\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"416,184 410,172 422,172\" fill=\"#0f766e\"/><line x1=\"480\" y1=\"115\" x2=\"480\" y2=\"172\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"480,184 474,172 486,172\" fill=\"#0f766e\"/><rect x=\"100\" y=\"200\" width=\"440\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"170\" y=\"200\" width=\"300\" height=\"8\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"315\" y=\"208\" width=\"10\" height=\"82\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"155\" cy=\"203\" r=\"5\" fill=\"#1f2a37\"/><circle cx=\"485\" cy=\"203\" r=\"5\" fill=\"#1f2a37\"/><rect x=\"130\" y=\"188\" width=\"380\" height=\"12\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"320\" y1=\"290\" x2=\"320\" y2=\"322\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"320,334 314,322 326,322\" fill=\"#1f2a37\"/><text x=\"334\" y=\"330\" fill=\"#1f2a37\">To pump</text><text x=\"95\" y=\"192\" text-anchor=\"end\" fill=\"#1f2a37\">Thin plate</text><line x1=\"155\" y1=\"208\" x2=\"140\" y2=\"318\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"140\" y=\"336\" text-anchor=\"middle\" fill=\"#1f2a37\">Seal</text><line x1=\"550\" y1=\"206\" x2=\"470\" y2=\"204\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"556\" y=\"210\" fill=\"#1f2a37\">Vacuum</text><text x=\"556\" y=\"260\" fill=\"#1f2a37\">Chuck body</text></svg><figcaption>Illustration: the seal encloses a cavity under the plate; the pump lowers the pressure in it, and the atmosphere presses the plate onto the chuck (not to scale).</figcaption></figure><p>For a 300 mm x 200 mm plate (600 cm²), that example works out to about 4.800 N of total holding force, assuming full seal integrity across the entire surface.",
+      "note": "physics stated as an example instead of an unsourced range; arithmetic checked; figure 1"
+    },
+    {
+      "find": "<p>For production runs involving the same part geometry repeatedly, a sealed-groove vacuum fixture pays for itself quickly because setup time drops to under a minute and repeatability stays within ±0,02 mm run to run.",
+      "replace": "<p>For production runs involving the same part geometry repeatedly, a sealed-groove vacuum fixture pays for itself quickly because loading a part takes very little time and the part sits in the same place run to run.",
+      "note": "unsourced time and repeatability removed"
+    },
+    {
+      "find": "First, any part with more than roughly 15-20% open area (slots, cutouts, large through-holes) struggles to maintain seal integrity, and holding force drops non-linearly as leak paths multiply. Second, surface finish matters — a plate with Ra above 3,2 µm or visible waviness will not seal reliably against a chuck surface, requiring a sacrificial gasket layer that itself introduces compliance. Third, the cutting forces in Z (plunge, drilling) are poorly resisted by vacuum alone, since the holding force is purely a clamping pressure and offers no resistance to lift-off under axial loads exceeding the vacuum's own clamping force.</p>",
+      "replace": "First, a part with a large open area (slots, cutouts, large through-holes) struggles to maintain seal integrity, and holding force drops quickly as leak paths multiply. Second, surface condition matters — a rough or visibly wavy plate will not seal reliably against a chuck surface, requiring a sacrificial gasket layer that itself introduces compliance. Third, vacuum resists lateral cutting forces only through friction, and upward forces, such as the lift from a helical end mill, only up to the clamping force itself; once an edge lifts, the seal breaks and the holding force collapses.</p>",
+      "note": "unsourced 15-20 % and Ra 3,2 removed; Z-force mechanism corrected (plunging pushes the part down; lift comes from helical cutters)"
+    },
+    {
+      "find": "Low-melt bonding wax (typically melting between 60-80°C) is applied molten to a sub-plate,",
+      "replace": "Low-melt bonding wax, which melts at a moderate temperature, is applied molten to a sub-plate,",
+      "note": "unsourced melting range removed"
+    },
+    {
+      "find": "<p>The critical variable in adhesive fixturing is bond-line thickness. A bond line thicker than roughly 0,1 mm introduces compliance that behaves almost identically to an unsupported span — the part can still deflect under cutting load even though it appears fully bonded. Achieving a uniform, thin bond line requires a flat, rigid sub-plate (typically tooling plate or a precision-ground aluminum block) and controlled applied pressure during the bonding step, usually in the range of 0,5-2 bar applied evenly across the surface while the adhesive sets.</p>",
+      "replace": "<p>The critical variable in adhesive fixturing is bond-line thickness. A thick bond line introduces compliance that behaves much like an unsupported span — the part can still deflect under cutting load even though it appears fully bonded. Achieving a uniform, thin bond line requires a flat, rigid sub-plate (typically tooling plate or a precision-ground aluminum block) and even pressure across the surface during the bonding step, while the adhesive sets.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Perforated thin plate bonded to a sub-plate</title><rect x=\"100\" y=\"210\" width=\"460\" height=\"80\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"130\" y=\"202\" width=\"400\" height=\"8\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"130\" y=\"188\" width=\"70\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"220\" y=\"188\" width=\"70\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"310\" y=\"188\" width=\"70\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"400\" y=\"188\" width=\"130\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"448\" y=\"90\" width=\"28\" height=\"96\" fill=\"#1f2a37\"/><text x=\"462\" y=\"78\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><line x1=\"300\" y1=\"150\" x2=\"300\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"300\" y1=\"150\" x2=\"210\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"300\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">Through-holes</text><text x=\"95\" y=\"198\" text-anchor=\"end\" fill=\"#1f2a37\">Thin plate</text><line x1=\"575\" y1=\"206\" x2=\"530\" y2=\"206\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"580\" y=\"211\" fill=\"#1f2a37\">Bond line</text><text x=\"580\" y=\"260\" fill=\"#1f2a37\">Sub-plate</text><text x=\"330\" y=\"325\" text-anchor=\"middle\" fill=\"#0f766e\">Holes do not break the hold</text></svg><figcaption>Illustration: an adhesive bond line holds a perforated thin plate on a rigid sub-plate; unlike vacuum, the hold does not depend on a sealed cavity (not to scale).</figcaption></figure>",
+      "note": "unsourced 0,1 mm and 0,5-2 bar removed; figure 2"
+    },
+    {
+      "find": "similar in principle to the heat-management thinking behind <a href=\"/en/blog/chip-evacuation-strategies-peck-drilling-vs-gun-drilling-for-deep-holes\" data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">chip evacuation strategies for deep-hole drilling</a>, where controlling thermal load at the cutting zone is just as critical as the clamping method itself.</p>",
+      "replace": "similar in principle to the heat-management thinking behind <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">chip evacuation strategies for deep-hole drilling</a>, where controlling thermal load at the cutting zone is just as critical as the clamping method itself.</p>",
+      "note": "link kept as reference"
+    },
+    {
+      "find": "<tr><td>Max practical holding pressure</td><td>0,6 - 0,85 bar (6-8,5 N/cm²)</td><td>Depends on adhesive; shear strength often 10-25 N/cm²</td></tr><tr><td>Suitable for perforated parts</td><td>Poor above 15-20% open area</td><td>Excellent, geometry-independent</td></tr><tr><td>Setup time (per part)</td><td>&lt; 60 seconds (sealed fixture)</td><td>5-30 minutes (cure/cool time)</td></tr><tr><td>Repeatability</td><td>±0,02 - 0,05 mm</td><td>±0,03 - 0,08 mm (bond-line dependent)</td></tr>",
+      "replace": "<tr><td>Max practical holding pressure</td><td>Below atmospheric pressure (about 10 N/cm²); reduced by leaks</td><td>Depends on adhesive and bonded area</td></tr><tr><td>Suitable for perforated parts</td><td>Poor; leaks reduce holding force</td><td>Excellent, geometry-independent</td></tr><tr><td>Setup time (per part)</td><td>Fast with a dedicated fixture</td><td>Slower: bonding, curing or cooling</td></tr><tr><td>Repeatability</td><td>Good with a dedicated fixture</td><td>Depends on bond line and locating</td></tr>",
+      "note": "unsourced pressures, strengths, times and repeatability replaced; physical limit kept"
+    },
+    {
+      "find": "<tr><td>Surface finish requirement</td><td>Ra ≤ 3,2 µm for reliable seal</td><td>Tolerant of rougher surfaces</td></tr>",
+      "replace": "<tr><td>Surface finish requirement</td><td>Smooth, flat contact face for a reliable seal</td><td>Tolerant of rougher surfaces</td></tr>",
+      "note": "unsourced Ra threshold removed"
+    },
+    {
+      "find": "<p>Material selection changes how both methods perform. Al 6061-T6 is the most common thin-plate material we process at Microns Hub, and its moderate stiffness (Young's modulus ~68,9 GPa) means vacuum chucking handles most geometries well down to about 1 mm thickness before deflection under cutting load becomes a concern.",
+      "replace": "<p>Material selection changes how both methods perform. <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a> is a common thin-plate material, and with its moderate stiffness (Young's modulus about 69 GPa), vacuum chucking handles most geometries well until the plate becomes so thin that deflection under cutting load becomes a concern.",
+      "note": "company claim and unsourced 1 mm limit removed; material link"
+    },
+    {
+      "find": "<p>Stainless steel grades such as 304 and 316L, commonly used for thin RF shielding or food-grade enclosures, have higher stiffness but also higher thermal expansion sensitivity. Adhesive bonding on stainless requires surface degreasing to MIL-standard cleanliness levels, since any oil film drastically reduces bond shear strength. For thin plates destined for <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> such as laser-cut enclosures or formed brackets, post-forming flatness correction frequently relies on vacuum tables precisely because the part has already been through a forming operation that introduces its own residual stress and mild warp.</p>",
+      "replace": "<p>Stainless steel grades such as 304 and 316L, commonly used for thin RF shielding or food-grade enclosures, have higher stiffness but low thermal conductivity, so cutting heat stays near the cut and can soften a wax bond locally. Adhesive bonding on stainless requires thorough degreasing, since any oil film drastically reduces bond shear strength. Thin parts that come from sheet metal processes, such as laser-cut blanks or formed brackets, carry residual stress and mild warp from cutting and forming; a vacuum table pulls them flat for machining, but they spring back when released, so flatness has to be checked in the free state.</p>",
+      "note": "wrong thermal expansion claim corrected; unsupported MIL-standard reference removed; unrelated sheet metal service link removed and the claim about flatness correction corrected"
+    },
+    {
+      "find": "<tr><td>Al 6061-T6</td><td>Vacuum (solid geometry), Wax (perforated)</td><td>Moderate stiffness; good vacuum seal with standard Ra 1,6 µm finish</td></tr>",
+      "replace": "<tr><td>Al 6061-T6</td><td>Vacuum (solid geometry), Wax (perforated)</td><td>Moderate stiffness; seals well on flat rolled or machined faces</td></tr>",
+      "note": "unsourced Ra value removed"
+    },
+    {
+      "find": "<tr><td>Carbon fiber laminate</td><td>Vacuum only (adhesive risks delamination)</td><td>Resin interaction with solvents can degrade matrix</td></tr>",
+      "replace": "<tr><td>Carbon fiber laminate</td><td>Vacuum preferred</td><td>Solvents in some adhesives and debonding agents can attack the resin</td></tr>",
+      "note": "'vacuum only' softened"
+    },
+    {
+      "find": "<p>Vacuum fixturing has a higher upfront capital cost — a dedicated sealed-groove chuck plus pump infrastructure can run from a few hundred to several thousand Euros depending on table size and vacuum generator capacity — but per-part cycle time is dramatically lower once the fixture exists. For production runs above roughly 50-100 pieces of the same geometry, vacuum almost always wins on total cost per part.</p>",
+      "replace": "<p>Vacuum fixturing has a higher upfront cost — a dedicated sealed-groove chuck plus pump infrastructure, scaled to table size and vacuum generator capacity — but per-part loading time is much lower once the fixture exists. For repeat production of the same geometry, vacuum usually wins on total cost per part, and the step from prototype to production fixtures is discussed in this article on <a data-link=\"article:a4a9990f-632e-4343-aa2a-11880489cc12\">scaling fixturing from vise to production clamps</a>.</p>",
+      "note": "unsourced prices and 50-100 piece threshold removed; article link"
+    },
+    {
+      "find": "<p>Adhesive fixturing has near-zero capital cost (a sub-plate and a tube of adhesive) but adds 5 to 30 minutes of non-productive time per setup for bonding and debonding.",
+      "replace": "<p>Adhesive fixturing has near-zero capital cost (a sub-plate and a tube of adhesive) but adds non-productive time to every setup for bonding, curing or cooling, and debonding.",
+      "note": "unsourced times removed"
+    },
+    {
+      "find": "requires the same attention to reference datums discussed in <a href=\"/en/blog/jig-boring-vs-cnc-milling-achieving-hole-position-accuracy-below-5-microns\" data-link=\"article:6b7c4853-3efa-44d4-9b48-9b41b6ec9aea\">precision hole position strategies for CNC milling</a>, since any shift",
+      "replace": "requires the same attention to reference datums that governs <a data-link=\"article:6b7c4853-3efa-44d4-9b48-9b41b6ec9aea\">hole position accuracy in jig boring and CNC milling</a>, since any shift",
+      "note": "anchor made accurate"
+    },
+    {
+      "find": "<p>Another hybrid approach used for very thin (sub-0,5 mm) plates is a sacrificial co-bonded backer — a slightly oversized piece of scrap stock of the same material, adhesively bonded to the back of the finished part, machined as a single assembly, and then separated afterward along a scored parting line. This approach effectively doubles the section thickness for machining purposes, eliminating chatter and deflection entirely, at the cost of extra material and a final separation step.",
+      "replace": "<p>Another hybrid approach used for very thin plates is a sacrificial co-bonded backer — a slightly oversized piece of scrap stock of the same material, adhesively bonded to the back of the part, machined as a single assembly, and then debonded afterward. This approach increases the section thickness for machining purposes and greatly reduces chatter and deflection, at the cost of extra material and a final separation step.",
+      "note": "unsourced thickness and absolute claims softened; separation method made consistent with bonding"
+    },
+    {
+      "find": "where final thickness is below what any vacuum or adhesive system alone could hold rigidly.</p>",
+      "replace": "where final thickness is below what any vacuum or adhesive system alone could hold rigidly. Where the outline allows it, <a data-link=\"article:5f218461-c550-4c15-80e1-3fe686595eef\">holding tabs</a> that keep the part attached to the surrounding stock until the last operation are a further option.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Before committing to either method on a new thin-plate job, we run through a short internal checklist: confirm incoming material flatness against ISO 2768-1 class, measure open-area percentage against the 15-20% vacuum threshold, verify surface finish against Ra 3,2 µm for sealing reliability, and model expected cutting forces in Z to confirm the chosen method can resist lift-off. Skipping this step is the single most common cause of scrapped thin-plate parts in low-volume shops that default to \"whatever fixture is already on the table.\"</p>",
+      "replace": "<p>Before committing to either method on a new thin-plate job, a short checklist helps: confirm incoming material flatness against the material's supply tolerance and the drawing (general tolerances such as the tolerance classes of <a data-link=\"src:iso-85741\">ISO 2768:2026</a> cover linear and angular sizes, not flatness); estimate the open area that would leak vacuum; check that the contact face is smooth and flat enough to seal; and estimate the lifting and lateral cutting forces to confirm the chosen method can resist them. Skipping this step is a common cause of scrapped thin-plate parts in low-volume shops that default to \"whatever fixture is already on the table.\"</p>",
+      "note": "first person, withdrawn ISO 2768-1 and unsourced thresholds removed; source"
+    },
+    {
+      "find": "which is exactly the kind of process control expected under an ISO 9001-certified quality system.</p>",
+      "replace": "which is exactly the kind of process control a quality management system such as ISO 9001 expects.</p><p>More workholding and process topics are covered in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "certification wording neutralized; topic page link"
+    },
+    {
+      "find": "<p>With a well-sealed fixture and Ra ≤ 3,2 µm surface finish, vacuum chucking reliably holds plates down to roughly 0,8-1 mm for light finishing operations. Below that, cutting forces relative to the plate's own bending stiffness increase the risk of localized lift-off, even under full vacuum pressure.</p>",
+      "replace": "<p>There is no single figure: it depends on the plate size, the material, the seal and the cutting forces. With a well-sealed fixture and a smooth contact face, light finishing works on quite thin plates; as thickness drops, cutting forces relative to the plate's own bending stiffness increase the risk of localized lift-off, even under full vacuum pressure, and adhesive or a bonded backer becomes the safer choice.</p>",
+      "note": "unsourced thickness and Ra values removed"
+    },
+    {
+      "find": "<p>Most production vacuum chucks operate between 0,6 and 0,85 bar of working vacuum, which provides 6-8,5 N/cm² of clamping force — sufficient for face milling and light drilling on Al 6061-T6 plates above roughly 1 mm thickness, provided seal integrity is maintained across the surface.</p>",
+      "replace": "<p>The holding pressure equals the pressure difference the pump achieves under the plate, and it can never exceed atmospheric pressure (about 10 N/cm²). The question is therefore whether that pressure, multiplied by the sealed area, exceeds the lifting forces, and whether the friction it creates exceeds the lateral cutting forces, both with a margin; which holds for face milling and light drilling on many aluminum plates as long as seal integrity is maintained across the surface.</p>",
+      "note": "unsourced range removed; the physical limit and the check explained"
+    },
+    {
+      "find": "but the added cycle time per setup makes it less economical than vacuum for high-volume runs above roughly 50-100 identical parts.</p>",
+      "replace": "but the added cycle time per setup makes it less economical than vacuum for high-volume runs of identical parts.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "while composite laminates often require vacuum-only approaches since solvents in some adhesives can attack resin matrices and cause delamination at the bond interface.</p>",
+      "replace": "while composite laminates are usually held by vacuum, since solvents in some adhesives and debonding agents can attack resin matrices and cause delamination at the bond interface.</p>",
+      "note": "'vacuum-only' softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-66777",
+        "sentence": "A plate that is within its supply tolerance can bow well beyond the drawing's flatness tolerance as defined in ISO 1101 after machining if the workholding strategy wasn't matched to the part's stiffness profile from the start."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "confirm incoming material flatness against the material's supply tolerance and the drawing (general tolerances such as the tolerance classes of ISO 2768:2026 cover linear and angular sizes, not flatness)"
+      }
+    ],
+    "internal_links": [
+      "CNC machining -> service page CNC machining (replaces the unrelated sheet metal service link)",
+      "thin walls and machining vibration -> Rigidity in CNC Parts: How Wall Thickness Affects Machining Vibration",
+      "chip evacuation strategies for deep-hole drilling -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes (kept)",
+      "6061-T6 aluminum -> material aluminium-6061",
+      "scaling fixturing from vise to production clamps -> Prototype-to-Production Fixturing: Scaling from Vise to Custom Hydraulic Clamps",
+      "hole position accuracy in jig boring and CNC milling -> Jig Boring vs. CNC Milling: Achieving Hole Position Accuracy Below 5 Microns (kept, anchor corrected)",
+      "holding tabs -> Designing for Fixturing: How to Add Holding Tabs to Complex CNC Parts",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Company claims ('At Microns Hub, we machine thin plates daily', 'the most common thin-plate material we process', 'we run through a short internal checklist'); 'ISO 9001-certified' wording; the sheet metal service link. Wrong claims corrected: ISO 2768-1 flatness tolerances on sheet stock, holding force in bar, plunge forces lifting the part, stainless having higher thermal expansion than aluminum, vacuum tables used for post-forming flatness correction, a bonded backer separated along a scored line.",
+    "figures": [
+      "Vacuum chuck in section: thin plate on the chuck body, perimeter seal, shallow vacuum cavity, channel to the pump, atmospheric pressure arrows",
+      "Perforated thin plate held on a rigid sub-plate by an adhesive bond line, with an end mill above; holes do not break the hold"
+    ],
+    "standards": "ISO 2768-1 (twice, used for flatness) removed: flatness refers to ISO 1101; ISO 2768:2026 named for linear and angular sizes only. ISO 9001 named neutrally. Unsupported 'MIL-standard cleanliness' removed.",
+    "unsourced": "Removed or softened: 0,02 mm bow; under 3 mm; ±0,02-0,05 mm tolerance range; 0,7-0,85 and 0,6-0,85 bar working vacuum (replaced by a worked example at 0,8 bar, arithmetic checked: 600 cm² x 8 N/cm² = 4.800 N); 1:50 thickness-to-span; 0,15 mm bow; setup under one minute and ±0,02 mm repeatability; 15-20 % open area; Ra 3,2 and Ra 1,6 thresholds; 60-80 °C wax melting range; 0,1 mm bond line; 0,5-2 bar bonding pressure; 10-25 N/cm² adhesive shear strength; 5-30 minute setup; ±0,03-0,08 mm repeatability; 1 mm and 0,8-1 mm minimum thickness; sub-0,5 mm backer use; prices of a few hundred to several thousand euros; 50-100 piece thresholds (twice)."
+  }
+}

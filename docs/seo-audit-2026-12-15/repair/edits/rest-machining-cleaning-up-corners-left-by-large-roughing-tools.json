@@ -1,0 +1,152 @@
+{
+  "slug": "rest-machining-cleaning-up-corners-left-by-large-roughing-tools",
+  "meta_title": "Rest Machining: Cleaning Up Corners Left by Roughing Tools",
+  "meta_description": "Rest machining explained: how much stock large roughing tools leave in internal corners, which cutters clean it up, and how to stage the passes.",
+  "excerpt": "Large roughing tools leave a crescent of stock in every internal corner. Learn how to size it, choose rest-machining cutters and sequence the passes.",
+  "edits": [
+    {
+      "find": "On a pocket with a nominal 3 mm fillet, a large roughing tool with a 12,5 mm radius leaves behind nearly 10 mm of excess stock in every corner. This is not a finishing problem; it is a geometry problem, and solving it correctly is what separates a part that meets ISO 2768-m tolerances from one that gets scrapped at final inspection.</p>",
+      "replace": "On a pocket with a nominal 3 mm fillet, a 25 mm roughing tool (12,5 mm radius) leaves rest material along roughly 9,5 mm of each wall next to the corner, close to 4 mm thick on the corner bisector. This is not a finishing problem; it is a geometry problem, and solving it correctly is what separates a part that meets its drawing tolerances from one that gets scrapped at final inspection.</p>",
+      "note": "corrected the rest-stock geometry (R - r is the extent along each wall; the thickness on the bisector is about 0,41 (R - r)); withdrawn ISO 2768-m removed from the opening"
+    },
+    {
+      "find": "depending on the CAM package you run. We will walk through how to calculate rest volumes,",
+      "replace": "depending on the CAM package you run. The sections below walk through how to calculate rest volumes,",
+      "note": "neutral voice"
+    },
+    {
+      "find": "<p>Roughing strategy in CNC machining is driven by material removal rate (MRR), not final geometry. A shop machining a 6061-T6 aluminum enclosure will select the largest diameter end mill the pocket depth and rigidity allow, because MRR scales with the square of the tool diameter in many roughing cycles.",
+      "replace": "<p>Roughing strategy in <a data-link=\"page:services/cnc-machining\">CNC machining</a> is driven by material removal rate (MRR), not final geometry. A shop machining a <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> enclosure will usually select the largest diameter end mill the pocket depth and rigidity allow, because a larger, stiffer tool can take wider and deeper cuts at a higher feed rate, whether it follows a conventional offset path or <a data-link=\"article:5a0eeb35-36ef-4900-ad43-94b633a90066\">adaptive clearing toolpaths</a>.",
+      "note": "service link at the first mention of the process, material link, article link; unsourced 'MRR scales with the square of the diameter' replaced by the qualitative reason"
+    },
+    {
+      "find": "If the design calls for a 2 mm fillet—common on injection mold inserts or structural brackets machined to ISO 2768-f—the roughing tool leaves 8 mm of stock standing proud in every internal corner. This leftover material is not uniform; it tapers from full stock height at the corner apex down to near-zero a short distance away, forming a complex 3D wedge shape that a 2-axis finishing pass cannot simply 'clean up' without a dedicated strategy.</p>",
+      "replace": "If the design calls for a 2 mm fillet—common on injection mold inserts and structural brackets—the roughing tool leaves uncut stock along 8 mm of each wall next to every internal corner. This leftover material is not uniform: in plan view it is a crescent, about 3,3 mm thick on the corner bisector (roughly 0,41 times the difference in radii for a 90-degree corner) and thinning to zero where the tool arc meets the walls. It runs the full depth of the wall, and on sloped or 3D surfaces its shape changes with height, so a finishing pass cannot simply 'clean it up' without a dedicated strategy.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Rest material left by a large roughing tool in a 90-degree internal corner</title><path d=\"M40 20 L100 20 L100 245 A35 35 0 0 0 135 280 L400 280 L400 300 L40 300 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M100 150 L100 245 A35 35 0 0 0 135 280 L230 280 A130 130 0 0 1 100 150 Z\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"230\" cy=\"150\" r=\"130\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><circle cx=\"230\" cy=\"150\" r=\"3\" fill=\"#0f766e\"/><line x1=\"230\" y1=\"150\" x2=\"230\" y2=\"280\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"240\" y=\"225\" fill=\"#1f2a37\">R</text><text x=\"230\" y=\"115\" text-anchor=\"middle\" fill=\"#0f766e\">Roughing tool</text><line x1=\"150\" y1=\"206\" x2=\"111\" y2=\"269\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"160\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\">Fillet r</text><line x1=\"135\" y1=\"304\" x2=\"135\" y2=\"330\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"230\" y1=\"304\" x2=\"230\" y2=\"330\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"135\" y1=\"322\" x2=\"230\" y2=\"322\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M135 322 L145 317 L145 327 Z\" fill=\"#1f2a37\"/><path d=\"M230 322 L220 317 L220 327 Z\" fill=\"#1f2a37\"/><text x=\"182\" y=\"346\" text-anchor=\"middle\" fill=\"#1f2a37\">R − r</text><rect x=\"440\" y=\"40\" width=\"24\" height=\"16\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"474\" y=\"53\" fill=\"#1f2a37\">Rest material</text><rect x=\"440\" y=\"72\" width=\"24\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"474\" y=\"85\" fill=\"#1f2a37\">Finished part</text><line x1=\"440\" y1=\"112\" x2=\"464\" y2=\"112\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><text x=\"474\" y=\"117\" fill=\"#1f2a37\">Roughing tool</text><text x=\"440\" y=\"170\" fill=\"#1f2a37\">Along each wall:</text><text x=\"440\" y=\"194\" fill=\"#0f766e\">R − r</text><text x=\"440\" y=\"234\" fill=\"#1f2a37\">Thickest, on bisector:</text><text x=\"440\" y=\"258\" fill=\"#0f766e\">≈ 0,41 × (R − r)</text><text x=\"440\" y=\"298\" fill=\"#1f2a37\">90° corner</text></svg><figcaption>Illustration: plan view of a 90-degree internal corner, where a roughing tool of radius R leaves a crescent of rest material between its own arc and the final fillet of radius r (not to scale).</figcaption></figure>",
+      "note": "withdrawn ISO 2768-f removed; '8 mm of stock' corrected to the extent along the wall and the bisector thickness 0,41 x 8 = 3,3 mm; figure of the corner geometry"
+    },
+    {
+      "find": "<p>A practical rule used on our shop floor at Microns Hub: never select",
+      "replace": "<p>A practical planning rule of thumb: never select",
+      "note": "invented company experience removed"
+    },
+    {
+      "find": "<p>Modern CAM systems (Mastercam Dynamic Rest Mill, Autodesk Fusion Rest Machining, hyperMILL MAXX Machining, and PowerMill Rest Area Clearance) generate rest toolpaths",
+      "replace": "<p>Most modern CAM systems offer stock-aware rest machining under their own names. They generate rest toolpaths",
+      "note": "unverified product feature names removed"
+    },
+    {
+      "find": "Stock-aware rest machining, by contrast, only engages material where it is actually present, which on a part with 40+ internal corners can cut rest-operation cycle time by 35-50% compared to blanket re-machining.</p>",
+      "replace": "Stock-aware rest machining, by contrast, only engages material where it is actually present, and the saving in air-cutting time grows with the number of internal corners on the part.</p>",
+      "note": "unsourced 35-50 % saving removed"
+    },
+    {
+      "find": "A cutter that is too long relative to its diameter will deflect under load, producing a corner radius larger than programmed and failing a CMM inspection against a ±0,05 mm positional tolerance.",
+      "replace": "A cutter that is too long relative to its diameter will deflect under load, leaving stock in the corner and walls out of position, which can fail a CMM inspection against a tight positional tolerance.",
+      "note": "deflection leaves material rather than enlarging the radius"
+    },
+    {
+      "find": "<p>As a general guideline, keep the flute length-to-diameter ratio below 4:1 for rest operations in steel alloys like 1045 or 4140, and below 5:1 in aluminum 6061-T6, where cutting forces are lower. For very deep, narrow corners—common in <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding</a> tooling where",
+      "replace": "<p>Because the deflection of a cantilevered cutter grows with the cube of its overhang, keep flute length and stick-out as short as the corner depth allows; steel alloys such as 1045 or 4140 tolerate less overhang than 6061-T6 aluminium, where cutting forces are lower. For very deep, narrow corners—common in injection mold tooling where",
+      "note": "unsourced L/D limits replaced by the beam-theory reason; second service link removed (one service link only)"
+    },
+    {
+      "find": "is the single most common cause of excessive cycle time and premature tool breakage in rest machining. The correct approach is staged diameter reduction: rough with the largest viable tool, rest-mill with a mid-size tool (typically 40-50% of the roughing diameter), then",
+      "replace": "is a common cause of excessive cycle time and premature tool breakage in rest machining. A more robust approach is staged diameter reduction: rough with the largest viable tool, rest-mill with a mid-size tool (often around half the roughing diameter), then",
+      "note": "unsupported superlative and percentage softened"
+    },
+    {
+      "find": "leaving the smallest and most fragile tool to remove only a thin, consistent skin of material—typically 0,1-0,3 mm per side.",
+      "replace": "leaving the smallest and most fragile tool to remove only a thin, consistent skin of material, often a few tenths of a millimetre.",
+      "note": "softened"
+    },
+    {
+      "find": "premature edge wear in materials like 316L stainless steel or Ti-6Al-4V.</p>",
+      "replace": "premature edge wear in materials like 316L stainless steel or Ti-6Al-4V.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Staged rest machining of a corner with 12 mm and 6 mm tools after 25 mm roughing</title><path d=\"M40 40 L100 40 L100 272 A48 48 0 0 0 148 320 L420 320 L420 340 L40 340 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M100 120 L100 224 A96 96 0 0 0 196 320 L300 320 A200 200 0 0 1 100 120 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M100 224 L100 272 A48 48 0 0 0 148 320 L196 320 A96 96 0 0 1 100 224 Z\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M100 120 A200 200 0 0 0 300 320\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"300\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">Cleared by 25 mm tool</text><rect x=\"450\" y=\"80\" width=\"24\" height=\"16\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"484\" y=\"93\" fill=\"#1f2a37\">Cut by 12 mm tool</text><rect x=\"450\" y=\"120\" width=\"24\" height=\"16\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"484\" y=\"133\" fill=\"#1f2a37\">Cut by 6 mm tool</text><rect x=\"450\" y=\"160\" width=\"24\" height=\"16\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"484\" y=\"173\" fill=\"#1f2a37\">Part, R3 fillet</text><text x=\"450\" y=\"230\" fill=\"#1f2a37\">Final pass: 3 mm tool</text></svg><figcaption>Illustration: plan view of a 90-degree pocket corner; each smaller tool removes only the stock the previous tool could not reach, until the 6 mm tool leaves the R3 fillet for a light finishing pass (not to scale).</figcaption></figure>",
+      "note": "figure of the staged sequence (tool radii 12,5 / 6 / 3 mm drawn at one scale)"
+    },
+    {
+      "find": "pushing the cut below the minimum chip thickness threshold—roughly 25-30% of the cutting edge radius for most carbide tools. Below this threshold,",
+      "replace": "pushing the cut below the minimum chip thickness threshold, which is a fraction of the cutting edge radius and depends on the tool and the material. Below this threshold,",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Properly executed rest machining on a rigid 3- or 5-axis machining center can hold corner radius tolerances within ±0,02 mm and positional accuracy consistent with ISO 2768-f (fine) class. This level of control depends heavily on fixturing stability—thin-walled or low-stiffness parts are particularly vulnerable to chatter during rest passes,",
+      "replace": "<p>Properly executed rest machining on a rigid 3- or 5-axis machining center can meet the fine tolerance class of the <a data-link=\"src:iso-85741\">general tolerances for linear and angular sizes</a> in ISO 2768:2026, and tighter values specified directly on the drawing are achievable with care. This level of control depends heavily on fixturing stability—thin-walled or low-stiffness parts are particularly <a data-link=\"article:8d469778-6269-4804-a951-5eea1f6a9724\">prone to chatter</a> during rest passes,",
+      "note": "ISO 2768-f (withdrawn) replaced by ISO 2768:2026 with the pool source; unsourced +-0,02 mm removed; article link"
+    },
+    {
+      "find": "Our detailed comparison of <a href=\"/en/blog/jig-boring-vs-cnc-milling-achieving-hole-position-accuracy-below-5-microns\" data-link=\"article:6b7c4853-3efa-44d4-9b48-9b41b6ec9aea\">jig boring versus CNC milling for sub-5-micron hole positioning</a> covers how rest-pass sequencing interacts with datum stability on precision plates.</p>",
+      "replace": "Choosing between <a data-link=\"article:6b7c4853-3efa-44d4-9b48-9b41b6ec9aea\">jig boring and CNC milling</a> for such tight hole positions is a separate decision, but in both cases the critical holes are best finished after the corner clean-up, once the plate has relaxed.</p>",
+      "note": "first person removed; anchor shortened; claim about the target article's content removed"
+    },
+    {
+      "find": "<p>A part with eight internal corners at a 3 mm minimum radius, machined in Al 6061-T6, might add 15-20% to total machining time versus an equivalent part with 6 mm radii that a single roughing tool can nearly clear on its own. The same feature set in 316L stainless steel can add 30-40% due to slower feeds, more frequent tool changes, and tighter chip-thinning constraints.",
+      "replace": "<p>A part with eight internal corners at a 3 mm minimum radius needs noticeably more rest-machining time than an equivalent part with 6 mm radii, which needs fewer stages and allows a stiffer finishing tool. The penalty is larger in 316L stainless steel than in 6061-T6 aluminium because of slower feeds, more frequent tool changes, and tighter chip-thinning constraints.",
+      "note": "unsourced 15-20 % and 30-40 % removed"
+    },
+    {
+      "find": "can meaningfully reduce both cost and lead time without compromising part function.</p>",
+      "replace": "can meaningfully reduce both cost and lead time without compromising part function. Where a truly sharp internal corner is required, <a data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire EDM for sharp internal corners</a> is the usual alternative to milling.</p>",
+      "note": "article link at a natural mention"
+    },
+    {
+      "find": "In <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>, a poorly executed rest-machining pass on a cavity insert translates directly into a visible defect or dimensional deviation on every single molded part produced from that tool—multiplying a machining error by tens of thousands of cycles. This makes rest-machining quality control in moldmaking far less forgiving than in one-off prismatic parts, and it is one of the reasons mold tooling commands a premium over standard CNC work within our manufacturing services portfolio.</p>",
+      "replace": "In injection molding, a poorly executed rest-machining pass on a cavity insert is copied as a visible defect or dimensional deviation onto every part molded from that tool, repeating a single machining error over the whole production run. This makes rest-machining quality control in moldmaking far less forgiving than in one-off prismatic parts, and it is one of the reasons mold tooling costs more than standard CNC work.</p>",
+      "note": "sales wording and second service link removed"
+    },
+    {
+      "find": "<p>The most frequent error we see in incoming CAM files from clients is specifying a rest-machining stock-to-leave value that matches the roughing operation's stock-to-leave, rather than calculating it from the actual geometric difference between tool radii. This causes the rest tool to either skip material it should remove or attempt to remove material that is not actually present, triggering unnecessary air cuts or, worse, full-width engagement spikes that break small-diameter tools.</p>",
+      "replace": "<p>A frequent programming error is a rest operation whose reference does not match what the previous operation actually left: the wrong reference tool diameter, a roughing stock-to-leave that was not carried into the stock model, or a stock model that was not updated after an intermediate operation. The rest tool then either skips material it should remove or meets material the program does not expect, causing unnecessary air cuts or, worse, full-width engagement spikes that break small-diameter tools.</p>",
+      "note": "invented client experience removed; error described in CAM terms"
+    },
+    {
+      "find": "prevent this engagement spike and extend tool life by 2-3x in hardened tool steels.</p>",
+      "replace": "prevent this engagement spike and noticeably extend tool life, particularly in hardened tool steels.</p>",
+      "note": "unsourced 2-3x removed"
+    },
+    {
+      "find": "<p>Subtract the part's specified internal corner radius from the roughing tool's radius. The result is the approximate maximum rest material thickness at the corner apex; for example, a 10 mm radius roughing tool against a 2 mm part corner radius leaves roughly 8 mm of stock at the tightest point, tapering to zero over a short transition distance.</p>",
+      "replace": "<p>Subtract the part's specified internal corner radius r from the roughing tool's radius R. The difference R − r is how far the rest material extends along each wall from the corner. For a 90-degree corner, the thickest point lies on the corner bisector and is about 0,41 × (R − r), because the distance from the corner to an arc of radius R is R(√2 − 1). For example, a 10 mm radius roughing tool against a 2 mm corner radius leaves stock along 8 mm of each wall, about 3,3 mm thick at the bisector.</p>",
+      "note": "geometry corrected"
+    },
+    {
+      "find": "Smaller roughing tools dramatically reduce material removal rate, often extending total roughing cycle time by 3-5x.",
+      "replace": "Smaller roughing tools dramatically reduce material removal rate, so total roughing cycle time grows considerably.",
+      "note": "unsourced 3-5x removed"
+    },
+    {
+      "find": "<p>On a rigid machine with proper fixturing, corner radius tolerances of ±0,02 to ±0,05 mm are achievable, consistent with ISO 2768-f fine tolerance class. Thin-walled or poorly fixtured parts typically see this widen to ±0,1 mm or more due to deflection during the rest pass.</p>",
+      "replace": "<p>On a rigid machine with proper fixturing, tight corner-radius tolerances are achievable; the limit is set more by tool deflection and workholding than by the CAM strategy. Thin-walled or poorly fixtured parts lose part of that accuracy because of deflection during the rest pass.</p>",
+      "note": "withdrawn ISO 2768-f and unsourced tolerance values removed"
+    },
+    {
+      "find": "reducing both programming time and tooling inventory, which lowers overall per-part cost.</p>",
+      "replace": "reducing both programming time and tooling inventory, which lowers overall per-part cost.</p><p>Related toolpath, workholding and tolerance topics are covered in the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-85741", "sentence": "Properly executed rest machining on a rigid 3- or 5-axis machining center can meet the fine tolerance class of the general tolerances for linear and angular sizes in ISO 2768:2026, and tighter values specified directly on the drawing are achievable with care." }
+    ],
+    "internal_links": [
+      "adaptive clearing toolpaths -> Adaptive Clearing Toolpaths: Reducing Cycle Time in Hardened Steel Pockets",
+      "prone to chatter -> Minimizing Chatter in Deep Pocket Milling: Design Tips for Engineers",
+      "workholding strategy for thin plates -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "jig boring and CNC milling -> Jig Boring vs. CNC Milling: Achieving Hole Position Accuracy Below 5 Microns",
+      "wire EDM for sharp internal corners -> Wire EDM for Tight Internal Corners: When Milling Can't Reach",
+      "CNC machining (service) -> page:services/cnc-machining",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "CNC machining guides -> page:blog/category/cnc-machining"
+    ],
+    "removed": "Shop-floor rule attributed to Microns Hub, 'incoming CAM files from clients' experience, 'our manufacturing services portfolio' sentence, second injection molding service link (one service link kept: CNC machining), unverified CAM product feature names.",
+    "figures": [
+      "Plan view of a 90-degree internal corner: roughing tool of radius R, final fillet r, the crescent of rest material, R - r along the wall and about 0,41 (R - r) on the bisector",
+      "Staged rest machining of the same corner type: stock cleared by the 25 mm tool, then the zones removed by the 12 mm and 6 mm tools down to the R3 fillet"
+    ],
+    "standards": "ISO 2768-m and ISO 2768-f (1989, withdrawn) removed; the tolerance section now names ISO 2768:2026 general tolerances and the fine tolerance class without numbers.",
+    "unsourced": "Removed or softened: 35-50 % rest-cycle saving, MRR scaling with the square of the diameter, L/D limits 4:1 and 5:1, 'single most common cause', 40-50 % mid-size tool, 0,1-0,3 mm skin, minimum chip thickness 25-30 % of the edge radius, +-0,02/+-0,05/+-0,1 mm corner tolerances, 15-20 % and 30-40 % cost additions, 3-5x roughing time, 2-3x tool life. Corrected: the claim that R - r is the stock thickness at the corner (it is the extent along each wall; the bisector thickness is about 0,41 (R - r) for a 90-degree corner). Table values (feed per tooth, coatings, corner radii) kept as given; not verified against a source."
+  }
+}

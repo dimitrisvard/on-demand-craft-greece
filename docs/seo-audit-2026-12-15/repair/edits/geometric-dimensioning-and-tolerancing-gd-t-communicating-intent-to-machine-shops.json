@@ -1,0 +1,208 @@
+{
+  "slug": "geometric-dimensioning-and-tolerancing-gd-t-communicating-intent-to-machine-shops",
+  "meta_title": "GD&T: Communicating Intent to Machine Shops | Microns Hub",
+  "meta_description": "GD&T for machined parts: datum reference frames, feature control frames, MMC bonus tolerance, and when ISO 2768:2026 general tolerances are enough.",
+  "excerpt": "Plus/minus tolerances say how big a feature is, never where. Learn how datums, feature control frames and MMC tell a machine shop what your part must do.",
+  "edits": [
+    {
+      "find": "<p>At Microns Hub, we review incoming drawings every single day, and the single biggest driver of quoting delays and post-delivery disputes is not tight tolerance values themselves — it is ambiguous or missing geometric callouts. This guide is written from the shop floor perspective:",
+      "replace": "<p>In machine shops, a common cause of quoting delays and post-delivery disputes is not tight tolerance values themselves but ambiguous or missing geometric callouts. This guide takes the shop floor perspective:",
+      "note": "company experience claim removed"
+    },
+    {
+      "find": "<li>ISO 2768-1/2768-2 general tolerances are sufficient for non-critical features,",
+      "replace": "<li>General tolerances (ISO 2768:2026 for sizes, ISO 22081:2021 for geometry) are sufficient for non-critical features,",
+      "note": "withdrawn ISO 2768-1/-2 replaced"
+    },
+    {
+      "find": "directly influence machining cost — poor datum choice can add 15-40% to cycle time.</li>",
+      "replace": "directly influence machining cost — a poor datum choice adds setups and cycle time.</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "reducing cost without sacrificing functional fit — a technique most design engineers underuse.</li>",
+      "replace": "reducing cost without sacrificing functional fit — a technique that is often underused.</li>",
+      "note": "unsupported generalisation softened"
+    },
+    {
+      "find": "yet nothing on the drawing communicates that this diagonal condition is actually what matters functionally.</p>",
+      "replace": "yet nothing on the drawing communicates that this diagonal condition is actually what matters functionally.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Square tolerance zone of ±0.1 mm compared with the circular position zone that contains it</title><circle cx=\"200\" cy=\"190\" r=\"141\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"100\" y=\"90\" width=\"200\" height=\"200\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"200\" y1=\"190\" x2=\"300\" y2=\"90\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"200\" y1=\"190\" x2=\"300\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"200\" cy=\"190\" r=\"4\" fill=\"#1f2a37\"/><text x=\"250\" y=\"210\" text-anchor=\"middle\" fill=\"#1f2a37\">0.1</text><text x=\"262\" y=\"150\" fill=\"#b45309\">0.141</text><rect x=\"420\" y=\"98\" width=\"20\" height=\"20\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"452\" y=\"113\" fill=\"#1f2a37\">±0.1 in X and Y</text><circle cx=\"430\" cy=\"168\" r=\"10\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"452\" y=\"173\" fill=\"#1f2a37\">Position zone Ø0.283</text><line x1=\"420\" y1=\"228\" x2=\"440\" y2=\"228\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"452\" y=\"233\" fill=\"#1f2a37\">Worst case 0.141</text><text x=\"452\" y=\"290\" fill=\"#1f2a37\">Values in mm</text></svg><figcaption>Illustration: a ±0.1 mm coordinate tolerance creates a square zone whose corners lie 0.141 mm from true position; a circular position zone of Ø0.283 mm contains the whole square (not to scale).</figcaption></figure>",
+      "note": "figure 1: square versus circular zone (geometry follows from the paragraph)"
+    },
+    {
+      "find": "This mismatch compounds in tolerance stack-up calculations.",
+      "replace": "This mismatch compounds in <a data-link=\"article:cc9d79a9-4fb2-4fef-a511-ce3debe1bded\">tolerance stack-up calculations</a>.",
+      "note": "internal link"
+    },
+    {
+      "find": "which is one reason ISO 1101 and ASME Y14.5 have become the default language for any part destined for precision assembly, whether it's machined on a 5-axis vertical machining center or formed through <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>.</p>",
+      "replace": "which is one reason ISO 1101 and <a data-link=\"src:asme-y145\">ASME Y14.5, the American dimensioning and tolerancing standard</a>, have become the default language for any part destined for precision assembly, whether it is <a data-link=\"page:services/cnc-machining\">CNC machined</a> on a 5-axis machining center or formed from sheet metal.</p>",
+      "note": "source for ASME Y14.5; single service link on the process the article discusses"
+    },
+    {
+      "find": "and the secondary datum isn't accessible after the first setup, we either need a custom soft-jaw fixture or a second operation with re-indication — both of which add cost. Designers who understand this upfront, and who choose datums that are accessible in a single setup wherever possible, consistently receive faster quotes and tighter actual tolerances because less fixturing uncertainty gets built into the process plan.</p>",
+      "replace": "and the secondary datum isn't accessible after the first setup, the shop either needs a custom soft-jaw fixture or a second operation with re-indication — both of which add cost. Designers who understand this upfront, and who choose datums that are accessible in a single setup wherever possible, usually receive faster quotes and better actual results because less fixturing uncertainty gets built into the process plan. Where several setups cannot be avoided, a deliberate <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a> keeps the operations aligned.</p>",
+      "note": "first person removed; internal link"
+    },
+    {
+      "find": "<p>ASME Y14.5-2018 and ISO 1101 define fourteen geometric characteristics across five categories: form, orientation, location, profile, and runout. Each has a distinct symbol and a distinct measurement philosophy. The table below summarizes what we see most frequently on production drawings at Microns Hub, along with realistic tolerance ranges achievable on a well-maintained 3-axis or 5-axis CNC machining center.</p>",
+      "replace": "<p>The traditional set of geometric characteristics has fourteen members in five categories: form, orientation, location, profile, and runout. ASME Y14.5-2018 removed concentricity and symmetry, while ISO 1101 still uses coaxiality and concentricity as well as symmetry. Each characteristic has a distinct symbol and a distinct measurement philosophy. The table below summarizes them with indicative tolerance ranges for small and medium features on a well-maintained 3-axis or 5-axis CNC machining center; the achievable value depends on feature size, material and setup.</p>",
+      "note": "wrong claim that ASME Y14.5-2018 defines fourteen characteristics corrected; company claim removed; ranges marked indicative"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Achievable Range</th>",
+      "replace": "<th scope=\"col\">Indicative Range</th>",
+      "note": "ranges are unsourced and indicative"
+    },
+    {
+      "find": "<td>Rotating assemblies (rarely used now)</td>",
+      "replace": "<td>Rotating assemblies (removed in ASME Y14.5-2018)</td>",
+      "note": "standard status corrected"
+    },
+    {
+      "find": "<td>Slots, keyways</td>",
+      "replace": "<td>Slots, keyways (removed in ASME Y14.5-2018)</td>",
+      "note": "standard status corrected"
+    },
+    {
+      "find": "a huge advantage when specifying complex contoured surfaces produced through <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> or 5-axis milling.</p>",
+      "replace": "a huge advantage when specifying complex contoured surfaces produced by sheet metal forming or 5-axis milling.</p>",
+      "note": "second service link removed"
+    },
+    {
+      "find": "and the stated tolerance applies at Maximum Material Condition.</p>",
+      "replace": "and the stated tolerance applies at Maximum Material Condition.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Anatomy of a position feature control frame with MMC and three datums</title><line x1=\"60\" y1=\"92\" x2=\"588\" y2=\"92\" stroke=\"#9ca3af\" stroke-width=\"2\"/><polygon points=\"600,92 588,86 588,98\" fill=\"#9ca3af\"/><text x=\"330\" y=\"78\" text-anchor=\"middle\" fill=\"#1f2a37\">Read left to right</text><rect x=\"60\" y=\"120\" width=\"90\" height=\"60\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"150\" y=\"120\" width=\"180\" height=\"60\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"330\" y=\"120\" width=\"90\" height=\"60\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"420\" y=\"120\" width=\"90\" height=\"60\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"510\" y=\"120\" width=\"90\" height=\"60\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"105\" cy=\"150\" r=\"14\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"85\" y1=\"150\" x2=\"125\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"105\" y1=\"130\" x2=\"105\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"228\" y=\"158\" text-anchor=\"middle\" font-size=\"22\" fill=\"#1f2a37\">Ø0.10</text><circle cx=\"294\" cy=\"150\" r=\"13\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"294\" y=\"156\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f766e\">M</text><text x=\"375\" y=\"158\" text-anchor=\"middle\" font-size=\"22\" fill=\"#1f2a37\">A</text><text x=\"465\" y=\"158\" text-anchor=\"middle\" font-size=\"22\" fill=\"#1f2a37\">B</text><text x=\"555\" y=\"158\" text-anchor=\"middle\" font-size=\"22\" fill=\"#1f2a37\">C</text><line x1=\"105\" y1=\"180\" x2=\"105\" y2=\"210\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"105\" y=\"228\" text-anchor=\"middle\" fill=\"#1f2a37\">Characteristic</text><line x1=\"240\" y1=\"180\" x2=\"240\" y2=\"250\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"240\" y=\"268\" text-anchor=\"middle\" fill=\"#1f2a37\">Zone and modifier</text><line x1=\"375\" y1=\"180\" x2=\"375\" y2=\"210\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"375\" y=\"228\" text-anchor=\"middle\" fill=\"#1f2a37\">Primary</text><line x1=\"465\" y1=\"180\" x2=\"465\" y2=\"250\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"465\" y=\"268\" text-anchor=\"middle\" fill=\"#1f2a37\">Secondary</text><line x1=\"555\" y1=\"180\" x2=\"555\" y2=\"210\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"555\" y=\"228\" text-anchor=\"middle\" fill=\"#1f2a37\">Tertiary</text><line x1=\"330\" y1=\"290\" x2=\"600\" y2=\"290\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"465\" y=\"316\" text-anchor=\"middle\" fill=\"#0f766e\">Datums in order of precedence</text></svg><figcaption>Illustration: a position feature control frame read left to right: the characteristic symbol, a cylindrical zone of Ø0.10 mm at maximum material condition, then datums A, B and C in order of precedence (not to scale).</figcaption></figure>",
+      "note": "figure 2: feature control frame from the example in the text"
+    },
+    {
+      "find": "<p>Not every dimension needs a feature control frame. ISO 2768-1 (linear and angular dimensions) and ISO 2768-2 (geometric tolerances) provide default tolerance classes — f (fine), m (medium), c (coarse), v (very coarse) — that apply automatically to any dimension not individually toleranced, provided the drawing references the standard in the title block.",
+      "replace": "<p>Not every dimension needs a feature control frame. General tolerances apply automatically to any dimension that is not individually toleranced, provided the drawing references the standard in the title block. The former ISO 2768-1 and ISO 2768-2 (1989) have been replaced by <a data-link=\"src:iso-85741\">ISO 2768:2026 for linear and angular sizes</a> and by ISO 22081:2021 for general geometrical specifications. The table shows the tolerance classes f (fine), m (medium), c (coarse) and v (very coarse) with the values of the former ISO 2768-1:1989 for the 6 to 30 mm range.",
+      "note": "withdrawn standards replaced; class letters kept as tolerance classes; table marked as former values"
+    },
+    {
+      "find": "<th scope=\"col\">Linear Tolerance (6-30 mm range)</th>",
+      "replace": "<th scope=\"col\">Linear Tolerance, 6-30 mm (former ISO 2768-1:1989)</th>",
+      "note": "values marked as former edition"
+    },
+    {
+      "find": "<td>±1.20 mm</td>",
+      "replace": "<td>±1.00 mm</td>",
+      "note": "wrong value: the v class of the former ISO 2768-1 for 6 to 30 mm is ±1 mm"
+    },
+    {
+      "find": "<p>The decision framework we recommend to clients is simple: if a feature mates with another part,",
+      "replace": "<p>A simple decision framework: if a feature mates with another part,",
+      "note": "first person removed"
+    },
+    {
+      "find": "If it doesn't touch anything functionally critical, let ISO 2768 class m carry it and save the added inspection cost.",
+      "replace": "If it doesn't touch anything functionally critical, let a general tolerance class such as m carry it and save the added inspection cost.",
+      "note": "standard reference generalised"
+    },
+    {
+      "find": "and may require spring passes to remove residual stress-induced deflection — adding 20-30% to that operation's cycle time compared to an uncontrolled (ISO 2768) face.</p>",
+      "replace": "and may require spring passes to remove residual stress-induced deflection — adding cycle time compared to a face covered only by the general tolerance.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "This is one of the scenarios where <a href=\"/en/blog/multi-spindle-cnc-when-volume-justifies-dedicated-machine-configuration\" data-link=\"article:1fc3ac55-e114-44d3-b6d4-6a6cf1e7f040\">dedicated multi-spindle configurations</a> start to make economic sense at volume — spreading the fixturing investment across thousands of parts rather than a handful of prototypes. For low-volume or prototype runs, we instead recommend relaxing position tolerance wherever the assembly allows and reserving MMC-modified true position for the handful of features that genuinely require it.</p>",
+      "replace": "At volume, a dedicated fixture spreads its cost across thousands of parts rather than a handful of prototypes; for turned parts, the same logic decides when <a data-link=\"article:1fc3ac55-e114-44d3-b6d4-6a6cf1e7f040\">dedicated multi-spindle configurations</a> pay off. For low-volume or prototype runs, the better approach is to relax position tolerance wherever the assembly allows and to reserve MMC-modified true position for the handful of features that genuinely require it.</p>",
+      "note": "first person removed; link as reference"
+    },
+    {
+      "find": "<p>Material selection compounds these effects. Free-machining aluminum alloys like Al 6061-T6 hold tight geometric tolerances",
+      "replace": "<p>Material selection compounds these effects. Aluminium alloys such as <a data-link=\"material:aluminium-6061\">6061-T6</a> hold tight geometric tolerances",
+      "note": "6061 is not a free-machining alloy; material link"
+    },
+    {
+      "find": "<thead>\n<tr><th scope=\"col\">Material</th><th scope=\"col\">Relative Machinability</th><th scope=\"col\">Tightest Practical Flatness</th><th scope=\"col\">Tightest Practical Position (Ø)</th><th scope=\"col\">Relative Cost Index</th></tr>\n</thead>\n<tbody>\n<tr><td>Al 6061-T6</td><td>Excellent</td><td>0,01 mm</td><td>Ø0,05 mm</td><td>1.0x (baseline)</td></tr>\n<tr><td>Al 7075-T6</td><td>Good</td><td>0,015 mm</td><td>Ø0,05 mm</td><td>1.3x</td></tr>\n<tr><td>Stainless 304</td><td>Fair</td><td>0,02 mm</td><td>Ø0,08 mm</td><td>1.8x</td></tr>\n<tr><td>Stainless 316L</td><td>Fair to Poor</td><td>0,025 mm</td><td>Ø0,10 mm</td><td>2.1x</td></tr>\n<tr><td>Ti-6Al-4V</td><td>Poor</td><td>0,03 mm</td><td>Ø0,10 mm</td><td>3.5x</td></tr>\n</tbody>",
+      "replace": "<thead>\n<tr><th scope=\"col\">Material</th><th scope=\"col\">Relative Machinability</th><th scope=\"col\">Holding Tight Flatness</th><th scope=\"col\">Holding Tight Position</th><th scope=\"col\">Relative Cost</th></tr>\n</thead>\n<tbody>\n<tr><td>Al 6061-T6</td><td>Excellent</td><td>Easiest</td><td>Easiest</td><td>Lowest (baseline)</td></tr>\n<tr><td>Al 7075-T6</td><td>Good</td><td>Easy</td><td>Easy</td><td>Low</td></tr>\n<tr><td>Stainless 304</td><td>Fair</td><td>Harder</td><td>Harder</td><td>Medium</td></tr>\n<tr><td>Stainless 316L</td><td>Fair to Poor</td><td>Harder</td><td>Harder</td><td>Medium to high</td></tr>\n<tr><td>Ti-6Al-4V</td><td>Poor</td><td>Hardest</td><td>Hardest</td><td>Highest</td></tr>\n</tbody>",
+      "note": "invented flatness, position and cost index values made qualitative"
+    },
+    {
+      "find": "<h2>Common GD&T Specification Mistakes We See on Incoming Drawings</h2>",
+      "replace": "<h2>Common GD&T Specification Mistakes on Incoming Drawings</h2>",
+      "note": "first person removed"
+    },
+    {
+      "find": "Most current drafting practice recommends replacing these with position or runout tolerances",
+      "replace": "ASME Y14.5-2018 removed both symbols, and current practice replaces them with position or runout tolerances",
+      "note": "standard status stated"
+    },
+    {
+      "find": "<p>Finally, we frequently receive drawings specifying tolerances tighter than the process can reliably verify — for example, a flatness call of 0,005 mm on a 300 mm x 300 mm plate, which is below what most shop-floor granite surface plates and standard CMM probing routines can confidently certify without specialized metrology (laser interferometry or air-bearing reference tables).",
+      "replace": "<p>Finally, drawings sometimes specify tolerances tighter than the process can reliably verify — for example, a flatness call of a few micrometres on a large plate, close to what shop-floor granite surface plates and standard CMM probing routines can confidently verify without specialized metrology such as laser interferometry.",
+      "note": "unsourced numeric example softened"
+    },
+    {
+      "find": "typically achieving measurement uncertainty in the range of ±0.002 to ±0.005 mm on a well-calibrated bridge-type machine.",
+      "replace": "with a measurement uncertainty of a few micrometres on a well-calibrated bridge-type machine, depending on its specification and the measuring task.",
+      "note": "unsourced range softened"
+    },
+    {
+      "find": "which is why process planning for these features typically incorporates dedicated <a href=\"/en/blog/deburring-strategies-for-intersecting-holes-thermal-abrasive-and-manual-methods\" data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategies for intersecting holes</a> before final dimensional sign-off.</p>",
+      "replace": "which is why process planning for these features typically incorporates dedicated <a data-link=\"article:92ae560b-d999-448c-a9e3-e131c7b23f06\">deburring strategies for intersecting holes</a> before final dimensional sign-off.</p>",
+      "note": "link as reference"
+    },
+    {
+      "find": "reference ISO 2768 class m or f in the title block to cover all non-critical dimensions; and verify that the tightest tolerance on the drawing is within standard CMM capability (generally above 0,01 mm) unless you have explicitly budgeted for specialized metrology.</p>",
+      "replace": "reference the general tolerance standard (ISO 2768:2026) with a tolerance class in the title block to cover all non-critical dimensions; and verify that the tightest tolerance on the drawing is comfortably larger than the measurement uncertainty of standard CMM inspection unless you have explicitly budgeted for specialized metrology.</p>",
+      "note": "standard edition corrected; unsourced threshold removed"
+    },
+    {
+      "find": "and they apply equally across our manufacturing services, from CNC turning and milling to sheet metal forming and wire EDM.",
+      "replace": "and they apply equally to CNC turning and milling, sheet metal forming and wire EDM; more <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a> cover each process.",
+      "note": "leftover 'our manufacturing services' removed; topic page"
+    },
+    {
+      "find": "<p>ISO 2768 provides default tolerance classes applied automatically to dimensions that are not individually toleranced on the drawing, covering linear, angular, and basic geometric tolerances for non-critical features.",
+      "replace": "<p>General tolerances (ISO 2768:2026 for linear and angular sizes, ISO 22081:2021 for geometry) apply automatically to dimensions and features that are not individually toleranced on the drawing, which suits non-critical features.",
+      "note": "standards updated"
+    },
+    {
+      "find": "A hole might be covered by ISO 2768-m for its size tolerance while simultaneously carrying",
+      "replace": "A hole might be covered by the general tolerance class m for its size tolerance while simultaneously carrying",
+      "note": "class letter kept as tolerance class"
+    },
+    {
+      "find": "typically achieves measurement uncertainty between ±0,002 mm and ±0,005 mm. If your tightest specified tolerance approaches this range, or falls below roughly 0,01 mm, you should expect",
+      "replace": "typically achieves a measurement uncertainty of a few micrometres. If your tightest specified tolerance approaches this level, you should expect",
+      "note": "unsourced numbers softened"
+    },
+    {
+      "find": " This is appropriate for non-functional features: mounting bosses with generous clearance, cosmetic edges, non-mating external profiles.</p>",
+      "replace": " General tolerances like these suit non-functional features: mounting bosses with generous clearance, cosmetic edges, non-mating external profiles.</p>",
+      "note": "flow after the rewritten sentences"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "asme-y145",
+        "sentence": "...which is one reason ISO 1101 and ASME Y14.5, the American dimensioning and tolerancing standard, have become the default language for any part destined for precision assembly..."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "The former ISO 2768-1 and ISO 2768-2 (1989) have been replaced by ISO 2768:2026 for linear and angular sizes and by ISO 22081:2021 for general geometrical specifications."
+      }
+    ],
+    "internal_links": [
+      "tolerance stack-up calculations -> Tolerance Stacking in Multi-Part Assemblies: GD&T for Plastic Snap Systems",
+      "datum strategy for multi-setup parts -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "dedicated multi-spindle configurations -> Multi-Spindle CNC: When Volume Justifies Dedicated Machine Configuration",
+      "deburring strategies for intersecting holes -> Deburring Strategies for Intersecting Holes: Thermal, Abrasive, and Manual Methods",
+      "6061-T6 -> material page aluminium-6061",
+      "CNC machined -> service page cnc-machining (replaces two sheet metal service links)",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Company claims ('At Microns Hub, we review incoming drawings every single day', 'what we see at Microns Hub', 'the decision framework we recommend to clients', 'we frequently receive drawings'); leftover 'our manufacturing services'; duplicate sheet metal service links.",
+    "figures": [
+      "Square ±0.1 mm coordinate zone inside the circular Ø0.283 mm position zone, with the 0.141 mm worst-case diagonal",
+      "Anatomy of the position feature control frame of the text example: symbol, Ø0.10 at MMC, datums A, B, C in order of precedence"
+    ],
+    "standards": "ISO 2768-1/-2 (1989) replaced by ISO 2768:2026 (sizes) and ISO 22081:2021 (geometry); the f/m/c/v table marked as values of the former ISO 2768-1:1989, and its wrong v value for 6-30 mm (±1.20 mm) corrected to ±1.0 mm. The claim that ASME Y14.5-2018 defines fourteen characteristics corrected: the 2018 edition removed concentricity and symmetry, ISO 1101 keeps them.",
+    "unsourced": "Removed or softened: 15-40 % cycle-time penalty for poor datums, 20-30 % added cycle time for a perpendicularity call, material table flatness/position values and cost index (made qualitative), 0,005 mm flatness on 300 mm plate example, CMM uncertainty ±0.002-0.005 mm (now 'a few micrometres'), 0,01 mm CMM threshold. The indicative ranges in the characteristics table were kept and labelled 'indicative' because no source supports them as limits."
+  }
+}
