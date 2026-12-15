@@ -152,6 +152,26 @@
       "tenant_admin": { "S": ["published"], "I": [], "U": [], "D": [] },
       "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
     },
+    "outbound_link_pool": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
+    "article_outbound_links": {
+      "anon":         { "S": "all", "I": [], "U": [], "D": [] },
+      "customer":     { "S": "all", "I": [], "U": [], "D": [] },
+      "partner":      { "S": "all", "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "admin":        { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "super_admin":  { "S": "all", "I": "all", "U": "all", "D": "all" },
+      "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
     "impressum_settings": {
       "anon":         { "S": "all", "I": [], "U": [], "D": [] },
       "customer":     { "S": "all", "I": [], "U": [], "D": [] },
@@ -574,7 +594,7 @@
     }
   },
   "server_tables": [
-    "article_generation_queue", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "article_generation_queue", "article_revisions", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "inventory_settings", "lead_activity", "lead_notifications", "logs", "low_stock_alerts",
     "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "rfq_part_files", "rfq_parts", "scan_logs", "stock_items",
     "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",

@@ -308,6 +308,13 @@ export const SCENARIOS: readonly Scenario[] = [
     () => ({ id: newId(), category_id: MC_DEF, title: 'Sheet data', file_url: 'https://files.example.test/a.pdf' }),
     () => ({ id: newId(), material_id: CM_DEF, title: 'New data', file_url: 'https://files.example.test/b.pdf' }),
     { title: 'touched' }),
+  // Outbound link pool and its article assignments (SEO work order 15 Dec 2026, Phase 2.4).
+  single('outbound_link_pool', () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'Seeded', url: 'https://www.iso.org/standard/1.html' }),
+    () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'New', url: 'https://www.iso.org/standard/2.html' }), { note: 'touched' }),
+  withParents('article_outbound_links', (t) => { put(t, 'outbound_link_pool', { id: 'pool-parent', publisher: 'ISO', kind: 'standard', title: 'P', url: 'https://www.iso.org/standard/3.html' }); },
+    () => ({ translation_id: newId(), pool_id: 'pool-parent', position: 1 }),
+    () => ({ translation_id: newId(), pool_id: 'pool-parent', position: 2 }),
+    { supports_sentence: 'touched' }),
   single('materials', () => ({ id: newId(), name: 'Steel', category: 'sheet' }), () => ({ id: newId(), name: 'Aluminium', category: 'sheet' }), { notes: 'touched' }),
 
   // Leads and growth.

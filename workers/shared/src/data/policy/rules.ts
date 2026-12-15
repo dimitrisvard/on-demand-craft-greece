@@ -230,6 +230,21 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   }),
   content_pages: PUBLISHED_ONLY,
   service_pages: PUBLISHED_ONLY,
+  // SEO work order 2026-12-15: previous values of fields changed by the SEO scripts (server only), and the
+  // verified outside sources articles may cite with their per-article assignment (public read, staff write).
+  article_revisions: SERVER,
+  outbound_link_pool: browser({
+    select: { anon: true },
+    insert: { staff: true },
+    update: { staff: { using: true } },
+    delete: { staff: true },
+  }),
+  article_outbound_links: browser({
+    select: { anon: true },
+    insert: { staff: true },
+    update: { staff: { using: true } },
+    delete: { staff: true },
+  }),
   impressum_settings: browser({
     select: { anon: true },
     insert: { staff: true },

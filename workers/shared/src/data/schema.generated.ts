@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0002_seed+72d425aff426',
+  version: '0007_seo_tables+6b7dcae43f31',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -139,6 +139,38 @@ export const SCHEMA: SchemaMeta = {
         { name: 'started_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'completed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'retry_count', kind: 'int', pgType: 'integer', nullable: true, default: { kind: 'literal', sql: '0', json: 0 } },
+      ],
+    },
+    article_outbound_links: {
+      name: 'article_outbound_links', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['translation_id', 'pool_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'article_outbound_links_pool_id_fkey', columns: ['pool_id'], refTable: 'outbound_link_pool', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'translation_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'pool_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'position', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '1', json: 1 } },
+        { name: 'supports_sentence', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'added_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    article_revisions: {
+      name: 'article_revisions', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['article_id', 'field', 'change_set']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'article_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'field', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'old_value', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'change_set', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     article_titles: {
@@ -1306,6 +1338,33 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
       ],
     },
+    outbound_link_pool: {
+      name: 'outbound_link_pool', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'publisher', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url_by_lang', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'lang', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'en\'', json: 'en' } },
+        { name: 'supports', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'active\'', json: 'active' } },
+        { name: 'verified', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'last_checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'last_http_status', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'last_title', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'fail_count', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'replacement_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'added_by', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'added_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
+      ],
+    },
     partner_ratings: {
       name: 'partner_ratings', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2102,6 +2161,13 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   article_generation_queue: [
     { name: 'article_generation_queue_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
+  article_outbound_links: [
+    { name: 'article_outbound_links_pkey', columns: ['translation_id', 'pool_id'], primary: true, where: null, expression: false },
+  ],
+  article_revisions: [
+    { name: 'article_revisions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'article_revisions_once_key', columns: ['article_id', 'field', 'change_set'], primary: false, where: null, expression: false },
+  ],
   article_titles: [
     { name: 'article_titles_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
@@ -2276,6 +2342,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   orders: [
     { name: 'orders_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  outbound_link_pool: [
+    { name: 'outbound_link_pool_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   partner_ratings: [
     { name: 'partner_ratings_pkey', columns: ['id'], primary: true, where: null, expression: false },

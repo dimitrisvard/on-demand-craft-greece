@@ -282,21 +282,25 @@ function expectedDefault(col) {
 
 // ----- counts and kinds -------------------------------------------------------------------------------------------
 
-test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 3 internal tables and 1 view', () => {
+// Change 0007 (SEO work order, 15 Dec 2026) adds three internal tables: article_revisions, outbound_link_pool, article_outbound_links.
+const SEO_TABLES = ['article_outbound_links', 'article_revisions', 'outbound_link_pool'];
+
+test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 6 internal tables and 1 view', () => {
   const by = (pred) => Object.values(SCHEMA.tables).filter(pred).map((t) => t.name).sort();
   assert.equal(Object.keys(STRUCTURE.tables).length, 72);
   assert.deepEqual(by((t) => t.kind === 'table' && t.origin === 'live'), Object.keys(STRUCTURE.tables).sort());
   assert.deepEqual(by((t) => t.origin === 'agent_layer'), [...AGENT_TABLES].sort());
   assert.deepEqual(by((t) => t.origin === 'phase7'), ['impressum_settings']);
   assert.deepEqual(by((t) => t.origin === 'auth'), [...AUTH_TABLES].sort());
-  assert.deepEqual(by((t) => t.origin === 'internal'), [...INTERNAL_TABLES].sort());
+  assert.deepEqual(by((t) => t.origin === 'internal'), [...INTERNAL_TABLES, ...SEO_TABLES].sort());
   assert.deepEqual(by((t) => t.kind === 'view'), ['gsc_latest_submissions']);
-  assert.equal(Object.keys(SCHEMA.tables).length, 88);
+  assert.equal(Object.keys(SCHEMA.tables).length, 91);
   assert.equal((SQL_0001.match(/^CREATE TABLE /gm) ?? []).length, 87);
   assert.equal((SQL_0001.match(/^CREATE VIEW /gm) ?? []).length, 1);
   const db = migrated();
   const names = db.prepare("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite%'").all().map((r) => r.name).sort();
-  assert.deepEqual(names, Object.keys(SCHEMA.tables).sort());
+  // 0001 and 0002 hold everything but the tables of later change files (0007 so far).
+  assert.deepEqual(names, Object.keys(SCHEMA.tables).filter((n) => !SEO_TABLES.includes(n)).sort());
 });
 
 test('every live column has its §4.3.1 kind, SQLite type and nullability; numeric(p,s) carries precision and scale', () => {
@@ -1044,7 +1048,7 @@ test('the committed artefacts equal the generator output (generate.mjs --check) 
 test('schema.generated.ts loads in a plain Node process', () => {
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', "const s = await import('./workers/shared/src/data/schema.generated.ts'); console.log(Object.keys(s.SCHEMA.tables).length)"], { cwd: REPO, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout.trim(), '88');
+  assert.equal(r.stdout.trim(), '91');
 });
 
 test('types.ts is UTF-8 and lists the public tables, the view and the functions callable through /rest/v1/rpc', () => {
@@ -1319,7 +1323,7 @@ test('the migrations apply to a local D1 database and leave no foreign-key viola
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', "SELECT name FROM sqlite_master WHERE type = 'table'"], opts);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const names = json(r.stdout)[0].results.map((x) => x.name).filter((n) => Object.hasOwn(SCHEMA.tables, n));
-    assert.equal(names.length, 87);
+    assert.equal(names.length, 90); // 87 of 0001 plus the three of change 0007
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', 'SELECT count(*) AS n FROM feature_flags WHERE enabled = 1'], opts);
     assert.equal(json(r.stdout)[0].results[0].n, 6);
   } finally {

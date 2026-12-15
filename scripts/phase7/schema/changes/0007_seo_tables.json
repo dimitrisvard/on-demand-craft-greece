@@ -1,0 +1,97 @@
+{
+  "description": "SEO work order 2026-12-15 (rule 4, Phase 2.4): article_revisions keeps the previous value of every field an SEO script changes (server only); outbound_link_pool is the verified list of outside sources articles may link to, and article_outbound_links assigns one or two of them to a translation group (public read, staff write).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "article_revisions",
+        "origin": "internal",
+        "source": "docs/seo-audit-2026-12-15/PROMPT.md rule 4",
+        "notes": ["One row per changed field of an articles row; written by the SEO data migrations before their UPDATE (INSERT ... SELECT of the old value)."],
+        "columns": [
+          { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+          { "name": "article_id", "type": "uuid", "nullable": false, "default": null },
+          { "name": "language", "type": "text", "nullable": true, "default": null },
+          { "name": "field", "type": "text", "nullable": false, "default": null },
+          { "name": "old_value", "type": "text", "nullable": true, "default": null },
+          { "name": "change_set", "type": "text", "nullable": false, "default": null },
+          { "name": "created_at", "type": "timestamp with time zone", "nullable": false, "default": "now()" }
+        ],
+        "primary_key": { "name": "article_revisions_pkey", "columns": ["id"] },
+        "unique_constraints": [
+          { "name": "article_revisions_once_key", "columns": ["article_id", "field", "change_set"] }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          { "name": "article_revisions_field_check", "sqlite": "\"field\" IN ('title', 'slug', 'content', 'excerpt', 'meta_title', 'meta_description', 'status', 'featured_image', 'featured_image_alt', 'author_id')" }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "article_revisions",
+      "index": { "name": "idx_article_revisions_article", "unique": false, "keys": ["article_id", "created_at DESC"] }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "outbound_link_pool",
+        "origin": "internal",
+        "source": "docs/seo-audit-2026-12-15/PROMPT.md Phase 2.4",
+        "notes": ["Seeded from docs/seo-audit-2026-12-15/08_outbound_link_pool.csv; checked weekly by the ops cron (status, last_http_status, last_title)."],
+        "columns": [
+          { "name": "id", "type": "text", "nullable": false, "default": null },
+          { "name": "publisher", "type": "text", "nullable": false, "default": null },
+          { "name": "kind", "type": "text", "nullable": false, "default": null },
+          { "name": "title", "type": "text", "nullable": false, "default": null },
+          { "name": "url", "type": "text", "nullable": false, "default": null },
+          { "name": "url_by_lang", "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          { "name": "lang", "type": "text", "nullable": false, "default": "'en'::text" },
+          { "name": "supports", "type": "text", "nullable": true, "default": null },
+          { "name": "status", "type": "text", "nullable": false, "default": "'active'::text" },
+          { "name": "verified", "type": "text", "nullable": true, "default": null },
+          { "name": "last_checked_at", "type": "timestamp with time zone", "nullable": true, "default": null },
+          { "name": "last_http_status", "type": "integer", "nullable": true, "default": null },
+          { "name": "last_title", "type": "text", "nullable": true, "default": null },
+          { "name": "fail_count", "type": "integer", "nullable": false, "default": "0" },
+          { "name": "replacement_id", "type": "text", "nullable": true, "default": null },
+          { "name": "added_by", "type": "text", "nullable": true, "default": null },
+          { "name": "added_at", "type": "timestamp with time zone", "nullable": false, "default": "now()" },
+          { "name": "note", "type": "text", "nullable": true, "default": null }
+        ],
+        "primary_key": { "name": "outbound_link_pool_pkey", "columns": ["id"] },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          { "name": "outbound_link_pool_status_check", "sqlite": "\"status\" IN ('active', 'blocked_check', 'dead', 'disabled')" },
+          { "name": "outbound_link_pool_url_check", "sqlite": "\"url\" LIKE 'https://%'" },
+          { "name": "outbound_link_pool_id_check", "sqlite": "\"id\" <> '' AND \"id\" NOT GLOB '*[^a-z0-9-]*'" }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "article_outbound_links",
+        "origin": "internal",
+        "source": "docs/seo-audit-2026-12-15/PROMPT.md Phase 2.4",
+        "notes": ["One set per translation group: every language of an article shows the same sources."],
+        "columns": [
+          { "name": "translation_id", "type": "uuid", "nullable": false, "default": null },
+          { "name": "pool_id", "type": "text", "nullable": false, "default": null },
+          { "name": "position", "type": "integer", "nullable": false, "default": "1" },
+          { "name": "supports_sentence", "type": "text", "nullable": true, "default": null },
+          { "name": "added_at", "type": "timestamp with time zone", "nullable": false, "default": "now()" }
+        ],
+        "primary_key": { "name": "article_outbound_links_pkey", "columns": ["translation_id", "pool_id"] },
+        "unique_constraints": [],
+        "foreign_keys": [
+          { "name": "article_outbound_links_pool_id_fkey", "columns": ["pool_id"], "ref_schema": "public", "ref_table": "outbound_link_pool", "ref_columns": ["id"], "on_delete": "NO ACTION" }
+        ],
+        "checks": [
+          { "name": "article_outbound_links_position_check", "sqlite": "\"position\" IN (1, 2)" }
+        ]
+      }
+    }
+  ]
+}
