@@ -1,0 +1,184 @@
+{
+  "slug": "micromachining-guidelines-designing-features-smaller-than-0-1mm",
+  "meta_title": "Micromachining Guide: Features Under 0.1mm | Microns Hub",
+  "meta_description": "Micromachining guidelines for features under 0.1mm: edge radius and minimum chip thickness, materials, spindle speed, workholding, measurement and cost.",
+  "excerpt": "Micromachining features under 0.1mm changes the rules: tool edge radius, minimum chip thickness, grain size, thermal control and measurement decide the result.",
+  "edits": [
+    {
+      "find": "<p>Manufacturing features smaller than 0.1mm requires a fundamental shift from conventional machining approaches. At this microscale, surface tension effects dominate cutting forces, thermal gradients create dimensional instability measured in nanometers, and tool wear mechanisms operate under entirely different physics than standard CNC operations.</p>",
+      "replace": "<p>Manufacturing features smaller than 0.1mm requires a fundamental shift from conventional machining approaches. At this microscale, the cutting edge radius becomes comparable to the chip thickness, a few microns of thermal growth can consume the whole tolerance, and tool deflection and wear behave differently than in standard CNC operations.</p>",
+      "note": "surface tension claim is wrong physics; replaced with the size effect the article actually discusses"
+    },
+    {
+      "find": " <li>Tool selection becomes critical below 0.1mm features - carbide tools with grain sizes under 0.5 microns are essential for maintaining edge integrity</li>\n <li>Thermal management systems must control temperature variations to within ±1°C to prevent dimensional drift in microscale features</li>\n <li>Surface finish requirements shift from Ra 0.8μm to Ra 0.05μm or better, demanding specialized measurement and validation protocols</li>",
+      "replace": " <li>Tool selection becomes critical below 0.1mm features: sharp, fine-grain carbide or diamond tools are needed to keep the edge radius small</li>\n <li>Machine, workpiece and fixture temperatures must be held tightly to prevent dimensional drift in microscale features</li>\n <li>Surface finish requirements tighten well beyond the usual Ra 0.8μm, demanding specialized measurement and validation methods</li>",
+      "note": "unsourced precise thresholds softened"
+    },
+    {
+      "find": "This ratio creates what manufacturing engineers call the \"size effect,\" where specific cutting energy increases exponentially as uncut chip thickness decreases.</p>",
+      "replace": "This ratio creates what manufacturing engineers call the \"size effect,\" where specific cutting energy rises sharply as uncut chip thickness decreases.</p>",
+      "note": "exponentially overstated"
+    },
+    {
+      "find": "<p>At Microns Hub, our analysis of over 500 microscale projects reveals that successful micromachining requires cutting edge radii no larger than 1-2% of the smallest feature dimension. For 0.05mm features, this means tool edge radii under 1 micron - achievable only with specialized diamond-turned carbide or single-crystal diamond tools.</p>",
+      "replace": "<p>A common guideline is to keep the cutting edge radius small relative to both the smallest feature and the intended chip thickness. For features around 0.05mm, this pushes edge radii toward the single-micron range, which in practice means very sharp fine-grain carbide or single-crystal diamond tools.</p>",
+      "note": "invented company analysis removed; kept the technical point without the invented percentage"
+    },
+    {
+      "find": "<p>The thermal considerations become equally critical. Heat generation scales with the contact area between tool and workpiece, but heat dissipation scales with volume. In microscale features, this mismatch creates localized temperature spikes exceeding 200°C above ambient, sufficient to cause thermal expansion that exceeds dimensional tolerances.</p>",
+      "replace": "<p>The thermal considerations become equally critical. Heat from the cut, the spindle and the surroundings causes thermal expansion of a few microns, which is negligible on a standard part but can exceed the whole tolerance of a microscale feature.</p>",
+      "note": "unsourced 200 °C figure and scaling claim removed"
+    },
+    {
+      "find": "For features below 0.1mm, maximum grain size should not exceed 10-15% of the smallest dimension.</p>",
+      "replace": "For features below 0.1mm, a common rule of thumb is to keep the grain size a small fraction of the smallest dimension.</p>",
+      "note": "unsourced percentage softened"
+    },
+    {
+      "find": "<p>Aluminum alloys present specific challenges at microscale. While 6061-T6 offers excellent machinability for standard features, its typical grain size of 50-100 microns creates surface irregularities unacceptable for precision microscale work. Ultra-fine grain aluminum alloys, processed through severe plastic deformation techniques, reduce grain sizes to 1-5 microns, enabling consistent surface finishes below Ra 0.05μm.</p>",
+      "replace": "<p>Aluminum alloys present specific challenges at microscale. While <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> offers excellent machinability for standard features, its typical grain size of 50-100 microns creates surface irregularities unacceptable for precision microscale work. Ultra-fine grain aluminum alloys, processed through severe plastic deformation techniques, reduce grain sizes to a few microns and allow more consistent <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">fine surface finishes</a>.</p>",
+      "note": "material link and Ra article link; Ra number softened"
+    },
+    {
+      "find": "but its low thermal conductivity (17 W/m·K versus 167 W/m·K for aluminum) requires cutting speeds reduced by 60-70% compared to aluminum to maintain dimensional control.</p>",
+      "replace": "but its low thermal conductivity (17 W/m·K versus 167 W/m·K for aluminum) requires much lower cutting speeds than aluminum to maintain dimensional control.</p>",
+      "note": "unsourced percentage softened"
+    },
+    {
+      "find": "Single-crystal diamond tools provide the sharpest cutting edges achievable - down to 0.1 micron radius - but remain limited to non-ferrous materials due to carbon diffusion at cutting temperatures above 700°C.</p>",
+      "replace": "Single-crystal diamond tools provide the sharpest cutting edges achievable, but remain limited to non-ferrous materials because carbon diffuses into iron at cutting temperatures and wears the edge rapidly.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Polycrystalline diamond (PCD) tools extend diamond tool benefits to interrupted cuts and more demanding geometries, though edge radius increases to 1-3 microns. For ferrous materials, ultra-fine grain carbide with cobalt content below 6% provides the best compromise between edge sharpness and thermal shock resistance.</p>",
+      "replace": "<p>Polycrystalline diamond (PCD) tools extend diamond tool benefits to interrupted cuts and more demanding geometries, though their edges are less sharp than single-crystal diamond. For ferrous materials, ultra-fine grain carbide with a low cobalt content provides the best compromise between edge sharpness and toughness.</p>\n\n<p>Tool rigidity also changes the strategy. With miniature end mills, a slot is built up from very light axial passes, so deflection and core strength matter more than chip evacuation; <a data-link=\"src:hp-micro\">guidance on slotting with miniature cutting tools</a> therefore favours higher flute counts and strong corner profiles such as ball nose or corner radius tools.</p>",
+      "note": "numbers softened; added the miniature tooling point supported by the Harvey Performance source"
+    },
+    {
+      "find": "<p>Spindle speeds require careful calculation to balance surface speed optimization with dynamic considerations. At 20,000 RPM, a 0.1mm diameter tool achieves only 63 m/min surface speed - well below optimal cutting velocities for most materials. This drives requirements for spindles capable of 100,000-200,000 RPM for efficient microscale machining.</p>",
+      "replace": "<p>Spindle speeds require careful calculation to balance surface speed optimization with dynamic considerations. At 20,000 RPM, a 0.1mm diameter tool reaches only about 6.3 m/min surface speed, far below the cutting speeds in the table above. Reaching 50 m/min with the same tool takes roughly 160,000 RPM, which is why microscale machining relies on high-speed spindles.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Chip thickness below and above the minimum chip thickness</title><text x=\"185\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">h &lt; h min</text><text x=\"185\" y=\"52\" text-anchor=\"middle\" fill=\"#b45309\">Ploughing</text><text x=\"545\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">h &gt; h min</text><text x=\"545\" y=\"52\" text-anchor=\"middle\" fill=\"#0f766e\">Chip forms</text><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"330\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M30 228 L172 228 L172 236 L340 236 L340 320 L30 320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M150 80 L150 206 A30 30 0 0 0 180 236 L300 216 L300 80 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"60\" y1=\"228\" x2=\"60\" y2=\"236\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"52\" y1=\"228\" x2=\"68\" y2=\"228\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"52\" y1=\"236\" x2=\"68\" y2=\"236\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"44\" y=\"218\" fill=\"#1f2a37\">h</text><path d=\"M390 200 L480 200 L511 214 L540 236 L700 236 L700 320 L390 320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M480 200 L511 214 L510 110 L470 110 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M510 80 L510 206 A30 30 0 0 0 540 236 L660 216 L660 80 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"420\" y1=\"200\" x2=\"420\" y2=\"236\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"412\" y1=\"200\" x2=\"428\" y2=\"200\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"412\" y1=\"236\" x2=\"428\" y2=\"236\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"402\" y=\"224\" fill=\"#1f2a37\">h</text><text x=\"225\" y=\"150\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool</text><text x=\"585\" y=\"150\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool</text><line x1=\"180\" y1=\"206\" x2=\"159\" y2=\"227\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"180\" cy=\"206\" r=\"2\" fill=\"#1f2a37\"/><text x=\"190\" y=\"270\" fill=\"#1f2a37\">Edge radius r</text><line x1=\"188\" y1=\"262\" x2=\"172\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"440\" y=\"100\" fill=\"#1f2a37\">Chip</text><line x1=\"130\" y1=\"300\" x2=\"60\" y2=\"300\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M60 300 L70 295 L70 305 Z\" fill=\"#0f766e\"/><text x=\"140\" y=\"305\" fill=\"#1f2a37\">Cutting direction</text><line x1=\"490\" y1=\"300\" x2=\"420\" y2=\"300\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M420 300 L430 295 L430 305 Z\" fill=\"#0f766e\"/><text x=\"500\" y=\"305\" fill=\"#1f2a37\">Cutting direction</text></svg><figcaption>Illustration: when the uncut chip thickness h is smaller than the minimum chip thickness set by the edge radius, the edge ploughs the material; above it, a chip forms (not to scale).</figcaption></figure>",
+      "note": "corrected surface speed arithmetic (pi x 0.1 mm x 20,000 rpm = 6.3 m/min); figure of the minimum chip thickness effect"
+    },
+    {
+      "find": "<p>Vacuum workholding emerges as the preferred method for parts with sufficient surface area.",
+      "replace": "<p><a data-link=\"article:ba09370c-6e4b-4930-ac55-10fc837284c6\">Vacuum workholding</a> is often the preferred method for parts with sufficient surface area.",
+      "note": "internal link at first mention"
+    },
+    {
+      "find": "Invar fixtures, with thermal expansion coefficients 95% lower than aluminum, maintain dimensional stability but increase fixture costs by 300-400%.</p>",
+      "replace": "Invar fixtures, with a thermal expansion coefficient roughly 95% lower than aluminum, maintain dimensional stability but cost considerably more to make.</p>",
+      "note": "unsourced cost percentage removed"
+    },
+    {
+      "find": "<p>Traditional CMM systems lack the resolution and accuracy for validating microscale features. Touch probe systems with typical uncertainties of ±2-5 microns cannot reliably measure features with total tolerances of ±5-10 microns. Non-contact optical systems become essential, though they introduce their own limitations.</p>",
+      "replace": "<p>Traditional CMM systems lack the resolution and accuracy for validating microscale features. The performance of a CMM for linear dimensions is checked with the <a data-link=\"src:iso-40954\">acceptance and reverification tests of ISO 10360-2</a>, and a touch probe system whose uncertainty is a few microns cannot reliably confirm <a data-link=\"article:1000dd8f-2119-4299-85df-d89cf44900e9\">tolerances of a few microns</a>. Non-contact optical systems become essential, though they introduce their own limitations.</p>",
+      "note": "ISO 10360-2 catalogue page supports the CMM test statement; tight tolerance article link"
+    },
+    {
+      "find": "<p>Microscale feature production rarely occurs in isolation - these features typically complement standard-scale geometries on the same part.",
+      "replace": "<p>Microscale feature production rarely occurs in isolation: on parts made by <a data-link=\"page:services/cnc-machining\">precision CNC machining</a>, these features typically complement standard-scale geometries.",
+      "note": "single service link moved to the machining process"
+    },
+    {
+      "find": "This sequence minimizes residual stress effects on dimensional stability while maintaining access for specialized microscale tooling.</p>",
+      "replace": "This sequence minimizes residual stress effects on dimensional stability while maintaining access for specialized microscale tooling.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Process sequence with microscale features machined last</title><rect x=\"20\" y=\"130\" width=\"140\" height=\"90\" rx=\"8\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"90\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">Rough</text><text x=\"90\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">machining</text><rect x=\"200\" y=\"130\" width=\"140\" height=\"90\" rx=\"8\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"270\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">Stress</text><text x=\"270\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">relief</text><rect x=\"380\" y=\"130\" width=\"140\" height=\"90\" rx=\"8\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"450\" y=\"160\" text-anchor=\"middle\" fill=\"#1f2a37\">Finish</text><text x=\"450\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\">standard</text><text x=\"450\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\">features</text><rect x=\"560\" y=\"130\" width=\"140\" height=\"90\" rx=\"8\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"630\" y=\"170\" text-anchor=\"middle\" fill=\"#ffffff\">Micro</text><text x=\"630\" y=\"190\" text-anchor=\"middle\" fill=\"#ffffff\">features</text><line x1=\"162\" y1=\"175\" x2=\"190\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M198 175 L188 169 L188 181 Z\" fill=\"#1f2a37\"/><line x1=\"342\" y1=\"175\" x2=\"370\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M378 175 L368 169 L368 181 Z\" fill=\"#1f2a37\"/><line x1=\"522\" y1=\"175\" x2=\"550\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M558 175 L548 169 L548 181 Z\" fill=\"#1f2a37\"/><text x=\"90\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">1</text><text x=\"270\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">2</text><text x=\"450\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">3</text><text x=\"630\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">4</text><line x1=\"40\" y1=\"270\" x2=\"680\" y2=\"270\" stroke=\"#9ca3af\" stroke-width=\"2\"/><path d=\"M690 270 L678 263 L678 277 Z\" fill=\"#9ca3af\"/><text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Residual stress released first</text></svg><figcaption>Illustration: a typical sequence that removes bulk material and residual stress before the standard features are finished and the microscale features are cut last (not to scale).</figcaption></figure>",
+      "note": "figure of the sequence described in the paragraph"
+    },
+    {
+      "find": "<p>When integrating with other manufacturing processes, such as <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for hybrid parts, the microscale features often serve as alignment references or functional surfaces that must maintain position relative to molded features within ±10-20 microns.</p>",
+      "replace": "<p>When machined inserts are combined with injection molded features on hybrid parts, the microscale features often serve as alignment references or functional surfaces that must hold their position relative to the molded features.</p>",
+      "note": "second service link removed; unsourced numeric band removed"
+    },
+    {
+      "find": "Real-time temperature monitoring and adaptive control systems maintain process stability.</p>",
+      "replace": "Real-time temperature monitoring, <a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">in-process probing</a> and adaptive control help maintain process stability.</p>",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Cost structures for microscale machining differ significantly from conventional manufacturing. Tool costs dominate economics - specialized diamond or ultra-fine carbide tools cost €200-800 each but may produce only 10-50 parts before replacement due to the precision requirements for edge condition.</p>\n\n<p>Setup time increases by factors of 3-5× due to alignment precision requirements and measurement validation. A standard part setup requiring 30 minutes may extend to 2-3 hours for microscale work, including thermal stabilization time and measurement system calibration.</p>\n\n<p>Scrap rates remain elevated during process development, typically 15-25% compared to 2-5% for standard machining. This reflects the narrow process windows and limited ability to correct dimensional errors once they occur at microscale.</p>",
+      "replace": "<p>Cost structures for microscale machining differ significantly from conventional manufacturing. Tool costs weigh heavily: specialized diamond or ultra-fine carbide micro tools are expensive, and they are replaced early because the edge condition must stay within tight limits.</p>\n\n<p>Setup time increases several times over due to alignment precision requirements and measurement validation, including thermal stabilization time and measurement system calibration.</p>\n\n<p>Scrap rates remain elevated during process development. This reflects the narrow process windows and limited ability to correct dimensional errors once they occur at microscale. The table below shows an illustrative comparison.</p>",
+      "note": "unsourced prices and rates removed from prose; table kept as illustrative"
+    },
+    {
+      "find": "In medical device manufacturing, drug delivery systems require flow channels with hydraulic diameters below 0.05mm, demanding surface finishes better than Ra 0.025μm to prevent flow disruption from surface irregularities.</p>",
+      "replace": "In medical device manufacturing, drug delivery systems can require very small flow channels, where smooth walls help prevent flow disruption from surface irregularities.</p>",
+      "note": "unsourced numbers softened"
+    },
+    {
+      "find": "These applications often require compliance with <a href=\"/en/blog/aerospace-machining-standards-meeting-as9100-requirements\" data-link=\"article:a3a80a4f-69dc-4c61-b905-f41eba0fb9c6\">aerospace machining standards</a> that add additional documentation and traceability requirements.</p>",
+      "replace": "These applications often fall under <a data-link=\"article:a3a80a4f-69dc-4c61-b905-f41eba0fb9c6\">aerospace quality requirements</a> that add documentation and traceability.</p>",
+      "note": "link kept as reference"
+    },
+    {
+      "find": "<p>Integration with our manufacturing services provides comprehensive solutions that address the full product development cycle, from initial concept through high-volume production, ensuring that microscale features integrate seamlessly with overall part requirements and manufacturing constraints.</p>",
+      "replace": "<p>For related topics such as tolerances, workholding and toolpath strategy, see the other <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "sales paragraph replaced with the topic page link"
+    },
+    {
+      "find": "<p>Current CNC machining technology can reliably produce features down to 0.02-0.025mm (20-25 microns) using specialized equipment and tooling. Features below this threshold become increasingly difficult due to tool edge radius limitations and surface finish requirements.",
+      "replace": "<p>With specialized equipment and micro tooling, CNC machining can produce features of a few tens of microns. Smaller features become increasingly difficult due to tool edge radius limitations, tool strength and surface finish requirements.",
+      "note": "unsourced threshold softened"
+    },
+    {
+      "find": "Generally, feature dimensions should exceed material grain size by at least 5×, required tolerances should be achievable within expected thermal variations of ±1-2°C, and aspect ratios should remain below 3:1 for features under 0.05mm.</p>",
+      "replace": "Generally, feature dimensions should be many times the material grain size, required tolerances should leave room for the expected thermal variation, and aspect ratios of the smallest features should stay low.</p>",
+      "note": "unsourced rules softened, also inconsistent with the body"
+    },
+    {
+      "find": "<p>Dimensional accuracy for microscale features typically ranges from ±2-5 microns for features in the 0.05-0.1mm range, degrading to ±1-3 microns for smaller features. Surface finish achievable ranges from Ra 0.025-0.1μm depending on material and tooling selection. These accuracies require specialized measurement equipment and controlled environmental conditions during manufacturing.</p>",
+      "replace": "<p>Achievable accuracy depends on the material, the tooling, the machine and the measurement method, and tolerances of a few microns are common targets for microscale features. Such tolerances require specialized measurement equipment and controlled environmental conditions during manufacturing, so they should be agreed with the shop for each feature.</p>",
+      "note": "contradictory unsourced numbers removed (smaller features had tighter accuracy)"
+    },
+    {
+      "find": "Materials should have grain sizes below 10-15% of the smallest feature dimension and thermal expansion coefficients as low as possible to maintain dimensional stability during machining.</p>",
+      "replace": "Materials should have a grain size well below the smallest feature dimension and a thermal expansion coefficient as low as possible to maintain dimensional stability during machining.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Microscale machining typically costs 4-8× more than standard machining due to specialized tooling (6× higher tool costs), extended setup times (5× longer), increased quality control requirements (5× more inspection time), and higher scrap rates (20% versus 3%). These multipliers decrease with production volume but remain significant even in high-volume applications.</p>",
+      "replace": "<p>Microscale machining costs several times more than standard machining because of specialized tooling, longer setups, more inspection time and higher scrap rates; the table in the cost section gives an illustrative breakdown. The premium decreases with production volume but remains significant even in high-volume applications.</p>",
+      "note": "unsourced multipliers removed from prose"
+    },
+    {
+      "find": "Temperature variations exceeding ±1-2°C can cause thermal expansion that exceeds total tolerance bands.",
+      "replace": "Even small temperature variations can cause thermal expansion that exceeds total tolerance bands.",
+      "note": "unsourced threshold softened"
+    },
+    {
+      "find": "Grade 2 commercially pure titanium offers the finest grain structure among titanium alloys, but its",
+      "replace": "Grade 2 commercially pure titanium is often chosen for its fine, uniform grain structure, but its",
+      "note": "unsupported superlative softened"
+    }
+  ],
+  "tables_edited": false,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "hp-micro",
+        "sentence": "With miniature end mills, a slot is built up from very light axial passes, so deflection and core strength matter more than chip evacuation; guidance on slotting with miniature cutting tools therefore favours higher flute counts and strong corner profiles such as ball nose or corner radius tools."
+      },
+      {
+        "pool_id": "iso-40954",
+        "sentence": "The performance of a CMM for linear dimensions is checked with the acceptance and reverification tests of ISO 10360-2."
+      }
+    ],
+    "internal_links": [
+      "fine surface finishes -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "Vacuum workholding -> Workholding for Thin Plates: Vacuum Chucks vs. Adhesive Fixturing",
+      "tolerances of a few microns -> Achieving ±0.005mm: A Designer's Guide to Tight Tolerance Machining",
+      "in-process probing -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "aerospace quality requirements -> Aerospace Machining Standards: Meeting AS9100 Requirements",
+      "6061-T6 aluminium -> material page aluminium-6061",
+      "precision CNC machining -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "\"At Microns Hub, our analysis of over 500 microscale projects\" claim; the \"Integration with our manufacturing services\" pitch paragraph; the injection molding service link (one service link kept, CNC machining); wrong physics (surface tension dominating cutting forces).",
+    "figures": [
+      "Minimum chip thickness: tool edge with radius r ploughing when h < h min and forming a chip when h > h min",
+      "Process sequence: rough machining, stress relief, finish standard features, microscale features last"
+    ],
+    "standards": "No withdrawn standards in the article. ISO 10360-2 added for CMM acceptance tests (catalogue scope only).",
+    "unsourced": "Corrected the surface speed arithmetic (0.1 mm at 20,000 rpm is 6.3 m/min, not 63). Softened or removed unsourced numbers in prose: 200 °C temperature spikes, 1-2 % edge radius rule, grain size 10-15 % rule, 60-70 % lower speeds for titanium, 700 °C diamond limit, PCD edge radius, cobalt < 6 %, Invar cost +300-400 %, tool prices and parts per tool, setup and scrap rates, ±10-20 micron molded alignment, FAQ accuracy and cost multipliers. The tables (edge radius, cutting speed, material, measurement and cost values) are kept unchanged but their values are not supported by any source; the cost table is now introduced as illustrative."
+  }
+}

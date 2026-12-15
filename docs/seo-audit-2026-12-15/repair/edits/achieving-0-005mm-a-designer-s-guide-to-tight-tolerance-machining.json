@@ -1,0 +1,216 @@
+{
+  "slug": "achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining",
+  "meta_title": "Achieving ±0.005mm: Tight Tolerance Machining Guide",
+  "meta_description": "Tight tolerance machining to ±0.005 mm: thermal expansion, tool deflection, fixturing, measurement uncertainty and design choices that make it achievable.",
+  "excerpt": "What it takes to hold ±0.005 mm: temperature, material choice, tool deflection, fixturing and measurement, and the design decisions that keep the cost down.",
+  "edits": [
+    {
+      "find": "<p>Achieving ±0.005mm tolerances represents the intersection of engineering precision and manufacturing excellence—where even microscopic deviations can mean the difference between functional success and costly failure. At Microns Hub, we've refined these processes through thousands of high-precision components across aerospace, medical, and automotive applications.</p>",
+      "replace": "<p>At ±0.005 mm, the physics of the process starts to dominate: heat, tool deflection and measurement uncertainty each use up part of a tolerance band that is only 0.010 mm wide, and a deviation of a few micrometres can decide whether a fit works or fails. This guide explains which effects matter at that level and what a designer can do about them.</p>",
+      "note": "first-person experience claim removed"
+    },
+    {
+      "find": " <li>Temperature control within ±1°C is critical for maintaining ±0.005mm tolerances during machining operations</li>\n <li>Material selection directly impacts achievability—Al 6061-T6 offers superior dimensional stability compared to free-machining alternatives</li>\n <li>Tool deflection becomes the primary limiting factor at tolerances tighter than ±0.01mm, requiring specialized fixturing strategies</li>\n <li>Post-process measurement protocols must account for thermal expansion coefficients and measurement uncertainty budgets</li>",
+      "replace": " <li>On a 100 mm aluminium part, a 2 °C temperature difference already produces about 0.005 mm of growth, so machine, coolant, part and measuring room all need stable temperatures</li>\n <li>Material choice matters: a low expansion coefficient and a stress-relieved condition help dimensional stability</li>\n <li>Tool deflection grows with the cube of the stick-out length, so short, large-diameter tools and rigid fixturing are needed</li>\n <li>Measurement needs an uncertainty that is a small fraction of the tolerance, at the 20 °C reference temperature</li>",
+      "note": "takeaways rewritten from the physics in the article instead of unsupported limits"
+    },
+    {
+      "find": "meaning a 10°C temperature variation in a 100mm part creates a 0.0236mm dimensional change, nearly five times our target tolerance.</p>",
+      "replace": "meaning a 10°C temperature variation in a 100mm part creates a 0.0236mm dimensional change, nearly five times the ±0.005 mm limit. Because size depends on temperature, specified dimensions only have a meaning at a defined temperature: <a data-link=\"src:iso-80702\">ISO 1 sets the standard reference temperature</a> for geometrical and dimensional specifications at 20 °C.</p>",
+      "note": "first person removed; reference temperature sourced to ISO 1"
+    },
+    {
+      "find": "<p>Tool deflection follows basic beam theory, where deflection equals force times length cubed, divided by three times the elastic modulus and moment of inertia (δ = FL³/3EI). For a 25mm carbide end mill under 200N cutting force, deflection reaches approximately 0.003mm—already 60% of our tolerance budget before considering other error sources.</p>",
+      "replace": "<p>Tool deflection follows basic beam theory. An end mill clamped in its holder behaves like a cantilever, and its tip deflection equals force times length cubed, divided by three times the elastic modulus and the area moment of inertia (δ = FL³/3EI, with I = πD⁴/64 for a round section). Treating a 6 mm carbide end mill with 25 mm stick-out as a solid cylinder (E ≈ 600 GPa), a 50 N radial cutting force gives about 0.007 mm of deflection, already more than the ±0.005 mm limit. The fluted section is less stiff than a solid cylinder, so the real value is higher.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>An end mill modelled as a cantilever beam with deflection under a cutting force at the tip</title><rect x=\"60\" y=\"110\" width=\"120\" height=\"120\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"120\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Holder</text><rect x=\"180\" y=\"150\" width=\"300\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"200\" y1=\"190\" x2=\"214\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"224\" y1=\"190\" x2=\"238\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"248\" y1=\"190\" x2=\"262\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"272\" y1=\"190\" x2=\"286\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"296\" y1=\"190\" x2=\"310\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"320\" y1=\"190\" x2=\"334\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"344\" y1=\"190\" x2=\"358\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"368\" y1=\"190\" x2=\"382\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"392\" y1=\"190\" x2=\"406\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"416\" y1=\"190\" x2=\"430\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"440\" y1=\"190\" x2=\"454\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"464\" y1=\"190\" x2=\"478\" y2=\"150\" stroke=\"#9ca3af\" stroke-width=\"2\"/><path d=\"M 180 170 Q 380 172 480 205\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><line x1=\"500\" y1=\"90\" x2=\"500\" y2=\"140\" stroke=\"#b45309\" stroke-width=\"3\"/><polygon points=\"500,150 493,136 507,136\" fill=\"#b45309\"/><text x=\"515\" y=\"110\" text-anchor=\"start\" fill=\"#b45309\">F</text><line x1=\"180\" y1=\"225\" x2=\"480\" y2=\"225\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"180,225 190,220 190,230\" fill=\"#1f2a37\"/><polygon points=\"480,225 470,220 470,230\" fill=\"#1f2a37\"/><text x=\"330\" y=\"246\" text-anchor=\"middle\" fill=\"#1f2a37\">L</text><line x1=\"495\" y1=\"170\" x2=\"525\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"495\" y1=\"205\" x2=\"525\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"515\" y1=\"170\" x2=\"515\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"532\" y=\"194\" text-anchor=\"start\" fill=\"#0f766e\">δ</text><text x=\"360\" y=\"300\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">δ = F·L³ / (3·E·I)</text><text x=\"360\" y=\"328\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">I = π·D⁴ / 64</text><text x=\"330\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill, diameter D</text></svg><figcaption>Illustration: an end mill behaves like a cantilever clamped in the holder, so its tip deflection grows with the cube of the stick-out L and falls with the fourth power of the diameter D (deflection exaggerated, not to scale).</figcaption></figure>",
+      "note": "wrong deflection example corrected (200 N on a 6 mm x 25 mm carbide tool gives about 0.027 mm, not 0.003 mm); recalculated example for 50 N; figure 2 added"
+    },
+    {
+      "find": "Modern spindles can grow 0.01-0.02mm during the first hour of operation as bearing temperatures stabilize. This growth rate necessitates thermal pre-conditioning protocols and temperature-compensated positioning systems for consistent results.</p>",
+      "replace": "Spindles grow axially while bearing temperatures stabilise after start-up, by an amount that can exceed a tight tolerance band. This is why warm-up cycles and temperature-compensated positioning are used for consistent results.</p>",
+      "note": "unsupported growth figures removed"
+    },
+    {
+      "find": " <th scope=\"col\">Dimensional Stability</th>\n <th scope=\"col\">Cost Factor</th>\n",
+      "replace": "",
+      "note": "subjective rating and invented cost factor columns removed; property values kept (checked: 4140 about 11.1 to 12.2 x 10^-6/°C near room temperature, conductivity 42.6 W/m·K)"
+    },
+    { "find": "\n <td>Excellent</td>\n <td>1.0x</td>", "replace": "", "note": "column removed" },
+    { "find": "\n <td>Very Good</td>\n <td>1.8x</td>", "replace": "", "note": "column removed" },
+    { "find": "\n <td>Good</td>\n <td>1.2x</td>", "replace": "", "note": "column removed" },
+    { "find": "\n <td>Fair</td>\n <td>2.1x</td>", "replace": "", "note": "column removed" },
+    {
+      "find": "\n <td>Excellent</td>\n <td>8.5x</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "\n </tr>\n </tbody>\n</table><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Thermal growth of a 100 mm part for a 10 °C temperature rise in four materials compared with a ±0.005 mm tolerance band</title><text x=\"360\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Growth of 100 mm for +10 °C</text><text x=\"188\" y=\"92\" text-anchor=\"end\" fill=\"#1f2a37\">Al 6061-T6</text><rect x=\"200\" y=\"70\" width=\"378\" height=\"34\" fill=\"#0f766e\"/><text x=\"586\" y=\"92\" text-anchor=\"start\" fill=\"#1f2a37\">0.0236 mm</text><text x=\"188\" y=\"152\" text-anchor=\"end\" fill=\"#1f2a37\">Stainless 316L</text><rect x=\"200\" y=\"130\" width=\"256\" height=\"34\" fill=\"#0f766e\"/><text x=\"464\" y=\"152\" text-anchor=\"start\" fill=\"#1f2a37\">0.0160 mm</text><text x=\"188\" y=\"212\" text-anchor=\"end\" fill=\"#1f2a37\">Steel 4140</text><rect x=\"200\" y=\"190\" width=\"179\" height=\"34\" fill=\"#0f766e\"/><text x=\"387\" y=\"212\" text-anchor=\"start\" fill=\"#1f2a37\">0.0112 mm</text><text x=\"188\" y=\"272\" text-anchor=\"end\" fill=\"#1f2a37\">Ti-6Al-4V</text><rect x=\"200\" y=\"250\" width=\"138\" height=\"34\" fill=\"#0f766e\"/><text x=\"368\" y=\"272\" text-anchor=\"start\" fill=\"#1f2a37\">0.0086 mm</text><line x1=\"200\" y1=\"60\" x2=\"200\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"360\" y1=\"60\" x2=\"360\" y2=\"310\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"360\" y=\"332\" text-anchor=\"middle\" fill=\"#b45309\">±0.005 mm band = 0.010 mm</text></svg><figcaption>Illustration: growth of a 100 mm length for a 10 °C rise, calculated from the expansion coefficients in the table above, against the 0.010 mm width of a ±0.005 mm tolerance band.</figcaption></figure>",
+      "note": "column removed; figure 1 (thermal growth computed from the table values) added after the table"
+    },
+    {
+      "find": "<p>Aluminum 6061-T6 emerges as the optimal choice for most tight tolerance applications, combining excellent thermal conductivity for heat dissipation with consistent microstructure for dimensional stability. The T6 temper provides uniform hardness distribution, eliminating internal stress variations that can cause post-machining distortion.</p>\n\n<p>For steel applications, 4140 offers superior dimensional stability due to its lower thermal expansion coefficient. However, work hardening characteristics require careful attention to cutting parameters to prevent surface layer modifications that affect final dimensions.</p>",
+      "replace": "<p><a data-link=\"material:aluminium-6061\">Aluminium 6061</a> is a common choice for tight tolerance parts: it machines easily and its high thermal conductivity spreads cutting heat quickly, although its expansion coefficient is the highest in the table. Plate in the T651 condition is stress-relieved by stretching after quenching, which reduces distortion as material is removed; the quench of the plain T6 temper leaves residual stresses that can move the part after machining.</p>\n\n<p>For steel parts, 4140 (42CrMo4) expands about half as much as aluminium. Residual stresses from heat treatment can still move the part as material is removed, so stress-relieved or pre-hardened stock and a separate finishing pass after roughing are common.</p>",
+      "note": "wrong claim that the T6 temper eliminates internal stresses corrected (T651 is the stress-relieved condition); work-hardening claim for 4140 removed"
+    },
+    {
+      "find": "<p>Achieving ±0.005mm tolerances requires machine tools with specific performance characteristics.",
+      "replace": "<p>Achieving ±0.005mm tolerances in <a data-link=\"page:services/cnc-machining\">CNC machining</a> requires machine tools with specific performance characteristics.",
+      "note": "service link at the first discussion of the machining process"
+    },
+    {
+      "find": "<p>Modern CNC machining centers must demonstrate positioning accuracy better than ±0.0025mm and repeatability within ±0.001mm to consistently achieve ±0.005mm part tolerances. This leaves adequate margin for tool wear, thermal effects, and process variation.</p>",
+      "replace": "<p>The positioning accuracy and repeatability of the machine axes, determined by the test methods of <a data-link=\"src:iso-55295\">ISO 230-2 for numerically controlled axes</a>, should be a small fraction of the part tolerance, leaving margin for tool wear, thermal effects and process variation. Precise bores are usually finished with a dedicated operation such as <a data-link=\"article:cb78cb82-5107-4faa-b015-0ad788afdbf7\">fine boring</a> rather than by circular interpolation with an end mill.</p>",
+      "note": "unsupported machine thresholds replaced by the ISO 230-2 test basis; internal link added"
+    },
+    {
+      "find": "typically needs to exceed 200 N/μm for tight tolerance work.</p>",
+      "replace": "must be high enough that cutting forces do not move the tool by a meaningful part of the tolerance.</p>",
+      "note": "unsupported stiffness value removed"
+    },
+    {
+      "find": "TiAlN coatings provide excellent wear resistance and thermal stability up to 800°C, maintaining",
+      "replace": "TiAlN coatings provide good wear resistance and thermal stability, maintaining",
+      "note": "unsupported temperature removed"
+    },
+    {
+      "find": "<p>End mill diameter directly impacts deflection—doubling diameter increases stiffness by 16 times (fourth power relationship). However, larger tools require higher spindle power and may not fit geometric constraints of the part features.</p>",
+      "replace": "<p>End mill diameter directly impacts deflection—doubling diameter increases stiffness by 16 times (fourth power relationship). However, larger tools require higher spindle power and may not fit geometric constraints of the part features. The table shows the deflection of other diameters relative to a 6 mm tool at the same stick-out and force, calculated from the fourth-power relationship.</p>",
+      "note": "introduces the recalculated table"
+    },
+    {
+      "find": " <th scope=\"col\">Length-to-Diameter Ratio</th>\n <th scope=\"col\">Maximum DOC (mm)</th>\n <th scope=\"col\">Typical Deflection (μm)</th>",
+      "replace": " <th scope=\"col\">Relative deflection</th>",
+      "note": "invented deflection and depth-of-cut values replaced by calculated relative deflection"
+    },
+    { "find": "<td>6.0</td>\n <td>3:1</td>\n <td>0.5</td>\n <td>2.1</td>", "replace": "<td>6</td>\n <td>1.00</td>", "note": "(6/6)^4" },
+    { "find": "<td>10.0</td>\n <td>3:1</td>\n <td>1.0</td>\n <td>0.8</td>", "replace": "<td>10</td>\n <td>0.13</td>", "note": "(6/10)^4 = 0.13" },
+    { "find": "<td>16.0</td>\n <td>3:1</td>\n <td>2.0</td>\n <td>0.2</td>", "replace": "<td>16</td>\n <td>0.02</td>", "note": "(6/16)^4 = 0.02" },
+    { "find": "<td>20.0</td>\n <td>3:1</td>\n <td>3.0</td>\n <td>0.1</td>", "replace": "<td>20</td>\n <td>0.008</td>", "note": "(6/20)^4 = 0.008" },
+    {
+      "find": "Typical clamping pressures of 50-70 bar provide adequate holding power without over-constraining thin-walled sections that might deflect under excessive force.</p>",
+      "replace": "The clamping force can be set low enough not to distort thin-walled sections, which deflect under excessive force and spring back after unclamping.</p>",
+      "note": "unsupported pressure removed"
+    },
+    {
+      "find": "<p>Six-point location following the 3-2-1 principle ensures kinematic constraint without over-defining the workpiece position. Primary datum surfaces require minimum contact area of 20mm² for stability, while secondary and tertiary datums need progressive reduction in contact points to prevent over-constraint.</p>",
+      "replace": "<p>Six-point location following the 3-2-1 principle constrains the part without over-defining its position: three points on the primary datum surface, two on the secondary and one on the tertiary. Keeping the same datums through every setup, as described in the article on <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a>, avoids adding re-clamping errors.</p>",
+      "note": "invented contact area removed; 3-2-1 principle stated correctly; internal link added"
+    },
+    {
+      "find": "<p>Shop floor temperature control within ±1°C enables predictable thermal expansion behavior. For critical applications, temperature control within ±0.5°C provides additional margin for dimensional stability. This requires industrial HVAC systems with zone-specific temperature control and continuous monitoring.</p>",
+      "replace": "<p>Room temperature control keeps thermal expansion predictable. On a 100 mm aluminium part, a 2 °C difference already produces about 0.005 mm of growth, so the room, the machine, the coolant and the part all need to be close to the same, stable temperature. This calls for zone-controlled air conditioning and continuous monitoring.</p>",
+      "note": "unsupported ±1 °C / ±0.5 °C rules replaced by the calculated effect"
+    },
+    {
+      "find": "Fluid temperatures maintained within ±2°C of ambient prevent thermal gradients that could induce part distortion. High-volume, low-pressure coolant delivery (200-400 L/min) provides effective heat removal without excessive cutting forces.</p>",
+      "replace": "Keeping the coolant close to room temperature prevents thermal gradients that could distort the part, and a steady, generous flow removes heat from the cutting zone.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "<p>Surface speeds typically run 20-30% below maximum recommendations for the material/tool combination. For Al 6061-T6 with uncoated carbide tools, optimal surface speeds range from 150-200 m/min compared to maximum capabilities near 300 m/min.</p>\n\n<p>Feed rates balance surface finish requirements with cutting force generation. Optimal feeds maintain continuous chip formation while minimizing tool deflection. For ±0.005mm tolerances, feeds typically range from 0.05-0.15 mm/tooth depending on tool diameter and part geometry.</p>\n\n<table border=\"1\" cellpadding=\"10\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Surface Speed (m/min)</th>\n <th scope=\"col\">Feed Rate (mm/tooth)</th>\n <th scope=\"col\">Axial DOC (mm)</th>\n <th scope=\"col\">Radial DOC (mm)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td><strong>Al 6061-T6</strong></td>\n <td>150-200</td>\n <td>0.08-0.12</td>\n <td>3-5</td>\n <td>0.2-0.5</td>\n </tr>\n <tr>\n <td><strong>Steel 4140</strong></td>\n <td>80-120</td>\n <td>0.05-0.10</td>\n <td>2-4</td>\n <td>0.1-0.3</td>\n </tr>\n <tr>\n <td><strong>Stainless 316L</strong></td>\n <td>60-100</td>\n <td>0.05-0.08</td>\n <td>1-3</td>\n <td>0.1-0.2</td>\n </tr>\n <tr>\n <td><strong>Titanium Ti-6Al-4V</strong></td>\n <td>40-80</td>\n <td>0.03-0.06</td>\n <td>1-2</td>\n <td>0.05-0.15</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<p>Cutting parameters are usually set below the maximum values the tool maker recommends for the material and tool, so that tool wear and cutting forces stay predictable over the run. Feed rates balance surface finish with cutting force: the chip must stay thick enough to cut rather than rub, while the radial force stays low enough to keep deflection small. Finishing passes with a small, constant radial engagement keep the cutting force, and therefore the deflection, the same on every part.</p>",
+      "note": "cutting parameter table removed: its values were unsourced and the aluminium speeds were well below usual carbide recommendations; replaced by the principle"
+    },
+    {
+      "find": "<p>Measurement strategies for ±0.005mm tolerances require instruments with accuracy at least 10 times better than the tolerance being verified. This necessitates coordinate measuring machines (CMMs) with volumetric accuracy better than ±0.0005mm over the measurement envelope.</p>",
+      "replace": "<p>Measurement for ±0.005mm tolerances needs an instrument whose uncertainty is a small fraction of the tolerance; common rules of thumb ask for a ratio between 4:1 and 10:1. That means a high-accuracy coordinate measuring machine (CMM), with its performance verified by the acceptance and reverification tests of ISO 10360-2, in a temperature-controlled room.</p>",
+      "note": "unsupported CMM accuracy removed; contradiction with the later 20 % rule resolved"
+    },
+    {
+      "find": "Standard practice requires minimum 4-hour soak times for aluminum parts, with 8-hour soaking for steel components due to lower thermal conductivity.</p>",
+      "replace": "The soak time depends on part mass and on the temperature difference; a steel part takes longer than an aluminium part of the same size because of its lower thermal conductivity.</p>",
+      "note": "unsupported soak times removed"
+    },
+    {
+      "find": "The combined measurement uncertainty should not exceed 20% of the tolerance being verified—maximum ±0.001mm uncertainty for ±0.005mm tolerances.</p>",
+      "replace": "The combined uncertainty is compared with the tolerance before the results are used to accept or reject parts.</p>",
+      "note": "unsupported rule removed"
+    },
+    {
+      "find": "Wire EDM routinely achieves ±0.002mm tolerances on complex contours while maintaining excellent surface finish characteristics.</p>\n\n<p>Multi-axis machining enables complete part fabrication in single setups, eliminating stack-up tolerances from multiple operations. Five-axis machining centers with rotary axis accuracy better than ±2 arc-seconds enable complex geometries while maintaining tight tolerances throughout.</p>\n\n<p>In-process measurement systems monitor",
+      "replace": "With several skim cuts it holds contours within a few micrometres while maintaining a good surface finish.</p>\n\n<p>Multi-axis machining enables complete part fabrication in single setups, eliminating stack-up tolerances from multiple operations. Five-axis machining centres with accurate, regularly calibrated rotary axes keep tight tolerances on complex geometries.</p>\n\n<p><a data-link=\"article:b6100386-3b0c-4de5-a347-6f6671c744c9\">In-process measurement</a> systems monitor",
+      "note": "unsupported wire EDM and rotary axis figures softened; internal link added"
+    },
+    {
+      "find": "<p>For applications requiring both precision machining and volume production, our comprehensive manufacturing services include specialized capabilities for tight tolerance work alongside high-volume production methods.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "<p>Setup costs increase dramatically for tight tolerance work due to specialized fixturing, longer setup times, and extensive first-article inspection requirements. Setup costs typically represent 40-60% of total job cost for small quantities, compared to 15-25% for standard tolerance work.</p>\n\n<p>Machining cycle times increase due to conservative cutting parameters, additional finishing passes, and potential mid-cycle inspections. Expect 2-3x longer cycle times compared to standard tolerance machining for similar geometries.</p>\n\n<table border=\"1\" cellpadding=\"10\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Tolerance Range</th>\n <th scope=\"col\">Setup Time Multiplier</th>\n <th scope=\"col\">Cycle Time Multiplier</th>\n <th scope=\"col\">Total Cost Impact</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>±0.1mm (Standard)</td>\n <td>1.0x</td>\n <td>1.0x</td>\n <td>Baseline</td>\n </tr>\n <tr>\n <td>±0.02mm</td>\n <td>1.5x</td>\n <td>1.8x</td>\n <td>2.2x</td>\n </tr>\n <tr>\n <td>±0.01mm</td>\n <td>2.2x</td>\n <td>2.8x</td>\n <td>3.8x</td>\n </tr>\n <tr>\n <td>±0.005mm</td>\n <td>3.5x</td>\n <td>4.2x</td>\n <td>6.5x</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<p>Setup takes a larger share of the cost for tight tolerance work because of special fixturing, longer setup times and extensive first-article inspection, especially at small quantities.</p>\n\n<p>Machining cycle times increase due to conservative cutting parameters, additional finishing passes and possible mid-cycle inspections. The increase depends strongly on the part, so the most effective cost measure is to apply tight tolerances only to the features whose function needs them.</p>",
+      "note": "invented cost shares, cycle-time multipliers and cost multiplier table removed"
+    },
+    {
+      "find": "CMM inspection costs alone can represent 15-25% of total manufacturing cost for tight tolerance parts.</p>",
+      "replace": "CMM inspection time becomes a noticeable part of the cost of tight tolerance parts.</p>",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<p>Corner radii specifications should reflect tool capabilities rather than purely functional requirements. Internal corners smaller than 0.5mm radius require specialized micro tools with limited rigidity. Standard end mill corner radii of 0.1-0.2mm provide good compromise between functionality and manufacturability.</p>\n\n<p>Our expertise in <a href=\"/en/blog/from-step-to-g-code-how-we-verify-your-cad-for-manufacturability\" data-link=\"article:f71c86b7-2055-498e-a7b2-384ce81b5097\">CAD verification and manufacturability analysis</a> helps identify potential issues before production begins, saving time and reducing costs while ensuring your design intent is properly realized in the final components.</p>",
+      "replace": "<p>Internal corner radii should reflect tool capabilities as well as function. An end mill leaves a corner radius equal to its own radius, and small tools are less rigid, so a tight tolerance on a feature with a very small corner radius is doubly hard to hold. Specifying a corner radius slightly larger than the radius of a standard tool lets the tool finish the corner without full engagement.</p>\n\n<p>A <a data-link=\"article:f71c86b7-2055-498e-a7b2-384ce81b5097\">manufacturability review of the CAD model</a> identifies such issues before production begins, while design changes are still cheap.</p>",
+      "note": "confusing corner radius statement corrected (end mill corner radius vs internal corner radius); first-person expertise claim removed"
+    },
+    {
+      "find": "Post-heat treatment distortions typically range from 0.01-0.05mm depending on part geometry and material, requiring finish machining operations after thermal processing.</p>\n\n<p>Surface treatments such as anodizing add 0.005-0.015mm thickness to aluminum parts, requiring compensation in pre-treatment dimensions. Hard coat anodizing can add up to 0.025mm per surface, significantly impacting tight tolerance features.</p>\n\n<p>For applications requiring plastic components with metal inserts, our <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> can accommodate precisely machined metal inserts with maintained tolerances through the overmolding process, creating hybrid components that leverage the strengths of both materials.</p>",
+      "replace": "Distortion from heat treatment often exceeds a tight tolerance, so tolerance-critical features are finish-machined or ground after thermal processing.</p>\n\n<p>Surface treatments add thickness. An anodic layer grows roughly half into and half out of the original surface, so the build-up per surface is about half the coating thickness, and <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">hard anodizing</a> produces thicker layers than decorative anodizing. Pre-treatment dimensions of tight features must be compensated accordingly.</p>\n\n<p>Related design topics, from datums to surface finish, are covered in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining articles</a> of this blog.</p>",
+      "note": "unsupported distortion and coating figures replaced by the general rule; injection molding sales paragraph and second service link removed; topic page link added"
+    },
+    {
+      "find": "<p>Machine tools should demonstrate positioning accuracy better than ±0.0025mm and repeatability within ±0.001mm. This provides adequate margin for process variation, tool wear, and thermal effects while maintaining the target tolerance.</p>",
+      "replace": "<p>No single figure applies. Positioning accuracy and repeatability, tested by the methods of ISO 230-2, should be a small fraction of the tolerance, so that process variation, tool wear and thermal effects still fit inside it.</p>",
+      "note": "unsupported thresholds removed"
+    },
+    {
+      "find": "<p>Material thermal expansion coefficient and microstructural homogeneity are critical factors. Al 6061-T6 offers excellent dimensional stability due to uniform temper and good thermal conductivity, while free-machining grades may have less consistent properties affecting final dimensions.</p>",
+      "replace": "<p>The thermal expansion coefficient and residual stresses are the critical factors. A low coefficient reduces the effect of temperature, and a stress-relieved condition, such as aluminium plate in T651, reduces distortion as material is removed.</p>",
+      "note": "corrected with the T651 point"
+    },
+    {
+      "find": "<p>Temperature control within ±1°C is essential, with ±0.5°C preferred for critical applications. Humidity control between 45-55% RH prevents condensation issues, and vibration isolation may be required in facilities near heavy machinery or transportation.</p>",
+      "replace": "<p>A stable temperature of room, machine, coolant and part is the main requirement, because a 2 °C difference already changes a 100 mm aluminium part by about 0.005 mm. Vibration isolation may be required in facilities near heavy machinery or traffic.</p>",
+      "note": "unsupported temperature and humidity ranges removed"
+    },
+    {
+      "find": "<p>Tool deflection follows the L³/D⁴ relationship, where deflection increases with the cube of length and decreases with the fourth power of diameter. A 25mm long, 6mm diameter carbide end mill can deflect 0.003mm under typical cutting forces, consuming 60% of the ±0.005mm tolerance budget.</p>",
+      "replace": "<p>Tool deflection follows the L³/D⁴ relationship, where deflection increases with the cube of length and decreases with the fourth power of diameter. A 6 mm carbide end mill with 25 mm stick-out deflects roughly 0.007 mm under a 50 N radial force, more than a ±0.005 mm tolerance, which is why short tools and light finishing passes are used.</p>",
+      "note": "corrected example"
+    },
+    {
+      "find": "<p>Measurement uncertainty should not exceed 20% of the tolerance being verified, requiring maximum ±0.001mm uncertainty for ±0.005mm tolerances. This necessitates CMM accuracy better than ±0.0005mm and proper temperature control during measurement.</p>",
+      "replace": "<p>Measurement uncertainty should be a small fraction of the tolerance; rules of thumb range from 4:1 to 10:1 between tolerance and uncertainty. That requires a high-accuracy CMM and measurement at controlled temperature after the part has soaked.</p>",
+      "note": "unsupported values removed"
+    },
+    {
+      "find": "<p>Setup times typically increase 3.5x due to specialized fixturing and extensive setup verification. Cycle times increase 4.2x due to conservative cutting parameters and additional finishing passes, resulting in overall cost impact of approximately 6.5x standard tolerance work.</p>",
+      "replace": "<p>Both increase noticeably: fixturing and setup verification take longer, and conservative parameters, extra finishing passes and in-process checks lengthen cycles. The size of the increase depends on the part, so it pays to apply tight tolerances only to the features that need them.</p>",
+      "note": "invented multipliers removed"
+    },
+    {
+      "find": "<p>Wire EDM routinely achieves ±0.002mm tolerances on complex contours with excellent surface finish.",
+      "replace": "<p>Wire EDM with several skim cuts holds complex contours within a few micrometres, with a good surface finish.",
+      "note": "unsupported figure softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-80702", "sentence": "ISO 1 sets the standard reference temperature for geometrical and dimensional specifications at 20 °C." },
+      { "pool_id": "iso-55295", "sentence": "The positioning accuracy and repeatability of the machine axes, determined by the test methods of ISO 230-2 for numerically controlled axes, should be a small fraction of the part tolerance." }
+    ],
+    "internal_links": [
+      "fine boring -> CNC Boring: Achieving H7 Tolerance on Large Diameter Holes",
+      "datum strategy for multi-setup parts -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "In-process measurement -> CNC Probing and In-Process Measurement: Catching Drift Before Scrap",
+      "manufacturability review of the CAD model -> From STEP to G-Code: How We Verify Your CAD for Manufacturability",
+      "hard anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "Aluminium 6061 -> material page aluminium-6061",
+      "CNC machining -> service page cnc-machining",
+      "CNC machining articles -> topic page cnc-machining"
+    ],
+    "removed": "First-person experience claim ('thousands of high-precision components'); sales paragraph on 'our comprehensive manufacturing services'; injection molding service pitch (second service link); invented thresholds and values (±1 °C / ±0.5 °C, machine accuracy, loop stiffness, spindle growth, clamping pressure, contact area, coolant flow, soak times, CMM accuracy, 20 % uncertainty rule, cost shares and multipliers, distortion and anodizing build-up figures); cutting parameter table and cost multiplier table; cost and stability columns of the material table.",
+    "figures": [
+      "Bar chart of the growth of a 100 mm length for +10 °C in Al 6061-T6, 316L, 4140 and Ti-6Al-4V (computed from the table's expansion coefficients) against the 0.010 mm width of a ±0.005 mm band",
+      "End mill as a cantilever in its holder, with force F, stick-out L, deflection δ and the formulas δ = FL³/3EI and I = πD⁴/64"
+    ],
+    "standards": "No corrections listed. ISO 1 (reference temperature 20 °C) and ISO 230-2 (axis positioning tests) linked; ISO 10360-2 (CMM acceptance tests) named neutrally.",
+    "unsourced": "Corrected a wrong calculation: the original said a 6 mm x 25 mm carbide end mill deflects 0.003 mm under 200 N; beam theory gives about 0.027 mm, so the example was recalculated for 50 N (about 0.007 mm, solid cylinder, E about 600 GPa). Tool table values replaced by calculated relative deflection (6/D)^4. Material property values kept; 4140 expansion 11.2 x 10^-6/°C checked against published 20-100 °C values (about 11.1) by web search, not a pool source. The 4:1 to 10:1 measurement ratio and the 'half in, half out' anodic growth are stated as rules of thumb without a pool source."
+  }
+}

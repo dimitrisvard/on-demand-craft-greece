@@ -1,0 +1,251 @@
+{
+  "slug": "the-truth-about-cnc-thread-milling-vs-tapping-for-hardened-steels",
+  "meta_title": "Thread Milling vs Tapping in Hardened Steel | Microns Hub",
+  "meta_description": "Thread milling vs tapping in hardened steel: how cutting forces, tool life, breakage risk, thread size control and cost per thread compare above 35 HRC.",
+  "excerpt": "Thread milling or tapping for hardened steel? A comparison of cutting forces, tool life, breakage risk, thread size control and cost per thread above 35 HRC.",
+  "edits": [
+    {
+      "find": "<li>Thread milling delivers 3-5x longer tool life in hardened steels above 40 HRC compared to conventional tapping</li>\n <li>Initial tooling costs for thread milling are 40-60% higher but ROI is achieved within 200-500 threaded holes</li>",
+      "replace": "<li>Above roughly 35 to 40 HRC, thread milling is usually the safer choice: lower cutting forces, no synchronized feed, and a broken cutter rarely stays jammed in the hole</li>\n <li>Thread mills cost more per tool than taps, so the economics depend on tool life, scrap risk and the number of threaded holes</li>",
+      "note": "invented multipliers and ROI figures removed"
+    },
+    {
+      "find": "<li>Thread quality and geometric accuracy favor milling for precision applications requiring Class 2A tolerances or better</li>",
+      "replace": "<li>Thread size is set in the program with a thread mill, which favors milling where a tight internal thread class (such as 3B, or 5H in ISO metric threads) must be held</li>",
+      "note": "2A is an external thread class; internal threads use B classes or H tolerance positions"
+    },
+    {
+      "find": "<p>Thread milling and tapping represent fundamentally different approaches to creating internal threads in hardened steel components. Tapping relies on a single-point cutting action where the tap's flutes simultaneously cut and form the thread profile through axial advancement. This process generates significant cutting forces concentrated at the tool tip, creating substantial stress concentrations that become problematic in work-hardening materials like 17-4 PH stainless steel or tool steels above 45 HRC.</p>",
+      "replace": "<p>In <a data-link=\"page:services/cnc-machining\">CNC machining of hardened steel parts</a>, thread milling and tapping create internal threads in fundamentally different ways. A cutting tap has rows of teeth separated by flutes: the chamfered lead teeth do most of the cutting, and the full-form teeth behind them finish the profile as the tap advances axially. The whole thread is cut in one pass, so the torque acts on the full engaged length at once and the chips must leave through the flutes, a problem in hard, tough materials such as aged 17-4 PH stainless steel or tool steels above 45 HRC.</p>",
+      "note": "tapping is not single-point cutting; service link placed where the process is first discussed"
+    },
+    {
+      "find": "Each cutting edge removes a small chip during its engagement, distributing cutting forces across multiple contact points. This approach reduces peak cutting forces by 60-70% compared to tapping, particularly beneficial when machining precipitation-hardened steels or through-hardened components.</p>",
+      "replace": "Each cutting edge removes a small chip, and only a short arc of the hole is in contact at any moment, so peak cutting forces are much lower than in tapping, particularly beneficial in precipitation-hardened or through-hardened steels. Harvey Performance has published a short comparison of <a data-link=\"src:hp-threadmill-tap\">how thread mills and taps create a thread</a>.</p>",
+      "note": "unsourced 60-70 % force reduction removed; source 2"
+    },
+    {
+      "find": "Thread milling eliminates this constraint entirely, as the tool path is generated through programmed interpolation rather than mechanical synchronization.</p>",
+      "replace": "Thread milling eliminates this constraint entirely, as the tool path is generated through programmed interpolation rather than mechanical synchronization.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Tapping compared with thread milling in a hole</title><text x=\"180\" y=\"30\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Tapping</text><rect x=\"70\" y=\"90\" width=\"75\" height=\"210\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"215\" y=\"90\" width=\"75\" height=\"210\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"145,100 138,105 145,110 138,115 145,120 138,125 145,130 138,135 145,140 138,145 145,150 138,155 145,160 138,165 145,170 138,175 145,180 138,185 145,190 138,195 145,200 138,205 145,210 138,215 145,220 138,225 145,230 138,235 145,240 138,245 145,250\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"215,100 222,105 215,110 222,115 215,120 222,125 215,130 222,135 215,140 222,145 215,150 222,155 215,160 222,165 215,170 222,175 215,180 222,185 215,190 222,195 215,200 222,205 215,210 222,215 215,220 222,225 215,230 222,235 215,240 222,245 215,250\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"540\" y=\"30\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Thread milling</text><rect x=\"430\" y=\"90\" width=\"75\" height=\"210\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"575\" y=\"90\" width=\"75\" height=\"210\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"505,100 498,105 505,110 498,115 505,120 498,125 505,130 498,135 505,140 498,145 505,150 498,155 505,160 498,165 505,170 498,175 505,180 498,185 505,190 498,195 505,200 498,205 505,210 498,215 505,220 498,225 505,230 498,235 505,240 498,245 505,250\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"575,100 582,105 575,110 582,115 575,120 582,125 575,130 582,135 575,140 582,145 575,150 582,155 575,160 582,165 575,170 582,175 575,180 582,185 575,190 582,195 575,200 582,205 575,210 582,215 575,220 582,225 575,230 582,235 575,240 582,245 575,250\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"168\" y=\"45\" width=\"24\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"145,105 215,105 215,225 202,250 158,250 145,225\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M 158 60 A 22 7 0 1 0 202 60\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"202,53 208,62 196,62\" fill=\"#1f2a37\"/><line x1=\"40\" y1=\"120\" x2=\"40\" y2=\"215\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"32,212 48,212 40,228\" fill=\"#0f766e\"/><text x=\"180\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Feed = 1 pitch per turn</text><text x=\"180\" y=\"352\" text-anchor=\"middle\" fill=\"#1f2a37\">Full thread cut at once</text><rect x=\"518\" y=\"45\" width=\"16\" height=\"160\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"505,205 545,205 545,245 505,245\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"505,205 498,210 505,215 498,220 505,225 498,230 505,235 498,240 505,245\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><ellipse cx=\"540\" cy=\"225\" rx=\"35\" ry=\"9\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"575,216 581,227 569,227\" fill=\"#b45309\"/><text x=\"540\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Orbit + 1 pitch in Z</text><text x=\"540\" y=\"352\" text-anchor=\"middle\" fill=\"#1f2a37\">Cutter Ø &lt; hole Ø</text></svg><figcaption>Illustration: a tap cuts the full thread in one axial pass, while a smaller thread mill orbits the hole and moves one pitch in Z per turn (not to scale).</figcaption></figure>",
+      "note": "figure 1"
+    },
+    {
+      "find": "Thread milling proves superior in these applications, with tool life improvements reaching 400-500% over conventional tapping approaches.</p>",
+      "replace": "In these grades tapping after hardening is often impractical. The table below is indicative guidance, not test data.</p>",
+      "note": "unsourced 400-500 % removed; table framed as indicative"
+    },
+    {
+      "find": "<td>4140 Annealed</td>\n <td>22-25</td>\n <td>95%</td>",
+      "replace": "<td>4140 Annealed</td>\n <td>Below 20</td>\n <td>Low</td>",
+      "note": "annealed 4140 is softer than 20 HRC; invented success rates replaced by qualitative risk"
+    },
+    {
+      "find": "<th scope=\"col\">Tapping Success Rate</th>",
+      "replace": "<th scope=\"col\">Tap Breakage Risk</th>",
+      "note": "column renamed: the success percentages had no source"
+    },
+    {
+      "find": "<td>28-32</td>\n <td>85%</td>",
+      "replace": "<td>28-32</td>\n <td>Low to moderate</td>",
+      "note": "invented percentage"
+    },
+    {
+      "find": "<td>35-40</td>\n <td>65%</td>",
+      "replace": "<td>35-40</td>\n <td>Moderate to high</td>",
+      "note": "invented percentage"
+    },
+    {
+      "find": "<td>40-44</td>\n <td>45%</td>",
+      "replace": "<td>40-44</td>\n <td>High</td>",
+      "note": "invented percentage"
+    },
+    {
+      "find": "<td>60-62</td>\n <td>15%</td>",
+      "replace": "<td>60-62</td>\n <td>Very high</td>",
+      "note": "invented percentage"
+    },
+    {
+      "find": "<p>Precipitation-hardened stainless steels like 15-5 PH and 17-4 PH deserve special consideration due to their work-hardening tendencies. These materials can increase in hardness by 5-8 HRC points during machining if cutting parameters are inadequate. Tapping these materials often results in work-hardening ahead of the cutting edges, leading to premature tool failure. Thread milling's distributed cutting action minimizes work-hardening effects while maintaining consistent thread quality.</p>",
+      "replace": "<p>Precipitation-hardened stainless steels like 15-5 PH and 17-4 PH deserve special consideration. In the aged conditions they combine high hardness with toughness, which raises the torque on a tap and makes chip control harder. A worn tap tends to rub rather than cut, which can harden the surface ahead of the teeth and accelerate tool failure. Thread milling's distributed cutting action keeps each engagement short, which makes the process easier to control and keeps thread quality consistent.</p>",
+      "note": "unsourced 5-8 HRC hardening figure removed"
+    },
+    {
+      "find": "<p>Case-hardened components present another unique challenge where surface hardness may exceed 58 HRC while core hardness remains at 25-30 HRC. The hardness gradient creates varying cutting conditions that taps struggle to accommodate. Thread milling maintains consistent performance throughout the hardness transition zone, producing uniform thread quality from surface to core.</p>",
+      "replace": "<p>Case-hardened components present another challenge: the surface may exceed 58 HRC while the core remains considerably softer. The hardness gradient creates varying cutting conditions along the depth of the thread, which taps struggle to accommodate. Where possible, threaded holes are masked before carburizing or cut before heat treatment; where a thread must pass through the hardened case, thread milling with carbide tools is the more controllable option.</p>",
+      "note": "unsourced core hardness and overclaim softened"
+    },
+    {
+      "find": "<p>Tool life comparison between thread milling and tapping in hardened steels reveals dramatic differences that directly impact manufacturing economics. In through-hardened steels above 45 HRC, quality taps typically produce 15-25 acceptable threads before replacement, while thread mills can generate 200-400 threads under equivalent conditions. This 10-15x improvement in tool life fundamentally alters the cost equation despite higher initial tooling investment.</p>",
+      "replace": "<p>Tool life is where the two processes differ most in hardened steels. Above about 45 HRC, taps wear quickly and tend to fail suddenly, while a carbide thread mill wears gradually and its wear can be compensated in the program. The actual difference depends on grade, coating and cutting data, and is best established with a trial on the real part.</p>",
+      "note": "unsourced thread counts and 10-15x removed"
+    },
+    {
+      "find": "<p>Consider a practical example involving 100 M8x1.25 threads in 17-4 PH stainless steel (42 HRC). Premium spiral flute taps cost approximately €35-45 each and produce 20-30 threads before failure. Thread mills cost €120-150 but generate 300-500 threads before replacement. The per-thread tooling cost favors milling by 40-50% before considering secondary factors like machine downtime and scrap reduction.</p>",
+      "replace": "<p>A useful comparison is cost per thread: the tool price divided by the number of good threads before replacement, plus the expected cost of a failure. For M8x1.25 threads in 17-4 PH stainless steel at around 42 HRC, a premium spiral flute tap is cheaper to buy, but if it fails after only a few threads, its per-thread cost can exceed that of a carbide thread mill, before downtime and scrap are counted.</p>",
+      "note": "invented prices and thread counts removed; method kept"
+    },
+    {
+      "find": "<p>Cycle time analysis requires careful consideration of setup and programming complexity. Tapping cycles complete in 8-15 seconds per thread depending on depth and pitch, while thread milling requires 25-45 seconds for equivalent features. However, this comparison ignores the probability of tap breakage and associated downtime. A single broken tap can require 30-60 minutes for extraction and hole repair, eliminating any cycle time advantage.</p>",
+      "replace": "<p>Cycle time needs equal care. A tapping cycle is usually much shorter than a thread milling cycle, because the tap cuts the full thread in one stroke while the thread mill must orbit the hole. However, this ignores tap breakage: extracting a broken tap from a hardened part and repairing the hole can take longer than the cycle time saved on a whole batch.</p>",
+      "note": "unsourced cycle and extraction times removed"
+    },
+    {
+      "find": "Thread milling produces consistently superior thread profiles with pitch diameter variations typically held within ±0.025 mm compared to ±0.050 mm achievable through tapping in hardened materials.</p>",
+      "replace": "A thread mill's pitch diameter is set through the tool radius offset, so the thread can be brought into its tolerance class by changing a compensation value; a tap's size is fixed by its own tolerance class.</p>",
+      "note": "unsourced pitch diameter tolerances removed"
+    },
+    {
+      "find": "<p>Surface finish quality strongly favors thread milling in hardened steel applications. The multiple cutting edges and optimized chip formation characteristic of thread mills produce Ra values of 0.8-1.6 μm, while tapped threads in similar materials typically exhibit 2.5-4.0 μm Ra values. This improvement becomes critical",
+      "replace": "<p>Surface finish usually favors thread milling in hardened steel applications. Each tooth takes a small chip, the chips leave the hole freely, and the flanks are not rubbed by a long engagement, whereas tapped threads in hard materials are prone to torn flanks when the tap wears or chips pack in the flutes. This difference becomes critical",
+      "note": "unsourced Ra values removed"
+    },
+    {
+      "find": "<p>Geometric accuracy extends beyond surface finish to include thread form accuracy and positional tolerance maintenance. Thread milling maintains consistent thread angles (typically ±0.5°) even in varying hardness zones, while tapped threads can exhibit 1-2° variations as taps deflect under varying cutting loads. This accuracy advantage proves essential in precision assemblies where thread interference affects assembly forces and joint preload consistency.</p>",
+      "replace": "<p>In both processes the thread form comes from the ground profile of the tool; the difference is deflection. A thread mill that deflects leaves a slightly tapered thread in deep holes, usually corrected with a spring pass or radial compensation, while a tap that deflects produces oversized or torn threads that cannot be corrected. This matters in precision assemblies, where thread fit affects assembly forces and joint preload consistency.</p>",
+      "note": "unsourced flank angle variations removed; deflection explained"
+    },
+    {
+      "find": "Spindle power requirements for tapping hardened steels often exceed 5-8 kW for M10 and larger threads due to high torque demands.</p>",
+      "replace": "Torque demand rises steeply with thread size and material hardness, so large taps in hard steel can exceed the low-speed torque of smaller machining centers.</p>",
+      "note": "unsourced kW figure removed"
+    },
+    {
+      "find": "Spindle speeds for thread milling typically range from 1,500-4,000 RPM depending on cutter diameter and material, placing moderate demands on spindle power systems.</p>",
+      "replace": "Spindle speed depends on cutter diameter and material, and the cut needs little torque compared with tapping, so the demands on spindle power are moderate.</p>",
+      "note": "unsourced rpm range removed"
+    },
+    {
+      "find": "This constraint forces compromises in surface speed selection, often resulting in suboptimal cutting conditions for hardened materials.</p>",
+      "replace": "This fixed feed, together with the spindle reversal needed at full depth, keeps tapping speeds low and often results in suboptimal cutting conditions for hardened materials. The values below are indicative starting points for comparison; the tool maker's cutting data for the specific tool takes precedence.</p>",
+      "note": "table framed as indicative"
+    },
+    {
+      "find": "<td>Cutting Force (N)</td>\n <td>800-1,200</td>\n <td>200-400</td>",
+      "replace": "<td>Cutting Force</td>\n <td>High (full thread at once)</td>\n <td>Low (small chips)</td>",
+      "note": "invented force values replaced by the qualitative difference"
+    },
+    {
+      "find": "<td>Tool Engagement</td>\n <td>100%</td>\n <td>15-25%</td>",
+      "replace": "<td>Tool Engagement</td>\n <td>Full thread length</td>\n <td>Short arc of the hole</td>",
+      "note": "invented percentages replaced by the qualitative difference"
+    },
+    {
+      "find": "<p>Thread milling parameters can be optimized independently for cutting speed, feed rate, and axial engagement. Surface speeds of 80-150 m/min are achievable in hardened steels using carbide thread mills with appropriate coatings, compared to 8-15 m/min typical for tapping operations. This speed advantage translates directly to improved tool life through reduced work-hardening and better chip evacuation.</p>",
+      "replace": "<p>Thread milling parameters can be optimized independently for cutting speed, feed rate, and radial engagement. Coated carbide thread mills run at surface speeds many times higher than taps in the same hardened steel, as the table shows, and the small chips they produce are easier to evacuate.</p>",
+      "note": "duplicate speed numbers removed (they contradicted the table)"
+    },
+    {
+      "find": "<p>Coolant application proves critical for both processes but presents different challenges. Tapping requires flood coolant or through-spindle delivery to prevent chip packing and provide adequate lubrication. Thread milling benefits from mist coolant application that doesn't interfere with chip evacuation while providing thermal control and extended tool life.</p>",
+      "replace": "<p>Coolant matters for both processes. Tapping needs lubrication and chip flushing to prevent chip packing, especially in <a data-link=\"article:3d2dc7b8-a682-42c3-bd66-d7eb002dd2d4\">blind holes</a>, so flood or <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">through-spindle coolant delivery</a> is common. Thread mills produce small chips that leave the hole easily; in hard milling with carbide, air blast or minimum quantity lubrication is often preferred to avoid thermal shock.</p>",
+      "note": "mist coolant claim corrected; two article links"
+    },
+    {
+      "find": "Initial tooling investment strongly favors tapping with premium taps costing €35-60 compared to €120-200 for equivalent thread mills.",
+      "replace": "Initial tooling investment strongly favors tapping: taps are standard catalog items, with the general dimensions of short machine and hand taps <a data-link=\"src:iso-69200\">specified in ISO 529</a>, and cost a fraction of a solid carbide thread mill.",
+      "note": "invented prices removed; source 1"
+    },
+    {
+      "find": "Broken tap extraction in hardened steel components often requires electrical discharge machining (EDM) or specialized extraction tools, with costs reaching €200-500 per incident including labor and potential scrap. Thread milling virtually eliminates breakage risk due to lower cutting forces and superior chip evacuation.</p>",
+      "replace": "Broken tap extraction in hardened steel components often requires electrical discharge machining (EDM) or specialized extraction tools, and the part may still be scrapped. Thread mills can break too, but because the cutting forces are lower and the cutter is smaller than the hole, breakage is less frequent and a broken cutter is usually easier to remove.</p>",
+      "note": "invented cost and overclaim removed"
+    },
+    {
+      "find": "<p>Aerospace applications involving precipitation-hardened stainless steels or titanium alloys strongly favor",
+      "replace": "<p>Aerospace applications involving precipitation-hardened stainless steels or titanium alloys such as <a data-link=\"material:titanium-grade-5\">Grade 5 titanium</a> strongly favor",
+      "note": "material link"
+    },
+    {
+      "find": "<p>Medical device manufacturing, particularly orthopedic implants and surgical instruments, requires thread milling for biocompatible materials like 17-4 PH stainless steel or titanium alloys. The superior surface finish and geometric accuracy directly impact device performance and longevity. Thread milling's ability to maintain consistent quality across varying hardness zones proves essential in components requiring extensive heat treatment or surface modification processes.</p>",
+      "replace": "<p>Medical device manufacturing, particularly surgical instruments in 17-4 PH stainless steel and implants in titanium alloys, often favors thread milling. Surface finish and geometric accuracy affect device performance and longevity, and the ability to set the thread size in the program and avoid broken tools weighs heavily in high-value parts that have already been heat treated or surface treated.</p>",
+      "note": "overclaim (requires) softened"
+    },
+    {
+      "find": "<p>For manufacturers seeking comprehensive solutions beyond threading operations, <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> can provide integrated manufacturing approaches that optimize overall component production. Similarly, our manufacturing services encompass the complete range of processes required for complex hardened steel components.</p>\n\n",
+      "replace": "",
+      "note": "sales paragraph and unrelated service link removed"
+    },
+    {
+      "find": "This integration proves particularly valuable in hardened steel components where multiple setups increase the risk of work-hardening and dimensional variation.</p>",
+      "replace": "This integration proves particularly valuable in hardened steel components, where every additional setup adds handling time and the risk of misalignment between features.</p>",
+      "note": "setups do not cause work-hardening"
+    },
+    {
+      "find": "This sequence minimizes heat treatment distortion while maintaining superior thread quality compared to pre-hardening machining and subsequent heat treatment.",
+      "replace": "This sequence avoids the distortion that heat treatment causes in threads cut beforehand.",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Emerging tool coating technologies continue to improve thread milling performance in hardened steel applications. Advanced coating systems like AlCrN and diamond-like carbon (DLC) provide improved wear resistance and reduced friction coefficients, extending tool life by an additional 30-50% compared to conventional TiAlN coatings. These developments further strengthen the economic advantages of thread milling in demanding applications.</p>",
+      "replace": "<p>Coatings such as AlCrN and AlTiN-based multilayers continue to improve thread milling performance in hardened steel; diamond-like carbon (DLC) coatings, by contrast, are meant for non-ferrous materials, not hardened steel.</p>\n\n",
+      "note": "DLC is not used on steel; unsourced 30-50 % removed"
+    },
+    {
+      "find": "<p>Adaptive machining technologies that monitor cutting forces and automatically adjust parameters show particular promise for thread milling applications. These systems can detect work-hardening conditions or tool wear states and modify cutting parameters in real-time to maintain optimal performance. Such capabilities prove especially valuable in hardened steel applications where material properties may vary within individual components.</p>\n\n",
+      "replace": "",
+      "note": "generic paragraph without technical content removed"
+    },
+    {
+      "find": "<p>High-speed thread milling represents an emerging trend where cutting speeds approaching 200-300 m/min become achievable through specialized tooling and machine tool designs. These developments promise to eliminate the cycle time disadvantage traditionally associated with thread milling while maintaining superior thread quality and tool life characteristics.</p>",
+      "replace": "<p>High-speed thread milling, with specialized tooling and machine tool designs, is narrowing the cycle time disadvantage traditionally associated with thread milling while keeping its advantages in thread quality and tool life. More process comparisons of this kind are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "unsourced speed figure removed; topic link"
+    },
+    {
+      "find": "<p>The crossover point typically occurs around 32-35 HRC, where tap breakage rates begin increasing significantly while thread mill performance remains stable. Above 40 HRC, thread milling becomes economically superior in most applications due to dramatically improved tool life and reduced scrap rates.</p>",
+      "replace": "<p>There is no single threshold. As a rule of thumb, thread milling becomes worth considering at around 30 to 35 HRC, where the risk of tap breakage starts to rise, and above about 40 HRC it is the more economical choice in most applications because of longer tool life and lower scrap.</p>",
+      "note": "framed as rule of thumb"
+    },
+    {
+      "find": "<p>Thread milling consistently produces superior accuracy compared to tapping in hardened steels, with pitch diameter tolerances typically 40-50% tighter. Surface finish improvements of 50-60% are common, making thread milling the preferred choice for precision applications requiring Class 2A fits or better.</p>",
+      "replace": "<p>Yes, and in hardened steels usually better. Because the pitch diameter is set by a radius offset, a thread mill can be adjusted to the required tolerance class, and the flank finish is generally better than that of a tapped thread. This makes thread milling the preferred choice for precision internal threads in classes such as 3B or ISO 5H.</p>",
+      "note": "unsourced percentages removed; internal thread class corrected"
+    },
+    {
+      "find": "Setup time increases by approximately 15-20% compared to tapping, but this investment is recovered within the first few production parts through improved quality and reduced scrap.</p>",
+      "replace": "Setup and prove-out take longer than for a tapping cycle, mainly the first time a thread is programmed, and the extra effort is quickly recovered when it avoids broken taps and scrapped parts.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "provided they have adequate spindle power (typically 3-5 kW minimum) and helical interpolation capability.",
+      "replace": "provided they have helical interpolation capability and a spindle and holder rigid enough for the cutter.",
+      "note": "unsourced kW figure removed"
+    },
+    {
+      "find": "<p>Thread milling typically requires less aggressive coolant delivery than tapping, with mist coolant often sufficient for most applications. Tapping demands flood coolant",
+      "replace": "<p>Thread milling typically requires less aggressive coolant delivery than tapping, and in hardened steel air blast or minimum quantity lubrication is often sufficient. Tapping demands flood coolant",
+      "note": "consistent with the corrected coolant paragraph"
+    },
+    {
+      "find": "<p>Thread milling shows increasing advantages as thread size increases, with M6 and larger threads typically favoring milling in hardened steels.",
+      "replace": "<p>Thread milling shows increasing advantages as thread size increases; as a rough guide, M6 and larger threads in hardened steels favour milling.",
+      "note": "framed as rough guide"
+    },
+    {
+      "find": "<p>High-volume production (&gt;10,000 pieces annually) may justify tapping",
+      "replace": "<p>High-volume production may justify tapping",
+      "note": "unsourced threshold removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-69200", "sentence": "Taps are standard catalog items, with the general dimensions of short machine taps and hand taps specified in ISO 529, and a premium tap typically costs a fraction of an equivalent solid carbide thread mill." },
+      { "pool_id": "hp-threadmill-tap", "sentence": "Because the cutter is smaller than the hole, one thread mill can cut different diameters of the same pitch, and Harvey Performance has published a short comparison of how thread mills and taps create a thread." }
+    ],
+    "internal_links": [
+      "CNC machining of hardened steel parts -> service page CNC machining",
+      "5-axis capability -> 5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself (kept)",
+      "blind holes -> Blind Holes vs. Through Holes: Cost Implications in CNC Drilling",
+      "through-spindle coolant delivery -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "live tooling operations -> Live Tooling Lathes: Combining Turning and Milling for Complex Geometries (kept)",
+      "Grade 5 titanium -> material titanium-grade-5",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Sales paragraph with the sheet metal service link and 'our manufacturing services'; invented numbers (tool life multipliers, ROI hole counts, prices in euros, cycle times, extraction costs, pitch diameter and Ra values, flank angle variations, kW and rpm figures, cutting forces, engagement percentages, coating life gains, 200-300 m/min, batch threshold).",
+    "figures": [
+      "Side-by-side section: a tap cutting the full thread in one axial pass with feed equal to one pitch per turn, and a smaller thread mill orbiting the hole and moving one pitch in Z per orbit."
+    ],
+    "standards": "Class 2A (an external thread class) replaced by internal thread classes 3B / ISO 5H; ISO 529 named for tap dimensions.",
+    "unsourced": "Table 1 'Tapping Success Rate' percentages replaced by a qualitative breakage-risk column, annealed 4140 hardness corrected to below 20 HRC; table 2 cutting force and engagement values replaced by qualitative entries, surface speeds kept but framed as indicative. DLC coating claim corrected (not for steel). Mist-coolant recommendation replaced. 'Requires thread milling' for medical parts softened. Hardness thresholds in the FAQ framed as rules of thumb. The surface speed ranges in table 2 and the hardness ranges of the steel grades are kept but not verified against a source."
+  }
+}

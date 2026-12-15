@@ -1,0 +1,318 @@
+{
+  "slug": "blind-holes-vs-through-holes-cost-implications-in-cnc-drilling",
+  "meta_title": "Blind vs Through Holes: CNC Drilling Costs | Microns Hub",
+  "meta_description": "Blind holes vs through holes in CNC drilling: where the cost difference really comes from, including tapping, reaming, flat bottoms, chips and inspection.",
+  "excerpt": "Blind and through holes drill at similar cost. The difference comes from tapping, reaming, flat bottoms, chip removal and inspection, and design can reduce it.",
+  "edits": [
+    {
+      "find": "<p>Drill hole configuration decisions can make or break your manufacturing budget. The choice between blind holes and through holes in CNC drilling operations directly impacts cycle times, tooling costs, and part quality—with cost differentials often ranging from 15% to 40% depending on material specifications and geometric complexity.</p>",
+      "replace": "<p>Drill hole configuration decisions affect the manufacturing budget more than their size on a drawing suggests. The choice between blind holes and through holes in CNC drilling operations affects cycle times, tooling, inspection and part quality, and the difference grows with hole depth, material hardness and whether the hole is threaded or reamed.</p>",
+      "note": "unsourced 15-40 % removed"
+    },
+    {
+      "find": "<li>Through holes typically cost 20-30% less than blind holes due to simplified tooling and reduced cycle times</li>\n <li>Blind hole drilling requires specialized tooling and precise depth control, increasing setup costs by €150-€300 per operation</li>\n <li>Material removal efficiency drops by 35-45% when drilling blind holes in hardened steels above 45 HRC</li>\n <li>Quality control expenses increase by €0.50-€1.20 per part for blind hole verification versus through hole inspection</li>",
+      "replace": "<li>Drilling itself costs about the same for both: the difference comes from the operations that follow, such as tapping, reaming, flat bottoms and inspection</li>\n <li>Threaded blind holes need extra drill depth below the usable thread and spiral-flute or bottoming taps, while through holes can use spiral-point taps that push chips ahead</li>\n <li>Blind holes in hardened steels, stainless steels and titanium are harder to cool and to clear of chips, which shortens tool life</li>\n <li>Through holes need clearance below the part and leave an exit burr that has to be removed</li>",
+      "note": "invented percentages and euro amounts replaced by the real cost drivers"
+    },
+    {
+      "find": "<p>Through holes and blind holes represent fundamentally different manufacturing challenges in CNC drilling operations. Through holes penetrate completely through the workpiece, allowing for continuous chip evacuation and straightforward tool exit strategies. Blind holes terminate at a specified depth within the material, creating enclosed cavities that demand precise depth control and specialized chip removal techniques.</p>",
+      "replace": "<p>Through holes and blind holes present different challenges in <a data-link=\"page:services/cnc-machining\">CNC drilling and machining</a>. Through holes penetrate completely through the workpiece: the drill breaks out on the far side, which needs clearance below the part and leaves an exit burr. Blind holes terminate at a specified depth, so the bottom keeps the cone left by the drill point, chips and coolant stay trapped in the hole, and every following operation must stop short of the bottom.</p>",
+      "note": "corrected; service link"
+    },
+    {
+      "find": "<p>The geometric constraints of blind holes necessitate different tooling approaches. Standard twist drills with 118° or 135° point angles work effectively for through holes, but blind hole applications often require specialized geometries including flat-bottom drills, gun drills for deep holes, or custom ground tools with specific point configurations. These specialized tools typically cost 40-60% more than standard drilling tools, with replacement intervals shortened due to increased cutting loads and heat generation.</p>",
+      "replace": "<p>Standard twist drills with 118° or 135° point angles work for both configurations: a blind hole drilled with a twist drill simply ends in a cone that matches the point angle. Specialized tools are needed only when the drawing asks for something else, such as a flat bottom (a flat-bottom drill or an end mill), full diameter right to the floor, or a very deep hole (a gun drill). Much of this cost can be avoided by accepting the drill point and dimensioning the depth to the full diameter rather than to the tip.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Through hole and blind hole in section</title><text x=\"180\" y=\"32\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Through hole</text><text x=\"540\" y=\"32\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Blind hole</text><polygon points=\"80,70 155,70 155,270 80,270\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"205,70 280,70 280,270 205,270\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"146,270 155,270 155,281\" fill=\"#b45309\" stroke=\"#b45309\" stroke-width=\"1\"/><polygon points=\"214,270 205,270 205,281\" fill=\"#b45309\" stroke=\"#b45309\" stroke-width=\"1\"/><line x1=\"165\" y1=\"293\" x2=\"155\" y2=\"283\" stroke=\"#b45309\" stroke-width=\"1.2\"/><line x1=\"195\" y1=\"293\" x2=\"205\" y2=\"283\" stroke=\"#b45309\" stroke-width=\"1.2\"/><text x=\"180\" y=\"308\" text-anchor=\"middle\" fill=\"#b45309\">Exit burr</text><line x1=\"180\" y1=\"60\" x2=\"180\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"180,262 175,252 185,252\" fill=\"#0f766e\"/><text x=\"180\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool and chips can exit</text><polygon points=\"450,70 515,70 515,200 540,215 565,200 565,70 630,70 630,270 450,270\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><circle cx=\"530\" cy=\"203\" r=\"3\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"546\" cy=\"205\" r=\"3\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"538\" cy=\"197\" r=\"2.5\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"552\" cy=\"199\" r=\"2.5\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"524\" cy=\"198\" r=\"2.5\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"515\" y1=\"200\" x2=\"415\" y2=\"200\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"450\" y1=\"70\" x2=\"415\" y2=\"70\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"425\" y1=\"70\" x2=\"425\" y2=\"200\" stroke=\"#1f2a37\" stroke-width=\"1.2\"/><polygon points=\"425,70 421.5,77 428.5,77\" fill=\"#1f2a37\"/><polygon points=\"425,200 421.5,193 428.5,193\" fill=\"#1f2a37\"/><text x=\"410\" y=\"140\" text-anchor=\"end\" fill=\"#1f2a37\">Full-Ø depth</text><line x1=\"540\" y1=\"290\" x2=\"540\" y2=\"219\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"540\" y=\"308\" text-anchor=\"middle\" fill=\"#1f2a37\">Drill point cone</text><text x=\"540\" y=\"340\" text-anchor=\"middle\" fill=\"#1f2a37\">Chips stay at the bottom</text></svg><figcaption>Illustration: a through hole lets the drill and chips exit but leaves an exit burr, while a blind hole ends in the cone of the drill point with chips trapped at the bottom (not to scale).</figcaption></figure>\n\n<p>Threads show the difference most clearly. A through hole can be tapped with a spiral-point tap, which pushes the chips ahead of the tap and out of the hole. A blind hole needs a spiral-flute tap that lifts the chips back out, and the tap drill must go deeper than the thread: the chamfered lead of the tap cannot cut full threads, and chips need room at the bottom. If the drawing asks for full threads close to the bottom, a bottoming tap or <a data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">thread milling instead of tapping</a> is required, and both are slower than a standard tap.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Tapped blind hole: thread depth and drill depth</title><text x=\"320\" y=\"32\" font-size=\"16\" text-anchor=\"middle\" fill=\"#1f2a37\">Tapped blind hole</text><polygon points=\"200,60 295,60 295,240 320,255 345,240 345,60 440,60 440,300 200,300\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"295,60 287,65 295,70 287,75 295,80 287,85 295,90 287,95 295,100 287,105 295,110 287,115 295,120 287,125 295,130 287,135 295,140 287,145 295,150 287,155 295,160 287,165 295,170\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"345,60 353,65 345,70 353,75 345,80 353,85 345,90 353,95 345,100 353,105 345,110 353,115 345,120 353,125 345,130 353,135 345,140 353,145 345,150 353,155 345,160 353,165 345,170\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"287\" y1=\"170\" x2=\"165\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"200\" y1=\"60\" x2=\"165\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"175\" y1=\"60\" x2=\"175\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1.2\"/><polygon points=\"175,60 171.5,67 178.5,67\" fill=\"#1f2a37\"/><polygon points=\"175,170 171.5,163 178.5,163\" fill=\"#1f2a37\"/><text x=\"165\" y=\"120\" text-anchor=\"end\" fill=\"#1f2a37\">Thread depth</text><line x1=\"345\" y1=\"240\" x2=\"475\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"440\" y1=\"60\" x2=\"475\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"465\" y1=\"60\" x2=\"465\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1.2\"/><polygon points=\"465,60 461.5,67 468.5,67\" fill=\"#1f2a37\"/><polygon points=\"465,240 461.5,233 468.5,233\" fill=\"#1f2a37\"/><text x=\"478\" y=\"150\" text-anchor=\"start\" fill=\"#1f2a37\">Drill depth</text><polygon points=\"298,173 342,173 342,237 298,237\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"342\" y1=\"215\" x2=\"395\" y2=\"312\" stroke=\"#b45309\" stroke-width=\"1.2\"/><text x=\"400\" y=\"330\" text-anchor=\"middle\" fill=\"#b45309\">Clearance zone</text></svg><figcaption>Illustration: in a tapped blind hole the tap drill goes deeper than the usable thread, leaving room for the tap lead and for chips (not to scale).</figcaption></figure>",
+      "note": "wrong tooling claim and invented 40-60 % removed; tapping paragraph added (the main real cost driver); figures 1 and 2"
+    },
+    {
+      "find": "<p>Chip evacuation mechanisms differ significantly between these configurations. Through holes benefit from gravity-assisted chip removal and continuous coolant flow, while blind holes trap chips within the cavity, requiring peck drilling cycles, high-pressure coolant systems, or specialized chip-breaking geometries. This fundamental difference drives substantial variations in cycle times and tool life expectations.</p>",
+      "replace": "<p>Chip evacuation differs mainly at the bottom of the hole. While the drill is cutting, chips travel up the flutes in both cases, and in a deep hole they can pack, which is why peck cycles, through-tool coolant or chip-breaking geometries are used, as compared in this article on <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">peck drilling and gun drilling for deep holes</a>. Once the drill breaks out of a through hole, the remaining chips can fall out or be flushed through. In a blind hole, the last chips and coolant stay at the bottom and must be blown or flushed out before tapping, reaming or inspection.</p>",
+      "note": "corrected: chips leave up the flutes in both cases"
+    },
+    {
+      "find": "<p>Tooling costs encompass initial tool acquisition, replacement intervals, and specialized equipment requirements. Through holes typically utilize standard HSS or carbide twist drills ranging from €15-€45 for common diameters (3-12 mm), while blind hole operations often require specialized tools costing €25-€75 for equivalent diameters. Deep blind holes (L/D ratios exceeding 5:1) may necessitate gun drills or custom geometries costing €100-€300 per tool.</p>",
+      "replace": "<p>Tooling costs encompass tool purchase, replacement intervals and special tools. For plain drilled holes the tool is the same in both cases, a standard HSS or carbide twist drill. The extra cost of blind holes appears when they need flat-bottom drills or end mills for a flat floor, bottoming or spiral-flute taps, or long drills with through-tool coolant for deep holes (length-to-diameter ratios above about 5:1).</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<td>Standard Tooling (6mm drill)</td>\n <td>€22</td>\n <td>€35</td>\n <td>+59%</td>",
+      "replace": "<td>Standard Tooling (6mm drill)</td>\n <td>Standard twist drill</td>\n <td>Same twist drill</td>\n <td>None</td>",
+      "note": "invented prices replaced; the drill is the same"
+    },
+    {
+      "find": "<td>Deep Hole Tooling (L/D &gt; 5:1)</td>\n <td>€25</td>\n <td>€145</td>\n <td>+480%</td>",
+      "replace": "<td>Deep Hole Tooling (L/D &gt; 5:1)</td>\n <td>Long drill, peck cycle</td>\n <td>Long drill, peck cycle, bottom flushing</td>\n <td>Small</td>",
+      "note": "invented prices replaced"
+    },
+    {
+      "find": "<td>Setup Time (minutes)</td>\n <td>8-12</td>\n <td>15-25</td>\n <td>+87%</td>",
+      "replace": "<td>Setup</td>\n <td>Clearance under the hole</td>\n <td>Depth reference and tool length check</td>\n <td>Similar</td>",
+      "note": "invented times replaced"
+    },
+    {
+      "find": "<td>Cycle Time per Hole (seconds)</td>\n <td>15-20</td>\n <td>25-40</td>\n <td>+67%</td>",
+      "replace": "<td>Cycle Time per Hole</td>\n <td>Reduced feed at breakthrough</td>\n <td>Controlled stop at depth; extra tool for a flat bottom</td>\n <td>Small for plain holes, larger for flat bottoms</td>",
+      "note": "invented times replaced"
+    },
+    {
+      "find": "<td>Quality Control Time</td>\n <td>30 sec</td>\n <td>90 sec</td>\n <td>+200%</td>",
+      "replace": "<td>Quality Control</td>\n <td>Diameter, exit burr check</td>\n <td>Diameter and depth, after clearing chips</td>\n <td>Higher for blind holes</td>",
+      "note": "invented times replaced"
+    },
+    {
+      "find": "<p>Cycle time variations stem from fundamental differences in drilling strategies. Through hole operations can utilize aggressive feed rates throughout the entire drilling cycle, while blind holes require controlled approach rates, multiple peck cycles for chip evacuation, and precise depth measurement protocols. These factors combine to increase cycle times by 40-85% depending on hole depth and diameter specifications.</p>",
+      "replace": "<p>Cycle time variations stem from differences in drilling strategy. A through hole is usually drilled at full feed, with a reduced feed at breakthrough to limit the exit burr and the load on the drill. A blind hole needs a controlled stop at depth, peck cycles when it is deep, and a dwell or a second tool when a flat bottom is specified. For a plain drilled hole the difference is small; it grows when the blind hole is deep, threaded or reamed.</p>",
+      "note": "unsourced 40-85 % removed"
+    },
+    {
+      "find": "<p>Material properties significantly influence the cost differential between blind and through hole drilling operations. Aluminum alloys such as 6061-T6 and 7075-T6 exhibit excellent machinability characteristics, minimizing the cost gap between hole configurations to approximately 15-25%. However, hardened steels, titanium alloys, and superalloys amplify these differences substantially.</p>",
+      "replace": "<p>Material properties significantly influence the cost differential between blind and through hole drilling operations. Aluminum alloys such as <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a> and 7075-T6 machine easily, and the cost gap between hole configurations stays small. Hardened steels, titanium alloys and superalloys amplify the differences, because heat and chips are harder to remove from the bottom of a blind hole.</p>",
+      "note": "unsourced 15-25 % removed; material link"
+    },
+    {
+      "find": "<p>For hardened tool steels exceeding 45 HRC, blind hole drilling presents exceptional challenges. The enclosed cutting environment prevents effective heat dissipation, accelerating tool wear and potentially causing work hardening in the hole bottom. Carbide tools with specialized coatings become mandatory, increasing tool costs from €30-€50 for standard applications to €80-€150 for hardened steel blind holes. Tool life reductions of 60-70% are common, further escalating per-part tooling costs.</p>",
+      "replace": "<p>For hardened tool steels exceeding 45 HRC, blind hole drilling presents exceptional challenges. Heat concentrates at the drill point, chips are harder to clear, and coated carbide drills with through-tool coolant are generally needed. Tool life is shorter than for the same hole drilled through; how much shorter depends on the drill, coating, coolant and cutting data.</p>",
+      "note": "invented prices and percentages removed"
+    },
+    {
+      "find": "<th scope=\"col\">Cost Impact per 100 Holes</th>",
+      "replace": "<th scope=\"col\">Relative Cost Impact</th>",
+      "note": "invented euro values replaced"
+    },
+    {
+      "find": "<td>Al 6061-T6</td>\n <td>2500 holes</td>\n <td>1800 holes</td>\n <td>+€8.50</td>",
+      "replace": "<td>Al 6061-T6</td>\n <td>Long</td>\n <td>Long, slightly shorter</td>\n <td>Small</td>",
+      "note": "invented tool life values replaced"
+    },
+    {
+      "find": "<td>SS 316L</td>\n <td>800 holes</td>\n <td>450 holes</td>\n <td>+€22.30</td>",
+      "replace": "<td>SS 316L</td>\n <td>Moderate</td>\n <td>Shorter (work hardening at the bottom)</td>\n <td>Moderate</td>",
+      "note": "invented tool life values replaced"
+    },
+    {
+      "find": "<td>Ti-6Al-4V</td>\n <td>350 holes</td>\n <td>180 holes</td>\n <td>+€45.80</td>",
+      "replace": "<td>Ti-6Al-4V</td>\n <td>Short</td>\n <td>Shorter (heat at the bottom)</td>\n <td>Significant</td>",
+      "note": "invented tool life values replaced"
+    },
+    {
+      "find": "<td>4140 Steel (45 HRC)</td>\n <td>180 holes</td>\n <td>65 holes</td>\n <td>+€78.20</td>",
+      "replace": "<td>4140 Steel (45 HRC)</td>\n <td>Short</td>\n <td>Shortest</td>\n <td>High</td>",
+      "note": "invented tool life values replaced"
+    },
+    {
+      "find": "<p>Stainless steel grades like 316L and 17-4 PH present intermediate challenges. Their work-hardening characteristics become pronounced in blind hole applications where cutting speeds cannot be maintained consistently. <a href=\"/en/blog/the-truth-about-cnc-thread-milling-vs-tapping-for-hardened-steels\" data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">Advanced cutting strategies for hardened materials</a> often become necessary, requiring specialized programming and extended cycle times that can double operational costs compared to through hole equivalents.</p>",
+      "replace": "<p>Stainless steel grades like 316L and 17-4 PH present intermediate challenges. Austenitic grades such as 316L work-harden when the drill rubs instead of cutting, for example during a long dwell at the bottom of a blind hole, so a constant feed and sharp tools matter. Threads in these materials are often milled rather than tapped.</p>",
+      "note": "unsourced 'double' removed; article link moved to the tapping paragraph"
+    },
+    {
+      "find": "These measurement requirements can add €0.75-€1.50 per part to inspection costs for critical applications requiring full dimensional verification.</p>",
+      "replace": "A plug gauge cannot pass through a blind hole, and chips or coolant left at the bottom can give a false reading, so these holes must be cleaned before they are measured. For critical parts this adds inspection time per part.</p>",
+      "note": "invented costs removed"
+    },
+    {
+      "find": "<p>Positional tolerance requirements (per ISO 2768-fH standards) become more challenging to maintain in blind hole applications. The drilling forces and chip evacuation dynamics can cause drill wandering, particularly in deep holes where L/D ratios exceed 3:1. Achieving ±0.05 mm positional accuracy in blind holes often requires pilot hole operations, increasing machining time by 25-35% compared to single-pass through hole drilling.</p>",
+      "replace": "<p>Hole diameters that carry no individual tolerance fall under the general tolerances on the drawing, for example the tolerance classes for linear sizes in <a data-link=\"src:iso-85741\">ISO 2768:2026</a>. Hole position is better controlled with a position tolerance, as explained in this guide to <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">geometric dimensioning and tolerancing</a>. In deep holes the drill can wander, whether the hole is blind or through, and a spot drill or pilot hole is commonly used to start the drill accurately, at the cost of an extra tool change.</p>",
+      "note": "withdrawn ISO 2768-fH replaced (position is not a general tolerance); unsourced numbers removed; source"
+    },
+    {
+      "find": "<p>Surface finish specifications add another layer of complexity. Through holes can be reamed, honed, or finish-bored using standard tooling configurations. Blind holes require specialized reaming tools with chip evacuation features, limiting tool selection and increasing costs by 30-50% for equivalent surface finish requirements (Ra 0.8 μm or better).</p>",
+      "replace": "<p>Surface finish specifications add another layer of complexity. Through holes can be reamed, honed or finish-bored with standard tools, because the tool can pass beyond the exit. A blind hole that must be reamed needs extra depth below the reamed length for the chamfer of the reamer and for chips; otherwise the last part of the bore stays unreamed. A fine finish (for example Ra 0.8 μm) right to the bottom usually requires boring or a flat-bottom tool.</p>",
+      "note": "unsourced 30-50 % removed; reamer clearance explained"
+    },
+    {
+      "find": "Low-volume production (quantities below 100 pieces) tends to amplify setup cost differences,",
+      "replace": "Low-volume production tends to amplify setup cost differences,",
+      "note": "arbitrary threshold removed"
+    },
+    {
+      "find": "<p>For prototype and low-volume applications, through holes offer substantial cost advantages through reduced setup complexity and standard tooling requirements. Setup costs for blind hole operations typically range €150-€300 higher than through hole equivalents due to specialized tooling, depth setting procedures, and quality verification requirements. These costs become prohibitive for quantities below 50-75 pieces unless part functionality absolutely requires blind hole configurations.</p>",
+      "replace": "<p>For prototype and low-volume applications, through holes are the cheaper choice wherever the design allows them, because setup and tooling stay standard. When a blind hole needs a flat bottom, a special tap or a separate inspection step, that fixed cost is spread over only a few parts.</p>",
+      "note": "invented costs and quantities removed"
+    },
+    {
+      "find": "<p>Medium-volume production (500-5000 pieces) represents the crossover point where blind hole applications may justify investment in specialized tooling and optimized processes. Custom drill geometries, dedicated fixtures, and automated depth control systems can reduce per-part costs significantly, though initial investment requirements range €2000-€8000 depending on complexity requirements.</p>",
+      "replace": "<p>At medium volumes, blind hole applications may justify investment in specialized tooling and optimized processes. Step drills or combined drill-chamfer tools, dedicated fixtures and in-machine probing of depth can reduce per-part cost, and the investment becomes easier to justify as quantities grow.</p>",
+      "note": "invented quantities and investment removed"
+    },
+    {
+      "find": "<p>High-volume production environments (quantities exceeding 10,000 pieces) enable advanced manufacturing strategies including dedicated drilling modules, automated tool changers, and statistical process control systems. In these applications, cycle time optimization becomes paramount, and through holes maintain their cost advantage through superior material removal rates and simplified automation integration.</p>",
+      "replace": "<p>High-volume production enables dedicated drilling modules, automated tool changers and statistical process control. In these applications, cycle time optimization becomes paramount, and through holes keep their advantage where they simplify tapping, chip removal and cleaning.</p>",
+      "note": "unsourced claims removed"
+    },
+    {
+      "find": "<p>Modern CNC drilling technologies offer sophisticated solutions for both hole configurations, though implementation costs and complexity vary substantially. High-speed drilling spindles (15,000-40,000 RPM) can reduce cycle times for small diameter holes (under 6 mm) by 35-55%, but benefits apply more readily to through hole applications where chip evacuation doesn't constrain cutting parameters.</p>",
+      "replace": "<p>Modern CNC drilling technologies offer solutions for both hole configurations, though cost and complexity vary. High-speed spindles help with small-diameter holes, where the required cutting speed needs high spindle speeds; the benefit is easier to use in through holes, where chip evacuation does not limit the feed.</p>",
+      "note": "unsourced rpm and percentage removed"
+    },
+    {
+      "find": "<p>Through-spindle coolant systems represent essential technology for blind hole drilling operations, particularly in demanding materials like titanium or hardened steels. These systems typically add €8000-€15000 to machine tool costs but enable aggressive cutting parameters that can reduce blind hole drilling times by 25-40%. The technology benefits through holes as well, but the improvement margins are less dramatic since conventional flood coolant often suffices.</p>",
+      "replace": "<p>Through-spindle coolant is the most useful option for blind hole drilling, particularly in demanding materials like titanium or hardened steels: coolant delivered at the drill point flushes chips up the flutes and cools the cutting edges, as described in this article on <a data-link=\"article:4b6407c8-1dda-43aa-88e8-39b2b1a45964\">coolant-through tooling</a>. It needs a machine and tool holder that support it. Through holes benefit as well, but conventional flood coolant often suffices; an overview of <a data-link=\"src:hp-coolant\">coolant types and delivery methods</a> compares the options.</p>",
+      "note": "invented costs and percentages removed; article link; source"
+    },
+    {
+      "find": "<p>Vibration damping systems become critical for deep blind holes where L/D ratios exceed 4:1. Boring bar stabilizers, tuned mass dampers, and active vibration control systems can add €5000-€12000 to specialized tooling costs but enable successful completion of challenging blind hole applications that would otherwise require alternative manufacturing approaches like <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> or EDM operations.</p>",
+      "replace": "<p>Long tools for deep bores, such as boring bars at high length-to-diameter ratios, are prone to chatter. Damped boring bars help, and for some deep blind features in hardened material, EDM is the more practical route.</p>",
+      "note": "invented costs and unrelated injection molding service link removed"
+    },
+    {
+      "find": "<th scope=\"col\">Initial Cost</th>",
+      "replace": "<th scope=\"col\">Requirement</th>",
+      "note": "invented costs replaced"
+    },
+    {
+      "find": "<th scope=\"col\">Payback Volume</th>",
+      "replace": "<th scope=\"col\">Best Suited To</th>",
+      "note": "invented payback volumes replaced"
+    },
+    {
+      "find": "<td>High-Speed Spindle</td>\n <td>€25000</td>\n <td>15-25% cycle reduction</td>\n <td>8-15% cycle reduction</td>\n <td>15000 pieces</td>",
+      "replace": "<td>High-Speed Spindle</td>\n <td>Machine option</td>\n <td>Faster cycles for small holes</td>\n <td>Limited by chip clearing</td>\n <td>Small holes in volume</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Through-Spindle Coolant</td>\n <td>€12000</td>\n <td>10-20% improvement</td>\n <td>30-40% improvement</td>\n <td>8000 pieces</td>",
+      "replace": "<td>Through-Spindle Coolant</td>\n <td>Machine and holder support</td>\n <td>Useful in deep holes</td>\n <td>Large: flushes the bottom</td>\n <td>Deep holes, hard materials</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Vibration Control</td>\n <td>€8500</td>\n <td>5-10% improvement</td>\n <td>25-35% improvement</td>\n <td>12000 pieces</td>",
+      "replace": "<td>Vibration Control</td>\n <td>Damped holders or bars</td>\n <td>Limited</td>\n <td>Useful for long tools</td>\n <td>Deep bores</td>",
+      "note": "invented values replaced"
+    },
+    {
+      "find": "<td>Automated Depth Control</td>\n <td>€6000</td>\n <td>N/A</td>\n <td>20-30% setup reduction</td>\n <td>5000 pieces</td>",
+      "replace": "<td>In-Machine Probing</td>\n <td>Probe and software</td>\n <td>Position check</td>\n <td>Depth and position check</td>\n <td>Critical blind holes</td>",
+      "note": "invented values replaced; depth control is standard on CNC"
+    },
+    {
+      "find": "Through holes enable comprehensive inspection using simple go/no-go gauges, standard pin gauges, or optical measurement systems with direct line-of-sight access. Total inspection time typically ranges 15-30 seconds per hole for dimensional verification.</p>",
+      "replace": "Through holes enable inspection with simple go/no-go plug gauges that can pass right through, or with optical systems that have direct line-of-sight access from either side.</p>",
+      "note": "unsourced times removed"
+    },
+    {
+      "find": "Inspection times increase to 60-120 seconds per hole, adding €0.50-€1.20 to per-part quality control costs depending on tolerance requirements and batch sizes.</p>",
+      "replace": "Inspection takes longer per hole, and the extra cost per part depends on how many holes carry tight tolerances.</p>",
+      "note": "invented times and costs removed"
+    },
+    {
+      "find": "<p>Statistical process control (SPC) implementation differs significantly between hole configurations. Through holes can utilize automated gauging systems with pass/fail indicators, enabling 100% inspection at high production rates. Blind holes typically require sampling inspection protocols due to measurement complexity, potentially allowing defective parts to reach customers if sampling plans are inadequate.</p>",
+      "replace": "<p>Statistical process control (SPC) works for both configurations. Automated gauging can check through holes quickly; for blind holes the gauge must also confirm depth, and air gauging or probing needs the hole free of chips and coolant, which adds a cleaning step before measurement.</p>",
+      "note": "unsupported claim corrected"
+    },
+    {
+      "find": "<p>Non-destructive testing requirements can escalate costs further for critical applications. Through holes can be inspected using simple borescopes or optical measurement systems costing €3000-€8000. Blind holes in critical applications may require specialized ultrasonic thickness gauges, eddy current systems, or micro-CT scanning equipment costing €15000-€50000 for comprehensive defect detection.</p>",
+      "replace": "<p>Critical applications may call for borescope inspection of the bore surface, which is straightforward in a through hole and harder in a small blind hole, or for CT scanning when internal features cannot be reached at all.</p>",
+      "note": "invented equipment prices removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/5-axis-vs-3-axis-cnc-milling-when-the-extra-cost-pays-for-itself\" data-link=\"article:db4af954-1d5c-46b8-8c2e-8415f08d902e\">Advanced machining strategies</a> can sometimes eliminate blind hole requirements through creative part design or manufacturing sequence optimization.</p>",
+      "replace": "A change of design or machining sequence can sometimes eliminate a blind hole, for example by drilling from the opposite face in <a data-link=\"article:db4af954-1d5c-46b8-8c2e-8415f08d902e\">a 5-axis setup</a> or by combining two features into one through hole.</p>",
+      "note": "anchor made natural"
+    },
+    {
+      "find": "<p>Electrical discharge machining (EDM) provides cost-effective blind hole solutions for hardened materials where conventional drilling becomes prohibitively expensive. EDM holes exhibit excellent dimensional control and surface finish characteristics, though cycle times range 5-15 times longer than conventional drilling. For applications requiring fewer than 200 holes in hardened materials, EDM often presents lower total costs than specialized drilling operations.</p>",
+      "replace": "<p>Sinker electrical discharge machining (EDM) can produce blind holes and cavities in hardened materials where conventional drilling is impractical, with good dimensional control and surface finish. It is much slower than drilling, so it suits small quantities and features that cannot be drilled or milled after hardening.</p>",
+      "note": "unsourced multipliers and threshold removed"
+    },
+    {
+      "find": "<p>Laser drilling technology offers rapid blind hole creation for thin-walled components and specialized materials. Initial equipment costs range €150000-€400000, but per-hole processing times can be reduced to 2-8 seconds for holes up to 2 mm diameter. The technology works particularly well for aerospace and medical applications where conventional drilling creates unacceptable heat-affected zones or dimensional distortions.</p>",
+      "replace": "<p>Laser drilling produces small holes quickly in thin sections. It leaves a heat-affected zone and offers less depth and accuracy than mechanical drilling, so it is used mainly for small holes in thin walls, such as cooling holes in aerospace components.</p>",
+      "note": "invented prices and times removed; HAZ claim corrected (laser drilling creates a HAZ)"
+    },
+    {
+      "find": "Implementing optimized cutting parameters, advanced tool coatings, and predictive tool replacement strategies can extend tool life by 40-70% in challenging applications. Carbide tools with TiAlN or diamond-like carbon (DLC) coatings typically cost 60-80% more than standard tools but can provide 200-300% longer service life in blind hole applications.</p>",
+      "replace": "Optimized cutting parameters, suitable coatings and planned tool replacement extend tool life in challenging applications. Coated carbide drills cost more than standard tools but last longer; TiAlN or AlCrN coatings suit steels, while diamond-like carbon (DLC) coatings are intended for non-ferrous materials such as aluminum.</p>",
+      "note": "unsourced percentages removed; DLC is not for steel"
+    },
+    {
+      "find": "These approaches can reduce per-part setup costs by 35-50% for medium-volume applications while maintaining quality standards.</p>",
+      "replace": "These approaches reduce per-part setup costs for medium-volume applications while maintaining quality standards.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Robotic part loading, automated tool changing, and integrated quality control systems can reduce labor costs by €8-€15 per hour while improving consistency and throughput rates. Initial investment requirements range €50000-€200000 depending on automation complexity, with typical payback periods of 18-36 months for applications exceeding 10000 pieces annually.</p>",
+      "replace": "Robotic part loading, automated tool changing and integrated quality control reduce labor per part while improving consistency and throughput, but the investment only pays back at sustained volumes.</p>",
+      "note": "invented costs and payback removed"
+    },
+    {
+      "find": "Material utilization efficiency varies significantly between hole configurations, impacting both direct material costs and waste disposal expenses.",
+      "replace": "Material utilization differs little between hole configurations.",
+      "note": "the original claim contradicted the next sentence"
+    },
+    {
+      "find": "Through holes remove material completely from the workpiece, creating chips that can be recycled efficiently through standard metal recovery processes. Blind holes create similar chip volumes but may complicate chip handling due to peck drilling cycles and interrupted cutting conditions.</p>",
+      "replace": "Both configurations create similar chip volumes, which are recycled through standard metal recovery processes; peck cycles in deep blind holes produce shorter chips but do not change the volume.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Coolant consumption represents an often-overlooked cost factor that favors through hole applications. Blind holes typically require 40-70% more coolant volume due to extended cycle times, increased pressure requirements, and enhanced chip flushing needs. For facilities processing thousands of holes monthly, this difference can add €200-€500 to monthly operating costs.</p>",
+      "replace": "<p>Coolant carried out with the parts is an often-overlooked cost factor. Blind holes trap coolant and fine chips, which must be blown or washed out before inspection, coating or assembly, adding a cleaning step that through holes rarely need.</p>",
+      "note": "invented percentages and costs removed"
+    },
+    {
+      "find": "<p>Environmental compliance costs may differ between configurations depending on material specifications and coolant requirements. Blind hole operations in aerospace alloys or medical-grade materials often require specialized waste handling procedures that can add €0.15-€0.40 per part to processing costs. Through holes in equivalent materials typically require standard waste processing protocols with minimal cost impact.</p>",
+      "replace": "<p>Cleanliness requirements can differ as well. Parts for medical, vacuum or hydraulic use often have to be free of residues, and blind holes, threaded ones in particular, are harder to clean and to verify than through holes. More articles on drilling, tapping and tolerancing are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "invented costs removed; topic link"
+    },
+    {
+      "find": "<p>Through holes typically cost 20-30% less than blind holes due to reduced cycle times, standard tooling requirements, and simplified quality control procedures. The exact difference varies based on material specifications, hole geometry, and production volume, with cost differentials ranging from 15% for aluminum alloys to 45% for hardened steels above 45 HRC.</p>",
+      "replace": "<p>For a plain drilled hole the difference is small, because the same drill is used. Blind holes become more expensive when they are threaded, reamed, deep or flat-bottomed, and when the material is hard to cut. The difference is smallest in aluminum alloys and largest in hardened steels, stainless steels and titanium.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Blind holes necessitate specialized drill geometries, enhanced chip evacuation features, and precise depth control capabilities. Standard twist drills cost €15-€45 for common diameters, while blind hole applications require specialized tools costing €25-€75 for equivalent sizes. Deep blind holes (L/D ratios exceeding 5:1) may require gun drills or custom geometries costing €100-€300 per tool.</p>",
+      "replace": "<p>They do not always. A standard twist drill produces a blind hole with a cone-shaped bottom. Extra tooling is needed for flat bottoms (flat-bottom drills or end mills), for threads close to the bottom (bottoming taps or thread mills), for reaming close to the bottom, and for deep holes, where long drills or gun drills with through-tool coolant are used.</p>",
+      "note": "corrected premise; invented prices removed"
+    },
+    {
+      "find": "For aluminum alloys, the cost differential typically remains under 25%. However, hardened steels above 45 HRC can exhibit cost differences of 60-80% due to reduced tool life, specialized cutting parameters, and extended cycle times required for successful blind hole completion.</p>",
+      "replace": "In aluminum alloys the difference stays small. In hardened steels above 45 HRC it grows, because heat and chips are harder to remove from the bottom of a blind hole, tool life is shorter and cutting parameters must be more conservative.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Blind holes require specialized measurement equipment including depth micrometers, CMM systems with appropriate probes, or optical measurement systems. Inspection times increase from 15-30 seconds per through hole to 60-120 seconds per blind hole, adding €0.50-€1.20 to per-part quality control costs depending on tolerance requirements and measurement complexity.</p>",
+      "replace": "<p>Blind holes need a depth check in addition to the diameter, using depth micrometers, CMM probes or optical systems, and they must be cleared of chips and coolant before they are measured. Thread gauges must also confirm that the usable thread reaches the specified depth.</p>",
+      "note": "invented times and costs removed"
+    },
+    {
+      "find": "<p>Alternative manufacturing methods become cost-effective when blind hole drilling costs exceed 40-50% of total part manufacturing expenses. EDM provides economical solutions for fewer than 200 holes in hardened materials, while laser drilling offers rapid processing for thin-walled components.",
+      "replace": "<p>Alternatives are worth evaluating when blind holes dominate the cost of a part. Sinker EDM suits small quantities of blind features in hardened materials, while laser drilling suits small holes in thin walls.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>Low-volume production (under 100 pieces) favors through holes due to setup cost advantages of €150-€300 per operation. Medium volumes (500-5000 pieces) represent the crossover point where specialized blind hole tooling becomes economically justified. High-volume applications (over 10,000 pieces) enable advanced automation that maintains through hole cost advantages through superior cycle time efficiency.</p>",
+      "replace": "<p>Low-volume production favors through holes, because any special tool or inspection step for a blind hole is spread over few parts. At medium volumes, dedicated tooling for blind holes becomes easier to justify. At high volumes, automation narrows the difference, although through holes remain easier to tap, clean and inspect.</p>",
+      "note": "invented quantities and costs removed"
+    },
+    {
+      "find": "<p>Through-spindle coolant systems can reduce blind hole cycle times by 25-40% but require €8000-€15000 initial investment. Vibration damping systems enable successful deep blind hole completion for €5000-€12000 additional tooling costs. High-speed spindles provide 8-15% cycle time improvements for blind holes compared to 15-25% improvements for through holes, making the technology more beneficial for through hole applications.</p>",
+      "replace": "<p>Through-spindle coolant is the most effective, because it flushes chips from the bottom of the hole and cools the drill point. Damped boring bars help with deep blind bores, and in-machine probing can confirm depth before the part leaves the machine.</p>",
+      "note": "invented costs and percentages removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-85741", "sentence": "Hole diameters that carry no individual tolerance fall under the general tolerances on the drawing, for example the tolerance classes for linear sizes in ISO 2768:2026." },
+      { "pool_id": "hp-coolant", "sentence": "Through holes benefit as well, but conventional flood coolant often suffices; an overview of coolant types and delivery methods compares the options." }
+    ],
+    "internal_links": [
+      "CNC drilling and machining -> service page CNC machining",
+      "thread milling instead of tapping -> The Truth About CNC Thread Milling vs. Tapping for Hardened Steels (moved from 'Advanced cutting strategies for hardened materials')",
+      "peck drilling and gun drilling for deep holes -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes",
+      "geometric dimensioning and tolerancing -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "coolant-through tooling -> Coolant-Through Tooling: Benefits for Deep Cavity and Cross-Hole Machining",
+      "a 5-axis setup -> 5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself (anchor rewritten)",
+      "6061-T6 aluminum -> material aluminium-6061",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "All invented euro amounts, percentages, times, tool life counts, quantity thresholds and payback figures in text and tables; the injection molding service link (unrelated); the wrong premise that blind holes need special drills, that through holes have gravity chip removal, that laser drilling avoids heat-affected zones, that DLC suits steels, and that blind holes can only be sample-inspected.",
+    "figures": [
+      "Section of a through hole (drill exits, exit burr) beside a blind hole (full-diameter depth dimension, 118 degree drill point cone, chips trapped at the bottom).",
+      "Section of a tapped blind hole showing thread depth, the deeper drill depth and the clearance zone for the tap lead and chips."
+    ],
+    "standards": "ISO 2768-fH (withdrawn 1989 edition, and position is not a general tolerance) replaced by ISO 2768:2026 for untoleranced linear sizes and a GD&T position tolerance for hole location.",
+    "unsourced": "The three numeric tables (tool prices, setup and cycle times, tool life counts, technology costs and payback volumes) had no source and were converted to qualitative entries; table structure kept. The 5:1 length-to-diameter threshold for deep holes is kept as a common rule of thumb, not sourced. Ra 0.8 um is kept only as an example finish."
+  }
+}

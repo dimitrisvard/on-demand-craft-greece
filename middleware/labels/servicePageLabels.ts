@@ -1,4 +1,5 @@
 import { Lang } from '../types.js';
+import { serviceHeadings } from './serviceHeadings';
 import { cleanFaq, cleanTitle, dropClaimItems, stripUnconfirmed } from './claimFilter.js';
 
 /**
@@ -821,6 +822,11 @@ export function labelsFor(lang: Lang): ServicePageLabels {
   return SERVICE_PAGE_LABELS[lang] || EN;
 }
 
+/** The language of a label set from labelsFor (English for anything else). */
+function langOfLabels(labels: ServicePageLabels): Lang {
+  return (Object.keys(SERVICE_PAGE_LABELS) as Lang[]).find((l) => SERVICE_PAGE_LABELS[l] === labels) ?? 'en';
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Shared view model. The React pages (src/pages/Services.tsx, src/pages/ServicePage.tsx) and the Worker
 // renderers (middleware/renderers/servicesIndex.ts, serviceDetail.ts) both build their body from these
@@ -891,13 +897,15 @@ export function serviceDetailView(slug: string, row: ServiceDetailRowLike | null
   if (mats) spec.push({ label: labels.materials, value: mats });
   for (const tol of tolerances.slice(0, 2)) if (tol.spec && tol.value) spec.push({ label: tol.spec, value: tol.value });
 
+  // Headings that carry the page's own term (SEO work order Phase 6.2); the generic labels for an unknown slug.
+  const hs = serviceHeadings(langOfLabels(labels), slug);
   const sections: { id: ServiceSectionId; title: string }[] = [];
-  if (overview) sections.push({ id: 'overview', title: labels.overview });
-  if (capabilities.length) sections.push({ id: 'processes', title: labels.capabilities });
-  if (materials.length) sections.push({ id: 'materials', title: labels.materials });
-  if (tolerances.length) sections.push({ id: 'tolerances', title: labels.tolerances });
-  if (applications.length) sections.push({ id: 'applications', title: labels.applications });
-  if (faq.length) sections.push({ id: 'questions', title: labels.faqTitle });
+  if (overview) sections.push({ id: 'overview', title: hs?.[0] ?? labels.overview });
+  if (capabilities.length) sections.push({ id: 'processes', title: hs?.[1] ?? labels.capabilities });
+  if (materials.length) sections.push({ id: 'materials', title: hs?.[2] ?? labels.materials });
+  if (tolerances.length) sections.push({ id: 'tolerances', title: hs?.[3] ?? labels.tolerances });
+  if (applications.length) sections.push({ id: 'applications', title: hs?.[4] ?? labels.applications });
+  if (faq.length) sections.push({ id: 'questions', title: hs?.[5] ?? labels.faqTitle });
   if (related.length) sections.push({ id: 'related', title: labels.relatedTitle });
 
   return {

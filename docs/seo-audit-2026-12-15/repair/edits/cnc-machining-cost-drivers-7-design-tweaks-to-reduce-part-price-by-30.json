@@ -1,0 +1,229 @@
+{
+  "slug": "cnc-machining-cost-drivers-7-design-tweaks-to-reduce-part-price-by-30",
+  "title": "CNC Machining Cost Drivers: 7 Design Tweaks That Lower Part Price",
+  "meta_title": "CNC Machining Cost Drivers: 7 Design Tweaks | Microns Hub",
+  "meta_description": "CNC machining cost drivers explained: seven design changes to holes, corners, walls, tolerances and setups that lower the price of machined parts.",
+  "excerpt": "Seven design changes that lower CNC machining cost: standard holes and threads, sensible corner radii, even walls, general tolerances and fewer setups.",
+  "edits": [
+    {
+      "find": "<p>Most engineers focus on functionality first and cost second—a costly mistake when it comes to CNC machining. After two decades of optimizing manufacturing processes at Microns Hub, I've identified recurring design patterns that inflate part costs by 20-50% without adding meaningful value. The solution isn't cheaper materials or lower-quality suppliers; it's intelligent design modifications that work with CNC capabilities rather than against them.</p>",
+      "replace": "<p>Most engineers focus on functionality first and cost second, which is an expensive habit in CNC machining. The same design patterns raise the price of machined parts again and again without adding value: odd hole sizes, sharp internal corners, tight tolerances on every dimension and features that need extra setups. The answer is rarely a cheaper material or a cheaper supplier; it is design choices that work with how CNC machines cut rather than against them.</p>",
+      "note": "invented first-person experience and unsupported 20-50% removed"
+    },
+    {
+      "find": "<li>Standard tooling accessibility reduces machining time by 40-60% compared to complex geometries requiring specialized cutters</li>",
+      "replace": "<li>Features that standard tools can reach machine faster and cheaper than geometries that need special cutters</li>",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<li>Material selection beyond alloy type—considering machinability ratings and stock availability—impacts total cost more than raw material price</li>",
+      "replace": "<li>Material selection beyond alloy type (machinability and stock availability) affects total cost, not only the raw material price</li>",
+      "note": "unsupported comparison softened"
+    },
+    {
+      "find": "<p>CNC machining costs break down into five primary categories, but most engineers only consider two. Beyond obvious material and machine time costs, setup complexity, tooling requirements, and quality assurance protocols often represent 40-70% of total part cost for low-to-medium volume production.</p>",
+      "replace": "<p>The price of a <a data-link=\"page:services/cnc-machining\">CNC machined part</a> breaks down into five main categories, but most engineers only consider two. Beyond the obvious material and machine time, setup complexity, tooling and quality assurance can make up a large share of the price in low-to-medium volume production.</p>",
+      "note": "service link at first discussion of the process; unsupported 40-70% removed"
+    },
+    {
+      "find": "Each additional setup adds 15-45 minutes of non-cutting time, depending on part complexity and fixturing requirements.</p>",
+      "replace": "Each additional setup adds non-cutting time for clamping, alignment and probing, and every re-clamp is another chance for positional error between features.</p>",
+      "note": "unsupported minutes removed"
+    },
+    {
+      "find": "<p>Tooling costs compound when designs demand specialized cutters. Standard end mills in 3mm, 6mm, 10mm, and 20mm diameters handle 85% of machining operations efficiently. Requiring a 2.3mm end mill for a specific pocket depth doubles tool cost and increases lead time for tool procurement.</p>",
+      "replace": "<p>Tooling costs compound when designs demand specialized cutters. Standard end mills in common diameters such as 3, 6, 10 and 20 mm handle most milling work efficiently. A pocket that only a non-standard 2.3 mm end mill can cut means a special tool, a higher tool cost and possibly a wait for delivery.</p>",
+      "note": "unsupported 85% and 'doubles' removed"
+    },
+    {
+      "find": "<h2>Cost ComponentTypical PercentagePrimary DriversDesign ImpactRaw Material20-35%Alloy type, stock size, availabilityHighMachine Time25-40%Cutting speed, tool path efficiencyVery HighSetup &amp; Fixturing15-25%Number of setups, fixture complexityVery HighTooling8-15%Tool type, replacement frequencyHighQuality Assurance5-12%Tolerance requirements, inspection timeMedium Design Tweak #1: Optimize Material Selection Beyond Alloy Type</h2>",
+      "replace": "<table><thead><tr><th>Cost component</th><th>Primary drivers</th><th>Design impact</th></tr></thead><tbody><tr><td>Raw material</td><td>Alloy type, stock size, availability</td><td>High</td></tr><tr><td>Machine time</td><td>Cutting speed, tool path efficiency</td><td>Very high</td></tr><tr><td>Setup and fixturing</td><td>Number of setups, fixture complexity</td><td>Very high</td></tr><tr><td>Tooling</td><td>Tool type, replacement frequency</td><td>High</td></tr><tr><td>Quality assurance</td><td>Tolerance requirements, inspection time</td><td>Medium</td></tr></tbody></table><h2>Design Tweak #1: Optimize Material Selection Beyond Alloy Type</h2>",
+      "note": "table text was glued into the heading; rebuilt as a real table without the unsupported percentage column"
+    },
+    {
+      "find": "<p>Engineers typically select materials based on mechanical properties alone, ignoring machinability factors that dramatically affect manufacturing cost. Aluminum 6061-T6 and 7075-T6 both meet strength requirements for many aerospace applications, but 6061-T6 machines 40% faster due to superior chip formation and lower tool wear rates.</p>",
+      "replace": "<p>Engineers typically select materials on mechanical properties alone and overlook machinability, stock availability and the price of the raw form. Where <a data-link=\"material:aluminium-6061\">6061 aluminium</a> meets the strength requirement, specifying 7075 adds material cost without a functional benefit; where only 7075 is strong enough, the choice is justified.</p>",
+      "note": "unsupported '40% faster' removed"
+    },
+    {
+      "find": "<p>Machinability ratings quantify cutting efficiency across different alloys. The American Iron and Steel Institute (AISI) rates materials on a scale where AISI 1212 steel equals 100%. Aluminum 6061-T6 rates 90-95%, while 7075-T6 rates 70-75%. This 20-point difference translates directly to cycle time variations.</p>",
+      "replace": "<p>Machinability ratings compare alloys against a free-machining reference steel rated at 100 %. Ratings differ between publishers, so use them to rank candidates rather than to predict cycle time: most aluminium alloys and free-machining brass sit well above the reference, while austenitic stainless steels and titanium alloys sit well below it.</p>",
+      "note": "the quoted ratings for 6061 and 7075 were wrong; kept the ranking only"
+    },
+    {
+      "find": "European suppliers typically stock metric dimensions: 10mm, 15mm, 20mm, 25mm, 30mm, 40mm, 50mm thicknesses for aluminum plate.</p>",
+      "replace": "European stockists typically carry aluminium plate in whole-millimetre thicknesses such as 10, 15, 20, 25, 30, 40 and 50 mm.</p>",
+      "note": "wording"
+    },
+    {
+      "find": "<h2>MaterialMachinability RatingCutting Speed (m/min)Tool Life FactorRelative Cost/HourAl 6061-T690-95300-5001.01.0Al 7075-T670-75200-3500.71.4Stainless 316L45-50120-1800.42.5Titanium Ti-6Al-4V20-2560-1200.24.8 Design Tweak #2: Standardize Hole Sizes and Thread Specifications</h2>",
+      "replace": "<h2>Design Tweak #2: Standardize Hole Sizes and Thread Specifications</h2>",
+      "note": "table text glued into the heading, numbers without source (and wrong ratings) removed"
+    },
+    {
+      "find": "<p>Custom hole diameters force tool changes and reduce cutting parameters. Standard drill bit sizes in metric progression (3mm, 4mm, 5mm, 6mm, 8mm, 10mm, 12mm) run at optimal feeds and speeds, while a 4.3mm hole requires either drilling undersize and reaming or running a standard drill at reduced parameters.</p>",
+      "replace": "<p>Custom hole diameters force extra tools and slower operations. Standard metric drill sizes (3, 4, 5, 6, 8, 10, 12 mm and so on) run with off-the-shelf tools at proven feeds and speeds, while an odd diameter such as 4.37 mm needs a special drill, a reamer or interpolation with an end mill.</p>",
+      "note": "4.3 mm is itself a standard drill size; example corrected"
+    },
+    {
+      "find": "Custom threads require special taps, longer cycle times, and higher scrap risk due to tap breakage potential.</p>",
+      "replace": "Custom threads require special taps, longer cycle times, and higher scrap risk due to tap breakage potential. In hard materials, <a data-link=\"article:d25f251d-568f-477e-a8c8-626d37a9ea83\">thread milling instead of tapping</a> removes the risk of a broken tap in a nearly finished part.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Hole depth-to-diameter ratios significantly impact drilling efficiency and tool life. Maintaining ratios below 3:1 for standard twist drills and 5:1 for specialized deep-hole drills optimizes chip evacuation and prevents work hardening. A 6mm diameter hole should extend maximum 18mm deep using standard tooling.</p>",
+      "replace": "<p>Hole depth matters as much as diameter. Shallow holes of a few diameters drill in one pass with standard twist drills; deeper holes need <a data-link=\"article:db54336c-c636-4441-ac20-30df5c04da4b\">peck cycles or dedicated deep-hole drills</a>, which add time. Keeping holes no deeper than the function needs keeps drilling cheap.</p>",
+      "note": "fixed depth limits without source softened; article link"
+    },
+    {
+      "find": "<p>Counter-bore and counter-sink operations add complexity when dimensions don't align with standard fastener requirements. ISO 4762 socket head cap screws define specific counter-bore diameters and depths. M6 screws require 10mm diameter counter-bores with 6mm depth—deviating from these standards increases machining time without functional benefit.</p>",
+      "replace": "<p>Counter-bore and counter-sink operations add complexity when dimensions don't align with standard fastener requirements. ISO 4762 specifies the dimensions of hexagon socket head cap screws, not the counter-bores; size the counter-bore from the screw head with a standard clearance so that a stock counter-bore tool cuts it in one pass. Non-standard diameters and depths increase machining time without functional benefit.</p>",
+      "note": "wrong claim corrected: an M6 head is 10 mm, so a 10 mm counter-bore would not fit; ISO 4762 covers screws"
+    },
+    {
+      "find": "<p>Variable wall thickness demands multiple cutting passes with different tools, while consistent thickness enables single-pass operations with optimized cutting parameters. Thin walls below 1.5mm thickness in aluminum or 2mm in steel introduce vibration challenges requiring reduced cutting speeds and specialized workholding.</p>",
+      "replace": "<p>Consistent wall thickness lets the programmer use one set of cutting parameters along the whole wall. Thin walls flex and vibrate under the cutter, so they need lighter cuts, more passes and sometimes special workholding; <a data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">the thinner and taller the wall</a>, the stronger the effect.</p>",
+      "note": "unsupported fixed minimum thicknesses softened; article link"
+    },
+    {
+      "find": "Variable depth pockets require multiple roughing passes and increase cycle time proportionally.</p>",
+      "replace": "Variable depth pockets require more roughing passes and increase cycle time.</p>",
+      "note": "'proportionally' unsupported"
+    },
+    {
+      "find": "<p>Draft angles eliminate secondary machining operations for parts requiring post-machining assembly or coating processes. Incorporating 0.5-2.0 degree draft angles on vertical walls simplifies part extraction from fixtures and reduces burr formation during cutting operations.</p>",
+      "replace": "<p>Draft angles belong to moulded and cast parts. On a machined part, a drafted wall needs a tapered cutter or a 3D surfacing pass with many small step-downs, so vertical walls are usually cheaper unless the drawing really needs the taper.</p>",
+      "note": "wrong claim corrected: draft on machined walls adds cost"
+    },
+    {
+      "find": "<p>Complex geometric features exponentially increase programming time and tool path calculation complexity. Sharp internal corners require EDM finishing or multiple tool passes with progressively smaller end mills. Specifying 0.5mm radius corners instead of sharp corners eliminates secondary operations while maintaining functional performance for most applications.</p>",
+      "replace": "<p>Complex geometric features increase programming time and tool path complexity. An end mill always leaves an internal radius equal to its own radius, so a truly sharp internal corner needs <a data-link=\"article:55267cb5-51ed-4433-8439-13cd05d3916c\">wire or sinker EDM</a>. Specify an internal corner radius slightly larger than the radius of a standard cutter that can reach the depth, so the tool does not wrap fully around the corner; a very small radius forces a small, slow tool.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>End mill in a sharp internal corner and in a radiused corner</title><text x=\"185\" y=\"35\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Sharp corner</text><text x=\"555\" y=\"35\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Radiused corner</text><path d=\"M 40 50 L 330 50 L 330 300 L 270 300 L 270 110 L 40 110 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M 230 110 L 270 110 L 270 150 A 40 40 0 0 0 230 110 Z\" fill=\"#b45309\" stroke=\"none\"/><circle cx=\"230\" cy=\"150\" r=\"40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><circle cx=\"230\" cy=\"150\" r=\"3\" fill=\"#0f766e\"/><text x=\"140\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Uncut material</text><path d=\"M 222 82 L 260 116\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"140\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><path d=\"M 160 248 L 205 181\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M 410 50 L 700 50 L 700 300 L 640 300 L 640 165 A 55 55 0 0 0 585 110 L 410 110 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"596\" cy=\"154\" r=\"40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><circle cx=\"596\" cy=\"154\" r=\"3\" fill=\"#0f766e\"/><text x=\"500\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Corner R &gt; tool R</text><text x=\"510\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">End mill</text><path d=\"M 530 248 L 571 185\" stroke=\"#1f2a37\" stroke-width=\"1.5\" fill=\"none\"/></svg><figcaption>Illustration: a round end mill cannot cut a sharp internal corner, while a corner radius larger than the tool radius lets the tool turn the corner without wrapping into it (not to scale).</figcaption></figure>",
+      "note": "0.5 mm radius advice corrected (it forces a 1 mm tool); article link; figure"
+    },
+    {
+      "find": "Eliminating undercuts through design revision typically reduces total cost while improving part strength through better stress distribution.</p>",
+      "replace": "Eliminating undercuts through design revision typically reduces total cost.</p>",
+      "note": "unsupported strength claim removed"
+    },
+    {
+      "find": "<p>Surface finish requirements drive cutting parameter selection and final pass strategies. Ra 1.6μm surface finish achieves through standard machining parameters, while Ra 0.8μm requires additional finishing passes at reduced feed rates. Mirror finishes below Ra 0.4μm demand secondary polishing operations adding significant cost and lead time.</p>",
+      "replace": "<p>Surface finish requirements drive cutting parameter selection and final pass strategies. A standard as-machined finish is enough for most surfaces; each finer step in the Ra callout needs slower finishing passes, and mirror-like finishes need polishing or grinding as a separate operation. Specify fine finishes only on functional surfaces.</p>",
+      "note": "fixed Ra thresholds without source softened"
+    },
+    {
+      "find": "<h2>Feature TypeStandard ApproachTime MultiplierCost ImpactDFM AlternativeSharp Internal CornerMultiple tool passes + EDM3.5x+250%0.5mm radius cornerDeep Narrow SlotPlunge cutting + side milling2.8x+180%Wider slot or through-holeComplex Undercut5-axis or multiple setups4.2x+320%Eliminate or simplify geometryVery Thin Wall (&lt;1mm)Light cuts, special fixtures2.2x+120%Increase to 1.5mm minimum Design Tweak #5: Strategic Tolerance Application</h2>",
+      "replace": "<table><thead><tr><th>Feature type</th><th>Usual approach</th><th>DFM alternative</th></tr></thead><tbody><tr><td>Sharp internal corner</td><td>Small tools plus EDM</td><td>Corner radius larger than the tool radius</td></tr><tr><td>Deep narrow slot</td><td>Long, slender tools at light cuts</td><td>Wider slot or through slot</td></tr><tr><td>Complex undercut</td><td>5-axis or extra setups, special cutters</td><td>Eliminate or simplify the geometry</td></tr><tr><td>Very thin wall</td><td>Light cuts, special fixtures</td><td>Thicker or ribbed wall</td></tr></tbody></table><h2>Design Tweak #5: Strategic Tolerance Application</h2>",
+      "note": "table text was glued into the heading; rebuilt without the unsupported multipliers"
+    },
+    {
+      "find": "<p>Tolerance specification represents the most common cost inflation factor in precision machining. ISO 2768 general tolerances handle most functional requirements without specific callouts. Medium grade (ISO 2768-m) provides ±0.1mm for dimensions up to 30mm, ±0.15mm for 30-120mm dimensions, and ±0.2mm for 120-400mm dimensions.</p>",
+      "replace": "<p>Tolerance specification is one of the most common causes of cost inflation in precision machining. General tolerances handle most functional requirements without individual callouts: a drawing note naming the standard and a tolerance class (f, m, c or v) sets the limits for every untoleranced size. The former ISO 2768-1:1989 has been withdrawn and replaced by <a data-link=\"src:iso-85741\">ISO 2768:2026 tolerance limits for linear and angular sizes</a>, so check which edition your drawing template names.</p>",
+      "note": "withdrawn ISO 2768-1 numbers removed; 2026 edition named"
+    },
+    {
+      "find": "Each dimension requiring coordinate measuring machine (CMM) verification adds 2-5 minutes inspection time plus documentation requirements.",
+      "replace": "Each dimension requiring coordinate measuring machine (CMM) verification adds inspection time and documentation.",
+      "note": "unsupported minutes removed"
+    },
+    {
+      "find": "<p>Geometric dimensioning and tolerancing (GD&amp;T) application following ASME Y14.5 standards communicates design intent more effectively than traditional plus/minus tolerancing.",
+      "replace": "<p>Geometric dimensioning and tolerancing (GD&amp;T) following <a data-link=\"src:asme-y145\">ASME Y14.5 dimensioning and tolerancing</a> or the ISO GPS standards <a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">communicates design intent</a> more effectively than plus/minus tolerancing alone.",
+      "note": "source and article link"
+    },
+    {
+      "find": "<p>Position tolerances for hole patterns demonstrate this principle clearly. A ±0.05mm position tolerance on a bolt circle requires CMM inspection, while ±0.1mm tolerance enables go/no-go gauge verification at one-third the inspection cost.</p>",
+      "replace": "<p>Position tolerances for hole patterns show this clearly. A very tight position tolerance on a bolt circle usually means CMM inspection, while a looser one that still guarantees assembly can often be checked with a simple functional gauge.</p>",
+      "note": "position tolerance is not a plus/minus value; unsupported 'one-third' removed"
+    },
+    {
+      "find": "Standard end mill length-to-diameter ratios of 3:1 or 4:1 provide optimal rigidity for most applications. Requiring 6:1 or higher ratios reduces cutting speeds by 30-50% and increases tool deflection risk.</p>",
+      "replace": "End mills with a reach of a few times their diameter stay rigid; features that need much longer reach force lower speeds and depths of cut and increase the risk of tool deflection.</p>",
+      "note": "unsupported 30-50% removed"
+    },
+    {
+      "find": "A 20mm end mill removes material 4x faster than a 10mm end mill when sufficient clearance exists.",
+      "replace": "A large end mill removes material much faster than a small one when there is room for it.",
+      "note": "unsupported 4x removed"
+    },
+    {
+      "find": " Our manufacturing services optimize setup procedures for volume-appropriate production methods.</p>",
+      "replace": "</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "<h2>Design StrategyTime SavingsCost ReductionQuality ImpactImplementation DifficultyStandard Tool Sizes20-35%15-28%ImprovedLowConsistent Wall Thickness15-25%12-20%NeutralMediumSimplified Tolerances5-15%8-18%NeutralLowFeature Consolidation25-40%20-35%ImprovedHighMaterial Optimization10-20%15-25%ImprovedMedium Implementation Strategy: Systematic Design Review Process</h2>",
+      "replace": "<h2>Implementation Strategy: Systematic Design Review Process</h2>",
+      "note": "table of invented savings glued into the heading removed"
+    },
+    {
+      "find": "Initial setup complexity reduction benefits multiply across higher production quantities, while material optimization provides consistent benefits regardless of volume levels.</p>",
+      "replace": "Initial setup complexity reduction benefits multiply across higher production quantities, while material optimization provides consistent benefits regardless of volume levels. Other <a data-link=\"page:blog/category/cnc-machining\">CNC machining design guides</a> cover individual features in more depth.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Standardizing hole sizes and thread specifications typically provides 15-25% cost reduction with minimal design impact.",
+      "replace": "<p>Standardizing hole sizes and thread specifications is often the easiest saving, with minimal design impact.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<p>Tight tolerances below ±0.05mm can increase part cost by 30-80% through additional inspection requirements and potential rework.",
+      "replace": "<p>Tight tolerances raise part cost through slower finishing, additional inspection and potential rework.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<p>Aluminum 6061-T6 provides excellent machinability (90-95 rating) with good strength properties for most applications.",
+      "replace": "<p>Aluminium 6061-T6 provides excellent machinability with good strength for most applications.",
+      "note": "wrong rating removed"
+    },
+    {
+      "find": "<p>Complex features requiring specialized tooling or multiple setups can increase part cost by 200-400%.",
+      "replace": "<p>Complex features requiring specialized tooling or multiple setups can multiply part cost.",
+      "note": "unsupported percentage removed"
+    },
+    {
+      "find": "<p>Maintaining minimum wall thickness of 1.5mm for aluminum and 2.0mm for steel eliminates vibration issues and enables standard cutting parameters.",
+      "replace": "<p>Walls that are thick enough not to vibrate under the cutter allow standard cutting parameters; the safe minimum depends on the material and on how tall the wall is.",
+      "note": "unsupported fixed minimums softened"
+    },
+    {
+      "find": "<p>Each additional setup adds 15-45 minutes of non-cutting time, significantly impacting small batch economics. Designing parts for single-setup machining can reduce total production time by 40-60% for quantities below 50 pieces, making prototyping and low-volume production more cost-effective.</p>",
+      "replace": "<p>Each additional setup adds non-cutting time that is spread over only a few parts in a small batch. Designing parts for single-setup machining therefore has the largest effect on prototypes and low-volume production.</p>",
+      "note": "unsupported minutes and percentages removed"
+    },
+    {
+      "find": "<p>Surface finish requirements below Ra 1.6μm increase machining time exponentially. Ra 0.8μm requires 40-60% additional finishing time, while Ra 0.4μm demands secondary polishing operations adding 150-300% cost premium over standard machined finishes.</p>",
+      "replace": "<p>Finer surface finish callouts need slower finishing passes, and the finest finishes need a separate polishing or grinding operation. Reserve them for surfaces where the finish matters functionally and leave the rest at a standard machined finish.</p>",
+      "note": "unsupported numbers removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "The former ISO 2768-1:1989 has been withdrawn and replaced by ISO 2768:2026 tolerance limits for linear and angular sizes, so check which edition your drawing template names."
+      },
+      {
+        "pool_id": "asme-y145",
+        "sentence": "Geometric dimensioning and tolerancing (GD&T) following ASME Y14.5 dimensioning and tolerancing or the ISO GPS standards communicates design intent more effectively than plus/minus tolerancing alone."
+      }
+    ],
+    "internal_links": [
+      "thread milling instead of tapping -> The Truth About CNC Thread Milling vs. Tapping for Hardened Steels",
+      "peck cycles or dedicated deep-hole drills -> Chip Evacuation Strategies: Peck Drilling vs. Gun Drilling for Deep Holes",
+      "the thinner and taller the wall -> Rigidity in CNC Parts: How Wall Thickness Affects Machining Vibration",
+      "wire or sinker EDM -> Wire EDM for Tight Internal Corners: When Milling Can't Reach",
+      "communicates design intent -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "CNC machined part -> page:services/cnc-machining",
+      "6061 aluminium -> material:aluminium-6061",
+      "CNC machining design guides -> page:blog/category/cnc-machining"
+    ],
+    "removed": "Invented 'two decades at Microns Hub' opening; the 'Our manufacturing services' sentence; the unsupported '30%' in the H1; glued table text in four headings with invented percentages, multipliers and savings. The word count rises because the glued table text now reads as separate words.",
+    "figures": [
+      "Top view of a round end mill in a sharp internal corner (uncut material left) and in a corner whose radius is larger than the tool radius."
+    ],
+    "standards": "ISO 2768-m numeric values (from the withdrawn ISO 2768-1:1989) removed; ISO 2768:2026 named. ISO 4762 corrected: it specifies the screws, not the counter-bores.",
+    "unsourced": "Removed or softened: 20-50% cost inflation, 40-70% overhead share, 15-45 min per setup, 85% of operations, 40% faster 6061, machinability ratings (wrong), hole depth limits, wall minimums, Ra thresholds, CMM minutes, 30-50% speed loss, 4x removal rate, all FAQ percentages. Corrected: 4.3 mm is a standard drill; draft angles add cost on machined walls; a 0.5 mm corner radius forces a 1 mm tool; M6 counter-bore cannot be 10 mm."
+  }
+}

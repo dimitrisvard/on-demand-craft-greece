@@ -1,0 +1,258 @@
+{
+  "slug": "5-axis-vs-3-axis-cnc-milling-when-the-extra-cost-pays-for-itself",
+  "meta_title": "5-Axis vs 3-Axis CNC: When the Extra Cost Pays | Microns Hub",
+  "meta_description": "5-axis vs 3-axis CNC milling: when fewer setups, better tool access and shorter tools justify the higher hourly rate, and when a 3-axis machine is enough.",
+  "excerpt": "5-axis milling costs more per hour than 3-axis. It pays for itself when fewer setups, better tool access and shorter tools save more than the rate difference.",
+  "edits": [
+    {
+      "find": "<h2>5-Axis vs. 3-Axis CNC Milling: When the Extra Cost Pays for Itself</h2>\n\n",
+      "replace": "",
+      "note": "H1 duplicated as the first H2"
+    },
+    {
+      "find": "<p>The decision between 3-axis and 5-axis CNC milling represents one of the most critical capital investment choices in modern manufacturing. While 3-axis machines handle the majority of production requirements, 5-axis systems unlock geometric possibilities that can transform your manufacturing capabilities—but only when properly justified by specific part requirements and production volumes.</p>",
+      "replace": "<p>The choice between 3-axis and 5-axis CNC milling affects part cost, lead time and accuracy, and for a machine shop it is also a major capital investment. While 3-axis machines handle the majority of production requirements, 5-axis machines open up geometries and setups that 3-axis cannot reach economically, but the higher machine cost only pays off for the right parts and volumes.</p>",
+      "note": "opening made neutral for both part buyers and shops"
+    },
+    {
+      "find": " <li>5-axis machining reduces setup time by up to 75% for complex geometries while maintaining tolerances of ±0.02 mm</li>\n <li>Break-even analysis typically favors 5-axis for parts requiring more than 3 setups or compound angles exceeding 30°</li>\n <li>Tool accessibility improvements in 5-axis systems can reduce machining time by 40-60% on aerospace and medical components</li>\n <li>Initial investment premium of €200,000-500,000 for 5-axis pays off when annual production exceeds 500 complex parts</li>",
+      "replace": " <li>5-axis machining reduces the number of setups for parts with features on several faces or at compound angles, which removes re-clamping errors</li>\n <li>The case for 5-axis grows with the number of setups a part needs on 3-axis equipment and with the cost of the material at risk</li>\n <li>Tilting the tool gives better access, allows shorter, stiffer tools and improves finish on curved surfaces</li>\n <li>The higher machine cost and programming effort pay off only when these savings outweigh them for the parts and volumes in question</li>",
+      "note": "unsourced percentages, thresholds and prices removed"
+    },
+    {
+      "find": "<p>Traditional 3-axis CNC machines operate along three linear axes: X (left-right), Y (front-back), and Z (up-down). The workpiece remains stationary while the cutting tool moves in these three directions, creating a rectangular working envelope. This configuration handles approximately 80% of general machining requirements effectively, including face milling, drilling, and simple contouring operations.</p>",
+      "replace": "<p>Traditional 3-axis machines for <a data-link=\"page:services/cnc-machining\">CNC milling</a> operate along three linear axes: X (left-right), Y (front-back), and Z (up-down). The tool axis stays parallel to Z, and the machine moves tool and workpiece relative to each other in these three directions within a rectangular working envelope. This configuration handles most general machining requirements effectively, including face milling, drilling, pockets and simple contouring operations.</p>",
+      "note": "service link at the first mention of the process; unsourced 80 % removed"
+    },
+    {
+      "find": "<p>5-axis machining introduces two additional rotational axes, typically designated as A and B axes. The A-axis rotates around the X-axis, while the B-axis rotates around the Y-axis, though manufacturers may implement C-axis rotation around the Z-axis instead. This configuration enables the cutting tool to approach the workpiece from virtually any angle, eliminating many geometric limitations inherent in 3-axis systems.</p>",
+      "replace": "<p>5-axis machining adds two rotary axes. A rotates around X, B around Y and C around Z, and a 5-axis machine uses two of them, commonly A and C or B and C, either in a tilting table, a tilting head or one of each. This configuration lets the tool approach the workpiece from many angles within the travel of the rotary axes, eliminating many geometric limitations inherent in 3-axis systems. Many jobs use positional 3+2 machining, where the rotary axes tilt the part and then lock, while freeform surfaces use simultaneous five-axis motion.</p>",
+      "note": "corrected axis description (two of A/B/C, usually with C); 'any angle' limited to rotary travel"
+    },
+    {
+      "find": "This capability becomes essential when dealing with aerospace components, medical implants, or complex mold geometries where feature relationships must maintain precise tolerances.</p>",
+      "replace": "This capability becomes essential when dealing with aerospace components, medical implants, or complex mold geometries where feature relationships must maintain precise tolerances, and it also reaches many <a data-link=\"article:3d4f51a0-aa13-4396-a96c-fb4458dbcc9c\">undercuts</a> that would otherwise need special cutters.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Angled face machined with a fixed tool axis and with a tilted tool</title><text x=\"190\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">3-axis</text><text x=\"550\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">5-axis</text><line x1=\"360\" y1=\"20\" x2=\"360\" y2=\"340\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M60 300 L60 150 L215 150 L215 170 L250 170 L250 190 L285 190 L285 210 L320 210 L320 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"180\" y1=\"150\" x2=\"320\" y2=\"230\" stroke=\"#b45309\" stroke-width=\"1.5\"/><rect x=\"226\" y=\"50\" width=\"24\" height=\"120\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"238\" y1=\"40\" x2=\"238\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"190\" y=\"330\" text-anchor=\"middle\" fill=\"#b45309\">Steps on the angled face</text><text x=\"120\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool along Z</text><path d=\"M420 300 L420 150 L540 150 L680 230 L680 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><path d=\"M601 181.5 L622 193.4 L694 67.4 L673 55.5 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"550\" y=\"330\" text-anchor=\"middle\" fill=\"#0f766e\">Tool normal to the face</text><text x=\"480\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Tool tilted</text></svg><figcaption>Illustration: with the tool axis fixed along Z, a flat end mill can only approximate an angled face in steps or needs a fixture to tilt the part; a 5-axis machine tilts the tool normal to the face and cuts it flat in the same setup (not to scale).</figcaption></figure>",
+      "note": "internal link; figure of tool access"
+    },
+    {
+      "find": " <td><strong>Maximum Tool Angles</strong></td>\n <td>Perpendicular to part surface only</td>\n <td>Unlimited approach angles</td>",
+      "replace": " <td><strong>Maximum Tool Angles</strong></td>\n <td>Tool axis fixed along Z</td>\n <td>Tool tilts within the rotary axis travel</td>",
+      "note": "table corrected: the 3-axis tool is parallel to Z, not perpendicular to the part surface; 5-axis angles are limited by axis travel"
+    },
+    {
+      "find": "<p>The economic justification for 5-axis machining centers depends heavily on part complexity, production volumes, and material costs. Our analysis at Microns Hub reveals several key scenarios where the additional investment pays dividends within 18-24 months.</p>",
+      "replace": "<p>The economic justification for 5-axis machining centers depends heavily on part complexity, production volumes, and material costs. Several scenarios stand out where the higher machine rate is recovered on the part.</p>",
+      "note": "invented company analysis and payback removed"
+    },
+    {
+      "find": "<p>Parts requiring compound angles greater than 30° from perpendicular represent prime candidates for 5-axis processing. Traditional 3-axis machining of such features often requires custom fixtures, extended reach tooling, or multiple setups—each introducing potential accuracy degradation and increased cycle times. A typical aerospace bracket with angled mounting surfaces might require 6-8 operations on 3-axis equipment versus 2-3 operations on a 5-axis system.</p>",
+      "replace": "<p>Parts with compound angles represent prime candidates for 5-axis processing. Traditional 3-axis machining of such features often requires custom angle fixtures, extended reach tooling, or multiple setups, each introducing potential accuracy degradation and increased cycle times. An aerospace bracket with angled mounting surfaces, for example, may need several fixtures and setups on 3-axis equipment but only one or two on a 5-axis machine.</p>",
+      "note": "unsourced threshold and operation counts softened"
+    },
+    {
+      "find": "5-axis systems enable shorter, more rigid tooling by approaching features from optimal angles, reducing vibration and improving <a href=\"/en/blog/rigidity-in-cnc-parts-how-wall-thickness-affects-machining-vibration\" data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">wall thickness considerations for machining stability</a>.</p>",
+      "replace": "5-axis systems enable shorter, more rigid tooling by tilting the tool or the part so the holder clears the walls, which reduces vibration on <a data-link=\"article:133e79c5-6014-4bb6-b0d2-855bc35627d7\">thin, flexible walls</a>.</p>",
+      "note": "link kept as reference with a natural anchor"
+    },
+    {
+      "find": "<p>Material costs significantly influence the economic equation. When machining expensive alloys like Inconel 718 (€45-60 per kg) or titanium Ti-6Al-4V (€35-50 per kg), the scrap reduction achieved through single-setup machining quickly justifies the 5-axis premium. Consider a titanium aerospace component where a machining error in the final operation of a 4-setup sequence scraps €500 worth of material and 8 hours of machine time.</p>",
+      "replace": "<p>Material costs significantly influence the economic equation. When machining expensive alloys like Inconel 718 or <a data-link=\"material:titanium-grade-5\">titanium Ti-6Al-4V</a>, the scrap reduction achieved through single-setup machining can justify the 5-axis premium. A machining error in the last of several setups scraps not only the material but all the machine time already spent on the part.</p>",
+      "note": "unsourced prices removed; material link"
+    },
+    {
+      "find": "<p>Setup time reduction represents one of the most quantifiable benefits of 5-axis machining. Each workpiece repositioning introduces potential errors through fixture repeatability limitations, typically ±0.02-0.05 mm depending on fixture quality and operator skill. These accumulated tolerances can quickly consume your allowable error budget on precision components.</p>\n\n<p>A comprehensive study of our production data shows average setup times of 45-90 minutes for complex 3-axis operations versus 15-30 minutes for equivalent 5-axis operations. More importantly, the elimination of multiple setups removes cumulative positioning errors, enabling tighter overall tolerances. Parts requiring ±0.025 mm geometric tolerance on features machined in different setups often prove impossible to achieve consistently on 3-axis equipment.</p>",
+      "replace": "<p>Setup time reduction represents one of the most quantifiable benefits of 5-axis machining, and setups are among the main <a data-link=\"article:7d48c466-092b-4e6c-90d9-f4b2fcc0b478\">cost drivers of a machined part</a>. Each workpiece repositioning also introduces potential errors through fixture repeatability and re-alignment, and these accumulated errors can quickly consume the allowable error budget on precision components.</p>\n\n<p>The elimination of multiple setups removes cumulative positioning errors between features, enabling tighter overall tolerances. Tight positional tolerances between features machined in different setups are much harder to hold consistently on 3-axis equipment than between features cut in one clamping. The machine's own accuracy can be compared through the <a data-link=\"src:iso-73814\">finished test pieces for machining centres defined in ISO 10791-7</a>.</p>",
+      "note": "invented production study removed; ISO 10791-7 by its catalogue scope; internal link"
+    },
+    {
+      "find": "<p>Datums and reference surfaces maintain their relationships throughout 5-axis operations, eliminating the tolerance stack-up inherent in multi-setup processes. This advantage becomes critical in industries like aerospace where geometric dimensioning and tolerancing (GD&T) requirements per ASME Y14.5 standards demand precise control of feature relationships.</p>",
+      "replace": "<p>Datums and reference surfaces maintain their relationships throughout 5-axis operations, avoiding the stack-up that a <a data-link=\"article:6b4a67d6-8275-4c36-bf06-cae867ce52d1\">datum strategy for multi-setup parts</a> has to manage. This advantage becomes critical in industries like aerospace where geometric dimensioning and tolerancing to <a data-link=\"src:asme-y145\">ASME Y14.5</a> controls feature relationships.</p>",
+      "note": "ASME Y14.5 linked to the ASME page; internal link"
+    },
+    {
+      "find": "By maintaining constant chip load and avoiding unfavorable cutting conditions, 5-axis operations often achieve 25-40% longer tool life compared to equivalent 3-axis processes.</p>",
+      "replace": "By maintaining constant chip load, avoiding cutting with the centre of a ball nose tool, where the cutting speed is zero, and allowing shorter tools, 5-axis operations can extend tool life compared to equivalent 3-axis processes.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "5-axis systems can maintain consistent stepover distances and optimal cutting angles across complex surfaces, eliminating the variable scallop heights common in 3-axis finish passes. This capability often eliminates secondary finishing operations, saving both time and labor costs.</p>",
+      "replace": "5-axis systems can maintain consistent stepover distances and cutting angles across complex surfaces, reducing the variable scallop heights common in 3-axis finish passes on steep areas. This can reduce secondary finishing work. The table below shows illustrative finish ranges, not guaranteed values.</p>",
+      "note": "softened; table introduced as illustrative"
+    },
+    {
+      "find": "Maintaining optimal cutting speeds and feeds throughout complex tool paths prevents work hardening that can occur during conventional 3-axis operations with varying engagement conditions.</p>",
+      "replace": "Maintaining steady cutting speeds and feeds throughout complex tool paths reduces the heat spikes and tool wear that varying engagement causes.</p>",
+      "note": "titanium work hardening overstated"
+    },
+    {
+      "find": "This proves particularly valuable for aerospace applications where surface quality directly impacts fatigue life. Our <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> regularly achieve Ra values of 0.4 μm on aluminum components through optimized 5-axis strategies.</p>",
+      "replace": "This proves particularly valuable for aerospace applications where surface quality directly impacts fatigue life.</p>",
+      "note": "sales claim removed"
+    },
+    {
+      "find": "but 5-axis systems enable the use of specialized tool paths and cutting parameters that would be impossible with 3-axis equipment. Trochoidal milling strategies, adaptive clearing, and constant surface speed machining become practical options when combined with unlimited tool approach angles.</p>",
+      "replace": "but 5-axis systems widen the options: trochoidal milling and adaptive clearing can be combined with tool tilt, so short tools reach deep features and the contact point on the cutter can be moved to spread wear.</p>",
+      "note": "overclaim ('impossible', 'unlimited') removed"
+    },
+    {
+      "find": "Programming time typically increases by 200-300% compared to equivalent 3-axis operations, though this overhead amortizes quickly across production runs.</p>",
+      "replace": "Programming and verification take considerably longer than for equivalent 3-axis operations, though this overhead is spread across production runs.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "The complexity of 5-axis setups demands higher skill levels, typically requiring 6-12 months of specialized training for experienced 3-axis operators.",
+      "replace": "The complexity of 5-axis setups demands higher skill levels and specialized training, even for experienced 3-axis operators.",
+      "note": "unsourced duration removed"
+    },
+    {
+      "find": "Preventive maintenance costs typically run 15-25% higher than equivalent 3-axis systems due to the additional components and calibration requirements.</p>",
+      "replace": "Preventive maintenance costs are higher than for equivalent 3-axis systems due to the additional components and calibration requirements.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "R-Test balls, laser interferometry, and coordinate measuring machines become essential for maintaining accuracy standards. Annual calibration costs range from €3,000-8,000 depending on machine size and accuracy requirements.</p>",
+      "replace": "Checks of the rotary axis positions, for example with a precision ball and R-test or ball bar, and laser interferometry for the linear axes are used to maintain accuracy.</p>",
+      "note": "unsourced costs removed"
+    },
+    {
+      "find": "<p>Developing a comprehensive cost-benefit analysis requires examining multiple cost centers and benefit streams. Initial capital costs for 5-axis systems typically range from €300,000-800,000 for production-grade machines, compared to €100,000-300,000 for equivalent 3-axis systems.</p>",
+      "replace": "<p>Developing a comprehensive cost-benefit analysis requires examining multiple cost centers and benefit streams. A production 5-axis machine costs considerably more than a 3-axis machine of similar size, and the table below gives an illustrative example of the annual effects to weigh against that difference.</p>",
+      "note": "unsourced machine prices removed; table introduced as illustrative"
+    },
+    {
+      "find": "<p>This analysis suggests a payback period of 5-7 years on the incremental investment, assuming typical production volumes and complexity levels. Higher volumes, more complex parts, or expensive materials can reduce payback periods to 2-3 years.</p>",
+      "replace": "<p>Dividing the extra investment by a net annual benefit of this size gives the payback period, which in this example runs to several years. Higher volumes, more complex parts, or expensive materials shorten it, while simple parts that fit one 3-axis setup may never pay back the difference.</p>",
+      "note": "payback derived from the table instead of unsourced ranges"
+    },
+    {
+      "find": "<p>Modern manufacturing often benefits from integrating 5-axis milling with other advanced technologies. <a href=\"/en/blog/live-tooling-lathes-combining-turning-and-milling-for-complex-geometries\" data-link=\"article:251408ab-d517-4b75-86cb-0e031e60c09f\">Live tooling lathes that combine turning and milling operations</a> can work synergistically with 5-axis systems to handle complete part processing in minimal setups.</p>\n\n<p>Mill-turn centers with 5-axis capability represent the ultimate in setup reduction, enabling complete part processing from bar stock or casting to finished component. While investment levels reach €800,000-1,500,000, the capability to produce complex parts in single operations justifies the cost for appropriate applications.</p>",
+      "replace": "<p>Modern manufacturing often benefits from integrating 5-axis milling with other advanced technologies. For round parts, <a data-link=\"article:251408ab-d517-4b75-86cb-0e031e60c09f\">live tooling lathes</a> combine turning and milling and can take over work that would otherwise need a lathe and a 5-axis mill.</p>\n\n<p>Mill-turn centers with 5-axis capability represent the furthest step in setup reduction, enabling complete part processing from bar stock or casting to finished component. They are the most expensive option, justified for complex parts made complete in one operation.</p>",
+      "note": "link kept as reference; unsourced prices removed"
+    },
+    {
+      "find": "Investing in 5-axis systems positions manufacturers for evolving market demands rather than simply addressing current requirements.</p>",
+      "replace": "Investing in 5-axis systems positions manufacturers for evolving market demands rather than simply addressing current requirements. More comparisons of this kind are collected in the <a data-link=\"page:blog/category/cnc-machining\">CNC machining guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "Key variables include setup labor rates (typically €45-65 per hour in European markets), scrap rates, cycle time reductions, and quality improvements.</p>\n\n<p>Consider a typical aerospace bracket requiring 4 setups on 3-axis equipment versus 1 setup on 5-axis. Setup labor savings alone amount to €135-195 per part, while scrap reduction from single-setup processing can save €300-500 per part in expensive materials. These savings quickly accumulate across production volumes.</p>\n\n<p>Cycle time improvements vary significantly by part geometry but typically range from 20-60% for complex parts. A component with 8-hour total cycle time on 3-axis equipment might complete in 5-6 hours on 5-axis systems through optimized tool paths and reduced handling time.</p>",
+      "replace": "Key variables include setup labor rates, scrap rates, cycle time reductions, and quality improvements.</p>\n\n<p>Consider an aerospace bracket requiring four setups on 3-axis equipment versus one on 5-axis. The saving per part is three setups' worth of labor and machine time, plus the scrap avoided on expensive material; multiplied by the annual quantity, this is the figure to compare with the higher hourly rate of the 5-axis machine.</p>\n\n<p>Cycle time improvements vary significantly by part geometry. They come from shorter tools that can cut faster, fewer tool changes between setups and less handling.</p>",
+      "note": "unsourced rates and savings removed; method kept"
+    },
+    {
+      "find": "Reduced scrap rates, elimination of secondary operations, and improved customer satisfaction justify 5-axis investment even when direct cost savings appear marginal. Our comprehensive manufacturing services portfolio demonstrates how 5-axis capability enables us to handle increasingly complex customer requirements while maintaining competitive pricing.</p>",
+      "replace": "Reduced scrap rates and fewer secondary operations can justify 5-axis investment even when direct cost savings appear marginal.</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "The typical timeline spans 12-18 months from purchase decision to full production capability, including equipment delivery, installation, operator training, and process optimization.</p>",
+      "replace": "The timeline from purchase decision to full production capability includes equipment delivery, installation, operator training, and process optimization, and it is usually counted in months rather than weeks.</p>",
+      "note": "unsourced duration removed"
+    },
+    {
+      "find": "Budget €50,000-100,000 for facility modifications and infrastructure upgrades.</p>",
+      "replace": "These facility modifications and infrastructure upgrades belong in the budget.</p>",
+      "note": "unsourced cost removed"
+    },
+    {
+      "find": "<p>Phase 2 focuses on training and initial process development. Plan for 3-6 months of intensive training for programmers and operators.",
+      "replace": "<p>Phase 2 focuses on training and initial process development, with intensive training for programmers and operators.",
+      "note": "unsourced duration removed"
+    },
+    {
+      "find": "<p>Phase 3 involves process optimization and capability expansion. Expect 6-12 months to fully realize the potential of 5-axis systems through optimized tool paths, improved workholding strategies, and refined programming techniques.</p>",
+      "replace": "<p>Phase 3 involves process optimization and capability expansion: the full potential of 5-axis systems comes over time through optimized tool paths, improved workholding strategies, and refined programming techniques.</p>",
+      "note": "unsourced duration removed"
+    },
+    {
+      "find": "<p>Parts with compound angles exceeding 30°, deep cavities requiring tool accessibility, or components needing more than 3 setups on conventional equipment typically justify 5-axis investment.",
+      "replace": "<p>Parts with compound angles, deep cavities requiring tool accessibility, or components needing several setups on conventional equipment typically justify 5-axis machining.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>5-axis systems typically incur 15-25% higher maintenance costs due to additional rotary axes, bearings, and calibration requirements. Annual maintenance costs range from €10,000-15,000 for 5-axis systems versus €8,000-12,000 for comparable 3-axis machines. However,",
+      "replace": "<p>5-axis systems typically incur higher maintenance costs due to additional rotary axes, bearings, and calibration requirements. However,",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "Experienced 3-axis programmers typically need 6-12 months of specialized training to achieve proficiency. Programming time increases 200-300% initially but stabilizes as expertise develops and part libraries grow.</p>",
+      "replace": "Experienced 3-axis programmers need specialized training to achieve proficiency. Programming time is longer at first but falls as expertise develops and part libraries grow.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>5-axis systems typically achieve ±0.02 mm tolerances consistently due to single-setup processing that eliminates cumulative positioning errors. 3-axis systems generally hold ±0.05 mm tolerances, with accuracy degrading as setup count increases. The elimination of datum shifts and reference surface changes in 5-axis processing enables tighter geometric tolerancing per ASME Y14.5 standards.</p>",
+      "replace": "<p>On a single feature, a good 3-axis machine is often as accurate as a 5-axis machine, because the rotary axes add their own errors. The difference appears between features: 5-axis single-setup processing removes the re-clamping errors that build up as the setup count increases on 3-axis equipment, which makes tight positional and orientation tolerances between faces easier to hold.</p>",
+      "note": "unsourced tolerance values removed; corrected the comparison"
+    },
+    {
+      "find": "<p>Payback periods range from 2-7 years depending on part complexity, production volumes, and material costs. High-volume production of complex parts in expensive materials like titanium or Inconel can achieve payback in 2-3 years, while lower volumes or simpler geometries may require 5-7 years. The analysis should include",
+      "replace": "<p>The payback period depends on part complexity, production volumes, and material costs. Complex parts in expensive materials like titanium or Inconel pay back fastest, while lower volumes or simpler geometries take much longer. The analysis should include",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "The learning curve typically requires 3-6 months for basic proficiency and 12-18 months for advanced capability.",
+      "replace": "Basic proficiency comes first, and advanced capability takes considerably longer.",
+      "note": "unsourced durations removed"
+    },
+    {
+      "find": "Leading systems like Mastercam, PowerMill, and NX provide these capabilities, though licensing costs increase significantly for 5-axis modules. Budget €15,000-30,000 annually for professional-grade 5-axis CAM software including maintenance and updates.</p>",
+      "replace": "Leading systems like Mastercam, PowerMill, and NX provide these capabilities, though licensing costs increase significantly for 5-axis modules and maintenance.</p>",
+      "note": "unsourced cost removed"
+    },
+    {
+      "find": " <td>Multiple setups required</td>\n <td>Up to 75% reduction in setups</td>",
+      "replace": " <td>Multiple setups required</td>\n <td>Fewer setups for multi-face parts</td>",
+      "note": "table: unsourced 75 % removed"
+    },
+    {
+      "find": " <td><strong>Tolerance Capability</strong></td>\n <td>±0.05 mm standard</td>\n <td>±0.02 mm achievable</td>",
+      "replace": " <td><strong>Tolerance Between Faces</strong></td>\n <td>Limited by re-clamping between setups</td>\n <td>Faces related in one setup</td>",
+      "note": "table: unsourced tolerance values replaced by the actual difference (feature-to-feature relationships)"
+    },
+    {
+      "find": "<p>5-axis machining enables optimal tool engagement angles that can dramatically extend tool life while improving surface finish quality. By maintaining",
+      "replace": "<p>5-axis machining enables better tool engagement angles, which helps both tool life and surface finish. By maintaining",
+      "note": "repetition removed"
+    },
+    {
+      "find": "The net effect varies by application but generally favors 5-axis systems in production environments.</p>",
+      "replace": "The net effect varies by application.</p>",
+      "note": "unsupported generalisation removed"
+    },
+    {
+      "find": "Titanium alloys, notorious for work hardening and poor thermal conductivity,",
+      "replace": "Titanium alloys, notorious for their poor thermal conductivity,",
+      "note": "softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-73814",
+        "sentence": "The machine's own accuracy can be compared through the finished test pieces for machining centres defined in ISO 10791-7."
+      },
+      {
+        "pool_id": "asme-y145",
+        "sentence": "This advantage becomes critical in industries like aerospace where geometric dimensioning and tolerancing to ASME Y14.5 controls feature relationships."
+      }
+    ],
+    "internal_links": [
+      "undercuts -> Undercuts in CNC Machining: T-Slot Cutters vs. 5-Axis Strategies",
+      "thin, flexible walls -> Rigidity in CNC Parts: How Wall Thickness Affects Machining Vibration",
+      "cost drivers of a machined part -> CNC Machining Cost Drivers: 7 Design Tweaks to Reduce Part Price by 30%",
+      "datum strategy for multi-setup parts -> Datum Strategy for Multi-Setup Parts: Maintaining Alignment Across Operations",
+      "live tooling lathes -> Live Tooling Lathes: Combining Turning and Milling for Complex Geometries",
+      "titanium Ti-6Al-4V -> material page titanium-grade-5",
+      "CNC milling -> service page CNC machining",
+      "CNC machining guides -> topic page cnc-machining"
+    ],
+    "removed": "Duplicated H1 as first H2; \"Our analysis at Microns Hub\"; \"A comprehensive study of our production data\"; \"Our precision CNC machining services regularly achieve Ra 0.4 μm\"; \"Our comprehensive manufacturing services portfolio...\"; wrong axis description (A and B as the usual pair) and 'unlimited approach angles'.",
+    "figures": [
+      "Angled face: 3-axis flat end mill fixed along Z leaving steps versus 5-axis tool tilted normal to the face"
+    ],
+    "standards": "ASME Y14.5 (named without link in file 02) now linked to the ASME page; ISO 10791-7 cited by catalogue scope only. Table row 'Maximum Tool Angles' corrected (3-axis tool axis is fixed along Z, not perpendicular to the part surface; 5-axis is limited by rotary travel), rows 'Setup Reductions' (unsourced 75 % replaced) and 'Tolerance Capability' (unsourced ±0.05/±0.02 mm replaced by 'Tolerance Between Faces': limited by re-clamping vs faces related in one setup) also edited; tables_edited.",
+    "unsourced": "Removed or softened all unsourced figures in prose and FAQ: 75 % setup reduction, ±0.02/±0.05 mm, 30° threshold, 40-60 % time, €200,000-500,000 and other machine, CAM, calibration, facility and labor prices, 80 % of work, 18-24 month and 2-7 year paybacks, setup times, 25-40 % tool life, 200-300 % programming, training durations, maintenance percentages. Remaining tables (capability, finish ranges, annual cost example) have no source; the surface finish row of the capability table is kept as written, and the finish and cost tables are introduced as illustrative. The payback statement is now derived from the article's own illustrative table."
+  }
+}

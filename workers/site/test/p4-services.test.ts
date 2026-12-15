@@ -61,7 +61,8 @@ describe('service page: crawler HTML follows the shared view model', () => {
   it('renders only confirmed sections, in order, and no lead times, steps or differentiators', () => {
     const { bodyHtml, jsonLd } = renderServiceDetail('en', 'cnc-machining', sampleRow);
     expect(tagTexts(bodyHtml, 'h1')).toEqual(['CNC machining service']);
-    expect(tagTexts(bodyHtml, 'h2')).toEqual(['Overview', 'Capabilities', 'Materials', 'Tolerances and specifications', 'Applications', 'Frequently asked questions', 'Related services', 'Have a drawing ready?']);
+    // SEO work order Phase 6.2: headings that carry the page's term (middleware/labels/serviceHeadings.ts)
+    expect(tagTexts(bodyHtml, 'h2')).toEqual(['What our CNC machining service covers', 'CNC milling and turning capabilities', 'Materials for CNC machining', 'CNC machining tolerances and surface finish', 'Typical CNC machined parts', 'CNC machining questions', 'Related services', 'Have a drawing ready?']);
     for (const banned of ['5 working days', 'Lead times', 'How it works', 'Why Microns Hub', 'partner', 'network', 'Protolabs', 'Swiss turning', 'zz-unknown'])
       expect(bodyHtml.toLowerCase()).not.toContain(banned.toLowerCase());
     expect(bodyHtml).toContain('href="/en/services/sheet-metal"');
