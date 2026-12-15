@@ -13,7 +13,7 @@ import { renderSimplePage } from '../../../middleware/renderers/simplePage';
 import { renderIndustries } from '../../../middleware/renderers/industries';
 import {
   CONTENT_PAGE_LABELS, COMPANY, OSM_URL, contentHeadMeta, contentPageH2s, contentPageView, parseMeta,
-  CONTENT_CLAIM_RES, stripContentClaims,
+  CONTENT_CLAIM_RES, stripContentClaims, fitDescription,
 } from '../../../middleware/labels/contentPageLabels';
 import { hasUnconfirmedClaim, stripUnconfirmed } from '../../../middleware/labels/claimFilter';
 
@@ -213,6 +213,14 @@ describe('content pages: review fixes', () => {
     ]) expect(contentClaim(x), x).toBe(false);
     expect(stripContentClaims('Typical parts: brackets. We handle tolerances to ISO 2768-f. Aluminium is common.'))
       .toBe('Typical parts: brackets. Aluminium is common.');
+  });
+
+  it('a lead paragraph used as head description is cut at a sentence end, at most 160 characters', () => {
+    const a = 'Universities operate on different rules than commercial customers, with semester deadlines and procurement.';
+    const b = 'Projects often scale from a single prototype to a small batch.';
+    expect(fitDescription(`${a} ${b}`)).toBe(a);
+    expect(fitDescription(a)).toBe(a);
+    expect(fitDescription('x'.repeat(170) + '.')).toBe('');
   });
 
   it('marketing pages carry none of these claims (all recorded rows, head included)', () => {
