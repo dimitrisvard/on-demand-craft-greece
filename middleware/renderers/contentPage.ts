@@ -8,6 +8,7 @@ import { contentLabelsFor, contentPageView, contentHeadMeta, type ContentPageVie
 import { labelsFor } from '../labels/servicePageLabels';
 import { legalCopy } from '../labels/legalLabels';
 import { INDUSTRY_LINK_LABELS } from '../labels/industryLinks';
+import { STANDARDS_LABELS } from '../labels/standardLinks';
 import { materialsText } from '../data/materials-i18n';
 
 interface ProseSection {
@@ -100,7 +101,11 @@ function industryLinkLists(lang: Lang, links: Extract<ViewSection, { kind: 'indu
   const IL = INDUSTRY_LINK_LABELS[lang];
   const names = materialsText(lang).materials;
   const list = (items: Array<{ href: string; label: string }>) => `\n    <ul>\n${items.map((x) => `      <li><a href="${e(x.href)}">${e(x.label)}</a></li>`).join('\n')}\n    </ul>`;
-  return `${links.guides.length ? `\n    <p>${e(IL.guides)}</p>${list(links.guides.map((g) => ({ href: g.href, label: g.title })))}` : ''}${links.materials.length ? `\n    <p>${e(IL.materials)}</p>${list(links.materials.map((m) => ({ href: m.href, label: names[m.slug]?.name ?? m.slug })))}` : ''}`;
+  return `${links.guides.length ? `\n    <p>${e(IL.guides)}</p>${list(links.guides.map((g) => ({ href: g.href, label: g.title })))}` : ''}${links.materials.length ? `\n    <p>${e(IL.materials)}</p>${list(links.materials.map((m) => ({ href: m.href, label: names[m.slug]?.name ?? m.slug })))}` : ''}${links.standards.length ? `
+    <p>${e(STANDARDS_LABELS[lang].title)}</p>
+    <ul>
+${links.standards.map((x) => `      <li><a href="${e(x.href)}" rel="noopener"${x.hreflang ? ` hreflang="${x.hreflang}"` : ''}>${e(x.name)}</a>, ${e(x.publisher)}: ${e(x.title)}</li>`).join('\n')}
+    </ul>` : ''}`;
 }
 
 function sectionInner(lang: Lang, s: ViewSection, quoteHref: string): string {

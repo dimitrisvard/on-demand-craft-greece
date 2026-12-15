@@ -926,6 +926,18 @@ procedure) before the material pages can link them.
   - Every language shows the same standards (tested).
   - Material sitemap lastmod is now 2026-12-15.
   - Service pages also link MIL-A-8625, which has been superseded by MIL-PRF-8625F (DLA ASSIST).
+- **Standards on the industries page.** Each industry block lists the standards its text names, linked to the
+  pool:
+  - medical and marine: ASTM A967;
+  - electronics: IEC 60297-3-100;
+  - energy: ISO 12944-1 and ISO 3834-2.
+
+  Finnish lacks ISO 3834-2 in the energy block. Its translation says "ISO 3834-2 -sertifioidun" ("certified"), so the
+  claim filter drops the sentence; the English says "documented weld quality per ISO 3834-2". The Finnish wording
+  will be corrected in a content migration.
+
+  The certifications table cites "ISO 9001:2015", but the pool lists ISO 9001:2026 as the current edition. This is a
+  customer requirement column, not a claim; the edition is to be updated with the next content migration.
 - **Pipeline status in the ops deploy log.** The content flag, the retranslation requests and the content runs are
   not publicly readable, so every ops deploy now prints them (read only).
 
