@@ -425,3 +425,81 @@ Read this file first in every session. Newest entry on top.
   - `hooks.test.ts`, `flags.test.mjs` and `schema.test.mjs` count 0016's revision and one more enabled flag;
   - `import-plan.test.mjs` checks that every job flag is still off after the import. `seo.strict_404` is not a job
     flag.
+
+### Phase 3 live check (15 Dec, after deploy run 49543931760)
+- The first deploy attempt failed on an unrelated, timing-sensitive ops test (`test/p5/cad/compat-route.test.ts`, the
+  110 s deadline case, which waits on a real 50 ms timer). It passed 3 out of 3 times locally. Only the failed job was
+  re-run, and it passed. Nothing was skipped.
+- Ten made-up paths (`/this-does-not-exist-7f3a`, `/en/nope-7f3a`, `/de/gibt-es-nicht`, `/fr/blog/inexistant-7f3a`,
+  `/en/services/nope`, `/xyz.html`, `/en/blog/category/nope`, `/fi/blogi/ei-ole`, `/random/deep/7f3a`, `/hu/nincs`)
+  return 404 with `<meta name="robots" content="noindex">`.
+- Every redirect of `seo-routing.ts` returns 301 to its stated target in one hop:
+  - `/` goes to `/en`; `/{lang}/home`, upper-case language codes and trailing slashes go to the clean address;
+  - the wrong Finnish, Swedish and Norwegian blog folders go to the right ones;
+  - the six dead service addresses, `/quote-request`, and the language-less `/cookie-policy`, `/privacy-policy`,
+    `/blog` and `/services` are redirected;
+  - the Finnish duplicate goes to `…-sahkolittimille`.
+- `?page=2` stays 200.
+- `/login`, `/en/login`, `/dashboard`, `/customer` and `/partner` answer 200 with `X-Robots-Tag: noindex`.
+- The Finnish service canonical prints `https://www.micronshub.eu/fi/palvelut/cnc-ty%C3%B6st%C3%B6`.
+- `npm run cf:e2e` passes 8 of 8 against production. The script pins Playwright 1.56.1, whose browser is not
+  installed here, so it was run with a temporary config pointing at the pre-installed Chromium.
+- **Not yet live:** the sitemap regenerates in the daily content run (07:00 UTC). Until then it lacks cookie-policy
+  and still lists the Finnish duplicate, which now redirects. That duplicate is the one "sitemap entry not
+  self-canonical" in the Phase 9 baseline.
+
+## Phase 9: audit script in the repo (15 Dec)
+
+### What changed
+- **`scripts/seo-audit/audit.ts`** runs on Node 22 by type stripping and has no dependencies:
+  `node scripts/seo-audit/audit.ts [--base URL] [--out DIR] [--fast] [--strict scripts/seo-audit/baseline.json]`.
+  It:
+  - reads `sitemap-complete.xml` and the outbound link pool (public REST);
+  - crawls internal links to closure without following redirects, so every hop is a URL of its own;
+  - probes ten made-up paths and the app routes.
+- **Output** uses the layout of this folder:
+  - `01_link_fixes.csv` (dead, redirecting and non-canonical internal links);
+  - `02_articles_en.csv` and `04_articles_translations.csv` (per article: title and description lengths, words,
+    links, pool sources, languages in hreflang, issues);
+  - `06_sitemap_and_duplicate_urls.csv`;
+  - `07_main_pages.csv`;
+  - `summary.json` and `summary.md` with the table of section 12.
+- **`scripts/seo-audit/checks.ts`** holds the page checks as pure functions, with unit tests in
+  `checks.test.ts` (`npm run seo:audit:test`). They cover:
+  - the article body as the Worker prints it;
+  - title and description rules;
+  - glued spacing;
+  - sales boilerplate: the English wording, plus, for every language, a one-sentence paragraph around a link to the
+    quote page, using the quote slugs of `middleware/slugs.ts`;
+  - first-person certificate claims (English);
+  - malformed anchors.
+- **CI** is `.github/workflows/seo-audit.yml`:
+  - unit tests on pull requests that touch the audit;
+  - a fast audit after every successful deploy;
+  - a full crawl nightly at 04:40 UTC, after the 03:20 link pass.
+  
+  Results go to the job summary and a 90-day artifact. `--strict` fails a run when a check listed in
+  `scripts/seo-audit/baseline.json` regresses; open items are reported, not failed.
+- **Baseline run** `docs/seo-audit-runs/2026-12-15-baseline/` (full crawl, 15 Dec 13:10 UTC, after Phase 3):
+  - 3,634 addresses crawled, 3,191 pages answering 200 (2,450 self-canonical articles, 504 other pages);
+  - at target: made-up paths return 404 (10 of 10), no indexable page missing from the sitemap, no duplicate address
+    answering 200 (411 on 15 Dec), no link to a non-canonical address (679), no malformed anchor, one canonical per
+    page, hreflang reciprocal, no external link outside the pool, no English first-person certificate claim, app
+    routes noindex. These ten checks are the regression baseline;
+  - open, and closed by the nightly link pass at 03:20 UTC:
+    - 55 dead internal links and 811 links to a redirect (the old Finnish service slugs and the wrong blog folders,
+      still stored in the bodies);
+    - 10,530 body links without `data-link` and 4,194 with `target`;
+    - 1,068 articles with glued links and 92 with glued bold labels;
+  - open, owned by later phases:
+    - Phase 4: 2,174 article titles and 1,900 descriptions; one H1 duplicated; topic-page titles;
+    - Phase 5: one `og:image` for all pages; 476 main pages without images in the Worker HTML; 260 images without
+      alt;
+    - Phases 7 and 8: no article has pool sources yet; 2,436 articles have the sales sentence (all 14 languages);
+      156 of 199 English articles exist in all 14 languages;
+    - pool: 287 entries never checked. The weekly check runs next on Monday 21 Dec.
+
+### What the script cannot see
+- The console numbers of section 12 (MANUAL.md item 3).
+- The rendered DOM: it reads the Worker HTML, as a crawler does.
+- Certificate claims in the other 13 languages: those were reviewed by hand in Phase 1 (cert-changes.md).

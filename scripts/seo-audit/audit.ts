@@ -1,0 +1,435 @@
+#!/usr/bin/env node
+// SEO audit of the live site (SEO work order 2026-12-15, Phase 9).
+//
+//   node scripts/seo-audit/audit.ts [--base https://www.micronshub.eu] [--out DIR] [--concurrency 6]
+//                                   [--fast] [--max N] [--strict scripts/seo-audit/baseline.json]
+//
+// Fetches the sitemap, follows internal links to closure (without following redirects: each hop is a URL of its
+// own), probes made-up paths for a real 404, reads the outbound link pool, and writes the file layout of
+// docs/seo-audit-2026-12-15/ (01 link fixes, 02 English articles, 04 translations, 06 sitemap and duplicate
+// addresses, 07 main pages) plus summary.json and summary.md, so runs can be compared.
+//
+// --fast: sitemap URLs only, at most 40 per page type, no closure (CI smoke run).
+// --strict FILE: exit 1 when a check listed in FILE as at target is no longer at target (regression guard).
+// Node 22 runs this file directly (type stripping); it has no dependencies.
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  certificationClaims,
+  descriptionIssues,
+  gluedSpacing,
+  hasSalesBoilerplate,
+  isInternal,
+  malformedAnchors,
+  pageFacts,
+  titleIssues,
+  type PageFacts,
+} from './checks.ts';
+
+const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs'] as const;
+const BLOG_SEG: Record<string, string> = { sv: 'blogg', nb: 'blogg', fi: 'blogi' };
+const blogSeg = (lang: string) => BLOG_SEG[lang] ?? 'blog';
+const UA = 'MicronsSeoAudit/1.0 (+https://www.micronshub.eu)';
+
+function arg(name: string, fallback?: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i < 0) return fallback;
+  const v = process.argv[i + 1];
+  return v && !v.startsWith('--') ? v : 'true';
+}
+
+const BASE = (arg('base', 'https://www.micronshub.eu') as string).replace(/\/$/, '');
+const HOST = new URL(BASE).hostname;
+const OUT = arg('out', join('docs', 'seo-audit-runs', new Date().toISOString().slice(0, 10))) as string;
+const CONCURRENCY = Number(arg('concurrency', '6'));
+const FAST = arg('fast') === 'true';
+const MAX = Number(arg('max', FAST ? '600' : '20000'));
+const STRICT = arg('strict');
+
+interface Fetched {
+  url: string; // path + query, decoded
+  status: number;
+  location: string | null;
+  contentType: string;
+  xRobots: string | null;
+  facts: PageFacts | null;
+  bytes: number;
+}
+
+const decodePath = (p: string) => {
+  try {
+    return decodeURI(p);
+  } catch {
+    return p;
+  }
+};
+
+/** Site path (decoded, without host and hash) of an internal href, relative to `from`; null when external. */
+function toPath(href: string, from: string): string | null {
+  if (!href || href.startsWith('#') || /^(mailto|tel|javascript|data):/i.test(href)) return null;
+  if (!isInternal(href, HOST) && /^[a-z]+:|^\/\//i.test(href)) return null;
+  let u: URL;
+  try {
+    u = new URL(href, BASE + from);
+  } catch {
+    return null;
+  }
+  if (u.hostname !== HOST) return null;
+  const q = u.searchParams.get('page');
+  return decodePath(u.pathname) + (q ? `?page=${q}` : '');
+}
+
+async function fetchOne(path: string): Promise<Fetched> {
+  const url = BASE + encodeURI(path);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { redirect: 'manual', headers: { 'user-agent': UA, accept: 'text/html,*/*' } });
+      const contentType = res.headers.get('content-type') ?? '';
+      const text = contentType.includes('html') && res.status === 200 ? await res.text() : (await res.arrayBuffer(), '');
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      const loc = res.headers.get('location');
+      return {
+        url: path,
+        status: res.status,
+        location: loc ? (toPath(loc, path) ?? loc) : null,
+        contentType,
+        xRobots: res.headers.get('x-robots-tag'),
+        facts: text ? pageFacts(text) : null,
+        bytes: text.length,
+      };
+    } catch (e) {
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      return { url: path, status: 0, location: String(e), contentType: '', xRobots: null, facts: null, bytes: 0 };
+    }
+  }
+}
+
+async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < items.length) {
+      const k = i++;
+      out[k] = await fn(items[k]);
+    }
+  }));
+  return out;
+}
+
+type PageType = 'article' | 'topic' | 'blog' | 'home' | 'service' | 'material' | 'app' | 'other';
+function pageType(path: string): { type: PageType; lang: string } {
+  const segs = path.split('?')[0].split('/').filter(Boolean);
+  const lang = (LANGS as readonly string[]).includes(segs[0] ?? '') ? segs[0] : '';
+  if (!lang) return { type: /^\/(login|dashboard|customer|partner|reset-password)/.test(path) ? 'app' : 'other', lang: '' };
+  if (segs.length === 1) return { type: 'home', lang };
+  if (segs[1] === blogSeg(lang) || segs[1] === 'blog') {
+    if (segs.length === 2) return { type: 'blog', lang };
+    if (segs[2] === 'category') return { type: 'topic', lang };
+    return { type: 'article', lang };
+  }
+  if (segs[1] === 'materials' || segs[1] === 'materialen' || segs.length >= 2 && /material/i.test(segs[1])) return { type: 'material', lang };
+  if (segs[1] === 'login') return { type: 'app', lang };
+  if (segs.length >= 3) return { type: 'service', lang };
+  return { type: 'other', lang };
+}
+
+const csvCell = (v: unknown) => {
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+function writeCsv(file: string, header: string[], rows: unknown[][]) {
+  writeFileSync(join(OUT, file), '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n') + '\n');
+}
+
+async function main() {
+  mkdirSync(OUT, { recursive: true });
+  const started = new Date().toISOString();
+
+  // 1. Sitemap.
+  const smRes = await fetch(`${BASE}/sitemap-complete.xml`, { headers: { 'user-agent': UA } });
+  const smXml = await smRes.text();
+  const sitemap = [...smXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => toPath(m[1].replace(/&amp;/g, '&'), '/')).filter((p): p is string => !!p);
+  const sitemapSet = new Set(sitemap);
+  console.error(`sitemap: ${sitemap.length} URLs (HTTP ${smRes.status})`);
+
+  // 2. Pool.
+  let poolRows: Array<{ id: string; url: string; url_by_lang: Record<string, string> | null; status: string; last_checked_at: string | null }> = [];
+  try {
+    const r = await fetch(`${BASE}/rest/v1/outbound_link_pool?select=id,url,url_by_lang,status,last_checked_at`, { headers: { apikey: 'microns-public-anon-key', 'user-agent': UA } });
+    if (r.ok) poolRows = await r.json();
+  } catch {
+    /* reported below as 0 entries */
+  }
+  const poolUrls = new Map<string, string>();
+  for (const p of poolRows) {
+    if (p.status !== 'active' && p.status !== 'blocked_check') continue;
+    poolUrls.set(p.url, p.id);
+    for (const u of Object.values(p.url_by_lang ?? {})) poolUrls.set(u, p.id);
+  }
+
+  // 3. Crawl.
+  const seen = new Map<string, Fetched>();
+  const edges: Array<{ source: string; href: string; target: string; anchor: string; where: string; targetAttr: string | null; dataLink: string | null }> = [];
+  let frontier = FAST ? fastSample(sitemap) : [...sitemap];
+  frontier = [...new Set(frontier)];
+  while (frontier.length && seen.size < MAX) {
+    const batch = frontier.filter((p) => !seen.has(p)).slice(0, MAX - seen.size);
+    frontier = [];
+    const results = await pool(batch, CONCURRENCY, fetchOne);
+    for (const r of results) {
+      seen.set(r.url, r);
+      if (seen.size % 250 === 0) console.error(`fetched ${seen.size}`);
+      const next: string[] = [];
+      if (r.location && r.location.startsWith('/')) next.push(r.location);
+      if (r.facts) {
+        const body = r.facts.articleBody ?? '';
+        for (const a of r.facts.anchors) {
+          const t = toPath(a.href, r.url);
+          if (!t) continue;
+          const where = body && (body.includes(`href="${a.href.replace(/&/g, '&amp;')}"`) || body.includes(`href="${a.href}"`)) ? 'body' : 'template';
+          edges.push({ source: r.url, href: a.href, target: t, anchor: a.text.slice(0, 120), where, targetAttr: a.target, dataLink: a.dataLink });
+          next.push(t);
+        }
+      }
+      if (!FAST) for (const n of next) if (!seen.has(n)) frontier.push(n);
+    }
+    frontier = [...new Set(frontier)];
+  }
+  if (FAST) {
+    // Status of every link target seen from the sample, so link checks still run.
+    const targets = [...new Set(edges.map((e) => e.target))].filter((t) => !seen.has(t)).slice(0, 1500);
+    for (const r of await pool(targets, CONCURRENCY, fetchOne)) seen.set(r.url, r);
+  }
+  console.error(`crawl: ${seen.size} URLs`);
+
+  // 4. 404 probes.
+  const probes = ['/this-page-does-not-exist-7f3a', '/en/no-such-page-7f3a', '/de/gibt-es-nicht-7f3a', '/fr/blog/article-inexistant-7f3a', '/en/services/no-such-service-7f3a', '/xyz.html', '/en/blog/category/no-such-topic-7f3a', '/fi/blogi/ei-ole-olemassa-7f3a', '/random/deep/path/7f3a', '/hu/nincs-ilyen-oldal-7f3a'];
+  const probeResults = await pool(probes, CONCURRENCY, fetchOne);
+
+  // 5. Evaluate.
+  const canonicalPath = (f: Fetched) => (f.facts && f.facts.canonicals.length === 1 ? toPath(f.facts.canonicals[0], f.url) : null);
+  const isIndexable = (f: Fetched) => f.status === 200 && !!f.facts && !/noindex/i.test(f.facts.robots ?? '') && !/noindex/i.test(f.xRobots ?? '');
+  const selfCanonical = (f: Fetched) => canonicalPath(f) === f.url.split('?')[0] || canonicalPath(f) === f.url;
+  const pages = [...seen.values()].filter((f) => f.status === 200 && f.facts && pageType(f.url).type !== 'app');
+
+  // Links.
+  const linkRows: unknown[][] = [];
+  let dead = 0, toRedirect = 0, toNonCanonical = 0, withTarget = 0, withoutDataLink = 0;
+  const bodyEdgeKey = new Set<string>();
+  for (const e of edges) {
+    const t = seen.get(e.target);
+    let problem = '';
+    if (!t) problem = '';
+    else if (t.status === 404 || t.status === 410 || t.status === 0) problem = 'dead';
+    else if (t.status >= 300 && t.status < 400) problem = 'redirect';
+    else if (t.status === 200 && t.facts && !selfCanonical(t) && canonicalPath(t)) problem = 'non-canonical';
+    if (problem === 'dead') dead++;
+    if (problem === 'redirect') toRedirect++;
+    if (problem === 'non-canonical') toNonCanonical++;
+    if (e.where === 'body') {
+      const k = `${e.source} ${e.href}`;
+      if (!bodyEdgeKey.has(k)) {
+        bodyEdgeKey.add(k);
+        if (e.targetAttr) withTarget++;
+        if (!e.dataLink) withoutDataLink++;
+      }
+    }
+    if (problem) linkRows.push([e.source, pageType(e.source).lang, e.where, e.href, e.anchor, problem, t?.status ?? '', problem === 'redirect' ? t?.location : problem === 'non-canonical' ? canonicalPath(t!) : '']);
+  }
+  writeCsv('01_link_fixes.csv', ['source', 'lang', 'where', 'href', 'anchor', 'problem', 'target_status', 'redirects_to_or_canonical'], linkRows);
+
+  // Articles.
+  const articleRowsEn: unknown[][] = [];
+  const articleRowsTr: unknown[][] = [];
+  const art = { total: 0, glueLinks: 0, glueBold: 0, sales: 0, cert: 0, titleBad: 0, descBad: 0, h1Bad: 0, withSources: 0, outsidePool: 0, malformed: 0, inAll14: 0, en: 0 };
+  const certRows: string[] = [];
+  for (const f of pages.filter((p) => pageType(p.url).type === 'article')) {
+    const { lang } = pageType(f.url);
+    if (!selfCanonical(f)) continue;
+    const x = f.facts!;
+    const body = x.articleBody ?? '';
+    const issues: string[] = [];
+    art.total++;
+    const glue = gluedSpacing(body);
+    if (glue.links) { art.glueLinks++; issues.push(`GLUED_LINKS(${glue.links})`); }
+    if (glue.bold) { art.glueBold++; issues.push(`GLUED_BOLD(${glue.bold})`); }
+    if (hasSalesBoilerplate(body)) { art.sales++; issues.push('SALES_BOILERPLATE'); }
+    const claims = lang === 'en' ? certificationClaims(body) : [];
+    if (claims.length) { art.cert++; issues.push('CERTIFICATION_CLAIM'); certRows.push(...claims.map((c) => `${f.url}\t${c}`)); }
+    const ti = titleIssues(x.title), di = descriptionIssues(x.description);
+    if (ti.length) art.titleBad++;
+    if (di.length) art.descBad++;
+    issues.push(...ti, ...di);
+    if (x.h1Count !== 1) { art.h1Bad++; issues.push(`H1_COUNT(${x.h1Count})`); }
+    const mal = malformedAnchors(body);
+    if (mal) { art.malformed++; issues.push('MALFORMED_ANCHOR'); }
+    const externals = x.anchors.filter((a) => /^https?:/i.test(a.href) && !isInternal(a.href, HOST) && body.includes(a.href.replace(/&/g, '&amp;')));
+    const fromPool = externals.filter((a) => poolUrls.has(a.href));
+    const distinctSources = new Set(fromPool.map((a) => poolUrls.get(a.href)));
+    if (distinctSources.size >= 1 && distinctSources.size <= 2) art.withSources++;
+    else issues.push(`POOL_SOURCES(${distinctSources.size})`);
+    if (externals.length > fromPool.length) { art.outsidePool++; issues.push('EXTERNAL_OUTSIDE_POOL'); }
+    const langsPresent = new Set(x.hreflang.map((h) => h.lang).filter((l) => (LANGS as readonly string[]).includes(l)));
+    if (langsPresent.size === 14) art.inAll14 += lang === 'en' ? 1 : 0;
+    if (lang === 'en') art.en++;
+    const words = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    const bodyLinks = x.anchors.filter((a) => body.includes(`href="${a.href}"`)).length;
+    const row = [f.url, lang, x.title, [...(x.title ?? '')].length, [...(x.description ?? '')].length, words, bodyLinks, externals.length, distinctSources.size, langsPresent.size, issues.join(' | ')];
+    (lang === 'en' ? articleRowsEn : articleRowsTr).push(row);
+  }
+  const artHeader = ['url', 'lang', 'title', 'title_len', 'desc_len', 'words', 'body_links', 'external_links', 'pool_sources', 'languages_in_hreflang', 'issues'];
+  writeCsv('02_articles_en.csv', artHeader, articleRowsEn);
+  writeCsv('04_articles_translations.csv', artHeader, articleRowsTr);
+  if (certRows.length) writeFileSync(join(OUT, '03_certification_claims.tsv'), certRows.join('\n') + '\n');
+
+  // Sitemap and duplicate addresses.
+  const smRows: unknown[][] = [];
+  let smBad = 0, missing = 0, duplicates = 0, canonBad = 0;
+  for (const p of sitemap) {
+    const f = seen.get(p);
+    if (!f) continue;
+    if (!isIndexable(f) || !selfCanonical(f)) {
+      smBad++;
+      smRows.push([p, pageType(p).lang, f.status, f.facts?.robots ?? '', f.facts ? canonicalPath(f) : f.location, 'sitemap entry not 200 + indexable + self-canonical']);
+    }
+  }
+  for (const f of pages) {
+    if (f.facts!.canonicals.length !== 1) canonBad++;
+    const indexable = isIndexable(f);
+    if (indexable && selfCanonical(f) && !sitemapSet.has(f.url) && !f.url.includes('?page=')) {
+      missing++;
+      smRows.push([f.url, pageType(f.url).lang, 200, f.facts!.robots ?? '', canonicalPath(f), 'indexable page missing from the sitemap']);
+    }
+    if (indexable && !selfCanonical(f) && canonicalPath(f)) {
+      duplicates++;
+      smRows.push([f.url, pageType(f.url).lang, 200, f.facts!.robots ?? '', canonicalPath(f), `duplicate address: 200 + canonical elsewhere -> should 301 to ${canonicalPath(f)}`]);
+    }
+  }
+  writeCsv('06_sitemap_and_duplicate_urls.csv', ['url', 'lang', 'status', 'robots', 'canonical', 'finding'], smRows);
+
+  // hreflang reciprocity (self-canonical pages only).
+  let hreflangBad = 0;
+  const hreflangRows: string[] = [];
+  for (const f of pages) {
+    if (!selfCanonical(f)) continue;
+    for (const h of f.facts!.hreflang) {
+      if (h.lang === 'x-default') continue;
+      const t = toPath(h.href, f.url);
+      if (!t || t === f.url) continue;
+      const g = seen.get(t);
+      if (!g || !g.facts) continue;
+      const back = g.facts.hreflang.some((b) => toPath(b.href, t) === f.url);
+      if (!back) { hreflangBad++; hreflangRows.push(`${f.url}\t${h.lang}\t${t}`); break; }
+    }
+  }
+  if (hreflangRows.length) writeFileSync(join(OUT, 'hreflang_not_reciprocal.tsv'), hreflangRows.join('\n') + '\n');
+
+  // Main pages (everything that is not an article).
+  const mainRows: unknown[][] = [];
+  const main = { total: 0, titleBad: 0, descBad: 0, h1Bad: 0, noImage: 0, imgNoAlt: 0, topicTitleBad: 0 };
+  const ogImages = new Set<string>();
+  for (const f of pages) {
+    const x = f.facts!;
+    if (x.ogImage) ogImages.add(x.ogImage);
+    const { type, lang } = pageType(f.url);
+    if (type === 'article' || !selfCanonical(f) || f.url.includes('?page=')) continue;
+    main.total++;
+    const issues = [...titleIssues(x.title), ...descriptionIssues(x.description)];
+    if (titleIssues(x.title).length) { main.titleBad++; if (type === 'topic') main.topicTitleBad++; }
+    if (descriptionIssues(x.description).length) main.descBad++;
+    if (x.h1Count !== 1) { main.h1Bad++; issues.push(`H1_COUNT(${x.h1Count})`); }
+    if (x.images === 0) { main.noImage++; issues.push('NO_IMAGES_IN_HTML'); }
+    if (x.imagesWithoutAlt) { main.imgNoAlt += x.imagesWithoutAlt; issues.push(`IMAGES_WITHOUT_ALT(${x.imagesWithoutAlt})`); }
+    if (/noindex/i.test(x.robots ?? '')) issues.push('NOINDEX');
+    mainRows.push([type, lang, f.url, x.title, [...(x.title ?? '')].length, x.description, [...(x.description ?? '')].length, x.h1Count, x.anchors.length, x.images, x.imagesWithoutAlt, issues.join(' | ')]);
+  }
+  writeCsv('07_main_pages.csv', ['page_type', 'lang', 'url', 'title', 'title_len', 'description', 'desc_len', 'h1_count', 'links_in_html', 'images_in_html', 'images_without_alt', 'issues'], mainRows);
+
+  // App routes must carry X-Robots-Tag noindex.
+  const appProbe = await pool(['/login', '/en/login', '/dashboard', '/customer', '/partner'], CONCURRENCY, fetchOne);
+  const appWithoutNoindex = appProbe.filter((f) => f.status === 200 && !/noindex/i.test(f.xRobots ?? '')).map((f) => f.url);
+
+  const now = Date.now();
+  const poolStale = poolRows.filter((p) => p.status === 'dead' || (p.status === 'active' && (!p.last_checked_at || now - Date.parse(p.last_checked_at) > 8 * 86400_000))).length;
+  const probe404 = probeResults.filter((r) => r.status === 404).length;
+
+  const checks: Array<{ key: string; label: string; value: number | string; target: number | string; ok: boolean }> = [
+    { key: 'unknown_404', label: 'Made-up paths returning 404', value: `${probe404}/${probes.length}`, target: `${probes.length}/${probes.length}`, ok: probe404 === probes.length },
+    { key: 'sitemap_missing', label: 'Indexable 200 pages missing from the sitemap', value: missing, target: 0, ok: missing === 0 },
+    { key: 'sitemap_bad', label: 'Sitemap entries that redirect, are noindex or not self-canonical', value: smBad, target: 0, ok: smBad === 0 },
+    { key: 'duplicates', label: 'Duplicate addresses answering 200', value: duplicates, target: 0, ok: duplicates === 0 },
+    { key: 'dead_links', label: 'Dead internal links', value: dead, target: 0, ok: dead === 0 },
+    { key: 'links_to_redirect', label: 'Internal links to a redirect', value: toRedirect, target: 0, ok: toRedirect === 0 },
+    { key: 'links_non_canonical', label: 'Internal links to a non-canonical address', value: toNonCanonical, target: 0, ok: toNonCanonical === 0 },
+    { key: 'malformed_anchors', label: 'Articles with malformed anchors', value: art.malformed, target: 0, ok: art.malformed === 0 },
+    { key: 'no_data_link', label: 'Internal body links without data-link', value: withoutDataLink, target: 0, ok: withoutDataLink === 0 },
+    { key: 'target_attr', label: 'Internal body links with target', value: withTarget, target: 0, ok: withTarget === 0 },
+    { key: 'glued_links', label: 'Articles with glued spacing around links', value: art.glueLinks, target: 0, ok: art.glueLinks === 0 },
+    { key: 'glued_bold', label: 'Articles with glued bold labels', value: art.glueBold, target: 0, ok: art.glueBold === 0 },
+    { key: 'canonical_count', label: 'Pages with a canonical count other than 1', value: canonBad, target: 0, ok: canonBad === 0 },
+    { key: 'hreflang', label: 'Pages with hreflang not reciprocal', value: hreflangBad, target: 0, ok: hreflangBad === 0 },
+    { key: 'titles_articles', label: 'Article titles over 60 or with an ellipsis', value: art.titleBad, target: 0, ok: art.titleBad === 0 },
+    { key: 'titles_topics', label: 'Topic page titles over 60 or with an ellipsis', value: main.topicTitleBad, target: 0, ok: main.topicTitleBad === 0 },
+    { key: 'titles_main', label: 'Main page titles over 60 or with an ellipsis', value: main.titleBad, target: 0, ok: main.titleBad === 0 },
+    { key: 'desc_articles', label: 'Article descriptions with ellipsis, cut, over 160 or under 120', value: art.descBad, target: 0, ok: art.descBad === 0 },
+    { key: 'desc_main', label: 'Main page descriptions with ellipsis, cut, over 160 or under 120', value: main.descBad, target: 0, ok: main.descBad === 0 },
+    { key: 'h1', label: 'Pages with H1 count other than 1', value: art.h1Bad + main.h1Bad, target: 0, ok: art.h1Bad + main.h1Bad === 0 },
+    { key: 'og_image', label: 'Distinct og:image across pages', value: `${ogImages.size} for ${pages.length} pages`, target: 'one per page', ok: ogImages.size >= pages.length * 0.95 },
+    { key: 'main_no_image', label: 'Main pages with no image in Worker HTML', value: `${main.noImage} of ${main.total}`, target: 'by design only', ok: main.noImage <= main.total * 0.1 },
+    { key: 'img_no_alt', label: 'Images without alt (main pages)', value: main.imgNoAlt, target: 0, ok: main.imgNoAlt === 0 },
+    { key: 'pool_sources', label: 'Articles with one or two pool sources', value: `${art.withSources} of ${art.total}`, target: 'all', ok: art.total > 0 && art.withSources === art.total },
+    { key: 'outside_pool', label: 'Articles with external links outside the pool', value: art.outsidePool, target: 0, ok: art.outsidePool === 0 },
+    { key: 'pool_stale', label: 'Pool entries dead or unchecked for 8 days', value: poolRows.length ? poolStale : 'pool not readable', target: 0, ok: poolRows.length > 0 && poolStale === 0 },
+    { key: 'sales', label: 'Articles with sales boilerplate', value: art.sales, target: 0, ok: art.sales === 0 },
+    { key: 'cert', label: 'English articles with first-person certification claims', value: art.cert, target: 0, ok: art.cert === 0 },
+    { key: 'all_languages', label: 'English articles present in all 14 languages', value: `${art.inAll14} of ${art.en}`, target: 'all', ok: art.en > 0 && art.inAll14 === art.en },
+    { key: 'app_noindex', label: 'App routes without X-Robots-Tag noindex', value: appWithoutNoindex.length, target: 0, ok: appWithoutNoindex.length === 0 },
+  ];
+
+  const summary = { base: BASE, started, finished: new Date().toISOString(), fast: FAST, sitemap_urls: sitemap.length, crawled: seen.size, pages_200: pages.length, articles: art.total, main_pages: main.total, pool_entries: poolRows.length, probes: probeResults.map((r) => ({ path: r.url, status: r.status })), checks };
+  writeFileSync(join(OUT, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  const md = [
+    `# SEO audit ${started.slice(0, 10)}${FAST ? ' (fast)' : ''}`,
+    '',
+    `Base ${BASE}. Sitemap ${sitemap.length} URLs; crawled ${seen.size} addresses; ${pages.length} pages answering 200 (${art.total} self-canonical articles, ${main.total} other pages). Pool ${poolRows.length} entries.`,
+    '',
+    '| Check | Value | Target | |',
+    '|---|---|---|---|',
+    ...checks.map((c) => `| ${c.label} | ${c.value} | ${c.target} | ${c.ok ? 'ok' : '**open**'} |`),
+    '',
+  ].join('\n');
+  writeFileSync(join(OUT, 'summary.md'), md);
+  process.stdout.write(md);
+
+  if (STRICT) {
+    const baseline: string[] = JSON.parse(readFileSync(STRICT, 'utf8')).at_target ?? [];
+    const regressed = checks.filter((c) => baseline.includes(c.key) && !c.ok);
+    if (regressed.length) {
+      console.error(`regressed: ${regressed.map((c) => c.key).join(', ')}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+function fastSample(urls: string[]): string[] {
+  const byType = new Map<string, string[]>();
+  for (const u of urls) {
+    const t = pageType(u).type;
+    const list = byType.get(t) ?? [];
+    if (list.length < 40) list.push(u);
+    byType.set(t, list);
+  }
+  return [...byType.values()].flat();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(2);
+});

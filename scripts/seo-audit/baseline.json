@@ -1,0 +1,16 @@
+{
+  "note": "Checks at target on the live site. The audit (--strict) fails when one of them regresses. Add a key when its check reaches target; never remove one to make a run pass.",
+  "updated": "2026-12-15",
+  "at_target": [
+    "unknown_404",
+    "sitemap_missing",
+    "duplicates",
+    "links_non_canonical",
+    "malformed_anchors",
+    "canonical_count",
+    "hreflang",
+    "outside_pool",
+    "cert",
+    "app_noindex"
+  ]
+}
