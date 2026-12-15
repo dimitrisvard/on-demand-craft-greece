@@ -133,6 +133,20 @@ describe('claim filter review fixes', () => {
   it('reads the Norwegian and Swedish brand possessive "Microns Hubs" as the brand, not the competitor Hubs', () => {
     expect(hasUnconfirmedClaim('Microns Hubs 3D-printtjeneste dekker FDM, SLA og SLS.')).toBe(false);
     expect(hasUnconfirmedClaim('Cheaper than Hubs.')).toBe(true);
+    expect(hasUnconfirmedClaim("Tighter than Hubs' ±0.254 mm claim.")).toBe(true);
+    expect(hasUnconfirmedClaim('Tiukempi kuin Hubsin julkaisema ±0,254 mm.')).toBe(true);
+    expect(hasUnconfirmedClaim('Shafts, hubs, bushings, and housings machined to ISO 2768-f.')).toBe(false);
+  });
+  it('does not read word endings as the network words of other languages', () => {
+    expect(hasUnconfirmedClaim('Passiverede dele i rustfrit stål.')).toBe(false);
+    expect(hasUnconfirmedClaim('A DXF- vagy STEP-fájlokat részesítik előnyben?')).toBe(false);
+    expect(hasUnconfirmedClaim('Uma rede de fornecedores.')).toBe(true);
+    expect(hasUnconfirmedClaim('Výrobní síť dodavatelů.')).toBe(true);
+  });
+  it('reads material certificates and competitors in every language', () => {
+    for (const x of ['Auf Wunsch mit Werkstoffzeugnissen.', 'Z atestami materiałowymi na życzenie.', 'Med materialintyg på begäran.', 'Materiaalitodistukset pyynnöstä.', 'Kérésre anyagbizonylattal.', 'Harsanalyserapporten op aanvraag.', 'Dłuższa niż u konkurentów.', 'Delší než u konkurentů.'])
+      expect(hasUnconfirmedClaim(x), x).toBe(true);
+    for (const x of ['Industrielle Erzeugnisse aus Aluminium.', 'The latest edition of ISO 2768.']) expect(hasUnconfirmedClaim(x), x).toBe(false);
   });
   it('drops competitor comparisons', () => {
     expect(hasUnconfirmedClaim('Longer than the typical 3 m ceiling at North American competitors.')).toBe(true);
