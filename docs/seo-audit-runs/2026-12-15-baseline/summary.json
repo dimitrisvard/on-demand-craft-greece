@@ -1,0 +1,266 @@
+{
+  "base": "https://www.micronshub.eu",
+  "started": "2026-12-15T13:08:32.084Z",
+  "finished": "2026-12-15T13:09:53.627Z",
+  "fast": false,
+  "sitemap_urls": 2955,
+  "crawled": 3634,
+  "pages_200": 3191,
+  "articles": 2450,
+  "main_pages": 504,
+  "pool_entries": 296,
+  "probes": [
+    {
+      "path": "/this-page-does-not-exist-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/en/no-such-page-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/de/gibt-es-nicht-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/fr/blog/article-inexistant-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/en/services/no-such-service-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/xyz.html",
+      "status": 404
+    },
+    {
+      "path": "/en/blog/category/no-such-topic-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/fi/blogi/ei-ole-olemassa-7f3a",
+      "status": 404
+    },
+    {
+      "path": "/random/deep/path/7f3a",
+      "status": 404
+    },
+    {
+      "path": "/hu/nincs-ilyen-oldal-7f3a",
+      "status": 404
+    }
+  ],
+  "checks": [
+    {
+      "key": "unknown_404",
+      "label": "Made-up paths returning 404",
+      "value": "10/10",
+      "target": "10/10",
+      "ok": true
+    },
+    {
+      "key": "sitemap_missing",
+      "label": "Indexable 200 pages missing from the sitemap",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "sitemap_bad",
+      "label": "Sitemap entries that redirect, are noindex or not self-canonical",
+      "value": 1,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "duplicates",
+      "label": "Duplicate addresses answering 200",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "dead_links",
+      "label": "Dead internal links",
+      "value": 55,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "links_to_redirect",
+      "label": "Internal links to a redirect",
+      "value": 811,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "links_non_canonical",
+      "label": "Internal links to a non-canonical address",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "malformed_anchors",
+      "label": "Articles with malformed anchors",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "no_data_link",
+      "label": "Internal body links without data-link",
+      "value": 10530,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "target_attr",
+      "label": "Internal body links with target",
+      "value": 4194,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "glued_links",
+      "label": "Articles with glued spacing around links",
+      "value": 1068,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "glued_bold",
+      "label": "Articles with glued bold labels",
+      "value": 92,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "canonical_count",
+      "label": "Pages with a canonical count other than 1",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "hreflang",
+      "label": "Pages with hreflang not reciprocal",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "titles_articles",
+      "label": "Article titles over 60 or with an ellipsis",
+      "value": 2174,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "titles_topics",
+      "label": "Topic page titles over 60 or with an ellipsis",
+      "value": 41,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "titles_main",
+      "label": "Main page titles over 60 or with an ellipsis",
+      "value": 41,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "desc_articles",
+      "label": "Article descriptions with ellipsis, cut, over 160 or under 120",
+      "value": 1900,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "desc_main",
+      "label": "Main page descriptions with ellipsis, cut, over 160 or under 120",
+      "value": 14,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "h1",
+      "label": "Pages with H1 count other than 1",
+      "value": 1,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "og_image",
+      "label": "Distinct og:image across pages",
+      "value": "1 for 3191 pages",
+      "target": "one per page",
+      "ok": false
+    },
+    {
+      "key": "main_no_image",
+      "label": "Main pages with no image in Worker HTML",
+      "value": "476 of 504",
+      "target": "by design only",
+      "ok": false
+    },
+    {
+      "key": "img_no_alt",
+      "label": "Images without alt (main pages)",
+      "value": 260,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "pool_sources",
+      "label": "Articles with one or two pool sources",
+      "value": "0 of 2450",
+      "target": "all",
+      "ok": false
+    },
+    {
+      "key": "outside_pool",
+      "label": "Articles with external links outside the pool",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "pool_stale",
+      "label": "Pool entries dead or unchecked for 8 days",
+      "value": 287,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "sales",
+      "label": "Articles with sales boilerplate",
+      "value": 2436,
+      "target": 0,
+      "ok": false
+    },
+    {
+      "key": "cert",
+      "label": "English articles with first-person certification claims",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "key": "all_languages",
+      "label": "English articles present in all 14 languages",
+      "value": "156 of 199",
+      "target": "all",
+      "ok": false
+    },
+    {
+      "key": "app_noindex",
+      "label": "App routes without X-Robots-Tag noindex",
+      "value": 0,
+      "target": 0,
+      "ok": true
+    }
+  ]
+}
