@@ -310,7 +310,7 @@ describe('wrangler.jsonc, Env and the router agree', () => {
       SUPABASE_URL: 'https://data.microns.internal',
       SITE_ORIGIN: 'https://www.micronshub.eu',
       PREVIEW_HOSTNAMES: '',
-      SEO_STRICT_404: 'false',
+      SEO_STRICT_404: 'true', // SEO work order 2026-12-15, Phase 3.1
       DIRECTORY_INDEX_EMULATION: 'true',
     });
   });

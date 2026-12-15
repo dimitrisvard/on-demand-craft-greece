@@ -31,8 +31,6 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#23282B" />
 
-    <!-- Supabase is on the LCP critical path (homepage content fetched from content_pages); preconnect saves ~100ms. -->
-    <link rel="preconnect" href="https://cfjrtmtaitwzggzpkhxi.supabase.co" crossorigin>
 
     <!-- The old homepage hero preload (b17e4baa…-1600.webp) was removed in rebuild Phase 2: the redesigned
          home page does not show that picture, so every page downloaded an unused 1600 px image while the

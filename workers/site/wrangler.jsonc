@@ -95,9 +95,9 @@
     // Comma-separated extra non-production hosts that get X-Robots-Tag: noindex. Every *.workers.dev host and
     // localhost get it anyway, so this stays empty until a custom preview host exists.
     "PREVIEW_HOSTNAMES": "",
-    // Deploy-time default of flag seo.strict_404; an entry in KV FLAGS wins (SEO_PARITY.md §7). "false" keeps
-    // soft-404 parity with Vercel (H-9) until PLAN.md Q5 is answered (P3-7).
-    "SEO_STRICT_404": "false",
+    // Deploy-time default of flag seo.strict_404; an entry in KV FLAGS wins (SEO_PARITY.md §7). "true" since the SEO
+    // work order of 2026-12-15 (Phase 3.1): unknown public paths answer 404, not the SPA shell with 200.
+    "SEO_STRICT_404": "true",
     // Target of the /api forward (src/api/forward.ts): paths outside the /api catalogue, and every /api request
     // while api.forward_to_vercel is on. The Vercel deployment host, not www: once the Phase 3 routes send www to
     // this Worker, the forward refuses to call its own host.
@@ -210,7 +210,7 @@
         "SUPABASE_URL": "https://data.microns.internal",
         "SITE_ORIGIN": "https://www.micronshub.eu",
         "PREVIEW_HOSTNAMES": "",
-        "SEO_STRICT_404": "false",
+        "SEO_STRICT_404": "true",
         "API_FORWARD_ORIGIN": "https://on-demand-craft-greece.vercel.app",
         "DIRECTORY_INDEX_EMULATION": "true",
         "API_FORWARD_TO_VERCEL": "false",

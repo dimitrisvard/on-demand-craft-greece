@@ -66,13 +66,13 @@ describe('SitemapWorkflow', () => {
     const copy = h.ports.bucket.objects.get(SITEMAP_R2_KEY)!;
     expect(new TextDecoder().decode(copy.bytes)).toBe(expected);
     expect(copy.httpMetadata).toEqual({ contentType: 'application/xml' });
-    expect(copy.customMetadata).toEqual({ sha256: sha, urls: String(607 + MATERIAL_URL_COUNT), generated_at: new Date(NOW).toISOString() });
+    expect(copy.customMetadata).toEqual({ sha256: sha, urls: String(621 + MATERIAL_URL_COUNT), generated_at: new Date(NOW).toISOString() });
     const monitored = h.db.rows('gsc_monitored_urls');
     expect(monitored).toHaveLength(299);
     expect(monitored[0]).toMatchObject({ service_type: 'blog_article', priority: 5 });
     const run = runByKey(h, `content_daily.sitemap:${DAY}`)!;
     expect(run).toMatchObject({ agent: 'content_daily.sitemap', trigger: 'workflow', parent_run_id: parent, status: 'succeeded', workflow_name: 'sitemap', workflow_instance_id: `sitemap-${DAY}` });
-    expect(run.output).toEqual({ urls: 607 + MATERIAL_URL_COUNT, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
+    expect(run.output).toEqual({ urls: 621 + MATERIAL_URL_COUNT, articles: 300, bytes: Buffer.byteLength(expected), sha256: sha, uploaded: true, shadow_key: SITEMAP_R2_KEY, monitored_urls: 299 });
     expect(h.p5.telegramText.messages).toEqual([]);
   });
 

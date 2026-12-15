@@ -2,13 +2,18 @@
 // vercel.json redirects, middleware and rewrites for every method.
 //
 //   1 redirect table (src/redirects.ts)            vercel.json redirects run before middleware and filesystem
+//   1b canonical addresses (src/seo-routing.ts)    SEO work order 2026-12-15 Phase 3: / -> /en, case, trailing slash,
+//                                                  /{lang}/home, wrong blog folders, dead service and language-less
+//                                                  main addresses; 301, GET and HEAD only
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
-//   6 env.ASSETS.fetch(request)                    file, or the SPA shell with 200 (not_found_handling)
+//   5b unknown language-less path (seo.strict_404 on): 404 with the English not-found page, unless a file exists
+//   6 env.ASSETS.fetch(request)                    file, or the SPA shell with 200 (not_found_handling); app routes
+//                                                  (login, dashboards) get X-Robots-Tag: noindex
 //     HEAD in steps 5-6 reads the asset as GET to set Content-Length (headFromAssets; SEO_PARITY.md G8 #10)
 //
 // Every response passes through finalise() (src/preview.ts) exactly once, here, except a 101 (the Realtime stub's
@@ -35,8 +40,10 @@ import { LOG_PREFIX } from './env';
 import { finalise } from './preview';
 import { matchRedirect } from './redirects';
 import { handleSeo } from './seo/handler';
+import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found';
+import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
-import { serveStatic } from './static';
+import { hasStaticFile, serveStatic } from './static';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'seo' | 'static';
 
@@ -85,6 +92,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // 1. Redirect table: before the SEO handler, because sources such as /en/dawycena sit inside /{lang}/*.
     const redirect = matchRedirect(url);
     if (redirect) return redirect;
+    // 1b. Canonical addresses (Phase 3.1).
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const canonical = canonicalRedirect(url);
+      if (canonical) return canonical;
+    }
 
     // 2. Sitemap routes, before /api/* so /api/sitemap is answered locally.
     step = 'sitemap';
@@ -115,8 +127,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     // 5-6. Static assets.
     step = 'static';
-    if (request.method === 'HEAD') return await headFromAssets(request, env);
-    return await serveFromAssets(request, env);
+    // 5b. A language-less path nothing serves: a real 404 (the SPA shell with 200 was a soft 404).
+    if ((request.method === 'GET' || request.method === 'HEAD') && isLanguageLessUnknown(url.pathname)
+      && (await strict404Enabled(env, url.pathname)) && !(await hasStaticFile(url, env))) {
+      const shell = await fetchShell(env, url);
+      if (shell) return notFoundResponse(shell, 'en');
+    }
+    const res = request.method === 'HEAD' ? await headFromAssets(request, env) : await serveFromAssets(request, env);
+    if (!isAppPath(url.pathname)) return res;
+    const out = new Response(res.body, res);
+    out.headers.set('X-Robots-Tag', 'noindex');
+    return out;
   } catch (err) {
     logStepError(step, request, url, err);
     return internalError();
