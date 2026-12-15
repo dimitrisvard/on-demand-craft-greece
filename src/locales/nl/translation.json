@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "Een afgewezen aanvraag kan geen order worden.",
   "mh_portal_err_not_found": "Deze aanvraag is niet gevonden in uw account.",
   "mh_portal_err_permission": "Uw sessie is verlopen of deze aanvraag hoort bij een ander account. Meld u opnieuw aan.",
-  "mh_portal_err_retry": "Probeer het opnieuw. Lukt het nog steeds niet, schrijf ons dan."
+  "mh_portal_err_retry": "Probeer het opnieuw. Lukt het nog steeds niet, schrijf ons dan.",
+  "mh_article_cta_heading": "Heeft u een onderdeel om te laten maken?",
+  "mh_article_cta_text": "Stuur uw tekening of CAD-bestand en ontvang binnen 24 uur een offerte. Wij maken de onderdelen zelf in Heraklion, Griekenland.",
+  "mh_article_sources": "Bronnen",
+  "mh_article_last_updated": "Laatst bijgewerkt"
 }

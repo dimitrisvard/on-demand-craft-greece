@@ -1617,5 +1617,9 @@
   "mh_portal_err_declined": "A declined request cannot become an order.",
   "mh_portal_err_not_found": "This request was not found in your account.",
   "mh_portal_err_permission": "Your session has ended or this request belongs to another account. Please sign in again.",
-  "mh_portal_err_retry": "Please try again. If it keeps failing, write to us."
+  "mh_portal_err_retry": "Please try again. If it keeps failing, write to us.",
+  "mh_article_cta_heading": "Have a part to make?",
+  "mh_article_cta_text": "Send your drawing or CAD file and receive a quote within 24 hours. We manufacture the parts ourselves in Heraklion, Greece.",
+  "mh_article_sources": "Sources",
+  "mh_article_last_updated": "Last updated"
 }

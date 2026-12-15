@@ -43,6 +43,8 @@ interface PoolRow extends Record<string, unknown> {
   url_by_lang: Record<string, string> | string | null;
   lang: string | null;
   status: PoolEntry['status'];
+  publisher?: string | null;
+  title?: string | null;
 }
 
 function urlByLang(v: PoolRow['url_by_lang']): Record<string, string> {
@@ -62,9 +64,9 @@ function urlByLang(v: PoolRow['url_by_lang']): Record<string, string> {
 export async function loadLinkData(db: Db): Promise<LinkData> {
   const [rows, pool] = await Promise.all([
     selectAll<IndexRow>(db, 'articles', { columns: 'id,translation_id,language,slug,status' }),
-    selectAll<PoolRow>(db, 'outbound_link_pool', { columns: 'id,url,url_by_lang,lang,status' }),
+    selectAll<PoolRow>(db, 'outbound_link_pool', { columns: 'id,url,url_by_lang,lang,status,publisher,title' }),
   ]);
-  const entries: PoolEntry[] = pool.map((p) => ({ id: p.id, url: p.url, urlByLang: urlByLang(p.url_by_lang), lang: p.lang ?? 'en', status: p.status }));
+  const entries: PoolEntry[] = pool.map((p) => ({ id: p.id, url: p.url, urlByLang: urlByLang(p.url_by_lang), lang: p.lang ?? 'en', status: p.status, ...(p.publisher ? { publisher: p.publisher } : {}), ...(p.title ? { title: p.title } : {}) }));
   return { ctx: contextFromRows(rows, entries), index: articleIndexFromRows(rows) };
 }
 

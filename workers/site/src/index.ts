@@ -40,12 +40,13 @@ import { LOG_PREFIX } from './env';
 import { finalise } from './preview';
 import { matchRedirect } from './redirects';
 import { handleSeo } from './seo/handler';
+import { handleCard, isCardPath } from './og/route';
 import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found';
 import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { hasStaticFile, serveStatic } from './static';
 
-type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'seo' | 'static';
+type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
 
 function logStepError(step: Step, request: Request, url: URL, err: unknown): void {
   console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${url.pathname}`, err);
@@ -118,6 +119,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     //     under the T2 runtime guard; otherwise it continues to steps 4-6 as before.
     step = 'data';
     if (isDataPlanePath(url.pathname) || isT2DataPath(url, env)) return await handleDataPlane(request, env, ctx);
+
+    // 3c. Preview cards (SEO audit Phase 5.3): /og/v1/<page path>.png, rendered from the page itself.
+    step = 'og-card';
+    if (isCardPath(url.pathname)) {
+      const card = await handleCard(request, env, ctx);
+      if (card) return card;
+    }
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.

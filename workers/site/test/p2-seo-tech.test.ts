@@ -215,7 +215,9 @@ describe('one source of head tags', () => {
 
   it('React adds no canonical, hreflang, robots or JSON-LD on Worker-rendered routes', () => {
     for (const [name, src] of [['SEOMeta', seoMetaSource], ['ServicePage', servicePageSource], ['Services', servicesSource], ['BlogPost', blogPostSource]] as const) {
-      expect(src, name).not.toMatch(/rel="canonical"|hrefLang=|ld\+json/);
+      // hrefLang on an <a> (the outbound source links of an article, SEO audit Phase 2.4) is a link attribute, not
+      // an alternate: only <link ... hrefLang> would compete with the Worker's head tags.
+      expect(src, name).not.toMatch(/rel="canonical"|<link[^>]*hrefLang=|ld\+json/);
     }
     for (const [name, src] of [['ServicePage', servicePageSource], ['Services', servicesSource], ['BlogPost', blogPostSource]] as const) {
       expect(src, name).not.toMatch(/name="robots"/);
@@ -297,7 +299,7 @@ describe('structured data', () => {
   it('the article page uses the article title as headline and carries a breadcrumb', async () => {
     const run = await runWorker(`/en/blog/${ARTICLE}`);
     const nodes = jsonLd(run.outcome!.body);
-    const article = nodes.find((n) => n['@type'] === 'Article')!;
+    const article = nodes.find((n) => n['@type'] === 'TechArticle')!;
     const title = run.outcome!.body.match(/<h1>([^<]*)<\/h1>/)![1];
     expect(article.headline).toBe(title.replace(/&amp;/g, '&'));
     const crumbs = nodes.find((n) => n['@type'] === 'BreadcrumbList') as { itemListElement: unknown[] };

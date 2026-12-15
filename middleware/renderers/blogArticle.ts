@@ -3,6 +3,8 @@ import { t } from '../i18n';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { blogArticlePath, blogCategoryPath, usableImage, type BlogCategory, type CategorisedRow } from '../blog';
 import { blogCategoryCopy, blogCopy } from '../labels/blogLabels';
+import { articleCtaCopy, articleExtrasCopy, articleSources, lastUpdatedDate } from '../articleExtras';
+import { localizedPath } from '../slugs';
 
 interface RenderArticleInput {
   lang: Lang;
@@ -59,6 +61,28 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
   const byline = publishedDisplay
     ? `  <p>${author}<time datetime="${escapeHtml(publishedIso)}">${publishedDisplay}</time></p>`
     : (author ? `  <p>${author.replace(/, $/, '')}</p>` : '');
+  // Phase 5.5 (SEO work order 2026-12-15): "Last updated" when the article changed after its publication day, the
+  // Sources list from the body's source links, one call-to-action block after the body.
+  const extras = articleExtrasCopy(lang);
+  const updatedDay = lastUpdatedDate(createdAt, updatedAt);
+  const updatedLine = updatedDay ? `  <p>${escapeHtml(extras.lastUpdated)}: <time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(updatedDay)}</time></p>` : '';
+  const sources = articleSources(content);
+  const sourcesHtml = sources.length > 0
+    ? `    <section class="article-sources">
+      <h2>${escapeHtml(extras.sources)}</h2>
+      <ol>
+${sources.map((x) => `        <li>${x.publisher ? `${escapeHtml(x.publisher)}, ` : ''}${x.title ? `<cite>${escapeHtml(x.title)}</cite>, ` : ''}<a href="${escapeHtml(x.href)}" rel="noopener"${x.hreflang ? ` hreflang="${escapeHtml(x.hreflang)}"` : ''}>${escapeHtml(x.href)}</a></li>`).join('\n')}
+      </ol>
+    </section>
+`
+    : '';
+  const cta = articleCtaCopy(lang);
+  const ctaHtml = `    <aside class="article-cta">
+      <h2>${escapeHtml(cta.heading)}</h2>
+      <p>${escapeHtml(cta.text)}</p>
+      <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(cta.button)}</a></p>
+    </aside>
+`;
   const topicLine = category && categoryName
     ? `  <p>${escapeHtml(copy.topic)}: <a href="${blogCategoryPath(lang, category)}">${escapeHtml(categoryName)}</a></p>`
     : '';
@@ -80,6 +104,7 @@ ${related.map((r) => `        <li><a href="${blogArticlePath(lang, r.slug)}">${e
     <header>
       <h1>${escapeHtml(title)}</h1>
 ${byline}
+${updatedLine}
 ${topicLine}
     </header>
 ${renderBreadcrumbs(lang, crumbs)}
@@ -87,7 +112,7 @@ ${hero}
     <div>
 ${body}
     </div>
-${relatedHtml}    <footer>
+${sourcesHtml}${ctaHtml}${relatedHtml}    <footer>
       <p><a href="${blogIndexPath}">&larr; ${escapeHtml(t(lang, 'blog_back_to_blog', 'Back to Blog'))}</a></p>
       <p><time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(modifiedIso.slice(0, 10))}</time></p>
     </footer>

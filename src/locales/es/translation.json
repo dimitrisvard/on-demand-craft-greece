@@ -2201,5 +2201,9 @@
   "mh_portal_err_declined": "Una solicitud rechazada no puede convertirse en pedido.",
   "mh_portal_err_not_found": "Esta solicitud no se ha encontrado en su cuenta.",
   "mh_portal_err_permission": "Su sesión ha caducado o esta solicitud pertenece a otra cuenta. Vuelva a iniciar sesión.",
-  "mh_portal_err_retry": "Inténtelo de nuevo. Si el error persiste, escríbanos."
+  "mh_portal_err_retry": "Inténtelo de nuevo. Si el error persiste, escríbanos.",
+  "mh_article_cta_heading": "¿Tiene una pieza que fabricar?",
+  "mh_article_cta_text": "Envíe su plano o archivo CAD y reciba un presupuesto en 24 horas. Fabricamos las piezas nosotros mismos en Heraclión, Grecia.",
+  "mh_article_sources": "Fuentes",
+  "mh_article_last_updated": "Última actualización"
 }

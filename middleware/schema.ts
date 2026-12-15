@@ -223,10 +223,14 @@ export function articleSchema(params: {
   createdAt: string; updatedAt: string | null; image: string | null; url: string;
   authorName?: string | null;
   section?: string | null;
+  /** Words of the body (SEO work order 2026-12-15, Phase 5.4). */
+  wordCount?: number;
+  /** The outbound sources of the body (middleware/articleExtras.ts articleSources). */
+  citations?: ReadonlyArray<{ href: string; publisher: string; title: string }>;
 }): string {
   const out: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'TechArticle',
     headline: params.headline,
     description: params.description,
     inLanguage: params.lang,
@@ -237,6 +241,15 @@ export function articleSchema(params: {
     mainEntityOfPage: params.url,
   };
   if (params.section) out.articleSection = params.section;
+  if (params.wordCount && params.wordCount > 0) out.wordCount = params.wordCount;
+  if (params.citations && params.citations.length > 0) {
+    out.citation = params.citations.map((c) => ({
+      '@type': 'CreativeWork',
+      url: c.href,
+      ...(c.title ? { name: c.title } : {}),
+      ...(c.publisher ? { publisher: { '@type': 'Organization', name: c.publisher } } : {}),
+    }));
+  }
   if (params.image && params.image !== DEFAULT_IMAGE && !/\/logo\d*\.png$/.test(params.image)) out.image = params.image;
   return JSON.stringify(out);
 }

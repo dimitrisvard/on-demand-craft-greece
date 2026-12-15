@@ -315,7 +315,7 @@ describe('article page (Worker HTML)', () => {
     expect(related.length).toBeLessThanOrEqual(6);
     const rows = categorise(EN, englishIndexFromRows(EN));
     for (const slug of related) expect(rows.find((r) => r.slug === slug)?.category, slug).toBe('sheet-metal');
-    const article = jsonLd(html).find((n) => n['@type'] === 'Article')!;
+    const article = jsonLd(html).find((n) => n['@type'] === 'TechArticle')!;
     expect(article.articleSection).toBe('Sheet metal and fabrication');
   });
 
@@ -326,7 +326,10 @@ describe('article page (Worker HTML)', () => {
     });
     const html = run.outcome!.body;
     expect(html).not.toContain('amazonaws');
-    expect(jsonLd(html).find((n) => n['@type'] === 'Article')!.image).toBeUndefined();
+    // SEO audit Phase 5.3: without a usable featured image the page's own preview card is the share and schema image.
+    const card = `https://www.micronshub.eu/og/v1/en/blog/${ARTICLE}.png`;
+    expect(jsonLd(html).find((n) => n['@type'] === 'TechArticle')!.image).toBe(card);
+    expect(html).toContain(`<meta property="og:image" content="${card}" />`);
   });
 
   it('a translated article (de) uses the category of the English sibling', async () => {

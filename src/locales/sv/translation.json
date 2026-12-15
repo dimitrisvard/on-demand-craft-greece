@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "En avböjd förfrågan kan inte bli en order.",
   "mh_portal_err_not_found": "Den här förfrågan hittades inte i ditt konto.",
   "mh_portal_err_permission": "Din session har gått ut eller så hör förfrågan till ett annat konto. Logga in igen.",
-  "mh_portal_err_retry": "Försök igen. Skriv till oss om det fortsätter att misslyckas."
+  "mh_portal_err_retry": "Försök igen. Skriv till oss om det fortsätter att misslyckas.",
+  "mh_article_cta_heading": "Har du en detalj som ska tillverkas?",
+  "mh_article_cta_text": "Skicka din ritning eller CAD-fil och få en offert inom 24 timmar. Vi tillverkar detaljerna själva i Heraklion, Grekland.",
+  "mh_article_sources": "Källor",
+  "mh_article_last_updated": "Senast uppdaterad"
 }

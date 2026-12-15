@@ -20,7 +20,7 @@ const PAGE = `<!doctype html><html><head><title>CNC tolerances | Microns Hub</ti
 <article id="seo-content" lang="en"><article><header><h1>CNC tolerances</h1></header>
 <nav aria-label="breadcrumb"><a href="/en">Home</a></nav>
 <p>Text, <a href="/en/blog/z" data-link="article:abc">link</a> and <img src="a.png" alt="part"><img src="b.png"></p>
-<section><a href="/en/blog/related">Related</a></section><footer>f</footer></article>
+<section><a href="/en/blog/related">Related</a></section><aside class="article-cta"><p><a href="/en/quote">Get a quote</a></p></aside><footer>f</footer></article>
 <nav aria-label="site"><a href="/en/quote" target="_blank">Quote</a></nav></article></body></html>`;
 
 test('pageFacts reads head and body', () => {
@@ -32,14 +32,14 @@ test('pageFacts reads head and body', () => {
   assert.equal(f.images, 2);
   assert.equal(f.imagesWithoutAlt, 1);
   assert.equal(f.ogImage, 'https://www.micronshub.eu/og/x.png');
-  assert.equal(f.anchors.find((a) => a.href === '/en/quote')?.target, '_blank');
+  assert.ok(f.anchors.some((a) => a.href === '/en/quote' && a.target === '_blank'));
   assert.equal(f.anchors.find((a) => a.href === '/en/blog/z')?.dataLink, 'article:abc');
 });
 
 test('articleBodyOf drops header, breadcrumb, related section and footer', () => {
   const body = articleBodyOf(PAGE)!;
   assert.match(body, /\/en\/blog\/z/);
-  assert.doesNotMatch(body, /related|breadcrumb|<h1|\/en\/quote/);
+  assert.doesNotMatch(body, /related|breadcrumb|<h1|\/en\/quote|article-cta/);
 });
 
 test('title and description rules', () => {

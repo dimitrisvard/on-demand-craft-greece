@@ -74,6 +74,10 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
     // Open Graph locale for the active language; the shell only sets og:url,
     // og:title etc., so og:locale is new to this injection pass.
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
+    ...(meta.imageAlt ? [
+      `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
+      `<meta name="twitter:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
+    ] : []),
   ];
   for (const block of jsonLdBlocks) {
     injections.push(`<script type="application/ld+json">\n    ${block}\n    </script>`);

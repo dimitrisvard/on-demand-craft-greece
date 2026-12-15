@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "Una richiesta rifiutata non può diventare un ordine.",
   "mh_portal_err_not_found": "Questa richiesta non è stata trovata nel suo account.",
   "mh_portal_err_permission": "La sessione è scaduta oppure questa richiesta appartiene a un altro account. Acceda di nuovo.",
-  "mh_portal_err_retry": "Riprovi. Se il problema persiste, ci scriva."
+  "mh_portal_err_retry": "Riprovi. Se il problema persiste, ci scriva.",
+  "mh_article_cta_heading": "Avete un pezzo da realizzare?",
+  "mh_article_cta_text": "Inviate il disegno o il file CAD e ricevete un preventivo entro 24 ore. Realizziamo i pezzi direttamente a Heraklion, in Grecia.",
+  "mh_article_sources": "Fonti",
+  "mh_article_last_updated": "Ultimo aggiornamento"
 }

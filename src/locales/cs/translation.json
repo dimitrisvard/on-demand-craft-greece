@@ -2200,5 +2200,9 @@
   "mh_portal_err_declined": "Z odmítnuté poptávky nelze vytvořit objednávku.",
   "mh_portal_err_not_found": "Tato poptávka nebyla ve vašem účtu nalezena.",
   "mh_portal_err_permission": "Vaše přihlášení vypršelo nebo tato poptávka patří k jinému účtu. Přihlaste se prosím znovu.",
-  "mh_portal_err_retry": "Zkuste to prosím znovu. Pokud potíže přetrvávají, napište nám."
+  "mh_portal_err_retry": "Zkuste to prosím znovu. Pokud potíže přetrvávají, napište nám.",
+  "mh_article_cta_heading": "Potřebujete vyrobit díl?",
+  "mh_article_cta_text": "Pošlete nám výkres nebo soubor CAD a do 24 hodin obdržíte nabídku. Díly vyrábíme sami v Heraklionu v Řecku.",
+  "mh_article_sources": "Zdroje",
+  "mh_article_last_updated": "Naposledy aktualizováno"
 }

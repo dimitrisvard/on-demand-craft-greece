@@ -12,7 +12,8 @@
 //   - No person and no model writes or translates an href: generator, translator, editor and repair scripts write
 //     data-link, and this module computes href for every language.
 //   - Internal links get href only (no target, no rel). Sources get href, rel="noopener" and hreflang when the source
-//     page is in another language than the article; no nofollow, same tab.
+//     page is in another language than the article; no nofollow, same tab. A source also carries its publisher and
+//     title (data-src-publisher, data-src-title), from which both renderers build the article's Sources list.
 //   - An article that has no version in the language is never linked through another language: the anchor becomes a
 //     span and comes back by itself when the translation exists.
 //   - Idempotent: compileLinks(compileLinks(x)) === compileLinks(x).
@@ -36,6 +37,9 @@ export interface PoolEntry {
   /** Language of `url` (default en). */
   lang?: string;
   status: 'active' | 'blocked_check' | 'dead' | 'disabled';
+  /** Publisher and page title, printed on the anchor (data-src-publisher, data-src-title) for the Sources list. */
+  publisher?: string;
+  title?: string;
 }
 
 export interface LinkContext {
@@ -50,6 +54,9 @@ export interface ResolvedLink {
   external: boolean;
   /** Language of the target page when it differs from the article language (sources only). */
   hreflang?: string;
+  /** Publisher and title of a source (sources only). */
+  publisher?: string;
+  title?: string;
 }
 
 /** Page route keys accepted in data-link="page:<key>". */
@@ -134,10 +141,11 @@ export function resolveLink(ref: LinkRef, lang: string, ctx: LinkContext): Resol
     case 'src': {
       const e = ctx.pool?.(ref.id);
       if (!e || e.status === 'dead' || e.status === 'disabled') return null;
+      const cite = { ...(e.publisher ? { publisher: e.publisher } : {}), ...(e.title ? { title: e.title } : {}) };
       const local = e.urlByLang?.[lang];
-      if (local) return { href: local, external: true };
+      if (local) return { href: local, external: true, ...cite };
       const srcLang = e.lang || 'en';
-      return { href: e.url, external: true, hreflang: srcLang !== lang ? srcLang : undefined };
+      return { href: e.url, external: true, hreflang: srcLang !== lang ? srcLang : undefined, ...cite };
     }
   }
 }
@@ -154,7 +162,7 @@ function keptAttributes(raw: string): string {
   let m: RegExpExecArray | null;
   while ((m = re.exec(inner)) !== null) {
     const name = m[1].toLowerCase();
-    if (name === 'href' || name === 'target' || name === 'rel' || name === 'hreflang' || name === 'data-link') continue;
+    if (name === 'href' || name === 'target' || name === 'rel' || name === 'hreflang' || name === 'data-link' || name === 'data-src-publisher' || name === 'data-src-title') continue;
     out.push(m[0]);
   }
   return out.length ? ' ' + out.join(' ') : '';
@@ -168,7 +176,8 @@ function openingTag(name: 'a' | 'span', refValue: string, raw: string, link: Res
     attrs += ' rel="noopener"';
     if (link.hreflang) attrs += ` hreflang="${link.hreflang}"`;
   }
-  return `<a ${attrs} data-link="${escapeAttr(refValue)}"${kept}>`;
+  const cite = link.external ? `${link.publisher ? ` data-src-publisher="${escapeAttr(link.publisher)}"` : ''}${link.title ? ` data-src-title="${escapeAttr(link.title)}"` : ''}` : '';
+  return `<a ${attrs} data-link="${escapeAttr(refValue)}"${cite}${kept}>`;
 }
 
 /** Index of the closing tag that matches the opening tag at i (same name, nesting counted), or -1. */

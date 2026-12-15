@@ -71,6 +71,8 @@ export interface PageMeta {
   description: string;
   ogType: string;
   image: string;
+  /** og:image:alt / twitter:image:alt; omitted when unset (SEO audit Phase 5.3). */
+  imageAlt?: string;
 }
 
 export const SITE_BASE = 'https://www.micronshub.eu';

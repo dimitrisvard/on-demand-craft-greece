@@ -51,6 +51,8 @@ import { contentAliasRedirectTarget } from './middleware/legal';
 import { legalStaticDocument } from './middleware/renderers/legalPage';
 import { contentHeadMeta } from './middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from './middleware/renderers/materials';
+import { articleSources, wordCountOf } from './middleware/articleExtras';
+import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from './workers/site/src/og/card';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -537,6 +539,11 @@ export default async function middleware(request: Request): Promise<Response | u
   // renderer fell back, 'none' for routes that don't source from service_pages.
   let seoSource: 'db' | 'i18n' | 'none' = 'none';
   let robots: string | undefined;
+  // Preview card (SEO audit Phase 5.3), same as the Worker.
+  let cardHeading: string | undefined;
+  let cardLabel = '';
+  let cardBackground: CardBackground | null = 'workshop';
+  let ownImage: string | undefined;
 
   switch (route.type) {
     case 'homepage': {
@@ -587,6 +594,7 @@ export default async function middleware(request: Request): Promise<Response | u
       canonicalPath = localizedPath(route.lang, 'service-detail', route.serviceId);
       hreflangTags = staticHreflangs((l) => localizedPath(l, 'service-detail', route.serviceId));
       seoSource = row ? 'db' : 'i18n';
+      cardBackground = backgroundForService(route.serviceId!);
       const rendered = renderServiceDetail(route.lang, route.serviceId!, row);
       bodyHtml = rendered.bodyHtml;
       jsonLdBlocks = rendered.jsonLd;
@@ -617,7 +625,10 @@ export default async function middleware(request: Request): Promise<Response | u
       if (rendered.outOfRange) return notFound(url, originalHtml);
       const pathFor = (n: number) => (category ? blogCategoryPath(lang, category, n) : blogIndexPath(lang, n));
       const pageWord = blogCopy(lang).page;
+      cardLabel = blogCopy(lang).blog;
       if (category) {
+        cardBackground = backgroundForCategory(category);
+        cardHeading = blogCategoryTitle(lang, category);
         meta = {
           title: pagedTitle(withBrand(blogCategoryTitle(lang, category)), page, pageWord),
           description: blogCategoryDescription(lang, category),
@@ -626,6 +637,7 @@ export default async function middleware(request: Request): Promise<Response | u
         };
       } else {
         const base = getMeta(route);
+        cardHeading = headingFromTitle(base.title);
         meta = { ...base, title: pagedTitle(base.title, page, pageWord) };
       }
       canonicalPath = pathFor(page);
@@ -733,6 +745,7 @@ export default async function middleware(request: Request): Promise<Response | u
       const rendered = renderMaterialRoute(route);
       if (!rendered) return undefined;
       meta = rendered.meta;
+      cardBackground = 'materials';
       canonicalPath = rendered.canonicalPath;
       hreflangTags = rendered.hreflangTags;
       bodyHtml = rendered.bodyHtml;
@@ -805,7 +818,9 @@ export default async function middleware(request: Request): Promise<Response | u
         articleSchema({
           lang: route.lang, headline: article.title, description,
           createdAt: article.created_at, updatedAt: article.updated_at,
-          image: realImage, url: canonicalUrl, section: categoryName,
+          image: realImage || cardUrl(SITE_BASE, canonicalPath), url: canonicalUrl, section: categoryName,
+          wordCount: wordCountOf(article.content),
+          citations: articleSources(article.content),
         }),
         breadcrumbSchema(route.lang, [
           { name: t(route.lang, 'home', 'Home'), path: localizedPath(route.lang, 'homepage') },
@@ -815,6 +830,10 @@ export default async function middleware(request: Request): Promise<Response | u
         ]),
       ];
       meta = { title, description, ogType: 'article', image };
+      ownImage = realImage || undefined;
+      cardHeading = article.title;
+      cardLabel = categoryName;
+      cardBackground = backgroundForCategory(articleCategory);
       bodyHtml = renderArticleFromRow({
         lang: route.lang,
         title: article.title,
@@ -837,6 +856,9 @@ export default async function middleware(request: Request): Promise<Response | u
 
   // Exactly one Organization node per page, first (rebuild Phase 2 item 3); the other nodes reference it by @id.
   jsonLdBlocks = [organizationSchema(), ...jsonLdBlocks];
+
+  const card: CardSpec = { heading: cardHeading ?? headingFromTitle(meta.title), label: cardLabel, background: cardBackground };
+  meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
   const modifiedHtml = rewriteHtml(originalHtml, {
     meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,

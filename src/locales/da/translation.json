@@ -2201,5 +2201,9 @@
   "mh_portal_err_declined": "En afvist forespørgsel kan ikke blive til en ordre.",
   "mh_portal_err_not_found": "Denne forespørgsel blev ikke fundet på din konto.",
   "mh_portal_err_permission": "Din session er udløbet, eller forespørgslen hører til en anden konto. Log venligst ind igen.",
-  "mh_portal_err_retry": "Prøv venligst igen. Skriv til os, hvis det bliver ved med at mislykkes."
+  "mh_portal_err_retry": "Prøv venligst igen. Skriv til os, hvis det bliver ved med at mislykkes.",
+  "mh_article_cta_heading": "Har du en del, der skal fremstilles?",
+  "mh_article_cta_text": "Send din tegning eller CAD-fil, og få et tilbud inden for 24 timer. Vi fremstiller selv delene i Heraklion, Grækenland.",
+  "mh_article_sources": "Kilder",
+  "mh_article_last_updated": "Senest opdateret"
 }

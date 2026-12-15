@@ -13,6 +13,7 @@ import { blogLang, useBlogData } from "@/hooks/useBlogData";
 import { localizedPath } from "../../middleware/slugs";
 import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usableImage } from "../../middleware/blog";
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
+import { articleCtaCopy, articleExtrasCopy, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 
 interface Article {
   id: string;
@@ -149,6 +150,11 @@ const BlogPost = () => {
   const categoryName = category ? blogCategoryCopy(listLang, category).name : null;
   const related = listRow && blogList ? relatedArticles(blogList.rows, listRow) : [];
   const heroImage = usableImage(article.featured_image);
+  // Phase 5.5 (SEO work order 2026-12-15): same as the Worker HTML (middleware/articleExtras.ts).
+  const extras = articleExtrasCopy(listLang);
+  const updatedDay = lastUpdatedDate(article.created_at, article.updated_at);
+  const sources = articleSources(article.content);
+  const cta = articleCtaCopy(listLang);
 
   return (
     <div className="min-h-screen bg-white">
@@ -193,6 +199,11 @@ const BlogPost = () => {
                   <Clock aria-hidden="true" className="h-4 w-4 mr-1.5 text-mh-teal" />
                   {t('mh_blog_min_read', '{{n}} min read', { n: Math.max(1, Math.ceil(article.content.replace(/<[^>]*>/g, '').split(' ').length / 200)) })}
                 </span>
+                {updatedDay && (
+                  <span className="font-mono tabular-nums">
+                    {extras.lastUpdated}: <time dateTime={article.updated_at}>{new Date(article.updated_at).toLocaleDateString(listLang, { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+                  </span>
+                )}
                 {article.author_name && (
                   <span className="font-semibold text-mh-slate">{copy.writtenBy} {article.author_name}</span>
                 )}
@@ -225,6 +236,29 @@ const BlogPost = () => {
               className="prose prose-lg prose-blue max-w-none"
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
+
+            {sources.length > 0 && (
+              <section className="article-sources mt-12 border-t border-mh-rule pt-8">
+                <h2 className="m-0 text-[22px] font-extrabold tracking-[-0.02em] text-mh-graphite">{extras.sources}</h2>
+                <ol className="mt-4 pl-5 space-y-2 text-[15px] leading-[1.5] text-mh-slate">
+                  {sources.map((x) => (
+                    <li key={x.href} className="[overflow-wrap:anywhere]">
+                      {x.publisher && <>{x.publisher}, </>}
+                      {x.title && <><cite>{x.title}</cite>, </>}
+                      <a href={x.href} rel="noopener" hrefLang={x.hreflang} className="text-mh-teal underline-offset-4 hover:underline">{x.href}</a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            <aside className="article-cta mt-12 rounded-[10px] bg-mh-graphite p-6 sm:p-8 text-white">
+              <h2 className="m-0 text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] leading-tight text-white">{cta.heading}</h2>
+              <p className="mt-3 mb-5 text-[16px] leading-[1.55] text-[#E2E8F0]">{cta.text}</p>
+              <Link to={localizedPath(listLang, 'quote')} className="inline-flex items-center min-h-[44px] rounded-[8px] bg-mh-teal px-5 font-bold text-white no-underline transition-colors hover:bg-mh-teal-hover">
+                {cta.button}<ArrowRight aria-hidden="true" className="h-4 w-4 ml-2" />
+              </Link>
+            </aside>
 
             {related.length > 0 && (
               <section className="mt-14 rounded-[10px] border border-mh-rule bg-mh-paper p-5 sm:p-8">
