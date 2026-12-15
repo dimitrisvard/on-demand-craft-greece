@@ -33,7 +33,8 @@ import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../content/g
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
 import { translateRunKey } from '../content/report';
-import { TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage } from '../content/translate';
+import { loadLinkData } from '../content/link-pass-db';
+import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage } from '../content/translate';
 import { DbError } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
@@ -184,11 +185,16 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
       m.language,
       {
         call: async (prompt, kind) => {
-          const usageStep = kind === 'main' ? 'translate' : 'translate-table';
+          const usageStep = kind === 'main' ? 'translate' : kind === 'meta' ? 'translate-meta' : 'translate-table';
           let answer: Awaited<ReturnType<typeof callGemini>>;
           try {
             answer = await callGemini(p5.textLlm, prompt, {
-              meta: kind === 'main' ? meta(`translate-${m.language}`, TRANSLATE_PROMPT_ID) : meta(`translate-table-${m.language}`, TRANSLATE_TABLE_PROMPT_ID),
+              meta:
+                kind === 'main'
+                  ? meta(`translate-${m.language}`, TRANSLATE_PROMPT_ID)
+                  : kind === 'meta'
+                    ? meta(`translate-meta-${m.language}`, TRANSLATE_META_PROMPT_ID)
+                    : meta(`translate-table-${m.language}`, TRANSLATE_TABLE_PROMPT_ID),
               sleep: deps.sleep,
             });
           } catch (e) {
@@ -202,8 +208,10 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
         },
         now,
         sleep: deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+        links: await loadLinkData(db),
       },
     );
+    if (translation.notes.length > 0) log('translation notes', { ...fields, notes: translation.notes.join(' ') });
 
     // 6 insert (23505 = success when the group's row exists; else the slug is taken by another article)
     let inserted = true;

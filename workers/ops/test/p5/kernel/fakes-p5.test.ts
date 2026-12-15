@@ -21,16 +21,16 @@ import {
   UNSCRIPTED_STATUS,
 } from '../../../src/ports/p5-stub/index';
 
-const META = { agent: 'content_daily.translate', run_id: 'r1', tenant_id: 't1', step: 'translate', prompt: 'content_daily.translate@v1' };
+const META = { agent: 'content_daily.translate', run_id: 'r1', tenant_id: 't1', step: 'translate', prompt: 'content_daily.translate@v2' };
 
 describe('FakeTextLlm', () => {
   it('answers from fixtures keyed by <meta.prompt>:<SHA-256 of the input> and records every call', async () => {
-    const key = await FakeTextLlm.fixtureKey('content_daily.translate@v1', 'Hello');
-    expect(key).toBe('content_daily.translate@v1:185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969');
+    const key = await FakeTextLlm.fixtureKey('content_daily.translate@v2', 'Hello');
+    expect(key).toBe('content_daily.translate@v2:185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969');
     const llm = new FakeTextLlm({ fixtures: { [key]: okText('Hallo', { model: 'gemini-2.5-flash-lite', stop: 'STOP' }) } });
     const hit = await llm.gemini({ model: 'gemini-2.5-flash-lite', prompt: 'Hello', temperature: 0.3, maxOutputTokens: 8192, timeoutMs: 90_000, meta: META });
     expect(hit).toMatchObject({ ok: true, text: 'Hallo', stop: 'STOP', model: 'gemini-2.5-flash-lite' });
-    const miss = await llm.anthropic({ model: 'claude-sonnet-5', maxTokens: 16384, userText: 'Other', timeoutMs: 310_000, gatewayTimeoutMs: 300_000, meta: { ...META, prompt: 'content_daily.generate_en@v1' } });
+    const miss = await llm.anthropic({ model: 'claude-sonnet-5', maxTokens: 16384, userText: 'Other', timeoutMs: 310_000, gatewayTimeoutMs: 300_000, meta: { ...META, prompt: 'content_daily.generate_en@v2' } });
     expect(miss).toMatchObject({ ok: false, code: 'other', retryable: false });
     expect(llm.calls.map((c) => [c.provider, c.model, c.input, c.maxTokens, c.temperature, c.gatewayTimeoutMs])).toEqual([
       ['gemini', 'gemini-2.5-flash-lite', 'Hello', 8192, 0.3, undefined],

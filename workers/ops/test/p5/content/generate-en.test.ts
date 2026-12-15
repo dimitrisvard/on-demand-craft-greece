@@ -1,16 +1,20 @@
-// C5: the English article port against the live generate-daily-article (version 36,
-// test/oracles/generate-daily-article.v36.ts): parser and guards on recorded-style answers (valid, code fence, stray
-// quote, truncated, under 2,000 words), cleanHtmlContent, the prompt text for every rotation, silo neighbours,
-// rotation indices, silo of the day and the slug.
+// C5: the English article generator. v2 (SEO work order 2026-12-15, Phase 1.2): the parser keeps the live recovery
+// (code fence, stray quote, truncated answers; recoverContentField is compared with generate-daily-article v36) but
+// checks titles and descriptions by rule instead of cutting them, the clean-up no longer glues links to words (R1),
+// the prompt passes references instead of addresses, and finishMasterContent compiles links and enforces the
+// source rules. The database helpers below are still compared with the live queries.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { articleIndexFromRows, contextFromRows, type PoolEntry } from '../../../../shared/src/content/links';
+import { tagSequence } from '../../../../shared/src/content/html-tokens';
 import {
   ArticleRejectedError,
   cleanHtmlContent,
   fetchSiloNeighbors,
-  formatSiloArticlesForPrompt,
+  finishMasterContent,
   generateSlug,
   parseMasterArticle,
+  prepareGeneration,
   recoverContentField,
   renderGeneratePrompt,
   rotationIndices,
@@ -27,57 +31,41 @@ afterEach(() => vi.useRealTimers());
 
 const TITLE = 'Precision CNC Machining of Al 6061-T6: Tolerances (ISO 2768) & Cost';
 
-/** The live parser's result for an answer, or the error message it throws. */
-async function liveParse(answer: string, title = TITLE): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; message: string }> {
-  oracle.setOracleModel(async () => answer);
-  try {
-    return { ok: true, value: await oracle.generateMasterArticle(title, 'Advanced CNC Machining Strategy', '- x', 0, 0) };
-  } catch (e) {
-    return { ok: false, message: (e as Error).message };
-  }
-}
-
-function portParse(answer: string, title = TITLE): { ok: true; value: Record<string, unknown> } | { ok: false; message: string } {
-  try {
-    const r = parseMasterArticle(answer, title);
-    const { words: _w, ...rest } = r;
-    return { ok: true, value: rest };
-  } catch (e) {
-    expect(e).toBeInstanceOf(ArticleRejectedError);
-    return { ok: false, message: (e as Error).message };
-  }
-}
-
-describe('parser and guards against the live code', () => {
+describe('parser and guards (v2)', () => {
   const long = articleHtml(2300, { seed: 1 });
-  const cases: Array<[string, string]> = [
-    ['valid JSON', modelJson(long)],
-    ['code fence', modelJson(long, { fence: true })],
-    ['stray quote in content (key-anchored recovery)', strayQuoteJson(long)],
-    ['truncated answer (no closing key)', modelJson(long).slice(0, 9000)],
-    ['under 2,000 words', modelJson(articleHtml(1500, { seed: 2 }))],
-    ['H1 with the title and long meta fields', modelJson(`<h1>${TITLE}</h1>\n` + long, { metaTitle: 'T'.repeat(120), excerpt: 'E'.repeat(400), metaDescription: '```json D' })],
-    ['no JSON at all', 'I cannot do that.'],
-    ['broken JSON without content key', '{"excerpt": "x", '],
-  ];
-  for (const [name, answer] of cases) {
-    it(name, async () => {
-      const live = await liveParse(answer);
-      const port = portParse(answer);
-      expect(port).toEqual(live);
-    });
-  }
 
-  it('outcomes: valid and stray-quote publish >= 2,000 words; truncated and short are rejected', () => {
-    expect(parseMasterArticle(modelJson(long), TITLE).words).toBeGreaterThanOrEqual(2000);
-    expect(parseMasterArticle(strayQuoteJson(long), TITLE).words).toBeGreaterThanOrEqual(2000);
-    expect(() => parseMasterArticle(modelJson(long).slice(0, 9000), TITLE)).toThrow(/Article too short/);
-    expect(() => parseMasterArticle(modelJson(articleHtml(1500, { seed: 2 })), TITLE)).toThrow(/Article too short: \d+ words/);
-    const h1 = parseMasterArticle(modelJson(`<h1>${TITLE}</h1>\n` + long), TITLE);
-    expect(h1.content).not.toContain('<h1');
+  it('valid JSON, a code fence and a stray quote all parse; meta fields are kept whole', () => {
+    for (const answer of [modelJson(long), modelJson(long, { fence: true }), strayQuoteJson(long)]) {
+      const r = parseMasterArticle(answer, TITLE);
+      expect(r.words).toBeGreaterThanOrEqual(2000);
+      expect(r.metaTitle).toBe('Guide | Microns Hub');
+      expect(r.metaDescription.length).toBeGreaterThanOrEqual(130);
+      expect(r.excerpt).toMatch(/\.$/);
+    }
   });
 
-  it('recoverContentField and wordCount', () => {
+  it('truncated, short, no JSON and broken JSON are rejected', () => {
+    expect(() => parseMasterArticle(modelJson(long).slice(0, 6000), TITLE)).toThrow(/Article too short/);
+    expect(() => parseMasterArticle(modelJson(articleHtml(900, { seed: 2 })), TITLE)).toThrow(/Article too short: \d+ words/);
+    expect(() => parseMasterArticle('I cannot do that.', TITLE)).toThrow(ArticleRejectedError);
+    expect(() => parseMasterArticle('{"excerpt": "x", ', TITLE)).toThrow(ArticleRejectedError);
+  });
+
+  it('H1 removed; titles by rule: brand dropped when the topic alone is 49-60, rejected when longer, never cut', () => {
+    const t52 = 'Toleranzen beim CNC-Fräsen von Aluminium und Messing';
+    const r = parseMasterArticle(modelJson(`<h1>${TITLE}</h1>\n${long}`, { metaTitle: `${t52} | Microns Hub` }), TITLE);
+    expect(r.content).not.toContain('<h1');
+    expect(r.metaTitle).toBe(t52);
+    // too long, and the H1 title is too long as well -> rejected
+    expect(() => parseMasterArticle(modelJson(long, { metaTitle: 'T'.repeat(70) }), 'X'.repeat(70))).toThrow(/Meta title out of range \(70/);
+    // too long, but the title fits -> the title by rule
+    expect(parseMasterArticle(modelJson(long, { metaTitle: 'T'.repeat(70) }), 'Bending radii in 1.5 mm steel').metaTitle).toBe('Bending radii in 1.5 mm steel | Microns Hub');
+    expect(() => parseMasterArticle(modelJson(long, { metaDescription: 'Too short.' }), TITLE)).toThrow(/Meta description out of range \(10/);
+    expect(() => parseMasterArticle(modelJson(long, { metaDescription: `${'D'.repeat(140)}...` }), TITLE)).toThrow(/Meta description out of range/);
+    expect(() => parseMasterArticle(modelJson(long, { excerpt: 'E'.repeat(400) }), TITLE)).toThrow(/Excerpt out of range \(400/);
+  });
+
+  it('recoverContentField equals the live helper; wordCount', () => {
     const text = '{"content": "a "b" c", "excerpt": "e"}';
     const start = text.indexOf('"content": "') + 12;
     expect(recoverContentField(text, start)).toEqual(oracle.recoverContentField(text, start));
@@ -85,46 +73,101 @@ describe('parser and guards against the live code', () => {
   });
 });
 
-describe('cleanHtmlContent', () => {
-  it('equals the live clean-up on links, tables, pre/code and whitespace', () => {
-    const inputs = [
-      articleHtml(400, { seed: 9, blogSlugs: ['x-y'] }),
-      '<p>Text<a href="/en/quote">q</a>more.</p>\n\n\n\n<p>  spaced   words  </p>',
-      '<table><tr><td>A<a href="/x">l</a>B</td></tr></table>',
-      '<pre>  keep   spaces  </pre><p>a    b</p><code>x    y</code>',
-      '<p>(<a href="/a">x</a>), <a href="/b">y</a>!</p><td>\n\n\n</td>',
-      '',
-      '<p>same</p><p>same</p><pre><p>same</p></pre>',
-    ];
-    for (const input of inputs) expect(cleanHtmlContent(input)).toBe(oracle.cleanHtmlContent(input));
+describe('cleanHtmlContent (v2)', () => {
+  it('spacing around links and labels is repaired, never removed (R1)', () => {
+    expect(cleanHtmlContent('<p>results,<a href="/en/quote">quote</a>and more.</p>')).toBe('<p>results, <a href="/en/quote">quote</a> and more.</p>');
+    expect(cleanHtmlContent('<ul><li><strong>Label:</strong>Text</li></ul>')).toBe('<ul><li><strong>Label:</strong> Text</li></ul>');
+    expect(cleanHtmlContent('<p>  spaced  </p>')).toBe('<p>spaced</p>');
+  });
+
+  it('spacer <br>, empty paragraphs and inline styles go; tables and pre/code keep their structure', () => {
+    expect(cleanHtmlContent('<p>a</p><br><br><h2>B</h2><p></p><p style="color:red">c</p>')).toBe('<p>a</p>\n<h2>B</h2><p>c</p>');
+    const table = "<table class='editor-table'><tbody><tr><td>A <a href='/x'>l</a> B</td></tr></tbody></table>";
+    expect(tagSequence(cleanHtmlContent(table))).toEqual(tagSequence(table));
+    expect(cleanHtmlContent('<pre>  keep   spaces  </pre>')).toBe('<pre>  keep   spaces  </pre>');
+    expect(cleanHtmlContent('')).toBe('');
+  });
+
+  it('idempotent over a generated article', () => {
+    const once = cleanHtmlContent(articleHtml(600, { seed: 9, blogSlugs: ['x-y'] }));
+    expect(cleanHtmlContent(once)).toBe(once);
   });
 });
 
-describe('prompt text', () => {
-  it('equals the live prompt for every service and quote rotation, with and without neighbours and silo', async () => {
-    const neighbourSets = [[], [{ title: 'Guide "A"', slug: 'guide-a' }], [{ title: 'A', slug: 'a' }, { title: 'B', slug: 'b' }, { title: 'C', slug: 'c' }]];
-    for (const neighbours of neighbourSets) {
-      const related = formatSiloArticlesForPrompt(neighbours);
-      expect(related).toBe(oracle.formatSiloArticlesForPrompt(neighbours));
-      for (let serviceIndex = 0; serviceIndex < 3; serviceIndex++) {
-        for (let quoteIndex = 0; quoteIndex < 5; quoteIndex++) {
-          for (const silo of ['Sheet Metal & Fabrication', null]) {
-            let livePrompt = '';
-            oracle.setOracleModel(async (prompt: string) => {
-              livePrompt = prompt;
-              return modelJson(articleHtml(2100));
-            });
-            await oracle.generateMasterArticle(TITLE, silo, related, serviceIndex, quoteIndex);
-            expect(renderGeneratePrompt({ title: TITLE, siloCategory: silo, relatedArticles: related, serviceIndex, quoteIndex })).toBe(livePrompt);
-          }
-        }
-      }
-    }
+describe('prompt text (v2)', () => {
+  it('references and sources, no address, no sales instruction', () => {
+    const p = renderGeneratePrompt({
+      title: TITLE,
+      siloCategory: 'Advanced CNC Machining Strategy',
+      articles: [{ translationId: '71000000-0000-4000-8000-000000000001', title: 'ISO 2768 tolerances explained' }],
+      sources: [{ id: 'iso-2768', title: 'ISO 2768:2026', publisher: 'ISO', supports: 'general tolerances' }],
+    });
+    expect(p).toContain(`Write a technical article on: "${TITLE}"`);
+    expect(p).toContain('ID 71000000-0000-4000-8000-000000000001: "ISO 2768 tolerances explained"');
+    expect(p).toContain('ID iso-2768: ISO 2768:2026 (ISO), supports: general tolerances');
+    expect(p).toContain('services/cnc-machining: CNC machining');
+    expect(p).toContain('aluminium-6061:');
+    expect(p).not.toMatch(/href='\/en|Get a quote|marketplace platforms, /);
+    expect(p).toMatch(/Never write that anyone holds a certificate/);
   });
 
-  it('a title containing ${...} is inserted as text', () => {
-    const p = renderGeneratePrompt({ title: 'Cost ${x} guide', siloCategory: null, relatedArticles: '-', serviceIndex: 0, quoteIndex: 0 });
+  it('a title containing ${...} is inserted as text; empty lists say so', () => {
+    const p = renderGeneratePrompt({ title: 'Cost ${x} guide', siloCategory: null, articles: [], sources: [] });
     expect(p).toContain('"Cost ${x} guide"');
+    expect(p).toContain('(none yet: skip article links)');
+    expect(p).toContain('(none matches this topic: use no source link)');
+  });
+
+  it('prepareGeneration ranks English articles and pool sources by shared topic words', async () => {
+    const db = new P5MemoryDb();
+    db.seed('articles', [
+      { id: 'a1', title: 'CNC machining tolerances for aluminium', slug: 'a1', language: 'en', status: 'published', translation_id: '71000000-0000-4000-8000-000000000001', created_at: '2026-09-01T00:00:00Z' },
+      { id: 'a2', title: 'Die casting draft angles', slug: 'a2', language: 'en', status: 'published', translation_id: '71000000-0000-4000-8000-000000000002', created_at: '2026-09-02T00:00:00Z' },
+      { id: 'a3', title: 'CNC Bearbeitung', slug: 'a3', language: 'de', status: 'published', translation_id: '71000000-0000-4000-8000-000000000001', created_at: '2026-09-02T00:00:00Z' },
+    ]);
+    db.seed('outbound_link_pool', [
+      { id: 'iso-2768', title: 'ISO 2768:2026 General tolerances', publisher: 'ISO', supports: 'general tolerances', status: 'active', url: 'https://www.iso.org/a', url_by_lang: '{}', lang: 'en' },
+      { id: 'astm-a967', title: 'ASTM A967 passivation', publisher: 'ASTM', supports: 'passivation of stainless steel', status: 'active', url: 'https://www.astm.org/b', url_by_lang: '{}', lang: 'en' },
+      { id: 'iso-old', title: 'ISO tolerances old', publisher: 'ISO', supports: null, status: 'dead', url: 'https://www.iso.org/c', url_by_lang: '{}', lang: 'en' },
+    ]);
+    const prep = await prepareGeneration(db, TITLE, 'Advanced CNC Machining Strategy');
+    expect(prep.articles).toBe(1);
+    expect(prep.sources).toBe(1);
+    expect(prep.prompt).toContain('ID 71000000-0000-4000-8000-000000000001: "CNC machining tolerances for aluminium"');
+    expect(prep.prompt).toContain('ID iso-2768:');
+    expect(prep.prompt).not.toContain('iso-old');
+    expect(prep.prompt).not.toContain('Die casting draft angles');
+  });
+});
+
+describe('finishMasterContent', () => {
+  const rows = [{ translation_id: '71000000-0000-4000-8000-000000000001', language: 'en', slug: 'iso-2768-explained', status: 'published' }];
+  const pool: PoolEntry[] = [
+    { id: 'iso-2768', url: 'https://www.iso.org/standard/2768.html', status: 'active' },
+    { id: 'iso-286', url: 'https://www.iso.org/standard/286.html', status: 'active' },
+    { id: 'astm-a967', url: 'https://www.astm.org/a967.html', status: 'active' },
+  ];
+  const links = { ctx: contextFromRows(rows, pool), index: articleIndexFromRows(rows) };
+
+  it('compiles references, keeps two valid sources, unlinks the rest and every hand-written external link', () => {
+    const html = [
+      "<p>Intro on <a data-link='src:iso-286'>fits</a> and <a data-link='article:71000000-0000-4000-8000-000000000001'>general tolerances</a>.</p>",
+      "<h2>Tolerances</h2><p>Classes per <a data-link='src:iso-2768'>ISO 2768:2026</a>, see <a href='https://competitor.example/x'>this</a>.</p>",
+      "<p>Fits per <a data-link='src:iso-286'>ISO 286-1</a> and <a data-link='src:astm-a967'>ASTM A967</a>.</p>",
+      "<p>Machined in <a data-link='material:aluminium-6061'>6061-T6</a>, see <a data-link='src:nope'>x</a>.</p>",
+    ].join('');
+    const r = finishMasterContent(html, links);
+    expect(r.content).toContain('<a href="/en/blog/iso-2768-explained" data-link="article:71000000-0000-4000-8000-000000000001">general tolerances</a>');
+    expect(r.content).toContain('<a href="https://www.iso.org/standard/2768.html" rel="noopener" data-link="src:iso-2768">ISO 2768:2026</a>');
+    expect(r.content).toContain('<a href="https://www.iso.org/standard/286.html" rel="noopener" data-link="src:iso-286">ISO 286-1</a>');
+    expect(r.content).toContain('Intro on fits and');
+    expect(r.content).toContain('see this.');
+    expect(r.content).toContain('and ASTM A967.');
+    expect(r.content).toContain('/en/materials/aluminium-6061');
+    expect(r.content).not.toContain('competitor');
+    // an unknown source has no address: compileLinks keeps its words in a span
+    expect(r.content).toContain('<span data-link="src:nope">x</span>');
+    expect(r.unlinked).toBe(3);
   });
 });
 

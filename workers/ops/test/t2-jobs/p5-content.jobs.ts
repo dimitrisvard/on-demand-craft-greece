@@ -76,7 +76,7 @@ async function articleFixture(u: Urls): Promise<void> {
     stop_sequence: null,
     usage: { input_tokens: 2500, output_tokens: 5000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
   };
-  const res = await call(`${u.stub}/__stub/anthropic/fixtures`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ prompt: 'content_daily.generate_en@v1', request_sha256: sha, response }) });
+  const res = await call(`${u.stub}/__stub/anthropic/fixtures`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ prompt: 'content_daily.generate_en@v2', request_sha256: sha, response }) });
   expect(res.status).toBe(204);
 }
 

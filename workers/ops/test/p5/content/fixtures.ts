@@ -63,9 +63,9 @@ export function modelJson(content: string, o: { excerpt?: string; metaTitle?: st
   const body = JSON.stringify(
     {
       content,
-      excerpt: o.excerpt ?? 'A technical summary of the process for European buyers.',
+      excerpt: o.excerpt ?? 'How the process works, which tolerances to expect under ISO 2768:2026, which materials suit it and what drives the cost of small batches.',
       metaTitle: o.metaTitle ?? 'Guide | Microns Hub',
-      metaDescription: o.metaDescription ?? 'Process, tolerances and cost drivers explained.',
+      metaDescription: o.metaDescription ?? 'Process steps, tolerances to ISO 2768:2026, suitable alloys such as 6061-T6 and the cost drivers of small batches, explained for engineers.',
       faqSchema: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [] },
     },
     null,
@@ -82,6 +82,9 @@ export function strayQuoteJson(content: string): string {
 }
 
 /** The delimiter answer of the translation prompt. */
+/** A meta description inside the 130 to 160 characters of the v2 rule (no meta re-ask in tests about other things). */
+export const DEFAULT_META_DESCRIPTION = 'Der Leitfaden erklärt Toleranzen nach ISO 2768:2026, typische Werkstoffe wie Aluminium 6061 und die Kosten pro Teil für kleine Serien.';
+
 export function delimiterAnswer(o: { title: string; slug: string; content: string; excerpt?: string; metaTitle?: string; metaDescription?: string; end?: boolean }): string {
   return [
     '===TITLE===',
@@ -95,7 +98,7 @@ export function delimiterAnswer(o: { title: string; slug: string; content: strin
     '===META_TITLE===',
     o.metaTitle ?? `${o.title} | Microns Hub`,
     '===META_DESCRIPTION===',
-    o.metaDescription ?? 'Beschreibung.',
+    o.metaDescription ?? DEFAULT_META_DESCRIPTION,
     ...(o.end === false ? [] : ['===END===']),
   ].join('\n');
 }

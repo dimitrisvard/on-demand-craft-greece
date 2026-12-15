@@ -9,7 +9,7 @@ import { failText, FakeTextLlm, okText } from '../../../src/ports/p5-stub/index'
 import * as oracle from '../../oracles/translate-article.v81';
 
 type Script = Record<string, number[]>;
-const META = { agent: 'content_daily.translate', run_id: 'r', tenant_id: 't', step: 'translate-de', prompt: 'content_daily.translate@v1' };
+const META = { agent: 'content_daily.translate', run_id: 'r', tenant_id: 't', step: 'translate-de', prompt: 'content_daily.translate@v2' };
 
 function geminiBody(text: string): string {
   return JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] });

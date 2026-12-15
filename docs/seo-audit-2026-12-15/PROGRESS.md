@@ -218,3 +218,92 @@ Read this file first in every session. Newest entry on top.
 - Delete `SERVICE_SLUGS` and derive it from the route table (R5).
 - Seed the pool from file 08; the validator; the weekly pool check; the "Sources" list.
 - The editor guard for tables (R8).
+
+### Live check of part 1 (deploy run 49533223048, success)
+- Migrations 0010 to 0012 applied. The public read of `articles` shows no `Swiss-type … ISO 9001-certified` sentence
+  left, and the 361 delimiter rows of 0011 are gone.
+- 14 rows still printed a model delimiter in forms 0011 did not cover. Six had a trailing `===END===`; the others had
+  `===TITLE===`/`===CONTENT===` after a cut body, or `===CONTENT===` glued into the middle of a word with a continuation
+  that is sometimes English. Migration **0015** handles all of them in part 2 (below).
+
+## Phase 2, part 2: translation tokens, generator v2, pool seed, resume (15 December 2026)
+
+### What changed
+- **Translation that cannot break a link (2.2, R7).**
+  - `workers/shared/src/content/link-tokens.ts`. `hideLinks` replaces every `<a>` and `<span data-link>` by `<lN>…</lN>`
+    and keeps the opening tags in a map, so the model never sees an attribute. `checkLinkTokens` reports unknown,
+    missing, duplicated, unclosed, empty and nested tokens, plus a token moved into a heading. `restoreLinks` puts the
+    tags back; a token that is dropped keeps its words as plain text.
+  - New prompt `translate.v2.md` (LOCK entry; v1 stays): it says translate inside the tokens, keep each exactly once,
+    move it with its words, never write `href`. Anchor guidance follows 2.2 item 6.
+  - `translate.ts` flow: tables keep their placeholders, then links become tokens. After the call the tokens are
+    checked. On failure there is one retry with the errors named; on a second failure only the failing links are
+    dropped (note `links_dropped:N`). Then the tags are restored and the link pass runs (`compileLinks` and
+    `normalizeInlineSpacing`). Links to an article with no version in that language become spans.
+- **Meta title and description are never cut (R4).**
+  - `meta-rules.ts`: title at most 60 characters including ` | Microns Hub`, or the topic alone when only that fits.
+    Description 130 to 160 characters ending in `. ! ?`, with no ellipsis.
+  - The translator checks the model's values and, when they are out of range, asks again with the new prompt
+    `translate_meta.v1.md` (at most two calls). As a last resort it uses the H1-based title, which also fits. It
+    never cuts.
+  - The generator rejects and regenerates an article whose title, description or excerpt is out of range. The
+    `substring` cuts are deleted from both files.
+- **Generator prompt v2 (1.2, R6).** `generate_en.v2.md` (LOCK entry; v1 stays); `generate-en.ts` uses it.
+  - Persona: a manufacturing engineer writing for engineers. No claims about the company's certificates, machines,
+    team or years. No sales sentence, no marketplace paragraph, no fixed service-link anchor.
+  - Links: the model writes only `data-link` references, chosen from the lists passed in: 8 candidate articles ranked
+    by shared title words, the 6 service keys, the 13 materials, and up to 6 pool sources with what each supports.
+  - After generation, `finishMasterContent` runs the link pass and `pruneSourceLinks`. That keeps at most two sources,
+    never in the first paragraph or a heading, at most one per paragraph, and unlinks any hand-written external link.
+  - Length 1,500 to 2,500 words (an article under 1,300 is rejected). Example standards are ISO 2768:2026 and ISO 286-1.
+  - `cleanHtmlContent` no longer trims text next to inline elements (R1). It removes spacer `<br>`, empty `<p>` and
+    inline `style`, then normalises spacing.
+- **R5.** `SERVICE_SLUGS` is deleted. Service addresses come from the route table in `middleware/slugs.ts` only.
+- **Outbound link validator (2.4 item 5).** In `workers/shared/src/content/link-validate.ts`.
+  `validateOutboundLinks(html, pool)` reports:
+  - a hand-written external link;
+  - an unknown or non-linkable source;
+  - more than two sources, or the same source twice;
+  - a source in the first paragraph, in a heading, or two in one paragraph.
+
+  It is applied at generation by `pruneSourceLinks`. Rejecting saves that break it comes with the editor guard (still
+  to do).
+- **Pool seeded (2.4 items 1–2).** Migration 0013 inserts the 296 entries of file 08: 287 `active`, 9 `blocked_check`
+  (the "confirm in a browser" rows). `url_by_lang` is filled from `url_fr` and the `{LANG}` pattern (Norwegian uses
+  English). The insert is idempotent.
+- **Daily generation resumed.** Migration 0014 restores the steps 0008 had paused, now that prompt v2 and R1 to R5 are
+  in. Backfill of missing languages is held at 0 (`seo_backfill_before` keeps the old value) until the English masters
+  are repaired in Phase 7. Then the 336 missing versions are made from the repaired masters, not the old ones.
+- **Migration 0015.** Covers the 14 delimiter rows above. Each body is cut at the first delimiter, trimmed back to its
+  last complete block, a heading left without its answer is dropped, and open `<div>`s are closed. Previous bodies go
+  to `article_revisions`. The UPDATE is guarded by id, the `updated_at` read today and the delimiter. Thirteen rows
+  lost a cut paragraph or more and are added to `retranslate-cut-bodies.csv` (now 44 rows, all retranslated first in
+  Phase 8).
+
+### Oracles and baselines changed on purpose
+- `translate.test.ts`: the parity tests against the frozen v81/v36 oracle now cover only table prompts and table
+  results, because the main prompt is the new version. The oracle's content is passed through
+  `normalizeInlineSpacing` before comparing, which is the intended spacing fix. Link localisation tests were replaced
+  by token tests.
+- `generate-en.test.ts` was rewritten for v2. `content-daily.test.ts` uses a 900-word short article, and its prompt
+  assertion checks that the prompt contains no `href=`.
+- Flag revision counts in `workers/shared/test/data/hooks.test.ts` and `scripts/phase7/test/flags.test.mjs` moved by one
+  for 0014.
+
+### Verified
+- `npm run cf:typecheck:all`: 0 errors.
+- `npm run cf:test:all`: shared 2,606 passed (1 skipped), site 2,143 passed, ops 3,565 passed (20 skipped).
+- `npm run cf:p7:tools`: 141 passed, which includes applying every migration to empty tables. `generate.mjs --check`:
+  up to date.
+- 0015 was run twice on the 14 live rows in sqlite: 14 changed, 14 revisions, 0 delimiters left, and the second run
+  changed nothing.
+
+### Not verified
+- `cf:parity` needs captured URL sets and is run against the live site in Phase 9.
+- No live generation with prompt v2 has run yet. The first one is tomorrow's scheduled run, and its output is checked
+  in the next live check.
+
+### Still to do in Phase 2
+- Weekly pool verification job. The validator on the article save path. The editor table guard (R8), with source view
+  for articles with tables. The "Fix Links" button must stop reloading Quill. The "Sources" list. Assigning sources to
+  the 199 articles is done with the article repair (Phase 7, file 09).
