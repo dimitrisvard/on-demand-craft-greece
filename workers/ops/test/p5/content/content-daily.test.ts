@@ -111,8 +111,9 @@ describe('ContentDailyWorkflow', () => {
     expect(Object.keys(out.fix_links)).toEqual([...TARGET_LANGS]);
     expect(h.p5.telegramText.messages).toEqual([]);
     const call = h.p5.textLlm.calls[0];
-    expect(call).toMatchObject({ provider: 'anthropic', model: 'claude-sonnet-5', maxTokens: 16384, timeoutMs: 310_000, gatewayTimeoutMs: 300_000, meta: { agent: 'content_daily', run_id: runRow.id, step: 'generate-en', prompt: 'content_daily.generate_en@v1' } });
-    expect(call.input).toContain(`Task: Write a definitive, comprehensive technical guide on: "${TITLE_1}"`);
+    expect(call).toMatchObject({ provider: 'anthropic', model: 'claude-sonnet-5', maxTokens: 16384, timeoutMs: 310_000, gatewayTimeoutMs: 300_000, meta: { agent: 'content_daily', run_id: runRow.id, step: 'generate-en', prompt: 'content_daily.generate_en@v2' } });
+    expect(call.input).toContain(`Write a technical article on: "${TITLE_1}"`);
+    expect(call.input).not.toMatch(/href=/);
   });
 
   it('no titles: one alert, generation skipped, no 6 h wait, backfill, fix-links and sitemap still run', async () => {
@@ -128,8 +129,8 @@ describe('ContentDailyWorkflow', () => {
     expect(runByKey(h, `content_daily:${DATE}`)!.output).toMatchObject({ no_titles: true, generate: 'none', daily_queued: 0 });
   });
 
-  it('generation under 2,000 words: 3 attempts, queue job failed, alert, backfill without daily messages, run failed', async () => {
-    const h = setup({ answer: modelJson(articleHtml(1200, { seed: 3 })) });
+  it('generation under the word minimum: 3 attempts, queue job failed, alert, backfill without daily messages, run failed', async () => {
+    const h = setup({ answer: modelJson(articleHtml(900, { seed: 3 })) });
     const { r, step } = await run(h);
     expect(r).toMatchObject({ outcome: 'failed', failed_step: 'generate-en' });
     expect(step.calls.find((c) => c.name === 'generate-en')).toMatchObject({ attempts: 3, outcome: 'threw' });
@@ -145,8 +146,8 @@ describe('ContentDailyWorkflow', () => {
     expect(runByKey(h, `content_daily:${DATE}`)).toMatchObject({ status: 'failed', error: 'generate_failed' });
   });
 
-  it('every answered attempt is billed: three rejected answers (under 2,000 words) count 3 calls on the failed run', async () => {
-    const h = setup({ answer: modelJson(articleHtml(1200, { seed: 3 })) });
+  it('every answered attempt is billed: three rejected answers (under the word minimum) count 3 calls on the failed run', async () => {
+    const h = setup({ answer: modelJson(articleHtml(900, { seed: 3 })) });
     const { r, step } = await run(h);
     expect(r).toMatchObject({ outcome: 'failed', failed_step: 'generate-en' });
     expect(step.trace()).toContain('generate-en-usage:ok');

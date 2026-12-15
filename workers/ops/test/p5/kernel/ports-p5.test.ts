@@ -11,7 +11,7 @@ import { agentBindings } from '../../helpers/agent-env';
 import { opsEnv } from '../../helpers/ops';
 
 const GATEWAY = 'https://gateway.ai.cloudflare.test/v1/account/microns';
-const META: TextLlmMeta = { agent: 'content_daily', run_id: 'run-1', tenant_id: '00000000-0000-0000-0000-000000000001', step: 'generate-en', prompt: 'content_daily.generate_en@v1' };
+const META: TextLlmMeta = { agent: 'content_daily', run_id: 'run-1', tenant_id: '00000000-0000-0000-0000-000000000001', step: 'generate-en', prompt: 'content_daily.generate_en@v2' };
 const GATEWAY_TOKEN = ['aig', 'test', 'value'].join('-');
 
 interface Recorded {

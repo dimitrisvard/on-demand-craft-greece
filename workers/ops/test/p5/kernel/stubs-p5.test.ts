@@ -16,7 +16,7 @@ interface StubServer {
 const server = (await import(/* @vite-ignore */ new URL('../../../../site/test/integration/stub-server.mjs', import.meta.url).href)) as StubServer;
 
 let stub: { url: string; close(): Promise<void> };
-const META: TextLlmMeta = { agent: 'content_daily.translate', run_id: 'r1', tenant_id: 't1', step: 'translate', prompt: 'content_daily.translate@v1' };
+const META: TextLlmMeta = { agent: 'content_daily.translate', run_id: 'r1', tenant_id: 't1', step: 'translate', prompt: 'content_daily.translate@v2' };
 const AUTH = { apikey: 't2', authorization: 'Bearer t2', 'content-type': 'application/json' };
 
 beforeAll(async () => {

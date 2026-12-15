@@ -59,7 +59,15 @@ describe('frozen content prompts', () => {
   it('LOCK.json lists exactly the prompt files', () => {
     const files = readdirSync(PROMPTS).filter((f) => f.endsWith('.md')).sort();
     expect(Object.keys(lock).sort()).toEqual(files);
-    expect(files).toEqual(['generate_en.v1.md', 'translate.v1.md', 'translate_table.v1.md']);
+    expect(files).toEqual(['generate_en.v1.md', 'generate_en.v2.md', 'translate.v1.md', 'translate.v2.md', 'translate_meta.v1.md', 'translate_table.v1.md']);
+  });
+
+  it('every file matches its lock (versions added after the live sources: SEO work order 2026-12-15)', () => {
+    for (const [file, hash] of Object.entries(lock)) {
+      const bytes = readFileSync(`${PROMPTS}${file}`);
+      expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(hash);
+      expect(new TextDecoder().decode(bytes).includes('\r'), file).toBe(false);
+    }
   });
 
   for (const [file, live] of Object.entries(SOURCES)) {
@@ -87,6 +95,11 @@ describe('frozen content prompts', () => {
     ]);
     expect(placeholders(text('translate.v1.md'))).toEqual(['langName', 'languageSpecificNote', 'BRAND_NAME', 'original.title', 'contentForTranslation', 'original.excerpt', 'original.metaTitle', 'original.metaDescription']);
     expect(placeholders(text('translate_table.v1.md'))).toEqual(['langName', 'chunk.length', 'textToTranslate']);
+    expect(placeholders(text('translate.v2.md'))).toEqual(['langName', 'languageSpecificNote', 'BRAND_NAME', 'original.title', 'contentForTranslation', 'original.excerpt', 'original.metaTitle', 'original.metaDescription', 'retryNote']);
+    expect(placeholders(text('translate_meta.v1.md'))).toEqual(['langName', 'title', 'titleLength', 'metaTitle', 'descriptionLength', 'metaDescription', 'BRAND_NAME']);
+    // v2 never asks the model for an address and never allows a cut
+    expect(text('translate.v2.md')).not.toMatch(/keep the href|href URLs unchanged/i);
+    expect(text('translate.v2.md')).toMatch(/Never write href/);
   });
 
   it('renderTemplate refuses a missing or an unused value', () => {

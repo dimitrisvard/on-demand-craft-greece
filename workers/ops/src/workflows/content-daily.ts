@@ -46,7 +46,6 @@ import { englishMasters, planBackfill, presentLanguages, recentPairOutcomes } fr
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf, type ContentFlagSnap } from '../content/flag';
 import { linkPassForLanguage, loadLinkData } from '../content/link-pass-db';
 import {
-  fetchSiloNeighbors,
   formatSiloArticlesForPrompt,
   generateSlug,
   GENERATE_GATEWAY_TIMEOUT_MS,
@@ -54,8 +53,8 @@ import {
   GENERATE_PROMPT_ID,
   GENERATE_TIMEOUT_MS,
   parseMasterArticle,
-  renderGeneratePrompt,
-  rotationIndices,
+  finishMasterContent,
+  prepareGeneration,
   todaysSilo,
 } from '../content/generate-en';
 import { TARGET_LANGS } from '../content/languages';
@@ -536,9 +535,8 @@ async function generateEnglish(
   if (!titleRow) throw new NonRetryableError('title_missing');
   if (titleRow.processed && !o.shadow) throw new NonRetryableError('title_processed');
   const silo = titleRow.silo_category ?? null;
-  const neighbours = await fetchSiloNeighbors(db, silo, titleRow.id);
-  const { serviceIndex, quoteIndex } = await rotationIndices(db);
-  const prompt = renderGeneratePrompt({ title: titleRow.title, siloCategory: silo, relatedArticles: formatSiloArticlesForPrompt(neighbours), serviceIndex, quoteIndex });
+  const prep = await prepareGeneration(db, titleRow.title, silo);
+  const prompt = prep.prompt;
   const result = await p5.textLlm.anthropic({
     model: o.model,
     maxTokens: GENERATE_MAX_TOKENS,
@@ -554,19 +552,20 @@ async function generateEnglish(
   } catch (e) {
     throw withAnsweredUsage(e, result.usage);
   }
+  const finished = finishMasterContent(article.content, prep.links);
   return {
     title_id: titleRow.id,
     title: titleRow.title,
     silo_category: silo,
     slug: generateSlug(titleRow.title),
-    content: article.content,
+    content: finished.content,
     excerpt: article.excerpt,
     meta_title: article.metaTitle,
     meta_description: article.metaDescription,
     words: article.words,
     model: result.model,
     usage: result.usage,
-    silo_neighbors_used: neighbours.length,
+    silo_neighbors_used: prep.articles,
   };
 }
 

@@ -45,12 +45,11 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
 import { CONTENT_FLAG, snapshotFlag, tenantOf } from '../../content/flag';
-import { linkPassForGroup, linkPassForLanguage, loadLinkData } from '../../content/link-pass-db';
+import { linkPassForGroup, linkPassForLanguage, loadLinkData, type LinkData } from '../../content/link-pass-db';
 import { LANGUAGES } from '../../../../../middleware/types';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
 import {
   ArticleRejectedError,
-  fetchSiloNeighbors,
   formatSiloArticlesForPrompt,
   generateSlug,
   GENERATE_GATEWAY_TIMEOUT_MS,
@@ -58,8 +57,8 @@ import {
   GENERATE_PROMPT_ID,
   GENERATE_TIMEOUT_MS,
   parseMasterArticle,
-  renderGeneratePrompt,
-  rotationIndices,
+  finishMasterContent,
+  prepareGeneration,
   SILO_ROTATION,
   todaysSilo,
 } from '../../content/generate-en';
@@ -68,7 +67,7 @@ import { blogSegment, LANGUAGE_NAMES, TARGET_LANGS } from '../../content/languag
 import { selectAll } from '../../content/paged';
 import { listKey, purgeSeoKeys, translationsKey } from '../../content/seo-purge';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, SITEMAP_PAGE_COLUMNS, sortLikeLive, type SitemapArticle, type SitemapPageRow } from '../../content/sitemap-xml';
-import { TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
+import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
 import { DbError, type Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
 import { makeP5Ports, type P5Ports } from '../../ports/p5';
@@ -386,9 +385,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     try {
       if (await englishSlugTaken(db, slug)) return await fail(SLUG_CONFLICT, SLUG_CONFLICT_MESSAGE);
       const flag = snapshotFlag(await readFlag(env, CONTENT_FLAG));
-      const neighbours = await fetchSiloNeighbors(db, chosen.silo_category ?? null, chosen.id);
-      const { serviceIndex, quoteIndex } = await rotationIndices(db);
-      const prompt = renderGeneratePrompt({ title: chosen.title, siloCategory: chosen.silo_category ?? null, relatedArticles: formatSiloArticlesForPrompt(neighbours), serviceIndex, quoteIndex });
+      const prep = await prepareGeneration(db, chosen.title, chosen.silo_category ?? null);
+      const prompt = prep.prompt;
       const result = await p5Of(env).textLlm.anthropic({
         model: flag.model,
         maxTokens: GENERATE_MAX_TOKENS,
@@ -406,7 +404,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         if (e instanceof ArticleRejectedError) return await fail('article_rejected', e.message);
         throw e;
       }
-      generated = { ...article, model: result.model, neighbours: neighbours.length };
+      generated = { ...article, content: finishMasterContent(article.content, prep.links).content, model: result.model, neighbours: prep.articles };
     } catch (e) {
       await releaseQueueJob(`generation failed: ${errorName(e)}`);
       await closeQuietly(db, run.run_id, { status: 'failed', error: `generate: ${errorName(e)}` }, acc);
@@ -581,15 +579,22 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       metaDescription: master.meta_description || '',
     };
 
+    let linkDataCache: LinkData | null = null;
+    const linkData = async (): Promise<LinkData> => (linkDataCache ??= await loadLinkData(db));
     const translateOne = async (lang: TargetLang, runId: string): Promise<LanguageDetail> => {
       const meta = (step: string, prompt: string) => ({ agent: 'content_daily.translate', run_id: runId, tenant_id: tenant, step, prompt });
       try {
         const translation = await translateToLanguage(original, LANGUAGE_NAMES[lang], lang, {
           call: async (prompt, kind) => {
-            const usageStep = kind === 'main' ? 'translate' : 'translate-table';
+            const usageStep = kind === 'main' ? 'translate' : kind === 'meta' ? 'translate-meta' : 'translate-table';
             try {
               const answer = await callGemini(p5.textLlm, prompt, {
-                meta: kind === 'main' ? meta(`translate-${lang}`, TRANSLATE_PROMPT_ID) : meta(`translate-table-${lang}`, TRANSLATE_TABLE_PROMPT_ID),
+                meta:
+                  kind === 'main'
+                    ? meta(`translate-${lang}`, TRANSLATE_PROMPT_ID)
+                    : kind === 'meta'
+                      ? meta(`translate-meta-${lang}`, TRANSLATE_META_PROMPT_ID)
+                      : meta(`translate-table-${lang}`, TRANSLATE_TABLE_PROMPT_ID),
                 sleep,
               });
               for (const u of answer.usage) acc = addUsage(acc, u, usageStep);
@@ -601,6 +606,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
           },
           now: () => fc.now().getTime(),
           sleep,
+          links: await linkData(),
         });
         try {
           const rows = await db.insert<{ id: string }>(

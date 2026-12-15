@@ -1,31 +1,45 @@
-// One English article into one language: port of translateToLanguage() of the deployed translate-article
-// (version 81), with the model call injected (content/gemini-chain.ts in production).
+// One English article into one language. Port of translateToLanguage() of translate-article v81, reworked for the SEO
+// work order of 2026-12-15 (Phase 2.2, R3, R4, R7) on prompt content_daily.translate@v2.
 //
-// Steps (live order)
-//   1. Tables are replaced by <!--TABLE_n--> placeholders (numbered from the last table) before the main call.
-//   2. Main call with the frozen prompt content_daily.translate@v1; the answer is parsed by its delimiters
-//      (===TITLE=== ... ===END===) with the live fallbacks; content under 100 characters after the fallbacks, or
-//      under 200 characters in the end, throws TranslationRejectedError.
-//   3. Meta title gets the brand when missing (<= 70 chars), meta description <= 160 chars; links to /dashboard
-//      are removed; /quote and /services links localised; mismatched href quotes repaired.
-//   4. Placeholders are restored (exact, then the live tolerant patterns, then the emergency rules).
-//   5. Table cells are translated in chunks of 80 (content_daily.translate_table@v1) unless the main call took more
-//      than 90 s; any table failure keeps the English tables.
-//   6. Broken tables are repaired from the originals.
+// Steps
+//   1. Tables become <!--TABLE_n--> placeholders (numbered from the last table); every link (<a>, <span data-link>)
+//      becomes a numbered <lN>…</lN> token, so the model never sees an attribute or an address.
+//   2. Main call; the answer is parsed by its delimiters (===TITLE=== … ===END===) with the live fallbacks; content
+//      under 100 characters after the fallbacks, or under 200 in the end, throws TranslationRejectedError.
+//   3. The tokens are checked (same set, each once, opened and closed, not empty, not nested, not moved into a heading).
+//      On errors the call is repeated once with the errors named; if the second answer still breaks a token, that
+//      token's tags are dropped and its words stay as plain text (logged in notes). No row is saved with a broken link.
+//   4. The original opening tags are put back.
+//   5. Meta title (<= 60 characters, "<topic> | Microns Hub" or the topic alone) and meta description (130 to 160
+//      characters, a full sentence) are checked; out of range -> up to two calls of content_daily.translate_meta@v1.
+//      Nothing is ever cut or given an ellipsis (R4); a value still out of range is kept and named in notes.
+//   6. Placeholders are restored (exact, then the live tolerant patterns, then the emergency rules); table cells are
+//      translated in chunks of 80 (content_daily.translate_table@v1) unless the main call took more than 90 s; broken
+//      tables are repaired from the originals.
+//   7. The link pass of workers/shared (deps.links): references, addresses computed for the language, spacing around
+//      inline elements. Without deps.links only the spacing runs; the nightly pass computes the addresses.
 //
 // Rules
 //   - The length-ratio check only warns (live: a shorter translation is still saved).
-//   - Blog links keep their English slugs here; the daily fix-links pass rewrites them.
-//   - Error messages name lengths and the language only, never article text.
+//   - Error messages and notes name lengths, token numbers and the language only, never article text.
 
+import { checkLinkTokens, describeTokenErrors, hideLinks, restoreLinks, tokensToDrop } from '../../../shared/src/content/link-tokens';
+import { linkPass } from '../../../shared/src/content/link-pass';
+import { normalizeInlineSpacing } from '../../../shared/src/content/spacing';
 import { BRAND_NAME } from './generate-en';
-import { SERVICE_SLUGS } from './languages';
+import type { LinkData } from './link-pass-db';
+import { fitMetaTitle, metaDescriptionOk } from './meta-rules';
+
+export { fitMetaTitle, metaDescriptionOk, META_DESCRIPTION_MAX, META_DESCRIPTION_MIN, META_TITLE_MAX } from './meta-rules';
 import { renderTemplate } from './template';
-import translateTemplate from './prompts/translate.v1.md';
+import translateTemplate from './prompts/translate.v2.md';
+import metaTemplate from './prompts/translate_meta.v1.md';
 import tableTemplate from './prompts/translate_table.v1.md';
 
-export const TRANSLATE_PROMPT_ID = 'content_daily.translate@v1';
+export const TRANSLATE_PROMPT_ID = 'content_daily.translate@v2';
+export const TRANSLATE_META_PROMPT_ID = 'content_daily.translate_meta@v1';
 export const TRANSLATE_TABLE_PROMPT_ID = 'content_daily.translate_table@v1';
+const META_ATTEMPTS = 2;
 export const CELL_CHUNK_SIZE = 80;
 export const TABLE_TRANSLATION_BUDGET_MS = 90_000;
 
@@ -46,11 +60,15 @@ export interface TranslatedArticle {
   metaDescription: string;
   /** null: the article has no tables; true: cells translated; false: English tables kept. */
   tablesTranslated: boolean | null;
+  /** What did not go to plan (token numbers, lengths; never text), e.g. 'links_dropped:3,7', 'meta_title_length:64'. */
+  notes: string[];
 }
 
 export interface TranslateDeps {
   /** One model call (the chain); returns the answer text. */
-  call(prompt: string, kind: 'main' | 'table'): Promise<string>;
+  call(prompt: string, kind: 'main' | 'table' | 'meta'): Promise<string>;
+  /** The link context (every article, the pool): addresses computed for the language. Optional in unit tests. */
+  links?: LinkData;
   /** Clock in ms (the 90 s table budget). */
   now(): number;
   /** Pause between table chunks (500 ms live). */
@@ -68,19 +86,6 @@ export class TranslationRejectedError extends Error {
 export function makeSlug(title: string): string {
   return title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/(^-|-$)+/g, '');
-}
-
-/** /quote and /services links of the English master in the language; blog links get the language prefix. */
-export function localizeLinks(content: string, langCode: string): string {
-  const s = SERVICE_SLUGS[langCode] || {};
-  let c = content;
-  c = c.replace(/href=["']\/en\/quote["']/gi, `href="/${langCode}/${s.quote || 'quote'}"`);
-  c = c.replace(/href=["']\/en\/services\/cnc-machining["']/gi, `href="/${langCode}/${s.services || 'services'}/${s['cnc-machining'] || 'cnc-machining'}"`);
-  c = c.replace(/href=["']\/en\/services\/sheet-metal["']/gi, `href="/${langCode}/${s.services || 'services'}/${s['sheet-metal'] || 'sheet-metal'}"`);
-  c = c.replace(/href=["']\/en\/services\/injection-molding["']/gi, `href="/${langCode}/${s.services || 'services'}/${s['injection-molding'] || 'injection-molding'}"`);
-  c = c.replace(/href=["']\/en\/services["']/gi, `href="/${langCode}/${s.services || 'services'}"`);
-  c = c.replace(/href=["']\/en\/blog\//gi, `href="/${langCode}/blog/`);
-  return c;
 }
 
 /** The language-specific block of the prompt (hu, fi, cs, pl), empty for every other language. */
@@ -103,9 +108,10 @@ export function languageSpecificNote(langName: string, langCode: string): string
   * Do NOT skip any paragraphs, sections, or content - translate everything fully`;
 }
 
-/** The main prompt (frozen template content_daily.translate@v1). */
-export function renderTranslatePrompt(original: OriginalArticle, contentForTranslation: string, langName: string, langCode: string): string {
+/** The main prompt (frozen template content_daily.translate@v2); retryNote names the token errors of a first answer. */
+export function renderTranslatePrompt(original: OriginalArticle, contentForTranslation: string, langName: string, langCode: string, retryNote = ''): string {
   return renderTemplate(translateTemplate, {
+    retryNote,
     langName,
     languageSpecificNote: languageSpecificNote(langName, langCode),
     BRAND_NAME,
@@ -114,6 +120,19 @@ export function renderTranslatePrompt(original: OriginalArticle, contentForTrans
     'original.excerpt': original.excerpt,
     'original.metaTitle': original.metaTitle,
     'original.metaDescription': original.metaDescription,
+  });
+}
+
+/** The meta prompt (frozen template content_daily.translate_meta@v1). */
+export function renderMetaPrompt(langName: string, title: string, metaTitle: string, metaDescription: string): string {
+  return renderTemplate(metaTemplate, {
+    langName,
+    title,
+    titleLength: String(metaTitle.length),
+    metaTitle,
+    descriptionLength: String(metaDescription.length),
+    metaDescription,
+    BRAND_NAME,
   });
 }
 
@@ -284,33 +303,28 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
     tableIndex++;
   }
 
-  // 2. main call and delimiter parse
-  const response = await deps.call(renderTranslatePrompt(original, contentForTranslation, langName, langCode), 'main');
-  const elapsedAfterMain = deps.now() - translateStartTime;
+  // links -> <lN> tokens (after the tables, so links inside tables stay with their table)
+  const hidden = hideLinks(contentForTranslation);
+  contentForTranslation = hidden.html;
+  const notes: string[] = [];
 
-  const title = extractBetween(response, '===TITLE===', '===SLUG===') || original.title;
-  const slugRaw = extractBetween(response, '===SLUG===', '===CONTENT===');
-  const slug = slugRaw ? makeSlug(slugRaw) : makeSlug(title);
-  let content = extractBetween(response, '===CONTENT===', '===EXCERPT===');
-  if (!content || content.length < 100) {
-    const contentStart = response.indexOf('===CONTENT===');
-    if (contentStart !== -1) {
-      const contentStartPos = contentStart + '===CONTENT==='.length;
-      const nextDelims = [
-        response.indexOf('===EXCERPT===', contentStartPos),
-        response.indexOf('===META_TITLE===', contentStartPos),
-        response.indexOf('===META_DESCRIPTION===', contentStartPos),
-        response.indexOf('===END===', contentStartPos),
-      ].filter((idx) => idx !== -1);
-      if (nextDelims.length > 0) content = response.substring(contentStartPos, Math.min(...nextDelims)).trim();
-    }
-    if (!content || content.length < 100) {
-      throw new TranslationRejectedError(`Failed to extract translated content for ${langCode}. Response may be malformed or truncated.`);
-    }
+  // 2. main call and delimiter parse (3. one repeat when a link token is broken)
+  let parsed = parseMain(await deps.call(renderTranslatePrompt(original, contentForTranslation, langName, langCode), 'main'), original, langCode);
+  let tokenErrors = checkLinkTokens(parsed.content, hidden);
+  if (tokenErrors.length > 0) {
+    const retryNote = `\n\nYOUR PREVIOUS ANSWER BROKE THESE LINK TAGS. Translate again and keep each one exactly once, opened and closed:\n${describeTokenErrors(tokenErrors)}`;
+    const again = parseMain(await deps.call(renderTranslatePrompt(original, contentForTranslation, langName, langCode, retryNote), 'main'), original, langCode);
+    const againErrors = checkLinkTokens(again.content, hidden);
+    parsed = again;
+    tokenErrors = againErrors;
+    if (againErrors.length > 0) notes.push(`links_dropped:${[...tokensToDrop(againErrors)].join(',')}`);
+    else notes.push('links_retried');
   }
-  const excerpt = extractBetween(response, '===EXCERPT===', '===META_TITLE===') || original.excerpt;
-  let metaTitle = extractBetween(response, '===META_TITLE===', '===META_DESCRIPTION===') || `${title} | ${BRAND_NAME}`;
-  let metaDescription = extractBetween(response, '===META_DESCRIPTION===', '===END===') || original.metaDescription;
+  const elapsedAfterMain = deps.now() - translateStartTime;
+  const { title, slug, excerpt } = parsed;
+  let content = parsed.content;
+  let metaTitle = parsed.metaTitle;
+  let metaDescription = parsed.metaDescription;
 
   // length-ratio check warns only; a near-empty answer is rejected
   const minLengthRatio = hasSpecialChars ? 0.5 : 0.6;
@@ -321,16 +335,32 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
     throw new TranslationRejectedError(`Translated content for ${langName} is empty or truncated (${content.length} chars)`);
   }
 
-  // 3. meta fields and links
-  if (!metaTitle.includes(BRAND_NAME)) metaTitle = `${metaTitle} | ${BRAND_NAME}`;
-  if (metaTitle.length > 70) metaTitle = metaTitle.substring(0, 67) + '...';
-  if (metaDescription.length > 160) metaDescription = metaDescription.substring(0, 157) + '...';
-  content = content.replace(/<a\s+[^>]*href=["'][^"']*\/dashboard[^"']*["'][^>]*>.*?<\/a>/gi, '');
-  content = localizeLinks(content, langCode);
-  content = content.replace(/href="([^"']*?)'/g, 'href="$1"');
-  content = content.replace(/href='([^"']*?)"/g, "href='$1'");
+  // 4. links back (a token still broken after the repeat keeps its words as plain text)
+  content = restoreLinks(content, hidden, tokensToDrop(tokenErrors));
 
-  // 4. restore the tables
+  // 5. meta fields: checked, re-asked, never cut
+  let fittedTitle = fitMetaTitle(metaTitle);
+  let descOk = metaDescriptionOk(metaDescription);
+  for (let attempt = 0; attempt < META_ATTEMPTS && (fittedTitle === null || !descOk); attempt++) {
+    const answer = await deps.call(renderMetaPrompt(langName, title, metaTitle, metaDescription), 'meta');
+    const t = extractBetween(answer, '===META_TITLE===', '===META_DESCRIPTION===');
+    const d = extractBetween(answer, '===META_DESCRIPTION===', '===END===');
+    if (fittedTitle === null && t) {
+      metaTitle = t;
+      fittedTitle = fitMetaTitle(t);
+    }
+    if (!descOk && d) {
+      metaDescription = d;
+      descOk = metaDescriptionOk(d);
+    }
+  }
+  if (fittedTitle === null) fittedTitle = fitMetaTitle(title);
+  if (fittedTitle === null) notes.push(`meta_title_length:${metaTitle.length}`);
+  else metaTitle = fittedTitle;
+  metaDescription = metaDescription.trim();
+  if (!descOk) notes.push(`meta_description_length:${metaDescription.length}`);
+
+  // 6. restore the tables
   for (let i = 0; i < tableBlocks.length; i++) {
     const placeholder = tableBlocks[i].placeholder;
     const originalTable = tableBlocks[i].original;
@@ -405,7 +435,7 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
     }
   }
 
-  // 5. table cells (skipped when the main call used the 90 s budget)
+  // 6. table cells (skipped when the main call used the 90 s budget)
   let tablesTranslated: boolean | null = tableBlocks.length > 0 ? false : null;
   const elapsedBeforeTables = Math.max(elapsedAfterMain, deps.now() - translateStartTime);
   if (elapsedBeforeTables <= TABLE_TRANSLATION_BUDGET_MS) {
@@ -424,10 +454,56 @@ export async function translateToLanguage(original: OriginalArticle, langName: s
     }
   }
 
-  // 6. broken tables -> originals
+  // broken tables -> originals
   content = repairBrokenTables(content, tableBlocks);
 
-  return { title, slug, content, excerpt, metaTitle, metaDescription, tablesTranslated };
+  // 7. addresses for the language, spacing around inline elements
+  if (deps.links) {
+    const r = linkPass(content, langCode, deps.links.ctx, deps.links.index);
+    content = r.html;
+    if (r.unresolved.length > 0) notes.push(`links_unresolved:${r.unresolved.length}`);
+  } else {
+    content = normalizeInlineSpacing(content);
+  }
+
+  return { title, slug, content, excerpt, metaTitle, metaDescription, tablesTranslated, notes };
+}
+
+interface ParsedMain {
+  title: string;
+  slug: string;
+  content: string;
+  excerpt: string;
+  metaTitle: string;
+  metaDescription: string;
+}
+
+/** The delimiter parse of a main answer with the live fallbacks; throws TranslationRejectedError when unusable. */
+function parseMain(response: string, original: OriginalArticle, langCode: string): ParsedMain {
+  const title = extractBetween(response, '===TITLE===', '===SLUG===') || original.title;
+  const slugRaw = extractBetween(response, '===SLUG===', '===CONTENT===');
+  const slug = slugRaw ? makeSlug(slugRaw) : makeSlug(title);
+  let content = extractBetween(response, '===CONTENT===', '===EXCERPT===');
+  if (!content || content.length < 100) {
+    const contentStart = response.indexOf('===CONTENT===');
+    if (contentStart !== -1) {
+      const contentStartPos = contentStart + '===CONTENT==='.length;
+      const nextDelims = [
+        response.indexOf('===EXCERPT===', contentStartPos),
+        response.indexOf('===META_TITLE===', contentStartPos),
+        response.indexOf('===META_DESCRIPTION===', contentStartPos),
+        response.indexOf('===END===', contentStartPos),
+      ].filter((idx) => idx !== -1);
+      if (nextDelims.length > 0) content = response.substring(contentStartPos, Math.min(...nextDelims)).trim();
+    }
+    if (!content || content.length < 100) {
+      throw new TranslationRejectedError(`Failed to extract translated content for ${langCode}. Response may be malformed or truncated.`);
+    }
+  }
+  const excerpt = extractBetween(response, '===EXCERPT===', '===META_TITLE===') || original.excerpt;
+  const metaTitle = extractBetween(response, '===META_TITLE===', '===META_DESCRIPTION===') || title;
+  const metaDescription = extractBetween(response, '===META_DESCRIPTION===', '===END===') || original.metaDescription;
+  return { title, slug, content, excerpt, metaTitle, metaDescription };
 }
 
 function positions(content: string, pattern: RegExp): number[] {

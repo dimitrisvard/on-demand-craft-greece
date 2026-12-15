@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus the one migration 0008 takes (content_daily paused). */
-const SEED_REV = 14;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused) and 0014 (resumed). */
+const SEED_REV = 15;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,7 +358,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migration 0008 moves agent.content_daily to the next one, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice, the counter follows', () => {
     const w = makeWorld();
     expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);

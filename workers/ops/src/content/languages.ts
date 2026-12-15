@@ -2,10 +2,11 @@
 //
 //   TARGET_LANGS      the 13 translation languages in the order of auto-translate-articles (the fan-out order)
 //   LANGUAGE_NAMES    the language names the translation prompt uses (translate-article LANGUAGES)
-//   SERVICE_SLUGS     per-language service and quote slugs (identical tables in translate-article and
-//                     fix-article-links); the source of localised /quote and /services links
 //   blogSegment()     the per-language blog path segment of the sitemap generator (blogg for sv and nb, blogi for
 //                     fi, blog otherwise); used for IndexNow URLs
+//
+// Service and quote addresses are no longer copied here (R5, SEO work order 2026-12-15): links are references and
+// their addresses come from the one route table, middleware/slugs.ts (workers/shared/src/content/links.ts).
 //
 // Rules
 //   - English is the master language; it is never a translation target.
@@ -31,22 +32,6 @@ export const LANGUAGE_NAMES: Readonly<Record<TargetLang, string>> = Object.freez
   hu: 'Hungarian',
   pt: 'Portuguese',
   nb: 'Norwegian',
-});
-
-export const SERVICE_SLUGS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze({
-  de: { services: 'dienstleistungen', quote: 'angebot', 'cnc-machining': 'cnc-bearbeitung', 'sheet-metal': 'blechbearbeitung', 'injection-molding': 'spritzguss' },
-  fr: { services: 'services', quote: 'devis', 'cnc-machining': 'usinage-cnc', 'sheet-metal': 'tolerie', 'injection-molding': 'injection-plastique' },
-  es: { services: 'servicios', quote: 'cotizacion', 'cnc-machining': 'mecanizado-cnc', 'sheet-metal': 'chapa-metalica', 'injection-molding': 'moldeo-por-inyeccion' },
-  it: { services: 'servizi', quote: 'preventivo', 'cnc-machining': 'lavorazione-cnc', 'sheet-metal': 'lavorazione-lamiera', 'injection-molding': 'stampaggio-iniezione' },
-  nl: { services: 'diensten', quote: 'offerte', 'cnc-machining': 'cnc-bewerking', 'sheet-metal': 'plaatbewerking', 'injection-molding': 'spuitgieten' },
-  pl: { services: 'uslugi', quote: 'wycena', 'cnc-machining': 'obrobka-cnc', 'sheet-metal': 'obrobka-blach', 'injection-molding': 'wtrysk-tworzywa' },
-  sv: { services: 'tjanster', quote: 'offert', 'cnc-machining': 'cnc-bearbetning', 'sheet-metal': 'platbearbetning', 'injection-molding': 'formsprutning' },
-  da: { services: 'tjenester', quote: 'tilbud', 'cnc-machining': 'cnc-bearbejdning', 'sheet-metal': 'pladearbejde', 'injection-molding': 'sprojtestobning' },
-  fi: { services: 'palvelut', quote: 'tarjous', 'cnc-machining': 'cnc-tyosto', 'sheet-metal': 'levytyosto', 'injection-molding': 'ruiskupuristus' },
-  cs: { services: 'sluzby', quote: 'nabidka', 'cnc-machining': 'cnc-obrabeni', 'sheet-metal': 'obrabeni-plechu', 'injection-molding': 'vstrekovani' },
-  hu: { services: 'szolgaltatasok', quote: 'ajanlat', 'cnc-machining': 'cnc-megmunkalas', 'sheet-metal': 'lemezfeldolgozas', 'injection-molding': 'froccsontes' },
-  pt: { services: 'servicos', quote: 'orcamento', 'cnc-machining': 'usinagem-cnc', 'sheet-metal': 'chapa-metalica', 'injection-molding': 'moldagem-injecao' },
-  nb: { services: 'tjenester', quote: 'tilbud', 'cnc-machining': 'cnc-bearbeiding', 'sheet-metal': 'platarbeid', 'injection-molding': 'sproytestoping' },
 });
 
 /** True for the 13 translation languages. */

@@ -1,39 +1,59 @@
-// The English master article: port of the deployed generate-daily-article (version 36) for the queue path
-// (title_id and queue job given), minus the HTTP handler.
+// The English master article: port of the deployed generate-daily-article (version 36), reworked for the SEO work
+// order of 2026-12-15 (Phase 1.2, R1, R4, R6) on prompt content_daily.generate_en@v2.
 //
 //   todaysSilo()             silo of the 5-day rotation for a UTC day (day of year - 1) mod 5
-//   fetchSiloNeighbors()     up to 2 of the last 20 published English articles whose title matches exactly one
-//                            article_titles row of the same silo (not the current title)
-//   rotationIndices()        service link (count of published English articles mod 3) and quote text (mod 5)
-//   renderGeneratePrompt()   the frozen prompt content_daily.generate_en@v1 (src/content/prompts/generate_en.v1.md)
-//   parseMasterArticle()     the live parser: code fences stripped, JSON object boundaries, key-anchored recovery of
-//                            "content" when JSON.parse fails, cleanHtmlContent, 2,000-word guard, H1 removed,
-//                            excerpt and meta fields cleaned and clipped (160 / 80 / 160)
+//   prepareGeneration()      the prompt: up to 8 English articles to link (by shared topic words, as references
+//                            article:<translation_id>), the service and material keys, up to 6 pool sources that
+//                            match the title; plus the link context for finishMasterContent
+//   parseMasterArticle()     the parser: code fences stripped, JSON object boundaries, key-anchored recovery of
+//                            "content" when JSON.parse fails, cleanHtmlContent, word guard, H1 removed; meta title,
+//                            description and excerpt checked by rule and never cut (out of range -> rejected, the
+//                            step retries)
+//   finishMasterContent()    the link pass (references -> addresses, spacing), hand-written external links and source
+//                            links that break the validator turned into plain text
 //   generateSlug()           lower case, [^a-z0-9]+ -> '-', no leading or trailing '-'
 //
 // Rules
 //   - The model call itself is made by the Workflow step through P5Ports.textLlm.anthropic (one user message,
 //     max_tokens 16384, no system prompt, no thinking field).
-//   - An article under 2,000 words is never published: parseMasterArticle throws, the step retries, and after the
+//   - An article under MIN_WORDS is never published: parseMasterArticle throws, the step retries, and after the
 //     last attempt the queue job is marked failed (the title stays unprocessed).
+//   - The model never writes an address: links are data-link references, compiled for each language.
 //   - Error messages name counts and lengths only, never article text.
 
+import { linkPass } from '../../../shared/src/content/link-pass';
+import { pruneSourceLinks } from '../../../shared/src/content/link-validate';
+import { normalizeInlineSpacing, trimBlockEdges } from '../../../shared/src/content/spacing';
 import type { Db } from '../db/postgrest';
-import { BRAND_NAME, generatePromptValues, type GeneratePromptInput, type SiloNeighbor } from './generate-prompt';
+import {
+  BRAND_NAME,
+  generatePromptValuesV2,
+  rankByOverlap,
+  type ArticleCandidate,
+  type GeneratePromptInputV2,
+  type SiloNeighbor,
+  type SourceCandidate,
+} from './generate-prompt';
+import { loadLinkData, type LinkData } from './link-pass-db';
+import { fitMetaTitle, metaDescriptionOk } from './meta-rules';
 import { selectAll } from './paged';
 import { renderTemplate } from './template';
-import generateTemplate from './prompts/generate_en.v1.md';
+import generateTemplate from './prompts/generate_en.v2.md';
 
 export { BRAND_NAME, formatSiloArticlesForPrompt, QUOTE_TEXTS, SERVICE_PAGES, type SiloNeighbor } from './generate-prompt';
 
-export const GENERATE_PROMPT_ID = 'content_daily.generate_en@v1';
+export const GENERATE_PROMPT_ID = 'content_daily.generate_en@v2';
+/** Articles and sources offered to the model. */
+export const ARTICLE_CANDIDATES = 8;
+export const SOURCE_CANDIDATES = 6;
 export const DEFAULT_GENERATE_MODEL = 'claude-sonnet-5';
 export const GENERATE_MAX_TOKENS = 16384;
 /** Client timeout of the call and the gateway's own request timeout (cf-aig-request-timeout). */
 export const GENERATE_TIMEOUT_MS = 310_000;
 export const GENERATE_GATEWAY_TIMEOUT_MS = 300_000;
-export const MIN_WORDS = 2000;
-export const TARGET_WORDS = 2500;
+/** v2 asks for 1,500 to 2,500 words set by the subject; under 1,300 the answer is treated as cut off. */
+export const MIN_WORDS = 1300;
+export const TARGET_WORDS = 1500;
 
 export const SILO_ROTATION: readonly string[] = Object.freeze([
   'Advanced CNC Machining Strategy',
@@ -93,9 +113,47 @@ export async function rotationIndices(db: Db): Promise<{ serviceIndex: number; q
   return { serviceIndex: count % 3, quoteIndex: count % 5, count };
 }
 
-/** The prompt text sent to the model (the frozen template with the live substitutions). */
-export function renderGeneratePrompt(i: GeneratePromptInput): string {
-  return renderTemplate(generateTemplate, generatePromptValues(i));
+/** The prompt text sent to the model (frozen template content_daily.generate_en@v2). */
+export function renderGeneratePrompt(i: GeneratePromptInputV2): string {
+  return renderTemplate(generateTemplate, generatePromptValuesV2(i));
+}
+
+export interface GenerationPrep {
+  prompt: string;
+  links: LinkData;
+  articles: number;
+  sources: number;
+}
+
+/** The prompt and the link context of one generation. */
+export async function prepareGeneration(db: Db, title: string, siloCategory: string | null): Promise<GenerationPrep> {
+  const links = await loadLinkData(db);
+  const english = await selectAll<{ id: string; translation_id: string | null; title: string; created_at: string | null }>(db, 'articles', {
+    columns: 'id,translation_id,title,created_at',
+    filters: [['language', 'eq', 'en'], ['status', 'eq', 'published']],
+  });
+  english.sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
+  const candidates: ArticleCandidate[] = english
+    .filter((a): a is typeof a & { translation_id: string } => !!a.translation_id && a.title.trim().toLowerCase() !== title.trim().toLowerCase())
+    .map((a) => ({ translationId: a.translation_id, title: a.title }));
+  const articles = rankByOverlap(title, candidates, (a) => a.title, ARTICLE_CANDIDATES);
+  const pool = await selectAll<{ id: string; title: string; publisher: string; supports: string | null; status: string }>(db, 'outbound_link_pool', {
+    columns: 'id,title,publisher,supports,status',
+  });
+  const linkable: SourceCandidate[] = pool.filter((p) => p.status === 'active' || p.status === 'blocked_check');
+  const sources = rankByOverlap(title, linkable, (p) => `${p.title} ${p.supports ?? ''}`, SOURCE_CANDIDATES);
+  return { prompt: renderGeneratePrompt({ title, siloCategory, articles, sources }), links, articles: articles.length, sources: sources.length };
+}
+
+/**
+ * The stored body: references compiled to English addresses with the spacing pass; hand-written external links and
+ * source links that break the validator (unknown, more than two, first paragraph, heading, two in a paragraph) become
+ * plain text. Returns the body and what was removed.
+ */
+export function finishMasterContent(html: string, links: LinkData): { content: string; unlinked: number } {
+  const compiled = linkPass(html, 'en', links.ctx, links.index).html;
+  const r = pruneSourceLinks(compiled, (id) => links.ctx.pool?.(id) ?? null);
+  return { content: r.html, unlinked: r.removed };
 }
 
 /** Recovers "content" from JSON that failed to parse: ends at the next known top-level key (live recovery). */
@@ -175,9 +233,8 @@ export function parseMasterArticle(response: string, title: string): MasterArtic
   }
 
   let content: unknown = parsed.content || '';
-  let excerpt = String(parsed.excerpt || '');
-  const metaTitle = String(parsed.metaTitle || `${title} | ${BRAND_NAME}`);
-  let metaDescription = String(parsed.metaDescription || excerpt || '');
+  const excerpt = cleanField(String(parsed.excerpt || ''));
+  const metaDescription = cleanField(String(parsed.metaDescription || ''));
   if (typeof content !== 'string') content = String(content);
   let html = cleanHtmlContent(content as string);
 
@@ -191,86 +248,43 @@ export function parseMasterArticle(response: string, title: string): MasterArtic
     );
   }
 
-  html = html.replace(/<h1[^>]*>.*?<\/h1>/gi, '');
-  const titleH1Pattern = new RegExp(`<h1[^>]*>\\s*${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h1>\\s*`, 'gi');
-  html = html.replace(titleH1Pattern, '');
-  html = html.replace(/\s{3,}/g, ' ').replace(/\n{3,}/g, '\n\n');
+  html = html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '');
+  html = html.replace(/\n{3,}/g, '\n\n');
 
-  excerpt = excerpt.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-  metaDescription = metaDescription.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-  if (excerpt.includes('"content":') || excerpt.includes('```json')) excerpt = excerpt.substring(0, 160).split('\n')[0].trim();
-  if (metaDescription.includes('"content":') || metaDescription.includes('```json')) metaDescription = metaDescription.substring(0, 160).split('\n')[0].trim();
+  // titles and descriptions by rule, never cut (R4); out of range -> rejected, the step retries
+  const metaTitle = fitMetaTitle(String(parsed.metaTitle || '')) ?? fitMetaTitle(title);
+  if (metaTitle === null) throw new ArticleRejectedError(`Meta title out of range (${String(parsed.metaTitle || '').length} characters)`);
+  if (!metaDescriptionOk(metaDescription)) throw new ArticleRejectedError(`Meta description out of range (${metaDescription.length} characters)`);
+  if (!metaDescriptionOk(excerpt) && !(excerpt.length >= 100 && excerpt.length <= 200 && /[.!?]$/.test(excerpt))) {
+    throw new ArticleRejectedError(`Excerpt out of range (${excerpt.length} characters)`);
+  }
 
-  return {
-    content: html,
-    excerpt: excerpt.substring(0, 160),
-    metaTitle: metaTitle.substring(0, 80),
-    metaDescription: metaDescription.substring(0, 160),
-    faqSchema: parsed.faqSchema || null,
-    words,
-  };
+  return { content: html, excerpt, metaTitle, metaDescription, faqSchema: parsed.faqSchema || null, words };
 }
 
-function inTableCell(string: string, offset: number): boolean {
-  const beforeMatch = string.substring(0, offset);
-  const lastTd = beforeMatch.lastIndexOf('<td');
-  const lastTh = beforeMatch.lastIndexOf('<th');
-  const lastTdClose = beforeMatch.lastIndexOf('</td>');
-  const lastThClose = beforeMatch.lastIndexOf('</th>');
-  return lastTd > lastTdClose || lastTh > lastThClose;
+/** A text field without code fences or stray JSON; whitespace collapsed. */
+function cleanField(v: string): string {
+  let t = v.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  if (t.includes('"content":') || t.includes('```json')) t = t.split('\n')[0].trim();
+  return t.replace(/\s+/g, ' ');
 }
 
-function insidePreOrCode(beforeMatch: string): boolean {
-  const lastPre = beforeMatch.lastIndexOf('<pre');
-  const lastCode = beforeMatch.lastIndexOf('<code');
-  const lastPreClose = beforeMatch.lastIndexOf('</pre>');
-  const lastCodeClose = beforeMatch.lastIndexOf('</code>');
-  return (lastPre > lastPreClose && lastPre !== -1) || (lastCode > lastCodeClose && lastCode !== -1);
-}
-
-/** The live HTML clean-up: newline runs, spacing around links (not in table cells), cell and text whitespace. */
+/**
+ * The HTML clean-up of v2: newline runs collapsed, spacer <br> between blocks, empty paragraphs and inline styles
+ * removed, then the token-based spacing functions of workers/shared. The text-node trim of v1 (R1: it glued links
+ * and bold labels to the words around them) is gone: only the outer edges of block elements are trimmed.
+ */
 export function cleanHtmlContent(input: string): string {
   if (!input) return '';
   let html = input;
-  html = html.replace(/\n{3,}/g, '\n\n');
+  html = html.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n');
   html = html.replace(/>\s*\n\s*</g, '>\n<');
-  html = html.replace(/\s+(<a\s+[^>]*href)/g, ' $1');
-  html = html.replace(/(<\/a>)\s+/g, '$1 ');
-
-  html = html.replace(/([^\s>])(<a\s+[^>]*href)/g, (match: string, p1: string, p2: string, offset: number, string: string) => {
-    if (p1 === '.' || p1 === ',' || p1 === '!' || p1 === '?' || p1 === ';' || p1 === ':' || p1 === '>' || p1 === '(') return match;
-    return inTableCell(string, offset) ? match : `${p1} ${p2}`;
-  });
-  html = html.replace(/(<\/a>)([^\s<])/g, (match: string, p1: string, p2: string, offset: number, string: string) => {
-    if (p2 === '.' || p2 === ',' || p2 === '!' || p2 === '?' || p2 === ';' || p2 === ':' || p2 === '<' || p2 === ')' || p2 === ']') return match;
-    return inTableCell(string, offset) ? match : `${p1} ${p2}`;
-  });
-  html = html.replace(/([a-zA-Z0-9])(<a\s+[^>]*href)/g, (match: string, p1: string, p2: string, offset: number, string: string) =>
-    inTableCell(string, offset) ? match : `${p1} ${p2}`,
-  );
-  html = html.replace(/(<\/a>)([a-zA-Z0-9])/g, (match: string, p1: string, p2: string, offset: number, string: string) =>
-    inTableCell(string, offset) ? match : `${p1} ${p2}`,
-  );
-
-  html = html.replace(/(<td[^>]*>)\s*\n\s*\n+(<\/td>)/g, '$1 $2');
-  html = html.replace(/(<th[^>]*>)\s*\n\s*\n+(<\/th>)/g, '$1 $2');
-
-  // The live code looks up the first occurrence of the matched text in the string being replaced (not the match
-  // offset); kept as it is so the output stays identical.
-  const beforeTrim = html;
-  html = beforeTrim.replace(/(>)([^<]+?)(<)/g, (match: string, open: string, content: string, close: string) => {
-    if (insidePreOrCode(beforeTrim.substring(0, beforeTrim.indexOf(match)))) return match;
-    const trimmed = content.trim();
-    return trimmed ? open + trimmed + close : match;
-  });
-
-  const beforeSpaces = html;
-  html = beforeSpaces.replace(/([^>])\s{2,}([^<])/g, (match: string, before: string, after: string, offset: number) => {
-    if (insidePreOrCode(beforeSpaces.substring(0, offset))) return match;
-    return before + ' ' + after;
-  });
-
-  return html.trim();
+  // <br> runs that only separate block elements
+  html = html.replace(/(<\/(?:p|h[1-6]|ul|ol|table|div|blockquote|figure)>)(\s*<br\s*\/?>\s*)+/gi, '$1\n');
+  html = html.replace(/(\s*<br\s*\/?>\s*)+(<(?:p|h[1-6]|ul|ol|table|div|blockquote|figure)[\s>])/gi, '\n$2');
+  html = html.replace(/<p[^>]*>(\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '');
+  html = html.replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, '');
+  return normalizeInlineSpacing(trimBlockEdges(html)).trim();
 }
 
 /** URL slug of an English title. */

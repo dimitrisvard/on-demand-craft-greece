@@ -107,3 +107,29 @@ export function linkPass(html: string, lang: string, ctx: LinkContext, index: Ar
     external: step1.external,
   };
 }
+
+/**
+ * The words of every <a> for which `drop(openTag, index)` is true, without the link (its tags removed, text kept).
+ * `index` counts <a> elements in document order. Used to remove hand-written external links and source links that
+ * break the validator rules; nothing else changes.
+ */
+export function unlinkAnchors(html: string, drop: (openTag: string, index: number) => boolean): string {
+  const out: string[] = [];
+  const stack: boolean[] = [];
+  let index = 0;
+  for (const t of tokenize(html)) {
+    if (t.type !== 'tag' || t.name !== 'a') {
+      out.push(t.type === 'text' ? t.value : t.raw);
+      continue;
+    }
+    if (!t.closing) {
+      const d = drop(t.raw, index++);
+      if (!t.selfClosing) stack.push(d);
+      if (!d) out.push(t.raw);
+    } else {
+      const d = stack.pop() ?? false;
+      if (!d) out.push(t.raw);
+    }
+  }
+  return out.join('');
+}

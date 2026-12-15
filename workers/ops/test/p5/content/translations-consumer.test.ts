@@ -34,7 +34,7 @@ function setup(o: { indexnow?: boolean } = {}): ContentHarness {
     { id: EN, title: 'Anodising Guide', slug: 'anodising-guide', content: CONTENT, excerpt: 'Ex', meta_title: 'Anodising | Microns Hub', meta_description: 'Md', language: 'en', status: 'published', translation_id: TID, featured_image: 'https://img.example/x.png', featured_image_alt: 'x', created_at: '2026-10-08T07:05:00Z' },
   ]);
   h.p5.textLlm.setScript((call) => {
-    if (call.meta.prompt === 'content_daily.translate@v1') {
+    if (call.meta.prompt === 'content_daily.translate@v2') {
       const lang = /into ([A-Za-z]+)\./.exec(call.input)![1];
       return okText(delimiterAnswer({ title: `${lang} Eloxieren`, slug: `${lang}-eloxieren-anleitung`, content: CONTENT.replace('Anodised', 'Eloxiert') }), { model: call.model, stop: 'STOP', usage: { input_tokens: 1000, output_tokens: 900, cost_usd: 0.0004 } });
     }
