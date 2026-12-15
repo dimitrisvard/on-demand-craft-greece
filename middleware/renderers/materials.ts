@@ -96,7 +96,11 @@ function detailBody(view: MaterialView): string {
     <p>${e(l.propertiesNote)}</p>`));
         break;
       case 'designations':
-        blocks.push(section(s.id, s.title, table([l.systemHeader, l.designationHeader], view.designations.map((d) => [e(d.system), e(d.value)]))));
+        blocks.push(section(s.id, s.title, `${table([l.systemHeader, l.designationHeader], view.designations.map((d) => [e(d.system), e(d.value)]))}${view.standards.length ? `
+    <p>${e(view.standardsTitle)}</p>
+    <ul>
+${view.standards.map((x) => `      <li><a href="${e(x.href)}" rel="noopener"${x.hreflang ? ` hreflang="${x.hreflang}"` : ''}>${e(x.name)}</a>, ${e(x.publisher)}: ${e(x.title)}</li>`).join('\n')}
+    </ul>` : ''}`));
         break;
       case 'processing':
         blocks.push(section(s.id, s.title, `    <ul>

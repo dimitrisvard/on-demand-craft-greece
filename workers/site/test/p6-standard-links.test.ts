@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { STANDARD_ENTRIES, STANDARDS_LABELS, standardsNamed, namesIso2768 } from '../../../middleware/labels/standardLinks';
 import { LANGUAGES } from '../../../middleware/types';
 
-import seed from '../../ops/migrations/0013_seo_pool_seed.sql?raw';
+import seed0013 from '../../ops/migrations/0013_seo_pool_seed.sql?raw';
+import seed0028 from '../../ops/migrations/0028_seo_pool_standards.sql?raw';
+
+const seed = `${seed0013}\n${seed0028}`;
 
 describe('standards named on main pages', () => {
   it('every entry is an active pool row with the same address', () => {
@@ -47,5 +50,31 @@ describe('industry blocks link articles and material pages', () => {
       for (const g of x.guides) expect(g.href.startsWith(`/${l}/`), g.href).toBe(true);
     }
     expect(industryLinks('robotics', ['A 3040 mm frame.'], 'en').materials).toEqual([]);
+  });
+});
+
+describe('material pages: standards named on the page (pool links)', () => {
+  it('every id of namedStandards.ts has pool data; each material lists the same standards in every language', async () => {
+    const { NAMED_STANDARDS } = await import('../../../middleware/data/namedStandards');
+    const POOL = (await import('../../../middleware/data/poolStandards.json')).default as Record<string, { name: string; url: string }>;
+    for (const s of NAMED_STANDARDS) {
+      expect(POOL[s.id], s.id).toBeDefined();
+      expect(POOL[s.id].url).toMatch(/^https:\/\//);
+    }
+    const { materialView } = await import('../../../middleware/labels/materialLabels');
+    const { materialsText } = await import('../../../middleware/data/materials-i18n');
+    const { MATERIAL_SLUGS, materialLanguages } = await import('../../../middleware/data/materialSlugs');
+    const { renderMaterialDetail } = await import('../../../middleware/renderers/materials');
+    for (const slug of MATERIAL_SLUGS) {
+      const en = materialView(slug, 'en', materialsText('en'))!.standards;
+      expect(en.length, slug).toBeGreaterThan(0);
+      for (const lang of materialLanguages()) {
+        const v = materialView(slug, lang, materialsText(lang))!;
+        expect(v.standards.map((x) => x.id), `${slug} ${lang}`).toEqual(en.map((x) => x.id));
+        const html = renderMaterialDetail(slug, lang)!.bodyHtml;
+        for (const x of v.standards) expect(html).toContain(`href="${x.href.replace(/&/g, '&amp;')}" rel="noopener"`);
+        expect(html).toContain(v.standardsTitle);
+      }
+    }
   });
 });
