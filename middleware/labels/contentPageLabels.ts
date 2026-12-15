@@ -116,6 +116,10 @@ export interface ContentPageLabels {
   directTitle: string;
   casesTitle: string;
   casesNote: string;
+  /** Our work while the case figures are unconfirmed (SEO work order Phase 6.2, default "Example projects"). */
+  examplesTitle: string;
+  examplesNote: string;
+  ourWorkLead: string;
   galleryTitle: string;
   industryQuote: string;
   audienceTitle: string;
@@ -143,6 +147,9 @@ const EN: ContentPageLabels = {
   directTitle: 'Direct contact',
   casesTitle: 'Parts we have made',
   casesNote: 'Customer names are left out: the cases are anonymised. The photos show parts from our workshop, not always the exact part described.',
+  examplesTitle: 'Example projects',
+  examplesNote: 'These are example projects of the kind we make, without customer names. The photos show parts from our workshop, not always the exact part described.',
+  ourWorkLead: 'Example projects of the kind we make: the process, the material and the finish behind each part. Send a drawing of a similar part and we quote it.',
   galleryTitle: 'From our workshop',
   industryQuote: 'Quote a part for this industry',
   audienceTitle: 'Who we work with',
@@ -172,6 +179,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Direkter Kontakt',
     casesTitle: 'Teile, die wir gefertigt haben',
     casesNote: 'Kundennamen sind weggelassen: Die Fälle sind anonymisiert. Die Fotos zeigen Teile aus unserer Werkstatt, nicht immer genau das beschriebene Teil.',
+    examplesTitle: 'Beispielprojekte',
+    examplesNote: 'Dies sind Beispielprojekte der Art, wie wir sie fertigen, ohne Kundennamen. Die Fotos zeigen Teile aus unserer Werkstatt, nicht immer genau das beschriebene Teil.',
+    ourWorkLead: 'Beispielprojekte der Art, wie wir sie fertigen: Verfahren, Werkstoff und Oberfläche hinter jedem Teil. Senden Sie eine Zeichnung eines ähnlichen Teils, und wir erstellen ein Angebot.',
     galleryTitle: 'Aus unserer Werkstatt',
     industryQuote: 'Angebot für ein Teil aus dieser Branche',
     audienceTitle: 'Mit wem wir arbeiten',
@@ -198,6 +208,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Contact direct',
     casesTitle: 'Pièces que nous avons fabriquées',
     casesNote: 'Les noms des clients ne sont pas cités : les cas sont anonymisés. Les photos montrent des pièces de notre atelier, pas toujours la pièce décrite.',
+    examplesTitle: 'Exemples de projets',
+    examplesNote: 'Ce sont des exemples de projets du type que nous fabriquons, sans nom de client. Les photos montrent des pièces de notre atelier, pas toujours la pièce décrite.',
+    ourWorkLead: 'Exemples de projets du type que nous fabriquons : le procédé, le matériau et la finition de chaque pièce. Envoyez le plan d\'une pièce similaire et nous la chiffrons.',
     galleryTitle: 'De notre atelier',
     industryQuote: 'Demander un devis pour ce secteur',
     audienceTitle: 'Avec qui nous travaillons',
@@ -224,6 +237,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Contacto directo',
     casesTitle: 'Piezas que hemos fabricado',
     casesNote: 'Los nombres de los clientes se omiten: los casos son anónimos. Las fotos muestran piezas de nuestro taller, no siempre la pieza exacta descrita.',
+    examplesTitle: 'Proyectos de ejemplo',
+    examplesNote: 'Son proyectos de ejemplo del tipo que fabricamos, sin nombres de clientes. Las fotos muestran piezas de nuestro taller, no siempre la pieza exacta descrita.',
+    ourWorkLead: 'Proyectos de ejemplo del tipo que fabricamos: el proceso, el material y el acabado de cada pieza. Envíe el plano de una pieza similar y le hacemos una oferta.',
     galleryTitle: 'De nuestro taller',
     industryQuote: 'Pedir presupuesto para este sector',
     audienceTitle: 'Con quién trabajamos',
@@ -250,6 +266,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Contatto diretto',
     casesTitle: 'Parti che abbiamo realizzato',
     casesNote: 'I nomi dei clienti sono omessi: i casi sono anonimizzati. Le foto mostrano parti della nostra officina, non sempre la parte esatta descritta.',
+    examplesTitle: 'Progetti di esempio',
+    examplesNote: 'Sono progetti di esempio del tipo che realizziamo, senza nomi dei clienti. Le foto mostrano parti della nostra officina, non sempre la parte esatta descritta.',
+    ourWorkLead: 'Progetti di esempio del tipo che realizziamo: il processo, il materiale e la finitura di ogni parte. Inviate il disegno di una parte simile e prepariamo un\'offerta.',
     galleryTitle: 'Dalla nostra officina',
     industryQuote: 'Preventivo per una parte di questo settore',
     audienceTitle: 'Con chi lavoriamo',
@@ -276,6 +295,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Direct contact',
     casesTitle: 'Onderdelen die wij hebben gemaakt',
     casesNote: 'Klantnamen zijn weggelaten: de cases zijn geanonimiseerd. De foto’s tonen onderdelen uit onze werkplaats, niet altijd precies het beschreven onderdeel.',
+    examplesTitle: 'Voorbeeldprojecten',
+    examplesNote: 'Dit zijn voorbeeldprojecten van het soort dat we maken, zonder klantnamen. De foto’s tonen onderdelen uit onze werkplaats, niet altijd precies het beschreven onderdeel.',
+    ourWorkLead: 'Voorbeeldprojecten van het soort dat we maken: het proces, het materiaal en de afwerking achter elk onderdeel. Stuur een tekening van een vergelijkbaar onderdeel en we maken een offerte.',
     galleryTitle: 'Uit onze werkplaats',
     industryQuote: 'Offerte voor een onderdeel uit deze sector',
     audienceTitle: 'Met wie wij werken',
@@ -302,6 +324,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Kontakt bezpośredni',
     casesTitle: 'Części, które wykonaliśmy',
     casesNote: 'Nazwy klientów pominięto: przypadki są zanonimizowane. Zdjęcia pokazują części z naszego warsztatu, nie zawsze dokładnie opisaną część.',
+    examplesTitle: 'Przykładowe projekty',
+    examplesNote: 'To przykładowe projekty takiego rodzaju, jaki wykonujemy, bez nazw klientów. Zdjęcia pokazują części z naszego warsztatu, nie zawsze dokładnie opisaną część.',
+    ourWorkLead: 'Przykładowe projekty takiego rodzaju, jaki wykonujemy: proces, materiał i wykończenie każdej części. Prześlij rysunek podobnej części, a przygotujemy wycenę.',
     galleryTitle: 'Z naszego warsztatu',
     industryQuote: 'Wycena części dla tej branży',
     audienceTitle: 'Z kim współpracujemy',
@@ -328,6 +353,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Contacto direto',
     casesTitle: 'Peças que fabricámos',
     casesNote: 'Os nomes dos clientes são omitidos: os casos são anonimizados. As fotos mostram peças da nossa oficina, nem sempre a peça exata descrita.',
+    examplesTitle: 'Projetos de exemplo',
+    examplesNote: 'São projetos de exemplo do tipo que fabricamos, sem nomes de clientes. As fotos mostram peças da nossa oficina, nem sempre a peça exata descrita.',
+    ourWorkLead: 'Projetos de exemplo do tipo que fabricamos: o processo, o material e o acabamento de cada peça. Envie o desenho de uma peça semelhante e enviamos um orçamento.',
     galleryTitle: 'Da nossa oficina',
     industryQuote: 'Pedir orçamento para este setor',
     audienceTitle: 'Com quem trabalhamos',
@@ -354,6 +382,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Direktkontakt',
     casesTitle: 'Detaljer vi har tillverkat',
     casesNote: 'Kundnamn är utelämnade: fallen är anonymiserade. Bilderna visar detaljer från vår verkstad, inte alltid exakt den beskrivna detaljen.',
+    examplesTitle: 'Exempelprojekt',
+    examplesNote: 'Det här är exempelprojekt av det slag vi tillverkar, utan kundnamn. Bilderna visar detaljer från vår verkstad, inte alltid exakt den beskrivna detaljen.',
+    ourWorkLead: 'Exempelprojekt av det slag vi tillverkar: processen, materialet och ytbehandlingen bakom varje detalj. Skicka en ritning av en liknande detalj så lämnar vi en offert.',
     galleryTitle: 'Från vår verkstad',
     industryQuote: 'Begär offert för en detalj i den här branschen',
     audienceTitle: 'Vilka vi arbetar med',
@@ -380,6 +411,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Direkte kontakt',
     casesTitle: 'Dele, vi har fremstillet',
     casesNote: 'Kundenavne er udeladt: sagerne er anonymiserede. Billederne viser dele fra vores værksted, ikke altid præcis den beskrevne del.',
+    examplesTitle: 'Eksempelprojekter',
+    examplesNote: 'Det er eksempelprojekter af den slags, vi laver, uden kundenavne. Billederne viser dele fra vores værksted, ikke altid præcis den beskrevne del.',
+    ourWorkLead: 'Eksempelprojekter af den slags, vi laver: processen, materialet og overfladen bag hver del. Send en tegning af en lignende del, så giver vi et tilbud.',
     galleryTitle: 'Fra vores værksted',
     industryQuote: 'Få tilbud på en del til denne branche',
     audienceTitle: 'Hvem vi arbejder med',
@@ -406,6 +440,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Suora yhteys',
     casesTitle: 'Valmistamiamme osia',
     casesNote: 'Asiakkaiden nimet on jätetty pois: tapaukset on anonymisoitu. Kuvat näyttävät osia verstaaltamme, eivät aina juuri kuvattua osaa.',
+    examplesTitle: 'Esimerkkiprojekteja',
+    examplesNote: 'Nämä ovat esimerkkejä valmistamistamme projekteista ilman asiakkaiden nimiä. Kuvat näyttävät osia verstaaltamme, eivät aina juuri kuvattua osaa.',
+    ourWorkLead: 'Esimerkkejä valmistamistamme projekteista: kunkin osan valmistusmenetelmä, materiaali ja pintakäsittely. Lähetä piirustus samankaltaisesta osasta, niin teemme tarjouksen.',
     galleryTitle: 'Verstaaltamme',
     industryQuote: 'Pyydä tarjous tämän toimialan osasta',
     audienceTitle: 'Keiden kanssa työskentelemme',
@@ -432,6 +469,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Direkte kontakt',
     casesTitle: 'Deler vi har laget',
     casesNote: 'Kundenavn er utelatt: sakene er anonymisert. Bildene viser deler fra verkstedet vårt, ikke alltid nøyaktig den beskrevne delen.',
+    examplesTitle: 'Eksempelprosjekter',
+    examplesNote: 'Dette er eksempelprosjekter av den typen vi lager, uten kundenavn. Bildene viser deler fra verkstedet vårt, ikke alltid nøyaktig den beskrevne delen.',
+    ourWorkLead: 'Eksempelprosjekter av den typen vi lager: prosessen, materialet og overflaten bak hver del. Send en tegning av en lignende del, så gir vi et tilbud.',
     galleryTitle: 'Fra verkstedet vårt',
     industryQuote: 'Be om tilbud på en del for denne bransjen',
     audienceTitle: 'Hvem vi jobber med',
@@ -458,6 +498,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Közvetlen kapcsolat',
     casesTitle: 'Általunk gyártott alkatrészek',
     casesNote: 'Az ügyfelek nevét elhagytuk: az esetek anonimizáltak. A fotók műhelyünk alkatrészeit mutatják, nem mindig pontosan a leírt alkatrészt.',
+    examplesTitle: 'Példaprojektek',
+    examplesNote: 'Ezek példaprojektek abból a fajtából, amit gyártunk, ügyfélnevek nélkül. A fotók műhelyünk alkatrészeit mutatják, nem mindig pontosan a leírt alkatrészt.',
+    ourWorkLead: 'Példaprojektek abból a fajtából, amit gyártunk: az egyes alkatrészek eljárása, anyaga és felületkezelése. Küldje el egy hasonló alkatrész rajzát, és ajánlatot adunk.',
     galleryTitle: 'Műhelyünkből',
     industryQuote: 'Árajánlat kérése ebben az iparágban',
     audienceTitle: 'Akikkel dolgozunk',
@@ -484,6 +527,9 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     directTitle: 'Přímý kontakt',
     casesTitle: 'Díly, které jsme vyrobili',
     casesNote: 'Jména zákazníků jsou vynechána: případy jsou anonymizované. Fotografie ukazují díly z naší dílny, ne vždy přesně popsaný díl.',
+    examplesTitle: 'Ukázkové projekty',
+    examplesNote: 'Jde o ukázkové projekty takového druhu, jaký vyrábíme, bez jmen zákazníků. Fotografie ukazují díly z naší dílny, ne vždy přesně popsaný díl.',
+    ourWorkLead: 'Ukázkové projekty takového druhu, jaký vyrábíme: technologie, materiál a povrchová úprava každého dílu. Pošlete výkres podobného dílu a připravíme nabídku.',
     galleryTitle: 'Z naší dílny',
     industryQuote: 'Poptat díl pro toto odvětví',
     audienceTitle: 'S kým spolupracujeme',
@@ -738,6 +784,7 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
   if (slug === 'about' && !lead) lead = L.aboutLead;
   if (slug === 'industries' && !lead) lead = t('mh_home_industries_intro', 'Each sector has its own typical parts, materials and paperwork.');
   if (slug === 'contact') lead = L.contactLead;
+  if (slug === 'our-work' && !CASE_FIGURES_CONFIRMED) lead = L.ourWorkLead;
 
   const sections: ViewSection[] = [];
   const used = new Set<string>();
@@ -811,6 +858,8 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
         return;
       }
       case 'list': {
+        // Our work: "what each case study shared" describes the projects as real ones; dropped with the case figures.
+        if (slug === 'our-work' && !CASE_FIGURES_CONFIRMED) return;
         const raw = (s.items ?? []).filter((it) => it && !claim(it.term));
         const ordered = raw.length > 1 && raw.every((it) => STEP_PREFIX_RE.test(it.term ?? ''));
         const items = raw
@@ -851,7 +900,11 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
               };
             });
           if (!cases.length) return;
-          sections.push({ kind: 'cases', id: uniqueId('cases', i), title, intro: CASE_FIGURES_CONFIRMED ? intro : '', note: L.casesNote, cases });
+          // Unconfirmed case figures: shown as example projects (SEO work order Phase 6.2, default answer).
+          sections.push({
+            kind: 'cases', id: uniqueId('cases', i), title: CASE_FIGURES_CONFIRMED ? title : L.examplesTitle,
+            intro: CASE_FIGURES_CONFIRMED ? intro : '', note: CASE_FIGURES_CONFIRMED ? L.casesNote : L.examplesNote, cases,
+          });
           return;
         }
         const cards = (s.cards ?? [])
