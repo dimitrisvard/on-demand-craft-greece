@@ -7,10 +7,13 @@
 //     2. compileLinks: href computed for the language from the reference, a target with no version in the language
 //        becomes <span data-link> (text kept), sources get rel="noopener" (+ hreflang)
 //     3. normalizeInlineSpacing: whitespace around inline elements (tables and tag order never change)
+//   Before step 1 cleanArticleMarkup (markup.ts, Phase 4.4) removes spacer <br>, empty paragraphs, inline styles and
+//   a body <h1>, fixes heading order and adds scope="col"; tables keep every tag.
 //   Idempotent: linkPass(linkPass(x).html).html === linkPass(x).html.
 
 import { attr, serialize, tokenize, type HtmlToken } from './html-tokens';
 import { compileLinksDetailed, formatRef, hrefToRef, type ArticleIndex, type LinkContext } from './links';
+import { cleanArticleMarkup } from './markup';
 import { normalizeInlineSpacing } from './spacing';
 
 export interface LinkPassResult {
@@ -94,7 +97,7 @@ function convertLegacyAnchors(html: string, index: ArticleIndex): { html: string
 
 /** The link pass of one body in one language; see the top of the file. */
 export function linkPass(html: string, lang: string, ctx: LinkContext, index: ArticleIndex): LinkPassResult {
-  const step1 = convertLegacyAnchors(html, index);
+  const step1 = convertLegacyAnchors(cleanArticleMarkup(html), index);
   const compiled = compileLinksDetailed(step1.html, lang, ctx);
   const spaced = normalizeInlineSpacing(compiled.html, lang);
   return {

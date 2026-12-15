@@ -53,7 +53,8 @@ describe('ContentLinksWorkflow', () => {
     expect(body(h, 5)).toBe(`<p>Siehe <span data-link="article:${STEEL}">Stahl</span>.</p>`);
     expect(body(h, 1)).toBe('<p>Steel.</p>');
 
-    const revs = h.db.rows('article_revisions');
+    // body revisions of the link pass (the meta repair after it keeps its own, field meta_title etc., change set meta-<date>)
+    const revs = h.db.rows('article_revisions').filter((x) => x.field === 'content');
     expect(revs.map((x) => x.article_id).sort()).toEqual([uuid('e1', 3), uuid('e1', 4), uuid('e1', 5)]);
     expect(new Set(revs.map((x) => x.change_set))).toEqual(new Set([`links-${DATE}`]));
 

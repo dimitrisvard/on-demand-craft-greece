@@ -12,6 +12,11 @@
 //   pool-web-<n>    catalogue pages against ISO Open Data in one step, the other entries by request in chunks of 40;
 //                   statuses and last-check columns updated (not in a dry run). A failing pool step is recorded in the
 //                   run output (pool_error) and does not fail the link pass.
+//   meta-plan,      the meta repair (content/meta-repair.ts, Phase 4): ids of published rows whose meta title, meta
+//   meta-<n>        description or excerpt break the rules, English first; then chunks of 20 rows, at most 900 a night:
+//                   rule fixes first, the model (content_daily.meta_repair@v1) only for what still fails; previous
+//                   values to article_revisions (change set meta-<date>). value.meta_repair "off" skips it. A failing
+//                   meta step is recorded in the run output (meta_error) and does not fail the run.
 //   close-run       totals and per-language counts, samples of unmapped and hand-written external addresses, and on
 //                   Mondays the pool report (blocked, dead, withdrawn ISO entries and the articles citing them)
 //
@@ -24,7 +29,11 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type Workflo
 import { NonRetryableError } from 'cloudflare:workflows';
 import { LANGUAGES } from '../../../../middleware/types';
 import { readFlag } from '../agents/flags';
-import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
+import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
+import { callGemini, geminiFailureUsage } from '../content/gemini-chain';
+import { addMetaReports, emptyMetaReport, META_REPAIR_CHUNK, META_REPAIR_MAX_PER_RUN, META_REPAIR_PROMPT_ID, metaRepairCandidates, repairMetaRows, type MetaRepairReport } from '../content/meta-repair';
+import type { LlmUsage } from '../ports/index';
+import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { CONTENT_FLAG, errorCode, isDay, snapshotFlag, tenantOf } from '../content/flag';
 import { addReports, emptyReport, linkPassForLanguage, loadLinkData, type LinkPassReport } from '../content/link-pass-db';
 import { addPoolReports, checkIsoEntries, checkWebEntries, emptyPoolReport, POOL_CHECK_CHUNK, poolCheckTargets, type PoolCheckReport } from '../content/pool-check';
@@ -41,7 +50,13 @@ export interface ContentLinksDeps {
   step: WorkflowStep;
   /** fetch for the pool check (the global fetch when absent). */
   fetch?: typeof fetch;
+  /** Model ports of the meta repair (makeP5Ports(env) when absent). */
+  p5?: P5Ports;
+  /** Waits between same-model attempts of the Gemini chain (tests pass a no-op). */
+  sleep?: (ms: number) => Promise<void>;
 }
+
+export const META_STEP: WorkflowStepConfig = { retries: { limit: 1, delay: '1 minute', backoff: 'constant' }, timeout: '15 minutes' };
 
 export const POOL_STEP: WorkflowStepConfig = { retries: { limit: 2, delay: '1 minute', backoff: 'exponential' }, timeout: '10 minutes' };
 
@@ -67,7 +82,7 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
   const { env, ports, step } = d;
   const db = ports.db;
   const date = p.date;
-  const acc = { ...EMPTY_USAGE, by_step: {} };
+  let acc: UsageAcc = { ...EMPTY_USAGE, by_step: {} };
   let current = 'open-run';
   const run = <T>(name: string, cfg: WorkflowStepConfig, fn: () => Promise<T>): Promise<T> => {
     current = name;
@@ -91,7 +106,7 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
     const flag = await run('flag', DB, async () => {
       const f = await readFlag(env, CONTENT_FLAG);
       const snap = snapshotFlag(f);
-      return { enabled: snap.enabled, scan: f.value?.links_pass === 'scan' || snap.mode === 'shadow' };
+      return { enabled: snap.enabled, scan: f.value?.links_pass === 'scan' || snap.mode === 'shadow', meta: f.value?.meta_repair !== 'off' };
     });
     if (!flag.enabled) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off' } }, acc));
@@ -126,7 +141,55 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
         poolError = `${current}: ${errorCode(e)}`;
       }
     }
-    const output = { write, change_set: changeSet, ...total, by_lang: byLang, ...(pool ? { pool } : {}), ...(poolError ? { pool_error: poolError } : {}) };
+    let meta: (MetaRepairReport & { candidates: number; by_rule_only: number; needs_model: number }) | undefined;
+    let metaError: string | undefined;
+    if (flag.meta) {
+      try {
+        const plan = await run('meta-plan', DB, () => metaRepairCandidates(db));
+        const ids = plan.ids.slice(0, META_REPAIR_MAX_PER_RUN);
+        let report = emptyMetaReport();
+        const p5 = d.p5 ?? makeP5Ports(env);
+        for (let i = 0; i < ids.length; i += META_REPAIR_CHUNK) {
+          const chunk = ids.slice(i, i + META_REPAIR_CHUNK);
+          const r = await run(`meta-${i / META_REPAIR_CHUNK + 1}`, META_STEP, async () => {
+            const usage: LlmUsage[] = [];
+            const rep = await repairMetaRows(db, chunk, {
+              write,
+              changeSet: `meta-${date}`,
+              call: async (prompt) => {
+                try {
+                  const answer = await callGemini(p5.textLlm, prompt, {
+                    meta: { agent: AGENT, run_id: runId, tenant_id: tenantOf(env), step: 'meta-repair', prompt: META_REPAIR_PROMPT_ID },
+                    ...(d.sleep ? { sleep: d.sleep } : {}),
+                  });
+                  usage.push(...answer.usage);
+                  return answer.text;
+                } catch (e) {
+                  usage.push(...geminiFailureUsage(e));
+                  throw e;
+                }
+              },
+            });
+            return { report: rep, usage };
+          });
+          report = addMetaReports(report, r.report);
+          for (const u of r.usage) acc = addUsage(acc, u, 'meta-repair');
+        }
+        meta = { ...report, candidates: plan.ids.length, by_rule_only: plan.byRule, needs_model: plan.byModel };
+      } catch (e) {
+        metaError = `${current}: ${errorCode(e)}`;
+      }
+    }
+    const output = {
+      write,
+      change_set: changeSet,
+      ...total,
+      by_lang: byLang,
+      ...(pool ? { pool } : {}),
+      ...(poolError ? { pool_error: poolError } : {}),
+      ...(meta ? { meta } : {}),
+      ...(metaError ? { meta_error: metaError } : {}),
+    };
     await run('close-run', DB, () => closeRun(db, runId, { status: 'succeeded', output }, acc));
     return { outcome: 'succeeded', run_id: runId };
   } catch (e) {
