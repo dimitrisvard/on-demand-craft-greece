@@ -91,3 +91,13 @@ jobs:
       action: release
       confirm: production
     secrets: inherit
+
+  # SEO work order 2026-12-15, Phase 9: fast audit of production after every site release. Called here because the
+  # workflow_run trigger does not fire for deploys that auto-merge starts with the GITHUB_TOKEN.
+  seo-audit:
+    name: SEO audit (fast)
+    needs: site
+    if: needs.site.result == 'success'
+    uses: ./.github/workflows/seo-audit.yml
+    with:
+      mode: fast
