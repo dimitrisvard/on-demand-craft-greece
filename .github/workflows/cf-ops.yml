@@ -156,3 +156,24 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      # SEO work order 2026-12-15, Phase 8: the retranslation queue and the content flag are not publicly readable, so
+      # each deploy prints their state (read only: flag mode and steps, request counts by status, the last runs of the
+      # content jobs with status and error code; never article text). It never fails the job.
+      - name: Content pipeline status (read only)
+        if: ${{ inputs.deploy }}
+        continue-on-error: true
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          q() { npx wrangler d1 execute microns-db --remote --command "$1" 2>&1 | tail -n +1 | grep -v '^\s*$' || true; }
+          echo "== content flag"
+          q "SELECT key, enabled, rev, kv_synced_rev, json_extract(value,'$.mode') AS mode, json_extract(value,'$.steps') AS steps, json_extract(value,'$.backfill_per_language_per_day') AS backfill FROM feature_flags WHERE key IN ('agent.content_daily','agent.content_links')"
+          echo "== retranslate requests by change set and status"
+          q "SELECT change_set, status, count(*) AS n, max(attempts) AS max_attempts, substr(max(error),1,80) AS an_error FROM article_retranslate_requests GROUP BY change_set, status ORDER BY change_set, status"
+          echo "== last content runs"
+          q "SELECT agent, status, count(*) AS n, max(created_at) AS last, substr(max(error),1,80) AS an_error FROM agent_runs WHERE agent LIKE 'content_daily%' AND created_at >= datetime('now','-3 days') GROUP BY agent, status ORDER BY agent, status"
+          echo "== newest content runs before the last 3 days"
+          q "SELECT agent, status, max(created_at) AS last FROM agent_runs WHERE agent LIKE 'content_daily%' GROUP BY agent, status ORDER BY last DESC LIMIT 12"
