@@ -54,7 +54,7 @@ const CLAIM_RES: RegExp[] = [
   /ISO\s*9001|ISO\s*13485|AS\s*9100|EN\s*9100|IATF|EN\s*10204|PPAP|ISO-standard/iu,
   /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|first article inspection/iu,
   // competitor comparisons and price promises
-  /xometry|proto\s?labs|sculpteo|(?<![\p{L}])hubs(?![\p{L}])|guarant|garant|gwaranc|takuu|záruk/iu,
+  /xometry|proto\s?labs|sculpteo|(?<![\p{L}])(?<!Microns\s)hubs(?![\p{L}])|guarant|garant|gwaranc|takuu|záruk/iu,
   /competitor|wettbewerber|konkurrent|concurrent|competidor|concorrent|konkurencj|kilpailij|versenytárs/iu,
   // instant or automatic prices (the quote is made by an engineer, see the home FAQ)
   /instant|quoting engine|sofort|automatisch|immédiat|instantan|istantane|natychmiast|välittöm|azonnal|okamžit|omedelbar|øyeblikkelig|umiddelbar|øjeblikkelig/iu,

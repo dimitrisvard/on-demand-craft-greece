@@ -130,6 +130,10 @@ describe('claim filter review fixes', () => {
   it('keeps an abbreviation and its number in one sentence', () => {
     expect(stripUnconfirmed('Eloxieren, Polieren. Ca. 4 Tage Aufpreis.')).toBe('Eloxieren, Polieren.');
   });
+  it('reads the Norwegian and Swedish brand possessive "Microns Hubs" as the brand, not the competitor Hubs', () => {
+    expect(hasUnconfirmedClaim('Microns Hubs 3D-printtjeneste dekker FDM, SLA og SLS.')).toBe(false);
+    expect(hasUnconfirmedClaim('Cheaper than Hubs.')).toBe(true);
+  });
   it('drops competitor comparisons', () => {
     expect(hasUnconfirmedClaim('Longer than the typical 3 m ceiling at North American competitors.')).toBe(true);
   });
