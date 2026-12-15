@@ -1,7 +1,8 @@
 import { SITE_BASE, DEFAULT_IMAGE, type Lang, type PageMeta, type ParsedRoute } from '../types';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
-import { breadcrumbSchema, faqPageSchemaFromRow, itemListSchema } from '../schema';
+import { breadcrumbSchema, faqPageSchemaFromRow, itemListSchema, materialTechArticleSchema } from '../schema';
+import { cardUrl } from '../../workers/site/src/og/card';
 import { materialsIndexView, materialView, type MaterialLabels, type MaterialView } from '../labels/materialLabels';
 import { materialsText } from '../data/materials-i18n';
 
@@ -165,7 +166,13 @@ export function renderMaterialDetail(slug: string, lang: Lang = 'en'): MaterialR
   const view = materialView(slug, lang, materialsText(lang));
   if (!view) return null;
   const faq = faqPageSchemaFromRow(view.text.faq.map((f) => ({ question: f.q, answer: f.a })));
-  const jsonLd = [breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href })))];
+  const jsonLd = [
+    materialTechArticleSchema({
+      lang, headline: view.h1, description: view.description, url: `${SITE_BASE}${view.canonicalPath}`,
+      about: view.text.name, image: cardUrl(SITE_BASE, view.canonicalPath),
+    }),
+    breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href }))),
+  ];
   if (faq) jsonLd.push(faq);
   return {
     meta: { title: view.title, description: view.description, ogType: 'website', image: DEFAULT_IMAGE },

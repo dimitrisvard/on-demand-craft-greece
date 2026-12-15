@@ -6,6 +6,7 @@
 import type { Lang } from '../types';
 import type { BlogCategory } from '../blog';
 import { BLOG_CATEGORY_COPY } from './blogCategoryLabels';
+import { BLOG_TOPIC_TITLES } from './blogTopicSeo';
 
 export interface BlogCopy {
   blog: string;          // breadcrumb and link label of the blog index
@@ -59,7 +60,9 @@ export function blogCategoryCopy(lang: string, category: BlogCategory): BlogCate
   return (BLOG_CATEGORY_COPY[lang as Lang] ?? BLOG_CATEGORY_COPY.en)[category];
 }
 
-/** Document title of a category page (brand appended by the caller). */
+/** Document title of a category page (brand appended by the caller): "<topic>: articles and guides", 60 characters
+ *  at most with the brand (SEO audit Phase 5.6, ./blogTopicSeo.ts). */
 export function blogCategoryTitle(lang: string, category: BlogCategory): string {
-  return blogCopy(lang).categoryTitle.replace('{name}', blogCategoryCopy(lang, category).name);
+  return BLOG_TOPIC_TITLES[lang as Lang]?.[category]
+    ?? blogCopy(lang).categoryTitle.replace('{name}', blogCategoryCopy(lang, category).name);
 }

@@ -4,6 +4,8 @@ import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { itemListSchema, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { labelsFor, servicesIndexView } from '../labels/servicePageLabels';
+import { imgTag } from '../images';
+import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
 
 interface ServicePageRow {
   slug: string;
@@ -38,13 +40,20 @@ export function renderServicesIndex(
   const quoteHref = localizedPath(lang, 'quote');
   const contactHref = localizedPath(lang, 'contact');
   const href = (slug: string) => localizedPath(lang, 'service-detail', slug as ServiceId);
+  // The 800 px hero photo of each process card, as React shows it (src/pages/Services.tsx).
+  const cardPhoto = (slug: string): string => {
+    const photo = serviceHeroPhoto(slug);
+    if (!photo) return '';
+    const alt = SERVICE_PHOTO_ALT[slug];
+    return imgTag({ src: photo.src.replace('-1600.', '-800.'), width: 800, height: 500 }, alt ? t(lang, alt[0], alt[1]) : '');
+  };
 
   const blocks = view.sections.map((sec) => {
     let inner = '';
     switch (sec.id) {
       case 'processes':
         inner = `    <ul>\n${view.processes.map((p) =>
-          `      <li><h3><a href="${href(p.slug)}">${escapeHtml(p.name)}</a></h3><p>${escapeHtml(p.summary)}</p></li>`).join('\n')}\n    </ul>`;
+          `      <li>${cardPhoto(p.slug)}<h3><a href="${href(p.slug)}">${escapeHtml(p.name)}</a></h3><p>${escapeHtml(p.summary)}</p></li>`).join('\n')}\n    </ul>`;
         break;
       case 'selection':
         inner = `    <p>${escapeHtml(labels.selectionIntro)}</p>

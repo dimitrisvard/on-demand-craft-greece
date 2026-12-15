@@ -3,15 +3,16 @@
 //
 //   articleSources(html)      the outbound sources of a body, in order of first use: every <a data-link="src:…">
 //                             as compileLinks wrote it (href, data-src-publisher, data-src-title, hreflang)
-//   articleCtaCopy(lang)      the one call-to-action block after the body (heading, sentence, button); the 24-hour
+//   articleCtaCopy(tr)        the one call-to-action block after the body (heading, sentence, button); the 24-hour
 //                             quote promise is confirmed (FACTS F-18) and stated here once
 //   lastUpdatedDate(c, u)     the modified day when it differs from the published day, else null
-//   articleExtrasCopy(lang)   the "Sources" and "Last updated" labels
+//   articleExtrasCopy(tr)     the "Sources" and "Last updated" labels
 //   wordCountOf(html)         words of a body (TechArticle wordCount)
-// All visible strings come from the locale files through t().
+// All visible strings come from the locale files through the caller's translator `tr` (Worker: middleware/i18n t;
+// React: react-i18next t). This module imports no locale file, so the React chunk stays free of them.
 
-import { t } from './i18n';
-import type { Lang } from './types';
+/** Translator: i18n key and English default to the text in the page language. */
+export type Translate = (key: string, fallback: string) => string;
 
 export interface ArticleSource {
   href: string;
@@ -41,18 +42,18 @@ export function articleSources(html: string | null | undefined): ArticleSource[]
   return out;
 }
 
-export function articleCtaCopy(lang: Lang): { heading: string; text: string; button: string } {
+export function articleCtaCopy(tr: Translate): { heading: string; text: string; button: string } {
   return {
-    heading: t(lang, 'mh_article_cta_heading', 'Have a part to make?'),
-    text: t(lang, 'mh_article_cta_text', 'Send your drawing or CAD file and receive a quote within 24 hours. We manufacture the parts ourselves in Heraklion, Greece.'),
-    button: t(lang, 'mh_get_quote', 'Get a quote'),
+    heading: tr('mh_article_cta_heading', 'Have a part to make?'),
+    text: tr('mh_article_cta_text', 'Send your drawing or CAD file and receive a quote within 24 hours. We manufacture the parts ourselves in Heraklion, Greece.'),
+    button: tr('mh_get_quote', 'Get a quote'),
   };
 }
 
-export function articleExtrasCopy(lang: Lang): { sources: string; lastUpdated: string } {
+export function articleExtrasCopy(tr: Translate): { sources: string; lastUpdated: string } {
   return {
-    sources: t(lang, 'mh_article_sources', 'Sources'),
-    lastUpdated: t(lang, 'mh_article_last_updated', 'Last updated'),
+    sources: tr('mh_article_sources', 'Sources'),
+    lastUpdated: tr('mh_article_last_updated', 'Last updated'),
   };
 }
 

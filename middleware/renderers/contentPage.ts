@@ -2,6 +2,7 @@ import { Lang, SITE_BASE, ContentPageSlug } from '../types';
 import { t } from '../i18n';
 import { localizedContentSlug, localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
+import { imgTag } from '../images';
 import { contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { contentLabelsFor, contentPageView, contentHeadMeta, type ContentPageView, type ViewSection, type PhotoRef } from '../labels/contentPageLabels';
 import { labelsFor } from '../labels/servicePageLabels';
@@ -81,8 +82,11 @@ export interface ContentPageRow {
 
 const e = escapeHtml;
 
-function img(p: PhotoRef | null, alt = ''): string {
-  return p ? `<img src="${e(p.src)}" alt="${e(alt)}" width="${p.width}" height="${p.height}" loading="lazy" />` : '';
+// The alt text is the caption when there is one, otherwise what the photo shows (SEO audit Phase 5.2).
+function img(lang: Lang, p: PhotoRef | null, alt?: string): string {
+  if (!p) return '';
+  const text = alt ?? (p.alt ? t(lang, p.alt[0], p.alt[1]) : '');
+  return imgTag(p, text, { sizes: '(min-width: 1024px) 400px, 100vw' });
 }
 
 function dlRows(rows: Array<{ label: string; value: string; href?: string }>): string {
@@ -94,7 +98,7 @@ function sectionInner(lang: Lang, s: ViewSection, quoteHref: string): string {
   switch (s.kind) {
     case 'prose':
     case 'industry': {
-      const fig = s.photo ? `    <figure>${img(s.photo)}</figure>\n` : '';
+      const fig = s.photo ? `    <figure>${img(lang, s.photo)}</figure>\n` : '';
       const ps = s.paragraphs.map((p) => `    <p>${e(p)}</p>`).join('\n');
       const link = s.kind === 'industry' ? `\n    <p><a href="${quoteHref}">${e(L.industryQuote)}</a></p>` : '';
       return `${fig}${ps}${link}`;
@@ -119,14 +123,14 @@ ${s.rows.map((r) => `        <tr>${r.map((c) => `<td>${e(c)}</td>`).join('')}</t
       const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
       return `${intro}    <ul>\n${s.cards.map((c) => {
         const heading = c.href ? `<a href="${e(c.href)}">${e(c.title)}</a>` : e(c.title);
-        return `      <li>${img(c.photo)}<h3>${heading}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.meta ? `<p>${e(c.meta)}</p>` : ''}</li>`;
+        return `      <li>${img(lang, c.photo)}<h3>${heading}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.meta ? `<p>${e(c.meta)}</p>` : ''}</li>`;
       }).join('\n')}\n    </ul>`;
     }
     case 'cases': {
       const intro = s.intro ? `    <p>${e(s.intro)}</p>\n` : '';
       return `${intro}    <p>${e(s.note)}</p>
     <ul>
-${s.cases.map((c) => `      <li>${img(c.photo)}<h3>${e(c.title)}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.fields.length ? `<dl>${c.fields.map((f) => `${f.label ? `<dt>${e(f.label)}</dt>` : ''}<dd>${e(f.value)}</dd>`).join('')}</dl>` : ''}</li>`).join('\n')}
+${s.cases.map((c) => `      <li>${img(lang, c.photo)}<h3>${e(c.title)}</h3>${c.description ? `<p>${e(c.description)}</p>` : ''}${c.fields.length ? `<dl>${c.fields.map((f) => `${f.label ? `<dt>${e(f.label)}</dt>` : ''}<dd>${e(f.value)}</dd>`).join('')}</dl>` : ''}</li>`).join('\n')}
     </ul>`;
     }
     case 'audience':
@@ -142,7 +146,7 @@ ${s.cases.map((c) => `      <li>${img(c.photo)}<h3>${e(c.title)}</h3>${c.descrip
     case 'price':
       return `    <p>${e(s.text)}</p>\n    <p><a href="${quoteHref}">${e(t(lang, 'mh_get_quote', 'Get a quote'))}</a></p>`;
     case 'gallery':
-      return `    <ul>\n${s.items.map((g) => `      <li><figure>${img(g.photo, g.caption)}<figcaption>${e(g.caption)}</figcaption></figure></li>`).join('\n')}\n    </ul>`;
+      return `    <ul>\n${s.items.map((g) => `      <li><figure>${img(lang, g.photo, g.caption)}<figcaption>${e(g.caption)}</figcaption></figure></li>`).join('\n')}\n    </ul>`;
     case 'faq':
       return s.items.map((f) => `    <details>
       <summary>${e(f.question)}</summary>

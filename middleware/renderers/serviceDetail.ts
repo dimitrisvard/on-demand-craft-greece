@@ -6,6 +6,8 @@ import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { serviceSchema, serviceSchemaFromRow, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { materialHrefForRowName } from '../data/materialSlugs';
 import { labelsFor, serviceDetailView, serviceHeadMeta, type ServiceDetailView } from '../labels/servicePageLabels';
+import { imgTag } from '../images';
+import { serviceHeroPhoto, SERVICE_PHOTO_ALT } from '../servicePhotos';
 
 interface ServicePageRow {
   slug: string;
@@ -105,12 +107,19 @@ ${view.tolerances.map((x) => `        <tr><td>${escapeHtml(x.spec)}</td><td>${es
     ? `\n    <dl>\n${view.spec.map((c) => `      <dt>${escapeHtml(c.label)}</dt><dd>${escapeHtml(c.value)}</dd>`).join('\n')}\n    </dl>`
     : '';
 
+  // The hero photo React shows (src/pages/ServicePage.tsx): the first image in view, so eager and high priority.
+  const heroPhoto = serviceHeroPhoto(serviceId);
+  const heroAlt = SERVICE_PHOTO_ALT[serviceId];
+  const hero = heroPhoto
+    ? `\n    <figure>${imgTag(heroPhoto, heroAlt ? t(lang, heroAlt[0], heroAlt[1]) : '', { eager: true, sizes: '(min-width: 1024px) 600px, 100vw' })}</figure>`
+    : '';
+
   const bodyHtml = `
 ${renderBreadcrumbs(lang, crumbs)}
   <header>
     <h1>${escapeHtml(view.h1)}</h1>
     ${view.heroText ? `<p>${escapeHtml(view.heroText)}</p>` : ''}
-    <p><a href="${quoteHref}">${escapeHtml(view.cta.quote)}</a> <a href="${contactHref}">${escapeHtml(view.cta.engineer)}</a></p>${spec}
+    <p><a href="${quoteHref}">${escapeHtml(view.cta.quote)}</a> <a href="${contactHref}">${escapeHtml(view.cta.engineer)}</a></p>${spec}${hero}
   </header>
 ${blocks.join('\n')}
   <section>
@@ -123,12 +132,17 @@ ${renderFooterLinks(lang)}
   return { bodyHtml, crumbs, view };
 }
 
+function heroImageUrl(serviceId: ServiceId): string | undefined {
+  const photo = serviceHeroPhoto(serviceId);
+  return photo ? `${SITE_BASE}${photo.src}` : undefined;
+}
+
 function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow): { bodyHtml: string; jsonLd: string[] } {
   const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row);
   const canonicalUrl = `${SITE_BASE}${localizedPath(lang, 'service-detail', serviceId)}`;
   const jsonLd: string[] = [
     // Service JSON-LD description after the rule 8 filter (same text as the meta description).
-    serviceSchemaFromRow({ ...row, meta_description: serviceHeadMeta(serviceId, row, labelsFor(lang), (k, d) => t(lang, k, d))?.description ?? view.heroText }, canonicalUrl, lang),
+    serviceSchemaFromRow({ ...row, meta_description: serviceHeadMeta(serviceId, row, labelsFor(lang), (k, d) => t(lang, k, d))?.description ?? view.heroText }, canonicalUrl, lang, heroImageUrl(serviceId)),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
   ];
   const faqLd = faqPageSchemaFromRow(view.faq);

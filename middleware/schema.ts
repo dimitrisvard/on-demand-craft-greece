@@ -3,6 +3,7 @@ import { t } from './i18n';
 import { SERVICES } from './services';
 import { localizedPath } from './slugs';
 import { COMPANY } from './company';
+import { serviceHeroPhoto } from './servicePhotos';
 
 // One Organization node per page (rebuild Phase 2 item 3). Every other node points at it by @id instead of
 // repeating a second Organization object (provider of a Service, publisher of an Article, mainEntity of About).
@@ -95,7 +96,8 @@ export function serviceSchema(lang: Lang, serviceId: ServiceId): string {
     provider: ORG_REF,
     areaServed: AREA_SERVED,
     url: detailUrl,
-    image: `${SITE_BASE}${svc.image}`,
+    // SEO audit Phase 5.4: the own hero photo, never the old stock picture (none for 3D printing).
+    ...(serviceHeroPhoto(serviceId) ? { image: `${SITE_BASE}${serviceHeroPhoto(serviceId)!.src}` } : {}),
     inLanguage: lang,
   });
 }
@@ -107,7 +109,7 @@ interface ServicePageRowLite {
   capabilities?: Array<{ label: string; detail?: string }> | null;
 }
 
-export function serviceSchemaFromRow(row: ServicePageRowLite, canonicalUrl: string, lang: Lang): string {
+export function serviceSchemaFromRow(row: ServicePageRowLite, canonicalUrl: string, lang: Lang, image?: string): string {
   const subProcesses = (Array.isArray(row.capabilities) ? row.capabilities : [])
     .filter((c) => c && typeof c.label === 'string' && c.label.trim() !== '');
   const base: Record<string, unknown> = {
@@ -120,6 +122,8 @@ export function serviceSchemaFromRow(row: ServicePageRowLite, canonicalUrl: stri
     areaServed: AREA_SERVED,
     url: canonicalUrl,
     inLanguage: lang,
+    // SEO audit Phase 5.4: the page's own hero photo (none for 3D printing, which has no own photo yet).
+    ...(image ? { image } : {}),
   };
   if (subProcesses.length) {
     base.hasOfferCatalog = {
@@ -280,5 +284,25 @@ export function collectionPageSchema(params: {
         url: item.url,
       })),
     },
+  });
+}
+
+/**
+ * TechArticle node of a material page (SEO audit Phase 5.4): headline, description, the material it is about, the
+ * company as author and publisher. No dates: the pages are static text without a recorded edit date.
+ */
+export function materialTechArticleSchema(input: { lang: Lang; headline: string; description: string; url: string; about: string; image?: string }): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: input.headline,
+    description: input.description,
+    inLanguage: input.lang,
+    url: input.url,
+    mainEntityOfPage: input.url,
+    about: { '@type': 'Thing', name: input.about },
+    author: ORG_REF,
+    publisher: ORG_REF,
+    ...(input.image ? { image: input.image } : {}),
   });
 }

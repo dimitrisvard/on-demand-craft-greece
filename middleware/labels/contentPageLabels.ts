@@ -531,12 +531,40 @@ export interface ContentRowLike {
 // ---------------------------------------------------------------------------------------------------------
 // Photos: only Microns Hub's own workshop photos (docs/rebuild/IMAGES.md). Row images are stock pictures, so a
 // workshop photo takes their place. These photos illustrate, they do not show the part named next to them, so
-// they are decorative (alt="").
+// their alt text says what the photo itself shows (SEO audit Phase 5.2: i18n key and English default).
 // ---------------------------------------------------------------------------------------------------------
 
-export interface PhotoRef { src: string; width: number; height: number }
+export interface PhotoRef {
+  src: string;
+  width: number;
+  height: number;
+  /** 400 w and 800 w WebP. */
+  srcSet?: string;
+  /** i18n key and English default of the alt text: what the photo shows. */
+  alt?: [string, string];
+}
 
-const W = (name: string, width: number, height: number): PhotoRef => ({ src: `/images/workshop/${name}-800.webp`, width, height });
+/** Alt text of each workshop photo used on the content pages (keys exist in all 14 locale files). */
+const PHOTO_ALT: Record<string, [string, string]> = {
+  'milling-turning-47': ['mh_svc_photo_cnc', 'Turned shaft with flanges'],
+  'sheet-metal-fabrication-28': ['mh_svc_photo_sheet', 'Welded stainless-steel trays made from sheet metal'],
+  'milling-turning-52': ['mh_photo_housing', 'Machined housing and gear'],
+  'injection-molding-3': ['mh_photo_mould', 'Mould tooling'],
+  'sheet-metal-fabrication-24': ['mh_photo_profiles', 'Laser-cut profiles'],
+  'milling-turning-44': ['mh_photo_flanges', 'Machined flanges'],
+  'milling-turning-15': ['mh_svc_photo_rp', 'Machined POM prototype part'],
+  'injection-molding-2': ['mh_svc_photo_im', 'Two halves of a bottle mould'],
+  'milling-turning-41': ['mh_svc_photo_sf', 'Polished stainless-steel blade'],
+  'sheet-metal-fabrication-12': ['mh_photo_links', 'Batch of laser-cut steel links'],
+};
+
+const W = (name: string, width: number, height: number): PhotoRef => ({
+  src: `/images/workshop/${name}-800.webp`,
+  srcSet: `/images/workshop/${name}-400.webp 400w, /images/workshop/${name}-800.webp ${width}w`,
+  width,
+  height,
+  alt: PHOTO_ALT[name],
+});
 
 /** Curated workshop photos used in place of stock pictures, in a fixed order. */
 export const STAND_IN_PHOTOS: PhotoRef[] = [
@@ -556,7 +584,10 @@ const OWN_PHOTO_RE = /^\/(?:images\/workshop\/|lovable-uploads\/(?:milling-turni
 
 /** The row image when it is one of our own photos, otherwise the stand-in photo for this position. */
 export function photoFor(url: string | undefined, position: number): PhotoRef | null {
-  if (url && OWN_PHOTO_RE.test(url)) return { src: url, width: 800, height: 600 };
+  if (url && OWN_PHOTO_RE.test(url)) {
+    const name = url.match(/\/((?:milling-turning|sheet-metal-fabrication|injection-molding)-\d+)/)?.[1];
+    return { src: url, width: 800, height: 600, alt: name ? PHOTO_ALT[name] : undefined };
+  }
   if (!url) return null;
   return STAND_IN_PHOTOS[position % STAND_IN_PHOTOS.length];
 }

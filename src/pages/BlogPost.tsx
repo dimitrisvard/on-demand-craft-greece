@@ -151,10 +151,11 @@ const BlogPost = () => {
   const related = listRow && blogList ? relatedArticles(blogList.rows, listRow) : [];
   const heroImage = usableImage(article.featured_image);
   // Phase 5.5 (SEO work order 2026-12-15): same as the Worker HTML (middleware/articleExtras.ts).
-  const extras = articleExtrasCopy(listLang);
+  const tr = (key: string, fallback: string) => t(key, fallback);
+  const extras = articleExtrasCopy(tr);
   const updatedDay = lastUpdatedDate(article.created_at, article.updated_at);
   const sources = articleSources(article.content);
-  const cta = articleCtaCopy(listLang);
+  const cta = articleCtaCopy(tr);
 
   return (
     <div className="min-h-screen bg-white">

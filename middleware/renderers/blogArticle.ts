@@ -63,7 +63,8 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
     : (author ? `  <p>${author.replace(/, $/, '')}</p>` : '');
   // Phase 5.5 (SEO work order 2026-12-15): "Last updated" when the article changed after its publication day, the
   // Sources list from the body's source links, one call-to-action block after the body.
-  const extras = articleExtrasCopy(lang);
+  const tr = (key: string, fallback: string) => t(lang, key, fallback);
+  const extras = articleExtrasCopy(tr);
   const updatedDay = lastUpdatedDate(createdAt, updatedAt);
   const updatedLine = updatedDay ? `  <p>${escapeHtml(extras.lastUpdated)}: <time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(updatedDay)}</time></p>` : '';
   const sources = articleSources(content);
@@ -76,7 +77,7 @@ ${sources.map((x) => `        <li>${x.publisher ? `${escapeHtml(x.publisher)}, `
     </section>
 `
     : '';
-  const cta = articleCtaCopy(lang);
+  const cta = articleCtaCopy(tr);
   const ctaHtml = `    <aside class="article-cta">
       <h2>${escapeHtml(cta.heading)}</h2>
       <p>${escapeHtml(cta.text)}</p>
