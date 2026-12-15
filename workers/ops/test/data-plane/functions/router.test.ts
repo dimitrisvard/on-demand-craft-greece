@@ -32,6 +32,7 @@ const ROUTED = [
   'leads-api',
   'post-to-social-media',
   'reddit-collector',
+  'save-article',
   'send-campaign',
   'send-user-email',
   'telegram-leads-bot',
@@ -66,6 +67,7 @@ const NOT_FOUND_TEXT = '{"code":"NOT_FOUND","message":"Requested function was no
 /** The WP7-8a functions with the request the dashboard sends and the function's own 401/403 bodies. */
 const WP8A: Array<{ name: string; path: string; init: RequestInit & { json?: unknown }; unauthenticated: unknown; forbidden: unknown }> = [
   { name: 'fix-article-links', path: 'fix-article-links', init: { method: 'POST', json: { fix_all: true } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
+  { name: 'save-article', path: 'save-article', init: { method: 'POST', json: { id: '00000000-0000-4000-8000-000000000001', fields: { title: 'x' } } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'generate-daily-article', path: 'generate-daily-article', init: { method: 'POST', json: {} }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'generate-sitemap', path: 'generate-sitemap?type=complete', init: { method: 'GET' }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'translate-article', path: 'translate-article', init: { method: 'POST', json: { article_id: '00000000-0000-4000-8000-000000000001', target_languages: ['de'] } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
@@ -81,7 +83,7 @@ function fc(who: Caller, engine = new FakeEngine()) {
 }
 
 describe('registry', () => {
-  it('routes exactly the 17 names of §4.11 and drops the other 17', () => {
+  it('routes exactly the 17 names of §4.11 plus save-article and drops the other 17', () => {
     expect(Object.keys(FUNCTIONS).sort()).toEqual([...ROUTED].sort());
     expect([...DROPPED_FUNCTIONS].sort()).toEqual([...DROPPED].sort());
     for (const name of DROPPED_FUNCTIONS) expect(Object.hasOwn(FUNCTIONS, name)).toBe(false);

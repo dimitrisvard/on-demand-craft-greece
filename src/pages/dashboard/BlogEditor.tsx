@@ -119,6 +119,8 @@ const BlogEditor = () => {
       if (error) throw error;
       if (data) {
         lastFetchedContentRef.current = data.content || '';
+        // ReactQuill drops <table> on re-render: articles with tables open in source view.
+        if (/<table[\s>]/i.test(data.content || '')) setIsSourceView(true);
         setFormData({
           title: data.title,
           slug: data.slug,
@@ -541,10 +543,16 @@ const BlogEditor = () => {
         description: `Fixed ${result.links_fixed || 0} link(s) in ${result.articles_updated || 0} article(s). All translations have been automatically saved.`,
       });
 
-      // Refresh the current article and reset tablesFixed so the table
-      // preservation effect re-runs (otherwise ReactQuill strips tables on re-render)
-      setTablesFixed(false);
-      await fetchArticle(id);
+      // The stored bodies are updated on the server. The HTML is not reloaded into ReactQuill (that re-render is
+      // what dropped tables); in source view only the body text is refreshed. A later save runs the same link pass,
+      // so the editor's copy cannot bring old links back.
+      if (isSourceView) {
+        const { data: fresh } = await supabase.from('articles').select('content').eq('id', id).single();
+        if (fresh?.content) {
+          lastFetchedContentRef.current = fresh.content;
+          setFormData(prev => ({ ...prev, content: fresh.content }));
+        }
+      }
     } catch (error: any) {
       console.error("Error fixing links:", error);
       toast({
@@ -674,12 +682,37 @@ const BlogEditor = () => {
       let result;
       
       if (id) {
-        // Update existing
-        const { error: updateError } = await supabase
-          .from('articles')
-          .update(articleData)
-          .eq('id', id);
-        if (updateError) throw updateError;
+        // Update existing through save-article: the server compiles the links for the article's language, checks
+        // the outbound sources and refuses a save that would remove tables, rows or cells.
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token;
+        if (!token) throw new Error("User not authenticated");
+        const send = (tablesEdited: boolean) => fetch(`${dataBaseUrl()}/functions/v1/save-article`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+          body: JSON.stringify({ id, fields: articleData, tables_edited: tablesEdited }),
+        });
+        let response = await send(false);
+        let saved = await response.json();
+        if (response.status === 409 && saved.code === 'tables_removed') {
+          if (!window.confirm(`${saved.error}\n\nSave anyway and remove them?`)) {
+            toast({ title: "Not saved", description: "The tables were kept. Switch to source view to edit them safely.", variant: "destructive" });
+            return;
+          }
+          response = await send(true);
+          saved = await response.json();
+        }
+        if (response.status === 422 && saved.code === 'outbound_links') {
+          const problems = (saved.problems || []).map((p: { problem: string; detail: string }) => `${p.problem}: ${p.detail}`).join('; ');
+          throw new Error(`${saved.error} ${problems}`);
+        }
+        if (!response.ok) throw new Error(saved.error || "Failed to save article");
+        // Keep the stored body (references compiled) in the editor. Only in source view: re-rendering ReactQuill
+        // with new HTML is what drops tables.
+        if (typeof saved.content === 'string') {
+          lastFetchedContentRef.current = saved.content;
+          if (isSourceView) setFormData(prev => ({ ...prev, content: saved.content }));
+        }
 
         // If this is an English article, sync featured image to all translations
         if (formData.language === 'en' && formData.translation_id) {

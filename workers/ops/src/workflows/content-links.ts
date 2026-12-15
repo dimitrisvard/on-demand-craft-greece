@@ -8,7 +8,12 @@
 //   links-<lang>    one step per language (14, English first): the context (all articles, the pool) is read, then
 //                   pages of 100 rows; a changed row saves its previous content to article_revisions (change set
 //                   links-<date>) and is updated, guarded by its updated_at (content/link-pass-db.ts)
-//   close-run       totals and per-language counts, samples of unmapped and hand-written external addresses
+//   pool-iso,       Mondays (UTC) only: the weekly check of the outbound link pool (content/pool-check.ts). ISO
+//   pool-web-<n>    catalogue pages against ISO Open Data in one step, the other entries by request in chunks of 40;
+//                   statuses and last-check columns updated (not in a dry run). A failing pool step is recorded in the
+//                   run output (pool_error) and does not fail the link pass.
+//   close-run       totals and per-language counts, samples of unmapped and hand-written external addresses, and on
+//                   Mondays the pool report (blocked, dead, withdrawn ISO entries and the articles citing them)
 //
 // Rules
 //   - The pass is linkPass() of workers/shared: legacy anchors to references, addresses computed for the language,
@@ -22,6 +27,7 @@ import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
 import { CONTENT_FLAG, errorCode, isDay, snapshotFlag, tenantOf } from '../content/flag';
 import { addReports, emptyReport, linkPassForLanguage, loadLinkData, type LinkPassReport } from '../content/link-pass-db';
+import { addPoolReports, checkIsoEntries, checkWebEntries, emptyPoolReport, POOL_CHECK_CHUNK, poolCheckTargets, type PoolCheckReport } from '../content/pool-check';
 import type { ContentLinksParams, OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { DB } from './steps';
@@ -33,6 +39,15 @@ export interface ContentLinksDeps {
   env: OpsEnv;
   ports: Ports;
   step: WorkflowStep;
+  /** fetch for the pool check (the global fetch when absent). */
+  fetch?: typeof fetch;
+}
+
+export const POOL_STEP: WorkflowStepConfig = { retries: { limit: 2, delay: '1 minute', backoff: 'exponential' }, timeout: '10 minutes' };
+
+/** True on the day the weekly pool check runs (Monday, UTC). */
+export function isPoolCheckDay(date: string): boolean {
+  return new Date(`${date}T00:00:00Z`).getUTCDay() === 1;
 }
 
 export interface ContentLinksResult {
@@ -94,7 +109,24 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
       byLang[lang] = { scanned: r.scanned, changed: r.changed, written: r.written, skipped: r.skipped };
       total = addReports(total, r);
     }
-    const output = { write, change_set: changeSet, ...total, by_lang: byLang };
+    let pool: PoolCheckReport | undefined;
+    let poolError: string | undefined;
+    if (isPoolCheckDay(date)) {
+      const fetchImpl = d.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
+      const o = { fetch: fetchImpl, now: `${date}T03:20:00.000+00:00`, write };
+      try {
+        const targets = await run('pool-targets', DB, () => poolCheckTargets(db));
+        pool = await run('pool-iso', POOL_STEP, () => checkIsoEntries(db, targets.iso, o));
+        for (let i = 0; i < targets.web.length; i += POOL_CHECK_CHUNK) {
+          const chunk = targets.web.slice(i, i + POOL_CHECK_CHUNK);
+          const r = await run(`pool-web-${i / POOL_CHECK_CHUNK + 1}`, POOL_STEP, () => checkWebEntries(db, chunk, o));
+          pool = addPoolReports(pool ?? emptyPoolReport(), r);
+        }
+      } catch (e) {
+        poolError = `${current}: ${errorCode(e)}`;
+      }
+    }
+    const output = { write, change_set: changeSet, ...total, by_lang: byLang, ...(pool ? { pool } : {}), ...(poolError ? { pool_error: poolError } : {}) };
     await run('close-run', DB, () => closeRun(db, runId, { status: 'succeeded', output }, acc));
     return { outcome: 'succeeded', run_id: runId };
   } catch (e) {
