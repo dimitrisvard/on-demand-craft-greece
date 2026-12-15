@@ -194,9 +194,11 @@ describe('router order', () => {
     const unknown = await call('/zz-parity-404');
     expect(unknown.status).toBe(200);
     expect(await unknown.text()).toBe(SHELL);
+    // SEO work order 2026-12-15 (Phase 3.1): / is a 301 to /en, before the SEO handler.
     const root = await call('/');
-    expect(await root.text()).toBe(SHELL);
-    expect(handleSeo).toHaveBeenCalledTimes(3);
+    expect(root.status).toBe(301);
+    expect(root.headers.get('Location')).toBe('/en');
+    expect(handleSeo).toHaveBeenCalledTimes(2);
     expect(handleApi).not.toHaveBeenCalled();
   });
 
@@ -227,6 +229,40 @@ describe('finalise', () => {
   it('adds no X-Robots-Tag on the production host', async () => {
     const res = await call('/en/services', {}, PROD);
     expect(res.headers.has('X-Robots-Tag')).toBe(false);
+  });
+});
+
+describe('Phase 3.1: canonical addresses, strict 404, app routes', () => {
+  it('301s in one hop, query kept', async () => {
+    for (const [from, to] of [
+      ['/EN/', '/en'], ['/en/home', '/en'], ['/fi/blog/x?y=1', '/fi/blogi/x?y=1'], ['/sv/blog', '/sv/blogg'], ['/nb/blog/category/cnc', '/nb/blogg/category/cnc'],
+      ['/cookie-policy', '/en/cookie-policy'], ['/quote-request', '/en/quote'], ['/services/', '/en/services'], ['/blog/some-slug', '/en/blog/some-slug'],
+      ['/en/services/cnc-machining/', '/en/services/cnc-machining'], ['/fi/palvelut/cnc-tyosto', '/fi/palvelut/cnc-ty%C3%B6st%C3%B6'], ['/en/injection-molding', '/en/services/injection-molding'],
+    ]) {
+      const res = await call(from);
+      expect(res.status, from).toBe(301);
+      expect(res.headers.get('Location'), from).toBe(to);
+    }
+    expect((await call('/en', { method: 'POST' })).status).not.toBe(301);
+  });
+
+  it('strict: an unknown language-less path is a 404 with noindex; files and app routes are not', async () => {
+    env.SEO_STRICT_404 = 'true';
+    const res = await call('/zz-parity-404');
+    expect(res.status).toBe(404);
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex');
+    expect((await call('/robots.txt')).status).toBe(200);
+    // On the production host (preview hosts get noindex on every answer anyway).
+    expect((await call('/en/services', {}, PROD)).headers.get('X-Robots-Tag')).toBeNull();
+    const login = await call('/dashboard/blog', {}, PROD);
+    expect(login.status).toBe(200);
+    expect(await login.text()).toBe(SHELL);
+    expect(login.headers.get('X-Robots-Tag')).toBe('noindex');
+  });
+
+  it('flag off: the unknown path keeps the shell with 200', async () => {
+    const res = await call('/zz-parity-404');
+    expect(res.status).toBe(200);
   });
 });
 

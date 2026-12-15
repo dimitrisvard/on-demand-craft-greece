@@ -1325,7 +1325,7 @@ test('the migrations apply to a local D1 database and leave no foreign-key viola
     const names = json(r.stdout)[0].results.map((x) => x.name).filter((n) => Object.hasOwn(SCHEMA.tables, n));
     assert.equal(names.length, 90); // 87 of 0001 plus the three of change 0007
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', 'SELECT count(*) AS n FROM feature_flags WHERE enabled = 1'], opts);
-    assert.equal(json(r.stdout)[0].results[0].n, 6);
+    assert.equal(json(r.stdout)[0].results[0].n, 7); // the seed's 6 plus seo.strict_404 (migration 0016)
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

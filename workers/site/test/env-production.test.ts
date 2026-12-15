@@ -90,7 +90,7 @@ describe('wrangler.jsonc env.production (Phase 3 production config)', () => {
     expect(previewAuds.length).toBeGreaterThanOrEqual(1);
     expect(vars.ACCESS_AUD.split(',')).toHaveLength(previewAuds.length + 1);
     expect(vars.ACCESS_AUD.split(',').slice(0, previewAuds.length)).toEqual(previewAuds);
-    expect(vars.SEO_STRICT_404).toBe('false');
+    expect(vars.SEO_STRICT_404).toBe('true'); // SEO work order 2026-12-15, Phase 3.1
     expect(['legacy', 'r2']).toContain(vars.ARTICLES_STORE);
     expect(['parity', 'allowlist']).toContain(vars.API_CORS_MODE);
     // Never a placeholder: whatever string is configured is sent as the header.

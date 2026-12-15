@@ -19,19 +19,17 @@
 
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
-import { getFlag } from '../flags';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
 import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedirectTarget } from '../../../../middleware/slugs';
 import { getMeta } from '../../../../middleware/meta';
-import { buildHreflangTags, rewriteHtml, rewriteNotFoundHtml } from '../../../../middleware/inject';
+import { buildHreflangTags, rewriteHtml } from '../../../../middleware/inject';
 import { articleSchema, breadcrumbSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
 import { blogIndexPath, blogCategoryPath, classifyArticleSlug, loadBlogData, parseBlogPage, relatedArticles, usableImage } from '../../../../middleware/blog';
 import { blogCopy, blogCategoryCopy, blogCategoryTitle } from '../../../../middleware/labels/blogLabels';
 import { pagedTitle, withBrand } from '../../../../middleware/titles';
 import { t } from '../../../../middleware/i18n';
-import { renderNotFound } from '../../../../middleware/renderers/notFound';
 import { renderHomepage } from '../../../../middleware/renderers/homepage';
 import { renderServicesIndex } from '../../../../middleware/renderers/servicesIndex';
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
@@ -59,6 +57,8 @@ import {
 import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
+import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
 
 // ─── URL Parsing (middleware.ts:334-346, verbatim) ────────────────────────────
 
@@ -128,10 +128,6 @@ export function soft404Class(lang: Lang, segs: readonly string[], route: ParsedR
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-export interface Shell {
-  html: string;
-  headers: Headers;
-}
 
 export interface SeoHandlerOptions {
   // Tests only. Production uses the global fetch, looked up at call time.
@@ -148,61 +144,10 @@ function logError(msg: string, fields: Record<string, unknown>): void {
   console.error(`${LOG_PREFIX} ${JSON.stringify({ msg, ...fields })}`);
 }
 
-// middleware.ts answers every would-be 404 with an immediate `return undefined`; the flag read in front of that
-// must not be able to stall the request. A FLAGS read slower than this uses the SEO_STRICT_404 fallback.
-export const FLAG_READ_TIMEOUT_MS = 500;
-
-async function strict404Enabled(env: Env, path: string): Promise<boolean> {
-  const fallback = env.SEO_STRICT_404 === 'true';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<'timeout'>((resolve) => {
-    timer = setTimeout(() => resolve('timeout'), FLAG_READ_TIMEOUT_MS);
-  });
-  try {
-    const result = await Promise.race([getFlag(env, 'seo.strict_404', fallback), deadline]);
-    if (result === 'timeout') {
-      logError('seo_flag_timeout', { flag: 'seo.strict_404', path, fallback });
-      return fallback;
-    }
-    return result;
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
-
-// middleware.ts:421-431, against the asset binding.
-async function fetchShell(env: Env, url: URL): Promise<Shell | null> {
-  try {
-    const res = await env.ASSETS.fetch(new Request(new URL('/index.html', url)));
-    if (!res.ok) {
-      res.body?.cancel().catch(() => {});
-      logError('seo_shell_failed', { path: url.pathname, status: res.status });
-      return null;
-    }
-    return { html: await res.text(), headers: new Headers(res.headers) };
-  } catch (err) {
-    logError('seo_shell_failed', { path: url.pathname, error: String(err) });
-    return null;
-  }
-}
-
 // /{lang}/quote-request -> /{lang}/<quote slug>, 301, query string kept (rebuild Phase 2 item 4). Same answer as
 // middleware.ts.
 export function quoteRequestRedirect(target: string, url: URL): Response {
   return new Response(null, { status: 301, headers: { Location: target + url.search } });
-}
-
-// The 404 document (seo.strict_404 on): the shell with the localized not-found body (links to services, quote,
-// blog, home), robots noindex, no canonical or hreflang. The shell's ETag and length no longer describe the body.
-export function notFoundResponse(doc: Shell, lang: Lang): Response {
-  const nf = renderNotFound(lang);
-  const headers = new Headers(doc.headers);
-  headers.delete('etag');
-  headers.delete('content-length');
-  headers.set('Content-Type', 'text/html; charset=utf-8');
-  headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-  headers.set('X-Robots-Tag', 'noindex');
-  return new Response(rewriteNotFoundHtml(doc.html, { lang, ...nf }), { status: 404, headers });
 }
 
 export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {

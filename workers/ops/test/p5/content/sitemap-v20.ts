@@ -6,7 +6,9 @@
 //     and no <lastmod> at all where neither exists (version 19 wrote the generation day);
 //   - the workshop photo of each service page as <image:image>, and an article's featured image unless it is on an
 //     amazonaws host (the dead article bucket);
-//   - after the static pages, the five blog category pages for every language with articles (rebuild Phase 2 item 8).
+//   - after the static pages, the five blog category pages for every language with articles (rebuild Phase 2 item 8);
+//   - /{lang}/cookie-policy after the privacy-policy pages: the same entry shape, priority 0.2, no lastmod (SEO work
+//     order 2026-12-15, Phase 3.2).
 import { BLOG_CATEGORY_SLUGS, PAGE_IMAGES, SITEMAP_LANGUAGES, SLUGS, STATIC_PAGES, encodeSitemapUrl, type PageDates } from '../../../src/content/sitemap-xml';
 
 type Row = { language?: string | null; updated_at?: string | null; created_at?: string | null; slug: string; featured_image?: string | null };
@@ -45,7 +47,13 @@ export function v20FromV19(v19: string, rows: readonly Row[], pageDates: PageDat
       : '';
     return `\n  <url>\n    <loc>${catUrl(l, c)}</loc>${newest[l] ? `\n    <lastmod>${newest[l]}</lastmod>` : ''}\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>${links}\n  </url>`;
   })).join('');
-  const lastStatic = `${STATIC_PAGES[STATIC_PAGES.length - 1].key}|${SITEMAP_LANGUAGES[SITEMAP_LANGUAGES.length - 1]}`;
+  const lastStatic = `privacyPolicy|${SITEMAP_LANGUAGES[SITEMAP_LANGUAGES.length - 1]}`;
+  const cookies: string[] = [];
+  const cookieFrom = (privacyBlock: string): string => {
+    let b = privacyBlock.replace(/\n$/, '').replace(/\n    <lastmod>[^<]*<\/lastmod>/, '').replace('<priority>0.3</priority>', '<priority>0.2</priority>');
+    for (const l of SITEMAP_LANGUAGES) b = b.split(encodeSitemapUrl(`${SITE}/${l}/${SLUGS[l].privacyPolicy}`)).join(encodeSitemapUrl(`${SITE}/${l}/cookie-policy`));
+    return '\n' + b;
+  };
 
   let xml = v19.replace('        xmlns:xhtml="http://www.w3.org/1999/xhtml">', '        xmlns:xhtml="http://www.w3.org/1999/xhtml"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">');
   xml = xml.replace(/  <url>\n[\s\S]*?\n  <\/url>(\n)?/g, (block, nl: string | undefined) => {
@@ -58,7 +66,8 @@ export function v20FromV19(v19: string, rows: readonly Row[], pageDates: PageDat
       const lastmod = key === 'blog' ? newest[lang] : day(pageDates[lang]?.[key]);
       out = out.replace(/\n    <lastmod>[^<]*<\/lastmod>/, lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '');
       if (PAGE_IMAGES[key]) out = out.replace(/\n  <\/url>$/, `${img(SITE + PAGE_IMAGES[key])}\n  </url>`);
-      if (`${key}|${lang}` === lastStatic) out += categories;
+      if (key === 'privacyPolicy') cookies.push(cookieFrom(block));
+      if (`${key}|${lang}` === lastStatic) out += cookies.join('') + categories;
     } else {
       for (const [suffix, src] of articleImage) {
         if (block.includes(suffix)) out = out.replace(/\n  <\/url>$/, `${img(src)}\n  </url>`);

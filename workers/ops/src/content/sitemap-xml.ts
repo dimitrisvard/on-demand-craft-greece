@@ -23,25 +23,35 @@
 //   - hreflang links come after <priority> (sitemap schema order); a group of one article has none.
 //   - The XML never leaves the step that builds it (6 MB against the 1 MiB step-result limit).
 
+import { SLUGS as ROUTE_SLUGS } from '../../../../middleware/slugs';
+import type { Lang } from '../../../../middleware/types';
+
 export const SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']);
 
-/** URL slugs per language (generator v19, including the content-page slugs of 2026-04-24). */
-export const SLUGS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze({
-  en: { services: 'services', about: 'about', contact: 'contact', quote: 'quote', industries: 'industries', ourWork: 'our-work', blog: 'blog', cnc: 'cnc-machining', sheetMetal: 'sheet-metal', printing: '3d-printing', injection: 'injection-molding', surface: 'surface-finishes', rapid: 'rapid-prototyping', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  de: { services: 'dienstleistungen', about: 'ueber-uns', contact: 'kontakt', quote: 'angebot', industries: 'branchen', ourWork: 'unsere-arbeit', blog: 'blog', cnc: 'cnc-bearbeitung', sheetMetal: 'blechbearbeitung', printing: '3d-druck', injection: 'spritzguss', surface: 'oberflaechenveredelung', rapid: 'rapid-prototyping', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  fr: { services: 'services', about: 'a-propos', contact: 'contact', quote: 'devis', industries: 'secteurs', ourWork: 'notre-travail', blog: 'blog', cnc: 'usinage-cnc', sheetMetal: 'tolerie', printing: 'impression-3d', injection: 'injection-plastique', surface: 'finition-surface', rapid: 'prototypage-rapide', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  es: { services: 'servicios', about: 'sobre-nosotros', contact: 'contacto', quote: 'cotizacion', industries: 'industrias', ourWork: 'nuestro-trabajo', blog: 'blog', cnc: 'mecanizado-cnc', sheetMetal: 'chapa-metalica', printing: 'impresion-3d', injection: 'moldeo-por-inyeccion', surface: 'acabados-superficie', rapid: 'prototipado-rapido', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  it: { services: 'servizi', about: 'chi-siamo', contact: 'contatto', quote: 'preventivo', industries: 'settori', ourWork: 'i-nostri-lavori', blog: 'blog', cnc: 'lavorazione-cnc', sheetMetal: 'lavorazione-lamiera', printing: 'stampa-3d', injection: 'stampaggio-iniezione', surface: 'finitura-superficie', rapid: 'prototipazione-rapida', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  nl: { services: 'diensten', about: 'over-ons', contact: 'contact', quote: 'offerte', industries: 'branches', ourWork: 'ons-werk', blog: 'blog', cnc: 'cnc-bewerking', sheetMetal: 'plaatbewerking', printing: '3d-printen', injection: 'spuitgieten', surface: 'oppervlakteafwerking', rapid: 'rapid-prototyping', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  pl: { services: 'uslugi', about: 'o-nas', contact: 'kontakt', quote: 'wycena', industries: 'branze', ourWork: 'nasza-praca', blog: 'blog', cnc: 'obrobka-cnc', sheetMetal: 'obrobka-blach', printing: 'druk-3d', injection: 'wtrysk-tworzywa', surface: 'wykonczenie-powierzchni', rapid: 'szybkie-prototypowanie', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  pt: { services: 'servicos', about: 'sobre-nos', contact: 'contato', quote: 'orcamento', industries: 'industrias', ourWork: 'nosso-trabalho', blog: 'blog', cnc: 'usinagem-cnc', sheetMetal: 'chapa-metalica', printing: 'impressao-3d', injection: 'moldagem-injecao', surface: 'acabamento-superficie', rapid: 'prototipagem-rapida', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  sv: { services: 'tjanster', about: 'om-oss', contact: 'kontakt', quote: 'offert', industries: 'branscher', ourWork: 'vart-arbete', blog: 'blogg', cnc: 'cnc-bearbetning', sheetMetal: 'platbearbetning', printing: '3d-skrivning', injection: 'formsprutning', surface: 'ytbehandling', rapid: 'snabb-prototypering', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  da: { services: 'tjenester', about: 'om-os', contact: 'kontakt', quote: 'tilbud', industries: 'brancher', ourWork: 'vores-arbejde', blog: 'blog', cnc: 'cnc-bearbejdning', sheetMetal: 'pladearbejde', printing: '3d-printing', injection: 'sprojtestobning', surface: 'overfladebehandling', rapid: 'hurtig-prototypering', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  fi: { services: 'palvelut', about: 'meista', contact: 'yhteys', quote: 'tarjous', industries: 'toimialat', ourWork: 'tyomme', blog: 'blogi', cnc: 'cnc-työstö', sheetMetal: 'levytyöstö', printing: '3d-tulostus', injection: 'ruiskupuristus', surface: 'pinnan-viimeistely', rapid: 'nopea-prototyyppaus', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  nb: { services: 'tjenester', about: 'om-oss', contact: 'kontakt', quote: 'tilbud', industries: 'bransjer', ourWork: 'vart-arbeid', blog: 'blogg', cnc: 'cnc-bearbeiding', sheetMetal: 'platarbeid', printing: '3d-printing', injection: 'sproytestoping', surface: 'overflatebehandling', rapid: 'rask-prototyping', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  hu: { services: 'szolgaltatasok', about: 'rolunk', contact: 'kapcsolat', quote: 'ajanlat', industries: 'iparagak', ourWork: 'munkaink', blog: 'blog', cnc: 'cnc-megmunkalas', sheetMetal: 'lemezfeldolgozas', printing: '3d-nyomtas', injection: 'froccsontes', surface: 'feluletkezeles', rapid: 'gyors-prototipus', education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' },
-  cs: { services: 'sluzby', about: 'o-nas', contact: 'kontakt', quote: 'nabidka', industries: 'prumysl', ourWork: 'nase-prace', blog: 'blog', cnc: 'cnc-obrabeni', sheetMetal: 'obrabeni-plechu', printing: '3d-tisk', injection: 'vstrekovani', surface: 'uprava-povrchu', rapid: 'rychle-prototypovani', education: 'vzdelavani', legalNotice: 'pravni-informace', privacyPolicy: 'zasady-ochrany-osobnich-udaju' },
+/**
+ * Content-page slugs that have no entry in the route table (education, legal notice, privacy policy): the English
+ * slug in every language except Czech, whose rows carry localized slugs.
+ */
+const CONTENT_PAGE_SLUGS: Readonly<Record<string, { education: string; legalNotice: string; privacyPolicy: string }>> = Object.freeze({
+  cs: { education: 'vzdelavani', legalNotice: 'pravni-informace', privacyPolicy: 'zasady-ochrany-osobnich-udaju' },
 });
+
+/**
+ * URL slugs per language, derived from the route table the site serves (middleware/slugs.ts SLUGS), so the sitemap
+ * and the site cannot drift (SEO work order 2026-12-15, Phase 3.2), plus the content-page slugs above.
+ */
+export const SLUGS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze(Object.fromEntries(
+  SITEMAP_LANGUAGES.map((lang) => {
+    const r = ROUTE_SLUGS[lang as Lang];
+    const c = CONTENT_PAGE_SLUGS[lang] ?? { education: 'education', legalNotice: 'legal-notice', privacyPolicy: 'privacy-policy' };
+    return [lang, Object.freeze({
+      services: r.services, about: r.about, contact: r.contact, quote: r.quote, industries: r.industries, ourWork: r.ourWork, blog: r.blog,
+      cnc: r.serviceDetail['cnc-machining'], sheetMetal: r.serviceDetail['sheet-metal'], printing: r.serviceDetail['3d-printing'],
+      injection: r.serviceDetail['injection-molding'], surface: r.serviceDetail['surface-finishes'], rapid: r.serviceDetail['rapid-prototyping'],
+      ...c,
+    })];
+  }),
+));
 
 export interface PageDef {
   key: string;
@@ -68,6 +78,9 @@ export const STATIC_PAGES: readonly PageDef[] = Object.freeze([
   { key: 'education', path: (s) => `/${s.education}`, priority: '0.7', changefreq: 'monthly' },
   { key: 'legalNotice', path: (s) => `/${s.legalNotice}`, priority: '0.3', changefreq: 'yearly' },
   { key: 'privacyPolicy', path: (s) => `/${s.privacyPolicy}`, priority: '0.3', changefreq: 'yearly' },
+  // Indexable since rebuild Phase 4, the same slug in every language (SEO work order 2026-12-15, Phase 3.2).
+  // /{lang}/terms stays out: it is noindex.
+  { key: 'cookiePolicy', path: () => '/cookie-policy', priority: '0.2', changefreq: 'yearly' },
 ] satisfies PageDef[]);
 
 /** Blog category slugs, English in every language (same list and order as middleware/types.ts BLOG_CATEGORIES). */
@@ -104,7 +117,7 @@ export const MATERIAL_PAGES_LASTMOD = '2026-12-14';
 /** Number of material <url> entries: every material page in every language that has material pages. */
 export const MATERIAL_URL_COUNT = MATERIAL_PAGES.length * MATERIAL_SITEMAP_LANGUAGES.length;
 
-/** Number of static <url> entries (17 pages x 14 languages; the material pages are not counted). */
+/** Number of static <url> entries (18 pages x 14 languages; the material pages are not counted). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
 
 /** Select list of the article read (id added by the paged reader). */

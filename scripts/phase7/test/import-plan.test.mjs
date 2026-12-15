@@ -414,7 +414,8 @@ test('end to end: reset-schema, import and verify --local through the wrangler o
   // The real D1 engine agrees: no foreign-key violation, the flags stayed off through the import.
   const { wranglerRunner } = await import('../lib/wrangler.mjs');
   const d1 = new D1({ run: wranglerRunner({ logDir: join(base, 'logs') }), database: 'microns-db', target: { remote: false, persistTo: join(base, 'state'), config } });
-  const [fk, flags] = await d1.query('PRAGMA foreign_key_check; SELECT count(*) AS "n" FROM "feature_flags" WHERE "enabled" = 1');
+  // seo.strict_404 is not a job flag: migration 0016 turns it on and reset-schema leaves it on.
+  const [fk, flags] = await d1.query('PRAGMA foreign_key_check; SELECT count(*) AS "n" FROM "feature_flags" WHERE "enabled" = 1 AND "key" <> \'seo.strict_404\'');
   assert.deepEqual(fk, []);
   assert.equal(flags[0].n, 0);
 });

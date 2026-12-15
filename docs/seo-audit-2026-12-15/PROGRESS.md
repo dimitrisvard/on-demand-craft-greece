@@ -362,3 +362,66 @@ Read this file first in every session. Newest entry on top.
   English master" is run after the first Phase 7 batch.
 - 0 internal `href` without `data-link` is reached after the first nightly pass (03:20 UTC). That pass converts
   the 10,839 legacy anchors counted in the dry run. It is checked in the Phase 9 audit.
+
+## Phase 3: real 404, redirects, sitemap, head (15 December 2026)
+
+### Found before changing anything
+- Live on 15 Dec, after current `main` was deployed:
+  - Every unknown path answered 200 with the 5,280-byte shell, as did `/`, `/EN`, the language-less main paths, the
+    app routes (none had `X-Robots-Tag`) and the dead service addresses.
+  - `/en/home`, `/fi/blog` and the trailing-slash addresses answered 200 with content.
+- The sitemap had already improved with that deploy. It lists the 196 material pages (14 × 14). The two redirecting
+  Polish and Hungarian entries are gone, `/pl/uslugi/obrobka-blach` and `/hu/szolgaltatasok/froccsontes` are in, and
+  `image:image` entries exist for the pages with images. Still missing: the 14 `/{lang}/cookie-policy` pages. The
+  Finnish service slugs were percent-encoded in the sitemap but printed raw (`cnc-työstö`) in the canonical tag.
+- A strict 404 already existed in the site Worker (`seo.strict_404`), switched off for parity with Vercel, and only
+  for `/{lang}/…` paths.
+
+### What changed
+- **`workers/site/src/seo-routing.ts`** (router step 1b, GET and HEAD, 301, query kept, always one hop):
+  - `/` → `/en`; upper-case language segments → lower case;
+  - trailing slash removed on language paths and language-less main paths;
+  - `/{lang}/home` → `/{lang}`;
+  - `/fi/blog…` → `/fi/blogi…`; `/sv/blog…` and `/nb/blog…` → `/…/blogg…`;
+  - the six dead service addresses of 3.1 item 5. The Finnish target is percent-encoded;
+  - `/quote-request` → `/en/quote`, `/impressum` → `/en/legal-notice`;
+  - the other language-less main paths (`/cookie-policy`, `/privacy-policy`, `/blog`, `/blog/<slug>`, `/services…`,
+    `/about`, `/materials…`, …) → `/en/…`;
+  - the Finnish duplicate article: `…-sahkoisissa-liittimissa` → `…-sahkolittimille`, the slug the other languages'
+    hreflang names. Migration 0016 unpublishes the duplicate row (status `draft`, previous status in
+    `article_revisions`).
+- **Real 404.** `seo.strict_404` is switched on, by migration 0016 (next flag revision, `kv_seed_pending` 0 so the sync
+  writes KV) and by the deploy default `SEO_STRICT_404: "true"`.
+  - Unknown `/{lang}/…` paths get the localised not-found page with 404 and `X-Robots-Tag: noindex` (existing code).
+  - Language-less unknown paths get the English not-found page with 404, in the new step 5b of the router. Real
+    files, app routes, `/api/` and the data plane are excluded.
+  - The not-found helpers moved to `workers/site/src/seo/not-found.ts`.
+- **App routes** (`/login`, `/{lang}/login`, `/reset-password`, `/dashboard…`, `/customer…`, `/partner…`) still get
+  the SPA with 200, now with `X-Robots-Tag: noindex`.
+- **Sitemap.** Its slug table is now derived from the route table the site serves (`middleware/slugs.ts`); before the
+  change both tables were compared and found identical. Czech keeps its three localised content-page slugs. The 14
+  `/{lang}/cookie-policy` pages are added (priority 0.2, no lastmod); `/{lang}/terms` stays out because it is
+  `noindex`. There are now 252 static entries. The Finnish duplicate drops out at the next regeneration because it is
+  no longer published.
+- **Head.** Canonical, `og:url` and hreflang print non-ASCII characters percent-encoded (`encodePath` in
+  `middleware/inject.ts`), exactly as the sitemap does. The Supabase `preconnect` is removed from `index.html`: the
+  production bundle talks to its own origin (`VITE_DATA_SAME_ORIGIN: "1"` was confirmed in the live bundle), so no
+  public page calls that host.
+- **Language-less links in the app.** None found: the footer and the cookie banner build `/{lang}/…` paths. The
+  links Search Console counts come from old crawls and now meet the 301s.
+- **Owner tasks** are collected in `MANUAL.md`: the Cloudflare http→https rule (two hops today), Search for Agents
+  (R9), and the facts and photos that later phases need.
+
+### Tests changed on purpose
+- Site:
+  - the router test expects `/` → 301 `/en` and covers the new 301s, the strict 404 and the app `noindex` on the
+    production host;
+  - the env tests expect `SEO_STRICT_404: "true"`;
+  - new `test/seo-routing.test.ts`.
+- Ops:
+  - the sitemap tests derive the cookie-policy entries from the v19 oracle's privacy-policy entries (`sitemap-v20.ts`)
+    and count 252 static entries.
+- Flag revisions:
+  - `hooks.test.ts`, `flags.test.mjs` and `schema.test.mjs` count 0016's revision and one more enabled flag;
+  - `import-plan.test.mjs` checks that every job flag is still off after the import. `seo.strict_404` is not a job
+    flag.

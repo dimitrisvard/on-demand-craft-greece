@@ -43,12 +43,14 @@ describe('sitemap XML against the live builders', () => {
   it('tables and constants are the live ones, minus /quote-request', () => {
     expect(SITEMAP_LANGUAGES).toEqual(oracle.LANGUAGES);
     expect(SLUGS).toEqual(oracle.SLUGS);
-    expect(STATIC_PAGES.map((p) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)])).toEqual(
+    // /cookie-policy is added last (SEO work order 2026-12-15, Phase 3.2); the others are version 19's.
+    expect(STATIC_PAGES[STATIC_PAGES.length - 1].key).toBe('cookiePolicy');
+    expect(STATIC_PAGES.slice(0, -1).map((p) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)])).toEqual(
       oracle.STATIC_PAGES
         .filter((p: { key: string }) => p.key !== 'quoteRequest')
         .map((p: { key: string; priority: string; changefreq: string; path: (s: Record<string, string>) => string }) => [p.key, p.priority, p.changefreq, p.path(SLUGS.de)]),
     );
-    expect(STATIC_URL_COUNT).toBe(238);
+    expect(STATIC_URL_COUNT).toBe(252); // 18 pages since /cookie-policy (SEO work order 2026-12-15)
   });
 
   it('300-article fixture: byte-equal XML (rows in live order, the same day)', async () => {
@@ -63,9 +65,9 @@ describe('sitemap XML against the live builders', () => {
     expect(port.articles).toBe(300);
     // fixture coverage: orphans, groups, non-ASCII, the three special blog segments, an unknown language dropped
     expect(port.orphans).toBeGreaterThan(5);
-    // 238 static, 5 blog category pages x 14 languages with articles (rebuild Phase 2 item 8), 299 articles
+    // 252 static, 5 blog category pages x 14 languages with articles (rebuild Phase 2 item 8), 299 articles
     expect(port.categoryUrls).toBe(70);
-    expect(port.urls).toBe(238 + 70 + 299);
+    expect(port.urls).toBe(252 + 70 + 299);
     expect(port.xml).toContain(`<loc>${SITE}/sv/blogg/category/casting</loc>`);
     expect(port.xml).toContain(`hreflang="fi" href="${SITE}/fi/blogi/category/sheet-metal"/>`);
     expect(port.xml).not.toContain('quote-request');
@@ -89,7 +91,7 @@ describe('sitemap XML against the live builders', () => {
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     const port = buildSitemapXml([], { siteUrl: SITE, today: '2026-01-01', materialPages: false });
     expect(port.xml).toBe(v20FromV19(await oracle.generateSitemap([]), []));
-    expect(port.urls).toBe(238);
+    expect(port.urls).toBe(252);
     expect(port.xml).not.toContain('<lastmod>');
   });
 
@@ -143,7 +145,7 @@ describe('sitemap XML against the live builders', () => {
     const port = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-10-08' });
     expect(port.xml).toBe(expected);
     expect(port.categoryUrls).toBe(70);
-    expect(port.urls).toBe(238 + MATERIAL_URL_COUNT + 70 + 299);
+    expect(port.urls).toBe(252 + MATERIAL_URL_COUNT + 70 + 299);
     expect(MATERIAL_URL_COUNT).toBe((1 + MATERIAL_SITEMAP_SLUGS.length) * MATERIAL_SITEMAP_LANGUAGES.length);
     // One <url> per page and language with material pages; no URL for any other language.
     const others = SITEMAP_LANGUAGES.filter((l) => !MATERIAL_SITEMAP_LANGUAGES.includes(l));

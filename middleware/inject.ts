@@ -8,12 +8,21 @@ export function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/**
+ * A path as it is printed in canonical, og:url and hreflang: non-ASCII characters percent-encoded (the Finnish
+ * service slugs hold ö), so the head and the sitemap print the same address (SEO work order 2026-12-15, 3.2).
+ * Already-encoded sequences and ASCII are left as they are.
+ */
+export function encodePath(path: string): string {
+  return path.replace(/[^\x00-\x7F]+/g, (c) => encodeURIComponent(c));
+}
+
 export function buildHreflangTags(pathFor: (lang: Lang) => string): string {
   const tags: string[] = [];
   for (const l of LANGUAGES) {
-    tags.push(`<link rel="alternate" hreflang="${l}" href="${SITE_BASE}${pathFor(l)}" />`);
+    tags.push(`<link rel="alternate" hreflang="${l}" href="${SITE_BASE}${encodePath(pathFor(l))}" />`);
   }
-  tags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_BASE}${pathFor('en')}" />`);
+  tags.push(`<link rel="alternate" hreflang="x-default" href="${SITE_BASE}${encodePath(pathFor('en'))}" />`);
   return tags.join('\n    ');
 }
 
@@ -44,7 +53,7 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
   result = result.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`);
   result = result.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
-    `<meta property="og:url" content="${SITE_BASE}${canonicalPath}" />`);
+    `<meta property="og:url" content="${SITE_BASE}${encodePath(canonicalPath)}" />`);
   result = result.replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
     `<meta property="og:type" content="${meta.ogType}" />`);
   result = result.replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
@@ -57,7 +66,7 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
     `<meta name="twitter:image" content="${escapeHtml(meta.image)}" />`);
 
   const injections = [
-    `<link rel="canonical" href="${SITE_BASE}${canonicalPath}" />`,
+    `<link rel="canonical" href="${SITE_BASE}${encodePath(canonicalPath)}" />`,
     ...(hreflangTags ? [hreflangTags] : []),
     // Global robots directive. Shell has no <meta name="robots"> so injecting
     // here guarantees it lands on every SSR response.
