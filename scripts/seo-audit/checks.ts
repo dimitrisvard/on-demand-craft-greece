@@ -18,6 +18,10 @@ export interface PageFacts {
   canonicals: string[];
   hreflang: Array<{ lang: string; href: string }>;
   h1Count: number;
+  h2Count: number;
+  /** Internal links (href starting with /) inside <main>, for the language comparison of main pages (Phase 6). */
+  mainLinks: number;
+  softHyphenInHeading: boolean;
   ogImage: string | null;
   images: number;
   imagesWithoutAlt: number;
@@ -73,6 +77,14 @@ export function malformedAnchors(body: string): number {
   return bad + (open ? 1 : 0);
 }
 
+/** Internal links inside <main> (or the whole body without one). */
+export function mainInternalLinks(body: string): number {
+  const i = body.search(/<main\b/i);
+  const j = i >= 0 ? body.indexOf('</main>', i) : -1;
+  const part = i >= 0 ? body.slice(i, j > i ? j : undefined) : body;
+  return [...part.matchAll(/<a\b[^>]*\shref=["'](\/[^"']*)["']/gi)].length;
+}
+
 export function pageFacts(html: string): PageFacts {
   const headEnd = html.search(/<\/head>/i);
   const head = headEnd > 0 ? html.slice(0, headEnd) : html;
@@ -96,6 +108,9 @@ export function pageFacts(html: string): PageFacts {
     canonicals,
     hreflang,
     h1Count: (body.match(/<h1\b/gi) ?? []).length,
+    h2Count: (body.match(/<h2\b/gi) ?? []).length,
+    mainLinks: mainInternalLinks(body),
+    softHyphenInHeading: [...body.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)].some((m) => /\u00ad|&shy;|&#173;/i.test(m[1])),
     ogImage: metaContent(head, 'property', 'og:image'),
     images: imgs.length,
     imagesWithoutAlt: imgs.filter((t) => attr(t, 'alt') === null || (attr(t, 'alt') ?? '').trim() === '' && !/role=["']presentation/i.test(t)).length,

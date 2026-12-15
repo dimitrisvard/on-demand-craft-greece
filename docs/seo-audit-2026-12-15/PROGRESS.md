@@ -678,3 +678,118 @@ shows, with `src`, `srcset`, `sizes`, `width`, `height`, `loading`, `decoding` a
 - `seo:audit:test` passed 6/6, and the e2e SEO suite passed 8/8.
 - The bundle guard is OK.
 - Jest (`npm test`) is not installed in this container.
+
+### Phase 5: the fast audit after deploy 9d683aa
+The deploy succeeded; the fast audit job failed on one regression, `sitemap_missing` = 14. These are the 14
+`/{lang}/cookie-policy` pages: the footer now links them, and the sitemap code lists them (`STATIC_PAGES`
+cookiePolicy in `workers/ops/src/content/sitemap-xml.ts`). But today's sitemap instance (`sitemap-2026-12-15`) ran
+before that deploy. Instances are keyed by date, so the sitemap regenerates with tomorrow's 07:00 run. Every audit
+job until then reports the same regression. No code change was needed.
+
+## Phase 7 and 8: article repair in batches (15 Dec, started)
+
+### Tooling (commit d510538)
+- `scripts/seo-repair/`:
+  - `fetch.ts` reads the live rows.
+  - `prepare.ts <batch>` writes per article the body after the pre-clean (sales paragraphs removed, "our
+    manufacturing services" links unlinked), the issues from files 02/09/10, the pool candidates and the
+    article catalogue.
+  - `apply.ts` applies the edit file of an article and runs the validators.
+  - `migrate.ts <batch> <NNNN>` writes one data migration per batch.
+  - `log.ts` appends the batch to `article-repair-log.md`.
+- Validators (`scripts/seo-repair/lib.ts`):
+  - no sales boilerplate, no brand in the body, no certificate claim;
+  - one or two pool sources, at least three article links, the topic link, at most one service link, at most one
+    link per 150 words;
+  - no withdrawn standard without a note;
+  - figures in the fixed SVG format;
+  - table counts unchanged unless declared;
+  - word count within 15 % unless explained;
+  - no glued spacing;
+  - title, description and excerpt within the Phase 4 limits.
+- Brief for the editors: `repair/BRIEF.md`. Every edit file (`repair/edits/<slug>.json`) is committed, so each
+  change can be traced.
+- Each migration:
+  - saves the previous `content`, `meta_title`, `meta_description`, `excerpt` and `title` in `article_revisions`
+    (change set `seo-repair-bNN`);
+  - updates only when `updated_at` still equals the value read;
+  - writes `article_outbound_links`;
+  - inserts one `article_retranslate_requests` row for each of the 13 languages.
+- Retranslation (Phase 8):
+  - The ops cron job `retranslate` (minutes 7, 22, 37 and 52) drains up to 30 pending requests per run into the
+    translations queue.
+  - The consumer updates the existing translation in place: slug and status are kept, previous values go to
+    `article_revisions` (change set `retranslate-seo-repair-bNN`), and the update is guarded by `updated_at`.
+  - A failure is retried twice, after 6 h.
+  - A request for a language that has no version inserts one, so the missing versions of a repaired article are
+    created on the way (file 05).
+  - SVG figures are hidden from the model and their labels are translated separately.
+- Alert: the daily workflow reports articles older than three days without all 13 translations
+  (`contentAlerts.incomplete`).
+
+### Batches
+| Batch | Topic | Articles | Migration | Commit |
+|---|---|---|---|---|
+| b01 | CNC machining strategy | 20 | 0019_seo_repair_b01.sql | 65a6772 |
+| b02 | CNC machining strategy | 20 | 0020_seo_repair_b02.sql | 1853dd7 |
+
+The article log `article-repair-log.md` lists, per article:
+- the sources with the sentence each supports;
+- the links added;
+- what was removed;
+- the figures;
+- the standards changed;
+- what could not be sourced.
+
+Repeated findings so far:
+- Invented company experience ("our production data", case studies, client results).
+- Invented prices, percentages and payback figures.
+- Wrong physics or mechanics in 1 to 4 places per article (chip thinning, deflection examples, polarity in EDM,
+  drift direction of tool wear).
+- ISO 2768-1/-2 cited as current.
+- Tables whose markup had been lost (text glued into headings).
+
+All were corrected or removed and logged.
+
+Not verified, listed per article in the log:
+- Values in tables kept as typical handbook values.
+- Statements on pages that block scripts (SAE abstracts, some ISO pages), which were checked by title only.
+
+## Phase 6: main pages (15 Dec, started)
+
+### What changed
+- **Service pages, links** (commit 001d0a3). `middleware/serviceLinks.ts` is one link set used by the Worker
+  renderer and the React page. It contains:
+  - the eight industry sections of the industries page, by their anchors (the anchors are the same in all 14
+    languages);
+  - the material pages whose data lists the service;
+  - up to six articles ranked by the service's terms in the English slug of the translation group (the same
+    articles in every language);
+  - the topic page (the blog index for 3D printing and rapid prototyping, which have no topic);
+  - the materials hub.
+
+  The materials table also links the material pages in all 14 languages, through the English row name at the same
+  position (before, only English had them).
+- **Service pages, headings** (commit 65a6772). The H2 sets of the work order are in
+  `middleware/labels/serviceHeadings.ts`, written in all 14 languages with the term each page title already uses.
+- **Content pages, H1** (migration 0021, each UPDATE guarded by the previous H1):
+  - about: "About Microns Hub" in it, nl, pl, pt, sv, da, fi, nb, cs, and hu (the Hungarian H1 was old copy);
+  - our-work: "Custom parts we have made" in 14 languages (the Hungarian count "11 industries" is gone);
+  - contact hu and education hu, aligned with the other languages.
+- **Our work.** The default answer of the work order applies until the owner confirms real photos and figures:
+  - the section is titled "Example projects", with a neutral lead and note;
+  - the "what each case study shared" list is dropped;
+  - quantities and lead times stay hidden (`CASE_FIGURES_CONFIRMED = false`).
+- **Audit script.** New checks for the Phase 6 acceptance:
+  - `main_h2_differs` (H2 count against the English page found through hreflang);
+  - `main_fewer_links` (internal links in `<main>`);
+  - `service_links_25`;
+  - the issue `SOFT_HYPHEN_IN_HEADING`.
+
+### Tests changed on purpose
+- The site handler tests expect the second REST call: the service page now reads the blog list.
+- The KV cache tests filter writes to the service lookups.
+- A recorded French blog list was added to the parity fixture, so the REST URL count is 54.
+- The services test expects the new English H2 set.
+- The our-work test expects the example-project labels.
+- Policy: `article_retranslate_requests` is server only (rules and expected matrix).
