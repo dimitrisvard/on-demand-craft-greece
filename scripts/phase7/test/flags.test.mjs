@@ -11,6 +11,7 @@ import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations
 
 const LOCAL = ['--database', 'microns-db', '--local'];
 const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
+// The seed takes flag revisions 1…13; migration 0008 (SEO work order: content_daily paused) takes 14.
 const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
 
 test('the six per-job flags of the seed', () => {
@@ -39,7 +40,7 @@ test('off then on: each changed row takes the next revision; repeating a state c
   const run = sqliteRunner(db);
   const before = flagRows(db);
   assert.equal(before.length, 13);
-  assert.equal(seq(db), 13);
+  assert.equal(seq(db), 14);
   const others = before.filter((r) => !PER_JOB_FLAGS.includes(r.key));
   assert.equal(others.length, 7);
 
@@ -50,15 +51,15 @@ test('off then on: each changed row takes the next revision; repeating a state c
   let after = flagRows(db);
   const jobs = after.filter((r) => PER_JOB_FLAGS.includes(r.key));
   assert.ok(jobs.every((r) => r.enabled === 0 && r.kv_seed_pending === 0));
-  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [14, 15, 16, 17, 18, 19], 'one new revision per changed row');
-  assert.equal(seq(db), 19);
+  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [15, 16, 17, 18, 19, 20], 'one new revision per changed row');
+  assert.equal(seq(db), 20);
   assert.ok(jobs.every((r) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?\+00:00$/.test(r.updated_at)), 'canonical now');
   assert.deepEqual(after.filter((r) => !PER_JOB_FLAGS.includes(r.key)), others, 'other flags untouched');
 
   io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
   assert.ok(io.lines.out.includes('flags off: rows changed 0'));
-  assert.equal(seq(db), 19, 'no revision taken when nothing changes');
+  assert.equal(seq(db), 20, 'no revision taken when nothing changes');
   assert.deepEqual(flagRows(db), after);
 
   // One flag on by hand (as the dashboard would), then all on: only the five others change.
@@ -69,7 +70,7 @@ test('off then on: each changed row takes the next revision; repeating a state c
   after = flagRows(db);
   assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
   assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
-  assert.equal(seq(db), 24);
+  assert.equal(seq(db), 25);
 });
 
 test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
@@ -79,14 +80,14 @@ test('a lagging or missing revision counter: each changed row still gets a revis
   ]) {
     const db = await sqliteWithMigrations();
     const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
-    assert.equal(top, 13, label);
+    assert.equal(top, 14, label);
     damage(db);
     const io = collectIo();
     assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
     assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
     const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
-    assert.deepEqual(revs, [14, 15, 16, 17, 18, 19], label);
-    assert.equal(seq(db), 19, `${label}: the counter is at the last revision again`);
+    assert.deepEqual(revs, [15, 16, 17, 18, 19, 20], label);
+    assert.equal(seq(db), 20, `${label}: the counter is at the last revision again`);
   }
 });
 

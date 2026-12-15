@@ -342,6 +342,9 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
+/** The flag revision counter after the migrations: the seed's 13, plus the one migration 0008 takes (content_daily paused). */
+const SEED_REV = 14;
+
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
   const flag = (w: World, key = KEY, tenant = T1) => w.rows('feature_flags', '"key" = ? AND "tenant_id" = ?', key, tenant)[0];
@@ -355,10 +358,10 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13 and the counter at 13', () => {
+  it('the seed holds revisions 1…13, migration 0008 moves agent.content_daily to the next one, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
-    expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: 13 }]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, SEED_REV]);
+    expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
   it('insert: rev from the counter (a caller rev is ignored), created_at = updated_at = now (caller values ignored)', async () => {
@@ -366,9 +369,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     later(w);
     await w.insert('feature_flags', { key: 'test.one', enabled: true, rev: 999, created_at: EARLY, updated_at: EARLY });
     await w.insert('feature_flags', { key: 'test.one', tenant_id: T2, rev: 5 });
-    expect(flag(w, 'test.one')).toMatchObject({ rev: 14, created_at: LATER, updated_at: LATER, enabled: true, kv_seed_pending: false });
-    expect(flag(w, 'test.one', T2)).toMatchObject({ rev: 15, created_at: LATER });
-    expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: 15 }]);
+    expect(flag(w, 'test.one')).toMatchObject({ rev: SEED_REV + 1, created_at: LATER, updated_at: LATER, enabled: true, kv_seed_pending: false });
+    expect(flag(w, 'test.one', T2)).toMatchObject({ rev: SEED_REV + 2, created_at: LATER });
+    expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV + 2 }]);
   });
 
   it('a kv_synced_rev-only update keeps rev and updated_at (H-upd never touches feature_flags)', async () => {
@@ -405,17 +408,17 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     later(w);
     await w.update('feature_flags', { enabled: !before.enabled }, { key: KEY });
     const a = flag(w);
-    expect(a.rev).toBe(14);
+    expect(a.rev).toBe(SEED_REV + 1);
     expect(a).toMatchObject({ updated_at: LATER, kv_seed_pending: false });
     const reordered = Object.fromEntries(Object.entries(before.value as Record<string, unknown>).reverse());
     await w.update('feature_flags', { value: reordered }, { key: KEY });
-    expect(flag(w).rev).toBe(14);
+    expect(flag(w).rev).toBe(SEED_REV + 1);
     await w.update('feature_flags', { value: { ...(before.value as object), mode: 'shadow' } }, { key: KEY });
-    expect(flag(w).rev).toBe(15);
-    expect(maxRev(w)).toBe(15);
+    expect(flag(w).rev).toBe(SEED_REV + 2);
+    expect(maxRev(w)).toBe(SEED_REV + 2);
     // The next insert continues above every revision handed out.
     await w.insert('feature_flags', { key: 'test.after' });
-    expect(flag(w, 'test.after').rev).toBe(16);
+    expect(flag(w, 'test.after').rev).toBe(SEED_REV + 3);
   });
 
   it('one update changing several rows: each changed row gets a revision above every earlier one, unchanged rows keep theirs', async () => {
@@ -440,7 +443,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     await w.update('feature_flags', { rev: 999 }, { key: KEY });
     expect(flag(w)).toMatchObject({ rev: before.rev, updated_at: EARLY });
     await w.update('feature_flags', { rev: 999, enabled: !before.enabled }, { key: KEY });
-    expect(flag(w).rev).toBe(14);
+    expect(flag(w).rev).toBe(SEED_REV + 1);
   });
 
   it('a change of key or tenant_id answers 403 42501 and changes nothing', async () => {
@@ -475,11 +478,11 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
       { key: 'test.new', tenant_id: T1, enabled: true, rev: 1 },
     ], ['key', 'tenant_id'], 'merge');
     expect(flag(w)).toMatchObject({ rev: before.rev, updated_at: EARLY });
-    expect(flag(w, 'test.new')).toMatchObject({ rev: 14, created_at: LATER, updated_at: LATER });
+    expect(flag(w, 'test.new')).toMatchObject({ rev: SEED_REV + 1, created_at: LATER, updated_at: LATER });
     await w.upsert('feature_flags', [{ key: KEY, tenant_id: T1, enabled: !before.enabled }], ['key', 'tenant_id'], 'merge');
-    expect(flag(w)).toMatchObject({ rev: 15, updated_at: LATER, enabled: !before.enabled });
+    expect(flag(w)).toMatchObject({ rev: SEED_REV + 2, updated_at: LATER, enabled: !before.enabled });
     await w.upsert('feature_flags', [{ key: KEY, tenant_id: T1, enabled: before.enabled }], ['key', 'tenant_id'], 'ignore');
-    expect(flag(w)).toMatchObject({ rev: 15, enabled: !before.enabled });
+    expect(flag(w)).toMatchObject({ rev: SEED_REV + 2, enabled: !before.enabled });
   });
 
   it('two concurrent upserts of one new flag: the row that turned out to exist keeps its revision', async () => {
@@ -488,7 +491,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
       const row = { key: 'test.race', tenant_id: T1, enabled: true, value: { mode: 'assist' } };
       // Both calls read "no row" in Phase A; the second batch finds the first one's row.
       await Promise.all([w.upsert('feature_flags', [row], ['key', 'tenant_id'], resolution), w.upsert('feature_flags', [row], ['key', 'tenant_id'], resolution)]);
-      expect(flag(w, 'test.race').rev, resolution).toBe(14);
+      expect(flag(w, 'test.race').rev, resolution).toBe(SEED_REV + 1);
     }
   });
 
@@ -597,10 +600,10 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
       { sql: `UPDATE "feature_flags" SET ${set.sql} WHERE "key" IN (?, ?)`, params: [...set.params, 'agent.growth.hn', 'agent.growth.reddit'] },
       ...updateAfter('feature_flags', patch, hc),
     ]);
-    expect(flag(w).rev).toBe(14);
-    expect(flagCounter(w)).toBe(14);
+    expect(flag(w).rev).toBe(SEED_REV + 1);
+    expect(flagCounter(w)).toBe(SEED_REV + 1);
     counterPlusOneWriter(w, KEY, true);
-    expect(flag(w).rev).toBe(15);
+    expect(flag(w).rev).toBe(SEED_REV + 2);
   });
 
   it('the catch-up raises a counter that is behind, never lowers one, and recreates a missing counter row', async () => {
@@ -787,8 +790,8 @@ describe.skipIf(!(await d1DbBuilt()))('hooks through the ops Db port (D1Db)', ()
     await db.update('feature_flags', { kv_synced_rev: before.rev }, { filters: [['key', 'eq', key]] });
     expect(w.rows('feature_flags', '"key" = ?', key)[0]).toMatchObject({ rev: before.rev, updated_at: before.updated_at });
     await db.update('feature_flags', { enabled: !before.enabled }, { filters: [['key', 'eq', key]] });
-    expect(w.rows('feature_flags', '"key" = ?', key)[0]).toMatchObject({ rev: 14, updated_at: LATER });
+    expect(w.rows('feature_flags', '"key" = ?', key)[0]).toMatchObject({ rev: SEED_REV + 1, updated_at: LATER });
     await db.insert('feature_flags', { key, tenant_id: T1, enabled: before.enabled }, { onConflict: ['key', 'tenant_id'], ignoreDuplicates: false });
-    expect(w.rows('feature_flags', '"key" = ?', key)[0]).toMatchObject({ rev: 15, enabled: before.enabled });
+    expect(w.rows('feature_flags', '"key" = ?', key)[0]).toMatchObject({ rev: SEED_REV + 2, enabled: before.enabled });
   });
 });

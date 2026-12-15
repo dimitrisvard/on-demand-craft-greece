@@ -25,7 +25,12 @@ const sqlite = (await import(/* @vite-ignore */ NODE_SQLITE)) as { DatabaseSync:
 const fs = (await import(/* @vite-ignore */ NODE_FS)) as FsLike;
 
 const MIGRATIONS_DIR = new URL('../../../../../ops/migrations/', (import.meta as unknown as { url: string }).url).pathname;
-const SCHEMA_SQL = fs.readFileSync(`${MIGRATIONS_DIR}0001_schema.sql`, 'utf8');
+// 0001 plus every later schema migration (generated from scripts/phase7/schema/changes/); the data migrations listed in
+// scripts/phase7/schema/data-migrations.json and the 0002 seed are left out, so the seeded world stays the same.
+const DATA_MIGRATIONS = new Set(Object.keys((JSON.parse(fs.readFileSync(new URL('../../../../../../scripts/phase7/schema/data-migrations.json', (import.meta as unknown as { url: string }).url).pathname, 'utf8')) as { migrations: Record<string, string> }).migrations));
+const SCHEMA_FILES = ['0001_schema.sql', ...((await import(/* @vite-ignore */ NODE_FS)) as { readdirSync(p: string): string[] }).readdirSync(MIGRATIONS_DIR)
+  .filter((f) => /^\d{4}_.+\.sql$/.test(f) && f > '0002' && !f.startsWith('0002_') && !DATA_MIGRATIONS.has(f)).sort()];
+const SCHEMA_SQL = SCHEMA_FILES.map((f) => fs.readFileSync(`${MIGRATIONS_DIR}${f}`, 'utf8')).join('\n');
 
 export interface TestDb {
   readonly driver: SqlDriver;
