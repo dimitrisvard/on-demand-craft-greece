@@ -178,7 +178,7 @@
         "Thick plate holds residual stress that can bend thin parts once material is removed. Stretched T651 plate keeps this small, which matters for long, thin or deeply pocketed parts.",
         "Thin milled walls of about 1 mm are practical when the part is well supported; below that, vibration and distortion become the limit."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in 6061 are commonly held to ±0.05 mm, and selected features such as bearing seats to ±0.01 to ±0.02 mm at extra cost. Put tight tolerances only where the function needs them.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in 6061 are commonly held to ±0.05 mm, and selected features such as bearing seats to ±0.01 to ±0.02 mm at extra cost. Put tight tolerances only where the function needs them.",
       "finishes": [
         {
           "name": "As machined",
@@ -264,7 +264,7 @@
         "Sharp, polished carbide tools and plenty of coolant give the best surface; the soft O temper is gummy and not used for machined parts.",
         "Widely stocked as round, square and flat bar in Europe, which helps material cost and availability."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in 6082 are commonly held to ±0.05 mm, and selected features to ±0.01 to ±0.02 mm at extra cost.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in 6082 are commonly held to ±0.05 mm, and selected features to ±0.01 to ±0.02 mm at extra cost.",
       "finishes": [
         {
           "name": "As machined",
@@ -347,7 +347,7 @@
         "Thick T6 plate carries high residual stress. T651 or T7351 plate is the better stock for parts with deep pockets.",
         "Popular for thin-walled, highly loaded parts because the high strength allows thinner sections."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in 7075 are commonly held to ±0.05 mm, and selected features to ±0.01 to ±0.02 mm at extra cost.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in 7075 are commonly held to ±0.05 mm, and selected features to ±0.01 to ±0.02 mm at extra cost.",
       "finishes": [
         {
           "name": "As machined",
@@ -426,7 +426,7 @@
         "Chips are long and stringy and need chip breakers. When corrosion requirements allow, 1.4305 (303) is the free-machining alternative.",
         "Low thermal conductivity keeps heat at the cutting edge, so cutting speeds are lower than for carbon steel and machining takes longer."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in austenitic stainless steel are commonly held to ±0.05 mm; tighter tolerances are possible on selected features at extra cost because of work hardening and slower cutting.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in austenitic stainless steel are commonly held to ±0.05 mm; tighter tolerances are possible on selected features at extra cost because of work hardening and slower cutting.",
       "finishes": [
         {
           "name": "As machined",
@@ -509,7 +509,7 @@
         "Chips are long and tough; chip breakers and interrupted cycles keep them under control in turning and drilling.",
         "Burrs are tough and need deliberate deburring, especially at cross holes."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in 316L are commonly held to ±0.05 mm; tighter tolerances on selected features cost extra because of slow cutting and work hardening.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in 316L are commonly held to ±0.05 mm; tighter tolerances on selected features cost extra because of slow cutting and work hardening.",
       "finishes": [
         {
           "name": "As machined",
@@ -593,7 +593,7 @@
         "Machines well; S235 is softer and can smear at low cutting speeds, S355 gives a better surface finish.",
         "Weldable with all common processes; thick S355 sections may need preheating, depending on the carbon equivalent."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. For laser-cut and bent parts, EN ISO 9013 (thermal cutting) and ISO 2768 are the usual references. Machined features in these steels are commonly held to ±0.05 mm in general practice.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. For laser-cut and bent parts, EN ISO 9013 (thermal cutting) and ISO 2768:2026 are the usual references. Machined features in these steels are commonly held to ±0.05 mm in general practice.",
       "finishes": [
         {
           "name": "Powder coating",
@@ -675,7 +675,7 @@
         "For hardened shafts and pins the usual sequence is rough machining, induction or flame hardening, then grinding of the functional diameters.",
         "Bright-drawn bar (+C) gives tight stock tolerances and a good surface for small turned parts."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, turned diameters in C45 are commonly held to ±0.02 to ±0.05 mm; ISO fits such as h6 or k6 on bearing seats are normally ground after hardening.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, turned diameters in C45 are commonly held to ±0.02 to ±0.05 mm; ISO fits such as h6 or k6 on bearing seats are normally ground after hardening.",
       "finishes": [
         {
           "name": "Black oxide",
@@ -759,7 +759,7 @@
         "The low modulus lets thin walls spring away from the tool and chatter; rigid fixturing and sharp tools are essential.",
         "Fine titanium chips and dust can ignite. Machining uses coolant and good housekeeping."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. Toleranced features in titanium are commonly held to ±0.05 mm in general machining practice; tighter tolerances are possible but add significant cost because of slow cutting.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. Toleranced features in titanium are commonly held to ±0.05 mm in general machining practice; tighter tolerances are possible but add significant cost because of slow cutting.",
       "finishes": [
         {
           "name": "As machined",
@@ -839,7 +839,7 @@
         "Small diameters, fine threads and sharp edges come out cleanly, which is why it is used for precision turned parts.",
         "Brass is soft; parts must be clamped gently and protected from dents after machining."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, turned brass parts are commonly held to ±0.02 to ±0.05 mm, and tighter on selected diameters, because the material cuts so cleanly.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, turned brass parts are commonly held to ±0.02 to ±0.05 mm, and tighter on selected diameters, because the material cuts so cleanly.",
       "finishes": [
         {
           "name": "As machined",
@@ -919,7 +919,7 @@
         "Burrs form easily; specify edge breaks on the drawing where they matter.",
         "For many small turned parts, tellurium copper CuTeP (CW118C) machines far better with only a small loss of conductivity."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general machining practice, toleranced features in pure copper are commonly held to ±0.05 mm; very tight tolerances are harder than in brass because the material deforms under clamping and cutting forces.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general machining practice, toleranced features in pure copper are commonly held to ±0.05 mm; very tight tolerances are harder than in brass because the material deforms under clamping and cutting forces.",
       "finishes": [
         {
           "name": "As machined",
@@ -998,7 +998,7 @@
         "Low moisture uptake keeps machined dimensions stable, unlike nylon.",
         "Thermal expansion is about ten times that of steel: a 100 mm part grows about 0.1 mm for a 10 °C rise. Tight tolerances are measured at room temperature."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general practice, machined POM parts are commonly held to ±0.05 to ±0.1 mm; tighter values are possible on small features but are affected by temperature and internal stress.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general practice, machined POM parts are commonly held to ±0.05 to ±0.1 mm; tighter values are possible on small features but are affected by temperature and internal stress.",
       "finishes": [
         {
           "name": "As machined",
@@ -1077,7 +1077,7 @@
         "Glass- and carbon-filled grades are abrasive and wear tools quickly.",
         "For tight tolerances, stock is annealed before machining and sometimes between roughing and finishing to relieve stress."
       ],
-      "tolerances": "ISO 2768-m (medium) is the usual general tolerance for dimensions without an individual tolerance. In general practice, machined PEEK parts are commonly held to ±0.05 mm; tighter values on small features need annealed stock.",
+      "tolerances": "Drawings usually call up the medium class of the general tolerances, written ISO 2768-m, for dimensions without an individual tolerance; that designation comes from ISO 2768-1:1989, which ISO 2768:2026 has replaced. In general practice, machined PEEK parts are commonly held to ±0.05 mm; tighter values on small features need annealed stock.",
       "finishes": [
         {
           "name": "As machined",

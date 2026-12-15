@@ -178,7 +178,7 @@
         "Dicke Platten enthalten Eigenspannungen, die dünne Teile nach dem Materialabtrag verziehen können. Gereckte T651-Platte hält den Verzug klein, was bei langen, dünnen oder tief ausgefrästen Teilen zählt.",
         "Dünne gefräste Wände von etwa 1 mm sind machbar, wenn das Teil gut abgestützt ist; darunter setzen Schwingungen und Verzug die Grenze."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6061 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale wie Lagersitze gegen Mehrkosten auf ±0,01 bis ±0,02 mm. Setzen Sie enge Toleranzen nur dort, wo die Funktion sie verlangt.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6061 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale wie Lagersitze gegen Mehrkosten auf ±0,01 bis ±0,02 mm. Setzen Sie enge Toleranzen nur dort, wo die Funktion sie verlangt.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -264,7 +264,7 @@
         "Scharfe, polierte Hartmetallwerkzeuge und reichlich Kühlschmierstoff ergeben die beste Oberfläche; der weiche Zustand O schmiert und wird für Zerspanteile nicht verwendet.",
         "In Europa als Rund-, Vierkant- und Flachstange breit am Lager, was Werkstoffkosten und Verfügbarkeit zugutekommt."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6082 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 6082 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -347,7 +347,7 @@
         "Dicke T6-Platte enthält hohe Eigenspannungen. Für Teile mit tiefen Taschen ist Platte in T651 oder T7351 das bessere Halbzeug.",
         "Beliebt für dünnwandige, hoch belastete Teile, weil die hohe Festigkeit dünnere Querschnitte erlaubt."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 7075 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 7075 üblicherweise auf ±0,05 mm gehalten, ausgewählte Merkmale gegen Mehrkosten auf ±0,01 bis ±0,02 mm.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -426,7 +426,7 @@
         "Die Späne sind lang und zäh und brauchen Spanbrecher. Wenn die Korrosionsanforderungen es zulassen, ist 1.4305 (303) die Automatenstahl-Alternative.",
         "Die geringe Wärmeleitfähigkeit hält die Wärme an der Schneide, deshalb sind die Schnittgeschwindigkeiten niedriger als bei unlegiertem Stahl und die Bearbeitung dauert länger."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in austenitischem Edelstahl üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen sind gegen Mehrkosten möglich, bedingt durch Kaltverfestigung und langsameres Zerspanen.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in austenitischem Edelstahl üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen sind gegen Mehrkosten möglich, bedingt durch Kaltverfestigung und langsameres Zerspanen.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -509,7 +509,7 @@
         "Die Späne sind lang und zäh; Spanbrecher und unterbrochene Zyklen halten sie beim Drehen und Bohren unter Kontrolle.",
         "Grate sind zäh und müssen gezielt entfernt werden, besonders an Querbohrungen."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 316L üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen kosten mehr, weil langsam zerspant wird und der Werkstoff sich verfestigt.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in 316L üblicherweise auf ±0,05 mm gehalten; engere Toleranzen an ausgewählten Merkmalen kosten mehr, weil langsam zerspant wird und der Werkstoff sich verfestigt.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -593,7 +593,7 @@
         "Gut zu zerspanen; S235 ist weicher und kann bei niedrigen Schnittgeschwindigkeiten schmieren, S355 ergibt die bessere Oberfläche.",
         "Mit allen gängigen Verfahren schweißbar; dicke Querschnitte aus S355 müssen je nach Kohlenstoffäquivalent vorgewärmt werden."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. Für lasergeschnittene und gekantete Teile sind EN ISO 9013 (thermisches Schneiden) und ISO 2768 die üblichen Bezugsnormen. Zerspante Maße in diesen Stählen werden in der allgemeinen Praxis üblicherweise auf ±0,05 mm gehalten.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. Für lasergeschnittene und gekantete Teile sind EN ISO 9013 (thermisches Schneiden) und ISO 2768:2026 die üblichen Bezugsnormen. Zerspante Maße in diesen Stählen werden in der allgemeinen Praxis üblicherweise auf ±0,05 mm gehalten.",
       "finishes": [
         {
           "name": "Pulverbeschichtung",
@@ -675,7 +675,7 @@
         "Bei gehärteten Wellen und Bolzen ist die übliche Reihenfolge Vorbearbeiten, Induktions- oder Flammhärten, dann Schleifen der Funktionsdurchmesser.",
         "Blankgezogene Stange (+C) bietet enge Halbzeugtoleranzen und eine gute Oberfläche für kleine Drehteile."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden gedrehte Durchmesser in C45 üblicherweise auf ±0,02 bis ±0,05 mm gehalten; ISO-Passungen wie h6 oder k6 an Lagersitzen werden in der Regel nach dem Härten geschliffen.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden gedrehte Durchmesser in C45 üblicherweise auf ±0,02 bis ±0,05 mm gehalten; ISO-Passungen wie h6 oder k6 an Lagersitzen werden in der Regel nach dem Härten geschliffen.",
       "finishes": [
         {
           "name": "Brünieren",
@@ -759,7 +759,7 @@
         "Wegen des niedrigen E-Moduls federn dünne Wände vom Werkzeug weg und rattern; eine steife Aufspannung und scharfe Werkzeuge sind unverzichtbar.",
         "Feine Titanspäne und Titanstaub können sich entzünden. Zerspant wird mit Kühlschmierstoff und bei sauber gehaltenem Arbeitsplatz."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. Tolerierte Maße in Titan werden in der allgemeinen Zerspanungspraxis üblicherweise auf ±0,05 mm gehalten; engere Toleranzen sind möglich, verursachen wegen des langsamen Zerspanens aber deutliche Mehrkosten.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. Tolerierte Maße in Titan werden in der allgemeinen Zerspanungspraxis üblicherweise auf ±0,05 mm gehalten; engere Toleranzen sind möglich, verursachen wegen des langsamen Zerspanens aber deutliche Mehrkosten.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -839,7 +839,7 @@
         "Kleine Durchmesser, Feingewinde und scharfe Kanten gelingen sauber, deshalb wird es für Präzisionsdrehteile verwendet.",
         "Messing ist weich; die Teile müssen schonend gespannt und nach der Bearbeitung vor Druckstellen geschützt werden."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden Drehteile aus Messing üblicherweise auf ±0,02 bis ±0,05 mm gehalten, an ausgewählten Durchmessern auch enger, weil der Werkstoff so sauber schneidet.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden Drehteile aus Messing üblicherweise auf ±0,02 bis ±0,05 mm gehalten, an ausgewählten Durchmessern auch enger, weil der Werkstoff so sauber schneidet.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -919,7 +919,7 @@
         "Grate entstehen leicht; geben Sie Kantenbrüche auf der Zeichnung an, wo es darauf ankommt.",
         "Für viele kleine Drehteile lässt sich Tellurkupfer CuTeP (CW118C) weit besser zerspanen, bei nur geringem Verlust an Leitfähigkeit."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in Reinkupfer üblicherweise auf ±0,05 mm gehalten; sehr enge Toleranzen sind schwieriger als bei Messing, weil sich der Werkstoff unter Spann- und Schnittkräften verformt.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Zerspanungspraxis werden tolerierte Maße in Reinkupfer üblicherweise auf ±0,05 mm gehalten; sehr enge Toleranzen sind schwieriger als bei Messing, weil sich der Werkstoff unter Spann- und Schnittkräften verformt.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -998,7 +998,7 @@
         "Die geringe Feuchteaufnahme hält die bearbeiteten Maße stabil, anders als bei Polyamid.",
         "Die Wärmeausdehnung ist etwa zehnmal so groß wie bei Stahl: Ein Teil von 100 mm wächst bei 10 °C Temperaturanstieg um etwa 0,1 mm. Enge Toleranzen werden bei Raumtemperatur gemessen."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Praxis werden zerspante POM-Teile üblicherweise auf ±0,05 bis ±0,1 mm gehalten; engere Werte sind an kleinen Merkmalen möglich, werden aber von Temperatur und Eigenspannungen beeinflusst.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Praxis werden zerspante POM-Teile üblicherweise auf ±0,05 bis ±0,1 mm gehalten; engere Werte sind an kleinen Merkmalen möglich, werden aber von Temperatur und Eigenspannungen beeinflusst.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",
@@ -1077,7 +1077,7 @@
         "Glas- und kohlefaserverstärkte Typen sind abrasiv und verschleißen Werkzeuge schnell.",
         "Für enge Toleranzen wird das Halbzeug vor der Bearbeitung getempert, manchmal auch zwischen Schruppen und Schlichten, um Spannungen abzubauen."
       ],
-      "tolerances": "ISO 2768-m (mittel) ist die übliche Allgemeintoleranz für Maße ohne einzelne Toleranzangabe. In der allgemeinen Praxis werden zerspante PEEK-Teile üblicherweise auf ±0,05 mm gehalten; engere Werte an kleinen Merkmalen erfordern getempertes Halbzeug.",
+      "tolerances": "Für Maße ohne einzelne Toleranzangabe wird auf Zeichnungen meist die mittlere Klasse der Allgemeintoleranzen angegeben, geschrieben ISO 2768-m; diese Angabe stammt aus ISO 2768-1:1989, die durch ISO 2768:2026 ersetzt wurde. In der allgemeinen Praxis werden zerspante PEEK-Teile üblicherweise auf ±0,05 mm gehalten; engere Werte an kleinen Merkmalen erfordern getempertes Halbzeug.",
       "finishes": [
         {
           "name": "Wie gefräst oder gedreht",

@@ -178,7 +178,7 @@
         "Tykke plader har restspændinger, der kan få tynde emner til at slå sig, når der fjernes materiale. Strakt T651-plade holder det på et lavt niveau, hvilket er vigtigt for lange, tynde eller dybt lommefræsede emner.",
         "Tynde fræsede vægge på ca. 1 mm er realistiske, når emnet er godt understøttet; derunder bliver vibrationer og deformation grænsen."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 6061 normalt inden for ±0,05 mm, og udvalgte mål som lejesæder inden for ±0,01 til ±0,02 mm mod merpris. Sæt kun snævre tolerancer, hvor funktionen kræver det.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 6061 normalt inden for ±0,05 mm, og udvalgte mål som lejesæder inden for ±0,01 til ±0,02 mm mod merpris. Sæt kun snævre tolerancer, hvor funktionen kræver det.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -264,7 +264,7 @@
         "Skarpe, polerede hårdmetalværktøjer og rigeligt køle-smøremiddel giver den bedste overflade; den bløde tilstand O er klæbrig og bruges ikke til bearbejdede emner.",
         "Føres bredt på lager som rund-, firkant- og fladstang i Europa, hvilket hjælper på materialepris og tilgængelighed."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 6082 normalt inden for ±0,05 mm, og udvalgte mål inden for ±0,01 til ±0,02 mm mod merpris.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 6082 normalt inden for ±0,05 mm, og udvalgte mål inden for ±0,01 til ±0,02 mm mod merpris.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -347,7 +347,7 @@
         "Tyk T6-plade har høje restspændinger. T651- eller T7351-plade er det bedste udgangsmateriale til emner med dybe lommer.",
         "Populær til tyndvæggede, højt belastede emner, fordi den høje styrke tillader tyndere tværsnit."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 7075 normalt inden for ±0,05 mm, og udvalgte mål inden for ±0,01 til ±0,02 mm mod merpris.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 7075 normalt inden for ±0,05 mm, og udvalgte mål inden for ±0,01 til ±0,02 mm mod merpris.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -426,7 +426,7 @@
         "Spånerne er lange og seje og kræver spånbrydere. Når korrosionskravene tillader det, er 1.4305 (303) automatalternativet.",
         "Den lave varmeledningsevne holder varmen i skæret, så skærehastighederne er lavere end for kulstofstål, og bearbejdningen tager længere tid."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i austenitisk rustfrit stål normalt inden for ±0,05 mm; snævrere tolerancer er mulige på udvalgte mål mod merpris på grund af deformationshærdning og lavere skæredata.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i austenitisk rustfrit stål normalt inden for ±0,05 mm; snævrere tolerancer er mulige på udvalgte mål mod merpris på grund af deformationshærdning og lavere skæredata.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -509,7 +509,7 @@
         "Spånerne er lange og seje; spånbrydere og afbrudte cyklusser holder dem under kontrol ved drejning og boring.",
         "Graterne er seje og kræver omhyggelig afgratning, især ved krydsende boringer."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 316L normalt inden for ±0,05 mm; snævrere tolerancer på udvalgte mål koster ekstra på grund af lave skæredata og deformationshærdning.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i 316L normalt inden for ±0,05 mm; snævrere tolerancer på udvalgte mål koster ekstra på grund af lave skæredata og deformationshærdning.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -593,7 +593,7 @@
         "Bearbejdes godt; S235 er blødere og kan smøre ved lave skærehastigheder, S355 giver en bedre overflade.",
         "Svejsbart med alle almindelige processer; kraftige S355-tværsnit kan kræve forvarmning, afhængigt af kulstofækvivalenten."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. For laserskårne og bukkede emner er EN ISO 9013 (termisk skæring) og ISO 2768 de sædvanlige referencer. Bearbejdede mål i disse stål holdes i almindelig praksis normalt inden for ±0,05 mm.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. For laserskårne og bukkede emner er EN ISO 9013 (termisk skæring) og ISO 2768:2026 de sædvanlige referencer. Bearbejdede mål i disse stål holdes i almindelig praksis normalt inden for ±0,05 mm.",
       "finishes": [
         {
           "name": "Pulverlakering",
@@ -675,7 +675,7 @@
         "For hærdede aksler og tappe er den sædvanlige rækkefølge skrubbearbejdning, induktions- eller flammehærdning og derefter slibning af funktionsdiametrene.",
         "Blanktrukket stang (+C) giver snævre materialetolerancer og en god overflade til små drejeemner."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes drejede diametre i C45 normalt inden for ±0,02 til ±0,05 mm; ISO-pasninger som h6 eller k6 på lejesæder slibes normalt efter hærdning.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes drejede diametre i C45 normalt inden for ±0,02 til ±0,05 mm; ISO-pasninger som h6 eller k6 på lejesæder slibes normalt efter hærdning.",
       "finishes": [
         {
           "name": "Brunering (sortoxid)",
@@ -759,7 +759,7 @@
         "Det lave elasticitetsmodul får tynde vægge til at fjedre væk fra værktøjet og vibrere; stiv opspænding og skarpe værktøjer er afgørende.",
         "Fine titanspåner og titanstøv kan antændes. Bearbejdningen sker med køle-smøremiddel og god orden."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. Tolerancesatte mål i titan holdes i almindelig bearbejdningspraksis normalt inden for ±0,05 mm; snævrere tolerancer er mulige, men øger prisen betydeligt på grund af lave skæredata.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. Tolerancesatte mål i titan holdes i almindelig bearbejdningspraksis normalt inden for ±0,05 mm; snævrere tolerancer er mulige, men øger prisen betydeligt på grund af lave skæredata.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -839,7 +839,7 @@
         "Små diametre, fine gevind og skarpe kanter bliver rene, hvilket er grunden til, at den bruges til præcisionsdrejede emner.",
         "Messing er blødt; emnerne skal spændes forsigtigt op og beskyttes mod buler efter bearbejdning."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes drejede messingemner normalt inden for ±0,02 til ±0,05 mm, og snævrere på udvalgte diametre, fordi materialet skæres så rent.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes drejede messingemner normalt inden for ±0,02 til ±0,05 mm, og snævrere på udvalgte diametre, fordi materialet skæres så rent.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -919,7 +919,7 @@
         "Der dannes let grater; angiv kantbrydning på tegningen, hvor det er vigtigt.",
         "Til mange små drejeemner bearbejdes tellurkobber CuTeP (CW118C) langt bedre med kun et lille tab af ledningsevne."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig bearbejdningspraksis holdes tolerancesatte mål i rent kobber normalt inden for ±0,05 mm; meget snævre tolerancer er sværere end i messing, fordi materialet deformeres af spænde- og skærekræfter.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig bearbejdningspraksis holdes tolerancesatte mål i rent kobber normalt inden for ±0,05 mm; meget snævre tolerancer er sværere end i messing, fordi materialet deformeres af spænde- og skærekræfter.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -998,7 +998,7 @@
         "Den lave fugtoptagelse holder de bearbejdede mål stabile, i modsætning til nylon.",
         "Varmeudvidelsen er ca. ti gange ståls: et emne på 100 mm vokser ca. 0,1 mm ved en stigning på 10 °C. Snævre tolerancer måles ved stuetemperatur."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig praksis holdes bearbejdede POM-emner normalt inden for ±0,05 til ±0,1 mm; snævrere værdier er mulige på små mål, men påvirkes af temperatur og indre spændinger.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig praksis holdes bearbejdede POM-emner normalt inden for ±0,05 til ±0,1 mm; snævrere værdier er mulige på små mål, men påvirkes af temperatur og indre spændinger.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",
@@ -1077,7 +1077,7 @@
         "Glas- og kulfiberfyldte kvaliteter er slibende og slider hurtigt på værktøjerne.",
         "Ved snævre tolerancer udglødes materialet før bearbejdning og nogle gange mellem skrub- og finbearbejdning for at fjerne spændinger."
       ],
-      "tolerances": "ISO 2768-m (middel) er den sædvanlige generelle tolerance for mål uden individuel tolerance. I almindelig praksis holdes bearbejdede PEEK-emner normalt inden for ±0,05 mm; snævrere værdier på små mål kræver udglødet materiale.",
+      "tolerances": "For mål uden individuel tolerance angiver tegninger oftest den mellemste klasse af de generelle tolerancer, skrevet ISO 2768-m; betegnelsen stammer fra ISO 2768-1:1989, som er erstattet af ISO 2768:2026. I almindelig praksis holdes bearbejdede PEEK-emner normalt inden for ±0,05 mm; snævrere værdier på små mål kræver udglødet materiale.",
       "finishes": [
         {
           "name": "Ubehandlet (som bearbejdet)",

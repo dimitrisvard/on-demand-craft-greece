@@ -178,7 +178,7 @@
         "La placa gruesa conserva tensiones residuales que pueden deformar las piezas delgadas al retirar material. La placa T651, estirada, reduce este efecto, algo importante en piezas largas, delgadas o con cajeras profundas.",
         "Las paredes fresadas delgadas, de aproximadamente 1 mm, son viables si la pieza está bien apoyada; por debajo, las vibraciones y la deformación marcan el límite."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en 6061 se mantienen habitualmente en ±0,05 mm, y determinados elementos, como los asientos de rodamiento, en ±0,01 a ±0,02 mm con un coste adicional. Aplique tolerancias estrechas solo donde la función lo exija.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en 6061 se mantienen habitualmente en ±0,05 mm, y determinados elementos, como los asientos de rodamiento, en ±0,01 a ±0,02 mm con un coste adicional. Aplique tolerancias estrechas solo donde la función lo exija.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -264,7 +264,7 @@
         "Las herramientas de metal duro afiladas y pulidas y abundante refrigerante dan la mejor superficie; el estado blando O es pastoso y no se usa para piezas mecanizadas.",
         "Se encuentra ampliamente en stock en Europa en barra redonda, cuadrada y plana, lo que favorece el coste del material y la disponibilidad."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en 6082 se mantienen habitualmente en ±0,05 mm, y determinados elementos en ±0,01 a ±0,02 mm con un coste adicional.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en 6082 se mantienen habitualmente en ±0,05 mm, y determinados elementos en ±0,01 a ±0,02 mm con un coste adicional.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -347,7 +347,7 @@
         "La placa T6 gruesa tiene tensiones residuales elevadas. La placa T651 o T7351 es mejor material de partida para piezas con cajeras profundas.",
         "Muy usado en piezas de pared delgada y muy cargadas, porque su alta resistencia permite secciones más finas."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en 7075 se mantienen habitualmente en ±0,05 mm, y determinados elementos en ±0,01 a ±0,02 mm con un coste adicional.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en 7075 se mantienen habitualmente en ±0,05 mm, y determinados elementos en ±0,01 a ±0,02 mm con un coste adicional.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -426,7 +426,7 @@
         "Las virutas son largas y fibrosas y necesitan rompevirutas. Cuando los requisitos de corrosión lo permiten, el 1.4305 (303) es la alternativa de fácil mecanización.",
         "La baja conductividad térmica mantiene el calor en el filo de corte, por lo que las velocidades de corte son menores que en el acero al carbono y el mecanizado lleva más tiempo."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en acero inoxidable austenítico se mantienen habitualmente en ±0,05 mm; son posibles tolerancias más estrechas en determinados elementos con un coste adicional, debido al endurecimiento por deformación y al corte más lento.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en acero inoxidable austenítico se mantienen habitualmente en ±0,05 mm; son posibles tolerancias más estrechas en determinados elementos con un coste adicional, debido al endurecimiento por deformación y al corte más lento.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -509,7 +509,7 @@
         "Las virutas son largas y tenaces; los rompevirutas y los ciclos interrumpidos las mantienen bajo control en torneado y taladrado.",
         "Las rebabas son tenaces y requieren un desbarbado cuidadoso, sobre todo en los cruces de taladros."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en 316L se mantienen habitualmente en ±0,05 mm; las tolerancias más estrechas en determinados elementos cuestan más por el corte lento y el endurecimiento por deformación.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en 316L se mantienen habitualmente en ±0,05 mm; las tolerancias más estrechas en determinados elementos cuestan más por el corte lento y el endurecimiento por deformación.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -593,7 +593,7 @@
         "Se mecaniza bien; el S235 es más blando y puede empastarse a velocidades de corte bajas, el S355 da mejor acabado superficial.",
         "Soldable con todos los procesos habituales; las secciones gruesas de S355 pueden necesitar precalentamiento, según el carbono equivalente."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. Para piezas cortadas por láser y plegadas, EN ISO 9013 (corte térmico) e ISO 2768 son las referencias habituales. Las cotas mecanizadas en estos aceros se mantienen habitualmente en ±0,05 mm en la práctica general.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. Para piezas cortadas por láser y plegadas, EN ISO 9013 (corte térmico) e ISO 2768:2026 son las referencias habituales. Las cotas mecanizadas en estos aceros se mantienen habitualmente en ±0,05 mm en la práctica general.",
       "finishes": [
         {
           "name": "Pintura en polvo",
@@ -675,7 +675,7 @@
         "En ejes y pasadores templados, la secuencia habitual es desbaste, temple por inducción o a la llama y, después, rectificado de los diámetros funcionales.",
         "La barra calibrada en frío (+C) ofrece tolerancias de partida estrechas y una buena superficie para piezas torneadas pequeñas."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, los diámetros torneados en C45 se mantienen habitualmente en ±0,02 a ±0,05 mm; los ajustes ISO como h6 o k6 en asientos de rodamiento normalmente se rectifican después del temple.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, los diámetros torneados en C45 se mantienen habitualmente en ±0,02 a ±0,05 mm; los ajustes ISO como h6 o k6 en asientos de rodamiento normalmente se rectifican después del temple.",
       "finishes": [
         {
           "name": "Pavonado",
@@ -759,7 +759,7 @@
         "El bajo módulo hace que las paredes delgadas se aparten de la herramienta y vibren; son imprescindibles una sujeción rígida y herramientas afiladas.",
         "Las virutas finas y el polvo de titanio pueden inflamarse. Se mecaniza con refrigerante y manteniendo limpio el puesto de trabajo."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. Las cotas con tolerancia en titanio se mantienen habitualmente en ±0,05 mm en la práctica general de mecanizado; son posibles tolerancias más estrechas, pero añaden un coste importante por el corte lento.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. Las cotas con tolerancia en titanio se mantienen habitualmente en ±0,05 mm en la práctica general de mecanizado; son posibles tolerancias más estrechas, pero añaden un coste importante por el corte lento.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -839,7 +839,7 @@
         "Los diámetros pequeños, las roscas finas y las aristas vivas salen limpios, y por eso se usa en piezas torneadas de precisión.",
         "El latón es blando; las piezas deben sujetarse con suavidad y protegerse de golpes después del mecanizado."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las piezas torneadas de latón se mantienen habitualmente en ±0,02 a ±0,05 mm, y más ajustadas en determinados diámetros, porque el material corta muy limpio.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las piezas torneadas de latón se mantienen habitualmente en ±0,02 a ±0,05 mm, y más ajustadas en determinados diámetros, porque el material corta muy limpio.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -919,7 +919,7 @@
         "Las rebabas se forman con facilidad; especifique los matados de arista en el plano donde sean importantes.",
         "Para muchas piezas torneadas pequeñas, el cobre al telurio CuTeP (CW118C) se mecaniza mucho mejor, con solo una pequeña pérdida de conductividad."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general de mecanizado, las cotas con tolerancia en cobre puro se mantienen habitualmente en ±0,05 mm; las tolerancias muy estrechas son más difíciles que en el latón porque el material se deforma con las fuerzas de sujeción y de corte.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general de mecanizado, las cotas con tolerancia en cobre puro se mantienen habitualmente en ±0,05 mm; las tolerancias muy estrechas son más difíciles que en el latón porque el material se deforma con las fuerzas de sujeción y de corte.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -998,7 +998,7 @@
         "La baja absorción de humedad mantiene estables las cotas mecanizadas, a diferencia de la poliamida.",
         "La dilatación térmica es unas diez veces la del acero: una pieza de 100 mm crece aproximadamente 0,1 mm con un aumento de 10 °C. Las tolerancias estrechas se miden a temperatura ambiente."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general, las piezas mecanizadas de POM se mantienen habitualmente en ±0,05 a ±0,1 mm; son posibles valores más estrechos en detalles pequeños, pero dependen de la temperatura y de las tensiones internas.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general, las piezas mecanizadas de POM se mantienen habitualmente en ±0,05 a ±0,1 mm; son posibles valores más estrechos en detalles pequeños, pero dependen de la temperatura y de las tensiones internas.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",
@@ -1077,7 +1077,7 @@
         "Los grados con carga de vidrio y de carbono son abrasivos y desgastan rápido las herramientas.",
         "Para tolerancias estrechas, el material se recuece antes del mecanizado y a veces entre el desbaste y el acabado para aliviar tensiones."
       ],
-      "tolerances": "ISO 2768-m (media) es la tolerancia general habitual para las cotas sin tolerancia individual. En la práctica general, las piezas mecanizadas de PEEK se mantienen habitualmente en ±0,05 mm; los valores más estrechos en detalles pequeños requieren material recocido.",
+      "tolerances": "Para las cotas sin tolerancia individual, los planos suelen indicar la clase media de las tolerancias generales, escrita ISO 2768-m; esta designación procede de la ISO 2768-1:1989, sustituida por la ISO 2768:2026. En la práctica general, las piezas mecanizadas de PEEK se mantienen habitualmente en ±0,05 mm; los valores más estrechos en detalles pequeños requieren material recocido.",
       "finishes": [
         {
           "name": "Acabado de mecanizado",

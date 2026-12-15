@@ -178,7 +178,7 @@
         "Tykke plater har restspenninger som kan få tynne deler til å slå seg når materiale fjernes. Strukket T651-plate holder dette lavt, noe som er viktig for lange, tynne eller dypt lommefreste deler.",
         "Tynne freste vegger på ca. 1 mm er realistisk når delen er godt understøttet; under det blir vibrasjoner og deformasjon grensen."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 6061 normalt innenfor ±0,05 mm, og utvalgte mål som lagerseter innenfor ±0,01 til ±0,02 mm mot merkostnad. Sett trange toleranser bare der funksjonen krever det.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i 6061 normalt innenfor ±0,05 mm, og utvalgte mål som lagerseter innenfor ±0,01 til ±0,02 mm mot merkostnad. Sett trange toleranser bare der funksjonen krever det.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -264,7 +264,7 @@
         "Skarpe, polerte hardmetallverktøy og rikelig med skjærevæske gir best overflate; den myke tilstanden O er klebrig og brukes ikke til maskinerte deler.",
         "Lagerføres bredt som rund-, firkant- og flatstang i Europa, noe som hjelper på materialkostnad og tilgjengelighet."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 6082 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i 6082 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -347,7 +347,7 @@
         "Tykk T6-plate har høye restspenninger. T651- eller T7351-plate er bedre utgangsmateriale for deler med dype lommer.",
         "Populær for tynnveggede, høyt belastede deler fordi den høye fastheten tillater tynnere tverrsnitt."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 7075 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i 7075 normalt innenfor ±0,05 mm, og utvalgte mål innenfor ±0,01 til ±0,02 mm mot merkostnad.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -426,7 +426,7 @@
         "Sponene er lange og seige og krever sponbrytere. Når korrosjonskravene tillater det, er 1.4305 (303) automatalternativet.",
         "Lav varmeledningsevne holder varmen i skjæreeggen, så skjærehastighetene er lavere enn for karbonstål og maskineringen tar lengre tid."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i austenittisk rustfritt stål normalt innenfor ±0,05 mm; trangere toleranser er mulig på utvalgte mål mot merkostnad, på grunn av deformasjonsherding og lavere skjæredata.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i austenittisk rustfritt stål normalt innenfor ±0,05 mm; trangere toleranser er mulig på utvalgte mål mot merkostnad, på grunn av deformasjonsherding og lavere skjæredata.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -509,7 +509,7 @@
         "Sponene er lange og seige; sponbrytere og avbrutte sykluser holder dem under kontroll ved dreiing og boring.",
         "Gradene er seige og krever grundig avgrading, særlig ved kryssende boringer."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i 316L normalt innenfor ±0,05 mm; trangere toleranser på utvalgte mål koster mer på grunn av lave skjæredata og deformasjonsherding.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i 316L normalt innenfor ±0,05 mm; trangere toleranser på utvalgte mål koster mer på grunn av lave skjæredata og deformasjonsherding.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -593,7 +593,7 @@
         "Maskineres godt; S235 er mykere og kan smøre ved lave skjærehastigheter, S355 gir bedre overflate.",
         "Sveisbart med alle vanlige prosesser; grove S355-tverrsnitt kan trenge forvarming, avhengig av karbonekvivalenten."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. For laserskårne og bøyde deler er EN ISO 9013 (termisk skjæring) og ISO 2768 de vanlige referansene. Maskinerte mål i disse stålene holdes i vanlig praksis normalt innenfor ±0,05 mm.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. For laserskårne og bøyde deler er EN ISO 9013 (termisk skjæring) og ISO 2768:2026 de vanlige referansene. Maskinerte mål i disse stålene holdes i vanlig praksis normalt innenfor ±0,05 mm.",
       "finishes": [
         {
           "name": "Pulverlakkering",
@@ -675,7 +675,7 @@
         "For herdede aksler og tapper er den vanlige rekkefølgen grovmaskinering, induksjons- eller flammeherding og deretter sliping av funksjonsdiameterne.",
         "Blanktrukket stang (+C) gir trange materialtoleranser og god overflate for små dreide deler."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes dreide diametre i C45 normalt innenfor ±0,02 til ±0,05 mm; ISO-pasninger som h6 eller k6 på lagerseter slipes normalt etter herding.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes dreide diametre i C45 normalt innenfor ±0,02 til ±0,05 mm; ISO-pasninger som h6 eller k6 på lagerseter slipes normalt etter herding.",
       "finishes": [
         {
           "name": "Sortoksidering (brunering)",
@@ -759,7 +759,7 @@
         "Den lave elastisitetsmodulen får tynne vegger til å fjære unna verktøyet og vibrere; stiv oppspenning og skarpe verktøy er avgjørende.",
         "Fine titanspon og titanstøv kan antennes. Maskineringen skjer med skjærevæske og god orden."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. Toleransesatte mål i titan holdes i vanlig maskineringspraksis normalt innenfor ±0,05 mm; trangere toleranser er mulig, men øker kostnaden betydelig på grunn av lave skjæredata.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. Toleransesatte mål i titan holdes i vanlig maskineringspraksis normalt innenfor ±0,05 mm; trangere toleranser er mulig, men øker kostnaden betydelig på grunn av lave skjæredata.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -839,7 +839,7 @@
         "Små diametre, fine gjenger og skarpe kanter blir rene, og derfor brukes den til presisjonsdreide deler.",
         "Messing er mykt; delene må spennes forsiktig og beskyttes mot bulker etter maskinering."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes dreide messingdeler normalt innenfor ±0,02 til ±0,05 mm, og trangere på utvalgte diametre, fordi materialet skjæres så rent.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes dreide messingdeler normalt innenfor ±0,02 til ±0,05 mm, og trangere på utvalgte diametre, fordi materialet skjæres så rent.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -919,7 +919,7 @@
         "Grader dannes lett; angi kantbrekk på tegningen der det betyr noe.",
         "For mange små dreide deler maskineres tellurkobber CuTeP (CW118C) langt bedre, med bare et lite tap i ledningsevne."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig maskineringspraksis holdes toleransesatte mål i rent kobber normalt innenfor ±0,05 mm; svært trange toleranser er vanskeligere enn i messing fordi materialet deformeres av spenn- og skjærekrefter.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig maskineringspraksis holdes toleransesatte mål i rent kobber normalt innenfor ±0,05 mm; svært trange toleranser er vanskeligere enn i messing fordi materialet deformeres av spenn- og skjærekrefter.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -998,7 +998,7 @@
         "Lavt fuktopptak holder de maskinerte målene stabile, i motsetning til nylon.",
         "Varmeutvidelsen er omtrent ti ganger stålets: en del på 100 mm vokser ca. 0,1 mm ved en økning på 10 °C. Trange toleranser måles ved romtemperatur."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig praksis holdes maskinerte POM-deler normalt innenfor ±0,05 til ±0,1 mm; trangere verdier er mulig på små mål, men påvirkes av temperatur og indre spenninger.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig praksis holdes maskinerte POM-deler normalt innenfor ±0,05 til ±0,1 mm; trangere verdier er mulig på små mål, men påvirkes av temperatur og indre spenninger.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",
@@ -1077,7 +1077,7 @@
         "Glass- og karbonfiberfylte kvaliteter er slipende og sliter raskt på verktøyene.",
         "For trange toleranser glødes materialet før maskinering, og noen ganger mellom grov- og finmaskinering, for å fjerne spenninger."
       ],
-      "tolerances": "ISO 2768-m (middels) er den vanlige generelle toleransen for mål uten individuell toleranse. I vanlig praksis holdes maskinerte PEEK-deler normalt innenfor ±0,05 mm; trangere verdier på små mål krever glødet materiale.",
+      "tolerances": "For mål uten individuell toleranse angir tegninger oftest den middels klassen av de generelle toleransene, skrevet ISO 2768-m; betegnelsen kommer fra ISO 2768-1:1989, som er erstattet av ISO 2768:2026. I vanlig praksis holdes maskinerte PEEK-deler normalt innenfor ±0,05 mm; trangere verdier på små mål krever glødet materiale.",
       "finishes": [
         {
           "name": "Ubehandlet (som maskinert)",

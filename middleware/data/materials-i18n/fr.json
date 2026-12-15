@@ -178,7 +178,7 @@
         "Les plaques épaisses renferment des contraintes résiduelles qui peuvent déformer les pièces minces après enlèvement de matière. La plaque T651, détensionnée par traction, limite cet effet, ce qui compte pour les pièces longues, minces ou à poches profondes.",
         "Des parois fraisées minces d'environ 1 mm sont réalisables si la pièce est bien soutenue ; en dessous, les vibrations et la déformation deviennent la limite."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 6061 sont couramment tenues à ±0,05 mm, et certaines caractéristiques comme les portées de roulement à ±0,01 à ±0,02 mm moyennant un surcoût. Ne placez des tolérances serrées que là où la fonction l'exige.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en 6061 sont couramment tenues à ±0,05 mm, et certaines caractéristiques comme les portées de roulement à ±0,01 à ±0,02 mm moyennant un surcoût. Ne placez des tolérances serrées que là où la fonction l'exige.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -264,7 +264,7 @@
         "Des outils carbure affûtés et polis et un arrosage abondant donnent le meilleur état de surface ; l'état doux O colle et n'est pas utilisé pour les pièces usinées.",
         "Largement stocké en Europe en barres rondes, carrées et plates, ce qui favorise le coût matière et la disponibilité."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 6082 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en 6082 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -347,7 +347,7 @@
         "La plaque T6 épaisse renferme de fortes contraintes résiduelles. La plaque T651 ou T7351 est le meilleur brut pour les pièces à poches profondes.",
         "Apprécié pour les pièces à parois minces fortement chargées, car sa résistance élevée autorise des sections plus fines."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 7075 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en 7075 sont couramment tenues à ±0,05 mm, et certaines caractéristiques à ±0,01 à ±0,02 mm moyennant un surcoût.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -426,7 +426,7 @@
         "Les copeaux sont longs et filants et demandent des brise-copeaux. Lorsque les exigences de corrosion le permettent, le 1.4305 (303) est l'alternative à usinabilité améliorée.",
         "La faible conductivité thermique maintient la chaleur à l'arête de coupe : les vitesses de coupe sont donc plus basses que pour l'acier au carbone et l'usinage prend plus de temps."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en acier inoxydable austénitique sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sont possibles sur certaines caractéristiques moyennant un surcoût, en raison de l'écrouissage et d'une coupe plus lente.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en acier inoxydable austénitique sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sont possibles sur certaines caractéristiques moyennant un surcoût, en raison de l'écrouissage et d'une coupe plus lente.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -509,7 +509,7 @@
         "Les copeaux sont longs et tenaces ; des brise-copeaux et des cycles interrompus permettent de les maîtriser en tournage et en perçage.",
         "Les bavures sont tenaces et demandent un ébavurage soigné, en particulier aux intersections de perçages."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en 316L sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sur certaines caractéristiques coûtent plus cher en raison de la coupe lente et de l'écrouissage.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en 316L sont couramment tenues à ±0,05 mm ; des tolérances plus serrées sur certaines caractéristiques coûtent plus cher en raison de la coupe lente et de l'écrouissage.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -593,7 +593,7 @@
         "S'usine bien ; le S235 est plus doux et peut coller à faible vitesse de coupe, le S355 donne un meilleur état de surface.",
         "Soudable avec tous les procédés courants ; les fortes sections en S355 peuvent demander un préchauffage, selon le carbone équivalent."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. Pour les pièces découpées au laser et pliées, EN ISO 9013 (coupage thermique) et ISO 2768 sont les références habituelles. Les cotes usinées dans ces aciers sont couramment tenues à ±0,05 mm en pratique générale.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. Pour les pièces découpées au laser et pliées, EN ISO 9013 (coupage thermique) et ISO 2768:2026 sont les références habituelles. Les cotes usinées dans ces aciers sont couramment tenues à ±0,05 mm en pratique générale.",
       "finishes": [
         {
           "name": "Thermolaquage",
@@ -675,7 +675,7 @@
         "Pour les arbres et axes trempés, la séquence habituelle est l'ébauche, la trempe par induction ou à la flamme, puis la rectification des diamètres fonctionnels.",
         "La barre étirée à froid (+C) offre des tolérances de brut serrées et une bonne surface pour les petites pièces tournées."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les diamètres tournés en C45 sont couramment tenus à ±0,02 à ±0,05 mm ; les ajustements ISO tels que h6 ou k6 sur les portées de roulement sont normalement rectifiés après trempe.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les diamètres tournés en C45 sont couramment tenus à ±0,02 à ±0,05 mm ; les ajustements ISO tels que h6 ou k6 sur les portées de roulement sont normalement rectifiés après trempe.",
       "finishes": [
         {
           "name": "Brunissage",
@@ -759,7 +759,7 @@
         "Le faible module laisse les parois minces fléchir devant l'outil et vibrer ; un bridage rigide et des outils affûtés sont indispensables.",
         "Les copeaux fins et les poussières de titane peuvent s'enflammer. L'usinage se fait sous arrosage, dans un poste de travail tenu propre."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. Les cotes tolérancées en titane sont couramment tenues à ±0,05 mm en pratique générale d'usinage ; des tolérances plus serrées sont possibles mais ajoutent un coût important en raison de la coupe lente.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. Les cotes tolérancées en titane sont couramment tenues à ±0,05 mm en pratique générale d'usinage ; des tolérances plus serrées sont possibles mais ajoutent un coût important en raison de la coupe lente.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -839,7 +839,7 @@
         "Les petits diamètres, les filetages fins et les arêtes vives sortent proprement, ce qui explique son emploi pour les pièces décolletées de précision.",
         "Le laiton est tendre ; les pièces doivent être serrées avec ménagement et protégées des chocs après usinage."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les pièces tournées en laiton sont couramment tenues à ±0,02 à ±0,05 mm, et plus serré sur certains diamètres, car le matériau se coupe très proprement.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les pièces tournées en laiton sont couramment tenues à ±0,02 à ±0,05 mm, et plus serré sur certains diamètres, car le matériau se coupe très proprement.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -919,7 +919,7 @@
         "Les bavures se forment facilement ; spécifiez les cassages d'angle sur le plan là où ils comptent.",
         "Pour de nombreuses petites pièces tournées, le cuivre au tellure CuTeP (CW118C) s'usine bien mieux, avec une faible perte de conductivité seulement."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale d'usinage, les cotes tolérancées en cuivre pur sont couramment tenues à ±0,05 mm ; les tolérances très serrées sont plus difficiles à obtenir qu'avec le laiton, car le matériau se déforme sous les efforts de serrage et de coupe.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale d'usinage, les cotes tolérancées en cuivre pur sont couramment tenues à ±0,05 mm ; les tolérances très serrées sont plus difficiles à obtenir qu'avec le laiton, car le matériau se déforme sous les efforts de serrage et de coupe.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -998,7 +998,7 @@
         "La faible reprise d'humidité garde les cotes usinées stables, contrairement au polyamide.",
         "La dilatation thermique est environ dix fois celle de l'acier : une pièce de 100 mm s'allonge d'environ 0,1 mm pour une hausse de 10 °C. Les tolérances serrées se mesurent à température ambiante."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale, les pièces usinées en POM sont couramment tenues à ±0,05 à ±0,1 mm ; des valeurs plus serrées sont possibles sur de petits détails, mais elles dépendent de la température et des contraintes internes.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale, les pièces usinées en POM sont couramment tenues à ±0,05 à ±0,1 mm ; des valeurs plus serrées sont possibles sur de petits détails, mais elles dépendent de la température et des contraintes internes.",
       "finishes": [
         {
           "name": "Brut d'usinage",
@@ -1077,7 +1077,7 @@
         "Les grades chargés verre et carbone sont abrasifs et usent rapidement les outils.",
         "Pour les tolérances serrées, le brut est recuit avant usinage, et parfois entre l'ébauche et la finition, afin de relâcher les contraintes."
       ],
-      "tolerances": "ISO 2768-m (moyenne) est la tolérance générale habituelle pour les cotes sans tolérance individuelle. En pratique générale, les pièces usinées en PEEK sont couramment tenues à ±0,05 mm ; des valeurs plus serrées sur de petits détails exigent un brut recuit.",
+      "tolerances": "Pour les cotes sans tolérance individuelle, les plans indiquent le plus souvent la classe moyenne des tolérances générales, notée ISO 2768-m ; cette désignation vient de l'ISO 2768-1:1989, remplacée par l'ISO 2768:2026. En pratique générale, les pièces usinées en PEEK sont couramment tenues à ±0,05 mm ; des valeurs plus serrées sur de petits détails exigent un brut recuit.",
       "finishes": [
         {
           "name": "Brut d'usinage",

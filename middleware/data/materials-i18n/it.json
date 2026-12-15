@@ -178,7 +178,7 @@
         "Le piastre spesse conservano tensioni residue che possono deformare i pezzi sottili una volta asportato il materiale. La piastra stirata T651 le riduce al minimo, il che conta per pezzi lunghi, sottili o con tasche profonde.",
         "Pareti fresate sottili di circa 1 mm sono realizzabili se il pezzo è ben sostenuto; al di sotto, vibrazioni e deformazioni diventano il limite."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6061 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate, come le sedi dei cuscinetti, tra ±0,01 e ±0,02 mm con un costo aggiuntivo. Conviene prescrivere tolleranze strette solo dove la funzione lo richiede.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6061 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate, come le sedi dei cuscinetti, tra ±0,01 e ±0,02 mm con un costo aggiuntivo. Conviene prescrivere tolleranze strette solo dove la funzione lo richiede.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -264,7 +264,7 @@
         "Utensili in metallo duro affilati e lucidati e abbondante refrigerante danno la superficie migliore; lo stato tenero O è pastoso e non si usa per i pezzi lavorati.",
         "In Europa è ampiamente disponibile a magazzino in barre tonde, quadre e piatte, a vantaggio del costo e della reperibilità del materiale."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6082 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 6082 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -347,7 +347,7 @@
         "La piastra spessa in T6 presenta forti tensioni residue. La piastra T651 o T7351 è il semilavorato più adatto per pezzi con tasche profonde.",
         "È apprezzata per pezzi a parete sottile molto sollecitati, perché l'elevata resistenza consente sezioni più sottili."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 7075 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 7075 vengono normalmente tenute entro ±0,05 mm, e alcune quote selezionate tra ±0,01 e ±0,02 mm con un costo aggiuntivo.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -426,7 +426,7 @@
         "I trucioli sono lunghi e filamentosi e richiedono rompitrucioli. Quando i requisiti di corrosione lo consentono, l'alternativa a lavorabilità migliorata è l'1.4305 (303).",
         "La bassa conducibilità termica trattiene il calore sul tagliente, per cui le velocità di taglio sono inferiori a quelle dell'acciaio al carbonio e la lavorazione richiede più tempo."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sull'acciaio inossidabile austenitico vengono normalmente tenute entro ±0,05 mm; tolleranze più strette sono possibili su quote selezionate con un costo aggiuntivo, a causa dell'incrudimento e delle velocità di taglio ridotte.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sull'acciaio inossidabile austenitico vengono normalmente tenute entro ±0,05 mm; tolleranze più strette sono possibili su quote selezionate con un costo aggiuntivo, a causa dell'incrudimento e delle velocità di taglio ridotte.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -509,7 +509,7 @@
         "I trucioli sono lunghi e tenaci; rompitrucioli e cicli interrotti li tengono sotto controllo in tornitura e foratura.",
         "Le bave sono tenaci e richiedono una sbavatura mirata, soprattutto nei fori incrociati."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 316L vengono normalmente tenute entro ±0,05 mm; tolleranze più strette su quote selezionate comportano un costo aggiuntivo a causa del taglio lento e dell'incrudimento.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul 316L vengono normalmente tenute entro ±0,05 mm; tolleranze più strette su quote selezionate comportano un costo aggiuntivo a causa del taglio lento e dell'incrudimento.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -593,7 +593,7 @@
         "Si lavorano bene alle macchine utensili; l'S235 è più tenero e può impastare a basse velocità di taglio, l'S355 dà una finitura superficiale migliore.",
         "Sono saldabili con tutti i procedimenti comuni; le sezioni spesse in S355 possono richiedere il preriscaldo, a seconda del carbonio equivalente."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Per i pezzi tagliati al laser e piegati i riferimenti abituali sono la EN ISO 9013 (taglio termico) e la ISO 2768. Nella pratica corrente, le quote lavorate di macchina su questi acciai vengono normalmente tenute entro ±0,05 mm.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Per i pezzi tagliati al laser e piegati i riferimenti abituali sono la EN ISO 9013 (taglio termico) e la ISO 2768:2026. Nella pratica corrente, le quote lavorate di macchina su questi acciai vengono normalmente tenute entro ±0,05 mm.",
       "finishes": [
         {
           "name": "Verniciatura a polvere",
@@ -675,7 +675,7 @@
         "Per alberi e perni temprati la sequenza abituale è sgrossatura, tempra a induzione o alla fiamma e quindi rettifica dei diametri funzionali.",
         "La barra trafilata lucida (+C) offre tolleranze strette sul semilavorato e una buona superficie per i piccoli pezzi torniti."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i diametri torniti in C45 vengono normalmente tenuti tra ±0,02 e ±0,05 mm; gli accoppiamenti ISO come h6 o k6 sulle sedi dei cuscinetti vengono di norma rettificati dopo la tempra.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, i diametri torniti in C45 vengono normalmente tenuti tra ±0,02 e ±0,05 mm; gli accoppiamenti ISO come h6 o k6 sulle sedi dei cuscinetti vengono di norma rettificati dopo la tempra.",
       "finishes": [
         {
           "name": "Brunitura",
@@ -759,7 +759,7 @@
         "Il basso modulo fa sì che le pareti sottili flettano sotto l'utensile e vibrino; un bloccaggio rigido e utensili affilati sono indispensabili.",
         "Trucioli fini e polveri di titanio possono incendiarsi. La lavorazione richiede refrigerante e una pulizia accurata della macchina."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul titanio vengono normalmente tenute entro ±0,05 mm; tolleranze più strette sono possibili, ma aumentano sensibilmente i costi a causa del taglio lento.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul titanio vengono normalmente tenute entro ±0,05 mm; tolleranze più strette sono possibili, ma aumentano sensibilmente i costi a causa del taglio lento.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -839,7 +839,7 @@
         "Piccoli diametri, filetti fini e spigoli vivi riescono puliti: per questo si usa per la minuteria tornita di precisione.",
         "L'ottone è tenero; i pezzi vanno serrati con delicatezza e protetti dalle ammaccature dopo la lavorazione."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, i pezzi torniti in ottone vengono normalmente tenuti tra ±0,02 e ±0,05 mm, e più stretti su diametri selezionati, perché il materiale si taglia in modo molto pulito.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, i pezzi torniti in ottone vengono normalmente tenuti tra ±0,02 e ±0,05 mm, e più stretti su diametri selezionati, perché il materiale si taglia in modo molto pulito.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -919,7 +919,7 @@
         "Le bave si formano facilmente; dove contano, la rottura degli spigoli va indicata a disegno.",
         "Per molti piccoli pezzi torniti, il rame al tellurio CuTeP (CW118C) si lavora molto meglio con una perdita di conducibilità minima."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul rame puro vengono normalmente tenute entro ±0,05 mm; le tolleranze molto strette sono più difficili che sull'ottone, perché il materiale si deforma sotto le forze di serraggio e di taglio.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente delle lavorazioni meccaniche, le quote tollerate sul rame puro vengono normalmente tenute entro ±0,05 mm; le tolleranze molto strette sono più difficili che sull'ottone, perché il materiale si deforma sotto le forze di serraggio e di taglio.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -998,7 +998,7 @@
         "Il basso assorbimento di umidità mantiene stabili le quote lavorate, a differenza del nylon.",
         "La dilatazione termica è circa dieci volte quella dell'acciaio: un pezzo di 100 mm si allunga di circa 0,1 mm per un aumento di 10 °C. Le tolleranze strette si misurano a temperatura ambiente."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente, i pezzi in POM lavorati di macchina vengono normalmente tenuti tra ±0,05 e ±0,1 mm; valori più stretti sono possibili su geometrie piccole, ma risentono della temperatura e delle tensioni interne.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente, i pezzi in POM lavorati di macchina vengono normalmente tenuti tra ±0,05 e ±0,1 mm; valori più stretti sono possibili su geometrie piccole, ma risentono della temperatura e delle tensioni interne.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",
@@ -1077,7 +1077,7 @@
         "I tipi caricati con fibra di vetro e di carbonio sono abrasivi e usurano rapidamente gli utensili.",
         "Per tolleranze strette il semilavorato viene ricotto prima della lavorazione e talvolta tra sgrossatura e finitura, per scaricare le tensioni."
       ],
-      "tolerances": "ISO 2768-m (media) è la tolleranza generale abituale per le quote prive di tolleranza specifica. Nella pratica corrente, i pezzi in PEEK lavorati di macchina vengono normalmente tenuti entro ±0,05 mm; valori più stretti su geometrie piccole richiedono semilavorato ricotto.",
+      "tolerances": "Per le quote prive di tolleranza specifica, i disegni indicano di solito la classe media delle tolleranze generali, scritta ISO 2768-m; questa designazione deriva dalla ISO 2768-1:1989, sostituita dalla ISO 2768:2026. Nella pratica corrente, i pezzi in PEEK lavorati di macchina vengono normalmente tenuti entro ±0,05 mm; valori più stretti su geometrie piccole richiedono semilavorato ricotto.",
       "finishes": [
         {
           "name": "Grezzo di lavorazione",

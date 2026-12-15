@@ -178,7 +178,7 @@
         "A placa espessa retém tensões residuais que podem empenar peças finas depois de removido o material. A placa estirada T651 reduz esse efeito, o que é importante em peças compridas, finas ou com cavidades profundas.",
         "Paredes fresadas finas, de cerca de 1 mm, são viáveis quando a peça está bem apoiada; abaixo disso, a vibração e a deformação passam a ser o limite."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em 6061 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas, como assentos de rolamentos, dentro de ±0,01 a ±0,02 mm com custo adicional. Especifique tolerâncias apertadas apenas onde a função o exige.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em 6061 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas, como assentos de rolamentos, dentro de ±0,01 a ±0,02 mm com custo adicional. Especifique tolerâncias apertadas apenas onde a função o exige.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -264,7 +264,7 @@
         "Ferramentas de metal duro afiadas e polidas e fluido de corte abundante dão a melhor superfície; o estado macio O é pastoso e não se usa em peças maquinadas.",
         "Na Europa encontra-se correntemente em armazém em barra redonda, quadrada e retangular, o que favorece o custo e a disponibilidade do material."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em 6082 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas dentro de ±0,01 a ±0,02 mm com custo adicional.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em 6082 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas dentro de ±0,01 a ±0,02 mm com custo adicional.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -347,7 +347,7 @@
         "A placa espessa em T6 tem tensões residuais elevadas. A placa T651 ou T7351 é o material de partida mais adequado para peças com cavidades profundas.",
         "É muito usada em peças de parede fina muito solicitadas, porque a elevada resistência permite secções mais finas."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em 7075 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas dentro de ±0,01 a ±0,02 mm com custo adicional.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em 7075 são normalmente mantidas dentro de ±0,05 mm, e cotas selecionadas dentro de ±0,01 a ±0,02 mm com custo adicional.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -426,7 +426,7 @@
         "As aparas são compridas e fibrosas e exigem quebra-aparas. Quando os requisitos de corrosão o permitem, o 1.4305 (303) é a alternativa de fácil maquinação.",
         "A baixa condutividade térmica retém o calor na aresta de corte, pelo que as velocidades de corte são inferiores às do aço ao carbono e a maquinação demora mais."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em aço inoxidável austenítico são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas são possíveis em cotas selecionadas com custo adicional, devido ao encruamento e ao corte mais lento.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em aço inoxidável austenítico são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas são possíveis em cotas selecionadas com custo adicional, devido ao encruamento e ao corte mais lento.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -509,7 +509,7 @@
         "As aparas são compridas e tenazes; quebra-aparas e ciclos interrompidos mantêm-nas sob controlo no torneamento e na furação.",
         "As rebarbas são tenazes e exigem uma rebarbagem cuidada, sobretudo em furos cruzados."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em 316L são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas em cotas selecionadas têm custo adicional, devido ao corte lento e ao encruamento.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em 316L são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas em cotas selecionadas têm custo adicional, devido ao corte lento e ao encruamento.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -593,7 +593,7 @@
         "Maquinam-se bem; o S235 é mais macio e pode empastar a baixas velocidades de corte, o S355 dá um melhor acabamento superficial.",
         "São soldáveis por todos os processos correntes; secções espessas em S355 podem exigir pré-aquecimento, consoante o carbono equivalente."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Para peças cortadas a laser e quinadas, a EN ISO 9013 (corte térmico) e a ISO 2768 são as referências habituais. Na prática corrente, as cotas maquinadas nestes aços são normalmente mantidas dentro de ±0,05 mm.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Para peças cortadas a laser e quinadas, a EN ISO 9013 (corte térmico) e a ISO 2768:2026 são as referências habituais. Na prática corrente, as cotas maquinadas nestes aços são normalmente mantidas dentro de ±0,05 mm.",
       "finishes": [
         {
           "name": "Pintura a pó",
@@ -675,7 +675,7 @@
         "Em veios e cavilhas temperados, a sequência habitual é desbaste, têmpera por indução ou por chama e, depois, retificação dos diâmetros funcionais.",
         "A barra estirada a frio (+C) oferece tolerâncias apertadas de fornecimento e uma boa superfície para pequenas peças torneadas."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, os diâmetros torneados em C45 são normalmente mantidos dentro de ±0,02 a ±0,05 mm; os ajustamentos ISO, como h6 ou k6 em assentos de rolamentos, são normalmente retificados após a têmpera.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, os diâmetros torneados em C45 são normalmente mantidos dentro de ±0,02 a ±0,05 mm; os ajustamentos ISO, como h6 ou k6 em assentos de rolamentos, são normalmente retificados após a têmpera.",
       "finishes": [
         {
           "name": "Oxidação negra",
@@ -759,7 +759,7 @@
         "O baixo módulo faz com que as paredes finas cedam perante a ferramenta e vibrem; uma fixação rígida e ferramentas afiadas são indispensáveis.",
         "As aparas finas e o pó de titânio podem inflamar-se. A maquinação faz-se com fluido de corte e com a máquina mantida limpa."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em titânio são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas são possíveis, mas aumentam significativamente o custo devido ao corte lento.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em titânio são normalmente mantidas dentro de ±0,05 mm; tolerâncias mais apertadas são possíveis, mas aumentam significativamente o custo devido ao corte lento.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -839,7 +839,7 @@
         "Diâmetros pequenos, roscas finas e arestas vivas saem limpos, e por isso é usado em peças torneadas de precisão.",
         "O latão é macio; as peças têm de ser apertadas com cuidado e protegidas de mossas depois de maquinadas."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as peças torneadas em latão são normalmente mantidas dentro de ±0,02 a ±0,05 mm, e mais apertado em diâmetros selecionados, porque o material corta de forma muito limpa.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as peças torneadas em latão são normalmente mantidas dentro de ±0,02 a ±0,05 mm, e mais apertado em diâmetros selecionados, porque o material corta de forma muito limpa.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -919,7 +919,7 @@
         "As rebarbas formam-se com facilidade; indique no desenho a quebra de arestas onde for importante.",
         "Para muitas peças torneadas pequenas, o cobre-telúrio CuTeP (CW118C) maquina-se muito melhor, com apenas uma pequena perda de condutividade."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente de maquinação, as cotas toleranciadas em cobre puro são normalmente mantidas dentro de ±0,05 mm; tolerâncias muito apertadas são mais difíceis do que no latão, porque o material se deforma sob as forças de aperto e de corte.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente de maquinação, as cotas toleranciadas em cobre puro são normalmente mantidas dentro de ±0,05 mm; tolerâncias muito apertadas são mais difíceis do que no latão, porque o material se deforma sob as forças de aperto e de corte.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -998,7 +998,7 @@
         "A baixa absorção de humidade mantém estáveis as cotas maquinadas, ao contrário do nylon.",
         "A dilatação térmica é cerca de dez vezes a do aço: uma peça de 100 mm cresce cerca de 0,1 mm com um aumento de 10 °C. As tolerâncias apertadas medem-se à temperatura ambiente."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente, as peças maquinadas em POM são normalmente mantidas dentro de ±0,05 a ±0,1 mm; valores mais apertados são possíveis em pormenores pequenos, mas são afetados pela temperatura e pelas tensões internas.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente, as peças maquinadas em POM são normalmente mantidas dentro de ±0,05 a ±0,1 mm; valores mais apertados são possíveis em pormenores pequenos, mas são afetados pela temperatura e pelas tensões internas.",
       "finishes": [
         {
           "name": "Tal como maquinado",
@@ -1077,7 +1077,7 @@
         "Os tipos com fibra de vidro e de carbono são abrasivos e desgastam as ferramentas rapidamente.",
         "Para tolerâncias apertadas, o material é recozido antes da maquinação e, por vezes, entre o desbaste e o acabamento, para aliviar tensões."
       ],
-      "tolerances": "A ISO 2768-m (média) é a tolerância geral habitual para cotas sem tolerância individual. Na prática corrente, as peças maquinadas em PEEK são normalmente mantidas dentro de ±0,05 mm; valores mais apertados em pormenores pequenos exigem material recozido.",
+      "tolerances": "Para cotas sem tolerância individual, os desenhos indicam normalmente a classe média das tolerâncias gerais, escrita ISO 2768-m; esta designação vem da ISO 2768-1:1989, substituída pela ISO 2768:2026. Na prática corrente, as peças maquinadas em PEEK são normalmente mantidas dentro de ±0,05 mm; valores mais apertados em pormenores pequenos exigem material recozido.",
       "finishes": [
         {
           "name": "Tal como maquinado",
