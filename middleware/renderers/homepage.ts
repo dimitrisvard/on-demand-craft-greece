@@ -6,6 +6,8 @@ import { escapeHtml, renderFooterLinks } from './common';
 import { itemListSchema, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
 import { imgTag, workshopPhoto } from '../images';
+import { MATERIAL_SLUGS, materialPath, materialsIndexPath } from '../data/materialSlugs';
+import { materialsText } from '../data/materials-i18n';
 
 // Navigation slugs of the six processes, in menu order, with the i18n keys the React header uses.
 const SERVICE_NAV: { id: ServiceId; key: string; label: string; descKey: string; desc: string }[] = [
@@ -30,7 +32,10 @@ export function renderHomepage(lang: Lang): { bodyHtml: string; jsonLd: string[]
   const serviceRows = services.map((s) =>
     `      <li><h3><a href="${localizedPath(lang, 'service-detail', s.id)}">${escapeHtml(t(lang, s.key, s.label))}</a></h3><p>${escapeHtml(t(lang, s.descKey, s.desc))}</p></li>`).join('\n');
   const steps = c.steps.items.map((s) => `      <li><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.text)}</p></li>`).join('\n');
-  const industries = HOME_INDUSTRY_KEYS.map(([k, d]) => `      <li><a href="${localizedPath(lang, 'industries')}">${escapeHtml(t(lang, `industry_${k}`, d))}</a></li>`).join('\n');
+  // Each industry by its own section of the industries page (SEO work order Phase 6.2).
+  const industries = HOME_INDUSTRY_KEYS.map(([k, d]) => `      <li><a href="${localizedPath(lang, 'industries')}#${k}">${escapeHtml(t(lang, `industry_${k}`, d))}</a></li>`).join('\n');
+  const mtext = materialsText(lang);
+  const materials = MATERIAL_SLUGS.map((m) => `      <li><a href="${materialPath(m, lang)}">${escapeHtml(mtext.materials[m]?.name ?? m)}</a></li>`).join('\n');
   const faq = c.faq.items.map((f) => `      <dt>${escapeHtml(f.q)}</dt>\n      <dd>${escapeHtml(f.a)}</dd>`).join('\n');
   const quote = localizedPath(lang, 'quote');
 
@@ -85,6 +90,15 @@ ${steps}
     <ul>
 ${industries}
     </ul>
+    <p><a href="${localizedPath(lang, 'industries')}">${escapeHtml(c.industries.all)}</a></p>
+  </section>
+  <section>
+    <h2>${escapeHtml(c.materials.title)}</h2>
+    <p>${escapeHtml(c.materials.intro)}</p>
+    <ul>
+${materials}
+    </ul>
+    <p><a href="${materialsIndexPath(lang)}">${escapeHtml(c.materials.all)}</a></p>
   </section>
   <section>
     <h2>${escapeHtml(c.faq.title)}</h2>
