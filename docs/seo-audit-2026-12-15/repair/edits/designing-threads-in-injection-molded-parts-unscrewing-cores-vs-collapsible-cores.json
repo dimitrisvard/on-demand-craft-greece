@@ -1,0 +1,263 @@
+{
+  "slug": "designing-threads-in-injection-molded-parts-unscrewing-cores-vs-collapsible-cores",
+  "title": "Designing Threads in Injection Molded Parts: Thread Geometry, Unscrewing vs. Collapsible Cores, and Inserts",
+  "meta_title": "Threads in Molded Parts: Cores vs. Inserts | Microns Hub",
+  "meta_description": "Designing threads in injection molded parts: thread geometry, unscrewing versus collapsible cores, and when inserts or tapped threads are a better choice.",
+  "excerpt": "Thread design for molded parts: geometry of a molded thread, unscrewing versus collapsible cores, and when a metal insert or a tapped hole is the better choice.",
+  "edits": [
+    {
+      "find": "<p>Threaded features in injection-molded parts represent one of the most challenging geometries to manufacture economically while maintaining precision. The fundamental engineering decision between unscrewing cores and collapsible cores dramatically impacts cycle time, tooling cost, and part quality - yet this choice is often made without full consideration of the technical implications.</p>",
+      "replace": "<p>This guide covers the design choices for threads in injection-molded parts: the geometry of a molded thread, the choice between unscrewing and collapsible cores for internal threads, and when a threaded insert or a tapped hole is the better answer. The mechanisms that move the cores are covered in the guide to <a data-link=\"article:a23b2169-6d5c-4159-8ce2-8cefc5bdf803\">core pull mechanisms for internal threads</a>.</p>",
+      "note": "Phase 7.2: distinct scope (thread design choices) stated in the first paragraph; link to the core pull article"
+    },
+    {
+      "find": "<ul><li>Unscrewing cores excel for external threads and high-volume production with cycle times of 15-45 seconds per thread operation</li><li>Collapsible cores reduce cycle time to 3-8 seconds but require precise material selection and draft angle optimization</li><li>Thread pitch above 1,5 mm typically favors unscrewing mechanisms, while finer pitches benefit from collapsible designs</li><li>Tooling costs for unscrewing systems range from €25,000-€85,000 compared to €15,000-€45,000 for collapsible alternatives</li></ul>",
+      "replace": "<ul><li>External threads are usually formed across the parting line or by side actions; internal threads need an unscrewing core, a collapsible core or stripping</li><li>Unscrewing cores handle long engagements and sharp-flanked threads, but add unscrewing time and a drive train to the mold</li><li>Collapsible cores release quickly without rotation, within the size range of the core maker, and leave witness lines at the segment joints</li><li>Where volumes are low, or the thread must carry high loads or be reused often, a metal insert or a screw in a plain hole often beats a molded thread</li></ul>",
+      "note": "invented cycle times, pitch rule and tooling prices removed; the claim that unscrewing cores excel for external threads corrected"
+    },
+    {
+      "find": "<p>The physics of thread formation during injection molding differs fundamentally from machining operations. While <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> create threads by removing material, injection molding forms threads by forcing molten polymer into precisely shaped cavities.</p>",
+      "replace": "<p>Tapping and thread milling remove material; in <a data-link=\"page:services/injection-molding\">injection molding</a> the thread is formed by filling a threaded core or cavity with melt, so it takes the shape of the steel, reduced by the resin shrinkage.</p>",
+      "note": "CNC service link replaced by the injection molding service link"
+    },
+    {
+      "find": "<p>Thread quality depends on three critical factors: cavity fill pressure (typically 800-1200 bar), melt temperature uniformity (±3°C), and demolding forces. External threads experience tensile stress during ejection, while internal threads face compressive loading. This mechanical reality drives the core selection strategy.</p>",
+      "replace": "<p>Thread quality depends on how well the melt fills the thread form, how evenly the part shrinks and how the thread is released. An internal thread shrinks onto its core and grips it; an external thread shrinks away from the cavity wall, which makes external threads easier to release. This difference drives the choice of core.</p>",
+      "note": "invented pressure and temperature figures removed; wrong tension/compression statement replaced by the shrinkage argument"
+    },
+    {
+      "find": "<p>Material flow characteristics significantly influence thread formation. Semi-crystalline polymers like PA66 (nylon) exhibit different flow patterns compared to amorphous materials such as PC (polycarbonate). The crystallization behavior affects dimensional stability - PA66 shrinks 1,2-2,0% while PC shrinks only 0,5-0,8%. These variations directly impact thread pitch accuracy and engagement torque.</p>",
+      "replace": "<p>Material flow characteristics significantly influence thread formation. Semi-crystalline polymers such as PA66 (nylon) shrink considerably more than amorphous materials such as PC (polycarbonate), and their shrinkage depends more on the processing conditions. These differences affect the pitch and diameter of the finished thread and the torque needed to engage it.</p>",
+      "note": "shrinkage ranges softened to a qualitative comparison"
+    },
+    {
+      "find": "<p>Unscrewing cores utilize motorized rotation to withdraw threaded cores from molded parts, mimicking the natural unscrewing motion. This approach eliminates the material stress associated with forced extraction, enabling production of threads with minimal draft angles (typically 0,5-1,0°).</p>",
+      "replace": "<p>Unscrewing cores turn the threaded core out of the part, following the thread lead, so the thread is never forced over the core. This allows full-depth, sharp-flanked threads such as metric threads, provided the part is held against turning by ribs, flats or a knurled face.</p>",
+      "note": "unsupported draft values removed; anti-rotation requirement added"
+    },
+    {
+      "find": "<p>The mechanical system consists of a rack and pinion drive, typically powered by a servo motor delivering 50-200 Nm torque. Rotation speed varies from 60-180 RPM depending on thread pitch and material properties. Higher rotation speeds risk thread damage due to thermal buildup from friction.</p>",
+      "replace": "<p>The core is turned by a rack and pinion moved by a hydraulic cylinder, by an electric or hydraulic motor through gears, or by a lead screw driven by the mold opening. Speed is limited by the thread and the resin: the part must not turn, tear or heat up from friction.</p>",
+      "note": "invented torque and speed ranges removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Thread Specification</th><th scope=\"col\">Optimal RPM Range</th><th scope=\"col\">Typical Cycle Addition</th><th scope=\"col\">Material Suitability</th></tr></thead><tbody><tr><td>M8 x 1,25</td><td>120-150 RPM</td><td>18-25 seconds</td><td>PP, PE, ABS</td></tr><tr><td>M12 x 1,75</td><td>90-120 RPM</td><td>22-32 seconds</td><td>PA, POM, PC</td></tr><tr><td>M16 x 2,0</td><td>60-90 RPM</td><td>28-40 seconds</td><td>All thermoplastics</td></tr><tr><td>M20 x 2,5</td><td>45-75 RPM</td><td>35-50 seconds</td><td>Reinforced grades</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Thread Specification</th><th scope=\"col\">Coarse Pitch (mm)</th><th scope=\"col\">Core Turns per 10 mm of Engaged Thread</th></tr></thead><tbody><tr><td>M8 x 1,25</td><td>1,25</td><td>8</td></tr><tr><td>M12 x 1,75</td><td>1,75</td><td>5,7</td></tr><tr><td>M16 x 2,0</td><td>2,0</td><td>5</td></tr><tr><td>M20 x 2,5</td><td>2,5</td><td>4</td></tr></tbody></table>",
+      "note": "table: invented RPM, cycle-time and material columns replaced by the number of core turns, computed as length divided by pitch"
+    },
+    {
+      "find": "<p>Thread length significantly impacts unscrewing time. Each complete thread revolution requires one full rotation of the core. An M12 x 1,75 thread with 15 mm engagement length needs 8,6 rotations for complete withdrawal. At 100 RPM, this requires approximately 5,2 seconds of pure rotation time, plus acceleration and deceleration phases.</p>",
+      "replace": "<p>Thread length significantly impacts unscrewing time. Each pitch of engaged length needs one full turn of a single-start core. An M12 x 1,75 thread with 15 mm engagement length needs about 8,6 turns for complete withdrawal; at an assumed 100 RPM, that is about 5,1 seconds of pure rotation, plus acceleration and deceleration.</p>",
+      "note": "arithmetic checked (15/1,75 = 8,6 turns; 8,6/100 min = 5,1 s); speed marked as an assumption"
+    },
+    {
+      "find": "<p>Unscrewing cores excel in several applications: external threads on caps and closures, deep internal threads exceeding 10 mm engagement, and threads requiring zero draft angle for precise fit. The automotive industry extensively uses unscrewing cores for threaded inserts in intake manifolds and transmission housings.</p>",
+      "replace": "<p>Unscrewing cores suit long internal threads, sharp-flanked threads such as metric or pipe threads, multi-start threads, and closures whose thread must be free of parting-line marks.</p>",
+      "note": "unsupported automotive examples and zero-draft claim removed"
+    },
+    {
+      "find": "<p>Collapsible cores achieve rapid cycle times by mechanically contracting during part ejection, eliminating rotation requirements. The core segments collapse inward, reducing the effective diameter below the thread minor diameter for extraction.</p>",
+      "replace": "<p>Collapsible cores achieve short cycle times by contracting mechanically before the part is ejected, with no rotation. The core segments move inwards until their thread crests clear the minor diameter of the molded thread.</p>",
+      "note": "sequence corrected (collapse happens before ejection)"
+    },
+    {
+      "find": "<p>Design complexity increases significantly with collapsible systems. The core typically consists of 3-6 segments held in position by a tapered mandrel. During ejection, the mandrel retracts, allowing segments to collapse under spring pressure or cam action. Segment timing must be precise - premature collapse causes incomplete thread formation while delayed collapse increases ejection forces.</p>",
+      "replace": "<p>Design complexity increases with collapsible systems. The core consists of segments around a central pin. While the pin is forward, it holds the segments out at full diameter; when the pin is withdrawn, the segments are free to collapse inwards, and the part is then ejected. Collapse must happen after the part has cooled enough to hold its shape and before ejection starts.</p>",
+      "note": "unsupported segment counts removed; sequence described correctly"
+    },
+    {
+      "find": "<p>Material selection becomes critical for collapsible core success. The polymer must exhibit sufficient flexibility to accommodate the core extraction without thread damage. <a href=\"/en/blog/regrind-ratios-how-much-recycled-material-before-properties-degrade\" data-link=\"article:7ecb4a3e-2fb9-4816-ae8e-a92d921dbb42\">Material properties can degrade with recycled content</a>, affecting the flexibility needed for successful demolding.</p>",
+      "replace": "<p>Because the segments move away from the thread before ejection, the part is not stretched, so collapsible cores work with rigid resins as well as flexible ones. What matters more is consistent shrinkage: a resin whose shrinkage varies from lot to lot, for example with a changing share of <a data-link=\"article:7ecb4a3e-2fb9-4816-ae8e-a92d921dbb42\">regrind content</a>, changes how hard the part grips the segments.</p>",
+      "note": "wrong claim that the resin must be flexible for collapsible cores corrected; regrind link kept with a natural anchor"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Family</th><th scope=\"col\">Flexibility Rating</th><th scope=\"col\">Max Thread Depth</th><th scope=\"col\">Draft Angle Required</th></tr></thead><tbody><tr><td>Polyolefins (PP, PE)</td><td>Excellent</td><td>8-12 mm</td><td>1,0-1,5°</td></tr><tr><td>Styrenics (PS, ABS)</td><td>Good</td><td>6-10 mm</td><td>1,5-2,0°</td></tr><tr><td>Engineering (PC, POM)</td><td>Moderate</td><td>4-8 mm</td><td>2,0-3,0°</td></tr><tr><td>High-temp (PPS, PEEK)</td><td>Limited</td><td>3-6 mm</td><td>3,0-4,0°</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Family</th><th scope=\"col\">Shrinkage</th><th scope=\"col\">Stripping Possible?</th><th scope=\"col\">Usual Release</th></tr></thead><tbody><tr><td>Polyolefins (PP, PE)</td><td>High</td><td>Yes, shallow rounded threads</td><td>Stripping, collapsible or unscrewing core</td></tr><tr><td>Styrenics (PS, ABS)</td><td>Low</td><td>Rarely</td><td>Collapsible or unscrewing core</td></tr><tr><td>Engineering (PC, POM)</td><td>Low (PC) to high (POM)</td><td>No</td><td>Collapsible or unscrewing core</td></tr><tr><td>High-temp (PPS, PEEK)</td><td>Depends on grade</td><td>No</td><td>Unscrewing core with drive parts rated for the hot mold</td></tr></tbody></table>",
+      "note": "table: invented thread depth and draft values and the flexibility rating replaced by qualitative columns"
+    },
+    {
+      "find": "<p>Thread geometry constraints are more restrictive with collapsible cores. Thread depth typically cannot exceed 0,8 times the pitch, and the included thread angle must be 55-60° rather than the standard 60° to facilitate core collapse. These modifications slightly reduce thread strength but enable successful demolding.</p>",
+      "replace": "<p>Thread geometry is more constrained with collapsible cores. They are bought-in units, so the thread size, length and form must fit within the core maker's range, and the maker's data sheet states any limits on the thread form or the end face of the part. The segment joints leave fine witness lines on the thread.</p>",
+      "note": "invented depth/pitch rule and 55-60° flank angle removed"
+    },
+    {
+      "find": "<p>Cycle time differences between unscrewing and collapsible cores impact production economics significantly. For a typical automotive component with 50,000 annual volume, reducing cycle time by 20 seconds saves approximately €12,000-€18,000 annually in machine time costs.</p>",
+      "replace": "<p>Cycle time differences matter most at high volume: an unscrewing core adds the unscrewing time, a collapsible core only its short collapse stroke.</p>",
+      "note": "invented annual saving removed"
+    },
+    {
+      "find": "<p>Dimensional accuracy varies between the two approaches. Unscrewing cores typically achieve thread pitch accuracy of ±0,05 mm and diameter tolerance of ±0,08 mm. Collapsible cores, due to core segment deflection, typically achieve ±0,08 mm pitch accuracy and ±0,12 mm diameter tolerance.</p>",
+      "replace": "<p>Dimensional accuracy depends more on shrinkage control than on the release method, although a collapsible core, assembled from segments, changes diameter slightly as the segments wear. The tolerances that can be achieved on molded dimensions are set out in <a data-link=\"src:iso-90304\">ISO 20457 for plastic molded parts</a>, which also defines the acceptance conditions.</p>",
+      "note": "invented tolerance figures removed; ISO 20457 cited for moulded-part tolerances"
+    },
+    {
+      "find": "<p>Thread surface finish differs notably between methods. Unscrewing cores produce Ra values of 0,8-1,6 μm due to the smooth rotational withdrawal. Collapsible cores typically achieve Ra values of 1,6-3,2 μm due to slight scoring during core collapse and extraction.</p>",
+      "replace": "<p>Thread finish follows the core finish. A polished unscrewing core leaves smooth flanks; the joints of a collapsible core leave witness lines, and worn segments can mark the thread.</p>",
+      "note": "invented Ra values removed"
+    },
+    {
+      "find": "<p>Initial tooling investment varies substantially between approaches. Unscrewing core systems require servo motors, drive mechanisms, and precise timing controls, adding €15,000-€45,000 to base tooling costs. Collapsible cores add €8,000-€25,000 but require more complex core machining and fitting.</p>",
+      "replace": "<p>Unscrewing systems need gears, bearings, a drive and precisely bored plates, all of which add to the base mold. Collapsible cores are bought-in units that also add cost, but need no drive train.</p>",
+      "note": "invented euro figures removed"
+    },
+    {
+      "find": "<p>Maintenance requirements differ significantly. Unscrewing mechanisms need regular lubrication, motor brush replacement, and drive belt inspection every 100,000-150,000 cycles. Collapsible cores require core segment replacement every 200,000-300,000 cycles due to wear from repeated collapse cycles.</p>",
+      "replace": "<p>Maintenance requirements differ. Unscrewing mechanisms need regular lubrication of gears and bearings and inspection of the drive. Collapsible cores need their segments cleaned and checked for wear, because resin residue between the segments stops them collapsing fully.</p>",
+      "note": "invented intervals (and motor brushes/belts) removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unscrewing Core</th><th scope=\"col\">Collapsible Core</th><th scope=\"col\">Break-even Volume</th></tr></thead><tbody><tr><td>Initial Tooling Premium</td><td>€30,000</td><td>€16,500</td><td>-</td></tr><tr><td>Annual Maintenance</td><td>€2,800</td><td>€1,200</td><td>-</td></tr><tr><td>Cycle Time Advantage</td><td>-</td><td>15 seconds</td><td>-</td></tr><tr><td>Volume Break-even</td><td>Higher initial cost</td><td>Lower initial cost</td><td>75,000 parts/year</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unscrewing Core</th><th scope=\"col\">Collapsible Core</th><th scope=\"col\">Comment</th></tr></thead><tbody><tr><td>Initial Tooling Premium</td><td>Higher (drive train)</td><td>Moderate to high (bought-in core)</td><td>Depends on cavity count</td></tr><tr><td>Maintenance</td><td>Gears, bearings, drive</td><td>Segment wear and cleaning</td><td>Intervals set by the toolmaker</td></tr><tr><td>Cycle Time</td><td>Adds unscrewing time</td><td>Short collapse stroke</td><td>Matters most at high volume</td></tr><tr><td>Break-even</td><td>-</td><td>-</td><td>Compare quotes for both at the expected volume</td></tr></tbody></table>",
+      "note": "table: invented euro amounts and break-even volume replaced by qualitative entries"
+    },
+    {
+      "find": "<p>Production volume heavily influences the economic decision. Below 50,000 annual parts, collapsible cores typically provide better ROI. Above 150,000 parts annually, unscrewing cores often justify their higher initial cost through reduced cycle times and improved quality consistency.</p>",
+      "replace": "<p>Production volume heavily influences the economic decision, but there is no universal break-even: it depends on cavity count, cycle time, thread size and machine rate. At low volume, a hand-loaded loose core, an insert or a tapped hole often costs less than any automatic mechanism.</p>",
+      "note": "invented volume thresholds removed"
+    },
+    {
+      "find": "<p>Fiber-reinforced grades present unique challenges. Glass fibers create anisotropic shrinkage - typically 0,3-0,6% parallel to flow direction and 1,2-2,1% perpendicular to flow. This differential shrinkage can distort thread geometry, particularly affecting thread roundness and pitch consistency.</p>",
+      "replace": "<p>Fiber-reinforced grades present their own challenges. Glass fibers make shrinkage anisotropic: shrinkage along the fibers is much lower than across them. This differential shrinkage can distort thread geometry, particularly roundness and pitch consistency.</p>",
+      "note": "unsupported shrinkage percentages removed"
+    },
+    {
+      "find": "<p>High-temperature materials like PPS (polyphenylene sulfide) and PEEK require specialized consideration. Processing temperatures of 320-380°C create thermal expansion challenges in tooling. Core materials must exhibit low thermal expansion coefficients - typically H13 tool steel (CTE: 11,2 x 10⁻⁶/°C) rather than standard P20 (CTE: 13,8 x 10⁻⁶/°C).</p>",
+      "replace": "<p>High-temperature materials like PPS (polyphenylene sulfide) and PEEK need hot molds. The core steel copes with this, but the fits, bearings and drive must allow for the thermal growth of the mold at operating temperature, and collapsible cores must be specified for that temperature.</p>",
+      "note": "wrong thermal-expansion argument and CTE values removed"
+    },
+    {
+      "find": "<p>Thread root radius significantly impacts stress concentration and part durability. Sharp thread roots (radius< 0,05 mm) create stress concentration factors exceeding 3,0, while radii of 0,15-0,25 mm reduce stress concentration to 1,8-2,2. However, larger radii reduce thread engagement area, creating a design optimization challenge.</p>",
+      "replace": "<p>Thread root radius affects stress concentration and durability. Sharp roots concentrate stress in the plastic; a rounded root, and a rounded crest on the core, spread it. Larger radii reduce the flank contact, so the radius is a compromise that the mating part must accept. If the thread mates with a standard metal screw, its basic profile and tolerance class follow <a data-link=\"src:iso-87889\">ISO 965-1 for metric screw thread tolerances</a>, and the core is sized so that the part, after shrinkage, gauges within that class.</p>",
+      "note": "invented stress-concentration factors removed; ISO 965-1 cited for thread tolerance classes"
+    },
+    {
+      "find": "<p>Wall thickness behind threads critically affects part integrity. Minimum wall thickness should be 1,5 times the thread depth for unreinforced materials and 2,0 times for glass-filled grades. Insufficient backing thickness leads to thread stripping under moderate loads.</p>",
+      "replace": "<p>Wall thickness behind threads affects part integrity. The wall must carry the thread loads without sinking on the outside; a wall close to the nominal wall of the part, rather than a thick ring, keeps shrinkage even. Screws that cut or form their own thread in a plain hole follow different rules, set out in the <a data-link=\"article:08d70942-6c53-444c-8527-3b625aa4b3bd\">boss design rules</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Design details of a molded internal thread</title><polygon points=\"70,50 330,50 330,310 290,310 290,310 290,309 290,308 290,307 290,306 290,305 290,304 290,303 290,302 290,301 290,300 290,299 290,298 290,297 290,296 290,295 290,294 290,293 290,292 290,291 290,290 290,289 290,288 290,287 290,286 290,285 290,284 290,283 290,282 290,281 290,280 290,279 290,278 290,277 290,276 290,275 290,274 290,273 290,272 290,271 290,270 290,269 290,268 290,267 290,266 290,265 290,264 290,263 290,262 290,261 290,260 289.49,259 288.402,258 286.734,257 284.998,256 283.261,255 281.524,254 279.787,253 278.05,252 276.787,251 276.104,250 276,249 276.104,248 276.787,247 278.05,246 279.787,245 281.524,244 283.261,243 284.998,242 286.734,241 288.402,240 289.49,239 290,238 290,237 290,236 290,235 290,234 289.49,233 288.402,232 286.734,231 284.998,230 283.261,229 281.524,228 279.787,227 278.05,226 276.787,225 276.104,224 276,223 276.104,222 276.787,221 278.05,220 279.787,219 281.524,218 283.261,217 284.998,216 286.734,215 288.402,214 289.49,213 290,212 290,211 290,210 290,209 290,208 289.49,207 288.402,206 286.734,205 284.998,204 283.261,203 281.524,202 279.787,201 278.05,200 276.787,199 276.104,198 276,197 276.104,196 276.787,195 278.05,194 279.787,193 281.524,192 283.261,191 284.998,190 286.734,189 288.402,188 289.49,187 290,186 290,185 290,184 290,183 290,182 289.49,181 288.402,180 286.734,179 284.998,178 283.261,177 281.524,176 279.787,175 278.05,174 276.787,173 276.104,172 276,171 276.104,170 276.787,169 278.05,168 279.787,167 281.524,166 283.261,165 284.998,164 286.734,163 288.402,162 289.49,161 290,160 290,159 290,158 290,157 290,156 289.49,155 288.402,154 286.734,153 284.998,152 283.261,151 281.524,150 279.787,149 278.05,148 276.787,147 276.104,146 276,145 276.104,144 276.787,143 278.05,142 279.787,141 281.524,140 283.261,139 284.998,138 286.734,137 288.402,136 289.49,135 290,134 290,133 290,132 290,131 290,130 290,129 290,128 290,127 290,126 290,125 290,124 290,123 290,122 290,121 290,120 290,119 290,118 290,117 290,116 290,115 290,114 290,113 290,112 290,111 290,110 290,109 290,108 290,107 290,106 290,105 290,104 290,103 290,102 290,101 290,100 290,99 290,98 290,97 290,96 290,95 290,94 290,93 290,92 290,91 290,90 290,89 290,88 290,87 290,86 290,85 290,84 290,83 290,82 290,81 290,80 290,80 70,80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"70\" y1=\"30\" x2=\"70\" y2=\"335\" stroke=\"#1f2a37\" stroke-width=\"1.5\" stroke-dasharray=\"12 4 3 4\"/><text x=\"70\" y=\"352\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Axis</text><circle cx=\"288\" cy=\"106\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"288\" y1=\"106\" x2=\"380\" y2=\"106\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"388\" y=\"111\" text-anchor=\"start\" fill=\"#1f2a37\">Runout before shoulder</text><circle cx=\"277\" cy=\"197\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"277\" y1=\"197\" x2=\"380\" y2=\"168\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"388\" y=\"173\" text-anchor=\"start\" fill=\"#1f2a37\">Rounded crest and root</text><line x1=\"310\" y1=\"228\" x2=\"297\" y2=\"228\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"290,228 297,224.15 297,231.85\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1\"/><line x1=\"310\" y1=\"228\" x2=\"323\" y2=\"228\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"330,228 323,231.85 323,224.15\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1\"/><circle cx=\"330\" cy=\"228\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"330\" y1=\"228\" x2=\"380\" y2=\"228\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"388\" y=\"233\" text-anchor=\"start\" fill=\"#1f2a37\">Wall behind thread</text><circle cx=\"288\" cy=\"288\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"288\" y1=\"288\" x2=\"380\" y2=\"288\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"388\" y=\"293\" text-anchor=\"start\" fill=\"#1f2a37\">Plain start</text><text x=\"180\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"14\">Molded part (half section)</text><text x=\"150\" y=\"200\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"13\">Bore</text></svg><figcaption>Illustration: half section of a molded internal thread with rounded crests and roots, a plain start at the open end, a runout before the shoulder and the wall that carries the thread (not to scale).</figcaption></figure>",
+      "note": "invented wall ratios removed; boss article linked; figure of the thread details"
+    },
+    {
+      "find": "<p>Gate location influences thread quality through its effect on weld lines and flow patterns. Gates positioned opposite the threaded feature minimize weld line formation in critical thread areas. Side gating typically produces superior thread surface finish compared to submarine or hot runner gates.</p>",
+      "replace": "<p>Gate location affects the thread through weld lines and orientation. A gate that fills the threaded section from one side puts a <a data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">weld line in the thread</a> on the opposite side; gating centrally, for example at the closed end of a cap, lets the melt fill the thread ring evenly.</p><h2>When to Use Inserts or Tapped Threads Instead</h2><p>A molded thread is not always the best choice. Plastic threads wear when assembled and disassembled repeatedly, creep under a sustained clamping load, and are limited in strength by the resin. Three alternatives avoid the threaded core altogether:</p><ul><li>Threaded metal inserts, molded in or installed after molding by heat or ultrasonics, give a metal thread that can be reused many times; <a data-link=\"article:5a0be10e-c18d-4fc7-b9e5-a91c35edc86f\">molding brass inserts in place</a> is common for housings.</li><li>Thread-forming screws in a plain molded hole need no thread in the mold at all; the boss geometry then decides the holding strength.</li><li>Tapping or machining a thread after molding suits low volumes and prototypes, at the cost of a secondary operation on every part.</li></ul><p>As a rule of thumb, molded threads suit closures and connectors with coarse threads; metal inserts suit fasteners that carry high loads or are undone in service.</p>",
+      "note": "unsupported gate-type ranking removed; knit line article linked; new section on inserts and tapped threads (Phase 7.2 scope)"
+    },
+    {
+      "find": "<p>Injection parameters require careful optimization for threaded features. Cavity fill should be 95-98% complete before packing pressure application to ensure complete thread form filling. Packing pressure of 60-80% of injection pressure maintains dimensional accuracy while preventing overpacking stress.</p>",
+      "replace": "<p>Injection parameters for threaded parts follow the resin supplier's recommendations. The thread fills best when the switch-over to packing is set so that the thread form is completely filled without flash, and packing is held until the gate freezes.</p>",
+      "note": "invented fill and packing percentages removed"
+    },
+    {
+      "find": "<p>Cooling system design becomes critical for threaded features. Non-uniform cooling creates differential shrinkage, distorting thread geometry. Cooling channels should maintain core temperature within ±5°C across the threaded length. Thermal analysis software helps optimize cooling circuit design.</p>",
+      "replace": "<p>Cooling system design becomes critical for threaded features. Non-uniform cooling creates differential shrinkage, distorting thread geometry. Cooling inside the core, through a bubbler or baffle, keeps the thread temperature even. Thermal analysis software helps optimize cooling circuit design.</p>",
+      "note": "unsupported ±5 °C removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Process Parameter</th><th scope=\"col\">Unscrewing Cores</th><th scope=\"col\">Collapsible Cores</th><th scope=\"col\">Critical Control Range</th></tr></thead><tbody><tr><td>Melt Temperature</td><td>Polymer Tg + 40-60°C</td><td>Polymer Tg + 35-50°C</td><td>±3°C</td></tr><tr><td>Injection Pressure</td><td>800-1200 bar</td><td>700-1000 bar</td><td>±50 bar</td></tr><tr><td>Packing Time</td><td>8-15 seconds</td><td>6-12 seconds</td><td>±0,5 seconds</td></tr><tr><td>Core Temperature</td><td>40-80°C</td><td>35-70°C</td><td>±5°C</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Process Parameter</th><th scope=\"col\">Unscrewing Cores</th><th scope=\"col\">Collapsible Cores</th><th scope=\"col\">What to Watch</th></tr></thead><tbody><tr><td>Melt Temperature</td><td>Resin supplier range</td><td>Resin supplier range</td><td>Stable temperature for consistent shrinkage</td></tr><tr><td>Injection and Packing</td><td>Fill the thread fully without flash</td><td>Same; no flash at segment joints</td><td>Flash on the thread flanks</td></tr><tr><td>Cooling Time</td><td>Until the thread holds its shape while turning</td><td>Until the thread holds its shape before collapse</td><td>Thread distortion</td></tr><tr><td>Core Temperature</td><td>Even along the thread</td><td>Even across the segments</td><td>Grip on the core</td></tr></tbody></table>",
+      "note": "table: invented process windows (including the wrong Tg rule for semi-crystalline resins) replaced by qualitative guidance"
+    },
+    {
+      "find": "<p>Multi-start threads present increased complexity for both core types. Double-start threads require precise phasing between thread starts - typically within ±0,02 mm at the thread intersection. Unscrewing cores must maintain exact rotational positioning, while collapsible cores need perfectly synchronized segment collapse.</p>",
+      "replace": "<p>Multi-start threads present increased complexity for both core types. The thread starts must be phased precisely relative to each other; an unscrewing core turns fewer times for the same length, while a collapsible core must form every start within its segments.</p>",
+      "note": "invented ±0,02 mm removed"
+    },
+    {
+      "find": "<p>Hybrid approaches combine elements of both technologies. Some applications use collapsible cores with limited rotation capability, enabling partial unscrewing followed by core collapse. This approach works well for buttress threads or asymmetric thread profiles that resist pure collapse extraction.</p>",
+      "replace": "",
+      "note": "unsupported hybrid mechanism replaced"
+    },
+    {
+      "find": "<p>Integration with our manufacturing services enables hybrid solutions where injection molded thread blanks receive secondary CNC threading operations for ultimate precision. This approach proves cost-effective for low-volume applications requiring aerospace-grade thread accuracy.</p>",
+      "replace": "<p>A hybrid route is to mold a plain or undersized bore and machine the thread afterwards, which suits low volumes that need a precise thread.</p>",
+      "note": "\"our manufacturing services\" pitch removed; technical point kept"
+    },
+    {
+      "find": "<p>Automotive applications heavily favor unscrewing cores for external threads on fluid reservoirs and threaded inserts. Engine bay temperatures reaching 150°C require materials like PA66-GF30, where unscrewing cores provide necessary precision for reliable sealing interfaces.</p>",
+      "replace": "<p>Closures and packaging are the largest users of molded threads. Caps in PP or PE with shallow, rounded threads are often stripped off fixed cores, while caps with deeper threads use unscrewing cores in multi-cavity molds.</p>",
+      "note": "unsupported automotive claims replaced"
+    },
+    {
+      "find": "<p>Medical device manufacturing typically employs collapsible cores due to material biocompatibility requirements. USP Class VI materials like medical-grade PP or PEEK benefit from the reduced demolding stress of collapsible systems, minimizing residual stress that could affect biocompatibility.</p>",
+      "replace": "<p>Medical connectors and fluid-handling parts often need threads without a parting line on the flanks, which unscrewing cores provide; material choice and validation then follow the requirements of the device.</p>",
+      "note": "wrong biocompatibility argument removed"
+    },
+    {
+      "find": "<p>Consumer electronics leverage both approaches depending on application requirements. Smartphone cases use collapsible cores for rapid cycle times, while precision connectors employ unscrewing cores for dimensional accuracy. The volume economics often justify the tooling investment at consumer electronics production volumes.</p>",
+      "replace": "",
+      "note": "unsupported consumer electronics examples replaced"
+    },
+    {
+      "find": "<p>Servo-driven collapsible cores represent an emerging technology combining the speed advantages of collapsible systems with improved control. Programmable core collapse timing and force control enable optimization for specific materials and geometries.</p>",
+      "replace": "",
+      "note": "claim about servo-driven collapsible cores replaced"
+    },
+    {
+      "find": "<p>Additive manufacturing of conformal cooling circuits in threaded cores improves temperature control uniformity. Selective laser melting enables cooling channel geometries impossible with conventional machining, optimizing thermal management for improved thread quality.</p>",
+      "replace": "<p>Additive manufacturing of conformal cooling circuits in threaded cores improves temperature control, because laser melting allows cooling channels that cannot be drilled. More <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a> cover cooling, gating and mold design in detail.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Thread length with collapsible cores is limited by core segment flexibility and demolding forces. Typical maximum lengths are 8-12 mm for flexible materials like PP and 4-8 mm for rigid materials like PC. Beyond these limits, core extraction forces exceed material yield strength, causing thread damage.</p>",
+      "replace": "<p>The core maker sets the maximum molded thread length for each collapsible core size, together with the diameter range. The part design should start from the maker's data sheet rather than from a general rule.</p>",
+      "note": "invented lengths removed"
+    },
+    {
+      "find": "<p>Optimal rotation speed depends on thread pitch, material viscosity, and thermal sensitivity. The formula RPM = (60 × V) ÷ (π × D) where V is peripheral velocity (typically 0,3-0,8 m/s) and D is core diameter. Higher speeds risk thermal damage while slower speeds increase cycle time unnecessarily.</p>",
+      "replace": "<p>Start from the number of turns needed (engaged length divided by lead) and the time available. Speed is limited by the peripheral speed at the thread, RPM = (60 × V) ÷ (π × D), with V in m/s and D in m; the safe value of V depends on the resin and the thread and is found in mold trials.</p>",
+      "note": "formula units stated; invented velocity range removed"
+    },
+    {
+      "find": "<p>Both systems accommodate metric (ISO) and imperial (ANSI) thread standards, but tooling must be designed specifically for each standard. Metric M12 x 1,75 threads require different core geometry than 1/2-13 UNC threads despite similar major diameters. Thread angle differences (60° vs 60°) and pitch variations necessitate dedicated tooling.</p>",
+      "replace": "<p>Both systems can mold metric (ISO) and unified inch threads, but each core is made for one thread. An M12 x 1,75 and a 1/2-13 UNC thread have similar major diameters and the same 60° flank angle, but different pitches, so they are not interchangeable.</p>",
+      "note": "nonsensical \"60° vs 60°\" statement corrected"
+    },
+    {
+      "find": "<p>Unscrewing cores typically require minimal draft (0,5-1,0°) since rotation eliminates side-pull forces. Collapsible cores need 1,5-3,0° draft depending on material flexibility and thread depth. Stiffer materials like POM require higher draft angles than flexible materials like PE.</p>",
+      "replace": "<p>The thread itself is not drafted, because the core turns or collapses away from it; draft applies to the plain parts of the core and the part walls. Stripped threads need a rounded profile.</p>",
+      "note": "invented draft values removed"
+    },
+    {
+      "find": "<p>Minimum wall thickness behind threads should be 1,5 times thread depth for unscrewing cores and 2,0 times for collapsible cores due to higher demolding stresses. For M10 x 1,5 threads (0,97 mm depth), minimum backing thickness is 1,5 mm (unscrewing) or 2,0 mm (collapsible). Insufficient backing leads to thread stripping.</p>",
+      "replace": "<p>The wall must carry the thread without sinking or splitting. Unscrewing and collapsible cores do not stretch the wall during release, while stripping does. A wall close to the nominal wall of the part is the usual starting point, confirmed by testing the first parts.</p>",
+      "note": "invented ratios and the wrong M10 thread depth removed"
+    },
+    {
+      "find": "<p>Unscrewing mechanisms require lubrication every 50,000 cycles and motor service every 100,000-150,000 cycles. Collapsible cores need segment inspection every 100,000 cycles with replacement every 200,000-300,000 cycles. Preventive maintenance costs average €0,02-€0,05 per part for unscrewing and €0,01-€0,03 for collapsible systems.</p>",
+      "replace": "<p>Unscrewing mechanisms need gears and bearings lubricated and the drive checked at intervals set by the toolmaker; collapsible cores need their segments cleaned and checked for wear. Both belong in the maintenance plan of the mold.</p>",
+      "note": "invented intervals and costs per part removed"
+    },
+    {
+      "find": "<p>Collapsible cores generally perform better for thin-walled applications due to reduced demolding stress. Wall thickness below 1,0 mm benefits from the gentler extraction forces of collapsible systems. Unscrewing cores can generate excessive hoop stress in thin walls during rotation, potentially causing cracking or dimensional distortion.</p>",
+      "replace": "<p>A thin-walled part has to resist the unscrewing torque through its anti-rotation features, which can twist or crack it. A collapsible core releases without torque, so it is often preferred for thin walls.</p>",
+      "note": "unsupported 1,0 mm threshold removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-90304",
+        "sentence": "The tolerances that can be achieved on molded dimensions are set out in ISO 20457 for plastic molded parts, which also defines the acceptance conditions."
+      },
+      {
+        "pool_id": "iso-87889",
+        "sentence": "If the thread mates with a standard metal screw, its basic profile and tolerance class follow ISO 965-1 for metric screw thread tolerances."
+      }
+    ],
+    "internal_links": [
+      "core pull mechanisms for internal threads -> Core Pull Mechanisms (Phase 7.2 cross-link)",
+      "regrind content -> Regrind Ratios: How Much Recycled Material Before Properties Degrade",
+      "boss design rules -> Boss Design Rules: Screw Engagement Depth and Wall Thickness Ratios",
+      "weld line in the thread -> Knit Line Strength: Designing Around Weak Points in Multi-Gate Parts",
+      "molding brass inserts in place -> Insert Molding: Encapsulating Threaded Brass Inserts",
+      "injection molding -> page:services/injection-molding (replaces the CNC service link)",
+      "injection molding guides -> page:blog/category/injection-molding"
+    ],
+    "removed": "Leftover \"our manufacturing services\" pitch; CNC service link; invented cycle times, tooling prices, savings, tolerances, Ra values, maintenance intervals, process windows, draft values, stress factors and material ratings; wrong statements (unscrewing cores \"excel for external threads\", resin flexibility needed for collapsible cores, 55-60° flank angle, \"60° vs 60°\", biocompatibility argument, CTE argument).",
+    "figures": [
+      "Half section of a molded internal thread: rounded crests and roots, plain start at the open end, runout before the shoulder, wall behind the thread"
+    ],
+    "standards": "None to correct; ISO 20457:2026 and ISO 965-1:2026 added as sources.",
+    "unsourced": "Removed: 15-45 s and 3-8 s cycle times, 1,5 mm pitch rule, €25,000-85,000/€15,000-45,000 tooling, 800-1200 bar, ±3 °C, PA66/PC shrinkage ranges (kept qualitatively), 0,5-1,0° draft, 50-200 Nm, 60-180 RPM, RPM/cycle table, segment count 3-6, max depth/draft table, depth ≤ 0,8 × pitch, €12,000-18,000 saving, ±0,05/0,08/0,12 mm tolerances, Ra values, euro cost table, 75,000 break-even, 50,000/150,000 thresholds, fiber shrinkage 0,3-0,6/1,2-2,1 %, CTE values, stress factors 3,0/1,8-2,2, wall ratios 1,5/2,0, 95-98 % fill, 60-80 % packing, ±5 °C, process table, ±0,02 mm phasing, 8-12/4-8 mm lengths, 0,3-0,8 m/s, maintenance intervals and €/part. The rule of thumb on molded threads versus inserts is general practice without a source."
+  }
+}

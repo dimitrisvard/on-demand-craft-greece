@@ -1,0 +1,212 @@
+{
+  "slug": "mold-maintenance-schedules-preventing-downtime-at-50k-100k-and-500k-shots",
+  "meta_title": "Mold Maintenance Schedules: 50K, 100K, 500K Shots",
+  "meta_description": "Mold maintenance schedules by shot count: what to clean, measure and replace at 50K, 100K and 500K shots, and how resin and records change the intervals.",
+  "excerpt": "A shot-count framework for injection mold maintenance: inspection at 50K, wear parts at 100K, an overhaul decision at 500K, adjusted for resin and records.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Mold failure costs European manufacturers an average of €15,000 to €50,000 per incident in downtime alone, yet most facilities still operate on reactive maintenance schedules. Preventive maintenance at precise shot intervals—50K, 100K, and 500K shots—reduces unplanned downtime by 78% and extends mold life by 40% according to ISO 9001 certified facilities.</p>",
+      "replace": "<p>An unplanned mold failure stops production, delays deliveries and usually costs far more to repair than the maintenance that would have prevented it, yet many molds are still serviced only when something breaks. Preventive maintenance at planned shot counts, here 50K, 100K and 500K shots, turns that risk into scheduled work.</p>",
+      "note": "invented costs, 78 % and 40 % and the 'ISO 9001 certified facilities' attribution removed"
+    },
+    {
+      "find": "<ul><li>Structured maintenance at 50K, 100K, and 500K shot intervals prevents 78% of catastrophic mold failures</li>",
+      "replace": "<ul><li>Maintenance at planned shot counts catches wear before it turns into a breakdown</li>",
+      "note": "invented 78 % removed"
+    },
+    {
+      "find": "<li>Proper documentation and measurement protocols reduce maintenance costs by 35% while extending mold life</li>",
+      "replace": "<li>Documented measurements show the wear trend and make the next intervention predictable</li>",
+      "note": "invented 35 % removed"
+    },
+    {
+      "find": "<p>Shot count represents the most accurate predictor of mold wear patterns in <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a>. Unlike time-based maintenance, shot intervals directly correlate with mechanical stress, thermal cycling, and material flow patterns that degrade mold components.</p><p>The industry standard intervals of 50K, 100K, and 500K shots correspond to distinct wear phases. The first 50,000 shots reveal initial settling and break-in characteristics, while 100,000 shots typically expose manufacturing defects or design weaknesses. The 500,000-shot milestone represents the transition point where major components approach their design fatigue limits.</p><p>European manufacturers following ISO 2768-1 standards report optimal results when maintenance windows align with production schedules. Planning maintenance during scheduled downtime reduces the effective cost per intervention by 40% compared to emergency repairs.</p>",
+      "replace": "<p>Shot count is the most direct measure of the mechanical and thermal cycles a mold has seen in <a data-link=\"page:services/injection-molding\">injection molding</a>. Unlike calendar-based maintenance, it follows the clamping, thermal cycling and melt flow that wear mold components.</p><p>The 50K, 100K and 500K milestones used here are a practical framework, not a formal standard. The right intervals depend on how the mold was built, whether as <a data-link=\"article:097f2ced-bbfb-4fbf-b737-b25d6321beb3\">aluminium or hardened steel tooling</a>, on the resin and on the cycle. As a rule, the first scheduled service shows how the mold has run in, the second shows the wear trend, and a major milestone triggers a decision on refurbishment.</p><p>Maintenance windows work best when they are aligned with planned production breaks, which avoids the extra cost and disruption of emergency repairs.</p>",
+      "note": "intervals framed as a framework, not an industry standard; ISO 2768-1 sentence removed (a tolerance standard unrelated to maintenance, and withdrawn); invented 40 % removed; article link"
+    },
+    {
+      "find": "This first scheduled intervention typically requires 4-6 hours and focuses on cleaning, inspection, and minor adjustments.</p>",
+      "replace": "This first scheduled intervention usually takes a few hours and focuses on cleaning, inspection and minor adjustments.</p>",
+      "note": "unsourced hours softened"
+    },
+    {
+      "find": "<p>Begin with cavity surface examination using optical comparators with 0,01 mm resolution. Document any surface irregularities, particularly around gate areas where polymer degradation first appears. Gate wear exceeding 0,05 mm at this interval indicates excessive injection pressure or inappropriate material selection.</p><p>Cooling channel inspection requires borescope examination for scale buildup or corrosion. European water quality varies significantly, with calcium carbonate concentrations ranging from 50-300 mg/L. Facilities using water with hardness above 200 mg/L should implement daily flushing protocols to prevent channel restriction.</p>",
+      "replace": "<p>Begin with the cavity surfaces under magnification. Document any surface irregularities, particularly around gates, where erosion and degraded material show first. Measurable gate wear this early points to an abrasive material or to processing conditions that deserve a review. Check the parting line faces too: dents and worn shut-offs are where <a data-link=\"article:97859d0b-a3d7-4037-98c2-8c3174e0c13a\">flash</a> starts.</p><p>Cooling channels are checked with a borescope for scale and corrosion, and with a flow test. Hard water deposits scale in the channels; treated or softened water in a closed circuit prevents most of it, while open systems need regular descaling.</p>",
+      "note": "unsourced resolution, gate wear limit, water hardness figures and daily flushing rule removed; article link"
+    },
+    {
+      "find": "<p>Ejector pins require measurement verification against original specifications. Acceptable wear at 50K shots should not exceed 0,02 mm diameter reduction. Document pin straightness using dial indicators—any deviation beyond 0,05 mm indicates misalignment requiring immediate correction.</p><p>Ejector plate travel verification ensures consistent part ejection. Measure plate parallelism using precision measurement tools, maintaining tolerances within ±0,03 mm across the plate surface.</p>",
+      "replace": "<p>Ejector pins are measured against the original specification and the wear limits set by the mold-maker, and checked for straightness; bent or galled pins point to misalignment that needs correcting before it damages the bores.</p><p>Ejector plate travel and parallelism are checked so that all pins move together and parts eject evenly.</p>",
+      "note": "unsourced limits removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Component</th><th scope=\"col\">Inspection Method</th><th scope=\"col\">Acceptable Tolerance</th><th scope=\"col\">Action Required</th></tr></thead><tbody><tr><td>Gate Area</td><td>Optical Comparator</td><td>≤0,05 mm wear</td><td>Clean and polish</td></tr><tr><td>Ejector Pins</td><td>Micrometer</td><td>≤0,02 mm diameter loss</td><td>Clean and lubricate</td></tr><tr><td>Cooling Channels</td><td>Borescope</td><td>No scale buildup</td><td>Flush and treat</td></tr><tr><td>Parting Line</td><td>Surface Profilometer</td><td>≤0,01 mm step</td><td>Clean and inspect</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Component</th><th scope=\"col\">Inspection Method</th><th scope=\"col\">Acceptance Criterion</th><th scope=\"col\">Action Required</th></tr></thead><tbody><tr><td>Gate Area</td><td>Magnifier, optical measurement</td><td>No measurable erosion or damage</td><td>Clean and polish</td></tr><tr><td>Ejector Pins</td><td>Micrometer</td><td>Within the mold-maker's wear limit</td><td>Clean and lubricate</td></tr><tr><td>Cooling Channels</td><td>Borescope, flow test</td><td>No scale buildup, flow as recorded at commissioning</td><td>Flush and treat</td></tr><tr><td>Parting Line</td><td>Visual check, blue-spotting</td><td>No dents, steps or flash marks</td><td>Clean and inspect</td></tr></tbody></table>",
+      "note": "invented numeric limits replaced by criteria tied to the mold-maker's limits"
+    },
+    {
+      "find": "This maintenance level typically requires 8-12 hours and involves component replacement alongside comprehensive inspection.</p>",
+      "replace": "This maintenance level takes longer than the 50K service and adds component replacement to a full inspection.</p>",
+      "note": "unsourced hours softened"
+    },
+    {
+      "find": "<p>Document wear patterns using coordinate measuring machines (CMM) with 0,005 mm accuracy. Compare measurements against original CAD data to identify dimensional drift trends. Cavity dimensions showing deviation beyond ±0,08 mm require immediate attention through our manufacturing services.</p><p>Gate vestige analysis reveals polymer flow characteristics and potential processing issues. Excessive gate wear indicates shear rates above recommended levels for the specific polymer grade. For glass-filled materials exceeding 30% loading, gate wear accelerates by 250% compared to unfilled resins.</p>",
+      "replace": "<p>Wear is documented by measuring cavities, cores and molded parts on a coordinate measuring machine whose performance is checked by the acceptance and reverification tests of <a data-link=\"src:iso-40954\">ISO 10360-2 for coordinate measuring machines</a>. Comparing the results with the original CAD data and with earlier services shows the drift trend; dimensions moving toward the part tolerance limits need attention before parts go out of tolerance.</p><p>Gate vestige analysis reveals flow behaviour and processing issues. Fast gate wear points to high shear at the gate or to abrasive fillers, which wear gates much faster than unfilled resins.</p>",
+      "note": "unsourced accuracy, ±0,08 mm and 250 % removed; unlinked 'our manufacturing services' removed; CMM verification standard cited"
+    },
+    {
+      "find": "<p>Cooling system efficiency degrades significantly by 100K shots due to thermal cycling stress. Measure channel diameter reduction using precision gauges—acceptable reduction should not exceed 2% of original diameter. Channel restriction beyond this threshold reduces cooling efficiency by 15-20%.</p><p>Temperature uniformity testing requires thermographic analysis during production cycles. Surface temperature variation should remain within ±5°C across cavity surfaces. Variations beyond this range indicate cooling channel blockage or inadequate flow distribution.</p>",
+      "replace": "<p>Cooling performance degrades over time through scale, corrosion and debris rather than through thermal cycling itself. Comparing flow rate and pressure drop of each circuit with the values recorded at commissioning shows restrictions early.</p><p>Thermographic checks of the cavity surface during production show uneven temperature that points to a blocked channel or poor flow distribution.</p>",
+      "note": "cause corrected; unsourced 2 %, 15-20 % and ±5 °C removed"
+    },
+    {
+      "find": "<p>O-rings and seals require replacement at 100K shots regardless of visual condition. Thermal cycling degrades elastomer properties, reducing sealing effectiveness by 30% even when wear is not visually apparent. Use fluorocarbon seals rated for 200°C continuous operation in high-temperature applications.</p><p>Sprue bushings show measurable wear patterns by 100K shots, particularly in abrasive material applications. Measure internal diameter using precision bore gauges—replacement is required when diameter increases beyond 0,1 mm from original specification.</p>",
+      "replace": "<p>Many shops replace O-rings and seals at every major service regardless of their look, because elastomers harden with heat and age, and a seal costs little compared with a water leak into the cavity. Replacement O-rings are ordered by the sizes and designation codes of <a data-link=\"src:iso-58043\">ISO 3601-1 for O-ring dimensions</a> or the matching inch series, in a compound rated for the mold temperature, such as fluorocarbon rubber (FKM) for hot molds.</p><p>Sprue bushings wear at the bore and at the nozzle seat, particularly with abrasive materials. They are replaced when the seat no longer seals against the nozzle or the bore is damaged.</p>",
+      "note": "unsourced 30 %, 200 °C and 0,1 mm removed; O-ring size standard cited"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Component</th><th scope=\"col\">Replacement Interval</th><th scope=\"col\">Cost Range (€)</th><th scope=\"col\">Downtime (hours)</th></tr></thead><tbody><tr><td>O-rings/Seals</td><td>100K shots</td><td>50-150</td><td>1-2</td></tr><tr><td>Sprue Bushing</td><td>100K-150K shots</td><td>200-500</td><td>2-3</td></tr><tr><td>Ejector Pins</td><td>150K-200K shots</td><td>300-800</td><td>3-4</td></tr><tr><td>Guide Pins</td><td>200K-300K shots</td><td>150-400</td><td>1-2</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Component</th><th scope=\"col\">Replacement Trigger</th><th scope=\"col\">Relative Cost</th><th scope=\"col\">Downtime</th></tr></thead><tbody><tr><td>O-rings/Seals</td><td>Every major service</td><td>Low</td><td>Short</td></tr><tr><td>Sprue Bushing</td><td>Seat or bore worn or damaged</td><td>Low to moderate</td><td>Short</td></tr><tr><td>Ejector Pins</td><td>Worn beyond limit, galled or bent</td><td>Moderate (many pins)</td><td>Moderate</td></tr><tr><td>Guide Pins</td><td>Play or galling</td><td>Low to moderate</td><td>Short</td></tr></tbody></table>",
+      "note": "invented intervals, prices and hours replaced by triggers and relative values"
+    },
+    {
+      "find": "<p>Different polymer families create distinct wear patterns requiring adjusted maintenance schedules. Glass-filled materials accelerate wear by 200-400% depending on fiber content and aspect ratio, while unfilled engineering plastics follow standard maintenance intervals.</p>",
+      "replace": "<p>Different polymer families create distinct wear patterns and need adjusted schedules. Glass-filled materials wear gates, runners and cavity surfaces much faster than unfilled resins, more so as the fiber content rises.</p>",
+      "note": "unsourced 200-400 % removed"
+    },
+    {
+      "find": "<p>Glass-filled nylon (PA6/PA66) with 30% fiber loading requires maintenance intervals reduced by 50%. The abrasive nature of glass fibers creates accelerated wear on gate areas, runner systems, and ejector components. Gate polishing becomes necessary every 25K shots instead of the standard 50K interval.</p><p>Fiber orientation effects create uneven wear patterns across cavity surfaces. Areas experiencing cross-fiber flow show 3x higher wear rates compared to parallel flow regions. Document these patterns for predictive maintenance scheduling.</p>",
+      "replace": "<p><a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">Glass-filled nylon such as PA66-GF30</a> calls for shorter intervals, set from the wear measured at the first services rather than from a fixed rule. The abrasive glass fibers wear gate areas, runners and shut-offs first, and hardened or coated inserts at the gate extend their life.</p><p>Fiber orientation creates uneven wear across cavity surfaces, with the most wear where the flow strikes the steel. Documenting these patterns helps schedule the next service.</p>",
+      "note": "unsourced 50 %, 25K and 3x removed; article link"
+    },
+    {
+      "find": "<p>POM (polyoxymethylene) processing generates formaldehyde vapors that accelerate steel corrosion in cooling channels. Facilities processing POM require monthly cooling channel flushing with neutralizing solutions, regardless of shot count.</p><p>PEEK and PEI materials require processing temperatures above 350°C, creating thermal stress that accelerates tool steel fatigue. Molds processing these materials should undergo thermal stress analysis every 75K shots using non-destructive testing methods.</p>",
+      "replace": "<p><a data-link=\"material:pom-acetal\">POM (polyoxymethylene)</a> that degrades in the barrel releases formaldehyde, which can leave deposits and attack cavity surfaces and vents; the cooling channels, on the water side, are not exposed to it. Molds for POM benefit from corrosion-resistant steels and from regular cleaning of vents and cavity surfaces.</p><p>PEEK and PEI are processed above 350 °C and in hot molds, which stresses heaters, seals and sliding fits. Molds for these materials are checked more often for heat checking, seal condition and binding fits.</p>",
+      "note": "POM claim corrected (formaldehyde does not reach the water side of cooling channels); unsourced monthly and 75K rules removed; material page link"
+    },
+    {
+      "find": "<p>Mold frame stress analysis using finite element modeling identifies fatigue accumulation in critical load-bearing areas. Pay particular attention to parting line stress concentrations and ejector box mounting points where crack initiation typically occurs.</p>",
+      "replace": "<p>Load-bearing areas are inspected for cracks, with dye penetrant or magnetic particle testing where needed. Pay particular attention to sharp internal corners near the parting line and to ejector housing mountings, where fatigue cracks tend to start.</p>",
+      "note": "finite element modelling is a design tool, not a maintenance inspection; replaced by crack testing"
+    },
+    {
+      "find": "show accelerated dimensional drift due to higher injection pressures and extended pack times.</p>",
+      "replace": "can show faster dimensional drift because they run at higher injection pressures and fill speeds.</p>",
+      "note": "'extended pack times' was wrong for thin walls"
+    },
+    {
+      "find": "<p>Replacement consideration becomes economically justified when annual maintenance costs exceed 25% of new mold investment or when quality issues compromise part acceptance rates below 95%.</p>",
+      "replace": "<p>Replacing the mold, or its main inserts, becomes the better option when maintenance costs and scrap keep rising toward the cost of new tooling, or when quality can no longer be held.</p>",
+      "note": "unsourced 25 % and 95 % thresholds removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Assessment Category</th><th scope=\"col\">Measurement Method</th><th scope=\"col\">Replacement Threshold</th><th scope=\"col\">Refurbishment Option</th></tr></thead><tbody><tr><td>Dimensional Accuracy</td><td>CMM Inspection</td><td>>±0,15 mm drift</td><td>Insert replacement</td></tr><tr><td>Surface Finish</td><td>Profilometer</td><td>Ra >1,6 μm degradation</td><td>Polishing/coating</td></tr><tr><td>Cooling Efficiency</td><td>Flow/thermal test</td><td>>20% reduction</td><td>Channel re-drilling</td></tr>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Assessment Category</th><th scope=\"col\">Measurement Method</th><th scope=\"col\">Replacement Threshold</th><th scope=\"col\">Refurbishment Option</th></tr></thead><tbody><tr><td>Dimensional Accuracy</td><td>CMM Inspection</td><td>Drift approaching the part tolerance</td><td>Insert replacement</td></tr><tr><td>Surface Finish</td><td>Profilometer</td><td>Finish no longer meets the part specification</td><td>Polishing/coating</td></tr><tr><td>Cooling Efficiency</td><td>Flow/thermal test</td><td>Cycle time or temperature can no longer be held</td><td>Cleaning, channel re-drilling</td></tr>",
+      "note": "invented thresholds replaced by criteria tied to the part specification"
+    },
+    {
+      "find": "<p>Comprehensive maintenance documentation enables predictive analytics and regulatory compliance. ISO 9001 requirements mandate traceability of all maintenance activities, component replacements, and performance measurements.</p>",
+      "replace": "<p>Maintenance records make wear trends visible and support quality management. ISO 9001 does not prescribe a maintenance log; it requires the infrastructure, including tooling, to be maintained and measuring equipment to be controlled, and records are how a molder shows it.</p>",
+      "note": "overstated ISO 9001 requirement corrected"
+    },
+    {
+      "find": "Establish baseline measurements during mold commissioning and track deviation percentages over time. Quality metrics showing >5% degradation indicate accelerated wear requiring investigation.</p>",
+      "replace": "Establish baseline measurements during mold commissioning and track deviations over time; a change in trend is the signal to investigate.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Mold maintenance milestones by shot count</title><text x=\"360\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Maintenance by shot count</text><line x1=\"60\" y1=\"150\" x2=\"656\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"3\"/><polygon points=\"656,143 672,150 656,157\" fill=\"#1f2a37\"/><text x=\"60\" y=\"130\" text-anchor=\"middle\" fill=\"#1f2a37\">0</text><line x1=\"60\" y1=\"142\" x2=\"60\" y2=\"158\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"200\" cy=\"150\" r=\"9\" fill=\"#0f766e\"/><text x=\"200\" y=\"128\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"16\">50K</text><circle cx=\"340\" cy=\"150\" r=\"9\" fill=\"#0f766e\"/><text x=\"340\" y=\"128\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"16\">100K</text><circle cx=\"590\" cy=\"150\" r=\"9\" fill=\"#b45309\"/><text x=\"590\" y=\"128\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"16\">500K</text><line x1=\"200\" y1=\"159\" x2=\"200\" y2=\"195\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><rect x=\"135\" y=\"195\" width=\"130\" height=\"64\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"200\" y=\"222\" text-anchor=\"middle\" fill=\"#1f2a37\">Clean and</text><text x=\"200\" y=\"242\" text-anchor=\"middle\" fill=\"#1f2a37\">inspect</text><line x1=\"340\" y1=\"159\" x2=\"340\" y2=\"195\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><rect x=\"275\" y=\"195\" width=\"130\" height=\"64\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"340\" y=\"222\" text-anchor=\"middle\" fill=\"#1f2a37\">Replace</text><text x=\"340\" y=\"242\" text-anchor=\"middle\" fill=\"#1f2a37\">wear parts</text><line x1=\"590\" y1=\"159\" x2=\"590\" y2=\"195\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><rect x=\"525\" y=\"195\" width=\"130\" height=\"64\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"590\" y=\"222\" text-anchor=\"middle\" fill=\"#1f2a37\">Overhaul</text><text x=\"590\" y=\"242\" text-anchor=\"middle\" fill=\"#1f2a37\">decision</text><text x=\"360\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">Shot count</text></svg><figcaption>Illustration: the three maintenance milestones of this article on a shot-count axis, from cleaning and inspection to the replacement of wear parts and an overhaul decision; real intervals depend on mold, resin and measured wear (not to scale).</figcaption></figure>",
+      "note": "unsourced 5 % removed; figure"
+    },
+    {
+      "find": "Pressure profile deviations >10% from baseline values require immediate investigation.</p>",
+      "replace": "A clear deviation from the baseline pressure curve is a reason to investigate.</p>",
+      "note": "unsourced 10 % removed"
+    },
+    {
+      "find": "<p>Machine learning algorithms analyzing historical maintenance data predict component failure timing with 85% accuracy. These systems optimize maintenance scheduling by identifying molds requiring attention before scheduled intervals.</p>",
+      "replace": "<p>Analysis of historical maintenance and process data can flag molds that need attention before their scheduled interval, which is where condition-based maintenance starts to pay off.</p>",
+      "note": "unsourced 85 % removed"
+    },
+    {
+      "find": "<p>Effective maintenance cost management requires balancing prevention investment against downtime risks. European manufacturers report optimal results when maintenance budgets represent 3-5% of annual production value.</p>",
+      "replace": "<p>Effective maintenance cost management balances the cost of prevention against the risk and cost of downtime, mold by mold.</p>",
+      "note": "unsourced 3-5 % removed"
+    },
+    {
+      "find": "Implement vendor-managed inventory for standard components like O-rings and guide pins. This approach reduces inventory carrying costs by 40% while ensuring availability.</p>",
+      "replace": "Standard components such as O-rings and guide pins can be stocked through supplier-managed inventory, which keeps them available without tying up capital.</p>",
+      "note": "unsourced 40 % removed"
+    },
+    {
+      "find": "Consider component commonality when designing new molds to leverage maintenance efficiency and inventory optimization across the facility.</p>",
+      "replace": "Consider component commonality when designing new molds, so that standard pins, bushings and seals serve many tools. More <a data-link=\"page:blog/category/injection-molding\">injection molding articles</a> cover mold design, gates and cooling.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Monitor key indicators including cycle time increases >5%, dimensional drift beyond ±0,05 mm, surface finish degradation, or visible wear on gate areas.",
+      "replace": "<p>Monitor key indicators: rising cycle time, dimensional drift toward the tolerance limits, surface finish degradation, new flash, or visible wear on gate areas.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>Emergency repairs typically cost 3-5 times more than scheduled maintenance due to expedited parts ordering, overtime labor rates, and production downtime. Preventive maintenance at proper intervals reduces total maintenance costs by 35-40% annually.</p>",
+      "replace": "<p>Emergency repairs cost more than scheduled maintenance because of expedited parts, overtime and lost production, and the damage is often larger because the fault was found late. The size of the difference depends on the mold and the production plan.</p>",
+      "note": "unsourced multiples and percentages removed"
+    },
+    {
+      "find": "<p>Maintenance intervals can be extended by up to 25% for molds running unfilled materials at reduced injection pressures.",
+      "replace": "<p>Intervals can be extended for molds running unfilled materials at moderate pressures, when the measurements at earlier services show little wear.",
+      "note": "unsourced 25 % removed"
+    },
+    {
+      "find": "<p>Glass-filled materials accelerate wear by 200-400% depending on fiber content. Reduce standard maintenance intervals by 50% and focus on gate area inspection and polishing.",
+      "replace": "<p>Glass-filled materials wear molds much faster, more so at higher fiber content. Shorten the intervals according to the wear measured and focus on gate area inspection and polishing.",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<h3>What documentation is required for ISO 9001 compliance?</h3><p>ISO 9001 requires maintenance records including dates, procedures performed, components replaced, measurements taken, and technician identification.",
+      "replace": "<h3>What maintenance documentation supports an ISO 9001 quality system?</h3><p>ISO 9001 asks for maintained infrastructure and controlled measuring equipment rather than a fixed record format. A practical record holds dates, shot count, procedures performed, components replaced, measurements taken and the technician's name.",
+      "note": "overstated ISO 9001 requirement corrected"
+    },
+    {
+      "find": "Most facilities achieve 300-500% ROI on structured maintenance programs within the first year.</p>",
+      "replace": "The figures differ widely between molds, so the calculation is worth doing for the most critical tools first.</p>",
+      "note": "unsourced ROI removed"
+    },
+    {
+      "find": "<p>Consider replacement when annual maintenance costs exceed 25% of new mold investment, quality issues compromise acceptance rates below 95%, or structural integrity issues threaten operator safety.",
+      "replace": "<p>Consider replacement when maintenance costs and scrap keep rising toward the cost of new tooling, when quality can no longer be held, or when structural damage threatens operator safety.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/core-pull-mechanisms-designing-internal-threads-without-side-actions\" data-link=\"article:a23b2169-6d5c-4159-8ce2-8cefc5bdf803\">Complex geometries with side actions</a> require even more frequent attention due to increased wear on sliding surfaces.",
+      "replace": "Molds with moving parts, such as side actions or the <a data-link=\"article:a23b2169-6d5c-4159-8ce2-8cefc5bdf803\">core pull mechanisms used for internal threads</a>, need even more frequent attention because glass fibers wear the sliding surfaces.",
+      "note": "anchor matched to the target article"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-40954",
+        "sentence": "Wear is documented by measuring cavities, cores and molded parts on a coordinate measuring machine whose performance is checked by the acceptance and reverification tests of ISO 10360-2 for coordinate measuring machines."
+      },
+      {
+        "pool_id": "iso-58043",
+        "sentence": "Replacement O-rings are ordered by the sizes and designation codes of ISO 3601-1 for O-ring dimensions or the matching inch series, in a compound rated for the mold temperature."
+      }
+    ],
+    "internal_links": [
+      "injection molding -> page:services/injection-molding",
+      "aluminium or hardened steel tooling -> Soft Tooling (Aluminum) vs. Hard Tooling (Steel): Lifecycle Costs",
+      "flash -> Flash Prevention: Clamp Tonnage Calculation for Your Part Size",
+      "Glass-filled nylon such as PA66-GF30 -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "POM (polyoxymethylene) -> material:pom-acetal",
+      "Thin-wall applications -> Thin-Wall Molding: Pushing Below 1mm With High-Flow Resins (kept)",
+      "Complex geometries with side actions -> Core Pull Mechanisms: Designing Internal Threads Without Side Actions (kept)",
+      "injection molding articles -> page:blog/category/injection-molding"
+    ],
+    "removed": "The 'ISO 9001 certified facilities' and 'European manufacturers following ISO 2768-1' attributions, the unlinked 'our manufacturing services' phrase, and all invented costs, percentages, tolerances, intervals and hours.",
+    "figures": [
+      "Shot-count axis with the three maintenance milestones: 50K clean and inspect, 100K replace wear parts, 500K overhaul decision"
+    ],
+    "standards": "ISO 2768-1 removed (a withdrawn general tolerance standard with no bearing on maintenance scheduling). ISO 9001 statements corrected to what the standard asks (maintained infrastructure, controlled measuring equipment), without certification claims. ISO 10360-2 cited for CMM verification and ISO 3601-1 for O-ring sizes.",
+    "unsourced": "Removed: €15,000-50,000 per failure, 78 %, 40 %, 35 %, 35-40 %, 3-5x, 300-500 % ROI, 4-6 and 8-12 hours, 0,01/0,005 mm instrument figures, 0,05/0,02/0,05/±0,03/±0,08/±0,15/0,1 mm limits, 50-300 and 200 mg/L water hardness, 2 % and 15-20 % cooling loss, ±5 °C, 30 % seal loss, 200 °C seals, 250 % and 200-400 % glass-fiber wear, 50 % interval cut, 25K polishing, 3x cross-flow wear, monthly POM flushing, 75K NDT, 25 % / 95 % replacement thresholds, Ra 1,6 µm, 20 % cooling loss, >5 %, >10 %, 85 % prediction accuracy, 3-5 % budget, 40 % inventory saving, component replacement intervals and prices. Corrected: formaldehyde from POM does not reach the water side of cooling channels; cooling loss comes from scale and corrosion rather than thermal cycling; FEM is not a maintenance inspection; thin walls do not use extended pack times. The 50K/100K/500K milestones are kept as the article's framework and labelled as such, not as an industry standard; no source was found that fixes these intervals."
+  }
+}

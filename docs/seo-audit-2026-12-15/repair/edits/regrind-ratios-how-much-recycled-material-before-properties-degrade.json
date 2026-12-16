@@ -1,0 +1,217 @@
+{
+  "slug": "regrind-ratios-how-much-recycled-material-before-properties-degrade",
+  "meta_title": "Regrind Ratios: When Recycled Plastic Degrades | Microns Hub",
+  "meta_description": "Regrind ratios in injection molding: how reprocessing, moisture and contamination degrade plastics, and how to test and control the regrind share.",
+  "excerpt": "How much regrind can a molded part take? Degradation mechanisms by polymer family, the tests that show the limit, and controls for a stable regrind share.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Material degradation thresholds in recycled polymer systems present one of manufacturing's most critical quality control challenges. When regrind ratios exceed optimal thresholds, mechanical properties deteriorate exponentially, leading to part failures that cost European manufacturers millions in warranty claims annually.</p><p>Understanding the precise balance between cost savings and material integrity requires deep technical knowledge of polymer chain degradation, thermal history effects, and contamination accumulation patterns. At Microns Hub, our extensive testing protocols have identified critical failure points across major thermoplastic families used in precision manufacturing.</p><ul><li>Most thermoplastics maintain acceptable properties up to 25-30% regrind ratios when properly processed</li><li>Each reprocessing cycle reduces molecular weight by 5-15%, directly impacting tensile strength and impact resistance</li><li>Contamination levels compound exponentially beyond 40% regrind content, regardless of base polymer type</li><li>Temperature-sensitive materials like PVC and POM show significant degradation at ratios as low as 15%</li></ul>",
+      "replace": "<p>Regrind, the ground sprues, runners and rejected parts that are fed back into the <a data-link=\"page:services/injection-molding\">injection molding</a> machine together with virgin resin, saves material, but every pass through the barrel adds heat and shear history. Above a certain share of regrind, properties such as impact strength and elongation fall, and parts that pass a first inspection can fail in service.</p><p>Finding the balance between material savings and part integrity requires an understanding of polymer chain degradation, thermal history and contamination. The acceptable ratio is not a single number: it depends on the resin and its additive package, on how the regrind was handled and on what the part has to withstand. Resin makers often state a recommended maximum in their processing guides, and testing confirms it for the part.</p><ul><li>Many molders start from a modest regrind share and raise it only after testing; the resin maker's processing guide is the first reference for each grade</li><li>Each reprocessing pass can shorten polymer chains, which usually lowers impact strength and elongation before it lowers tensile strength</li><li>Contamination and moisture, not the regrind share alone, often decide whether regrind is usable</li><li>Heat-sensitive materials such as PVC and POM, and hydrolysis-sensitive ones such as PC and polyamides, need the most care</li></ul>",
+      "note": "sales claim and invented testing programme removed; unsourced percentages and the warranty-cost claim removed; service link"
+    },
+    {
+      "find": "This selective degradation explains why impact properties typically show the first signs of deterioration in high-regrind formulations, often dropping 20-30% before tensile properties show measurable changes.</p>",
+      "replace": "This selective degradation explains why impact properties typically show the first signs of deterioration in high-regrind formulations, often before tensile strength changes measurably.</p>",
+      "note": "unsourced 20-30 % removed"
+    },
+    {
+      "find": "Even seemingly minor contamination levels of 0.1-0.2% can initiate premature failure in high-stress applications.</p><p>Cross-contamination between different polymer grades presents particularly challenging scenarios. ABS contamination in polystyrene regrind, while chemically similar, creates processing instabilities and surface defects at concentrations above 2-3%. More severe incompatibilities, such as PVC contamination in polyolefins, can cause equipment damage and part failure at contamination levels below 0.5%.</p>",
+      "replace": "Even small amounts of contamination can initiate premature failure in highly stressed parts.</p><p>Cross-contamination between different polymers presents particularly challenging scenarios. Even related polymers, such as ABS in polystyrene regrind, can cause processing instability and surface defects such as delamination. Some combinations are hazardous: PVC releases hydrochloric acid when it overheats, and it must never reach a POM process, because the acid accelerates the decomposition of acetal.</p>",
+      "note": "unsourced contamination thresholds removed; PVC and POM hazard stated"
+    },
+    {
+      "find": "<h2>Material-Specific Regrind Thresholds</h2><p>Different thermoplastic families exhibit distinct degradation patterns and acceptable regrind limits based on their molecular architecture and processing characteristics. Understanding these material-specific behaviors enables optimization of regrind ratios while maintaining critical performance requirements.</p><table class='editor-table'><thead><tr><th scope=\"col\">Material Family</th><th scope=\"col\">Maximum Regrind Ratio (%)</th><th scope=\"col\">Critical Property Loss</th><th scope=\"col\">Processing Temperature Impact (°C)</th><th scope=\"col\">Contamination Sensitivity</th></tr></thead><tbody><tr><td>Polyethylene (PE)</td><td>30-35%</td><td>Impact strength (-25%)</td><td>±10°C acceptable</td><td>Low</td></tr><tr><td>Polypropylene (PP)</td><td>25-30%</td><td>Flexural modulus (-20%)</td><td>±8°C acceptable</td><td>Medium</td></tr><tr><td>Polystyrene (PS)</td><td>20-25%</td><td>Tensile elongation (-40%)</td><td>±5°C critical</td><td>High</td></tr><tr><td>ABS</td><td>15-20%</td><td>Impact strength (-35%)</td><td>±12°C acceptable</td><td>Medium</td></tr><tr><td>Polycarbonate (PC)</td><td>10-15%</td><td>Molecular weight (-30%)</td><td>±6°C critical</td><td>Very High</td></tr><tr><td>Nylon (PA6/66)</td><td>15-20%</td><td>Tensile strength (-25%)</td><td>±15°C acceptable</td><td>High</td></tr><tr><td>POM</td><td>5-10%</td><td>Formaldehyde evolution</td><td>±3°C critical</td><td>Extreme</td></tr></tbody></table>",
+      "replace": "<h2>Material-Specific Regrind Behavior</h2><p>Different thermoplastic families exhibit distinct degradation patterns based on their molecular architecture and processing characteristics. The table summarizes the main mechanism and the property to watch for each family; the numeric limit for a given grade comes from the resin maker's guidance and from testing the part.</p><table class='editor-table'><thead><tr><th scope=\"col\">Material Family</th><th scope=\"col\">Main Degradation Mechanism</th><th scope=\"col\">First Property to Watch</th><th scope=\"col\">Drying Before Molding</th><th scope=\"col\">Contamination Sensitivity</th></tr></thead><tbody><tr><td>Polyethylene (PE)</td><td>Oxidation; branching or crosslinking</td><td>Stress crack resistance, impact</td><td>Not normally needed</td><td>Low</td></tr><tr><td>Polypropylene (PP)</td><td>Chain scission, melt flow rises</td><td>Impact, elongation</td><td>Not normally needed</td><td>Medium</td></tr><tr><td>Polystyrene (PS)</td><td>Chain scission</td><td>Elongation, impact</td><td>Not normally needed</td><td>High</td></tr><tr><td>ABS</td><td>Oxidation of the rubber phase</td><td>Impact strength, color</td><td>Yes</td><td>Medium</td></tr><tr><td>Polycarbonate (PC)</td><td>Hydrolysis when wet</td><td>Impact strength</td><td>Yes, critical</td><td>Very High</td></tr><tr><td>Nylon (PA6/66)</td><td>Hydrolysis when wet, oxidation</td><td>Elongation, impact, color</td><td>Yes</td><td>High</td></tr><tr><td>POM</td><td>Thermal depolymerization, formaldehyde release</td><td>Melt stability, odor, voids</td><td>As the resin maker specifies</td><td>Extreme</td></tr></tbody></table>",
+      "note": "table of invented maximum ratios, property losses and temperature tolerances replaced by the degradation mechanism of each family"
+    },
+    {
+      "find": "Low-density polyethylene (LDPE) maintains acceptable impact properties up to 35% regrind ratios when processing temperatures remain below 200°C. However, melt flow rate increases significantly beyond 25% regrind content, requiring injection molding parameter adjustments to maintain part quality.</p><p>High-density polyethylene (HDPE) shows excellent regrind compatibility, particularly in applications where slight reductions in impact strength are acceptable. Blow molding applications commonly utilize 40-50% regrind ratios in non-critical layers of multilayer structures. The key limitation involves organoleptic properties, where odor and taste issues may develop at regrind ratios above 30% due to accumulated processing aids and additives.</p>",
+      "replace": "Low-density polyethylene (LDPE) tolerates a substantial share of regrind when processing temperatures are kept moderate. Its melt flow rate can change with repeated processing in either direction, because polyethylene can branch or crosslink as well as undergo chain scission, so molding parameters may need adjustment as the regrind share changes.</p><p>High-density polyethylene (HDPE) shows good regrind compatibility, particularly in applications where slight reductions in impact strength are acceptable. In blow molding, regrind is commonly placed in an inner layer of multilayer structures, between layers of virgin material. A key limitation is odor and taste, which can develop as processing aids and additive residues accumulate.</p>",
+      "note": "unsourced ratios and temperatures removed; melt flow behavior of PE corrected"
+    },
+    {
+      "find": "However, impact-modified PP grades show rapid deterioration of low-temperature properties when regrind ratios exceed 20%, making winter outdoor applications particularly challenging.</p>",
+      "replace": "However, impact-modified PP grades can lose low-temperature toughness as the regrind share rises, which matters for outdoor parts used in winter.</p>",
+      "note": "unsourced 20 % removed"
+    },
+    {
+      "find": "Polycarbonate exhibits excellent mechanical properties but suffers from hydrolytic degradation during reprocessing, particularly when moisture content exceeds 200 ppm. Each reprocessing cycle reduces molecular weight by approximately 8-12%, with corresponding decreases in impact strength and environmental stress crack resistance.</p><p>Polyoxymethylene (POM) presents unique challenges due to its tendency toward depolymerization at elevated temperatures. Regrind ratios above 10% often result in formaldehyde evolution, creating safety concerns and part quality issues. The narrow processing window for POM makes temperature control critical, with variations of just 5°C potentially triggering significant degradation in high-regrind formulations.</p><p>Nylon materials show moisture sensitivity that compounds with regrind incorporation. Virgin nylon typically contains 0.05-0.1% moisture after proper drying, while regrind often retains 0.3-0.5% moisture due to increased surface area and processing history. This elevated moisture content accelerates hydrolytic degradation during reprocessing, limiting practical regrind ratios to 15-20% even with optimal drying protocols.</p>",
+      "replace": "Polycarbonate has excellent mechanical properties but suffers hydrolytic degradation during reprocessing when the granulate is not dried to the low moisture level the resin maker specifies. Each pass with wet material can reduce the molecular weight measurably, with corresponding losses in impact strength and environmental stress crack resistance.</p><p>Polyoxymethylene presents its own challenge: overheated or repeatedly processed POM can depolymerize and release formaldehyde, which creates safety concerns and part defects such as voids and odor. Its narrow processing window makes temperature and residence time control critical for <a data-link=\"material:pom-acetal\">POM (acetal)</a> regrind.</p><p>Nylon materials show moisture sensitivity that compounds with regrind use. Ground regrind has a large surface area and takes up water from the air quickly if it is stored open, so it has to be dried like virgin granulate, as described in the guide to <a data-link=\"article:726adc59-fe42-4466-91fc-09ab143c0006\">drying moisture-sensitive resins</a>. Wet polyamide degrades by hydrolysis in the barrel, which is why nylon regrind is best fed back directly from the granulator or stored sealed.</p>",
+      "note": "unsourced moisture limits, molecular weight losses and ratio limits removed; material link and internal link"
+    },
+    {
+      "find": "but impact testing per ISO 179 often reveals degradation effects earlier and more sensitively. Charpy impact values typically decrease 15-25% before tensile properties show measurable changes, making impact testing an excellent screening tool for regrind optimization studies.</p><p>Melt flow rate measurements following ISO 1133 track molecular weight changes through processing cycles. A 20-30% increase in melt flow rate generally indicates sufficient molecular weight degradation to affect mechanical properties, providing an early warning system for excessive regrind ratios. However, this technique requires careful temperature control and standardized sample preparation to ensure reproducible results.</p>",
+      "replace": "but impact testing per ISO 179 often reveals degradation earlier, which makes it a good screening test for regrind studies.</p><p>Melt flow rate measurements by the <a data-link=\"src:iso-83905\">ISO 1133-1 melt flow rate method</a> track molecular weight changes through processing cycles: for polymers that degrade by chain scission, a melt flow rate rising above that of the virgin lot signals falling molecular weight. A permitted rise, agreed for each material and checked against mechanical tests, gives an early warning of excessive regrind. The method requires careful temperature control and standardized sample preparation, and samples of moisture-sensitive resins must be dried before testing.</p>",
+      "note": "unsourced percentages removed; source for melt flow rate"
+    },
+    {
+      "find": "These chemical changes often precede mechanical property deterioration by weeks or months in service conditions.</p>",
+      "replace": "These chemical changes can appear before a measurable loss of mechanical properties.</p>",
+      "note": "unsourced time span removed"
+    },
+    {
+      "find": "<p>Injection molding temperatures should be reduced by 10-15°C when incorporating regrind ratios above 20% to minimize thermal degradation. This temperature reduction may require adjustments to injection speed and pressure profiles to maintain cavity filling and part quality. Screw design becomes critical, with barrier screws providing better mixing while minimizing shear heating compared to conventional three-zone screws.</p>",
+      "replace": "<p>With regrind, the melt temperature is best kept at the low end of the range that still fills the part well, to minimize thermal degradation. A lower temperature may require adjustments to injection speed and pressure profiles to maintain cavity filling and part quality. The condition of the screw also matters: a worn screw or check ring gives an uneven melt and longer exposure to heat.</p>",
+      "note": "unsourced temperature reduction and the barrier-screw claim removed"
+    },
+    {
+      "find": "Hot runner systems should be avoided or carefully temperature-controlled when processing high-regrind materials,",
+      "replace": "The choice between <a data-link=\"article:600124da-7585-41ff-82be-7f379fea13f2\">hot runner and cold runner systems</a> matters here: hot runners should be carefully temperature-controlled when processing high-regrind materials,",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Screw speed optimization balances mixing requirements with shear heating minimization. Lower screw speeds (150-200 rpm) generally provide better results with regrind materials compared to high-speed processing, even though cycle times may increase slightly. The improved property retention typically justifies the modest productivity impact in precision applications.</p><table class='editor-table'><thead><tr><th scope=\"col\">Processing Parameter</th><th scope=\"col\">Virgin Material</th><th scope=\"col\">25% Regrind</th><th scope=\"col\">40% Regrind</th><th scope=\"col\">Critical Considerations</th></tr></thead><tbody><tr><td>Melt Temperature (°C)</td><td>220-240</td><td>210-230</td><td>200-220</td><td>Reduce to minimize degradation</td></tr><tr><td>Injection Speed (%)</td><td>80-100</td><td>70-90</td><td>60-80</td><td>Lower speed reduces shear heating</td></tr><tr><td>Screw Speed (rpm)</td><td>200-300</td><td>150-250</td><td>100-200</td><td>Balance mixing and heat generation</td></tr><tr><td>Back Pressure (bar)</td><td>5-15</td><td>8-18</td><td>10-20</td><td>Higher pressure improves mixing</td></tr><tr><td>Residence Time (min)</td><td>3-8</td><td>2-6</td><td>2-4</td><td>Minimize thermal exposure</td></tr></tbody></table>",
+      "replace": "<p>Screw speed balances mixing against shear heating. Moderate screw speeds generally give better results with regrind than fast recovery, as long as recovery still finishes within the cooling time.</p><table class='editor-table'><thead><tr><th scope=\"col\">Processing Parameter</th><th scope=\"col\">Adjustment With Regrind</th><th scope=\"col\">Reason</th></tr></thead><tbody><tr><td>Melt temperature</td><td>Low end of the resin maker's range</td><td>Limits further degradation</td></tr><tr><td>Injection speed</td><td>No faster than filling requires</td><td>Less shear heating</td></tr><tr><td>Screw speed</td><td>Moderate, recovery within cooling time</td><td>Less shear heating</td></tr><tr><td>Back pressure</td><td>Enough for a uniform melt</td><td>Mixing against shear heat</td></tr><tr><td>Residence time</td><td>Shot size matched to barrel capacity</td><td>Less thermal exposure</td></tr><tr><td>Drying</td><td>Same as virgin resin, or stricter</td><td>Ground particles take up water quickly</td></tr></tbody></table>",
+      "note": "unsourced screw speeds removed; material-agnostic numeric table (no resin named) replaced by the direction of each adjustment"
+    },
+    {
+      "find": "Statistical process control (SPC) charts require tighter control limits when regrind ratios exceed 20%, as process variation typically increases by 15-25% compared to virgin material processing. This increased variation affects",
+      "replace": "Process variation usually increases with regrind, so statistical process control (SPC) limits should be calculated from data collected with the regrind share actually used, not copied from runs with virgin material. This variation affects",
+      "note": "unsourced percentages removed; 'tighter limits for larger variation' was contradictory"
+    },
+    {
+      "find": "<p>When compared to marketplace alternatives, Microns Hub's direct manufacturing approach ensures superior quality control through integrated regrind management systems and real-time process monitoring. Our technical expertise enables optimization of regrind ratios specific to each application, delivering both cost savings and consistent quality that marketplace platforms cannot match through their distributed supplier networks.</p>",
+      "replace": "<p>Keeping the regrind share constant matters as much as its level. Blending by weight with a proportioning feeder, rather than by eye at the hopper, keeps melt viscosity and shrinkage stable from shot to shot.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Closed regrind loop in injection molding</title><rect x=\"15\" y=\"60\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Virgin</text><text x=\"90\" y=\"104\" text-anchor=\"middle\" fill=\"#1f2a37\">resin</text><rect x=\"195\" y=\"60\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"270\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Dryer and</text><text x=\"270\" y=\"104\" text-anchor=\"middle\" fill=\"#1f2a37\">blender</text><rect x=\"375\" y=\"60\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"450\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Molding</text><text x=\"450\" y=\"104\" text-anchor=\"middle\" fill=\"#1f2a37\">machine</text><rect x=\"555\" y=\"60\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"630\" y=\"86\" text-anchor=\"middle\" fill=\"#1f2a37\">Good</text><text x=\"630\" y=\"104\" text-anchor=\"middle\" fill=\"#1f2a37\">parts</text><rect x=\"375\" y=\"230\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"450\" y=\"256\" text-anchor=\"middle\" fill=\"#1f2a37\">Sprues and</text><text x=\"450\" y=\"274\" text-anchor=\"middle\" fill=\"#1f2a37\">rejects</text><rect x=\"195\" y=\"230\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"265\" text-anchor=\"middle\" fill=\"#1f2a37\">Granulator</text><line x1=\"165\" y1=\"90\" x2=\"185\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"185,84 195,90 185,96\" fill=\"#1f2a37\"/><line x1=\"345\" y1=\"90\" x2=\"365\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"365,84 375,90 365,96\" fill=\"#1f2a37\"/><line x1=\"525\" y1=\"90\" x2=\"545\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"545,84 555,90 545,96\" fill=\"#1f2a37\"/><line x1=\"450\" y1=\"120\" x2=\"450\" y2=\"220\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"444,220 450,230 456,220\" fill=\"#b45309\"/><line x1=\"375\" y1=\"260\" x2=\"355\" y2=\"260\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"355,254 345,260 355,266\" fill=\"#b45309\"/><line x1=\"270\" y1=\"230\" x2=\"270\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"263,130 270,120 277,130\" fill=\"#0f766e\"/><text x=\"282\" y=\"180\" text-anchor=\"start\" fill=\"#0f766e\">Regrind</text><text x=\"270\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Fixed regrind share</text></svg><figcaption>Illustration: a closed regrind loop, in which sprues, runners and rejected parts are granulated and returned to the dryer and blender, where they are mixed with virgin resin at a fixed share (not to scale).</figcaption></figure>",
+      "note": "marketplace comparison and company claims removed; constant blending ratio added; figure"
+    },
+    {
+      "find": "Material cost savings typically range from €0.15-0.45 per kilogram depending on the base polymer and market conditions, but these savings must be weighed against potential quality costs and processing modifications.</p><p>Processing cost impacts include equipment modifications, additional quality control measures, and potential productivity losses from processing parameter adjustments. Temperature reductions may increase cycle times by 5-15%, directly affecting throughput in high-volume applications. However, improved scrap rates and reduced material costs often offset these productivity impacts, particularly in applications where regrind ratios can exceed 25%.</p><p>Quality costs represent the most significant economic risk in regrind utilization programs. Part failures in the field can cost 10-100 times the original material savings, making conservative regrind ratio selection essential for critical applications.",
+      "replace": "Material savings depend on the price of the base polymer and on how much sprue, runner and reject material the process generates, and they must be weighed against potential quality costs and processing changes.</p><p>Processing cost impacts include equipment such as granulators and blenders, additional quality control, and possible productivity losses from changed settings, for example a longer cycle. Lower material costs often offset these, most clearly where the process generates a large share of runners.</p><p>Quality costs represent the most significant economic risk in regrind programs. A single field failure can cost far more than the material saved, which makes a conservative regrind share essential for critical applications.",
+      "note": "unsourced savings per kilogram, cycle time increases and cost multiples removed"
+    },
+    {
+      "find": "<p>Break-even analysis typically shows positive returns for regrind ratios up to 20-25% in most applications, with diminishing returns beyond 30% due to increased quality risks and processing complications.",
+      "replace": "<p>Break-even analysis usually favors moderate regrind shares, with diminishing returns as quality risks and processing complications grow.",
+      "note": "unsourced break-even ratios removed"
+    },
+    {
+      "find": "<p>Through our manufacturing services, Microns Hub provides comprehensive economic analysis tools that help optimize regrind ratios for specific applications and quality requirements. Our integrated approach considers material properties, processing parameters, and quality costs to identify optimal solutions that maximize both cost savings and performance reliability.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "Color matching becomes critical when aesthetic requirements exist, as regrind materials may show slight color variations even within the same polymer grade. Contamination levels above 0.1% by weight typically indicate the need for additional cleaning or rejection of the material lot.</p><p>Statistical sampling protocols must account for the increased variability inherent in regrind materials. Sample sizes should be increased by 25-50% compared to virgin material protocols to achieve equivalent confidence levels in quality assessments.",
+      "replace": "<a data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">Color matching</a> becomes critical when aesthetic requirements exist, as regrind may shift color through its heat history even within the same polymer grade. A contamination limit agreed in advance decides whether a lot is cleaned or rejected.</p><p>Statistical sampling protocols must account for the increased variability of regrind. Larger samples than for virgin material are needed to reach the same confidence in quality assessments.",
+      "note": "unsourced contamination limit and sample size increase removed; internal link"
+    },
+    {
+      "find": "Accelerated aging tests help predict long-term performance, but real-time studies over 30-90 days provide more reliable data for critical applications.",
+      "replace": "Accelerated aging tests help predict long-term performance, but real-time aging studies provide more reliable data for critical applications.",
+      "note": "unsourced duration removed"
+    },
+    {
+      "find": "<p>For applications requiring <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> or similar precision manufacturing, the integration of quality systems across different manufacturing processes becomes essential for maintaining overall product quality when some components utilize regrind materials.</p>",
+      "replace": "",
+      "note": "off-topic paragraph with a second service link removed"
+    },
+    {
+      "find": "This failure mode requires specific testing protocols including environmental stress crack resistance (ESCR) evaluation per ASTM D1693.</p>",
+      "replace": "For polyethylene parts, environmental stress crack resistance (ESCR) is evaluated with the bent-strip test of <a data-link=\"src:astm-d1693\">ASTM D1693 for ethylene plastics</a>; other polymers need chemical resistance tests matched to the service media.</p>",
+      "note": "ASTM D1693 covers ethylene plastics only; scope corrected; source"
+    },
+    {
+      "find": "Maleic anhydride grafting and peroxide-induced reactive processing can restore some properties lost during multiple processing cycles, potentially extending useful regrind ratios by 5-10 percentage points in suitable applications.</p>",
+      "replace": "Maleic anhydride grafting and peroxide-induced reactive processing can restore some properties lost during multiple processing cycles, which can allow a higher regrind share in suitable applications.</p>",
+      "note": "unsourced percentage points removed"
+    },
+    {
+      "find": "<p>The development of <a href=\"/en/blog/knit-line-strength-designing-around-weak-points-in-multi-gate-parts\" data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">advanced molding techniques</a> continues to expand the possibilities for regrind utilization in precision applications, where traditional approaches might be limited by quality requirements.</p>",
+      "replace": "<p>Validation tests should also cover the weak spots of the part, such as <a data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">knit lines in multi-gate parts</a>, where any loss of material strength tends to show first.</p>",
+      "note": "anchor did not match the target; rewritten"
+    },
+    {
+      "find": "<p>Regulatory requirements increasingly favor recycled content utilization, with European Union directives targeting specific recycled content levels for various product categories.",
+      "replace": "<p>Regulatory requirements increasingly favor recycled content, and European Union rules set minimum recycled content for some product categories.",
+      "note": "wording tightened"
+    },
+    {
+      "find": "<p>Life cycle assessment (LCA) studies consistently show environmental benefits for regrind utilization even when processing energy requirements increase slightly. Carbon footprint reductions of 15-30% are typical for products incorporating 25-35% regrind content, making these approaches attractive for companies with sustainability commitments.</p>",
+      "replace": "<p>Life cycle assessment (LCA) studies generally show environmental benefits for regrind use, because each kilogram of regrind replaces virgin polymer, even when processing energy rises slightly.</p>",
+      "note": "unsourced carbon footprint figures removed"
+    },
+    {
+      "find": "Medical device applications present the most stringent requirements for regrind utilization, with most applications prohibited from using recycled content due to biocompatibility and sterility concerns. However, non-patient-contact components may allow limited regrind usage with appropriate validation and regulatory approval.</p>",
+      "replace": "Medical device applications present the most stringent requirements: the device specification often excludes regrind, particularly for patient-contact parts, and any regrind use has to be validated and documented by the device manufacturer.</p>",
+      "note": "overstated prohibition corrected"
+    },
+    {
+      "find": "<p>For most general-purpose applications using common thermoplastics like polyethylene and polypropylene, safe regrind ratios typically range from 25-30%. This range maintains acceptable mechanical properties while providing significant cost savings. However, the specific limit depends on the application's stress requirements, environmental conditions, and acceptable risk levels. Critical applications should use lower ratios (15-20%), while non-structural applications may accommodate higher ratios with appropriate testing validation.</p>",
+      "replace": "<p>There is no universal safe ratio. For general-purpose parts in polyethylene and polypropylene, the share recommended in the resin maker's processing guide is the usual starting point, confirmed by testing. The limit depends on the part's loads, environment and acceptable risk: critical parts call for a lower share or none, while non-structural parts may accept more after validation.</p>",
+      "note": "unsourced ratios removed"
+    },
+    {
+      "find": "Clean regrind with contamination levels below 0.05% may allow ratios up to 30-35%, while contamination levels of 0.2-0.5% may require reducing ratios to 15-20% to maintain acceptable properties.",
+      "replace": "Clean, well-separated regrind allows a higher share than regrind with even traces of foreign material, which may have to be limited sharply or rejected.",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "Reducing processing temperatures by 10-15°C when using high regrind ratios helps preserve remaining molecular weight",
+      "replace": "Running at the low end of the temperature range with high regrind shares helps preserve the remaining molecular weight",
+      "note": "unsourced reduction removed"
+    },
+    {
+      "find": "starting with conservative ratios (10-15%) and incrementally increasing",
+      "replace": "starting with a conservative share and incrementally increasing it",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "Polyolefins (PE, PP) typically tolerate 25-35% regrind ratios due to their chemical stability. Styrenic polymers (PS, ABS) are more limited to 15-25% ratios due to processing sensitivity. Engineering plastics like polycarbonate and nylon require very conservative approaches, often limited to 10-20% ratios due to their complex molecular structures and sensitivity to thermal and hydrolytic degradation.</p>",
+      "replace": "Polyolefins (PE, PP) are generally the most tolerant because of their chemical stability. Styrenic polymers (PS, ABS) are more sensitive to heat history and, in the case of ABS, to oxidation of the rubber phase. Engineering plastics such as polycarbonate and nylon need the most conservative approach because of their sensitivity to hydrolysis, and POM because of its thermal instability. More injection molding material topics are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "unsourced ratios removed; topic page link"
+    },
+    {
+      "find": "and statistical process control with tighter limits than virgin material processing.",
+      "replace": "and statistical process control with limits calculated from runs at the regrind share actually used.",
+      "note": "contradiction removed"
+    },
+    {
+      "find": "Food contact applications require regulatory approval and extensive migration testing. Medical devices typically prohibit regrind usage in patient-contact applications.",
+      "replace": "Food contact applications require compliance documentation and migration testing. Medical device specifications often exclude regrind from patient-contact parts.",
+      "note": "overstatement softened"
+    },
+    {
+      "find": "Temperature reduction represents the most effective approach for preserving properties,",
+      "replace": "Temperature reduction is one of the most effective ways of preserving properties,",
+      "note": "softened"
+    },
+    {
+      "find": "Cold runner systems with proper sizing provide better results for regrind applications.",
+      "replace": "Cold runners are themselves the main source of regrind, so their size also sets how much regrind the process produces.",
+      "note": "unsupported claim replaced by a correct relation"
+    },
+    {
+      "find": "The polydispersity index increases with regrind content, indicating broader molecular weight distributions that typically result in reduced impact properties and increased processing variability.",
+      "replace": "Changes in average molecular weight and polydispersity with regrind content help explain reduced impact properties and increased processing variability.",
+      "note": "direction of the polydispersity change depends on the polymer"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-83905",
+        "sentence": "Melt flow rate measurements by the ISO 1133-1 melt flow rate method track molecular weight changes through processing cycles."
+      },
+      {
+        "pool_id": "astm-d1693",
+        "sentence": "For polyethylene parts, environmental stress crack resistance (ESCR) is evaluated with the bent-strip test of ASTM D1693 for ethylene plastics."
+      }
+    ],
+    "internal_links": [
+      "drying moisture-sensitive resins -> Moisture-Sensitive Resins: Drying Protocols for PC, PBT, and Nylon",
+      "hot runner and cold runner systems -> Hot Runner vs. Cold Runner Systems: Material Waste vs. Tooling Cost",
+      "Color matching -> Color Matching Across Resin Batches: Specifying RAL and Pantone for Molders",
+      "knit lines in multi-gate parts -> Knit Line Strength: Designing Around Weak Points in Multi-Gate Parts",
+      "POM (acetal) -> material pom-acetal",
+      "injection molding -> page services/injection-molding",
+      "injection molding guides -> page blog/category/injection-molding"
+    ],
+    "removed": "Opening claim about millions in warranty claims; invented company testing programme naming Microns Hub; marketplace comparison paragraph; 'Through our manufacturing services' paragraph; off-topic sheet metal paragraph with a second service link; anchor 'advanced molding techniques' on the knit line article. Both tables carried invented numbers (maximum ratios, property losses, temperature tolerances, and a parameter table with no resin named); they were replaced by qualitative tables of degradation mechanisms and process adjustments.",
+    "figures": [
+      "Closed regrind loop: virgin resin and regrind through dryer and blender to the molding machine; sprues and rejects granulated and returned at a fixed share"
+    ],
+    "standards": "ASTM D1693 scope corrected to ethylene plastics (it is not a general ESCR test). ISO 1133 cited as ISO 1133-1:2022. ISO 527 and ISO 179 named without a link (only two sources allowed).",
+    "unsourced": "Removed or softened: 25-30 % general limit, 5-15 % and 8-12 % molecular weight loss per cycle, 40 % contamination threshold, 15 % for PVC and POM, 20-30 % and 15-25 % impact drops, contamination levels 0.1-0.2 %, 2-3 %, 0.5 %, 0.05 %, LDPE 35 % below 200 °C, HDPE 40-50 % and 30 %, PP 20 %, PC 200 ppm, POM 10 % and 5 °C, nylon moisture 0.05-0.1 % / 0.3-0.5 % and 15-20 %, MFR rise 20-30 %, temperature reduction 10-15 °C, screw speeds, SPC variation 15-25 %, €0.15-0.45/kg, cycle time 5-15 %, 10-100x failure cost, break-even 20-30 %, sample size 25-50 %, 30-90 days, 5-10 points, carbon footprint 15-30 %, FAQ ratios. Kept as general knowledge without a source: PVC releases HCl and must not be mixed with POM; PE can crosslink or branch during reprocessing."
+  }
+}
