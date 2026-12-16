@@ -1,0 +1,269 @@
+{
+  "slug": "snap-fits-designing-durable-cantilever-clips-for-plastic-assemblies",
+  "meta_title": "Snap-Fit Design: Durable Cantilever Clips | Microns Hub",
+  "meta_description": "Cantilever snap-fit design keeps the root strain below the material's limit. This guide covers beam sizing, materials, lead-in angles and molding.",
+  "excerpt": "Cantilever snap-fits last when the root strain stays within the material's limit. Beam size, hook geometry, material and mold design all matter.",
+  "edits": [
+    {
+      "find": "<p>Cantilever snap-fit failures represent one of the most critical design challenges in plastic assembly manufacturing. With deflection stresses reaching 80-90% of material yield strength during engagement, the margin for error in cantilever clip design is minimal. Understanding the precise relationship between beam geometry, material properties, and cyclic loading becomes essential for creating assemblies that maintain functionality over thousands of engagement cycles.</p>",
+      "replace": "<p>A cantilever snap-fit is a short plastic beam with a hook at its tip that bends aside during assembly and springs back behind a catch. It joins parts without screws or adhesive, but the beam is usually strained close to what the material can tolerate during engagement, so the margin for error is small. Durable clips come from understanding how beam geometry, material properties and repeated loading interact.</p>",
+      "note": "opening without the invented 80-90 % figure"
+    },
+    {
+      "find": "<li>Cantilever snap-fit design requires maintaining deflection stress below 80% of material yield strength to prevent premature failure</li><li>Beam thickness directly controls deflection capability, with optimal thickness typically 0.5-1.5 mm for most thermoplastic applications</li><li>Material selection between PC, POM, and PA6 significantly impacts both insertion force and durability performance</li><li>Proper lead-in geometry reduces insertion force by 30-40% while improving user experience and component longevity</li>",
+      "replace": "<li>Size the beam so that the strain at its root stays below the allowable strain of the chosen material</li><li>Root strain grows with beam thickness and deflection and falls with the square of beam length</li><li>PC, POM, PA6, PP and ABS differ widely in stiffness, allowable strain and resistance to repeated cycles</li><li>A shallow lead-in angle and low friction reduce insertion force; the return angle sets how hard the joint is to separate</li>",
+      "note": "takeaways without invented percentages and thickness range"
+    },
+    {
+      "find": "The maximum stress occurs at the root of the cantilever, following the relationship σ = 6Fh/bt², where F represents the deflection force, h is the deflection distance, b is the beam width, and t represents beam thickness.</p>",
+      "replace": "The maximum bending stress occurs at the root: σ = 6FL/(bt²), with F the deflection force at the hook, L the beam length from root to hook, b the width and t the thickness. For a uniform beam this gives a root strain ε = 1.5tδ/L², where δ is the deflection needed to clear the catch, normally the undercut depth.</p>",
+      "note": "formula corrected: the moment arm is the beam length, not the deflection; strain formula added (follows from the two beam equations)"
+    },
+    {
+      "find": "<p>Critical design parameters center on the beam's aspect ratio and material properties. For thermoplastics like polycarbonate (PC), maintaining stress levels below 45-50 MPa ensures reliable performance across temperature ranges. The deflection angle typically should not exceed 15-20 degrees to prevent permanent deformation, though this varies significantly with material choice and operating temperature.</p>",
+      "replace": "<p>Plastics have no sharp elastic limit, so the limit is usually expressed as an allowable strain, and design tools such as the <a data-link=\"src:basf-snapfit-app\">snap-fit calculator published by BASF</a> check the operating strain of the beam against the allowable strain of the material. The allowable value is lower for a clip engaged many times than for one assembled once; take it from the data of the actual grade.</p>",
+      "note": "invented stress and angle limits replaced by the allowable-strain check; source"
+    },
+    {
+      "find": "<p>Length-to-thickness ratios between 8:1 and 12:1 provide optimal balance between flexibility and strength. Shorter ratios create excessive insertion forces, while longer ratios may result in buckling failure modes. The cantilever's neutral axis position becomes critical in determining stress distribution, particularly when incorporating stress concentration features like undercuts or retention grooves.</p>",
+      "replace": "<p>The length-to-thickness ratio is therefore the main lever: a longer beam lowers both root strain and insertion force for a given undercut, at the cost of space and holding force. The formulas assume a rigid root; in a real part the root wall deforms slightly, and any notch or sharp corner near the root raises the local stress above the calculated value.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cantilever snap-fit beam with length, thickness, undercut and lead-in ramp</title><path d=\"M60 90 L140 90 L140 160 Q140 170 150 170 L430 170 L430 128 L455 128 L500 170 L500 200 L150 200 Q140 200 140 210 L140 300 L60 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M140 185 Q330 185 500 225\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"512\" y=\"238\" fill=\"#1f2a37\">Deflected</text><circle cx=\"146\" cy=\"170\" r=\"14\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M226 118 L158 162\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"230\" y=\"116\" fill=\"#b45309\">Max strain</text><path d=\"M140 280 L430 280 M140 272 L140 288 M430 272 L430 288 M430 205 L430 288\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"285\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">L</text><path d=\"M505 170 L560 170 M505 200 L560 200 M548 170 L548 200\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"566\" y=\"191\" fill=\"#1f2a37\">t</text><path d=\"M425 128 L405 128 M412 128 L412 170 M406 170 L418 170\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"400\" y=\"155\" text-anchor=\"end\" fill=\"#0f766e\">δ</text><path d=\"M462 78 L433 125\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"470\" y=\"70\" text-anchor=\"middle\" fill=\"#1f2a37\">Return face</text><path d=\"M556 114 L482 150\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"560\" y=\"110\" fill=\"#1f2a37\">Lead-in ramp</text><text x=\"100\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Base wall</text></svg><figcaption>Illustration: a cantilever beam of length L and thickness t deflects by the undercut depth δ during assembly, with the highest strain at the root (not to scale).</figcaption></figure>",
+      "note": "buckling claim and invented ratio removed; figure 1"
+    },
+    {
+      "find": "<p>Polycarbonate excels in applications requiring high deflection capability and temperature stability.",
+      "replace": "<p>The table gives indicative ranges for unfilled grades; PA6 values vary strongly with moisture. Polycarbonate excels in applications requiring high deflection capability and temperature stability.",
+      "note": "table qualified as indicative"
+    },
+    {
+      "find": "<p>Polyoxymethylene (POM) provides superior dimensional stability and low friction properties, making it ideal for repeatedly engaged snap-fits. The material's low moisture absorption ensures consistent performance across humidity variations, though its brittleness at low temperatures limits some applications.</p>",
+      "replace": "<p><a data-link=\"material:pom-acetal\">POM (acetal)</a> provides good dimensional stability and low friction, which suits snap-fits that are engaged repeatedly. Its low moisture absorption keeps performance consistent across humidity changes, but it is sensitive to notches, so the root radius matters even more than with tougher materials.</p>",
+      "note": "material link; low-temperature brittleness claim replaced by notch sensitivity"
+    },
+    {
+      "find": "Typically, 15-30% glass content provides good strength enhancement while maintaining reasonable flexibility for snap-fit applications.</p>",
+      "replace": "Because their allowable strain is much lower, filled grades usually need a longer or thinner beam than the unfilled grade for the same undercut.</p>",
+      "note": "unsourced glass content range removed"
+    },
+    {
+      "find": "Tapered profiles, with thickness varying from root to tip, can reduce material volume while maintaining strength. A typical taper reduces thickness by 20-30% from root to tip, creating more uniform stress distribution along the beam length.</p>",
+      "replace": "Tapered profiles, thicker at the root and thinner at the hook, spread the bending strain more evenly along the beam, so the same deflection produces a lower peak strain at the root than a uniform beam of the root thickness.</p>",
+      "note": "unsourced taper percentage removed"
+    },
+    {
+      "find": "<p>Lead-in angles between 15-25 degrees facilitate smooth engagement while minimizing insertion force peaks. Steeper angles reduce the required deflection but may increase contact stresses on mating components. The transition radius at the beam root requires careful attention, with minimum radii of 0.2-0.4 mm depending on material and beam thickness to prevent stress concentration failures.</p>",
+      "replace": "<p>A shallow lead-in angle lowers the peak insertion force; a steeper ramp needs more push and raises contact stress on the mating part. The deflection itself is set by the undercut depth, not by the ramp. A sharp internal corner at the beam root concentrates stress exactly where the strain is highest, so make the root radius as large as the geometry and the mold allow.</p>",
+      "note": "wrong claim (steeper angle reduces deflection) corrected; unsourced numbers removed"
+    },
+    {
+      "find": "The undercut depth typically ranges from 0.3-0.8 mm, balancing retention force with disengagement difficulty. Sharp undercuts provide positive retention but create stress concentrations that may initiate fatigue cracks. Radiused undercuts with 0.1-0.2 mm radii offer improved stress distribution while maintaining adequate retention.</p>",
+      "replace": "A deeper undercut holds more securely but needs more deflection and root strain. A return face near 90 degrees makes a joint that can only be released by hand, while an inclined return face lets it be pulled apart with a defined force. Small radii on the hook reduce stress concentrations.</p>",
+      "note": "unsourced dimensions removed; return angle explained"
+    },
+    {
+      "find": "Beam thickness variations of ±0.05 mm can alter insertion forces by 15-20%, making tight process control essential for high-volume production.</p>",
+      "replace": "Because the deflection force grows with the cube of the thickness, ±0.05 mm on a 1 mm beam changes the force by roughly ±15 %. Tolerances for molded features are commonly agreed by reference to <a data-link=\"src:iso-90304\">ISO 20457 for plastic moulded parts</a>, and the same reasoning applies to <a data-link=\"article:cc9d79a9-4fb2-4fef-a511-ce3debe1bded\">tolerance stacking in snap assemblies</a>.</p>",
+      "note": "force variation derived from t cubed; source; article link"
+    },
+    {
+      "find": "<td>Force variation 15-20%</td>",
+      "replace": "<td>Force variation 8-20%</td>",
+      "note": "recomputed from the cube of thickness for the ranges in the row"
+    },
+    {
+      "find": "<td>Retention force 25-30%</td>",
+      "replace": "<td>Retention force 8-20%</td>",
+      "note": "retention force is proportional to the deflection, so the row's tolerances give 8 to 20 %"
+    },
+    {
+      "find": "Crystalline materials like POM exhibit higher shrinkage rates (1.8-2.2%) compared to amorphous materials like PC (0.5-0.7%).",
+      "replace": "Semi-crystalline materials such as POM typically shrink about 1.8 to 2.2 %, compared with about 0.5 to 0.7 % for amorphous materials such as PC.",
+      "note": "terminology"
+    },
+    {
+      "find": "<p>Gate location significantly affects final part quality and dimensional consistency. Gates positioned too close to the cantilever root may create weld lines or residual stress concentrations. Optimal gate placement typically positions the gate 2-3 times the cantilever length away from the beam root, allowing proper flow patterns and stress distribution.</p>",
+      "replace": "<p>Gate location affects part quality and dimensional consistency. A gate next to the beam root leaves residual stress where the strain is highest, and flow fronts meeting inside the beam form a weak line across it. Filling the beam in one direction, from root to hook, avoids both; <a data-link=\"article:243cbf07-a235-432f-9b0a-e2306410ec63\">mold flow analysis of weld lines</a> shows where flow fronts meet before the steel is cut.</p>",
+      "note": "invented 2-3 L rule removed; article link"
+    },
+    {
+      "find": "<p>Successful cantilever snap-fit production requires specialized mold design approaches that address both geometric complexity and material flow characteristics.",
+      "replace": "<p>In <a data-link=\"page:services/injection-molding\">injection molding of snap-fit parts</a>, the mold design has to address both the geometry and the flow of the material.",
+      "note": "service link"
+    },
+    {
+      "find": "Flexible core sections or sequential ejection systems may be necessary for complex geometries. The core supporting the cantilever undercut requires precise machining, often utilizing <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> to achieve the required surface finish and dimensional accuracy.</p>",
+      "replace": "Shallow hooks are sometimes stripped off as the beam flexes during ejection, which works only within what the warm part can take. Otherwise the hook is formed through a slot in the opposite mold half or released by a lifter or side action, as covered in <a data-link=\"article:ad642765-039c-4eee-a9fa-b77268f8b962\">designing side actions and lifters</a>.</p>",
+      "note": "CNC service pitch removed; article link"
+    },
+    {
+      "find": "Conformal cooling channels, positioned 8-12 mm from the cantilever surface, provide more uniform temperature control.",
+      "replace": "Conformal cooling channels that follow the part contour can give more uniform temperature control where straight drilled channels cannot reach.",
+      "note": "unsourced distance removed"
+    },
+    {
+      "find": "This theoretical value requires correction factors accounting for lead-in geometry, surface finish, and dynamic loading effects.</p>",
+      "replace": "This is the force perpendicular to the beam. The push needed to join the parts follows from the lead-in angle α and the friction coefficient μ: W = F(μ + tan α)/(1 − μ tan α); the return angle in place of α gives the separation force.</p>",
+      "note": "mating force relation added"
+    },
+    {
+      "find": "The retention force magnitude should provide secure assembly while allowing intentional disengagement when required. Values between 15-40 N suit most applications, though specific requirements vary widely.</p>",
+      "replace": "The retention force should keep the assembly secure while allowing intentional disengagement when required; the right value depends on the loads the joint must carry and on whether it must be opened by hand.</p>",
+      "note": "unsourced force range removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Beam Thickness (mm)</th><th scope=\"col\">Deflection (mm)</th><th scope=\"col\">Insertion Force (N)</th><th scope=\"col\">Max Stress (MPa)</th></tr></thead><tbody><tr><td>0.6</td><td>2.0</td><td>8-12</td><td>42-48</td></tr><tr><td>0.8</td><td>2.5</td><td>18-24</td><td>45-52</td></tr><tr><td>1.0</td><td>3.0</td><td>35-45</td><td>48-55</td></tr><tr><td>1.2</td><td>3.5</td><td>58-72</td><td>52-58</td></tr></tbody></table>",
+      "replace": "",
+      "note": "table removed: no beam length, width or material given, and its values contradict the formulas of the article (force should scale with t cubed times deflection)"
+    },
+    {
+      "find": "Typical test protocols involve 1000-10000 engagement cycles at maximum rated deflection, monitoring force changes and visual damage.</p>",
+      "replace": "A typical protocol cycles the joint at full deflection for more engagements than the product will see in service, monitoring the change in force and any visible damage.</p>",
+      "note": "unsourced cycle counts removed"
+    },
+    {
+      "find": "controlling surface finish to Ra 0.8 μm or better,",
+      "replace": "keeping the mold surface at the root smooth,",
+      "note": "unsourced Ra value removed"
+    },
+    {
+      "find": "Material selection and stress reduction both contribute to ESC prevention, with stress levels below 30% of yield strength providing good resistance for most environments.</p>",
+      "replace": "Material selection and a low sustained stress both contribute to ESC prevention; the safe level depends on the chemical, so check the chemical resistance data of the resin maker.</p>",
+      "note": "unsourced 30 % threshold removed"
+    },
+    {
+      "find": "These systems require careful material selection, typically favoring polyethylene or polypropylene for their superior flex-fatigue resistance. Design iterations using our manufacturing services can optimize hinge geometry for specific motion requirements.</p>",
+      "replace": "These systems require careful material selection, typically favoring polypropylene for its flex-fatigue resistance, and the geometry rules for <a data-link=\"article:6dc284a3-ead3-4e5a-8bf6-f011526f13e2\">living hinges in PP</a> apply to the hinge section.</p>",
+      "note": "manufacturing services pitch removed; article link"
+    },
+    {
+      "find": "Measurement uncertainty should remain below 10% of the specified tolerance to provide meaningful quality assessment.",
+      "replace": "A common rule of thumb keeps measurement uncertainty to about a tenth of the specified tolerance.",
+      "note": "stated as rule of thumb"
+    },
+    {
+      "find": "Material cost represents 40-60% of total component cost for most applications. While premium",
+      "replace": "Material is often a large share of the cost of a molded part. While premium",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Volume Range (units/year)</th><th scope=\"col\">Optimal Material Strategy</th><th scope=\"col\">Design Complexity</th><th scope=\"col\">Tooling Investment</th></tr></thead><tbody><tr><td>1,000-10,000</td><td>Performance-optimized</td><td>Complex geometry acceptable</td><td>€15,000-€35,000</td></tr><tr><td>10,000-100,000</td><td>Balanced cost/performance</td><td>Moderate complexity</td><td>€25,000-€60,000</td></tr><tr><td>100,000-1M</td><td>Cost-optimized materials</td><td>Simple, robust design</td><td>€45,000-€120,000</td></tr><tr><td>1M+</td><td>Lowest cost materials</td><td>Automation-friendly</td><td>€80,000-€250,000</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Volume Range (units/year)</th><th scope=\"col\">Material Strategy</th><th scope=\"col\">Design Complexity</th></tr></thead><tbody><tr><td>1,000-10,000</td><td>Performance-optimized</td><td>Complex geometry acceptable</td></tr><tr><td>10,000-100,000</td><td>Balanced cost/performance</td><td>Moderate complexity</td></tr><tr><td>100,000-1M</td><td>Cost-optimized materials</td><td>Simple, robust design</td></tr><tr><td>1M+</td><td>Lowest cost materials</td><td>Automation-friendly</td></tr></tbody></table>",
+      "note": "invented tooling prices removed"
+    },
+    {
+      "find": "<p> <a href=\"/en/blog/overmolding-guide-bonding-tpe-grips-to-hard-plastic-substrates\" data-link=\"article:0238ab58-724b-4b46-ba39-a7e9d83226f3\">Overmolding applications</a> may",
+      "replace": "<p><a data-link=\"article:0238ab58-724b-4b46-ba39-a7e9d83226f3\">Overmolding applications</a> may",
+      "note": "leading space removed"
+    },
+    {
+      "find": "The cantilever geometry must accommodate the overmolding process thermal cycle while maintaining functionality after TPE bonding.</p>",
+      "replace": "The cantilever geometry must accommodate the overmolding process thermal cycle while maintaining functionality after TPE bonding. More design rules for molded features are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Optimal beam thickness typically ranges from 0.5-1.5 mm depending on material choice and deflection requirements. Thicker beams provide greater strength but require higher insertion forces. The thickness should be sized to maintain maximum stress below 80% of material yield strength during deflection. Polycarbonate applications often use 0.8-1.2 mm thickness, while more flexible materials like polypropylene may utilize 0.6-1.0 mm sections.</p>",
+      "replace": "<p>There is no single optimum: the thickness follows from the undercut depth, the available beam length and the allowable strain of the material, through ε = 1.5tδ/L² for a uniform beam. Thicker beams hold more firmly but need higher insertion forces and reach a higher root strain for the same deflection, so a thicker beam usually has to be longer as well.</p>",
+      "note": "FAQ without invented ranges"
+    },
+    {
+      "find": "<p>Insertion force calculation uses the beam deflection equation F = (Ebt³δ)/(4L³), where E is elastic modulus, b is beam width, t is thickness, δ is deflection distance, and L is beam length. This theoretical value requires correction factors of 1.2-1.5x for lead-in geometry and surface friction effects.",
+      "replace": "<p>Start with the deflection force F = (Ebt³δ)/(4L³), where E is the elastic modulus (for plastics, preferably the secant modulus at the design strain), b is beam width, t is thickness, δ is deflection and L is beam length. The insertion force then follows from the lead-in angle α and the friction coefficient μ: W = F(μ + tan α)/(1 − μ tan α).",
+      "note": "invented correction factor replaced by the mating force relation"
+    },
+    {
+      "find": "optimizing lead-in angles to 15-25 degrees, improving surface finish to Ra 0.8 μm or better,",
+      "replace": "a shallower lead-in angle, a smoother contact surface to lower friction,",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "optimizing root geometry with adequate radii (minimum 0.2-0.4 mm),",
+      "replace": "optimizing root geometry with adequate radii,",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "Critical mold features include proper gate placement 2-3 cantilever lengths from the beam root, uniform cooling channel distribution to prevent warpage,",
+      "replace": "Critical mold features include a gate placed away from the beam root, uniform cooling to prevent warpage,",
+      "note": "unsourced rule removed"
+    },
+    {
+      "find": "Conformal cooling channels positioned 8-12 mm from thin sections provide optimal temperature control for consistent part quality.</p>",
+      "replace": "Conformal cooling can help where straight channels cannot follow the part.</p>",
+      "note": "unsourced distance removed"
+    },
+    {
+      "find": "<p>Understanding cantilever snap-fit failure mechanisms enables proactive design modifications that improve reliability and service life. Each failure mode presents distinct characteristics and prevention strategies.</p>",
+      "replace": "",
+      "note": "filler section intro removed"
+    },
+    {
+      "find": "<p>Sophisticated cantilever designs incorporate advanced features that enhance performance beyond basic beam deflection. These techniques address specific application challenges while maintaining manufacturing feasibility.</p>",
+      "replace": "",
+      "note": "filler section intro removed"
+    },
+    {
+      "find": "<th scope=\"col\">Yield Strength (MPa)</th><th scope=\"col\">Max Deflection Stress (MPa)</th><th scope=\"col\">Cost Factor</th></tr></thead><tbody><tr><td>PC (Polycarbonate)</td><td>2300-2400</td><td>60-65</td><td>48-52</td><td>1.8x</td></tr><tr><td>POM (Acetal)</td><td>2600-2900</td><td>65-70</td><td>52-56</td><td>1.5x</td></tr><tr><td>PA6 (Nylon 6)</td><td>1200-1600</td><td>50-80</td><td>40-64</td><td>1.2x</td></tr><tr><td>PP (Polypropylene)</td><td>1100-1500</td><td>32-37</td><td>26-30</td><td>1.0x</td></tr><tr><td>ABS</td><td>2100-2800</td><td>40-55</td><td>32-44</td><td>1.1x</td></tr>",
+      "replace": "<th scope=\"col\">Yield Strength (MPa)</th><th scope=\"col\">Relative Cost</th></tr></thead><tbody><tr><td>PC (Polycarbonate)</td><td>2300-2400</td><td>60-65</td><td>Higher</td></tr><tr><td>POM (Acetal)</td><td>2600-2900</td><td>65-70</td><td>Medium</td></tr><tr><td>PA6 (Nylon 6)</td><td>1200-1600</td><td>50-80</td><td>Medium</td></tr><tr><td>PP (Polypropylene)</td><td>1100-1500</td><td>32-37</td><td>Low</td></tr><tr><td>ABS</td><td>2100-2800</td><td>40-55</td><td>Low</td></tr>",
+      "note": "reviewer: the Max Deflection Stress column was 80 % of yield, the stress rule the article itself rejects in favour of allowable strain; the numeric cost factors were invented and are replaced by a qualitative ranking"
+    },
+    {
+      "find": "makes a joint that can only be released by hand,",
+      "replace": "makes a joint that can only be released by lifting the hook by hand or with a tool,",
+      "note": "reviewer: clarity"
+    },
+    {
+      "find": "<path d=\"M462 78 L433 125\"",
+      "replace": "<path d=\"M462 78 L433 140\"",
+      "note": "reviewer: figure leader now points at the return face itself"
+    },
+    {
+      "find": "<h3>How do I calculate insertion force for my snap-fit design?</h3>",
+      "replace": "<h3>How is the insertion force of a snap-fit calculated?</h3>",
+      "note": "reviewer: first-person question"
+    },
+    {
+      "find": "<h3>How can I reduce insertion force without compromising retention?</h3>",
+      "replace": "<h3>How can insertion force be reduced without compromising retention?</h3>",
+      "note": "reviewer: first-person question"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "basf-snapfit-app",
+      "publisher": "BASF (Ultrasim web services)",
+      "kind": "material maker technical library",
+      "title": "Snapfit app: design helper for snap-fit connections",
+      "url": "https://ultrasimweb.basf.com/snapfit/blog/introduction/",
+      "lang": "en",
+      "supports": "Snap-fit design solves the cantilever-beam problem (deflection, insertion and separation force) and checks the beam's operating strain against the allowable strain of the chosen plastic.",
+      "verified": "HTTP 200 2026-12-15, title read: Snapfit app: design helper for snap-fit connections"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "basf-snapfit-app",
+        "sentence": "Because plastics have no sharp elastic limit, the limit is usually expressed as an allowable strain rather than a stress, and design tools such as the snap-fit calculator published by BASF check the operating strain of the beam against the allowable strain of the chosen material."
+      },
+      {
+        "pool_id": "iso-90304",
+        "sentence": "Tolerances for molded features are commonly agreed by reference to ISO 20457 for plastic moulded parts."
+      }
+    ],
+    "internal_links": [
+      "tolerance stacking in snap assemblies -> Tolerance Stacking in Multi-Part Assemblies: GD&T for Plastic Snap Systems",
+      "mold flow analysis of weld lines -> Mold Flow Analysis: Identifying Weld Lines Before Cutting Steel",
+      "designing side actions and lifters -> Undercuts in Injection Molding: Designing Side Actions and Lifters",
+      "living hinges in PP -> Living Hinges: Material Selection (PP) and Geometry Rules",
+      "Overmolding applications -> Overmolding Guide: Bonding TPE Grips to Hard Plastic Substrates (kept)",
+      "POM (acetal) -> material page pom-acetal",
+      "injection molding of snap-fit parts -> services/injection-molding (replaces the CNC machining service link)",
+      "injection molding guides -> blog/category/injection-molding"
+    ],
+    "removed": "Leftover 'our manufacturing services' sentence; CNC machining service pitch; the insertion force table (no inputs, values inconsistent with the article's own formulas); the tooling price column; invented percentages and thresholds (80-90 % of yield, 30-40 % force reduction, 40-60 % material cost, 15-40 N, 1000-10000 cycles, 30 % ESC threshold, 2-3 L gate distance, 8-12 mm cooling distance). Reviewer: removed the 'Max Deflection Stress' column of the material table (it was 80 % of yield) and replaced the numeric cost factors by a qualitative ranking.",
+    "figures": [
+      "Side view of a cantilever snap-fit beam with length L, thickness t, undercut depth delta, return face, lead-in ramp, deflected shape and maximum strain at the root"
+    ],
+    "standards": "ISO 20457:2026 named for plastic moulded part tolerances (no correction needed).",
+    "unsourced": "Stress formula corrected (moment arm is L, not the deflection); strain formula and mating force relation are standard beam and wedge mechanics, not taken from a source. Removed or softened: 80 % of yield rule, 0.5-1.5 mm thickness range, 8:1-12:1 ratio and buckling claim, 15-20 degree deflection angle, 45-50 MPa PC limit, 15-30 % glass content, 20-30 % taper, 15-25 degree lead-in, 0.2-0.4 mm root radius, 0.3-0.8 mm undercut, Ra 0.8 um, correction factor 1.2-1.5x. Tolerance-table impact cells recomputed from t cubed and linear deflection. Material property table and cost factors kept as indicative but not verified against data sheets; shrinkage values for POM and PC are typical values, not sourced."
+  }
+}

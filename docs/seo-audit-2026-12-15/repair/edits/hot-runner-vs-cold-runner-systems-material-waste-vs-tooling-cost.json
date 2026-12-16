@@ -1,0 +1,235 @@
+{
+  "slug": "hot-runner-vs-cold-runner-systems-material-waste-vs-tooling-cost",
+  "meta_title": "Hot Runner vs. Cold Runner Systems | Microns Hub",
+  "meta_description": "Hot and cold runner molds differ in runner waste, regrind, cycle time, color changes and upkeep. This guide also shows how to estimate the break-even.",
+  "excerpt": "Hot runners remove runner scrap but cost more to build and maintain. This guide compares both systems on waste, cycle time, quality and break-even volume.",
+  "edits": [
+    {
+      "find": "<p>Runner system selection represents the most critical design decision in injection molding, directly impacting material waste rates, cycle times, and overall tooling investment. The choice between hot runner and cold runner systems fundamentally determines production economics, with material waste differences reaching up to 40% and tooling cost variations spanning €15,000 to €150,000 for complex multi-cavity molds.</p>",
+      "replace": "<p>The runner system carries the melt from the machine nozzle to the gates of an <a data-link=\"page:services/injection-molding\">injection mold</a>. A cold runner solidifies with every shot and has to be removed, reground or scrapped; a hot runner keeps the plastic molten and saves that material, but makes the mold more expensive and more demanding to run.</p>",
+      "note": "opening without invented waste and cost figures; service link"
+    },
+    {
+      "find": "<li>Hot runner systems eliminate material waste from runners but require initial tooling investments 3-5 times higher than cold runner alternatives</li><li>Cold runner systems offer lower upfront costs and simpler maintenance but generate 15-40% material waste depending on part geometry</li><li>Break-even analysis typically favors hot runners for production volumes exceeding 100,000 parts annually</li>",
+      "replace": "<li>Hot runner systems eliminate runner waste but raise the mold cost and the maintenance effort</li><li>Cold runner systems cost less up front and are simpler to maintain, but the runner share of each shot can be large on small parts</li><li>The break-even volume follows from the extra mold cost divided by the saving per part, and is highest for cheap resins and large parts with light runners</li>",
+      "note": "invented multiples, percentages and thresholds removed"
+    },
+    {
+      "find": "The manifold design distributes material directly to each cavity gate without creating solidified waste material.</p>",
+      "replace": "The manifold design distributes material directly to each cavity gate without creating solidified waste material. The system consists of a heated inlet, a manifold and nozzles, with <a data-link=\"src:moldmasters-what-is-hot-runner\">each heated component temperature-controlled individually</a>.</p>",
+      "note": "system elements; source"
+    },
+    {
+      "find": "<p>Temperature control accuracy within ±2°C ensures consistent melt flow and prevents material degradation. Modern hot runner controllers utilize PID algorithms with zone-specific heating, typically requiring 2-4 heating zones per runner branch. Power requirements range from 15-25 watts per cubic centimeter of manifold volume.</p>",
+      "replace": "<p>Stable temperature control ensures consistent melt flow and prevents degradation. Controllers regulate each zone, such as the manifold sections and every nozzle, in a closed loop with its own thermocouple, so that each gate can be trimmed individually.</p>",
+      "note": "unsourced control values removed"
+    },
+    {
+      "find": "<p>Thermal expansion management becomes critical in hot runner design. Manifold materials like H13 tool steel (hardness 48-52 HRC) provide thermal stability up to 400°C while maintaining dimensional accuracy. Expansion coefficients of 11.5 × 10⁻⁶ /°C require careful clearance calculations to prevent binding or leakage.</p>",
+      "replace": "<p>Thermal expansion management becomes critical in hot runner design. Steel expands by roughly 11 to 13 micrometers per meter per kelvin, so a manifold running a couple of hundred degrees hotter than the mold plates grows by a few tenths of a millimeter. Nozzle positions and seals are therefore designed for the hot condition, with insulating air gaps around the manifold.</p>",
+      "note": "expansion explained with an order-of-magnitude example; manifold hardness claim removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Hot Runner Component</th><th scope=\"col\">Operating Temperature Range</th><th scope=\"col\">Material Specification</th><th scope=\"col\">Typical Cost Range</th></tr></thead><tbody><tr><td>Manifold Block</td><td>200°C - 350°C</td><td>H13 Tool Steel, 48-52 HRC</td><td>€2,500 - €8,000</td></tr><tr><td>Nozzles</td><td>180°C - 380°C</td><td>Premium Tool Steel, Titanium Coating</td><td>€300 - €800 each</td></tr><tr><td>Temperature Controller</td><td>Ambient - 400°C Control</td><td>Multi-zone PID Control</td><td>€1,200 - €3,500</td></tr><tr><td>Heating Elements</td><td>Operating to 450°C</td><td>Cartridge/Band Heaters</td><td>€80 - €200 each</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Hot Runner Component</th><th scope=\"col\">Function</th><th scope=\"col\">Typical Construction</th></tr></thead><tbody><tr><td>Manifold</td><td>Splits the melt flow to the nozzles</td><td>Heated tool steel block, gun-drilled or two-piece brazed</td></tr><tr><td>Nozzles</td><td>Carry the melt to each gate</td><td>Tool steel body with heater; tip suited to the resin</td></tr><tr><td>Temperature Controller</td><td>Holds each zone at its set point</td><td>Multi-zone closed-loop control</td></tr><tr><td>Heating Elements</td><td>Supply heat to manifold and nozzles</td><td>Tubular, coil or cartridge heaters with thermocouples</td></tr></tbody></table>",
+      "note": "invented prices and unverified temperature limits removed"
+    },
+    {
+      "find": "Valve gate technology provides positive shut-off, eliminating gate vestiges entirely.",
+      "replace": "Valve gate technology closes each gate mechanically with a pin, leaving only a small, flat witness mark.",
+      "note": "wrong claim (vestige eliminated entirely) corrected"
+    },
+    {
+      "find": "The runner system must be ejected and typically ground for rework or disposed as waste material.</p>",
+      "replace": "The runner system must be ejected and typically ground for rework or disposed as waste material. A three-plate mold adds a second opening so that pin-point gates break off automatically, as explained in <a data-link=\"article:b0ca6518-22a8-4397-af97-5935113d8404\">two-plate versus three-plate molds</a>.</p>",
+      "note": "mold types; article link"
+    },
+    {
+      "find": "<p>Runner sizing calculations follow established flow principles, with runner diameter typically 1.5-2 times the gate land thickness. Pressure drop through cold runners ranges from 10-30% of total injection pressure, depending on runner length and cross-sectional area. Flow velocity should remain below 200 mm/second to prevent shear heating and flow marks.</p>",
+      "replace": "<p>Runner sizing is a compromise. A larger runner loses less pressure and stays open long enough to pack the part, but it weighs more, takes longer to cool and adds to the scrap. Round or trapezoidal cross-sections are common, and multi-cavity layouts are balanced so that each cavity fills at the same time; simulation helps where the layout cannot be naturally balanced.</p>",
+      "note": "unsourced sizing numbers removed"
+    },
+    {
+      "find": "<p>Material utilization efficiency varies significantly with part geometry. Small parts with complex runner networks may achieve only 60% material efficiency, while large parts can exceed 85%. The material waste calculation includes:</p>",
+      "replace": "<p>Material utilization varies strongly with part size and cavity count: on small parts the runner can weigh as much as, or more than, the parts themselves, while on large single-cavity parts it is a small share of the shot. The runner share of each shot is:</p>",
+      "note": "unsourced efficiencies removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Part Size Category</th><th scope=\"col\">Typical Material Efficiency</th><th scope=\"col\">Runner Waste Percentage</th><th scope=\"col\">Regrind Compatibility</th></tr></thead><tbody><tr><td>Micro Parts (&lt;1g)</td><td>45% - 65%</td><td>35% - 55%</td><td>Limited (max 15%)</td></tr><tr><td>Small Parts (1-10g)</td><td>65% - 80%</td><td>20% - 35%</td><td>Good (up to 25%)</td></tr><tr><td>Medium Parts (10-50g)</td><td>75% - 85%</td><td>15% - 25%</td><td>Excellent (up to 30%)</td></tr><tr><td>Large Parts (&gt;50g)</td><td>85% - 92%</td><td>8% - 15%</td><td>Excellent (up to 35%)</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Part Size Category</th><th scope=\"col\">Runner Share of Shot</th><th scope=\"col\">Effect on Runner Choice</th></tr></thead><tbody><tr><td>Micro Parts (&lt;1g)</td><td>Often larger than the parts</td><td>Strong case for a hot runner or a minimal cold runner</td></tr><tr><td>Small Parts (1-10g)</td><td>High</td><td>Hot runner often pays at volume</td></tr><tr><td>Medium Parts (10-50g)</td><td>Moderate</td><td>Depends on resin price and volume</td></tr><tr><td>Large Parts (&gt;50g)</td><td>Low</td><td>Single direct sprue or hot nozzle common</td></tr></tbody></table><p>Regrind recovers runner material only up to the ratio the application allows, and <a data-link=\"article:7ecb4a3e-2fb9-4816-ae8e-a92d921dbb42\">how much regrind a resin tolerates</a> differs between materials.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cold runner shot compared with a hot runner system</title><text x=\"185\" y=\"40\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Cold runner</text><rect x=\"175\" y=\"60\" width=\"20\" height=\"110\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"205\" y=\"110\" fill=\"#1f2a37\">Sprue</text><rect x=\"80\" y=\"170\" width=\"210\" height=\"20\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"240\" y=\"162\" text-anchor=\"middle\" fill=\"#1f2a37\">Runner</text><rect x=\"80\" y=\"190\" width=\"10\" height=\"15\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"280\" y=\"190\" width=\"10\" height=\"15\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"205\" width=\"70\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"250\" y=\"205\" width=\"70\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"85\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Part</text><text x=\"285\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Part</text><text x=\"185\" y=\"305\" text-anchor=\"middle\" fill=\"#b45309\">Runner ejected each shot</text><text x=\"535\" y=\"40\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Hot runner</text><rect x=\"520\" y=\"60\" width=\"30\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"530\" y=\"60\" width=\"10\" height=\"65\" fill=\"#b45309\"/><rect x=\"420\" y=\"110\" width=\"230\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"440\" y=\"125\" width=\"190\" height=\"10\" fill=\"#b45309\"/><rect x=\"430\" y=\"150\" width=\"30\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"610\" y=\"150\" width=\"30\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"440\" y=\"125\" width=\"10\" height=\"80\" fill=\"#b45309\"/><rect x=\"620\" y=\"125\" width=\"10\" height=\"80\" fill=\"#b45309\"/><rect x=\"410\" y=\"205\" width=\"70\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"590\" y=\"205\" width=\"70\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"445\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Part</text><text x=\"625\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Part</text><text x=\"535\" y=\"180\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Heated manifold</text><text x=\"535\" y=\"305\" text-anchor=\"middle\" fill=\"#0f766e\">Only parts ejected</text><rect x=\"200\" y=\"326\" width=\"18\" height=\"14\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"226\" y=\"338\" fill=\"#1f2a37\">Solidified</text><rect x=\"420\" y=\"326\" width=\"18\" height=\"14\" fill=\"#b45309\"/><text x=\"446\" y=\"338\" fill=\"#1f2a37\">Molten</text></svg><figcaption>Illustration: a cold runner solidifies and is ejected with the parts every shot, while a hot runner keeps the melt molten so only the parts are ejected (not to scale).</figcaption></figure>",
+      "note": "invented percentages replaced by a qualitative table; regrind; article link; figure 1"
+    },
+    {
+      "find": "Color changes require only purging the machine barrel, while hot runner systems need complete manifold purging, extending changeover times from 15 minutes to 2-3 hours.</p>",
+      "replace": "A color change in a cold runner mold requires only purging the machine barrel, while a hot runner also has to be purged of the old color, which can take much longer and is hardest in manifolds with dead spots.</p>",
+      "note": "unsourced times removed"
+    },
+    {
+      "find": "Hot runner systems typically increase initial mold costs by €15,000 to €50,000 for standard applications, with complex multi-cavity molds reaching €100,000+ premium.</p><p>Material cost savings from hot runners depend on material grade and waste percentage. Engineering thermoplastics like PEEK (€45-65 per kg) or PEI (€25-35 per kg) show rapid payback, while commodity materials like PP (€1.20-1.80 per kg) require higher volumes for justification.</p><p>Cycle time improvements from hot runners stem from eliminating runner cooling requirements. Typical cycle time reductions range from 15-25%, directly impacting production capacity and labor costs.</p><table class='editor-table'><thead><tr><th scope=\"col\">Production Volume</th><th scope=\"col\">Material Type</th><th scope=\"col\">Cold Runner Total Cost</th><th scope=\"col\">Hot Runner Total Cost</th><th scope=\"col\">Break-Even Point</th></tr></thead><tbody><tr><td>50,000 parts</td><td>Commodity (PP/PE)</td><td>€8,500</td><td>€28,500</td><td>Not Reached</td></tr><tr><td>100,000 parts</td><td>Engineering (PC/ABS)</td><td>€18,200</td><td>€32,800</td><td>180,000 parts</td></tr><tr><td>500,000 parts</td><td>High-Performance (PEEK)</td><td>€125,000</td><td>€95,000</td><td>45,000 parts</td></tr><tr><td>1,000,000 parts</td><td>Commodity (PP/PE)</td><td>€35,000</td><td>€42,000</td><td>1,200,000 parts</td></tr></tbody></table>",
+      "replace": "A hot runner adds the cost of the manifold, nozzles, controller and more complex mold plates, and the premium grows with the number of drops.</p><p>Material savings depend on the runner weight and the resin price: expensive resins such as PEEK or PEI repay a hot runner much faster than cheap, regrindable PP.</p><p>Cycle time falls only when the thick sprue or runner, not the part, decides how long the mold must stay closed.</p><p>A simple break-even estimate divides the extra mold cost by the saving per part: runner weight times resin price, less any regrind value, plus machine time saved, minus extra energy and maintenance. Compare the result with the expected lifetime volume.</p>",
+      "note": "invented prices, cycle time percentages and the inconsistent break-even table removed; break-even method added"
+    },
+    {
+      "find": "Heat-sensitive materials like PVC, POM, or TPU require careful temperature control to prevent degradation. Residence time limitations become critical - most thermoplastics should not exceed 30 minutes at processing temperature in hot runner systems.</p>",
+      "replace": "Heat-sensitive materials like PVC, <a data-link=\"material:pom-acetal\">POM</a> or TPU require careful temperature control to prevent degradation, and the melt volume held in the manifold should be small relative to the shot so that material does not stay hot for too many cycles.</p>",
+      "note": "unsourced 30 minute rule removed; material link"
+    },
+    {
+      "find": "<p>Crystalline materials such as PET, PBT, and PPS present additional challenges due to their sharp melting points and tendency to crystallize in low-flow areas. Hot runner design must ensure consistent flow velocity above 10 mm/second to prevent premature solidification.</p>",
+      "replace": "<p>Semi-crystalline materials such as PET, PBT and PPS present additional challenges due to their sharp melting points: they freeze quickly at a cool gate and can drool from a hot one, so the gate tip temperature needs particularly careful control and nozzle designs suited to the resin.</p>",
+      "note": "terminology; unsourced velocity removed"
+    },
+    {
+      "find": "Abrasion-resistant coatings like titanium nitride or diamond-like carbon extend nozzle life from 500,000 to 2+ million cycles in filled applications.</p>",
+      "replace": "Wear-resistant nozzle tips and replaceable gate inserts are used in filled applications.</p>",
+      "note": "unsourced cycle counts removed"
+    },
+    {
+      "find": "Hot runner systems may show color streaking during transitions, particularly with masterbatch concentrates exceeding 3% loading.</p>",
+      "replace": "Hot runner systems may show color streaking during transitions until all of the old color has been flushed out of the manifold.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>Hot runner systems provide superior cavity-to-cavity balance in multi-cavity molds. Pressure drop variation typically remains within 5% across all cavities, compared to 15-25% variation common in cold runner layouts. This consistency directly impacts dimensional control and weight variation.</p>",
+      "replace": "<p>Cavity-to-cavity balance matters in multi-cavity molds. In a cold runner, the frozen layer on the runner wall and the shear at each branch can make cavities fill unevenly even in a geometrically balanced layout; a hot runner avoids the frozen layer, and each nozzle can be trimmed.</p>",
+      "note": "invented percentages removed; mechanism explained"
+    },
+    {
+      "find": "Part quality improvements from hot runners include elimination of flow lines from cold runner reheating, reduced sink marks from more uniform filling, and improved surface finish. <a href=\"/en/blog/micro-molding-tolerances-for-parts-weighing-less-than-1-gram\" data-link=\"article:2bd70fa7-c108-4a85-b55e-e9e51eec3c0f\">Micro-molding applications</a> particularly benefit from hot runner precision, achieving dimensional tolerances of ±0.01 mm on critical features.</p>",
+      "replace": "Possible quality gains from hot runners include better packing, because the gate can stay open longer, and less sink near the gate. <a data-link=\"article:2bd70fa7-c108-4a85-b55e-e9e51eec3c0f\">Micro-molding applications</a> benefit because the runner can outweigh the part, provided the residence time of the small shot in the hot runner stays acceptable.</p>",
+      "note": "unsourced tolerance removed; residence time caveat"
+    },
+    {
+      "find": "<p>Weld line strength increases 15-25% with hot runner systems due to higher melt temperature at flow fronts. This improvement proves critical for structural components requiring maximum mechanical properties.</p>",
+      "replace": "<p>With several hot nozzles feeding one large part, sequential valve gating opens the gates one after another as the flow front passes, which can move or avoid weld lines on structural or cosmetic areas.</p>",
+      "note": "unsourced weld line percentage removed; sequential valve gating"
+    },
+    {
+      "find": "Hold pressure effectiveness increases from 60-70% (cold runner) to 85-95% (hot runner valve gates), reducing part shrinkage and improving dimensional stability.</p>",
+      "replace": "Closing the gate at a defined moment, rather than waiting for it to freeze, makes the packing phase more repeatable and can improve dimensional stability.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "<p>Hot runner maintenance complexity exceeds cold runner systems significantly. Scheduled maintenance intervals range from 250,000 to 500,000 cycles, requiring specialized training and diagnostic equipment. Component replacement costs include nozzles (€300-800 each), heaters (€80-200 each), and thermocouples (€45-120 each).</p><p>Preventive maintenance protocols must address thermal cycling effects, seal replacement, and heater calibration. Temperature sensor drift of ±3°C over 500,000 cycles requires periodic recalibration to maintain processing accuracy.</p><p>Cold runner systems offer simplified maintenance with standard toolmaking practices. Wear occurs primarily at gate areas, requiring occasional gate re-cutting or chrome plating restoration. Maintenance costs typically remain below €500 annually for moderate production volumes.</p>",
+      "replace": "<p>Hot runner maintenance is considerably more complex than cold runner maintenance. It requires electrical troubleshooting, heater and thermocouple checks, and care when disassembling hot components, and spare heaters, thermocouples and nozzle tips should be kept in stock. Intervals are best set by shot count and condition, as described in <a data-link=\"article:6612d731-d724-427a-9672-adea22c53208\">mold maintenance schedules</a>.</p><p>Preventive maintenance addresses thermal cycling effects, seals, heater circuits and thermocouple condition, and checks that each zone still reaches and holds its set point.</p><p>Cold runner systems are maintained with standard toolmaking practice. Wear occurs mainly at the gates, especially with filled resins, and is repaired by re-cutting or replacing gate inserts.</p>",
+      "note": "invented intervals, prices and drift removed; article link"
+    },
+    {
+      "find": "<p>Volume thresholds for hot runner justification vary by application:</p><p><strong>Commodity Materials:</strong> Minimum 250,000 parts annually<br><strong>Engineering Plastics:</strong> Minimum 100,000 parts annually<br><strong>High-Performance Materials:</strong> Minimum 50,000 parts annually<br><strong>Medical/Aerospace Applications:</strong> Quality requirements may justify hot runners regardless of volume</p>",
+      "replace": "<p>The volume at which a hot runner pays is lower for expensive resins, small parts with heavy runners and many cavities. A hidden gate, no runner handling in a clean room or very consistent parts can justify a hot runner regardless of volume.</p>",
+      "note": "invented thresholds removed"
+    },
+    {
+      "find": "Ratios exceeding 0.8:1 strongly favor hot runner implementation due to material waste concerns. Thin-wall applications (&lt;1.0 mm) benefit from hot runner temperature control for consistent filling.</p><p>Quality requirements including dimensional tolerance (±0.05 mm or tighter), surface finish (Ra &lt;0.8 μm), and mechanical property optimization often necessitate hot runner systems regardless of economic analysis.</p>",
+      "replace": "The heavier the runner relative to the part, the stronger the case for a hot runner. Thin-wall parts also benefit, because the melt reaches the gate without the pressure and temperature loss of a long cold runner.</p><p>Cosmetic gate requirements and part-to-part consistency are the quality arguments that most often decide for a hot runner.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Selection Factor</th><th scope=\"col\">Cold Runner Preferred</th><th scope=\"col\">Hot Runner Preferred</th><th scope=\"col\">Critical Threshold</th></tr></thead><tbody><tr><td>Annual Volume</td><td>&lt;100,000 parts</td><td>&gt;250,000 parts</td><td>Break-even analysis</td></tr><tr><td>Material Cost</td><td>&lt;€3.00 per kg</td><td>&gt;€10.00 per kg</td><td>€5.00 per kg</td></tr><tr><td>Part Tolerance</td><td>±0.10 mm or looser</td><td>±0.05 mm or tighter</td><td>±0.08 mm</td></tr><tr><td>Color Changes</td><td>Frequent (&gt;weekly)</td><td>Rare (&lt;monthly)</td><td>Changeover time impact</td></tr><tr><td>Cavitation</td><td>1-8 cavities</td><td>&gt;16 cavities</td><td>12 cavity threshold</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Selection Factor</th><th scope=\"col\">Cold Runner Preferred</th><th scope=\"col\">Hot Runner Preferred</th></tr></thead><tbody><tr><td>Annual Volume</td><td>Low to medium</td><td>High, over a long product life</td></tr><tr><td>Material Cost</td><td>Low-cost resin, regrind allowed</td><td>Expensive resin, regrind not allowed</td></tr><tr><td>Runner Weight</td><td>Small compared with the part</td><td>Comparable to or larger than the part</td></tr><tr><td>Color Changes</td><td>Frequent</td><td>Rare</td></tr><tr><td>Cavitation</td><td>Few cavities</td><td>Many cavities</td></tr></tbody></table>",
+      "note": "invented thresholds replaced by qualitative criteria"
+    },
+    {
+      "find": "<p>Valve gate technology evolution enables gate sizes down to 0.3 mm diameter while maintaining positive shut-off. This capability opens hot runner application to precision components previously requiring cold runner systems due to gate size limitations.</p>",
+      "replace": "<p>Smaller valve gates and nozzles with close pitch have opened hot runners to small precision components that previously required cold runners.</p>",
+      "note": "unsourced size removed"
+    },
+    {
+      "find": "Predictive maintenance algorithms can forecast component failures 2-4 weeks in advance, minimizing unplanned downtime.</p>",
+      "replace": "Monitoring heater current and temperature trends can reveal failing heaters and thermocouples before they stop production.</p>",
+      "note": "unsourced forecast claim removed"
+    },
+    {
+      "find": "<p>Microns Hub's comprehensive manufacturing services include detailed runner system analysis and optimization recommendations based on your specific production requirements, material selection, and quality objectives.</p>",
+      "replace": "<p>Related design decisions, from gating to mold layout, are covered in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "sales paragraph replaced by topic page link"
+    },
+    {
+      "find": "<p>Payback periods range from 6-18 months depending on production volume, material costs, and part complexity. High-volume production (&gt;500,000 parts annually) with engineering plastics typically achieves payback within 8-12 months through material savings and cycle time reduction.</p>",
+      "replace": "<p>The payback is the extra mold cost divided by the saving per part, spread over the annual volume. Small parts in expensive resins at high volume pay back fastest; large parts in cheap, regrindable resins may never pay back on material alone.</p>",
+      "note": "invented payback periods removed"
+    },
+    {
+      "find": "<p>Hot runner systems improve dimensional consistency by 40-60% compared to cold runners due to elimination of temperature variation from runner reheating. Cavity-to-cavity weight variation typically reduces from ±3% to ±1% in properly balanced hot runner molds.</p>",
+      "replace": "<p>A well-balanced hot runner with individually controlled nozzles can reduce cavity-to-cavity variation in fill and part weight, and valve gates make the end of packing repeatable. The size of the improvement depends on how well the cold runner it replaces was balanced.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "Materials with high filler content (&gt;30% glass fiber) may require more frequent maintenance due to abrasive wear on nozzle components.</p>",
+      "replace": "Highly filled materials, such as glass-fiber grades, cause abrasive wear on nozzle tips and gates and call for wear-resistant components and more frequent inspection.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "Training typically requires 2-3 days for basic maintenance, with advanced diagnostics requiring additional specialized training.</p>",
+      "replace": "The hot runner supplier's documentation and training are the usual starting point.</p>",
+      "note": "unsourced training duration removed"
+    },
+    {
+      "find": "<p>Hot runner systems reduce cycle times by 15-25% by eliminating runner cooling requirements. Cold runner systems must cool the entire runner system before ejection, while hot runner systems only require part cooling, significantly reducing overall cycle time.</p>",
+      "replace": "<p>A cold runner must be cool enough to eject, so a thick sprue or runner can set the cycle time. A hot runner removes that constraint and the part alone sets the cycle, so the gain depends on which section was thickest.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Hot runner systems require additional mold height of 75-150 mm depending on manifold complexity. Press tonnage requirements may increase 10-15% due to manifold weight and additional tie bar clearance needs for maintenance access.</p>",
+      "replace": "<p>A hot runner adds plates for the manifold, so the mold is taller, and it needs cable connections to the controller. Clamp force is set by projected area and cavity pressure, not by the hot runner.</p>",
+      "note": "invented dimensions and wrong tonnage claim removed"
+    },
+    {
+      "find": "<p>Material changeovers in hot runner systems require 2-4 hours compared to 15-30 minutes for cold runners due to complete manifold purging requirements.",
+      "replace": "<p>Material and color changeovers take longer with a hot runner, because the manifold and nozzles must be purged as well as the barrel.",
+      "note": "unsourced times removed"
+    },
+    {
+      "find": "<p>Industry 4.0 integration provides real-time monitoring of hot runner system performance through IoT sensors and cloud-based analytics. Monitoring heater current",
+      "replace": "<p>Monitoring heater current",
+      "note": "buzzword sentence removed"
+    },
+    {
+      "find": "grows by a few tenths of a millimeter.",
+      "replace": "grows by roughly 0.2 to 0.3 mm for every 100 mm of length.",
+      "note": "reviewer: expansion stated per length so the arithmetic can be checked (12 um/m/K x 200 K = 0.24 mm per 100 mm)"
+    },
+    {
+      "find": "Each material maintains optimal processing temperature throughout the manifold, enabling superior bonding and part quality in overmolded assemblies.",
+      "replace": "Each material runs through its own heated channels at its own processing temperature, which helps the bond between the materials in overmolded assemblies.",
+      "note": "reviewer: two materials do not share one manifold; overstatement removed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "moldmasters-what-is-hot-runner",
+      "publisher": "Mold-Masters",
+      "kind": "manufacturer technical library",
+      "title": "What is a hot runner? | Mold Masters",
+      "url": "https://www.moldmasters.com/blog/what-is-a-hot-runner",
+      "lang": "en",
+      "supports": "A hot runner system consists of heated components inside the injection mold that bring the molten plastic from the machine barrel to the cavities: inlet, manifold that splits the flow to the nozzles, nozzles that inject through the gates, heaters; a temperature controller heats the system and each heated component is individually temperature-controlled; manifolds are gun-drilled or two-piece brazed.",
+      "verified": "HTTP 200 2026-12-15, title read: What is a hot runner? | Mold Masters"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "moldmasters-what-is-hot-runner",
+        "sentence": "A typical system consists of a heated inlet, a manifold that splits the flow and nozzles that feed the gates, with each heated component temperature-controlled individually by a controller."
+      }
+    ],
+    "internal_links": [
+      "cosmetic applications where gate location and vestige appearance -> Gate Location: How to Hide Vestiges and Prevent Flow Lines (kept)",
+      "two-plate versus three-plate molds -> Two-Plate vs. Three-Plate Molds: When the Extra Complexity Pays Off",
+      "How much regrind a resin tolerates -> Regrind Ratios: How Much Recycled Material Before Properties Degrade",
+      "Micro-molding applications -> Micro-Molding: Tolerances for Parts Weighing Less than 1 Gram (kept)",
+      "mold maintenance schedules -> Mold Maintenance Schedules: Preventing Downtime at 50K, 100K, and 500K Shots",
+      "POM -> material page pom-acetal",
+      "injection mold -> services/injection-molding",
+      "injection molding guides -> blog/category/injection-molding"
+    ],
+    "removed": "Paragraph naming Microns Hub and its services; the break-even table (invented and internally inconsistent costs); all prices (mold premiums EUR 15,000-150,000, component and spare part prices, resin prices per kg, maintenance cost); invented percentages and thresholds (3-5x tooling, 15-40 % waste, 100,000-part break-even, +/-2 C, 15-25 W/cm3, 10-30 % pressure drop, 200 mm/s, 15-25 % cycle time, 30 minute residence, 10 mm/s, nozzle life, 3 % masterbatch, 5 % vs 15-25 % balance, 15-25 % weld line, hold effectiveness, maintenance intervals, 75-150 mm mold height, 10-15 % tonnage, changeover hours, volume thresholds by resin class).",
+    "figures": [
+      "Cold runner shot (sprue, runner, gates and two parts, runner ejected) next to a hot runner (heated inlet, manifold and nozzles with molten channels, only parts ejected)"
+    ],
+    "standards": "none",
+    "unsourced": "Corrected as wrong: valve gates eliminate vestiges entirely (they leave a small witness mark); hot runners raise press tonnage (clamp force depends on projected area and cavity pressure). Steel expansion of about 11-13 um/m/K is a general material value used for an order-of-magnitude example, not cited. Break-even method, residence-time and balance explanations are general molding knowledge. The source is a hot runner maker's technical explainer (suggested in context.md as the source type); it is cited only for the system elements and individual zone control, not for its promotional claims."
+  }
+}

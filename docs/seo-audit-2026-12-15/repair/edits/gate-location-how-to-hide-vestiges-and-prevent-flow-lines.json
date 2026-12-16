@@ -1,0 +1,262 @@
+{
+  "slug": "gate-location-how-to-hide-vestiges-and-prevent-flow-lines",
+  "meta_title": "Gate Location: Hiding Vestiges, Preventing Flow Lines",
+  "meta_description": "Gate location decides where the vestige ends up and whether flow lines appear. This guide compares gate types and shows how to prevent flow lines.",
+  "excerpt": "Gates belong where their vestige stays out of sight. Edge, tab, submarine and hot tip gates leave different marks, and flow lines depend on gate and process.",
+  "edits": [
+    {
+      "find": "<li>Advanced gating techniques like hot runner systems reduce vestige prominence by 80-90%</li>",
+      "replace": "<li>Hot runner and valve gates leave much smaller vestiges than cold runner gates that are broken or cut off</li>",
+      "note": "invented 80-90 % removed"
+    },
+    {
+      "find": "The vestige size typically ranges from 0.5 mm to 3.0 mm in diameter, depending on gate design and part thickness requirements.</p>",
+      "replace": "The vestige size depends mainly on the gate size, which in turn follows from the wall thickness and the material.</p>",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "Wall thickness analysis plays a crucial role in gate positioning. Gates should be located at the thickest section of the part to ensure proper filling and minimize sink marks.",
+      "replace": "Wall thickness analysis plays a crucial role in gate positioning. Gates should feed the thickest section of the part, so that the melt flows from thick to thin and the thick areas can still be packed while the gate is open, which minimizes sink marks.",
+      "note": "reason made explicit"
+    },
+    {
+      "find": "<p>Symmetrical parts benefit from central gate placement when feasible, as this approach promotes balanced filling and reduces differential shrinkage.",
+      "replace": "<p>Symmetrical parts benefit from central gate placement when feasible, as this approach promotes balanced filling and reduces differential shrinkage. The gate also sets the flow direction, and most plastics shrink differently parallel and normal to the flow, which is why data sheets report <a data-link=\"src:iso-70413\">moulding shrinkage measured parallel and normal to the melt flow</a>.",
+      "note": "flow-direction shrinkage; source"
+    },
+    {
+      "find": "<p>For high-precision applications, <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> must consider gate location impact on dimensional accuracy. Gates positioned near critical features can cause localized stress concentrations and dimensional variations that exceed specified tolerances.</p>",
+      "replace": "<p>For high-precision <a data-link=\"page:services/injection-molding\">injection molded parts</a>, gate location also affects dimensional accuracy. Gates positioned near critical features can cause localized residual stress and dimensional variation. Agree the permitted gate areas and the acceptable vestige on the drawing; <a data-link=\"src:iso-33258\">ISO 10135 sets the drawing indications for moulded parts</a> used to show such requirements.</p>",
+      "note": "service link rephrased; drawing indication; source"
+    },
+    {
+      "find": "These systems maintain molten plastic temperature throughout the runner network, eliminating traditional cold runner material waste and reducing vestige size significantly. Hot tip gates create vestiges as small as 0.2 mm, while valve gates can achieve virtually vestige-free molding through precise shut-off control.</p>",
+      "replace": "These systems keep the plastic molten throughout the runner network, eliminating cold runner waste and reducing vestige size significantly; the trade-offs are covered in <a data-link=\"article:600124da-7585-41ff-82be-7f379fea13f2\">hot runner versus cold runner systems</a>. A hot tip gate leaves a small raised point, while a valve gate closes the gate with a pin and leaves a flat ring that is often hard to see.</p>",
+      "note": "unsourced vestige size removed; article link"
+    },
+    {
+      "find": "<p>Submarine gates, also called tunnel gates, offer excellent vestige concealment for cylindrical or rounded parts. The gate connects to the part at an angle, allowing automatic separation during ejection.",
+      "replace": "<p>Submarine gates, also called tunnel gates, offer good vestige concealment. The gate tunnels through the mold steel below the parting line and enters the side of the part at an angle, so the runner is sheared off automatically during ejection.",
+      "note": "geometry described correctly; not limited to round parts"
+    },
+    {
+      "find": "The tab, containing the gate vestige, can be easily removed during secondary operations, leaving the primary part surface unmarked. This approach is particularly effective for flat panels and cosmetic components.</p>",
+      "replace": "The tab takes the high shear and the jetting that a small gate would otherwise cause on the part surface, and it carries the gate vestige; it can be trimmed off in a secondary operation or left where it does not matter. This approach is particularly effective for flat panels and clear or cosmetic components.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Edge, tab, submarine and hot tip gates in section with vestige positions</title><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Edge gate</text><circle cx=\"75\" cy=\"95\" r=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"87\" y=\"91\" width=\"63\" height=\"8\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"150\" y=\"80\" width=\"170\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"150\" cy=\"95\" r=\"8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Tab gate</text><circle cx=\"420\" cy=\"95\" r=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"432\" y=\"91\" width=\"38\" height=\"8\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"470\" y=\"84\" width=\"35\" height=\"22\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"505\" y=\"80\" width=\"175\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"470\" cy=\"95\" r=\"8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"487\" y=\"130\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Tab</text><text x=\"180\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">Submarine gate</text><path d=\"M30 255 L340 255\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"335\" y=\"248\" text-anchor=\"end\" font-size=\"13\" fill=\"#1f2a37\">Parting line</text><circle cx=\"80\" cy=\"243\" r=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"72,251 88,246 150,276 150,281\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"150\" y=\"255\" width=\"170\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"150\" cy=\"278\" r=\"8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"500\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">Hot tip gate</text><rect x=\"600\" y=\"200\" width=\"30\" height=\"45\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"600,245 630,245 615,265\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"592\" y=\"246\" text-anchor=\"end\" font-size=\"13\" fill=\"#1f2a37\">Heated nozzle</text><rect x=\"450\" y=\"265\" width=\"230\" height=\"35\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"615\" cy=\"265\" r=\"8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><circle cx=\"300\" cy=\"338\" r=\"8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"316\" y=\"343\" fill=\"#1f2a37\">Gate vestige</text></svg><figcaption>Illustration: an edge gate, a tab gate, a submarine gate and a hot tip gate in section, with the place where each leaves its vestige marked (not to scale).</figcaption></figure>",
+      "note": "tab gate purpose corrected (jetting and shear stay in the tab); figure 1"
+    },
+    {
+      "find": "The gate size typically ranges from 0.5 mm to 1.5 mm diameter, creating modest vestiges that can be minimized through careful processing parameter optimization.</p>",
+      "replace": "The small gate breaks off when the mold opens, typically in a three-plate mold, and leaves a modest vestige that careful processing keeps small.</p>",
+      "note": "unsourced range removed; three-plate context"
+    },
+    {
+      "find": "Higher melt temperatures, typically 20-30°C above standard processing ranges, promote more uniform flow and reduce viscosity variations that cause flow lines.</p>",
+      "replace": "A melt temperature towards the upper end of the range recommended by the resin maker, never above it, promotes more uniform flow and reduces the viscosity variations that cause flow lines.</p>",
+      "note": "wrong advice (processing above the recommended range) corrected"
+    },
+    {
+      "find": "Excessively fast filling creates turbulent flow and pronounced flow lines, while very slow filling can cause premature cooling and flow hesitation marks. Optimal fill speeds typically range from 2-6 inches per second for most thermoplastics, adjusted based on part geometry and material characteristics.</p>",
+      "replace": "Plastic melt flows in a laminar way, but excessively fast filling through a small gate can make it jet into the open cavity as a snake-like stream that remains visible; very slow filling lets the front cool and causes hesitation marks and ripples. Gating against a wall or pin, so the melt hits an obstruction first, prevents jetting, and the right fill speed is found on trial shots for the part and material.</p>",
+      "note": "turbulence claim corrected (jetting); unsourced speed removed"
+    },
+    {
+      "find": "Mold temperatures should be maintained within ±3°C throughout the cavity surface for optimal results.</p>",
+      "replace": "Keep the temperature difference across the cavity surface small, especially on cosmetic faces.</p>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "High-flow materials like polypropylene and certain nylon grades fill more uniformly but may create larger vestiges due to higher gate pressures. Low-flow materials require larger gates and higher processing temperatures, potentially increasing both vestige size and flow line risk.</p>",
+      "replace": "High-flow materials like polypropylene and many nylon grades fill easily and tolerate smaller gates. Low-flow materials such as polycarbonate need larger gates and higher processing temperatures, which increases vestige size.</p>",
+      "note": "dubious claim removed"
+    },
+    {
+      "find": "Gate location must consider fiber orientation patterns to minimize visible flow effects, often requiring multiple gate locations or sequential filling strategies.</p>",
+      "replace": "Gate location must consider fiber orientation to minimize visible flow effects. Multiple gates help with flow length but create knit lines where the fronts meet, which matter for strength as well as appearance, as explained in <a data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">designing around knit lines</a>.</p>",
+      "note": "knit lines; article link"
+    },
+    {
+      "find": "<p>Crystalline materials like polyoxymethylene (POM) and polyethylene",
+      "replace": "<p>Semi-crystalline materials like polyoxymethylene (POM) and polyethylene",
+      "note": "terminology"
+    },
+    {
+      "find": "Multi-stage injection profiles, starting with lower initial pressures and gradually increasing, help achieve more uniform flow patterns. Peak injection pressures typically range from 800-1200 bar for most applications, adjusted based on part geometry and material requirements.</p>",
+      "replace": "Multi-stage velocity profiles help achieve more uniform flow, for example a slow start while the melt passes the gate, to avoid jetting, followed by a faster fill of the cavity. The pressure needed follows from the part geometry, the flow length and the material.</p>",
+      "note": "profile described as velocity profile; unsourced pressure removed"
+    },
+    {
+      "find": "Holding pressure should typically be 40-60% of injection pressure, maintained until the gate freezes completely.</p>",
+      "replace": "Holding pressure is set on trial shots and maintained until the gate freezes, which is found by a gate-freeze study: part weight is measured at increasing hold times until it stops rising.</p>",
+      "note": "unsourced ratio removed; gate freeze study"
+    },
+    {
+      "find": "Cooling times typically range from 15-45 seconds for most thermoplastics, depending on wall thickness and material type.</p>",
+      "replace": "Cooling time depends above all on the wall thickness, since it grows roughly with the square of the thickness, and on the material.</p>",
+      "note": "unsourced range replaced by the thickness relation"
+    },
+    {
+      "find": "Fine textures with 0.025-0.050 mm depth can effectively hide small vestiges while providing an attractive surface finish. The texture pattern should be selected to complement vestige size and location for optimal concealment.</p>",
+      "replace": "A fine texture can hide small vestiges and minor flow marks while providing an attractive surface finish, but deeper textures need more draft, as covered in <a data-link=\"article:8de648d9-e142-42b2-984e-75833b10e983\">how texture depth affects draft</a>.</p>",
+      "note": "unsourced depth removed; article link"
+    },
+    {
+      "find": "<p>When considering these advanced techniques, our manufacturing services can help optimize the entire process from design through production to achieve the best possible results for your specific application requirements.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "Inspection angles between 30-60 degrees from surface normal typically reveal flow line defects most effectively.</p>",
+      "replace": "Agreeing the viewing distance, angle and lighting in advance makes the inspection repeatable.</p>",
+      "note": "unsourced angle removed"
+    },
+    {
+      "find": "<p>Surface roughness measurements provide objective assessment of vestige and flow line severity. Ra values exceeding 1.6 μm typically indicate problematic surface conditions requiring process adjustment. Portable surface roughness meters enable rapid quality assessment during production runs.</p>",
+      "replace": "<p>Vestige height can be measured directly with a height gauge or an optical system and checked against the limit on the drawing. Flow lines are mainly a visual defect, so they are usually judged against limit samples rather than by roughness values.</p>",
+      "note": "wrong use of Ra for flow lines replaced"
+    },
+    {
+      "find": "Spectrophotometer measurements can quantify color differences, with ΔE values exceeding 1.0 typically being visually detectable under normal viewing conditions.</p>",
+      "replace": "Spectrophotometer measurements quantify color differences as ΔE values; the acceptable limit depends on the color and the application and should be agreed in advance.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>Hot runner system investment costs range from €15,000-€50,000 for typical production molds, but the elimination of runner material waste and improved surface quality often justify this investment for high-volume applications. Payback periods typically range from 6-18 months depending on production volume and material costs.</p><p>Secondary operations for vestige removal add €0.05-€0.25 per part in labor and equipment costs. For high-volume production, investing in better gate design or hot runner systems becomes economically attractive compared to ongoing secondary operation expenses.</p><p>Reject rates due to flow line defects can reach 5-15% in challenging applications, creating significant material and labor waste. Process optimization investments that reduce reject rates below 1% typically show rapid return on investment through reduced waste and improved productivity.</p>",
+      "replace": "<p>A hot runner system adds significantly to the mold cost, but the elimination of runner waste and the smaller vestige often justify it for high-volume applications. The payback depends on the annual quantity, the resin price and the cost of the regrind or scrap it avoids.</p><p>Manual or automated vestige removal adds a cost to every part. For high-volume production, investing in better gate design or hot runner systems is usually cheaper than paying for that secondary operation on every part.</p><p>Flow line rejects waste both material and machine time. Fixing the gate position or the process early, ideally at the design stage, is cheaper than sorting parts in production.</p>",
+      "note": "invented costs, payback periods and reject rates removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/snap-fits-designing-durable-cantilever-clips-for-plastic-assemblies\" data-link=\"article:4e0596e6-8fc5-454d-8e3c-f027dfb870e7\">Snap fits</a> integrated into these components often provide ideal gate locations, hiding vestiges within functional features.</p>",
+      "replace": "Mounting bosses and ribs on the hidden side often provide good gate locations, while <a data-link=\"article:4e0596e6-8fc5-454d-8e3c-f027dfb870e7\">snap-fit hooks</a> are better kept away from the gate, because residual stress and knit lines weaken them.</p>",
+      "note": "wrong advice (gate into snap fits) corrected"
+    },
+    {
+      "find": "Bottom gate placement is common, with vestige removal achieved through container design geometry.</p>",
+      "replace": "Bottom gating is common, often in a small recess so that the vestige does not stand proud of the base.</p>",
+      "note": "clarified"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Application Type</th><th scope=\"col\">Primary Challenge</th><th scope=\"col\">Preferred Gate Location</th><th scope=\"col\">Vestige Tolerance</th><th scope=\"col\">Cost Sensitivity</th></tr></thead><tbody><tr><td>Automotive Interior</td><td>Aesthetic + Function</td><td>Hidden surfaces</td><td>< 0.5 mm</td><td>Medium</td></tr><tr><td>Consumer Electronics</td><td>Premium appearance</td><td>Internal features</td><td>< 0.3 mm</td><td>High</td></tr><tr><td>Medical Devices</td><td>Cleanability</td><td>Non-contact areas</td><td>< 0.2 mm</td><td>Low</td></tr><tr><td>Packaging</td><td>Food safety</td><td>Bottom/base</td><td>< 1.0 mm</td><td>Very High</td></tr><tr><td>Appliance Components</td><td>Durability</td><td>Mounting areas</td><td>< 0.8 mm</td><td>Medium-High</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Application Type</th><th scope=\"col\">Primary Challenge</th><th scope=\"col\">Preferred Gate Location</th><th scope=\"col\">Cost Sensitivity</th></tr></thead><tbody><tr><td>Automotive Interior</td><td>Aesthetic + Function</td><td>Hidden surfaces</td><td>Medium</td></tr><tr><td>Consumer Electronics</td><td>Premium appearance</td><td>Internal features</td><td>High</td></tr><tr><td>Medical Devices</td><td>Cleanability</td><td>Non-contact areas</td><td>Low</td></tr><tr><td>Packaging</td><td>Food safety</td><td>Bottom/base</td><td>Very High</td></tr><tr><td>Appliance Components</td><td>Durability</td><td>Mounting areas</td><td>Medium-High</td></tr></tbody></table>",
+      "note": "invented vestige tolerance column removed"
+    },
+    {
+      "find": "Increasing cooling time by 10-20% and reducing gate removal speed can minimize distortion. For automated gate removal, cutting forces should not exceed 200N for most thermoplastic applications.</p>",
+      "replace": "Longer cooling before degating, sharper cutting tools and a lower removal speed reduce distortion.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "Increasing gate size by 0.1-0.2 mm or raising melt temperature by 10-15°C typically resolves freeze-off problems without significantly impacting vestige size.</p>",
+      "replace": "A slightly larger or shorter gate land, or a higher melt or mold temperature within the recommended range, usually resolves freeze-off, at the cost of a somewhat larger vestige when the gate is enlarged.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "Reducing injection speed by 20-30% and optimizing gate size can minimize shear-induced color changes while maintaining adequate filling.</p>",
+      "replace": "A lower injection speed through the gate, or a larger gate, reduces shear-induced color changes while maintaining adequate filling.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Simulation software advances now enable detailed prediction of flow line patterns and vestige formation during the design phase.",
+      "replace": "<p><a data-link=\"article:243cbf07-a235-432f-9b0a-e2306410ec63\">Mold flow analysis</a> predicts fill patterns, knit lines and likely flow marks during the design phase.",
+      "note": "softened; article link"
+    },
+    {
+      "find": "For most applications, gate diameter should be 60-80% of the local wall thickness, typically ranging from 0.8-2.0 mm for common part geometries.",
+      "replace": "The gate is sized as a fraction of the local wall thickness, large enough to stay open until the part has been packed and small enough to separate cleanly.",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "<p>Hot runner valve gate systems can achieve vestige sizes as small as 0.1-0.2 mm, which are virtually invisible in most applications. However, complete elimination is rare due to material displacement during valve closure. The investment cost of €15,000-€50,000 for hot runner systems is justified primarily for high-volume production with strict aesthetic requirements.</p>",
+      "replace": "<p>Valve gates come closest: the pin closes the gate flush with the cavity surface and leaves only a faint ring, which is often invisible on textured or hidden surfaces. Complete elimination is rare. The higher mold cost is justified mainly for high-volume production with strict appearance requirements.</p>",
+      "note": "invented sizes and costs removed"
+    },
+    {
+      "find": "Crystalline materials like nylon show flow lines more readily due to differential crystallization rates during cooling.</p>",
+      "replace": "Semi-crystalline materials like nylon can show flow marks where crystallization varies with the local cooling rate.</p>",
+      "note": "terminology, softened"
+    },
+    {
+      "find": "<p>Manual sanding with 320-400 grit abrasives effectively removes small vestiges but adds €0.10-€0.25 per part in labor costs. Automated trimming systems provide consistent results for high-volume applications. For critical applications, laser ablation or precision machining can achieve vestige removal to less than 0.05 mm height.</p>",
+      "replace": "<p>Cutting with a sharp blade or nippers, followed by light sanding where needed, removes small vestiges but adds labor to every part. Automated trimming systems give consistent results for high-volume applications, and fixtured machining is used where a flush, dimensionally controlled surface is required.</p>",
+      "note": "invented costs and heights removed"
+    },
+    {
+      "find": "Temperature variations exceeding ±3°C across the cavity surface create cooling rate differences that manifest as flow lines.",
+      "replace": "Temperature differences across the cavity surface create cooling rate differences that can show as flow lines.",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>Logos, mounting bosses, decorative ribs, and snap fit features provide excellent vestige concealment when positioned strategically.",
+      "replace": "<p>Logos, mounting bosses and decorative ribs provide excellent vestige concealment when positioned strategically.",
+      "note": "snap fits removed (should not be gated)"
+    },
+    {
+      "find": "<p>Flow line sensitive materials require reduced injection speeds (50-70% of normal rates), elevated melt temperatures (+15-25°C), and extended cooling times. Multi-stage injection profiles with gradual speed increases help achieve uniform flow.",
+      "replace": "<p>Flow line sensitive materials usually need a slower start through the gate and a melt temperature towards the upper end of the recommended range. Multi-stage injection profiles with gradual speed increases help achieve uniform flow.",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "These tools consider material properties, processing conditions, and mold geometry to optimize gate placement before tooling fabrication begins.</p>",
+      "replace": "These tools consider material properties, processing conditions, and mold geometry to optimize gate placement before tooling fabrication begins. Related design topics are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "High-flow materials like polypropylene exhibit fewer flow lines but may require larger gates.",
+      "replace": "High-flow materials like polypropylene fill easily and usually show fewer flow lines.",
+      "note": "made consistent with the material section"
+    },
+    {
+      "find": "leaves a modest vestige that careful processing keeps small.</p>",
+      "replace": "leaves a modest vestige that careful processing keeps small. The vestige sizes in the table below are indicative and scale with the gate size.</p>",
+      "note": "reviewer: unverified table values labelled indicative"
+    },
+    {
+      "find": "Material selection should consider the interaction between aesthetic requirements and processing characteristics.</p>",
+      "replace": "Material selection should consider the interaction between aesthetic requirements and processing characteristics. The temperature ranges below are indicative; use the data sheet of the actual grade.</p>",
+      "note": "reviewer: unverified table values labelled indicative"
+    },
+    {
+      "find": "A slightly larger or shorter gate land,",
+      "replace": "A slightly larger gate or a shorter gate land,",
+      "note": "reviewer: wording"
+    },
+    {
+      "find": "Mold temperature should be maximized within material processing windows to promote uniform cooling.",
+      "replace": "A mold temperature towards the upper end of the recommended range helps the surface replicate evenly.",
+      "note": "reviewer: \"maximized\" overstated"
+    },
+    {
+      "find": "<circle cx=\"80\" cy=\"243\" r=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"72,251 88,246 150,276 150,281\"",
+      "replace": "<circle cx=\"80\" cy=\"255\" r=\"12\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"78,264 90,258 150,276 150,281\"",
+      "note": "reviewer: figure: runner now sits on the parting line and the tunnel lies wholly below it, in one mold half, as a submarine gate must"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70413",
+        "sentence": "The gate also sets the flow direction, and most plastics shrink differently parallel and normal to the flow, which is why data sheets report moulding shrinkage measured parallel and normal to the melt flow."
+      },
+      {
+        "pool_id": "iso-33258",
+        "sentence": "Agree the permitted gate areas and the acceptable vestige on the drawing; ISO 10135 sets the drawing indications for moulded parts used to show such requirements."
+      }
+    ],
+    "internal_links": [
+      "hot runner versus cold runner systems -> Hot Runner vs. Cold Runner Systems: Material Waste vs. Tooling Cost",
+      "designing around knit lines -> Knit Line Strength: Designing Around Weak Points in Multi-Gate Parts",
+      "how texture depth affects draft -> Texture Depth: How Mold Texturing Affects Draft Angle Requirements",
+      "snap-fit hooks -> Snap Fits: Designing Durable Cantilever Clips for Plastic Assemblies (kept, sentence corrected)",
+      "Mold flow analysis -> Mold Flow Analysis: Identifying Weld Lines Before Cutting Steel",
+      "injection molded parts -> services/injection-molding (kept)",
+      "injection molding guides -> blog/category/injection-molding"
+    ],
+    "removed": "'our manufacturing services' paragraph; invented costs (hot runner EUR 15,000-50,000, payback 6-18 months, EUR per part for degating), reject rates 5-15 %, the vestige tolerance column of the application table, and process numbers without a source (melt 20-30 C above range, 2-6 in/s, +/-3 C, 800-1200 bar, 40-60 % hold, 15-45 s cooling, 30-60 degree inspection, Ra 1.6, dE 1.0, 200 N, 0.025-0.050 mm texture, 60-80 % gate size, percentage speed and temperature changes).",
+    "figures": [
+      "Four gate types in section (edge, tab, submarine, hot tip) with the vestige position of each marked"
+    ],
+    "standards": "ISO 10135 (drawing indications for moulded parts) and ISO 294-4 (moulding shrinkage parallel and normal to flow) named with sources; no corrections needed.",
+    "unsourced": "Corrected as wrong: processing 20-30 C above the recommended melt range; turbulent melt flow (melt flow is laminar; the defect is jetting); Ra as a measure of flow lines; gating into snap fits. Gate-type and material tables kept as indicative (vestige sizes and processing temperatures not verified against data sheets). Gate-freeze study, cooling time growing with thickness squared, and jetting prevention by gating against a wall are general molding knowledge, not taken from a cited source."
+  }
+}

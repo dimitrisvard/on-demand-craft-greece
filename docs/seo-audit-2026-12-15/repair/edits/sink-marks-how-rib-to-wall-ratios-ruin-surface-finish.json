@@ -1,0 +1,253 @@
+{
+  "slug": "sink-marks-how-rib-to-wall-ratios-ruin-surface-finish",
+  "meta_title": "Sink Marks: Rib-to-Wall Ratios and Surface Finish",
+  "meta_description": "Sink marks in injection molding: why thick ribs cause them, the 40-60 % rib-to-wall rule, material shrinkage, and the cooling and hold settings that help.",
+  "excerpt": "How rib-to-wall thickness ratios cause sink marks on molded parts, and how rib design, material choice, mold cooling and packing keep visible surfaces clean.",
+  "edits": [
+    {
+      "find": "<p>Sink marks represent one of the most persistent quality defects in injection molding, with improper rib-to-wall thickness ratios being the primary culprit behind surface imperfections that can render otherwise functional parts aesthetically unacceptable. When structural ribs exceed 60% of the nominal wall thickness, localized shrinkage creates visible depressions on the opposite surface, compromising both appearance and dimensional accuracy.</p>",
+      "replace": "<p>Sink marks are one of the most persistent cosmetic defects in injection molding, and an unsuitable rib-to-wall thickness ratio is one of their main causes. A rib that is too thick leaves a mass of hot plastic at the junction, and as it shrinks it pulls the opposite surface inward, leaving a depression that can make a functional part unacceptable on a visible face.</p>",
+      "note": "opening rewritten without the absolute 60 % threshold"
+    },
+    {
+      "find": "<li>Rib-to-wall thickness ratios exceeding 0.6:1 create differential cooling rates that manifest as visible sink marks on opposing surfaces</li>\n <li>Proper rib design with 0.5:1 thickness ratios and 1-3° draft angles eliminates 95% of sink mark occurrences while maintaining structural integrity</li>\n <li>Material selection significantly impacts sink mark susceptibility, with crystalline polymers like POM showing 40% higher shrinkage rates than amorphous materials</li>\n <li>Advanced mold design techniques including conformal cooling and gas-assist molding can mitigate sink marks in complex geometries</li>",
+      "replace": "<li>Ribs thicker than about 60 % of the nominal wall make visible sink on the opposite surface much more likely</li>\n <li>A common rule keeps ribs at 40 to 60 % of the wall, with draft and a small root radius</li>\n <li>Semi-crystalline polymers such as POM and PP shrink more than amorphous ABS and PC</li>\n <li>Mold cooling, hold pressure and gas-assist molding reduce sink further but do not replace good rib design</li>",
+      "note": "invented 95 % and 40 % figures removed"
+    },
+    {
+      "find": "<p>During the cooling process, thick ribs retain heat longer than surrounding walls, continuing to shrink after the surface has solidified. This creates internal voids that pull the opposing surface inward, forming the characteristic depression. The severity correlates directly with the thickness differential and material shrinkage rate.</p>",
+      "replace": "<p>During cooling, the thick rib-to-wall junction stays hot longer and keeps shrinking after the outer layer has frozen. While the skin is still soft, the shrinking core pulls it inward and forms the depression on the opposite face; if the skin is already rigid, the shrinkage appears as an internal void instead. Severity grows with the thickness difference and the shrinkage of the material.</p>",
+      "note": "mechanism corrected: voids and sink are alternatives, not cause and effect"
+    },
+    {
+      "find": "Ratios exceeding 0.6:1 consistently produce visible defects, while ratios below 0.5:1 typically remain cosmetically acceptable.</p>",
+      "replace": "Above about 0.6:1, visible sink becomes likely with most materials, while 0.5:1 or less is usually acceptable.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p><strong>Cooling Rate Variation:</strong> Thick sections cool approximately 4x slower than thin walls, creating prolonged shrinkage periods. This extended cooling creates the pressure differential responsible for surface depression.</p>",
+      "replace": "<p><strong>Cooling Rate Variation:</strong> Cooling time grows roughly with the square of the thickness, so a section twice as thick needs about four times as long to cool. The thick core keeps shrinking after the surrounding wall has set.</p>",
+      "note": "4x claim restated as the thickness-squared relation it comes from"
+    },
+    {
+      "find": "<p><strong>Material Properties:</strong> Semi-crystalline polymers exhibit 2-4% volumetric shrinkage compared to 0.4-0.8% for amorphous materials, making material selection critical for sink mark prevention.</p>",
+      "replace": "<p><strong>Material Properties:</strong> Semi-crystalline polymers typically show a linear mold shrinkage of roughly 1 to 3 %, against about 0.4 to 0.8 % for amorphous materials, because crystallization adds to the thermal contraction. Data sheet values are often measured by the method of <a data-link=\"src:iso-70413\">ISO 294-4 for moulding shrinkage of thermoplastics</a>, parallel and normal to the flow.</p>",
+      "note": "values were linear, not volumetric; aligned with the table; source"
+    },
+    {
+      "find": "The foundational rule maintains rib thickness at 40-60% of nominal wall thickness, with 50% representing the optimal balance point.</p>",
+      "replace": "A widely used rule keeps rib thickness at 40 to 60 % of the nominal wall, with about 50 % as a starting point and the lower end for glossy surfaces.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Thick rib causing a sink mark compared with a thin rib</title><text x=\"195\" y=\"40\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Thick rib</text><text x=\"525\" y=\"40\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Thin rib</text><path d=\"M60 110 L160 110 Q195 128 230 110 L330 110 L330 160 L220 160 L220 300 L170 300 L170 160 L60 160 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M390 110 L660 110 L660 160 L538 160 L538 300 L512 300 L512 160 L390 160 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"195\" cy=\"141\" r=\"31\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><circle cx=\"525\" cy=\"136\" r=\"26\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"195\" y=\"70\" text-anchor=\"middle\" fill=\"#b45309\">Sink mark</text><path d=\"M195 78 L195 108\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.5\"/><polygon points=\"195,116 190,106 200,106\" fill=\"#b45309\"/><text x=\"525\" y=\"70\" text-anchor=\"middle\" fill=\"#0f766e\">Flat surface</text><path d=\"M525 78 L525 100\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><polygon points=\"525,108 520,98 530,98\" fill=\"#0f766e\"/><path d=\"M218 165 L238 205\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"236\" y=\"225\" fill=\"#b45309\">Hot spot</text><path d=\"M45 110 L45 160 M39 110 L51 110 M39 160 L51 160\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"30\" y=\"140\" text-anchor=\"middle\" fill=\"#1f2a37\">T</text><text x=\"195\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Rib 1.0 T</text><text x=\"525\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Rib 0.5 T</text></svg><figcaption>Illustration: a rib as thick as the wall concentrates hot material at the junction and pulls in the opposite face, while a rib of about half the wall does not (not to scale).</figcaption></figure>",
+      "note": "softened; figure 1"
+    },
+    {
+      "find": "<p><strong>Multiple Thin Ribs vs. Single Thick Rib:</strong> Three ribs at 0.5 mm thickness provide equivalent stiffness to one 1.2 mm rib while eliminating sink marks entirely. This approach requires careful spacing to avoid creating new thick sections at intersections.</p>",
+      "replace": "<p><strong>Multiple Thin Ribs vs. Single Thick Rib:</strong> Stiffness depends far more on rib height than on thickness, so two or three thin ribs can replace one thick rib with much less sink. Space them so the steel between them can be cooled, and avoid new thick sections where ribs cross.</p>",
+      "note": "invented stiffness equivalence removed"
+    },
+    {
+      "find": "<p><strong>Transition Zones:</strong> Create gradual thickness transitions over distances 3-5 times the thickness difference. Sharp transitions concentrate stress and exacerbate shrinkage effects.</p>",
+      "replace": "<p><strong>Transition Zones:</strong> Where the thickness must change, taper it over a length several times the thickness difference; sharp steps concentrate stress and worsen shrinkage. The same principle governs <a data-link=\"article:c2849448-bae4-4915-bae2-0829b45f904b\">uniform wall thickness in large flat parts</a>, where uneven shrinkage shows up as warpage.</p>",
+      "note": "softened; article link"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Cost (&euro;/kg)</th>",
+      "replace": "<th scope=\"col\">Relative Material Cost</th>",
+      "note": "time-dependent prices replaced by a relative ranking"
+    },
+    {
+      "find": "<td>&euro;2.20</td>",
+      "replace": "<td>Low to medium</td>",
+      "note": "ABS"
+    },
+    {
+      "find": "<td>&euro;4.50</td>",
+      "replace": "<td>Medium to high</td>",
+      "note": "PC"
+    },
+    {
+      "find": "<td>&euro;1.80</td>",
+      "replace": "<td>Low</td>",
+      "note": "PP"
+    },
+    {
+      "find": "<td>&euro;3.20</td>",
+      "replace": "<td>Medium</td>",
+      "note": "PA6"
+    },
+    {
+      "find": "<td>&euro;2.90</td>",
+      "replace": "<td>Medium</td>",
+      "note": "POM"
+    },
+    {
+      "find": "<td>&euro;1.90</td>",
+      "replace": "<td>Low</td>",
+      "note": "HDPE"
+    },
+    {
+      "find": "Their random molecular structure prevents organized crystallization, resulting in uniform cooling and reduced sink mark formation.</p>",
+      "replace": "Their random molecular structure does not crystallize, so they shrink less and more evenly, which reduces sink mark formation.</p>",
+      "note": "mechanism wording"
+    },
+    {
+      "find": "<p><strong>Semi-Crystalline Materials:</strong> Polyamides and polyoxymethylene require careful processing control due to crystallization-induced shrinkage.",
+      "replace": "<p><strong>Semi-Crystalline Materials:</strong> Polyamides and <a data-link=\"material:pom-acetal\">POM (acetal)</a> require careful processing control due to crystallization-induced shrinkage.",
+      "note": "material page link"
+    },
+    {
+      "find": "<p><strong>Filled Materials:</strong> Glass fiber reinforcement reduces shrinkage by 40-60% but creates anisotropic properties. Mineral fillers provide isotropic shrinkage reduction with less impact on surface finish quality.</p>",
+      "replace": "<p><strong>Filled Materials:</strong> Glass fiber reinforcement reduces shrinkage considerably, mainly in the flow direction, but makes it anisotropic, which is why <a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">glass-filled nylon tends to warp</a>. Mineral fillers reduce shrinkage more evenly, with less effect on surface finish.</p>",
+      "note": "unsourced percentage removed; article link"
+    },
+    {
+      "find": "<p>Modern mold design incorporates sophisticated cooling strategies and specialized techniques to eliminate sink marks without compromising part functionality. These approaches address root causes rather than attempting cosmetic solutions.</p>",
+      "replace": "<p>Mold design can reduce sink marks further through cooling strategy and special molding techniques. These approaches address the root cause, uneven cooling and packing, rather than hiding the defect.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p><strong>Conformal Cooling Channels:</strong> 3D-printed cooling circuits follow part geometry precisely, maintaining uniform temperatures across varying wall thicknesses. This technology reduces cooling time variation from 300% to less than 20% between thick and thin sections.</p>",
+      "replace": "<p><strong>Conformal Cooling Channels:</strong> Cooling circuits in additively manufactured inserts follow the part geometry, keeping temperatures more uniform and drawing heat out of thick zones faster. Their trade-offs are covered in a guide to <a data-link=\"article:ef5ed0c6-e7a0-423b-a077-cddc9ff33bd4\">conformal and straight-line cooling layouts</a>.</p>",
+      "note": "invented 300 %/20 % removed; article link"
+    },
+    {
+      "find": "Beryllium copper inserts in high-shrinkage areas improve thermal conductivity by 400% compared to standard tool steel.</p>",
+      "replace": "Beryllium copper inserts in high-shrinkage areas conduct heat several times better than standard tool steel.</p>",
+      "note": "precise percentage softened"
+    },
+    {
+      "find": "<p><strong>Gas-Assist Injection Molding:</strong> Nitrogen injection creates hollow ribs that maintain structural properties while eliminating thickness-related shrinkage. This process reduces material usage by 20-30% while completely preventing sink marks.</p>",
+      "replace": "<p><strong>Gas-Assist Injection Molding:</strong> Nitrogen injected into thick ribs or handles hollows them out and packs the plastic against the mold from inside. <a data-link=\"article:7c834be4-5e6a-4e06-bc80-2a2d89d5d82a\">Gas-assist molding</a> saves material and largely prevents sink marks in those sections.</p>",
+      "note": "unsourced percentage and absolute claim removed; article link"
+    },
+    {
+      "find": "<p><strong>Valve Gate Technology:</strong> Hot runner systems with individual valve gates enable sequential filling that minimizes pressure variations. This control prevents the flow imbalances that contribute to differential shrinkage patterns.</p>",
+      "replace": "<p><strong>Valve Gate Technology:</strong> Hot runner systems with individually controlled valve gates allow sequential filling and better control of packing. This helps prevent the flow imbalances that contribute to differential shrinkage.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Our comprehensive <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> incorporate these advanced techniques to deliver superior surface quality consistently.</p>",
+      "replace": "<p>These measures are agreed with the toolmaker before steel is cut, so a design review for <a data-link=\"page:services/injection-molding\">injection molding production</a> should cover ribs and cooling together.</p>",
+      "note": "sales sentence replaced; single service link kept"
+    },
+    {
+      "find": "<th scope=\"col\">Standard Setting</th>\n <th scope=\"col\">Sink Mark Optimized</th>\n <th scope=\"col\">Impact on Cycle Time</th>\n <th scope=\"col\">Quality Improvement</th>",
+      "replace": "<th scope=\"col\">Change to Reduce Sink</th>\n <th scope=\"col\">Limit or Side Effect</th>\n <th scope=\"col\">Impact on Cycle Time</th>\n <th scope=\"col\">Effect on Sink</th>",
+      "note": "invented absolute settings replaced by directions"
+    },
+    {
+      "find": "<td>Injection Pressure (MPa)</td>\n <td>80-120</td>\n <td>100-140</td>\n <td>No change</td>\n <td>High</td>",
+      "replace": "<td>Injection Speed and Pressure</td>\n <td>Fill the cavity almost fully before switchover</td>\n <td>Flash, burns, stress</td>\n <td>No change</td>\n <td>Indirect</td>",
+      "note": "qualitative"
+    },
+    {
+      "find": "<td>Hold Pressure (MPa)</td>\n <td>40-60</td>\n <td>60-80</td>\n <td>No change</td>\n <td>Very High</td>",
+      "replace": "<td>Hold Pressure</td>\n <td>Increase</td>\n <td>Flash, residual stress, sticking</td>\n <td>No change</td>\n <td>Very High</td>",
+      "note": "qualitative"
+    },
+    {
+      "find": "<td>Hold Time (seconds)</td>\n <td>3-5</td>\n <td>5-8</td>\n <td>+15%</td>\n <td>High</td>",
+      "replace": "<td>Hold Time</td>\n <td>Extend until the gate freezes</td>\n <td>No effect after gate freeze</td>\n <td>Longer</td>\n <td>High</td>",
+      "note": "qualitative"
+    },
+    {
+      "find": "<td>Cooling Time (seconds)</td>\n <td>15-25</td>\n <td>20-30</td>\n <td>+20%</td>\n <td>Moderate</td>",
+      "replace": "<td>Cooling Time</td>\n <td>Increase for thick sections</td>\n <td>Higher part cost</td>\n <td>Longer</td>\n <td>Moderate</td>",
+      "note": "qualitative"
+    },
+    {
+      "find": "<td>Melt Temperature (&deg;C)</td>\n <td>Standard + 0</td>\n <td>Standard - 10</td>\n <td>No change</td>\n <td>Moderate</td>",
+      "replace": "<td>Melt Temperature</td>\n <td>Lower end of the data sheet range</td>\n <td>Short shots, flow marks</td>\n <td>Little</td>\n <td>Moderate</td>",
+      "note": "qualitative"
+    },
+    {
+      "find": "<p><strong>Hold Pressure Optimization:</strong> Maintaining 70-80% of injection pressure during hold phase compensates for shrinkage by forcing additional material into contracting sections. This approach reduces sink mark depth by 60-80% with minimal cycle time impact.</p>\n<p><strong>Pack-to-Hold Transition:</strong> Switching from velocity-controlled injection to pressure-controlled packing at 95-98% fill ensures complete cavity filling before shrinkage begins. Premature switching allows underfill conditions that exacerbate sink marks.</p>",
+      "replace": "<p><strong>Hold Pressure Optimization:</strong> Hold pressure forces additional material into contracting sections. Raising it, within the limits set by flash and residual stress, is usually the most effective process lever against sink. Hold time should last until the gate freezes, which a gate freeze study establishes; after that, extra hold time adds nothing.</p>\n<p><strong>Velocity-to-Pressure Switchover:</strong> Switching from velocity-controlled filling to pressure-controlled packing when the cavity is almost full avoids a pressure spike. Switching too early leaves the part underpacked, which makes sink marks worse.</p>",
+      "note": "invented percentages removed; switchover named correctly; gate freeze added"
+    },
+    {
+      "find": "The additional 3-5 seconds typically required represents a worthwhile investment for cosmetic parts.</p>",
+      "replace": "The extra seconds this costs are usually justified for cosmetic parts.</p>",
+      "note": "unsourced time removed"
+    },
+    {
+      "find": "<p>Quantitative assessment of sink marks enables objective quality standards and process improvement tracking. Modern measurement techniques provide precise data for both incoming inspection and process validation.</p>\n<p><strong>Contact Profilometry:</strong> Stylus-based systems measure sink mark depth with ±0.001 mm accuracy. This method works well for deep defects but may not detect subtle surface variations affecting optical appearance.</p>\n<p><strong>Optical Scanning:</strong> White light interferometry captures complete surface topography with nanometer resolution. This non-contact method reveals sink marks invisible to tactile measurement while providing comprehensive surface analysis.</p>\n<p><strong>Visual Standards:</strong> Industry-standard reference samples enable consistent subjective evaluation. These physical standards correspond to measured depths of 0.01 mm, 0.02 mm, 0.05 mm, and 0.10 mm for classification purposes.</p>",
+      "replace": "<p>Quantitative assessment of sink marks enables objective acceptance criteria and tracking of process improvements.</p>\n<p><strong>Contact Profilometry:</strong> A stylus traced across the sink mark gives its depth profile directly. It works well for distinct defects but samples only one line and may miss subtle variations that still affect appearance.</p>\n<p><strong>Optical Scanning:</strong> White light interferometry and other optical methods capture the complete surface topography with very fine vertical resolution, revealing shallow sink marks a stylus trace can miss.</p>\n<p><strong>Visual Standards:</strong> Visibility depends on gloss, color, texture and lighting as much as on depth, so OEMs and molders often agree boundary samples and viewing conditions rather than a depth limit alone.</p>",
+      "note": "unsourced accuracies and invented reference depths removed"
+    },
+    {
+      "find": "<p><strong>Rejection Costs:</strong> Cosmetic parts with visible sink marks face 15-25% rejection rates, representing direct material and processing losses. For high-volume production, this translates to &euro;50,000-&euro;200,000 annually in waste costs.</p>\n<p><strong>Secondary Operations:</strong> Filling and painting sink marks adds &euro;0.50-&euro;2.00 per part in labor and materials. These operations also introduce quality variability and extended lead times.</p>\n<p><strong>Prevention Investment:</strong> Proper mold design adds 5-8% to initial tooling cost but eliminates ongoing quality issues. The payback period typically ranges from 3-6 months for medium to high volume production.</p>\n<p>Access our full range of precision manufacturing capabilities through our manufacturing services for comprehensive project support.</p>",
+      "replace": "<p><strong>Rejection Costs:</strong> Cosmetic parts with visible sink marks are sorted out or scrapped, which wastes material, machine time and inspection effort. On high-volume parts, even a small reject rate adds up quickly.</p>\n<p><strong>Secondary Operations:</strong> Filling and painting sink marks adds labor and material to every part. These operations also introduce quality variability and extend lead times.</p>\n<p><strong>Prevention Investment:</strong> Correct rib proportions cost almost nothing at the drawing stage, while cooling inserts or gas-assist equipment add to the tooling cost. Changing a cavity after it has been cut costs far more, so sink risk is cheapest to address before the mold is built.</p>",
+      "note": "invented rates, costs and payback removed; leftover sales sentence removed"
+    },
+    {
+      "find": "<p><strong>Automotive Industry:</strong> Class A surfaces require sink mark depths below 0.01 mm, while under-hood components may accept up to 0.05 mm. These stringent requirements drive extensive use of gas-assist molding and advanced cooling strategies.</p>\n<p><strong>Consumer Electronics:</strong> Visible surfaces on electronic housings typically specify maximum sink mark depths of 0.02 mm. The high surface quality requirements favor amorphous materials and conservative rib design approaches.</p>",
+      "replace": "<p><strong>Automotive Industry:</strong> Class A surfaces are judged under defined lighting and viewing conditions with very little tolerance for visible sink, while under-hood components can accept much more. OEM specifications set the limits, which drives the use of gas-assist molding and careful cooling design.</p>\n<p><strong>Consumer Electronics:</strong> Glossy housing surfaces show even shallow sink marks, which favors amorphous materials and conservative rib design.</p>",
+      "note": "invented depth limits removed"
+    },
+    {
+      "find": "ISO 13485 compliance requires documented surface quality control procedures.</p>",
+      "replace": "Under a medical device quality management system such as ISO 13485, surface acceptance criteria and inspection are documented.</p>\n<p>More design rules for molded parts are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "claim about ISO 13485 made accurate; topic page link"
+    },
+    {
+      "find": "<p>The maximum recommended rib-to-wall thickness ratio is 0.6:1, with 0.5:1 being optimal for most applications. This ratio prevents the differential cooling rates that create visible sink marks while maintaining adequate structural strength. Exceeding 0.6:1 consistently produces cosmetic defects regardless of material choice or processing parameters.</p>",
+      "replace": "<p>A common guideline keeps the rib at no more than about 0.6 times the nominal wall, with 0.5:1 or less as a safer target for visible surfaces. Above about 0.6:1, sink becomes likely with most materials, although texture, gloss and processing change how visible it is.</p>",
+      "note": "absolute claim softened"
+    },
+    {
+      "find": "<p>Processing parameters can reduce sink mark severity by 60-80% but rarely eliminate them completely when design fundamentals are ignored. Increasing hold pressure to 70-80% of injection pressure and extending hold times by 2-3 seconds provide the most significant improvements. However, rib thickness ratios exceeding 0.7:1 will likely produce visible defects regardless of processing optimization.</p>",
+      "replace": "<p>Processing parameters can reduce sink considerably but rarely eliminate it when the design concentrates material. Higher hold pressure and a hold time that lasts until gate freeze help most, but thick ribs will usually still show some sink.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "<p>Amorphous polymers like ABS, polycarbonate, and polystyrene show the lowest sink mark susceptibility due to their 0.4-0.7% shrinkage rates. These materials lack crystalline structure, resulting in uniform shrinkage behavior. Semi-crystalline materials like polypropylene and polyoxymethylene exhibit 2-4 times higher shrinkage rates, making them much more challenging for sink mark prevention.</p>",
+      "replace": "<p>Amorphous polymers like ABS, polycarbonate and polystyrene show the lowest sink susceptibility, with typical mold shrinkage of about 0.4 to 0.7 % and no crystalline structure. Semi-crystalline polypropylene and polyoxymethylene shrink about two to four times as much, which makes sink prevention much harder.</p>",
+      "note": "kept consistent with the table"
+    },
+    {
+      "find": "<p>Gas-assist injection molding typically adds 15-25% to initial tooling costs through specialized gas delivery systems and modified gate designs. However, this investment eliminates material costs in hollow sections, reduces cycle times by 10-15%, and completely prevents sink marks. The payback period averages 6-12 months for medium to high volume production runs.</p>",
+      "replace": "<p>Gas-assist molding needs a gas control unit, gas injection pins or nozzles and extra process development, so tooling and setup cost more. In return, it saves material in thick sections and largely prevents sink marks there. Whether it pays back depends on volume and section thickness, so comparing quotes for both tool versions is the reliable way to decide.</p>",
+      "note": "invented percentages and payback removed"
+    },
+    {
+      "find": "<p>Visual sink marks typically require depth measurements accurate to ±0.005 mm for reliable quality control. Contact profilometry provides sufficient accuracy for most applications, while optical scanning offers superior precision for critical cosmetic surfaces. Measurement repeatability becomes crucial when sink mark depths approach the 0.01-0.02 mm visibility threshold.</p>",
+      "replace": "<p>The method should resolve depths well below the point at which sink becomes visible on that surface, which depends on gloss, color and texture. Contact profilometry suffices for most applications, while optical scanning gives better coverage for critical cosmetic surfaces. Repeatability matters most near the agreed acceptance limit.</p>",
+      "note": "unsourced accuracy and threshold removed"
+    },
+    {
+      "find": "<p>Glass fiber reinforcement reduces polymer shrinkage by 40-60%, significantly decreasing sink mark severity.",
+      "replace": "<p>Glass fiber reinforcement reduces polymer shrinkage considerably, especially in the flow direction, and so decreases sink mark severity.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<td>3.0</td>\n <td>1.8</td>\n <td>1.5</td>\n <td>2-3</td>\n <td>High</td>",
+      "replace": "<td>3.0</td>\n <td>1.8</td>\n <td>1.5</td>\n <td>2-3</td>\n <td>Moderate</td>",
+      "note": "reviewer: 'High' risk contradicted the text, which calls a 0.5:1 rib usually acceptable; thicker walls raise risk only moderately at the same ratio"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70413",
+        "sentence": "Data sheet values are often measured by the method of ISO 294-4 for moulding shrinkage of thermoplastics, parallel and normal to the flow."
+      }
+    ],
+    "internal_links": [
+      "uniform wall thickness in large flat parts -> Wall Thickness Uniformity: Preventing Warpage in Large Flat Parts",
+      "glass-filled nylon tends to warp -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "conformal and straight-line cooling layouts -> Cooling Channel Design: Conformal vs. Straight-Line Layout Differences",
+      "Gas-assist molding -> Gas-Assist Injection Molding: Creating Hollow Parts for Weight Reduction",
+      "POM (acetal) -> material page pom-acetal",
+      "injection molding production -> service page injection molding",
+      "injection molding guides -> topic page injection molding"
+    ],
+    "removed": "Sales sentence on 'our comprehensive injection molding services' (replaced by a technical sentence carrying the service link) and the leftover 'manufacturing services' sentence; invented percentages (95 % elimination, 40 % higher shrinkage, 300 %/20 % cooling variation, 400 % conductivity, 20-30 % material saving, 60-80 % sink reduction, 15-25 % reject rate), euro costs and payback periods; invented reference sample depths and industry depth limits.",
+    "figures": [
+      "Cross-section comparing a rib as thick as the wall (hot spot at the junction, sink mark on the opposite face) with a rib of about half the wall thickness (flat surface)"
+    ],
+    "standards": "ISO 13485 sentence corrected: it is a quality management system standard, so the text now says manufacturers under it document acceptance criteria; ISO 294-4 named for shrinkage measurement.",
+    "unsourced": "Rib rule 40-60 % / 0.6:1 kept as a common design guideline; shrinkage ranges kept as typical values consistent with the material table (no source read); cooling time relation to thickness squared kept as general heat-conduction physics; material cost column turned into a relative ranking; process parameter table turned from invented absolute settings into directions of change; rib spacing 'two wall thicknesses' is a common guideline without a source read."
+  }
+}

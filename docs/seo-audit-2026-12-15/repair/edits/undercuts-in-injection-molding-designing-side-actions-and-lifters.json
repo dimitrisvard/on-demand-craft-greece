@@ -1,0 +1,308 @@
+{
+  "slug": "undercuts-in-injection-molding-designing-side-actions-and-lifters",
+  "meta_title": "Undercuts in Injection Molding: Side Actions and Lifters",
+  "meta_description": "Undercuts in injection molding: how side actions, angle pins and lifters release undercut features, the geometry behind them, and their cost and upkeep.",
+  "excerpt": "Undercuts in injection molding explained: when a feature needs a side action or lifter, how angle pins and lifters move, and what they add to tool cost.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Undercuts represent one of the most challenging geometric features in injection molding, requiring sophisticated mold mechanisms to achieve proper part ejection.",
+      "replace": "<p>Undercuts are among the most demanding geometric features in <a data-link=\"page:services/injection-molding\">injection molding</a>, because they need moving mold mechanisms before the part can be ejected.",
+      "note": "service link at the first mention of the process"
+    },
+    {
+      "find": "<li>Proper undercut design requires minimum draft angles of 1-2° and adequate clearance zones to prevent binding during ejection</li>",
+      "replace": "<li>Undercut features and the faces of slides and lifters still need draft, and the mechanism needs free space to move without binding</li>",
+      "note": "unsourced angle removed"
+    },
+    {
+      "find": "<li>Cost implications can increase tooling expenses by 25-40% compared to straight-pull designs, but enable valuable product functionality</li>",
+      "replace": "<li>Every mechanism adds tooling cost, maintenance and sometimes cycle time, so undercuts should be kept only where they add real function</li>",
+      "note": "unsourced 25-40 % removed"
+    },
+    {
+      "find": "These features appear in countless applications: snap-fit connectors, threaded inserts, side windows in housings, and complex cooling passages in automotive components.</p>",
+      "replace": "These features appear in countless applications: <a data-link=\"article:4e0596e6-8fc5-454d-8e3c-f027dfb870e7\">snap-fit hooks</a>, internal and external threads, side windows and holes in housings, and grooves for seals or clips.</p>",
+      "note": "examples corrected; snap-fit article linked"
+    },
+    {
+      "find": "The depth measurement—critical for mechanism selection—ranges from shallow features under 2,0 mm to deep undercuts exceeding 15,0 mm that require substantial side action travel.</p>",
+      "replace": "The depth of the undercut is critical for mechanism selection, because it sets the travel the slide or lifter needs: shallow features need little movement, deep ones need long travel and a larger mechanism.</p>",
+      "note": "unsourced depth bands removed"
+    },
+    {
+      "find": "<p>Geometric constraints become paramount when designing undercut features. The minimum undercut depth must account for material shrinkage, typically 0,5-2,0% depending on the polymer. Draft angles remain essential even with side actions, requiring minimum 0,5° on undercut surfaces to facilitate smooth retraction. Sharp corners create stress concentrations and ejection difficulties, necessitating radius specifications of at least 0,2 mm on all undercut transitions.</p>",
+      "replace": "<p>Geometric constraints matter early. The travel of a mechanism must clear the undercut depth with some margin, after the part has shrunk onto the core. Draft remains essential even with side actions: faces that slide past each other, and the shut-off faces of slides, are drafted so that they separate cleanly instead of rubbing. Sharp corners create stress concentrations and ejection difficulties, so undercut transitions are given radii wherever the function allows.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Side actions represent the most common solution for external undercuts, utilizing cam-actuated slides that retract laterally before mold opening. The fundamental mechanism consists of a cam pin, angled cam surface, slide block, and return spring system. During mold closing, the cam pin engages the angled surface, driving the slide block into position to form the undercut feature.</p>",
+      "replace": "<p>Side actions are the most common solution for external undercuts. In the usual design, an angle pin (cam pin) fixed in the cavity half passes through an angled hole in a slide that sits on the core half. As the mold opens, the pin pulls the slide sideways, out of the undercut; as the mold closes, the pin drives it back into position. A heel block (locking wedge) with a matching angled face holds the slide in place against injection pressure, and a spring or detent keeps the retracted slide in position until the pin re-enters.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Angle pin side action in a closed injection mold</title><rect x=\"40\" y=\"60\" width=\"640\" height=\"110\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"560,170 620,170 620,230 585,230\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"230\" width=\"640\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"180,170 370,170 370,190 350,190 350,210 370,210 370,230 180,230\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"370,170 560,170 585,230 370,230 370,210 350,210 350,190 370,190\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"450\" y1=\"75\" x2=\"505\" y2=\"225\" stroke=\"#1f2a37\" stroke-width=\"10\"/><line x1=\"450\" y1=\"75\" x2=\"450\" y2=\"225\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"454\" y=\"160\" fill=\"#b45309\">α</text><line x1=\"395\" y1=\"105\" x2=\"458\" y2=\"98\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"390\" y=\"110\" fill=\"#1f2a37\" text-anchor=\"end\">Angle pin</text><text x=\"60\" y=\"120\" fill=\"#1f2a37\">Cavity half</text><text x=\"60\" y=\"280\" fill=\"#1f2a37\">Core half</text><text x=\"275\" y=\"205\" fill=\"#e5e7eb\" text-anchor=\"middle\">Part</text><text x=\"380\" y=\"222\" fill=\"#1f2a37\">Slide</text><line x1=\"120\" y1=\"55\" x2=\"120\" y2=\"28\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"112,30 128,30 120,14\" fill=\"#0f766e\"/><text x=\"135\" y=\"32\" fill=\"#1f2a37\">Mold opening</text><line x1=\"380\" y1=\"262\" x2=\"460\" y2=\"262\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"458,254 458,270 476,262\" fill=\"#0f766e\"/><text x=\"380\" y=\"292\" fill=\"#1f2a37\">Slide travel</text><line x1=\"600\" y1=\"275\" x2=\"600\" y2=\"225\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"600\" y=\"292\" fill=\"#1f2a37\" text-anchor=\"middle\">Heel block</text><text x=\"360\" y=\"348\" fill=\"#1f2a37\" text-anchor=\"middle\">Slide travel = opening × tan α</text></svg><figcaption>Illustration: a closed mold with an angle pin side action; as the mold opens, the inclined pin moves the slide sideways by the opening stroke times tan α, pulling its nose out of the side hole in the part (not to scale).</figcaption></figure>",
+      "note": "mechanism corrected (slides retract during opening, heel block locks them); side action figure added"
+    },
+    {
+      "find": "Standard cam angles range from 15° to 25°, with steeper angles providing greater mechanical advantage but requiring increased mold opening stroke. The relationship follows:",
+      "replace": "Angle pins are commonly set between about 15° and 25° from the opening direction. A smaller angle gives more mechanical advantage but less slide travel per millimetre of opening, so it needs a longer opening stroke; a larger angle gives more travel but higher loads on the pin. The relationship follows:",
+      "note": "corrected: smaller angle = more force and longer stroke, not steeper"
+    },
+    {
+      "find": "<p>Side action forces must overcome plastic resistance during cooling and shrinkage. Typical force requirements range from 200-500 N per square centimeter of undercut surface area, depending on material properties and cooling rate. Steel slide blocks require hardening to 50-58 HRC to resist wear from repeated cycling, with surface treatments like nitriding extending operational life beyond 1 million cycles.</p>",
+      "replace": "<p>The force values in the table are the ideal, frictionless ratio of slide force to opening force (1/tan α); real mechanisms lose part of this to friction. Side action forces must overcome the grip of the shrinking plastic on the slide nose, which depends on resin, contact area, surface finish and how long the part cools before the slide moves. Slides and wear plates are made of hardened steel or given surface treatments such as nitriding, so that sliding faces resist galling and wear over a long run.</p>",
+      "note": "table meaning explained; invented forces, hardness band and cycle life removed"
+    },
+    {
+      "find": "<p>Clearance specifications prevent binding during operation. Slide-to-cavity clearances of 0,05-0,10 mm per side accommodate thermal expansion while maintaining dimensional accuracy. Return spring sizing follows the formula: Spring Force = 1.5 × Maximum Ejection Force, ensuring reliable slide retraction under all operating conditions.</p><p>Similar precision engineering principles apply across our manufacturing services, where complex geometries demand careful consideration of mechanical constraints and material properties.</p>",
+      "replace": "<p>Fits and clearances prevent binding. The slide runs in guides (gibs) with a running fit, the angle pin hole in the slide is made with some clearance so that the heel block, not the pin, takes the injection load, and the toolmaker allows for the thermal expansion of a slide that runs hotter or colder than the plates around it. The retaining spring or detent only has to hold the retracted slide in place; it does not retract the slide.</p>",
+      "note": "invented clearances and spring formula removed; sales sentence removed"
+    },
+    {
+      "find": "<p>Lifters provide elegant solutions for internal undercuts, utilizing angled pins that retract through cam action during mold opening. Unlike side actions that move perpendicular to the draw direction, lifters combine vertical and lateral motion to clear internal features before part ejection.</p>",
+      "replace": "<p>Lifters solve internal undercuts, such as snap hooks and inward lips on the inside of a part, where there is no room for a slide. A lifter is an angled bar or pin mounted on the ejector plate. Unlike side actions, which move sideways as the mold opens, lifters move with the ejection stroke and combine forward and sideways motion to clear the undercut while the part is pushed off the core.</p>",
+      "note": "mechanism described correctly"
+    },
+    {
+      "find": "<p>The lifter mechanism employs an angled pin positioned within the ejector plate assembly. During ejection, the angled pin contacts a cam surface, creating lateral displacement as vertical motion continues. Typical lifter angles range from 10° to 30°, with shallow angles providing greater control but requiring longer ejection strokes. The lateral displacement calculation follows: Lateral Movement = Ejection Distance × sin(Lifter Angle).</p><p>Pin geometry significantly influences lifter performance. Standard lifter pins utilize hardened tool steel (H13 at 48-52 HRC) with polished surfaces to minimize friction. Pin diameter selection balances strength requirements with space constraints—typical diameters range from 6,0 mm to 20,0 mm depending on the undercut size and required lateral force.</p>",
+      "replace": "<p>The lifter bar runs through an angled guide in the core. Its lower end is held in a slide or pivot on the ejector plate, so as the plate moves forward the bar travels along its own axis and its head moves sideways out of the undercut. Measured along the ejection direction, the sideways movement equals the ejection stroke times tan(lifter angle). Lifter angles are usually kept moderate, because a steep angle increases side loads and wear in the guide; a shallow angle needs a longer ejection stroke for the same sideways movement.</p><p>Lifter geometry significantly influences performance. Lifters are made of hardened or surface-treated tool steel, often with bronze or self-lubricating guide bushes, and their size balances stiffness against the limited space inside the part. The part must also have room inside for the lifter head to move sideways without hitting other features.</p>",
+      "note": "lateral movement formula corrected from sin to tan; invented diameters and hardness removed"
+    },
+    {
+      "find": "<p>Internal undercut applications include threaded boss cores, side holes in cylindrical parts, and complex cooling channel intersections. Automotive intake manifolds frequently employ lifter systems for internal runners that would be impossible to mold with straight-pull cores. The precision required often matches that found in <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, where tight tolerances and complex geometries are standard.</p>",
+      "replace": "<p>Typical lifter applications are internal snap hooks, inward-facing lips and clips on covers, and small internal grooves. Internal threads are usually released with collapsible or unscrewing cores instead, and closed internal channels need other processes entirely.</p>",
+      "note": "dubious intake-manifold claim and wrong sheet-metal service link removed"
+    },
+    {
+      "find": "<p>Lifter force calculations must account for material adhesion during cooling. Thermoplastics develop significant grip strength on core surfaces as they cool and shrink. Force requirements typically range from 100-300 N per square centimeter of core surface contact area, with glass-filled materials requiring forces at the upper end of this range due to increased stiffness and lower elongation at break.</p>",
+      "replace": "<p>Lifter loads must account for the grip of the part on the core. Thermoplastics shrink onto core surfaces as they cool, and stiff glass-filled grades hold harder and flex less, so lifters for these resins need stiffer sections and better guidance.</p>",
+      "note": "invented force range removed"
+    },
+    {
+      "find": "Typical system pressures range from 70-140 bar, generating forces sufficient for large undercut features or high-viscosity materials. Hydraulic systems offer superior control",
+      "replace": "The cylinder is sized for the force and stroke of the core, which makes hydraulics the usual choice for long core pulls and large undercut features. Hydraulic systems offer better control",
+      "note": "unsourced pressure range removed"
+    },
+    {
+      "find": "<p>Multi-axis cam systems combine rotational and linear motion to accommodate complex undercut orientations. Helical thread cores utilize this principle, rotating during retraction to clear threaded features. The rotation angle calculation depends on thread pitch and core diameter: Rotation = (Thread Pitch × Retraction Distance) / (π × Core Diameter). For an M12 thread with 1,75 mm pitch and 10,0 mm retraction distance, the required rotation equals approximately 47°.</p>",
+      "replace": "<p>Rotating cores combine rotational and linear motion. <a data-link=\"article:3e6f5848-5c84-48c6-860d-21c2735213aa\">Unscrewing cores for threads</a> turn while they retract, and the number of turns follows from the thread: turns = engaged thread length / pitch. For an M12 thread with 1,75 mm pitch engaged over 10,0 mm, the core must turn about 5,7 times (roughly 2,060°) before it is free, which is why unscrewing molds use gear, rack or motor drives.</p>",
+      "note": "wrong rotation formula and result (47°) corrected; threads article linked"
+    },
+    {
+      "find": "These systems enable complex motion sequences impossible with mechanical cams, such as variable-speed retraction or multi-stage undercut clearing. Position accuracy reaches ±0,02 mm with repeatability under ±0,01 mm across millions of cycles.</p>",
+      "replace": "These systems enable motion sequences that mechanical cams cannot provide, such as variable-speed retraction or multi-stage undercut clearing, at the cost of drives, controls and interlocks in the tool.</p>",
+      "note": "unsourced accuracy figures removed"
+    },
+    {
+      "find": "TPU with Shore A hardness of 85-95 can clear undercuts up to 15% of the part thickness through controlled stretching. However, this flexibility",
+      "replace": "Soft grades can often be stripped over a rounded undercut by stretching, provided the strain stays within what the resin supplier allows. However, this flexibility",
+      "note": "unsourced 15 % removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Max Undercut Ratio</th><th scope=\"col\">Ejection Force (N/cm²)</th><th scope=\"col\">Draft Angle Required</th></tr></thead><tbody><tr><td>TPU (Shore A 90)</td><td>15%</td><td>50-100</td><td>0.25°</td></tr><tr><td>Polypropylene</td><td>8%</td><td>100-200</td><td>0.5°</td></tr><tr><td>ABS</td><td>5%</td><td>200-350</td><td>1.0°</td></tr><tr><td>PC + 30% GF</td><td>2%</td><td>400-600</td><td>1.5°</td></tr><tr><td>POM</td><td>3%</td><td>300-450</td><td>1.0°</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Stripping (Bump-Off) Potential</th><th scope=\"col\">Typical Approach</th></tr></thead><tbody><tr><td>TPU and other elastomers</td><td>High, the part stretches</td><td>Strip over rounded undercuts</td></tr><tr><td>Polypropylene, polyethylene</td><td>Moderate</td><td>Shallow, rounded undercuts can be stripped</td></tr><tr><td>ABS</td><td>Low</td><td>Very shallow undercuts only; otherwise a mechanism</td></tr><tr><td>PC + 30% GF</td><td>Practically none</td><td>Slides or lifters</td></tr><tr><td>POM</td><td>Low</td><td>Shallow, rounded undercuts with care; otherwise a mechanism</td></tr></tbody></table>",
+      "note": "invented ratios, forces and drafts replaced by a qualitative comparison"
+    },
+    {
+      "find": "The reinforcing fibers increase stiffness while reducing elongation, limiting acceptable undercut ratios to 2-5% of part thickness. Surface finish becomes critical, requiring Ra values under 0,4 μm on all undercut surfaces to minimize adhesion during cooling.</p>",
+      "replace": "The reinforcing fibers increase stiffness while reducing elongation, so these grades can hardly be stripped and need mechanisms for almost any undercut. A good polish on slide and lifter faces in the direction of movement reduces drag and wear.</p>",
+      "note": "unsourced ratios and Ra limit removed"
+    },
+    {
+      "find": "Linear shrinkage values range from 0,4% for filled thermosets to 2,5% for semi-crystalline thermoplastics like polyoxymethylene (POM).",
+      "replace": "Linear shrinkage ranges from well under 1% for filled grades to around 2% or more for semi-crystalline thermoplastics like <a data-link=\"material:pom-acetal\">polyoxymethylene (POM)</a>.",
+      "note": "softened; POM material page"
+    },
+    {
+      "find": "High-temperature polymers like PEEK or PPS may require heated side action mechanisms to prevent premature solidification during undercut formation.</p>",
+      "replace": "High-temperature polymers like PEEK or PPS need temperature-controlled slides and lifters, because a cold mechanism next to a hot cavity freezes the melt early and changes local shrinkage.</p>",
+      "note": "clarified"
+    },
+    {
+      "find": "<p>Undercut features introduce substantial complexity and cost to injection molding tooling, with typical increases of 25-40% over straight-pull designs.",
+      "replace": "<p>Undercut features introduce substantial complexity and cost to injection molding tooling compared with straight-pull designs.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Initial tooling costs vary significantly with undercut complexity and mechanism type. Simple side actions for shallow external undercuts add approximately €3,000-€8,000 to mold costs, depending on slide size and required precision. Complex lifter systems with multiple angled pins range from €5,000-€15,000 per mechanism. Advanced hydraulic or servo-electric systems can exceed €20,000-€50,000 for sophisticated multi-axis applications.</p><p>Cycle time impacts represent ongoing cost considerations throughout production. Side action mechanisms typically add 2-5 seconds to cycle times due to additional cooling time required before safe retraction. This time penalty translates to significant cost over high-volume production runs—a 3-second increase on a 30-second baseline cycle represents a 10% throughput reduction.</p><p>Maintenance requirements increase proportionally with mechanism complexity. Cam-actuated systems require periodic lubrication and wear inspection, typically every 100,000-500,000 cycles depending on material abrasiveness and operating conditions. Hydraulic systems demand seal replacement and fluid maintenance, adding €500-€1,500 annually to operational costs for high-volume applications.</p>",
+      "replace": "<p>Initial tooling costs vary significantly with undercut complexity and mechanism type. A simple angle-pin slide for a shallow external undercut is the least expensive mechanism; lifters, which need space and guidance inside the core, cost more; hydraulic, rotating and servo-driven systems cost the most. Each mechanism also takes space, which can force a larger mold base or fewer cavities.</p><p>Cycle time is an ongoing cost. Mechanisms can lengthen the cycle when the part must cool longer before a slide can move, or when a hydraulic core pull adds its own stroke time. Small increases matter over high volumes: for example, adding 3 seconds to a 30-second cycle lengthens it by 10% and cuts output by about 9%.</p><p>Maintenance requirements increase with mechanism complexity. Slides and lifters need regular cleaning, lubrication and wear inspection, at intervals set by the toolmaker for the resin and the shot count, and hydraulic systems also need seal and fluid maintenance.</p>",
+      "note": "invented euro figures, seconds and intervals removed; arithmetic example corrected (10 % longer cycle = about 9 % less output)"
+    },
+    {
+      "find": "Typical measurement uncertainty for undercut dimensions ranges from ±0,005-±0,010 mm using calibrated touch probes on surfaces accessible through part openings.</p>",
+      "replace": "The achievable measurement uncertainty depends on the machine, the probe and how well the feature can be reached through the part openings.</p>",
+      "note": "unsourced uncertainty values removed"
+    },
+    {
+      "find": "White light interferometry achieves surface roughness measurements with vertical resolution under 0,1 nm, critical for evaluating undercut surface quality and potential wear patterns.",
+      "replace": "White light interferometry measures surface topography with very high vertical resolution, useful for evaluating the surface of slide faces and potential wear patterns.",
+      "note": "unsourced resolution removed"
+    },
+    {
+      "find": "<p>Surface finish verification becomes critical for undercut ejection performance. Roughness values exceeding Ra 0,8 μm can cause adhesion problems during part cooling, leading to ejection difficulties or surface damage. Standardized roughness measurement following ISO 4287 protocols ensures consistent surface quality across production runs.</p>",
+      "replace": "<p>Surface finish verification matters for undercut ejection performance, because rough or scored slide and core faces increase drag and can mark the part. Profile roughness parameters such as Ra are now defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021</a>, which replaced the withdrawn ISO 4287, and using the same standard and measuring conditions keeps results comparable across production runs.</p>",
+      "note": "withdrawn ISO 4287 replaced by ISO 21920-2; unsourced Ra threshold removed"
+    },
+    {
+      "find": "Control limits typically set at ±3 standard deviations ensure 99.7% of parts meet specification requirements.</p>",
+      "replace": "Control limits are usually set at ±3 standard deviations, which contain about 99.7% of the output of a stable, normally distributed process; whether the parts meet the drawing is a separate question answered by process capability, as explained in the <a data-link=\"src:nist-ehandbook\">NIST/SEMATECH engineering statistics handbook</a>.</p>",
+      "note": "corrected: control limits are not specification limits"
+    },
+    {
+      "find": "Cam surfaces undergo hardness testing before and after extended cycling to identify wear patterns. Acceptable wear limits typically restrict hardness reduction to less than 2 HRC over 1 million cycles for production tooling applications.</p>",
+      "replace": "Sliding faces, angle pins and lifter guides are inspected for wear, galling and play after defined shot counts, and the measurements are recorded so that wear trends can be followed.</p>",
+      "note": "invented hardness-loss criterion removed"
+    },
+    {
+      "find": "Force measurement during molding cycles helps identify abnormal conditions—typical readings should remain within ±20% of calculated values based on material properties and undercut geometry.</p>",
+      "replace": "Force or pressure monitoring during molding helps identify abnormal conditions: a rising trend against the readings of a good tool is the warning sign.</p>",
+      "note": "unsourced ±20 % removed"
+    },
+    {
+      "find": "Thermocouple monitoring of part temperature during cycles helps optimize retraction timing—typical target temperatures range from 60-80°C depending on material glass transition temperature.</p>",
+      "replace": "Monitoring mold and part temperature during cycles helps optimize retraction timing for the particular resin.</p>",
+      "note": "unsourced temperature range removed"
+    },
+    {
+      "find": "Mold flow analysis reveals cooling rate variations across undercut geometry, enabling targeted cooling channel modifications. Packing pressure optimization typically requires 10-20% higher values for undercut sections compared to main part geometry to compensate for restricted flow access.</p>",
+      "replace": "Mold flow analysis reveals cooling rate variations across undercut geometry, enabling targeted cooling of slides and lifters, which are often the hardest parts of the tool to cool. Packing must be sufficient for the sections farthest from the gate, including features formed by the mechanisms.</p>",
+      "note": "invented and physically doubtful 10-20 % local packing removed"
+    },
+    {
+      "find": "<p>Flash formation at parting lines requires careful attention to clamping force distribution and mold alignment.",
+      "replace": "<p><a data-link=\"article:97859d0b-a3d7-4037-98c2-8c3174e0c13a\">Flash formation</a> at parting lines and slide shut-offs requires careful attention to clamping force, locking of the slides and mold alignment.",
+      "note": "flash article linked"
+    },
+    {
+      "find": "<p>Additive manufacturing integration enables conformal cooling channels within side action mechanisms, dramatically improving heat removal efficiency. 3D-printed cooling circuits with internal diameters as small as 2,0 mm follow complex three-dimensional paths impossible with conventional machining. Temperature uniformity improvements of 15-25% reduce cooling times while maintaining dimensional stability across undercut features.</p><p>Smart sensor integration provides real-time monitoring of undercut mechanism performance throughout production runs. Embedded force sensors, position encoders, and temperature monitors create comprehensive datasets enabling predictive maintenance protocols. Machine learning algorithms analyze sensor patterns to predict mechanism failures 100-500 cycles before occurrence, preventing costly production interruptions.</p><p>Advanced materials development focuses on self-lubricating surfaces and wear-resistant coatings for cam mechanisms. Diamond-like carbon (DLC) coatings reduce friction coefficients to under 0.1 while providing exceptional wear resistance—extending mechanism life beyond 5 million cycles in demanding applications. Nanostructured surface treatments create controlled release lubrication systems that maintain optimal operating conditions throughout extended production runs.</p><p>Hybrid manufacturing approaches combine injection molding with secondary operations like micro-machining or laser processing to achieve undercut features impossible through molding alone. In-mold laser cutting creates precise undercut geometries during the cooling phase, eliminating secondary operations while maintaining tight tolerances. These integrated processes open new possibilities for medical devices, electronics, and precision instrumentation applications.</p>",
+      "replace": "<p>Additive manufacturing makes conformal cooling channels possible inside slides and lifters, which are hard to cool with drilled channels; better cooling of the mechanisms helps hold the dimensions of the features they form.</p><p>Sensor integration provides real-time monitoring of mechanisms: position switches confirm that slides and cores are in place before injection, and force, position and temperature data support predictive maintenance.</p><p>Low-friction and wear-resistant coatings, such as diamond-like carbon (DLC), and self-lubricating guide materials reduce galling on slides and lifters and extend maintenance intervals.</p><p>Where an undercut is too costly to mold, a secondary operation such as drilling, machining or assembly of two simpler parts can be the better design. More tooling topics are covered in the <a data-link=\"page:blog/category/injection-molding\">injection molding articles</a>.</p>",
+      "note": "invented percentages, cycle counts and the doubtful in-mold laser cutting claim removed; topic page linked"
+    },
+    {
+      "find": "<p>Generally, undercut depths exceeding 0,5 mm require mechanical actuation systems, though this varies with part material and geometry.",
+      "replace": "<p>There is no fixed depth. Whether an undercut can be stripped or needs a mechanism depends on its depth, its shape and the resin.",
+      "note": "unsourced 0.5 mm removed"
+    },
+    {
+      "find": "<p>Material stiffness, elongation at break, and shrinkage characteristics directly determine maximum allowable undercut ratios and required ejection forces. Flexible materials like TPU can handle undercut ratios up to 15% of part thickness, while glass-filled engineering plastics limit ratios to 2-5%. Higher stiffness materials require greater draft angles (1,0-1,5°) and more precise surface finishes (Ra< 0,4 μm) to prevent ejection problems.</p>",
+      "replace": "<p>Material stiffness, elongation at break and shrinkage determine whether an undercut can be stripped and how hard the part grips the mechanism. Flexible materials like TPU can be stripped over generous rounded undercuts, while glass-filled engineering plastics need mechanisms for almost any undercut. Stiffer resins also need more draft and good polish on sliding faces to prevent ejection problems.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Simple side action mechanisms typically add €3,000-€8,000 to tooling costs, representing 25-40% increases over straight-pull designs. Complex multi-axis systems can exceed €20,000-€50,000 for sophisticated applications. Additional costs include extended cycle times (2-5 seconds), increased maintenance requirements, and higher operational complexity.",
+      "replace": "<p>Each mechanism adds to the tool price: simple angle-pin slides the least, lifters more, and hydraulic, rotating or servo-driven systems the most. Additional costs include possible cycle time increases, more maintenance and higher operational complexity.",
+      "note": "invented costs and seconds removed"
+    },
+    {
+      "find": "Standard angles range from 15° (high force, short travel) to 25° (longer travel, moderate force). Steeper angles provide greater mechanical advantage but require increased mold opening stroke. Force multiplication follows approximately: Force Ratio = 1/sin(Cam Angle), so 20° angles provide roughly 2,7:1 force multiplication.</p>",
+      "replace": "Common angles range from about 15° (more force, less travel per stroke) to 25° (more travel, less force). In the ideal, frictionless case the force ratio is 1/tan(angle), so a 20° pin gives roughly 2,7:1; friction reduces this in practice.</p>",
+      "note": "corrected formula (1/tan, not 1/sin) and direction of the trade-off"
+    },
+    {
+      "find": "<p>Coordinate measuring machines with articulating probe heads provide ±0,005-±0,010 mm accuracy for accessible undercut dimensions.",
+      "replace": "<p>Coordinate measuring machines with articulating probe heads measure accessible undercut dimensions accurately.",
+      "note": "unsourced accuracy removed"
+    },
+    {
+      "find": "<p>Start by measuring actual ejection forces and comparing to calculated values based on material properties and contact areas. Forces exceeding 150% of calculated values indicate problems. Check surface finish on all contact areas (target Ra< 0,8 μm), verify adequate draft angles (minimum 0,5°), and ensure proper clearances (0,05-0,10 mm per side). Temperature monitoring helps optimize retraction timing—parts should cool to 60-80°C before slide movement to minimize adhesion while preventing thermal distortion.</p>",
+      "replace": "<p>Start by comparing current ejection forces or pressures with the readings of the tool when it ran well. Then check the surface finish and wear of all contact areas, verify that the undercut and slide faces have draft, and confirm that guides and clearances are free. Finally, review cooling and retraction timing for the resin, since a part that is too hot distorts and one that is too cold grips harder.</p>",
+      "note": "invented thresholds removed"
+    },
+    {
+      "find": "<p>Cam-actuated systems require inspection every 100,000-500,000 cycles depending on material abrasiveness and operating conditions. Check cam surface hardness (should remain within 2 HRC of original values), verify proper lubrication of sliding surfaces, and measure wear on critical dimensions. Hydraulic systems need seal inspection every 250,000 cycles and fluid changes annually.",
+      "replace": "<p>The toolmaker sets inspection intervals by shot count for the resin and the mechanism. At each inspection, check sliding faces and angle pins for wear and galling, verify lubrication of sliding surfaces, and measure wear on critical dimensions. Hydraulic systems also need regular seal and fluid checks.",
+      "note": "invented intervals and criteria removed"
+    },
+    {
+      "find": "<strong>External undercuts</strong> project outward from the part surface, such as flanges or ribs that extend perpendicular to the draw direction. <strong>Internal undercuts</strong> create recesses or cavities within the part, like side holes or internal grooves.",
+      "replace": "<strong>External undercuts</strong> sit on the outside of the part, such as side holes, grooves or bosses on outer walls, and are usually released by slides that move outward. <strong>Internal undercuts</strong> sit on the inside, such as inward snap hooks, internal grooves and internal threads, where there is no room for a slide.",
+      "note": "Reviewer: the classification was muddled (side holes listed as internal undercuts)."
+    },
+    {
+      "find": "Features positioned parallel to the parting line require lateral actuation mechanisms,",
+      "replace": "Holes and features whose axis lies parallel to the parting plane, that is across the draw direction, require lateral actuation mechanisms,",
+      "note": "Reviewer: clarified which features need lateral action."
+    },
+    {
+      "find": "For a 10,0 mm mold opening with a 20° cam angle, slide travel reaches approximately 3,6 mm.",
+      "replace": "For a 10 mm mold opening with a 20° cam angle, slide travel reaches approximately 3.6 mm.",
+      "note": "Reviewer: decimal points in English text."
+    },
+    {
+      "find": "For an M12 thread with 1,75 mm pitch engaged over 10,0 mm, the core must turn about 5,7 times (roughly 2,060°) before it is free,",
+      "replace": "For an M12 thread with 1.75 mm pitch engaged over 10 mm, the core must turn about 5.7 times (roughly 2,060°) before it is free,",
+      "note": "Reviewer: decimal points in English text."
+    },
+    {
+      "find": "so a 20° pin gives roughly 2,7:1;",
+      "replace": "so a 20° pin gives roughly 2.7:1;",
+      "note": "Reviewer: decimal point."
+    },
+    {
+      "find": "Measured along the ejection direction, the sideways movement equals the ejection stroke times tan(lifter angle).",
+      "replace": "With the lifter angle measured from the ejection direction, the sideways movement equals the ejection stroke times tan(lifter angle).",
+      "note": "Reviewer: clarified the reference of the angle."
+    },
+    {
+      "find": "Differential shrinkage between part walls and undercut features can create dimensional distortion, necessitating asymmetric draft angles or variable wall thickness design.",
+      "replace": "Differential shrinkage between part walls and undercut features can distort them, so walls around undercuts are kept as uniform as possible, and the toolmaker may compensate the slide or lifter geometry.",
+      "note": "Reviewer: 'variable wall thickness' is the opposite of the usual remedy."
+    },
+    {
+      "find": "Mold temperatures for crystalline materials often exceed 80°C,",
+      "replace": "Mold temperatures for some semi-crystalline materials, such as POM and polyamides, often exceed 80°C,",
+      "note": "Reviewer: precision; PP runs much cooler."
+    },
+    {
+      "find": "<th scope=\"col\">Measurement Range</th><th scope=\"col\">Accuracy</th><th scope=\"col\">Application</th></tr></thead><tbody><tr><td>CMM Touch Probe</td><td>0-1000 mm</td><td>±0.005 mm</td><td>Critical dimensions</td></tr><tr><td>Optical Scanner</td><td>5-500 mm</td><td>±0.020 mm</td><td>Complete geometry</td></tr><tr><td>White Light Interferometry</td><td>0.1-10 mm</td><td>±0.001 mm</td><td>Surface roughness</td></tr><tr><td>CT Scanning</td><td>1-200 mm</td><td>±0.050 mm</td><td>Internal features</td></tr>",
+      "replace": "<th scope=\"col\">Application</th><th scope=\"col\">Strength</th><th scope=\"col\">Limitation</th></tr></thead><tbody><tr><td>CMM Touch Probe</td><td>Critical dimensions</td><td>Highest accuracy on reachable features</td><td>Needs probe access into the undercut</td></tr><tr><td>Optical Scanner</td><td>Complete geometry against CAD</td><td>Fast full-surface comparison</td><td>Less accurate than a CMM; hidden or shiny faces are hard to capture</td></tr><tr><td>White Light Interferometry</td><td>Surface texture of slide and core faces</td><td>Very high vertical resolution</td><td>Small field of view</td></tr><tr><td>CT Scanning</td><td>Internal and hidden features</td><td>Reaches features no probe can</td><td>Slower, costlier and usually less accurate than a CMM</td></tr>",
+      "note": "Reviewer: removed unsourced range and accuracy figures (they depend on the instrument, as the text says); table made qualitative."
+    },
+    {
+      "find": "Long-term mechanism validation requires accelerated wear testing under controlled conditions.",
+      "replace": "Long-term mechanism reliability is followed during production.",
+      "note": "Reviewer: the paragraph describes periodic inspection, not accelerated testing."
+    },
+    {
+      "find": "Material selection significantly impacts undercut feasibility, with flexible polymers allowing tighter geometries than rigid engineering plastics",
+      "replace": "Material selection significantly impacts undercut feasibility: flexible polymers allow shallow, rounded undercuts to be stripped without a mechanism, rigid engineering plastics rarely do",
+      "note": "Reviewer: 'tighter geometries' was vague."
+    },
+    {
+      "find": "<p>The precision achieved in injection molding undercuts often parallels the requirements for <a href=\"/en/blog/draft-angles-101-preventing-part-sticking-in-deep-cavity-molds\" data-link=\"article:be7c366b-ae21-47f5-ade5-4104c11c4235\">draft angles in deep cavity applications</a>, where material flow and cooling patterns significantly impact final part quality.</p>",
+      "replace": "<p>As with <a data-link=\"article:be7c366b-ae21-47f5-ade5-4104c11c4235\">draft angles in deep cavity applications</a>, the grip of the shrinking part decides how much force the mechanism needs, so cooling and draft on the undercut faces matter as much as the mechanism itself.</p>",
+      "note": "Reviewer: replaced a vague linking sentence with a concrete one; same link and anchor."
+    },
+    {
+      "find": "<p>The systematic approach to problem-solving in undercut applications mirrors the precision methodology used in <a href=\"/en/blog/soft-tooling-aluminum-vs-hard-tooling-steel-lifecycle-costs\" data-link=\"article:097f2ced-bbfb-4fbf-b737-b25d6321beb3\">tooling material selection and lifecycle optimization</a>, where understanding root causes leads to sustainable solutions.</p>",
+      "replace": "<p>Mold material also affects how often mechanisms need attention: slides and lifters in <a data-link=\"article:097f2ced-bbfb-4fbf-b737-b25d6321beb3\">aluminum prototype tools</a> wear and gall sooner than those in hardened steel.</p>",
+      "note": "Reviewer: replaced a filler linking sentence with a technical point; natural anchor."
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Profile roughness parameters such as Ra are now defined in ISO 21920-2:2021, which replaced the withdrawn ISO 4287, and using the same standard and measuring conditions keeps results comparable across production runs."
+      },
+      {
+        "pool_id": "nist-ehandbook",
+        "sentence": "Control limits are usually set at ±3 standard deviations, which contain about 99.7% of the output of a stable, normally distributed process; whether the parts meet the drawing is a separate question answered by process capability, as explained in the NIST/SEMATECH engineering statistics handbook."
+      }
+    ],
+    "internal_links": [
+      "injection molding -> services/injection-molding",
+      "snap-fit hooks -> Snap Fits: Designing Durable Cantilever Clips for Plastic Assemblies",
+      "Unscrewing cores for threads -> Designing Threads in Injection Molded Parts: Unscrewing Cores vs. Collapsible Cores",
+      "polyoxymethylene (POM) -> material pom-acetal",
+      "draft angles in deep cavity applications (kept) -> Draft Angles 101: Preventing Part Sticking in Deep Cavity Molds",
+      "tooling material selection and lifecycle optimization (kept) -> Soft Tooling (Aluminum) vs. Hard Tooling (Steel): Lifecycle Costs",
+      "Flash formation -> Flash Prevention: Clamp Tonnage Calculation for Your Part Size",
+      "injection molding articles -> blog/category/injection-molding"
+    ],
+    "removed": "Sales sentence about 'our manufacturing services'; the wrong sheet-metal service link; invented forces (N/cm²), hardness bands, cycle lives, clearances, spring formula, pressures, accuracies, euro costs, seconds, inspection intervals, temperature targets and percentages; the in-mold laser cutting claim; the intake-manifold lifter claim.",
+    "figures": [
+      "Section through a closed mold with an angle-pin side action: angle pin at α, slide with a nose forming a side hole, heel block, mold-opening and slide-travel arrows, travel = opening × tan α"
+    ],
+    "standards": "ISO 4287 (withdrawn) replaced by ISO 21920-2:2021 with source link.",
+    "unsourced": "Corrected errors: slides retract during mold opening (not before); smaller angle pin angle gives more force but needs more stroke (text had it reversed); force ratio is 1/tan (FAQ said 1/sin); lifter sideways movement uses tan (text said sin); unscrewing core turns = engaged length / pitch (text gave 47° for an M12, actually about 5.7 turns); control limits are not specification limits; 3 s on a 30 s cycle is a 10 % longer cycle and about 9 % less output. Removed unsourced numbers listed under 'removed'. Kept without a linked source: the cam angle table (values match tan α and 1/tan α), 15-25° typical angle pin range, the inspection method table (indicative ranges), shrinkage described only qualitatively."
+  }
+}

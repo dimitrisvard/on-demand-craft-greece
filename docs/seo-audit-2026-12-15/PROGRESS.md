@@ -734,6 +734,7 @@ job until then reports the same regression. No code change was needed.
 | b02 | CNC machining strategy | 20 | 0020_seo_repair_b02.sql | 1853dd7 |
 | b03 | Materials and surface engineering | 20 | 0023_seo_repair_b03.sql | 9573d0c |
 | b04 | Materials and surface engineering | 20 | 0027_seo_repair_b04.sql | 9681aa5 |
+| b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -750,6 +751,11 @@ Repeated findings so far:
   drift direction of tool wear).
 - ISO 2768-1/-2 cited as current.
 - Tables whose markup had been lost (text glued into headings).
+- Batch 5 (injection molding): physics errors in most articles (plastic expands more than brass in insert molding,
+  melt flow parallel to a living hinge, the SPI B/C/D preparation methods), withdrawn or wrong standards (ISO 2768,
+  ISO 4287, ISO/TS 16949, an ASTM designation that does not exist), and invented case studies. The two ejector pin
+  articles (molding and die casting) now name their process in the title and link each other (Phase 7.2; the
+  die-casting side follows with its batch).
 
 All were corrected or removed and logged.
 

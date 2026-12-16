@@ -1,0 +1,213 @@
+{
+  "slug": "texture-depth-how-mold-texturing-affects-draft-angle-requirements",
+  "meta_title": "Texture Depth: How Mold Texturing Affects Draft Angles",
+  "meta_description": "Mold texture depth decides how much draft a molded wall needs. This guide covers VDI 3400 grades and Ra, pattern direction, resin behavior and ejection.",
+  "excerpt": "Mold texture adds depth to every textured wall, so it needs more draft than a polished one. VDI 3400 grades, resin behaviour and ejection layout explained.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Draft angles in molded parts become significantly more complex when surface texture is introduced. The interplay between texture depth, surface roughness, and ejection forces creates a challenging engineering problem that demands precise calculation and material understanding. Traditional draft angle formulas fail when applied to textured surfaces, leading to stuck parts, surface damage, and production delays.</p>",
+      "replace": "<p>Draft angles in molded parts become more demanding when surface texture is added. Every textured wall carries small peaks and valleys that the plastic fills, and these features resist ejection along the draw direction. The draft that works for a polished wall is therefore not enough for a textured one, and the shortfall shows up as stuck parts, scuffed texture and drag marks. The sections below cover texture depth, pattern, resin and ejection for <a data-link=\"page:services/injection-molding\">injection molded parts</a>.</p>",
+      "note": "intro without unsupported claims; single service link at first mention of the process"
+    },
+    {
+      "find": "<ul>\n <li>Texture depth directly increases required draft angles by 0.5&deg; to 3&deg; depending on pattern geometry and material properties</li>\n <li>VDI texturing standards (VDI 3400) provide quantifiable surface roughness values that correlate to specific draft requirements</li>\n <li>Material selection significantly impacts texture-draft relationships, with crystalline plastics requiring up to 40% more draft than amorphous materials</li>\n <li>Advanced ejection systems can reduce texture-related draft penalties by 20-30% through optimized force distribution</li>\n</ul>",
+      "replace": "<ul>\n <li>Texture depth, not only roughness, decides how much extra draft a wall needs; deeper textures need more draft</li>\n <li>VDI 3400 grades describe EDM-type textures by their Ra value on a logarithmic scale; the texture supplier's draft guidance for the chosen grade or pattern is the reference</li>\n <li>Semi-crystalline resins shrink more than amorphous resins and usually grip textures harder</li>\n <li>Good ejection design helps a textured part release, but it does not replace draft</li>\n</ul>",
+      "note": "removed invented percentages and degree ranges"
+    },
+    {
+      "find": "When texture is applied to mold surfaces, the effective contact area increases exponentially, creating additional friction forces that resist part ejection.</p>",
+      "replace": "When texture is applied to mold surfaces, the contact area grows and the side faces of each texture feature act as tiny undercuts relative to the draw direction. These faces must slide past each other or separate during ejection, which adds friction and can scuff the part.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Textured mold wall with draft angle and texture depth</title><rect x=\"60\" y=\"50\" width=\"600\" height=\"270\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"60.0,50.0 60.0,320.0 360.0,320.0 332.5,296.6 352.5,266.5 325.0,243.1 345.0,213.1 317.4,189.7 337.5,159.6 309.9,136.2 329.9,106.1 302.4,82.7 322.4,52.6 322.1,50.0\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"336.2\" y1=\"320\" x2=\"298.7\" y2=\"53.3\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"3,3\"/><line x1=\"360\" y1=\"320\" x2=\"360\" y2=\"50\" stroke=\"#0f766e\" stroke-width=\"1.5\" stroke-dasharray=\"6,4\"/><path d=\"M 360 70 A 250 250 0 0 0 325.2 72.4\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"368\" y1=\"66\" x2=\"430\" y2=\"40\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"434\" y=\"44\" fill=\"#0f766e\" font-size=\"15\">Draft angle</text><line x1=\"309.9\" y1=\"136.2\" x2=\"333.7\" y2=\"132.8\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"333.7\" y1=\"132.8\" x2=\"483.7\" y2=\"132.8\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"487.7\" y=\"137.8\" fill=\"#b45309\" font-size=\"15\">Texture depth</text><line x1=\"360\" y1=\"320\" x2=\"322.1\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"2,3\"/><line x1=\"570\" y1=\"270\" x2=\"570\" y2=\"110\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"561,114 579,114 570,94\" fill=\"#0f766e\"/><text x=\"570\" y=\"292\" fill=\"#1f2a37\" font-size=\"14\" text-anchor=\"middle\">Draw direction</text><text x=\"74\" y=\"306\" fill=\"#1f2a37\" font-size=\"15\">Mold steel</text><text x=\"420\" y=\"306\" fill=\"#1f2a37\" font-size=\"15\">Molded part</text></svg><figcaption>Illustration: a textured mold wall in section, with the draft angle measured from the draw direction and the texture depth measured from peak to root (not to scale).</figcaption></figure>",
+      "note": "removed 'exponentially'; added figure 1"
+    },
+    {
+      "find": "<p>Surface roughness measurements, typically expressed in Ra (average roughness) or Rz (maximum height of profile), directly correlate to draft angle requirements. For every 10 &mu;m increase in Ra value, draft angles must increase by approximately 0.25&deg; to 0.5&deg; depending on the base material properties and part geometry.</p>",
+      "replace": "<p>Surface roughness is usually expressed as Ra (arithmetic mean deviation of the profile) or Rz (maximum height of the profile), parameters now defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021 surface texture parameters</a>. Rougher surfaces generally need more draft, but Ra alone is an imperfect guide: two textures with the same Ra can differ in depth, feature shape and flank steepness, and those geometric properties decide how hard the texture grips the part.</p>",
+      "note": "removed invented rule (0.25-0.5 deg per 10 um); ISO 4287 parameters now in ISO 21920-2"
+    },
+    {
+      "find": "<p>The VDI 3400 standard provides a systematic approach to quantifying texture depth and its impact on molding parameters. VDI grades range from VDI 12 (mirror finish, Ra &approx; 0.1 &mu;m) to VDI 45 (heavy texture, Ra &approx; 15 &mu;m). Each VDI grade increment typically requires an additional 0.1&deg; to 0.2&deg; of draft angle.</p>",
+      "replace": "<p>The VDI 3400 scale, widely used for EDM-type mold textures, expresses roughness on a logarithmic scale: the grade number equals 20 &times; log<sub>10</sub>(Ra / 0.1 &mu;m), so every six grades roughly doubles the Ra value. VDI 12 corresponds to about Ra 0.4 &mu;m, a fine spark-eroded matte rather than a mirror finish, and VDI 45 to about Ra 18 &mu;m. Texture suppliers publish the minimum draft they recommend for each grade or pattern, and that guidance, rather than a generic rule, should set the draft on the drawing.</p>",
+      "note": "corrected wrong VDI/Ra values (VDI 12 is Ra 0.4 um, not a mirror finish); removed invented draft per grade"
+    },
+    {
+      "find": " <th scope=\"col\">VDI Grade</th>\n <th scope=\"col\">Ra Value (&mu;m)</th>\n <th scope=\"col\">Additional Draft Required (&deg;)</th>\n <th scope=\"col\">Typical Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>VDI 18</td>\n <td>0.4</td>\n <td>0.2</td>\n <td>Optical components, medical devices</td>\n </tr>\n <tr>\n <td>VDI 21</td>\n <td>0.8</td>\n <td>0.4</td>\n <td>Consumer electronics housings</td>\n </tr>\n <tr>\n <td>VDI 27</td>\n <td>1.6</td>\n <td>0.8</td>\n <td>Automotive interior panels</td>\n </tr>\n <tr>\n <td>VDI 33</td>\n <td>3.2</td>\n <td>1.5</td>\n <td>Appliance housings, tool grips</td>\n </tr>\n <tr>\n <td>VDI 39</td>\n <td>6.3</td>\n <td>2.5</td>\n <td>Heavy-duty components, non-slip surfaces</td>\n </tr>\n <tr>\n <td>VDI 45</td>\n <td>12.5</td>\n <td>3.8</td>\n <td>Industrial equipment, extreme grip applications</td>",
+      "replace": " <th scope=\"col\">VDI Grade</th>\n <th scope=\"col\">Ra Value (&mu;m)</th>\n <th scope=\"col\">Typical Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>VDI 18</td>\n <td>0.8</td>\n <td>Fine matte technical surfaces</td>\n </tr>\n <tr>\n <td>VDI 21</td>\n <td>1.12</td>\n <td>Consumer electronics housings</td>\n </tr>\n <tr>\n <td>VDI 27</td>\n <td>2.24</td>\n <td>Automotive interior panels</td>\n </tr>\n <tr>\n <td>VDI 33</td>\n <td>4.5</td>\n <td>Appliance housings, tool grips</td>\n </tr>\n <tr>\n <td>VDI 39</td>\n <td>9.0</td>\n <td>Heavy-duty components, non-slip surfaces</td>\n </tr>\n <tr>\n <td>VDI 45</td>\n <td>18</td>\n <td>Industrial equipment, extreme grip applications</td>",
+      "note": "table: Ra values corrected to the VDI 3400 scale; invented draft column removed; optical components removed (not textured)"
+    },
+    {
+      "find": "<p>Material behavior under texture conditions varies significantly between polymer families. Crystalline materials like polypropylene (PP) and polyethylene (PE) exhibit higher shrinkage rates and greater tendency to conform to texture patterns, requiring additional draft considerations. Our experience with <a href=\"/en/blog/living-hinges-material-selection-pp-and-geometry-rules\" data-link=\"article:6dc284a3-ead3-4e5a-8bf6-f011526f13e2\">polypropylene applications</a> demonstrates these materials' tendency to lock into texture patterns during cooling.</p>",
+      "replace": "<p>Material behavior on textured walls varies between polymer families. Semi-crystalline materials like polypropylene (PP) and polyethylene (PE) shrink more than amorphous resins and replicate fine texture well, so they tend to grip textured walls harder and need extra draft. PP is also the usual resin for <a data-link=\"article:6dc284a3-ead3-4e5a-8bf6-f011526f13e2\">living hinges in polypropylene</a>, where its fatigue resistance in thin flexing sections is the reason it is chosen.</p>",
+      "note": "removed first-person experience claim; crystalline -> semi-crystalline"
+    },
+    {
+      "find": "<h2>Calculation Methods for Textured Surfaces</h2>\n<p>Traditional draft angle calculations use the formula: Draft Angle = arctan(&mu; &times; L/H), where &mu; represents the coefficient of friction, L is the contact length, and H is the part height. However, textured surfaces require modified calculations that account for increased surface area and mechanical interlocking effects.</p>\n<p>The modified formula for textured surfaces becomes: Draft Angle = arctan[(&mu; &times; L &times; Kt &times; Km)/H], where Kt represents the texture factor (1.2 to 4.5 depending on pattern depth) and Km represents the material factor (0.8 to 1.4 based on polymer family characteristics).</p>\n<p>Texture factor (Kt) calculation depends on several geometric parameters:</p>",
+      "replace": "<h2>How Draft Is Specified for Textured Surfaces</h2>\n<p>There is no general formula that converts a texture into a draft angle. In practice the designer starts from the base draft a smooth wall needs, as covered in the guide to <a data-link=\"article:be7c366b-ae21-47f5-ade5-4104c11c4235\">draft angles for deep cavities</a>, and adds the extra draft that the texture supplier recommends for the chosen pattern and depth. The supplier's figure is tied to its own pattern library, so the texture should be chosen before the draft is frozen in CAD.</p>\n<p>The final draft belongs on the drawing. Drawing indications for draft, parting lines and other moulding features are covered by <a data-link=\"src:iso-33258\">ISO 10135 for moulded parts</a>, which gives designer and toolmaker a common language for the requirement.</p>\n<p>How much extra draft a texture needs depends on several geometric parameters:</p>",
+      "note": "invented formulas and K-factors removed; source ISO 10135 for drawing indications"
+    },
+    {
+      "find": "<p>For pyramidal textures with 60&deg; included angles, Kt values typically range from 1.8 to 2.5. Spherical dimple patterns generally require lower Kt factors (1.4 to 2.0) due to their inherently drafted geometry. Linear textures perpendicular to draw direction create the highest Kt values (2.8 to 4.5) due to maximum mechanical interlocking.</p>\n<p>Material factors (Km) account for polymer-specific behaviors:</p>",
+      "replace": "<p>Patterns whose features have gently sloped flanks, such as shallow dimples, release more easily than patterns with steep flanks. Linear grain running across the draw direction is the most demanding case, because every ridge locks against the part as it moves; the same grain running parallel to the draw direction releases far more easily.</p>\n<p>Polymer families also differ in how strongly they respond to texture:</p>",
+      "note": "invented Kt values removed; kept the qualitative ranking"
+    },
+    {
+      "find": " <th scope=\"col\">Material Family</th>\n <th scope=\"col\">Example Grades</th>\n <th scope=\"col\">Km Factor</th>\n <th scope=\"col\">Texture Sensitivity</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Amorphous Thermoplastics</td>\n <td>PC, ABS, PS</td>\n <td>0.8-1.0</td>\n <td>Low to Moderate</td>\n </tr>\n <tr>\n <td>Semi-Crystalline</td>\n <td>PP, PE, POM</td>\n <td>1.1-1.3</td>\n <td>Moderate to High</td>\n </tr>\n <tr>\n <td>Engineering Plastics</td>\n <td>PPA, PPS, PEEK</td>\n <td>0.9-1.1</td>\n <td>Low to Moderate</td>\n </tr>\n <tr>\n <td>Glass-Filled Composites</td>\n <td>PA66-GF30, PC-GF20</td>\n <td>1.2-1.4</td>\n <td>High</td>",
+      "replace": " <th scope=\"col\">Material Family</th>\n <th scope=\"col\">Example Grades</th>\n <th scope=\"col\">Texture Sensitivity</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Amorphous Thermoplastics</td>\n <td>PC, ABS, PS</td>\n <td>Low to Moderate</td>\n </tr>\n <tr>\n <td>Semi-Crystalline</td>\n <td>PP, PE, POM</td>\n <td>Moderate to High</td>\n </tr>\n <tr>\n <td>High-Temperature Semi-Crystalline</td>\n <td>PPA, PPS, PEEK</td>\n <td>Moderate to High</td>\n </tr>\n <tr>\n <td>Glass-Filled Composites</td>\n <td>PA66-GF30, PC-GF20</td>\n <td>High</td>",
+      "note": "table: invented Km column removed; PPA, PPS and PEEK are semi-crystalline, so their row is relabelled"
+    },
+    {
+      "find": "Their random molecular structure reduces tendency for deep texture penetration, typically requiring 15-25% less additional draft compared to crystalline materials. PC grades maintain dimensional stability during cooling, minimizing texture lock-in effects.</p>\n<p>Semi-crystalline polymers present greater challenges due to their organized molecular structure and higher shrinkage rates. Polypropylene grades exhibit shrinkage rates of 1.5-2.5%, causing material to contract tightly against texture features. This behavior necessitates draft angles 30-40% higher than equivalent amorphous materials.</p>",
+      "replace": "Their lower, more uniform shrinkage means they usually need less additional draft than semi-crystalline materials on the same texture. PC holds its dimensions well during cooling, which limits texture lock-in.</p>\n<p>Semi-crystalline polymers such as polypropylene and <a data-link=\"material:pom-acetal\">acetal (POM)</a> are more demanding because they crystallize as they cool and shrink more. On a core, higher shrinkage makes the part contract tightly onto the textured steel, so these resins generally need more draft than amorphous materials on the same texture, and the texture supplier's guidance for that resin family should be checked.</p>",
+      "note": "removed unsupported percentages and PP shrinkage range; added material link"
+    },
+    {
+      "find": "In textured regions, this fiber alignment can create preferential shrinkage directions that exacerbate texture locking. Our manufacturing services include specialized expertise in managing these complex fiber-texture interactions.</p>",
+      "replace": "In textured regions, this fiber alignment can create preferential shrinkage directions that make texture locking worse, and the fibers also wear the texture faster. The same anisotropy drives the warpage covered in <a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">glass-filled nylon warpage compensation</a>.</p>",
+      "note": "removed sales sentence and leftover 'manufacturing services' words"
+    },
+    {
+      "find": "Unlike traditional spark erosion texturing, laser methods can create features with inherent draft angles, reducing overall draft requirements. Laser-textured surfaces with 2&deg; feature draft typically require only 50-70% of the additional draft needed for equivalent EDM textures.</p>\n<p>Chemical etching creates random, naturalistic textures that often provide superior ejection characteristics compared to geometric patterns. The irregular surface profile reduces mechanical interlocking while maintaining desired aesthetic properties. Chemically etched surfaces generally require 20-30% less additional draft than equivalent-depth geometric textures.</p>\n<p>Micro-machining techniques enable precise control over texture geometry, including feature draft angles and surface finish quality. These methods integrate seamlessly with conventional machining processes used in our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> and precision tooling applications.</p>",
+      "replace": "Because the laser path is programmed, the flank angle of each feature can be controlled, which can make a pattern easier to release than a random spark-eroded texture of similar depth.</p>\n<p>Chemical etching (photo-etching) creates patterns such as leather grains and naturalistic textures from a mask, with the depth set by the etch time. The etched flanks are not drafted by design, so the texture house's draft recommendation for the pattern applies.</p>\n<p>Micro-machining gives precise control over texture geometry, including the flank angles of each feature and their surface finish. It is done with small cutters on high-speed milling machines, which suits small textured areas and prototype tools.</p>",
+      "note": "removed invented percentages and wrong sheet-metal service link"
+    },
+    {
+      "find": " <th scope=\"col\">Texturing Method</th>\n <th scope=\"col\">Typical Ra Range (&mu;m)</th>\n <th scope=\"col\">Draft Penalty Factor</th>\n <th scope=\"col\">Best Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>EDM Spark Erosion</td>\n <td>1.0-25.0</td>\n <td>1.0</td>\n <td>High-volume production, consistent patterns</td>\n </tr>\n <tr>\n <td>Laser Texturing</td>\n <td>0.5-12.0</td>\n <td>0.6-0.8</td>\n <td>Precision optics, medical devices</td>\n </tr>\n <tr>\n <td>Chemical Etching</td>\n <td>2.0-15.0</td>\n <td>0.7-0.9</td>\n <td>Naturalistic finishes, large areas</td>\n </tr>\n <tr>\n <td>Micro-machining</td>\n <td>0.8-8.0</td>\n <td>0.5-0.7</td>\n <td>Prototyping, small batches</td>",
+      "replace": " <th scope=\"col\">Texturing Method</th>\n <th scope=\"col\">How the Pattern Is Controlled</th>\n <th scope=\"col\">Best Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>EDM Spark Erosion</td>\n <td>Random matte set by electrode and spark settings</td>\n <td>High-volume production, consistent patterns</td>\n </tr>\n <tr>\n <td>Laser Texturing</td>\n <td>Programmed pattern, repeatable feature geometry</td>\n <td>Complex 3D surfaces, repeatable patterns</td>\n </tr>\n <tr>\n <td>Chemical Etching</td>\n <td>Mask pattern, depth set by etch time</td>\n <td>Naturalistic finishes, large areas</td>\n </tr>\n <tr>\n <td>Micro-machining</td>\n <td>Machined geometry, controllable flank angles</td>\n <td>Prototyping, small batches</td>",
+      "note": "table: invented Ra ranges and draft penalty factors replaced by how each method controls the pattern"
+    },
+    {
+      "find": "<p>Surface finish specifications should align with functional requirements rather than purely aesthetic preferences. Our expertise in <a href=\"/en/blog/polishing-standards-spi-finishes-a1-to-d3-and-cost-impact\" data-link=\"article:b3da0b22-2820-466a-a471-5688af2bc94c\">SPI finishing standards</a> enables optimization of surface requirements to minimize draft penalties while meeting performance criteria.</p>",
+      "replace": "<p>Surface finish specifications should follow functional requirements rather than purely aesthetic preferences. Where a wall cannot take more draft, a polished or lightly blasted finish from the <a data-link=\"article:b3da0b22-2820-466a-a471-5688af2bc94c\">SPI polishing grades</a> may be the better choice than a deep texture. More of these trade-offs are covered in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "removed 'our expertise'; topic page link"
+    },
+    {
+      "find": "<p>Modern injection molding equipment incorporates sophisticated ejection systems that can significantly reduce texture-related draft requirements. Understanding these systems enables more aggressive draft angle optimization.</p>\n<p>Multi-stage ejection systems provide controlled force application through progressive pin extension. Initial low-force ejection breaks the texture bond, followed by higher-force completion of part removal. This approach can reduce required draft angles by 15-25% compared to single-stage systems.</p>\n<p>Air-assist ejection introduces compressed air into the cavity during part removal, reducing friction forces and facilitating texture release. Properly designed air-assist systems can achieve draft reductions of 20-30% while maintaining part surface quality.</p>\n<p>Vibration-assisted ejection applies high-frequency mechanical vibrations during part removal, disrupting texture lock-in through controlled dynamic forces. This technology proves particularly effective with glass-filled materials that exhibit high texture affinity.</p>",
+      "replace": "<p>Ejection design cannot replace draft on a textured wall, but it decides whether a marginal design releases cleanly or scuffs. The aim is to push the part off evenly so it does not tilt and drag a textured face.</p>\n<p>Multi-stage ejection moves the part in steps: a short first stroke breaks the part free of the textured surface, and a second stroke completes removal.</p>\n<p>Air-assist ejection introduces compressed air between part and steel during ejection. It breaks the vacuum that forms on large, closed surfaces and helps a textured part separate from the core.</p>\n<p>Ejector placement matters as well. Pins, sleeves or stripper plates placed close to textured walls push where the grip is strongest, and the location of each pin has to respect the cosmetic faces, as described in the article on <a data-link=\"article:8ed8871b-07ce-41da-a60a-6989a63c4c0d\">ejector pin safe zones</a>.</p>",
+      "note": "removed invented draft reductions and the unsupported vibration-assisted ejection claim; added ejector placement"
+    },
+    {
+      "find": "<p>Texture-related draft modifications significantly impact tooling costs, cycle times, and part yield rates. Understanding these economic factors enables informed decision-making during design optimization.</p>\n<p>Increased draft angles directly affect material usage through larger part dimensions and potentially increased wall thicknesses. A 2&deg; draft increase on a 100mm deep part requires approximately 3.5mm additional width, representing 3-4% material cost increase for typical wall thickness applications.</p>\n<p>Tooling complexity increases substantially with textured surfaces, particularly when accommodating higher draft requirements. Slide mechanisms, lifter systems, and complex core geometries often become necessary, increasing tool costs by 25-60% compared to non-textured equivalents.</p>",
+      "replace": "<p>Increased draft changes the part dimensions. The offset at the top of a drafted wall is the depth times the tangent of the angle: adding 2&deg; of draft to a 100 mm deep wall moves its far end by about 3.5 mm per side. On a housing with fixed outside dimensions, that space comes out of the interior or adds material at the base.</p>\n<p>Where a textured wall cannot take the draft the texture needs, for example because a mating part sets its angle, the tool may need a side action that pulls the textured face sideways before ejection. Slides and lifters add design work, machining and maintenance to the tool.</p>",
+      "note": "removed invented cost percentages; kept and explained the correct geometry (100 x tan 2 deg = 3.5 mm)"
+    },
+    {
+      "find": " <th scope=\"col\">Draft Increase (&deg;)</th>\n <th scope=\"col\">Material Cost Impact (%)</th>\n <th scope=\"col\">Tooling Cost Impact (%)</th>\n <th scope=\"col\">Cycle Time Impact (%)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5</td>\n <td>1-2</td>\n <td>5-10</td>\n <td>0-2</td>\n </tr>\n <tr>\n <td>1.0</td>\n <td>2-4</td>\n <td>10-20</td>\n <td>2-5</td>\n </tr>\n <tr>\n <td>2.0</td>\n <td>4-8</td>\n <td>20-35</td>\n <td>5-10</td>\n </tr>\n <tr>\n <td>3.0</td>\n <td>6-12</td>\n <td>35-60</td>\n <td>8-15</td>",
+      "replace": " <th scope=\"col\">Draft Increase (&deg;)</th>\n <th scope=\"col\">Offset per Side on a 50 mm Deep Wall (mm)</th>\n <th scope=\"col\">Offset per Side on a 100 mm Deep Wall (mm)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5</td>\n <td>0.44</td>\n <td>0.87</td>\n </tr>\n <tr>\n <td>1.0</td>\n <td>0.87</td>\n <td>1.75</td>\n </tr>\n <tr>\n <td>2.0</td>\n <td>1.75</td>\n <td>3.49</td>\n </tr>\n <tr>\n <td>3.0</td>\n <td>2.62</td>\n <td>5.24</td>",
+      "note": "table: invented cost percentages replaced by calculated geometric offsets (depth x tan angle)"
+    },
+    {
+      "find": "<p>Draft angle verification using coordinate measuring machines (CMMs) enables precise validation of actual versus designed draft angles. Measurement uncertainty should not exceed &plusmn;0.05&deg; for critical applications requiring tight draft tolerances.</p>\n<p>Part ejection force monitoring during production provides real-time feedback on texture-draft interactions. Force measurements exceeding 150% of calculated values indicate potential draft insufficiency or texture-related problems.</p>",
+      "replace": "<p>Draft angle verification using coordinate measuring machines (CMMs) compares actual with designed draft angles. On textured walls the probe touches texture peaks, so the measurement strategy and the uncertainty it achieves should be agreed before first-article inspection.</p>\n<p>Where the machine allows it, monitoring ejection force or ejector motor load during production gives early warning of texture-draft problems. A rising trend points to texture wear, contamination or a process change.</p>",
+      "note": "removed invented uncertainty and 150% threshold"
+    },
+    {
+      "find": "<p>VDI 30 texture (Ra &approx; 2.5 &mu;m) typically requires an additional 1.0-1.5&deg; of draft angle compared to smooth surfaces, depending on material selection and part geometry. Semi-crystalline materials may require up to 2.0&deg; additional draft due to higher shrinkage and texture conformity.</p>",
+      "replace": "<p>VDI 30 corresponds to about Ra 3.15 &mu;m. The extra draft it needs depends on the texture depth, pattern, resin and wall depth, so the figure should come from the texture supplier's guidance for that grade. Semi-crystalline materials generally need more than amorphous ones because of their higher shrinkage.</p>",
+      "note": "corrected Ra for VDI 30 and removed invented degree values"
+    },
+    {
+      "find": "<p>Advanced ejection systems can reduce draft requirements by 20-30% but cannot eliminate the need for additional draft entirely.",
+      "replace": "<p>No. Ejection design helps a textured part release, but it cannot eliminate the need for additional draft.",
+      "note": "removed invented percentage"
+    },
+    {
+      "find": "<p>Laser texturing and chemical etching generally provide superior aesthetic results with 30-40% lower draft penalties compared to traditional EDM texturing. These methods create more controlled surface features with inherent draft characteristics that facilitate part ejection.</p>",
+      "replace": "<p>Shallow textures, patterns with gently sloped flanks and grain running parallel to the draw direction carry the smallest draft penalties. Laser texturing can control the flank angle of each feature, which helps where draft is limited.</p>",
+      "note": "removed invented percentages"
+    },
+    {
+      "find": "<p>Glass-filled composites exhibit 20-40% higher texture sensitivity compared to unfilled polymers, requiring correspondingly higher draft angles.",
+      "replace": "<p>Glass-filled composites are generally more sensitive to texture than unfilled polymers and need more draft on the same texture.",
+      "note": "removed invented percentage"
+    },
+    {
+      "find": "<p>Draft angle tolerances on textured parts should typically be &plusmn;0.25&deg; to &plusmn;0.5&deg;, approximately twice the tolerance used for smooth surfaces. Tighter tolerances may be achievable with premium tooling and enhanced process control but significantly increase manufacturing costs.</p>",
+      "replace": "<p>Draft on textured walls is usually specified as a minimum angle rather than a tight tolerance, because the texture makes the wall angle hard to measure precisely. Where an angle tolerance is needed, agree with the molder how it will be measured on the textured surface; tighter tolerances add inspection and tooling cost.</p>",
+      "note": "removed invented tolerance values"
+    },
+    {
+      "find": "<p>Part depth directly multiplies texture-draft effects through increased contact area and longer friction paths. Parts deeper than 50mm may require exponential draft increases, making texture graduation or selective texturing strategies essential for manufacturability.</p>",
+      "replace": "<p>Deeper walls drag the texture along a longer path during ejection and offer more contact area, so deep textured walls are more prone to scuffing. Each degree of draft also costs more space on a deep wall, which is why texture graduation or selective texturing is often used on deep parts.</p>",
+      "note": "removed 'exponential' and the 50 mm threshold"
+    },
+    {
+      "find": "These approaches maintain aesthetic requirements while minimizing manufacturing constraints, typically reducing overall project costs by 15-25% compared to uniform deep texturing.</p>",
+      "replace": "These approaches keep the visual effect where it matters while avoiding side actions and scuffing on the walls that cannot take more draft.</p>",
+      "note": "removed invented saving"
+    },
+    {
+      "find": "<p>Different polymer families exhibit distinct behaviors when molded against textured surfaces, requiring tailored approaches to draft angle determination. Understanding these material-specific characteristics enables more accurate draft calculations and improved part quality.</p>\n",
+      "replace": "",
+      "note": "filler removed"
+    },
+    {
+      "find": "<p>Modern texturing methods extend far beyond traditional VDI classifications, incorporating laser texturing, chemical etching, and micro-machining techniques. Each method creates distinct surface characteristics that impact draft angle requirements differently.</p>",
+      "replace": "<p>Besides EDM textures graded on the VDI scale, molds are textured by laser, chemical etching and micro-machining, and each method affects draft differently.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Successful textured part design requires balancing aesthetic requirements with manufacturing constraints. Several strategies can minimize draft angle penalties while maintaining desired surface characteristics.</p>",
+      "replace": "<p>Several strategies reduce the draft penalty while keeping the desired look.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Verification of texture-draft relationships requires sophisticated measurement techniques and quality control procedures. Establishing proper measurement protocols ensures consistent part quality and validates design calculations.</p>\n",
+      "replace": "",
+      "note": "filler removed"
+    },
+    {
+      "find": "with maximum depth at the parting line gradually reducing toward areas requiring tight draft tolerances.",
+      "replace": "with full depth where the texture is most visible, reducing toward walls that cannot take more draft.",
+      "note": "clarified"
+    },
+    {
+      "find": "<p>Multi-directional texturing patterns can reduce mechanical interlocking by incorporating features that provide ejection assistance in multiple directions. Cross-hatched or honeycomb patterns often exhibit lower draft penalties than unidirectional textures.</p>",
+      "replace": "<p>Pattern orientation is a further lever. Where a directional grain is wanted, running it parallel to the draw direction reduces interlocking compared with grain that runs across it.</p>",
+      "note": "unsupported claim about cross-hatched patterns replaced"
+    },
+    {
+      "find": "Deeper textures require longer cooling times for complete pattern replication, while higher draft angles may necessitate slower ejection speeds to prevent part damage.</p>",
+      "replace": "Deep textures may need higher mold temperature or packing pressure to replicate fully, which can lengthen the cycle, and parts that grip the texture may need slower ejection to avoid damage.</p>",
+      "note": "corrected causal claim"
+    },
+    {
+      "find": "<h2>Advanced Ejection Systems and Draft Reduction</h2>",
+      "replace": "<h2>Ejection Design for Textured Parts</h2>",
+      "note": "reviewer: heading promised draft reduction, which the section says ejection cannot deliver"
+    },
+    {
+      "find": "Ra and Rz measurements should be taken at multiple locations to ensure texture consistency and correlation with draft angle predictions.",
+      "replace": "Ra and Rz measurements should be taken at multiple locations to confirm that the texture is consistent and matches the specified grade.",
+      "note": "reviewer: no draft prediction model remains in the article"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Surface roughness is usually expressed as Ra or Rz, parameters now defined in ISO 21920-2:2021."
+      },
+      {
+        "pool_id": "iso-33258",
+        "sentence": "Drawing indications for draft, parting lines and other moulding features are covered by ISO 10135 for moulded parts."
+      }
+    ],
+    "internal_links": [
+      "living hinges in polypropylene -> Living Hinges: Material Selection (PP) and Geometry Rules",
+      "draft angles for deep cavities -> Draft Angles 101: Preventing Part Sticking in Deep Cavity Molds",
+      "glass-filled nylon warpage compensation -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "SPI polishing grades -> Polishing Standards: SPI Finishes (A1 to D3) and Cost Impact",
+      "ejector pin safe zones -> Ejector Pin Marks: Negotiating Safe Zones on Cosmetic Surfaces",
+      "acetal (POM) -> material:pom-acetal",
+      "injection molded parts -> page:services/injection-molding",
+      "injection molding guides -> page:blog/category/injection-molding"
+    ],
+    "removed": "Sales sentences ('Our manufacturing services include...', 'Our expertise in...', 'Our experience with...'), the wrong sheet-metal service link, invented draft formulas with Kt and Km factors, the vibration-assisted ejection claim.",
+    "figures": [
+      "Section of a textured mold wall: draft angle measured from the draw direction, texture depth from peak to root"
+    ],
+    "standards": "Ra and Rz parameters referenced to ISO 21920-2:2021 (replaces ISO 4287). VDI 3400 Ra values corrected to the logarithmic scale (grade = 20 log10(Ra/0.1 um)): VDI 12 is about Ra 0.4 um and not a mirror finish, VDI 30 about 3.15 um, VDI 45 about 18 um.",
+    "unsourced": "Removed or softened: extra draft of 0.5 to 3 deg; 0.25 to 0.5 deg per 10 um Ra; 0.1 to 0.2 deg per VDI grade; the additional-draft column of the VDI table; Kt 1.2 to 4.5 and Km 0.8 to 1.4; crystalline +40 %, 15-25 %, 30-40 %; PP shrinkage 1.5-2.5 %; laser 50-70 %, etching 20-30 %; ejection 15-25 % and 20-30 %; cost table and 25-60 % tooling increase; CMM uncertainty 0.05 deg; 150 % force threshold; FAQ tolerances and savings. The VDI 3400 Ra values follow the published reference scale; the VDI document itself was not read."
+  }
+}
