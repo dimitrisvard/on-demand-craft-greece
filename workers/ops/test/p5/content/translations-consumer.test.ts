@@ -218,6 +218,30 @@ describe('translations consumer', () => {
     expect(h.p5.telegramText.texts()).toEqual([translationAlerts.failed('de', 'anodising-guide', 'GeminiOverloadedError')]);
   });
 
+  it('provider refusal (402, billing): one alert for the first failed message; others failing the same way within six hours send none', async () => {
+    const h = setup();
+    h.p5.textLlm.setScript(() => failText('other', { status: 402 }));
+    const m1 = await deliver(h, body(), 6);
+    expect(m1.retried).toEqual([undefined]);
+    expect(runByKey(h, translateRunKey(TID, 'de', DATE))).toMatchObject({ status: 'failed', error: 'GeminiCallError other 402', llm_calls: 0 });
+    expect(h.p5.telegramText.texts()).toEqual([translationAlerts.failed('de', 'anodising-guide', 'GeminiCallError other 402')]);
+    await deliver(h, body({ language: 'fr' }), 6);
+    expect(runByKey(h, translateRunKey(TID, 'fr', DATE))).toMatchObject({ status: 'failed', error: 'GeminiCallError other 402' });
+    expect(h.p5.telegramText.texts()).toHaveLength(1);
+  });
+
+  it('provider refusal: an earlier failure older than six hours does not hold back the alert; other codes always alert', async () => {
+    const h = setup();
+    h.db.seed('agent_runs', [{ id: uuid('a', 1), agent: 'content_daily.translate', status: 'failed', error: 'GeminiCallError other 402', idempotency_key: 'old', finished_at: '2026-01-01T00:00:00.000Z' }]);
+    h.p5.textLlm.setScript(() => failText('other', { status: 402 }));
+    await deliver(h, body(), 6);
+    expect(h.p5.telegramText.texts()).toHaveLength(1);
+    h.p5.textLlm.setScript(() => failText('other', { status: 400 }));
+    await deliver(h, body({ language: 'fr' }), 6);
+    await deliver(h, body({ language: 'it' }), 6);
+    expect(h.p5.telegramText.texts()).toHaveLength(3);
+  });
+
   it('flag off / shadow / translate not in steps: ack, run skipped with the reason, no model call', async () => {
     for (const [flag, reason] of [
       [{ enabled: false }, 'flag_off'],

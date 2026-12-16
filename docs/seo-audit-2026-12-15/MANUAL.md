@@ -13,6 +13,20 @@ does until it is done. Newest items are added at the end of their section.
    `microns_apex_to_www`. Replace them with one rule that sends `http://micronshub.eu/*`, `http://www.micronshub.eu/*`
    and `https://micronshub.eu/*` straight to `https://www.micronshub.eu/$1` (301, query kept).
 
+3. **AI Gateway billing: every translation is refused with HTTP 402 (urgent).** Since 12 Dec 2026 07:00 UTC every
+   Gemini call of the translation pipeline (AI Gateway `microns`, route `google-ai-studio`) is answered with
+   402 Payment Required before any model runs (0 calls, 0 tokens; seen live on 16 Dec 00:07 UTC with the manual
+   workflow "Ops diagnostics (read only)"). 402 is a billing refusal: either the AI Gateway credits (unified billing)
+   are used up, or the billing of the Google AI Studio key stored in the gateway has lapsed. In the Cloudflare
+   dashboard, open AI > AI Gateway > `microns`: check the credit balance and the provider key for Google AI Studio;
+   if the key is stored there, check its project's billing in Google AI Studio. Nothing else is needed afterwards:
+   the retranslation requests of the repaired batches are kept (a billing or authentication refusal spends no retry
+   attempt; the cron sends them again every six hours), the missing languages are queued by the daily backfill, and
+   the nightly meta repair uses the same route. Until then the repaired English articles are live, their
+   translations keep the old text, and Telegram gets at most one "Translation … failed (GeminiCallError other 402)"
+   alert every six hours instead of one per message. To check after the fix, run the workflow "Ops diagnostics
+   (read only)" a minute before minute 7, 22, 37 or 52 of an hour: the log lines should say `translation done`.
+
 ## Search Console and Bing (January comparison)
 
 3. Record the numbers of 15 December 2026 next to the January values: Google indexed / not indexed (511 / 2,470),
