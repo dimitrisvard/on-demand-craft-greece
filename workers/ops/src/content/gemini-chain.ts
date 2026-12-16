@@ -109,6 +109,20 @@ export async function callGemini(port: TextLlmPort, prompt: string, o: GeminiCha
   throw new GeminiOverloadedError(`all Gemini models failed (last: ${lastCode}${lastStatus ? ` ${lastStatus}` : ''})`, lastStatus);
 }
 
+/**
+ * Run error codes (content/flag.ts errorCode) of a refusal by the provider account rather than by the article: a
+ * billing refusal (402, the gateway's or provider's credit or billing state) or an authentication refusal (401, 403).
+ * Every message fails the same way until the owner fixes the account, so such a failure spends no retranslation
+ * attempt and alerts at most once every PROVIDER_REFUSAL_ALERT_MS (SEO work order 2026-12-15, Phase 8: from 12 Dec
+ * every translation was refused with 402).
+ */
+export const PROVIDER_REFUSAL_RE = /^GeminiCallError [a-z_]+ (?:401|402|403)$/;
+export const PROVIDER_REFUSAL_ALERT_MS = 6 * 3_600_000;
+
+export function isProviderRefusal(code: string | null | undefined): boolean {
+  return typeof code === 'string' && PROVIDER_REFUSAL_RE.test(code);
+}
+
 /** True for the error that means "try again later" (also across module copies). */
 export function isGeminiOverloaded(e: unknown): boolean {
   return e instanceof GeminiOverloadedError || (e instanceof Error && e.name === 'GeminiOverloadedError');

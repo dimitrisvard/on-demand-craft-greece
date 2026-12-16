@@ -972,3 +972,20 @@ fixed, the repaired batches and the 336 missing versions are translated without 
 out to be an authentication refusal (401 or 403), the Gemini provider key in the Cloudflare AI Gateway has to be
 renewed by the owner (MANUAL.md).
 
+**Cause found (16 Dec 00:07 UTC): HTTP 402, a billing refusal.** The new manual workflow `ops-diagnostics.yml`
+(read only: queue backlog, translation runs by error, a filtered `wrangler tail` of microns-ops with event names and
+codes only) caught the consumer at the 00:07 tick: every message logs `translation failed … code="GeminiCallError
+other 402"`. The D1 rows agree: 1,010 failed translation runs since 12 Dec 07:00 UTC, all without a single answered
+call (0 calls, 0 tokens), and no translation run has ever succeeded on the Cloudflare pipeline. The gateway refuses
+for billing (AI Gateway credits or the stored Google AI Studio key's billing), which only the owner can fix: MANUAL.md,
+Cloudflare item 3.
+
+Two consequences were fixed in code (`gemini-chain.ts` `isProviderRefusal`, `retranslate.ts`, `queues/translations.ts`):
+- A request that failed on a billing or authentication refusal (401, 402, 403) goes back to the queue after six
+  hours without spending an attempt. Before, every request of batches 1 to 5 would have used its three attempts
+  within about 12 hours and stayed failed for good.
+- Such a failure sends a Telegram alert only when no other translation failed with the same code in the last six
+  hours. Before, each failed message sent one (about 900 a day).
+
+Tests: two new consumer tests, one new drain test; ops suite 3,601 passed, typecheck clean.
+

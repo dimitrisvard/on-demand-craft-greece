@@ -50,4 +50,24 @@ describe('enqueueRetranslations', () => {
     const it = h.db.rows('article_retranslate_requests').find((r) => r.language === 'it')!;
     expect(it).toMatchObject({ status: 'failed', attempts: 2 });
   });
+
+  it('a request that failed on a provider refusal (billing, authentication) goes back after six hours without spending an attempt', async () => {
+    const { h, groups } = setup();
+    const sevenHours = new Date(T0 - 7 * 3_600_000).toISOString();
+    const twoHours = new Date(T0 - 2 * 3_600_000).toISOString();
+    h.db.seed('article_retranslate_requests', [
+      { translation_id: groups[0], language: 'de', change_set: 'x', status: 'failed', attempts: 2, queued_at: sevenHours, error: 'GeminiCallError other 402' },
+      { translation_id: groups[0], language: 'fr', change_set: 'x', status: 'failed', attempts: 2, queued_at: sevenHours, error: 'GeminiCallError other 403' },
+      { translation_id: groups[0], language: 'it', change_set: 'x', status: 'failed', attempts: 0, queued_at: twoHours, error: 'GeminiCallError other 402' },
+      { translation_id: groups[0], language: 'es', change_set: 'x', status: 'failed', attempts: 2, queued_at: sevenHours, error: 'GeminiCallError other 400' },
+    ]);
+    const counts = await enqueueRetranslations(h.env, DATE, { run_id: RUN, ports: h.ports, now: () => T0 });
+    expect(counts).toMatchObject({ retried: 2, enqueued: 2 });
+    const rows = h.db.rows('article_retranslate_requests');
+    const by = (l: string) => rows.find((r) => r.language === l)!;
+    expect(by('de')).toMatchObject({ status: 'queued', attempts: 2 });
+    expect(by('fr')).toMatchObject({ status: 'queued', attempts: 2 });
+    expect(by('it')).toMatchObject({ status: 'failed', attempts: 0 });
+    expect(by('es')).toMatchObject({ status: 'failed', attempts: 2 });
+  });
 });

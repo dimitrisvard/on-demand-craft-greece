@@ -5,7 +5,9 @@
 //
 // Order per tick
 //   1. requests left 'queued' for a day (a message lost, or a flag switched off meanwhile) go back to 'pending',
-//      and 'failed' ones with fewer than RETRANSLATE_MAX_ATTEMPTS attempts after six hours (attempts + 1)
+//      and 'failed' ones with fewer than RETRANSLATE_MAX_ATTEMPTS attempts after six hours (attempts + 1); a request
+//      that failed on a provider refusal (billing or authentication, isProviderRefusal) goes back after six hours
+//      without spending an attempt, so the requests survive until the owner fixes the account
 //   2. the oldest 'pending' requests whose English master is published: one message each, status 'queued'
 //      (requests without a published master stay pending and are reported)
 // Rules
@@ -16,6 +18,7 @@ import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { TargetLang, TranslationMessageV1 } from '../queues/messages';
+import { isProviderRefusal } from './gemini-chain';
 import { isTargetLang } from './languages';
 
 export const RETRANSLATE_PER_TICK = 30;
@@ -31,6 +34,7 @@ type RequestRow = {
   attempts: number;
   queued_at: string | null;
   requested_at: string;
+  error?: string | null;
 };
 
 export interface RetranslateCounts {
@@ -59,7 +63,7 @@ export async function enqueueRetranslations(
 
   // 1 stale and failed requests
   const stale = await db.select<RequestRow>('article_retranslate_requests', {
-    columns: 'translation_id,language,change_set,status,attempts,queued_at,requested_at',
+    columns: 'translation_id,language,change_set,status,attempts,queued_at,requested_at,error',
     filters: [['status', 'in', ['queued', 'failed']]],
     limit: 500,
   });
@@ -68,6 +72,9 @@ export async function enqueueRetranslations(
     if (r.status === 'queued' && now() - queued > DAY_MS) {
       await db.update('article_retranslate_requests', { status: 'pending' }, { filters: key(r) });
       counts.requeued++;
+    } else if (r.status === 'failed' && isProviderRefusal(r.error) && now() - queued > RETRY_AFTER_MS) {
+      await db.update('article_retranslate_requests', { status: 'pending' }, { filters: key(r) });
+      counts.retried++;
     } else if (r.status === 'failed' && r.attempts + 1 < RETRANSLATE_MAX_ATTEMPTS && now() - queued > RETRY_AFTER_MS) {
       await db.update('article_retranslate_requests', { status: 'pending', attempts: r.attempts + 1 }, { filters: key(r) });
       counts.retried++;

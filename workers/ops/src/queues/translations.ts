@@ -21,7 +21,8 @@
 //   9. close 'succeeded' with usage and cost; ack
 // Retries (max_retries 5, so the 6th delivery is the last): every model overloaded -> retry(120 s x attempts);
 // any other failure (parse, length guard, database) -> retry(); the last delivery closes the run 'failed', sends one
-// text alert and retries into translations-dlq. The next daily backfill queues a still missing language again.
+// text alert and retries into translations-dlq. A provider refusal (billing or authentication, isProviderRefusal)
+// alerts only when no other run failed with the same code in the last six hours (one alert, not one per message). The next daily backfill queues a still missing language again.
 
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
@@ -29,7 +30,7 @@ import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, usage
 import { getRun } from '../db/repos/agent-runs';
 import { BACKFILL_HOLD_DAYS, SLUG_CONFLICT } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, snapshotFlag, tenantOf } from '../content/flag';
-import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../content/gemini-chain';
+import { callGemini, geminiFailureUsage, isGeminiOverloaded, isProviderRefusal, PROVIDER_REFUSAL_ALERT_MS } from '../content/gemini-chain';
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
 import { retranslateRunKey, translateRunKey } from '../content/report';
@@ -326,7 +327,9 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
           // the cron re-queues a request left 'queued' for a day
         }
       }
-      await p5.telegramText.send(translationAlerts.failed(m.language, slug, code));
+      if (!isProviderRefusal(code) || !(await recentlyFailedWith(db, code, runId, now))) {
+        await p5.telegramText.send(translationAlerts.failed(m.language, slug, code));
+      }
       msg.retry();
       return;
     }
@@ -364,6 +367,21 @@ export function retranslatedFields(
 }
 
 /** Closes the article_retranslate_requests row of a retranslate message. */
+/** True when another translation run failed with this code in the last PROVIDER_REFUSAL_ALERT_MS (alert already sent). */
+async function recentlyFailedWith(db: Ports['db'], code: string, runId: string, now: () => number): Promise<boolean> {
+  try {
+    const since = new Date(now() - PROVIDER_REFUSAL_ALERT_MS).toISOString();
+    const rows = await db.select<{ id: string }>('agent_runs', {
+      columns: 'id',
+      filters: [['agent', 'eq', 'content_daily.translate'], ['status', 'eq', 'failed'], ['error', 'eq', code], ['finished_at', 'gte', since]],
+      limit: 2,
+    });
+    return rows.some((r) => r.id !== runId);
+  } catch {
+    return false;
+  }
+}
+
 async function markRequest(db: Ports['db'], m: TranslationMessageV1, status: 'done' | 'failed', error: string | null, now: () => number): Promise<void> {
   if (m.origin !== 'retranslate' || !m.change_set) return;
   const at = new Date(now()).toISOString();
