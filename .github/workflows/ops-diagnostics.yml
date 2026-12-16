@@ -1,0 +1,96 @@
+name: Ops diagnostics (read only)
+
+# SEO work order 2026-12-15, Phase 8: translations of repaired articles have failed since October (a Gemini 4xx
+# before any model answered) and, since 15 Dec 20:53 UTC, no translation run has been opened although the cron keeps
+# queuing messages. The Worker logs are not visible from the repository, so this manual workflow prints, read only:
+#   - the backlog of the queues translations and translations-dlq;
+#   - translation runs by status and error code;
+#   - the ops Worker's own log lines for a few minutes (wrangler tail), filtered to the translation and
+#     retranslate events (event name and code fields only, which never carry text) plus exception names, queue
+#     and cron event metadata and the outcome. Request bodies, URLs and exception messages are not printed.
+# Dispatch it a minute before a retranslate tick (minutes 7, 22, 37, 52) to see the consumer at work.
+# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml). It changes nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tail_seconds:
+        description: "Seconds of wrangler tail (0 = no tail)"
+        required: false
+        default: "300"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers/ops
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/ops/package-lock.json
+
+      - name: Install workers/ops dependencies (wrangler)
+        run: npm ci
+
+      - name: Queues
+        continue-on-error: true
+        run: |
+          for queue in translations translations-dlq; do
+            echo "== queue $queue"
+            npx wrangler queues info "$queue" 2>&1 | grep -v '^\s*$' || true
+          done
+
+      - name: Translation runs (D1, read only)
+        continue-on-error: true
+        run: |
+          q() { npx wrangler d1 execute microns-db --remote --json --command "$1" 2>/dev/null | jq -c '.[0].results[]' || echo "(query failed)"; }
+          echo "== translation runs of the last 2 days by status and error"
+          q "SELECT status, error, count(*) AS n, sum(llm_calls) AS calls, sum(input_tokens) AS input_tokens, min(created_at) AS first, max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND created_at >= datetime('now','-2 days') GROUP BY status, error ORDER BY last DESC"
+          echo "== newest translation runs"
+          q "SELECT status, error, llm_calls, created_at, updated_at FROM agent_runs WHERE agent = 'content_daily.translate' ORDER BY created_at DESC LIMIT 8"
+          echo "== first and last failed translation per error, all time"
+          q "SELECT error, count(*) AS n, min(created_at) AS first, max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND status = 'failed' GROUP BY error ORDER BY last DESC LIMIT 10"
+          echo "== last succeeded translation"
+          q "SELECT max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND status = 'succeeded'"
+          echo "== retranslate requests by status (queued_at range)"
+          q "SELECT status, count(*) AS n, min(queued_at) AS first_queued, max(queued_at) AS last_queued, max(attempts) AS max_attempts FROM article_retranslate_requests GROUP BY status"
+
+      - name: Worker log lines (wrangler tail, filtered)
+        if: ${{ inputs.tail_seconds != '0' }}
+        continue-on-error: true
+        run: |
+          secs="${{ inputs.tail_seconds }}"
+          case "$secs" in (*[!0-9]*|'') secs=300;; esac
+          echo "== tail microns-ops for ${secs}s (started $(date -u +%H:%M:%S) UTC)"
+          timeout "${secs}" npx wrangler tail microns-ops --format json 2>/dev/null \
+            | jq -c --unbuffered '
+                {
+                  t: ((.eventTimestamp // 0) / 1000 | floor | todate),
+                  outcome,
+                  queue: (.event.queue // null),
+                  batch: (.event.batchSize // null),
+                  cron: (.event.cron // null),
+                  logs: [ (.logs // [])[] | .message[]? | tostring
+                          | select(test("^\\[microns-ops\\] (translation|retranslate|gemini|content)"; "i")) ],
+                  exceptions: [ (.exceptions // [])[] | .name ]
+                }
+                | select(.queue != null or (.logs | length) > 0 or (.exceptions | length) > 0)' \
+            || true
+          echo "== tail ended $(date -u +%H:%M:%S) UTC"
