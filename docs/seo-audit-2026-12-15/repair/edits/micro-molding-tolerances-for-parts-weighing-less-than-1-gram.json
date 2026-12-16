@@ -1,0 +1,218 @@
+{
+  "slug": "micro-molding-tolerances-for-parts-weighing-less-than-1-gram",
+  "meta_title": "Micro-Molding Tolerances for Sub-Gram Parts | Microns Hub",
+  "meta_description": "Micro-molding tolerances for parts under 1 g depend on shrinkage, tooling, gating, process control and metrology. This guide explains each factor.",
+  "excerpt": "Tolerances of micro-molded parts under a gram are limited by shrinkage, mold making, gating, shot control, process capability and measurement.",
+  "edits": [
+    {
+      "find": "When plastic components measure just millimeters in critical dimensions and weigh fractions of a gram, achieving consistent dimensional accuracy becomes exponentially more difficult due to material flow dynamics, thermal variations, and microscale tooling limitations.</p>",
+      "replace": "When plastic components measure just millimeters in critical dimensions and weigh fractions of a gram, a tolerance of a few hundredths of a millimeter is already a large fraction of the feature size, and material flow, thermal variation and the limits of microscale tooling all show up in the parts.</p>",
+      "note": "hyperbole removed"
+    },
+    {
+      "find": "<li>Standard tolerances for sub-gram micro-molded parts typically range from ±0.01 mm to ±0.05 mm depending on feature geometry and material selection</li><li>Tool steel quality and surface finish directly impact achievable tolerances, with mirror-polished cavities enabling tighter dimensional control</li><li>Material shrinkage rates become critical factors, requiring compensation calculations accurate to 0.001% for optimal results</li>",
+      "replace": "<li>Achievable tolerances on sub-gram parts depend on the feature, the material and the tool, and should be agreed feature by feature rather than by a blanket value</li><li>Mold insert accuracy and surface finish set the starting point for every part dimension</li><li>Shrinkage differs along and across the flow, so compensation needs data for the actual grade and gate position</li>",
+      "note": "unsourced ranges and the 0.001 % claim removed"
+    },
+    {
+      "find": "<p>ISO 20457 provides the foundational framework for micro-molding processes, defining micro-parts as components with at least two dimensions below 1000 micrometers or tolerances below ±25 micrometers. For sub-gram components, typical tolerance ranges fall within:</p>",
+      "replace": "<p>For plastic moulded parts in general, <a data-link=\"src:iso-90304\">ISO 20457 specifies tolerances and acceptance conditions</a>, including the limits of what can be manufactured with a given effort; it does not define micro-parts as such. For micro-molded features, the ranges below are indicative of what is quoted in practice; what is achievable for a given part has to be confirmed with the molder and the toolmaker:</p>",
+      "note": "wrong description of ISO 20457 corrected; table qualified as indicative; source"
+    },
+    {
+      "find": "Engineering thermoplastics like PEEK (Polyetheretherketone) and PPS (Polyphenylene Sulfide) offer superior dimensional stability compared to commodity plastics, with shrinkage rates as low as 0.2% to 0.8%. Conversely, semicrystalline materials like POM (Polyoxymethylene) exhibit shrinkage rates between 1.8% to 2.5%, requiring more aggressive mold compensation.</p>",
+      "replace": "Glass-filled engineering thermoplastics such as PPS GF40 shrink little along the flow, and amorphous plastics such as PC shrink less and more evenly than semi-crystalline ones. Unfilled <a data-link=\"material:peek\">PEEK</a> is semi-crystalline and shrinks around 1 %, while POM (polyoxymethylene) typically shrinks around 2 %, which calls for larger and more carefully verified mold compensation.</p>",
+      "note": "PEEK shrinkage corrected (semi-crystalline, about 1 %); material link"
+    },
+    {
+      "find": "Tool steel selection typically favors hardened grades like H13 or P20 with hardness values between 48-52 HRC for optimal dimensional stability. Cavity surfaces require mirror-polished finishes with Ra values below 0.1 micrometers to minimize part surface variations and reduce ejection forces.</p>",
+      "replace": "Mold inserts are typically made from hardened tool steels such as H13, or from pre-hardened steels such as P20 for lower volumes, which are supplied at a much lower hardness. Cavity surfaces are polished to the finish the part needs, which also reduces ejection forces on fragile features.</p>",
+      "note": "P20 hardness corrected (pre-hardened, not 48-52 HRC); unsourced Ra removed"
+    },
+    {
+      "find": "<a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">Precision CNC machining services</a> utilizing 5-axis capabilities can achieve cavity tolerances within ±0.002 mm, while electrical discharge machining (EDM) provides superior surface integrity for complex geometries. Wire EDM processes can maintain cutting tolerances of ±0.003 mm even in hardened tool steels.</p>",
+      "replace": "Micro-milling with very small cutters, covered in <a data-link=\"article:f000650a-8a42-4e08-b86e-dc618d2afd4d\">guidelines for features smaller than 0.1 mm</a>, produces many cavity details, while sinker and wire EDM cut fine features and sharp internal corners in hardened steel. The tolerance of the insert must be clearly tighter than the part tolerance, since shrinkage variation adds to it.</p>",
+      "note": "CNC service pitch and unsourced machine tolerances removed; article link"
+    },
+    {
+      "find": "For sub-gram parts, pin gates with diameters between 0.2 mm to 0.4 mm typically provide optimal flow control while minimizing vestige size.",
+      "replace": "For sub-gram parts, very small pin, edge or submarine gates are common, sized to the wall they feed.",
+      "note": "unsourced gate diameters removed"
+    },
+    {
+      "find": "<p>Hot runner systems offer significant advantages for micro-molding applications by eliminating material waste and providing precise temperature control. Multi-zone temperature controllers can maintain melt temperatures within ±2°C, crucial for consistent viscosity and flow characteristics.</p>",
+      "replace": "<p>In micro-molding the runner often weighs more than the part, so hot runners can save a large share of the material. The tiny shot also means the material stays hot for many cycles, in the barrel and in a hot runner, so micro-molding machines use small screws or separate plunger units that meter small shots precisely and keep residence time short. Stable melt temperature keeps viscosity, and with it filling, consistent.</p>",
+      "note": "unsourced controller value removed; shot size and residence time added"
+    },
+    {
+      "find": "<p>Injection pressure requirements for micro-molding typically range from 1200 to 2000 bar, significantly higher than conventional molding due to increased flow resistance in microscale channels. Injection speed must be carefully calibrated",
+      "replace": "<p>Injection pressures for micro-molding are often high, because thin, long flow paths freeze quickly, much as in <a data-link=\"article:416c8a30-27fe-440c-926e-00c6d4a82e8e\">thin-wall molding below 1 mm</a>. Injection speed must be carefully calibrated",
+      "note": "unsourced pressure range removed; article link"
+    },
+    {
+      "find": "<p>Mold temperature control becomes exponentially more critical as part dimensions decrease. Temperature variations exceeding ±3°C can cause dimensional variations surpassing ±0.01 mm in sub-gram components. Advanced mold temperature controllers with proportional-integral-derivative (PID) algorithms maintain thermal stability within ±1°C throughout production cycles.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Process Parameter</th><th scope=\"col\">Standard Range</th><th scope=\"col\">Precision Range</th><th scope=\"col\">Control Tolerance</th></tr></thead><tbody><tr><td>Injection Pressure</td><td>800-1200 bar</td><td>1200-2000 bar</td><td>±20 bar</td></tr><tr><td>Melt Temperature</td><td>Material specific</td><td>Material + 10-20°C</td><td>±2°C</td></tr><tr><td>Mold Temperature</td><td>Material specific</td><td>Optimized for shrinkage</td><td>±1°C</td></tr><tr><td>Injection Speed</td><td>10-50 mm/s</td><td>20-80 mm/s</td><td>±2 mm/s</td></tr></tbody></table>",
+      "replace": "<p>Mold temperature control matters more as features get smaller, because small features freeze almost instantly and their shrinkage depends on the local mold temperature. Some micro-molds use variothermal control, heating the cavity surface during filling and cooling it afterwards, to fill fine features. Stable, closed-loop temperature control of each mold zone keeps dimensions repeatable from shot to shot.</p>",
+      "note": "invented thresholds and the invented process parameter table removed"
+    },
+    {
+      "find": "PEEK demonstrates exceptional performance with shrinkage rates between 0.3% to 0.5%, while maintaining mechanical properties across wide temperature ranges.</p>",
+      "replace": "PEEK keeps its mechanical properties across a wide temperature range, but unfilled PEEK is not a low-shrink material: the data sheet of <a data-link=\"src:victrex-peek-450g\">VICTREX PEEK 450G gives a moulding shrinkage of 0.90 % along the flow and 1.3 % across it</a>.</p>",
+      "note": "wrong PEEK shrinkage corrected with the data sheet value; source"
+    },
+    {
+      "find": "<p>Polyoxymethylene (POM) grades specifically formulated for precision molding exhibit shrinkage rates as low as 1.2% compared to standard grades at 2.0% or higher. These specialized grades incorporate nucleating agents that promote uniform crystallization and reduce warpage potential.</p>",
+      "replace": "<p>POM grades with nucleating agents crystallize more uniformly, which makes their shrinkage more consistent and reduces warpage, although the shrinkage itself stays high.</p>",
+      "note": "unsourced shrinkage values removed"
+    },
+    {
+      "find": "Typical glass-filled grades exhibit shrinkage rates of 0.1% to 0.3% in the flow direction versus 0.8% to 1.2% transverse to flow.",
+      "replace": "Glass-filled grades typically shrink much less along the flow direction than across it.",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Shrinkage Rate</th><th scope=\"col\">Typical Tolerance Achievement</th><th scope=\"col\">Relative Cost</th></tr></thead><tbody><tr><td>PEEK (unfilled)</td><td>0.3-0.5%</td><td>±0.008 mm</td><td>€85-120/kg</td></tr><tr><td>PPS (40% GF)</td><td>0.1-0.2%</td><td>±0.005 mm</td><td>€25-35/kg</td></tr><tr><td>POM (precision grade)</td><td>1.2-1.4%</td><td>±0.015 mm</td><td>€3.5-5.5/kg</td></tr><tr><td>PA66 (33% GF)</td><td>0.2-0.4%</td><td>±0.01 mm</td><td>€4.5-6.5/kg</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Grade</th><th scope=\"col\">Shrinkage</th><th scope=\"col\">Consideration</th></tr></thead><tbody><tr><td>PEEK (unfilled)</td><td>About 0.9 % along flow, 1.3 % across (450G data sheet)</td><td>Semi-crystalline; high melt and mold temperatures</td></tr><tr><td>PPS (40% GF)</td><td>Low along flow, higher across</td><td>Anisotropic; gate position matters</td></tr><tr><td>POM</td><td>High, typically around 2 %</td><td>Needs careful compensation; nucleated grades more consistent</td></tr><tr><td>PA66 (33% GF)</td><td>Low along flow, higher across</td><td>Size changes with moisture uptake</td></tr></tbody></table>",
+      "note": "wrong PEEK value, unsourced tolerances and invented prices removed"
+    },
+    {
+      "find": "Process capability indices (Cpk) should target minimum values of 1.33 for critical dimensions, with 1.67 preferred for optimal quality assurance. This translates to process variations remaining within ±0.002 mm for tolerance bands of ±0.01 mm.</p>",
+      "replace": "Process capability indices (Cpk) of at least 1.33 are a common target for critical dimensions, with 1.67 often required for safety-relevant features. For a ±0.01 mm tolerance centred on nominal, Cpk 1.33 means a standard deviation of no more than 0.0025 mm, so that ±3σ leaves one more σ of margin to each limit.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Process spread for Cpk 1.33 inside a plus or minus 0.01 mm tolerance</title><path d=\"M120 290 L135 289.8 L150 289.6 L165 289.0 L180 287.8 L195 285.4 L210 281.2 L225 274.1 L240 262.9 L255 246.7 L270 225.1 L285 198.4 L300 168.7 L315 139.0 L330 113.5 L345 96.2 L360 90.0 L375 96.2 L390 113.5 L405 139.0 L420 168.7 L435 198.4 L450 225.1 L465 246.7 L480 262.9 L495 274.1 L510 281.2 L525 285.4 L540 287.8 L555 289.0 L570 289.6 L585 289.8 L600 290 Z\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><path d=\"M80 290 L640 290\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M120 70 L120 300 M600 70 L600 300\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"120\" y=\"58\" text-anchor=\"middle\" fill=\"#b45309\">LSL −0.01</text><text x=\"600\" y=\"58\" text-anchor=\"middle\" fill=\"#b45309\">USL +0.01</text><path d=\"M360 80 L360 300 M180 240 L180 300 M540 240 L540 300\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"360\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">Nominal</text><text x=\"180\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">−3σ</text><text x=\"540\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">+3σ</text><path d=\"M120 200 L180 200 M540 200 L600 200 M180 194 L180 206 M540 194 L540 206\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"150\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">1σ</text><text x=\"570\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">1σ</text><text x=\"360\" y=\"348\" text-anchor=\"middle\" fill=\"#1f2a37\">σ = 0.0025 mm</text></svg><figcaption>Illustration: with a ±0.01 mm tolerance and Cpk 1.33, the ±3σ process spread leaves one standard deviation of margin to each limit, so σ may be at most 0.0025 mm (not to scale).</figcaption></figure>",
+      "note": "wrong translation of Cpk into variation corrected; figure 1"
+    },
+    {
+      "find": "Pressure sensors integrated into mold cavities provide direct feedback on material flow consistency, with pressure variations exceeding ±15 bar typically indicating process drift requiring immediate correction.</p>",
+      "replace": "Pressure sensors integrated into mold cavities provide direct feedback on filling consistency, and a shift in the cavity pressure curve is often the first sign of process drift.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "Optical measurement systems utilizing white light interferometry achieve measurement uncertainties below ±0.001 mm for surface profiling applications.</p>",
+      "replace": "White light interferometry resolves surface height to well below a micrometer, which suits surface profiling of small features.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "These systems typically achieve measurement repeatability within ±0.002 mm for edge detection and dimensional analysis.</p>",
+      "replace": "Their repeatability should be checked by a gauge study on the actual part before the results are used for release decisions.</p>",
+      "note": "unsourced repeatability removed"
+    },
+    {
+      "find": "<p>Initial tooling costs for micro-molding applications typically range from €15,000 to €50,000 depending on complexity and tolerance requirements. Ultra-precision molds requiring specialized manufacturing processes can exceed €75,000 for complex geometries with tolerance requirements below ±0.005 mm.</p><p>Tool life expectancy for micro-molding applications often surpasses conventional molding due to reduced mechanical stress from smaller part ejection forces. Properly maintained micro-molds frequently achieve 2-5 million cycles before requiring refurbishment, providing excellent long-term return on investment for high-volume applications.</p>",
+      "replace": "<p>Tooling cost rises with the number of cavities, the fineness of the features and the tolerance: every halving of a tolerance demands more accurate inserts, more trial loops and more measurement. A practical way to control cost is to apply tight tolerances only to the functional features and to leave the rest at general tolerances.</p><p>Tool life depends on the steel, the resin (glass-filled grades are abrasive) and on maintenance. Fine features such as thin core pins are the parts that wear or break first, so designs that make them replaceable inserts save downtime.</p>",
+      "note": "invented costs and tool life removed"
+    },
+    {
+      "find": "<p>Break-even analysis for micro-molding versus alternative manufacturing methods typically favors injection molding above 50,000 pieces annually. Our manufacturing services include detailed cost analysis to optimize production strategies based on volume requirements and quality specifications.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Annual Volume</th><th scope=\"col\">Cost per Part Range</th><th scope=\"col\">Tooling Amortization</th><th scope=\"col\">Quality Level</th></tr></thead><tbody><tr><td>10,000-50,000</td><td>€0.15-0.45</td><td>€0.30-1.50</td><td>Standard tolerances</td></tr><tr><td>50,000-250,000</td><td>€0.08-0.25</td><td>€0.06-0.30</td><td>Precision tolerances</td></tr><tr><td>250,000-1,000,000</td><td>€0.04-0.15</td><td>€0.015-0.075</td><td>Ultra-precision</td></tr><tr><td>>1,000,000</td><td>€0.02-0.08</td><td>€0.005-0.025</td><td>Ultra-precision</td></tr></tbody></table>",
+      "replace": "<p>The break-even point between micro-molding and alternatives such as micro-machining depends on the annual quantity, the tooling cost and the part geometry. Because the material in a sub-gram part costs very little, the tool, the machine time and the inspection dominate the part price, and the tooling share falls as volumes rise. Comparing quotes for <a data-link=\"page:services/injection-molding\">injection molding</a> at several annual quantities shows where the break-even lies for a given part.</p>",
+      "note": "sales sentence and invented cost table removed; service link"
+    },
+    {
+      "find": "Incoming inspection protocols should verify melt flow index (MFI) values within ±5% of specification, with moisture content below 0.02% for hygroscopic materials.",
+      "replace": "Incoming inspection can check the melt flow rate against the certificate, and hygroscopic materials must be dried to the moisture limit given by the resin maker, as described in <a data-link=\"article:726adc59-fe42-4466-91fc-09ab143c0006\">drying protocols for moisture-sensitive resins</a>.",
+      "note": "unsourced limits removed (moisture limits are grade specific); article link"
+    },
+    {
+      "find": "First article inspection (FAI) for micro-molded components requires measurement of 100% of specified dimensions using calibrated equipment with measurement uncertainty ratios below 10:1 relative to part tolerances. This typically necessitates measurement equipment accurate to ±0.001 mm or better for components with ±0.01 mm tolerances.</p>",
+      "replace": "First article inspection (FAI) for micro-molded components measures every specified dimension with calibrated equipment. A common rule of thumb asks for a measurement uncertainty of about a tenth of the tolerance, which for a ±0.01 mm tolerance means about ±0.001 mm.</p>",
+      "note": "inverted ratio corrected"
+    },
+    {
+      "find": "<p>Short shots represent the most common cause of dimensional variations in micro-molding,",
+      "replace": "<p>Short shots are a frequent cause of dimensional variation in micro-molding,",
+      "note": "softened"
+    },
+    {
+      "find": "Thermal analysis using finite element modeling can predict stress concentrations and cooling-induced deformations, enabling mold design modifications to minimize warpage potential.</p>",
+      "replace": "Simulation, such as <a data-link=\"article:243cbf07-a235-432f-9b0a-e2306410ec63\">mold flow analysis</a> of filling, packing and cooling, can predict cooling-induced deformation and weld lines before the inserts are cut.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "This approach typically reduces dimensional variation by 30-50% compared to traditional trial-and-error optimization methods.</p>",
+      "replace": "This approach usually finds a more robust process window than trial and error.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Carbon nanotube reinforced grades demonstrate shrinkage reductions of 40-60% compared to unfilled base polymers while maintaining excellent mechanical properties.</p><p>Smart materials incorporating shape memory characteristics enable post-molding dimensional adjustments for ultra-tight tolerance achievement. These materials allow initial molding with relaxed tolerances followed by thermal or chemical activation to achieve final dimensions within ±0.002 mm.</p>",
+      "replace": "Their use in production micro-molding is still limited, and the effect must be checked on the actual grade.</p>",
+      "note": "unsourced claims removed"
+    },
+    {
+      "find": "In-mold measurement systems utilizing laser interferometry provide real-time dimensional feedback during molding cycles. These systems enable immediate process adjustments to maintain dimensional accuracy without requiring post-molding inspection delays.</p>",
+      "replace": "In-line optical inspection of every part is increasingly used for micro-components, feeding results back to the process so that drift is corrected before parts go out of tolerance. Related process topics are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "unsupported in-mold interferometry claim softened; topic page link"
+    },
+    {
+      "find": "<p>Ultra-precision micro-molding can achieve tolerances as tight as ±0.003 mm for linear dimensions above 0.5 mm and ±0.005 mm for smaller features. These tolerances require specialized tooling, optimized materials, and rigorous process control with investment costs typically 2-3 times higher than standard precision molding.</p>",
+      "replace": "<p>A few micrometers are quoted for selected features in specialized micro-molding, but such values apply to individual, well-controlled features, not to every dimension of a part. They require very accurate inserts, a stable material and rigorous process control, and the measurement uncertainty must be a small fraction of the tolerance. Agree the tolerance feature by feature with the molder.</p>",
+      "note": "unsourced values and cost multiples removed"
+    },
+    {
+      "find": "<p>Material shrinkage rates directly determine achievable tolerances, with low-shrinkage engineering plastics like PEEK (0.3-0.5% shrinkage) enabling tolerances 2-3 times tighter than high-shrinkage materials like standard POM grades (2.0-2.5% shrinkage).",
+      "replace": "<p>Lower and more uniform shrinkage makes tight tolerances easier: glass-filled and amorphous grades usually hold size better than unfilled semi-crystalline grades such as POM, and unfilled PEEK sits in between at around 1 %.",
+      "note": "wrong PEEK value and invented factor removed"
+    },
+    {
+      "find": "<p>Mold temperature control represents the most critical parameter, with variations exceeding ±3°C causing dimensional changes surpassing typical tolerance requirements. Injection pressure consistency within ±20 bar and melt temperature stability within ±2°C are equally important for maintaining dimensional repeatability in production environments.</p>",
+      "replace": "<p>Mold temperature, holding pressure and time, shot size and melt temperature have the largest effect. In micro-molding the shot is so small that precise metering of the shot volume matters as much as temperature stability.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "<p>Ultra-precision micro-molds typically cost 150-300% more than standard precision tooling, ranging from €35,000 to €75,000 depending on complexity. However, longer tool life (often exceeding 5 million cycles) and reduced scrap rates frequently offset higher initial investments for high-volume applications above 250,000 pieces annually.</p>",
+      "replace": "<p>Ultra-precision micro-molds cost considerably more, because the inserts need finer machining and more measurement and correction loops. Lower scrap and stable production can offset the higher investment at high volumes, but the comparison has to be made for the specific part.</p>",
+      "note": "invented costs and cycle counts removed"
+    },
+    {
+      "find": "Coordinate measuring machines with probe ball diameters ≤0.5 mm provide necessary accuracy for dimensional validation, while optical measurement systems using white light interferometry achieve measurement uncertainties below ±0.001 mm.",
+      "replace": "Coordinate measuring machines with small probe balls measure dimensions and form, while white light interferometry measures surface height and fine features.",
+      "note": "softened"
+    },
+    {
+      "find": "Automated process adjustments based on sensor feedback maintain dimensional consistency throughout production runs exceeding 1 million pieces.</p>",
+      "replace": "Automated process adjustments based on sensor feedback help maintain dimensional consistency over long production runs.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>First article inspection measuring 100% of specified dimensions using equipment with 10:1 measurement uncertainty ratios, combined with statistical process control monitoring key variables like cavity pressure (±15 bar) and cycle time consistency.",
+      "replace": "<p>Combine first article inspection of every specified dimension, with a measurement uncertainty of around a tenth of the tolerance, with statistical process control of key variables such as cavity pressure and cycle time.",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "Micro-molding tolerances differ fundamentally from conventional injection molding due to",
+      "replace": "Micro-molding tolerances differ fundamentally from those of conventional <a data-link=\"page:services/injection-molding\">injection molding</a> due to",
+      "note": "reviewer: service link moved to the first mention of the process"
+    },
+    {
+      "find": "Comparing quotes for <a data-link=\"page:services/injection-molding\">injection molding</a> at several annual quantities shows where the break-even lies for a given part.",
+      "replace": "Costing the part at several annual quantities shows where the break-even lies.",
+      "note": "reviewer: quote-comparison sentence read as a sales call to action"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-90304",
+        "sentence": "For plastic moulded parts in general, ISO 20457 specifies tolerances and acceptance conditions, including the limits of what can be manufactured with a given effort; it does not define micro-parts as such."
+      },
+      {
+        "pool_id": "victrex-peek-450g",
+        "sentence": "PEEK keeps its mechanical properties across a wide temperature range, but unfilled PEEK is not a low-shrink material: the data sheet of VICTREX PEEK 450G gives a moulding shrinkage of 0.90 % along the flow and 1.3 % across it."
+      }
+    ],
+    "internal_links": [
+      "guidelines for features smaller than 0.1 mm -> Micromachining Guidelines: Designing Features Smaller than 0.1mm",
+      "Proper gate positioning -> Gate Location: How to Hide Vestiges and Prevent Flow Lines (kept)",
+      "thin-wall molding below 1 mm -> Thin-Wall Molding: Pushing Below 1mm With High-Flow Resins",
+      "drying protocols for moisture-sensitive resins -> Moisture-Sensitive Resins: Drying Protocols for PC, PBT, and Nylon",
+      "mold flow analysis -> Mold Flow Analysis: Identifying Weld Lines Before Cutting Steel",
+      "PEEK -> material page peek",
+      "injection molding -> services/injection-molding (replaces the CNC machining service link)",
+      "injection molding guides -> blog/category/injection-molding"
+    ],
+    "removed": "'Our manufacturing services' sentence; CNC service pitch; the process parameter table (invented ranges and control tolerances); the cost-per-part table and all tooling prices (EUR 15,000-75,000), tool life 2-5 million cycles, break-even 50,000 pieces, cost multiples; shape-memory and nanotube claims with invented numbers.",
+    "figures": [
+      "Normal distribution of a dimension inside a +/-0.01 mm tolerance for Cpk 1.33, showing +/-3 sigma and one sigma of margin to each limit"
+    ],
+    "standards": "ISO 20457 was described as defining micro-parts (at least two dimensions below 1000 um or tolerances below 25 um); corrected to its actual scope (tolerances and acceptance conditions for plastic moulded parts), cited as ISO 20457:2026 catalogue page.",
+    "unsourced": "Corrected as wrong: PEEK shrinkage 0.3-0.5 % (data sheet: 0.90 % / 1.3 %); P20 at 48-52 HRC (P20 is pre-hardened, far softer); Cpk 1.33 equal to +/-0.002 mm variation (it means sigma at most 0.0025 mm for +/-0.01 mm); 'uncertainty ratio below 10:1' inverted. The first tolerance table (standard/precision/ultra-precision ranges) is kept but marked as indicative; its values could not be verified. PPS GF40, POM and PA66 GF33 shrinkage given only qualitatively; POM around 2 % is a typical value, not sourced. Removed: 0.001 % compensation, Ra 0.1 um, +/-0.002 and +/-0.003 mm machining, 0.2-0.4 mm gates, 1200-2000 bar, +/-2 C, +/-3 C, +/-1 C, +/-15 bar, +/-0.002 mm vision repeatability, MFI +/-5 %, moisture 0.02 % for all hygroscopic resins, 30-50 % DOE improvement. Variothermal molding and screw/plunger micro-injection units are general process knowledge, not cited. The source id victrex-peek-450g was also proposed by the nylon-12-vs-peek article in another batch; I verified the page myself and added the shrinkage values to its supports text."
+  }
+}

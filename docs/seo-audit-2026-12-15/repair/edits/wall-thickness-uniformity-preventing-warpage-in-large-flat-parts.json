@@ -1,0 +1,253 @@
+{
+  "slug": "wall-thickness-uniformity-preventing-warpage-in-large-flat-parts",
+  "meta_title": "Wall Thickness Uniformity: Preventing Warpage in Flat Parts",
+  "meta_description": "Wall thickness uniformity and warpage in large flat injection molded parts: design rules, cooling, resin choice, processing and how to measure flatness.",
+  "excerpt": "Why uneven wall thickness warps large flat molded parts, and how part design, cooling layout, resin choice and processing keep big panels and covers flat.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Wall thickness uniformity stands as the most critical factor determining warpage control in large flat parts across injection molding applications. When thickness variations exceed ±10% of nominal wall dimensions, differential cooling rates create internal stresses that manifest as dimensional instability, particularly problematic in parts exceeding 200 mm in any direction.</p>",
+      "replace": "<p>Wall thickness uniformity is one of the most important factors in controlling warpage of large flat parts in <a data-link=\"page:services/injection-molding\">injection molding</a>. Where the wall thickness varies, sections cool and shrink at different rates, and the resulting internal stresses bend the part. The larger and flatter the part, the more visible the distortion becomes.</p>",
+      "note": "service link at the first mention; invented thresholds removed"
+    },
+    {
+      "find": "<li>Maintain wall thickness variations within ±0.15 mm for parts larger than 300 mm to prevent warpage exceeding ISO 2768-mK tolerances</li>",
+      "replace": "<li>Keep the nominal wall as uniform as the design allows, and specify flatness and tolerances with the standard for plastic moulded parts rather than general machining tolerances</li>",
+      "note": "invented limit and the inappropriate (and withdrawn) ISO 2768-1 reference removed"
+    },
+    {
+      "find": "The relationship between thickness variation and warpage follows a non-linear progression, where small thickness changes can produce disproportionately large dimensional deviations.</p><p>For parts with nominal wall thickness of 2.5 mm, maintaining thickness uniformity within ±0.1 mm becomes critical for dimensional stability. Thicker sections retain heat longer,",
+      "replace": "In a large flat part, even a small difference in shrinkage between regions can add up to a large out-of-plane deviation at the edges and corners.</p><p>Thicker sections retain heat longer,",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "This phenomenon becomes particularly pronounced in crystalline materials like POM (polyoxymethylene) and PA66 (nylon 6,6), where crystallization shrinkage compounds the thermal effects.</p>",
+      "replace": "This phenomenon becomes particularly pronounced in semi-crystalline materials like <a data-link=\"material:pom-acetal\">POM (polyoxymethylene)</a> and PA66 (nylon 6,6), where crystallization shrinkage compounds the thermal effects.</p>",
+      "note": "POM material page"
+    },
+    {
+      "find": "<p>The thermal gradient across varying wall thicknesses creates differential shrinkage patterns that can be predicted using advanced moldflow analysis. Sections with 3.0 mm thickness will shrink approximately 15-20% more than adjacent 2.0 mm sections in crystalline materials, generating significant warpage forces.",
+      "replace": "<p>The thermal gradient across varying wall thicknesses creates differential shrinkage patterns that can be predicted with mold flow analysis. Thicker sections shrink more than adjacent thinner ones, and in semi-crystalline materials the difference is larger, generating significant warpage forces. Data-sheet shrinkage values are measured on standard test specimens, for example by the method of <a data-link=\"src:iso-70413\">ISO 294-4 for moulding shrinkage</a>, in the flow direction and across it, so they show the resin's tendency but not the shrinkage of a real, varying wall.",
+      "note": "unsourced 15-20 % removed; shrinkage test standard cited"
+    },
+    {
+      "find": "Start with a baseline wall thickness determined by part function and material properties, typically ranging from 1.5 mm to 4.0 mm for most engineering thermoplastics. Establish this thickness as the target throughout the part, allowing variations only where absolutely necessary for structural integrity. When thickness changes prove unavoidable, implement gradual transitions over distances of at least 10 times the thickness difference to minimize stress concentration.</p>",
+      "replace": "Start with a baseline wall thickness determined by part function, resin and flow length; the resin supplier's design guide gives the usual range for each grade. Establish this thickness as the target throughout the part, allowing variations only where they are truly needed. When thickness changes are unavoidable, use gradual tapered transitions rather than steps, to limit stress concentration and differential cooling.</p>",
+      "note": "unsourced ranges and 10× rule removed"
+    },
+    {
+      "find": "<p>Rib integration requires careful consideration to maintain overall thickness uniformity. Design ribs with thickness equal to 50-70% of the base wall thickness, positioned to provide structural support without creating significant thermal mass variations. For a 2.5 mm base wall, ribs should measure 1.25-1.75 mm thickness, strategically placed to enhance stiffness while maintaining uniform cooling characteristics.</p>",
+      "replace": "<p>Rib integration requires careful consideration to maintain overall thickness uniformity. Ribs are made thinner than the wall they stiffen, commonly around half to two-thirds of it, so that the junction does not form a thick, slow-cooling spot; the guide on <a data-link=\"article:284c153f-f2bd-4bf9-b059-d9afe8fa6fe0\">rib-to-wall ratios and sink marks</a> explains the trade-off. A balanced rib pattern on a flat panel also helps it stay flat, because ribs running in one direction only can make the panel bow along them.</p>",
+      "note": "rib guidance kept as common practice; worked example removed; sink marks article linked"
+    },
+    {
+      "find": "This approach prevents the formation of thermal hot spots that contribute to warpage.</p>",
+      "replace": "This approach prevents the formation of thermal hot spots that contribute to warpage.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Solid boss compared with a cored-out boss of uniform wall thickness</title><text x=\"180\" y=\"90\" fill=\"#1f2a37\" text-anchor=\"middle\">Solid boss</text><rect x=\"40\" y=\"120\" width=\"280\" height=\"20\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"150\" y=\"140\" width=\"60\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><circle cx=\"180\" cy=\"165\" r=\"16\" fill=\"#b45309\"/><text x=\"180\" y=\"270\" fill=\"#b45309\" text-anchor=\"middle\">Hot spot: sink, warp</text><line x1=\"360\" y1=\"60\" x2=\"360\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"540\" y=\"90\" fill=\"#1f2a37\" text-anchor=\"middle\">Cored-out boss</text><rect x=\"400\" y=\"120\" width=\"280\" height=\"20\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"510\" y=\"140\" width=\"20\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"550\" y=\"140\" width=\"20\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"511\" y1=\"140\" x2=\"529\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><line x1=\"551\" y1=\"140\" x2=\"569\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><text x=\"540\" y=\"270\" fill=\"#0f766e\" text-anchor=\"middle\">Uniform wall t</text><text x=\"392\" y=\"136\" fill=\"#0f766e\" text-anchor=\"end\">t</text><text x=\"520\" y=\"250\" fill=\"#0f766e\" text-anchor=\"middle\">t</text><text x=\"560\" y=\"250\" fill=\"#0f766e\" text-anchor=\"middle\">t</text></svg><figcaption>Illustration: section through a flat wall with a solid boss, which forms a thick, slow-cooling hot spot, and with a cored-out boss whose walls keep the nominal thickness t (not to scale).</figcaption></figure>",
+      "note": "figure added after the boss paragraph"
+    },
+    {
+      "find": "Multiple gate configurations often prove necessary for parts exceeding 400 mm in length, with gates positioned to create balanced flow patterns that maintain consistent packing pressure throughout the geometry.</p>",
+      "replace": "Long parts often need several gates or a hot runner with several drops, positioned to create balanced flow patterns that maintain consistent packing pressure throughout the geometry.</p>",
+      "note": "unsourced 400 mm removed"
+    },
+    {
+      "find": "<p>Flow length limitations become critical in maintaining wall thickness uniformity. For most engineering thermoplastics, maximum flow length should not exceed 150-200 times the wall thickness to prevent pressure drop-induced thickness variations. When designing parts approaching these limits, consider <a href=\"/en/blog/family-molds-pros-and-cons-of-molding-multiple-parts-at-once\" data-link=\"article:8d5ee710-23f6-4f5a-9a7a-4a09ee03dd76\">family mold configurations</a> that might allow more favorable gating arrangements.</p>",
+      "replace": "<p>Flow length limits matter as well. Each grade can only flow a certain distance in a given wall thickness before the pressure drop becomes too high, and the far end of a long flow path is packed less than the area near the gate, so it shrinks more. Resin suppliers publish flow length data for their grades; where a part approaches the limit, more gates or a slightly thicker nominal wall are the usual answers.</p>",
+      "note": "unsourced ratio removed; inappropriate family-mold suggestion removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Maximum Flow Length (mm)</th><th scope=\"col\">Recommended Wall Thickness (mm)</th><th scope=\"col\">Typical Shrinkage (%)</th><th scope=\"col\">Warpage Sensitivity</th></tr></thead><tbody><tr><td>PC (Polycarbonate)</td><td>400-500</td><td>2.0-3.0</td><td>0.5-0.7</td><td>Low</td></tr><tr><td>ABS</td><td>350-450</td><td>1.5-2.5</td><td>0.4-0.8</td><td>Medium</td></tr><tr><td>PA66 (Nylon 6,6)</td><td>300-400</td><td>2.0-3.5</td><td>1.2-1.8</td><td>High</td></tr><tr><td>POM (Acetal)</td><td>250-350</td><td>1.5-3.0</td><td>1.8-2.2</td><td>Very High</td></tr><tr><td>PP (Polypropylene)</td><td>400-600</td><td>1.0-2.0</td><td>1.0-1.5</td><td>Medium</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Recommended Wall Thickness (mm)</th><th scope=\"col\">Typical Shrinkage (%)</th><th scope=\"col\">Warpage Sensitivity</th></tr></thead><tbody><tr><td>PC (Polycarbonate)</td><td>2.0-3.0</td><td>0.5-0.7</td><td>Low</td></tr><tr><td>ABS</td><td>1.5-2.5</td><td>0.4-0.8</td><td>Medium</td></tr><tr><td>PA66 (Nylon 6,6)</td><td>2.0-3.5</td><td>1.2-1.8</td><td>High</td></tr><tr><td>POM (Acetal)</td><td>1.5-3.0</td><td>1.8-2.2</td><td>Very High</td></tr><tr><td>PP (Polypropylene)</td><td>1.0-2.0</td><td>1.0-2.5</td><td>High</td></tr></tbody></table>",
+      "note": "flow length column removed (an absolute length without wall thickness is meaningless); PP shrinkage range widened and its warpage sensitivity raised to high (semi-crystalline, high shrinkage)"
+    },
+    {
+      "find": "Channel diameter should typically range from 8-12 mm, with spacing between channels calculated based on material thermal diffusivity and part thickness.</p><p>For parts exceeding 300 mm in any dimension, consider conformal cooling solutions that follow part geometry more closely than conventional drilled channels. While conformal cooling requires advanced manufacturing techniques such as <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> or additive manufacturing for mold inserts, the improved thermal control often justifies the additional investment for high-volume production.</p><p>Cooling channel placement requires mathematical optimization to achieve uniform surface temperatures. The distance from channel centerline to part surface should remain constant within ±2 mm across the entire cooling circuit. Temperature variation across the part surface should not exceed ±5°C to maintain acceptable warpage levels in most engineering thermoplastics.</p>",
+      "replace": "Channel size, pitch and depth below the surface are chosen together for the wall thickness and the cycle time.</p><p>Where the part is not flat but curved or ribbed, <a data-link=\"article:ef5ed0c6-e7a0-423b-a077-cddc9ff33bd4\">conformal cooling channels</a> follow the part geometry more closely than drilled channels. They are usually built into additively manufactured inserts, and the improved thermal control can justify the extra cost in high-volume production.</p><p>Cooling channel placement aims for uniform surface temperatures on both mold halves. The channels should keep a constant distance from the molding surface along the circuit, and the core and cavity sides should run at matched temperatures: a part cooled more on one side than the other bends toward its hotter side.</p>",
+      "note": "unsourced dimensions and temperatures removed; second service link removed; hot-side bending principle added"
+    },
+    {
+      "find": "<p>Calculate required cooling capacity based on part thermal mass and cycle time requirements. For a typical large flat part measuring 400 mm × 300 mm × 2.5 mm in PC material, total heat removal requirements approach 15-20 kW during peak cooling phases. This heat load necessitates carefully designed cooling circuits with adequate flow rates and temperature control.</p>",
+      "replace": "<p>Calculate the required cooling capacity from the heat each shot brings into the mold: shot mass × specific heat × the temperature drop from melt to ejection, divided by the cooling time. The coolant flow in each circuit must carry this heat away with only a small temperature rise between inlet and outlet, so that the mold surface stays even.</p>",
+      "note": "unsourced kW figure replaced by the method"
+    },
+    {
+      "find": "Use the relationship t = (s²/π²α) × ln(4(T₀-Tc)/(Te-Tc)) where t represents cooling time, s equals wall thickness, α indicates thermal diffusivity, and temperature terms define processing conditions. For 3.0 mm thick sections in ABS, typical cooling times range from 25-35 seconds to achieve adequate dimensional stability.</p>",
+      "replace": "A widely used estimate for a plate cooled from both sides is t = (s²/(π²α)) × ln((4/π) × (Tm − Tw)/(Te − Tw)), where t is cooling time, s the wall thickness, α the thermal diffusivity, Tm the melt temperature, Tw the mold wall temperature and Te the ejection temperature. Because t grows with the square of the thickness, a section 1.5 times thicker than the nominal wall needs about 2.25 times as long to cool.</p>",
+      "note": "formula corrected (4/π, not 4); unsourced ABS times replaced by the scaling that follows from the formula"
+    },
+    {
+      "find": "<p>Crystalline materials such as POM, PA66, and PET exhibit higher shrinkage rates",
+      "replace": "<p>Semi-crystalline materials such as POM, PA66, and PET exhibit higher shrinkage rates",
+      "note": "terminology"
+    },
+    {
+      "find": "<tr><td>Warpage Sensitivity</td><td>Low</td><td>Medium</td><td>High</td><td>Very High</td></tr><tr><td>Recommended Max Thickness Variation (mm)</td><td>±0.2</td><td>±0.15</td><td>±0.1</td><td>±0.05</td></tr>",
+      "replace": "<tr><td>Warpage Sensitivity</td><td>Low</td><td>Medium</td><td>High</td><td>Very High</td></tr>",
+      "note": "invented thickness-variation row removed"
+    },
+    {
+      "find": "For PC applications, melt temperatures of 280-300°C typically provide optimal balance between flow and dimensional stability.</p><p>Injection speed profiles need customization for large flat parts to prevent flow-induced orientation stresses. Implement multi-stage injection profiles with slower speeds during initial filling (30-50% of maximum) transitioning to higher speeds (70-90%) for final fill. This approach minimizes shear heating while maintaining adequate packing pressure throughout the part geometry.</p><p>Packing pressure and time become critical parameters for warpage control. Packing pressure should be optimized to achieve 95-98% cavity fill without causing excessive residual stress. Hold time must be sufficient to maintain pressure until gate freeze-off, typically 5-8 seconds for gates in the 1.5-2.5 mm thickness range.</p>",
+      "replace": "The resin supplier's processing guide gives the window for each grade.</p><p>Injection speed profiles need customization for large flat parts to prevent flow-induced orientation stresses. A profiled injection speed that keeps the flow front moving at a steady velocity as the cross-section changes gives more uniform orientation than a single speed.</p><p>Packing pressure and time become critical parameters for warpage control. The cavity is filled almost completely in the velocity-controlled phase, and packing then compensates for shrinkage. Packing pressure should be high enough to pack the far end of the part without overpacking the area near the gate, and hold time must last until the gate freezes, which a gate-freeze study (part weight against hold time) establishes.</p>",
+      "note": "unsourced temperatures, percentages and seconds removed"
+    },
+    {
+      "find": "For large flat parts, mesh density should provide at least 8-10 elements through the wall thickness with element aspect ratios not exceeding 5:1 in critical areas.",
+      "replace": "For large flat parts, a 3D mesh needs several element layers through the wall thickness and well-shaped elements in critical areas.",
+      "note": "unsourced mesh numbers removed"
+    },
+    {
+      "find": "Rapid prototyping using machined aluminum molds or 3D printed tooling enables quick validation of design concepts before committing to production tooling investments.</p><p>When working with our manufacturing services, prototype validation should include comprehensive dimensional measurement",
+      "replace": "Rapid prototyping using <a data-link=\"article:097f2ced-bbfb-4fbf-b737-b25d6321beb3\">machined aluminum molds</a> or 3D printed tooling enables quick validation of design concepts before committing to production tooling investments.</p><p>Prototype validation should include comprehensive dimensional measurement",
+      "note": "company reference removed; soft tooling article linked"
+    },
+    {
+      "find": "Calculate required clamping force using cavity pressure (typically 350-500 bar for most thermoplastics) multiplied by total projected area including runners and sprues. A 400 mm × 300 mm part requires approximately 420-600 tonnes clamping force depending on processing conditions.</p>",
+      "replace": "Required clamping force is estimated as the average cavity pressure multiplied by the total projected area, including runners. As an illustration, at an assumed average cavity pressure of 40 MPa, a 400 mm × 300 mm projected area (0.12 m²) needs about 4.8 MN, roughly 490 tonnes-force; the actual pressure depends on resin, wall thickness and flow length.</p>",
+      "note": "unsourced pressure range replaced by a stated assumption with correct arithmetic"
+    },
+    {
+      "find": "Implement support pillars and reinforcement ribs in mold plates to maintain flatness within ±0.05 mm across the parting plane.",
+      "replace": "Support pillars under the cavity area and stiff mold plates keep the plates from bending under injection pressure.",
+      "note": "unsourced flatness value removed"
+    },
+    {
+      "find": "Ejector pin spacing should not exceed 50-75 mm for large flat parts, with additional consideration for part stiffness and support requirements.",
+      "replace": "Ejectors should be spread evenly over a large flat part, close to ribs and walls where it grips the core, so that no area is pushed while another still holds.",
+      "note": "unsourced spacing removed"
+    },
+    {
+      "find": "Establish control limits based on functional requirements rather than arbitrary values, typically ±0.2-0.5 mm for most large flat part applications depending on assembly requirements.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Measurement Method</th><th scope=\"col\">Typical Accuracy</th><th scope=\"col\">Coverage Area</th><th scope=\"col\">Measurement Time</th><th scope=\"col\">Cost Range (€)</th></tr></thead><tbody><tr><td>CMM Touch Probe</td><td>±0.005 mm</td><td>Point-to-point</td><td>20-60 minutes</td><td>150,000-500,000</td></tr><tr><td>Optical Scanning</td><td>±0.02 mm</td><td>Full surface</td><td>5-15 minutes</td><td>80,000-300,000</td></tr><tr><td>Laser Tracking</td><td>±0.015 mm</td><td>Large volume</td><td>30-90 minutes</td><td>200,000-600,000</td></tr><tr><td>Photogrammetry</td><td>±0.05 mm</td><td>Full surface</td><td>10-30 minutes</td><td>50,000-150,000</td></tr></tbody></table>",
+      "replace": "Flatness tolerances should come from the functional and assembly requirements, and tolerances for plastic parts are best specified with <a data-link=\"src:iso-90304\">ISO 20457 for plastics moulded parts</a> rather than with general tolerances for machined parts; control limits are then derived from the measured process data.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Measurement Method</th><th scope=\"col\">Coverage Area</th><th scope=\"col\">Best Use</th></tr></thead><tbody><tr><td>CMM Touch Probe</td><td>Point-to-point</td><td>Datums and critical dimensions</td></tr><tr><td>Optical Scanning</td><td>Full surface</td><td>Flatness maps and warpage patterns</td></tr><tr><td>Laser Tracking</td><td>Large volume</td><td>Very large parts and fixtures</td></tr><tr><td>Photogrammetry</td><td>Full surface</td><td>Large parts, lower point density</td></tr></tbody></table>",
+      "note": "control limits distinguished from tolerances; ISO 20457 cited; invented accuracy, time and cost columns removed"
+    },
+    {
+      "find": "Mold temperature adjustments of ±10-15°C can significantly influence warpage behavior, with higher temperatures generally reducing internal stresses at the cost of increased cycle time.</p><p>Post-molding annealing processes can relieve internal stresses that contribute to long-term dimensional instability. Annealing schedules typically involve heating parts to temperatures 20-30°C below the material's glass transition temperature for 2-4 hours, followed by controlled cooling. This approach proves particularly effective for crystalline materials prone to post-molding crystallization.</p>",
+      "replace": "Mold temperature changes can significantly influence warpage: a warmer mold generally reduces frozen-in stress at the cost of a longer cycle, and a temperature difference between the two mold halves can be used to counteract a known bow.</p><p>Post-molding annealing can relieve internal stresses that contribute to long-term dimensional instability. Amorphous resins are annealed somewhat below their glass transition temperature; semi-crystalline resins are annealed above it, below the melting range, to complete crystallization before the part goes into service. The resin supplier specifies temperature and time, and parts must be supported during annealing so that they do not distort.</p>",
+      "note": "unsourced numbers removed; wrong annealing rule for semi-crystalline resins corrected"
+    },
+    {
+      "find": "<p>For parts exceeding 200 mm in any dimension, wall thickness variation should not exceed ±10% of nominal thickness or ±0.15 mm, whichever is more restrictive. Crystalline materials like POM and PA66 require even tighter control, typically within ±0.05-0.1 mm variation to prevent warpage exceeding functional tolerances.</p>",
+      "replace": "<p>There is no universal limit. The aim is a single nominal wall with as few deliberate changes as possible, and gradual transitions where they are needed. Semi-crystalline materials like POM and PA66 need tighter control than amorphous ones, and the flatness the assembly can accept decides what is good enough.</p>",
+      "note": "invented limits removed"
+    },
+    {
+      "find": "<p>Cooling channel spacing should typically range from 2.5-4.0 times the wall thickness, with channels positioned to maintain constant distance from part surfaces within ±2 mm. For 2.5 mm wall thickness parts, channels spaced at 8-12 mm intervals provide adequate thermal control. Serpentine or spiral cooling patterns often prove more effective than parallel straight channels for large geometries.</p>",
+      "replace": "<p>The pitch, size and depth of the channels are chosen together, so that the surface temperature between two channels is nearly the same as above them, and both mold halves are cooled evenly. Serpentine or spiral patterns that keep a constant distance from the surface often work better than a few parallel straight channels on large geometries.</p>",
+      "note": "unsourced and inconsistent spacing numbers removed"
+    },
+    {
+      "find": "Effective annealing requires heating parts to 20-30°C below glass transition temperature for 2-4 hours followed by controlled cooling.",
+      "replace": "Effective annealing follows the resin supplier's temperature and time, with the part supported and cooled slowly.",
+      "note": "unsourced and partly wrong schedule removed"
+    },
+    {
+      "find": "<p>Modern moldflow analysis typically achieves warpage prediction accuracy within ±20-30% of actual measured values when properly calibrated with accurate material data and boundary conditions.",
+      "replace": "<p>Simulation is good at showing the direction and pattern of warpage and the effect of design changes; the absolute values depend strongly on the quality of the material data and boundary conditions.",
+      "note": "unsourced accuracy removed"
+    },
+    {
+      "find": "Glass-filled grades generally reduce warpage through lower shrinkage rates but introduce anisotropic behavior that requires careful flow direction consideration.</p>",
+      "replace": "<a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">Glass-filled grades</a> shrink less overall but shrink differently along and across the flow, which can cause warpage of its own and requires careful attention to flow direction.</p>",
+      "note": "corrected (fiber anisotropy can increase warpage); glass-filled nylon article linked"
+    },
+    {
+      "find": "<p>Optical scanning systems provide the most comprehensive warpage evaluation, generating full-surface deviation maps with measurement accuracy typically within ±0.02 mm. These systems capture overall flatness, twist, and localized deformation patterns that point-to-point CMM measurements might miss. Photogrammetry offers a cost-effective alternative for less critical applications with ±0.05 mm accuracy capabilities.</p>",
+      "replace": "<p>Optical scanning systems provide the most comprehensive warpage evaluation, generating full-surface deviation maps. They capture overall flatness, twist and localized deformation patterns that point-to-point CMM measurements might miss, while photogrammetry suits very large parts. More part design topics are covered in the <a data-link=\"page:blog/category/injection-molding\">injection molding articles</a>.</p>",
+      "note": "unsourced accuracies removed; topic page linked"
+    },
+    {
+      "find": "<rect x=\"510\" y=\"140\" width=\"20\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"550\" y=\"140\" width=\"20\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"511\" y1=\"140\" x2=\"529\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><line x1=\"551\" y1=\"140\" x2=\"569\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><text x=\"540\" y=\"270\" fill=\"#0f766e\" text-anchor=\"middle\">Uniform wall t</text>",
+      "replace": "<rect x=\"512\" y=\"140\" width=\"14\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"554\" y=\"140\" width=\"14\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"513\" y1=\"140\" x2=\"525\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><line x1=\"555\" y1=\"140\" x2=\"567\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"3\"/><text x=\"540\" y=\"270\" fill=\"#0f766e\" text-anchor=\"middle\">Boss walls ≤ t</text>",
+      "note": "Reviewer: boss walls drawn thinner than the nominal wall, as usual practice, so the boss-to-wall junction does not itself become a thick spot."
+    },
+    {
+      "find": "<text x=\"520\" y=\"250\" fill=\"#0f766e\" text-anchor=\"middle\">t</text><text x=\"560\" y=\"250\" fill=\"#0f766e\" text-anchor=\"middle\">t</text>",
+      "replace": "",
+      "note": "Reviewer: labels replaced by 'Boss walls ≤ t'."
+    },
+    {
+      "find": "with a cored-out boss whose walls keep the nominal thickness t (not to scale)",
+      "replace": "with a cored-out boss whose walls are no thicker than the nominal wall t (not to scale)",
+      "note": "Reviewer: caption matches the drawing."
+    },
+    {
+      "find": "Conventional straight-line cooling channels spaced at standard intervals rarely provide adequate thermal control for large flat parts. Instead, implement serpentine or spiral cooling patterns that maintain consistent channel-to-surface distances across the entire part geometry.",
+      "replace": "On a large flat part, the layout of the channels matters more than their type. Drilled channels can follow a flat surface at a constant depth, but they must be evenly spaced and split into several short circuits, so that the coolant warms up little along its path; serpentine or spiral patterns are used where one circuit would otherwise be too long.",
+      "note": "Reviewer: 'straight channels rarely adequate' was an overclaim for flat parts."
+    },
+    {
+      "find": "Calculate the required cooling capacity from the heat each shot brings into the mold: shot mass × specific heat × the temperature drop from melt to ejection, divided by the cooling time.",
+      "replace": "Calculate the required cooling capacity from the heat each shot brings into the mold: shot mass × specific heat × the temperature drop from melt to ejection, plus the heat of crystallization for semi-crystalline resins, divided by the cooling time.",
+      "note": "Reviewer: latent heat was missing from the heat balance."
+    },
+    {
+      "find": "Melt temperature should be maintained at the lower end of the recommended processing window to reduce shrinkage while ensuring adequate flow for complete filling.",
+      "replace": "Melt temperature is set within the resin supplier's window: too low raises viscosity and frozen-in orientation, too high lengthens cooling and can degrade the resin, so its effect on warpage is confirmed in trials rather than assumed.",
+      "note": "Reviewer: 'lowest melt temperature reduces shrinkage' is not a general rule."
+    },
+    {
+      "find": "Center gating provides the most uniform flow but may not be practical for large parts due to flow length limitations.",
+      "replace": "A single center gate gives the most symmetrical flow, but it leaves a vestige on the face of the part, and on very large parts one gate may not fill the whole area.",
+      "note": "Reviewer: a center gate shortens the flow length; the stated reason was wrong."
+    },
+    {
+      "find": "Side actions create localized thickness variations and can interfere with optimal cooling channel placement,",
+      "replace": "Slides and lifters are hard to cool, can leave local hot areas and take up space where cooling channels would otherwise run,",
+      "note": "Reviewer: side actions do not create thickness variations themselves."
+    },
+    {
+      "find": "Symmetrical warpage often indicates uniform but excessive shrinkage, while asymmetrical patterns suggest flow imbalances or cooling non-uniformities. Corner lift typically results from inadequate cooling in thick sections or excessive orientation stresses from flow patterns.",
+      "replace": "Uniform shrinkage changes size, not shape, so any warpage points to a difference: a symmetrical bow often comes from different shrinkage near the gate and at the far end, or between the two mold halves, while asymmetrical patterns suggest flow imbalances or uneven cooling. Corner lift often comes from inside corners and cores that run hotter than the rest of the mold, or from different shrinkage along and across the flow.",
+      "note": "Reviewer: 'uniform but excessive shrinkage' cannot cause warpage."
+    },
+    {
+      "find": "Recommended Wall Thickness (mm)",
+      "replace": "Typical Wall Thickness (mm)",
+      "note": "Reviewer: unsourced ranges presented as typical, not as recommendations."
+    },
+    {
+      "find": "<td>90-120</td>",
+      "replace": "<td>60-120</td>",
+      "note": "Reviewer: POM mold temperature range widened to cover common supplier recommendations."
+    },
+    {
+      "find": "PA66 (Crystalline)",
+      "replace": "PA66 (Semi-crystalline)",
+      "note": "Reviewer: terminology."
+    },
+    {
+      "find": "POM (Crystalline)",
+      "replace": "POM (Semi-crystalline)",
+      "note": "Reviewer: terminology."
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70413",
+        "sentence": "Data-sheet shrinkage values are measured on standard test specimens, for example by the method of ISO 294-4 for moulding shrinkage, in the flow direction and across it, so they show the resin's tendency but not the shrinkage of a real, varying wall."
+      },
+      {
+        "pool_id": "iso-90304",
+        "sentence": "Flatness tolerances should come from the functional and assembly requirements, and tolerances for plastic parts are best specified with ISO 20457 for plastics moulded parts rather than with general tolerances for machined parts."
+      }
+    ],
+    "internal_links": [
+      "injection molding -> services/injection-molding",
+      "POM (polyoxymethylene) -> material pom-acetal",
+      "rib-to-wall ratios and sink marks -> Sink Marks: How Rib-to-Wall Ratios Ruin Surface Finish",
+      "conformal cooling channels -> Cooling Channel Design: Conformal vs. Straight-Line Layout Differences",
+      "machined aluminum molds -> Soft Tooling (Aluminum) vs. Hard Tooling (Steel): Lifecycle Costs",
+      "complex geometries requiring side actions (kept) -> Undercuts in Injection Molding: Designing Side Actions and Lifters",
+      "Glass-filled grades -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "injection molding articles -> blog/category/injection-molding"
+    ],
+    "removed": "Company reference ('When working with our manufacturing services'); second service link (CNC machining) and the inappropriate family-mold link; the ISO 2768-mK takeaway; invented thickness limits, percentages, dimensions of channels and ejector spacing, temperatures, kW load, cooling times, injection speed percentages, hold times, mesh numbers, measurement accuracies, times and equipment prices, simulation accuracy; wrong annealing rule for semi-crystalline resins.",
+    "figures": [
+      "Section of a flat wall with a solid boss (thick hot spot) beside a cored-out boss whose walls keep the nominal thickness t"
+    ],
+    "standards": "ISO 2768-mK reference (withdrawn ISO 2768-1:1989, and a machining standard) removed; molded-part tolerances referred to ISO 20457:2026 with source link; ISO 294-4:2018 cited for shrinkage measurement.",
+    "unsourced": "Corrected: cooling time formula (ln((4/π)·...), the text had 4); annealing of semi-crystalline resins (above Tg, not below); glass fibers can cause anisotropic warpage. Kept without a linked source: rib thickness of about half to two-thirds of the wall (common guidance), material tables (wall thickness, shrinkage, process and mold temperatures, sensitivity), PP shrinkage widened to 1.0-2.5 %. Clamp force example is arithmetic on a stated assumed pressure (40 MPa × 0.12 m² = 4.8 MN)."
+  }
+}

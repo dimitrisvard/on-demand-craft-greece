@@ -1,0 +1,283 @@
+{
+  "slug": "polishing-standards-spi-finishes-a1-to-d3-and-cost-impact",
+  "meta_title": "SPI Finishes: A1 to D3 Polishing Standards and Cost",
+  "meta_description": "SPI mold finishes A1 to D3 explained: how each grade is produced, approximate Ra values, which resins can reproduce them, and what drives polishing cost.",
+  "excerpt": "SPI mold polishing grades from A1 diamond buff to D3 dry blast: preparation, approximate Ra, material limits, measurement, maintenance and cost drivers.",
+  "edits": [
+    {
+      "find": "<p>Surface finish specifications can make or break injection molding projects. The Society of the Plastics Industry (SPI) established the most widely adopted polishing standards in manufacturing, categorizing mold surface finishes from mirror-like A1 to heavily textured D3. Each grade directly impacts part aesthetics, functionality, and manufacturing costs—with A1 finishes potentially adding €2,000-€5,000 per cavity compared to standard B2 grades.</p>",
+      "replace": "<p>Surface finish specifications can make or break injection molding projects. The Society of the Plastics Industry (SPI), now the Plastics Industry Association, defined the most widely used mold finish grades, from the mirror-like A1 to the blasted D3. Each grade affects part appearance, function and tooling cost, and A grades in particular add many hours of skilled hand polishing to every cavity.</p>",
+      "note": "invented cost removed; organization name updated"
+    },
+    {
+      "find": "<li>SPI standards range from A1 (mirror finish, Ra 0.012-0.025 µm) to D3 (heavy texture, Ra 11-15 µm), with each grade serving specific application requirements</li>\n <li>Premium finishes like A1-A2 can increase tooling costs by 40-60% due to extensive hand polishing and diamond paste processes</li>",
+      "replace": "<li>SPI grades range from A1 (diamond buffed, mirror finish, Ra up to about 0.025 µm) to D3 (coarse dry blast, Ra roughly 5 to 6 µm)</li>\n <li>Each grade is defined by its preparation method, diamond buff, abrasive paper, stone or dry blast, and the Ra values are approximate results</li>\n <li>A1 and A2 finishes add the most cost because they need extensive hand polishing with diamond paste on polishable steel</li>",
+      "note": "D3 Ra corrected per the DME guide; invented percentage removed"
+    },
+    {
+      "find": "<p>Category A finishes represent the highest quality, demanding precision polishing techniques and specialized equipment. A1 grade achieves mirror-like surfaces with Ra values between 0.012-0.025 micrometers, typically requiring diamond paste polishing and multiple finishing stages. A2 grade follows closely with Ra values of 0.025-0.05 micrometers, while A3 provides high gloss with Ra values reaching 0.1 micrometers.</p>\n<p>Category B encompasses semi-gloss finishes commonly used in consumer products. B1 grade delivers excellent surface quality with Ra values of 0.2-0.4 micrometers, achievable through fine stone polishing. B2 and B3 grades provide progressively lower gloss levels, with Ra values ranging from 0.4-1.6 micrometers, making them cost-effective choices for many applications.</p>\n<p>Categories C and D venture into matte and textured territories. C grades utilize chemical etching or media blasting to achieve uniform matte appearances, while D grades employ various texturing techniques including EDM (Electrical Discharge Machining), chemical etching, and photoengraving to create specific surface patterns.</p>",
+      "replace": "<p>Category A finishes are buffed with diamond compound: grade #3 diamond for A1, #6 for A2 and #15 for A3, as listed in a mold supplier's <a data-link=\"src:dme-spi-finish-guide\">guide to the SPI finish designations</a>. A1 gives a mirror surface with an Ra of up to about 0.025 µm, A2 about 0.025 to 0.05 µm and A3 about 0.05 to 0.08 µm.</p>\n<p>Category B finishes are made with abrasive paper of 600, 400 and 320 grit for B1, B2 and B3. They give semi-gloss surfaces, from roughly 0.05 µm Ra for B1 to about 0.25 µm for B3, and are cost-effective choices for many consumer products.</p>\n<p>Category C finishes are stoned with 600, 400 and 320 grit stones and give matte surfaces. Category D finishes are dry blasted, with glass bead for D1 and aluminum oxide grits for D2 and D3, and give satin to coarse matte textures. Patterned textures made by chemical etching, laser or EDM are not SPI grades and are specified separately, for example by texture supplier references or VDI 3400 classes for EDM surfaces.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>SPI finish families and the finishing method behind each</title><rect x=\"30\" y=\"30\" width=\"160\" height=\"270\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"110\" y=\"62\" text-anchor=\"middle\" font-size=\"18\" fill=\"#0f766e\">SPI A</text><text x=\"110\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">Diamond buff</text><polygon points=\"40,250 40,180 44,180 48,180 52,180 56,180 60,180 64,180 68,180 72,180 76,180 80,180 84,180 88,180 92,180 96,180 100,180 104,180 108,180 112,180 116,180 120,180 124,180 128,180 132,180 136,180 140,180 144,180 148,180 152,180 156,180 160,180 164,180 168,180 172,180 176,180 180,180 180,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"110\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Mold surface</text><text x=\"110\" y=\"280\" text-anchor=\"middle\" fill=\"#1f2a37\">A1 A2 A3</text><rect x=\"200\" y=\"30\" width=\"160\" height=\"270\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"280\" y=\"62\" text-anchor=\"middle\" font-size=\"18\" fill=\"#0f766e\">SPI B</text><text x=\"280\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">Abrasive paper</text><polygon points=\"210,250 210,182 214,178 218,182 222,178 226,182 230,178 234,182 238,178 242,182 246,178 250,182 254,178 258,182 262,178 266,182 270,178 274,182 278,178 282,182 286,178 290,182 294,178 298,182 302,178 306,182 310,178 314,182 318,178 322,182 326,178 330,182 334,178 338,182 342,178 346,182 350,178 350,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"280\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Mold surface</text><text x=\"280\" y=\"280\" text-anchor=\"middle\" fill=\"#1f2a37\">B1 B2 B3</text><rect x=\"370\" y=\"30\" width=\"160\" height=\"270\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"450\" y=\"62\" text-anchor=\"middle\" font-size=\"18\" fill=\"#0f766e\">SPI C</text><text x=\"450\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">Abrasive stone</text><polygon points=\"380,250 380,176 384,184 388,180 392,176 396,184 400,180 404,176 408,184 412,180 416,176 420,184 424,180 428,176 432,184 436,180 440,176 444,184 448,180 452,176 456,184 460,180 464,176 468,184 472,180 476,176 480,184 484,180 488,176 492,184 496,180 500,176 504,184 508,180 512,176 516,184 520,180 520,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"450\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Mold surface</text><text x=\"450\" y=\"280\" text-anchor=\"middle\" fill=\"#1f2a37\">C1 C2 C3</text><rect x=\"540\" y=\"30\" width=\"160\" height=\"270\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"620\" y=\"62\" text-anchor=\"middle\" font-size=\"18\" fill=\"#0f766e\">SPI D</text><text x=\"620\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">Dry blast</text><polygon points=\"550,250 550,175 554,172 558,178 562,173 566,171 570,178 574,188 578,186 582,185 586,174 590,181 594,176 598,173 602,172 606,174 610,189 614,187 618,186 622,186 626,174 630,176 634,183 638,185 642,187 646,188 650,172 654,182 658,183 662,180 666,174 670,179 674,172 678,189 682,187 686,181 690,176 690,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"620\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1f2a37\">Mold surface</text><text x=\"620\" y=\"280\" text-anchor=\"middle\" fill=\"#1f2a37\">D1 D2 D3</text><path d=\"M40 330 L670 330\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.5\"/><polygon points=\"684,330 670,323 670,337\" fill=\"#b45309\"/><text x=\"360\" y=\"320\" text-anchor=\"middle\" fill=\"#b45309\">Polished to blasted</text></svg><figcaption>Illustration: the four SPI families are defined by how the mold steel is finished, from diamond buffing (A) through abrasive paper (B) and stones (C) to dry blasting (D); roughness generally increases from A to D, although D1 is smoother than C2 and C3 (not to scale).</figcaption></figure>",
+      "note": "preparation methods corrected (B = paper, C = stone, D = dry blast); Ra values per DME guide; source; reviewer: figure of the four SPI families moved here, after the paragraph that describes them"
+    },
+    {
+      "find": "<th scope=\"col\">Ra Value (µm)</th>\n <th scope=\"col\">Typical Process</th>\n <th scope=\"col\">Cost Multiplier</th>",
+      "replace": "<th scope=\"col\">Approx. Ra (µm)</th>\n <th scope=\"col\">SPI Preparation</th>\n <th scope=\"col\">Relative Polishing Cost</th>",
+      "note": "header corrected"
+    },
+    {
+      "find": "<td>A1</td>\n <td>Diamond Buff</td>\n <td>0.012-0.025</td>\n <td>Diamond paste polishing</td>\n <td>3.0-4.0x</td>",
+      "replace": "<td>A1</td>\n <td>Mirror gloss</td>\n <td>0-0.025</td>\n <td>Grade #3 diamond buff</td>\n <td>Highest</td>",
+      "note": "per DME guide (0-1 microinch)"
+    },
+    {
+      "find": "<td>A2</td>\n <td>Fine Buff</td>\n <td>0.025-0.05</td>\n <td>Fine diamond compound</td>\n <td>2.5-3.0x</td>",
+      "replace": "<td>A2</td>\n <td>High gloss</td>\n <td>0.025-0.05</td>\n <td>Grade #6 diamond buff</td>\n <td>Very high</td>",
+      "note": "per DME guide (1-2 microinch)"
+    },
+    {
+      "find": "<td>A3</td>\n <td>Coarse Buff</td>\n <td>0.05-0.1</td>\n <td>Aluminum oxide paste</td>\n <td>2.0-2.5x</td>",
+      "replace": "<td>A3</td>\n <td>Gloss</td>\n <td>0.05-0.08</td>\n <td>Grade #15 diamond buff</td>\n <td>High</td>",
+      "note": "A3 is a #15 diamond buff, not aluminum oxide; Ra per DME guide (2-3 microinch)"
+    },
+    {
+      "find": "<td>B1</td>\n <td>600 Grit Paper</td>\n <td>0.2-0.4</td>\n <td>Fine stone polishing</td>\n <td>1.5-2.0x</td>",
+      "replace": "<td>B1</td>\n <td>Semi-gloss</td>\n <td>0.05-0.08</td>\n <td>600 grit paper</td>\n <td>Moderate</td>",
+      "note": "B grades are paper finishes; Ra per DME guide (2-3 microinch)"
+    },
+    {
+      "find": "<td>B2</td>\n <td>400 Grit Paper</td>\n <td>0.4-0.8</td>\n <td>Medium stone finishing</td>\n <td>1.0-1.2x</td>",
+      "replace": "<td>B2</td>\n <td>Semi-gloss</td>\n <td>0.10-0.13</td>\n <td>400 grit paper</td>\n <td>Low to moderate</td>",
+      "note": "Ra per DME guide (4-5 microinch)"
+    },
+    {
+      "find": "<td>B3</td>\n <td>320 Grit Paper</td>\n <td>0.8-1.6</td>\n <td>Coarse stone finishing</td>\n <td>1.0x (baseline)</td>",
+      "replace": "<td>B3</td>\n <td>Low gloss</td>\n <td>0.23-0.25</td>\n <td>320 grit paper</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>C1</td>\n <td>Fine matte</td>\n <td>0.25-0.30</td>\n <td>600 stone</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>C2</td>\n <td>Matte</td>\n <td>0.64-0.71</td>\n <td>400 stone</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>C3</td>\n <td>Coarse matte</td>\n <td>0.97-1.07</td>\n <td>320 stone</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>D1</td>\n <td>Satin</td>\n <td>0.25-0.30</td>\n <td>Dry blast, glass bead #11</td>\n <td>Lowest</td>\n </tr>\n <tr>\n <td>D2</td>\n <td>Dull matte</td>\n <td>0.66-0.81</td>\n <td>Dry blast, #240 oxide</td>\n <td>Lowest</td>\n </tr>\n <tr>\n <td>D3</td>\n <td>Coarse matte</td>\n <td>4.8-5.8</td>\n <td>Dry blast, #24 oxide</td>\n <td>Lowest</td>",
+      "note": "B3 corrected; C and D rows added from the DME guide (microinch values converted)"
+    },
+    {
+      "find": "The measurement protocol demands multiple readings across different surface areas, with results averaged to account for local variations.</p>",
+      "replace": "The measurement protocol demands multiple readings across different surface areas, with results averaged to account for local variations. What different Ra values look like in practice is shown in a separate comparison of <a data-link=\"article:7e7aace4-b7f0-481b-86b2-598f09b06db2\">surface roughness Ra values</a>.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "<p>Critical parameters extend beyond simple Ra values. The sampling length, typically 0.8 mm for most applications, must align with ISO 4287 standards. Cut-off wavelengths require careful selection—2.5 mm cut-off suits most injection molding applications, while shorter wavelengths apply to very smooth surfaces approaching A1 specifications.</p>",
+      "replace": "<p>Critical parameters extend beyond simple Ra values. Ra and the other profile parameters are now defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021 for profile surface texture parameters</a>, which replaced ISO 4287. The cut-off (filter) wavelength must suit the expected roughness, with shorter cut-offs for very smooth surfaces such as A grades; the rules for this choice are in ISO 21920-3:2021, which replaced ISO 4288.</p>",
+      "note": "ISO 4287 replaced by ISO 21920-2; cut-off claim (2.5 mm for most molding) was wrong for polished surfaces; source"
+    },
+    {
+      "find": "<p>A1 grade production begins with 400-600 grit silicon carbide paper to establish the base geometry. Subsequent stages employ 800, 1200, and 2000 grit papers before transitioning to diamond paste polishing. Diamond compounds progress from 6-micron through 3-micron, 1-micron, and finally 0.25-micron grades. Each stage requires complete scratch removal from the previous step, demanding skilled technicians and controlled environments to prevent contamination.</p>",
+      "replace": "<p>A1 production starts from a finely machined or EDM surface, which is stoned and papered through progressively finer grits before diamond paste polishing, ending with the grade #3 diamond compound. Each stage must remove all scratches from the previous one, which demands skilled polishers, clean conditions to keep coarse grit out of fine stages, and a polishable mold steel free of inclusions.</p>",
+      "note": "invented step sequence softened to the SPI end point"
+    },
+    {
+      "find": "<p>B-grade finishes rely primarily on conventional machining followed by stone polishing. CNC machining with fine-nose radius tools establishes the foundation, typically achieving 1.6-3.2 micrometers Ra directly from the machine. Stone polishing using progressively finer grits—typically 220, 400, 600, and 800—reaches the desired B-grade specifications.</p>\n<p>C and D grades employ entirely different approaches focused on creating controlled surface textures. Chemical etching using hydrofluoric acid or specialized polymer etchants creates uniform matte finishes for C grades. The process requires precise temperature control, typically 20-40°C, and carefully monitored exposure times ranging from 5-30 minutes depending on material thickness and desired texture depth.</p>",
+      "replace": "<p>B-grade finishes start from the machined or EDM surface, which is stoned to remove tool marks and then finished with abrasive paper, ending at 600, 400 or 320 grit for B1, B2 or B3. The paper leaves fine, uniform scratches in the polishing direction.</p>\n<p>C and D grades are simpler. C grades end at the stoning step, with 600, 400 or 320 grit stones. D grades are dry blasted with the media the SPI guideline lists, glass bead or aluminum oxide grit, which gives a uniform, non-directional matte surface. Deeper patterned textures, such as leather grains, are produced by chemical etching through a mask or by laser texturing, and need extra draft, as explained in the guide to <a data-link=\"article:8de648d9-e142-42b2-984e-75833b10e983\">texture depth and draft angle requirements</a>.</p>",
+      "note": "B is paper not stone; C is stone; D is dry blast (hydrofluoric acid etching claim was wrong); article link"
+    },
+    {
+      "find": "<h3>EDM Texturing for D Grades</h3>",
+      "replace": "<h3>EDM Surfaces as an Alternative to D Grades</h3>",
+      "note": "EDM is not an SPI D grade"
+    },
+    {
+      "find": "<p>Electrical Discharge Machining provides exceptional control for D-grade texture creation. The process parameters—discharge current, pulse duration, and dielectric fluid composition—directly influence final surface characteristics. Typical EDM settings for mold texturing employ discharge currents of 2-15 amperes with pulse durations ranging from 10-100 microseconds.</p>\n<p>Electrode material selection proves critical for EDM texturing success. Graphite electrodes offer excellent wear resistance and achieve fine detail reproduction, while copper electrodes provide faster material removal rates for larger textured areas.",
+      "replace": "<p>Strictly, EDM textures are not SPI D grades, but sinker EDM is a common way to give a cavity a uniform matte surface directly, without polishing or blasting. Discharge current, pulse duration and the final finishing passes set the resulting roughness, which is often specified by VDI 3400 class.</p>\n<p>Electrode material selection matters for EDM surfaces. Graphite allows high removal rates and is easy to machine into complex electrodes, while copper is often preferred for fine finishing; the trade-offs are discussed in the guide to <a data-link=\"article:05b356f2-6a62-4d4b-a320-f4bd5eff35ee\">copper and graphite EDM electrodes</a>.",
+      "note": "EDM is not an SPI D grade; unsourced settings removed; graphite/copper roles corrected; article link"
+    },
+    {
+      "find": "However, careful processing parameter optimization—particularly melt temperature and injection speed—can achieve acceptable A and B grade finishes.</p>",
+      "replace": "However, careful processing, particularly a higher mold temperature, can achieve acceptable B grade and some A grade finishes.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<p>Achieving specified SPI finishes requires precise control of injection molding parameters. Melt temperature directly affects polymer flow characteristics and surface replication ability. Temperatures 20-40°C above normal processing ranges often improve A-grade finish reproduction, though degradation risks increase with temperature elevation.</p>\n<p>Injection speed optimization proves equally critical. High injection speeds, typically 150-300 mm/second, promote better surface finish reproduction by maintaining polymer melt temperature during cavity filling. However, excessive speeds can cause jetting, flow marks, or surface defects that negate finish improvements.</p>\n<p>Pack pressure and hold time significantly influence final surface quality. Pack pressures 10-20% above standard levels help ensure complete surface contact, while extended hold times—often 15-25 seconds—prevent sink marks and maintain surface integrity during cooling.</p>",
+      "replace": "<p>Achieving the specified finish on the part, not only on the steel, depends on molding parameters. Mold temperature has the strongest effect: a hotter mold surface keeps the skin soft long enough to copy the polish, which raises gloss. Melt temperature should stay within the resin maker's range, since going above it risks degradation.</p>\n<p>Injection speed matters too. A faster fill keeps the flow front hot as it meets the mold surface and improves replication, but excessive speed causes jetting, flow marks or burns that spoil the finish.</p>\n<p>Pack pressure and hold time keep the part pressed against the mold surface while it shrinks. Enough packing prevents sink marks and gloss differences over thick sections.</p>",
+      "note": "wrong 'above normal range' advice and unsourced settings removed; mold temperature added"
+    },
+    {
+      "find": "Standard B3 finishes require minimal additional processing beyond normal machining operations. B2 finishes typically add 10-20% to cavity costs, while B1 specifications can increase expenses by 25-40% due to additional polishing requirements.</p>\n<p>A-grade finishes command premium pricing due to extensive hand labor requirements. A3 finishes generally add 50-75% to cavity costs, while A2 specifications can double tooling expenses. A1 finishes represent the ultimate premium, often tripling standard cavity costs due to specialized equipment needs and skilled labor requirements.</p>\n<p>Labor intensity varies dramatically across SPI grades. B-grade finishes typically require 4-8 hours of additional processing per cavity, depending on size and complexity. A-grade finishes demand 12-40 hours of specialized polishing work, with A1 specifications potentially requiring 60+ hours for large or complex geometries.</p>\n<p>Equipment requirements contribute significantly to cost structures. Standard machine shops can achieve B-grade finishes with conventional equipment. A-grade finishes often require specialized polishing equipment, climate-controlled environments, and certified technicians, creating overhead expenses that must be amortized across project costs.</p>",
+      "replace": "D and C finishes need little work after machining or EDM. B finishes add papering after stoning, and the finer the grit, the longer it takes.</p>\n<p>A-grade finishes cost the most because each extra step of diamond polishing is skilled hand work, and the time grows with cavity area, deep ribs and sharp corners that are hard to reach. A1 and A2 also require a polishable, high-quality mold steel, which costs more than standard grades.</p>\n<p>Labor intensity therefore varies dramatically across SPI grades, from a short blasting operation to many hours of diamond polishing per cavity for large or complex A1 surfaces.</p>\n<p>Equipment requirements add to this. Most toolrooms can produce C and B finishes; A1 and A2 work needs clean polishing conditions, diamond compounds and experienced polishers, often from a specialist polishing shop.</p>",
+      "note": "invented percentages and hours removed"
+    },
+    {
+      "find": "<th scope=\"col\">Additional Cost per Cavity</th>\n <th scope=\"col\">Labor Hours</th>",
+      "replace": "<th scope=\"col\">Added Polishing Cost</th>\n <th scope=\"col\">Polishing Effort</th>",
+      "note": "invented euro values and hours replaced by relative values"
+    },
+    {
+      "find": "<td>€0</td>\n <td>0</td>\n <td>Standard machining</td>\n <td>0 days</td>",
+      "replace": "<td>Baseline</td>\n <td>Baseline</td>\n <td>Stones and abrasive paper</td>\n <td>Baseline</td>",
+      "note": "relative"
+    },
+    {
+      "find": "<td>€200-400</td>\n <td>4-6</td>\n <td>Stone polishing equipment</td>\n <td>1-2 days</td>",
+      "replace": "<td>Low</td>\n <td>Low</td>\n <td>Finer abrasive paper</td>\n <td>Small</td>",
+      "note": "relative"
+    },
+    {
+      "find": "<td>€400-800</td>\n <td>6-10</td>\n <td>Fine stone, controlled environment</td>\n <td>2-3 days</td>",
+      "replace": "<td>Low to moderate</td>\n <td>Moderate</td>\n <td>600 grit paper</td>\n <td>Small</td>",
+      "note": "relative"
+    },
+    {
+      "find": "<td>€800-1,500</td>\n <td>12-20</td>\n <td>Diamond paste, skilled technician</td>\n <td>3-5 days</td>",
+      "replace": "<td>Moderate</td>\n <td>High</td>\n <td>Diamond paste, skilled polisher</td>\n <td>Moderate</td>",
+      "note": "relative"
+    },
+    {
+      "find": "<td>€1,500-3,000</td>\n <td>20-35</td>\n <td>Ultrasonic polishing, clean room</td>\n <td>5-8 days</td>",
+      "replace": "<td>High</td>\n <td>Very high</td>\n <td>Fine diamond paste, clean conditions</td>\n <td>Significant</td>",
+      "note": "relative"
+    },
+    {
+      "find": "<td>€3,000-6,000</td>\n <td>35-60</td>\n <td>Specialized equipment, expert labor</td>\n <td>8-12 days</td>",
+      "replace": "<td>Highest</td>\n <td>Highest</td>\n <td>Polishable steel, expert polisher</td>\n <td>Largest</td>",
+      "note": "relative"
+    },
+    {
+      "find": "Conversely, A-grade finishes reveal even minor wear or contamination, necessitating more frequent tool maintenance and potentially reducing overall equipment effectiveness (OEE).</p>",
+      "replace": "Conversely, A-grade finishes reveal even minor wear or contamination, necessitating more frequent tool maintenance and potentially reducing overall equipment effectiveness (OEE). Polished cavities should therefore be included in the <a data-link=\"article:6612d731-d724-427a-9672-adea22c53208\">mold maintenance schedule</a> with their own inspection intervals.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "Calibration procedures require certified reference standards traceable to national measurement institutes.</p>",
+      "replace": "Calibration uses roughness reference specimens traceable to national measurement standards.</p>",
+      "note": "wording"
+    },
+    {
+      "find": "<p>Optical applications represent the most demanding SPI finish requirements. Lens components and light guides typically specify A1 finishes to achieve necessary optical properties. Even minor surface defects can create light scattering or distortion that renders optical components unusable.</p>\n<p>Our comprehensive manufacturing services include specialized capabilities for achieving precise SPI finishes across diverse industry applications, from automotive lighting to medical device components requiring validated surface specifications.</p>",
+      "replace": "<p>Optical applications represent the most demanding SPI finish requirements. Lens components and light guides typically specify A1 finishes to achieve necessary optical properties. Even minor surface defects can create light scattering or distortion that renders optical components unusable.</p>",
+      "note": "sales paragraph removed; figure 1"
+    },
+    {
+      "find": "<p>Industry-specific regulations often dictate minimum surface finish requirements. FDA regulations for medical devices specify surface roughness limits based on intended use and patient contact duration. Aerospace applications follow military specifications (MIL-STD) that define acceptable surface conditions for flight-critical components.</p>\n<p>Automotive standards like ISO/TS 16949 require documented surface finish control procedures and statistical validation of finish consistency. These requirements influence both initial specification decisions and ongoing quality assurance protocols.</p>",
+      "replace": "<p>Regulations rarely set surface finish values directly. For medical devices, the manufacturer defines the surface requirements as part of the device design and its validation, for example for cleanability, and the molder works to the drawing.</p>\n<p>In automotive supply chains, IATF 16949, which replaced ISO/TS 16949, requires control plans for product characteristics; for visible molded parts these usually include gloss or appearance checks against master samples. These requirements influence both the initial specification and ongoing quality control.</p>",
+      "note": "invented FDA and MIL-STD claims removed; ISO/TS 16949 replaced by IATF 16949"
+    },
+    {
+      "find": "Plasma polishing represents one promising development, using ionized gas to remove surface material at the atomic level, potentially achieving A1 finishes with reduced manual labor.</p>\n<p>Additive manufacturing increasingly supports tooling applications, including surface finish creation. Laser-based systems can create complex textures directly in metal substrates, potentially replacing traditional EDM texturing for D-grade applications. These technologies offer design flexibility impossible with conventional methods.</p>\n<p>Nanotechnology applications explore surface modification techniques that can enhance finish characteristics beyond traditional mechanical polishing. Atomic layer deposition and ion beam etching provide nanometer-scale surface control, opening possibilities for new finish categories beyond current SPI standards.</p>",
+      "replace": "Electrolytic and plasma-electrolytic polishing are being developed to reduce the manual work in fine finishing, although hand polishing still dominates for A1 mold surfaces.</p>\n<p>Laser texturing can create complex, repeatable textures directly in mold steel without masks or chemicals, and is increasingly used alongside chemical etching and EDM. It offers design freedom that is hard to reach with conventional methods.</p>",
+      "note": "speculative claims trimmed; laser texturing is not additive manufacturing"
+    },
+    {
+      "find": "<p>Advanced <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> now incorporate these emerging technologies to deliver superior surface finishes while maintaining cost competitiveness for high-volume production requirements.</p>",
+      "replace": "<p>For any <a data-link=\"page:services/injection-molding\">injection molding project</a>, the practical rule is to specify each surface with the lowest SPI grade that meets its function and appearance, and to mark the grades on the drawing.</p>",
+      "note": "sales sentence replaced by a technical point carrying the service link"
+    },
+    {
+      "find": "<p>For applications demanding premium surface finishes with verified repeatability, specialized techniques like <a href=\"/en/blog/insert-molding-encapsulating-threaded-brass-inserts\" data-link=\"article:5a0be10e-c18d-4fc7-b9e5-a91c35edc86f\">insert molding</a> can provide enhanced surface quality while incorporating functional features that would be difficult to achieve through conventional approaches.</p>",
+      "replace": "<p>More guides on mold design and molded part quality are collected in the <a data-link=\"page:blog/category/injection-molding\">injection molding articles</a>.</p>",
+      "note": "unrelated insert molding claim removed; topic page link"
+    },
+    {
+      "find": "Premium finishes may also require slower injection speeds, extending cycle times by 10-20%.</p>",
+      "replace": "Premium finishes may also need a hotter mold, which can lengthen the cycle.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Smoother A-grade finishes can increase ejection forces due to greater surface contact area, potentially requiring additional draft angles or specialized ejection systems.",
+      "replace": "Smooth A-grade surfaces can raise ejection forces through vacuum and adhesion effects on flat areas, while polishing in the draw direction reduces drag.",
+      "note": "mechanism clarified"
+    },
+    {
+      "find": "<p>A-grade finishes require frequent cleaning with specialized solvents and soft materials to prevent scratching. They may need re-polishing every 50,000-100,000 cycles depending on material abrasiveness. B and C grades typically run 200,000+ cycles between major maintenance, while D grades often improve with use as slight wear patterns enhance texture uniformity.</p>",
+      "replace": "<p>A-grade finishes require frequent cleaning with suitable solvents and soft materials to prevent scratching, and periodic re-polishing, sooner with abrasive or glass-filled resins and with resins that leave deposits. B and C grades tolerate more handling between maintenance, and blasted D grades hide light wear, although they also need cleaning and eventually re-blasting.</p>",
+      "note": "unsourced cycle counts and dubious claim removed"
+    },
+    {
+      "find": "Glass-filled materials rarely achieve better than B3 grades, while heavily filled compounds may require C or D grades to mask surface irregularities.",
+      "replace": "Glass-filled materials show fibers at the surface on high-gloss finishes, so heavily filled compounds are usually paired with C or D grades that mask these irregularities.",
+      "note": "unsourced limit softened"
+    },
+    {
+      "find": "Flame polishing can improve transparency in acrylic parts, while vapor polishing using chemical solvents can upgrade ABS and PC parts from B to A grades.",
+      "replace": "Flame polishing can improve transparency in acrylic parts, while <a data-link=\"article:a8639f26-7c05-4bf5-a5d9-ec5f14e4c5f7\">vapor polishing of polycarbonate</a> and similar resins smooths surfaces with solvent vapor and raises gloss and clarity.",
+      "note": "overstated grade upgrade softened; article link"
+    },
+    {
+      "find": "Reference applicable ISO standards (ISO 4287 for surface texture) and specify inspection methods to ensure consistent interpretation across suppliers.</p>",
+      "replace": "Reference the current surface texture standards (the ISO 21920 series, which replaced ISO 4287, ISO 4288 and ISO 1302) and specify inspection methods to ensure consistent interpretation across suppliers.</p>",
+      "note": "withdrawn standard replaced"
+    },
+    {
+      "find": "D-grade finishes featuring intentional patterns require specialized measurement strategies,",
+      "replace": "Blasted D grades and patterned textures require specialized measurement strategies,",
+      "note": "D grades are blasted, not patterned"
+    },
+    {
+      "find": "<h3>Industry 4.0 Integration</h3>\n<p>Smart manufacturing systems increasingly integrate surface finish monitoring with overall production control. IoT sensors can track polishing equipment performance, predict maintenance requirements, and optimize finishing parameters based on accumulating process data.</p>\n<p>Digital twin technology enables virtual optimization of surface finish processes before physical implementation. These systems can predict finish quality based on material properties, processing parameters, and tooling conditions, reducing development time and improving first-part success rates.</p>\n",
+      "replace": "",
+      "note": "reviewer: section with unsupported Industry 4.0 and digital twin claims that said nothing about SPI finishes removed"
+    },
+    {
+      "find": "<p>Machine learning algorithms increasingly support surface finish optimization by analyzing historical processing data and automatically adjusting parameters to maintain quality targets. These systems particularly benefit high-volume production where manual optimization becomes impractical.</p>",
+      "replace": "",
+      "note": "reviewer: unsupported machine-learning claim removed"
+    },
+    {
+      "find": " Machine learning algorithms optimize polishing parameters based on real-time surface measurements.",
+      "replace": "",
+      "note": "reviewer: unsupported machine-learning claim removed"
+    },
+    {
+      "find": "Medical device applications may require individual part certification with traceability to specific measurement instruments and technicians.",
+      "replace": "Medical device applications may require documented measurements made with calibrated instruments, as defined in the device maker's specification.",
+      "note": "reviewer: 'individual part certification' overstated"
+    },
+    {
+      "find": "Flame retardants and UV stabilizers generally don't affect surface finish capability significantly.",
+      "replace": "Pigments, flame retardants and other additives usually matter less, although some leave mold deposits that dull a polished surface over time.",
+      "note": "reviewer: flame retardants can plate out on the mold; absolute claim softened"
+    },
+    {
+      "find": "B2 grade typically provides the optimal balance",
+      "replace": "B2 grade often provides a good balance",
+      "note": "reviewer: softened"
+    },
+    {
+      "find": "<p>Advanced injection molding systems incorporate real-time surface quality monitoring capabilities. Cavity pressure sensors",
+      "replace": "<p>The surface itself is rarely measured in the press, but process monitoring helps keep it stable. Cavity pressure sensors",
+      "note": "reviewer: presses do not monitor surface quality in real time; cavity pressure and temperature monitoring is indirect"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "dme-spi-finish-guide",
+      "publisher": "DME (Milacron)",
+      "kind": "technical guide (mold component supplier)",
+      "title": "Micro-Finish Mold & Tool Finish Guide",
+      "url": "https://www.dme.net/wp-content/uploads/TechnicalGuides/Micro-Finish-Mold-Tool-Finish-Guide.pdf",
+      "lang": "en",
+      "supports": "SPI finish designations A-1 to D-3 with their preparation (grade #3/#6/#15 diamond buff; 600/400/320 grit paper; 600/400/320 stone; dry blast glass bead #11, #240 oxide, #24 oxide) and the approximate resulting Ra in microinches",
+      "verified": "HTTP 200 2026-12-15, title read: Micro-Finish Mold & Tool Finish Guide"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "dme-spi-finish-guide",
+        "sentence": "Category A finishes are buffed with diamond compound: grade #3 diamond for A1, #6 for A2 and #15 for A3, as listed in a mold supplier's guide to the SPI finish designations."
+      },
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Ra and the other profile parameters are now defined in ISO 21920-2:2021 for profile surface texture parameters, which replaced ISO 4287."
+      }
+    ],
+    "internal_links": [
+      "surface roughness Ra values -> Surface Roughness Ra: What 0.8μm Looks Like vs. 3.2μm",
+      "texture depth and draft angle requirements -> Texture Depth: How Mold Texturing Affects Draft Angle Requirements",
+      "copper and graphite EDM electrodes -> Electrode Design for Sinker EDM: Copper vs. Graphite Trade-offs",
+      "mold maintenance schedule -> Mold Maintenance Schedules: Preventing Downtime at 50K, 100K, and 500K Shots",
+      "vapor polishing of polycarbonate -> Vapor Polishing PETG and Polycarbonate: Achieving Optical Clarity",
+      "injection molding project -> service page injection molding",
+      "injection molding articles -> topic page injection molding"
+    ],
+    "removed": "Sales paragraph on 'our comprehensive manufacturing services', the 'advanced injection molding services' pitch and the unrelated insert molding claim; invented euro costs, cost multipliers, percentages, labor hours, lead times, cycle counts, EDM settings, etching temperatures and times, process settings ('20-40 °C above normal', 150-300 mm/s, +10-20 % pack, 15-25 s hold); invented FDA and MIL-STD surface finish rules.",
+    "figures": [
+      "The four SPI finish families side by side with stylized mold surface profiles and their preparation method (diamond buff, abrasive paper, abrasive stone, dry blast)"
+    ],
+    "standards": "ISO 4287 replaced by ISO 21920-2:2021 (and ISO 4288 by ISO 21920-3:2021, ISO 1302 by ISO 21920-1 in the FAQ); ISO/TS 16949 replaced by IATF 16949; SPI preparation methods corrected against the DME guide: B grades are paper, C grades stone, D grades dry blast (not etching or EDM), A3 is a #15 diamond buff; Ra values in the table and text corrected from DME's microinch values (B1-B3 and D3 were wrong); C and D rows added.",
+    "unsourced": "The new source is a mold component supplier's technical guide (DME), not the Plastics Industry Association's own document, which I could not find online; its Ra values are approximate and converted from microinches by me. Relative cost and effort columns are qualitative judgements; the material table (best achievable grade per resin, PC melt range 280-320 °C) was kept without a source read."
+  }
+}
