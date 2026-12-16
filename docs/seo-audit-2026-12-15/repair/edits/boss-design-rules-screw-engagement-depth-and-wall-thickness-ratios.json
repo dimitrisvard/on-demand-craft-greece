@@ -1,0 +1,182 @@
+{
+  "slug": "boss-design-rules-screw-engagement-depth-and-wall-thickness-ratios",
+  "meta_title": "Boss Design Rules: Screw Engagement and Wall Ratios",
+  "meta_description": "Boss design rules for injection molded parts: screw engagement depth, boss wall to nominal wall ratio, draft, base radius and adjustments by material.",
+  "excerpt": "Boss design for molded parts: how deep the screw should engage, how thick the boss wall can be, and how draft, base radius and resin change the rules.",
+  "edits": [
+    {
+      "find": "<p>Boss design failures in injection molding represent one of the most costly engineering oversights in manufacturing. When screw engagement depth ratios fall below critical thresholds or wall thickness calculations ignore material flow dynamics, the resulting parts suffer from stress concentrations that can lead to catastrophic failure during assembly or service life.</p>",
+      "replace": "<p>Screw bosses are among the most failure-prone features of an <a data-link=\"page:services/injection-molding\">injection molded</a> part. When the screw engagement is too short, or the boss wall is sized without regard to how the plastic flows and cools, the result is stripped threads, cracked bosses or sink marks on the visible side of the part, during assembly or later in service.</p>",
+      "note": "dramatic opening toned down; service link at the first mention of the process"
+    },
+    {
+      "find": "<ul><li>Optimal screw engagement depth should be 1.5-2.0 times the nominal screw diameter for thermoplastic applications</li><li>Boss wall thickness must maintain a 0.6-0.8 ratio relative to the nominal part wall thickness to prevent sink marks and warpage</li><li>Draft angles between 0.5° and 1.5° are essential for proper ejection and dimensional stability</li><li>Material selection directly impacts allowable stress concentrations and minimum boss geometry requirements</li></ul>",
+      "replace": "<ul><li>Screw engagement depth is expressed as a multiple of the screw diameter; the screw maker's recommendation for the chosen screw and resin is the value to design to</li><li>The boss wall is kept thinner than the nominal wall of the part to prevent sink marks and voids, and is tied to the wall with ribs rather than made thicker</li><li>Draft on the outside and inside of the boss eases ejection but changes the hole diameter along the engagement length</li><li>Material selection directly affects the allowable stress, the risk of stress cracking and the minimum boss geometry</li></ul>",
+      "note": "unsupported numeric rules in the takeaways softened"
+    },
+    {
+      "find": "<p>Critical dimensions include the boss outer diameter, wall thickness, height, and the internal pilot hole diameter. Each parameter affects mold filling, cooling rates, and final part strength. The relationship between these dimensions follows established engineering principles that have been validated across thousands of production applications.</p>",
+      "replace": "<p>Critical dimensions include the boss outer diameter, wall thickness, height and the diameter of the pilot hole. Each affects mold filling, cooling and the final strength of the joint, and they are best chosen together rather than one at a time.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a screw boss on a molded wall</title><polygon points=\"40,260 268,260 269.951,259.808 271.827,259.239 273.556,258.315 275.071,257.071 276.315,255.556 277.239,253.827 277.808,251.951 278,250 282,80 306,80 308,262 352,262 354,80 378,80 382,250 382.192,251.951 382.761,253.827 383.685,255.556 384.929,257.071 386.444,258.315 388.173,259.239 390.049,259.808 392,260 620,260 620,300 40,300\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polyline points=\"300,40 300,222 330,240 360,222 360,40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"330\" y=\"30\" text-anchor=\"middle\" fill=\"#0f766e\" font-size=\"13\">Screw</text><line x1=\"366\" y1=\"130\" x2=\"359\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"353,130 359,126.7 359,133.3\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"366\" y1=\"130\" x2=\"373\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"379,130 373,133.3 373,126.7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"379\" cy=\"130\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"379\" y1=\"130\" x2=\"450\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"458\" y=\"135\" text-anchor=\"start\" fill=\"#1f2a37\">Boss wall</text><circle cx=\"380\" cy=\"190\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"380\" y1=\"190\" x2=\"450\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"458\" y=\"195\" text-anchor=\"start\" fill=\"#1f2a37\">Draft</text><circle cx=\"386\" cy=\"254\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"386\" y1=\"254\" x2=\"450\" y2=\"236\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"458\" y=\"241\" text-anchor=\"start\" fill=\"#1f2a37\">Base radius</text><line x1=\"235\" y1=\"80\" x2=\"280\" y2=\"80\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"235\" y1=\"240\" x2=\"298\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><line x1=\"245\" y1=\"160\" x2=\"245\" y2=\"89\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"245,82 248.85,89 241.15,89\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"245\" y1=\"160\" x2=\"245\" y2=\"231\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"245,238 241.15,231 248.85,231\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"235\" y=\"165\" text-anchor=\"end\" fill=\"#1f2a37\">Engagement depth</text><circle cx=\"308\" cy=\"205\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"308\" y1=\"205\" x2=\"220\" y2=\"215\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"212\" y=\"220\" text-anchor=\"end\" fill=\"#1f2a37\">Pilot hole</text><line x1=\"580\" y1=\"280\" x2=\"580\" y2=\"267\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"580,261 583.3,267 576.7,267\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"580\" y1=\"280\" x2=\"580\" y2=\"293\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"580,299 576.7,293 583.3,293\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"580\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"14\">Nominal wall</text></svg><figcaption>Illustration: cross-section of a screw boss with its pilot hole, boss wall, draft, base radius, screw engagement depth and the nominal wall it stands on (not to scale).</figcaption></figure>",
+      "note": "\"validated across thousands of production applications\" removed; figure of the boss geometry"
+    },
+    {
+      "find": "<p>For standard metric threads in thermoplastic materials, the minimum engagement depth equals 1.5 times the nominal screw diameter. This provides adequate thread engagement for most applications while accounting for manufacturing tolerances. High-stress applications may require engagement depths up to 2.0 times the screw diameter, particularly when using materials with lower tensile strength such as polypropylene or high-density polyethylene.</p>",
+      "replace": "<p>Screws for plastics either form their own thread in a plain pilot hole or cut it. Some are standard tapping screws, whose thread is specified in <a data-link=\"src:iso-29386\">ISO 1478 for tapping screw threads</a>; many are thread-forming screws with flank angles and pitches designed for plastics. Design guides commonly state the engagement depth as a multiple of the nominal screw diameter, often around two times the diameter, with more for low-strength resins such as polypropylene or polyethylene. The screw maker's data for the actual screw and resin should replace any general rule.</p>",
+      "note": "engagement rule softened to a general rule of thumb with the screw maker as the authority; tapping screw thread standard cited"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Screw Size (mm)</th><th scope=\"col\">Minimum Engagement (mm)</th><th scope=\"col\">Recommended Engagement (mm)</th><th scope=\"col\">Maximum Practical (mm)</th><th scope=\"col\">Thread Count</th></tr></thead><tbody><tr><td>M3 × 0.5</td><td>4.5</td><td>6.0</td><td>8.0</td><td>9-12</td></tr><tr><td>M4 × 0.7</td><td>6.0</td><td>8.0</td><td>10.0</td><td>9-11</td></tr><tr><td>M5 × 0.8</td><td>7.5</td><td>10.0</td><td>12.0</td><td>9-13</td></tr><tr><td>M6 × 1.0</td><td>9.0</td><td>12.0</td><td>15.0</td><td>9-12</td></tr><tr><td>M8 × 1.25</td><td>12.0</td><td>16.0</td><td>20.0</td><td>10-13</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Screw Size (mm)</th><th scope=\"col\">1.5 × d (mm)</th><th scope=\"col\">2.0 × d (mm)</th><th scope=\"col\">2.5 × d (mm)</th><th scope=\"col\">Turns Engaged at 2.0 × d</th></tr></thead><tbody><tr><td>M3 × 0.5</td><td>4.5</td><td>6.0</td><td>7.5</td><td>12</td></tr><tr><td>M4 × 0.7</td><td>6.0</td><td>8.0</td><td>10.0</td><td>11</td></tr><tr><td>M5 × 0.8</td><td>7.5</td><td>10.0</td><td>12.5</td><td>12</td></tr><tr><td>M6 × 1.0</td><td>9.0</td><td>12.0</td><td>15.0</td><td>12</td></tr><tr><td>M8 × 1.25</td><td>12.0</td><td>16.0</td><td>20.0</td><td>13</td></tr></tbody></table>",
+      "note": "table: thread-count column was wrong (e.g. 4.5 to 8 mm of M3 is 9 to 16 turns, not 9-12); columns relabelled as plain multiples of d with turns computed as 2d/P"
+    },
+    {
+      "find": "<p>The engagement calculation must also consider the material's creep characteristics under sustained loading. Engineering plastics like POM or PA66 maintain thread engagement integrity better than commodity plastics, allowing for slightly reduced engagement depths in some applications. However, conservative design practice maintains consistent ratios regardless of material grade.</p>",
+      "replace": "<p>The engagement must also account for creep under sustained load. Engineering plastics such as <a data-link=\"material:pom-acetal\">POM</a> or PA66 hold a thread under load better than commodity plastics, which can allow slightly shorter engagement in some applications; conservative practice keeps the same ratio regardless of grade.</p>",
+      "note": "POM material page"
+    },
+    {
+      "find": "<p>Thread engagement efficiency decreases with excessive depth due to uneven load distribution. The first three to four threads carry approximately 70% of the applied load, with diminishing contribution from subsequent threads. This phenomenon, known as thread load distribution, explains why engagement depths beyond 2.5 times the screw diameter provide minimal strength improvement.</p>",
+      "replace": "<p>Strength does not grow in proportion to depth, because the first engaged turns carry a disproportionate share of the load. Beyond a certain engagement, the screw itself or the boss wall becomes the limit, and extra depth only makes the boss taller.</p>",
+      "note": "unsupported 70 % load share and 2.5 × d limit removed"
+    },
+    {
+      "find": "<p>The optimal boss wall thickness ranges from 60% to 80% of the nominal part wall thickness. This ratio ensures adequate material flow while preventing the thick sections that cause cooling-related defects. For example, if the nominal part wall measures 2,0 mm, the boss wall should measure 1,2 mm to 1,6 mm for optimal results.</p>",
+      "replace": "<p>A common rule of thumb keeps the boss wall at roughly 60 % to 80 % of the nominal part wall, so that the junction of boss and wall does not form a thick spot. For example, with a nominal wall of 2,0 mm the boss wall would be 1,2 mm to 1,6 mm. Resin suppliers publish their own values, which take precedence.</p>",
+      "note": "ratio presented as a rule of thumb, not a law"
+    },
+    {
+      "find": "<p>Thicker boss walls create several manufacturing challenges. Extended cooling times in the boss region can cause differential shrinkage, leading to warpage in adjacent thin-wall sections. Thick sections also promote internal void formation as the surface skin solidifies before the core material, creating vacuum conditions that pull the surface inward.</p>",
+      "replace": "<p>Thicker boss walls create several manufacturing problems. The boss region cools slowly, which causes differential shrinkage and warpage in adjacent thin sections. Thick sections also form internal voids: the surface skin solidifies first, and the shrinking core either pulls the surface inward, leaving <a data-link=\"article:284c153f-f2bd-4bf9-b059-d9afe8fa6fe0\">sink marks</a>, or tears open inside.</p>",
+      "note": "sink marks article linked; mechanism stated precisely"
+    },
+    {
+      "find": "<p>Our advanced manufacturing services utilize precise wall thickness control to optimize boss performance across various thermoplastic materials. This expertise becomes particularly valuable when working with challenging geometries or high-performance engineering plastics.</p>",
+      "replace": "",
+      "note": "\"our manufacturing services\" sales paragraph removed"
+    },
+    {
+      "find": "<p>Material selection significantly impacts allowable wall thickness ratios. Glass-filled thermoplastics can accommodate slightly thicker boss walls due to improved dimensional stability and reduced shrinkage. However, the fiber orientation effects near the boss base require careful consideration during design validation.</p>",
+      "replace": "<p>Material selection affects the ratio. Glass-filled thermoplastics shrink less and are more dimensionally stable, so they tolerate slightly thicker boss walls; however, fibers orient around the hole and at the boss base, which needs checking during design validation.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Standard draft angles for boss features range from 0.5° to 1.5° depending on the boss height and material characteristics. Taller bosses require increased draft angles to prevent ejection binding, while materials with high coefficients of friction may necessitate steeper tapers. The draft angle should be applied to both the outer boss diameter and any internal pilot hole features.</p>",
+      "replace": "<p>Draft on boss features is usually small, of the order of half a degree to one and a half degrees, depending on boss height, surface finish and resin; taller bosses and resins that grip the core need more. Draft applies to both the outside of the boss and the core pin that forms the pilot hole.</p>",
+      "note": "range presented as typical, not required"
+    },
+    {
+      "find": "<p>Ejection pin placement around boss features requires careful coordination with the internal stress distribution. Pins located too close to the boss base can create stress concentrations that propagate into cracks during service loading. The recommended minimum distance from ejection pins to boss edges equals twice the nominal wall thickness.</p>",
+      "replace": "<p>Bosses are usually ejected with an ejector sleeve around the core pin, which pushes on the boss face, or with pins placed next to the boss on the wall. Pins placed close to the boss base can leave marks and stress points where cracks start, so their position is agreed with the toolmaker; the guidance on <a data-link=\"article:8ed8871b-07ce-41da-a60a-6989a63c4c0d\">ejector pin marks</a> applies to the visible side.</p>",
+      "note": "unsupported 2 × wall distance removed; ejector sleeves named; ejector article linked"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Wall Ratio</th><th scope=\"col\">Min Draft (°)</th><th scope=\"col\">Engagement Factor</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>POM (Delrin)</td><td>0.6-0.7</td><td>0.5</td><td>1.5x</td><td>Precision mechanisms</td></tr><tr><td>PA66 (Nylon)</td><td>0.6-0.75</td><td>0.75</td><td>1.5-1.75x</td><td>Automotive brackets</td></tr><tr><td>PC (Polycarbonate)</td><td>0.7-0.8</td><td>1.0</td><td>1.75-2.0x</td><td>Electronic enclosures</td></tr><tr><td>ABS</td><td>0.65-0.8</td><td>1.0</td><td>1.5-1.75x</td><td>Consumer housings</td></tr><tr><td>PP (Polypropylene)</td><td>0.7-0.85</td><td>1.25</td><td>2.0x</td><td>Living hinges</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Type</th><th scope=\"col\">Wall Ratio</th><th scope=\"col\">Draft</th><th scope=\"col\">Engagement</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>POM (Delrin)</td><td>Lower end of range</td><td>Standard</td><td>Standard</td><td>Precision mechanisms</td></tr><tr><td>PA66 (Nylon)</td><td>Lower to middle</td><td>Standard</td><td>Standard; check moisture state</td><td>Automotive brackets</td></tr><tr><td>PC (Polycarbonate)</td><td>Upper end, generous radii</td><td>More</td><td>Longer; watch stress cracking</td><td>Electronic enclosures</td></tr><tr><td>ABS</td><td>Middle to upper</td><td>More</td><td>Standard to longer</td><td>Consumer housings</td></tr><tr><td>PP (Polypropylene)</td><td>Upper end</td><td>More</td><td>Longer (low strength)</td><td>Consumer and packaging parts</td></tr></tbody></table>",
+      "note": "table: unsupported per-material numeric ratios, draft angles and engagement factors replaced by relative guidance consistent with the text"
+    },
+    {
+      "find": "<p>Glass-filled variants of these materials introduce additional complexity through fiber orientation effects. The boss geometry influences fiber alignment during filling, creating anisotropic properties that affect both strength and dimensional stability. Fiber content above 30% by weight typically requires increased boss wall thickness to accommodate the reduced flow characteristics.</p>",
+      "replace": "<p>Glass-filled variants add complexity through fiber orientation. The boss geometry steers fiber alignment during filling, creating anisotropic strength and shrinkage, and a weld line usually forms on the far side of the core pin, where the melt closes around it. Highly filled grades flow less easily, so the boss wall may need to be thicker to fill.</p>",
+      "note": "unsupported 30 % threshold removed; weld line behind the core pin added"
+    },
+    {
+      "find": "<p>When working with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for insert molding applications, the boss design must accommodate the thermal expansion differences between the metal insert and plastic boss material. This consideration becomes particularly critical in high-temperature applications where differential expansion can create stress concentrations.</p>",
+      "replace": "<p>Where a metal threaded insert is used instead of a screw cutting into the plastic, the boss is sized for the insert, and the difference in thermal expansion between metal and plastic must be allowed for, especially at high service temperatures. <a data-link=\"article:5a0be10e-c18d-4fc7-b9e5-a91c35edc86f\">Encapsulating brass inserts</a> during molding is one route; heat or ultrasonic installation after molding is another.</p>",
+      "note": "wrong sheet metal service link removed (one service link only); insert molding article linked"
+    },
+    {
+      "find": "<p>The boss base fillet radius represents one of the most critical geometric parameters for stress distribution. Sharp transitions create stress concentration factors that can exceed 3.0, dramatically reducing the fatigue life under cyclic loading. Optimal fillet radii range from 0.3 mm to 0.8 mm depending on the overall part scale and loading conditions.</p>",
+      "replace": "<p>The boss base fillet radius is one of the most important parameters for stress distribution. A sharp transition concentrates stress and shortens fatigue life under cyclic loading, while a very large radius creates a thick spot that sinks. The radius is therefore usually set as a fraction of the nominal wall thickness, following the resin supplier's guide.</p>",
+      "note": "unsupported factor 3.0 and 0.3-0.8 mm range removed"
+    },
+    {
+      "find": "<p>Validation of boss designs requires comprehensive testing protocols that address both dimensional accuracy and mechanical performance. The testing sequence typically begins with dimensional verification using coordinate measuring machines (CMM) capable of ±0.01 mm accuracy for critical boss features.</p>",
+      "replace": "<p>Validation of boss designs needs tests of both dimensions and mechanical performance. Dimensional checks of the pilot hole and boss position are made with a measuring machine or gauges; the molded pilot hole is toleranced like any molded dimension, following <a data-link=\"src:iso-90304\">ISO 20457 for plastic molded parts</a>.</p>",
+      "note": "unsupported ±0.01 mm removed; ISO 20457 cited for moulded-part tolerances"
+    },
+    {
+      "find": "<p>Thread engagement testing involves progressive loading of installed fasteners to determine the failure mode and ultimate strength. Proper boss designs exhibit screw thread failure before boss material failure, indicating optimal material distribution. Thread pullout or boss cracking indicates inadequate geometry or inappropriate material selection.</p>",
+      "replace": "<p>Screw tests measure the driving torque, the stripping torque and the pull-out force of installed screws. A good boss design shows a wide gap between driving and stripping torque and fails by thread stripping or screw failure rather than by the boss cracking; a cracked boss points to a wall that is too thin, a sharp base, or stress cracking of the resin.</p>",
+      "note": "test procedure described correctly (driving vs stripping torque)"
+    },
+    {
+      "find": "<p>Tooling costs scale significantly with boss complexity, particularly for features requiring sliding cores or complex ejection mechanisms. Simple cylindrical bosses with standard draft angles minimize tooling investment while providing adequate performance for most applications. Advanced geometries such as multi-level designs or integrated standoffs may justify their additional cost in high-volume applications or critical performance scenarios.</p>",
+      "replace": "<p>Tooling costs scale with boss complexity, particularly for features requiring side cores or special ejection. Simple cylindrical bosses with standard draft keep the tooling simple and work for most applications; multi-level designs or integrated standoffs justify their cost in high-volume or demanding applications.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Boss features in <a href=\"/en/blog/multi-shot-molding-combining-rigid-and-flexible-plastics-in-one-cycle\" data-link=\"article:f1167848-3460-40b1-9ca0-d2521095b8b3\">multi-shot molding applications</a> present unique design challenges due to the interface requirements between different materials. The boss geometry must accommodate the bonding characteristics between the rigid structural material and any overmolded flexible components.</p>",
+      "replace": "<p>Boss features in <a data-link=\"article:f1167848-3460-40b1-9ca0-d2521095b8b3\">multi-shot molding applications</a> present their own design problems, because the boss must work with the interface between the materials of the different shots. The boss geometry must accommodate the bond between the rigid structural material and any overmolded flexible components.</p>",
+      "note": "link written as reference"
+    },
+    {
+      "find": "<p>The minimum boss wall thickness depends on the nominal part wall and material type, but generally ranges from 0.6 to 1.2 mm for most applications. The wall should be 60-80% of the nominal part wall thickness to prevent sink marks and ensure proper material flow. Thinner walls may not provide adequate screw holding strength, while thicker walls create cooling-related defects.</p>",
+      "replace": "<p>The boss wall follows the nominal wall of the part and the resin. A common rule of thumb is 60 % to 80 % of the nominal wall, which prevents sink marks and voids at the base; thinner walls may not hold the screw, thicker walls cause cooling defects. The resin supplier's design guide gives the values for a specific grade.</p>",
+      "note": "FAQ: unsupported absolute range removed"
+    },
+    {
+      "find": "<h3>How do I calculate the optimal screw engagement depth for plastic bosses?</h3>",
+      "replace": "<h3>How is the screw engagement depth for plastic bosses chosen?</h3>",
+      "note": "FAQ heading rephrased"
+    },
+    {
+      "find": "<p>Optimal screw engagement depth equals 1.5 to 2.0 times the nominal screw diameter. For M4 screws, this means 6-8 mm engagement depth. High-stress applications may require the upper end of this range, while standard applications can use the minimum values. Consider material creep characteristics and thread load distribution when finalizing the engagement depth.</p>",
+      "replace": "<p>Start from the screw maker's recommendation for the chosen screw and resin. Design guides commonly express engagement as a multiple of the nominal screw diameter, often around two times; for an M4 screw that would be about 8 mm. Low-strength resins and high loads need more, and creep under sustained load must be considered.</p>",
+      "note": "FAQ: rule presented as a starting point"
+    },
+    {
+      "find": "<p>Boss features typically require 0.5° to 1.5° draft angles depending on height and material. Taller bosses need steeper draft angles for proper ejection, while materials with high friction coefficients may require increased taper. Apply draft to both outer diameter and internal pilot holes while accounting for the effect on screw engagement area.</p>",
+      "replace": "<p>Draft on bosses is usually small, of the order of half a degree to one and a half degrees, depending on height, finish and resin. Apply draft to both the outside diameter and the core pin of the pilot hole, and check the hole diameter at the bottom of the engagement, where it is smallest.</p>",
+      "note": "FAQ: draft range softened; hole direction made explicit"
+    },
+    {
+      "find": "<p>Glass-filled thermoplastics require modified boss designs due to increased stiffness and altered flow characteristics. Wall thickness ratios can be slightly more aggressive (0.6-0.75 range), but consider fiber orientation effects near the boss base. Increased draft angles may be necessary due to higher ejection forces, and fillet radii should be generous to prevent stress concentrations.</p>",
+      "replace": "<p>Glass-filled thermoplastics need modified boss designs because they are stiffer, less ductile and flow differently. Thread-forming screws for filled grades may need a different thread form and hole size, so the screw maker's data is essential. Fiber orientation and the weld line behind the core pin should be checked, and fillet radii kept generous.</p>",
+      "note": "FAQ: unsupported ratio range removed"
+    },
+    {
+      "find": "<p>Taller bosses require increased draft angles, typically 0.25° additional draft per 10 mm of height above 5 mm. The height also affects cooling time and potential for warpage, requiring optimization of wall thickness ratios. Very tall bosses may benefit from intermediate support ribs or multi-level designs to prevent deflection during ejection.</p>",
+      "replace": "<p>Taller bosses need more draft and are harder to fill and cool, and they deflect more under load. Very tall bosses are better supported by gussets or ribs to the wall, or replaced by a shorter boss on a raised pad.</p>",
+      "note": "FAQ: unsupported 0.25° per 10 mm rule removed"
+    },
+    {
+      "find": "<p>Common failures include thread pullout due to insufficient engagement depth, boss cracking from excessive wall thickness, sink marks from thick sections, and ejection damage from inadequate draft. Stress cracking at fillet transitions and warpage from differential cooling are also frequent issues. Proper geometric ratios and material selection prevent most failure modes.</p>",
+      "replace": "<p>Common failures include thread pull-out from too little engagement, boss cracking from hoop stress when the wall is too thin or the pilot hole too small for the screw, sink marks and voids from thick sections, and ejection damage from too little draft. Stress cracking at sharp transitions and warpage from uneven cooling are also frequent. Sound proportions, the screw maker's hole and engagement data, and a suitable resin prevent most of them.</p>",
+      "note": "FAQ: wrong cause of boss cracking (excessive wall thickness) corrected"
+    },
+    {
+      "find": "<p>Molded pilot holes are preferred for production efficiency and cost control, but require careful design to prevent ejection issues. The pilot hole should be 85-90% of the tap drill diameter with adequate draft angle. Post-molding drilling provides better dimensional control but increases assembly costs. Consider the trade-off between precision requirements and manufacturing economics for each application.</p>",
+      "replace": "<p>Molded pilot holes are preferred for production, but the hole size must suit the screw: thread-forming screw makers specify the hole diameter for each screw size and resin, so take it from their data rather than from a tap drill chart. Drilling after molding gives tighter control of the hole but adds an operation. More <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a> cover ribs, walls and draft in detail.</p>",
+      "note": "FAQ: wrong tap-drill-based rule removed; topic page link"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-29386",
+        "sentence": "Some are standard tapping screws, whose thread is specified in ISO 1478 for tapping screw threads."
+      },
+      {
+        "pool_id": "iso-90304",
+        "sentence": "the molded pilot hole is toleranced like any molded dimension, following ISO 20457 for plastic molded parts."
+      }
+    ],
+    "internal_links": [
+      "sink marks -> Sink Marks: How Rib-to-Wall Ratios Ruin Surface Finish",
+      "ejector pin marks -> Ejector Pin Marks: Negotiating \"Safe Zones\" on Cosmetic Surfaces",
+      "Encapsulating brass inserts -> Insert Molding: Encapsulating Threaded Brass Inserts",
+      "multi-shot molding applications -> Multi-Shot Molding: Combining Rigid and Flexible Plastics in One Cycle",
+      "injection molded -> page:services/injection-molding (replaces the sheet metal service link)",
+      "POM -> material:pom-acetal",
+      "injection molding guides -> page:blog/category/injection-molding"
+    ],
+    "removed": "\"Our advanced manufacturing services\" paragraph; sheet metal service link (wrong service); claim of validation \"across thousands of production applications\"; wrong thread-count column; unsupported numbers (70 % load share, 2.5 × d limit, 2 × wall ejector distance, factor 3.0, 0.3-0.8 mm fillets, ±0.01 mm CMM, 0.25° per 10 mm, 85-90 % of tap drill, 30 % fiber threshold).",
+    "figures": [
+      "Cross-section of a screw boss: pilot hole, boss wall, draft, base radius, screw engagement depth and nominal wall"
+    ],
+    "standards": "None to correct; ISO 1478 (tapping screw thread) and ISO 20457:2026 cited.",
+    "unsourced": "Kept as rules of thumb without a source (marked as such in the text, with the screw maker or resin supplier named as the authority): engagement about 2 × d, boss wall 60-80 % of the nominal wall, draft about 0.5-1.5°. Engagement table now shows plain multiples of d. Removed: 70 % load in first turns, 2.5 × d limit, ejector distance 2 × wall, stress factor 3.0, fillet 0.3-0.8 mm, CMM ±0.01 mm, 0.25° per 10 mm of height, pilot hole 85-90 % of tap drill, per-material numeric ratios."
+  }
+}

@@ -69,6 +69,10 @@ jobs:
           q "SELECT error, count(*) AS n, min(created_at) AS first, max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND status = 'failed' GROUP BY error ORDER BY last DESC LIMIT 10"
           echo "== last succeeded translation"
           q "SELECT max(created_at) AS last FROM agent_runs WHERE agent = 'content_daily.translate' AND status = 'succeeded'"
+          echo "== nightly link and meta runs (counts only: no article text is stored in run output)"
+          q "SELECT status, error, created_at, finished_at, json_extract(output,'$.written') AS links_written, json_extract(output,'$.meta') AS meta, json_extract(output,'$.meta_error') AS meta_error FROM agent_runs WHERE agent = 'content_daily.links' ORDER BY created_at DESC LIMIT 3"
+          echo "== meta revisions by change set"
+          q "SELECT change_set, field, count(*) AS n FROM article_revisions WHERE change_set LIKE 'meta-%' GROUP BY change_set, field ORDER BY change_set DESC LIMIT 12"
           echo "== retranslate requests by status (queued_at range)"
           q "SELECT status, count(*) AS n, min(queued_at) AS first_queued, max(queued_at) AS last_queued, max(attempts) AS max_attempts FROM article_retranslate_requests GROUP BY status"
 
