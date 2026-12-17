@@ -1,0 +1,333 @@
+{
+  "slug": "sand-casting-for-large-parts-design-limitations-and-benefits",
+  "meta_title": "Sand Casting for Large Parts: Design Limits and Benefits",
+  "meta_description": "Sand casting for large parts: minimum walls, draft, ISO 8062-3 tolerances, risers and feeding, materials, and cost compared with die casting and machining.",
+  "excerpt": "How to design large sand castings: wall thickness, draft, casting tolerances, gating and risers, grey iron and aluminium, and where sand casting pays off.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Large-scale casting operations demand engineering precision that balances material efficiency with dimensional accuracy. Sand casting emerges as the dominant manufacturing process for components exceeding 50 kg, where traditional machining becomes cost-prohibitive and alternative casting methods reach their physical limitations.</p>",
+      "replace": "<p>Sand casting for large parts is the usual route when a metal component is too big or too heavy for a permanent die and too wasteful to machine from solid. The mould is made of compacted sand around a pattern, so the tooling is cheap and the size is limited mainly by the foundry's flasks, melting capacity and cranes. The price is a coarser surface, wider tolerances and thicker minimum walls than with metal-mould processes, and those limits shape the design.</p>",
+      "note": "intro without the unsourced 50 kg claim"
+    },
+    {
+      "find": "<li>Sand casting accommodates virtually unlimited part sizes with complex geometries, making it ideal for components weighing 100+ kg</li>",
+      "replace": "<li>Sand casting has no fixed upper size: castings of several tonnes are made, and the practical limit is the foundry's handling and melting capacity</li>",
+      "note": "takeaway without invented weight"
+    },
+    {
+      "find": "<li>Wall thickness limitations (minimum 6-8 mm) and draft angle requirements (1-3°) significantly impact design flexibility</li>",
+      "replace": "<li>Large sand castings need thicker minimum walls and more draft than die or permanent mould castings, and both shape the design</li>",
+      "note": "numbers moved to the indicative table"
+    },
+    {
+      "find": "<li>Material costs represent only 15-25% of total production expense, with tooling and labor driving economics</li>",
+      "replace": "<li>Tooling is a pattern and core boxes rather than a steel die, which makes small quantities of large parts economical</li>",
+      "note": "removed unsourced cost share"
+    },
+    {
+      "find": "<li>Surface finish quality ranges from Ra 6.3-25 μm depending on sand grain size and molding technique</li>",
+      "replace": "<li>The as-cast surface is coarse and tolerances are wide, so functional faces are cast with machining allowance and machined afterwards</li>",
+      "note": "removed unsourced Ra range"
+    },
+    {
+      "find": "<p>Sand casting's scalability advantage becomes pronounced when manufacturing parts exceeding 500 mm in any dimension. Unlike die casting, which faces pressure limitations around 2,000-4,000 kg components, sand casting theoretically has no upper size constraint. The process relies on packed sand molds that can accommodate engine blocks, turbine housings, and structural castings weighing several tonnes.</p>",
+      "replace": "<p>Die casting and permanent mould casting are limited by the size of the steel die and, for die casting, by the locking force of the machine, whereas a sand mould can be built as large as the flask, or a floor or pit mould, allows. The <a data-link=\"src:doitpoms-casting\">casting teaching package of the University of Cambridge</a> lists large components and low capital investment among the advantages of sand casting, and a poor surface finish and the inability to cast thin sections among its drawbacks. Engine blocks, pump and turbine housings, machine beds and ship propellers are typical sand castings.</p>",
+      "note": "removed the wrong die casting weight limit; source for advantages and drawbacks"
+    },
+    {
+      "find": "<p>The fundamental principle involves creating a negative cavity in compacted sand, then filling this void with molten metal. For large parts, this seemingly simple process introduces complex thermal management challenges. A 200 kg aluminum casting contains approximately 37 MJ of thermal energy at pouring temperature (750°C), requiring controlled cooling to prevent internal stresses and dimensional distortion.</p>",
+      "replace": "<p>A pattern forms a cavity in compacted sand, cores form the internal passages, and molten metal enters through a sprue and runners, while risers hold liquid metal to feed shrinkage. For large parts the difficulty is thermal: sand conducts heat slowly, so a heavy casting solidifies over a long time and unevenly from thin to thick sections, which causes residual stress, distortion and shrinkage defects unless gating, feeding and section thicknesses are designed for it.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a two-part sand mould with core, sprue, runner and riser</title><rect x=\"40\" y=\"45\" width=\"480\" height=\"280\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"40\" y1=\"190\" x2=\"520\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"75,20 145,20 120,45 100,45\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"100\" y=\"45\" width=\"20\" height=\"195\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"100\" y=\"222\" width=\"130\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"230\" y=\"130\" width=\"200\" height=\"120\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"370\" y=\"45\" width=\"40\" height=\"85\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"200\" y=\"176\" width=\"260\" height=\"28\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"145\" y1=\"28\" x2=\"540\" y2=\"35\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"40\" fill=\"#1f2a37\">Pouring basin</text><line x1=\"410\" y1=\"80\" x2=\"540\" y2=\"80\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"85\" fill=\"#1f2a37\">Riser</text><line x1=\"490\" y1=\"125\" x2=\"540\" y2=\"125\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"130\" fill=\"#1f2a37\">Cope</text><line x1=\"520\" y1=\"190\" x2=\"540\" y2=\"190\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"195\" fill=\"#1f2a37\">Parting line</text><line x1=\"450\" y1=\"200\" x2=\"540\" y2=\"235\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"240\" fill=\"#1f2a37\">Sand core</text><line x1=\"415\" y1=\"240\" x2=\"540\" y2=\"275\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"280\" fill=\"#1f2a37\">Casting</text><line x1=\"490\" y1=\"305\" x2=\"540\" y2=\"315\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"545\" y=\"320\" fill=\"#1f2a37\">Drag</text><line x1=\"110\" y1=\"240\" x2=\"110\" y2=\"335\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"110\" y=\"352\" text-anchor=\"middle\" fill=\"#1f2a37\">Sprue</text><line x1=\"180\" y1=\"240\" x2=\"250\" y2=\"335\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"260\" y=\"352\" text-anchor=\"middle\" fill=\"#1f2a37\">Runner</text></svg><figcaption>Illustration: section through a two-part sand mould (cope and drag) after pouring, with the metal in the cavity, sprue, runner and riser, and a sand core held in core prints at the parting line (not to scale).</figcaption></figure>",
+      "note": "corrected the wrong thermal energy figure (removed); figure of the mould"
+    },
+    {
+      "find": "<p>Green sand molding remains the most economical approach for large castings, utilizing clay-bonded sand with 6-8% moisture content. This mixture provides adequate mold strength while allowing gases to escape during metal solidification. Alternative binders like furan resins offer superior dimensional accuracy but increase material costs by 300-400%.</p>",
+      "replace": "<p>Green sand moulding, with sand bonded by clay and a controlled amount of water, is the most economical approach, and the sand is reused. The mould must be strong enough to hold the metal and permeable enough to let gases escape. Chemically bonded sands, such as furan and other resin-bonded no-bake systems, give stronger, more rigid moulds and better dimensional accuracy at a higher cost for binder and sand reclamation, and are often chosen for large moulds because of that rigidity.</p>",
+      "note": "removed the unsourced moisture content and the 300-400 % cost claim"
+    },
+    {
+      "find": "<p>Minimum wall thickness requirements scale with part size due to thermal gradients during solidification. While small sand castings may achieve 4-5 mm walls, large components typically require minimum sections of 6-8 mm for aluminum alloys and 8-12 mm for cast iron grades.</p>",
+      "replace": "<p>Minimum wall thickness grows with part size, because the metal must flow further through the mould before it fills a thin section, losing heat on the way. Cast irons and steels usually need thicker walls than aluminium alloys. The values below are indicative values from common foundry practice, not limits from a standard; the foundry's own rules for the alloy and flow length apply.</p>",
+      "note": "table framed as indicative"
+    },
+    {
+      "find": "<p>The relationship between wall thickness and casting quality follows Chvorinov's rule, where solidification time equals K(V/A)², with V representing volume and A surface area. Large castings with thin sections create thermal hotspots that promote porosity formation and internal stress concentration.</p>",
+      "replace": "<p>Solidification time follows Chvorinov's rule: it is proportional to (V/A)², where V is the volume of a section and A its cooling surface area. A thick boss or junction attached to thin walls therefore solidifies last and becomes a hot spot; once the thin walls around it have frozen, nothing feeds its shrinkage and porosity forms. Uniform sections, and direct feeding of the thick ones, are the basis of sound large castings.</p>",
+      "note": "corrected: hot spots form in thick sections, not thin ones"
+    },
+    {
+      "find": "<td>Cast Iron GG20</td>",
+      "replace": "<td>Grey iron EN-GJL-200</td>",
+      "note": "current EN designation"
+    },
+    {
+      "find": "<td>Cast Iron GG25</td>",
+      "replace": "<td>Grey iron EN-GJL-250</td>",
+      "note": "current EN designation"
+    },
+    {
+      "find": "<td>Steel GS200</td>",
+      "replace": "<td>Cast steel GE200</td>",
+      "note": "GS200 is not a designation; GE200 is the EN 10293 cast steel grade"
+    },
+    {
+      "find": "<p>Large castings amplify demolding forces exponentially, requiring generous draft angles to prevent mold damage and surface defects. Standard practice calls for 1° minimum draft on external surfaces and 1.5-3° on internal features. Complex geometries may demand up to 5° draft angles, significantly impacting final part dimensions.</p>",
+      "replace": "<p>The pattern has to be drawn out of the packed sand without tearing the mould, so faces parallel to the draw direction need draft: typically one to a few degrees, more on internal pockets, deep features and hand-moulded work. On a deep wall even a small angle adds noticeable material, so the drawing should state at which end of the drafted face a dimension applies. How draft differs between sand, die and investment casting is covered in a guide to <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft angles for metal castings</a>.</p>",
+      "note": "removed 'exponentially' and the precise angle claims; link to the draft article"
+    },
+    {
+      "find": "<p>The demolding force calculation F = μ × N × A (where μ represents friction coefficient, N normal force, and A contact area) demonstrates why large castings require increased draft. A 1,000 cm² vertical surface generates substantial resistance during pattern extraction, potentially damaging the sand mold cavity.</p>",
+      "replace": "<p>The resistance to drawing comes from friction over the whole contact area, so deep, large vertical faces are where draft matters most; without it the sand edge breaks away and ends up as inclusions in the casting.</p>",
+      "note": "removed the dimensionally wrong formula"
+    },
+    {
+      "find": "<p>Sand casting tolerances follow CT (Casting Tolerance) grades according to ISO 8062-3, with large parts typically achieving CT10-CT13 grades. This translates to ±1.5-3.0 mm tolerance ranges for dimensions exceeding 500 mm length.</p>",
+      "replace": "<p>General tolerances for castings are specified in <a data-link=\"src:iso-77952\">ISO 8062-3, with its dimensional casting tolerance grades and machining allowance grades</a>. The tolerance in a grade grows with the nominal size, and sand castings fall into the coarser grades, hand-moulded ones coarser than machine-moulded ones. Long dimensions on a large sand casting therefore carry wide tolerances, which is why mating faces and bores are machined, and the drawing should name the grade.</p>",
+      "note": "grades named as in ISO 8062-3 (DCTG); removed the unsourced numeric ranges"
+    },
+    {
+      "find": "<p>Shrinkage compensation varies by material: aluminum alloys shrink 1.0-1.3%, while cast iron exhibits 0.8-1.1% linear shrinkage. Large castings experience differential cooling rates that create non-uniform shrinkage patterns, making precise tolerance prediction challenging without finite element thermal analysis.</p>",
+      "replace": "<p>The pattern is made larger than the part to compensate for contraction. Aluminium alloys and steels contract more than grey iron, in which the graphite formed during solidification offsets part of the shrinkage. On a large casting the contraction is also hindered by cores and the mould and is uneven where sections cool at different rates, so the allowance is refined after the first castings are measured, or predicted by simulation.</p>",
+      "note": "removed unsourced shrinkage percentages"
+    },
+    {
+      "find": "<p>Material selection for large sand castings prioritizes castability characteristics over ultimate mechanical properties. Aluminum A356 dominates large casting applications due to excellent fluidity, moderate shrinkage (1.2%), and favorable strength-to-weight ratio of 180 MPa tensile strength at 2.68 g/cm³ density.</p>",
+      "replace": "<p>Material selection for large sand castings puts castability first: fluidity, feeding behaviour and resistance to hot tearing decide whether a large, sound casting is possible at all. Among aluminium alloys, A356 is widely used for structural sand castings because of its good fluidity and its response to T6 heat treatment; how it compares with the die casting alloy A380 is explained in a comparison of <a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">A356 and A380 aluminium</a>.</p>",
+      "note": "removed the tensile value that contradicted the table"
+    },
+    {
+      "find": "<p>Cast iron grades GG20 and GG25 serve structural applications where weight considerations are secondary to cost optimization. These materials offer superior machinability and dimensional stability, with thermal expansion coefficients (10-12 × 10⁻⁶/K) that minimize distortion during service temperature fluctuations.</p>",
+      "replace": "<p>Grey irons such as EN-GJL-200 and EN-GJL-250 (formerly GG20 and GG25 in the German designation) serve heavy structural parts where weight is secondary to cost, machinability and vibration damping, such as machine beds and housings. The number in the designation is the minimum tensile strength in MPa. Where more strength or ductility is needed, ductile iron is the next step; the <a data-link=\"article:54fa1cd8-e530-4d77-bc12-ea7c5d6d6199\">differences between grey, ductile and compacted graphite iron</a> are covered separately.</p>",
+      "note": "current designations; link to the cast iron article"
+    },
+    {
+      "find": " <th scope=\"col\">GG20</th>\n <th scope=\"col\">GG25</th>",
+      "replace": " <th scope=\"col\">EN-GJL-200</th>\n <th scope=\"col\">EN-GJL-250</th>",
+      "note": "current designations"
+    },
+    {
+      "find": "<td>Tensile Strength (MPa)</td>\n <td>280</td>\n <td>250</td>\n <td>200</td>\n <td>250</td>",
+      "replace": "<td>Minimum tensile strength</td>\n <td>Depends on temper and section</td>\n <td>Depends on temper and section</td>\n <td>200 MPa</td>\n <td>250 MPa</td>",
+      "note": "aluminium values were permanent-mould level, too high for sand castings; iron values are the grade minimums"
+    },
+    {
+      "find": "<td>Yield Strength (MPa)</td>\n <td>205</td>\n <td>165</td>\n <td>-</td>\n <td>-</td>",
+      "replace": "<td>Heat treatment for strength</td>\n <td>Solution treatment and ageing (T6)</td>\n <td>Solution treatment and ageing (T6)</td>\n <td>Not used</td>\n <td>Not used</td>",
+      "note": "unsourced yield values replaced by a qualitative row"
+    },
+    {
+      "find": "<td>Elongation (%)</td>\n <td>8-10</td>\n <td>2-3</td>\n <td>0.8</td>\n <td>0.4</td>",
+      "replace": "<td>Ductility</td>\n <td>Moderate</td>\n <td>Low</td>\n <td>Very low</td>\n <td>Very low</td>",
+      "note": "8-10 % elongation is wrong for sand-cast A356-T6; made qualitative"
+    },
+    {
+      "find": "<td>Relative Cost</td>\n <td>1.0</td>\n <td>0.9</td>\n <td>0.4</td>\n <td>0.45</td>",
+      "replace": "<td>Vibration damping</td>\n <td>Low</td>\n <td>Low</td>\n <td>High</td>\n <td>High</td>",
+      "note": "invented relative cost removed"
+    },
+    {
+      "find": "<p>Magnesium additions (0.3-0.45% in A356) enable precipitation hardening but increase oxidation tendencies during melting and pouring operations. Large castings require extended pour times, making oxidation control crucial for achieving sound metallurgy.</p>",
+      "replace": "<p>Magnesium additions of a few tenths of a percent in A356 enable precipitation hardening but increase the tendency to form oxide films during melting and pouring. Large castings take longer to pour, so melt cleanliness and calm filling are crucial for sound metal.</p>",
+      "note": "softened composition figure"
+    },
+    {
+      "find": "<p>Large castings demand sophisticated gating systems to ensure complete mold filling while minimizing turbulence and oxide inclusion formation. The gating ratio (sprue:runner:ingate) typically follows 1:2:1 proportions for aluminum, modified to 1:1.5:1 for cast iron to account for reduced fluidity.</p>",
+      "replace": "<p>Large castings need gating that fills the mould completely while keeping the flow calm, because turbulence entrains oxide films and sand. The gating ratio, the relation between the cross-sections of sprue, runners and ingates, depends on the alloy: aluminium alloys are usually gated with unpressurised systems that slow the metal towards the ingates, irons and steels often with pressurised ones.</p>",
+      "note": "removed doubtful ratios"
+    },
+    {
+      "find": "<p>Riser design becomes critical for large sections, following the modulus method where riser modulus exceeds casting modulus by 1.2-1.4 times. A riser feeding a 50 mm thick casting section requires minimum 65-70 mm diameter to ensure adequate feeding during solidification.</p>",
+      "replace": "<p>Risers feed the shrinkage of heavy sections. With the modulus method, a riser is sized so that its modulus (volume divided by cooling area) exceeds that of the section it feeds and it stays liquid longer; it must also hold enough metal and sit close enough to the section. Heavy sections therefore need large risers, one reason they are expensive in a sand casting.</p>",
+      "note": "removed the wrong riser diameter example"
+    },
+    {
+      "find": "<p>Bottom gating systems minimize turbulence for large castings but require increased metal volume (10-15% additional material) compared to top gating approaches. The economic trade-off between material usage and casting quality often favors bottom gating for high-value components.</p>",
+      "replace": "<p>Bottom gating lets the metal rise quietly and reduces oxide entrainment, but leaves the hottest metal at the bottom and the coolest under the risers. Top gating gives a better temperature gradient for feeding but drops the metal through the cavity. Many large castings are therefore gated at the bottom or side with risers on top.</p>",
+      "note": "removed unsourced percentage"
+    },
+    {
+      "find": "<p>Controlled cooling rates prevent thermal stress development in large castings. Aluminum castings benefit from cooling rates of 1-3°C/minute through the solidification range (660-550°C), while cast iron requires slower cooling (0.5-1°C/minute) to prevent white iron formation.</p>",
+      "replace": "<p>Chills, metal inserts in the mould, speed up the solidification of heavy sections so that they freeze in the right order. In cast iron, cooling thin sections too fast produces hard white iron, which is why thin walls and sharp edges cause machining problems. After solidification, slow cooling in the mould reduces residual stress and distortion.</p>",
+      "note": "removed invented cooling rates and the wrong solidification range"
+    },
+    {
+      "find": "<p>Ceramic insulating sleeves around risers extend solidification time, improving feeding effectiveness. These sleeves maintain riser temperature 50-80°C above casting temperature during critical feeding periods, preventing premature solidification that causes shrinkage defects.</p>",
+      "replace": "<p>Insulating or exothermic sleeves around risers slow down the cooling of the riser metal, so that the riser stays liquid longer than the section it feeds. A sleeved riser can therefore be smaller than a plain sand riser for the same section, which improves casting yield.</p>",
+      "note": "removed unsourced temperature figure"
+    },
+    {
+      "find": "<p>Large casting inspection requires specialized equipment and techniques due to size constraints and access limitations. Radiographic testing typically employs Co-60 sources for steel castings exceeding 100 mm thickness, while ultrasonic testing provides more practical solutions for routine quality assessment.</p>",
+      "replace": "<p>Internal soundness of large castings is checked with radiography and ultrasonic testing. Radiography of steel and iron castings with X-rays or gamma rays is specified in ISO 4993; gamma sources are used for thick steel sections because they penetrate further, while ultrasonic testing is often the more practical method for routine checks on thick walls.</p>",
+      "note": "standard named; removed precise thickness threshold"
+    },
+    {
+      "find": "<p><a href=\"/en/blog/tolerances-in-die-casting-what-is-realistic-for-nadca-standards\" data-link=\"article:66ae73db-d8cc-46b6-bc91-a7b0e0aa2637\">Tolerance verification</a> in large castings demands coordinate measuring machines (CMM) with working envelopes exceeding part dimensions. Bridge-type CMMs accommodate parts up to 4,000 mm length but cost €200,000-500,000, making measurement services economically attractive for many manufacturers.</p>",
+      "replace": "<p>Dimensional inspection of a large casting needs a coordinate measuring machine with a large enough envelope, a portable measuring arm or laser tracker, or 3D scanning for comparison with the CAD model. The first article is usually measured completely, including the machining stock on every face that will be machined.</p>",
+      "note": "removed invented CMM prices; the die casting tolerance link did not fit sand casting"
+    },
+    {
+      "find": "<p>Pressure testing validates internal passage integrity in large castings like pump housings and valve bodies. Test pressures typically range from 1.5-2.0 times working pressure, requiring substantial containment systems and safety protocols for large components.</p>",
+      "replace": "<p>Pressure testing verifies the integrity of internal passages in castings such as pump housings and valve bodies. The test pressure is set above the working pressure by the product standard or the customer's specification, and a large casting needs suitable containment for the test.</p>",
+      "note": "removed unsourced test factor"
+    },
+    {
+      "find": "<p>As-cast surface finish quality depends primarily on sand grain size and binder type. Standard green sand molding produces Ra 12.5-25 μm surface roughness, while resin-bonded sands achieve Ra 6.3-12.5 μm finishes. Large casting economics often preclude premium molding materials unless functional requirements demand superior surface quality.</p>",
+      "replace": "<p>The as-cast surface depends mainly on the sand grain size, the binder and any mould coating. Green sand gives the coarsest surface; finer sands, resin-bonded moulds and refractory mould coatings give smoother ones. On large castings the cheaper moulding materials are usually kept unless a function needs a better as-cast surface.</p>",
+      "note": "removed unsourced Ra values"
+    },
+    {
+      "find": "<p><a href=\"/en/blog/surface-finishes-for-cast-parts-from-shot-peening-to-powder-coat\" data-link=\"article:8185c5cd-613a-4c1b-add0-a032c2a3834e\">Post-casting surface treatments</a> include shot blasting, machining, and chemical etching to achieve required specifications. Shot blasting with S330 steel shot (0.85 mm diameter) effectively removes scale and improves surface uniformity on large castings.</p>",
+      "replace": "<p>Common <a data-link=\"article:8185c5cd-613a-4c1b-add0-a032c2a3834e\">surface treatments for cast parts</a> start with shot blasting with steel shot or grit, which removes adhering sand and scale and gives a uniform surface, followed where needed by machining, painting or powder coating.</p>",
+      "note": "link kept as reference; shot size detail removed"
+    },
+    {
+      "find": "<p>Sand casting's economic superiority for large parts stems from minimal tooling investment and material efficiency. Pattern costs range from €2,000-8,000 for large aluminum patterns, compared to €50,000-200,000 for equivalent die casting tooling with size limitations.</p>",
+      "replace": "<p>The economic case for sand casting large parts rests on tooling. A pattern in wood, plastic or aluminium, with its core boxes, costs a fraction of a hardened steel die, and for parts of this size a die may not be possible at all. The pattern can also be modified when the design changes, which matters for the small quantities in which large castings are usually ordered.</p>",
+      "note": "removed invented prices"
+    },
+    {
+      "find": "<p>Material utilization efficiency varies with part complexity but typically achieves 60-75% for large castings when including gating and riser systems. This compares favorably to machining from solid stock, where large parts may achieve only 20-30% material utilization.</p>",
+      "replace": "<p>Casting yield, the share of poured metal that ends up in the casting, is reduced by the gating system and risers, but that metal is remelted. For a large, hollow part this still compares well with machining from a solid block, where most of the material is turned into chips. The comparison below is qualitative; actual costs depend on the part, the quantity and the alloy.</p>",
+      "note": "removed invented efficiency percentages"
+    },
+    {
+      "find": " <th scope=\"col\">Tooling Cost (€)</th>\n <th scope=\"col\">Material Efficiency (%)</th>\n <th scope=\"col\">Size Limitation</th>\n <th scope=\"col\">Min Qty (pieces)</th>",
+      "replace": " <th scope=\"col\">Tooling cost</th>\n <th scope=\"col\">Material yield</th>\n <th scope=\"col\">Size limit</th>\n <th scope=\"col\">Economic quantities</th>",
+      "note": "table made qualitative"
+    },
+    {
+      "find": "<td>Sand Casting</td>\n <td>2,000-8,000</td>\n <td>60-75</td>\n <td>Unlimited</td>\n <td>1</td>",
+      "replace": "<td>Sand casting</td>\n <td>Low (patterns and core boxes)</td>\n <td>Moderate (gating and risers are remelted)</td>\n <td>Foundry handling and melting capacity</td>\n <td>One-offs to medium series</td>",
+      "note": "invented prices and percentages removed"
+    },
+    {
+      "find": "<td>Die Casting</td>\n <td>50,000-200,000</td>\n <td>85-95</td>\n <td>50 kg max</td>\n <td>500</td>",
+      "replace": "<td>Die casting</td>\n <td>High (hardened steel die)</td>\n <td>High</td>\n <td>Die size and machine locking force</td>\n <td>Large series</td>",
+      "note": "invented prices and limits removed"
+    },
+    {
+      "find": "<td>CNC Machining</td>\n <td>500-2,000</td>\n <td>20-30</td>\n <td>Machine envelope</td>\n <td>1</td>",
+      "replace": "<td>CNC machining from solid</td>\n <td>Low (fixtures)</td>\n <td>Low for large, hollow parts</td>\n <td>Machine envelope and stock size</td>\n <td>One-offs to small series</td>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<td>Forging</td>\n <td>15,000-80,000</td>\n <td>90-95</td>\n <td>100 kg typical</td>\n <td>100</td>",
+      "replace": "<td>Closed-die forging</td>\n <td>High (die sets)</td>\n <td>High, apart from flash</td>\n <td>Press or hammer capacity</td>\n <td>Medium to large series</td>",
+      "note": "wrong 100 kg forging limit removed"
+    },
+    {
+      "find": "<p>Labor requirements for large sand castings scale sublinearly with part size. A 10 kg casting may require 2-3 hours total labor, while a 100 kg casting needs only 6-8 hours due to proportionally reduced handling and finishing operations per unit weight.</p>",
+      "replace": "<p>Moulding, core setting, fettling and finishing are labour-intensive, but many operations depend more on the number of features than on the weight, so their cost per kilogram usually falls as castings get larger. Very large castings are often moulded by hand in floor or pit moulds.</p>",
+      "note": "removed invented labour hours"
+    },
+    {
+      "find": "<p>Production lead times for large sand castings typically span 4-8 weeks, including pattern fabrication, mold preparation, casting, and basic finishing. This compares favorably to forging operations requiring 8-12 weeks for similar components.</p>",
+      "replace": "<p>Lead time is set mainly by pattern making for the first order, then by moulding, cooling (which for a heavy casting can take a long time in the mould), fettling and any heat treatment. Repeat orders with an existing pattern are faster than the first one.</p>",
+      "note": "removed invented lead times"
+    },
+    {
+      "find": "<p>Large sand castings often require extensive machining to achieve final dimensional and surface finish requirements. Machining allowances typically range from 3-6 mm on critical surfaces, with larger allowances (8-12 mm) on highly stressed areas requiring full material property development.</p>",
+      "replace": "<p>Large sand castings usually need machining on mating faces, bores and sealing surfaces. The required machining allowance is specified by grade in ISO 8062-3 and grows with the size of the casting; faces that lie on top in the mould, where inclusions and porosity collect, often get extra allowance. Planning the first machining datums on cast surfaces, as explained for <a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">machining cast faces to tight tolerances</a>, avoids scrapped castings with too little stock on one side.</p>",
+      "note": "allowances referred to ISO 8062-3 instead of invented values"
+    },
+    {
+      "find": "<p>When considering comprehensive manufacturing solutions, our manufacturing services extend beyond casting to include precision machining and assembly operations. This integration becomes particularly valuable for large castings requiring multiple secondary processes.</p>",
+      "replace": "<p>Casting and machining are often done by different suppliers, so the casting drawing and the machining drawing should share the same datums. Bores, threads and sealing faces on cast parts are produced by <a data-link=\"page:services/cnc-machining\">CNC machining of the cast blank</a> once the casting has been cleaned and inspected.</p>",
+      "note": "sales paragraph replaced by a technical point; the one service link"
+    },
+    {
+      "find": "<p>Heat treatment scheduling affects large castings differently due to thermal mass considerations. T6 heat treatment for large aluminum castings may require 8-12 hours at solution temperature (540°C) compared to 2-4 hours for smaller parts, increasing processing costs proportionally.</p>",
+      "replace": "<p>Heat treatment takes longer for large castings because the whole section must reach temperature before the soaking time counts, and in T6 treatment of aluminium the casting must be supported and quenched without distortion.</p>",
+      "note": "removed invented times"
+    },
+    {
+      "find": "<p>For complex assemblies requiring both cast components and fabricated elements, <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> can provide complementary manufacturing capabilities that integrate seamlessly with large casting operations.</p>",
+      "replace": "",
+      "note": "sales paragraph and second service link removed"
+    },
+    {
+      "find": "<p>Rib and boss design significantly impacts large casting success rates. Rib thickness should not exceed 0.6 times adjacent wall thickness to prevent hot spot formation, while maintaining minimum 4-6 mm thickness for adequate strength contribution.</p>",
+      "replace": "<p>Ribs and bosses affect how a large casting solidifies. Ribs are usually made thinner than the wall they stiffen, so that the junction does not become a hot spot, and they are staggered rather than crossed where possible, because a cross-shaped junction concentrates metal. Bosses are cored out or joined to the wall with a gradual transition rather than placed as isolated heavy masses.</p>",
+      "note": "removed unsourced ratios"
+    },
+    {
+      "find": "<p>Internal passages and cooling channels require minimum 12-15 mm diameter for reliable core support during molding operations. Smaller passages often collapse or shift during metal pouring, creating dimensional variations and potential leakage paths.</p>",
+      "replace": "<p>Internal passages are formed by sand cores, which must be strong enough, and well enough supported in core prints, to resist the buoyancy of the liquid metal. Long, slender cores bend, break or shift during pouring, and every core needs a vent for its gases and a way for its sand to be removed. The foundry's minimum core sizes should be agreed before the design is frozen.</p>",
+      "note": "removed unsourced minimum diameter"
+    },
+    {
+      "find": "<p>Corner radii should exceed wall thickness by 1.5-2.0 times to minimize stress concentration and improve material flow during mold filling. Sharp internal corners create shrinkage stresses that propagate into crack formation during service loading.</p>",
+      "replace": "<p>Internal corners need generous fillets. A sharp internal corner concentrates stress in service, is a site for hot tears as the casting contracts in the mould, and its sand edge is easily eroded by the metal. Too large a radius, on the other hand, adds metal and creates a hot spot at the junction, so the radius is chosen in relation to the wall thickness.</p>",
+      "note": "removed doubtful radius rule"
+    },
+    {
+      "find": "<h3>Modular Design Approaches</h3>\n<p>Large casting economics often favor modular design strategies that divide complex geometries into manageable casting sizes. This approach enables standard tooling utilization while maintaining assembly flexibility for various product configurations.</p>\n\n<p>Joint design between cast modules requires careful attention to load transfer and sealing requirements. Bolted flanges with O-ring grooves provide reliable sealing while accommodating thermal expansion differences between components.</p>\n\n<h2>Microns Hub Advantage in Large Casting Production</h2>\n",
+      "replace": "",
+      "note": "empty sales heading removed, and the modular design paragraphs, which said nothing technical (flanges with O-rings do not accommodate thermal expansion)"
+    },
+    {
+      "find": "<p>Digital sand printing technologies are revolutionizing large casting production by eliminating pattern requirements and enabling complex internal geometries previously impossible with traditional molding methods. Current systems accommodate parts up to 2,000 × 1,000 × 1,000 mm with dimensional accuracy approaching ±0.3 mm.</p>",
+      "replace": "<p>Binder jetting of sand moulds and cores, often called sand printing, removes the need for patterns and core boxes and allows core shapes that could not be drawn from a core box. It is used for prototypes, one-off large castings and complex cores; the build box of the printer limits the size of each printed mould part, and larger moulds are assembled from several parts.</p>",
+      "note": "removed unsourced printer size and accuracy"
+    },
+    {
+      "find": "<p>Simulation software integration enables thermal analysis and shrinkage prediction with accuracy levels exceeding 95% for large castings. This computational capability reduces development iterations and improves first-piece success rates from traditional 60-70% to 85-90% levels.</p>",
+      "replace": "<p>Filling and solidification simulation predicts hot spots, shrinkage porosity and misruns before the pattern is made, so gating and risers can be changed on the computer rather than after the first scrapped casting. For a large casting, where each trial is expensive, simulation is a normal step in designing the gating and feeding.</p>",
+      "note": "removed invented accuracy and success rates"
+    },
+    {
+      "find": "<p>Automated finishing systems utilizing robotic shot blasting and machining centers reduce labor content while improving consistency for large casting production. These systems require substantial capital investment (€300,000-800,000) but become economically viable for production volumes exceeding 100 pieces annually.</p>",
+      "replace": "<p>Robotic fettling and grinding cells make the removal of risers and gates more consistent, but pay off only for repeated castings. Related process comparisons and design rules are collected in the <a data-link=\"page:blog/category/casting\">metal casting guides</a>.</p>",
+      "note": "removed invented investment figures; topic page link"
+    },
+    {
+      "find": "<h2>Frequently Asked Questions</h2>\n<h3>What is the maximum size limitation for sand casting large parts?</h3>\n<p>Sand casting has virtually no theoretical size limit. Components weighing several tonnes and measuring multiple meters in dimension are regularly produced. The practical limitations involve handling equipment, facility size, and economic considerations rather than the casting process itself. The largest sand castings include ship propellers, turbine housings, and structural components exceeding 10,000 kg.</p>\n\n<h3>How do tolerances compare between sand casting and machining for large parts?</h3>\n<p>Sand casting typically achieves CT10-CT13 tolerances (±1.5-3.0 mm for dimensions over 500 mm) according to ISO 8062-3, while CNC machining can achieve ±0.1-0.2 mm tolerances. However, machining large parts from solid stock becomes prohibitively expensive due to material waste and machine time. Most large castings use hybrid approaches with cast near-net shape plus selective machining of critical features.</p>\n\n<h3>What minimum wall thickness is required for large aluminum sand castings?</h3>\n<p>Minimum wall thickness for large aluminum sand castings ranges from 6-8 mm depending on alloy grade and part geometry. A356 aluminum can achieve 6 mm minimum walls due to excellent fluidity, while A319 requires 8 mm minimum thickness. Walls thinner than these minimums risk incomplete filling, cold shuts, and porosity formation that compromise structural integrity.</p>\n\n<h3>How does cooling rate affect large casting quality?</h3>\n<p>Controlled cooling rates are critical for large castings to prevent thermal stress and distortion. Aluminum castings benefit from 1-3°C/minute cooling through solidification range, while cast iron requires 0.5-1°C/minute. Rapid cooling causes surface tensile stresses and potential cracking, while excessive slow cooling reduces mechanical properties and increases cycle time.</p>\n\n<h3>What are typical lead times for large sand casting projects?</h3>\n<p>Lead times for large sand castings typically range from 4-8 weeks, including pattern fabrication (1-3 weeks), molding and casting operations (1-2 weeks), and basic finishing processes (1-2 weeks). Complex geometries requiring multiple cores or specialized alloys may extend lead times to 10-12 weeks. Rush orders can sometimes achieve 3-4 week delivery with premium pricing.</p>\n\n<h3>How do material costs compare between sand casting and alternative manufacturing methods?</h3>\n<p>Material costs represent 15-25% of total sand casting expenses, with aluminum A356 costing approximately €1.80-2.20 per kg. While sand casting material efficiency (60-75%) is lower than die casting (85-95%), the elimination of expensive tooling makes sand casting economically superior for large parts. CNC machining from solid stock achieves only 20-30% material efficiency, making it cost-prohibitive for large components.</p>\n\n<h3>What secondary operations are typically required for large sand castings?</h3>\n<p>Most large sand castings require machining of critical surfaces with 3-6 mm stock removal allowance. Heat treatment (T6 for aluminum) develops full mechanical properties but requires extended cycle times due to thermal mass. Surface treatments include shot blasting for scale removal and dimensional verification using coordinate measuring machines. Assembly operations may include welding, drilling, and testing depending on application requirements.</p>",
+      "replace": "",
+      "note": "FAQ removed: each answer repeated a section of the body (size, tolerances, wall thickness, cooling, lead time, cost, secondary operations)"
+    },
+    {
+      "find": "<p>Minimum wall thickness grows with part size, because the metal must flow further through the mould before it fills a thin section, losing heat on the way. Cast irons and steels usually need thicker walls than aluminium alloys. The values below are indicative values from common foundry practice, not limits from a standard; the foundry's own rules for the alloy and flow length apply.</p>",
+      "replace": "<p>Minimum wall thickness grows with part size, because the metal must flow further through the mould before it fills a thin section, losing heat on the way. Cast steels, with their high pouring temperature and lower fluidity, usually need the thickest walls.</p>",
+      "note": "reviewer: removed the doubtful general claim that cast irons need thicker walls than aluminium; moved the table note next to the table"
+    },
+    {
+      "find": "Uniform sections, and direct feeding of the thick ones, are the basis of sound large castings.</p>",
+      "replace": "Uniform sections, and direct feeding of the thick ones, are the basis of sound large castings.</p>\n\n<p>The values below are indicative figures from common foundry practice for large castings, not limits from a standard; the foundry's own rules for the alloy and flow length apply.</p>",
+      "note": "reviewer: table note placed directly before the table"
+    },
+    {
+      "find": "<p>Silicon content critically affects fluidity in aluminum casting alloys. A356's 7% silicon content provides excellent mold filling capability for complex geometries, while maintaining adequate mechanical properties through T6 heat treatment. Higher silicon content (A413 with 11-13% Si) improves castability but reduces mechanical strength and machinability.</p>",
+      "replace": "<p>Silicon content largely decides the fluidity of aluminium casting alloys. A356, with about 7 % silicon, fills complex moulds well and still reaches useful strength after T6 heat treatment. Near-eutectic alloys such as A413, with roughly 11 to 13 % silicon, flow even better but are less ductile and wear cutting tools faster.</p>",
+      "note": "reviewer: British spelling as in the rest of the article, filler removed, claim hedged"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "doitpoms-casting",
+        "sentence": "The casting teaching package of the University of Cambridge lists large components and low capital investment among the advantages of sand casting, and a poor surface finish and the inability to cast thin sections among its drawbacks."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "General tolerances for castings are specified in ISO 8062-3, with its dimensional casting tolerance grades and machining allowance grades."
+      }
+    ],
+    "internal_links": [
+      "draft angles for metal castings -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "A356 and A380 aluminium -> Aluminum A380 vs. A356: Selecting the Right Alloy for Strength and Flow",
+      "differences between grey, ductile and compacted graphite iron -> Cast Iron Grades Explained: Gray vs. Ductile vs. CGI for Engine Blocks",
+      "surface treatments for cast parts -> Surface Finishes for Cast Parts: From Shot Peening to Powder Coat",
+      "machining cast faces to tight tolerances -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "CNC machining of the cast blank -> page:services/cnc-machining",
+      "metal casting guides -> page:blog/category/casting"
+    ],
+    "removed": "Empty 'Microns Hub Advantage' heading, the 'our manufacturing services' paragraph, the sheet metal service pitch and second service link, the NADCA die casting tolerance link (did not fit sand casting), and many invented numbers (prices, lead times, labour hours, efficiencies, cooling rates, success rates). The FAQ section, whose answers repeated the body. The modular design paragraphs (no technical content; the O-ring flange claim about thermal expansion was doubtful).",
+    "figures": [
+      "Section through a two-part sand mould (cope and drag) with poured metal in cavity, sprue, runner and riser, and a sand core in core prints at the parting line"
+    ],
+    "standards": "CT grades described as the dimensional casting tolerance grades of ISO 8062-3 (with link); GG20/GG25 updated to EN-GJL-200/250; GS200 corrected to cast steel GE200; ISO 4993 named for radiography of steel and iron castings.",
+    "unsourced": "Removed or softened: 50 kg threshold, die casting 2,000-4,000 kg limit, 37 MJ thermal energy (wrong by a large factor), 6-8 % moisture, furan +300-400 % cost, 15-25 % material cost share, Ra ranges, CT10-CT13 with ±1.5-3.0 mm, shrinkage percentages, A356 180 MPa and table values 280/205 MPa and 8-10 % elongation (too high for sand-cast T6), relative cost row, gating ratios, riser 1.2-1.4 and 65-70 mm example (wrong), bottom gating +10-15 %, cooling rates, sleeve +50-80 °C, Co-60 above 100 mm, CMM prices, 1.5-2.0x test pressure, pattern and die prices, material efficiencies, labour hours, lead times, machining allowances, T6 hours, rib/core/radius ratios, sand printer size and accuracy, simulation accuracy and success rates, automation investment. The wall thickness table is kept as indicative foundry practice; its values are not verified against a source. Kept but not checked against a source: the nominal silicon contents of A356 (7 %) and A413 (11-13 %), and the densities in the alloy table. The DoITPoMS sand casting advantages and drawbacks were re-read on the live page (17 Dec 2026)."
+  },
+  "length_note": "The FAQ section was removed because each of its seven answers repeated a section of the body; the body paragraphs were rewritten without invented numbers."
+}

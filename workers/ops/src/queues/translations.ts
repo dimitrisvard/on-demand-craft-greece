@@ -157,6 +157,13 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     if (!flag.enabled || !flag.steps.includes('translate')) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'flag_off' });
     if (flag.mode === 'shadow') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'shadow' });
 
+    // 2r a retranslation whose request is closed already (written another way, e.g. by the translator agents of
+    //    scripts/seo-repair/translate while the provider refused every call) is not done again
+    if (m.origin === 'retranslate' && m.change_set) {
+      const req = await db.select<{ status: string }>('article_retranslate_requests', { columns: 'status', filters: [['translation_id', 'eq', m.translation_id], ['language', 'eq', m.language], ['change_set', 'eq', m.change_set]], limit: 1 });
+      if (req[0]?.status === 'done') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'request_done' });
+    }
+
     // 3 exists (a retranslation updates the existing row in place)
     const existing = await db.select<ExistingRow>('articles', { columns: 'id,language,slug,title,content,excerpt,meta_title,meta_description,updated_at', filters: [['translation_id', 'eq', m.translation_id], ['language', 'eq', m.language]], limit: 1 });
     if (existing.length > 0 && m.origin !== 'retranslate') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'exists' });

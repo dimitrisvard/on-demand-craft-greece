@@ -1,0 +1,258 @@
+{
+  "slug": "ejector-pin-marks-designing-safe-zones-on-cosmetic-cast-surfaces",
+  "title": "Die Casting Ejector Pin Marks: Designing Safe Zones on Cosmetic Surfaces",
+  "meta_title": "Die Casting Ejector Pin Marks: Cosmetic Safe Zones",
+  "meta_description": "Ejector pin marks on die castings form where pins push the casting off the die. Learn where to place pins, why die heat matters and how to hide the marks.",
+  "excerpt": "Every die casting carries ejector pin marks. Learn how they form, where to place pins and overflows, and which finishes hide marks on cosmetic cast surfaces.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Ejector pin marks represent one of the most persistent quality challenges in cast part manufacturing, particularly when components feature visible cosmetic surfaces. These seemingly minor surface imperfections can transform an otherwise perfect casting into a rejection, driving up costs and extending delivery timelines. The strategic placement of ejector pins requires a systematic approach that balances manufacturing efficiency with aesthetic requirements.</p>",
+      "replace": "<p>In die casting, ejector pin marks are a persistent quality issue on parts with visible cosmetic surfaces. Every die casting is pushed off the ejector half of the die by pins, and each pin leaves a witness mark: a ring, a shallow depression or a raised pad, sometimes with a fin of flash. This guide covers cast metal parts; plastic parts are covered separately in the guide to <a data-link=\"article:8ed8871b-07ce-41da-a60a-6989a63c4c0d\">ejector pin marks on injection molded parts</a>.</p>",
+      "note": "Phase 7.2: die casting named in the first paragraph, injection molded parts covered separately with a link"
+    },
+    {
+      "find": "<p>Understanding ejector pin mark formation begins with recognizing the fundamental physics involved. During ejection, localized stress concentrations create permanent deformation zones ranging from 0.2 mm to 2.0 mm in diameter, depending on pin geometry and material properties. These marks appear as circular depressions, raised areas, or textural variations that become particularly pronounced on polished or anodized surfaces.</p>",
+      "replace": "<p>Marks form where the pin face meets a casting that is still hot when the die opens. Their depth depends on the force each pin carries, on how flush each pin sits with the die surface and on the wear of pins and bores. They show most on polished, painted or anodized faces, so placing the pins is a balance between releasing the casting reliably and keeping marks off the faces the customer sees.</p>",
+      "note": "removed the unsourced 0.2 to 2.0 mm range"
+    },
+    {
+      "find": "<ul>\n <li>Ejector pin marks form permanent surface defects 0.2-2.0 mm in diameter through localized stress concentration during part ejection</li>\n <li>Strategic \"safe zone\" placement requires analyzing part geometry, draft angles, and cosmetic surface requirements early in design phase</li>\n <li>Pin diameter, ejection force, and material hardness directly influence mark severity and visibility on finished surfaces</li>\n <li>Advanced techniques including blade ejection, stripper plates, and air assist systems can minimize or eliminate visible marking</li>\n</ul>",
+      "replace": "<ul>\n <li>Every pin leaves a witness mark; the design task is to put those marks on faces nobody sees</li>\n <li>The cover die normally forms the cosmetic face, while pins act from the ejector die on inner faces, rib ends, bosses and overflows</li>\n <li>Low ejection force (good draft, even die temperature, no soldering) and enough pin area keep marks shallow</li>\n <li>Safe zones and accepted mark types should be agreed and shown on the drawing before the die is designed</li>\n</ul>",
+      "note": "takeaways without invented numbers; die casting specific"
+    },
+    {
+      "find": "<p>Material hardness plays a critical role in mark severity. Aluminum alloys like A380 (typical hardness 80-100 HB) show different marking characteristics compared to A356-T6 (hardness 70-95 HB). Softer materials generally exhibit more pronounced marking, while harder alloys may show less visible deformation but can experience surface cracking under excessive ejection forces.</p>",
+      "replace": "<p>The alloy plays a part. Aluminium alloys such as A380 and zinc alloys such as Zamak 3 are ejected hot, when their strength is lower than at room temperature, so a pin pushing hard on a small area can dent the casting or bend a thin wall next to it.</p>",
+      "note": "removed hardness values without a source"
+    },
+    {
+      "find": "<p>Temperature effects compound the marking problem. Parts ejected at temperatures above 200°C demonstrate increased marking susceptibility due to reduced yield strength. Conversely, parts allowed to cool below 150°C before ejection show significantly reduced mark depth, though this cooling period impacts cycle time and productivity.</p>",
+      "replace": "<p>Die temperature and grip compound the problem. The casting shrinks onto the cores of the ejector half, so the ejection force rises with deep features, small draft and longer dwell in the die. Hot spots in the die promote soldering, where aluminium sticks to the die steel and the pins nearby must push harder. Draft, die temperature control and release agent all reduce the force, and with it the marks.</p>",
+      "note": "removed invented 200 C / 150 C thresholds; added die temperature and soldering"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Hardness (HB)</th>\n <th scope=\"col\">Typical Mark Depth (mm)</th>\n <th scope=\"col\">Recommended Pin Diameter (mm)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A380 (As-Cast)</td>\n <td>80-100</td>\n <td>0.15-0.30</td>\n <td>6-10</td>\n </tr>\n <tr>\n <td>A356-T6</td>\n <td>70-95</td>\n <td>0.10-0.25</td>\n <td>8-12</td>\n </tr>\n <tr>\n <td>A413</td>\n <td>85-105</td>\n <td>0.12-0.28</td>\n <td>6-10</td>\n </tr>\n <tr>\n <td>Zinc Alloy #3</td>\n <td>95-115</td>\n <td>0.08-0.20</td>\n <td>5-8</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Mark on the casting</th>\n <th scope=\"col\">Usual cause</th>\n <th scope=\"col\">Usual remedy</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Depression</td>\n <td>Pin proud of the die face, or high force on a small pin</td>\n <td>Reset pin length; more pin area</td>\n </tr>\n <tr>\n <td>Raised pad</td>\n <td>Pin below the die face</td>\n <td>Reset pin length</td>\n </tr>\n <tr>\n <td>Flash ring</td>\n <td>Worn pin or bore</td>\n <td>Replace pin or bushing</td>\n </tr>\n <tr>\n <td>Drag marks, bent wall</td>\n <td>Small draft, soldering, unbalanced pins</td>\n <td>More draft, cooling, rebalance pins</td>\n </tr>\n </tbody>\n</table>",
+      "note": "table of invented mark depths and pin diameters replaced by a table of mark types and causes"
+    },
+    {
+      "find": "<p>Pin geometry significantly influences mark formation patterns. Standard cylindrical pins with 0.5-1.0 mm radius edges create circular impressions, while pins with larger radius edges (2-3 mm) distribute forces over greater surface areas, reducing mark severity. However, larger radius pins require increased ejection forces and may cause part distortion in thin-walled sections.</p>",
+      "replace": "<p>Pin fit matters as much as pin size. Pins are ground so that their faces sit flush with the die surface. Molten aluminium injected under high pressure fills any clearance around a worn pin and leaves a fin of flash that must be trimmed and can still show through paint, so pins and bores are checked during routine die maintenance.</p>",
+      "note": "removed doubtful pin edge radius claims; added flash at pins"
+    },
+    {
+      "find": "<p>Effective safe zone design begins with comprehensive surface analysis during the initial design phase. Cosmetic surfaces require classification into three categories: Class A (visible and critical), Class B (visible but non-critical), and Class C (hidden or non-visible). This classification system guides ejector pin placement strategy and acceptable marking tolerances.</p>",
+      "replace": "<p>Safe zone design starts with a surface map made early in the design phase. A common practice is to classify surfaces as Class A (visible and critical), Class B (visible but less critical) and Class C (hidden in use). The classes come from the buyer's cosmetic specification rather than a general standard, and they decide where pins may go and which marks are accepted.</p>",
+      "note": "classification described as common practice"
+    },
+    {
+      "find": "<p>Draft angle optimization directly impacts safe zone availability. Surfaces with adequate draft angles (typically 1-3 degrees for aluminum casting) provide natural ejection assistance, reducing required pin forces and expanding potential safe zone locations. Insufficient draft angles force designers to place pins on cosmetic surfaces or risk part damage during ejection.</p>",
+      "replace": "<p>Adequate <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft angles for metal castings</a> let the casting release with less force, so fewer and smaller pins are needed and they can stay on hidden faces. With too little draft, pins end up wherever the casting grips hardest, which is often next to a cosmetic face.</p>",
+      "note": "removed unsourced 1-3 degree range; linked the draft article"
+    },
+    {
+      "find": "<p>Geometric analysis reveals optimal safe zone characteristics. Flat surfaces perpendicular to ejection direction provide ideal pin placement opportunities, as forces distribute evenly without creating stress concentrations. Curved surfaces require careful analysis of local geometry, with concave areas generally preferred over convex surfaces for pin placement.</p>",
+      "replace": "<p>In a die casting the cover die usually forms the outer cosmetic face and the ejector die forms the inside, so the natural pin seats are flat inner faces perpendicular to the ejection direction, rib ends, boss tops and stiff corners where the casting grips the cores. Pins should stay clear of thin unsupported walls, which they could bulge into a visible face.</p>\n\n<p>Overflows offer a further safe zone. These small pockets at the edge of the cavity collect the first cold metal and trapped air; pins placed on overflows and on the runner push the casting out without touching the part, and their marks are trimmed off with the overflows.</p>",
+      "note": "die casting specific safe zones: cover die vs ejector die, overflows"
+    },
+    {
+      "find": "<p>When working with <a href=\"/en/blog/sand-casting-for-large-parts-design-limitations-and-benefits\" data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting applications for large components</a>, safe zone planning becomes even more critical due to the larger surface areas and increased visibility of defects.</p>",
+      "replace": "<p>Not every casting process has ejector marks. <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">Sand castings</a> are shaken out of a mould that is destroyed and carry no pin marks; the issue belongs to permanent steel dies, above all in high pressure die casting and also in permanent mould casting.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Ejector pins acting on hidden faces and an overflow of a die casting</title><polygon points=\"40,40 480,40 480,150 435,150 435,132 395,132 395,144 380,144 380,110 100,110 100,150 40,150\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"40,150 114,150 114,124 180,124 180,145 190,145 190,124 280,124 280,150 300,150 300,124 366,124 366,150 480,150 480,260 40,260\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"100,110 380,110 380,144 395,144 395,132 435,132 435,150 366,150 366,124 300,124 300,150 280,150 280,124 190,124 190,145 180,145 180,124 114,124 114,150 100,150\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"110\" x2=\"380\" y2=\"110\" stroke=\"#0f766e\" stroke-width=\"4\"/><rect x=\"140\" y=\"124\" width=\"10\" height=\"166\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"181\" y=\"145\" width=\"8\" height=\"145\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"285\" y=\"150\" width=\"10\" height=\"140\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"410\" y=\"150\" width=\"10\" height=\"140\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"60\" y=\"290\" width=\"400\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"460\" y1=\"60\" x2=\"495\" y2=\"60\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"65\" fill=\"#1f2a37\">Cover die</text><line x1=\"330\" y1=\"110\" x2=\"495\" y2=\"95\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"500\" y=\"100\" fill=\"#0f766e\">Cosmetic face</text><line x1=\"373\" y1=\"130\" x2=\"495\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"135\" fill=\"#1f2a37\">Casting</text><line x1=\"428\" y1=\"141\" x2=\"495\" y2=\"165\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"170\" fill=\"#1f2a37\">Overflow</text><line x1=\"460\" y1=\"215\" x2=\"495\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"210\" fill=\"#1f2a37\">Ejector die</text><line x1=\"420\" y1=\"250\" x2=\"495\" y2=\"245\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"250\" fill=\"#1f2a37\">Ejector pins</text><line x1=\"460\" y1=\"299\" x2=\"495\" y2=\"299\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"304\" fill=\"#1f2a37\">Ejector plate</text></svg><figcaption>Illustration: a die casting in section between the cover die, which forms the cosmetic face, and the ejector die, whose pins push on a hidden inner face, a rib end, a boss and an overflow (not to scale).</figcaption></figure>",
+      "note": "sand castings have no ejector pins: corrected; figure of safe pin locations"
+    },
+    {
+      "find": "<p>Proper ejector pin sizing requires calculating the minimum pin diameter needed to prevent buckling while minimizing contact pressure on part surfaces. The critical buckling load for ejector pins follows Euler's formula, modified for manufacturing conditions:</p>\n\n<p>P_critical = (π² × E × I) / (K × L²)</p>\n\n<p>Where E represents the pin material's elastic modulus (typically 200 GPa for tool steel), I equals the area moment of inertia, K is the effective length factor (2.0 for pinned-free conditions), and L represents the unsupported pin length.</p>",
+      "replace": "<p>Pin sizing has two checks: the pin must not buckle, and its face must be large enough to keep the contact stress on the casting low. Buckling follows Euler's formula for a slender column:</p>\n\n<p>P_critical = (π² × E × I) / (K × L)²</p>\n\n<p>E is the elastic modulus of the pin steel (about 200 GPa for hot-work tool steel), I = πd⁴/64 for a round pin, L is the unsupported length and K = 2.0 for a column fixed at one end and free at the other. Because the capacity falls with the square of the length, long thin pins are guided or stepped to a larger diameter.</p>",
+      "note": "corrected the Euler formula ((K L) squared) and the end condition"
+    },
+    {
+      "find": "<p>Contact pressure calculations determine marking potential. Pressure P = F/A, where F represents ejection force and A equals pin contact area. Maintaining contact pressures below 50 MPa for aluminum alloys generally prevents visible marking on cosmetic surfaces.</p>",
+      "replace": "<p>Contact pressure under a pin is p = F/A, where F is the force on that pin and A the area of its face. The table shows how quickly it falls with pin diameter for the same load. No single pressure value is safe for every alloy and temperature; the aim is to share the ejection force over enough pin area.</p>",
+      "note": "removed the unsourced 50 MPa threshold"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Pin Diameter (mm)</th>\n <th scope=\"col\">Max Unsupported Length (mm)</th>\n <th scope=\"col\">Contact Pressure at 500N (MPa)</th>\n <th scope=\"col\">Recommended Application</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>4</td>\n <td>80</td>\n <td>39.8</td>\n <td>Light-duty, cosmetic surfaces</td>\n </tr>\n <tr>\n <td>6</td>\n <td>120</td>\n <td>17.7</td>\n <td>Standard applications</td>\n </tr>\n <tr>\n <td>8</td>\n <td>160</td>\n <td>9.9</td>\n <td>Heavy-duty, minimal marking</td>\n </tr>\n <tr>\n <td>10</td>\n <td>200</td>\n <td>6.4</td>\n <td>Large parts, distributed loads</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Pin Diameter (mm)</th>\n <th scope=\"col\">Face Area (mm²)</th>\n <th scope=\"col\">Contact Pressure at 500 N (MPa)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>4</td>\n <td>12.6</td>\n <td>39.8</td>\n </tr>\n <tr>\n <td>6</td>\n <td>28.3</td>\n <td>17.7</td>\n </tr>\n <tr>\n <td>8</td>\n <td>50.3</td>\n <td>9.9</td>\n </tr>\n <tr>\n <td>10</td>\n <td>78.5</td>\n <td>6.4</td>\n </tr>\n </tbody>\n</table>",
+      "note": "kept the arithmetic (p = F/A); removed invented length limits and application labels"
+    },
+    {
+      "find": "<p>Blade ejection systems offer superior solutions for parts with extensive cosmetic surfaces. These systems use thin, flat ejector elements (typically 1-2 mm thick) that contact parts along linear edges rather than circular points. Blade ejectors distribute forces over larger areas, reducing contact pressures by 60-80% compared to conventional pins.</p>",
+      "replace": "<p>Blade ejectors are thin, flat ejectors that push on rib ends or narrow walls where a round pin will not fit. They act exactly where the casting grips, usually on hidden faces, but they are more fragile than round pins and need careful fitting to avoid flash.</p>",
+      "note": "removed unsourced thickness and 60-80 % figures"
+    },
+    {
+      "find": "<p>Stripper plate ejection provides the ultimate solution for eliminating ejector marks on cosmetic surfaces. The stripper plate contacts the entire part perimeter simultaneously, creating uniform ejection forces without localized stress concentrations. However, this system requires precise machining and adds complexity to die design.</p>",
+      "replace": "<p>Ejector sleeves around cored holes and bosses push on a ring of metal and leave the mark on the boss face. Stripper plates, common in plastic molds, are less common in die casting dies, where metal injected at high pressure finds any gap in a sliding fit.</p>",
+      "note": "stripper plates are not the usual die casting solution: corrected"
+    },
+    {
+      "find": "<p>Air assist ejection combines mechanical pins with pressurized air injection. Air pressure (typically 0.3-0.8 MPa) supplements mechanical ejection forces, allowing smaller pins or reduced pin forces. This technique proves particularly effective for thin-walled castings where conventional ejection might cause distortion.</p>",
+      "replace": "<p>Ejection must also be balanced. If the pins on one side carry more of the load, the casting tilts, drags along the walls and bends near the pins, so pins are placed symmetrically around the areas of highest grip and the ejector plate is guided.</p>",
+      "note": "air-assist ejection is a plastics technique with invented pressures: replaced by balanced ejection"
+    },
+    {
+      "find": "\n\n<p>Sequential ejection timing optimizes force application throughout the ejection cycle. Initial low-force contact establishes part stability, followed by progressive force increases as the part separates from die surfaces. This approach reduces peak contact pressures while maintaining reliable ejection performance.</p>",
+      "replace": "",
+      "note": "vague paragraph removed"
+    },
+    {
+      "find": "<h2>Integration with Manufacturing Services</h2>",
+      "replace": "<h2>Machining, Assembly and Heat Treatment</h2>",
+      "note": "heading describes the content"
+    },
+    {
+      "find": "<p>Post-casting surface treatments significantly influence ejector pin mark visibility and acceptability. Anodizing processes, particularly Type II sulfuric acid anodizing, tend to highlight surface irregularities including ejector pin marks. The anodic oxide layer forms differently over deformed areas, creating visible color variations even when dimensional differences remain minimal.</p>",
+      "replace": "<p>The finish decides how visible the marks will be, so <a data-link=\"article:8185c5cd-613a-4c1b-add0-a032c2a3834e\">surface finishes for cast parts</a> should be chosen with the marks in mind. Anodizing highlights irregularities because the oxide grows from the metal itself, and high-silicon die casting alloys anodize to an uneven grey, so anodizing rarely suits a cosmetic face on a conventional die casting. Decorative anodic coatings on aluminium are specified with the <a data-link=\"src:iso-70156\">method for decorative and protective anodic coatings in ISO 7599</a>.</p>",
+      "note": "source ISO 7599; die cast alloys and anodizing"
+    },
+    {
+      "find": "<p>Powder coating applications provide excellent ejector mark concealment due to the coating's ability to fill minor surface depressions. Film thicknesses of 60-120 micrometers effectively mask pin marks up to 0.2 mm depth while providing durable surface protection.</p>",
+      "replace": "<p>Powder coating is the usual cosmetic finish for aluminium and zinc die castings. Its relatively thick film softens shallow depressions and witness rings, but flash rings and raised pads must be trimmed flush before coating.</p>",
+      "note": "removed unsourced film thickness and depth limits"
+    },
+    {
+      "find": "<p>Mechanical surface treatments like shot peening or tumbling can reduce ejector mark visibility through controlled surface texturing. These processes create uniform surface roughness that camouflages localized deformation patterns. However, dimensional changes from material removal must be considered in part design.</p>",
+      "replace": "<p>Shot blasting or vibratory finishing gives the whole surface a uniform texture that hides small marks. Vibratory finishing also rounds edges slightly, so sharp features and critical dimensions should be checked afterwards.</p>",
+      "note": "kept the technical point"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Surface Treatment</th>\n <th scope=\"col\">Mark Visibility Reduction (%)</th>\n <th scope=\"col\">Typical Cost Impact (€/part)</th>\n <th scope=\"col\">Processing Time (hours)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>As-Cast</td>\n <td>0</td>\n <td>0</td>\n <td>0</td>\n </tr>\n <tr>\n <td>Shot Peening</td>\n <td>70-85</td>\n <td>2-5</td>\n <td>0.5-1.0</td>\n </tr>\n <tr>\n <td>Powder Coating</td>\n <td>85-95</td>\n <td>5-12</td>\n <td>2-4</td>\n </tr>\n <tr>\n <td>Anodizing Type II</td>\n <td>-20 to +10</td>\n <td>8-15</td>\n <td>3-6</td>\n </tr>\n <tr>\n <td>Chemical Etching</td>\n <td>60-80</td>\n <td>3-8</td>\n <td>1-2</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Finish</th>\n <th scope=\"col\">Effect on ejector marks</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>As cast</td>\n <td>Witness rings and pads fully visible</td>\n </tr>\n <tr>\n <td>Shot blasting</td>\n <td>Uniform matte texture hides shallow marks</td>\n </tr>\n <tr>\n <td>Powder coating</td>\n <td>Softens shallow marks; flash rings and pads still show</td>\n </tr>\n <tr>\n <td>Anodizing</td>\n <td>Tends to highlight marks; uneven colour on high-silicon alloys</td>\n </tr>\n <tr>\n <td>Machining the face</td>\n <td>Removes the mark if stock is allowed</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented percentages, prices and hours removed; qualitative comparison kept"
+    },
+    {
+      "find": "<p>Chemical etching provides another approach for mark minimization. Controlled acid etching removes 0.05-0.15 mm of surface material, effectively eliminating shallow pin marks while creating uniform surface texture. This process requires precise masking to protect critical dimensions and threaded features.</p>",
+      "replace": "<p>For a face that must be both cosmetic and free of marks, the most reliable route is to leave machining stock on it and machine it after casting.</p>",
+      "note": "removed unsourced etch depths"
+    },
+    {
+      "find": "<p>Die design optimization begins with comprehensive ejection analysis during the initial design phase. Modern CAD systems enable finite element analysis of ejection stresses, allowing designers to predict pin mark locations and severity before die construction begins.</p>\n\n<p>Ejector pin placement algorithms consider multiple factors simultaneously: part geometry, draft angles, surface classification, structural integrity, and manufacturing constraints. Optimization software ranks potential pin locations based on weighted criteria, ensuring cosmetic surfaces receive appropriate protection.</p>",
+      "replace": "<p>Die design starts with an ejection plan agreed between the part designer and the die maker. The designer supplies the surface map and the faces where no marks are accepted; the die maker proposes pins, blades, sleeves and overflows where the casting grips the die. Casting simulation helps to find hot areas of the die that are prone to soldering.</p>",
+      "note": "removed speculative software claims"
+    },
+    {
+      "find": "<p>When integrating with <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> for secondary operations, ejector pin locations must consider subsequent machining requirements and fixturing needs.</p>",
+      "replace": "<p>When cast parts go on to <a data-link=\"page:services/cnc-machining\">CNC machining of the cast faces</a>, pin pads and overflow stubs should stay off the datum faces used for clamping, while faces that will be machined are good pin locations because the marks are removed anyway.</p>",
+      "note": "service link kept with a descriptive anchor and a technical point"
+    },
+    {
+      "find": "<p>Progressive ejection systems sequence pin activation to minimize peak forces. Initial pins engage non-cosmetic surfaces, providing part stability before cosmetic surface pins activate. This approach reduces marking forces while maintaining ejection reliability.</p>\n\n<p>Thermal management within die systems affects ejection requirements. Optimized cooling channels maintain uniform die temperatures, reducing part adherence and ejection forces. Temperature differentials above 30°C between die sections can double required ejection forces.</p>",
+      "replace": "<p>Thermal management of the die affects ejection directly. An even die temperature reduces soldering and sticking, and therefore the ejection force. Hot areas, such as thin cores surrounded by metal, are where the casting grips hardest and where extra ejection is usually needed.</p>",
+      "note": "removed the 30 C / double-force claim"
+    },
+    {
+      "find": "<p>Quality control protocols for ejector pin marks require standardized inspection procedures and acceptance criteria. Visual inspection standards typically classify marks by diameter, depth, and location relative to cosmetic surfaces.</p>",
+      "replace": "<p>Ejector marks need agreed acceptance criteria. Cosmetic specifications typically define which marks each surface class allows, the permitted pad height or depression depth, and the viewing conditions. Where marks are allowed can be shown on the drawing with the <a data-link=\"src:iso-33258\">drawing indications for moulded parts given in ISO 10135</a>, which cover castings as well as plastic parts.</p>",
+      "note": "source ISO 10135"
+    },
+    {
+      "find": "<p>Dimensional measurement of pin marks uses contact and non-contact methods. Stylus profilometry provides precise depth measurements with 0.01 mm resolution, while optical scanning systems capture complete mark geometry including diameter and edge characteristics.</p>",
+      "replace": "<p>Where a height or depth limit is specified, it can be checked with a height gauge or dial indicator on a flat face, with a stylus profiler, or with an optical scanner that captures the whole mark.</p>",
+      "note": "removed resolution figure"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Inspection Method</th>\n <th scope=\"col\">Resolution (mm)</th>\n <th scope=\"col\">Inspection Time (seconds)</th>\n <th scope=\"col\">Equipment Cost (€)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Visual Inspection</td>\n <td>0.1</td>\n <td>30-60</td>\n <td>100-500</td>\n </tr>\n <tr>\n <td>Stylus Profilometry</td>\n <td>0.001</td>\n <td>120-300</td>\n <td>15,000-50,000</td>\n </tr>\n <tr>\n <td>Optical Scanning</td>\n <td>0.005</td>\n <td>60-180</td>\n <td>25,000-100,000</td>\n </tr>\n <tr>\n <td>Coordinate Measuring Machine</td>\n <td>0.001</td>\n <td>180-600</td>\n <td>80,000-300,000</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Inspection Method</th>\n <th scope=\"col\">What it shows</th>\n <th scope=\"col\">Typical use</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Visual inspection</td>\n <td>Presence and location of marks</td>\n <td>Every part</td>\n </tr>\n <tr>\n <td>Height gauge</td>\n <td>Pad height or depth on flat faces</td>\n <td>Sampling, die setup</td>\n </tr>\n <tr>\n <td>Stylus profiler</td>\n <td>Profile across the mark</td>\n <td>First article, disputes</td>\n </tr>\n <tr>\n <td>Optical scanner</td>\n <td>Complete mark geometry</td>\n <td>First article, die wear</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented resolutions, times and prices removed"
+    },
+    {
+      "find": "<p>Ejector pin mark mitigation carries significant cost implications across multiple manufacturing phases. Design modifications to eliminate cosmetic surface ejection can increase die complexity by 15-30%, directly impacting tooling costs.</p>\n\n<p>Alternative ejection systems like stripper plates or blade ejectors typically add €5,000-€25,000 to die costs depending on part complexity and die size. However, these investments often prove economical for high-volume production where part rejection costs exceed tooling premiums.</p>\n\n<p>Secondary operations to remove or mask ejector pin marks range from €1-€15 per part depending on treatment type and part size. Manual polishing operations for mark removal can cost €8-€20 per part while adding 30-90 minutes to processing time.</p>\n\n<p>Scrap and rework costs from rejected parts due to ejector pin marks typically range from €50-€500 per part depending on material costs, machining complexity, and delivery urgency. These costs often exceed ejection system optimization investments within the first few thousand parts produced.</p>",
+      "replace": "<p>Ejector mark control costs money in three places: in the die (blades, sleeves, overflows, cooling), on each part (trimming, grinding or machining marks away) and in scrap, where a rejected casting carries the full cost of metal and processing.</p>\n\n<p>The die is usually the cheapest place, because it is paid once. Moving pins during die design costs little; moving them later means welding and re-machining the die, and hand finishing adds labour to every part of the run. The surface map and the accepted mark types therefore belong in the request for quotation.</p>",
+      "note": "all invented percentages and euro values removed; kept the reasoning"
+    },
+    {
+      "find": "<p>Successful ejector pin mark management requires integration across multiple manufacturing processes. When components require post-casting operations through our manufacturing services, ejector pin locations must coordinate with fixturing and machining requirements.</p>\n\n<p>Secondary machining operations can eliminate ejector pin marks through strategic material removal. However, this approach requires careful coordination between casting and machining teams to ensure adequate stock allowances and dimensional control.</p>",
+      "replace": "<p>Where marks are to be machined away, the casting drawing needs machining stock on those faces, and the casting and machining datums must agree so that the stock is removed where the marks are.</p>",
+      "note": "sales wording and the leftover service text removed"
+    },
+    {
+      "find": "<p>Heat treatment processes, particularly <a href=\"/en/blog/heat-treating-cast-aluminum-t6-temper-explained-for-structural-parts\" data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">T6 tempering for structural aluminum parts</a>, can affect ejector pin mark visibility through microstructural changes and stress relief patterns.</p>",
+      "replace": "<p>Conventional high pressure die castings contain entrapped gas and are usually not solution treated, because the gas can blister the surface. Castings meant for <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">T6 heat treatment of cast aluminium</a> come from lower-gas processes, and marks and distortion near pins should be checked after heat treatment too. Further <a data-link=\"page:blog/category/casting\">die casting and metal casting articles</a> cover these processes in detail.</p>",
+      "note": "corrected vague claim; topic page link"
+    },
+    {
+      "find": "<p>Ejector pin marks appear darker after anodizing because the localized plastic deformation creates different crystal structures in the aluminum. These deformed areas have altered surface energy and porosity, causing the anodic oxide layer to form with different thickness and density. The result is visible color variation even when the dimensional differences are minimal.</p>",
+      "replace": "<p>The anodic film grows from the metal itself, so any local difference shows through: the step at the edge of a pad or depression and the change in texture where the pin face met the casting. High-silicon die casting alloys anodize to an uneven grey, which makes marks stand out further.</p>",
+      "note": "removed doubtful crystal-structure explanation"
+    },
+    {
+      "find": "<p>Use Euler's buckling formula: P_critical = (π² × E × I) / (K × L²). For tool steel pins (E = 200 GPa), calculate the area moment of inertia I = πd⁴/64, use K = 2.0 for pinned-free conditions, and L as unsupported length. Ensure your required ejection force stays below 70% of the calculated critical load for safety margin.</p>",
+      "replace": "<p>Use Euler's formula P_critical = (π² × E × I) / (K × L)², with E about 200 GPa for tool steel, I = πd⁴/64, K = 2.0 for a pin fixed at one end and free at the other, and L the unsupported length. Keep the load per pin well below the critical load and guide long pins.</p>",
+      "note": "formula corrected; invented 70 % margin removed"
+    },
+    {
+      "find": "<p>Yes, through proper design techniques including stripper plate ejection, blade ejectors, or strategic pin placement in non-visible areas. Stripper plates eliminate point contact entirely, while blade ejectors distribute forces linearly. Alternative approaches include air-assist ejection or designing parting lines to place all pins on hidden surfaces.</p>",
+      "replace": "<p>Usually yes. The cosmetic face is placed in the cover die, and all pins act from the ejector die on hidden faces, rib ends, bosses, overflows and the runner. Where that is not possible, the marked face can be given machining stock and machined after casting.</p>",
+      "note": "die casting answer without plastics techniques"
+    },
+    {
+      "find": "<p>For Class A cosmetic surfaces, marks should not exceed 0.05 mm depth with diameters under 2.0 mm. Class B surfaces can accept marks up to 0.15 mm depth. These limits apply to parts with natural aluminum finish; powder-coated parts can accept deeper marks (up to 0.20 mm) due to coating fill-in effects.</p>",
+      "replace": "<p>There is no general standard value. The buyer's cosmetic specification sets it for each surface class, for example no marks on Class A, flush or slightly raised pads on Class B and functional marks on Class C, with the accepted height or depth stated on the drawing.</p>",
+      "note": "invented depth limits removed"
+    },
+    {
+      "find": "<p>Higher ejection temperatures increase mark severity due to reduced material yield strength. Parts ejected above 200°C show 40-60% deeper marks than those cooled to 150°C. However, cooling time impacts cycle efficiency. Optimal ejection temperature balances mark severity against productivity requirements, typically 160-180°C for aluminum casting.</p>",
+      "replace": "<p>A hotter casting dents more easily under the same pin force, while a casting left longer in the die shrinks harder onto the cores and needs more force. The dwell before the die opens is a balance set during die trials, together with die temperature and release agent.</p>",
+      "note": "invented temperatures and percentages removed"
+    },
+    {
+      "find": "<p>Hardened tool steel pins (58-62 HRC) with polished surfaces provide optimal results. H13 tool steel offers excellent wear resistance and thermal stability. Pin surfaces should be polished to Ra 0.2 μm or better and treated with TiN coating for extended life. Avoid softer pin materials that can gall or deform during service.</p>",
+      "replace": "<p>Pins for aluminium die casting are made of hot-work tool steel such as H13 and are usually nitrided against wear and soldering. A smooth pin face and a well fitted bore matter more for the mark than the exact grade.</p>",
+      "note": "removed unsourced hardness, Ra and coating values"
+    },
+    {
+      "find": "<p>Retrofit options include increasing pin diameter (if space allows), adding more pins to distribute loads, converting to blade ejectors in critical areas, or implementing air-assist systems. Each approach requires careful analysis of existing die geometry and structural limitations. Complete stripper plate conversion typically requires extensive die modification and may not be cost-effective for existing tooling.</p>",
+      "replace": "<p>Options include larger or additional pins, blades, sleeves on bosses, new overflows with their own pins and better cooling of hot areas. Resetting pin lengths and replacing worn pins and bores often removes pads and flash rings without changing the die design.</p>",
+      "note": "die casting retrofit options"
+    },
+    {
+      "find": "<p>The formation of ejector pin marks occurs through a complex interaction of mechanical forces, material properties, and thermal conditions. When ejector pins contact the cast part, they create localized stress fields that exceed the material's elastic limit, resulting in permanent plastic deformation.</p>",
+      "replace": "<p>Two mechanisms produce the marks. A depression forms when the pressure under a pin face exceeds what the still hot casting can carry, so the metal yields locally. A raised pad, a ring or a fin is instead a copy of the die: of a pin that sits below the die face, or of the clearance around a worn pin that the metal has filled.</p>",
+      "note": "reviewer: generic stress-field text replaced; raised pads and flash are not plastic deformation"
+    },
+    {
+      "find": "K = 2.0 for a column fixed at one end and free at the other. Because",
+      "replace": "K = 2.0 for a column fixed at one end and free at the other, a conservative assumption for a pin that is also guided in its bore. Because",
+      "note": "reviewer: K = 2 is conservative for a guided pin"
+    },
+    {
+      "find": "<p>Statistical process control tracks ejector pin mark trends over production runs. Control charts monitor mark depth, frequency, and location patterns, enabling early detection of die wear or process parameter drift.</p>",
+      "replace": "<p>In production, a few marks on agreed faces can be measured at intervals and plotted on control charts. A growing pad height or a new flash ring points to pin or bore wear before parts fall outside the specification.</p>",
+      "note": "reviewer: filler made concrete"
+    },
+    {
+      "find": "<p>Acceptance criteria development requires collaboration between design, manufacturing, and quality teams. Criteria must balance cosmetic requirements with manufacturing feasibility, considering factors like part cost, production volume, and end-use application.</p>",
+      "replace": "<p>Acceptance criteria are best agreed between design, production and quality before the die is built and confirmed on first-article castings, so that the cosmetic requirement matches what the die and the chosen finish can deliver.</p>",
+      "note": "reviewer: filler tightened"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70156",
+        "sentence": "Decorative anodic coatings on aluminium are specified with the method for decorative and protective anodic coatings in ISO 7599."
+      },
+      {
+        "pool_id": "iso-33258",
+        "sentence": "Where marks are allowed can be shown on the drawing with the drawing indications for moulded parts given in ISO 10135, which cover castings as well as plastic parts."
+      }
+    ],
+    "internal_links": [
+      "ejector pin marks on injection molded parts -> Injection Molding Ejector Pin Marks: Negotiating Safe Zones on Cosmetic Surfaces (Phase 7.2)",
+      "draft angles for metal castings -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "Sand castings -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "surface finishes for cast parts -> Surface Finishes for Cast Parts: From Shot Peening to Powder Coat",
+      "T6 heat treatment of cast aluminium -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts",
+      "CNC machining of the cast faces -> page:services/cnc-machining",
+      "die casting and metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Leftover 'our manufacturing services' sentence, generic integration text, speculative software claims, invented tables of mark depths per alloy, surface treatment percentages, prices and hours, inspection equipment prices, and the cost section's percentages and euro figures. Plastics-only techniques (air-assist ejection, stripper plates as the standard solution) replaced by die casting practice: overflows, sleeves, blades, die temperature and soldering, flash at worn pins. Wrong claim that sand castings need ejector safe zones corrected.",
+    "figures": [
+      "Section through a die casting in the die: cover die forming the cosmetic face, ejector die with pins on a hidden inner face, a rib end, a boss and an overflow, and the ejector plate"
+    ],
+    "standards": "Euler buckling formula corrected to (K L) squared with K = 2.0 for a fixed-free column. ISO 10135 (drawing indications for moulded parts) and ISO 7599 (decorative anodic coatings) cited by scope only.",
+    "unsourced": "Removed: 0.2-2.0 mm mark sizes, HB values per alloy, mark depth and pin diameter table, 200/150/160-180 C ejection temperatures and 40-60 % deeper marks, pin edge radii, 1-3 degree draft, 50 MPa pressure limit, pin length limits, blade thickness and 60-80 % pressure reduction, air pressures, powder film thickness and 0.2 mm masking, etch depths, 30 C / double force, profilometer resolution, all inspection times and equipment prices, 15-30 % die complexity, all euro costs, 70 % buckling margin, Class A/B depth limits, 58-62 HRC, Ra 0.2 and TiN. Kept as general engineering knowledge without a source: E of about 200 GPa for tool steel, H13 and nitriding for die casting pins, high-silicon die casting alloys anodizing to uneven grey, HPDC castings generally not solution treated because of blistering. Reviewer: K = 2 noted as a conservative assumption for a pin guided in its bore."
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "slug": "die-casting-vs-cnc-machining-where-is-the-price-break-even-point",
+  "meta_title": "Die Casting vs CNC Machining: Break-Even Point | Microns Hub",
+  "meta_description": "Die casting vs CNC machining: how tooling amortization, cycle time and machining time per part set the break-even quantity, and what shifts it for a part.",
+  "excerpt": "Where does die casting start to beat CNC machining? The cost structure behind the break-even point: tooling, cycle time, machining time, tolerances and alloys.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<style>\n table {\n width: 100%;\n border-collapse: collapse;\n margin: 20px 0;\n font-size: 16px;\n text-align: left;\n }\n th, td {\n border: 1px solid #ddd;\n padding: 12px;\n }\n th {\n background-color: #f2f2f2;\n font-weight: bold;\n }\n tr:nth-child(even) {\n background-color: #f9f9f9;\n }\n</style>\n\n",
+      "replace": "",
+      "note": "embedded style block removed from the body (the template styles tables)"
+    },
+    {
+      "find": "Manufacturing engineers face this choice daily, yet many lack the precise mathematical framework to identify the true break-even point where tooling costs justify the switch from machining to casting.</p>",
+      "replace": "Manufacturing engineers face this choice often, and the break-even point where the die cost justifies the switch from machining to casting follows from a simple cost model fed with real quotes.</p>",
+      "note": "condescending filler tightened"
+    },
+    {
+      "find": "<p>This analysis examines the exact volume thresholds, cost drivers, and technical considerations that determine when die casting becomes more economical than CNC machining for metal components.</p>",
+      "replace": "<p>This article explains the cost structure behind that decision: how the die cost is amortized over the run, how cycle time and machining time per part drive the unit cost, and which technical factors move the break-even point for a given part.</p>",
+      "note": "promise of exact thresholds removed"
+    },
+    {
+      "find": "<ul>\n <li>Break-even typically occurs between 500-2,000 parts for aluminum components, depending on part complexity and machining requirements</li>\n <li>Die casting tooling costs range from €15,000-€80,000, while CNC setup costs are €200-€1,500 per part design</li>\n <li>Material utilization efficiency favors die casting at 85-95% vs CNC machining at 20-40% for complex geometries</li>\n <li>Surface finish and tolerance requirements can shift the break-even point by 200-500% in either direction</li>\n</ul>",
+      "replace": "<ul>\n <li>The break-even quantity is where the die cost, spread over the run, is paid back by die casting's lower cost per part; it must be calculated for each part from real quotes</li>\n <li>Die casting has a large fixed cost (the die) and a low variable cost (a short cycle and little scrap); CNC machining has a small fixed cost (programming, fixtures) and a higher variable cost (machine time and removed stock per part)</li>\n <li>Machining of cast features, alloy requirements, tolerances and finishes can move the break-even point substantially in either direction</li>\n <li>Die lead time and the cost of design changes often decide the question before unit cost does</li>\n</ul>",
+      "note": "invented thresholds, prices and percentages removed"
+    },
+    {
+      "find": "<p>Die casting costs consist of three primary elements: tooling investment, per-part material costs, and processing fees. Tooling represents the largest upfront investment, typically ranging from €15,000 for simple single-cavity aluminum dies to €80,000 for complex multi-cavity tools requiring slides and intricate core geometries.</p>",
+      "replace": "<p>Die casting costs consist of three primary elements: the die, material per part and processing per part. The die is the largest upfront investment; its cost rises with part size, the number of cavities and the slides and cores needed to form undercuts and holes.</p>",
+      "note": "invented die prices removed"
+    },
+    {
+      "find": "<p>Material costs in die casting benefit from near-net-shape production. Aluminum alloy A380 (equivalent to EN AC-AlSi9Cu3(Fe)) costs approximately €2.20-€2.80 per kilogram, with material utilization rates of 85-95% for well-designed parts. The casting process itself adds €0.80-€2.50 per part, depending on cycle time and part weight.</p>",
+      "replace": "<p>Material costs in die casting benefit from near-net-shape production: the shot weight is close to the part weight, and runners, overflows and biscuits can be remelted. The processing cost per part depends mainly on machine size and cycle time, which is short because the steel die extracts heat quickly, and it falls further when a die has several cavities.</p>",
+      "note": "alloy prices, utilization rates and processing costs removed"
+    },
+    {
+      "find": "<p>Secondary operations frequently required include <a href=\"/en/blog/ejector-pin-marks-designing-safe-zones-on-cosmetic-cast-surfaces\" data-link=\"article:3d5e6d7e-fb29-438e-8d3a-a08e0a8e8c62\">managing ejector pin marks on cosmetic surfaces</a>, trimming flash, and drilling holes that cannot be cast due to draft angle limitations.</p>",
+      "replace": "<p>Secondary operations frequently required include <a data-link=\"article:3d5e6d7e-fb29-438e-8d3a-a08e0a8e8c62\">managing ejector pin marks on cosmetic surfaces</a>, trimming flash, and drilling holes that cannot be cast because of draft or core limitations.</p>",
+      "note": "link kept"
+    },
+    {
+      "find": "<p>CNC machining costs follow a different pattern, with lower setup costs but higher per-part material and processing expenses. Setup costs typically range from €200-€1,500 per part design, including programming, tooling selection, and first article inspection.</p>",
+      "replace": "<p><a data-link=\"page:services/cnc-machining\">CNC machining</a> costs follow a different pattern: a small fixed cost and a higher cost per part. The fixed cost covers programming, fixtures, tool selection and first article inspection.</p>",
+      "note": "setup prices removed; the one service link placed at the first discussion of the process"
+    },
+    {
+      "find": "<p>Material costs in CNC machining suffer from significant waste generation. Starting with wrought aluminum 6061-T6 billet at €4.20-€5.50 per kilogram, complex parts often require removing 60-80% of the starting material, resulting in effective material costs of €8.50-€13.75 per kilogram of finished part weight.</p>",
+      "replace": "<p>Material cost in CNC machining is driven by removal. A part machined from <a data-link=\"material:aluminium-6061\">6061-T6 aluminum</a> bar or plate is paid for at the weight of the stock, not of the finished part, and a complex housing can turn most of that stock into chips. Chips are recycled, but they are worth far less than the bar.</p>",
+      "note": "invented prices and removal percentages removed; material page link"
+    },
+    {
+      "find": "<p>Machining time directly correlates with part complexity. Simple parts requiring 15-30 minutes of machine time at €45-€65 per hour create manageable per-part costs. However, complex geometries requiring 2-4 hours of machining time can reach €90-€260 per part in processing costs alone.</p>",
+      "replace": "<p>Machining time per part grows with complexity: the number of setups, the volume of material removed and fine features that need small tools. Machine time multiplied by the hourly rate is usually the largest part of a machined part's cost, and it falls only a little with quantity once programs and fixtures are paid for.</p>",
+      "note": "invented times and hourly rates removed"
+    },
+    {
+      "find": "<tr>\n <td>Initial Setup Cost</td>\n <td>€15,000-€80,000</td>\n <td>€200-€1,500</td>\n <td>Higher volumes favor casting</td>\n </tr>\n <tr>\n <td>Material Efficiency</td>\n <td>85-95%</td>\n <td>20-40%</td>\n <td>Significant per-part advantage</td>\n </tr>\n <tr>\n <td>Processing Cost/Part</td>\n <td>€0.80-€2.50</td>\n <td>€11.25-€65.00</td>\n <td>Major volume driver</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>€1.50-€8.00</td>\n <td>€0.50-€3.00</td>\n <td>Moderate impact</td>\n </tr>",
+      "replace": "<tr>\n <td>Up-front cost</td>\n <td>Die design, build and sampling: high</td>\n <td>Programming and fixtures: low</td>\n <td>Higher volumes favor casting</td>\n </tr>\n <tr>\n <td>Material use</td>\n <td>Near net shape; runners remelted</td>\n <td>Stock bought, much removed as chips</td>\n <td>Per-part advantage for casting</td>\n </tr>\n <tr>\n <td>Processing per part</td>\n <td>Short cycle, several cavities possible</td>\n <td>Machine time per part</td>\n <td>Main volume driver</td>\n </tr>\n <tr>\n <td>Secondary operations</td>\n <td>Trimming, deburring, machining of critical features</td>\n <td>Deburring, finishing</td>\n <td>Narrows the gap</td>\n </tr>",
+      "note": "invented prices and percentages replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>For a typical aluminum housing part weighing 250 grams:</p>\n<p>Die casting scenario:</p>\n<ul>\n <li>Tooling cost: €35,000</li>\n <li>Material cost per part: €0.55 (250g × €2.20/kg)</li>\n <li>Processing cost: €1.20</li>\n <li>Secondary operations: €2.80</li>\n <li>Total per part: €4.55</li>\n</ul>\n<p>CNC machining scenario:</p>\n<ul>\n <li>Setup cost: €800</li>\n <li>Material cost per part: €2.65 (625g billet × €4.25/kg, 40% utilization)</li>\n <li>Processing cost: €28.50 (38 minutes × €45/hour)</li>\n <li>Secondary operations: €1.20</li>\n <li>Total per part: €32.35</li>\n</ul>\n<p>Break-even calculation: (€35,000 - €800) ÷ (€32.35 - €4.55) = 1,230 parts</p>",
+      "replace": "<p>Each term needs its own input, taken from quotes for the specific part:</p>\n<ul>\n <li>Fixed cost, die casting: die design and manufacture, sampling and corrections</li>\n <li>Cost per part, die casting: alloy including runners, machine time per shot divided by the number of cavities, trimming, machining of cast features, finishing</li>\n <li>Fixed cost, CNC machining: programming, fixtures, first article inspection</li>\n <li>Cost per part, CNC machining: stock, machine time per part, deburring, finishing</li>\n</ul>\n<p>Because the cost of a machined part is mostly machine time, a part that takes long to machine reaches break-even at a lower quantity, while a part that machines quickly from bar may never justify a die. A die also has a limited life: when the planned volume exceeds it, a replacement die adds to the fixed cost.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Total cost against quantity for die casting and CNC machining</title><line x1=\"90\" y1=\"300\" x2=\"660\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"672,300 660,294 660,306\" fill=\"#1f2a37\"/><line x1=\"90\" y1=\"300\" x2=\"90\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"90,38 84,50 96,50\" fill=\"#1f2a37\"/><text x=\"100\" y=\"44\" fill=\"#1f2a37\">Total cost</text><text x=\"660\" y=\"328\" text-anchor=\"end\" fill=\"#1f2a37\">Quantity</text><line x1=\"90\" y1=\"280\" x2=\"640\" y2=\"60\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"90\" y1=\"200\" x2=\"640\" y2=\"140\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"84\" y=\"205\" text-anchor=\"end\" fill=\"#0f766e\">Die cost</text><text x=\"84\" y=\"285\" text-anchor=\"end\" fill=\"#b45309\">Setup</text><text x=\"560\" y=\"72\" text-anchor=\"end\" fill=\"#b45309\">CNC machining</text><text x=\"640\" y=\"166\" text-anchor=\"end\" fill=\"#0f766e\">Die casting</text><line x1=\"365\" y1=\"170\" x2=\"365\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><circle cx=\"365\" cy=\"170\" r=\"6\" fill=\"#1f2a37\"/><text x=\"365\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">Break-even</text><text x=\"225\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">CNC cheaper</text><text x=\"520\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">Casting cheaper</text></svg><figcaption>Illustration: the die cost makes die casting start higher, its lower cost per part makes its line flatter, and the two lines cross at the break-even quantity (schematic, no values, not to scale).</figcaption></figure>",
+      "note": "worked example with invented prices replaced by the structure of the inputs; figure"
+    },
+    {
+      "find": "<p>Real-world break-even points vary significantly based on part complexity and specification requirements. Simple brackets and housings typically break even between 500-1,200 parts, while complex assemblies with intricate internal features may not justify die casting until 3,000-5,000 parts.</p>",
+      "replace": "<p>Break-even points vary with part complexity. A more complex part raises both sides: the die needs slides and cores, and the machined part needs more setups and longer cycles. Whether complexity moves the break-even point up or down depends on which side grows faster.</p>",
+      "note": "invented quantities removed"
+    },
+    {
+      "find": "<tr>\n <th scope=\"col\">Part Complexity</th>\n <th scope=\"col\">Tooling Cost Range</th>\n <th scope=\"col\">Break-Even Volume</th>\n <th scope=\"col\">Example Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Simple (Basic geometry)</td>\n <td>€15,000-€25,000</td>\n <td>400-800 parts</td>\n <td>Brackets, simple housings</td>\n </tr>\n <tr>\n <td>Moderate (Some features)</td>\n <td>€25,000-€45,000</td>\n <td>800-1,800 parts</td>\n <td>Electronic enclosures</td>\n </tr>\n <tr>\n <td>Complex (Multiple slides)</td>\n <td>€45,000-€80,000</td>\n <td>1,500-4,000 parts</td>\n <td>Automotive components</td>\n </tr>\n <tr>\n <td>Highly Complex</td>\n <td>€80,000+</td>\n <td>3,000+ parts</td>\n <td>Transmission cases</td>\n </tr>",
+      "replace": "<tr>\n <th scope=\"col\">Part complexity</th>\n <th scope=\"col\">Die</th>\n <th scope=\"col\">CNC machining</th>\n <th scope=\"col\">Example applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Simple (basic geometry)</td>\n <td>Simple die without slides</td>\n <td>Short cycle from bar or plate</td>\n <td>Brackets, simple housings</td>\n </tr>\n <tr>\n <td>Moderate (some features)</td>\n <td>Some cores</td>\n <td>Several setups</td>\n <td>Electronic enclosures</td>\n </tr>\n <tr>\n <td>Complex (multiple slides)</td>\n <td>Slides add cost and maintenance</td>\n <td>Many setups, long cycles, much stock removed</td>\n <td>Automotive components</td>\n </tr>\n <tr>\n <td>Highly complex</td>\n <td>Large, costly die</td>\n <td>Often 5-axis, very long cycles</td>\n <td>Transmission cases</td>\n </tr>",
+      "note": "invented die prices and break-even quantities replaced by cost drivers"
+    },
+    {
+      "find": "<p>Tight tolerance requirements favor CNC machining, particularly for dimensions requiring ±0.025 mm or better. Die casting typically achieves ±0.1 mm on non-parting line dimensions, with parting line dimensions holding ±0.2 mm under optimal conditions.</p>",
+      "replace": "<p>Tight tolerances favor CNC machining. Die castings hold closer dimensions within one die half than across the parting line, and NADCA's <a data-link=\"src:nadca-standards\">product specification standards for die castings</a> distinguish standard tolerances from precision tolerances, which cost more to hold. What <a data-link=\"article:66ae73db-d8cc-46b6-bc91-a7b0e0aa2637\">die casting tolerances can realistically achieve</a> sets how many features must be machined afterwards.</p>",
+      "note": "unsourced tolerance values removed; NADCA source; internal link"
+    },
+    {
+      "find": "<p>Critical dimensions often require post-casting machining operations, adding €3.50-€12.00 per part depending on setup complexity. When more than 30% of part features require secondary machining, the break-even point can shift from 1,200 parts to 2,800 parts for the same component.</p>",
+      "replace": "<p>Critical dimensions that must be machined add a fixture, a program and machine time to every casting, so the cast part's cost rises and the break-even quantity moves up. The more of the part that needs machining, the closer the cast route comes to the cost structure of machining from solid. Planning <a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">machining stock and fixturing for cast faces</a> early keeps that cost down.</p>",
+      "note": "invented costs and break-even shift removed; internal link"
+    },
+    {
+      "find": "<p>Surface finish requirements also impact economics. Die casting naturally produces Ra 1.6-3.2 μm surfaces, while CNC machining can achieve Ra 0.8-1.6 μm directly. Cosmetic applications requiring Ra 0.4 μm or better necessitate additional polishing operations costing €8.50-€25.00 per part.</p>",
+      "replace": "<p>Surface finish requirements also matter. A die casting copies the die surface, while a machined face has a finish set by the tool and cutting parameters. Cosmetic parts in either process often need blasting, polishing or coating; that cost moves the break-even point only when one route needs more finishing than the other.</p>",
+      "note": "unsourced Ra values and prices removed"
+    },
+    {
+      "find": "<p>Material choice significantly affects break-even calculations through both raw material costs and processing considerations. Aluminum alloys A380 and A383 (EN AC-AlSi9Cu3(Fe) and EN AC-AlSi10Mg(Cu)) offer excellent castability at €2.20-€2.80 per kilogram, while high-strength alternatives like A357 (EN AC-AlSi7Mg0.3) cost €3.20-€4.10 per kilogram.</p>",
+      "replace": "<p>Material choice affects both sides of the calculation. Die casting alloys such as A380 and A383 are made for high-pressure die casting and fill thin walls well. Alloys chosen for strength and ductility after heat treatment, such as A356 and A357, are mostly cast in sand or permanent molds or by high-integrity processes rather than by conventional die casting.</p>",
+      "note": "prices removed; wrong EN equivalents removed (A357 is not AlSi7Mg0.3, A383 is not AlSi10Mg(Cu))"
+    },
+    {
+      "find": "<p>For applications requiring <a href=\"/en/blog/heat-treating-cast-aluminum-t6-temper-explained-for-structural-parts\" data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">T6 temper heat treatment for structural applications</a>, additional costs of €2.80-€5.20 per part must be factored into break-even calculations.</p>",
+      "replace": "<p>When a part needs a <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">T6 temper for structural strength</a>, heat treatment adds cost per part, and a die cast part then usually needs a vacuum or other high-integrity process, because conventional die castings can blister during solution treatment.</p>",
+      "note": "invented cost removed; blistering caveat added"
+    },
+    {
+      "find": "<p>CNC machining offers broader material flexibility, including grades like 6061-T6, 7075-T6, and 2024-T4 that cannot be die cast. However, exotic alloys can cost €8.50-€18.00 per kilogram, further favoring die casting for high-volume production.</p>",
+      "replace": "<p>CNC machining offers broader material choice, including wrought grades such as 6061-T6, 7075-T6 and 2024-T4 that are not die cast. When the application needs the properties of a wrought alloy, the comparison ends there: the part is machined, forged or made by another wrought route.</p>",
+      "note": "prices removed; illogical conclusion corrected"
+    },
+    {
+      "find": "<tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Die Casting Suitability</th>\n <th scope=\"col\">Cost per kg</th>\n <th scope=\"col\">Break-Even Impact</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A380 (AlSi9Cu3)</td>\n <td>Excellent</td>\n <td>€2.20-€2.80</td>\n <td>Baseline</td>\n </tr>\n <tr>\n <td>A356 (AlSi7Mg0.3)</td>\n <td>Good</td>\n <td>€2.80-€3.60</td>\n <td>+15% volume</td>\n </tr>\n <tr>\n <td>6061-T6</td>\n <td>Not suitable</td>\n <td>€4.20-€5.50</td>\n <td>CNC only</td>\n </tr>\n <tr>\n <td>7075-T6</td>\n <td>Not suitable</td>\n <td>€8.50-€12.00</td>\n <td>CNC only</td>\n </tr>",
+      "replace": "<tr>\n <th scope=\"col\">Material grade</th>\n <th scope=\"col\">Die casting suitability</th>\n <th scope=\"col\">Consequence for the comparison</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A380 (AlSi9Cu3)</td>\n <td>Made for die casting</td>\n <td>Baseline</td>\n </tr>\n <tr>\n <td>A356 (AlSi7Mg0.3)</td>\n <td>Mainly sand, permanent mold and high-integrity processes</td>\n <td>Compare with the casting process it needs</td>\n </tr>\n <tr>\n <td>6061-T6</td>\n <td>Not die cast</td>\n <td>Machined or another wrought route</td>\n </tr>\n <tr>\n <td>7075-T6</td>\n <td>Not die cast</td>\n <td>Machined or another wrought route</td>\n </tr>",
+      "note": "prices and the invented +15 % removed"
+    },
+    {
+      "find": "<h3>Low Volume Production (50-500 Parts)</h3>\n<p>Low volume production almost universally favors CNC machining due to tooling cost amortization challenges. Even simple die casting tools costing €15,000 result in €30-€300 per part in tooling costs alone before considering processing expenses.</p>",
+      "replace": "<h3>Low Volume Production</h3>\n<p>Low volume production almost always favors CNC machining because the die cost has to be spread over few parts, and that share alone can exceed the full cost of a machined part.</p>",
+      "note": "invented ranges removed from heading and text"
+    },
+    {
+      "find": "<p>Exceptions occur when parts require extensive machining operations exceeding 3-4 hours per part, or when material waste approaches 85-90% of starting billet weight. In these scenarios, even small volumes of 200-300 parts may justify simple casting tools.</p>",
+      "replace": "<p>Exceptions occur when a part needs very long machining time or turns most of its stock into chips. Even then, a cheaper tooling route, such as sand or <a data-link=\"article:60b9c7ed-1f78-4347-aa15-6450ab4188b2\">investment casting</a> followed by machining, is often a better comparison than a production die.</p>",
+      "note": "invented numbers removed; internal link"
+    },
+    {
+      "find": "<p>Prototype and pre-production runs benefit from CNC machining's flexibility, allowing design iterations without tooling modifications. Setup costs of €200-€800 per design change remain manageable compared to €5,000-€15,000 die modifications.</p>",
+      "replace": "<p>Prototype and pre-production runs benefit from CNC machining's flexibility: a design change means a new program and perhaps a new fixture, whereas a die change means modifying hardened tool steel, if the change is possible at all.</p>",
+      "note": "invented costs removed"
+    },
+    {
+      "find": "<h3>Medium Volume Production (500-5,000 Parts)</h3>",
+      "replace": "<h3>Medium Volume Production</h3>",
+      "note": "invented range removed from heading"
+    },
+    {
+      "find": "<p>Simple parts with relaxed tolerances (±0.2 mm) typically favor die casting above 800-1,200 parts. Complex parts requiring multiple secondary operations may not justify casting until 2,500-3,500 parts, depending on machining time requirements.</p>",
+      "replace": "<p>Simple parts with relaxed tolerances move toward die casting at lower quantities. Parts that need many machined features after casting move the break-even point up, by an amount that depends on how much machining time remains per part.</p>",
+      "note": "invented quantities removed"
+    },
+    {
+      "find": "<h3>High Volume Production (5,000+ Parts)</h3>\n<p>High volume production strongly favors die casting for parts compatible with casting alloys and geometric constraints. Tooling costs amortize to €0.50-€8.00 per part, making total part costs significantly lower than CNC alternatives.</p>",
+      "replace": "<h3>High Volume Production</h3>\n<p>High volume production strongly favors die casting for parts that suit casting alloys and the geometric limits of a die: the die cost per part becomes small and the short cycle dominates the unit cost.</p>",
+      "note": "invented ranges removed"
+    },
+    {
+      "find": "<p>Multi-cavity tooling becomes economically viable at volumes exceeding 8,000-12,000 parts annually. Four-cavity dies increase initial tooling costs by 40-60% but reduce per-part processing costs by 35-45%, further improving die casting economics.</p>",
+      "replace": "<p>Multi-cavity dies become worthwhile at higher annual volumes: they cost more to build but produce several parts per shot, which cuts the processing cost per part.</p>",
+      "note": "invented thresholds and percentages removed"
+    },
+    {
+      "find": "<p>Automation integration opportunities emerge at high volumes, with robotic trimming and secondary operations reducing labor costs by €0.80-€2.20 per part. CNC machining faces automation challenges due to varying cycle times and setup requirements.</p>",
+      "replace": "<p>At high volumes, extraction, trimming and handling of castings are often automated, which lowers labor cost per part further.</p>",
+      "note": "invented savings and an unsupported claim removed"
+    },
+    {
+      "find": "<p>Automotive components typically feature complex geometries with moderate tolerance requirements, favoring die casting at relatively low volumes of 1,200-2,800 parts annually. Weight reduction pressures drive thin-wall casting requirements, increasing tooling complexity and costs.</p>",
+      "replace": "<p>Automotive components typically combine complex geometry, moderate tolerances and high annual volumes, which suits die casting. Weight reduction drives thin-wall castings, which raises die complexity and cost.</p>",
+      "note": "invented low volumes removed"
+    },
+    {
+      "find": "<p>Crash safety requirements often mandate specific material properties achievable only through wrought aluminum grades, forcing CNC machining selection regardless of volume considerations. Critical structural components requiring 7075-T6 strength levels cannot utilize die casting alternatives.</p>",
+      "replace": "<p>Structural and crash-relevant parts need ductility that conventional die castings do not provide. Such parts are made from wrought alloys, for example as extrusions or forgings, or by vacuum high-integrity die casting with alloys developed for it.</p>",
+      "note": "overstated claim corrected"
+    },
+    {
+      "find": "<p>Cost pressures in automotive applications make break-even analysis critical, with target manufacturing costs often driving production method selection. Annual volume commitments enable tooling investment amortization over 3-5 year model lifecycles.</p>",
+      "replace": "<p>Cost pressures in automotive applications make break-even analysis critical, with target costs often driving the choice of process. Volume commitments over a vehicle program let the die cost be spread over the whole program.</p>",
+      "note": "unsourced lifecycle years removed"
+    },
+    {
+      "find": "<p>Rapid product development cycles favor CNC machining for initial production runs, with potential conversion to die casting for successful products exceeding 2,000-3,000 units annually. Design optimization for casting often occurs during product lifecycle management.</p>",
+      "replace": "<p>Rapid product development cycles favor CNC machining for initial production runs, with conversion to die casting once a product's volume is proven. The design is then adapted for casting: draft, uniform walls and cored holes.</p>",
+      "note": "invented volumes removed"
+    },
+    {
+      "find": "<p>Cosmetic requirements in consumer electronics frequently require additional finishing operations costing €5.50-€18.00 per part, significantly impacting break-even calculations. Anodizing, powder coating, and polishing operations must be factored into total manufacturing costs.</p>\n\n<p>When evaluating manufacturing options, Microns Hub provides direct manufacturer relationships ensuring superior quality control and competitive pricing compared to marketplace platforms. Our technical expertise spans both die casting and CNC machining capabilities, allowing objective recommendations based purely on your project requirements rather than process limitations.</p>",
+      "replace": "<p>Cosmetic requirements in consumer electronics add finishing to both routes: anodizing is typical for machined wrought parts, powder coating or painting for castings. These operations belong in the total cost of each route.</p>",
+      "note": "invented costs removed; sales paragraph (marketplace comparison, company claims) deleted"
+    },
+    {
+      "find": "<p>This hybrid approach works effectively when 60-70% of part geometry can be cast to near-net-shape, with remaining features requiring ±0.025 mm tolerances or better surface finishes. Break-even volumes typically range from 800-1,800 parts, depending on machining operation complexity.</p>",
+      "replace": "<p>This approach works well when most of the geometry can be cast near net shape and only a few features need machined tolerances or finishes. Its break-even point lies between those of pure casting and pure machining, depending on how much machining remains. The machining stock on those faces can be specified with the <a data-link=\"src:iso-77952\">machining allowance grades for castings in ISO 8062-3</a>.</p>",
+      "note": "invented percentages and quantities removed; ISO 8062-3 source"
+    },
+    {
+      "find": "<p>Investment casting alternatives should be considered for complex internal geometries incompatible with die casting draft requirements. While tooling costs are lower (€5,000-€15,000), processing costs increase to €8.50-€25.00 per part, shifting break-even points to 2,800-5,200 parts.</p>",
+      "replace": "<p>Investment casting is worth comparing for complex geometries that a die cannot form because of draft or undercuts. Its wax-pattern tooling usually costs less than a die, but every part carries the cost of a pattern and a ceramic shell, so its cost per part stays above that of die casting.</p>",
+      "note": "invented prices and quantities removed"
+    },
+    {
+      "find": "Die casting designs benefit from uniform wall thickness, generous draft angles (1.5-3.0 degrees), and elimination of undercuts requiring complex tooling.",
+      "replace": "Die casting designs benefit from uniform wall thickness, generous draft and the elimination of undercuts that would need slides.",
+      "note": "unsourced draft range removed"
+    },
+    {
+      "find": "<p>CNC machining designs should minimize deep pockets, thin walls, and complex 3D surfaces requiring extensive tool paths. Standard tooling compatibility reduces setup costs by €150-€450 per part design, improving low-volume economics.</p>",
+      "replace": "<p>CNC machining designs should minimize deep pockets, thin walls and complex 3D surfaces that need long tool paths. Designing for standard cutters and few setups lowers programming and fixture cost, which matters most at low volumes.</p>",
+      "note": "invented savings removed"
+    },
+    {
+      "find": "<p>Cross-functional design reviews involving manufacturing engineers during concept development can identify optimal manufacturing methods before detailed design investment. This approach prevents costly redesign efforts when production scaling occurs.</p>\n<p>For manufacturers requiring both precision machining and casting capabilities, our manufacturing services provide integrated solutions spanning multiple production methods. Additionally, our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> offer alternative approaches for housing and bracket applications where neither casting nor machining provides optimal cost-performance ratios.</p>",
+      "replace": "<p>Cross-functional design reviews involving manufacturing engineers during concept development can identify the right process before detailed design investment, which prevents costly redesign when production scales. Where a housing or bracket is mostly flat, sheet metal fabrication is a third route worth costing, since it needs neither a die nor long machining time. More <a data-link=\"page:blog/category/casting\">casting design articles</a> cover draft, wall thickness and porosity in detail.</p>",
+      "note": "sales paragraph with unlinked 'our manufacturing services' removed; sheet metal service link dropped (one service link only); topic page link"
+    },
+    {
+      "find": "<p>Die casting quality depends heavily on process control and tooling maintenance. Porosity, cold shuts, and dimensional variation can affect 2-8% of production without proper controls. Statistical process control implementation adds €0.25-€0.80 per part but reduces rejection rates to below 1%.</p>",
+      "replace": "<p>Die casting quality depends heavily on process control and die maintenance. Porosity, cold shuts and dimensional drift are controlled by monitoring the process, and statistical process control adds a small cost per part that is usually repaid in lower scrap.</p>",
+      "note": "invented scrap rates and costs removed"
+    },
+    {
+      "find": "<p>CNC machining offers superior dimensional control and repeatability, with capable processes achieving Cpk values of 1.67 or higher for critical dimensions. This reliability advantage can justify higher per-part costs for applications where field failures create significant warranty exposure.</p>",
+      "replace": "<p>CNC machining offers close dimensional control and repeatability on critical dimensions. This can justify a higher cost per part where field failures create significant warranty exposure.</p>",
+      "note": "unsourced Cpk claim removed"
+    },
+    {
+      "find": "<p>Die casting lead times include 6-16 weeks for tooling fabrication, followed by 2-4 weeks for first article approval and process optimization. Production lead times typically range from 3-8 weeks depending on volume requirements and complexity.</p>",
+      "replace": "<p>Die casting lead time starts with designing, building and sampling the die until first articles are approved, which takes far longer than preparing a machining job and grows with die complexity. Once the die is approved, production lead time depends on volume and the caster's capacity.</p>",
+      "note": "invented lead times removed"
+    },
+    {
+      "find": "<p>CNC machining offers shorter initial lead times of 1-3 weeks for first articles, with production scalability limited by machine capacity. High-volume CNC production may require 6-12 weeks lead times due to capacity constraints.</p>",
+      "replace": "<p>CNC machining reaches first articles much sooner because only programs and fixtures are needed. At high volumes, machine hours become the limit.</p>",
+      "note": "invented lead times removed"
+    },
+    {
+      "find": "<tr>\n <td>Initial Setup</td>\n <td>6-16 weeks</td>\n <td>1-3 weeks</td>\n <td>Favors CNC for urgency</td>\n </tr>\n <tr>\n <td>First Article</td>\n <td>2-4 weeks</td>\n <td>3-7 days</td>\n <td>CNC advantage</td>\n </tr>\n <tr>\n <td>Production Scaling</td>\n <td>2-4 weeks</td>\n <td>4-8 weeks</td>\n <td>Casting scales faster</td>\n </tr>\n <tr>\n <td>Design Changes</td>\n <td>4-12 weeks</td>\n <td>1-2 weeks</td>\n <td>CNC flexibility advantage</td>\n </tr>",
+      "replace": "<tr>\n <td>Initial setup</td>\n <td>Die design and build</td>\n <td>Programs and fixtures</td>\n <td>Favors CNC for urgency</td>\n </tr>\n <tr>\n <td>First article</td>\n <td>After die sampling and corrections</td>\n <td>Soon after programming</td>\n <td>CNC advantage</td>\n </tr>\n <tr>\n <td>Production scaling</td>\n <td>High output per die once approved</td>\n <td>Limited by machine hours</td>\n <td>Casting scales faster</td>\n </tr>\n <tr>\n <td>Design changes</td>\n <td>Die modification, sometimes impossible</td>\n <td>Program and fixture change</td>\n <td>CNC flexibility advantage</td>\n </tr>",
+      "note": "invented durations replaced by what each step involves"
+    },
+    {
+      "find": "<p>Break-even points typically range from 500-2,000 parts for aluminum components, depending on part complexity and machining requirements. Simple brackets may break even at 400-800 parts, while complex housings requiring multiple secondary operations may not justify die casting until 2,500-4,000 parts. The exact break-even point depends on tooling costs (€15,000-€80,000), material utilization efficiency, and per-part processing costs.</p>",
+      "replace": "<p>There is no typical number that transfers from one part to another. The break-even quantity is the die cost minus the CNC setup cost, divided by the difference in cost per part, and each input has to come from quotes for the specific part. Long machining times pull it down; parts that machine quickly from bar, or castings that need much machining, push it up.</p>",
+      "note": "invented quantities and prices removed"
+    },
+    {
+      "find": "<p>Die casting typically achieves ±0.1 mm on non-parting line dimensions and ±0.2 mm on parting line features. CNC machining can hold ±0.025 mm or tighter on critical dimensions. When more than 30% of part features require tolerances tighter than ±0.1 mm, break-even points can shift from 1,200 parts to 2,800 parts due to required secondary machining operations costing €3.50-€12.00 per part.</p>",
+      "replace": "<p>Die castings hold standard tolerances or, at extra cost, precision tolerances, and dimensions across the parting line vary more than those within one die half. Tighter features are machined after casting, which adds machine time to every part and raises the break-even quantity.</p>",
+      "note": "invented values removed"
+    },
+    {
+      "find": "<p>Die casting is limited to alloys like A380, A383, and A356 (AlSi9Cu3, AlSi10Mg, AlSi7Mg0.3) costing €2.20-€4.10 per kilogram. CNC machining can utilize wrought alloys including 6061-T6, 7075-T6, and 2024-T4, though at higher material costs of €4.20-€18.00 per kilogram. Applications requiring high-strength alloys like 7075-T6 must use CNC machining regardless of volume considerations.</p>",
+      "replace": "<p>Die casting uses alloys made for it, such as A380 and A383. CNC machining can use wrought alloys including 6061-T6, 7075-T6 and 2024-T4, which are not die cast. When an application needs a wrought alloy's properties, the part is machined or made by another wrought route, whatever the volume.</p>",
+      "note": "prices and wrong alloy designations removed"
+    },
+    {
+      "find": "<p>Die casting costs are driven by initial tooling investment (€15,000-€80,000) and relatively low per-part costs (€4.50-€8.50). CNC machining features low setup costs (€200-€1,500) but high per-part costs due to material waste (60-80% scrap rate) and processing time charges of €45-€65 per hour. Material utilization efficiency strongly favors die casting at 85-95% versus 20-40% for CNC machining.</p>",
+      "replace": "<p>Die casting is driven by the die investment and a low cost per part set by cycle time and alloy weight. CNC machining is driven by machine time per part and by stock that is partly turned into chips, with a low setup cost.</p>",
+      "note": "invented prices and rates removed"
+    },
+    {
+      "find": "<p>Simple parts with basic geometry favor die casting at volumes above 400-800 parts. Complex parts requiring slides, multiple undercuts, or intricate internal features increase tooling costs to €45,000-€80,000+, pushing break-even points to 1,500-4,000 parts. CNC machining handles complex geometries without tooling penalties but suffers from increased cycle times and material waste on intricate parts.</p>",
+      "replace": "<p>Simple parts are quick to machine, so CNC machining stays competitive for longer. Complex parts need slides and cores in the die, but also more setups and longer cycles in machining; which effect dominates decides whether complexity favors casting.</p>",
+      "note": "invented values removed"
+    },
+    {
+      "find": "<p>Die casting commonly requires trimming flash, drilling holes that cannot be cast due to draft angles, and machining critical dimensions, adding €1.50-€8.00 per part. CNC machining typically requires minimal secondary operations (€0.50-€3.00 per part) such as deburring and cleaning. However, cosmetic applications may require additional surface treatments for both processes, costing €5.50-€25.00 per part.</p>",
+      "replace": "<p>Die castings commonly need trimming, deburring, drilling or tapping of features that cannot be cast, and machining of critical dimensions. Machined parts usually need only deburring and cleaning. Cosmetic finishes can be needed in both routes.</p>",
+      "note": "invented costs removed"
+    },
+    {
+      "find": "<p>Die casting requires 6-16 weeks for tooling fabrication plus 2-4 weeks for process optimization, but then offers rapid production scaling. CNC machining provides 1-3 week lead times for first articles and greater flexibility for design changes (1-2 weeks versus 4-12 weeks for die modifications). High-volume CNC production may face capacity constraints requiring 6-12 week lead times, while die casting scales more efficiently once tooling is complete.</p>",
+      "replace": "<p>A die must be designed, built and sampled before the first approved casting, which takes far longer than preparing a CNC machining job, and design changes are faster and cheaper in machining. Once the die is approved, die casting produces large quantities quickly, while high-volume machining is limited by machine hours.</p>",
+      "note": "invented durations removed"
+    },
+    {
+      "find": "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Total cost against quantity for die casting and CNC machining</title><line x1=\"90\" y1=\"300\" x2=\"660\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"672,300 660,294 660,306\" fill=\"#1f2a37\"/><line x1=\"90\" y1=\"300\" x2=\"90\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"90,38 84,50 96,50\" fill=\"#1f2a37\"/><text x=\"100\" y=\"44\" fill=\"#1f2a37\">Total cost</text><text x=\"660\" y=\"328\" text-anchor=\"end\" fill=\"#1f2a37\">Quantity</text><line x1=\"90\" y1=\"280\" x2=\"640\" y2=\"60\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"90\" y1=\"200\" x2=\"640\" y2=\"140\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"84\" y=\"205\" text-anchor=\"end\" fill=\"#0f766e\">Die cost</text><text x=\"84\" y=\"285\" text-anchor=\"end\" fill=\"#b45309\">Setup</text><text x=\"560\" y=\"72\" text-anchor=\"end\" fill=\"#b45309\">CNC machining</text><text x=\"640\" y=\"166\" text-anchor=\"end\" fill=\"#0f766e\">Die casting</text><line x1=\"365\" y1=\"170\" x2=\"365\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><circle cx=\"365\" cy=\"170\" r=\"6\" fill=\"#1f2a37\"/><text x=\"365\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">Break-even</text><text x=\"225\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">CNC cheaper</text><text x=\"520\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">Casting cheaper</text></svg>",
+      "replace": "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Total cost against quantity for die casting and CNC machining</title><line x1=\"130\" y1=\"300\" x2=\"700\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"712,300 700,294 700,306\" fill=\"#1f2a37\"/><line x1=\"130\" y1=\"300\" x2=\"130\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"130,38 124,50 136,50\" fill=\"#1f2a37\"/><text x=\"140\" y=\"44\" fill=\"#1f2a37\">Total cost</text><text x=\"700\" y=\"328\" text-anchor=\"end\" fill=\"#1f2a37\">Quantity</text><line x1=\"130\" y1=\"280\" x2=\"680\" y2=\"60\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"130\" y1=\"200\" x2=\"680\" y2=\"140\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"124\" y=\"205\" text-anchor=\"end\" fill=\"#0f766e\">Die cost</text><text x=\"124\" y=\"285\" text-anchor=\"end\" fill=\"#b45309\">Setup</text><text x=\"600\" y=\"72\" text-anchor=\"end\" fill=\"#b45309\">CNC machining</text><text x=\"680\" y=\"166\" text-anchor=\"end\" fill=\"#0f766e\">Die casting</text><line x1=\"405\" y1=\"170\" x2=\"405\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><circle cx=\"405\" cy=\"170\" r=\"6\" fill=\"#1f2a37\"/><text x=\"405\" y=\"328\" text-anchor=\"middle\" fill=\"#1f2a37\">Break-even</text><text x=\"265\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">CNC cheaper</text><text x=\"560\" y=\"288\" text-anchor=\"middle\" fill=\"#1f2a37\">Casting cheaper</text></svg>",
+      "note": "reviewer: chart shifted 40 px right so the left-hand labels have room for longer translations"
+    },
+    {
+      "find": "Its break-even point lies between those of pure casting and pure machining, depending on how much machining remains.",
+      "replace": "Compared with machining from solid, its break-even quantity rises with the machining time left on each casting.",
+      "note": "reviewer: the hybrid route is the cast route of the model; clarified"
+    },
+    {
+      "find": "Die castings typically require 100% visual inspection and periodic dimensional verification, while CNC parts may need only statistical sampling after process qualification.",
+      "replace": "Die castings are often visually inspected in full for surface defects, with periodic dimensional checks, while machined parts are often checked by sampling once the process is qualified.",
+      "note": "reviewer: softened a generalisation"
+    },
+    {
+      "find": "Several technical considerations can dramatically shift break-even calculations beyond simple volume economics.",
+      "replace": "Several technical factors can shift the break-even point well away from what volume alone suggests.",
+      "note": "reviewer: filler tightened"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "Die castings hold closer dimensions within one die half than across the parting line, and NADCA's product specification standards for die castings distinguish standard tolerances from precision tolerances, which cost more to hold."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "The machining stock on those faces can be specified with the machining allowance grades for castings in ISO 8062-3."
+      }
+    ],
+    "internal_links": [
+      "managing ejector pin marks on cosmetic surfaces -> Ejector Pin Marks: Designing \"Safe Zones\" on Cosmetic Cast Surfaces (kept)",
+      "die casting tolerances can realistically achieve -> Tolerances in Die Casting: What is Realistic for NADCA Standards?",
+      "machining stock and fixturing for cast faces -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "T6 temper for structural strength -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts (kept, anchor shortened)",
+      "investment casting -> Investment Casting (Lost Wax): Achieving Impossible Geometries in Steel",
+      "6061-T6 aluminum -> material:aluminium-6061",
+      "CNC machining -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "casting design articles -> page:blog/category/casting"
+    ],
+    "removed": "Embedded <style> block; the marketplace/company sales paragraph; the 'our manufacturing services' paragraph and the sheet metal service link; all invented euro prices (dies, setups, alloys per kg, processing, secondary operations, finishing, die modifications), the worked example with its 1,230-part result, all break-even quantity ranges, material utilization percentages, Ra values, tolerance values, lead times in weeks, scrap rates, Cpk, multi-cavity percentages and automotive volumes.",
+    "figures": [
+      "Schematic total cost against quantity: die casting starts at the die cost with a flat slope, CNC machining starts at a small setup cost with a steep slope, and the lines cross at the break-even quantity (no values)."
+    ],
+    "standards": "NADCA product specification standards (standard and precision tolerances, verified on the NADCA page) and ISO 8062-3:2023 machining allowance grades named. Wrong EN equivalents removed (A357 is EN AC-AlSi7Mg0.6, not AlSi7Mg0.3; A383 is not AlSi10Mg(Cu)). No corrections listed in file 10.",
+    "unsourced": "Removed rather than softened, as the brief requires for this article: every unit price, tool price and break-even quantity (EUR 15,000-80,000 dies, EUR 200-1,500 setups, EUR 2.20-18.00/kg, EUR 45-65/h, 500-2,000 and the other quantity ranges, 1,230 parts), utilization 85-95 % vs 20-40 %, 200-500 % shift, ±0.025/0.1/0.2 mm, Ra 0.4-3.2 µm, 2-8 % defects, Cpk 1.67, lead times 1-16 weeks, multi-cavity +40-60 % / -35-45 %, 3-5 year lifecycles. Stated from general knowledge without a pool source: conventional die castings blister in solution treatment; A356/A357 are mainly sand, permanent mold or high-integrity alloys; runners can be remelted. Reviewer: break-even chart shifted right for label room; hybrid break-even sentence clarified; inspection generalisation softened."
+  }
+}

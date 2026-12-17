@@ -1,0 +1,232 @@
+{
+  "slug": "designing-draft-angles-for-metal-castings-a-practical-guide-for-engineers",
+  "meta_title": "Draft Angles for Metal Castings: A Practical Guide",
+  "meta_description": "Draft angles for metal castings by process and alloy: why cores need more draft, how depth and texture change it and how to show draft on drawings.",
+  "excerpt": "How much draft does a metal casting need? Compare die, sand and investment casting, see why cores need more draft and how depth and texture change the angle.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Draft angles are often overlooked during the design phase, yet inadequate draft specifications cause up to 40% of casting defects in precision metal components. The difference between a part that releases cleanly from the mold and one that requires expensive secondary operations lies in understanding the complex relationship between material properties, geometry, and manufacturing constraints.</p>",
+      "replace": "<p>Draft angles for metal castings are often left until late in the design, yet a casting without enough draft sticks in the die or damages the mould, and the fix is expensive once tooling exists. Draft is the taper given to walls that run parallel to the direction in which the pattern, core or casting is withdrawn. The right amount depends on the casting process, the alloy, the depth of the feature and the surface texture.</p>",
+      "note": "removed the unsourced 40 % claim"
+    },
+    {
+      "find": "<ul>\n <li>Draft angles typically range from 0.5° to 3° depending on casting process, with die casting requiring minimal angles (0.5-1°) while sand casting needs 1-3°</li>\n <li>Internal features require 25-50% steeper draft angles than external surfaces due to shrinkage forces during cooling</li>\n <li>Proper draft angle design can reduce machining costs by 30-60% by eliminating secondary operations on non-critical surfaces</li>\n <li>Material selection directly impacts draft requirements, with aluminum alloys allowing tighter angles than steel or iron castings</li>\n</ul>",
+      "replace": "<ul>\n <li>Die casting, with polished steel dies, generally needs less draft than sand casting; the caster's design rules give the values for each alloy and depth</li>\n <li>Internal walls and cores need more draft than external walls, because the casting shrinks onto them as it cools</li>\n <li>Faces that must have no draft are cast with machining stock and machined afterwards</li>\n <li>Draft should be shown on the drawing, with the side of the nominal dimension stated, so that it is not confused with a tolerance</li>\n</ul>",
+      "note": "takeaways without invented percentages"
+    },
+    {
+      "find": "<p>Draft angles serve as the primary mechanism for successful part ejection from casting molds. Without adequate draft, the cooling metal shrinks onto the mold surfaces, creating interference that prevents clean separation. This fundamental shrinkage behavior varies significantly across different alloy systems and requires precise calculation for optimal results.</p>",
+      "replace": "<p>Draft is what allows a casting to leave a permanent die, or a pattern to leave a sand mould, without dragging. As the metal cools it shrinks away from external die walls but onto cores and internal die features, which grip the casting more and more tightly. This is why internal walls usually get more draft than external ones. The same logic applies to plastic parts, with different values, as explained for <a data-link=\"article:be7c366b-ae21-47f5-ade5-4104c11c4235\">draft in deep cavity molds</a>.</p>",
+      "note": "corrected the shrinkage mechanism (away from external walls, onto cores); one link to the molding draft article"
+    },
+    {
+      "find": "<p>The physics behind draft requirements centers on thermal contraction coefficients. Aluminum alloys like A356-T6 exhibit linear shrinkage rates of approximately 1.3%, while ductile iron (ASTM A536) contracts at 1.0%. These differences directly translate to varying draft angle requirements, with aluminum castings often accommodating steeper angles due to lower shrinkage forces.</p>",
+      "replace": "<p>How much the casting shrinks depends on the alloy. Steel castings contract more than aluminium alloys, while grey and ductile irons contract least, because the graphite that forms during solidification offsets part of the shrinkage. Greater contraction means a tighter grip on cores, so the alloy influences the internal draft more than the external draft.</p>",
+      "note": "removed unsourced shrinkage percentages and the contradictory conclusion"
+    },
+    {
+      "find": "<p>Manufacturing tolerances play a critical role in draft angle specification. Standard practice follows ISO 2768-m tolerances for medium precision castings, which typically allow ±0.5° variation in draft angles. However, high-precision applications may require tighter control at ±0.2°, necessitating more sophisticated tooling and process control measures.</p>",
+      "replace": "<p>Draft also interacts with dimensioning. General tolerances for castings are given in ISO 8062-3, not in the general tolerances of ISO 2768:2026 that are commonly applied to machined parts. Requirements specific to moulded and cast parts, including draft, can be indicated on the drawing with the <a data-link=\"src:iso-33258\">drawing conventions for moulded parts in ISO 10135</a>. Whatever convention is used, the drawing should state whether a dimension applies at the top or the bottom of a drafted wall.</p>",
+      "note": "ISO 2768-m and the invented draft tolerances replaced; casting tolerances are ISO 8062-3; source ISO 10135"
+    },
+    {
+      "find": "<p>Die casting represents the most demanding application for draft angle optimization. The high-pressure injection process and rapid cooling cycles create unique challenges that require specific design considerations. Typical draft angles for die casting range from 0.5° to 1.5°, with the lower end reserved for external surfaces and simple geometries.</p>",
+      "replace": "<p>In die casting, the metal is injected at high pressure into a polished steel die and solidifies quickly against it, then the casting is pushed off the cores by ejector pins. Smooth die steel and release agent allow small drafts, often quoted in the range of about 0.5° to 1.5°, with the lower end on external walls and simple shapes. The casting shrinks hard onto cores, so their draft is the critical one; NADCA's die casting design guidelines and the caster's own rules give values by alloy and depth.</p>",
+      "note": "range kept as indicative and attributed to design rules"
+    },
+    {
+      "find": "<p>Sand casting processes allow for more generous draft angles due to the forgiving nature of sand molds. External surfaces typically require 1° to 2° draft, while internal features need 1.5° to 3°. The compressive strength of the sand mixture directly influences these requirements, with higher-strength molds allowing reduced draft angles.</p>",
+      "replace": "<p>In <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting</a>, draft is needed to draw the pattern out of the packed sand without breaking the mould edges, and more generous angles are the rule, typically one to a few degrees. Hand moulding usually needs more draft than machine moulding with rigid, accurately mounted patterns.</p>",
+      "note": "removed the unsupported sand strength claim"
+    },
+    {
+      "find": "<p>Investment casting offers the tightest tolerances but requires careful draft consideration for wax pattern removal. Draft angles of 0.25° to 1° are common, with the ceramic shell process allowing for near-net-shape production. This precision comes at a cost premium of 20-40% compared to conventional sand casting methods.</p>",
+      "replace": "<p>In <a data-link=\"article:60b9c7ed-1f78-4347-aa15-6450ab4188b2\">investment casting</a>, the ceramic shell is built around a wax pattern and broken away after casting, so the shell itself needs no draft. Draft is needed only where the wax pattern has to come out of its injection die, which is why investment castings can have very small or even zero draft on many faces.</p>",
+      "note": "corrected: draft is for the wax die, not the shell; removed unsourced cost premium"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Casting Process</th>\n <th scope=\"col\">External Draft (°)</th>\n <th scope=\"col\">Internal Draft (°)</th>\n <th scope=\"col\">Typical Tolerance (±°)</th>\n <th scope=\"col\">Relative Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Die Casting</td>\n <td>0.5-1.5</td>\n <td>0.75-2.0</td>\n <td>0.2</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Sand Casting</td>\n <td>1.0-2.0</td>\n <td>1.5-3.0</td>\n <td>0.5</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Investment Casting</td>\n <td>0.25-1.0</td>\n <td>0.5-1.5</td>\n <td>0.2</td>\n <td>Very High</td>\n </tr>\n <tr>\n <td>Permanent Mold</td>\n <td>0.75-1.5</td>\n <td>1.0-2.5</td>\n <td>0.3</td>\n <td>Medium</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<p>The values below are indicative starting points for early design, not limits; the caster confirms them for the alloy, depth and texture of the actual part.</p>\n\n<table>\n <thead>\n <tr>\n <th scope=\"col\">Casting Process</th>\n <th scope=\"col\">External Draft (°), indicative</th>\n <th scope=\"col\">Internal Draft (°), indicative</th>\n <th scope=\"col\">Relative Tooling Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Die Casting</td>\n <td>0.5-1.5</td>\n <td>0.75-2.0</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Sand Casting</td>\n <td>1.0-2.0</td>\n <td>1.5-3.0</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Investment Casting</td>\n <td>0.25-1.0</td>\n <td>0.5-1.5</td>\n <td>Medium (wax die)</td>\n </tr>\n <tr>\n <td>Permanent Mold</td>\n <td>0.75-1.5</td>\n <td>1.0-2.5</td>\n <td>Medium</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented draft tolerance column removed, values marked indicative, cost column clarified as tooling cost"
+    },
+    {
+      "find": "<p>Aluminum alloys dominate precision casting applications due to their favorable shrinkage characteristics and excellent machinability. A356-T6, the most common aerospace casting alloy, allows draft angles as low as 0.5° for simple geometries. The T6 heat treatment provides dimensional stability that maintains draft angle integrity throughout the thermal cycling process.</p>",
+      "replace": "<p>Aluminium alloys are the most common choice for castings that need small drafts. A380 and similar alloys are the usual die casting alloys, while A356 is widely used for sand and permanent mould castings that are heat treated to T6. The small drafts possible in die casting come mainly from the process (polished steel dies, release agent, high pressure) rather than from the alloy itself.</p>",
+      "note": "removed doubtful claims about T6 and draft"
+    },
+    {
+      "find": "<p>Steel castings present greater challenges due to higher shrinkage forces and increased mold adhesion. Carbon steel grades like ASTM A216 WCB require minimum draft angles of 1.5° for external surfaces, increasing to 2.5° for internal features. The higher melting temperature and thermal expansion coefficient contribute to these increased requirements.</p>",
+      "replace": "<p>Steel castings, such as the carbon steel valve and pressure body grades of ASTM A216 (WCB), are mostly sand or investment cast. Their high pouring temperature and greater contraction call for generous draft on sand patterns, and especially on cores, which the casting grips as it shrinks.</p>",
+      "note": "removed unsourced minimum angles"
+    },
+    {
+      "find": "<p>Cast iron applications, particularly ductile iron conforming to ASTM A536, exhibit moderate draft requirements between aluminum and steel. Grade 65-45-12 ductile iron typically requires 1° to 2° draft on external surfaces, with internal features needing 1.5° to 2.5°. The graphite structure provides some lubricity during ejection, reducing adhesion forces compared to steel.</p>",
+      "replace": "<p>Grey and ductile irons, for example ductile iron grade 65-45-12 to the <a data-link=\"src:astm-a536\">ASTM A536 specification for ductile iron castings</a>, are also mostly sand cast. Their lower contraction makes them less demanding than steel on cores, but sand moulding still sets the draft, typically similar to the sand casting values in the table above.</p>",
+      "note": "source ASTM A536; removed the 'graphite lubricity during ejection' claim (sand castings are not ejected)"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Shrinkage Rate (%)</th>\n <th scope=\"col\">Min. External Draft (°)</th>\n <th scope=\"col\">Min. Internal Draft (°)</th>\n <th scope=\"col\">Machinability Rating</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A356-T6 Aluminum</td>\n <td>1.3</td>\n <td>0.5</td>\n <td>0.75</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>A380 Aluminum</td>\n <td>1.2</td>\n <td>0.5</td>\n <td>0.75</td>\n <td>Good</td>\n </tr>\n <tr>\n <td>ASTM A216 WCB Steel</td>\n <td>2.1</td>\n <td>1.5</td>\n <td>2.5</td>\n <td>Fair</td>\n </tr>\n <tr>\n <td>A536 Ductile Iron</td>\n <td>1.0</td>\n <td>1.0</td>\n <td>1.5</td>\n <td>Good</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Usual Casting Process</th>\n <th scope=\"col\">Contraction Compared</th>\n <th scope=\"col\">Draft Set Mainly By</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A356 aluminium</td>\n <td>Sand, permanent mould</td>\n <td>Medium</td>\n <td>Mould process</td>\n </tr>\n <tr>\n <td>A380 aluminium</td>\n <td>High pressure die casting</td>\n <td>Medium</td>\n <td>Core grip in the die</td>\n </tr>\n <tr>\n <td>ASTM A216 WCB steel</td>\n <td>Sand, investment</td>\n <td>High</td>\n <td>Pattern and core removal</td>\n </tr>\n <tr>\n <td>A536 ductile iron</td>\n <td>Sand</td>\n <td>Low</td>\n <td>Pattern removal</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced shrinkage percentages and minimum drafts per alloy replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Complex geometries require sophisticated draft angle strategies that account for varying wall thicknesses, undercuts, and transition zones. Deep cavities present particular challenges, as the increased surface contact area amplifies ejection forces. A general rule applies a 0.1° increase in draft angle for every 25 mm of cavity depth beyond the initial 50 mm.</p>",
+      "replace": "<p>Deep features need particular attention, because the offset produced by a draft angle grows with depth: offset = depth × tan α. At 1° the offset is about 1.75 mm over 100 mm of depth, so a deep drafted wall becomes noticeably thicker at its root, adding mass and a possible hot spot. Some die casting design rules therefore express draft as a function of depth rather than as one angle for every wall.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>External and internal draft on a casting section</title><line x1=\"40\" y1=\"300\" x2=\"470\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"120,300 420,300 390,100 315,100 300,200 240,200 225,100 150,100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"120\" y1=\"300\" x2=\"120\" y2=\"100\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"120\" y1=\"100\" x2=\"150\" y2=\"100\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"135\" y=\"88\" fill=\"#0f766e\" text-anchor=\"middle\">Offset</text><text x=\"127\" y=\"135\" fill=\"#0f766e\">α</text><line x1=\"270\" y1=\"85\" x2=\"270\" y2=\"35\" stroke=\"#0f766e\" stroke-width=\"2.5\"/><polygon points=\"262,45 270,28 278,45\" fill=\"#0f766e\"/><text x=\"285\" y=\"50\" fill=\"#0f766e\">Draw direction</text><line x1=\"405\" y1=\"200\" x2=\"495\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"175\" fill=\"#1f2a37\">External draft</text><line x1=\"308\" y1=\"150\" x2=\"495\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"135\" fill=\"#1f2a37\">Internal draft</text><line x1=\"350\" y1=\"250\" x2=\"495\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"235\" fill=\"#1f2a37\">Casting</text><line x1=\"455\" y1=\"300\" x2=\"495\" y2=\"290\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"500\" y=\"295\" fill=\"#1f2a37\">Parting line</text><text x=\"500\" y=\"330\" fill=\"#1f2a37\">Offset = depth × tan α</text></svg><figcaption>Illustration: a casting in section with draft on its external walls and on an internal pocket, both tapering so that the casting can be withdrawn in the draw direction; the offset grows with depth (angles exaggerated, not to scale).</figcaption></figure>",
+      "note": "invented depth rule replaced by the geometric relation; figure of external and internal draft"
+    },
+    {
+      "find": "<p>Surface finish specifications directly influence draft angle requirements through their effect on mold-to-part adhesion. Ra values below 3.2 μm increase surface contact area, requiring steeper draft angles to overcome adhesion forces. Conversely, controlled roughness patterns can reduce draft requirements by minimizing contact area.</p>",
+      "replace": "<p>The surface of the die or pattern influences how easily the casting releases. A well polished die surface in the direction of draw, together with release agent, lets the casting slide out; scratches, erosion and heat checking across the draw direction act like small undercuts and increase the force needed, which is one reason worn dies start to stick and drag.</p>",
+      "note": "removed the unsupported Ra 3.2 claim"
+    },
+    {
+      "find": "<p>Textured surfaces present unique challenges for draft angle calculation. Leather grain textures, commonly specified for aesthetic applications, can increase effective draft requirements by 0.25° to 0.5° depending on texture depth. The direction of texture application relative to the draft direction becomes critical for successful part ejection.</p>",
+      "replace": "<p>Textured surfaces need more draft than smooth ones, because every texture valley on a side wall is a small undercut in the draw direction. The deeper the texture, the more draft it needs; texture suppliers state the draft required for each texture, and that value should be checked before the texture is chosen for a side wall.</p>",
+      "note": "removed unsourced added angles"
+    },
+    {
+      "find": "<p>EDM (Electrical Discharge Machining) surface finishes, while providing excellent dimensional accuracy, create micro-textures that can increase adhesion forces. Parts requiring EDM finishing often need 0.2° to 0.3° additional draft angle to compensate for the increased surface interaction. This consideration becomes particularly important for precision tooling applications where surface integrity is paramount.</p>",
+      "replace": "<p>Die surfaces produced by EDM (electrical discharge machining) have a fine crater texture and a recast layer. Die makers normally polish EDM surfaces on side walls in the direction of draw before the die goes into production, so that the texture does not grip the casting.</p>",
+      "note": "removed unsourced added angles"
+    },
+    {
+      "find": "<p>Draft angle optimization directly impacts manufacturing costs through its effect on secondary machining requirements. Parts designed with adequate draft can often eliminate machining operations on non-critical surfaces, reducing overall production costs by 30-60%. This cost reduction becomes more significant as production volumes increase.</p>",
+      "replace": "<p>Draft decisions show up in machining cost. Faces that can keep their draft are used as cast; faces that must be square, such as bearing bores, sealing faces and mounting pads, are cast with machining stock and finished by <a data-link=\"page:services/cnc-machining\">CNC machining</a>. Keeping the list of zero-draft faces short is one of the simplest ways to reduce the cost of a cast part.</p>",
+      "note": "removed the 30-60 % claim; service link where machining of cast parts is discussed"
+    },
+    {
+      "find": "<p>Tooling costs correlate strongly with draft angle complexity. Simple, uniform draft angles minimize tooling complexity and reduce fabrication time. Complex draft requirements can increase tooling costs by 25-40% due to the additional machining time required for mold cavities. The trade-off between part functionality and manufacturing cost requires careful analysis during the design phase.</p>",
+      "replace": "<p>Tooling cost follows the same logic. Consistent draft angles, applied to whole walls and chosen from a short list, are quicker to model and machine than many different angles. Where the part needs a face without draft inside the die, a side action or a separate insert may be required, which adds cost to the die.</p>",
+      "note": "removed the 25-40 % claim"
+    },
+    {
+      "find": "<p>Variable draft angles represent an advanced technique for optimizing complex geometries. This approach applies different draft angles to various sections of the same feature based on local geometry requirements. Deep pockets might start with 0.5° draft at the parting line, increasing to 2° at maximum depth to facilitate ejection.</p>",
+      "replace": "<p>Different faces can receive different draft angles. A common approach is to give the minimum angle allowed only to faces where it matters, such as cosmetic walls or walls that must stay thin, and a more generous angle everywhere else, which makes release easier and die wear slower.</p>",
+      "note": "removed the doubtful example"
+    },
+    {
+      "find": "<p>Split-line draft management becomes critical in multi-cavity tooling where individual cavities may have different draft requirements. Balancing the draft angles across multiple cavities while maintaining consistent part quality requires sophisticated process control and tooling design. This complexity often justifies the additional engineering investment for high-volume production runs.</p>",
+      "replace": "<p>Where a wall crosses the parting line, its draft runs in opposite directions on the two die halves. The wall is then thickest at the parting line, and any mismatch between the halves shows as a step there, so the parting line is best placed where such a step is acceptable.</p>",
+      "note": "vague text replaced by the parting line effect"
+    },
+    {
+      "find": "<p>Draft angle verification requires specialized measurement techniques beyond conventional dimensional inspection. Coordinate measuring machines (CMMs) equipped with rotary tables provide the most accurate draft angle measurement, typically achieving ±0.05° accuracy when properly calibrated. This precision becomes essential for high-volume production where small variations can accumulate into significant quality issues.</p>",
+      "replace": "<p>Draft is verified mainly on the tooling and the first castings. A coordinate measuring machine measures the angle of a drafted wall from points taken along its height, and the result is compared with the CAD model; on the die, the same check is made before trials.</p>",
+      "note": "removed the unsourced accuracy figure"
+    },
+    {
+      "find": "<p>Optical measurement systems offer rapid draft angle verification for production environments. These non-contact systems can measure draft angles across entire part surfaces, identifying variations that might indicate tooling wear or process drift. Implementation of such systems typically reduces inspection time by 40-60% compared to traditional contact methods.</p>",
+      "replace": "<p>Optical scanning compares the whole casting surface with the CAD model in one pass, which makes it practical to check every drafted wall on a first article.</p>",
+      "note": "removed the 40-60 % claim"
+    },
+    {
+      "find": "<p>For applications requiring leak-tight assemblies, proper draft angles work in conjunction with <a href=\"/en/blog/vacuum-impregnation-sealing-leak-paths-in-hydraulic-castings\" data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">vacuum impregnation processes</a> to ensure optimal sealing performance. The surface integrity achieved through proper draft design enhances the effectiveness of subsequent sealing operations.</p>",
+      "replace": "<p>Pressure-tight castings need one more check. When a drafted wall is machined square to form a sealing face, the cut can go through the dense cast skin into porosity below it, so leak-tight castings are often sealed by <a data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">vacuum impregnation</a> after machining.</p>",
+      "note": "corrected the link between draft and sealing"
+    },
+    {
+      "find": "<p>Digital manufacturing workflows now incorporate draft angle optimization as an automated design check. AI-powered design systems can analyze complex geometries and recommend optimal draft angles based on material selection, casting process, and quality requirements. These systems reduce design iteration time while improving manufacturability predictions.</p>",
+      "replace": "<p>Most CAD systems include a draft analysis that colours each face by its angle to the draw direction and flags faces with too little or negative draft. Running it before the model is sent for quotation catches missing draft early.</p>",
+      "note": "speculative AI claim replaced by the standard CAD draft analysis"
+    },
+    {
+      "find": "<p>The integration of casting processes with complementary manufacturing methods like <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> requires careful consideration of draft angles in hybrid assemblies. Components that will be welded or joined to cast parts need compatible draft angles to ensure proper fit and finish in the final assembly.</p>\n\n<p>Industry 4.0 implementations track draft angle performance across entire product lifecycles, from design through production and field service. This comprehensive data collection enables continuous improvement in draft angle specifications and manufacturing processes. The resulting optimization can improve part quality while reducing manufacturing costs across our manufacturing services.</p>",
+      "replace": "<p>Where a casting mates with other parts, the drafted walls must be checked against the mating geometry at the worst end of the draft, and fits that need square faces are machined. More <a data-link=\"page:blog/category/casting\">guides to die casting and metal casting</a> cover parting lines, tolerances and machining of cast parts.</p>",
+      "note": "sales text and unrelated sheet metal link removed; topic page link"
+    },
+    {
+      "find": "<p>Aluminum die castings typically require minimum draft angles of 0.5° for external surfaces and 0.75° for internal features. These values apply to standard A380 and A356 alloys with wall thicknesses above 2 mm. Thinner walls or complex geometries may require increased draft angles up to 1.5°.</p>",
+      "replace": "<p>Values often quoted as a starting point are around 0.5° on external walls and somewhat more on cores and internal walls. The caster's design rules, which usually follow NADCA guidance and take wall depth into account, give the final value.</p>",
+      "note": "softened to indicative values"
+    },
+    {
+      "find": "<p>Surface finish directly impacts draft requirements through mold-to-part adhesion. Smoother surfaces (Ra&lt; 3.2 μm) increase contact area and require steeper draft angles, typically adding 0.2-0.3° to standard requirements. Textured surfaces may need additional 0.25-0.5° depending on texture depth and direction.</p>",
+      "replace": "<p>A die polished in the direction of draw releases the casting easily, while scratches, erosion or heat checking across the draw direction increase the force needed. Textured walls need extra draft that grows with texture depth; the texture supplier states the value for each texture.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": "<p>Investment casting allows the smallest draft angles, typically 0.25-1.0° for external surfaces and 0.5-1.5° for internal features. The ceramic shell process and wax pattern removal enable these tight tolerances, making investment casting ideal for near-net-shape applications.</p>",
+      "replace": "<p>The ceramic shell is broken away after casting, so it needs no draft. Draft is needed only where the wax pattern leaves its injection die, and many faces of an investment casting can therefore have very small or zero draft.</p>",
+      "note": "corrected mechanism"
+    },
+    {
+      "find": "<p>Deep cavities require increased draft angles to overcome higher ejection forces. Apply a 0.1° increase for every 25 mm of depth beyond the initial 50 mm. For example, a 100 mm deep pocket would require an additional 0.2° beyond the standard draft angle for that casting process.</p>",
+      "replace": "<p>Start from the offset: offset = depth × tan α. For a 100 mm deep pocket at 1°, each wall moves about 1.75 mm between top and bottom. Check that the resulting wall thickness at the root is acceptable, and agree the angle for deep cores with the caster, whose rules may vary draft with depth.</p>",
+      "note": "invented rule replaced by geometry"
+    },
+    {
+      "find": "<p>Yes, aluminum alloy composition affects draft requirements through varying shrinkage rates and mold adhesion characteristics. A356-T6 allows minimum angles due to excellent dimensional stability, while higher silicon content alloys may require slightly increased draft angles due to different shrinkage behaviors.</p>",
+      "replace": "<p>The alloy matters less than the process. Draft is set mainly by the casting process, the depth and the texture; alloys that tend to solder to the die steel or that grip cores more tightly may need a little more draft on cores, which the caster will advise.</p>",
+      "note": "removed doubtful alloy claims"
+    },
+    {
+      "find": "<p>Insufficient draft angles cause casting defects including surface tearing, dimensional distortion, increased cycle times, and premature tooling wear. In severe cases, parts may be impossible to remove from molds without damage, resulting in 100% scrap rates until tooling modifications are completed.</p>",
+      "replace": "<p>Insufficient draft causes drag marks, tearing, distortion during ejection, soldering and faster die wear. In severe cases castings cannot be removed without damage until the die or pattern is modified.</p>",
+      "note": "removed the 100 % scrap claim"
+    },
+    {
+      "find": "<p>Ribbing and boss features demand careful draft consideration to prevent stress concentration during ejection. Ribs should maintain consistent draft angles with the primary surfaces, while bosses require independent draft analysis. The intersection zones between features often become critical areas where inadequate draft leads to tearing or galling during part removal.</p>",
+      "replace": "<p>Ribs and bosses need draft on all their side faces. A deep, narrow rib is gripped by the die on both faces, so it usually needs at least as much draft as the walls around it, and draft on a tall rib or boss thickens its root, which has to be checked against the wall thickness. Where draft is missing at these features, the casting tends to drag or tear during ejection.</p>",
+      "note": "reviewer: vague text replaced with the actual rib and boss draft issue"
+    },
+    {
+      "find": "<p>Multi-directional parting lines complicate draft angle implementation significantly. Each parting surface requires independent draft consideration, often resulting in compromise solutions that balance manufacturability with functional requirements. Advanced CAD systems now incorporate draft analysis tools that visualize potential ejection conflicts before tooling fabrication.</p>",
+      "replace": "<p>Draft is always measured against the direction in which the die part that forms the face moves. Faces formed by a slide or side core are drafted relative to the slide's own motion, not to the main opening of the die, and a stepped parting line changes which faces belong to which die half.</p>",
+      "note": "reviewer: removed duplicate CAD statement; slides drafted to their own direction"
+    },
+    {
+      "find": "<p>Secondary operations like <a ",
+      "replace": "<p>Machined faces also need datums. When drafted walls are clamped or located for <a ",
+      "note": "reviewer: draft does not provide surface finish; replaced with datum point (1/2)"
+    },
+    {
+      "find": "</a> become necessary when draft angles cannot provide the required surface finish or dimensional accuracy. Strategic placement of these machined surfaces, combined with optimized draft angles on remaining surfaces, provides the most economical manufacturing approach.</p>",
+      "replace": "</a>, the taper has to be allowed for in the fixture, so the casting drawing and the machining drawing should agree on which cast faces are datums and at which end of the draft they are measured.</p>",
+      "note": "reviewer: (2/2)"
+    },
+    {
+      "find": "<p>Compound draft angles combine linear draft with curved transitions to accommodate complex surface geometries. Automotive applications frequently employ this technique for aesthetic components where straight draft lines would be visually objectionable. The calculation complexity increases significantly, requiring specialized CAD tools for accurate implementation.</p>",
+      "replace": "<p>On curved and freeform surfaces the draft angle varies from point to point, so it cannot be given as one angle on the drawing. It is checked with the draft analysis of the CAD model, and the minimum angle is stated as a requirement for the whole surface.</p>",
+      "note": "reviewer: unsupported automotive claim replaced"
+    },
+    {
+      "find": "<p>Statistical process control (SPC) applied to draft angle measurements provides early warning of tooling degradation. Tracking draft angle variations over time reveals patterns that predict when tooling maintenance or replacement becomes necessary. This proactive approach can prevent quality issues and reduce scrap rates significantly.</p>",
+      "replace": "<p>In production, draft itself changes little unless the die or pattern is reworked. Drag marks, sticking and a rising ejection force are the usual signs that a die needs polishing or repair, and they are watched as part of routine die maintenance.</p>",
+      "note": "reviewer: SPC on draft angles is not a real practice; replaced"
+    },
+    {
+      "find": "<p>Additive manufacturing of casting patterns allows for more complex draft angle implementations that would be difficult or impossible with traditional pattern-making techniques. 3D-printed patterns can incorporate variable draft angles and complex geometries while maintaining dimensional accuracy. This capability opens new possibilities for optimizing part design without traditional manufacturing constraints.</p>",
+      "replace": "<p>Additive manufacturing changes the picture for sand casting. A 3D-printed pattern still has to be drawn from the sand and needs draft like any other pattern, but sand moulds and cores printed directly by binder jetting are never drawn from a pattern, so the faces they form need no pattern draft.</p>",
+      "note": "reviewer: corrected; printed patterns still need draft, printed moulds do not"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-33258",
+        "sentence": "Requirements specific to moulded and cast parts, including draft, can be indicated on the drawing with the drawing conventions for moulded parts in ISO 10135."
+      },
+      {
+        "pool_id": "astm-a536",
+        "sentence": "Grey and ductile irons, for example ductile iron grade 65-45-12 to the ASTM A536 specification for ductile iron castings, are also mostly sand cast."
+      }
+    ],
+    "internal_links": [
+      "draft in deep cavity molds -> Draft Angles 101: Preventing Part Sticking in Deep Cavity Molds (plastic case)",
+      "sand casting -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "investment casting -> Investment Casting (Lost Wax): Achieving Impossible Geometries in Steel",
+      "CNC machining post-casting -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces (existing link kept)",
+      "vacuum impregnation -> Vacuum Impregnation: Sealing Leak Paths in Hydraulic Castings",
+      "CNC machining -> page:services/cnc-machining",
+      "guides to die casting and metal casting -> page:blog/category/casting"
+    ],
+    "removed": "Leftover 'our manufacturing services' sentence, unrelated sheet metal service link and hybrid assembly paragraph, Industry 4.0 and AI filler, invented percentages (40 % of defects, 25-50 %, 30-60 %, 25-40 %, 20-40 %, 40-60 %), invented draft tolerance column, invented depth rule and texture/EDM increments.",
+    "figures": [
+      "Section of a casting with external draft on the outer walls and internal draft on a pocket, draw direction, parting line, angle alpha and the offset = depth x tan alpha relation"
+    ],
+    "standards": "ISO 2768-m as a casting tolerance replaced: general tolerances of castings are ISO 8062-3; ISO 2768 named as ISO 2768:2026 without class values. ISO 10135 cited for drawing indications of moulded (cast) parts. ASTM A536 linked; ASTM A216 named.",
+    "unsourced": "Draft ranges per process kept only as indicative starting values attributed to caster design rules (no pool source states them). Removed: shrinkage percentages per alloy, minimum drafts per alloy, the 0.1 degree per 25 mm rule, Ra 3.2 claim, texture and EDM increments, CMM accuracy, all cost and time percentages, 100 % scrap. The statement that ISO 10135 includes draft indications relies on the standard's scope (requirements for moulded parts on drawings); the paid text was not read."
+  }
+}

@@ -300,9 +300,9 @@ describe('translations consumer', () => {
 describe('translations consumer: retranslate (SEO work order Phase 8)', () => {
   const CS = 'seo-repair-b01';
   const DE = uuid('d', 9);
-  function withRow(h: ContentHarness) {
+  function withRow(h: ContentHarness, requestStatus = 'queued') {
     h.db.seed('articles', [{ id: DE, title: 'Alt', slug: 'de-alt-slug', content: '<p>alt</p>', excerpt: 'alt', meta_title: 'Alt | Microns Hub', meta_description: 'alt', language: 'de', status: 'published', translation_id: TID, updated_at: '2026-12-01T00:00:00Z' }]);
-    h.db.seed('article_retranslate_requests', [{ translation_id: TID, language: 'de', change_set: CS, status: 'queued', attempts: 0 }]);
+    h.db.seed('article_retranslate_requests', [{ translation_id: TID, language: 'de', change_set: CS, status: requestStatus, attempts: 0 }]);
   }
 
   it('the message shape: retranslate needs a change_set', async () => {
@@ -329,6 +329,19 @@ describe('translations consumer: retranslate (SEO work order Phase 8)', () => {
     const run = h.db.rows('agent_runs').find((r) => r.agent === 'content_daily.translate')!;
     expect(run).toMatchObject({ status: 'succeeded', idempotency_key: `content_daily.retranslate:${TID}:de:${CS}:${DATE}` });
     expect(JSON.parse(h.p5.sources.requests[0].body!).urlList).toEqual([`${SITE}/en/blog/anodising-guide`, `${SITE}/de/blog/de-alt-slug`]);
+  });
+
+  it('a request closed already (translated another way) is skipped: no model call, row unchanged', async () => {
+    const h = setup();
+    withRow(h, 'done');
+    const m = await deliver(h, body({ origin: 'retranslate', change_set: CS }));
+    expect(m.acked).toBe(true);
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('articles').find((a) => a.id === DE)).toMatchObject({ title: 'Alt', content: '<p>alt</p>' });
+    expect(h.db.rows('article_revisions')).toEqual([]);
+    const run = h.db.rows('agent_runs').find((r) => r.agent === 'content_daily.translate')!;
+    expect(run).toMatchObject({ status: 'skipped' });
+    expect(run.output).toMatchObject({ reason: 'request_done' });
   });
 
   it('a missing language is inserted and the request closed', async () => {

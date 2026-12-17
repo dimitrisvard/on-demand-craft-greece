@@ -1,0 +1,286 @@
+{
+  "slug": "aluminum-a380-vs-a356-selecting-the-right-alloy-for-strength-and-flow",
+  "meta_title": "Aluminum A380 vs A356: Strength and Flow Compared",
+  "meta_description": "A380 vs A356 aluminum: a die casting alloy against a sand and permanent mould alloy. Composition, strength, heat treatment, castability and selection.",
+  "excerpt": "A380 is a die casting alloy, A356 a sand and permanent mould alloy that takes T6. How composition, process, strength and finishing decide between them.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Aluminum A380 and A356 represent two of the most widely specified die casting alloys in European manufacturing, yet selecting between them requires understanding critical trade-offs between strength characteristics and flow properties. This decision impacts everything from part performance to production costs, making it essential for engineers to grasp the nuanced differences between these alloys.</p>",
+      "replace": "<p>Aluminum A380 and A356 are two of the most widely used aluminium casting alloys, but they are not alternatives within one process. A380 is a high pressure die casting alloy, used in the as-cast condition. A356 is mostly cast in sand moulds, permanent moulds and low pressure dies, and is usually heat treated to T6. Choosing between them is therefore largely a choice between processes, with their own trade-offs in strength, ductility, wall thickness and cost.</p>",
+      "note": "corrected: A356 is not a die casting alloy in the usual sense"
+    },
+    {
+      "find": "<p>Both alloys serve distinct roles in the aluminum casting ecosystem, with A380 dominating high-volume applications requiring excellent fluidity, while A356 excels where superior mechanical properties justify its higher material and processing costs.</p>",
+      "replace": "<p>A380 dominates high-volume die cast housings and brackets with thin walls, while A356 is chosen where ductility, heat treatability and pressure tightness justify a slower process and the cost of heat treatment.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<li>A380 offers superior flow characteristics and lower costs, making it ideal for thin-walled, complex geometries</li>\n <li>A356 provides significantly higher strength and ductility, suitable for structural and safety-critical applications</li>\n <li>Casting process selection (die casting vs sand casting) heavily influences alloy performance and cost considerations</li>\n <li>Post-casting heat treatment options vary dramatically between alloys, affecting final mechanical properties</li>",
+      "replace": "<li>A380 is a high pressure die casting alloy: thin walls, high volumes, low part cost, used as cast</li>\n <li>A356 is a sand, permanent mould and low pressure casting alloy that is usually heat treated to T6 for strength and ductility</li>\n <li>The comparison is mostly a comparison of processes: die casting against gravity and low pressure casting</li>\n <li>Standard die cast A380 is not solution heat treated, because entrapped gas blisters at solution temperature</li>",
+      "note": "takeaways framed by process"
+    },
+    {
+      "find": "<p>The chemical composition differences between A380 and A356 drive their distinct performance characteristics. A380 contains higher silicon content (7.5-9.5%) compared to A356 (6.5-7.5%), along with significantly more copper (3.0-4.0% vs 0.25% maximum). This composition gives A380 excellent fluidity during casting but limits its mechanical properties.</p>",
+      "replace": "<p>The chemical composition differences between A380 and A356 drive their distinct performance characteristics. A380 contains more silicon (7.5-9.5%) than A356 (6.5-7.5%), much more copper (3.0-4.0% against 0.20% maximum) and far more iron. The copper gives strength in the as-cast state, and the iron reduces soldering of the melt to the steel die, which is why A380 suits die casting; both limit ductility. Composition limits for aluminium casting alloys are specified in standards such as <a data-link=\"src:iso-45815\">ISO 3522 for aluminium alloy castings</a>, and the table follows the common Aluminum Association limits.</p>",
+      "note": "corrected Cu limit of A356.0; iron and soldering explained; source"
+    },
+    {
+      "find": "<p>A356, conversely, incorporates magnesium (0.25-0.45%) as its primary strengthening element while maintaining lower copper content. This composition enables heat treatment responses that A380 cannot achieve, resulting in superior tensile and yield strengths.</p>",
+      "replace": "<p>A356, conversely, uses magnesium (0.25-0.45%) as its strengthening element with very low copper and iron. Magnesium and silicon form the Mg2Si precipitates of the T6 treatment, and the low iron keeps brittle iron-rich phases small, which is the source of A356's ductility.</p>",
+      "note": "removed the overstatement; mechanism"
+    },
+    {
+      "find": " <td>Copper (Cu)</td>\n <td>3.0-4.0</td>\n <td>0.25 max</td>",
+      "replace": " <td>Copper (Cu)</td>\n <td>3.0-4.0</td>\n <td>0.20 max</td>",
+      "note": "A356.0 copper limit is 0.20 %"
+    },
+    {
+      "find": " <td>Higher Fe content reduces ductility</td>",
+      "replace": " <td>Fe reduces die soldering but lowers ductility</td>",
+      "note": "role of iron in die casting"
+    },
+    {
+      "find": "<p>The silicon content directly influences casting characteristics, with A380's higher silicon providing exceptional flow properties and reduced shrinkage during solidification. However, this same composition creates brittle intermetallic phases that limit ductility and impact resistance.</p>",
+      "replace": "<p>Silicon improves fluidity and reduces shrinkage, and A380's higher silicon brings it closer to the eutectic composition. Its limited ductility comes mainly from the copper- and iron-rich intermetallic phases, and in die castings also from entrapped porosity.</p>",
+      "note": "corrected: intermetallics come from Cu and Fe, not from silicon"
+    },
+    {
+      "find": "<p>The mechanical property differences between these alloys are substantial and drive application selection. A380 in the as-cast condition typically achieves tensile strengths of 320-330 MPa with yield strengths around 160 MPa. A356, particularly in the T6 heat-treated condition, can reach tensile strengths exceeding 280 MPa with yield strengths of 205 MPa, while offering significantly higher elongation values.</p>",
+      "replace": "<p>The mechanical property numbers are hard to compare directly: die casting alloy data are typical values from die cast test bars, while A356 values depend on whether the part was sand or permanent mould cast. <a data-link=\"src:nadca-standards\">NADCA's product specification standards for die castings</a> include alloy property tables for die casting alloys. Broadly, as-cast A380 has a high tensile strength for an unheat-treated alloy but low elongation, while A356-T6 reaches a higher yield strength and clearly better elongation, more so in permanent mould castings.</p>",
+      "note": "removed unsourced property values; source"
+    },
+    {
+      "find": " <td>Tensile Strength (MPa)</td>\n <td>320-330</td>\n <td>280-310</td>\n <td>220-260</td>\n </tr>\n <tr>\n <td>Yield Strength (MPa)</td>\n <td>160</td>\n <td>205-240</td>\n <td>140-180</td>\n </tr>\n <tr>\n <td>Elongation (%)</td>\n <td>2.5-3.5</td>\n <td>8-12</td>\n <td>3-5</td>\n </tr>\n <tr>\n <td>Hardness (HB)</td>\n <td>80-85</td>\n <td>70-90</td>\n <td>60-70</td>\n </tr>\n <tr>\n <td>Fatigue Strength (MPa)</td>\n <td>110-130</td>\n <td>140-160</td>\n <td>100-120</td>",
+      "replace": " <td>Tensile strength</td>\n <td>High for an as-cast alloy</td>\n <td>Similar to A380, process dependent</td>\n <td>Lowest of the three</td>\n </tr>\n <tr>\n <td>Yield strength</td>\n <td>Moderate</td>\n <td>Highest of the three</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Elongation</td>\n <td>Low</td>\n <td>Moderate to good</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>Hardness</td>\n <td>Medium</td>\n <td>Medium</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Fatigue behaviour</td>\n <td>Limited by porosity</td>\n <td>Best, if the casting is sound</td>\n <td>Moderate</td>",
+      "note": "unsourced and partly wrong values (8-12 % elongation) replaced by qualitative comparison"
+    },
+    {
+      "find": "<p>The elongation difference is particularly significant for applications experiencing dynamic loading or impact conditions. A356's 8-12% elongation in T6 condition versus A380's 2.5-3.5% represents the difference between a ductile failure mode and brittle fracture characteristics.</p>",
+      "replace": "<p>The elongation difference is particularly significant for applications experiencing dynamic loading or impact conditions: a part in A356-T6 deforms visibly before it breaks, while an A380 die casting gives little warning.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": "<p>Fatigue performance shows similar trends, with A356-T6 offering superior fatigue strength due to its refined microstructure and absence of copper-rich intermetallics that act as crack initiation sites.</p>",
+      "replace": "<p>Fatigue performance shows similar trends. In both alloys, pores and oxide films are the usual crack initiation sites, so a sound casting matters more than the alloy; A356-T6 castings with low porosity give the best fatigue life.</p>",
+      "note": "corrected the crack-initiation argument"
+    },
+    {
+      "find": "<p>Flow characteristics represent one of A380's primary advantages over A356. The higher silicon content and copper addition create a longer solidification range, providing excellent die filling capabilities in complex geometries. This translates to successful casting of thin walls (down to 1.5 mm in optimal conditions) and intricate features that would be challenging with A356.</p>",
+      "replace": "<p>Flow characteristics favour A380, but the larger effect comes from the process. A380 is injected at high speed and pressure into a steel die, which fills thin walls over long distances; A356 is usually poured by gravity or fed at low pressure into sand or permanent moulds, which need thicker walls. A380's silicon content, closer to the eutectic, also helps fluidity.</p>",
+      "note": "corrected: a longer freezing range does not improve fluidity; process explained; removed the 1.5 mm figure"
+    },
+    {
+      "find": "<p>A380's superior fluidity enables <a href=\"/en/blog/designing-draft-angles-for-metal-castings-a-practical-guide-for-engineers\" data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">proper draft angle implementation</a> in complex molds while maintaining dimensional accuracy. The alloy's casting characteristics support high-speed production cycles typical in automotive and consumer electronics applications.</p>",
+      "replace": "<p>Die casting also allows smaller <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft angles than sand casting</a> and tighter as-cast tolerances, and its short cycles suit the high volumes of automotive and consumer electronics housings.</p>",
+      "note": "rephrased the draft link"
+    },
+    {
+      "find": "<p>A356, while offering adequate flow properties, requires more careful attention to gating design, runner sizing, and temperature control. The alloy's tendency toward hot tearing in thin sections necessitates conservative wall thickness design (typically 2.5 mm minimum for reliable production).</p>",
+      "replace": "<p>A356 itself has good fluidity and good resistance to hot tearing; its thicker minimum walls are a consequence of gravity and low pressure filling rather than of the alloy. Sound A356 castings depend on careful gating, feeding with risers and melt treatment such as degassing and grain refinement.</p>",
+      "note": "corrected the hot tearing claim; removed the 2.5 mm figure"
+    },
+    {
+      "find": " <td>Minimum Wall Thickness</td>\n <td>1.5 mm</td>\n <td>2.5 mm</td>\n <td>A380 enables lighter, more complex designs</td>\n </tr>\n <tr>\n <td>Solidification Range</td>\n <td>90-120°C</td>\n <td>60-90°C</td>\n <td>Wider range improves die filling</td>\n </tr>\n <tr>\n <td>Hot Tearing Tendency</td>\n <td>Low</td>\n <td>Moderate</td>\n <td>A380 more forgiving in design</td>",
+      "replace": " <td>Minimum wall thickness</td>\n <td>Thin (die casting)</td>\n <td>Thicker (gravity or low pressure)</td>\n <td>Set mainly by the process</td>\n </tr>\n <tr>\n <td>Fluidity</td>\n <td>Very good</td>\n <td>Good</td>\n <td>Silicon near the eutectic flows better</td>\n </tr>\n <tr>\n <td>Hot Tearing Tendency</td>\n <td>Low</td>\n <td>Low</td>\n <td>Both are forgiving Al-Si alloys</td>",
+      "note": "removed invented wall and freezing range values; corrected the freezing range argument and A356 hot tearing"
+    },
+    {
+      "find": " <td>Porosity Sensitivity</td>\n <td>Low</td>\n <td>Moderate</td>\n <td>A380 more tolerant of process variation</td>",
+      "replace": " <td>Typical porosity</td>\n <td>Entrapped gas from injection</td>\n <td>Shrinkage and hydrogen, controllable</td>\n <td>Decides heat treatability and leak tightness</td>",
+      "note": "corrected: HPDC parts have more gas porosity, not less"
+    },
+    {
+      "find": "<p>The flow length capabilities differ significantly, with A380 achieving flow lengths of 200+ times wall thickness in optimized conditions, while A356 typically reaches 150-180 times wall thickness. This difference becomes critical in large, complex castings where metal must travel significant distances through thin sections.</p>",
+      "replace": "<p>The achievable flow length for a given wall thickness differs accordingly: high pressure injection pushes metal much further through thin sections than gravity filling, which becomes critical in large, complex castings.</p>",
+      "note": "removed unsourced ratios"
+    },
+    {
+      "find": "<p>Heat treatment response represents a fundamental differentiator between these alloys. A380 offers limited heat treatment options, typically remaining in the as-cast condition or receiving stress relief treatments. The high copper content prevents effective solution heat treatment due to incipient melting of copper-rich phases.</p>",
+      "replace": "<p>Heat treatment response represents a fundamental differentiator. A380 die castings are used as cast or with a low-temperature stress relief or aging. They are generally not solution heat treated, mainly because gas and die lubricant vapour trapped during injection expand at solution temperature and raise blisters; the copper-rich phases would also limit the solution temperature.</p>",
+      "note": "corrected: the main reason is blistering of HPDC parts"
+    },
+    {
+      "find": "<p>A356 responds excellently to T6 heat treatment (solution treatment at 540°C, quenching, and aging at 150-160°C for 2-8 hours). This process dissolves magnesium and silicon into solid solution, then precipitates strengthening phases during aging, dramatically improving mechanical properties.</p>",
+      "replace": "<p>A356 responds very well to T6 heat treatment: solution treatment at around 540°C, quenching, and artificial aging at a much lower temperature. This dissolves magnesium and silicon into solid solution and then precipitates strengthening phases during aging; the details are explained in a guide to <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">the T6 temper for cast aluminium</a>.</p>",
+      "note": "link to the T6 article"
+    },
+    {
+      "find": "<p>The microstructural differences extend beyond heat treatment response. A380's as-cast structure contains coarse silicon particles and copper-aluminum intermetallics that provide strength but limit ductility. A356's microstructure, particularly after T6 treatment, features fine, uniformly distributed precipitates that enhance both strength and toughness.</p>",
+      "replace": "<p>The microstructural differences extend beyond heat treatment response. A380 die castings have a fine structure from the fast cooling in the steel die, but with copper- and iron-rich intermetallics and gas porosity that limit ductility. In A356 the solution treatment rounds off the eutectic silicon and the aging forms fine precipitates, which together give its combination of strength and toughness.</p>",
+      "note": "corrected: HPDC structure is fine, not coarse"
+    },
+    {
+      "find": " <td>T4 (Solution + Natural Aging)</td>\n <td>Not applicable</td>\n <td>Moderate improvement</td>\n <td>+15% strength</td>\n </tr>\n <tr>\n <td>T6 (Solution + Artificial Aging)</td>\n <td>Not applicable</td>\n <td>Maximum strength</td>\n <td>+25-35% strength</td>",
+      "replace": " <td>T4 (Solution + Natural Aging)</td>\n <td>Not used (blistering)</td>\n <td>Moderate improvement</td>\n <td>Higher strength, good ductility</td>\n </tr>\n <tr>\n <td>T6 (Solution + Artificial Aging)</td>\n <td>Not used (blistering)</td>\n <td>Maximum strength</td>\n <td>Highest strength, lower ductility than T4</td>",
+      "note": "removed invented percentages; reason for A380"
+    },
+    {
+      "find": "<p>Cost differences between A380 and A356 extend beyond raw material pricing to encompass processing, tooling, and post-processing considerations. A380 typically costs €2,200-2,400 per metric ton, while A356 ranges from €2,600-2,900 per metric ton, representing a 15-20% premium for the higher-performance alloy.</p>",
+      "replace": "<p>Cost differences between A380 and A356 extend beyond raw material pricing to encompass processing, tooling, and post-processing considerations. A380 is a secondary alloy made largely from recycled scrap, while A356 needs low-iron, largely primary metal, so A356 ingot usually costs more.</p>",
+      "note": "removed unsourced prices"
+    },
+    {
+      "find": "<p>Processing costs favor A380 due to its superior casting characteristics. Higher production speeds, reduced scrap rates, and simplified tooling requirements often offset the small material cost advantage A356 might have in some markets. A380's excellent flow properties enable thinner walls and more complex geometries, potentially reducing overall part weight and material usage.</p>",
+      "replace": "<p>Per part, high volume favours A380 die casting: short cycles and thin walls give a low part cost once the expensive steel die is paid for. A356 in sand or permanent moulds needs cheaper tooling but longer cycles, risers to remove and machining of heavier sections, which makes it attractive at lower volumes and for larger parts.</p>",
+      "note": "corrected the cost logic (tooling cost is higher for die casting)"
+    },
+    {
+      "find": "<p>However, A356's heat treatment requirements add processing steps and energy costs. T6 heat treatment typically adds €150-250 per metric ton in processing costs, depending on furnace efficiency and local energy prices. This must be weighed against the performance benefits achieved.</p>",
+      "replace": "<p>A356's heat treatment adds processing steps, energy and lead time, and the straightening of parts that distort in the quench. This must be weighed against the performance benefits achieved.</p>",
+      "note": "removed unsourced price"
+    },
+    {
+      "find": " <th scope=\"col\">Difference</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Raw Material (€/tonne)</td>\n <td>2,200-2,400</td>\n <td>2,600-2,900</td>\n <td>+15-20%</td>\n </tr>\n <tr>\n <td>Heat Treatment (€/tonne)</td>\n <td>0-50</td>\n <td>150-250</td>\n <td>+300-400%</td>\n </tr>\n <tr>\n <td>Machining Costs</td>\n <td>Higher (harder material)</td>\n <td>Lower (more ductile)</td>\n <td>-10-15%</td>\n </tr>\n <tr>\n <td>Scrap Rate (%)</td>\n <td>3-5</td>\n <td>5-8</td>\n <td>+40-60%</td>\n </tr>\n <tr>\n <td>Production Rate</td>\n <td>Higher</td>\n <td>Lower</td>\n <td>-15-25%</td>",
+      "replace": " <th scope=\"col\">Comment</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Raw material</td>\n <td>Lower (secondary alloy)</td>\n <td>Higher (low iron)</td>\n <td>A356 needs cleaner metal</td>\n </tr>\n <tr>\n <td>Heat treatment</td>\n <td>None or low-temperature only</td>\n <td>Full T6 cycle</td>\n <td>Energy, lead time, straightening</td>\n </tr>\n <tr>\n <td>Tooling</td>\n <td>Steel die, high cost</td>\n <td>Sand pattern or permanent mould, lower cost</td>\n <td>Decides the break-even volume</td>\n </tr>\n <tr>\n <td>Machining</td>\n <td>Little, near net shape</td>\n <td>More, heavier sections and risers</td>\n <td>Depends on the part</td>\n </tr>\n <tr>\n <td>Production Rate</td>\n <td>Higher</td>\n <td>Lower</td>\n <td>Die casting cycles are short</td>",
+      "note": "invented prices and percentages replaced by qualitative cost drivers"
+    },
+    {
+      "find": "<p>Electronic applications present interesting trade-offs. A380's excellent thermal conductivity (96 W/m·K vs 151 W/m·K for A356) makes it attractive for heat sinks and electronic housings where thermal management is critical. However, A356's lower electrical conductivity may be preferred in applications requiring electromagnetic shielding.</p>",
+      "replace": "<p>Electronic applications present interesting trade-offs. A356 conducts heat clearly better than A380, whose copper and iron lower its conductivity, yet die cast A380 is often chosen for heat sinks and electronic housings because die casting produces thin fins and integrated features at low cost. Both alloys conduct well enough for electromagnetic shielding.</p>",
+      "note": "corrected contradictory conductivity claims"
+    },
+    {
+      "find": "<p>The integration with <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> often influences material selection for hybrid components where aluminum castings interface with polymer inserts or overmolding operations.</p>",
+      "replace": "",
+      "note": "removed unrelated service link"
+    },
+    {
+      "find": "<p>Die casting represents the primary manufacturing process for both alloys, but their compatibility with other processes varies significantly. A380 excels in high-pressure die casting (HPDC) operations, where its superior flow characteristics enable rapid cycle times and consistent part quality. The alloy's resistance to soldering (sticking to die surfaces) extends tool life and reduces maintenance requirements.</p>",
+      "replace": "<p>The two alloys belong to different processes. A380 is made for high-pressure die casting (HPDC), where its flow characteristics enable rapid cycle times and consistent part quality, and its iron content limits soldering (sticking to die surfaces), which protects the die and reduces maintenance.</p>",
+      "note": "corrected: die casting is not the primary process for A356"
+    },
+    {
+      "find": "<p>A356 shows broader process compatibility, performing well in sand casting, permanent mold casting, and semi-solid forming processes. This versatility makes A356 attractive for low-volume applications or prototyping where die casting tooling costs cannot be justified.</p>",
+      "replace": "<p>A356 is the standard alloy for sand casting, <a data-link=\"article:cce6f2a4-7b81-4c87-854f-2b51cd5a8d85\">permanent mould casting</a> and low pressure die casting, and is also used in semi-solid forming. In conventional high pressure die casting its low iron content makes it solder to the die. Sand casting makes A356 attractive for low volumes and prototypes where die tooling cannot be justified.</p>",
+      "note": "process roles; permanent mould link"
+    },
+    {
+      "find": "<p><a href=\"/en/blog/cnc-machining-post-casting-holding-tight-tolerances-on-cast-faces\" data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">Post-casting machining</a> characteristics differ notably between alloys. A380's higher hardness and copper content create more challenging machining conditions, requiring carbide tooling and careful chip evacuation. A356, particularly in T6 condition, machines more readily with conventional tooling and generates better surface finishes.</p>",
+      "replace": "<p><a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">Post-casting machining</a> works well on both alloys; the silicon in both makes them abrasive to tools. The bigger difference is porosity: an A380 die casting has a dense skin over a more porous core, so heavy machining can open pores on sealing faces, and machining allowances on die castings are kept small. A356-T6 cuts cleanly, with less built-up edge than in the soft as-cast state.</p>",
+      "note": "corrected the machinability claims"
+    },
+    {
+      "find": " <td>High Pressure Die Casting</td>\n <td>Excellent</td>\n <td>Good</td>\n <td>A380's flow advantage critical</td>\n </tr>\n <tr>\n <td>Low Pressure Die Casting</td>\n <td>Good</td>\n <td>Excellent</td>\n <td>A356's mechanical properties favored</td>\n </tr>\n <tr>\n <td>Sand Casting</td>\n <td>Fair</td>\n <td>Excellent</td>\n <td>A356 standard for sand casting</td>\n </tr>\n <tr>\n <td>Permanent Mold</td>\n <td>Good</td>\n <td>Excellent</td>\n <td>Both alloys suitable</td>\n </tr>\n <tr>\n <td>CNC Machining</td>\n <td>Challenging</td>\n <td>Good</td>\n <td>A356 more machinable</td>",
+      "replace": " <td>High Pressure Die Casting</td>\n <td>Standard alloy</td>\n <td>Limited (solders to die)</td>\n <td>A380's flow and iron content critical</td>\n </tr>\n <tr>\n <td>Low Pressure Die Casting</td>\n <td>Rarely used</td>\n <td>Standard alloy</td>\n <td>A356's mechanical properties favored</td>\n </tr>\n <tr>\n <td>Sand Casting</td>\n <td>Rarely used</td>\n <td>Standard alloy</td>\n <td>A356 standard for sand casting</td>\n </tr>\n <tr>\n <td>Permanent Mold</td>\n <td>Rarely used</td>\n <td>Standard alloy</td>\n <td>Best A356 properties</td>\n </tr>\n <tr>\n <td>CNC Machining</td>\n <td>Good</td>\n <td>Good</td>\n <td>Porosity matters more than alloy</td>",
+      "note": "corrected process suitability"
+    },
+    {
+      "find": "<p>Surface finishing compatibility also varies. A380 anodizes reasonably well but may show slight color variations due to copper content. A356 provides excellent anodizing response with uniform color development. Powder coating and painting perform similarly on both alloys after proper surface preparation.</p>",
+      "replace": "<p>Surface finishing compatibility also varies. High-silicon casting alloys give grey, not clear, anodic films; A380, with its copper and its die cast skin, anodizes poorly and is usually painted or powder coated, while A356 gives a more even, though still grey, anodic film. Powder coating and painting perform similarly on both alloys after proper surface preparation, as described in a guide to <a data-link=\"article:8185c5cd-613a-4c1b-add0-a032c2a3834e\">surface finishes for cast parts</a>.</p>",
+      "note": "corrected anodizing claims; link to the finishes article"
+    },
+    {
+      "find": "<p>Integration with our manufacturing services includes comprehensive quality documentation, with material certifications and mechanical property verification as standard deliverables.</p>",
+      "replace": "<p>Whatever the alloy, the order should state the alloy designation, temper and the inspection documents required, so that material and property records come with the parts.</p>",
+      "note": "removed the service pitch"
+    },
+    {
+      "find": "<p>Alloy development continues evolving to meet changing industry requirements. Modified A380 compositions with reduced copper content aim to improve ductility while maintaining excellent casting characteristics. These developments target automotive lightweighting initiatives requiring improved crashworthiness.</p>",
+      "replace": "<p>Alloy development continues evolving to meet changing industry requirements. For structural die castings, low-iron Al-Si-Mg alloys with manganese added against die soldering, cast in vacuum-assisted processes, are used where A380's ductility is not enough, for example in car body nodes that must deform in a crash.</p>",
+      "note": "corrected the development direction"
+    },
+    {
+      "find": "<p>Additive manufacturing compatibility represents an emerging consideration. While neither alloy currently sees widespread use in aluminum 3D printing, research continues into powder metallurgy variants that could extend their application ranges.</p>",
+      "replace": "<p>For prototypes, the related AlSi10Mg alloy is widely processed by laser powder bed fusion, which can stand in for a cast A356 part in early tests, although its properties differ from those of a casting. More guides on casting processes and alloys are in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "corrected; topic page link"
+    },
+    {
+      "find": "<p>No, A380 cannot be effectively heat treated due to its high copper content, which causes incipient melting during solution heat treatment. The alloy is typically used in the as-cast condition or with stress relief treatments only.</p>",
+      "replace": "<p>No. Standard A380 die castings are not solution heat treated, because the gas trapped during injection expands at solution temperature and blisters and distorts the parts. They are used as cast or with a low-temperature stress relief or aging only. Heat-treatable die castings need high integrity processes and alloys designed for it.</p>",
+      "note": "corrected the reason"
+    },
+    {
+      "find": "<p>A380 can reliably achieve wall thicknesses down to 1.5 mm in optimal casting conditions, while A356 typically requires minimum walls of 2.5 mm to avoid hot tearing and ensure consistent mechanical properties.</p>",
+      "replace": "<p>The minimum wall depends on the process more than on the alloy: die cast A380 allows much thinner walls than sand or permanent mould cast A356. Agree the minimum wall for the actual flow length with the foundry or die caster early in the design.</p>",
+      "note": "removed unsourced values and the hot tearing claim"
+    },
+    {
+      "find": "<p>A356 generally machines more easily and cost-effectively than A380. The higher copper content and hardness of A380 require carbide tooling and result in higher tool wear rates, increasing machining costs by 10-15% typically.</p>",
+      "replace": "<p>Both machine well, and both are abrasive because of their silicon. Die cast A380 parts usually need less machining because they are closer to net shape, while A356 sand castings carry more stock to remove; porosity opened by machining is the more common problem in die castings.</p>",
+      "note": "removed unsourced percentage and doubtful claim"
+    },
+    {
+      "find": "<p>Lead times are generally similar for both alloys in die casting applications. However, A356 parts requiring T6 heat treatment may add 1-3 days to processing time depending on batch sizes and furnace scheduling.</p>",
+      "replace": "<p>Lead times depend mainly on the tooling: a steel die for A380 takes longer to make than a sand pattern for A356. In production, the T6 heat treatment of A356 adds a furnace cycle and its scheduling to each batch.</p>",
+      "note": "removed unsourced days; framed by process"
+    },
+    {
+      "find": "<h2>Chemical Composition and Fundamental Properties</h2>",
+      "replace": "<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>A380 and A356 lead to different casting processes and heat treatments</title><rect x=\"40\" y=\"30\" width=\"300\" height=\"50\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"190\" y=\"61\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"16\">A380</text><rect x=\"380\" y=\"30\" width=\"300\" height=\"50\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"530\" y=\"61\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"16\">A356</text><line x1=\"190\" y1=\"80\" x2=\"190\" y2=\"115\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"530\" y1=\"80\" x2=\"530\" y2=\"115\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"115\" width=\"300\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"190\" y=\"145\" text-anchor=\"middle\" fill=\"#1f2a37\">High pressure die casting</text><text x=\"190\" y=\"168\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">steel die, fast injection</text><rect x=\"380\" y=\"115\" width=\"300\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"530\" y=\"145\" text-anchor=\"middle\" fill=\"#1f2a37\">Sand, permanent mould</text><text x=\"530\" y=\"168\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">gravity or low pressure</text><line x1=\"190\" y1=\"185\" x2=\"190\" y2=\"220\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"530\" y1=\"185\" x2=\"530\" y2=\"220\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"220\" width=\"300\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"190\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Used as cast</text><text x=\"190\" y=\"273\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"12\">no solution treatment</text><rect x=\"380\" y=\"220\" width=\"300\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"530\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Heat treated to T6</text><text x=\"530\" y=\"273\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">strength and ductility</text><text x=\"190\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Thin walls, high volume</text><text x=\"530\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Thicker walls, lower volume</text></svg><figcaption>Illustration: A380 is a high pressure die casting alloy used as cast, while A356 is cast in sand or permanent moulds and usually heat treated to T6 (not to scale).</figcaption></figure>\n\n<h2>Chemical Composition and Fundamental Properties</h2>",
+      "note": "figure: alloy to process to temper"
+    },
+    {
+      "find": "<p>Statistical process control (SPC) implementation varies between alloys. A380's consistent flow characteristics enable tight dimensional control with standard process monitoring. A356's heat treatment requirements introduce additional variables requiring control chart monitoring of solution temperature, quench rate, and aging parameters.</p>\n\n",
+      "replace": "",
+      "note": "removed: repeats other paragraphs or the FAQ, says nothing specific"
+    },
+    {
+      "find": "<p>A356 development focuses on enhanced heat treatment responses and improved thermal stability. Advanced aging treatments and modified compositions seek to extend the alloy's already impressive mechanical property advantages.</p>\n\n",
+      "replace": "",
+      "note": "removed: repeats other paragraphs or the FAQ, says nothing specific"
+    },
+    {
+      "find": "<p>Recycled content compatibility varies between alloys. A380's higher tolerance for trace elements makes it more compatible with recycled aluminum streams, while A356's tighter compositional requirements may necessitate primary aluminum usage for critical applications.</p>\n\n",
+      "replace": "",
+      "note": "removed: repeats other paragraphs or the FAQ, says nothing specific"
+    },
+    {
+      "find": "<h3>What minimum wall thickness should I design for each alloy?</h3>",
+      "replace": "<h3>What minimum wall thickness suits each alloy?</h3>",
+      "note": "neutral question"
+    },
+    {
+      "find": "<td>Similar to A380, process dependent</td>",
+      "replace": "<td>Similar or somewhat lower, process dependent</td>",
+      "note": "reviewer: typical A356-T6 tensile values are at or below typical die cast A380 values"
+    },
+    {
+      "find": "leverage A356's superior strength-to-weight ratio and fatigue resistance.",
+      "replace": "leverage the ductility and fatigue resistance of sound A356-T6 castings.",
+      "note": "reviewer: both alloys have practically the same density; 'superior strength-to-weight ratio' was unsupported"
+    },
+    {
+      "find": "Its good thermal conductivity also helps with heat dissipation in electronic applications.",
+      "replace": "Its thermal conductivity is lower than that of A356, but the thin fins and integrated features that die casting produces often matter more for heat dissipation.",
+      "note": "reviewer: contradicted the electronics paragraph (A356 conducts heat better)"
+    },
+    {
+      "find": "Both A380 and A356 offer excellent recyclability, with aluminum's inherent sustainability advantages. However, their energy footprints differ due to processing requirements.</p>\n\n<p>A380's simpler processing path (minimal heat treatment) results in lower energy consumption per kilogram produced. A356's T6 heat treatment adds significant energy requirements, particularly during solution heat treatment at 540°C. This energy penalty must be balanced against the performance benefits achieved.</p>",
+      "replace": "Both alloys are recyclable, but A380 has the lower energy footprint: it is a secondary alloy made largely from recycled scrap, whereas A356 needs largely primary metal and a solution treatment at around 540°C.</p>",
+      "note": "reviewer: the main energy difference is secondary versus primary metal; merged two paragraphs and removed the repeated 'balanced against the performance benefits' sentence"
+    },
+    {
+      "find": "Non-destructive testing typically includes visual inspection and dimensional verification.",
+      "replace": "Non-destructive testing typically includes visual inspection, leak testing of pressure-tight parts and X-ray sampling for porosity.",
+      "note": "reviewer: dimensional verification is not NDT; porosity checks are the relevant NDT for die castings"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-45815",
+        "sentence": "Composition limits for aluminium casting alloys are specified in standards such as ISO 3522 for aluminium alloy castings, and the table follows the common Aluminum Association limits."
+      },
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "NADCA's product specification standards for die castings include alloy property tables for die casting alloys (the NADCA page states that the manual presents alloy properties)."
+      }
+    ],
+    "internal_links": [
+      "draft angles than sand casting -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "the T6 temper for cast aluminium -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts",
+      "permanent mould casting -> Permanent Mold Casting: The \"Middle Ground\" for Medium Volume Production",
+      "Post-casting machining -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "surface finishes for cast parts -> Surface Finishes for Cast Parts: From Shot Peening to Powder Coat",
+      "casting articles -> page:blog/category/casting"
+    ],
+    "removed": "framing of A356 as a die casting alloy; the unrelated injection molding service link; 'our manufacturing services' paragraph; invented prices, cost percentages, scrap rates; wrong claims: longer freezing range improves die filling, A356 hot tearing in thin sections, A380 lower porosity, A380 harder to machine, A380 better thermal conductivity, lower conductivity better for EMI shielding, A356 excellent uniform anodizing, A380 not heat treatable because of copper alone",
+    "figures": [
+      "Block diagram: A380 to high pressure die casting to as-cast use; A356 to sand or permanent mould casting to T6"
+    ],
+    "standards": "ISO 3522 named with its catalogue page; A356.0 copper limit corrected to 0.20 % in the composition table",
+    "unsourced": "Composition table values (Aluminum Association limits for A380.0 and A356.0) are kept from memory of the AA limits, not verified against a free source; the T6 solution temperature of about 540 °C is kept as common practice. Removed: all mechanical property numbers (320-330 MPa, 160 MPa, 280-310 MPa, 8-12 % elongation, hardness, fatigue), 1.5 mm and 2.5 mm minimum walls, freezing ranges, flow length ratios, +15 % and +25-35 % strength gains, alloy prices, heat treatment cost, scrap rates, machining cost difference, thermal conductivity values, 1-3 days lead time."
+  }
+}

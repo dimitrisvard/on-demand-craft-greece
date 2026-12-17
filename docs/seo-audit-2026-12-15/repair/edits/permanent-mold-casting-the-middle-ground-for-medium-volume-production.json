@@ -1,0 +1,297 @@
+{
+  "slug": "permanent-mold-casting-the-middle-ground-for-medium-volume-production",
+  "meta_title": "Permanent Mold Casting: The Middle Ground for Medium Volumes",
+  "meta_description": "Permanent mold casting explained: gravity, low-pressure and tilt pouring, mould coatings, tolerances, alloys, design rules and where it pays off.",
+  "excerpt": "How permanent mold casting works, how it compares with sand and high-pressure die casting, and which alloys, tolerances and design rules suit medium runs.",
+  "edits": [
+    {
+      "find": "<p>Manufacturing engineers face a recurring dilemma: sand casting offers design flexibility but lacks precision, while die casting delivers tight tolerances at volumes that may exceed project requirements. Permanent mold casting emerges as the engineered solution, delivering dimensional accuracy within ±0.13 mm while maintaining economic viability for production runs between 500 and 50,000 units.</p>",
+      "replace": "<p>Permanent mold casting pours metal into a reusable metal mould, by gravity or with low pressure, instead of into a sand mould that is destroyed after each casting. It sits between sand casting and high-pressure die casting: the mould costs more than a sand pattern but far less than a die casting die, and the castings are more accurate and smoother than sand castings. That makes it a common choice for aluminium parts in medium quantities, where a sand casting would need too much machining and a die casting die would not pay for itself.</p>",
+      "note": "intro without the unsourced tolerance and volume figures"
+    },
+    {
+      "find": "<li>Achieves tolerances of ±0.13 mm to ±0.25 mm, significantly tighter than sand casting's ±0.8 mm typical range</li>",
+      "replace": "<li>Tolerances are tighter than in sand casting and wider than in high-pressure die casting</li>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<li>Cost-effective for medium volumes (500-50,000 units) where die casting tooling costs become prohibitive</li>",
+      "replace": "<li>Mould cost sits between a sand pattern and a die casting die, which suits medium quantities</li>",
+      "note": "unsourced volume range removed"
+    },
+    {
+      "find": "<li>Produces superior surface finishes (1.6-3.2 μm Ra) compared to sand casting while maintaining design flexibility</li>",
+      "replace": "<li>The metal mould gives a smoother surface than sand, and sand cores can still form internal passages</li>",
+      "note": "unsourced Ra removed"
+    },
+    {
+      "find": "<li>Enables rapid cooling rates resulting in finer grain structures and enhanced mechanical properties</li>",
+      "replace": "<li>Faster cooling in the metal mould gives a finer structure and better mechanical properties than sand casting of the same alloy</li>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Permanent mold casting utilizes reusable metal molds, typically constructed from H13 tool steel or cast iron, to produce aluminum, magnesium, and copper-based alloy components. Unlike sand casting's expendable molds or die casting's high-pressure injection, this process relies on gravity or low-pressure feed systems to fill the mold cavity at controlled rates.</p>",
+      "replace": "<p>Permanent mold casting, also called gravity die casting, uses reusable moulds machined from hot-work tool steel such as H13, or from cast iron for simpler moulds and lower quantities. It is used mainly for aluminium alloys, and also for magnesium, zinc and copper-based alloys. Unlike high-pressure die casting, the metal is not injected at speed: it fills the cavity under gravity, or is pushed up gently from below in low-pressure casting.</p>",
+      "note": "tightened; process names"
+    },
+    {
+      "find": "<p>The process operates within temperature ranges of 200-300°C for mold preheating, while molten aluminum enters at approximately 700-750°C. This controlled thermal environment enables directional solidification, producing castings with predictable grain structures and minimal porosity levels below 2% by volume.</p>",
+      "replace": "<p>The mould is preheated before production and kept within a working temperature range, and its cavity is sprayed with a refractory coating. The coating insulates the metal from the steel, controls how fast each area cools and protects the mould. Thicker coating where metal has to flow far, and cooling where sections are heavy, are the main means of making the casting solidify towards its riser. As the <a data-link=\"src:doitpoms-casting\">casting teaching package of the University of Cambridge</a> notes, metal moulds give a better surface finish than sand, and selective cooling rates give control over the scale of the microstructure.</p>",
+      "note": "unsourced temperatures and porosity level removed; mould coating explained; source"
+    },
+    {
+      "find": "<p>Critical to success is mold design incorporating proper gating systems, risers for feed metal, and venting to eliminate trapped gases. <a href=\"/en/blog/designing-draft-angles-for-metal-castings-a-practical-guide-for-engineers\" data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">Draft angles between 1-3 degrees</a> facilitate part ejection while maintaining dimensional integrity throughout the production cycle.</p>",
+      "replace": "<p>The mould needs a gating system, risers to feed shrinkage and vents for the air in the cavity, because a steel mould is not permeable like sand. Because the casting is pulled out of a rigid mould, faces in the opening direction need draft, as explained in a guide to <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft angles for metal castings</a>.</p>",
+      "note": "unsourced draft range removed (it is in the linked guide); figure"
+    },
+    {
+      "find": "<p>Mold life typically ranges from 10,000 to 100,000 cycles depending on alloy selection, casting complexity, and thermal cycling management. H13 tool steel molds demonstrate superior longevity when casting aluminum alloys due to their thermal fatigue resistance and maintained hardness at elevated temperatures.</p>",
+      "replace": "<p>Mould life is limited mainly by thermal fatigue: every cycle heats and cools the cavity surface, which eventually develops fine cracks. Steel moulds last longer than cast iron ones, and life depends on the alloy cast, the part geometry, the coating and the maintenance.</p>",
+      "note": "unsourced cycle numbers removed"
+    },
+    {
+      "find": "<p>Aluminum alloys dominate permanent mold applications due to their favorable casting characteristics and mechanical property development. <a href=\"/en/blog/aluminum-a380-vs-a356-selecting-the-right-alloy-for-strength-and-flow\" data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">A356 aluminum provides excellent fluidity and strength</a>, achieving tensile strengths of 290 MPa in T6 condition, while A319 offers superior machinability for components requiring extensive secondary operations.</p>",
+      "replace": "<p>Aluminium alloys dominate permanent mold casting. <a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">A356 aluminium, with its good fluidity and response to T6 heat treatment</a>, is the usual choice for structural parts such as wheels, while A319 and similar copper-containing alloys are used for engine and transmission parts.</p>",
+      "note": "unsourced tensile value removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy</th>\n <th scope=\"col\">Tensile Strength (MPa)</th>\n <th scope=\"col\">Yield Strength (MPa)</th>\n <th scope=\"col\">Elongation (%)</th>\n <th scope=\"col\">Typical Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A356-T6</td>\n <td>290</td>\n <td>205</td>\n <td>5-7</td>\n <td>Automotive wheels, structural components</td>\n </tr>\n <tr>\n <td>A319-T6</td>\n <td>250</td>\n <td>165</td>\n <td>2-3</td>\n <td>Engine blocks, transmission cases</td>\n </tr>\n <tr>\n <td>A535-F</td>\n <td>170</td>\n <td>85</td>\n <td>8-12</td>\n <td>Marine hardware, architectural elements</td>\n </tr>\n <tr>\n <td>ZA-12</td>\n <td>280</td>\n <td>200</td>\n <td>1-3</td>\n <td>Bearing housings, gear cases</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy</th>\n <th scope=\"col\">Alloy Family</th>\n <th scope=\"col\">Heat Treatment</th>\n <th scope=\"col\">Ductility</th>\n <th scope=\"col\">Typical Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>A356-T6</td>\n <td>Al-Si-Mg</td>\n <td>Solution treatment and ageing</td>\n <td>Moderate</td>\n <td>Automotive wheels, structural components</td>\n </tr>\n <tr>\n <td>A319-T6</td>\n <td>Al-Si-Cu</td>\n <td>Solution treatment and ageing</td>\n <td>Low</td>\n <td>Engine blocks, transmission cases</td>\n </tr>\n <tr>\n <td>A535-F</td>\n <td>Al-Mg</td>\n <td>None (as cast)</td>\n <td>High</td>\n <td>Marine hardware, architectural elements</td>\n </tr>\n <tr>\n <td>ZA-12</td>\n <td>Zn-Al</td>\n <td>None (as cast)</td>\n <td>Low</td>\n <td>Bearing housings, gear cases</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced strength values replaced by qualitative columns (the values did not state casting method or source)"
+    },
+    {
+      "find": "<p>Magnesium alloys like AZ91D provide exceptional strength-to-weight ratios at 1.81 g/cm³ density, delivering 230 MPa tensile strength while reducing component weight by 35% compared to aluminum alternatives. However, magnesium requires inert atmosphere protection during casting to prevent oxidation and associated defects.</p>",
+      "replace": "<p>Magnesium alloys such as AZ91 are also cast in permanent moulds where weight matters. The melt must be protected from oxidation and burning with a cover gas or flux during melting and pouring.</p>",
+      "note": "unsourced strength and weight saving removed"
+    },
+    {
+      "find": "<p>Zinc alloys, particularly ZA-12, demonstrate superior as-cast properties without heat treatment requirements. Their low melting point of 380°C reduces mold thermal stress while achieving dimensional tolerances approaching ±0.08 mm on critical features.</p>",
+      "replace": "<p>Zinc-aluminium alloys such as ZA-12 are used as cast, without heat treatment. Their low melting range puts less thermal load on the mould than aluminium does.</p>",
+      "note": "unsourced melting point and tolerance removed"
+    },
+    {
+      "find": "<p>Gravity permanent mold casting represents the baseline process, utilizing atmospheric pressure to fill mold cavities at rates of 25-75 mm/second. This controlled fill rate minimizes turbulence-induced defects while maintaining adequate fluidity for complex geometries.</p>",
+      "replace": "<p>Gravity permanent mold casting is the basic process: the metal is poured into a cup and runs through the sprue and runners into the cavity. The gating is designed to slow the metal down and fill from the bottom where possible, to avoid turbulence that would entrain oxide films.</p>",
+      "note": "corrected (\"atmospheric pressure\"); unsourced fill rates removed"
+    },
+    {
+      "find": "<p>Low-pressure permanent mold casting applies 20-100 kPa pressure to the molten metal surface, forcing controlled cavity filling from bottom-up. This technique eliminates dross entrainment common in gravity systems while reducing shrinkage porosity through sustained feeding pressure during solidification.</p>",
+      "replace": "<p>In low-pressure casting the mould sits above a sealed furnace. Air or gas pressure on the melt pushes the metal up a fill tube into the cavity from below, and the pressure is held while the casting solidifies, so the metal in the tube feeds the shrinkage. The calm, bottom-up fill reduces oxide entrainment, and little metal is needed for risers. The differences are explained in a comparison of <a data-link=\"article:62d2b501-b40a-4880-bcb1-70b7e2564e2b\">gravity and low-pressure die casting</a>.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Gravity and low-pressure permanent mould casting compared in section</title><text x=\"120\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Gravity</text><rect x=\"30\" y=\"60\" width=\"90\" height=\"230\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"120\" y=\"60\" width=\"90\" height=\"230\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"60\" y=\"140\" width=\"120\" height=\"110\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"140\" y=\"60\" width=\"30\" height=\"82\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"60\" width=\"12\" height=\"190\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"236\" width=\"22\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polygon points=\"30,40 62,40 52,60 40,60\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"100\" y=\"175\" width=\"40\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"120\" y1=\"50\" x2=\"120\" y2=\"140\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"120\" y1=\"275\" x2=\"120\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"170\" y1=\"95\" x2=\"225\" y2=\"95\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"230\" y=\"100\" fill=\"#1f2a37\">Riser</text><line x1=\"175\" y1=\"205\" x2=\"225\" y2=\"165\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"230\" y=\"170\" fill=\"#1f2a37\">Casting</text><line x1=\"130\" y1=\"262\" x2=\"225\" y2=\"235\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"230\" y=\"240\" fill=\"#1f2a37\">Sand core</text><line x1=\"200\" y1=\"282\" x2=\"225\" y2=\"290\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"230\" y=\"295\" fill=\"#1f2a37\">Metal mould</text><text x=\"120\" y=\"320\" text-anchor=\"middle\" fill=\"#1f2a37\">Parting line</text><line x1=\"120\" y1=\"300\" x2=\"120\" y2=\"306\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"480\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Low pressure</text><rect x=\"400\" y=\"60\" width=\"80\" height=\"140\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"480\" y=\"60\" width=\"80\" height=\"140\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"425\" y=\"95\" width=\"110\" height=\"85\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"420\" y=\"220\" width=\"120\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"430\" y=\"255\" width=\"100\" height=\"57\" fill=\"#0f766e\" stroke=\"none\" stroke-width=\"0\"/><rect x=\"474\" y=\"180\" width=\"12\" height=\"125\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"480\" y1=\"50\" x2=\"480\" y2=\"95\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"445\" y1=\"226\" x2=\"445\" y2=\"246\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"445,254 440,245 450,245\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"552\" y1=\"72\" x2=\"568\" y2=\"85\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"572\" y=\"90\" fill=\"#1f2a37\">Metal mould</text><line x1=\"530\" y1=\"140\" x2=\"568\" y2=\"140\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"572\" y=\"145\" fill=\"#1f2a37\">Casting</text><line x1=\"486\" y1=\"210\" x2=\"568\" y2=\"205\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"572\" y=\"210\" fill=\"#1f2a37\">Fill tube</text><line x1=\"452\" y1=\"236\" x2=\"568\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"572\" y=\"255\" fill=\"#1f2a37\">Air pressure</text><line x1=\"522\" y1=\"295\" x2=\"568\" y2=\"295\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"572\" y=\"300\" fill=\"#1f2a37\">Melt</text></svg><figcaption>Illustration: section through a gravity permanent mould with sprue, riser and a sand core, and a low-pressure mould filled from below through a fill tube by air pressure on the melt in a sealed furnace (not to scale).</figcaption></figure>",
+      "note": "unsourced pressure range removed; link"
+    },
+    {
+      "find": "<p>Tilt-pour permanent molding introduces the mold and metal simultaneously, controlling fill dynamics through rotation speed typically ranging from 10-60 RPM. This method proves particularly effective for thin-walled castings where conventional gravity pouring creates cold shuts or incomplete fill conditions.</p>",
+      "replace": "<p>In tilt pouring, the metal is poured into a cup on the mould while the mould is horizontal, and the mould is then tilted so that the metal runs into the cavity along its wall instead of falling. The controlled tilt reduces turbulence and gives more repeatable filling than manual pouring.</p>",
+      "note": "corrected: the rotation speeds in RPM did not describe the process"
+    },
+    {
+      "find": "<p>Vacuum-assisted permanent molding applies 50-90 kPa vacuum to the mold cavity, drawing molten metal into fine details while evacuating trapped gases. Surface finish improvements to 0.8 μm Ra become achievable through this enhanced filling mechanism.</p>",
+      "replace": "<p>Vacuum assistance evacuates the air from the cavity, which helps to fill thin sections and reduces gas porosity.</p>",
+      "note": "unsourced vacuum and Ra values removed"
+    },
+    {
+      "find": "<p>Permanent mold casting achieves linear tolerances of ±0.13 mm on dimensions up to 25 mm, expanding to ±0.25 mm for features approaching 150 mm. These capabilities position the process between sand casting's ±0.8 mm typical accuracy and die casting's ±0.05 mm precision class.</p>\n\n<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Dimension Range (mm)</th>\n <th scope=\"col\">Permanent Mold Tolerance</th>\n <th scope=\"col\">Sand Casting Tolerance</th>\n <th scope=\"col\">Die Casting Tolerance</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0-25</td>\n <td>±0.13</td>\n <td>±0.5</td>\n <td>±0.05</td>\n </tr>\n <tr>\n <td>25-50</td>\n <td>±0.15</td>\n <td>±0.6</td>\n <td>±0.08</td>\n </tr>\n <tr>\n <td>50-100</td>\n <td>±0.20</td>\n <td>±0.7</td>\n <td>±0.10</td>\n </tr>\n <tr>\n <td>100-150</td>\n <td>±0.25</td>\n <td>±0.8</td>\n <td>±0.13</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<p>General tolerances for castings are specified in <a data-link=\"src:iso-77952\">ISO 8062-3, with its dimensional casting tolerance grades</a>. Permanent mould castings are normally specified in finer grades than sand castings and coarser ones than high-pressure die castings, and the tolerance in any grade grows with the size of the dimension. Dimensions across the parting line or formed by sand cores vary more than dimensions within one mould half.</p>",
+      "note": "unsourced tolerances replaced by the standard; invented comparison table removed"
+    },
+    {
+      "find": "<p>Surface roughness typically measures 1.6-3.2 μm Ra as-cast, representing a 60% improvement over sand casting's 6.3-12.5 μm Ra range. This enhanced surface quality often eliminates secondary finishing operations, reducing total manufacturing costs while improving fatigue life in cyclically loaded applications.</p>",
+      "replace": "<p>The as-cast surface is smoother than a sand-cast surface, although the mould coating leaves a texture of its own. Many faces can stay as cast; sealing and mating faces are machined.</p>",
+      "note": "unsourced Ra values and percentage removed"
+    },
+    {
+      "find": "<p>Wall thickness capabilities span 3-50 mm, with optimal performance occurring in the 6-25 mm range where solidification time allows complete cavity fill without premature freezing. Minimum section thickness relates directly to alloy fluidity and mold temperature management.</p>",
+      "replace": "<p>Minimum wall thickness depends on the alloy, the flow length and the mould temperature: the metal is not pushed in at high pressure, so it must fill before it freezes against the mould, and walls are thicker than in high-pressure die casting.</p>",
+      "note": "unsourced wall range removed"
+    },
+    {
+      "find": "<p>Draft angle requirements of 1-3 degrees enable consistent part ejection while maintaining dimensional stability. Complex geometries incorporating undercuts require multipart molds or soluble cores, increasing tooling complexity but preserving design freedom unavailable in die casting applications.</p>",
+      "replace": "<p>Undercuts need moving mould sections or cores. Metal cores must be pulled out of the casting, so internal shapes that cannot be withdrawn are made with sand cores; a mould that combines metal halves with sand cores is called semi-permanent. This is a real difference from high-pressure die casting, where sand cores do not survive the injection pressure.</p>",
+      "note": "duplicated draft statement removed; semi-permanent mould explained"
+    },
+    {
+      "find": "<p>Tooling costs for permanent mold casting range from €15,000-€80,000 depending on part complexity, size, and required automation level. This investment proves economical when amortized across production volumes exceeding 500 units, where per-piece tooling costs drop below €30-€150 per casting.</p>\n\n<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Production Volume</th>\n <th scope=\"col\">Tooling Cost per Part (€)</th>\n <th scope=\"col\">Cycle Time (minutes)</th>\n <th scope=\"col\">Total Part Cost (€)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>500</td>\n <td>80-160</td>\n <td>5-8</td>\n <td>95-180</td>\n </tr>\n <tr>\n <td>2,500</td>\n <td>15-32</td>\n <td>4-6</td>\n <td>25-45</td>\n </tr>\n <tr>\n <td>10,000</td>\n <td>4-8</td>\n <td>3-5</td>\n <td>12-20</td>\n </tr>\n <tr>\n <td>25,000</td>\n <td>2-3</td>\n <td>3-4</td>\n <td>8-12</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<p>A permanent mould is machined from steel or iron, so it costs more than a sand pattern, but it does not have to withstand injection pressure and needs no die casting machine, so it costs less than a high-pressure die casting die. Each casting takes longer than a die casting, so the cost per part is higher. The mould pays for itself over quantities that are too high for sand casting and too low for a die casting die; where that range lies depends on the part.</p>",
+      "note": "invented tooling prices and cost table removed"
+    },
+    {
+      "find": "<p>Cycle times range from 3-8 minutes depending on section thickness, alloy selection, and cooling system efficiency. Automated systems reduce handling time while improving consistency, justifying additional investment for volumes exceeding 5,000 annual units.</p>",
+      "replace": "<p>The cycle time is set mainly by the time the heaviest section needs to solidify enough for the casting to be removed. Automated pouring and extraction make the cycle more consistent.</p>",
+      "note": "unsourced cycle times removed"
+    },
+    {
+      "find": "<p>Labor costs remain moderate due to simplified mold handling compared to sand casting's pattern and core requirements. Skilled operators can manage 2-3 casting stations simultaneously, optimizing direct labor allocation across production schedules.</p>",
+      "replace": "<p>Compared with sand casting there is no mould to make for every casting, which reduces labour per part; sand cores, where used, add work.</p>",
+      "note": "unsourced staffing claim removed"
+    },
+    {
+      "find": "<p>Secondary machining requirements vary by application but typically consume 15-40% of total manufacturing cost when <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> are required for critical features. As-cast tolerances often satisfy non-critical dimensions, focusing machining operations on bearing surfaces, threaded features, and precision interfaces.</p>",
+      "replace": "<p>Machining is usually limited to bearing surfaces, threads and mating faces, while the as-cast accuracy is enough for the rest of the part. Those features are produced by <a data-link=\"page:services/cnc-machining\">CNC machining of the cast parts</a>, located from cast datums agreed between foundry and machinist.</p>",
+      "note": "unsourced cost share removed; the one service link"
+    },
+    {
+      "find": "<p>Cold shuts result from premature metal solidification during cavity filling, prevented through optimized gating design and mold temperature control. Maintaining mold temperatures within 200-300°C ensures adequate fluidity throughout the fill sequence.</p>",
+      "replace": "<p>Cold shuts form where two metal fronts meet after they have started to freeze. They are prevented with gating that fills thin areas early, a mould that is warm enough and coating that keeps the metal hot in long flow paths.</p>",
+      "note": "unsourced mould temperatures removed"
+    },
+    {
+      "find": "<p>Surface oxidation appears as dross inclusions or oxide films, minimized through controlled pouring techniques and degassing treatments. Aluminum alloys benefit from grain refinement additions of 0.02-0.05% titanium-boron master alloy, reducing hot tearing susceptibility while improving mechanical properties.</p>",
+      "replace": "<p>Oxide films and dross inclusions come from turbulent pouring and from the melt itself, and are reduced by calm filling, filters in the gating and melt treatment such as degassing. Grain refinement with titanium-boron master alloys reduces the tendency to hot tearing in aluminium castings.</p>",
+      "note": "unsourced addition rate removed"
+    },
+    {
+      "find": "<p>Statistical process control monitoring tracks dimensional variation, surface quality metrics, and mechanical property development across production lots. Control charts identifying trends enable proactive adjustments preventing defective castings while maintaining consistent quality standards.</p>",
+      "replace": "<p>In series production, dimensions and mould temperatures are tracked over time, so that wear and drift are corrected before castings go out of tolerance.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Permanent mold casting occupies the performance space between sand casting's flexibility and die casting's precision. Sand casting offers unlimited size capability and complex coring options but sacrifices surface quality and dimensional accuracy. Die casting provides superior precision and faster cycle times but requires minimum volumes of 10,000-50,000 units for economic justification.</p>",
+      "replace": "<p>Permanent mold casting sits between <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting, which handles large parts and complex cores</a> at low tooling cost, and high-pressure die casting, which gives the thinnest walls, best accuracy and fastest cycles but needs the most expensive tooling and the highest quantities. The comparison below is qualitative.</p>",
+      "note": "unsourced volume threshold removed; link"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Process Characteristic</th>\n <th scope=\"col\">Sand Casting</th>\n <th scope=\"col\">Permanent Mold</th>\n <th scope=\"col\">Die Casting</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Typical Tolerance (mm)</td>\n <td>±0.5-0.8</td>\n <td>±0.13-0.25</td>\n <td>±0.05-0.10</td>\n </tr>\n <tr>\n <td>Surface Finish (μm Ra)</td>\n <td>6.3-12.5</td>\n <td>1.6-3.2</td>\n <td>0.8-1.6</td>\n </tr>\n <tr>\n <td>Minimum Volume</td>\n <td>1-100</td>\n <td>500-1,000</td>\n <td>10,000+</td>\n </tr>\n <tr>\n <td>Tooling Cost (€)</td>\n <td>500-5,000</td>\n <td>15,000-80,000</td>\n <td>50,000-300,000</td>\n </tr>\n <tr>\n <td>Cycle Time (minutes)</td>\n <td>15-60</td>\n <td>3-8</td>\n <td>1-3</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Process Characteristic</th>\n <th scope=\"col\">Sand Casting</th>\n <th scope=\"col\">Permanent Mold</th>\n <th scope=\"col\">Die Casting</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>General tolerances</td>\n <td>Widest</td>\n <td>Intermediate</td>\n <td>Tightest</td>\n </tr>\n <tr>\n <td>As-cast surface</td>\n <td>Coarse</td>\n <td>Smoother</td>\n <td>Smoothest</td>\n </tr>\n <tr>\n <td>Economic quantities</td>\n <td>One-offs to medium</td>\n <td>Medium</td>\n <td>Large</td>\n </tr>\n <tr>\n <td>Tooling cost</td>\n <td>Low</td>\n <td>Medium</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Cycle time per casting</td>\n <td>Long</td>\n <td>Medium</td>\n <td>Short</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented tolerances, Ra values, volumes, prices and cycle times replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Investment casting competes in similar volume ranges but requires longer lead times due to pattern and shell production requirements. Permanent mold casting offers faster prototype-to-production transitions while maintaining comparable dimensional accuracy for most applications.</p>",
+      "replace": "<p>Investment casting reaches finer detail and is used for steels, which permanent moulds do not cast, but each part needs its own wax pattern and ceramic shell.</p>",
+      "note": "unsupported lead time comparison removed"
+    },
+    {
+      "find": "<p>When compared to our manufacturing services portfolio, permanent mold casting integrates effectively with secondary operations like heat treatment, machining, and surface finishing to deliver complete manufacturing solutions.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "<p>Effective permanent mold design requires understanding thermal management, gating optimization, and ejection mechanisms. Wall thickness variations should remain within 2:1 ratios to prevent differential cooling rates that generate residual stresses and dimensional distortion.</p>",
+      "replace": "<p>Permanent mold design starts with heat flow. Wall thickness should be as uniform as possible, with gradual transitions, because differences in section cause differences in cooling, which lead to shrinkage porosity at the heavy sections, residual stress and distortion.</p>",
+      "note": "unsourced 2:1 ratio removed"
+    },
+    {
+      "find": "<p>Fillet radii of 1.5-3.0 mm eliminate stress concentrations while facilitating smooth metal flow during filling. Sharp corners create turbulence and potential defect sites, while excessively large radii increase material usage and solidification time.</p>",
+      "replace": "<p>Internal corners need fillets: sharp corners concentrate stress and disturb the flow, while very large radii add metal and create hot spots, so the radius is chosen in relation to the wall thickness.</p>",
+      "note": "unsourced radius range removed"
+    },
+    {
+      "find": "<p>Gating system design controls fill rate, metal flow patterns, and feeding effectiveness. Runner cross-sectional areas typically measure 1.2-2.0 times the gate area, ensuring adequate flow capacity while maintaining controlled filling velocity.</p>",
+      "replace": "<p>The gating system controls the fill rate and feeding. Runners and gates are sized so that the metal slows down before it enters the cavity, and feeding paths lead from the thin sections towards the riser.</p>",
+      "note": "unsourced area ratio removed"
+    },
+    {
+      "find": "<h2>Microns Hub Advantages in Permanent Mold Casting</h2>\n",
+      "replace": "",
+      "note": "empty sales heading removed"
+    },
+    {
+      "find": "<p>Advanced simulation software enables virtual optimization of gating systems, cooling rates, and solidification patterns before physical tooling investment. Computational fluid dynamics modeling predicts fill patterns while finite element analysis evaluates residual stress development and dimensional stability.</p>",
+      "replace": "<p>Filling and solidification simulation lets the gating, the coating pattern and the cooling of the mould be designed before the mould is machined, and predicts residual stress and distortion.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Automated mold handling systems reduce cycle time variability while improving operator safety in high-temperature environments. Robotic systems can manage multiple casting stations, pour metal with consistent accuracy, and perform quality inspections without human intervention.</p>",
+      "replace": "<p>Automated pouring, mould handling and extraction make cycle times more consistent and keep operators away from hot equipment.</p>",
+      "note": "tightened; unsupported claims removed"
+    },
+    {
+      "find": "<p>Real-time process monitoring through temperature sensors, flow meters, and pressure transducers enables immediate adjustment of process parameters. Data logging systems track performance trends and predict maintenance requirements, optimizing equipment utilization and minimizing unplanned downtime.</p>",
+      "replace": "<p>Thermocouples in the mould and logging of each cycle help keep the mould in its working temperature range and show when maintenance is due.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Additive manufacturing techniques show promise for rapid prototype tooling and complex core production. 3D-printed sand cores with integral cooling passages offer enhanced thermal management while reducing assembly complexity in permanent mold applications.</p>",
+      "replace": "<p>Printed sand cores allow internal shapes that could not be made in a core box, and printed sand moulds can stand in for the metal mould for prototypes. More process comparisons are collected in the <a data-link=\"page:blog/category/casting\">metal casting guides</a>.</p>",
+      "note": "unsupported claim removed; topic page link"
+    },
+    {
+      "find": "<p>Permanent mold casting proves most cost-effective for production volumes between 500 and 50,000 units annually. Below 500 units, sand casting typically offers lower total costs due to minimal tooling investment. Above 50,000 units, die casting's faster cycle times and higher precision often justify the increased tooling expense.</p>",
+      "replace": "<p>Medium quantities, above what sand casting handles economically and below what pays for a high-pressure die casting die. Where the limits lie depends on the part size, its complexity and the machining it needs, so the comparison should be made with quotes for the specific part.</p>",
+      "note": "unsourced volume thresholds removed"
+    },
+    {
+      "find": "<p>Permanent mold casting achieves ±0.13-0.25 mm tolerances, which satisfy many non-critical dimensions directly. Precision surfaces requiring ±0.025-0.050 mm tolerances need secondary machining operations. Strategic design places tight tolerance features on machined surfaces while utilizing as-cast accuracy for general dimensions.</p>",
+      "replace": "<p>As-cast tolerances are sufficient for many general dimensions, but bearing seats, sealing faces and precise bores need machining. A good design puts tight tolerances only on machined faces and uses the as-cast accuracy elsewhere.</p>",
+      "note": "unsourced tolerances removed"
+    },
+    {
+      "find": "<p>Aluminum alloys A356, A319, and A535 represent primary choices due to excellent fluidity and mechanical properties. Magnesium alloys like AZ91D offer superior strength-to-weight ratios for aerospace applications. Zinc alloys ZA-12 and ZA-27 provide exceptional as-cast properties without heat treatment requirements.</p>",
+      "replace": "<p>Aluminium alloys such as A356, A319 and A535 are the main choices. Magnesium alloys such as AZ91 are used where weight matters, and zinc-aluminium alloys such as ZA-12 and ZA-27 are used as cast, without heat treatment.</p>",
+      "note": "\"aerospace\" claim removed"
+    },
+    {
+      "find": "<p>Minimum wall thickness typically measures 3-4 mm for aluminum alloys, expanding to 6-8 mm for optimal casting quality. Thin walls below 3 mm risk incomplete fill and cold shut defects. Advanced techniques like vacuum assistance or low-pressure casting can achieve 2.5 mm sections in favorable geometries.</p>",
+      "replace": "<p>Thinner walls are possible than in sand casting but not as thin as in high-pressure die casting, because the metal is not injected. The minimum depends on the alloy, the flow length and the mould temperature; vacuum assistance or low-pressure filling helps in thin areas. The foundry should confirm the minimum for the specific part.</p>",
+      "note": "unsourced wall values removed"
+    },
+    {
+      "find": "<p>Rapid cooling from metal molds creates finer grain structures, improving tensile strength by 15-25% compared to sand casting. Cooling rates of 10-50°C/second typical in permanent molds reduce secondary dendrite arm spacing, enhancing ductility and fatigue resistance in dynamic loading applications.</p>",
+      "replace": "<p>The metal mould extracts heat faster than sand, which gives a finer grain structure and smaller dendrite arm spacing. That improves strength and ductility compared with a sand casting of the same alloy, and makes the properties more consistent.</p>",
+      "note": "unsourced percentages and cooling rates removed"
+    },
+    {
+      "find": "<p>Heat treatment to T6 condition improves strength properties by 40-60% in aluminum alloys through solution treatment and artificial aging. Machining operations focus on bearing surfaces, threaded features, and precision interfaces. Surface treatments like anodizing or powder coating enhance corrosion resistance and appearance.</p>",
+      "replace": "<p>Heat treatment, usually to the T6 temper for alloys such as A356, raises strength through solution treatment, quenching and artificial ageing, as described in a guide to <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">heat treating cast aluminium</a>. Machining focuses on bearing surfaces, threads and mating faces, and anodising, painting or powder coating protect and finish the surface.</p>",
+      "note": "unsourced percentage removed; link"
+    },
+    {
+      "find": "<p>H13 tool steel molds demonstrate 50,000-100,000 cycle life when properly maintained and thermally managed. Cast iron molds offer 10,000-25,000 cycles at lower initial cost. Mold life depends on alloy selection, part complexity, thermal cycling severity, and maintenance procedures including regular inspection and refurbishment.</p>",
+      "replace": "<p>Mould life depends on the alloy cast, the mould material, the complexity of the part, the severity of the thermal cycling and the maintenance. Steel moulds last longer than cast iron moulds, and regular inspection, coating renewal and repair of thermal fatigue cracks extend their life.</p>",
+      "note": "unsourced cycle numbers removed"
+    },
+    {
+      "find": "<a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">A356 aluminium, with its good fluidity and response to T6 heat treatment</a>, is the usual choice",
+      "replace": "<a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">A356 aluminium</a>, with its good fluidity and response to T6 heat treatment, is the usual choice",
+      "note": "reviewer: anchor shortened to the noun phrase"
+    },
+    {
+      "find": "<p>Common defects in permanent mold casting include shrinkage porosity, cold shuts, and surface oxidation. Shrinkage porosity occurs when inadequate feeding metal reaches solidifying regions, typically controlled through proper riser design and directional solidification principles.</p>",
+      "replace": "<p>Common defects in permanent mould castings are shrinkage porosity, cold shuts and oxide inclusions. Shrinkage porosity forms where a section is still solidifying after the path that should feed it has frozen; it is controlled by making the casting solidify towards the riser and by sizing the riser to stay liquid longest.</p>",
+      "note": "reviewer: rewrote an unclear sentence; 'surface oxidation' replaced by oxide inclusions, which the next paragraphs discuss"
+    },
+    {
+      "find": "<p>Investment casting reaches finer detail and is used for steels, which permanent moulds do not cast, but each part needs its own wax pattern and ceramic shell.</p>",
+      "replace": "<p>Investment casting reaches finer detail and is used for steels, which are rarely cast in permanent moulds, but each part needs its own wax pattern and ceramic shell.</p>",
+      "note": "reviewer: absolute claim softened"
+    },
+    {
+      "find": "<p>Parting line placement influences surface quality and dimensional control. Locating parting lines on non-critical surfaces preserves precision requirements on functional features while simplifying mold maintenance and part finishing operations.</p>",
+      "replace": "<p>The parting line leaves a witness line and possibly flash, and dimensions across it vary more than those within one mould half, so it is placed away from functional and cosmetic faces where the geometry allows.</p>",
+      "note": "reviewer: generic sentence replaced by the technical reason"
+    },
+    {
+      "find": "<p>Core design for internal features requires consideration of thermal expansion, extraction forces, and replacement frequency. Sand cores enable complex internal geometries but require careful anchoring to prevent core shift during metal pouring. Permanent cores offer dimensional stability but limit design flexibility for undercut features.</p>",
+      "replace": "<p>Metal cores must be drawn out of the solidified casting, so they need draft and cannot form undercuts; the casting also shrinks onto them, so they are pulled early. Sand cores allow complex internal shapes but must be held firmly in core prints so that they do not shift or float during pouring.</p>",
+      "note": "reviewer: vague wording replaced with concrete design reasons"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "doitpoms-casting",
+        "sentence": "As the casting teaching package of the University of Cambridge notes, metal moulds give a better surface finish than sand, and selective cooling rates give control over the scale of the microstructure."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "General tolerances for castings are specified in ISO 8062-3, with its dimensional casting tolerance grades."
+      }
+    ],
+    "internal_links": [
+      "draft angles for metal castings -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "A356 aluminium -> Aluminum A380 vs. A356: Selecting the Right Alloy for Strength and Flow",
+      "gravity and low-pressure die casting -> Gravity Die Casting vs. Low-Pressure: Fill Control for Thick-Walled Parts",
+      "sand casting, which handles large parts and complex cores -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "heat treating cast aluminium -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts",
+      "CNC machining of the cast parts -> page:services/cnc-machining",
+      "metal casting guides -> page:blog/category/casting"
+    ],
+    "removed": "Empty \"Microns Hub Advantages\" heading, the \"our manufacturing services\" paragraph, the invented tolerance table and cost table, and a duplicated draft statement.",
+    "figures": [
+      "Section through a gravity permanent mould (sprue, riser, sand core across the parting line) next to a low-pressure mould filled through a fill tube from a pressurised sealed furnace"
+    ],
+    "standards": "ISO 8062-3 named (with link) for general casting tolerances instead of invented +-mm values.",
+    "unsourced": "Removed: +-0.13/0.25/0.8/0.05 mm tolerances and the tolerance table, 500-50,000 and 10,000-50,000 unit ranges, Ra values and the 60 % claim, 200-300 C and 700-750 C, porosity below 2 %, 1-3 deg draft, 10,000-100,000 cycles, strength values in the alloy table (made qualitative), AZ91D 230 MPa and 35 % weight saving, ZA-12 380 C and +-0.08 mm, fill rates, 20-100 kPa, 10-60 RPM tilt, 50-90 kPa vacuum and 0.8 um Ra, wall range 3-50 mm, tooling prices and cost table, cycle times, 2-3 stations per operator, 15-40 % machining share, Ti-B 0.02-0.05 %, 2:1 wall ratio, 1.5-3.0 mm fillets, runner-to-gate ratio, 15-25 % and 40-60 % strength gains, 10-50 C/s cooling rates. The qualitative ductility column of the alloy table is general knowledge, not checked against a source."
+  }
+}

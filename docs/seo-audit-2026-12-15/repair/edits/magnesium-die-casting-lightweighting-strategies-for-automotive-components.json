@@ -1,0 +1,271 @@
+{
+  "slug": "magnesium-die-casting-lightweighting-strategies-for-automotive-components",
+  "meta_title": "Magnesium Die Casting: Automotive Lightweighting Guide",
+  "meta_description": "Magnesium die casting for automotive parts: AZ91D, AM60B and creep-resistant alloys, design for stiffness, porosity, corrosion protection and cost.",
+  "excerpt": "How magnesium die casting saves weight in cars: alloy choice, hot and cold chamber casting, ribs and walls, porosity, corrosion protection, safety and cost.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Automotive manufacturers face an unprecedented challenge: reducing vehicle weight by 15-20% while maintaining structural integrity and cost-effectiveness. Magnesium die casting emerges as the most viable solution, offering a density 35% lower than aluminum and 75% lower than steel, making it the lightest structural metal available for automotive applications.</p>",
+      "replace": "<p>Magnesium die casting is the lightest option for cast metal parts in a car: magnesium alloys are roughly a third lighter than aluminium alloys and about three quarters lighter than steel for the same volume. Whether that saving survives in a real part depends on the design, the alloy, corrosion protection and cost.</p>",
+      "note": "removed unsourced vehicle target and \"most viable\" claim"
+    },
+    {
+      "find": " <li>Magnesium die casting achieves weight reductions of 25-40% compared to aluminum equivalents while maintaining comparable strength-to-weight ratios</li>\n <li>AZ91D and AM60B alloys dominate automotive applications with tensile strengths reaching 240 MPa and 220 MPa respectively</li>\n <li>Advanced gating systems and controlled solidification reduce porosity to less than 2%, meeting automotive quality standards</li>\n <li>Integration with <a href=\"/en/blog/reducing-tooling-costs-modular-dies-and-family-tools-strategy\" data-link=\"article:8c113551-2d46-462b-becb-8a251c9e869b\">modular die strategies</a> reduces tooling costs by 30-50% for component families</li>",
+      "replace": " <li>For the same volume, magnesium alloys weigh about a third less than aluminium alloys; the saving on a real part is smaller, because magnesium's lower stiffness often needs thicker walls or more ribs</li>\n <li>AZ91D is the general-purpose die casting alloy; AM60B and AM50A give the ductility needed for crash-relevant parts; AS and AE alloys resist creep at elevated temperature</li>\n <li>Porosity control, corrosion protection and galvanic isolation from steel fasteners decide whether a magnesium part lasts</li>\n <li>Integration with <a data-link=\"article:8c113551-2d46-462b-becb-8a251c9e869b\">modular die strategies</a> can spread tooling costs across component families</li>",
+      "note": "removed unsourced percentages and strengths"
+    },
+    {
+      "find": "<p>Magnesium's exceptional specific strength makes it indispensable for automotive lightweighting strategies. The density of 1.74 g/cm³ provides immediate weight advantages, but alloy selection determines performance characteristics critical for automotive applications.</p>",
+      "replace": "<p>Magnesium's low density, about 1.7-1.8 g/cm³ for its die casting alloys, provides the immediate weight advantage, but its elastic modulus is also lower than aluminium's, so stiffness-driven parts need more section. The alloy then determines strength, ductility and creep behaviour; chemical composition and the mechanical properties of separately cast samples of magnesium casting alloys are specified in <a data-link=\"src:iso-70697\">ISO 16220 for magnesium alloy ingots and castings</a>.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Mass of the same part volume in steel, aluminium and magnesium</title><line x1=\"90\" y1=\"300\" x2=\"660\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"34\" fill=\"#1f2a37\">Density, g/cm³</text><rect x=\"130\" y=\"64\" width=\"110\" height=\"236\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"185\" y=\"56\" text-anchor=\"middle\" fill=\"#1f2a37\">about 7.8</text><text x=\"185\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Steel</text><rect x=\"305\" y=\"219\" width=\"110\" height=\"81\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"360\" y=\"211\" text-anchor=\"middle\" fill=\"#1f2a37\">about 2.7</text><text x=\"360\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Aluminium</text><rect x=\"480\" y=\"248\" width=\"110\" height=\"52\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"535\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\">about 1.8</text><text x=\"535\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Magnesium alloy</text></svg><figcaption>Illustration: densities of steel, aluminium and magnesium die casting alloys drawn to the same scale; for the same part volume the bars also show the relative mass (values rounded).</figcaption></figure>",
+      "note": "density and stiffness; source; figure"
+    },
+    {
+      "find": "<p>AZ91D remains the workhorse alloy for automotive die casting, containing 9% aluminum and 1% zinc. This composition delivers optimal castability with die filling capabilities in sections as thin as 0.6 mm. The alloy achieves a tensile strength of 230-240 MPa with 2-3% elongation, suitable for instrument panels, seat frames, and transmission housings.</p>",
+      "replace": "<p>AZ91D remains the workhorse alloy for die casting, with about 9% aluminium and 1% zinc (the letters and numbers of the designation give the main alloying elements and their rounded contents). It combines good castability with the highest strength of the common die casting alloys but low elongation, and is used for housings, covers and brackets where ductility is not critical.</p>",
+      "note": "removed unsourced property values and wrong application examples"
+    },
+    {
+      "find": "<p>AM60B offers superior ductility with 6-8% elongation, making it preferred for crash-sensitive components like steering wheel armatures and door frames. The reduced aluminum content (6%) improves impact resistance while maintaining a respectable tensile strength of 220 MPa.</p>",
+      "replace": "<p>AM60B, and the similar AM50A, contain about 6% (or 5%) aluminium and some manganese but no zinc. The lower aluminium content gives clearly higher elongation and energy absorption, which makes these alloys the usual choice for instrument panel beams, seat frames, steering wheel armatures and door inner structures.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": " <th scope=\"col\">Property</th>\n <th scope=\"col\">AZ91D</th>\n <th scope=\"col\">AM60B</th>\n <th scope=\"col\">AS41B</th>\n <th scope=\"col\">AE44</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Density (g/cm³)</td>\n <td>1.81</td>\n <td>1.78</td>\n <td>1.77</td>\n <td>1.84</td>\n </tr>\n <tr>\n <td>Tensile Strength (MPa)</td>\n <td>240</td>\n <td>220</td>\n <td>210</td>\n <td>250</td>\n </tr>\n <tr>\n <td>Yield Strength (MPa)</td>\n <td>160</td>\n <td>130</td>\n <td>140</td>\n <td>180</td>\n </tr>\n <tr>\n <td>Elongation (%)</td>\n <td>2-3</td>\n <td>6-8</td>\n <td>6-10</td>\n <td>4-6</td>\n </tr>\n <tr>\n <td>Operating Temp (°C)</td>\n <td>120</td>\n <td>120</td>\n <td>150</td>\n <td>175</td>\n </tr>\n <tr>\n <td>Cost Factor</td>\n <td>1.0</td>\n <td>1.1</td>\n <td>1.4</td>\n <td>1.8</td>",
+      "replace": " <th scope=\"col\">Property</th>\n <th scope=\"col\">AZ91D</th>\n <th scope=\"col\">AM60B</th>\n <th scope=\"col\">AS41B</th>\n <th scope=\"col\">AE44</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Main additions (nominal)</td>\n <td>Al 9 %, Zn 1 %</td>\n <td>Al 6 %, Mn</td>\n <td>Al 4 %, Si 1 %</td>\n <td>Al 4 %, rare earths 4 %</td>\n </tr>\n <tr>\n <td>Strength</td>\n <td>Highest</td>\n <td>Moderate</td>\n <td>Moderate</td>\n <td>Moderate to high</td>\n </tr>\n <tr>\n <td>Ductility</td>\n <td>Low</td>\n <td>High</td>\n <td>High</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Creep resistance when hot</td>\n <td>Low</td>\n <td>Low</td>\n <td>Improved</td>\n <td>Best of the four</td>\n </tr>\n <tr>\n <td>Typical use</td>\n <td>Housings, covers</td>\n <td>Crash-relevant structures</td>\n <td>Warm powertrain parts</td>\n <td>Powertrain and structural parts</td>\n </tr>\n <tr>\n <td>Relative cost</td>\n <td>Lowest</td>\n <td>Low</td>\n <td>Higher</td>\n <td>Highest</td>",
+      "note": "unsourced property values and cost factors replaced by qualitative comparison"
+    },
+    {
+      "find": "<p>For elevated temperature applications, AS41B and AE44 alloys incorporate silicon and rare earth elements respectively. AS41B maintains structural integrity up to 150°C, suitable for engine-adjacent components, while AE44 performs reliably to 175°C for transmission cases and oil pans.</p>",
+      "replace": "<p>For elevated temperature applications, AS41B and AE44 add silicon and rare earth elements respectively. Common Mg-Al alloys creep under load at moderately raised temperatures, which loosens bolted joints; the creep-resistant alloys are used for parts that run warm, such as powertrain housings and structural parts near the engine.</p>",
+      "note": "removed unsourced temperature limits"
+    },
+    {
+      "find": "<p>Achieving optimal lightweighting requires precise control of the die casting process parameters. Wall thickness optimization represents the primary weight reduction strategy, with modern techniques enabling uniform walls as thin as 0.8 mm in large automotive components.</p>",
+      "replace": "<p>Achieving optimal lightweighting requires precise control of the die casting process parameters. Thin, even walls are the primary weight reduction strategy, and magnesium's good fluidity and low heat content per volume let it fill long, thin sections.</p>",
+      "note": "removed unsourced 0.8 mm value"
+    },
+    {
+      "find": "<p>Cold chamber die casting dominates automotive magnesium applications due to the metal's reactivity with hot chamber equipment. Shot velocities between 3-6 m/s ensure complete die filling while minimizing turbulence that creates porosity. Gate velocities must exceed 40 m/s to prevent premature solidification in thin sections.</p>",
+      "replace": "<p>Magnesium is die cast in both machine types. Unlike aluminium, molten magnesium does not attack steel strongly, so small and medium parts are often made in hot chamber machines, while large parts such as instrument panel beams need the shot size of cold chamber machines. Thin sections need fast filling.</p>",
+      "note": "corrected: magnesium is often hot chamber cast; removed unsourced velocities"
+    },
+    {
+      "find": "<p>Controlled solidification through optimized cooling channel placement prevents the formation of shrinkage defects that compromise structural integrity. <a href=\"/en/blog/wall-thickness-uniformity-preventing-shrinkage-defects-in-production\" data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">Maintaining wall thickness uniformity</a> within ±0.2 mm ensures consistent mechanical properties throughout the component.</p>",
+      "replace": "<p>Controlled solidification through optimized cooling channel placement prevents the formation of shrinkage defects that compromise structural integrity. <a data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">Maintaining wall thickness uniformity</a> avoids hot spots and keeps the mechanical properties consistent throughout the component.</p>",
+      "note": "removed unsourced tolerance"
+    },
+    {
+      "find": "<p>Die temperatures require careful management between 200-250°C for magnesium alloys. Lower temperatures cause incomplete filling in thin sections, while excessive heat promotes die soldering and reduces tool life. Thermal management systems with integrated heating and cooling circuits maintain optimal temperature gradients.</p>",
+      "replace": "<p>Die temperatures require careful management. Too cold a die causes incomplete filling and cold laps in thin sections, while local overheating shortens die life. Thermal management systems with integrated heating and cooling circuits maintain optimal temperature gradients.</p>",
+      "note": "removed unsourced range and the soldering claim"
+    },
+    {
+      "find": "<p>Sophisticated gating designs enable the production of lightweight components with complex geometries. Fan gates distribute material flow across wide, thin sections while maintaining laminar flow conditions. Gate thickness typically ranges from 0.4-0.8 mm, approximately 60-80% of the adjoining wall thickness.</p>",
+      "replace": "<p>Sophisticated gating designs enable the production of lightweight components with complex geometries. Fan gates distribute material flow across wide, thin sections, and gates are kept thinner than the adjoining wall so that they can be trimmed cleanly.</p>",
+      "note": "removed unsourced values; laminar flow claim (HPDC filling is not laminar)"
+    },
+    {
+      "find": "<p>Effective lightweighting extends beyond material selection to encompass intelligent structural design. Magnesium's excellent stiffness-to-weight ratio enables thin-wall construction with strategic reinforcement ribs that maintain structural performance.</p>",
+      "replace": "<p>Effective lightweighting extends beyond material selection to encompass intelligent structural design. Magnesium's stiffness per unit weight is similar to that of aluminium and steel, so the gain comes from using the low density in thicker, stiffer sections and strategic reinforcement ribs rather than from thinner walls alone.</p>",
+      "note": "corrected: specific stiffness is not exceptional"
+    },
+    {
+      "find": "<p>Rib design follows specific geometric rules for magnesium die casting. Rib thickness should not exceed 60% of the adjoining wall thickness to prevent sink marks and internal porosity. Draft angles of 1-2° facilitate ejection while maintaining structural efficiency. Rib spacing of 20-30 mm provides optimal stiffness enhancement without compromising castability.</p>",
+      "replace": "<p>Ribs add stiffness at little weight, which matters more in magnesium than in aluminium because of its lower modulus. Ribs are kept thinner than the wall they join, to avoid sink and porosity at the junction, are drafted for ejection and are radiused at the root; the principles are covered in a guide to <a data-link=\"article:2e3b8245-2255-47ed-845b-bdce9160c323\">rib design for thin-walled die castings</a>.</p>",
+      "note": "removed unsourced numbers; rib link"
+    },
+    {
+      "find": "<p>Hollow section integration represents an advanced lightweighting technique. Lost salt cores or collapsible metal cores create internal cavities that reduce weight by 15-25% compared to solid sections. Core materials must withstand casting temperatures of 650-700°C while providing dimensional stability.</p>",
+      "replace": "<p>Hollow sections are harder: die casting forms open sections with slides, and closed sections need special cores, such as salt cores, that survive the injection pressure.</p>",
+      "note": "removed unsourced percentages and doubtful core claims"
+    },
+    {
+      "find": " <th scope=\"col\">Design Feature</th>\n <th scope=\"col\">Weight Reduction</th>\n <th scope=\"col\">Complexity Factor</th>\n <th scope=\"col\">Tooling Cost Impact</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Wall Thickness Optimization</td>\n <td>20-30%</td>\n <td>Low</td>\n <td>+5-10%</td>\n </tr>\n <tr>\n <td>Strategic Ribbing</td>\n <td>10-15%</td>\n <td>Medium</td>\n <td>+15-20%</td>\n </tr>\n <tr>\n <td>Hollow Sections</td>\n <td>15-25%</td>\n <td>High</td>\n <td>+30-50%</td>\n </tr>\n <tr>\n <td>Topology Optimization</td>\n <td>25-35%</td>\n <td>High</td>\n <td>+40-60%</td>\n </tr>\n <tr>\n <td>Multi-Function Integration</td>\n <td>30-45%</td>\n <td>Very High</td>\n <td>+50-80%</td>",
+      "replace": " <th scope=\"col\">Design Feature</th>\n <th scope=\"col\">Weight effect</th>\n <th scope=\"col\">Complexity Factor</th>\n <th scope=\"col\">Tooling Cost Impact</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Wall Thickness Optimization</td>\n <td>Large, limited by stiffness and filling</td>\n <td>Low</td>\n <td>Small</td>\n </tr>\n <tr>\n <td>Strategic Ribbing</td>\n <td>Moderate, allows thinner walls</td>\n <td>Medium</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>Hollow Sections</td>\n <td>Moderate</td>\n <td>High</td>\n <td>High (slides or cores)</td>\n </tr>\n <tr>\n <td>Topology Optimization</td>\n <td>Large where loads are well known</td>\n <td>High</td>\n <td>Moderate to high</td>\n </tr>\n <tr>\n <td>Multi-Function Integration</td>\n <td>Large, replaces assemblies</td>\n <td>Very High</td>\n <td>High</td>",
+      "note": "invented percentages replaced by qualitative effects"
+    },
+    {
+      "find": "<p>Automotive applications demand stringent quality standards with defect rates below 100 PPM. Magnesium's reactivity with atmospheric moisture and oxygen requires specialized handling procedures to prevent inclusions and gas porosity.</p>",
+      "replace": "<p>Automotive applications demand stringent quality standards. Magnesium's reactivity with atmospheric moisture and oxygen requires specialized melt handling to prevent oxide inclusions and gas porosity.</p>",
+      "note": "removed unsourced PPM"
+    },
+    {
+      "find": "<p>Protective atmospheres using SF6 or alternative cover gases prevent oxidation during melting and holding. SF6 concentrations of 0.2-0.5% in air provide adequate protection while minimizing environmental impact. Alternative systems using SO2 or CO2 offer environmental benefits with comparable protection levels.</p>",
+      "replace": "<p>Molten magnesium is kept under a protective cover gas to prevent oxidation and burning during melting and holding. SF6, the traditional cover gas, is a very potent greenhouse gas whose use in magnesium die casting is restricted in the EU, so alternative cover gases with a much lower climate impact are used instead.</p>",
+      "note": "corrected: SF6 is not low-impact; removed concentrations"
+    },
+    {
+      "find": "<p>Non-destructive testing methods verify internal quality without component destruction. X-ray inspection detects porosity levels exceeding 2% by volume, while ultrasonic testing identifies subsurface defects. Acceptance criteria typically require porosity levels below 2% with no single void exceeding 2 mm diameter.</p>",
+      "replace": "<p>Non-destructive testing methods verify internal quality without component destruction. X-ray inspection shows internal porosity, and acceptance levels are usually agreed between buyer and caster against reference radiographs such as those of ASTM E505 for aluminium and magnesium die castings, with stricter levels in highly stressed zones than elsewhere.</p>",
+      "note": "removed invented acceptance numbers"
+    },
+    {
+      "find": "<p>Dimensional control maintains tolerances critical for automotive assembly. Magnesium's thermal expansion coefficient of 26 μm/m·K requires temperature-controlled measurement environments. Coordinate measuring machines with temperature compensation ensure accuracy within ±0.05 mm for critical dimensions.</p>",
+      "replace": "<p>Dimensional control maintains tolerances critical for automotive assembly. Magnesium's thermal expansion is higher than aluminium's, so measurement in a temperature-controlled room, or with temperature compensation, matters for large parts.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": "<p>Magnesium's corrosion susceptibility necessitates protective surface treatments for automotive service. Anodizing provides excellent corrosion protection with coating thicknesses of 5-25 μm. Type III anodizing achieves superior durability for exterior applications.</p>",
+      "replace": "<p>Magnesium's corrosion susceptibility necessitates protective surface treatments for automotive service, and galvanic contact with steel fasteners or aluminium parts must be avoided with isolating washers, coatings or compatible fastener materials. How alloy choice and purity affect corrosion is covered in an article on <a data-link=\"article:8e74d576-9fa5-4628-8912-987ceb1be6e7\">AZ31 and AZ91 corrosion trade-offs</a>. Magnesium is anodized with its own processes, such as plasma electrolytic oxidation.</p>",
+      "note": "corrected: Type III is an aluminium anodizing type; galvanic isolation; corrosion link"
+    },
+    {
+      "find": "<p>While magnesium commands a price premium over aluminum, the total cost equation includes processing advantages and downstream savings. Raw material costs for AZ91D typically range from €3.20-3.80 per kilogram, compared to €1.80-2.20 for aluminum A380.</p>",
+      "replace": "<p>Magnesium alloys usually cost more per kilogram than aluminium die casting alloys, and their prices have been more volatile. Because a magnesium part weighs less, the comparison has to be made per part, together with processing and downstream costs.</p>",
+      "note": "removed unsourced prices"
+    },
+    {
+      "find": "<p>Processing efficiency offsets material costs through reduced cycle times. Magnesium's lower latent heat of fusion enables faster solidification, reducing cycle times by 15-25% compared to aluminum. Dies reach steady-state temperatures more quickly, improving productivity in high-volume production.</p>",
+      "replace": "<p>Processing can offset part of the material cost. Magnesium holds less heat per unit volume than aluminium, so castings solidify and can be ejected sooner, and magnesium's low tendency to solder to steel usually gives longer die life than aluminium.</p>",
+      "note": "removed unsourced cycle time percentage"
+    },
+    {
+      "find": " <th scope=\"col\">Cost Element</th>\n <th scope=\"col\">Magnesium AZ91D</th>\n <th scope=\"col\">Aluminum A380</th>\n <th scope=\"col\">Difference</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Material Cost (€/kg)</td>\n <td>3.50</td>\n <td>2.00</td>\n <td>+75%</td>\n </tr>\n <tr>\n <td>Processing Cost (€/kg)</td>\n <td>2.80</td>\n <td>3.20</td>\n <td>-12.5%</td>\n </tr>\n <tr>\n <td>Cycle Time (seconds)</td>\n <td>45</td>\n <td>60</td>\n <td>-25%</td>\n </tr>\n <tr>\n <td>Tool Life (shots)</td>\n <td>80,000</td>\n <td>100,000</td>\n <td>-20%</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>Minimal</td>\n <td>Moderate</td>\n <td>-30%</td>\n </tr>\n <tr>\n <td>Total Part Cost</td>\n <td>€8.50</td>\n <td>€9.20</td>\n <td>-7.6%</td>",
+      "replace": " <th scope=\"col\">Cost Element</th>\n <th scope=\"col\">Magnesium AZ91D</th>\n <th scope=\"col\">Aluminum A380</th>\n <th scope=\"col\">Comment</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Material cost per kg</td>\n <td>Higher</td>\n <td>Lower</td>\n <td>Compare per part, not per kg</td>\n </tr>\n <tr>\n <td>Melt handling</td>\n <td>Cover gas, stricter safety</td>\n <td>Simpler</td>\n <td>Adds cost for magnesium</td>\n </tr>\n <tr>\n <td>Cycle Time</td>\n <td>Often shorter</td>\n <td>Longer</td>\n <td>Less heat to remove</td>\n </tr>\n <tr>\n <td>Die life</td>\n <td>Usually longer</td>\n <td>Shorter</td>\n <td>Less soldering with magnesium</td>\n </tr>\n <tr>\n <td>Corrosion protection</td>\n <td>Usually needed</td>\n <td>Often optional</td>\n <td>Coating and isolation cost</td>\n </tr>\n <tr>\n <td>Total Part Cost</td>\n <td>Depends on the part</td>\n <td>Depends on the part</td>\n <td>Requires a per-part quote</td>",
+      "note": "invented cost figures replaced; die life direction corrected"
+    },
+    {
+      "find": "<p>Vehicle-level cost benefits justify material premiums through improved fuel efficiency and performance. Weight reductions of 1 kg typically save €15-25 in fuel costs over vehicle lifetime, while enabling downsized powertrains and improved handling characteristics.</p>",
+      "replace": "<p>At vehicle level, a lower mass reduces energy consumption and can allow smaller brakes, suspension parts or battery capacity, which is why carmakers accept a higher price per part where the weight saving is large enough.</p>",
+      "note": "removed unsourced fuel savings"
+    },
+    {
+      "find": "<p>Successful magnesium die casting implementation requires integration with existing manufacturing infrastructure. Many automotive suppliers leverage <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> alongside die casting to create hybrid component solutions that optimize both weight and functionality.</p>",
+      "replace": "<p>Successful magnesium die casting implementation requires integration with existing manufacturing infrastructure, from melt handling and chip collection to coating lines and assembly with isolated fasteners.</p>",
+      "note": "removed unrelated injection molding service link"
+    },
+    {
+      "find": "<p>Automation systems must accommodate magnesium's unique handling requirements. Robotic extractors use specialized grippers designed for magnesium's thermal properties. Extraction forces remain minimal due to magnesium's lower thermal expansion, reducing die wear and improving part quality.</p>",
+      "replace": "<p>Automation systems must accommodate magnesium's handling requirements. Robotic extraction is standard, and trimming and machining produce chips and dust that must be collected and stored separately from other metals.</p>",
+      "note": "corrected: magnesium expands more than aluminium, not less"
+    },
+    {
+      "find": "<p>Magnesium die casting supports automotive industry sustainability goals through multiple pathways. The 35% weight reduction compared to aluminum directly translates to reduced fuel consumption and lower CO2 emissions over vehicle lifetime.</p>",
+      "replace": "<p>Magnesium die casting supports automotive industry sustainability goals mainly through the lower mass of the vehicle in use, which reduces energy consumption and CO2 emissions over its lifetime.</p>",
+      "note": "removed unsourced 35 % claim"
+    },
+    {
+      "find": "<p>Primary magnesium production energy requirements have decreased significantly with modern electrolytic processes consuming 35-40 MWh per tonne, compared to 45-50 MWh historically. Recycling efficiency approaches 95%, with secondary magnesium requiring only 5% of primary production energy.</p>",
+      "replace": "<p>The production side is less favourable: primary magnesium is energy intensive, and its carbon footprint depends strongly on the production route and the electricity used. Recycled magnesium needs only a fraction of that energy, so process scrap and end-of-life recycling make a large difference.</p>",
+      "note": "removed unsourced energy figures"
+    },
+    {
+      "find": "<p>End-of-life recyclability ensures closed-loop material cycles. Magnesium components retain metallurgical properties through multiple recycling cycles, unlike aluminum which requires virgin material additions to maintain strength characteristics.</p>",
+      "replace": "<p>End-of-life recyclability requires clean separation: steel inserts, fasteners and coatings contaminate magnesium scrap, and impurities such as iron, nickel and copper reduce the corrosion resistance of the recycled alloy.</p>",
+      "note": "removed unsupported comparison with aluminium"
+    },
+    {
+      "find": "<p>Induction melting systems improve energy efficiency while reducing environmental impact. Frequency-controlled induction provides precise temperature control with 85-90% energy efficiency compared to 60-70% for gas-fired furnaces. Reduced combustion eliminates direct CO2 emissions at the point of use.</p>",
+      "replace": "<p>Electric resistance and induction-heated melting furnaces avoid combustion gases at the point of use and give precise temperature control.</p>",
+      "note": "removed unsourced efficiencies"
+    },
+    {
+      "find": "<p>Electromagnetic stirring ensures homogeneous alloy composition while minimizing dross formation. Reduced oxide formation decreases material waste and eliminates the need for aggressive fluxing chemicals. Salt flux consumption drops by 60-80% compared to conventional melting systems.</p>",
+      "replace": "<p>Careful melt handling with less stirring of the surface reduces dross and oxide formation, which decreases material waste and the need for fluxes.</p>",
+      "note": "removed unsourced percentages"
+    },
+    {
+      "find": "<p>Emerging magnesium alloys target specific automotive applications with enhanced performance characteristics. Calcium-containing alloys like AXJ530 offer improved creep resistance for powertrain applications, while lithium additions in LAE442 reduce density to 1.35 g/cm³.</p>",
+      "replace": "<p>Emerging magnesium alloys target specific automotive applications. Calcium-containing alloys such as AXJ530 offer improved creep resistance for powertrain applications, and lithium-containing alloys reduce density further, at the cost of corrosion resistance.</p>",
+      "note": "removed doubtful density value"
+    },
+    {
+      "find": "<p>Vacuum die casting technology eliminates gas porosity for critical structural applications. Chamber pressures below 100 mbar prevent gas entrapment during filling, enabling thin-wall castings with near-net-shape accuracy. Vacuum systems integrate with existing cold chamber machines through retrofit modifications.</p>",
+      "replace": "<p>Vacuum die casting evacuates the die cavity before and during filling, which greatly reduces gas porosity for critical structural applications and improves ductility. Vacuum systems can be added to existing cold chamber machines.</p>",
+      "note": "removed unsourced pressure value; softened \"eliminates\""
+    },
+    {
+      "find": "<p>Semi-solid processing techniques like thixomolding combine the benefits of die casting with near-net-shape capabilities. Partially solidified magnesium exhibits non-Newtonian flow behavior, filling complex geometries with minimal turbulence. Process temperatures 50-80°C below conventional die casting reduce die wear and extend tool life.</p>",
+      "replace": "<p>Semi-solid processing techniques like thixomolding inject magnesium in a partly solid state, below the full melting temperature. The thicker, partly solid metal fills the die with less turbulence, which lowers porosity, and the process needs no open melt.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": " <th scope=\"col\">Technology</th>\n <th scope=\"col\">Current Status</th>\n <th scope=\"col\">Weight Reduction Potential</th>\n <th scope=\"col\">Timeline</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Vacuum Die Casting</td>\n <td>Commercial</td>\n <td>5-10% additional</td>\n <td>Available</td>\n </tr>\n <tr>\n <td>Semi-Solid Processing</td>\n <td>Development</td>\n <td>10-15% additional</td>\n <td>2-3 years</td>\n </tr>\n <tr>\n <td>Hybrid Mg-Al Components</td>\n <td>Pilot</td>\n <td>15-25% vs all-Al</td>\n <td>3-5 years</td>\n </tr>\n <tr>\n <td>Additive Manufacturing</td>\n <td>Research</td>\n <td>30-50% optimized</td>\n <td>5-7 years</td>",
+      "replace": " <th scope=\"col\">Technology</th>\n <th scope=\"col\">Current Status</th>\n <th scope=\"col\">Main benefit</th>\n <th scope=\"col\">Main limitation</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Vacuum Die Casting</td>\n <td>Commercial</td>\n <td>Lower gas porosity, higher ductility</td>\n <td>Die sealing and vacuum system cost</td>\n </tr>\n <tr>\n <td>Semi-Solid Processing</td>\n <td>Commercial (thixomolding)</td>\n <td>Low porosity, no open melt</td>\n <td>Feedstock and machine cost</td>\n </tr>\n <tr>\n <td>Hybrid Mg-Al Components</td>\n <td>Limited use</td>\n <td>Weight where each metal fits best</td>\n <td>Galvanic corrosion at joints</td>\n </tr>\n <tr>\n <td>Additive Manufacturing</td>\n <td>Research</td>\n <td>Optimised shapes</td>\n <td>Handling of magnesium powder</td>",
+      "note": "invented percentages and timelines removed; thixomolding status corrected"
+    },
+    {
+      "find": "<p>Magnesium die casting achieves dimensional tolerances of ±0.08-0.15 mm for features up to 100 mm, with tighter tolerances of ±0.05 mm possible for critical dimensions through secondary machining. Surface finish typically ranges from 1.6-3.2 μm Ra as-cast.</p>",
+      "replace": "<p>Die casting tolerances depend on the alloy family, the size of the feature and whether it crosses the parting line or a moving slide; the standard values and what is realistic are explained in an article on <a data-link=\"article:66ae73db-d8cc-46b6-bc91-a7b0e0aa2637\">die casting tolerances</a>. Features that need tighter tolerances are machined after casting.</p>",
+      "note": "removed unsourced tolerance and Ra values"
+    },
+    {
+      "find": "<p>Untreated magnesium exhibits lower corrosion resistance than aluminum, requiring protective coatings for automotive service. With proper anodizing or conversion coating treatments, magnesium components achieve automotive-grade corrosion protection meeting 1000-hour salt spray test requirements.</p>",
+      "replace": "<p>Untreated magnesium exhibits lower corrosion resistance than aluminum, and it corrodes rapidly in galvanic contact with steel. With suitable coatings and isolated joints, magnesium parts serve well in car interiors and, with more effort, in exposed locations.</p>",
+      "note": "removed unsourced salt spray hours"
+    },
+    {
+      "find": "<p>Magnesium ignition temperature of 650°C is above typical die casting temperatures of 620-680°C, making fire risk minimal during normal operations. Emergency procedures require Class D fire extinguishers specifically designed for metal fires. Water-based systems are strictly prohibited as they intensify magnesium fires.</p>",
+      "replace": "<p>Molten magnesium is kept under a protective cover gas because it oxidises rapidly and can ignite in air, and fine chips and dust from trimming and machining are a fire hazard. Requirements for handling, storage and fire protection are set out in <a data-link=\"src:nfpa-484\">NFPA 484, the standard for combustible metals</a>, and in national rules.</p>",
+      "note": "replaced wrong ignition temperature argument; fire statements limited to the existence of the NFPA standard"
+    },
+    {
+      "find": "<p>Magnesium components join to other materials through mechanical fastening, adhesive bonding, or specialized welding techniques. Friction stir welding enables joining to aluminum components, while structural adhesives rated for automotive service provide durable bonds. Traditional arc welding requires inert gas shielding and magnesium filler materials.</p>",
+      "replace": "<p>Magnesium components join to other materials mainly through mechanical fastening with galvanic isolation, adhesive bonding, or self-piercing rivets. Die castings are rarely fusion welded because of their gas porosity, and welding magnesium to aluminium or steel is difficult because of brittle intermetallic phases.</p>",
+      "note": "corrected the joining claims"
+    },
+    {
+      "find": "<p>Minimum wall thickness depends on component size and alloy selection. Small components achieve 0.6 mm walls consistently, while larger automotive parts like instrument panels maintain 0.8-1.0 mm thickness. Uniform wall thickness variation within ±0.2 mm ensures consistent mechanical properties.</p>",
+      "replace": "<p>Minimum wall thickness depends on component size, flow length and alloy. Small components can be cast with thinner walls than large parts such as instrument panel beams.</p>",
+      "note": "removed unsourced values"
+    },
+    {
+      "find": "<p>Tool fabrication requires 12-16 weeks for complex automotive components, with costs ranging from €85,000-250,000 depending on component complexity and cavity count. H13 tool steel provides optimal balance of thermal conductivity and wear resistance for magnesium service, with expected tool life of 80,000-120,000 shots.</p>",
+      "replace": "<p>Dies for large automotive components are complex H13-type hot-work steel tools whose lead time and cost depend on size, slides and cavity count. Die life is usually longer than in aluminium die casting because magnesium has little tendency to solder to the die. More guides on casting processes are in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "removed unsourced weeks, prices and shot counts; topic page link"
+    },
+    {
+      "find": "Alternative chrome-free systems using permanganate or phosphate chemistry deliver comparable performance.",
+      "replace": "Chrome-free systems, for example based on permanganate or phosphate chemistry, are the usual replacements; their performance should be confirmed in corrosion testing for the application.",
+      "note": "reviewer: 'comparable performance' was an unsupported blanket claim"
+    },
+    {
+      "find": "Pressure sensors in the hydraulic system detect variations indicating die wear or process drift.",
+      "replace": "Shot monitoring of plunger speed and intensification pressure detects process drift from shot to shot.",
+      "note": "reviewer: hydraulic pressure sensors do not indicate die wear; shot monitoring is the usual practice"
+    },
+    {
+      "find": " Snap-fit designs eliminate permanent fasteners while maintaining assembly integrity.",
+      "replace": "",
+      "note": "reviewer: snap fits are rarely practical in low-ductility die cast magnesium; removed"
+    },
+    {
+      "find": "Achieving optimal lightweighting requires precise control of the die casting process parameters. Thin, even walls",
+      "replace": "Thin, even walls",
+      "note": "reviewer: filler opening removed (keeps the word count within 15 %)"
+    },
+    {
+      "find": "<td>Requires a per-part quote</td>",
+      "replace": "<td>Compare for the actual part</td>",
+      "note": "reviewer: removed quote wording from the table"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70697",
+        "sentence": "chemical composition and the mechanical properties of separately cast samples of magnesium casting alloys are specified in ISO 16220 for magnesium alloy ingots and castings."
+      },
+      {
+        "pool_id": "nfpa-484",
+        "sentence": "Requirements for handling, storage and fire protection are set out in NFPA 484, the standard for combustible metals, and in national rules."
+      }
+    ],
+    "internal_links": [
+      "modular die strategies -> Reducing Tooling Costs: Modular Dies and Family Tools Strategy (kept)",
+      "Maintaining wall thickness uniformity -> Wall Thickness Uniformity: Preventing Shrinkage Defects in Production (kept)",
+      "rib design for thin-walled die castings -> Rib Design for Stiffness: Strengthening Thin-Walled Die Castings",
+      "AZ31 and AZ91 corrosion trade-offs -> Magnesium AZ31 vs. AZ91: Corrosion Trade-offs in Lightweight Structures",
+      "die casting tolerances -> Tolerances in Die Casting: What is Realistic for NADCA Standards?",
+      "casting articles -> page:blog/category/casting"
+    ],
+    "removed": "unrelated injection molding service link; invented vehicle target, weight savings, property table values, cost factors, prices, cost table, cycle times, tool life, fuel savings, PPM, porosity acceptance values, tolerances, salt spray hours, energy and recycling figures, melting efficiencies, future technology percentages and timelines, tooling weeks and prices; wrong claims: magnesium not hot chamber cast, SF6 low environmental impact, Type III anodizing for magnesium, magnesium lower thermal expansion than aluminium, shorter die life than aluminium, ignition temperature argument, thixomolding still in development, FSW to aluminium as routine",
+    "figures": [
+      "Bar diagram of the densities of steel, aluminium and magnesium die casting alloys to scale (rounded values)"
+    ],
+    "standards": "ISO 16220 linked; NFPA 484 linked; ASTM E505 named without link for radiographic reference; no withdrawn standards",
+    "unsourced": "Densities (about 7.8, 2.7 and 1.7-1.8 g/cm³), the lower modulus of magnesium, the meaning of the alloy designations, hot chamber casting of magnesium, longer die life than aluminium, and the EU restriction of SF6 in magnesium die casting are stated from general knowledge without a linked source; the EU SF6 restriction (F-gas regulation) was not verified on EUR-Lex in this session. The NFPA page renders without text in a plain fetch; it is used only for the standard's existence and subject."
+  }
+}

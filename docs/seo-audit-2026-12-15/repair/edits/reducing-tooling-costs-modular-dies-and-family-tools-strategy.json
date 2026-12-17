@@ -1,0 +1,258 @@
+{
+  "slug": "reducing-tooling-costs-modular-dies-and-family-tools-strategy",
+  "meta_title": "Reducing Tooling Costs: Modular Dies & Family Tools",
+  "meta_description": "How modular dies and family tools lower die casting tooling cost: shared holders, insert changes, which parts belong in one family die, and the trade-offs.",
+  "excerpt": "Modular dies and family tools explained: what a shared holder with exchangeable inserts saves, which parts belong in one family die, and the risks to plan for.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Tooling costs can consume 30-40% of a manufacturing project's budget, yet most companies approach die and mold design with single-purpose thinking. Modular dies and family tools represent a strategic shift toward cost optimization without compromising quality—cutting tooling expenses by 25-60% while reducing lead times and improving manufacturing flexibility.</p>",
+      "replace": "<p>Tooling is often the largest single up-front cost of a cast or molded part, and dies are usually designed for one part at a time. Modular dies and family tools are two ways to share tooling between parts: a common die holder with exchangeable cavity inserts, or one die that casts several different parts per shot. Both can lower tooling cost and lead time for the right part families, and both bring trade-offs.</p>",
+      "note": "invented budget share and savings removed"
+    },
+    {
+      "find": "<ul>\n <li>Modular die systems reduce initial tooling investment by 40-60% through shared base components and interchangeable inserts</li>\n <li>Family tools enable simultaneous production of multiple part variations, optimizing machine utilization and reducing per-part costs</li>\n <li>Strategic design planning for modularity requires upfront analysis but delivers 3-5x return on investment over tool lifecycle</li>\n <li>Proper material selection and precision manufacturing are critical—H13 tool steel bases with P20 inserts provide optimal durability-to-cost ratio</li>\n</ul>",
+      "replace": "<ul>\n <li>Modular dies share a holder with its ejection, cooling and mounting interfaces between parts, so a further part needs new cavity inserts rather than a complete die</li>\n <li>Family tools cast several different parts in one shot, which saves a die and machine time when the parts have similar size, wall thickness, alloy and demand</li>\n <li>The saving depends on how well the parts match; a poorly matched family can cost more in scrap and compromise than it saves</li>\n <li>Cavity inserts that touch molten metal are made of hot-work tool steel such as H13; cheaper pre-hardened steel belongs in holders and plates, not the other way round</li>\n</ul>",
+      "note": "invented savings and ROI removed; reversed material advice (H13 bases with P20 inserts) corrected"
+    },
+    {
+      "find": "<p>The typical modular system consists of three primary levels: the master base (€15,000-45,000), standardized sub-plates (€3,000-8,000 each), and precision inserts (€500-2,500 per cavity). When producing 5-10 related parts, the shared base infrastructure reduces individual tool costs by 40-60% compared to dedicated dies.</p>",
+      "replace": "<p>A typical modular system has three levels: the holder or master base, standardized sub-plates or pockets, and the cavity inserts that define the part. Only the inserts are specific to a part, so each further part in the family costs an insert set rather than a complete die.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Modular die with exchangeable inserts compared with a family die</title><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Modular die</text><rect x=\"60\" y=\"70\" width=\"240\" height=\"170\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"120\" y=\"110\" width=\"120\" height=\"90\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"180\" y=\"160\" text-anchor=\"middle\" fill=\"#0f766e\">Insert A</text><text x=\"180\" y=\"94\" text-anchor=\"middle\" fill=\"#1f2a37\">Common holder</text><rect x=\"120\" y=\"285\" width=\"120\" height=\"50\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"180\" y=\"315\" text-anchor=\"middle\" fill=\"#0f766e\">Insert B</text><line x1=\"180\" y1=\"283\" x2=\"180\" y2=\"214\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"180,202 174,214 186,214\" fill=\"#0f766e\"/><line x1=\"360\" y1=\"30\" x2=\"360\" y2=\"340\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"540\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Family die</text><rect x=\"420\" y=\"70\" width=\"240\" height=\"170\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"440\" y=\"90\" width=\"80\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"480\" y=\"125\" text-anchor=\"middle\" fill=\"#1f2a37\">Part 1</text><rect x=\"560\" y=\"90\" width=\"80\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"600\" y=\"135\" text-anchor=\"middle\" fill=\"#1f2a37\">Part 2</text><circle cx=\"540\" cy=\"210\" r=\"14\" fill=\"#b45309\"/><line x1=\"540\" y1=\"196\" x2=\"480\" y2=\"150\" stroke=\"#b45309\" stroke-width=\"4\"/><line x1=\"540\" y1=\"196\" x2=\"600\" y2=\"170\" stroke=\"#b45309\" stroke-width=\"4\"/><text x=\"540\" y=\"262\" text-anchor=\"middle\" fill=\"#b45309\">One shot, shared runner</text></svg><figcaption>Illustration: a modular die keeps one holder and exchanges the cavity insert per part, while a family die casts different parts in the same shot through a shared runner (not to scale).</figcaption></figure>",
+      "note": "invented prices and savings removed; figure"
+    },
+    {
+      "find": "<p>Material selection plays a crucial role in modular success. H13 tool steel (hardened to 48-52 HRC) provides the optimal foundation for high-volume applications, offering exceptional thermal cycling resistance and dimensional stability. For lower-volume production, P20 steel (28-32 HRC) delivers adequate performance at 30% lower cost. Insert materials depend on part complexity: simple geometries use P20, while intricate features requiring sharp details benefit from A2 tool steel hardened to 58-62 HRC.</p>",
+      "replace": "<p>Material selection follows the function of each component. In die casting, cavity inserts that touch molten metal are made of hot-work tool steel such as H13, which resists thermal fatigue and heat checking; <a data-link=\"src:iso-70646\">alloy hot-work tool steels are specified in ISO 4957</a>. Holders and plates that never touch the metal can use a pre-hardened, lower-cost steel that machines easily. Cold-work steels such as A2 are not suited to cavity surfaces in aluminum die casting.</p>",
+      "note": "hardness and cost figures removed; wrong advice (P20 and A2 cavity inserts) corrected; ISO 4957 source"
+    },
+    {
+      "find": "<p>Design considerations extend beyond material selection. Modular systems require precise alignment mechanisms—typically achieved through dowel pins with ±0.02 mm positioning accuracy and mechanical clamps capable of 150-200 bar clamping pressure. Cooling system design becomes more complex, requiring quick-disconnect fittings and flexible manifold systems to accommodate various insert configurations.</p>",
+      "replace": "<p>Design considerations extend beyond material selection. Modular systems need precise, repeatable location of the inserts, usually by dowels or keys and ground seating faces, and clamping that survives the injection pressure and thermal cycling. Cooling becomes more complex: quick-disconnect fittings and manifolds must serve each insert configuration without leaks.</p>",
+      "note": "unsourced accuracy and pressure values removed"
+    },
+    {
+      "find": "<p>Three primary family tool configurations dominate manufacturing applications: strip layout, circular arrangement, and modular cavity blocks. Strip layouts arrange parts linearly, ideal for progressive operations and parts with similar geometries. Circular arrangements optimize material utilization for round or compact components, while modular cavity blocks provide maximum flexibility for mixed part families.</p>",
+      "replace": "<p>Cavity layout in a family die is constrained by flow: every cavity should fill at the same time and under similar conditions, even though the cavities differ in volume and shape. Balancing a family is therefore harder than balancing identical cavities, and <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">simulation of the gating system</a> is the usual way to check it before steel is cut.</p>",
+      "note": "invented configuration taxonomy (with stamping terms) replaced by the real constraint of family dies; internal link"
+    },
+    {
+      "find": "<p>Critical design parameters include cavity spacing, runner system optimization, and ejection synchronization. Minimum cavity spacing typically ranges from 25-40 mm depending on part size and material flow requirements. Runner systems must balance material waste against filling quality—hot runner systems reduce material waste by 15-25% but increase tool cost by €20,000-50,000.</p>",
+      "replace": "<p>Critical design parameters include the spacing between cavities, which must leave enough steel for strength and cooling lines, the runner layout, and ejection that pushes every part out evenly. In die casting, runners and overflows are trimmed and remelted, so the runner trade-off is mainly about yield per shot and trimming effort. The same questions arise with <a data-link=\"article:8d5ee710-23f6-4f5a-9a7a-4a09ee03dd76\">family molds for plastic parts</a>, where hot runners are a further option.</p>",
+      "note": "invented spacing, savings and prices removed; internal link"
+    },
+    {
+      "find": "<p>Volume analysis determines optimal family groupings. Parts with production ratios within 3:1 work well together, while greater disparities create inefficiencies. For example, grouping a 100,000-unit annual volume part with a 25,000-unit component maximizes tool utilization, but pairing with a 5,000-unit specialty item creates unnecessary complexity.</p>",
+      "replace": "<p>Volume analysis decides which parts belong together. A family die produces every part in the family at the same rate, so parts with very different demand lead to overproduction of one part or to blocked cavities. A blocked cavity still changes filling and thermal balance, so a family works best when the parts are needed in similar quantities, for example the halves of one housing.</p>",
+      "note": "invented 3:1 rule and volumes removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Family Tool Configuration</th>\n <th scope=\"col\">Optimal Part Count</th>\n <th scope=\"col\">Setup Time</th>\n <th scope=\"col\">Material Efficiency</th>\n <th scope=\"col\">Tool Cost Range</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Strip Layout</td>\n <td>2-4 parts</td>\n <td>15-25 minutes</td>\n <td>75-85%</td>\n <td>€25,000-60,000</td>\n </tr>\n <tr>\n <td>Circular Arrangement</td>\n <td>4-8 parts</td>\n <td>20-35 minutes</td>\n <td>80-90%</td>\n <td>€35,000-80,000</td>\n </tr>\n <tr>\n <td>Modular Cavity Blocks</td>\n <td>3-6 parts</td>\n <td>10-20 minutes</td>\n <td>70-80%</td>\n <td>€40,000-100,000</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Approach</th>\n <th scope=\"col\">Best suited to</th>\n <th scope=\"col\">Main saving</th>\n <th scope=\"col\">Main risk</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Modular holder with exchangeable inserts</td>\n <td>Parts made one after another; expected design changes</td>\n <td>One holder for many parts</td>\n <td>Insert change time, seating accuracy</td>\n </tr>\n <tr>\n <td>Family die (several parts per shot)</td>\n <td>Parts of similar size, wall, alloy and demand</td>\n <td>One die and one cycle for several parts</td>\n <td>Filling balance, uneven demand</td>\n </tr>\n <tr>\n <td>Modular holder with family inserts</td>\n <td>Families of variants</td>\n <td>Combines both savings</td>\n <td>Most complex to design and sample</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented setup times, efficiencies and prices replaced by a qualitative comparison"
+    },
+    {
+      "find": "<a href=\"/en/blog/wall-thickness-uniformity-preventing-shrinkage-defects-in-production\" data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">Wall thickness uniformity</a> becomes particularly challenging in family tools due to varying part geometries and flow patterns. Computational fluid dynamics analysis helps optimize gate locations and runner sizing to ensure consistent filling across all cavities.</p>",
+      "replace": "<a data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">Wall thickness uniformity</a> matters even more in family tools, because parts with different walls solidify at different rates in the same shot. Flow and solidification analysis helps set gate locations and runner sizes so that all cavities fill and feed consistently.</p>",
+      "note": "link kept; wording tightened"
+    },
+    {
+      "find": "<p>Quantifying tooling cost reduction requires comprehensive analysis extending beyond initial investment. Traditional single-purpose tooling for a five-part family typically costs €150,000-300,000, while equivalent modular or family tool systems range from €80,000-180,000—representing immediate savings of 25-40%.</p>",
+      "replace": "<p>Quantifying the saving starts with the initial investment. The comparison is between a set of dedicated dies, one per part, and a modular system or family die covering the same parts: the shared holder, ejection and cooling are paid once instead of several times.</p>",
+      "note": "invented prices and savings removed"
+    },
+    {
+      "find": "<p>However, true value emerges through lifecycle analysis. Modular systems enable rapid design iterations through insert modifications costing €1,500-5,000 versus €25,000-50,000 for complete tool rebuilds. Family tools reduce per-part setup costs from €150-300 to €30-75, particularly impactful for medium-volume production runs.</p>",
+      "replace": "<p>Lifecycle effects often matter more. A design change on a modular die means a new or modified insert instead of a rebuilt die, and a family die needs one setup for several parts instead of one per part, which helps most at medium volumes.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<p>Lead time reduction provides additional value. Standard tooling requires 12-16 weeks for complex dies, while modular systems with pre-built bases reduce this to 6-10 weeks for new insert development. Family tools eliminate multiple setups, reducing total production time by 15-30% for mixed part runs.</p>",
+      "replace": "<p>Lead time can shorten too: when a proven holder already exists, only the inserts must be designed, made and sampled. Family tools remove changeovers between the parts of the family.</p>",
+      "note": "invented lead times and percentages removed"
+    },
+    {
+      "find": "<p>Machine utilization improvements compound cost benefits. Single-purpose tooling often achieves 40-60% utilization due to changeover requirements and scheduling constraints. Family tools can push utilization to 75-85%, effectively increasing production capacity without capital equipment investment.</p>",
+      "replace": "<p>Fewer changeovers also free machine time, which adds effective capacity without new equipment.</p>",
+      "note": "invented utilization figures removed"
+    },
+    {
+      "find": "<tbody>\n <tr>\n <td>Initial Investment</td>\n <td>€200,000</td>\n <td>€120,000</td>\n <td>€100,000</td>\n <td>40-50%</td>\n </tr>\n <tr>\n <td>Design Changes</td>\n <td>€35,000</td>\n <td>€8,000</td>\n <td>€15,000</td>\n <td>57-77%</td>\n </tr>\n <tr>\n <td>Setup Costs/Run</td>\n <td>€250</td>\n <td>€180</td>\n <td>€75</td>\n <td>28-70%</td>\n </tr>\n <tr>\n <td>Lead Time (weeks)</td>\n <td>14-18</td>\n <td>8-12</td>\n <td>10-14</td>\n <td>30-44%</td>\n </tr>\n </tbody>",
+      "replace": "<tbody>\n <tr>\n <td>Initial investment</td>\n <td>One complete die per part</td>\n <td>One holder, then inserts per part</td>\n <td>One die for several parts</td>\n <td>Shared holder, ejection and cooling</td>\n </tr>\n <tr>\n <td>Design changes</td>\n <td>Die rework or a new die</td>\n <td>New or modified insert</td>\n <td>Rework of a die serving several parts</td>\n <td>Smaller unit to replace</td>\n </tr>\n <tr>\n <td>Setup per run</td>\n <td>One per part</td>\n <td>Insert change per part</td>\n <td>One for the whole family</td>\n <td>Fewer changeovers</td>\n </tr>\n <tr>\n <td>Lead time</td>\n <td>Complete die per part</td>\n <td>Inserts only, once the holder exists</td>\n <td>One more complex die</td>\n <td>Reuse of proven components</td>\n </tr>\n </tbody>",
+      "note": "invented example prices and percentages replaced by where each saving comes from"
+    },
+    {
+      "find": "<th scope=\"col\">Savings Potential</th>",
+      "replace": "<th scope=\"col\">Where the saving comes from</th>",
+      "note": "column renamed to match the new content"
+    },
+    {
+      "find": "<p>For high-volume die casting applications exceeding 500,000 cycles, H13 tool steel provides optimal performance. Its 1.05% chromium and 1.50% molybdenum content delivers excellent thermal fatigue resistance and maintains hardness up to 600°C. Surface treatments like nitride coating extend tool life by 40-60%, adding €3,000-8,000 to tool cost but reducing replacement frequency.</p>",
+      "replace": "<p>For aluminum die casting, H13 and similar hot-work tool steels are the standard for cavity inserts because the molten alloy subjects the cavity surface to severe thermal cycling. Die life depends on part geometry, die temperature control and maintenance, and surface treatments such as nitriding are used against soldering and wear. Die life also depends strongly on the alloy cast: <a data-link=\"article:c84154a1-a484-4a7c-8d39-932804b70622\">zinc dies last much longer than aluminum dies</a> because zinc is cast at far lower temperature. Tooling and process information of this kind is collected in NADCA's <a data-link=\"src:nadca-standards\">product specification standards for die castings</a>.</p>",
+      "note": "wrong H13 composition (about 5 % Cr, not 1.05 %) and invented cycle counts, savings and prices removed; internal link; NADCA source (verified: the standards present tooling and process information)"
+    },
+    {
+      "find": "<p>Medium-volume applications (100,000-500,000 cycles) benefit from P20 steel's balance of performance and cost. Pre-hardened to 28-32 HRC, P20 eliminates heat treatment distortion risks while providing adequate wear resistance. Its superior machinability reduces manufacturing time by 20-25% compared to H13.</p>",
+      "replace": "<p>Pre-hardened mold steels such as P20 are common in plastic injection molds and in die casting holders and plates that do not touch molten metal. They avoid heat treatment distortion and machine easily, but they are not suited to cavity surfaces in aluminum die casting.</p>",
+      "note": "wrong recommendation (P20 for die casting cavities) corrected; invented figures removed"
+    },
+    {
+      "find": "<p>Specialized applications require tailored solutions. <a href=\"/en/blog/thixoforming-semi-solid-casting-high-strength-low-porosity-solutions\" data-link=\"article:daaef22a-5f09-4d2d-bb95-faa2cd8313fc\">Thixoforming operations</a> operating at 580-620°C demand premium tool steels like H11 or custom alloys with enhanced thermal conductivity. While initial costs increase 40-60%, extended tool life justifies the investment for high-volume production.</p>",
+      "replace": "<p>Specialized processes need their own choices. <a data-link=\"article:daaef22a-5f09-4d2d-bb95-faa2cd8313fc\">Thixoforming and other semi-solid processes</a> inject metal that is partly solid, at lower temperature but higher viscosity than a liquid alloy, so die loading differs from conventional die casting and tool steel is selected for the specific process.</p>",
+      "note": "unsourced temperatures and percentages removed; link kept"
+    },
+    {
+      "find": "<p>Insert materials follow different optimization criteria. Frequent changeover applications prioritize machinability and cost over ultimate durability. 1018 steel or aluminum 7075-T6 provide adequate performance for prototype and low-volume production inserts, reducing costs by 60-70% compared to tool steel alternatives.</p>",
+      "replace": "<p>Inserts for prototype or low-volume tools follow different criteria. Inserts machined from <a data-link=\"material:aluminium-7075\">7075 aluminum</a> are used in prototype injection molds for plastics, where melt temperatures are far lower. For metal casting, even short-run inserts generally need tool steel; otherwise a different process, such as sand or investment casting, is used for the first parts.</p>",
+      "note": "wrong claim corrected (aluminum or mild steel inserts are not suited to molten aluminum); invented savings removed; material page link"
+    },
+    {
+      "find": "<p>Cooling system materials significantly impact performance. Copper alloy cooling lines provide 3x better thermal conductivity than steel but cost 4x more. For high-cycle applications, the improved heat removal justifies the investment through reduced cycle times and extended tool life.</p>",
+      "replace": "<p>Copper alloy inserts or cores are sometimes placed at hot spots of a tool to remove heat faster than steel would. They cost more and wear faster, so they are used where cycle time or local soundness justifies them.</p>",
+      "note": "invented ratios removed"
+    },
+    {
+      "find": "<p>Modular and family tooling systems demand elevated precision standards to ensure proper fit and consistent part quality. Dimensional tolerances tighten by 30-50% compared to single-purpose tools, with critical interfaces requiring ±0.01 mm accuracy.</p>",
+      "replace": "<p>Modular and family tooling systems demand tight control of the interfaces between components, because an insert that seats differently after each change moves every dimension it forms.</p>",
+      "note": "invented percentages and accuracy removed"
+    },
+    {
+      "find": "<p>Base component manufacturing establishes the foundation for system success. Mounting surfaces require surface finishes of Ra 0.4 μm or better to prevent micro-movement during production. Dowel pin holes maintain ±0.005 mm positional tolerance, while clamping surfaces must remain flat within 0.02 mm across their full span.</p>",
+      "replace": "<p>The holder sets the foundation. Seating faces must be flat and clean so inserts sit the same way after every change, and dowel holes must locate each insert repeatably.</p>",
+      "note": "invented finish and tolerance values removed"
+    },
+    {
+      "find": "<p>Insert manufacturing balances precision with cost efficiency. Critical forming surfaces maintain ±0.025 mm dimensional tolerance, while non-critical features can relax to ±0.05 mm. Surface finish requirements vary by application: Class A surfaces for visible parts require Ra 0.2 μm, while functional surfaces accept Ra 0.8 μm.</p>",
+      "replace": "<p>Insert manufacture balances precision with cost: forming surfaces, shut-offs and seating faces need tight tolerances and the specified finish, while non-forming faces can be relaxed.</p>",
+      "note": "invented tolerances and Ra values removed"
+    },
+    {
+      "find": "<p>Automated changeover systems reduce setup times from 30-60 minutes to 5-15 minutes through robotic insert handling and predetermined positioning systems. While adding €50,000-150,000 to system cost, the automation pays back within 18-24 months for high-mix production environments.</p>",
+      "replace": "<p>Quick die change and insert change systems shorten changeovers through standardized clamping and preset connections. Their cost is justified in high-mix production, where changes are frequent.</p>",
+      "note": "invented times, prices and payback removed"
+    },
+    {
+      "find": "<p>Digital twin technology enables virtual optimization of family tool configurations before physical manufacturing. Simulation software predicts filling patterns, identifies potential quality issues, and optimizes runner systems, reducing physical prototyping costs by 40-60%.</p>",
+      "replace": "<p>Simulation predicts filling and solidification of each cavity before the die is built and helps optimize the runner system, reducing the number of die trials.</p>",
+      "note": "invented saving removed"
+    },
+    {
+      "find": "<p>Predictive maintenance algorithms analyze sensor data to forecast insert wear and schedule replacement before quality degradation occurs. This proactive approach reduces scrap rates by 15-25% and eliminates emergency repair downtime.</p>\n<p>Integration with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> creates comprehensive manufacturing solutions combining multiple processes in optimized production sequences. This holistic approach reduces handling costs and improves overall quality control.</p>",
+      "replace": "<p>Data on die temperature and shot count help plan insert maintenance before quality degrades, which avoids unplanned stops.</p>",
+      "note": "invented scrap reduction removed; unrelated sheet metal service paragraph removed"
+    },
+    {
+      "find": "<p>Investment analysis compares traditional tooling costs against modular alternatives across 3-5 year horizons. The analysis includes initial tooling costs, modification expenses, setup time savings, and machine utilization improvements. Payback periods typically range from 12-24 months depending on production volumes and part complexity.</p>",
+      "replace": "<p>Investment analysis compares dedicated tooling with modular alternatives over the expected life of the product family, including initial tooling, modification costs, setup time and machine utilization. The payback period depends on volumes and on how often the parts change.</p>",
+      "note": "invented horizons and payback periods removed"
+    },
+    {
+      "find": "This approach reduces design time by 50-70% for derivative products.",
+      "replace": "This shortens design time for derivative products.",
+      "note": "invented percentage removed"
+    },
+    {
+      "find": "<p>Topology optimization algorithms determine optimal material distribution within tool structures, reducing weight by 20-30% while maintaining structural integrity. Weight reduction translates to material cost savings and improved handling characteristics during setup operations.</p>",
+      "replace": "<p>Structural analysis of holders and plates checks that a shared base stays stiff enough under clamping and injection loads for every insert it carries, without adding steel where it is not needed.</p>",
+      "note": "invented weight saving removed"
+    },
+    {
+      "find": "<p>Cooling system optimization employs computational fluid dynamics and heat transfer analysis optimizing channel routing, diameter sizing, and flow distribution. Advanced cooling designs reduce cycle times by 10-20% while improving part quality consistency through better temperature control.</p>\n<p>Integration with our manufacturing services provides comprehensive solutions spanning design optimization, tooling manufacture, and production implementation. This integrated approach ensures seamless execution from concept through full-scale production.</p>",
+      "replace": "<p>Thermal analysis of the die guides channel routing, sizes and flow distribution, so that every insert reaches a stable temperature and cycle times stay consistent. More <a data-link=\"page:blog/category/casting\">casting tooling and design articles</a> cover gating, wall thickness and die life in detail.</p>",
+      "note": "invented cycle time saving removed; sales paragraph with 'our manufacturing services' removed; topic page link"
+    },
+    {
+      "find": "<p>Modular tooling becomes cost-effective for combined family volumes exceeding 50,000 units annually across 3-5 related parts. Individual part volumes as low as 10,000 units can justify modular approaches when design changes are frequent or future volume growth is expected.</p>",
+      "replace": "<p>There is no fixed threshold. Modular tooling pays when several related parts, or expected design revisions, can share one holder; the saving grows with the number of inserts that reuse it. Family dies pay when the parts have similar size, alloy and demand. Both should be compared with dedicated dies using quotes for the actual parts.</p>",
+      "note": "invented thresholds removed"
+    },
+    {
+      "find": "Critical factors include precise insert-to-base interfaces (±0.01 mm), proper cooling circuit integration, and validated assembly procedures.",
+      "replace": "Critical factors include precise, repeatable insert-to-base location, proper cooling circuit integration and validated assembly procedures.",
+      "note": "invented value removed"
+    },
+    {
+      "find": "<p>Modular systems require additional attention to interface cleanliness, seal integrity, and alignment verification. Maintenance intervals may shorten by 10-20% due to increased complexity, but insert-level maintenance costs decrease significantly compared to complete tool servicing.</p>",
+      "replace": "<p>Modular systems need additional attention to interface cleanliness, seal integrity and alignment. Maintenance may be needed more often because of the extra interfaces, but individual inserts can be serviced or replaced without reworking the whole tool.</p>",
+      "note": "invented percentage removed"
+    },
+    {
+      "find": "Conversion costs typically range from 40-70% of new modular tool investment.",
+      "replace": "Conversion cost is quoted case by case; often only the holder concept is carried into the next tool.",
+      "note": "invented range removed"
+    },
+    {
+      "find": "<p>Family tools reduce total production lead times by 25-40% through elimination of multiple setups and changeovers. Design and manufacturing lead times may increase by 2-4 weeks due to increased complexity, but production efficiency gains more than compensate for longer initial development.</p>",
+      "replace": "<p>Family tools remove changeovers between the parts of the family, which shortens production time for mixed orders. Designing and sampling a family die takes longer than a single-cavity die, because filling must be balanced across different cavities.</p>",
+      "note": "invented percentages and weeks removed"
+    },
+    {
+      "find": "<p>Initial material costs for modular systems typically increase 15-25% due to precision interfaces and specialized components. However, lifecycle material costs decrease through insert-level replacement versus complete tool rebuilding, resulting in 30-50% material cost savings over 3-5 years.</p>",
+      "replace": "<p>A modular system costs more for the first part, because the holder and its precise interfaces are built to serve later inserts. Over the life of the family, replacing inserts instead of whole dies usually lowers the total tooling cost.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "Advanced techniques include parametric design systems, topology optimization, and multi-objective optimization algorithms.",
+      "replace": "Advanced techniques include parametric design systems, structural and thermal analysis, and multi-objective optimization algorithms.",
+      "note": "matches the rewritten paragraphs below"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">",
+      "replace": "<table>",
+      "note": "reviewer: removed legacy presentation attributes from the table tag"
+    },
+    {
+      "find": "Tooling and process information of this kind is collected in NADCA's",
+      "replace": "General tooling and process guidance for die casting design is collected in NADCA's",
+      "note": "reviewer: the NADCA standards do not collect die-life data; cite only for tooling and process guidance"
+    },
+    {
+      "find": "Multi-objective optimization balances competing requirements including tool cost, cycle time, part quality, and tool life. Genetic algorithms explore thousands of design variations identifying Pareto-optimal solutions providing best overall performance.",
+      "replace": "In practice the design balances competing requirements: tool cost, cycle time, part quality and tool life. Comparing a few layout variants in simulation before committing steel is usually enough to find a sound compromise.",
+      "note": "reviewer: removed unsupported 'genetic algorithms explore thousands of variations'"
+    },
+    {
+      "find": "Properly designed modular systems achieve equivalent part quality to dedicated tooling.",
+      "replace": "Well-designed modular systems can reach part quality comparable to dedicated tooling.",
+      "note": "reviewer: softened overclaim"
+    },
+    {
+      "find": " Some applications may see slight improvements due to optimized cooling and ejection systems.",
+      "replace": "",
+      "note": "reviewer: unsupported claim removed"
+    },
+    {
+      "find": "This architecture enables manufacturers to leverage substantial economies of scale across product families.",
+      "replace": "The shared base is paid for once and reused across the family.",
+      "note": "reviewer: filler tightened"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-70646",
+        "sentence": "In die casting, cavity inserts that touch molten metal are made of hot-work tool steel such as H13, which resists thermal fatigue and heat checking; alloy hot-work tool steels are specified in ISO 4957."
+      },
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "Tooling and process information of this kind is collected in NADCA's product specification standards for die castings."
+      }
+    ],
+    "internal_links": [
+      "simulation of the gating system -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "family molds for plastic parts -> Family Molds: Pros and Cons of Molding Multiple Parts at Once",
+      "Wall thickness uniformity -> Wall Thickness Uniformity: Preventing Shrinkage Defects in Production (kept)",
+      "zinc dies last much longer than aluminum dies -> Zinc vs. Aluminum Die Casting: Why Zinc Offers Superior Tool Life",
+      "Thixoforming and other semi-solid processes -> Thixoforming (Semi-Solid Casting) (kept)",
+      "7075 aluminum -> material:aluminium-7075",
+      "casting tooling and design articles -> page:blog/category/casting",
+      "no service link: the sheet metal service link was unrelated and there is no casting service page"
+    ],
+    "removed": "Sales paragraph with 'our manufacturing services'; the unrelated sheet metal service paragraph; every invented price, saving, ROI, lead time, utilization, cycle count, hardness, tolerance, Ra value and percentage; the invented 'strip / circular / modular cavity block' configuration table and the 3:1 volume rule.",
+    "figures": [
+      "Side-by-side schematic: a modular die with a common holder and exchangeable inserts A and B, and a family die casting two different parts in one shot through a shared runner."
+    ],
+    "standards": "ISO 4957:2018 named for alloy hot-work tool steels; NADCA product specification standards named for tooling and process information (verified on the NADCA page). No corrections listed in file 10.",
+    "unsourced": "Corrected from general knowledge, no pool source for the details: H13 contains about 5 % chromium (the text said 1.05 %); P20 and A2 are not cavity materials for aluminum die casting; aluminum 7075 and 1018 inserts are not suited to molten aluminum. Removed all numbers listed under 'removed'. Not verified: whether blocked cavities are common in die casting family tools (kept as a general caution). Reviewer: NADCA citation limited to general tooling and process guidance (not die-life data); 'genetic algorithms explore thousands of variations' and the 'slight quality improvement' claim removed; table presentation attributes removed."
+  }
+}

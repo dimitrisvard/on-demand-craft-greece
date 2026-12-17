@@ -1,0 +1,258 @@
+{
+  "slug": "cnc-machining-post-casting-holding-tight-tolerances-on-cast-faces",
+  "meta_title": "CNC Machining Cast Faces: Holding Tight Tolerances",
+  "meta_description": "Machining cast faces to tight tolerances: machining stock, cast skin and porosity, tool grades, fixturing on as-cast surfaces and measuring cast parts.",
+  "excerpt": "How to hold tight tolerances when machining castings: enough stock below the skin, tools for interrupted cuts, stable fixturing and stress-aware sequencing.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<style>\n table {\n width: 100%;\n border-collapse: collapse;\n margin: 20px 0;\n font-size: 16px;\n text-align: left;\n }\n th, td {\n padding: 12px;\n border: 1px solid #ddd;\n }\n th {\n background-color: #f2f2f2;\n font-weight: bold;\n }\n tr:nth-child(even) {\n background-color: #f9f9f9;\n }\n</style>\n\n",
+      "replace": "",
+      "note": "embedded style block removed from the body"
+    },
+    {
+      "find": "<p>Post-casting CNC machining transforms rough cast surfaces into precision-engineered components, but success depends on understanding the inherent limitations of cast materials and implementing proven strategies to overcome them. From porosity management to thermal stress control, every aspect of the machining process must be optimized for cast material properties.</p>",
+      "replace": "<p>Post-casting <a data-link=\"page:services/cnc-machining\">CNC machining</a> turns rough cast surfaces into precise functional faces, but success depends on understanding how cast material differs from wrought stock. From machining stock and porosity to residual stress and fixturing, each step has to be planned for the casting in hand.</p>",
+      "note": "service link moved to the first mention of the process with a short anchor"
+    },
+    {
+      "find": "<ul>\n <li>Cast surface porosity and microstructure variations require specialized machining parameters and cutting tool geometries to achieve tolerances tighter than ±0.1 mm</li>\n <li>Material selection between aluminum A356-T6, ductile iron 65-45-12, and steel 1045 directly impacts achievable tolerance ranges and machining costs</li>\n <li>Workholding strategies must account for casting stresses and dimensional variations, often requiring custom fixtures and multiple setup operations</li>",
+      "replace": "<ul>\n <li>Cast skin, near-surface porosity and hardness variation call for enough machining stock and for tools suited to interrupted cuts</li>\n <li>The alloy, for example A356-T6 aluminum, ductile iron 65-45-12 or a medium-carbon cast steel, sets machinability and how much residual stress is released during machining</li>\n <li>Workholding must locate on stable as-cast surfaces at first, then move to machined datums as early as possible, often with custom fixtures and several setups</li>",
+      "note": "unsourced ±0.1 mm removed"
+    },
+    {
+      "find": "<p>Porosity represents the most significant challenge when machining cast faces. Subsurface voids, typically ranging from 0.05 mm to 2.0 mm in diameter, create interrupted cutting conditions that cause tool chatter and premature wear.",
+      "replace": "<p>Porosity is often the biggest challenge when machining cast faces. Subsurface voids create interrupted cutting conditions that can cause chatter and premature tool wear, and voids opened by the finishing pass appear as surface defects or leak paths.",
+      "note": "unsourced pore size range removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/vacuum-impregnation-sealing-leak-paths-in-hydraulic-castings\" data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">Vacuum impregnation techniques</a>",
+      "replace": "<a data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">Vacuum impregnation</a>",
+      "note": "link kept, anchor shortened"
+    },
+    {
+      "find": "<p>Residual stresses from the casting process add another layer of complexity. These stresses, often exceeding 150 MPa in aluminum alloys and 300 MPa in ferrous materials, redistribute during material removal, causing dimensional drift and part distortion. Stress relief heat treatment prior to machining can reduce these effects but adds cost and lead time to the manufacturing process.</p>",
+      "replace": "<p>Residual stresses from casting and from heat treatment add another layer of complexity. They redistribute when material is removed, causing dimensional drift and distortion that often shows only after the part is unclamped. Stress relief heat treatment before machining reduces the effect but adds cost and lead time.</p>",
+      "note": "unsourced stress values removed"
+    },
+    {
+      "find": "<p>Material hardness variations across cast sections create additional machining challenges. Chill zones near mold surfaces typically exhibit hardness values 20-40% higher than core regions, requiring adaptive cutting parameters or multiple machining passes to maintain consistent surface quality and dimensional accuracy.</p>",
+      "replace": "<p>Hardness also varies across cast sections. Chill zones near mold surfaces are often harder than the core, and sand castings can carry burnt-on sand and inclusions in the skin that wear tools quickly. A first pass that cuts below the skin, rather than rubbing on it, keeps the finishing tool out of that layer.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Typical Tolerance Range</th>\n <th scope=\"col\">Surface Finish (Ra)</th>\n <th scope=\"col\">Machining Rate</th>\n <th scope=\"col\">Relative Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Aluminum A356-T6</td>\n <td>±0.05 to ±0.15 mm</td>\n <td>0.8 to 1.6 μm</td>\n <td>High (300-600 m/min)</td>\n <td>1.0x</td>\n </tr>\n <tr>\n <td>Aluminum A380</td>\n <td>±0.08 to ±0.20 mm</td>\n <td>1.2 to 2.5 μm</td>\n <td>Medium (200-400 m/min)</td>\n <td>0.8x</td>\n </tr>\n <tr>\n <td>Ductile Iron 65-45-12</td>\n <td>±0.10 to ±0.25 mm</td>\n <td>1.6 to 3.2 μm</td>\n <td>Medium (120-250 m/min)</td>\n <td>1.2x</td>\n </tr>\n <tr>\n <td>Gray Iron Class 30</td>\n <td>±0.15 to ±0.30 mm</td>\n <td>2.0 to 4.0 μm</td>\n <td>High (180-350 m/min)</td>\n <td>1.1x</td>\n </tr>\n <tr>\n <td>Steel 1045 Cast</td>\n <td>±0.12 to ±0.28 mm</td>\n <td>1.8 to 3.5 μm</td>\n <td>Low (80-150 m/min)</td>\n <td>1.5x</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Material grade</th>\n <th scope=\"col\">Machinability</th>\n <th scope=\"col\">Points to watch on cast faces</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Aluminum A356-T6</td>\n <td>Very good</td>\n <td>Abrasive silicon; quench stresses from T6; porosity near gates and hot spots</td>\n </tr>\n <tr>\n <td>Aluminum A380 (die cast)</td>\n <td>Good</td>\n <td>Dense skin over a more porous core: keep machining stock small</td>\n </tr>\n <tr>\n <td>Ductile iron 65-45-12</td>\n <td>Good</td>\n <td>Abrasive skin; harder chilled edges in thin sections</td>\n </tr>\n <tr>\n <td>Gray iron class 30</td>\n <td>Very good, short chips</td>\n <td>Edges can break out at the tool exit; graphite dust</td>\n </tr>\n <tr>\n <td>Cast carbon steel (1045 type)</td>\n <td>Moderate</td>\n <td>Scale and decarburized skin; higher cutting forces</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced tolerance, Ra, speed and cost values replaced by qualitative machining notes"
+    },
+    {
+      "find": "<p>Aluminum A356-T6 offers the best combination of machinability and dimensional stability for precision applications. The T6 heat treatment provides uniform hardness distribution and reduced residual stress levels compared to as-cast conditions. Silicon content (6.5-7.5%) enhances machinability but can cause abrasive tool wear with improper cutting parameters.</p>",
+      "replace": "<p>Aluminum A356-T6 combines good machinability with consistent properties. <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">T6 heat treatment</a> gives uniform hardness, but the quench after solution treatment introduces residual stress, so heavy machining can still cause distortion. Its silicon content helps chip formation but makes the alloy abrasive to cutting edges.</p>",
+      "note": "wrong claim corrected (T6 quenching adds residual stress, it does not reduce it); composition range removed; internal link"
+    },
+    {
+      "find": "<p>Ductile iron grades provide excellent dimensional stability due to their higher elastic modulus but require carbide tooling and optimized cutting fluids to manage work hardening tendencies. The graphite nodule structure creates favorable chip breaking characteristics but can cause surface finish variations in precision applications.</p>",
+      "replace": "<p>Ductile iron grades combine good machinability with a higher elastic modulus than aluminum, which helps thin sections resist clamping and cutting forces. The graphite nodules help break chips, while the cast skin is abrasive. <a data-link=\"article:54fa1cd8-e530-4d77-bc12-ea7c5d6d6199\">Gray, ductile and compacted graphite iron</a> differ in strength and in how they machine.</p>",
+      "note": "unsupported work-hardening claim removed; internal link"
+    },
+    {
+      "find": "<p>Cast steel alloys present the greatest machining challenges due to hard carbide phases and potential for work hardening. However, they offer superior mechanical properties and dimensional stability for high-stress applications requiring tight tolerances.</p>",
+      "replace": "<p>Cast carbon steels, for example a medium-carbon grade comparable in composition to <a data-link=\"material:steel-c45\">C45 steel</a>, machine more slowly than aluminum or iron and often carry scale and a decarburized skin that the first pass must remove. They are chosen where strength and toughness matter more than machining time.</p>",
+      "note": "material page link; unsupported claims replaced"
+    },
+    {
+      "find": "<p>Carbide insert grades with enhanced toughness perform best in cast material applications. ISO application groups K15-K30 provide the optimal balance of wear resistance and impact strength for most aluminum casting alloys. For ferrous castings, grades in the P15-P25 range offer superior crater resistance and thermal stability.</p>",
+      "replace": "<p>Carbide grades are chosen by the <a data-link=\"src:iso-59932\">ISO 513 application groups</a>: N for aluminum and other non-ferrous metals, K for cast iron and P for steel, including cast steel. Within each group, tougher grades cope better with the interrupted cuts typical of cast surfaces, harder grades with steady abrasive wear.</p>",
+      "note": "wrong claim corrected: aluminum belongs to group N, cast iron to K (the text gave K for aluminum and P for all ferrous castings); ISO 513 source"
+    },
+    {
+      "find": "<p>Tool geometry modifications significantly impact performance in cast materials. Positive rake angles (5-15°) reduce cutting forces and minimize work hardening, while larger relief angles (8-12°) prevent rubbing in areas with dimensional variations. Sharp cutting edges with light honing (0.01-0.02 mm) provide clean cuts through porous structures while maintaining edge strength.</p>",
+      "replace": "<p>Tool geometry matters as much as grade. Sharp, positive geometries with polished faces reduce cutting forces and built-up edge in aluminum and help thin cast walls, while iron and steel castings with skin and scale need stronger edges with a hone or chamfer.</p>",
+      "note": "unsourced angle and hone values removed"
+    },
+    {
+      "find": "<p>Cutting speeds must be optimized for the specific casting alloy and desired surface finish. Aluminum castings typically perform best at speeds of 300-600 m/min with feed rates of 0.1-0.3 mm/tooth. Ferrous materials require more conservative parameters, with speeds of 120-250 m/min and feeds of 0.05-0.15 mm/tooth to prevent excessive tool wear.</p>",
+      "replace": "<p>Cutting speeds and feeds should come from the tool maker's data for the alloy and the cut. Aluminum castings run at much higher cutting speeds than iron, and cast steel lower still. On cast faces, the first pass should be deep enough to cut below the skin in one go.</p>",
+      "note": "unsourced speed and feed ranges removed"
+    },
+    {
+      "find": "<p>Coolant selection and application method critically influence tool life and surface finish quality. High-pressure coolant delivery (20-40 bar) helps clear chips from interrupted cuts and prevents built-up edge formation. Synthetic coolants with extreme pressure additives work best for ferrous materials, while semi-synthetic formulations optimize aluminum machining performance.</p>",
+      "replace": "<p>Coolant choice and delivery influence tool life and finish. In aluminum, plentiful or through-tool coolant clears chips from pockets and interrupted cuts and helps prevent built-up edge; gray cast iron is often machined dry.</p>",
+      "note": "unsourced pressure range and coolant recommendations removed"
+    },
+    {
+      "find": "<p>Six-point location principles must be modified for cast components due to surface irregularities and dimensional variations. Primary datum surfaces should be selected on the most stable casting areas, typically away from gate and riser locations. Secondary and tertiary datums may require custom machining or shimming to establish proper part orientation.</p>",
+      "replace": "<p>Six-point location principles must be adapted for cast components because of surface irregularities and dimensional variation. The first location should use the most stable casting areas, away from gates, risers and parting lines, and should be replaced by machined datum faces in the first operation. Designing those reference surfaces into the casting is the subject of a separate article on <a data-link=\"article:515e3b9d-abbc-427e-be9d-82147c4da70c\">cast-in machining datums</a>; this article stays with stock, fixturing and holding the tolerance once the part is on the machine.</p>",
+      "note": "datum design handed to the dedicated article in one sentence with a link"
+    },
+    {
+      "find": "<p>Hydrostatic and pneumatic workholding systems excel in cast component applications where uniform clamping pressure is critical. These systems automatically compensate for dimensional variations while maintaining consistent holding force throughout the machining cycle. Pressure levels typically range from 20-50 bar depending on component geometry and material removal requirements.</p>",
+      "replace": "<p>Hydraulic and pneumatic fixtures suit cast parts where uniform clamping matters. Self-adjusting work supports float to the as-cast surface and then lock, so the part is supported without being forced into a new shape, and the clamping force stays consistent from part to part.</p>",
+      "note": "unsourced pressure range removed; 'hydrostatic' corrected"
+    },
+    {
+      "find": "<p>Multi-setup fixturing becomes necessary when tight tolerances are required on multiple cast faces. Progressive machining operations allow stress relief between setups while maintaining datum relationships. Fixture design must incorporate reference surfaces established in previous operations to ensure dimensional continuity.</p>",
+      "replace": "<p>Multi-setup fixturing becomes necessary when tight tolerances are required on several cast faces. The first operation machines the datum faces that every later setup locates on. Roughing all faces first, releasing the clamps and then finishing lets the part settle after stress redistribution before the final dimensions are cut.</p>",
+      "note": "sequence made concrete"
+    },
+    {
+      "find": "<p>Depth of cut strategy significantly impacts dimensional accuracy and surface finish quality. Roughing passes should remove scale, porosity, and heat-affected zones from the casting process. Finishing passes of 0.1-0.3 mm depth typically provide optimal surface finish while maintaining dimensional control.</p>",
+      "replace": "<p>Depth of cut strategy decides whether the finishing tool ever meets the cast skin. Roughing passes should remove the skin, scale and near-surface porosity, ideally in one pass; a separate light finishing pass then sets the final dimension and finish with low cutting forces. This only works if the casting carries enough stock, stated on the drawing, for example with the <a data-link=\"src:iso-77952\">machining allowance grades of ISO 8062-3</a>.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Machining stock on a cast face, removed by a roughing and a finishing pass</title><polygon points=\"260,150 292,142 324,152 356,140 388,150 420,144 452,153 484,141 516,149 548,143 580,152 612,142 640,148 640,185 260,185\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"260\" y=\"185\" width=\"380\" height=\"15\" fill=\"#0f766e\"/><rect x=\"260\" y=\"200\" width=\"380\" height=\"100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"340\" cy=\"168\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"470\" cy=\"162\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"560\" cy=\"172\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"244\" y1=\"146\" x2=\"258\" y2=\"146\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"244\" y1=\"172\" x2=\"258\" y2=\"172\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"244\" y1=\"193\" x2=\"258\" y2=\"193\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"244\" y1=\"250\" x2=\"258\" y2=\"250\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"238\" y=\"150\" text-anchor=\"end\" fill=\"#1f2a37\">As-cast skin</text><text x=\"238\" y=\"176\" text-anchor=\"end\" fill=\"#1f2a37\">Roughing stock</text><text x=\"238\" y=\"198\" text-anchor=\"end\" fill=\"#0f766e\">Finishing stock</text><text x=\"238\" y=\"254\" text-anchor=\"end\" fill=\"#1f2a37\">Finished part</text><line x1=\"616\" y1=\"140\" x2=\"674\" y2=\"140\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"640\" y1=\"200\" x2=\"674\" y2=\"200\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"664\" y1=\"140\" x2=\"664\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"664,140 658,152 670,152\" fill=\"#b45309\"/><polygon points=\"664,200 658,188 670,188\" fill=\"#b45309\"/><text x=\"664\" y=\"124\" text-anchor=\"middle\" fill=\"#b45309\">Allowance</text></svg><figcaption>Illustration: the machining allowance covers the uneven cast skin and near-surface pores, removed by roughing, plus a light finishing layer that is cut last to the final face (not to scale).</figcaption></figure>",
+      "note": "unsourced finishing depth removed; ISO 8062-3 source; figure"
+    },
+    {
+      "find": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Operation Type</th>\n <th scope=\"col\">Aluminum Castings</th>\n <th scope=\"col\">Iron Castings</th>\n <th scope=\"col\">Steel Castings</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Roughing Speed (m/min)</td>\n <td>400-600</td>\n <td>150-250</td>\n <td>80-120</td>\n </tr>\n <tr>\n <td>Finishing Speed (m/min)</td>\n <td>500-800</td>\n <td>200-300</td>\n <td>100-150</td>\n </tr>\n <tr>\n <td>Roughing Feed (mm/tooth)</td>\n <td>0.2-0.4</td>\n <td>0.1-0.2</td>\n <td>0.08-0.15</td>\n </tr>\n <tr>\n <td>Finishing Feed (mm/tooth)</td>\n <td>0.05-0.15</td>\n <td>0.03-0.08</td>\n <td>0.02-0.06</td>\n </tr>\n <tr>\n <td>Axial Depth (mm)</td>\n <td>2.0-5.0</td>\n <td>1.0-3.0</td>\n <td>0.5-2.0</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table>\n <thead>\n <tr>\n <th scope=\"col\">Aspect</th>\n <th scope=\"col\">Aluminum castings</th>\n <th scope=\"col\">Iron castings</th>\n <th scope=\"col\">Steel castings</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>First pass</td>\n <td>Below the skin; watch porosity near gates</td>\n <td>Below the abrasive skin and chill</td>\n <td>Below scale and decarburized layer</td>\n </tr>\n <tr>\n <td>Finishing pass</td>\n <td>Light cut, sharp edge, coolant</td>\n <td>Light cut, often dry</td>\n <td>Light cut, rigid setup</td>\n </tr>\n <tr>\n <td>Main tool wear</td>\n <td>Abrasion from silicon, built-up edge</td>\n <td>Abrasion from skin and carbides</td>\n <td>Heat and crater wear</td>\n </tr>\n <tr>\n <td>Clamping risk</td>\n <td>Thin walls distort</td>\n <td>Brittle edges chip</td>\n <td>High cutting forces</td>\n </tr>\n <tr>\n <td>Cutting speed level</td>\n <td>Highest of the three</td>\n <td>Medium</td>\n <td>Lowest</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced parameter table replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Coordinate measuring machine (CMM) inspection provides the most comprehensive dimensional analysis for precision cast components. Temperature compensation becomes critical due to thermal expansion differences between cast materials and measurement standards. Measurement uncertainty typically ranges from ±0.005 to ±0.015 mm depending on component size and complexity.</p>",
+      "replace": "<p>Coordinate measuring machine (CMM) inspection provides the most complete dimensional analysis for precision cast components. Drawing dimensions apply at a defined reference temperature, and aluminum expands more than the steel scales of most measuring equipment, so a part still warm from machining should be measured after it has stabilized or with temperature compensation.</p>",
+      "note": "unsourced uncertainty range removed"
+    },
+    {
+      "find": "<p>Surface finish measurement requires specialized techniques for cast materials due to porosity and inclusion effects. Stylus-based profilometers may bridge over small pores, giving optimistic readings. Optical measurement systems provide more representative surface finish data by capturing the complete surface topography including porosity effects.</p>",
+      "replace": "<p>Surface finish measurement on machined cast faces is affected by porosity: a stylus trace that crosses an open pore records it as a deep valley, so the measuring location and the treatment of isolated pores should be agreed. Areal optical methods capture the whole surface including pores.</p>",
+      "note": "doubtful 'bridging' claim corrected"
+    },
+    {
+      "find": "<p>Statistical process control (SPC) implementation helps identify trends and prevent systematic dimensional drift. Control charts for critical dimensions should account for material lot variations and tool wear patterns specific to cast material machining. Capability studies typically show Cpk values of 1.0-1.3 for cast components compared to 1.3-2.0 for wrought materials.</p>",
+      "replace": "<p>Statistical process control (SPC) helps identify trends and prevent systematic dimensional drift. Control charts for critical dimensions should be read with casting lots and tool wear in mind, since a change of casting lot can shift the results.</p>",
+      "note": "unsourced Cpk ranges removed"
+    },
+    {
+      "find": "<p>Material cost analysis must include both raw material pricing and machining efficiency factors. While premium casting alloys may cost 20-40% more initially, their improved machinability can reduce total manufacturing costs through higher cutting speeds and extended tool life. A356-T6 aluminum typically provides 30-50% better machining efficiency compared to A380 die cast alloys.</p>",
+      "replace": "<p>Material cost analysis must include machinability as well as the price of the casting: an alloy that costs more but machines faster, with longer tool life, can lower the total cost per part.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Process planning optimization considers the interaction between casting design and machining requirements. Components designed with machining allowances of 1.5-3.0 mm enable efficient roughing operations while ensuring complete removal of casting skin and porosity. Insufficient allowances may require multiple light cuts, significantly increasing cycle time and costs.</p>",
+      "replace": "<p>Machining allowance links casting design and machining cost. Too little stock leaves skin or porosity on the finished face; too much adds roughing time and, in die castings, cuts through the dense skin into the more porous core. How much a casting varies as cast, for example within <a data-link=\"article:66ae73db-d8cc-46b6-bc91-a7b0e0aa2637\">NADCA die casting tolerances</a>, sets the minimum stock, which should be agreed with the foundry or die caster for each machined face.</p>",
+      "note": "unsourced allowance range removed; internal link"
+    },
+    {
+      "find": "<p>Batch processing strategies can reduce setup costs and improve consistency across multiple parts. Dedicated fixtures and proven parameter sets amortize development costs across larger production quantities. Minimum batch sizes of 25-50 pieces typically justify custom fixture development for precision cast components.</p>",
+      "replace": "<p>Batch processing reduces setup costs and improves consistency. Dedicated fixtures and proven parameter sets spread their development cost over the quantity; for small batches, modular fixtures and soft jaws are usually cheaper.</p>",
+      "note": "unsourced batch size removed"
+    },
+    {
+      "find": "<p>Tool cost management requires balancing initial tool investment with productive tool life. Premium cutting tools may cost 50-100% more than standard grades but often provide 200-300% longer tool life in cast material applications. Total cost per part typically decreases with higher-grade tooling despite increased initial investment.</p>",
+      "replace": "<p>Tool cost management balances price per edge against tool life. In abrasive cast skin, a more expensive grade that lasts longer often lowers the cost per part; tool life measured on the actual casting is the figure to compare.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>High-speed machining (HSM) techniques enable new strategies for cast component processing. Spindle speeds exceeding 15,000 rpm with reduced axial depths of cut can improve surface finish while reducing cutting forces. This approach minimizes work hardening and thermal damage while achieving superior dimensional control in thin-walled cast sections.</p>",
+      "replace": "<p>High-speed machining (HSM) with light engagement reduces cutting forces and heat in the part, which helps hold dimensions on thin-walled cast sections that would deflect under heavy cuts.</p>",
+      "note": "unsourced spindle speed removed"
+    },
+    {
+      "find": "<p>Cryogenic machining applications show promise for difficult-to-machine cast alloys. Liquid nitrogen delivery to the cutting zone reduces tool temperatures by 150-200°C while increasing material brittleness for improved chip formation. Tool life improvements of 200-400% are common in ferrous casting applications, though system complexity and operating costs must be considered.</p>",
+      "replace": "<p>Cryogenic cooling with liquid nitrogen is applied to difficult-to-machine alloys to lower tool temperatures. Reported gains depend strongly on material and operation, and the cost and complexity of the system must be weighed against them.</p>",
+      "note": "unsourced temperature and tool-life figures removed"
+    },
+    {
+      "find": "<p>Multi-axis machining centers enable complex cast components to be completed in single setups, eliminating tolerance stack-up from multiple operations. Five-axis continuous contouring capabilities allow optimal tool orientation for varying surface geometries while maintaining consistent surface finish quality.</p>",
+      "replace": "<p>Multi-axis machining centers can complete complex cast components in fewer setups, which reduces the tolerance stack-up from re-clamping. Five-axis machining also lets the tool reach angled cast faces with a short, rigid tool.</p>",
+      "note": "overstated wording tightened"
+    },
+    {
+      "find": "<p>Our comprehensive <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> incorporate these advanced techniques to achieve the tight tolerances your cast components demand. Whether your project requires conventional or cutting-edge approaches, our manufacturing services deliver consistent results through proven process expertise.</p>",
+      "replace": "<p>Holding tight tolerances on cast faces comes down to the same few elements: enough stock, stable location that moves quickly to machined datums, tools suited to the alloy, a sequence that lets stresses settle, and measurement at a stable temperature. More <a data-link=\"page:blog/category/casting\">casting design guides</a> cover the casting side of these decisions.</p>",
+      "note": "sales paragraph (with 'our manufacturing services') replaced by a technical summary; topic page link"
+    },
+    {
+      "find": "<p>Cast aluminum faces can typically achieve tolerances of ±0.05 to ±0.15 mm depending on the alloy grade and component geometry. A356-T6 provides the tightest tolerances due to its uniform microstructure and reduced residual stresses. Factors like porosity, casting skin condition, and workholding stability directly influence achievable precision levels.</p>",
+      "replace": "<p>Once the skin is removed, a machined aluminum face behaves much like wrought material, and the achievable tolerance depends mainly on fixturing, residual stress and porosity rather than on the alloy. Faces that must be very flat or precise need enough stock, a roughing and finishing sequence with a clamp release in between, and stable location.</p>",
+      "note": "unsourced tolerance range and wrong residual-stress claim removed"
+    },
+    {
+      "find": "<p>Porosity creates interrupted cutting conditions that cause tool chatter and dimensional variations. Subsurface voids ranging from 0.05 to 2.0 mm diameter can break through during machining, creating surface defects and dimensional deviations. Proper cutting tool selection and parameter optimization help minimize these effects, but inherent porosity typically limits tolerances to ±0.1 mm or greater.</p>",
+      "replace": "<p>Porosity creates interrupted cuts and can open up on the finished face, where it becomes a surface defect or a leak path rather than a dimensional error. Small machining stock on die castings, a casting process chosen for soundness and, where needed, vacuum impregnation address it.</p>",
+      "note": "unsourced values removed; claim that porosity limits tolerances to ±0.1 mm removed"
+    },
+    {
+      "find": "<p>Ductile iron castings perform optimally at cutting speeds of 120-250 m/min for roughing operations and 200-300 m/min for finishing. Gray iron can handle slightly higher speeds due to its excellent machinability. Feed rates should range from 0.1-0.2 mm/tooth for roughing and 0.03-0.08 mm/tooth for finishing to achieve optimal surface finish and tool life.</p>",
+      "replace": "<p>Use the tool maker's recommended speeds and feeds for the iron grade and the insert grade (ISO group K). Gray iron generally machines more easily than ductile iron, and the first pass should cut below the abrasive cast skin rather than skim it.</p>",
+      "note": "unsourced speeds and feeds removed"
+    },
+    {
+      "find": "<p>Residual stresses from the casting process, often exceeding 150 MPa in aluminum and 300 MPa in ferrous alloys, redistribute during material removal causing part distortion. This stress redistribution can cause dimensional drift of 0.05-0.25 mm during machining. Stress relief heat treatment prior to machining or careful material removal sequencing helps minimize these effects.</p>",
+      "replace": "<p>Residual stresses redistribute as material is removed, so a part can move after it is unclamped. Stress relief before machining, roughing all faces before finishing, and releasing the clamps before the finishing pass reduce the effect.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "Hydrostatic or pneumatic workholding systems automatically compensate for dimensional variations while maintaining uniform clamping pressure.",
+      "replace": "Hydraulic or pneumatic fixtures with self-adjusting work supports adapt to the as-cast surface while keeping clamping uniform.",
+      "note": "'hydrostatic' corrected"
+    },
+    {
+      "find": "<p>Yes, stress relief heat treatment at 300-400°C for aluminum or 550-650°C for ferrous materials reduces residual stresses and improves dimensional stability during machining. T6 heat treatment for aluminum castings provides the most uniform properties and enables the tightest tolerances. However, heat treatment adds cost and lead time to the manufacturing process.</p>",
+      "replace": "<p>Yes, a stress relief treatment before machining reduces residual stresses and improves dimensional stability, with temperatures set for the alloy by the foundry or heat treater. A T6 treatment gives uniform properties in aluminum castings, but its quench adds stresses of its own, so a stress-aware machining sequence is still needed. Heat treatment adds cost and lead time.</p>",
+      "note": "unsourced temperatures removed; T6 claim corrected"
+    },
+    {
+      "find": "<p>Surface finish quality depends on material type and machining parameters. Aluminum A356-T6 can achieve Ra values of 0.8-1.6 μm with proper tool selection and cutting conditions. Ductile iron typically achieves 1.6-3.2 μm Ra, while cast steel ranges from 1.8-3.5 μm. Porosity and inclusion content in the casting directly influence achievable surface quality.</p>",
+      "replace": "<p>Once the skin is removed, the finish depends mainly on tool, cutting parameters and rigidity, as with wrought material. Porosity opened by the cut and, in iron, graphite at the surface affect how the finish looks and measures.</p>",
+      "note": "unsourced Ra values removed"
+    },
+    {
+      "find": "<circle cx=\"340\" cy=\"168\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"470\" cy=\"162\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"560\" cy=\"172\" r=\"4\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"1\"/>",
+      "replace": "<circle cx=\"340\" cy=\"168\" r=\"4\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"470\" cy=\"162\" r=\"4\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"560\" cy=\"172\" r=\"4\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/>",
+      "note": "reviewer: pore fill moved to the brief's palette (light fill)"
+    },
+    {
+      "find": "Soft jaw configurations provide optimal clamping for irregular cast surfaces. Aluminum or polymer jaw materials conform to surface variations while distributing clamping forces evenly. Jaw profiles should be machined to match specific casting contours, with relief areas provided for anticipated dimensional variations.",
+      "replace": "Soft jaws suit irregular cast surfaces because they are machined to the casting's own contour, which spreads the clamping force instead of concentrating it on high spots. The jaw profile should leave relief where the casting varies most from part to part.",
+      "note": "reviewer: soft jaws do not conform by themselves; they are machined to the contour"
+    },
+    {
+      "find": "Soft jaw fixtures with aluminum or polymer contact surfaces provide optimal clamping for irregular cast geometries.",
+      "replace": "Soft jaws machined to the casting contour spread the clamping force over irregular cast surfaces.",
+      "note": "reviewer: same correction in the FAQ"
+    },
+    {
+      "find": "is the subject of a separate article on <a data-link=\"article:515e3b9d-abbc-427e-be9d-82147c4da70c\">cast-in machining datums</a>; this article stays with stock, fixturing and holding the tolerance once the part is on the machine.",
+      "replace": "is a design task of its own, covered under <a data-link=\"article:515e3b9d-abbc-427e-be9d-82147c4da70c\">cast-in machining datums</a>.",
+      "note": "reviewer: removed self-referential sentence"
+    },
+    {
+      "find": "Cutting speeds and feeds should come from the tool maker's data for the alloy and the cut. Aluminum castings run at much higher cutting speeds than iron, and cast steel lower still.",
+      "replace": "Cutting speeds and feeds should come from the tool maker's data for the alloy and the cut. Aluminum castings run at much higher cutting speeds than iron or steel castings.",
+      "note": "reviewer: cast iron and cast steel speeds overlap; removed the strict ranking"
+    },
+    {
+      "find": "<td>Cutting speed level</td>\n <td>Highest of the three</td>\n <td>Medium</td>\n <td>Lowest</td>",
+      "replace": "<td>Cutting speed level</td>\n <td>Highest of the three</td>\n <td>Lower; set by grade and insert</td>\n <td>Lower; set by grade and insert</td>",
+      "note": "reviewer: strict iron > steel speed ranking not generally true"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-59932",
+        "sentence": "Carbide grades are chosen by the ISO 513 application groups: N for aluminum and other non-ferrous metals, K for cast iron and P for steel, including cast steel."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "This only works if the casting carries enough stock, stated on the drawing, for example with the machining allowance grades of ISO 8062-3."
+      }
+    ],
+    "internal_links": [
+      "Vacuum impregnation -> Vacuum Impregnation: Sealing Leak Paths in Hydraulic Castings (kept)",
+      "T6 heat treatment -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts",
+      "Gray, ductile and compacted graphite iron -> Cast Iron Grades Explained: Gray vs. Ductile vs. CGI for Engine Blocks",
+      "cast-in machining datums -> Post-Cast Machining Datums: Designing Cast-In Reference Surfaces",
+      "NADCA die casting tolerances -> Tolerances in Die Casting: What is Realistic for NADCA Standards?",
+      "C45 steel -> material:steel-c45",
+      "CNC machining -> page:services/cnc-machining (moved to the first mention)",
+      "casting design guides -> page:blog/category/casting"
+    ],
+    "removed": "Embedded <style> block; the closing sales paragraph with 'our manufacturing services'; all unsourced numbers: tolerance ranges per alloy, Ra values, cutting speeds, feeds and depths (two tables), pore sizes, residual stress values, hardness percentages, rake/relief/hone values, coolant pressures, clamping pressures, CMM uncertainty, Cpk ranges, cost and tool-life percentages, allowance 1.5-3.0 mm, batch sizes, spindle speed, cryogenic figures, stress-relief temperatures.",
+    "figures": [
+      "Section through a cast face: uneven as-cast skin with pores, roughing stock, a thin finishing layer and the finished part, with the machining allowance dimensioned."
+    ],
+    "standards": "ISO 513 application groups corrected (aluminum is group N, cast iron K, steel P; the text gave K for aluminum alloys and P for all ferrous castings); ISO 8062-3:2023 named for machining allowance grades. No corrections listed in file 10.",
+    "unsourced": "Corrected from general engineering knowledge without a pool source: T6 quenching introduces rather than reduces residual stress; ductile iron is not notably work hardening; die castings have a dense skin over a more porous core so machining stock is kept small; a stylus records open pores as valleys rather than bridging them; 'hydrostatic' workholding replaced by hydraulic fixtures with work supports. All numeric parameters were removed rather than sourced. The material link to C45 is phrased as 'comparable in composition' because the article discusses a cast 1045-type steel, not wrought C45. Reviewer: soft jaws described as machined to the contour (they do not conform by themselves); strict cutting-speed ranking iron > steel removed from text and table; self-referential sentence removed; pore fill set to palette colour."
+  }
+}
