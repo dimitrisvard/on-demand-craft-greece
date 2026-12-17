@@ -1142,7 +1142,17 @@ The first run (2 pages per type) found four differences on every page type; fixe
   `useBlogData`, home) orders by `created_at desc, id desc` so a tie can no longer differ between the two.
 
 Tests: site Worker 2,286 passed (fixtures re-keyed to the new order; Danish and Italian list recordings added for the
-home cases), app build ok. The full run (20 per type) follows after the deploy.
+home cases), app build ok.
+
+Full run after the deploy (17 Dec, 11:00 UTC, 20 pages per type, all 14 home, blog and materials index pages): 162
+pages, **0 differences** (article 20, blog index 14, home 14, other main pages 20, material 20, materials index 14,
+service 20, service sub-page 20, topic 20). Every page: one visible H1, one canonical, the same internal links and
+the same images with alt in the Worker HTML and the rendered page. The og:image part of the acceptance is gated in
+the audit (`og_image`, one distinct image per indexable page); structured data is parsed in the site Worker tests.
+
+After a deploy that adds language versions, the other pages of the group list the new hreflang only once their
+cached translation map (site Worker, KV, one hour) expires; an audit run inside that hour reports them as not
+reciprocal (12 on the 10:58 run, all of the group of two articles inserted at 10:28).
 
 ### Main pages: images and links against English (17 Dec)
 - **"504 of 630 main pages have no image in the Worker HTML"** is the design, not a gap: those are the material pages
