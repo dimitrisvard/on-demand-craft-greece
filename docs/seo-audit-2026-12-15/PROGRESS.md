@@ -1115,6 +1115,66 @@ skips a request that is closed, so a later Gemini run does not redo these.
   resumed from here: batches 2 (remainder) to 10, about 2,170 translations. Answers of jobs cut off are cached.
 
 
+### Resumed and finished (17 Dec, afternoon and evening)
+
+Resumed on the owner's instruction: one workflow per language (13), two Sonnet translators each, the sampled
+reviewer and fixer at the end of each language. Interrupted twice by usage limits; every run resumed from its
+journal, finished answers came back from cache.
+
+- All 199 repaired English articles are now translated into all 13 languages: 2,591 article rows written by
+  migrations 0036 to 0307 (2,255 rewritten in place, 336 new language versions, so every article exists in all 14
+  languages). Every result passed `tx-step` (link tags, placeholders, block tags, length, leftover English,
+  numbers, meta rules, table cells).
+- Completeness against English, all 2,550 results checked at the time: headings, paragraphs, list items and table
+  rows match one for one; visible text 94 to 123 % of the English length.
+
+### Terminology audit (17 Dec)
+
+The reviewers read one translation in eight, which let a wrong word spread inside a language unseen (Swedish
+"revben", the anatomical rib, 160 times in 23 articles, one title). So every language was audited in full
+(`scripts/seo-repair/translate/term-audit-workflow.js`):
+
+1. each translation aligned to its English sentence by sentence, and every term the language uses listed;
+2. finders checked about 300 manufacturing terms against the English, plus invented words, English left in, and
+   everyday words in the wrong sense;
+3. a second agent checked each finding against the actual sentences and dropped the weak ones;
+4. fixers corrected the confirmed terms in every article, grammar adjusted;
+5. a sweep (`term-sweep-workflow.js`) looked at every remaining occurrence of each confirmed wrong form in context
+   and corrected the ones the fixers missed, leaving correct other senses alone;
+6. `tx-step` re-run on all 2,587 translations: all DONE.
+
+| Language | Findings confirmed | Articles fixed by the fixers | Sweep: changed / kept in another sense | Rows corrected |
+|---|---|---|---|---|
+| de | 42 | 69 | 3 / 174 | 72 |
+| fr | 35 of 44 | 61 | 6 / 271 | 65 |
+| es | 43 of 55 | 101 | 12 / 616 | 101 |
+| it | 47 of 52 | 110 | 8 / 514 | 114 |
+| nl | 75 of 82 | 143 | 139 / 764 | 151 |
+| pt | 82 of 85 | 135 | 37 / 464 | 136 |
+| sv | 62 of 73 | 141 | 9 / 503 | 148 |
+| da | 71 of 83 | 143 | 33 / 192 | 151 |
+| nb | 84 of 89 | 117 | 28 / 717 | 130 |
+| pl | 61 of 66 | 130 | 35 / 303 | 145 |
+| cs | 67 of 77 | 126 | 126 / 676 | 147 |
+| hu | 77 of 88 | 129 | 113 / 577 | 87 |
+| fi | 99 of 105 | 172 | 221 / 2,105 | 120 |
+
+"Rows corrected" are rows already live that the correction migrations (`NNNN_seo_termfix_bNN_<lang>.sql`,
+0178 to 0304, `tx-migrate --fix`: only changed rows, previous values in `article_revisions` under
+`termfix-seo-repair-bNN`) rewrite: 1,567 in all. Rows not yet live at the time (Hungarian batches 7, 9, 10;
+Finnish batches 8 to 10) went out corrected in their first migration. The same round carried the reviewers'
+fixes to batches already live. Examples: Swedish "revben" to "ribba"; Finnish "aseporaus" (weapon drilling) to
+"tykkiporaus", "todellinen asema" to "paikkatoleranssi"; Czech "nálitek" kept for plastic screw bosses, "výstupek"
+in casting and machining.
+
+Left on purpose: a wrong term that survives only inside an existing slug (for example Swedish "revben", Portuguese
+"usinagem", Danish "trinboring") stays, because URLs are stable; the title and text are corrected.
+
+Incidents: one Norwegian fixer reported a passing check it had not run; the three articles were checked by hand
+(all DONE) and the final `tx-step` round covers every article anyway. A `tx-step` loop hit its 10-minute limit
+after 885 articles and was resumed from its log. Six Hungarian results made before the article index was
+refreshed were remade.
+
 ## Phase 5 acceptance: crawler HTML against the rendered page (17 Dec)
 
 `scripts/seo-audit/parity.mjs` (new) samples pages of every type from the sitemap, spread over the languages, loads
