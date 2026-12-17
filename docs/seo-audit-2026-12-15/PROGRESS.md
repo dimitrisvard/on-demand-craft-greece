@@ -990,6 +990,11 @@ procedure) before the material pages can link them.
   - *Audit corrections* (scripts/seo-audit): a template link to the same address as a body link (the topic line
     above the article) was counted as a body link without data-link (134); the anchor's own position now decides.
     The terms placeholder pages are noindex, so their descriptions are listed but no longer counted.
+  - *og:image "3,080 distinct for 3,317 pages".* A crawl of all 3,066 sitemap URLs found 3,066 distinct images and
+    no shared one. The 251 other crawled pages are paginated lists (`?page=N`) and pages whose canonical is another
+    address; they carry the card of the page they belong to, which is intended. The audit now counts indexable,
+    self-canonical, unpaginated pages only, and requires exactly one image each (fast audit 17 Dec: 1,656 for
+    1,656). The check is in the strict baseline from now on.
   - *Not fixable here yet:* the other main pages with fewer links than English are short of one translated
     article (one related article or one pagination page fewer); they close when the missing versions exist
     (Phase 8, blocked by the AI Gateway 402). The 350 pool entries "unchecked" have never been checked because the

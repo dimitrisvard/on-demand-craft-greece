@@ -333,10 +333,16 @@ async function main() {
   // Main pages (everything that is not an article).
   const mainRows: unknown[][] = [];
   const main = { total: 0, titleBad: 0, descBad: 0, h1Bad: 0, noImage: 0, imgNoAlt: 0, topicTitleBad: 0, h2Differs: 0, fewerLinks: 0, serviceFewLinks: 0 };
+  // og:image is counted over indexable pages only. A paginated list (?page=N), a noindex page and a page whose
+  // canonical points elsewhere share the card of the page they belong to, which is intended.
   const ogImages = new Set<string>();
+  let ogPages = 0;
   for (const f of pages) {
     const x = f.facts!;
-    if (x.ogImage) ogImages.add(x.ogImage);
+    if (isIndexable(f) && selfCanonical(f) && !f.url.includes('?page=')) {
+      ogPages++;
+      if (x.ogImage) ogImages.add(x.ogImage);
+    }
     const { type, lang } = pageType(f.url);
     if (type === 'article' || !selfCanonical(f) || f.url.includes('?page=')) continue;
     main.total++;
@@ -395,7 +401,7 @@ async function main() {
     { key: 'desc_articles', label: 'Article descriptions with ellipsis, cut, over 160 or under 120', value: art.descBad, target: 0, ok: art.descBad === 0 },
     { key: 'desc_main', label: 'Main page descriptions with ellipsis, cut, over 160 or under 120', value: main.descBad, target: 0, ok: main.descBad === 0 },
     { key: 'h1', label: 'Pages with H1 count other than 1', value: art.h1Bad + main.h1Bad, target: 0, ok: art.h1Bad + main.h1Bad === 0 },
-    { key: 'og_image', label: 'Distinct og:image across pages', value: `${ogImages.size} for ${pages.length} pages`, target: 'one per page', ok: ogImages.size >= pages.length * 0.95 },
+    { key: 'og_image', label: 'Distinct og:image across pages', value: `${ogImages.size} for ${ogPages} indexable pages`, target: 'one per page', ok: ogImages.size === ogPages },
     { key: 'main_no_image', label: 'Main pages with no image in Worker HTML', value: `${main.noImage} of ${main.total}`, target: 'by design only', ok: main.noImage <= main.total * 0.1 },
     { key: 'img_no_alt', label: 'Images without alt (main pages)', value: main.imgNoAlt, target: 0, ok: main.imgNoAlt === 0 },
     { key: 'pool_sources', label: 'Articles with one or two pool sources', value: `${art.withSources} of ${art.total}`, target: 'all', ok: art.total > 0 && art.withSources === art.total },
