@@ -1167,8 +1167,13 @@ fixes to batches already live. Examples: Swedish "revben" to "ribba"; Finnish "a
 "tykkiporaus", "todellinen asema" to "paikkatoleranssi"; Czech "nálitek" kept for plastic screw bosses, "výstupek"
 in casting and machining.
 
-Left on purpose: a wrong term that survives only inside an existing slug (for example Swedish "revben", Portuguese
-"usinagem", Danish "trinboring") stays, because URLs are stable; the title and text are corrected.
+Verified live (17 Dec, 22:30 UTC, after the deploy of d6d4eb8 applied migrations up to 0307): the article index
+was fetched again from the live API and `tx-migrate --dry-run --fix` run for every language and batch: all 2,587
+translated rows (13 x 199) are unchanged against the corrected results, 0 updates and 0 inserts outstanding. Pages
+can show the previous text for up to an hour after a migration (page cache).
+
+Left on purpose: a wrong term that survives only inside an existing slug (for example Finnish "aseporaus", Danish
+"trinboring", Portuguese "usinagem") stays, because URLs are stable; the title and text are corrected.
 
 Incidents: one Norwegian fixer reported a passing check it had not run; the three articles were checked by hand
 (all DONE) and the final `tx-step` round covers every article anyway. A `tx-step` loop hit its 10-minute limit
