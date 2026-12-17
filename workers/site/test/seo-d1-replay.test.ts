@@ -186,7 +186,8 @@ describe('rows rebuilt from the recorded answers', () => {
     for (const { n } of counts) expect(Number(n)).toBeGreaterThan(0);
     // 53: the blog list URLs of rebuild Phase 2 item 8 (four languages and the English index) replace the two
     // limit=10 lists. 54: the French list the service page fr case reads for its guides (SEO work order Phase 6.2).
-    expect(Object.keys(REST)).toHaveLength(54);
+    // 56: the Danish and Italian lists the home da and it cases read for their newest guides (Phase 5 parity).
+    expect(Object.keys(REST)).toHaveLength(56);
   });
 });
 

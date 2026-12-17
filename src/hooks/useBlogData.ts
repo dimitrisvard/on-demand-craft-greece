@@ -28,6 +28,7 @@ export function useBlogData(lang: Lang): { data: BlogData | null; loading: boole
         .eq('language', lang)
         .eq('status', 'published')
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(1000);
       return error || !rows ? null : (rows as unknown as BlogListRow[]);
     };
@@ -39,6 +40,7 @@ export function useBlogData(lang: Lang): { data: BlogData | null; loading: boole
         .eq('status', 'published')
         .not('translation_id', 'is', null)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(1000);
       return error || !rows ? null : englishIndexFromRows(rows as Array<{ translation_id: string | null; slug: string }>);
     };

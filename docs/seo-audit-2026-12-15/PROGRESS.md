@@ -1114,3 +1114,32 @@ skips a request that is closed, so a later Gemini run does not redo these.
 - Stopped on the owner's instruction (17 Dec, about 10:20 UTC) to finish the rest of the work order first; to be
   resumed from here: batches 2 (remainder) to 10, about 2,170 translations. Answers of jobs cut off are cached.
 
+
+## Phase 5 acceptance: crawler HTML against the rendered page (17 Dec)
+
+`scripts/seo-audit/parity.mjs` (new) samples pages of every type from the sitemap, spread over the languages, loads
+each once with JavaScript off (the Worker HTML a crawler reads) and once rendered, and compares internal links, images
+with alt, the H1 count and the canonical count. The Worker HTML carries the page in `<article id="seo-content">`
+outside an empty `#root`; React renders into `#root` and hides `#seo-content`, so the Worker side is the server body
+and the DOM side is `#root`. Not compared: the account links of the header (`/login`, `/customer/projects`, outside the
+language tree and kept from crawlers by robots.txt) and a page's link to itself. Run it with
+`PW_CHROMIUM=/opt/pw-browsers/chromium node scripts/seo-audit/parity.mjs --per-type 20` where the repository's
+Playwright version has no browser of its own.
+
+The first run (2 pages per type) found four differences on every page type; fixed:
+- **Logo:** React's header and footer show the logo, the Worker HTML had no `<img>` for it. The Worker navigation now
+  prints it (same file, `alt="Microns Hub"`, width and height, lazy). The "no stock pictures" test allows this one file.
+- **"Compare all capabilities" (`/{lang}/services`):** in the shared navigation and the Worker HTML, but React showed
+  it only inside the closed header menu. The React footer's Capabilities column now lists it too.
+- **Home, newest guides:** React lists the three newest articles of the language; the Worker HTML left the section
+  out. It now prints them from the same list query (`renderHomepage(lang, guides)`, site Worker and `middleware.ts`).
+- **Blog lists in another order:** the 84 language versions inserted by migrations 0036–0061 got the insert time as
+  `created_at`, all the same, so they went to the top of their language's blog list and home page, and the order
+  inside that tie was left to the database: Worker and React could list them differently. Migration 0062 gives each
+  the English article's `created_at` (the previous value, the insert time, is the `created_at` of the row's
+  `translate-insert-seo-repair-bNN` marker revision; `article_revisions` takes no `created_at` field), `tx-migrate.ts`
+  copies it on future inserts, and every list query (Worker `BLOG_LIST_QUERY`, `BLOG_EN_INDEX_QUERY`, React
+  `useBlogData`, home) orders by `created_at desc, id desc` so a tie can no longer differ between the two.
+
+Tests: site Worker 2,286 passed (fixtures re-keyed to the new order; Danish and Italian list recordings added for the
+home cases), app build ok. The full run (20 per type) follows after the deploy.

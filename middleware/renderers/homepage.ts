@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { localizedPath } from '../slugs';
 import { SERVICE_IDS } from '../services';
 import { escapeHtml, renderFooterLinks } from './common';
+import { blogArticlePath } from '../blog';
 import { itemListSchema, faqPageSchemaFromRow, breadcrumbSchema } from '../schema';
 import { homeCopy, HOME_INDUSTRY_KEYS } from '../labels/homeLabels';
 import { DIRECT_MANUFACTURER_TEXT } from '../labels/directManufacturer';
@@ -23,9 +24,10 @@ const SERVICE_NAV: { id: ServiceId; key: string; label: string; descKey: string;
 /**
  * Crawler HTML of the home page. Built from the same copy module as the React page
  * (middleware/labels/homeLabels.ts), so H1, H2s and the FAQ match in every language. The guides section
- * is React-only (it lists live articles); everything else is mirrored.
+ * lists the newest articles of the language (`guides`: the first three rows of the blog list, the same query and
+ * order as React's), so it is printed when the caller passes them.
  */
-export function renderHomepage(lang: Lang): { bodyHtml: string; jsonLd: string[] } {
+export function renderHomepage(lang: Lang, guides: ReadonlyArray<{ title: string; slug: string }> = []): { bodyHtml: string; jsonLd: string[] } {
   const c = homeCopy((k, d) => t(lang, k, d));
   const tb = c.titleBlock;
   const services = SERVICE_NAV.filter((s) => (SERVICE_IDS as readonly string[]).includes(s.id));
@@ -101,7 +103,14 @@ ${materials}
     </ul>
     <p><a href="${materialsIndexPath(lang)}">${escapeHtml(c.materials.all)}</a></p>
   </section>
-  <section>
+${guides.length ? `  <section>
+    <h2>${escapeHtml(c.guides.title)}</h2>
+    <ul>
+${guides.slice(0, 3).map((g) => `      <li><a href="${blogArticlePath(lang, g.slug)}">${escapeHtml(g.title)}</a></li>`).join('\n')}
+    </ul>
+    <p><a href="${localizedPath(lang, 'blog-index')}">${escapeHtml(c.guides.all)}</a></p>
+  </section>
+` : ''}  <section>
     <h2>${escapeHtml(c.faq.title)}</h2>
     <dl>
 ${faq}

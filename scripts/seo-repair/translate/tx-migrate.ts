@@ -6,7 +6,8 @@
 //   update (the language version exists): the changed fields' current values to article_revisions (change set
 //     retranslate-seo-repair-bNN, read in SQL at apply time), then one UPDATE guarded by the row's updated_at at
 //     fetch time; slug and status are kept. A row changed since is left alone (tx-fetch.ts and this script again).
-//   insert (the language version is missing): one INSERT … SELECT from the English row (featured image and alt),
+//   insert (the language version is missing): one INSERT … SELECT from the English row (featured image and alt, and
+//     created_at, so a translation of an older article is not listed as the newest; see migration 0062),
 //     only when the group has no row in that language; a revision row (field content, empty old value, change set
 //     translate-insert-seo-repair-bNN) marks the row as created here.
 //   then every open article_retranslate_requests row of that article and language is closed (status done), only when
@@ -75,7 +76,7 @@ for (let b = from; b <= (to || from); b++) {
           continue;
         }
         const absent = `NOT EXISTS (SELECT 1 FROM "articles" WHERE "translation_id" = ${sql(r.translation_id)} AND "language" = ${sql(lang)})`;
-        out.push(`INSERT INTO "articles" ("title", "slug", "content", "excerpt", "language", "status", "meta_title", "meta_description", "translation_id", "featured_image", "featured_image_alt") SELECT ${sql(next.title)}, ${sql(t.slug)}, ${sql(next.content)}, ${sql(next.excerpt)}, ${sql(lang)}, 'published', ${sql(next.meta_title)}, ${sql(next.meta_description)}, "translation_id", "featured_image", "featured_image_alt" FROM "articles" WHERE "id" = ${sql(r.id)} AND "language" = 'en' AND ${absent} ON CONFLICT DO NOTHING;`);
+        out.push(`INSERT INTO "articles" ("title", "slug", "content", "excerpt", "language", "status", "meta_title", "meta_description", "translation_id", "featured_image", "featured_image_alt", "created_at") SELECT ${sql(next.title)}, ${sql(t.slug)}, ${sql(next.content)}, ${sql(next.excerpt)}, ${sql(lang)}, 'published', ${sql(next.meta_title)}, ${sql(next.meta_description)}, "translation_id", "featured_image", "featured_image_alt", "created_at" FROM "articles" WHERE "id" = ${sql(r.id)} AND "language" = 'en' AND ${absent} ON CONFLICT DO NOTHING;`);
         out.push(`INSERT INTO "article_revisions" ("article_id", "language", "field", "old_value", "change_set") SELECT "id", "language", 'content', '', ${sql(`translate-insert-${cs}`)} FROM "articles" WHERE "translation_id" = ${sql(r.translation_id)} AND "language" = ${sql(lang)} AND "slug" = ${sql(t.slug)} ON CONFLICT ("article_id", "field", "change_set") DO NOTHING;`);
         holds = `EXISTS (SELECT 1 FROM "articles" WHERE "translation_id" = ${sql(r.translation_id)} AND "language" = ${sql(lang)} AND "slug" = ${sql(t.slug)})`;
         inserts++;
