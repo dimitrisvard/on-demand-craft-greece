@@ -1,0 +1,208 @@
+{
+  "slug": "nesting-strategies-how-part-geometry-affects-material-waste-cost",
+  "meta_title": "Nesting Strategies: Part Geometry and Material Waste",
+  "meta_description": "Nesting strategies for sheet metal: how part geometry, spacing, grain direction, cutting process and remnants affect material utilization and part cost.",
+  "excerpt": "How part geometry drives nesting and material waste in sheet metal: part spacing, common-line cuts, part-in-part nesting, grain direction and remnant reuse.",
+  "edits": [
+    {
+      "find": "<p>Material waste in sheet metal fabrication represents one of the most significant cost drivers in modern manufacturing, with inefficient nesting strategies alone accounting for 15-35% of material costs.",
+      "replace": "<p>Material waste in <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a> is one of the most significant cost drivers in modern manufacturing, and inefficient nesting is one of its most direct causes.",
+      "note": "unsourced percentage removed; service link at the first mention of the process"
+    },
+    {
+      "find": "<li>Part geometry complexity can increase material waste from 8% (simple rectangular parts) to 45% (intricate curved components)</li>\n <li>Advanced nesting algorithms reduce material consumption by 12-25% compared to manual layout methods</li>\n <li>Strategic part orientation and geometric modifications can improve material utilization by up to 30%</li>",
+      "replace": "<li>Part geometry drives waste: simple rectangular parts nest with little scrap, while intricate curved components leave much more skeleton</li>\n <li>Automatic nesting software generally uses sheets more efficiently than manual layout, especially with mixed part sets</li>\n <li>Part orientation and small geometric modifications can noticeably improve material utilization</li>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "Simple rectangular geometries achieve material utilization rates of 85-92%, while complex organic shapes with curved features typically yield 55-75% utilization rates.</p>",
+      "replace": "Simple rectangular geometries can be packed almost edge to edge, while complex organic shapes with curved features leave gaps that no arrangement can fill.</p>",
+      "note": "unsourced utilisation rates removed"
+    },
+    {
+      "find": "Parts with high aspect ratios (length-to-width ratios exceeding 4:1) create significant challenges in nesting efficiency due to their limited rotational flexibility. Internal features such as slots, holes, and complex cutouts generate unusable remnant areas that accumulate across multiple parts.</p>\n<p>The mathematical relationship follows the formula: Material Efficiency (%) = (Total Part Area / Sheet Area) × Nesting Factor × Grain Direction Factor. The nesting factor ranges from 0.65 for highly complex geometries to 0.95 for simple rectangular parts, while grain direction requirements can reduce efficiency by an additional 5-15%.</p>",
+      "replace": "Long, slender parts create challenges in nesting efficiency because they have limited rotational flexibility. Internal features such as slots, holes and large cutouts become scrap unless smaller parts can be nested inside them, a technique called part-in-part nesting.</p>\n<p>A simple measure is material utilization: the total area of the parts divided by the area of sheet consumed. The difference is the skeleton (the spacing between parts and the edge margins), the scrap from internal cutouts, and any offcut that cannot be reused as a remnant.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>A nested sheet showing part spacing, a common cut, part-in-part nesting, edge margin, skeleton and remnant</title><rect x=\"40\" y=\"50\" width=\"460\" height=\"260\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"55\" y=\"65\" width=\"130\" height=\"80\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"195\" y=\"65\" width=\"130\" height=\"80\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"335\" y=\"65\" width=\"75\" height=\"80\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"410\" y=\"65\" width=\"75\" height=\"80\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><line x1=\"410\" y1=\"65\" x2=\"410\" y2=\"145\" stroke=\"#b45309\" stroke-width=\"4\"/><rect x=\"55\" y=\"160\" width=\"170\" height=\"135\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"80\" y=\"183\" width=\"120\" height=\"90\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><rect x=\"95\" y=\"198\" width=\"90\" height=\"60\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"240,160 330,160 330,220 285,220 285,295 240,295\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"415\" y=\"232\" text-anchor=\"middle\" fill=\"#1f2a37\">Remnant</text><text x=\"190\" y=\"34\" text-anchor=\"middle\" fill=\"#1f2a37\">Part spacing</text><line x1=\"190\" y1=\"40\" x2=\"190\" y2=\"78\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"410\" y=\"34\" text-anchor=\"middle\" fill=\"#b45309\">Common cut</text><line x1=\"410\" y1=\"40\" x2=\"410\" y2=\"62\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"522\" y=\"110\" fill=\"#1f2a37\">Edge margin</text><line x1=\"492\" y1=\"105\" x2=\"516\" y2=\"105\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"345\" y1=\"152\" x2=\"345\" y2=\"310\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"140\" y=\"342\" text-anchor=\"middle\" fill=\"#0f766e\">Part-in-part</text><line x1=\"140\" y1=\"258\" x2=\"140\" y2=\"326\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"320\" y=\"342\" text-anchor=\"middle\" fill=\"#1f2a37\">Skeleton</text><line x1=\"232\" y1=\"302\" x2=\"305\" y2=\"328\" stroke=\"#1f2a37\" stroke-width=\"1\"/></svg><figcaption>Illustration: a nested sheet with parts separated by a small spacing, two parts sharing a common cut line, a small part nested inside another part's cutout, the edge margin, the remaining skeleton and a reusable remnant (not to scale).</figcaption></figure>",
+      "note": "unsourced ratio and invented formula with factors removed; part-in-part point added; figure 1; reviewer: edge-margin leader pointed into the remnant area instead of the strip between the parts and the sheet edge; added the remnant cut line so the remnant is distinguishable from the skeleton; reviewer: label moved with its leader"
+    },
+    {
+      "find": " <tbody>\n <tr>\n <td>Simple Rectangular</td>\n <td>85-92%</td>\n <td>8-15%</td>\n <td>&euro;0.15-&euro;0.28 per kg</td>\n </tr>\n <tr>\n <td>Complex Rectangular</td>\n <td>75-85%</td>\n <td>15-25%</td>\n <td>&euro;0.28-&euro;0.45 per kg</td>\n </tr>\n <tr>\n <td>Curved Geometries</td>\n <td>65-75%</td>\n <td>25-35%</td>\n <td>&euro;0.45-&euro;0.65 per kg</td>\n </tr>\n <tr>\n <td>Organic Shapes</td>\n <td>55-70%</td>\n <td>30-45%</td>\n <td>&euro;0.55-&euro;0.80 per kg</td>\n </tr>\n </tbody>",
+      "replace": " <tbody>\n <tr>\n <td>Simple Rectangular</td>\n <td>Highest</td>\n <td>Spacing and edge margins only</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Complex Rectangular</td>\n <td>High</td>\n <td>Plus notches and cutouts</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>Curved Geometries</td>\n <td>Moderate</td>\n <td>Gaps between curved edges</td>\n <td>Higher</td>\n </tr>\n <tr>\n <td>Organic Shapes</td>\n <td>Lowest</td>\n <td>Large irregular gaps</td>\n <td>Highest</td>\n </tr>\n </tbody>",
+      "note": "unsourced rates and prices replaced by a qualitative ranking"
+    },
+    {
+      "find": "Modern nesting software employs sophisticated algorithms including genetic algorithms, simulated annealing, and neural networks to optimize part placement. These algorithms evaluate millions of potential arrangements, considering factors such as part rotation angles (typically in 1-5° increments), spacing requirements for cutting processes, and material grain direction constraints.</p>",
+      "replace": "Modern nesting software uses placement rules combined with search methods such as genetic algorithms and simulated annealing to optimize part placement. These methods evaluate a large number of possible arrangements, considering part rotation angles, spacing requirements for the cutting process, and material grain direction constraints.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "The bottom-left-fill (BLF) algorithm serves as the foundation for most nesting systems, positioning parts",
+      "replace": "The bottom-left-fill (BLF) rule is a classic placement strategy, positioning parts",
+      "note": "unsourced 'most systems' softened"
+    },
+    {
+      "find": "Population sizes of 100-500 arrangements evolve over 1000-5000 generations, with fitness functions evaluating material utilization, cutting path length, and manufacturing constraints.</p>",
+      "replace": "A fitness function scores each arrangement on material utilization, cutting path length and manufacturing constraints.</p>",
+      "note": "unsourced population and generation counts removed"
+    },
+    {
+      "find": "<li>Rotation increment angles (1-15°, with finer increments improving utilization by 2-8%)</li>\n <li>Minimum spacing tolerances (0.5-3.0 mm depending on cutting method)</li>\n <li>Edge distance requirements (2-10 mm from sheet boundaries)</li>\n <li>Grain direction constraints (0°, 45°, or 90° orientations for specific materials)</li>",
+      "replace": "<li>Rotation increments (finer steps can improve utilization but lengthen the calculation)</li>\n <li>Minimum spacing between parts, which depends on the cutting method and the thickness</li>\n <li>Edge distance from the sheet boundaries, including clamp zones on punch presses</li>\n <li>Grain direction constraints (fixed orientations for parts that will be bent)</li>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "Aluminum alloys such as 6061-T6 and 7075-T6 exhibit directional properties",
+      "replace": "Aluminum alloys such as <a data-link=\"material:aluminium-6061\">6061-T6</a> and 7075-T6 exhibit directional properties",
+      "note": "material link"
+    },
+    {
+      "find": "Stainless steel's work-hardening characteristics require careful consideration of cutting sequences to prevent material distortion, while high-strength steels demand specific grain orientation for optimal mechanical properties.</p>",
+      "replace": "In thermal cutting, stainless steel's low thermal conductivity concentrates heat near the cut, so cutting sequences that spread the heat across the sheet help prevent distortion, while high-strength steels are usually bent with the bend line across the rolling direction, which fixes their orientation in the nest.</p>",
+      "note": "wrong cause (work hardening) for cutting distortion corrected"
+    },
+    {
+      "find": " <tbody>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>Moderate (5-10% strength variation)</td>\n <td>0.8-1.2 mm</td>\n <td>3-7% reduction</td>\n </tr>\n <tr>\n <td>Aluminum 7075-T6</td>\n <td>High (10-20% strength variation)</td>\n <td>0.8-1.2 mm</td>\n <td>5-12% reduction</td>\n </tr>\n <tr>\n <td>Stainless Steel 316L</td>\n <td>Low (2-5% strength variation)</td>\n <td>1.0-1.5 mm</td>\n <td>2-5% reduction</td>\n </tr>\n <tr>\n <td>Mild Steel S235JR</td>\n <td>Moderate (5-8% strength variation)</td>\n <td>0.5-1.0 mm</td>\n <td>3-6% reduction</td>\n </tr>\n </tbody>",
+      "replace": " <tbody>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>Moderate</td>\n <td>Set by cutting process and thickness</td>\n <td>Moderate where bend lines are constrained</td>\n </tr>\n <tr>\n <td>Aluminum 7075-T6</td>\n <td>High</td>\n <td>Set by cutting process and thickness</td>\n <td>Larger: orientation often fixed</td>\n </tr>\n <tr>\n <td>Stainless Steel 316L</td>\n <td>Low</td>\n <td>Set by cutting process and thickness</td>\n <td>Small</td>\n </tr>\n <tr>\n <td>Mild Steel S235JR</td>\n <td>Moderate</td>\n <td>Set by cutting process and thickness</td>\n <td>Small to moderate</td>\n </tr>\n </tbody>",
+      "note": "unsourced percentages and spacings replaced by qualitative values"
+    },
+    {
+      "find": "<p>The selected cutting method fundamentally influences nesting efficiency through specific geometric and spacing requirements. Laser cutting systems require minimum spacing of 0.5-1.5 mm between parts to prevent thermal interference, while plasma cutting demands 2-5 mm spacing to avoid arc wandering effects.</p>\n<p>Waterjet cutting offers the tightest nesting capabilities with spacing as low as 0.3 mm for thin materials, but cutting speeds are significantly slower, affecting overall production economics. The kerf width varies from 0.1-0.3 mm for laser cutting to 0.8-1.5 mm for plasma cutting, directly impacting material calculations.</p>",
+      "replace": "<p>The selected cutting method fundamentally influences nesting efficiency through specific geometric and spacing requirements. Laser cutting allows close part spacing, while plasma cutting needs wider spacing because of its wider kerf and larger heat input.</p>\n<p>In laser cutting, a <a data-link=\"src:twi-laser-cutting\">coaxial gas jet ejects the molten metal and forms the kerf</a>, which is narrow; waterjet and plasma kerfs are wider. Waterjet cutting puts no heat into the sheet, so parts can sit close without thermal effects, but it cuts more slowly. Whatever the process, the kerf has to be compensated in the cutting path and allowed for between parts.</p>",
+      "note": "wrong claim (waterjet nests tightest) corrected; unsourced spacings and kerf widths removed; TWI source"
+    },
+    {
+      "find": "Pierce points for plasma and laser cutting require clear areas of 1-3 mm diameter, while lead-in and lead-out paths consume additional material. Advanced nesting software optimizes these cutting paths to minimize total traverse time and reduce material waste.</p>\n<p>Our comprehensive <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> incorporate advanced nesting optimization to ensure maximum material efficiency across all cutting processes.</p>",
+      "replace": "Pierce points for plasma and laser cutting need a clear area, and lead-in and lead-out paths consume additional material. Common-line cutting, where two neighbouring parts share one straight cut, removes both the spacing and one cut length. Nesting software optimizes these cutting paths to minimize total traverse time and reduce material waste.</p>\n<p>The same part set can therefore nest differently on a laser, a waterjet or a punch press, where tool sizes and clamp zones add their own rules; the choice between <a data-link=\"article:7da04141-e343-48ce-a396-6a2bd619c999\">punching and laser cutting</a> changes the spacing and edge rules of the nest.</p>",
+      "note": "unsourced pierce size removed; common-line cutting added; sales sentence replaced; article link"
+    },
+    {
+      "find": "<p>Material costs typically represent 40-60% of total manufacturing costs in sheet metal fabrication, making nesting optimization a high-impact area for cost reduction. A 10% improvement in material utilization translates directly to 4-6% reduction in total part cost, assuming typical manufacturing cost structures.</p>",
+      "replace": "<p>Material is often a large share of the cost of a sheet metal part, making nesting optimization a high-impact area for cost reduction. A saving in material reduces the part cost in proportion to that share: the larger the material share, the more a better nest is worth.</p>",
+      "note": "unsourced cost shares removed"
+    },
+    {
+      "find": "Premium materials such as titanium Ti-6Al-4V (&euro;45-65 per kg) or Inconel 625 (&euro;85-120 per kg) magnify the cost impact of poor nesting efficiency. For high-volume production runs, even 2-3% improvements in material utilization can generate substantial cost savings.</p>",
+      "replace": "Premium materials such as titanium Ti-6Al-4V or Inconel 625 cost many times more per kilogram than mild steel, which magnifies the cost impact of poor nesting efficiency. For high-volume production runs, even small improvements in material utilization add up. The value of a waste reduction is simply the saved fraction multiplied by the price per kilogram and the annual consumption, so the same saving is worth far more on titanium than on mild steel.</p>",
+      "note": "unsourced prices removed; calculation explained"
+    },
+    {
+      "find": "<table border=\"1\">\n <thead>\n <tr>\n <th scope=\"col\">Material Type</th>\n <th scope=\"col\">Cost per kg (&euro;)</th>\n <th scope=\"col\">5% Waste Reduction Value</th>\n <th scope=\"col\">Annual Savings (1000 kg/year)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Mild Steel S235JR</td>\n <td>&euro;2.50-&euro;3.20</td>\n <td>&euro;0.13-&euro;0.16 per kg</td>\n <td>&euro;125-&euro;160</td>\n </tr>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>&euro;4.80-&euro;6.50</td>\n <td>&euro;0.24-&euro;0.33 per kg</td>\n <td>&euro;240-&euro;325</td>\n </tr>\n <tr>\n <td>Stainless Steel 316L</td>\n <td>&euro;8.50-&euro;12.00</td>\n <td>&euro;0.43-&euro;0.60 per kg</td>\n <td>&euro;425-&euro;600</td>\n </tr>\n <tr>\n <td>Titanium Ti-6Al-4V</td>\n <td>&euro;45.00-&euro;65.00</td>\n <td>&euro;2.25-&euro;3.25 per kg</td>\n <td>&euro;2,250-&euro;3,250</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\">\n <thead>\n <tr>\n <th scope=\"col\">Material Type</th>\n <th scope=\"col\">Relative Price per kg</th>\n <th scope=\"col\">Value of a Waste Reduction</th>\n <th scope=\"col\">Nesting Priority</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Mild Steel S235JR</td>\n <td>Low</td>\n <td>Small per kg</td>\n <td>Speed of programming may come first</td>\n </tr>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>Moderate</td>\n <td>Moderate</td>\n <td>Worth optimizing at volume</td>\n </tr>\n <tr>\n <td>Stainless Steel 316L</td>\n <td>Higher</td>\n <td>Significant</td>\n <td>Optimize and reuse remnants</td>\n </tr>\n <tr>\n <td>Titanium Ti-6Al-4V</td>\n <td>Very high</td>\n <td>Large</td>\n <td>Maximum optimization</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced prices and savings replaced by a qualitative ranking"
+    },
+    {
+      "find": "Corner relief features, standardized radii, and modular design approaches facilitate better part interlocking within sheet layouts.</p>",
+      "replace": "<a data-link=\"article:8905735d-3a62-49a7-81b7-0bb780987fa6\">Corner relief features</a>, standardized radii, and modular design approaches facilitate better part interlocking within sheet layouts.</p>",
+      "note": "article link"
+    },
+    {
+      "find": "This approach reduces material waste while simultaneously decreasing assembly time and improving structural integrity. Typical consolidation ratios of 2:1 or 3:1 (combining 2-3 parts into one) can improve overall material utilization by 15-25%.</p>",
+      "replace": "This approach reduces part count and assembly time and can improve structural integrity. A larger, more complex flat pattern can, however, nest less efficiently than the separate parts, so check the nest before consolidating.</p>",
+      "note": "unsourced ratio and percentage removed; one-sided claim corrected"
+    },
+    {
+      "find": "<li>Standardizing bend radii to common tooling (1.0, 1.5, 2.0, 3.0 mm for typical sheet thicknesses)</li>",
+      "replace": "<li>Standardizing bend radii to the shop's common tooling</li>",
+      "note": "unsourced radii list removed"
+    },
+    {
+      "find": "<p>Professional nesting software packages range from basic geometric optimization tools (&euro;2,000-&euro;8,000 annually) to advanced AI-powered systems (&euro;15,000-&euro;45,000 annually) that integrate with CAM systems and production scheduling. Leading platforms include Alma, SigmaNEST, and ProNest, each offering distinct advantages for specific manufacturing environments.</p>\n<p>Cloud-based nesting solutions provide scalability benefits for job shops and smaller manufacturers, eliminating the need for high-performance local hardware while providing access to advanced optimization algorithms. These solutions typically operate on subscription models ranging from &euro;150-&euro;800 monthly depending on feature sets and usage volumes.</p>",
+      "replace": "<p>Nesting software ranges from basic geometric optimization tools to systems that integrate with CAM and production scheduling. Commercial packages include Alma, SigmaNEST and ProNest, and machine builders supply their own nesting modules.</p>\n<p>Cloud-based nesting solutions provide scalability for job shops and smaller manufacturers, removing the need for high-performance local hardware, usually on a subscription basis.</p>",
+      "note": "unsourced software prices removed"
+    },
+    {
+      "find": "This closed-loop approach can improve overall material utilization by an additional 3-8% through effective remnant utilization.</p>",
+      "replace": "This closed-loop approach improves overall material utilization through effective remnant reuse.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "These systems typically achieve measurement accuracies of ±0.05 mm, enabling precise tracking of kerf compensation and material distortion effects.</p>\n<p>Through our manufacturing services, we implement comprehensive quality control measures that ensure optimal nesting performance while maintaining strict dimensional tolerances throughout production.</p>",
+      "replace": "Such checks help track kerf compensation and material distortion effects.</p>",
+      "note": "unsourced accuracy and sales paragraph removed"
+    },
+    {
+      "find": "These systems analyze thousands of completed jobs to identify patterns",
+      "replace": "These systems analyze large numbers of completed jobs to identify patterns",
+      "note": "unsourced number softened"
+    },
+    {
+      "find": "This approach reduces material carrying costs while ensuring adequate stock for optimal nesting layouts.</p>",
+      "replace": "This approach reduces material carrying costs while ensuring adequate stock for optimal nesting layouts. Related design topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal and fabrication articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Typical material waste ranges from 8-15% for simple rectangular geometries to 30-45% for complex organic shapes. Advanced nesting optimization can reduce waste by 12-25% compared to manual layout methods, with most professional operations achieving overall waste rates of 12-22%.</p>",
+      "replace": "<p>Waste depends mostly on part geometry, the mix of parts on each sheet and whether remnants are reused. Simple rectangular parts leave little scrap, while complex organic shapes leave much more. Track utilization per job rather than relying on a generic figure.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "aspect ratios exceeding 4:1 reduce flexibility, internal cutouts create unusable remnants, and curved features limit interlocking opportunities. Simple rectangular parts achieve 85-92% utilization, while complex curved geometries typically yield 55-75%.</p>",
+      "replace": "long, slender parts reduce flexibility, internal cutouts become scrap unless they hold smaller parts, and curved features limit interlocking opportunities.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Waterjet cutting offers the tightest nesting with spacing as low as 0.3 mm and kerf widths of 0.2-0.5 mm, but slower cutting speeds affect economics. Laser cutting provides an optimal balance with 0.5-1.5 mm spacing requirements and cutting speeds 3-5 times faster than waterjet.</p>",
+      "replace": "<p>Laser cutting usually allows the tightest nesting, because its kerf is narrow and it supports common-line cutting. Waterjet adds no heat, so parts can sit close, but its kerf is wider and it cuts more slowly. Plasma needs the widest spacing.</p>",
+      "note": "corrected; unsourced values removed"
+    },
+    {
+      "find": "<p>Professional nesting software typically improves material utilization by 12-25% compared to manual methods. AI-powered systems with genetic algorithms can achieve additional 3-8% improvements through advanced optimization techniques and integration with production planning systems.</p>",
+      "replace": "<p>Automatic nesting generally improves material utilization compared with manual layout, especially for mixed part sets, and it also shortens programming time. The gain depends on the part mix, so compare nests on your own parts.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Grain direction requirements can reduce material efficiency by 5-15% depending on material type and part applications.",
+      "replace": "<p>Grain direction requirements reduce material efficiency, by an amount that depends on the material and the part.",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "For premium materials like titanium (&euro;45-65 per kg) or Inconel (&euro;85-120 per kg), even 2-3% utilization improvements generate significant savings,",
+      "replace": "For premium materials like titanium or Inconel, even small utilization improvements generate significant savings,",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "These changes can improve material utilization by 15-30% while maintaining part functionality and reducing manufacturing complexity.</p>",
+      "replace": "These changes can noticeably improve material utilization while maintaining part functionality and reducing manufacturing complexity.</p>",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "<li>Proper grain direction consideration in nesting prevents structural failures while optimizing material usage</li>",
+      "replace": "<li>Fixing the orientation of parts that will be bent, relative to the rolling direction, reduces the risk of cracking at the bend but limits rotation in the nest</li>",
+      "note": "reviewer: 'prevents structural failures' overstated; the real trade-off is cracking risk versus utilisation"
+    },
+    {
+      "find": "Control charts monitoring material utilization rates help detect process variations that may indicate equipment issues, material quality problems, or algorithm optimization opportunities.",
+      "replace": "Control charts of material utilization show when a change in part mix, programming practice or software settings has moved the average.",
+      "note": "reviewer: utilisation charts cannot reveal equipment or material-quality problems"
+    },
+    {
+      "find": "<h3>What percentage of material waste is typical in sheet metal fabrication?</h3>",
+      "replace": "<h3>How much material waste is typical in sheet metal fabrication?</h3>",
+      "note": "reviewer: the answer gives no percentage, so the question no longer asks for one"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "twi-laser-cutting",
+        "sentence": "In laser cutting, a coaxial gas jet ejects the molten metal and forms the kerf, which is narrow; waterjet and plasma kerfs are wider."
+      }
+    ],
+    "internal_links": [
+      "sheet metal grain direction -> Sheet Metal Grain Direction: How it Affects Bending Strength",
+      "punching and laser cutting -> Punching vs. Laser Cutting: When Tooling Up Makes Sense",
+      "Corner relief features -> Corner Relief Designs: Rectangular vs. Circular Reliefs for Clean Bends",
+      "hemming edges -> Hemming Edges: Safety and Stiffness Techniques for Sheet Metal",
+      "6061-T6 -> material page aluminium-6061",
+      "sheet metal fabrication -> page services/sheet-metal",
+      "sheet metal and fabrication articles -> topic page sheet-metal"
+    ],
+    "removed": "Two 'our manufacturing services' sales paragraphs; invented efficiency formula with nesting and grain factors; all prices for materials and software; savings table values (replaced by qualitative ranking).",
+    "figures": [
+      "A nested sheet showing part spacing, a common cut line, part-in-part nesting, edge margin, skeleton and remnant"
+    ],
+    "standards": "none named",
+    "unsourced": "Removed or softened: 15-35 % of material cost; waste 8-45 %; 12-25 % software gain; up to 30 % orientation gain; 85-92 % / 55-75 % utilisation; 4:1 aspect ratio; nesting factor 0.65-0.95 and grain factor 5-15 %; rotation steps and GA population sizes; spacing, edge distance and kerf widths per process; pierce area 1-3 mm; 40-60 % material share and 4-6 % part cost; material and software prices; 2:1/3:1 consolidation and 15-25 %; 3-8 % remnant gain; vision accuracy 0.05 mm. Corrected: waterjet does not give the tightest nest (laser kerf is narrower); stainless cutting distortion is a heat effect, not work hardening; part consolidation does not always reduce waste. Only one outbound source was used: a nesting-geometry tutorial (Bennell and Oliveira, University of Southampton repository) refused a plain fetch (HTTP 403) and the INESC TEC record did not render, so no new source was admitted. Reviewer: fixed the figure (edge-margin leader pointed into the remnant; added the remnant cut line), softened the grain-direction takeaway ('prevents structural failures'), removed the claim that utilisation control charts reveal equipment or material problems, and reworded the FAQ question that asked for a percentage the answer does not give. TWI page re-read: it states that a co-axial gas jet ejects the molten material and creates a kerf."
+  }
+}

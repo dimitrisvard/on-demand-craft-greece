@@ -735,7 +735,8 @@ job until then reports the same regression. No code change was needed.
 | b03 | Materials and surface engineering | 20 | 0023_seo_repair_b03.sql | 9573d0c |
 | b04 | Materials and surface engineering | 20 | 0027_seo_repair_b04.sql | 9681aa5 |
 | b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | 752b671 |
-| b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | (this commit) |
+| b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | f7dca35 |
+| b07 | Sheet metal and fabrication | 20 | 0032_seo_repair_b07.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -763,6 +764,14 @@ Repeated findings so far:
   facilities" claim. The two thread articles now have distinct scopes (release mechanisms; thread design) and link
   each other (Phase 7.2); the two cooling articles split channel geometry from cycle time; the medical molding
   article describes what a buyer should require and claims no cleanroom or certificate for Microns Hub.
+- Batch 7 (sheet metal): physics reversed in several articles (a bend line parallel to the rolling direction called
+  the strongest, curved-hem wrinkling and splitting swapped, copper said to need more press force than steel, forming
+  gas recommended for annealing ETP copper, aluminium said to expand less than steel), a wrong worked bend allowance
+  (10.32 mm, correct 5.61 mm), a V-groove cut on the wrong face, ISO 13715 callouts that the standard does not have,
+  withdrawn or misused standards (ISO 2768-2, ISO/TS 16949, ASTM E190 and D7791), invented company experience
+  ("two decades", "73 % of failures") and "our manufacturing services" sales paragraphs. The hemming article now
+  keeps flat, teardrop and open hems and points to the rolled-edges article (Phase 7.2; the back link follows in
+  batch 8). The IP65 article cites IEC 60529 for the tests and claims no IP testing by Microns Hub.
 
 All were corrected or removed and logged.
 

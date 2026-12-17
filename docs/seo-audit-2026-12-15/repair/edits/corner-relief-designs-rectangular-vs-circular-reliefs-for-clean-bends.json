@@ -1,0 +1,258 @@
+{
+  "slug": "corner-relief-designs-rectangular-vs-circular-reliefs-for-clean-bends",
+  "meta_title": "Corner Relief Design: Rectangular vs Circular | Microns Hub",
+  "meta_description": "Corner relief design for sheet metal: how rectangular and circular reliefs clear the overlapping bend zones, how to size them and when to use each shape.",
+  "excerpt": "Rectangular and circular corner reliefs compared: what the relief must clear, how to size it, and how punching, laser cutting and loading decide the shape.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Corner relief design represents one of the most critical decisions in sheet metal fabrication, directly impacting bend quality, tool life, and production efficiency.",
+      "replace": "<p>Corner relief design is a small detail of a sheet metal flat pattern that decides whether two adjacent flanges bend cleanly or tear and bulge at the corner.",
+      "note": "filler opening tightened"
+    },
+    {
+      "find": "<li>Rectangular reliefs offer superior material economy and faster machining times, making them ideal for high-volume production</li>",
+      "replace": "<li>Rectangular reliefs are simple to program and can be punched with standard square or rectangular tools</li>",
+      "note": "unsupported superlatives removed"
+    },
+    {
+      "find": "<li>Circular reliefs provide better stress distribution and fatigue resistance, crucial for dynamic loading applications</li>",
+      "replace": "<li>Circular reliefs have no sharp internal corner, so they concentrate stress less, which matters for parts under vibration or cyclic load</li>",
+      "note": "claim stated with its reason"
+    },
+    {
+      "find": "<li>Relief dimensions must follow ISO 2768 guidelines, with typical depths ranging from 0.5mm to 2.0mm depending on material thickness</li>",
+      "replace": "<li>No ISO standard sizes corner reliefs; the relief must clear the overlap of the two bend zones and is usually at least as wide as the sheet thickness</li>",
+      "note": "wrong claim that ISO 2768 specifies relief dimensions corrected"
+    },
+    {
+      "find": "<li>Proper relief design can reduce corner cracking by up to 85% in materials like Al 6061-T6 and stainless steel 304</li>",
+      "replace": "<li>A missing or undersized relief causes tearing and bulging at the corner, most of all in less ductile materials such as Al 6061-T6</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>ISO 2768 standards specify minimum relief dimensions based on material thickness and bend radius relationships. For materials with thickness (t) between 0.5mm and 3.0mm, the relief depth should equal 1.5t + bend radius, while the relief width must accommodate the <a href=\"/en/blog/k-factor-explained-calculating-bend-allowances-for-precision-sheet-metal\" data-link=\"article:1368b98d-6632-4281-879a-5bb1064b4967\">bend allowance calculations</a> to prevent interference.</p>",
+      "replace": "<p>No standard specifies relief dimensions; they follow from the geometry of the flat pattern. Each bend occupies a strip of the blank whose width comes from the <a data-link=\"article:1368b98d-6632-4281-879a-5bb1064b4967\">bend allowance calculations</a>, and where two such strips meet at a corner the material has nowhere to go. The relief removes that overlap, and a small clearance past the inner bend lines keeps the bends from dragging on uncut material.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Rectangular and circular corner relief in a flat pattern</title><path d=\"M40,30 L190,30 L190,140 L300,140 L300,300 L40,300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"100\" width=\"150\" height=\"30\" fill=\"#9ca3af\"/><rect x=\"200\" y=\"140\" width=\"30\" height=\"160\" fill=\"#9ca3af\"/><path d=\"M40,30 L190,30 L190,140 L300,140 L300,300 L40,300 Z\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"118\" y=\"70\" fill=\"#1f2a37\" text-anchor=\"middle\">Flange</text><text x=\"265\" y=\"222\" fill=\"#1f2a37\" text-anchor=\"middle\">Flange</text><text x=\"118\" y=\"222\" fill=\"#1f2a37\" text-anchor=\"middle\">Base</text><line x1=\"236\" y1=\"88\" x2=\"195\" y2=\"135\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"248\" y=\"80\" fill=\"#0f766e\" text-anchor=\"middle\">Relief</text><path d=\"M400,30 L560,30 L560,108 A22,22 0 1,0 582,130 L660,130 L660,300 L400,300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M400,100 L560,100 L560,108 A22,22 0 0,0 538,130 L400,130 Z\" fill=\"#9ca3af\"/><path d=\"M560,152 A22,22 0 0,0 582,130 L590,130 L590,300 L560,300 Z\" fill=\"#9ca3af\"/><path d=\"M400,30 L560,30 L560,108 A22,22 0 1,0 582,130 L660,130 L660,300 L400,300 Z\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"478\" y=\"70\" fill=\"#1f2a37\" text-anchor=\"middle\">Flange</text><text x=\"625\" y=\"222\" fill=\"#1f2a37\" text-anchor=\"middle\">Flange</text><text x=\"478\" y=\"222\" fill=\"#1f2a37\" text-anchor=\"middle\">Base</text><line x1=\"600\" y1=\"88\" x2=\"546\" y2=\"144\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"612\" y=\"80\" fill=\"#0f766e\" text-anchor=\"middle\">Relief</text><text x=\"170\" y=\"326\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Rectangular relief</text><text x=\"530\" y=\"326\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Circular relief</text><rect x=\"310\" y=\"340\" width=\"14\" height=\"12\" fill=\"#9ca3af\"/><text x=\"330\" y=\"351\" fill=\"#1f2a37\">Bend zone</text></svg><figcaption>Illustration: flat pattern of a box corner with two flanges; the relief removes the material where the two bend zones meet, either as a rectangular notch reaching just past the inner bend lines or as a round cut centred on their intersection (not to scale).</figcaption></figure>",
+      "note": "wrong ISO 2768 claim and invented formula replaced by the geometric reason; figure of both relief shapes"
+    },
+    {
+      "find": "High-strength alloys like Al 7075-T6 demand larger relief dimensions compared to softer materials such as Al 1100-H14, due to their reduced ductility and higher elastic modulus values.</p>",
+      "replace": "High-strength alloys like Al 7075-T6 benefit from more generous reliefs than softer materials such as Al 1100-H14, because their lower ductility leaves less margin for tearing at the corner.</p>",
+      "note": "wrong modulus argument removed"
+    },
+    {
+      "find": "<p>Rectangular reliefs represent the most economical and widely-adopted corner relief solution in industrial <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>. Their geometric simplicity translates directly into manufacturing advantages, particularly for high-volume production environments.</p>",
+      "replace": "<p>Rectangular reliefs are the simplest corner relief in <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>. Their geometric simplicity translates directly into manufacturing advantages, particularly on punching machines.</p>",
+      "note": "service anchor made descriptive; superlative removed"
+    },
+    {
+      "find": "Standard dimensions follow the formula: Length (L) = 1.5t + R + 0.5mm, Width (W) = 1.5t + R + 0.5mm, where t represents material thickness and R denotes bend radius.</p>",
+      "replace": "The notch is sized so that it covers the overlap of the two bend zones and reaches slightly past both inner bend lines; a common rule of thumb also keeps it at least as wide as the sheet thickness so that it can be punched or cut cleanly.</p>",
+      "note": "invented formula replaced by the sizing principle"
+    },
+    {
+      "find": "<p>Manufacturing advantages of rectangular reliefs include simplified programming for CNC punching operations,",
+      "replace": "<p>Manufacturing advantages of rectangular reliefs include simplified programming for <a data-link=\"article:7da04141-e343-48ce-a396-6a2bd619c999\">CNC punching operations</a>,",
+      "note": "internal link at the first mention of punching"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Thickness</th>\n <th scope=\"col\">Recommended Length (mm)</th>\n <th scope=\"col\">Recommended Width (mm)</th>\n <th scope=\"col\">Typical Tolerance (±mm)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5mm</td>\n <td>2.0</td>\n <td>2.0</td>\n <td>0.05</td>\n </tr>\n <tr>\n <td>1.0mm</td>\n <td>3.5</td>\n <td>3.5</td>\n <td>0.08</td>\n </tr>\n <tr>\n <td>1.5mm</td>\n <td>4.75</td>\n <td>4.75</td>\n <td>0.10</td>\n </tr>\n <tr>\n <td>2.0mm</td>\n <td>6.0</td>\n <td>6.0</td>\n <td>0.13</td>\n </tr>\n <tr>\n <td>3.0mm</td>\n <td>8.5</td>\n <td>8.5</td>\n <td>0.15</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Relief Feature</th>\n <th scope=\"col\">Common Rule of Thumb</th>\n <th scope=\"col\">Reason</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Extent</td>\n <td>Covers both bend zones and reaches a little past the inner bend lines</td>\n <td>The bends must not drag uncut material</td>\n </tr>\n <tr>\n <td>Width</td>\n <td>At least the sheet thickness</td>\n <td>Can be punched or cut cleanly</td>\n </tr>\n <tr>\n <td>Internal corners</td>\n <td>As rounded as the tool allows</td>\n <td>Lower stress concentration</td>\n </tr>\n <tr>\n <td>Tolerance</td>\n <td>General tolerance class of the drawing</td>\n <td>Reliefs are rarely functional dimensions</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented dimension and tolerance values replaced by the sizing rules"
+    },
+    {
+      "find": "<p>Cost analysis reveals rectangular reliefs typically cost 15-25% less than circular alternatives due to reduced machining time and standard tooling requirements. For production runs exceeding 1,000 pieces, this cost differential becomes significant, often justifying the selection of rectangular reliefs even in applications where circular designs might offer marginal technical advantages.</p>",
+      "replace": "<p>The cost difference depends on the cutting process. On a turret punch, a rectangular relief can usually be made with a standard square or rectangular tool, while a circular relief needs a round tool of the right diameter in the turret; on a laser cutter, both shapes take about the same effort. Over large production runs, small differences per hit add up.</p>",
+      "note": "unsourced cost percentage and volume threshold removed"
+    },
+    {
+      "find": "<p>The circular relief design utilizes a single radius cut, typically ranging from 2.0mm to 6.0mm depending on material thickness and application requirements. The radius calculation follows: R = 1.2 × (material thickness + bend radius) + 1.0mm, ensuring adequate clearance while optimizing stress flow patterns.</p>",
+      "replace": "<p>The circular relief is a single round cut centred on the intersection of the inner bend lines, with a diameter large enough to clear the overlapping bend zones. Making it larger than needed only removes more material and leaves a bigger hole at the corner of the finished part.</p>",
+      "note": "invented radius range and formula removed"
+    },
+    {
+      "find": "<p>Stress analysis using finite element methods demonstrates that circular reliefs reduce peak stress concentrations by 35-45% compared to rectangular alternatives. This improvement becomes critical in aerospace, automotive, and medical device applications where component reliability directly impacts safety.</p>",
+      "replace": "<p>A round cut has no sharp internal corner, so the stress concentration at the relief is lower than at a sharp-cornered notch. How much lower depends on the radius and the loading, which finite element analysis can quantify for a given part; it matters most where the corner sees vibration or cyclic load.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>The material removal volume in circular reliefs typically exceeds rectangular designs by 20-30%, representing a minor material cost increase but potentially significant improvement in component longevity. This trade-off proves worthwhile in applications where replacement costs exceed initial manufacturing premiums.</p>",
+      "replace": "<p>A circular relief usually removes a little more material than a tight rectangular notch, a negligible cost compared with the gain in durability where the corner is loaded.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Fatigue testing reveals significant performance differences between rectangular and circular relief designs. Components with circular reliefs demonstrate 40-60% longer fatigue life under cyclic loading conditions, particularly important in automotive suspension components and aerospace structures.</p>",
+      "replace": "<p>Under cyclic loading, fatigue cracks tend to start at the point of highest stress concentration, so a sharp-cornered relief is a likely starting point. Where a corner is fatigue-loaded, a circular or round-ended relief is the safer choice; the actual gain in life has to be established for the part.</p>",
+      "note": "unsourced fatigue figures removed"
+    },
+    {
+      "find": "<p>Stress concentration factors (Kt) provide quantitative comparison metrics. Rectangular reliefs typically exhibit Kt values between 2.8-3.2, while circular reliefs achieve Kt values of 1.8-2.1. Lower Kt values indicate more uniform stress distribution and reduced failure probability.</p>",
+      "replace": "<p>Stress concentration factors (Kt) quantify the difference. For a notch, Kt rises as the radius at its root gets smaller, so the small corner radius left by a square punch or a laser path gives a high value, while a circular relief of generous radius gives a lower one. Lower Kt values indicate more uniform stress distribution and reduced failure probability.</p>",
+      "note": "unsourced Kt values replaced by the relationship"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Performance Metric</th>\n <th scope=\"col\">Rectangular Relief</th>\n <th scope=\"col\">Circular Relief</th>\n <th scope=\"col\">Improvement Factor</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Stress Concentration (Kt)</td>\n <td>2.8-3.2</td>\n <td>1.8-2.1</td>\n <td>35-45% reduction</td>\n </tr>\n <tr>\n <td>Fatigue Life (cycles)</td>\n <td>50,000-80,000</td>\n <td>85,000-130,000</td>\n <td>60-70% increase</td>\n </tr>\n <tr>\n <td>Manufacturing Time (sec)</td>\n <td>2.5-3.0</td>\n <td>3.5-4.5</td>\n <td>40% increase</td>\n </tr>\n <tr>\n <td>Tool Life (hits)</td>\n <td>100,000-150,000</td>\n <td>80,000-120,000</td>\n <td>20% reduction</td>\n </tr>\n <tr>\n <td>Material Usage (%)</td>\n <td>98.5-99.0</td>\n <td>97.5-98.0</td>\n <td>1-1.5% increase</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Criterion</th>\n <th scope=\"col\">Rectangular Relief</th>\n <th scope=\"col\">Circular Relief</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Stress concentration</td>\n <td>Higher, at the internal corners</td>\n <td>Lower, no sharp corner</td>\n </tr>\n <tr>\n <td>Fatigue-loaded corners</td>\n <td>Less suitable</td>\n <td>Preferred</td>\n </tr>\n <tr>\n <td>Turret punching</td>\n <td>Standard square or rectangular tool</td>\n <td>Round tool of matching diameter</td>\n </tr>\n <tr>\n <td>Laser cutting</td>\n <td>Any size, similar effort</td>\n <td>Any size, similar effort</td>\n </tr>\n <tr>\n <td>Material removed</td>\n <td>Slightly less</td>\n <td>Slightly more</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented numbers (Kt, cycles, seconds, hits, utilisation) replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Aluminum 6061-T6 exhibits excellent ductility, allowing both rectangular and circular reliefs to perform adequately. However, the material's tendency toward work hardening makes circular reliefs preferable for applications involving repeated bending or forming operations. The reduced stress concentrations help maintain ductility throughout the manufacturing process.</p>",
+      "replace": "<p>Aluminium 6061-T6 has limited ductility in bending and needs <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">larger minimum bend radii than 5052</a>, so its corners are more prone to tearing; generous reliefs, preferably round, help. Softer alloys such as 5052-H32 tolerate both relief shapes well.</p>",
+      "note": "wrong claim that 6061-T6 has excellent ductility corrected; bend radius article linked"
+    },
+    {
+      "find": "<p>Stainless steel 304 presents greater challenges due to its work-hardening characteristics and higher strength. Circular reliefs become particularly important, as the improved stress distribution helps prevent micro-cracking that can propagate over time. The relief dimensions should increase by 20-25% compared to aluminum applications to accommodate the material's reduced ductility.</p>",
+      "replace": "<p><a data-link=\"material:stainless-steel-304\">Stainless steel 304</a> work-hardens quickly and is stronger, so the corner sees higher forces during bending. Circular reliefs help here, as the improved stress distribution reduces the risk of tearing at the corner, and reliefs should not be made tighter than the tooling and material allow.</p>",
+      "note": "unsourced percentage removed; material page linked"
+    },
+    {
+      "find": "This advantage makes laser cutting attractive for prototyping and low-volume production, where tooling amortization becomes prohibitive.",
+      "replace": "This advantage makes laser cutting attractive for prototyping and low-volume production, where tooling amortization becomes prohibitive. The quality of laser-cut edges can be specified with the <a data-link=\"src:iso-60321\">thermal cutting quality classes of ISO 9013</a>.",
+      "note": "source for the laser cut quality classes"
+    },
+    {
+      "find": "<p>Dimensional inspection focuses on relief depth, width, and positional accuracy relative to bend lines.",
+      "replace": "<p>Dimensional inspection focuses on relief depth, width, and positional accuracy relative to bend lines. Relief dimensions without an individual tolerance fall under the general tolerance class named on the drawing, for example the <a data-link=\"src:iso-85741\">general tolerances for linear sizes of ISO 2768:2026</a>.",
+      "note": "standard named in its current edition, with source"
+    },
+    {
+      "find": "<p>Edge quality assessment examines surface roughness, burr formation, and micro-cracking potential. Rectangular reliefs typically exhibit superior edge quality due to the punching process's clean shearing action, while laser-cut circular reliefs may require secondary deburring operations.</p>",
+      "replace": "<p>Edge quality assessment examines surface roughness, burr formation, and micro-cracking potential. Punched reliefs have a sheared edge with a burr on the die side, laser-cut reliefs a re-solidified edge; either may need <a data-link=\"article:b3314069-ad47-45c8-b669-f7fb17367f11\">deburring to a specified edge condition</a> where the corner is handled.</p>",
+      "note": "wrong claim that punched edges are cleaner corrected; deburring article linked"
+    },
+    {
+      "find": "<p>Direct manufacturing costs favor rectangular reliefs, with typical savings of €0.05-0.15 per component compared to circular alternatives. These savings stem from reduced cycle time, standard tooling usage, and simplified programming requirements. For production volumes exceeding 10,000 pieces annually, rectangular reliefs often provide compelling economic advantages.</p>",
+      "replace": "<p>On punched parts, direct manufacturing costs tend to favour rectangular reliefs, because they use standard tooling and simple programs. On laser-cut parts the difference is small. At high annual volumes, even small savings per part can justify the rectangular shape where the corner is not loaded.</p>",
+      "note": "unsourced prices and volume threshold removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Production Volume</th>\n <th scope=\"col\">Rectangular Cost (€/piece)</th>\n <th scope=\"col\">Circular Cost (€/piece)</th>\n <th scope=\"col\">Break-even Analysis</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>100-500 pieces</td>\n <td>0.45-0.38</td>\n <td>0.52-0.45</td>\n <td>Rectangular preferred</td>\n </tr>\n <tr>\n <td>500-2,000 pieces</td>\n <td>0.35-0.28</td>\n <td>0.42-0.35</td>\n <td>Application dependent</td>\n </tr>\n <tr>\n <td>2,000-10,000 pieces</td>\n <td>0.25-0.20</td>\n <td>0.32-0.26</td>\n <td>Consider lifecycle costs</td>\n </tr>\n <tr>\n <td>10,000+ pieces</td>\n <td>0.18-0.15</td>\n <td>0.25-0.20</td>\n <td>Rectangular strongly favored</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "",
+      "note": "table of invented per-piece prices removed"
+    },
+    {
+      "find": " This hybrid approach achieves 70-80% of circular relief stress benefits while maintaining 85-90% of rectangular relief manufacturing efficiency.</p>",
+      "replace": "</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Relief dimensions typically follow the formula: Relief size = 1.5 × material thickness + bend radius + 0.5mm clearance. Thicker materials require proportionally larger reliefs to accommodate increased material flow during bending. High-strength materials may require 20-25% larger reliefs compared to standard calculations.</p>",
+      "replace": "<p>The relief must cover the bend zones, and the bend zone grows with thickness and inside radius, so thicker material and larger radii need larger reliefs. A common rule of thumb keeps the relief at least as wide as the sheet thickness and extends it slightly past the inner bend lines; less ductile materials benefit from more generous, rounded reliefs.</p>",
+      "note": "invented formula and percentage removed"
+    },
+    {
+      "find": "While reliefs remove material, the stress distribution improvement typically outweighs material reduction effects. Circular reliefs provide 35-45% better stress distribution compared to rectangular alternatives.</p>",
+      "replace": "While reliefs remove material, the stress distribution improvement typically outweighs material reduction effects. Circular reliefs concentrate stress less than sharp-cornered rectangular ones.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Aerospace and medical industries typically prefer circular reliefs for superior fatigue resistance and stress distribution. Automotive applications vary based on component function, with structural elements favoring circular reliefs while cosmetic parts often use rectangular alternatives. Electronics enclosures commonly employ rectangular reliefs for cost efficiency and EMI shielding continuity.</p>",
+      "replace": "<p>The choice follows the loading more than the industry. Fatigue-loaded structural parts, common in aerospace and automotive work, benefit from circular reliefs, while lightly loaded covers and electronics enclosures often use rectangular reliefs for cost. More flat pattern and bending topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a>.</p>",
+      "note": "unsupported industry generalisations softened; topic page link"
+    },
+    {
+      "find": "reduced tool wear due to straight-line cutting paths, and faster cycle times compared to curved geometries. Turret punch presses can execute rectangular reliefs using standard rectangular punches, eliminating the need for specialized tooling.</p>",
+      "replace": "since a standard square or rectangular punch makes the notch in one or a few hits.</p>",
+      "note": "Reviewer: tool wear from straight-line paths and faster cycle times are not true for punching; a round relief is also a single hit"
+    },
+    {
+      "find": "but these typically remain within acceptable limits for standard industrial applications.",
+      "replace": "but these usually remain acceptable for statically loaded parts.",
+      "note": "Reviewer: hedged"
+    },
+    {
+      "find": "<p>Manufacturing circular reliefs requires specialized tooling or additional machining operations. CNC turret punches need circular punches in various diameters, while laser cutting systems can produce any radius without tooling constraints.",
+      "replace": "<p>On a turret punch, a circular relief needs a round punch of the right diameter in the turret; round punches are standard tooling, but the diameter has to match one that is available. Laser cutting systems can produce any radius without tooling constraints.",
+      "note": "Reviewer: round punches are standard tooling, not specialised; no extra machining is needed"
+    },
+    {
+      "find": "<p>Surface finish considerations also favor circular reliefs, particularly in visible applications. The smooth curved geometry eliminates sharp edges that can snag during handling or assembly, reducing the risk of cuts and improving overall safety.</p>",
+      "replace": "<p>On visible parts, the relief also leaves a small opening at the finished corner, so its shape and size affect the appearance as well as the bend.</p>",
+      "note": "Reviewer: internal relief corners do not snag; unsupported safety claim replaced"
+    },
+    {
+      "find": "Circular reliefs with generous radii often become mandatory, despite the increased manufacturing complexity and cost.",
+      "replace": "Circular reliefs with generous radii are often preferred for them.",
+      "note": "Reviewer: overstated"
+    },
+    {
+      "find": "<p>CNC turret punch operations favor rectangular reliefs due to standard tooling availability and simple programming requirements. The linear tool paths reduce cycle time and extend tool life, particularly important for high-volume production runs. However, modern turret punches can accommodate circular punches, though this requires additional tooling investment.</p>",
+      "replace": "<p>CNC turret punching handles both shapes with standard tooling: a square or rectangular punch for rectangular reliefs, a round punch of matching diameter for circular ones. The practical constraint is which tools are loaded in the turret, so relief sizes that match existing tools save set-up time.</p>",
+      "note": "Reviewer: corrected: round punches are standard, and linear tool paths do not apply to punching"
+    },
+    {
+      "find": "<p>On punched parts, direct manufacturing costs tend to favour rectangular reliefs, because they use standard tooling and simple programs. On laser-cut parts the difference is small. At high annual volumes, even small savings per part can justify the rectangular shape where the corner is not loaded.</p>",
+      "replace": "<p>On punched parts, the cost difference mostly depends on whether a suitable tool is already in the turret; on laser-cut parts it is small. Where the corner is not loaded, the shape that suits the available tooling is usually the cheaper choice.</p>",
+      "note": "Reviewer: consistent with the corrected tooling statements"
+    },
+    {
+      "find": "The premium paid for circular relief manufacturing often proves worthwhile when replacement costs, downtime expenses, and safety considerations factor into the total cost equation.",
+      "replace": "Any extra cost of a circular relief is usually small compared with replacement costs, downtime and safety considerations.",
+      "note": "Reviewer: toned down"
+    },
+    {
+      "find": "<p>Modern corner relief design extends beyond simple rectangular or circular geometries, incorporating hybrid approaches that optimize specific performance characteristics. These advanced techniques require sophisticated manufacturing capabilities but can deliver superior results for demanding applications.</p>",
+      "replace": "<p>Corner relief design is not limited to simple rectangular or circular geometries. On a laser cutter, other shapes cost little extra, and on a punch they can be built from several hits.</p>",
+      "note": "Reviewer: removed vague claim of sophisticated capabilities"
+    },
+    {
+      "find": "<p>Teardrop reliefs combine rectangular and circular features, utilizing straight sides for manufacturing efficiency while incorporating radiused ends for stress reduction.</p>",
+      "replace": "<p>Obround reliefs, a slot with a round end, combine rectangular and circular features: straight sides that follow the bend lines and a radiused end that lowers the stress concentration.</p>",
+      "note": "Reviewer: teardrop is not a standard relief name; obround is the usual term for a slot with round ends"
+    },
+    {
+      "find": "<p>Variable-radius reliefs adapt circular geometry to accommodate different stress patterns within the same component. Finite element analysis guides radius optimization, creating relief geometries tailored to specific loading conditions and material properties.</p>",
+      "replace": "<p>Where a corner is heavily loaded, finite element analysis can be used to size the relief radius for the actual loading and material.</p>",
+      "note": "Reviewer: simplified"
+    },
+    {
+      "find": "<p>Multi-stage reliefs incorporate different geometries at various depths, providing optimal stress distribution while minimizing material removal. These complex geometries require advanced manufacturing capabilities but can achieve performance improvements exceeding single-geometry approaches.</p>",
+      "replace": "",
+      "note": "Reviewer: a relief through a sheet has no depth stages; invented technique removed"
+    },
+    {
+      "find": "<p>Rectangular reliefs optimize for CNC punching operations using standard tooling, while circular reliefs suit laser cutting systems offering geometric flexibility.",
+      "replace": "<p>Both shapes can be punched with standard square, rectangular or round tools, while laser cutting makes any shape and size without tooling.",
+      "note": "Reviewer: consistent with the corrected tooling statements"
+    },
+    {
+      "find": "<p>Manufacturing advantages of rectangular reliefs include simplified programming for ",
+      "replace": "<p>The main manufacturing advantage of rectangular reliefs is simple programming for ",
+      "note": "Reviewer: sentence now has one item"
+    },
+    {
+      "find": "but these usually remain acceptable for statically loaded parts.",
+      "replace": "but under static load these usually remain acceptable.",
+      "note": "Reviewer: avoid repeating the previous sentence"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-60321",
+        "sentence": "The quality of laser-cut edges can be specified with the thermal cutting quality classes of ISO 9013."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Relief dimensions without an individual tolerance fall under the general tolerance class named on the drawing, for example the general tolerances for linear sizes of ISO 2768:2026."
+      }
+    ],
+    "internal_links": [
+      "bend allowance calculations -> K-Factor Explained: Calculating Bend Allowances for Precision Sheet Metal (kept)",
+      "sheet metal fabrication -> page:services/sheet-metal",
+      "CNC punching operations -> Punching vs. Laser Cutting: When Tooling Up Makes Sense",
+      "larger minimum bend radii than 5052 -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061",
+      "Stainless steel 304 -> material:stainless-steel-304",
+      "tab and slot construction -> Tab and Slot Construction: Self-Fixturing Designs for Welded Assemblies (kept)",
+      "deburring to a specified edge condition -> Deburring Standards: Specifying Edge Conditions for Safe Handling",
+      "sheet metal design guides -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Claim that ISO 2768 specifies relief dimensions; invented sizing formulas; tables of invented relief dimensions and tolerances, performance numbers (Kt, fatigue cycles, seconds, tool hits) and per-piece prices (the first two rebuilt as qualitative tables, the price table removed); claims that 6061-T6 has excellent ductility and that punched edges are cleaner than laser-cut ones; the wrong elastic-modulus argument for 7075.",
+    "figures": [
+      "Flat pattern of a box corner, twice: base, two flanges and the two bend zones, with a rectangular notch reaching just past the inner bend lines and a circular relief centred on their intersection."
+    ],
+    "standards": "ISO 2768 is no longer said to size reliefs; the current ISO 2768:2026 is named only for general tolerances of linear sizes. ISO 9013 named for thermal cut quality.",
+    "unsourced": "Removed as unsourced: corner cracking reduced by 85 %, cost 15-25 % lower, Kt 2.8-3.2 vs 1.8-2.1, stress reduction 35-45 %, fatigue life 40-60 % longer, material removal 20-30 % more, relief size formulas, 20-25 % larger reliefs for stainless, €0.05-0.15 savings, per-piece price table, teardrop 70-80 %/85-90 %. The sizing rules (relief at least the sheet thickness wide, reaching past the inner bend lines) are kept as common rules of thumb without a linked source."
+  }
+}

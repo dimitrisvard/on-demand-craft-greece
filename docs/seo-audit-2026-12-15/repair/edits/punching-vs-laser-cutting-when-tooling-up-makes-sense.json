@@ -1,0 +1,264 @@
+{
+  "slug": "punching-vs-laser-cutting-when-tooling-up-makes-sense",
+  "meta_title": "Punching vs Laser Cutting: When Tooling Makes Sense",
+  "meta_description": "Punching vs laser cutting for sheet metal: how tooling, batch volume, thickness, edge quality and hole accuracy decide when a punch tool pays for itself.",
+  "excerpt": "Punching needs tooling but runs cheaply at volume; laser cutting needs none. Compare cost, thickness limits, edge quality and accuracy to choose a process.",
+  "edits": [
+    {
+      "find": "<p>Manufacturing decision-makers face a critical choice when planning sheet metal fabrication: punching or laser cutting.",
+      "replace": "<p>Manufacturing decision-makers face a critical choice when planning <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>: punching or laser cutting.",
+      "note": "service link moved to the first mention of the process"
+    },
+    {
+      "find": "<li>Punching requires upfront tooling investment (€500-€15,000 per tool) but delivers superior economics at volumes exceeding 5,000-10,000 pieces</li>\n <li>Laser cutting offers zero tooling costs and geometric flexibility but carries higher per-piece costs ranging from €0.50-€5.00 depending on material and complexity</li>\n <li>Material thickness boundaries exist: punching excels up to 6mm steel thickness while laser cutting handles materials up to 25mm effectively</li>\n <li>Quality requirements drive process selection - punching delivers ±0.05mm positional accuracy while laser cutting achieves ±0.1mm with superior edge quality</li>",
+      "replace": "<li>Punching can require an upfront tooling investment, but it becomes the more economical process once volumes are high enough to pay for that tooling</li>\n <li>Laser cutting needs no part-specific tooling and offers geometric freedom, but its cost per piece stays roughly the same as volume grows</li>\n <li>Thickness sets boundaries: punching is limited by press force and tool wear in thicker sheet, while laser cutting continues into plate</li>\n <li>Punching repeats tool-defined hole sizes very consistently; laser cutting handles any contour without tool changes</li>",
+      "note": "unsourced prices, volumes, thicknesses and tolerances removed from the takeaways"
+    },
+    {
+      "find": "The process requires custom dies and punches manufactured to exact specifications, typically machined from tool steel grades like D2 or A2 with hardness ratings of 58-62 HRC. Modern CNC turret punch presses achieve positioning accuracy of ±0.025mm and can process materials up to 6.35mm thickness in steel and 4mm in stainless steel grades like 316L.</p>",
+      "replace": "The process uses matched punches and dies, typically made from hardened tool steels such as D2 or A2. CNC turret punch presses move the sheet precisely between hits, and their thickness capacity is set by press force: stainless steels need more force than mild steel of the same thickness.</p>",
+      "note": "unsourced hardness, accuracy and thickness values removed"
+    },
+    {
+      "find": "<p>Tool life expectancy varies significantly based on material properties and punch geometry. Standard round punches processing mild steel achieve 100,000-500,000 hits before requiring maintenance, while complex shapes or hard materials like Inconel 625 reduce tool life to 10,000-50,000 cycles. Tool maintenance costs typically represent 15-25% of total punching operational expenses.</p>",
+      "replace": "<p>Tool life varies significantly with material properties and punch geometry. Round punches working mild steel run far longer between regrinds than complex shapes or punches working hard, work-hardening alloys such as Inconel 625. Regrinding and tool maintenance are a recurring part of punching cost.</p>",
+      "note": "unsourced hit counts and cost share removed"
+    },
+    {
+      "find": "<p>Fiber laser cutting technology dominates modern sheet metal fabrication due to superior beam quality and energy efficiency. Current systems operate at power levels from 1kW to 15kW, with 4kW-6kW systems representing the sweet spot for general fabrication work. Beam quality factors (M²) below 1.1 enable cutting speeds of 15-25 meters per minute in 2mm mild steel while maintaining edge quality standards per ISO 9013 quality grade 2.</p>",
+      "replace": "<p>Fiber laser cutting is now widespread in sheet metal fabrication thanks to its beam quality and energy efficiency, and it has largely replaced CO2 machines for thin sheet; the <a data-link=\"article:783fd22a-cd7f-4e1d-9db5-c06ca8364010\">differences between fiber and CO2 lasers</a> matter most on reflective metals. Thin mild steel is cut very quickly, and the quality of the cut edge can be specified using the <a data-link=\"src:iso-60321\">ISO 9013 classification of thermal cuts</a>, which covers laser cuts from 0.5 mm to 32 mm thick.</p>",
+      "note": "unsourced power, M2 and speed values removed; ISO 9013 source with its stated scope; article link"
+    },
+    {
+      "find": "<p>Cutting capacity varies by material type and laser power. A 6kW fiber laser system processes mild steel up to 25mm thickness, stainless steel to 20mm, and aluminum alloys to 12mm. Cut quality deteriorates significantly beyond these thresholds, requiring secondary operations or alternative processes. Gas consumption represents a major cost factor - nitrogen cutting of stainless steel consumes 10-15 cubic meters per hour at €0.80-€1.20 per cubic meter.</p>",
+      "replace": "<p>Cutting capacity varies by material type and laser power: for a given machine, mild steel can be cut thicker than stainless steel, and aluminium is limited to thinner sections still. Cut quality deteriorates near these limits, requiring secondary operations or alternative processes. Gas consumption is a major cost factor, especially the high-pressure nitrogen used for stainless steel.</p>",
+      "note": "unsourced thickness limits, gas flow and gas price removed"
+    },
+    {
+      "find": "Laser cutting produces heat-affected zones (HAZ) typically 0.1-0.3mm wide, depending on material thickness and cutting parameters.",
+      "replace": "Laser cutting produces a narrow heat-affected zone (HAZ) whose width depends on material, thickness and cutting parameters.",
+      "note": "unsourced HAZ width removed"
+    },
+    {
+      "find": "Punching involves significant upfront tooling investments but delivers economies of scale at higher volumes. Standard round punches cost €500-€1,500 each, while complex forming tools range from €3,000-€15,000 depending on geometry and precision requirements.</p>",
+      "replace": "Punching can involve significant upfront tooling investments but delivers economies of scale at higher volumes. Standard round, square and oblong punches are catalogue items that many shops already hold, so a part designed around them may need no new tooling at all; special shapes and forming tools are made to order and cost considerably more.</p>",
+      "note": "unsourced tool prices removed; standard-tool point added"
+    },
+    {
+      "find": " <tbody>\n <tr>\n <td>Tooling Investment</td>\n <td>€500-€15,000</td>\n <td>€0</td>\n <td>Varies by complexity</td>\n </tr>\n <tr>\n <td>Setup Time</td>\n <td>15-45 minutes</td>\n <td>5-15 minutes</td>\n <td>N/A</td>\n </tr>\n <tr>\n <td>Processing Speed (2mm steel)</td>\n <td>800-1,200 hits/hour</td>\n <td>15-25 m/min cutting</td>\n <td>Geometry dependent</td>\n </tr>\n <tr>\n <td>Material Utilization</td>\n <td>85-95%</td>\n <td>75-90%</td>\n <td>Volume dependent</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>Minimal</td>\n <td>Deburring required</td>\n <td>Quality dependent</td>\n </tr>\n </tbody>",
+      "replace": " <tbody>\n <tr>\n <td>Tooling Investment</td>\n <td>None with standard tools; custom tools for special shapes</td>\n <td>None part-specific</td>\n <td>Varies by complexity</td>\n </tr>\n <tr>\n <td>Setup Time</td>\n <td>Tool selection and loading</td>\n <td>Program and sheet loading</td>\n <td>N/A</td>\n </tr>\n <tr>\n <td>Processing Speed (thin sheet)</td>\n <td>Very fast for repeated holes</td>\n <td>Fast for contours</td>\n <td>Geometry dependent</td>\n </tr>\n <tr>\n <td>Material Utilization</td>\n <td>Limited by tool sizes and clamp zones</td>\n <td>Narrow kerf allows tight nesting</td>\n <td>Volume dependent</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>Burr on the die side</td>\n <td>Dross or burr on thicker sheet</td>\n <td>Quality dependent</td>\n </tr>\n </tbody>",
+      "note": "unsourced prices, times, speeds and percentages replaced by qualitative values"
+    },
+    {
+      "find": "<p>Labor costs significantly impact process economics. Punching operations typically require skilled setup personnel but can run unattended once programmed. Laser cutting demands continuous operator attention for material handling and quality monitoring. European labor rates of €35-€55 per hour make automation considerations critical for both processes.</p>",
+      "replace": "<p>Labor costs significantly impact process economics. Punching needs skilled setup personnel for tooling, while laser cutting needs little setup per job. Both can run unattended with automated sheet loading and part removal; without automation, loading and sorting tie up an operator, which makes automation an important consideration for both processes.</p>",
+      "note": "unsourced labor rates and one-sided claim removed"
+    },
+    {
+      "find": "<p>Energy consumption patterns differ substantially. Punching systems consume 15-25 kW during operation but only during actual forming cycles. Laser systems maintain base power consumption of 30-50 kW continuously, with peak consumption reaching 60-80 kW during cutting operations. At European industrial electricity rates of €0.12-€0.18 per kWh, energy costs become significant factors in high-volume production.</p>",
+      "replace": "<p>Energy consumption patterns differ. A servo-electric punch press draws most of its power during the hits (a hydraulic press keeps its pump running), while a laser source, its chiller and the fume extraction draw power throughout cutting. In high-volume production, energy becomes a noticeable part of the cost per part for both.</p>",
+      "note": "unsourced power and electricity prices removed; reviewer: hydraulic presses draw power continuously"
+    },
+    {
+      "find": "Carbon steels from grade S235 to S355 punch cleanly up to 6mm thickness. Stainless steel grades 304 and 316L process effectively to 4mm, though work hardening characteristics require careful tool design and maintenance protocols.</p>",
+      "replace": "<a data-link=\"material:structural-steel-s235-s355\">Structural steels such as S235 and S355</a> punch cleanly within the press's capacity. Stainless steel grades 304 and 316L need more force at the same thickness, and their work hardening requires careful tool design and maintenance.</p>",
+      "note": "material link; unsourced thickness limits moved to the indicative table"
+    },
+    {
+      "find": "The adhesive properties of aluminum often necessitate more frequent tool cleaning and maintenance cycles.</p>",
+      "replace": "The adhesive properties of aluminum often necessitate more frequent tool cleaning and maintenance cycles.</p>\n <p>The table below gives indicative thickness limits for a typical turret punch and a mid-power fiber laser; actual limits depend on press force, laser power and the edge quality required.</p>",
+      "note": "table introduced as indicative"
+    },
+    {
+      "find": "However, material costs increase with laser processing due to wider kerf widths and potential for heat-related distortion requiring additional material allowances.</p>",
+      "replace": "Heat input still has to be allowed for: thin or narrow parts can distort, and parts need spacing in the nest.</p>",
+      "note": "wrong claim corrected (laser kerf is narrow; punching has no kerf)"
+    },
+    {
+      "find": "Modern CNC turret presses maintain hole-to-hole accuracy within ±0.025mm across sheet dimensions up to 1500mm × 3000mm. This precision level suits applications requiring tight assembly tolerances or multiple components requiring interchangeability.</p>",
+      "replace": "Because the hardened tool defines each hole, hole size repeats from part to part, which suits applications requiring tight assembly tolerances or interchangeable components. Hole position depends on the machine's accuracy, and sheet repositioning on large parts adds to the positional error.</p>",
+      "note": "unsourced accuracy and sheet size removed; reviewer: balanced: repositioning on a turret adds error; reviewer: sentence order"
+    },
+    {
+      "find": "<p>Edge quality characteristics differ fundamentally between processes. Punched edges exhibit a characteristic shear zone typically 30-50% of material thickness, followed by a fracture zone with rougher texture. For 2mm mild steel, the shear zone extends approximately 0.6-1.0mm, providing smooth bearing surfaces suitable for shaft applications or precision assemblies.</p>",
+      "replace": "<p>Edge quality characteristics differ fundamentally between processes. A punched edge shows a small rollover on the punch side, a smooth burnished shear zone over part of the thickness, a rougher fracture zone, and a burr on the die side. The proportions of these zones depend on the punch-to-die clearance, the material and the tool's sharpness, which is why the burr side is often noted on the drawing.</p>\n <figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a punched edge with rollover, burnish zone, fracture zone and burr</title><path d=\"M80,100 L378,100 Q400,102 400,124 L400,170 L388,250 L392,270 L382,260 L80,260 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"400\" y1=\"124\" x2=\"400\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"4\"/><line x1=\"400\" y1=\"170\" x2=\"388\" y2=\"250\" stroke=\"#9ca3af\" stroke-width=\"4\"/><line x1=\"640\" y1=\"110\" x2=\"640\" y2=\"190\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"640,206 632,190 648,190\" fill=\"#0f766e\"/><text x=\"640\" y=\"96\" text-anchor=\"middle\" fill=\"#0f766e\">Punch</text><line x1=\"396\" y1=\"108\" x2=\"440\" y2=\"104\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"446\" y=\"108\" fill=\"#1f2a37\">Rollover</text><line x1=\"402\" y1=\"148\" x2=\"440\" y2=\"148\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"446\" y=\"153\" fill=\"#0f766e\">Burnish zone</text><line x1=\"396\" y1=\"210\" x2=\"440\" y2=\"210\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"446\" y=\"215\" fill=\"#1f2a37\">Fracture zone</text><line x1=\"392\" y1=\"268\" x2=\"440\" y2=\"282\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"446\" y=\"288\" fill=\"#b45309\">Burr</text><text x=\"90\" y=\"88\" fill=\"#1f2a37\">Punch side</text><text x=\"90\" y=\"286\" fill=\"#1f2a37\">Die side</text><text x=\"200\" y=\"186\" text-anchor=\"middle\" fill=\"#1f2a37\">Sheet</text></svg><figcaption>Illustration: section through a punched hole edge, with the rollover on the punch side, the smooth burnish zone, the rougher fracture zone and the burr on the die side (not to scale).</figcaption></figure>",
+      "note": "unsourced zone proportions removed; wrong bearing-surface claim removed; figure 1"
+    },
+    {
+      "find": "Nitrogen cutting eliminates oxidation but increases operating costs by €0.15-€0.25 per linear meter of cut. Surface roughness typically ranges from Ra 12.5-25 μm depending on cutting speed and material thickness.</p>",
+      "replace": "Nitrogen cutting avoids the oxide layer but increases gas cost. Surface roughness depends on cutting speed, material and thickness.</p>",
+      "note": "unsourced cost and Ra values removed"
+    },
+    {
+      "find": "Punching can create holes as small as material thickness, with practical minimums of 1.0mm diameter in 2mm steel. However, closely spaced features require consideration of web strength between cuts. Industry standards recommend minimum web dimensions of 1.5× material thickness to prevent distortion during forming.</p>",
+      "replace": "A common rule of thumb for punching is a hole diameter no smaller than the sheet thickness, because slender punches break. Closely spaced features also need a web between cuts that is wide enough to resist distortion; agree the minimum with the shop for the material and thickness.</p>",
+      "note": "contradictory example (1 mm hole in 2 mm sheet) and unattributed 'industry standard' removed"
+    },
+    {
+      "find": "Internal corners achieve radii as small as 0.1mm, while external features",
+      "replace": "Internal corners can be very sharp, limited mainly by the kerf, while external features",
+      "note": "unsourced radius removed"
+    },
+    {
+      "find": "<a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">Sheet metal fabrication services</a> frequently employ punching",
+      "replace": "Fabricators frequently employ punching",
+      "note": "service link moved to the introduction"
+    },
+    {
+      "find": "Low-volume production consistently favors laser cutting due to zero tooling costs and minimal setup requirements. For quantities below 1,000 pieces, laser processing typically costs 30-50% less than punching when tooling investments are amortized.</p>",
+      "replace": "Low-volume production usually favors laser cutting because there is no part-specific tooling and little setup. Punching closes the gap when the part can be made with standard tools the shop already holds.</p>",
+      "note": "unsourced quantity and percentage removed"
+    },
+    {
+      "find": "<p>Medium production volumes between 1,000-10,000 pieces present the most complex decision matrix. Tooling costs must be offset by reduced per-piece processing costs and improved material utilization. Simple geometries with standard tooling reach break-even points around 2,000-3,000 pieces, while complex shapes requiring custom tooling may not achieve cost parity until 8,000-10,000 pieces.</p>",
+      "replace": "<p>Medium production volumes present the most complex decision. Tooling costs must be offset by a lower cost per piece: punching gains most on parts with many repeated holes, while laser cutting gains on parts with long contours. Simple geometries with standard tooling reach break-even early, while complex shapes requiring custom tooling need much higher lifetime volumes before they reach cost parity.</p>",
+      "note": "unsourced volume bands removed"
+    },
+    {
+      "find": "<p>High-volume production strongly favors punching economics. Once tooling costs are amortized, per-piece costs can drop to €0.05-€0.15 compared to laser cutting costs of €0.50-€2.00 per piece. These dramatic differences drive tooling investments for any product expecting volumes exceeding 15,000-20,000 pieces annually.</p>",
+      "replace": "<p>High-volume production strongly favors punching economics. Once tooling costs are amortized, the cost per piece falls well below that of laser cutting, and at still higher volumes <a data-link=\"article:aecb1543-3cc8-487a-8882-82925e450da5\">dedicated progressive die tooling</a> becomes the next step. The break-even point lies where the extra tooling cost equals the accumulated saving per piece.</p>\n <figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Total cost against quantity for punching and laser cutting, with the break-even point</title><line x1=\"80\" y1=\"300\" x2=\"670\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"300\" x2=\"80\" y2=\"40\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"34\" fill=\"#1f2a37\">Total cost</text><text x=\"670\" y=\"324\" text-anchor=\"end\" fill=\"#1f2a37\">Quantity</text><line x1=\"80\" y1=\"300\" x2=\"640\" y2=\"60\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"80\" y1=\"210\" x2=\"640\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"3\"/><circle cx=\"80\" cy=\"210\" r=\"5\" fill=\"#1f2a37\"/><text x=\"96\" y=\"196\" fill=\"#1f2a37\">Tooling cost</text><line x1=\"360\" y1=\"180\" x2=\"360\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"180\" r=\"7\" fill=\"#b45309\"/><text x=\"360\" y=\"324\" text-anchor=\"middle\" fill=\"#b45309\">Break-even</text><text x=\"632\" y=\"48\" text-anchor=\"end\" fill=\"#0f766e\">Laser cutting</text><text x=\"636\" y=\"138\" text-anchor=\"end\" fill=\"#1f2a37\">Punching</text></svg><figcaption>Illustration: total cost against quantity; punching starts with a tooling cost but adds less per part, laser cutting has no part-specific tooling but a higher cost per part, and the lines cross at the break-even quantity (not to scale).</figcaption></figure>",
+      "note": "unsourced prices and volumes removed; article link; figure 2"
+    },
+    {
+      "find": " <tbody>\n <tr>\n <td>&lt; 500 pieces</td>\n <td>Laser Cutting</td>\n <td>€0.80-€3.50</td>\n <td>€0</td>\n </tr>\n <tr>\n <td>500-2,000 pieces</td>\n <td>Process dependent</td>\n <td>€0.60-€2.50</td>\n <td>€0-€5,000</td>\n </tr>\n <tr>\n <td>2,000-10,000 pieces</td>\n <td>Punching (simple)</td>\n <td>€0.25-€1.20</td>\n <td>€1,000-€8,000</td>\n </tr>\n <tr>\n <td>&gt; 10,000 pieces</td>\n <td>Punching</td>\n <td>€0.08-€0.35</td>\n <td>€2,000-€15,000</td>\n </tr>\n </tbody>",
+      "replace": " <tbody>\n <tr>\n <td>Prototypes and small batches</td>\n <td>Laser Cutting</td>\n <td>Set by cutting time</td>\n <td>None</td>\n </tr>\n <tr>\n <td>Medium batches, standard tools</td>\n <td>Process dependent</td>\n <td>Depends on hits versus contour length</td>\n <td>Low if tools are in stock</td>\n </tr>\n <tr>\n <td>Medium to high batches, simple parts</td>\n <td>Punching (simple)</td>\n <td>Falls as tooling is amortized</td>\n <td>Custom tools where needed</td>\n </tr>\n <tr>\n <td>Repeat high-volume production</td>\n <td>Punching or stamping</td>\n <td>Lowest once tooling is paid</td>\n <td>Custom or dedicated tooling</td>\n </tr>\n </tbody>",
+      "note": "unsourced volume bands and prices replaced by qualitative values"
+    },
+    {
+      "find": "<p>Nesting efficiency significantly impacts material costs, particularly for expensive alloys or large-volume production. Punching operations achieve material utilization rates of 85-95% through optimized nesting algorithms and consistent kerf widths. The predictable nature of punch tooling enables precise material planning and minimal waste generation.</p>",
+      "replace": "<p><a data-link=\"article:547f3f49-54c3-4258-bb80-1050ae196931\">Nesting efficiency</a> significantly impacts material costs, particularly for expensive alloys or large-volume production. Punch nests are constrained by tool sizes, clamp zones and the webs or microjoints that hold parts in the skeleton, but the predictable tooling makes material planning straightforward.</p>",
+      "note": "unsourced utilisation and wrong 'kerf' for punching removed; article link"
+    },
+    {
+      "find": "<p>Laser cutting utilization varies considerably based on part geometry and nesting complexity. Simple rectangular parts achieve 90-95% utilization, while complex shapes with numerous internal cutouts may yield only 65-75% efficiency. Kerf width considerations - typically 0.1-0.3mm for fiber lasers - must be incorporated into nesting calculations and can significantly impact material costs for precision components.</p>",
+      "replace": "<p>Laser cutting utilization varies considerably with part geometry: rectangular parts nest tightly and can share common cut lines, while irregular shapes leave more skeleton. The narrow kerf must be compensated in the cutting path so that precision components come out at size.</p>",
+      "note": "unsourced percentages and kerf width removed"
+    },
+    {
+      "find": "Laser cutting produces irregular shapes often unsuitable for reuse, though advanced nesting software can identify opportunities for utilizing remnants in subsequent production runs.</p>",
+      "replace": "With laser cutting, the remnant can be cut square at the end of the nest, and nesting software can track remnants for subsequent production runs.</p>",
+      "note": "one-sided claim softened"
+    },
+    {
+      "find": "The consistent edge quality and dimensional accuracy facilitate downstream processes without additional preparation steps.</p>",
+      "replace": "Consistent edges and hole sizes help downstream processes, provided the burr side is oriented consistently for bending and assembly.</p>",
+      "note": "overstatement softened"
+    },
+    {
+      "find": "Heat-affected zones may necessitate machining or grinding operations for critical applications. Deburring requirements add €0.05-€0.15 per linear meter of cut, depending on material thickness and edge quality specifications.</p>",
+      "replace": "Heat-affected zones may necessitate machining or grinding operations for critical applications. <a data-link=\"article:b3314069-ad47-45c8-b669-f7fb17367f11\">Deburring requirements</a> depend on material thickness and the edge condition specified on the drawing.</p>",
+      "note": "unsourced cost removed; article link"
+    },
+    {
+      "find": "<p>Modern manufacturing increasingly emphasizes flexibility and rapid response to market changes. Our manufacturing services incorporate both punching and laser cutting capabilities, enabling optimal process selection based on current production requirements rather than fixed equipment limitations.</p>",
+      "replace": "<p>Modern manufacturing increasingly emphasizes flexibility and rapid response to market changes. Shops that run both punching and laser cutting, or combination punch-laser machines, can choose the process per part rather than per available machine. The bending and joining steps that follow are covered in other <a data-link=\"page:blog/category/sheet-metal\">sheet metal fabrication guides</a>.</p>",
+      "note": "'our manufacturing services' removed; topic page link"
+    },
+    {
+      "find": "Next-generation fiber lasers approaching 20kW power levels will expand thick-section cutting capabilities while maintaining excellent edge quality.",
+      "replace": "Higher-power fiber lasers keep expanding thick-section cutting capability.",
+      "note": "dated power figure removed"
+    },
+    {
+      "find": "<p>Automation integration affects both processes differently. Punching operations readily accommodate automated loading and unloading systems, with some installations achieving lights-out production for appropriate part geometries. Laser cutting automation faces greater challenges due to variable processing times and quality monitoring requirements, though advances in artificial intelligence are addressing these limitations.</p>",
+      "replace": "<p>Automation is available for both processes. Punch presses and laser cutters alike can be fitted with automated loading, unloading and part sorting, and both can run lights-out for suitable part mixes.</p>",
+      "note": "one-sided and speculative claim corrected"
+    },
+    {
+      "find": "<p>Break-even quantities depend on part complexity and tooling costs, but generally range from 2,000-5,000 pieces for standard geometries. Complex shapes requiring custom tooling may need 8,000-12,000 pieces to justify the investment.",
+      "replace": "<p>There is no single break-even quantity. It depends on whether standard tools from the shop's library can be used, how many hits the part needs compared with its contour length, and the price of any custom tool. With standard tools, punching can pay off at moderate batch sizes; custom tooling needs much higher lifetime volumes.",
+      "note": "unsourced quantities removed"
+    },
+    {
+      "find": "<p>Laser cutting achieves ±0.1mm positional accuracy, while punching delivers ±0.025mm for hole-to-hole spacing. For applications requiring precise bearing fits or tight assembly tolerances, punching provides superior accuracy. However, laser cutting accuracy may be sufficient for many applications while offering greater geometric flexibility.</p>",
+      "replace": "<p>Both processes are accurate enough for most sheet metal assemblies. Punching repeats hole sizes exactly because the tool defines them, which suits repetitive hole patterns and fastener holes. Laser hole size depends on kerf compensation and heat input, which matters most for small holes in thicker sheet. Agree the tolerance that the assembly needs with the shop.</p>",
+      "note": "unsourced tolerances removed"
+    },
+    {
+      "find": "<p>Punching becomes increasingly difficult beyond 6mm steel thickness due to force requirements and tool wear. Laser cutting handles materials up to 25mm effectively with appropriate power levels. For thick sections above 8mm, laser cutting typically provides better edge quality and geometric capability than punching alternatives.</p>",
+      "replace": "<p>Punching becomes increasingly difficult as thickness grows, because the required force and the tool wear rise. Laser cutting continues into plate thicknesses with appropriate power, and for <a data-link=\"article:ffcf3e84-ad2b-4439-829d-7b8f10ec3048\">thick plate the choice moves between laser and waterjet</a> rather than punching.</p>",
+      "note": "unsourced thicknesses removed; article link"
+    },
+    {
+      "find": "<p>Punching rarely requires secondary operations beyond light deburring for cosmetic applications.",
+      "replace": "<p>Punched parts have a burr on the die side that is removed when the drawing or the application calls for it.",
+      "note": "corrected"
+    },
+    {
+      "find": "<p>Laser cutting setup typically requires 5-15 minutes for programming and material positioning. Punching setup involves tool selection, installation, and program verification, usually taking 15-45 minutes depending on complexity. For quantities below 100 pieces, laser cutting setup advantages often outweigh per-piece cost differences.</p>",
+      "replace": "<p>Laser cutting setup is mainly programming and material positioning. Punching setup adds tool selection, installation and program verification. For small quantities, the shorter laser setup often outweighs per-piece cost differences.</p>",
+      "note": "unsourced times and quantity removed"
+    },
+    {
+      "find": "<p>Punched edges comply with ISO 2768 dimensional standards and exhibit characteristic shear zones. Laser cut edges follow ISO 9013 quality classifications, with grade 2-3 typical for most applications.",
+      "replace": "<p>General tolerances for punched and laser-cut parts are often specified with the tolerance classes of <a data-link=\"src:iso-85741\">ISO 2768:2026 for linear and angular sizes</a>, which replaced the withdrawn ISO 2768-1:1989. The quality of laser cut edges can additionally be classified under ISO 9013, while punched edges are described by their shear and fracture zones and burr height.",
+      "note": "ISO 2768 edition corrected; unsourced ISO 9013 grade removed"
+    },
+    {
+      "find": "For applications requiring tight tolerances on hole positioning, punching delivers superior results compared to thermal cutting methods.",
+      "replace": "It is a natural choice for fastener holes and repeated patterns.",
+      "note": "reviewer: unsupported claim that punching beats laser on hole position; a turret repositions the sheet, so only hole-size repeatability is a safe claim; reviewer: avoid repeating the hole-size sentence of the quality section"
+    },
+    {
+      "find": "Punching delivers exceptional positional accuracy for hole patterns and repetitive features.",
+      "replace": "Punching is well suited to hole patterns and repetitive features.",
+      "note": "reviewer: overstated positional-accuracy claim softened"
+    },
+    {
+      "find": "Advanced punch tooling incorporating servo-electric drives delivers improved accuracy and reduced noise levels compared to traditional hydraulic systems.",
+      "replace": "Servo-electric punch presses offer precise ram control and lower noise than traditional hydraulic machines.",
+      "note": "reviewer: servo drives belong to the press, not to the tooling"
+    },
+    {
+      "find": "Punching generates minimal waste and requires no consumable gases, aligning with environmental goals. Laser cutting energy consumption and assist gas usage create larger environmental footprints, though improvements in efficiency partially offset these concerns.",
+      "replace": "Punching needs no assist gas, while laser cutting consumes assist gas and powers the source, chiller and fume extraction while it cuts; skeleton scrap arises in both and is recycled. Which process has the smaller footprint depends on the part mix.",
+      "note": "reviewer: unsupported 'minimal waste' and 'larger footprint' claims replaced by a neutral comparison"
+    },
+    {
+      "find": "<p>Laser cutting often requires secondary operations for edge preparation or stress relief.",
+      "replace": "<p>Laser-cut parts can need secondary operations for edge preparation.",
+      "note": "reviewer: stress relief of laser-cut sheet parts is not a routine operation"
+    },
+    {
+      "find": "and may require stress relief for precision applications.",
+      "replace": "and dross may have to be removed from the bottom edge.",
+      "note": "reviewer: stress relief claim removed"
+    },
+    {
+      "find": "though punching offers superior dimensional consistency for repetitive features.",
+      "replace": "with punching giving very consistent hole sizes on repetitive features.",
+      "note": "reviewer: overstated claim narrowed"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-60321",
+        "sentence": "Thin mild steel is cut very quickly, and the quality of the cut edge can be specified using the ISO 9013 classification of thermal cuts, which covers laser cuts from 0.5 mm to 32 mm thick."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "General tolerances for punched and laser-cut parts are often specified with the tolerance classes of ISO 2768:2026 for linear and angular sizes, which replaced the withdrawn ISO 2768-1:1989."
+      }
+    ],
+    "internal_links": [
+      "differences between fiber and CO2 lasers -> Fiber Laser vs. CO2 Laser: Cut Quality Differences in Reflective Metals",
+      "dedicated progressive die tooling -> Progressive Die Stamping: When Your Volumes Justify Dedicated Tooling",
+      "Nesting efficiency -> Nesting Strategies: How Part Geometry Affects Material Waste & Cost",
+      "Deburring requirements -> Deburring Standards: Specifying Edge Conditions for Safe Handling",
+      "thick plate the choice moves between laser and waterjet -> Laser Cutting vs. Waterjet: Choosing the Right Method for Thick Plate",
+      "Structural steels such as S235 and S355 -> material page structural-steel-s235-s355",
+      "sheet metal fabrication -> page services/sheet-metal",
+      "sheet metal fabrication guides -> topic page sheet-metal"
+    ],
+    "removed": "'Our manufacturing services' sentence; duplicate service-link phrasing; all tool prices, piece prices, labour and electricity rates; speculative AI and 20 kW remarks.",
+    "figures": [
+      "Cross-section of a punched edge: rollover, burnish zone, fracture zone and burr",
+      "Total cost against quantity for punching (tooling cost, lower slope) and laser cutting (no tooling, higher slope) with the break-even point"
+    ],
+    "standards": "ISO 2768 (1989) replaced by ISO 2768:2026 with only 'tolerance classes'; ISO 9013 quality grade claims removed, scope as stated by ISO kept.",
+    "unsourced": "Removed or softened: tool costs EUR 500-15,000; per-piece costs; break-even volumes; tool life hit counts and 15-25 % maintenance share; HRC 58-62; turret accuracy +/-0.025 mm; laser power ranges, M2 and speeds; thickness limits in text; nitrogen flow and price; HAZ width; labour and electricity rates and machine power; shear zone 30-50 %; Ra 12.5-25 um; web 1.5 x t 'industry standard'; 0.1 mm corner radii; utilisation percentages; kerf width; deburring cost per metre; setup minutes. Corrected: punching has no kerf, laser kerf does not raise material cost; laser automation is not harder than punch automation. The material thickness table is kept as indicative values and could not be verified. Reviewer: removed the unsupported claim that punching gives better hole positions than laser (a turret repositions the sheet; only hole-size repeatability is kept), the claim that laser-cut sheet parts need stress relief, the 'minimal waste / larger footprint' sustainability claim, and corrected 'servo-electric punch tooling' to servo-electric presses and the energy remark for hydraulic presses. The thickness table remains indicative and unverified; its Inconel 625 row ('Laser only' next to a 2.0 mm punch limit) is internally loose."
+  }
+}

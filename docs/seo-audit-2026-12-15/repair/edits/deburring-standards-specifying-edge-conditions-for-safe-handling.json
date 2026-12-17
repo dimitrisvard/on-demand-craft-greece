@@ -1,0 +1,172 @@
+{
+  "slug": "deburring-standards-specifying-edge-conditions-for-safe-handling",
+  "meta_title": "Deburring Standards: Edge Conditions for Safe Handling",
+  "meta_description": "Deburring standards explained: how to specify edge conditions with ISO 13715, choose manual, mass finishing or CNC deburring, and check edges for safety.",
+  "excerpt": "How to specify edge conditions for safe handling: ISO 13715 edge notation, deburring methods from hand tools to CNC and mass finishing, and edge inspection.",
+  "edits": [
+    {
+      "find": "<p>Sharp edges from machining, stamping, and cutting operations create safety hazards",
+      "replace": "<p>Sharp edges from machining and from <a data-link=\"page:services/sheet-metal\">sheet metal stamping and cutting</a> operations create safety hazards",
+      "note": "service link at the first mention of the process"
+    },
+    {
+      "find": "<li>Deburring standards vary significantly between industries, with aerospace requiring tighter tolerances than general fabrication</li>",
+      "replace": "<li>Edge requirements are set by the drawing and the customer's specifications; quality management standards do not prescribe edge-break sizes</li>",
+      "note": "wrong premise corrected"
+    },
+    {
+      "find": "The fundamental measurement involves two key parameters: the edge radius and the chamfer dimension. Edge radius measurements typically range from 0.1 mm to 2.0 mm for most manufacturing applications, while chamfer specifications commonly fall between 0.2 mm and 1.5 mm at 45-degree angles.</p>",
+      "replace": "An edge can be left as an undefined break, limited only by a maximum size, or given a defined shape such as a radius or a 45-degree chamfer. Defined shapes cost more to produce and inspect, so they are best reserved for edges where the shape matters.</p>",
+      "note": "unsourced typical ranges removed"
+    },
+    {
+      "find": "<p>Material properties directly influence edge break requirements. Aluminum alloys like 6061-T6 machine cleanly but produce sharp burrs that require consistent 0.2-0.4 mm edge breaks for safe handling. Stainless steel 316L generates more aggressive burrs during cutting operations, necessitating larger 0.5-0.8 mm edge breaks to eliminate all sharp projections. Carbon steel grades such as 1018 fall between these extremes, typically requiring 0.3-0.6 mm edge breaks depending on the cutting method used.</p>",
+      "replace": "<p>Material properties directly influence burr formation. Aluminum alloys like <a data-link=\"material:aluminium-6061\">6061-T6</a> machine cleanly but produce thin, sharp burrs. Ductile, work-hardening stainless steels such as 316L tend to form tougher burrs that are harder to remove. Carbon steel grades such as 1018 fall between these extremes, depending on the cutting method used.</p>",
+      "note": "unsourced edge-break sizes per material removed; material link"
+    },
+    {
+      "find": "<a href=\"/en/blog/panel-stiffeners-adding-ribs-and-flanges-to-prevent-oil-canning\" data-link=\"article:9b0b39c5-ef8a-4934-8065-d100b03c3741\">Panel stiffeners with ribs and flanges</a> exemplify this complexity, requiring careful attention to edge conditions where different material thicknesses meet.</p>",
+      "replace": "Formed sheet metal parts such as <a data-link=\"article:9b0b39c5-ef8a-4934-8065-d100b03c3741\">panels stiffened with ribs and flanges</a> show the problem: once the flanges are bent, some edges are hard to reach, so they are often deburred in the flat before forming.</p>\n<p>The cutting process also sets the starting condition. <a data-link=\"article:7da04141-e343-48ce-a396-6a2bd619c999\">Punched edges</a> carry a burr on the die side, and laser-cut edges can carry dross on the underside. Where an exposed sheet edge must be safe to touch without relying on deburring, a <a data-link=\"article:961718dc-f4ca-4113-924c-54b958a91781\">hemmed edge</a> folds it out of reach.</p>",
+      "note": "process context added; two article links; reviewer: a sheet metal panel has one thickness; 'where different material thicknesses meet' was wrong"
+    },
+    {
+      "find": "<p>ISO 13715 provides the foundational framework for specifying edge breaks on technical drawings, establishing standard notation and measurement methods. The standard defines edge break callouts using the format \"r\" for radius breaks and \"c\" for chamfer breaks, followed by the dimensional specification. For example, \"r0.5\" indicates a 0.5 mm radius break, while \"c0.8 x 45°\" specifies a 0.8 mm chamfer at 45 degrees.</p>",
+      "replace": "<p>The <a data-link=\"src:iso-61328\">indication of edges of undefined shape is specified in ISO 13715</a>, which defines a graphical edge symbol and how to dimension it on technical drawings. The value next to the symbol carries a sign: a plus value permits material beyond the ideal edge (a burr on an external edge), a minus value requires material to be removed (an edge break or undercut), and a plus-minus value allows either, each up to the stated size. Where an edge needs a defined shape, such as a 0.5 mm × 45° chamfer or a radius, it is dimensioned normally rather than with the edge symbol.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Three states of an external edge: burr, sharp edge and edge break</title><polygon points=\"80,100 200,100 200,220 80,220\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"188,100 200,100 204,74\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"300,100 420,100 420,220 300,220\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"520,100 618,100 640,122 640,220 520,220\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"618\" y1=\"100\" x2=\"640\" y2=\"100\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"640\" y1=\"100\" x2=\"640\" y2=\"122\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"618\" y1=\"100\" x2=\"640\" y2=\"122\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"140\" y=\"262\" text-anchor=\"middle\" fill=\"#b45309\">Burr</text><text x=\"140\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">+ value</text><text x=\"360\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">Sharp edge</text><text x=\"360\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">ideal edge</text><text x=\"580\" y=\"262\" text-anchor=\"middle\" fill=\"#0f766e\">Edge break</text><text x=\"580\" y=\"290\" text-anchor=\"middle\" fill=\"#1f2a37\">− value</text><text x=\"140\" y=\"166\" text-anchor=\"middle\" fill=\"#1f2a37\">Part</text><text x=\"360\" y=\"166\" text-anchor=\"middle\" fill=\"#1f2a37\">Part</text><text x=\"580\" y=\"166\" text-anchor=\"middle\" fill=\"#1f2a37\">Part</text></svg><figcaption>Illustration: three states of an external edge as indicated in ISO 13715: material left beyond the ideal edge (a burr, plus value), the ideal sharp edge, and material removed below it (an edge break, minus value) (not to scale).</figcaption></figure>",
+      "note": "wrong notation ('r0.5', 'c0.8') corrected; ISO 13715 source; figure 1"
+    },
+    {
+      "find": " <tr>\n <th scope=\"col\">Industry</th>\n <th scope=\"col\">Typical Edge Break Range</th>\n <th scope=\"col\">Primary Standard</th>\n <th scope=\"col\">Critical Requirements</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Aerospace</td>\n <td>0.1-2.0 mm</td>\n <td>AS9100</td>\n <td>Stress concentration prevention</td>\n </tr>\n <tr>\n <td>Medical Device</td>\n <td>0.1-0.2 mm</td>\n <td>ISO 13485</td>\n <td>Biocompatibility and safety</td>\n </tr>\n <tr>\n <td>Automotive</td>\n <td>0.2-1.0 mm</td>\n <td>ISO/TS 16949</td>\n <td>Fatigue resistance</td>\n </tr>\n <tr>\n <td>General Fabrication</td>\n <td>0.3-1.5 mm</td>\n <td>ISO 9001</td>\n <td>Safe handling</td>\n </tr>",
+      "replace": " <tr>\n <th scope=\"col\">Industry</th>\n <th scope=\"col\">Where Edge Sizes Come From</th>\n <th scope=\"col\">Quality System Standard</th>\n <th scope=\"col\">Critical Requirements</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Aerospace</td>\n <td>Drawing and customer specifications</td>\n <td>AS9100</td>\n <td>Stress concentration prevention</td>\n </tr>\n <tr>\n <td>Medical Device</td>\n <td>Drawing and design risk analysis</td>\n <td>ISO 13485</td>\n <td>Biocompatibility and safety</td>\n </tr>\n <tr>\n <td>Automotive</td>\n <td>Drawing and customer specifications</td>\n <td>IATF 16949</td>\n <td>Fatigue resistance</td>\n </tr>\n <tr>\n <td>General Fabrication</td>\n <td>General edge note on the drawing</td>\n <td>ISO 9001</td>\n <td>Safe handling</td>\n </tr>",
+      "note": "unsourced ranges removed; ISO/TS 16949 replaced by IATF 16949; quality system standards no longer presented as edge standards"
+    },
+    {
+      "find": "<p>Aerospace applications follow AS9100 quality management standards that mandate specific edge break requirements for safety-critical components. Typical aerospace edge breaks range from 0.1-0.3 mm for precision parts up to 1.0-2.0 mm for structural components. These specifications ensure consistent performance under extreme operating conditions while maintaining precise dimensional tolerances.</p>\n<p>Medical device manufacturing adheres to ISO 13485 standards that require burr-free surfaces for patient safety. Edge breaks in medical applications typically specify maximum 0.1-0.2 mm dimensions with smooth, consistent profiles. Sharp edges or remaining burrs can cause tissue damage or compromise device functionality, making rigorous deburring essential.</p>",
+      "replace": "<p>AS9100, ISO 13485, IATF 16949 and ISO 9001 are quality management standards. They require a supplier to meet the drawing and the customer's specifications, but they do not set edge-break sizes themselves. In aerospace, edge requirements come from the drawing and company specifications, with small breaks on precision features and more generous ones on fatigue-critical structural edges, where a sharp corner or burr concentrates stress.</p>\n<p>In medical devices, edge requirements come from the drawing and the design's risk analysis. Sharp edges or remaining burrs can cause tissue damage or compromise device functionality, so edges are typically specified burr-free with smooth, consistent profiles.</p>",
+      "note": "wrong claims (QMS standards mandate edge breaks) corrected; unsourced ranges removed"
+    },
+    {
+      "find": "Skilled operators can achieve consistent 0.1-0.5 mm edge breaks while preserving tight dimensional tolerances. Manual methods excel when dealing with varied part geometries, internal features, or when different edge break requirements exist on the same component. Labor costs typically range from €25-45 per hour depending on skill level and geographic location.</p>",
+      "replace": "Skilled operators can produce small edge breaks while preserving tight dimensional tolerances, but the result depends on the operator. Manual methods excel when dealing with varied part geometries, internal features, or when different edge break requirements exist on the same component; the labor time makes them expensive at volume.</p>",
+      "note": "unsourced sizes and labor rates removed"
+    },
+    {
+      "find": "Ceramic media produces aggressive cutting action suitable for 0.5-2.0 mm edge breaks, while plastic media provides gentler action for 0.2-0.8 mm breaks. Processing times range from 2-8 hours depending on material hardness and desired edge break size.",
+      "replace": "Ceramic media produces aggressive cutting action suitable for larger edge breaks, while plastic media provides gentler action and a finer finish. Processing time depends on material hardness, media and the edge break required.",
+      "note": "unsourced sizes and times removed"
+    },
+    {
+      "find": "Vibratory systems can achieve edge breaks from 0.1-1.5 mm with processing times of 1-6 hours. Compound selection significantly affects results, with alkaline compounds promoting faster cutting and neutral compounds providing smoother finishes.</p>",
+      "replace": "Media, compound and cycle time are chosen together to reach the edge break and surface finish required.</p>",
+      "note": "unsourced sizes, times and compound claims removed"
+    },
+    {
+      "find": "This approach eliminates handling between operations while maintaining precise dimensional control. Typical edge breaks achievable through CNC deburring range from 0.1-1.0 mm with excellent repeatability.</p>",
+      "replace": "This approach eliminates handling between operations while maintaining precise dimensional control, and <a data-link=\"src:hp-deburr\">deburring in the machine with dedicated chamfer and deburring cutters</a> is highly repeatable compared with hand work.</p>",
+      "note": "unsourced range removed; source for in-machine deburring"
+    },
+    {
+      "find": "Programming flexibility allows different edge break specifications on the same part, making robotic systems ideal for mixed production environments. Investment costs range from €150,000-500,000 depending on system complexity and tooling requirements.</p>",
+      "replace": "Programming flexibility allows different edge break specifications on the same part, making robotic systems suitable for mixed production environments, at the highest investment of the methods described here.</p>",
+      "note": "unsourced investment cost removed"
+    },
+    {
+      "find": " <tr>\n <th scope=\"col\">Deburring Method</th>\n <th scope=\"col\">Edge Break Range</th>\n <th scope=\"col\">Typical Cycle Time</th>\n <th scope=\"col\">Investment Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Manual</td>\n <td>0.1-0.5 mm</td>\n <td>5-30 min/part</td>\n <td>€500-2,000</td>\n </tr>\n <tr>\n <td>Tumbling</td>\n <td>0.5-2.0 mm</td>\n <td>2-8 hours</td>\n <td>€15,000-50,000</td>\n </tr>\n <tr>\n <td>Vibratory</td>\n <td>0.1-1.5 mm</td>\n <td>1-6 hours</td>\n <td>€25,000-75,000</td>\n </tr>\n <tr>\n <td>CNC Integration</td>\n <td>0.1-1.0 mm</td>\n <td>1-5 min/part</td>\n <td>€5,000-25,000</td>\n </tr>\n <tr>\n <td>Robotic</td>\n <td>0.2-2.0 mm</td>\n <td>2-15 min/part</td>\n <td>€150,000-500,000</td>\n </tr>",
+      "replace": " <tr>\n <th scope=\"col\">Deburring Method</th>\n <th scope=\"col\">Edge Control</th>\n <th scope=\"col\">Cycle Time</th>\n <th scope=\"col\">Investment Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Manual</td>\n <td>Selective, operator-dependent</td>\n <td>Per part, labor-intensive</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>Tumbling</td>\n <td>Uniform on all edges</td>\n <td>Batch process</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>Vibratory</td>\n <td>Uniform, finer control</td>\n <td>Batch process</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>CNC Integration</td>\n <td>Programmed per edge</td>\n <td>Within the machining cycle</td>\n <td>Tooling and programming</td>\n </tr>\n <tr>\n <td>Robotic</td>\n <td>Programmed per edge</td>\n <td>Per part, automated</td>\n <td>High</td>\n </tr>",
+      "note": "unsourced sizes, times and prices replaced by qualitative values"
+    },
+    {
+      "find": "This process effectively reaches areas inaccessible to conventional deburring methods while creating consistent 0.1-0.3 mm edge breaks. Thermal deburring works particularly well for <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding</a> components with intricate internal features that require burr-free surfaces for proper function.</p>",
+      "replace": "This process effectively reaches areas inaccessible to conventional deburring methods, but it removes thin burrs rather than producing a defined edge radius. Thermal deburring suits metal components with intricate internal passages, such as machined hydraulic manifolds and valve bodies, that require burr-free surfaces for proper function.</p>",
+      "note": "wrong application (injection-molded parts) and wrong service link removed; unsourced range removed"
+    },
+    {
+      "find": "6061-T6 aluminum responds well to sharp deburring tools with positive rake angles and adequate chip evacuation. Recommended cutting speeds range from 200-400 surface feet per minute with feed rates of 0.05-0.15 mm per revolution. Flood coolant prevents material buildup on cutting edges while maintaining dimensional stability.</p>",
+      "replace": "6061-T6 aluminum responds well to sharp deburring tools with positive rake angles and adequate chip evacuation, at the speeds and feeds the tool maker recommends. Flood coolant prevents material buildup on cutting edges while maintaining dimensional stability.</p>",
+      "note": "unsourced (and implausibly low) speeds and feeds removed"
+    },
+    {
+      "find": "Cutting speeds should be reduced to 100-200 surface feet per minute to prevent excessive heat generation that can cause work hardening. Consistent feed rates prevent tool rubbing that leads to poor surface finishes and premature tool wear.</p>",
+      "replace": "Lower cutting speeds than for aluminum limit heat, and a positive, consistent feed keeps the tool cutting rather than rubbing; rubbing work-hardens the surface and leads to poor finishes and premature tool wear.</p>",
+      "note": "unsourced speeds removed; cause of work hardening corrected"
+    },
+    {
+      "find": "Optical comparators provide non-contact measurement for edge radius and chamfer dimensions with accuracy to 0.01 mm.",
+      "replace": "Optical comparators provide non-contact measurement of edge radius and chamfer dimensions.",
+      "note": "unsourced accuracy removed"
+    },
+    {
+      "find": "Ra values from 0.8-3.2 μm are common for deburred edges, with smoother finishes required for applications involving human contact or fluid flow.",
+      "replace": "Smoother finishes are required for applications involving human contact or fluid flow.",
+      "note": "unsourced Ra range removed"
+    },
+    {
+      "find": "Regular tool inspection and replacement schedules prevent quality issues while maintaining consistent cycle times. Our manufacturing services include comprehensive tool management programs that optimize deburring operations for cost-effective production.</p>",
+      "replace": "Regular tool inspection and replacement schedules prevent quality issues while maintaining consistent cycle times.</p>",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "Cut-resistant gloves rated Level 3 or higher protect against sharp edges and rotating tools.",
+      "replace": "Cut-resistant gloves with a suitable cut rating protect against sharp edges, but they must not be worn near rotating tools, where they can be caught.",
+      "note": "outdated rating removed; glove near rotating tools corrected"
+    },
+    {
+      "find": "Material handling systems should minimize manual lifting and positioning of heavy parts during deburring operations.</p>",
+      "replace": "Material handling systems should minimize manual lifting and positioning of heavy parts during deburring operations. Other edge treatments and forming topics are covered in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal and fabrication articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>For general fabrication applications, edge breaks of 0.3-0.6 mm provide adequate safety for handling while remaining cost-effective. Specify uniform edge breaks across all part edges when possible to simplify processing.",
+      "replace": "<p>For general fabrication, a general note on the drawing that requires all sharp edges to be broken, with a maximum size given in ISO 13715 notation, usually provides safe handling at low cost. Specify uniform edge breaks across all part edges when possible to simplify processing.",
+      "note": "unsourced size removed"
+    },
+    {
+      "find": "<p>Use ISO 13715 notation with \"r\" for radius breaks and \"c\" for chamfer breaks followed by the dimension. For example, \"r0.5\" indicates a 0.5 mm radius break. Include general notes for uniform edge breaks or dimension specific edges individually when requirements vary.</p>",
+      "replace": "<p>For edges of undefined shape, use the ISO 13715 edge symbol with a signed value: plus for an allowed burr, minus for a required edge break, plus-minus for either. Dimension a defined chamfer or radius normally. Include general notes for uniform edge breaks or dimension specific edges individually when requirements vary.</p>",
+      "note": "wrong notation corrected"
+    },
+    {
+      "find": "Consider annealing before deburring when processing very hard materials, then heat treating to final hardness if required.</p>",
+      "replace": "Where possible, deburr before final hardening, while the material is still soft.</p>",
+      "note": "impractical advice replaced"
+    },
+    {
+      "find": "<p>Always wear appropriate PPE including cut-resistant gloves and safety glasses.",
+      "replace": "<p>Wear appropriate PPE, including safety glasses and cut-resistant gloves for handling sharp parts, but not gloves near rotating tools, where they can be caught.",
+      "note": "reviewer: FAQ contradicted the body's warning about gloves near rotating tools"
+    },
+    {
+      "find": "<a href=\"/en/blog/copper-busbar-fabrication-bending-and-punching-for-electrical-distribution\" data-link=\"article:46aca48e-b030-4dd8-ba2d-44e3a194418e\">Copper busbar fabrication</a> demonstrates how material properties affect both primary processing and deburring requirements for electrical applications.</p>",
+      "replace": "In <a data-link=\"article:46aca48e-b030-4dd8-ba2d-44e3a194418e\">copper busbar fabrication</a>, burrs around punched holes are removed so that the faces of bolted joints seat flat.</p>",
+      "note": "reviewer: vague sentence replaced by the concrete reason for deburring busbars"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-61328",
+        "sentence": "The indication of edges of undefined shape is specified in ISO 13715, which defines a graphical edge symbol and how to dimension it on technical drawings."
+      },
+      {
+        "pool_id": "hp-deburr",
+        "sentence": "This approach eliminates handling between operations while maintaining precise dimensional control, and deburring in the machine with dedicated chamfer and deburring cutters is highly repeatable compared with hand work."
+      }
+    ],
+    "internal_links": [
+      "panels stiffened with ribs and flanges -> Panel Stiffeners: Adding Ribs and Flanges to Prevent Oil Canning",
+      "Punched edges -> Punching vs. Laser Cutting: When Tooling Up Makes Sense",
+      "hemmed edge -> Hemming Edges: Safety and Stiffness Techniques for Sheet Metal",
+      "copper busbar fabrication -> Copper Busbar Fabrication: Bending and Punching for Electrical Distribution",
+      "6061-T6 -> material page aluminium-6061",
+      "sheet metal stamping and cutting -> page services/sheet-metal",
+      "sheet metal and fabrication articles -> topic page sheet-metal"
+    ],
+    "removed": "Injection-molding service link and the wrong claim that thermal deburring suits injection-molded parts; 'our manufacturing services' sentence; all edge-break sizes, times, speeds and prices.",
+    "figures": [
+      "Three states of an external edge per ISO 13715: burr (plus value), sharp edge, edge break (minus value)"
+    ],
+    "standards": "ISO 13715 notation corrected (no 'r'/'c' callouts; edge symbol with signed value; defined shapes dimensioned normally). ISO/TS 16949 replaced by IATF 16949. AS9100, ISO 13485, IATF 16949 and ISO 9001 described as quality management standards that do not set edge sizes.",
+    "unsourced": "Removed: edge radius 0.1-2.0 mm and chamfer 0.2-1.5 mm ranges; per-material edge-break sizes; industry edge-break ranges; aerospace and medical size ranges; manual, tumbling, vibratory, CNC and robotic sizes, times and costs; labor rates; compound claims; thermal deburring 0.1-0.3 mm; aluminium and stainless speeds and feeds; comparator accuracy; Ra 0.8-3.2 um; glove level 3. The ISO 13715 sign convention (plus burr, minus undercut) is stated from general knowledge of the standard; the ISO catalogue page confirms only its scope and the use of graphical symbols. Reviewer: corrected the panel-stiffener sentence (a sheet metal panel has one thickness), made the busbar sentence concrete (burrs around punched holes stop bolted joint faces seating flat), and aligned the FAQ glove advice with the body (no gloves near rotating tools). hp-deburr re-read: it states that deburring in the machine is highly repeatable."
+  }
+}

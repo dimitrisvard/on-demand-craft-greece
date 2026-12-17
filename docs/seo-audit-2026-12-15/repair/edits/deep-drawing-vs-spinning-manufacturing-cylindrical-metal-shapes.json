@@ -1,0 +1,293 @@
+{
+  "slug": "deep-drawing-vs-spinning-manufacturing-cylindrical-metal-shapes",
+  "meta_title": "Deep Drawing vs Spinning: Cylindrical Parts | Microns Hub",
+  "meta_description": "Deep drawing vs metal spinning for cylindrical parts: how each process forms the shell, suitable materials, tooling, accuracy and the volume trade-off.",
+  "excerpt": "Deep drawing and metal spinning compared for cylindrical metal parts: process mechanics, material properties, tooling, wall thickness, accuracy and volumes.",
+  "edits": [
+    {
+      "find": "<li>Deep drawing excels in high-volume production with consistent wall thickness and tight tolerances (±0.1 mm)</li>",
+      "replace": "<li>Deep drawing excels in high-volume production, with one part per press stroke and good repeatability</li>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<li>Material selection significantly impacts process viability, with deep drawing requiring higher ductility ratios</li>",
+      "replace": "<li>Material selection significantly impacts process viability: deep drawing favours sheet with a high r-value, spinning mainly needs ductility</li>",
+      "note": "vague term made precise"
+    },
+    {
+      "find": "<li>Cost analysis reveals deep drawing becomes economical at volumes exceeding 5,000 pieces annually</li>",
+      "replace": "<li>The break-even volume between the two depends on part size, material and tooling, so both processes should be costed for the actual part</li>",
+      "note": "unsourced break-even volume removed"
+    },
+    {
+      "find": "The process utilizes a punch and die system where the punch forces the blank through the die cavity, creating a seamless hollow shape with a depth greater than half the diameter.</p>",
+      "replace": "The process utilizes a punch, a die and a blank holder: the punch pulls the blank through the die opening while the blank holder controls the flange, creating a seamless hollow shape that is deep relative to its diameter. Deep drawing is a press forming process of <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>, and its tooling is dedicated to one part.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Deep drawing in section: punch, blank holder, die and the drawn cup</title><path d=\"M120,200 L280,200 A20,20 0 0 1 300,220 L300,320 L120,320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M600,200 L440,200 A20,20 0 0 0 420,220 L420,320 L600,320 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"140\" y=\"158\" width=\"146\" height=\"34\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"434\" y=\"158\" width=\"146\" height=\"34\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M309,60 L411,60 L411,268 A12,12 0 0 1 399,280 L321,280 A12,12 0 0 1 309,268 Z\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M150,197 L280,197 A23,23 0 0 1 303,220 L303,268 A15,15 0 0 0 318,283 L402,283 A15,15 0 0 0 417,268 L417,220 A23,23 0 0 1 440,197 L570,197\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"8\"/><path d=\"M150,197 L280,197 A23,23 0 0 1 303,220 L303,268 A15,15 0 0 0 318,283 L402,283 A15,15 0 0 0 417,268 L417,220 A23,23 0 0 1 440,197 L570,197\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><line x1=\"360\" y1=\"14\" x2=\"360\" y2=\"40\" stroke=\"#1f2a37\" stroke-width=\"3\"/><polygon points=\"351,38 369,38 360,52\" fill=\"#1f2a37\"/><text x=\"360\" y=\"150\" fill=\"#1f2a37\" text-anchor=\"middle\">Punch</text><text x=\"213\" y=\"180\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"13\">Blank holder</text><text x=\"507\" y=\"180\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"13\">Blank holder</text><text x=\"210\" y=\"270\" fill=\"#1f2a37\" text-anchor=\"middle\">Die</text><text x=\"510\" y=\"270\" fill=\"#1f2a37\" text-anchor=\"middle\">Die</text><line x1=\"566\" y1=\"199\" x2=\"620\" y2=\"240\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"624\" y=\"254\" fill=\"#0f766e\">Sheet</text><text x=\"360\" y=\"345\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Deep drawing</text></svg><figcaption>Illustration: section through a deep drawing tool; the punch pulls the sheet through the die while the blank holder controls the flange and prevents wrinkling (not to scale).</figcaption></figure>",
+      "note": "definition softened; blank holder named; service link; figure"
+    },
+    {
+      "find": "For most materials, a single draw operation can achieve ratios between 1.8:1 and 2.2:1. When higher ratios are required, multiple drawing stages become necessary, with each subsequent stage reducing the diameter by approximately 20-30%.</p>",
+      "replace": "For common deep-drawing steels a single draw reaches a limiting ratio of roughly 2:1, and less for most aluminium alloys. When higher ratios are required, multiple drawing stages become necessary, and each redraw allows a smaller reduction than the first draw.</p>",
+      "note": "range kept as an approximate rule of thumb; unsourced 20-30 % removed"
+    },
+    {
+      "find": "Steel grades like DC04 (EN 10130) and aluminum alloy 3003-H14 demonstrate optimal performance due to their high r-values (strain ratio) of 1.8-2.2.</p>",
+      "replace": "Deep-drawing steels such as DC04 to EN 10130 are made with a high r-value (plastic strain ratio) for this reason, while aluminium alloys such as 3003 in the soft O temper draw well despite r-values below 1.</p>",
+      "note": "wrong claim that 3003-H14 has an r-value of 1.8-2.2 corrected (aluminium r-values are below 1, as the table states)"
+    },
+    {
+      "find": "<p>Tooling design plays a crucial role in achieving consistent results. The die radius typically ranges from 6-10 times the material thickness, while the punch radius is maintained at 4-8 times the thickness. These ratios prevent material tearing during the forming operation while minimizing spring-back effects.</p>",
+      "replace": "<p>Tooling design plays a crucial role in achieving consistent results. Die and punch radii of several times the material thickness are common: a die radius that is too small tears the wall, while one that is too large lets the flange wrinkle as it leaves the blank holder.</p>",
+      "note": "unsourced radius ranges removed; trade-off stated"
+    },
+    {
+      "find": "Material flows radially inward and axially along the mandrel surface, with the wall thickness varying according to the sine law: t₁ = t₀ × sin α, where t₁ is the final thickness, t₀ is the initial thickness, and α is the angle from the axis of rotation.</p>",
+      "replace": "In conventional spinning, the roller lays the blank onto the mandrel in several passes and the wall thickness stays close to the blank thickness. In shear spinning of cones, the roller instead thins the wall in a single pass, following the sine law: t₁ = t₀ × sin α, where t₁ is the final thickness, t₀ is the initial thickness, and α is the half-angle of the cone, measured from the axis of rotation.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Metal spinning in section: mandrel, tailstock, roller and the partly spun blank</title><line x1=\"120\" y1=\"180\" x2=\"480\" y2=\"180\" stroke=\"#9ca3af\" stroke-width=\"1\"/><path d=\"M120,120 L370,120 A10,10 0 0 1 380,130 L380,230 A10,10 0 0 1 370,240 L120,240 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"387\" y=\"150\" width=\"56\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M270,50 L320,117 L370,117 A13,13 0 0 1 383,130 L383,230 A13,13 0 0 1 370,243 L320,243 L270,310\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"8\"/><path d=\"M270,50 L320,117 L370,117 A13,13 0 0 1 383,130 L383,230 A13,13 0 0 1 370,243 L320,243 L270,310\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><circle cx=\"333\" cy=\"96\" r=\"17\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"356\" y1=\"56\" x2=\"322\" y2=\"56\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"324,50 324,62 312,56\" fill=\"#1f2a37\"/><text x=\"230\" y=\"218\" fill=\"#1f2a37\" text-anchor=\"middle\">Mandrel</text><text x=\"452\" y=\"172\" fill=\"#1f2a37\">Tailstock</text><line x1=\"349\" y1=\"90\" x2=\"420\" y2=\"70\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"426\" y=\"74\" fill=\"#1f2a37\">Roller</text><line x1=\"282\" y1=\"66\" x2=\"236\" y2=\"40\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"230\" y=\"40\" fill=\"#0f766e\" text-anchor=\"end\">Blank</text><text x=\"114\" y=\"176\" fill=\"#9ca3af\" text-anchor=\"end\">Axis</text><text x=\"360\" y=\"345\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Spinning</text></svg><figcaption>Illustration: section through a spinning set-up; the blank is clamped between mandrel and tailstock and rotates, while the roller moves along the mandrel and lays the blank onto it pass by pass (not to scale).</figcaption></figure>",
+      "note": "sine law applies to shear spinning only; corrected; figure"
+    },
+    {
+      "find": "<p>Spinning mandrels require precise machining but represent significantly lower tooling costs compared to deep drawing dies. A typical steel mandrel for spinning costs €800-1,500, while equivalent deep drawing tooling ranges from €15,000-50,000 depending on complexity and production requirements.</p>",
+      "replace": "<p>Spinning mandrels require precise machining but represent significantly lower tooling costs compared to deep drawing dies, because a single mandrel replaces the punch, die and blank holder of each draw stage.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "Stainless steel 316L, titanium Ti-6Al-4V, and Inconel 625 can be successfully spun due to the incremental nature of deformation, which prevents excessive strain concentration.</p>",
+      "replace": "<a data-link=\"material:stainless-steel-316l\">Stainless steel 316L</a>, titanium Ti-6Al-4V and Inconel 625 can be spun, the titanium alloy usually hot, because the deformation is local and incremental.</p>",
+      "note": "hot spinning of Ti-6Al-4V noted; material page linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Property</th>\n <th scope=\"col\">Deep Drawing Requirements</th>\n <th scope=\"col\">Spinning Requirements</th>\n <th scope=\"col\">Typical Values</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Elongation (%)</td>\n <td>≥25%</td>\n <td>≥15%</td>\n <td>DC04: 38-42%</td>\n </tr>\n <tr>\n <td>r-value (Strain Ratio)</td>\n <td>≥1.4</td>\n <td>≥0.8</td>\n <td>Al 3003: 0.6-0.8</td>\n </tr>\n <tr>\n <td>n-value (Strain Hardening)</td>\n <td>0.20-0.25</td>\n <td>0.15-0.30</td>\n <td>304 SS: 0.45</td>\n </tr>\n <tr>\n <td>Yield Strength (MPa)</td>\n <td>140-300</td>\n <td>200-600</td>\n <td>Ti-6Al-4V: 880</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Property</th>\n <th scope=\"col\">Deep Drawing</th>\n <th scope=\"col\">Spinning</th>\n <th scope=\"col\">Example</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Elongation</td>\n <td>Needed where the wall stretches over the punch radius</td>\n <td>Needed; strain builds up pass by pass</td>\n <td>DC04: high elongation</td>\n </tr>\n <tr>\n <td>r-value (plastic strain ratio)</td>\n <td>High value resists thinning and raises the draw ratio</td>\n <td>Less important</td>\n <td>DC04 above 1, aluminium below 1</td>\n </tr>\n <tr>\n <td>n-value (strain hardening)</td>\n <td>Spreads strain and delays necking</td>\n <td>High value raises roller forces</td>\n <td>Austenitic stainless: high</td>\n </tr>\n <tr>\n <td>Yield strength</td>\n <td>Low values help</td>\n <td>Higher-strength alloys possible, some hot</td>\n <td>Ti-6Al-4V: high</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented threshold values replaced by the role of each property"
+    },
+    {
+      "find": "<p>Deep drawing demands materials with high plastic strain ratios (r-values) to prevent earing and ensure uniform material flow. The r-value represents the ratio of width strain to thickness strain during tensile testing. Materials with r-values below 1.0 tend to thin excessively during drawing operations, leading to potential failure.</p>",
+      "replace": "<p>Deep drawing demands materials with high plastic strain ratios (r-values) to ensure uniform material flow. The r-value represents the ratio of width strain to thickness strain during tensile testing; a high average value resists thinning, while differences of r between rolling directions cause earing at the rim. Materials with r-values below 1.0 thin more readily and reach lower draw ratios. Where formability must be quantified, <a data-link=\"src:iso-78138\">forming-limit curves determined in the laboratory</a> to ISO 12004-2 show the strains a sheet can take before necking.</p>",
+      "note": "earing attributed to planar anisotropy; ISO 12004-2 source"
+    },
+    {
+      "find": "Grain size significantly affects both processes but with different implications. Fine-grain materials (ASTM grain size 7-9) provide better surface finish in deep drawing applications, while spinning can tolerate coarser grain structures without compromising dimensional accuracy.</p>",
+      "replace": "Grain size matters in both processes: fine-grain materials avoid the orange-peel surface that coarse grains produce on stretched walls.</p>",
+      "note": "unsourced grain size range and claim removed"
+    },
+    {
+      "find": "Deep drawing necessitates precision-machined progressive dies manufactured from tool steels such as D2 or A2, with hardness values ranging from 58-62 HRC.</p>",
+      "replace": "Deep drawing necessitates precision-machined dies made from hardened cold-work <a data-link=\"src:iso-70646\">tool steels as specified in ISO 4957</a>, with grades such as <a data-link=\"article:31588333-dc7a-471e-930d-c1ff05c86cab\">D2 or A2 for stamping dies</a>.</p>",
+      "note": "unsourced hardness range removed; ISO 4957 source; tool steel article linked"
+    },
+    {
+      "find": "<p>Progressive die construction involves multiple stations for complex geometries, with each station requiring precise alignment and clearance control. Typical die clearances range from 1.1-1.3 times the material thickness for steel and 1.2-1.4 times for aluminum alloys. These tight tolerances demand high-precision manufacturing, driving tooling costs upward.</p>",
+      "replace": "<p>Multi-stage parts are drawn in a set of separate dies, a transfer die or a <a data-link=\"article:aecb1543-3cc8-487a-8882-82925e450da5\">progressive die</a>, with each station requiring precise alignment and clearance control. The gap between punch and die is set slightly larger than the sheet thickness, because the wall thickens towards the rim as the flange is compressed. These tight tolerances demand high-precision manufacturing, driving tooling costs upward.</p>",
+      "note": "unsourced clearance factors removed; reason stated; progressive die article linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Tooling Component</th>\n <th scope=\"col\">Deep Drawing Cost (€)</th>\n <th scope=\"col\">Spinning Cost (€)</th>\n <th scope=\"col\">Lead Time (Weeks)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Simple Cylindrical (Ø100mm)</td>\n <td>15,000 - 25,000</td>\n <td>800 - 1,500</td>\n <td>6-8 vs 2-3</td>\n </tr>\n <tr>\n <td>Complex Stepped Profile</td>\n <td>35,000 - 60,000</td>\n <td>2,000 - 4,000</td>\n <td>10-12 vs 3-4</td>\n </tr>\n <tr>\n <td>Multi-Stage Progressive</td>\n <td>75,000 - 150,000</td>\n <td>N/A (Single Stage)</td>\n <td>12-16 vs N/A</td>\n </tr>\n <tr>\n <td>Tool Maintenance (Annual)</td>\n <td>5-10% of Initial Cost</td>\n <td>2-3% of Initial Cost</td>\n <td>Ongoing</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Tooling Aspect</th>\n <th scope=\"col\">Deep Drawing</th>\n <th scope=\"col\">Spinning</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Simple cylinder</td>\n <td>Punch, die and blank holder</td>\n <td>Mandrel and roller</td>\n </tr>\n <tr>\n <td>Stepped or deep parts</td>\n <td>One tool set per draw stage, or a transfer or progressive die</td>\n <td>Usually one mandrel, several passes</td>\n </tr>\n <tr>\n <td>Design change</td>\n <td>Die rework or new dies</td>\n <td>Mandrel rework or new mandrel</td>\n </tr>\n <tr>\n <td>Tooling lead time</td>\n <td>Longer</td>\n <td>Shorter</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented prices and lead times replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Tool life considerations further differentiate the processes. Deep drawing dies typically withstand 500,000-2,000,000 cycles depending on material and complexity, while spinning mandrels can exceed 10,000 cycles with proper maintenance. However, spinning tools (rollers and forming implements) require periodic replacement every 5,000-15,000 cycles.</p>",
+      "replace": "<p>Tool life considerations further differentiate the processes. Hardened drawing dies are built for long production runs, while mandrels for prototypes or small batches can be made of softer materials and replaced when worn; spinning rollers wear and need periodic regrinding or replacement.</p>",
+      "note": "unsourced cycle counts removed"
+    },
+    {
+      "find": "<p>Wall thickness variation in deep drawn components generally remains within ±10-15% of the original blank thickness, with the thinnest sections occurring at the punch nose radius.",
+      "replace": "<p>Wall thickness in deep drawn components varies: the wall thins most near the punch radius and thickens towards the rim, where the flange was compressed.",
+      "note": "unsourced percentage removed; thickening at the rim added"
+    },
+    {
+      "find": "This predictable thinning pattern allows engineers",
+      "replace": "This predictable pattern allows engineers",
+      "note": "wording follows the corrected sentence"
+    },
+    {
+      "find": "<p>Spinning operations produce components with wall thickness following the sine law relationship, resulting in intentional thickness variation that must be accommodated in design calculations.",
+      "replace": "<p>Conventional spinning keeps the wall close to the blank thickness, while shear-spun cones follow the sine law, an intentional thickness variation that must be accommodated in design calculations.",
+      "note": "sine law limited to shear spinning"
+    },
+    {
+      "find": "<p>Surface finish quality differs significantly between processes. Deep drawn components exhibit uniform surface characteristics matching the original blank condition, typically Ra 0.8-1.6 μm for cold-rolled steel substrates. Spinning operations can achieve superior surface finishes (Ra 0.2-0.8 μm) through the burnishing action of forming tools, particularly beneficial for applications requiring minimal post-processing.</p>",
+      "replace": "<p>Surface finish quality differs between processes. Deep drawn components largely keep the surface of the blank, apart from die contact marks and possible orange peel on stretched areas. Spun components carry fine spiral marks from the roller; a smooth roller and fine feed can burnish the surface, but spun parts are often polished where appearance matters.</p>",
+      "note": "unsourced Ra values removed; spinning surface described realistically"
+    },
+    {
+      "find": "<p>Dimensional tolerances achievable through each process reflect the fundamental forming mechanisms. Deep drawing routinely achieves ±0.1 mm on diameter and ±0.15 mm on height for components up to 200 mm diameter. Spinning tolerances depend on mandrel accuracy and process control, typically delivering ±0.2 mm on diameter and ±0.25 mm on height for similar sized components.</p>",
+      "replace": "<p>Dimensional tolerances achievable through each process reflect the fundamental forming mechanisms. Deep drawing repeats the geometry of hardened dies stroke after stroke, so diameters are very consistent; height depends on trimming. Spinning tolerances depend on mandrel accuracy, spring-back and process control, and are generally wider unless the part is spun on a CNC machine and trimmed accurately.</p>",
+      "note": "unsourced tolerance values removed"
+    },
+    {
+      "find": "<p>The cost-per-piece calculation includes material utilization efficiency, which strongly favors deep drawing for simple geometries. Deep drawn cylinders typically achieve 85-92% material utilization, while spinning operations range from 95-98% due to minimal scrap generation. However, spinning's material efficiency advantage diminishes when considering the potential for thicker starting blanks required to achieve desired final thickness in critical areas.</p>",
+      "replace": "<p>The cost-per-piece calculation includes material utilization. Both processes start from circular blanks: deep drawn parts lose material in the trimmed flange and the ears, spun parts in the trimmed rim, and shear-spun parts may need a thicker blank where the wall is thinned.</p>",
+      "note": "contradictory and unsourced utilisation figures removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Production Volume</th>\n <th scope=\"col\">Deep Drawing (€/piece)</th>\n <th scope=\"col\">Spinning (€/piece)</th>\n <th scope=\"col\">Recommended Process</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>1-100 pieces</td>\n <td>45.00 - 65.00</td>\n <td>12.00 - 18.00</td>\n <td>Spinning</td>\n </tr>\n <tr>\n <td>500-1,000 pieces</td>\n <td>18.00 - 25.00</td>\n <td>10.00 - 15.00</td>\n <td>Spinning</td>\n </tr>\n <tr>\n <td>5,000-10,000 pieces</td>\n <td>4.50 - 6.50</td>\n <td>8.00 - 12.00</td>\n <td>Deep Drawing</td>\n </tr>\n <tr>\n <td>50,000+ pieces</td>\n <td>2.20 - 3.80</td>\n <td>7.50 - 11.00</td>\n <td>Deep Drawing</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Production Volume</th>\n <th scope=\"col\">Typical Choice</th>\n <th scope=\"col\">Reason</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Prototypes and small batches</td>\n <td>Spinning</td>\n <td>Low tooling cost, quick changes</td>\n </tr>\n <tr>\n <td>Medium volumes</td>\n <td>Either</td>\n <td>Compare quotes for the actual part</td>\n </tr>\n <tr>\n <td>High volumes</td>\n <td>Deep drawing</td>\n <td>One part per press stroke</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented per-piece prices removed"
+    },
+    {
+      "find": "<p>Cycle time analysis reveals deep drawing's superiority in high-volume scenarios. A typical deep drawing operation completes in 3-8 seconds depending on complexity, while spinning operations require 2-15 minutes per component. This dramatic difference in production rate makes deep drawing the clear choice for high-volume applications despite the initial tooling investment.</p>",
+      "replace": "<p>Cycle time analysis reveals deep drawing's superiority in high-volume scenarios. A press produces a drawn shell with each stroke, while spinning forms each part in several passes of the roller. This difference in production rate makes deep drawing the usual choice for high-volume applications despite the initial tooling investment.</p>",
+      "note": "unsourced cycle times removed"
+    },
+    {
+      "find": "<p>Secondary operations significantly impact total manufacturing cost. Deep drawn components often require trimming, piercing, or additional forming operations that add €0.50-2.00 per piece. Spinning operations typically deliver near-net-shape components requiring minimal secondary processing, offering cost advantages in complex geometries.</p>",
+      "replace": "<p>Secondary operations significantly impact total manufacturing cost. Deep drawn components often require trimming, piercing, or additional forming operations, which progressive or transfer dies can include. Spun parts are trimmed too, often on the spinning machine, and their rims are frequently beaded or curled in the same set-up, much like <a data-link=\"article:964430d4-1a4e-491f-adfb-dfd0880df70e\">rolled edges on sheet metal</a>.</p>",
+      "note": "unsourced prices removed; near-net-shape claim softened; rolled edges article linked"
+    },
+    {
+      "find": "Deep drawing benefits from Cpk values exceeding 1.33 for critical dimensions, achievable through tight control of blank positioning, lubrication consistency, and press tonnage. Spinning operations require monitoring of rotational speed stability (±2%), feed rate consistency (±5%), and forming pressure uniformity.</p>",
+      "replace": "Deep drawing is often run to a Cpk target such as 1.33 for critical dimensions, through tight control of blank positioning, lubrication and blank holder force. Spinning operations require monitoring of spindle speed, roller feed and forming force.</p>",
+      "note": "unsourced tolerances on speed and feed removed"
+    },
+    {
+      "find": "Deep drawing lines typically incorporate automated blank feeding, transfer systems, and integrated <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> for secondary operations.</p>",
+      "replace": "Deep drawing lines typically incorporate automated blank feeding, transfer systems and in-line trimming and piercing.</p>",
+      "note": "second service link removed (one service link only)"
+    },
+    {
+      "find": "<p>Integration with our manufacturing services allows for comprehensive project management from initial design through final inspection. This integrated approach ensures optimal process selection based on specific project requirements rather than limiting options to single manufacturing methods.</p>",
+      "replace": "",
+      "note": "sales paragraph with the unlinked services words removed"
+    },
+    {
+      "find": "<p>Medical device manufacturing presents unique challenges where biocompatibility, surface finish, and dimensional precision converge. Spinning operations excel in producing surgical instruments and implantable device components where the superior surface finish and material compatibility with exotic alloys provide clinical advantages.</p>",
+      "replace": "",
+      "note": "unsupported medical claims removed"
+    },
+    {
+      "find": "<p>The electronics industry leverages both processes depending on volume requirements. Deep drawing serves high-volume applications such as heat sinks and electromagnetic shielding components, while spinning addresses specialized requirements like <a href=\"/en/blog/designing-vent-patterns-emi-shielding-vs-airflow-trade-offs\" data-link=\"article:acf39851-0a35-4cd7-a23e-33d0288912e7\">EMI shielding applications</a> where complex geometries and superior surface finish influence performance.</p>",
+      "replace": "<p>The electronics industry leverages both processes depending on volume requirements. Deep drawing serves high-volume parts such as shielding cans and housings, while spinning suits low-volume round parts such as reflectors and covers.</p>",
+      "note": "unsupported claim and tangential link removed"
+    },
+    {
+      "find": "Aluminum alloys that traditionally required multiple drawing stages can now be formed in single operations through controlled heating of blanks and dies.",
+      "replace": "Warm forming of aluminum alloys, with controlled heating of blanks and dies, can reduce the number of drawing stages.",
+      "note": "overstated claim softened"
+    },
+    {
+      "find": "3D printed mandrels and forming tools enable cost-effective prototype development and low-volume production runs, bridging the gap between traditional tooling investments and project requirements.</p>",
+      "replace": "3D printed mandrels and forming tools enable cost-effective prototype development and low-volume production runs, and <a data-link=\"article:954cd63f-4bcd-4986-9502-06bc8ae159b9\">sheet hydroforming for low volumes</a> is a further alternative to dedicated draw dies.</p>",
+      "note": "hydroforming article linked"
+    },
+    {
+      "find": "Finite element analysis (FEA) enables process optimization prior to tooling manufacture, reducing development time and improving first-piece success rates.</p>",
+      "replace": "Finite element analysis (FEA) enables process optimization prior to tooling manufacture, reducing development time and improving first-piece success rates. More forming and joining topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Deep drawing typically maintains wall thickness within 85-90% of the original blank thickness, with minimum practical thickness around 0.3 mm for steel and 0.5 mm for aluminum. Spinning can achieve thinner walls in localized areas, potentially reaching 0.2 mm thickness, but this varies according to the sine law relationship and mandrel geometry.</p>",
+      "replace": "<p>In deep drawing the wall stays close to the blank thickness, thinning most near the punch radius, so the minimum wall follows from the thinnest sheet that can be drawn without tearing or wrinkling. Shear spinning can deliberately thin the wall of a cone according to the sine law, which allows thinner walls than the blank in those areas.</p>",
+      "note": "unsourced thickness values removed"
+    },
+    {
+      "find": "<p>Material costs favor deep drawing due to better material utilization (85-92%) compared to spinning's higher utilization (95-98%) but requirement for thicker starting blanks. Deep drawing typically uses 15-25% less raw material for simple cylindrical shapes, though this advantage diminishes with complex geometries requiring multiple operations.</p>",
+      "replace": "<p>Both processes start from circular blanks and lose material in trimming, so material cost per part is similar for comparable shapes. It differs where shear spinning needs a thicker blank, or where a drawn part needs a large flange or trim allowance.</p>",
+      "note": "contradictory and unsourced figures removed"
+    },
+    {
+      "find": "<p>Deep drawing maintains the original blank surface finish, typically Ra 0.8-1.6 μm for cold-rolled steel substrates. Spinning can achieve superior surface finishes of Ra 0.2-0.8 μm through the burnishing action of forming tools, making it preferable for applications requiring minimal post-processing or decorative finishes.</p>",
+      "replace": "<p>Deep drawing largely keeps the surface of the blank, apart from die marks and possible orange peel on stretched areas. Spinning leaves fine roller marks that can be burnished with a smooth roller, and spun parts are often polished for decorative finishes.</p>",
+      "note": "unsourced Ra values removed"
+    },
+    {
+      "find": "<p>Deep drawing routinely achieves ±0.1 mm tolerances on diameter and ±0.15 mm on height for components up to 200 mm diameter. Spinning typically delivers ±0.2 mm on diameter and ±0.25 mm on height, though superior local geometry control is possible through skilled operation and proper tooling.</p>",
+      "replace": "<p>Deep drawing repeats the geometry of hardened dies and gives very consistent diameters in production. Spinning tolerances are generally wider and depend on mandrel accuracy, spring-back and process control, though CNC spinning narrows the gap.</p>",
+      "note": "unsourced tolerance values removed"
+    },
+    {
+      "find": "<p>Deep drawing becomes economically advantageous at volumes exceeding 5,000 pieces annually due to high tooling costs (€15,000-60,000) but low per-piece costs (€2.20-6.50). Spinning favors low-volume production with minimal tooling investment (€800-4,000) but higher per-piece costs (€8.00-18.00) at high volumes.</p>",
+      "replace": "<p>Deep drawing has high tooling costs but low per-piece costs, so it becomes advantageous at higher volumes; spinning has low tooling costs but higher per-piece costs. The break-even volume depends on part size, material and complexity and is best found by costing both processes for the actual part.</p>",
+      "note": "unsourced prices and volume removed"
+    },
+    {
+      "find": "<p>Deep drawing tooling requires 6-16 weeks depending on complexity, with simple cylindrical dies taking 6-8 weeks and progressive multi-stage tooling extending to 16 weeks. Spinning mandrels typically require 2-4 weeks, enabling faster project initiation and design iteration cycles.</p>",
+      "replace": "<p>Deep drawing tooling takes longer to design, build and try out, the more so for multi-stage or progressive dies. A spinning mandrel is a single turned part, which enables faster project initiation and design iteration cycles.</p>",
+      "note": "unsourced lead times removed"
+    },
+    {
+      "find": "<p>Spinning offers superior flexibility for design modifications, often requiring only mandrel adjustments or new mandrel fabrication costing €800-4,000. Deep drawing design changes typically necessitate die modifications or complete die replacement, representing significant time and cost investments of €5,000-25,000 depending on the scope of changes required.</p>",
+      "replace": "<p>Spinning offers superior flexibility for design modifications, often requiring only mandrel rework or a new mandrel. Deep drawing design changes typically necessitate die modifications or complete die replacement, representing significant time and cost investments depending on the scope of changes required.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "Deep drawing necessitates precision-machined dies made from hardened cold-work ",
+      "replace": "Deep drawing dies for small and medium parts are usually machined from hardened cold-work ",
+      "note": "review: large draw dies are often cast iron; \"necessitates\" too absolute"
+    },
+    {
+      "find": "A typical mandrel can be manufactured from aluminum 7075-T6 for prototype applications or steel 4140 for production runs.",
+      "replace": "Mandrels for prototypes are often made of hardwood or aluminium, and those for production runs of steel.",
+      "note": "review: specific alloys presented as typical were unsupported"
+    },
+    {
+      "find": "Deep drawing typically delivers superior concentricity and wall thickness uniformity due to the simultaneous forming action across the entire blank.",
+      "replace": "Deep drawing typically delivers very consistent concentricity from part to part, because the dies form the whole shape in one stroke.",
+      "note": "review: contradicted the next paragraph (drawn walls thin at the punch radius and thicken at the rim, while conventional spinning keeps the wall close to blank thickness)"
+    },
+    {
+      "find": "<h2>Advanced Applications and Case Studies</h2>",
+      "replace": "<h2>Typical Applications</h2>",
+      "note": "review: the section contains no case studies"
+    },
+    {
+      "find": "<p>Aerospace applications demonstrate the critical importance of process selection in demanding environments. Deep drawing excels in producing fuel tank components where consistent wall thickness and leak-tight construction are paramount. The process delivers the dimensional repeatability required for automated assembly operations while maintaining the structural integrity necessary for pressure vessel applications.</p>",
+      "replace": "<p>Aerospace work uses both processes. Deep drawing suits smaller parts needed in larger quantities, such as cups, housings and small shells, where dimensional repeatability helps automated assembly.</p>",
+      "note": "review: deep-drawn aerospace fuel tanks and pressure vessels were unsupported; large tank domes are more often spun"
+    },
+    {
+      "find": "Spinning finds application in aerospace for complex cone sections, nose cones, and transitional ductwork",
+      "replace": "Spinning finds application in aerospace for cone sections, nose cones, large tank domes and transitional ductwork",
+      "note": "review: low quantities and large sizes favour spinning"
+    },
+    {
+      "find": "These advanced systems achieve forming forces with precision previously unattainable with conventional mechanical presses.",
+      "replace": "They also allow the ram speed to be slowed during the draw itself.",
+      "note": "review: promotional claim replaced"
+    },
+    {
+      "find": " This advancement reduces tooling complexity while improving material utilization efficiency.",
+      "replace": "",
+      "note": "review: unsupported material utilisation claim"
+    },
+    {
+      "find": "3D printed mandrels and forming tools enable cost-effective prototype development and low-volume production runs, and ",
+      "replace": "3D printed mandrels and forming tools can serve for prototypes in soft materials, and ",
+      "note": "review: overstated"
+    },
+    {
+      "find": "Real-time measurement of forming forces and component dimensions enables automatic adjustment of process parameters, reducing operator skill requirements while improving dimensional consistency.",
+      "replace": "Measurement of forming forces and component dimensions during the process allows parameters to be adjusted automatically, which improves dimensional consistency.",
+      "note": "review: tightened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-78138",
+        "sentence": "Where formability must be quantified, forming-limit curves determined in the laboratory to ISO 12004-2 show the strains a sheet can take before necking."
+      },
+      {
+        "pool_id": "iso-70646",
+        "sentence": "Deep drawing necessitates precision-machined dies made from hardened cold-work tool steels as specified in ISO 4957, with grades such as D2 or A2 for stamping dies."
+      }
+    ],
+    "internal_links": [
+      "sheet metal fabrication -> page:services/sheet-metal (replaces the CNC machining service link)",
+      "Stainless steel 316L -> material:stainless-steel-316l",
+      "D2 or A2 for stamping dies -> Tool Steel Selection: D2 vs. A2 for Stamping Dies",
+      "progressive die -> Progressive Die Stamping: When Your Volumes Justify Dedicated Tooling",
+      "rolled edges on sheet metal -> Rolled Edges and Wire Hems: Strengthening Exposed Sheet Metal Borders",
+      "sheet hydroforming for low volumes -> Sheet Metal Prototyping: Brake Forming vs. Hydroforming for Low Volume",
+      "sheet metal articles -> page:blog/category/sheet-metal"
+    ],
+    "removed": "CNC machining service link and the EMI shielding link (tangential); 'our manufacturing services' paragraph; unsupported medical device paragraph; wrong claims: sine law for all spinning (only shear spinning), aluminium 3003-H14 with r-values of 1.8-2.2, mean r-value as the cause of earing, superior surface finish of spinning as a rule, material utilisation favouring deep drawing while quoting higher figures for spinning, aluminium single-stage forming by heating.",
+    "figures": [
+      "Deep drawing tool in section: punch, blank holders, die with die radius and the sheet drawn into a cup.",
+      "Spinning set-up in section: mandrel, tailstock, roller and the partly spun blank laid onto the mandrel."
+    ],
+    "standards": "EN 10130 kept for DC04. ISO 12004-2 (forming-limit curves) and ISO 4957 (tool steels) named with sources.",
+    "unsourced": "Removed: ±0.1/±0.15/±0.2/±0.25 mm tolerances, 5,000 pieces break-even, 20-30 % redraw reduction, r-values 1.8-2.2, die radius 6-10t and punch radius 4-8t, mandrel and die prices, all tooling costs and lead times, threshold values in the material table, ASTM grain size 7-9, 58-62 HRC, die clearance 1.1-1.4t, tool life cycles, ±10-15 % wall variation, Ra values, utilisation 85-92 % and 95-98 %, per-piece prices, 3-8 s and 2-15 min cycle times, €0.50-2.00 secondary costs, ±2 % and ±5 % monitoring limits, 0.3/0.5/0.2 mm minimum walls, 15-25 % material saving. Kept without a linked source: limiting draw ratio of roughly 2:1 for deep-drawing steels (common textbook value), Cpk 1.33 as a common target, DC04 to EN 10130 having a high r-value. Reviewer: removed deep-drawn aerospace fuel tanks/pressure vessels (large tank domes are usually spun), the claim that deep drawing gives better wall thickness uniformity (contradicted by the next paragraph), specific mandrel alloys, servo-press and warm-forming puffery; renamed \"Advanced Applications and Case Studies\" to \"Typical Applications\"; ISO 4957 sentence softened (large draw dies are often cast iron)."
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "slug": "tab-and-slot-construction-self-fixturing-designs-for-welded-assemblies",
+  "meta_title": "Tab and Slot Design for Welded Assemblies | Microns Hub",
+  "meta_description": "Tab and slot construction for welded assemblies: how to size tabs and clearances, choose a cutting process and limit distortion in self-fixturing parts.",
+  "excerpt": "How tabs and slots make welded assemblies self-fixturing: tab length, slot clearance, materials, cutting processes, weld access and distortion control.",
+  "edits": [
+    {
+      "find": "<p>Tab and slot construction represents one of the most efficient methods for creating self-fixturing designs in welded assemblies. This technique eliminates the need for complex external jigs while ensuring precise alignment and repeatability in production environments. When properly implemented, tab and slot systems reduce setup time by up to 70% while maintaining dimensional accuracy within ±0.1 mm tolerances.</p>",
+      "replace": "<p>Tab and slot construction is a way of making welded assemblies self-fixturing: tabs on one part drop into slots cut in the mating part, so the parts locate each other before the first weld is laid. This reduces or removes the need for external jigs and makes the position of each part repeatable from one assembly to the next, provided the clearances and cutting tolerances are chosen with care.</p>",
+      "note": "unsourced setup-time percentage and accuracy figure removed"
+    },
+    {
+      "find": "<li>Tab and slot construction reduces setup time by 60-70% compared to traditional external fixturing methods</li>",
+      "replace": "<li>Tab and slot construction replaces much of the external fixturing, because the parts locate each other during tack welding</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<li>Self-fixturing designs maintain dimensional accuracy within ±0.1 mm when properly engineered</li>",
+      "replace": "<li>The achievable accuracy depends on the slot clearance, the cutting process and the weld distortion, not on the tabs alone</li>",
+      "note": "unsourced accuracy figure removed"
+    },
+    {
+      "find": "<li>Material selection significantly impacts joint strength, with steel tabs providing 40% higher shear resistance than aluminum</li>",
+      "replace": "<li>Material selection affects joint strength; in heat-treated aluminium the heat-affected zone around the weld is weaker than the parent metal</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Tab geometry must account for material thickness, welding distortion, and thermal expansion during the welding process. For steel assemblies using materials like AISI 1018 or A36, tabs should be designed with a minimum length-to-thickness ratio of 3:1 to prevent buckling during thermal cycling. When working with aluminum alloys such as 6061-T6, this ratio can be reduced to 2.5:1 due to the material's lower thermal expansion coefficient.</p>",
+      "replace": "<p>Tab geometry must account for material thickness, welding distortion, and thermal expansion during the welding process. The tab length is set mainly by the thickness of the slotted part: a tab that ends flush with the far face, or protrudes slightly beyond it, gives the welder an edge to fuse, while a tab that stops inside the slot locates poorly and leaves nothing to weld. The same geometry applies to steel assemblies in materials like AISI 1018 or A36 and to aluminium alloys such as <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a>, but aluminium expands roughly twice as much as steel with temperature, so it moves more during welding.</p>",
+      "note": "invented length-to-thickness ratios removed; wrong claim that aluminium expands less than steel corrected; material page linked"
+    },
+    {
+      "find": "The clearance between tab and slot walls typically ranges from 0.05 mm to 0.2 mm, depending on the material combination and required precision. Tighter clearances provide better positioning accuracy but may cause assembly difficulties due to material tolerances and surface finish variations.</p>",
+      "replace": "The total clearance between tab and slot walls is often set somewhere between about 0.05 mm and 0.2 mm, depending on the material combination, the cutting process and the required precision, and is best confirmed with a trial cut. Tighter clearances provide better positioning accuracy but may cause assembly difficulties due to material tolerances, kerf variation and dross or burrs on the cut edges.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Tab and slot joint in section and the two parts before assembly</title><rect x=\"40\" y=\"220\" width=\"126\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"214\" y=\"220\" width=\"126\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"175\" y=\"60\" width=\"30\" height=\"190\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"175,220 153,220 175,198\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"205,220 227,220 205,198\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"190\" y=\"48\" fill=\"#1f2a37\" text-anchor=\"middle\">Tab part</text><text x=\"103\" y=\"276\" fill=\"#1f2a37\" text-anchor=\"middle\">Slotted part</text><line x1=\"218\" y1=\"208\" x2=\"252\" y2=\"176\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"256\" y=\"172\" fill=\"#0f766e\">Fillet weld</text><line x1=\"210\" y1=\"244\" x2=\"240\" y2=\"292\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"244\" y=\"300\" fill=\"#1f2a37\">Clearance</text><text x=\"190\" y=\"345\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Section</text><path d=\"M430,60 L670,60 L670,170 L580,170 L580,200 L520,200 L520,170 L430,170 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"430\" y=\"240\" width=\"240\" height=\"56\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"512\" y=\"260\" width=\"76\" height=\"16\" fill=\"#ffffff\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"520\" y1=\"202\" x2=\"520\" y2=\"258\" stroke=\"#9ca3af\" stroke-width=\"1\"/><line x1=\"580\" y1=\"202\" x2=\"580\" y2=\"258\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"550\" y=\"48\" fill=\"#1f2a37\" text-anchor=\"middle\">Tab part</text><text x=\"592\" y=\"192\" fill=\"#0f766e\">Tab</text><line x1=\"550\" y1=\"278\" x2=\"550\" y2=\"306\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"550\" y=\"322\" fill=\"#0f766e\" text-anchor=\"middle\">Slot</text><text x=\"550\" y=\"345\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Before assembly</text></svg><figcaption>Illustration: left, a tab passing through a slot with a small clearance on each side and fillet welds at the joint; right, the tab part in front view and the slotted part in top view before assembly (not to scale).</figcaption></figure>",
+      "note": "clearance range presented as a starting point; figure of the joint"
+    },
+    {
+      "find": "<th scope=\"col\">Tolerance Grade</th>",
+      "replace": "",
+      "note": "IT7-IT8 grades are not achievable with laser-cut slots; column removed"
+    },
+    {
+      "find": "<td>IT7-IT8</td>",
+      "replace": "",
+      "note": "column removed"
+    },
+    {
+      "find": "<td>IT8-IT9</td>",
+      "replace": "",
+      "note": "column removed"
+    },
+    {
+      "find": "<td>IT9-IT10</td>",
+      "replace": "",
+      "note": "column removed"
+    },
+    {
+      "find": "Chamfering tab edges at 45 degrees with a 0.5 mm dimension reduces stress concentrations by approximately 30% while facilitating easier assembly.</p>",
+      "replace": "A small chamfer or radius on the tab corners, and a lead-in on the tab tip, ease assembly and remove the sharpest corners.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "For higher-stress applications, AISI 4140 steel offers superior tensile strength (980 MPa minimum) and better fatigue resistance, though it requires more careful welding procedures to prevent heat-affected zone brittleness.</p>",
+      "replace": "For higher-stress applications, AISI 4140 steel offers higher strength and better fatigue resistance, but as a hardenable alloy steel it needs preheat and a qualified welding procedure to avoid a hard, brittle heat-affected zone.</p>",
+      "note": "unsourced minimum tensile strength removed; welding requirement stated correctly"
+    },
+    {
+      "find": "The 6061-T6 alloy provides an excellent balance of strength (minimum 275 MPa yield strength) and weldability, though the T6 temper will be lost in the heat-affected zone during welding. This strength reduction can be compensated by increasing tab cross-sectional area by 15-20% compared to equivalent steel designs.</p>",
+      "replace": "The 6061-T6 alloy provides a good balance of strength (typical yield strength around 275 MPa) and weldability with a suitable filler, though the T6 temper is lost in the heat-affected zone during welding. Tabs and welds should therefore be sized with the reduced as-welded strength of the heat-affected zone, not with the T6 value. The table gives typical values for orientation; the data sheet of the supplied condition governs.</p>",
+      "note": "275 MPa is a typical, not a minimum value; invented 15-20 % compensation removed"
+    },
+    {
+      "find": " <td>415</td>\n <td>1.3x</td>\n <td>Good</td>",
+      "replace": " <td>415</td>\n <td>1.3x</td>\n <td>Fair (preheat needed)</td>",
+      "note": "4140 is a hardenable steel that needs preheat"
+    },
+    {
+      "find": "<p>Stainless steel grades like 304 or 316 offer corrosion resistance benefits but require special consideration for tab and slot design. The work-hardening characteristics of austenitic stainless steels can cause galling during assembly if clearances are too tight. Increasing clearances to 0.15-0.25 mm and using anti-seize compounds during assembly helps prevent this issue.</p>",
+      "replace": "<p>Stainless steel grades like 304 or 316 offer corrosion resistance benefits but require special consideration for tab and slot design. Austenitic stainless steels expand more than carbon steel and distort more during welding, and their surfaces gall easily when parts are forced together, so a tab that needs a hammer to seat is a sign that the clearance is too tight. Lubricants and anti-seize compounds have no place in a joint that is about to be welded, because they contaminate the weld; the fit must come from the clearance.</p>",
+      "note": "advice to use anti-seize before welding removed (contaminates welds); unsourced clearance numbers removed"
+    },
+    {
+      "find": "Water jet cutting eliminates thermal effects but operates at slower speeds, increasing per-part costs for thin materials.</p>",
+      "replace": "<a data-link=\"article:ffcf3e84-ad2b-4439-829d-7b8f10ec3048\">Water jet cutting</a> eliminates thermal effects but operates at slower speeds, increasing per-part costs for thin materials.</p>",
+      "note": "internal link at the first mention of water jet cutting"
+    },
+    {
+      "find": "The stress concentration at the tab-to-base transition typically ranges from 2.0 to 3.5, depending on the fillet radius used. Increasing the fillet radius from 1.0 mm to 3.0 mm can reduce the stress concentration factor by approximately 25%, significantly improving fatigue life.</p>",
+      "replace": "The tab-to-base transition is a notch, and its stress concentration factor rises as the corner radius gets smaller. A generous radius at the root of the tab lowers the stress concentration and improves fatigue life; how much has to be checked for the actual geometry and load.</p>",
+      "note": "unsourced Kt range and percentage removed"
+    },
+    {
+      "find": "<p>Laser cutting represents the most common method for creating precise tab and slot features in sheet metal applications. Modern fiber lasers can maintain dimensional tolerances of ±0.05 mm on materials up to 20 mm thickness, making them ideal for precision applications. The heat-affected zone typically extends 0.1-0.2 mm from the cut edge, which must be considered when calculating final clearances.</p>",
+      "replace": "<p>Laser cutting is the most common method for creating tab and slot features in <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>, because tabs and slots are cut in the same program as the part outline and need no extra tooling. Accuracy is best in thin sheet and falls with thickness, where the kerf grows and the cut edge is less square to the surface; a slightly tapered slot reduces the effective clearance at one face. The cut edge also carries a narrow heat-affected zone, which matters mainly for hardenable steels.</p>",
+      "note": "unsourced tolerance and HAZ figures removed; service link"
+    },
+    {
+      "find": "While slower than laser cutting, water jet processes achieve excellent edge quality and can handle much thicker materials, up to 200 mm for steel applications.</p>",
+      "replace": "While slower than laser cutting, water jet processes achieve excellent edge quality and can handle much thicker materials.</p>",
+      "note": "unsourced thickness limit removed"
+    },
+    {
+      "find": "Machined features can achieve tolerances of ±0.02 mm routinely, though the increased setup time and material removal makes this approach more expensive for high-volume production.</p>",
+      "replace": "Machined features can hold tighter tolerances than cut features, though the increased setup time and material removal makes this approach more expensive for high-volume production.</p>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Process</th>\n <th scope=\"col\">Typical Tolerance</th>\n <th scope=\"col\">Material Thickness Range</th>\n <th scope=\"col\">Edge Quality</th>\n <th scope=\"col\">Relative Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Laser Cutting</td>\n <td>±0.05 mm</td>\n <td>0.5-20 mm</td>\n <td>Good</td>\n <td>1.0x</td>\n </tr>\n <tr>\n <td>Water Jet</td>\n <td>±0.08 mm</td>\n <td>5-200 mm</td>\n <td>Excellent</td>\n <td>1.5x</td>\n </tr>\n <tr>\n <td>CNC Machining</td>\n <td>±0.02 mm</td>\n <td>3-100 mm</td>\n <td>Excellent</td>\n <td>3.0x</td>\n </tr>\n <tr>\n <td>Punching</td>\n <td>±0.1 mm</td>\n <td>1-10 mm</td>\n <td>Fair</td>\n <td>0.7x</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Process</th>\n <th scope=\"col\">Accuracy</th>\n <th scope=\"col\">Thickness</th>\n <th scope=\"col\">Edge</th>\n <th scope=\"col\">Main Cost Driver</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Laser Cutting</td>\n <td>Good, best in thin sheet</td>\n <td>Thin sheet to medium plate</td>\n <td>Narrow heat-affected zone</td>\n <td>Cutting length, no tooling</td>\n </tr>\n <tr>\n <td>Water Jet</td>\n <td>Good, taper in thick plate</td>\n <td>Thin sheet to thick plate</td>\n <td>No heat-affected zone</td>\n <td>Slower cutting</td>\n </tr>\n <tr>\n <td>CNC Machining</td>\n <td>Highest</td>\n <td>Plate and thicker sections</td>\n <td>Machined</td>\n <td>Setup and machining time</td>\n </tr>\n <tr>\n <td>Punching</td>\n <td>Set by the tool</td>\n <td>Thin to medium sheet</td>\n <td>Sheared, with burr</td>\n <td>Tooling, low cost per hit</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented tolerances, thickness ranges (water jet does not start at 5 mm) and cost factors replaced by a qualitative comparison"
+    },
+    {
+      "find": "A typical assembly involving two tabs and corresponding slots can accumulate tolerances that affect final positioning by ±0.2 mm or more if not carefully controlled. Implementing geometric dimensioning and tolerancing (GD&amp;T) principles helps minimize these cumulative effects.</p>",
+      "replace": "Even an assembly with two tabs and their slots accumulates the cutting tolerances, the clearances and the weld shrinkage, which together can shift the final position noticeably if not carefully controlled. Implementing geometric dimensioning and tolerancing (GD&amp;T) principles helps minimize these cumulative effects, and for the finished weldment the drawing can call up a class of the <a data-link=\"src:iso-86032\">ISO 13920 general tolerances for welded constructions</a>.</p>",
+      "note": "unsourced stack-up figure removed; source for welded-construction tolerances"
+    },
+    {
+      "find": "For manual welding processes, minimum access clearances of 12 mm are typically required, while automated welding systems may operate in more restricted spaces.</p>",
+      "replace": "Manual torches need room for the nozzle and a view of the joint, and robotic torches need a collision-free path, so the space around each tab should be checked against the torch that will actually be used.</p>",
+      "note": "unsourced access dimension removed"
+    },
+    {
+      "find": "These stresses can cause warping or cracking if not properly managed through welding sequence optimization and preheat procedures.</p>",
+      "replace": "These stresses can cause warping or cracking if not properly managed through <a data-link=\"article:8e30e06a-c6ca-4dec-84f9-6ccd0f9aded4\">welding sequence planning</a> and preheat procedures. At the design stage, placing welds close to the neutral axis, balancing them on opposite sides and keeping weld metal to the required minimum are the <a data-link=\"src:twi-distortion-design\">design measures that limit welding distortion</a>.</p>",
+      "note": "distortion article linked; TWI source for design measures against distortion"
+    },
+    {
+      "find": "Arranging parts on raw material sheets to maximize utilization can reduce material costs by 15-25% compared to random layouts. Modern CAM software",
+      "replace": "<a data-link=\"article:547f3f49-54c3-4258-bb80-1050ae196931\">Nesting parts closely on the sheet</a> reduces material waste, although tabs that protrude from a straight edge can make close nesting harder. Modern CAM software",
+      "note": "unsourced percentage removed; nesting article linked"
+    },
+    {
+      "find": " This standardization approach can reduce tooling costs by 30-40% in multi-product environments.</p>",
+      "replace": "</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Positioning tabs and slots for easy access and visual verification can reduce assembly time by an additional 20-30% beyond the base self-fixturing advantage.</p>",
+      "replace": "Positioning tabs and slots for easy access and visual verification shortens assembly further.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "For quantities below 100 pieces, laser cutting typically provides the best cost-performance balance. Production volumes above 1000 pieces may justify punch tooling costs, while extremely high volumes above 10,000 pieces can support progressive die investments for integrated forming and cutting operations.</p>",
+      "replace": "For prototypes and small batches, laser cutting typically provides the best cost-performance balance. Higher volumes may justify punch tooling, and very high volumes can support progressive die investments for integrated forming and cutting operations; the break-even point depends on part size, complexity and annual quantity.</p>",
+      "note": "unsourced volume thresholds removed"
+    },
+    {
+      "find": "Typical dovetail angles range from 60 to 75 degrees, with steeper angles providing better retention at the cost of increased assembly force requirements.</p>",
+      "replace": "The dovetail angle is a trade-off: a deeper undercut retains better but makes the parts harder to engage.</p>",
+      "note": "unsourced angle range removed"
+    },
+    {
+      "find": "<p>Quick-release variations use spring-loaded or cam-actuated mechanisms to enable rapid assembly and disassembly. These designs find application in maintenance-intensive equipment where periodic access is required. The additional mechanical complexity must be balanced against improved serviceability benefits.</p>",
+      "replace": "",
+      "note": "paragraph unrelated to welded tab and slot assemblies removed"
+    },
+    {
+      "find": "Aerospace applications demand lightweight designs with high strength-to-weight ratios, leading to complex tapered geometries and exotic material combinations.",
+      "replace": "Aerospace applications demand lightweight designs with high strength-to-weight ratios.",
+      "note": "unsupported generalisation removed"
+    },
+    {
+      "find": "These technological advances are expanding the application range for self-fixturing designs across multiple industries.</p>\n<p>Integration with our manufacturing services allows optimization of tab and slot designs for specific production environments and quality requirements. This collaborative approach ensures that design intent translates effectively into manufactured results while maintaining cost-effectiveness and delivery schedules.</p>",
+      "replace": "These technological advances are expanding the application range for self-fixturing designs across multiple industries. Related joining, cutting and forming topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal articles</a>.</p>",
+      "note": "sales paragraph with the unlinked services words removed; topic page link"
+    },
+    {
+      "find": "Precision applications requiring tight tolerances should use 0.05 mm clearances with IT7-IT8 tolerance grades, while general fabrication can accommodate 0.1 mm clearances with IT8-IT9 tolerances. Consider material thickness and surface finish when selecting final clearance values.</p>",
+      "replace": "Use the tighter end only where the cutting process holds its tolerance reliably, and confirm the fit with a trial cut before production. Consider material thickness and edge condition when selecting final clearance values.</p>",
+      "note": "unachievable IT grades removed"
+    },
+    {
+      "find": "<p>Tab length should maintain a minimum 3:1 length-to-thickness ratio for steel applications to prevent buckling during thermal cycling. Calculate shear stress using τ = 1.5F/(w×t) where F is applied force, w is tab width, and t is thickness. Ensure maximum shear stress remains below 60% of material yield strength to provide adequate safety factors for welded assemblies.</p>",
+      "replace": "<p>Tab length follows from the thickness of the slotted part: the tab should end flush with the far face or protrude slightly so that it can be welded. Strength comes from the tab cross-section and the weld. Calculate shear stress using τ = 1.5F/(w×t) where F is applied force, w is tab width, and t is thickness, and compare it with the allowable shear stress of the material with the safety factor your design code requires; in service the weld usually carries most of the load.</p>",
+      "note": "invented ratio and 60 % rule removed"
+    },
+    {
+      "find": "Ensure minimum clearances of 8-10 mm around weld areas for robotic torch access, and design tab geometries to avoid interference with welding cables or sensors.",
+      "replace": "Check robotic torch access around each weld in the offline program or simulation, and design tab geometries to avoid interference with the torch, cables or sensors.",
+      "note": "unsourced access dimension removed"
+    },
+    {
+      "find": "CNC machining achieves the highest dimensional accuracy (±0.02 mm) but costs more for complex geometries. Laser cutting offers the best balance of speed, accuracy (±0.05 mm), and cost for most sheet metal applications under 20 mm thickness.</p>",
+      "replace": "CNC machining achieves the highest dimensional accuracy but costs more. Laser cutting offers the best balance of speed, accuracy and cost for most sheet metal applications.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<p>Tab and slot construction typically reduces fixturing costs by 60-70% while decreasing setup time by similar amounts. Material costs increase slightly (typically 5-10%) due to additional cutting operations, but this is offset by elimination of fixture design, fabrication, and maintenance costs.",
+      "replace": "<p>Savings depend on the assembly, the batch size and the fixturing it replaces, so no general figure applies. Tab and slot construction removes most of the cost of designing, building and storing dedicated fixtures and shortens setup, while adding some cutting length and design effort.",
+      "note": "unsourced savings percentages removed"
+    },
+    {
+      "find": "The total clearance between tab and slot walls is often set somewhere between about 0.05 mm and 0.2 mm, depending on the material combination, the cutting process and the required precision, and is best confirmed with a trial cut.",
+      "replace": "The total clearance between tab and slot walls is usually a small fraction of a millimetre, often in the order of one or two tenths, set by the material, the cutting process and the required precision, and is best confirmed with a trial cut.",
+      "note": "review: 0.05 mm total clearance is tighter than laser-cut slots reliably hold; range hedged"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Combination</th>\n <th scope=\"col\">Recommended Clearance</th>\n \n <th scope=\"col\">Typical Application</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Steel to Steel</td>\n <td>0.05-0.1 mm</td>\n \n <td>Precision assemblies</td>\n </tr>\n <tr>\n <td>Aluminum to Aluminum</td>\n <td>0.1-0.15 mm</td>\n \n <td>General fabrication</td>\n </tr>\n <tr>\n <td>Mixed Materials</td>\n <td>0.15-0.2 mm</td>\n \n <td>Cost-sensitive applications</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Combination</th>\n <th scope=\"col\">Clearance</th>\n <th scope=\"col\">Reason</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Carbon steel to carbon steel</td>\n <td>Tightest practical</td>\n <td>Clean cut edges, moderate expansion</td>\n </tr>\n <tr>\n <td>Stainless to stainless</td>\n <td>Slightly larger</td>\n <td>Galling, more expansion and distortion</td>\n </tr>\n <tr>\n <td>Aluminium to aluminium</td>\n <td>Slightly larger</td>\n <td>About twice the expansion of steel, soft burrs</td>\n </tr>\n <tr>\n <td>Aluminium to steel</td>\n <td>Not arc welded</td>\n <td>Join mechanically instead</td>\n </tr>\n </tbody>\n</table>",
+      "note": "review: invented clearance values per material and the meaningless \"mixed materials / cost-sensitive\" row replaced qualitatively; aluminium cannot be arc welded to steel"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Yield Strength (MPa)</th>\n <th scope=\"col\">Shear Strength (MPa)</th>\n <th scope=\"col\">Relative Cost</th>\n <th scope=\"col\">Weldability Rating</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>AISI 1018 Steel</td>\n <td>370</td>\n <td>300</td>\n <td>1.0x</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>AISI 4140 Steel</td>\n <td>685</td>\n <td>415</td>\n <td>1.3x</td>\n <td>Fair (preheat needed)</td>\n </tr>\n <tr>\n <td>Al 6061-T6</td>\n <td>275</td>\n <td>210</td>\n <td>2.1x</td>\n <td>Very Good</td>\n </tr>\n <tr>\n <td>Al 7075-T6</td>\n <td>505</td>\n <td>330</td>\n <td>2.8x</td>\n <td>Poor</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Typical Yield Strength (MPa)</th>\n <th scope=\"col\">Typical Shear Strength (MPa)</th>\n <th scope=\"col\">Weldability</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>AISI 1018 steel, cold drawn</td>\n <td>about 370</td>\n <td>about 300</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>AISI 4140 steel</td>\n <td>depends on heat treatment</td>\n <td>depends on heat treatment</td>\n <td>Fair (preheat needed)</td>\n </tr>\n <tr>\n <td>Al 6061-T6</td>\n <td>about 275</td>\n <td>about 205</td>\n <td>Good with filler, weaker heat-affected zone</td>\n </tr>\n <tr>\n <td>Al 7075-T6</td>\n <td>about 500</td>\n <td>about 330</td>\n <td>Poor, not normally arc welded</td>\n </tr>\n </tbody>\n</table>",
+      "note": "review: invented relative cost column removed; 4140 values given without a condition (685/415 inconsistent) replaced by condition dependence; 6061 weldability qualified"
+    },
+    {
+      "find": "This stress concentration can be calculated using the formula τ = 1.5F/(w×t)",
+      "replace": "This peak shear stress can be estimated with τ = 1.5F/(w×t)",
+      "note": "review: transverse shear peak is not a stress concentration"
+    },
+    {
+      "find": "The slot depth should provide sufficient access for welding equipment while maintaining structural integrity. ",
+      "replace": "",
+      "note": "review: slots go through the sheet; sentence redundant with the next one"
+    },
+    {
+      "find": "<p>When working with aluminum assemblies, the rapid heat dissipation requires modified welding parameters compared to steel. <a href=\"/en/blog/pem-fasteners-selecting-the-right-press-fit-nuts-for-thin-aluminum\" data-link=\"article:0a1f86bd-e1d6-4af0-8963-61ca11ad44c1\">PEM fasteners for thin aluminum</a> applications often complement tab and slot designs in complex assemblies requiring additional mechanical connections.</p>",
+      "replace": "<p>Aluminium conducts heat away from the joint much faster than steel, so it needs a higher heat input and its own welding parameters. Where an aluminium assembly also needs threaded attachment points, <a data-link=\"article:0a1f86bd-e1d6-4af0-8963-61ca11ad44c1\">self-clinching nuts in thin aluminium</a> are a common complement to tab and slot features; they are normally pressed in after welding and away from the weld, because the heat would soften the sheet that holds them.</p>",
+      "note": "review: paragraph jumped from welding parameters to fasteners with no connection; anchor was close to the target title"
+    },
+    {
+      "find": "<p>Gas metal arc welding (GMAW) proves most suitable for tab and slot assemblies due to its versatility and controllability. The directed heat input allows welding in the confined spaces typical of these assemblies while maintaining good penetration characteristics. For thinner materials below 3 mm, gas tungsten arc welding (GTAW) provides better heat control and reduces distortion risk.</p>",
+      "replace": "<p>Gas metal arc welding (GMAW) is widely used for tab and slot assemblies because it is fast and easy to automate. For thin sheet, gas tungsten arc welding (GTAW) gives finer control of the heat input and reduces the risk of distortion.</p>",
+      "note": "review: removed unsupported \"most suitable\" and the 3 mm threshold"
+    },
+    {
+      "find": "For steel assemblies, clearances between 0.05-0.1 mm typically provide the best balance of positioning accuracy and assembly ease.",
+      "replace": "For laser-cut steel, a total clearance of one or two tenths of a millimetre is a common starting point that balances positioning accuracy and ease of assembly.",
+      "note": "review: unsupported 0.05-0.1 mm range"
+    },
+    {
+      "find": "<p>Water jet cutting provides the best edge quality with no heat-affected zone, making it ideal for applications requiring full material properties near cut edges. CNC machining achieves the highest dimensional accuracy but costs more. Laser cutting offers the best balance of speed, accuracy and cost for most sheet metal applications.</p>",
+      "replace": "<p>Water jet cutting leaves no heat-affected zone, which suits parts that need full material properties at the cut edge. CNC machining achieves the highest dimensional accuracy and the best edge, but costs more. Laser cutting offers the best balance of speed, accuracy and cost for most sheet metal applications.</p>",
+      "note": "review: machining, not water jet, gives the best edge"
+    },
+    {
+      "find": "<p>Prevent galvanic corrosion by avoiding direct contact between dissimilar metals like aluminum and steel. Use barrier coatings, gaskets, or isolation washers at contact points. When direct contact is unavoidable, select materials with minimal galvanic potential differences and apply protective coatings like zinc plating or anodizing. Consider environmental exposure levels when selecting protection methods.</p>",
+      "replace": "<p>Aluminium and steel cannot be joined to each other by ordinary arc welding, so a mixed aluminium-steel assembly is welded within each material and joined mechanically between them. At those contact points, separate the metals with barrier coatings, gaskets or isolating washers, keep water out of the joint, and choose the protection by the environmental exposure. Welded combinations such as stainless to carbon steel also need a coating on the carbon steel side in a wet environment.</p>",
+      "note": "review: a welded tab and slot assembly cannot join aluminium to steel by arc welding"
+    },
+    {
+      "find": "<p>Calculate thermal expansion using ΔL = α × L × ΔT, where α is the coefficient of thermal expansion, L is the dimension, and ΔT is temperature change. For steel assemblies, add approximately 0.01 mm clearance per 10°C temperature rise per 100 mm of dimension. Aluminum requires roughly double this allowance due to higher thermal expansion coefficient. Consider both assembly temperature and service temperature ranges in calculations.</p>",
+      "replace": "<p>Calculate thermal expansion using ΔL = α × L × ΔT, where α is the coefficient of thermal expansion, L is the dimension and ΔT is the temperature change. For steel this is roughly 0.01 mm per 100 mm of length for every 10 °C, and aluminium expands about twice as much. When both parts are the same material at the same temperature, tab and slot grow together; the clearance only has to absorb the difference, which matters for mixed materials and when one part is much hotter than the other during welding.</p>",
+      "note": "review: the rule implied clearance must grow with temperature even for identical materials; only differential expansion matters"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-86032",
+        "sentence": "For the finished weldment the drawing can call up a class of the ISO 13920 general tolerances for welded constructions."
+      },
+      {
+        "pool_id": "twi-distortion-design",
+        "sentence": "At the design stage, placing welds close to the neutral axis, balancing them on opposite sides and keeping weld metal to the required minimum are the design measures that limit welding distortion."
+      }
+    ],
+    "internal_links": [
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "Water jet cutting -> Laser Cutting vs. Waterjet: Choosing the Right Method for Thick Plate",
+      "sheet metal fabrication -> page:services/sheet-metal",
+      "welding sequence planning -> Weld Distortion Control: Sequence Planning for Large Sheet Metal Assemblies",
+      "self-clinching nuts in thin aluminium -> PEM Fasteners: Selecting the Right Press-Fit Nuts for Thin Aluminum (kept)",
+      "Nesting parts closely on the sheet -> Nesting Strategies: How Part Geometry Affects Material Waste & Cost",
+      "IP65 sealing strategies for sheet metal -> Designing Custom Enclosures: IP65 Sealing Strategies for Sheet Metal (kept)",
+      "sheet metal articles -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Sales paragraph with the unlinked 'manufacturing services' words; quick-release paragraph unrelated to welded assemblies; advice to use anti-seize compound in a joint about to be welded; wrong claim that aluminium has a lower thermal expansion than steel; IT7-IT10 grades for cut slots; invented process table values (laser ±0.05 mm up to 20 mm, water jet from 5 mm to 200 mm, cost factors).",
+    "figures": [
+      "Tab and slot joint: section with the tab through the slot, clearance on both sides and fillet welds; and the tab part (front view) and slotted part (top view) before assembly."
+    ],
+    "standards": "ISO 13920:2023 named for general tolerances of welded constructions. No corrections were listed.",
+    "unsourced": "Removed: setup time reduced 60-70 %, accuracy ±0.1 mm, steel 40 % higher shear resistance, 3:1 and 2.5:1 tab ratios, chamfer reduces stress 30 %, 4140 980 MPa minimum, 15-20 % larger aluminium tabs, stainless clearances 0.15-0.25 mm, Kt 2.0-3.5 and 25 % reduction, laser ±0.05 mm to 20 mm, HAZ 0.1-0.2 mm, water jet to 200 mm, machining ±0.02 mm, stack-up ±0.2 mm, 12 mm and 8-10 mm torch access, nesting 15-25 %, tooling 30-40 %, assembly 20-30 %, volume thresholds 100/1000/10,000, dovetail 60-75 degrees, 60 % of yield rule, fixturing savings 60-70 % and material 5-10 %. Kept without a linked source: the clearance range 0.05-0.2 mm (as a starting point to confirm by trial cut), the typical material values in the material table (relative cost column unverified), the shear formula and the thermal expansion rule of thumb in the FAQ (checked by calculation with typical expansion coefficients). Reviewer: replaced the 0.05-0.2 mm clearance range and the per-material clearance table (0.05-0.1 / 0.1-0.15 / 0.15-0.2 mm, \"mixed materials: cost-sensitive\") with a hedged \"one or two tenths of a millimetre, confirm by trial cut\" and a qualitative table; removed the relative cost column and the condition-less 4140 values from the material table; noted that aluminium cannot be arc welded to steel; fixed the thermal expansion FAQ (only differential expansion matters)."
+  }
+}

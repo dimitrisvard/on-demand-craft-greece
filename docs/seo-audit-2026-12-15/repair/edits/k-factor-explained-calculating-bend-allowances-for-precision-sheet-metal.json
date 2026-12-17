@@ -1,0 +1,314 @@
+{
+  "slug": "k-factor-explained-calculating-bend-allowances-for-precision-sheet-metal",
+  "meta_title": "K-Factor Explained: Sheet Metal Bend Allowance | Microns Hub",
+  "meta_description": "K-factor explained: how the neutral axis sets bend allowance and bend deduction, a worked 90° example, and how to measure K from your own test bends.",
+  "excerpt": "How the K-factor locates the neutral axis, how it feeds bend allowance and bend deduction, and why values from your own test bends beat generic tables.",
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "ssab-bending-20-questions",
+      "publisher": "SSAB",
+      "kind": "material maker technical library",
+      "title": "20 questions about bending - SSAB",
+      "url": "https://www.ssab.com/en/support/how-to-process/how-to-bend/bending/20-questions",
+      "lang": "en",
+      "supports": "Steel maker's bending FAQ: during bending the material is stretched on one side and compressed on the other, and the point between with zero deformation is the neutral axis; bend allowance is the extra material required to accommodate the bend; springback is compensated by overbending; punch radius is the dominating parameter for the bend radius, and a smaller punch radius than recommended increases the risk of cracking.",
+      "verified": "HTTP 200 2026-12-17, title read: 20 questions about bending - SSAB"
+    }
+  ],
+  "edits": [
+    {
+      "find": "<p>Sheet metal fabricators working with tolerances tighter than ±0,25 mm face a fundamental challenge: achieving precise bend dimensions while accounting for material deformation during the bending process.",
+      "replace": "<p>Sheet metal parts with tight flange tolerances raise a basic question: how long must the flat blank be so that the bent part comes out at the right size, given that the material deforms in the bend?",
+      "note": "unsupported tolerance figure in the opening removed"
+    },
+    {
+      "find": "<p>Understanding K-factor calculation becomes essential when designing brackets, enclosures, and structural components where bend accuracy directly impacts fit and function. This comprehensive guide examines the engineering principles, calculation methods, and practical applications that define precision sheet metal fabrication.</p>",
+      "replace": "<p>Understanding the K-factor becomes essential when designing brackets, enclosures and structural components made by <a data-link=\"page:services/sheet-metal\">press brake sheet metal bending</a>, where bend accuracy directly affects fit and function. This guide covers the principle, the bend allowance and bend deduction formulas, and how to measure K on your own tooling.</p>",
+      "note": "filler sentence tightened; service link placed where the process is first discussed"
+    },
+    {
+      "find": "<li>K-factor represents the ratio of neutral axis position to material thickness, typically ranging from 0,25 to 0,50 for common sheet metals</li>",
+      "replace": "<li>The K-factor is the distance from the inside surface to the neutral axis divided by the material thickness; because the neutral axis moves towards the inside of the bend, it stays below 0,5</li>",
+      "note": "unsourced range replaced by the definition"
+    },
+    {
+      "find": "<li>Advanced CAD systems integrate K-factor databases for automated flat pattern development</li>",
+      "replace": "<li>CAD sheet metal tools unfold parts from a K-factor, a bend allowance or a bend deduction table, so the value entered decides the blank size</li>",
+      "note": "claim made concrete"
+    },
+    {
+      "find": "When sheet metal undergoes bending, the outer surface stretches while the inner surface compresses, creating a neutral axis where material length remains constant.",
+      "replace": "When sheet metal undergoes bending, the outer surface stretches while the inner surface compresses; between them lies <a data-link=\"src:ssab-bending-20-questions\">the bending neutral axis, where deformation is zero</a> and the material length remains constant.",
+      "note": "source for the neutral axis definition"
+    },
+    {
+      "find": "<p>Material properties significantly influence K-factor values. Ductile materials like aluminum 1100-O exhibit higher K-factors (0,45-0,50) due to greater material flow during forming. Conversely, harder materials such as stainless steel 304 typically demonstrate lower K-factors (0,30-0,40) because of reduced deformation characteristics.</p>",
+      "replace": "<p>The ratio of inside radius to thickness has the strongest influence on the value. In a sharp bend (small R/T) the neutral axis moves further towards the inside and K falls; with a generous radius it stays closer to mid-thickness and K approaches 0,5. Material, temper and bending method shift the value further, which is why published tables disagree and why values measured on your own parts are the safer basis.</p>",
+      "note": "unsourced material-specific K ranges removed; R/T relationship stated qualitatively"
+    },
+    {
+      "find": "<p>Tooling geometry also affects K-factor determination. Smaller punch radii create sharper bends with lower K-factors, while larger radii promote gradual forming with higher values. The relationship between punch radius and material thickness, expressed as the R/T ratio, provides preliminary K-factor estimation guidance.</p>",
+      "replace": "<p>Tooling geometry also affects K-factor determination, because it decides the inside radius that actually forms. Smaller radii create sharper bends with lower K-factors, while larger radii promote gradual forming with higher values. The R/T ratio of the formed part, not the nominal radius on the drawing, is the better guide for a first estimate.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Neutral axis and bend allowance in a 90 degree bend</title><path d=\"M80,250 L300,250 A50,50 0 0,0 350,200 L350,40 L410,40 L410,200 A110,110 0 0,1 300,310 L80,310 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M80,274 L300,274 A74,74 0 0,0 374,200 L374,40\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><circle cx=\"300\" cy=\"200\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"300\" y1=\"200\" x2=\"335\" y2=\"235\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"300\" y=\"228\" fill=\"#1f2a37\" text-anchor=\"middle\">R</text><line x1=\"60\" y1=\"250\" x2=\"60\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"54\" y1=\"250\" x2=\"66\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"54\" y1=\"310\" x2=\"66\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"40\" y=\"285\" fill=\"#1f2a37\" text-anchor=\"middle\">T</text><line x1=\"350\" y1=\"28\" x2=\"374\" y2=\"28\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"350\" y1=\"22\" x2=\"350\" y2=\"34\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><line x1=\"374\" y1=\"22\" x2=\"374\" y2=\"34\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"342\" y=\"33\" fill=\"#0f766e\" text-anchor=\"end\">K × T</text><line x1=\"376\" y1=\"120\" x2=\"436\" y2=\"120\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"442\" y=\"125\" fill=\"#0f766e\">Neutral axis</text><line x1=\"353\" y1=\"253\" x2=\"436\" y2=\"286\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"442\" y=\"291\" fill=\"#0f766e\">Arc length = BA</text><text x=\"190\" y=\"238\" fill=\"#1f2a37\" text-anchor=\"middle\">Compression</text><text x=\"190\" y=\"336\" fill=\"#b45309\" text-anchor=\"middle\">Tension</text><text x=\"442\" y=\"195\" fill=\"#1f2a37\" font-size=\"15\">BA = (π/180) × (R + K × T) × A</text><text x=\"442\" y=\"220\" fill=\"#1f2a37\">A = bend angle (°)</text></svg><figcaption>Illustration: cross-section of a 90° bend with inside radius R and thickness T; the neutral axis lies K × T from the inside surface, and its arc length through the bend is the bend allowance (not to scale).</figcaption></figure>",
+      "note": "tooling paragraph clarified; figure of the neutral axis geometry"
+    },
+    {
+      "find": "<h2>Material GradeTypical K-Factor RangeTensile Strength (MPa)Forming CharacteristicsAluminum 1100-O0,45 - 0,5090 - 165Excellent formability, high ductilityAluminum 6061-T60,35 - 0,42310 - 380Good formability, moderate strengthSteel 1008/10100,40 - 0,45320 - 420Good formability, low carbon contentStainless 3040,30 - 0,40515 - 620Moderate formability, work hardeningStainless 3160,32 - 0,42515 - 670Better formability than 304 Bend Allowance Calculation Methods and Formulas</h2>",
+      "replace": "<table><thead><tr><th>Influence</th><th>Effect on the K-factor</th><th>Practical consequence</th></tr></thead><tbody><tr><td>Small R/T (sharp bend)</td><td>Neutral axis moves towards the inside; K falls</td><td>Measure K for each tight radius you use</td></tr><tr><td>Large R/T (gentle bend)</td><td>Neutral axis stays near mid-thickness; K approaches 0,5</td><td>Generic values come closer to reality</td></tr><tr><td>Bending method (air bending, bottoming, coining)</td><td>Changes the radius formed and the material flow</td><td>Tie each K value to one method</td></tr><tr><td>Material and temper</td><td>Shifts the value through ductility and springback</td><td>Re-test after a change of alloy, temper or supplier</td></tr><tr><td>Thickness within its tolerance</td><td>Changes R/T and the bend allowance</td><td>Use the measured thickness for tight parts</td></tr></tbody></table><h2>Bend Allowance Calculation Methods and Formulas</h2>",
+      "note": "table text was glued into the heading; rebuilt as a real table without the unsourced K ranges and tensile values"
+    },
+    {
+      "find": "<p>For a 90-degree bend in 1,5 mm aluminum 6061-T6 with 3,0 mm inside radius and K-factor of 0,38, the calculation yields: BA = (π/180) × (3,0 + 0,38 × 1,5) × 90 = 9,42 + 0,90 = 10,32 mm. This bend allowance value determines the arc length to include in the flat pattern development.</p>",
+      "replace": "<p>For a 90-degree bend in 1,5 mm <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> with 3,0 mm inside radius and an assumed K-factor of 0,38, the calculation yields: BA = (π/180) × (3,0 + 0,38 × 1,5) × 90 = 1,571 × 3,57 ≈ 5,61 mm. This bend allowance is the arc length to include in the flat pattern between the two straight flange lengths.</p>",
+      "note": "arithmetic of the worked example was wrong (10,32 mm); corrected to 5,61 mm"
+    },
+    {
+      "find": "<p>The bend deduction method offers an alternative approach, calculating the material length difference between the bent and unbent states. Bend deduction equals 2 × (outside setback) - bend allowance, where outside setback represents the distance from the bend line to the outside surface. This method proves particularly useful for CAD systems and automated nesting software.</p>",
+      "replace": "<p>The bend deduction method offers an alternative approach for drawings dimensioned to the outside of the flanges. Bend deduction equals 2 × outside setback − bend allowance, where the outside setback is OSSB = tan(A/2) × (R + T), the distance from the tangent point of the bend to the virtual sharp corner of the outside surfaces. In the example above, OSSB = 1 × (3,0 + 1,5) = 4,5 mm and BD = 9,0 − 5,61 ≈ 3,39 mm: the blank length is the sum of the two outside flange dimensions minus 3,39 mm.</p>",
+      "note": "outside setback defined correctly; worked bend deduction added"
+    },
+    {
+      "find": "<p>Advanced applications may require bend allowance correction factors to account for springback, tool wear, and material variations. These correction factors, typically ranging from 0,95 to 1,05, fine-tune theoretical calculations based on empirical testing and production experience.</p>",
+      "replace": "<p>Precision work often needs a correction from test bends to account for <a data-link=\"article:73cc5145-8f31-4707-94c7-275d56f3b5b9\">springback and overbending</a>, tool wear and material variation. Rather than adjusting a generic factor, most shops correct the K-factor or the bend deduction itself from measured parts and record the value with the tooling and material it belongs to.</p>",
+      "note": "unsourced correction-factor range removed; spring-back article linked"
+    },
+    {
+      "find": "Complex geometries with multiple bends, returns, and offsets demand systematic calculation approaches to prevent cumulative errors.</p>",
+      "replace": "Complex geometries with multiple bends, returns and offsets demand systematic calculation approaches to prevent <a data-link=\"article:7c625869-60de-407e-952a-04a1c8a44269\">cumulative errors across several bends</a>.</p>",
+      "note": "internal link at the first mention"
+    },
+    {
+      "find": "<p>Material grain structure significantly impacts K-factor determination and bending behavior. Cold-rolled materials exhibit directional properties with different K-factors parallel and perpendicular to the rolling direction. Aluminum 6061-T6 may demonstrate a K-factor of 0,38 parallel to grain and 0,42 perpendicular, requiring orientation-specific calculations for critical applications.</p>",
+      "replace": "<p>Material grain structure also affects bending behaviour. Rolled sheet has directional properties, so the radius formed, and with it the effective K-factor, can differ between bends across and along the <a data-link=\"article:9c560c5d-09b6-4efd-a8f4-b99883b2461c\">rolling direction of the sheet</a>. For critical parts, cut test strips in the same orientation as the part.</p>",
+      "note": "unsourced direction-specific K values removed; grain direction article linked"
+    },
+    {
+      "find": "Mill finish materials typically provide consistent K-factor performance, while coated or textured surfaces may require adjustment factors. Pre-painted steel often exhibits slightly higher K-factors due to coating lubrication effects.</p>",
+      "replace": "Mill finish materials typically provide consistent K-factor performance, while coated or textured surfaces may need their own test bends.</p>",
+      "note": "unsourced claim about pre-painted steel removed"
+    },
+    {
+      "find": "<p>Thickness variations within standard tolerances can affect K-factor accuracy in precision applications. Materials specified as 2,0 mm ±0,1 mm may demonstrate K-factor variations of ±0,02, potentially impacting final part dimensions by 0,05 mm or more in critical bend zones.</p>",
+      "replace": "<p>Thickness variations within standard tolerances can affect accuracy in precision applications: a sheet at the edge of its thickness tolerance changes both R/T and the T term in the bend allowance. On tight parts, use the measured thickness of the material lot rather than the nominal value.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<h2>Thickness Range (mm)Aluminum 6061-T6 K-FactorSteel 1008 K-FactorStainless 304 K-Factor0,5 - 1,00,33 - 0,380,35 - 0,420,27 - 0,331,0 - 2,00,36 - 0,410,38 - 0,440,30 - 0,372,0 - 3,00,38 - 0,430,40 - 0,460,32 - 0,393,0 - 5,00,40 - 0,450,42 - 0,480,34 - 0,41 Tooling Effects and Press Brake Considerations</h2>",
+      "replace": "<h2>Tooling Effects and Press Brake Considerations</h2>",
+      "note": "glued table of unsourced K values removed from the heading"
+    },
+    {
+      "find": "Sharp punches with small radii concentrate stress and reduce material flow, resulting in lower K-factors. Conversely, larger punch radii promote gradual forming with higher K-factors and improved surface quality.</p>",
+      "replace": "Sharp punches with small radii concentrate stress and reduce material flow, resulting in lower K-factors. Conversely, larger punch radii promote gradual forming with higher K-factors and improved surface quality. Too sharp a radius also risks cracks on the outside of the bend; that limit depends on alloy and temper and is covered in the guide to <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">minimum bend radii for aluminium</a>.</p>",
+      "note": "link to the bend radius article where cracking is mentioned"
+    },
+    {
+      "find": "<p>Die opening width affects material support during bending, influencing stress distribution and neutral axis position. Standard practice recommends die openings of 8 to 12 times material thickness, with wider openings promoting higher K-factors. Narrow dies may cause bottoming effects that artificially reduce calculated K-factors.</p>",
+      "replace": "<p>Die opening width affects material support during bending. In air bending the die opening largely sets the inside radius that forms, and it is normally chosen as a multiple of the sheet thickness. Wider openings form larger radii and therefore higher K-factors, so a K value measured on one die does not transfer to another.</p>",
+      "note": "unsourced die-opening multiple removed"
+    },
+    {
+      "find": "Air bending allows natural material flow with consistent K-factors across various angles, while bottoming creates controlled deformation that may require angle-specific K-factor adjustments. Coining operations typically exhibit the lowest K-factors due to material compression effects.</p>",
+      "replace": "Air bending allows natural material flow with fairly consistent K-factors across various angles, while bottoming and coining force the sheet against the punch radius and change the material flow. A K-factor measured for one method should not be reused for another.</p>",
+      "note": "unsourced ranking of methods removed"
+    },
+    {
+      "find": "Regular tool inspection and replacement schedules maintain K-factor consistency for precision applications requiring <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> integration.</p>",
+      "replace": "Regular tool inspection and replacement schedules maintain K-factor consistency for precision applications.</p>",
+      "note": "machining service link removed (the sheet metal service is linked once above)"
+    },
+    {
+      "find": "Calculate the effective K-factor by working backward from measured dimensions to theoretical requirements.</p>",
+      "replace": "Calculate the effective K-factor by working backward: measure the flanges of the bent strip, derive the bend allowance as the blank length minus the two straight flange lengths, then K = (BA × 180 / (π × A) − R) / T.</p>",
+      "note": "back-calculation made explicit"
+    },
+    {
+      "find": "Minimum sample sizes of 5 pieces per material-tooling combination establish reliable average values and variation ranges.",
+      "replace": "Several pieces per material-tooling combination establish an average value and its spread.",
+      "note": "unsourced sample size softened"
+    },
+    {
+      "find": "<p>Modern CAD systems integrate comprehensive K-factor databases for automated flat pattern development. These databases contain empirically validated values for common material-tooling combinations, reducing design time and improving accuracy. Leading software packages allow custom K-factor entry for specialized applications.</p>",
+      "replace": "<p>CAD sheet metal tools develop flat patterns from a K-factor, a bend allowance or a bend deduction, either globally or from gauge and bend tables. Their default values are generic, so the most useful step is to enter the values measured on the tooling that will form the part.</p>",
+      "note": "overstated claim about CAD databases tightened"
+    },
+    {
+      "find": "CNC press brake programming uses K-factor data for automatic bend sequence optimization and tool selection. Real-time angle correction systems adjust forming parameters based on K-factor predictions and measurement feedback.</p>",
+      "replace": "Press brake programming software uses the same bend data to calculate back-gauge positions and bend sequences, and angle measurement systems on some machines correct the stroke from the measured angle.</p>",
+      "note": "claim made accurate"
+    },
+    {
+      "find": "Statistical process control applications monitor bend accuracy and adjust K-factors for continuous improvement. Integration with our manufacturing services ensures consistent quality control throughout the production process.</p>",
+      "replace": "Statistical process control applications monitor bend accuracy and show when a stored K-factor needs updating.</p>",
+      "note": "leftover words of the unlinked 'our manufacturing services' link removed"
+    },
+    {
+      "find": "Statistical sampling plans based on ISO 2859-1 provide systematic inspection approaches for production validation.",
+      "replace": "Sampling plans from <a data-link=\"src:iso-85464\">ISO 2859-1 acceptance sampling by attributes</a> provide systematic inspection approaches for production lots.",
+      "note": "source for the sampling standard"
+    },
+    {
+      "find": "<p>Coordinate measuring machines (CMMs) offer the highest accuracy for bend verification, with measurement uncertainties below ±0,005 mm.",
+      "replace": "<p>Coordinate measuring machines (CMMs) offer the lowest measurement uncertainty for bend verification.",
+      "note": "unsourced uncertainty figure removed"
+    },
+    {
+      "find": "<h2>Measurement MethodAccuracy (mm)SpeedBest ApplicationCMM±0,002SlowCritical dimensions, calibrationOptical Scanner±0,010FastProduction inspectionRadius Gauges±0,025FastShop floor verificationCalipers±0,020FastBasic dimensional checks Cost Optimization Through Accurate K-Factor Application</h2>",
+      "replace": "<table><thead><tr><th>Measurement method</th><th>Speed</th><th>Best application</th></tr></thead><tbody><tr><td>CMM</td><td>Slow</td><td>Critical dimensions, first articles</td></tr><tr><td>Optical scanner</td><td>Fast</td><td>Production inspection</td></tr><tr><td>Radius gauges</td><td>Fast</td><td>Shop floor check of the inside radius</td></tr><tr><td>Calipers</td><td>Fast</td><td>Basic flange length checks</td></tr></tbody></table><h2>Cost Optimization Through Accurate K-Factor Application</h2>",
+      "note": "glued table rebuilt as a real table without the unsourced accuracy column"
+    },
+    {
+      "find": "Overestimated bend allowances create excess material consumption, while underestimated values lead to short parts requiring rework or scrap. A 2% improvement in K-factor accuracy can reduce material usage by 1-3% in complex parts with multiple bends.</p>",
+      "replace": "An overestimated bend allowance makes flanges too long, while an underestimated one makes them too short; either way the part needs rework or becomes scrap.</p>",
+      "note": "unsourced savings figures removed; direction of the error made correct"
+    },
+    {
+      "find": "<p>Quality cost reduction through defect prevention provides the largest economic impact. Scrap rates below 1% become achievable with properly validated K-factors, compared to 5-10% rates with theoretical values alone. Reduced inspection requirements and warranty claims further improve profitability.</p>",
+      "replace": "<p>Defect prevention usually has the largest economic effect: validated K-factors reduce scrapped first articles and the number of corrections needed during a run.</p>",
+      "note": "unsourced scrap rates removed"
+    },
+    {
+      "find": "<p>Supply chain advantages emerge from consistent part quality and reliable delivery schedules. Customers value suppliers who demonstrate process control and predictable outcomes. Long-term partnerships develop when precision requirements are consistently met through proper K-factor application.</p>",
+      "replace": "",
+      "note": "sales filler removed"
+    },
+    {
+      "find": "<p>Aerospace applications demand the highest levels of K-factor validation and documentation. AS9100 quality systems require full traceability of forming parameters and empirical validation for flight-critical components. Material certifications, tooling records, and process parameters must demonstrate statistical control for regulatory compliance.</p>",
+      "replace": "<p>Aerospace applications demand thorough validation and documentation. Quality management systems such as AS9100 expect controlled, documented processes, so forming parameters, tooling records and validation results are typically kept with material certificates for flight hardware.</p>",
+      "note": "overstated description of AS9100 softened (no company claim)"
+    },
+    {
+      "find": "<p>Medical device manufacturing requires K-factor validation under FDA quality system regulations. Biocompatible materials such as titanium Grade 2 and stainless steel 316L demand specific K-factor determination due to their unique forming characteristics.",
+      "replace": "<p>Medical device manufacturing requires process validation under the applicable medical device quality system rules. Materials such as titanium Grade 2 and stainless steel 316L need their own K-factor determination rather than values borrowed from other alloys.",
+      "note": "regulatory reference softened"
+    },
+    {
+      "find": "Special consideration for <a href=\"/en/blog/pem-fasteners-selecting-the-right-press-fit-nuts-for-thin-aluminum\" data-link=\"article:0a1f86bd-e1d6-4af0-8963-61ca11ad44c1\">PEM fasteners</a> integration requires coordinated design approaches.</p>",
+      "replace": "Press-fit fasteners close to bends also need coordinated design of hole positions and flange lengths.</p>",
+      "note": "sixth article link dropped (three to five asked)"
+    },
+    {
+      "find": "<p>For 2mm aluminum 6061-T6, start with a K-factor of 0,38-0,40 for air bending operations. The exact value depends on your punch radius, die opening, and forming speed. Validate this initial estimate through test bends using your actual tooling and production parameters to achieve optimal accuracy.</p>",
+      "replace": "<p>There is no single correct value: it depends on the inside radius your punch and die opening actually form, and on the bending method. Start from the value in your CAD gauge table and replace it with one measured from test bends on your actual tooling and material.</p>",
+      "note": "unsourced starting value removed"
+    },
+    {
+      "find": "<p>Smaller punch radii create sharper bends with lower K-factors (0,25-0,35), while larger radii promote gradual forming with higher K-factors (0,40-0,50). The relationship follows the R/T ratio - radius divided by thickness. Maintain punch radius at least equal to material thickness for consistent results and avoid cracking.</p>",
+      "replace": "<p>Smaller radii create sharper bends with lower K-factors, while larger radii keep the neutral axis closer to mid-thickness and K closer to 0,5. The relationship follows the R/T ratio, radius divided by thickness. The minimum radius that avoids cracking depends on the material and temper.</p>",
+      "note": "unsourced ranges and rule removed"
+    },
+    {
+      "find": "<p>Air bending maintains relatively consistent K-factors across different angles (30-135 degrees), making this the preferred method for variable geometry parts.",
+      "replace": "<p>Air bending maintains relatively consistent K-factors across a wide range of angles, making it the usual method for variable geometry parts.",
+      "note": "unsourced angle range removed"
+    },
+    {
+      "find": "<p>Verify K-factors monthly for high-volume production, or after any tooling changes, material lot changes, or equipment maintenance. Critical applications may require daily verification through statistical sampling.",
+      "replace": "<p>Verify K-factors on a fixed schedule for running production, and always after tooling changes, material lot or supplier changes, or equipment maintenance. Critical applications may need more frequent checks through statistical sampling.",
+      "note": "invented frequencies softened"
+    },
+    {
+      "find": "<p>K-factor validation requires measurement uncertainty at least 10 times better than your final tolerance requirements. For parts with ±0,1mm bend tolerances, use instruments with ±0,01mm accuracy or better.",
+      "replace": "<p>A common rule of thumb is a measurement uncertainty about ten times smaller than the tolerance being checked; for parts with ±0,1 mm bend tolerances, that means instruments good to about 0,01 mm.",
+      "note": "rule of thumb marked as such"
+    },
+    {
+      "find": "Document material properties including tensile strength, elongation, and work hardening characteristics to predict K-factor behavior and establish process windows.</p>",
+      "replace": "Document material properties including tensile strength, elongation and work hardening characteristics to predict K-factor behaviour and establish process windows. Related design topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>The standard test procedure begins with preparing test strips",
+      "replace": "<p>A typical test procedure begins with preparing test strips",
+      "note": "not a standardised procedure"
+    },
+    {
+      "find": "Materials with high work hardening rates, such as stainless steel 301, may exhibit K-factor variations depending on bend severity and forming speed. Progressive hardening reduces material flow, effectively lowering K-factors as bending progresses.",
+      "replace": "Materials with high work hardening rates, such as stainless steel 301, can show K-factor variations with bend severity, so a value measured at one radius should not be stretched far to another.",
+      "note": "Reviewer: removed the unsupported claims about forming speed and progressive hardening lowering K"
+    },
+    {
+      "find": "<p>Press brake tonnage and forming speed influence material flow during bending operations. Insufficient tonnage may result in incomplete forming with inconsistent K-factors, while excessive force can cause material thinning and altered neutral axis positions. Optimal forming speeds allow proper material flow without inducing stress concentrations.</p>",
+      "replace": "<p>Press brake tonnage must be sufficient for the die opening and the material: an incompletely formed bend gives an inconsistent radius and therefore an inconsistent effective K-factor. In bottoming and especially coining, the much higher force thins the material locally in the bend, which shifts the neutral axis.</p>",
+      "note": "Reviewer: removed the vague forming-speed claims; kept the tonnage and coining points"
+    },
+    {
+      "find": "<p>A typical test procedure begins with preparing test strips of production material, typically 150 mm long by 25 mm wide. Mark precise bend lines 50 mm from each end, ensuring accurate measurement references. Form 90-degree bends using production tooling and settings, maintaining consistent forming parameters.</p>",
+      "replace": "<p>A typical test procedure begins with cutting strips of production material to an accurately measured length, long enough for both flanges to rest fully on the die. Mark one bend line, then form a 90-degree bend with the production tooling and settings, keeping the forming parameters the same from strip to strip.</p>",
+      "note": "Reviewer: invented strip dimensions removed; two bend lines contradicted the single-bend K calculation that follows"
+    },
+    {
+      "find": "Measurement techniques require precision instruments capable of 0,01 mm resolution.",
+      "replace": "Measuring instruments need a resolution well below the tolerance being checked.",
+      "note": "Reviewer: removed an instrument figure the writer said was removed"
+    },
+    {
+      "find": "measure the flanges of the bent strip, derive the bend allowance as the blank length minus the two straight flange lengths, then K",
+      "replace": "measure the two outside flange dimensions of the bent strip, subtract the outside setback (R + T for a 90° bend) from each to get the straight lengths, take the bend allowance as the blank length minus those two straight lengths, then K",
+      "note": "Reviewer: made the back-calculation unambiguous"
+    },
+    {
+      "find": "<p>Simulation software incorporates finite element analysis with K-factor validation for complex forming operations. These tools predict material behavior, stress distribution, and final geometry before physical prototyping. Advanced simulations account for material anisotropy, work hardening, and tool-part interactions.</p>",
+      "replace": "<p>Finite element simulation of the forming process can predict springback, thinning and final geometry before physical prototyping, and gives a cross-check of the bend allowance for complex parts. Advanced simulations account for material anisotropy, work hardening and tool-part contact.</p>",
+      "note": "Reviewer: FEA does not use or validate a K-factor; reworded"
+    },
+    {
+      "find": "Time savings in prototype development and production setup provide significant cost advantages in competitive markets.",
+      "replace": "",
+      "note": "Reviewer: sales filler removed"
+    },
+    {
+      "find": " Tool life improvements result from optimized forming parameters and reduced over-forming.",
+      "replace": "",
+      "note": "Reviewer: unsupported claim removed"
+    },
+    {
+      "find": "Statistical process control systems monitor K-factor performance across millions of parts, identifying subtle trends and optimization opportunities. Supplier quality agreements specify K-factor validation requirements and ongoing monitoring protocols.",
+      "replace": "Statistical process control monitors bent dimensions over long runs, and customer quality requirements often ask for documented process capability on critical bent features.",
+      "note": "Reviewer: removed the invented claim that supplier agreements specify K-factor validation"
+    },
+    {
+      "find": "<p>Coordinate measuring machines (CMMs) offer the lowest measurement uncertainty for bend verification.",
+      "replace": "<p>Coordinate measuring machines (CMMs) usually offer the lowest measurement uncertainty for bend verification.",
+      "note": "Reviewer: hedged"
+    },
+    {
+      "find": "<text x=\"190\" y=\"238\" fill=\"#1f2a37\" text-anchor=\"middle\">Compression</text><text x=\"190\" y=\"336\" fill=\"#b45309\" text-anchor=\"middle\">Tension</text>",
+      "replace": "<text x=\"272\" y=\"238\" fill=\"#1f2a37\" text-anchor=\"end\">Compression</text><text x=\"330\" y=\"345\" fill=\"#b45309\" text-anchor=\"middle\">Tension</text>",
+      "note": "Reviewer: figure: compression and tension labels moved from the straight flange (no bending strain there) to the bend zone"
+    },
+    {
+      "find": "faster production ramp-up. </p>",
+      "replace": "faster production ramp-up.</p>",
+      "note": "Reviewer: trailing space left by an earlier removal"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "ssab-bending-20-questions",
+        "sentence": "When sheet metal undergoes bending, the outer surface stretches while the inner surface compresses; between them lies the bending neutral axis, where deformation is zero and the material length remains constant."
+      },
+      {
+        "pool_id": "iso-85464",
+        "sentence": "Sampling plans from ISO 2859-1 acceptance sampling by attributes provide systematic inspection approaches for production lots."
+      }
+    ],
+    "internal_links": [
+      "press brake sheet metal bending -> page:services/sheet-metal",
+      "springback and overbending -> Spring-Back Compensation: Overbending Strategies for Stainless Steel",
+      "cumulative errors across several bends -> Tolerance Stacking in Multi-Bend Parts: Cumulative Error Budgets",
+      "rolling direction of the sheet -> Sheet Metal Grain Direction: How it Affects Bending Strength",
+      "minimum bend radii for aluminium -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061",
+      "tab and slot construction -> Tab and Slot Construction: Self-Fixturing Designs for Welded Assemblies (kept)",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "sheet metal design guides -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Leftover 'Integration with our manufacturing services' sentence; the CNC machining service link (replaced by the sheet metal service link); the PEM fastener link (sixth article link); supply-chain sales paragraph; three tables glued into headings with unsourced K ranges, tensile values and instrument accuracies (two rebuilt as qualitative tables, one removed); invented savings and scrap percentages.",
+    "figures": [
+      "Cross-section of a 90° bend: inside radius R, thickness T, neutral axis at K × T from the inside surface, compression and tension sides, and the neutral-axis arc length as the bend allowance with the BA formula."
+    ],
+    "standards": "AS9100 described neutrally as a quality management system standard (no claim about the company); 'FDA quality system regulations' generalised to medical device quality system rules; ISO 2859-1 linked to its current catalogue entry.",
+    "unsourced": "Removed: material-specific K ranges (1100-O, 6061-T6, 1008, 304, 316), thickness-dependent K table, direction-specific K values for 6061-T6, correction factors 0,95-1,05, die opening 8-12 × T, CMM uncertainty below ±0,005 mm and instrument accuracy table, savings of 1-3 %, scrap rates below 1 % vs 5-10 %, starting K 0,38-0,40, sample size of 5, monthly/daily verification. Corrected: worked bend allowance was 10,32 mm, correct value 5,61 mm. The Fabricator k-factor articles in the pool (fab-kfactor-1) refuse a plain fetch (HTTP 403), so the SSAB bending FAQ was admitted instead. The 'about ten times smaller' measurement rule is kept as a rule of thumb without a source."
+  }
+}

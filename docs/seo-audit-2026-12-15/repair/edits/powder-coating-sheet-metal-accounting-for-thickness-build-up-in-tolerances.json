@@ -1,0 +1,344 @@
+{
+  "slug": "powder-coating-sheet-metal-accounting-for-thickness-build-up-in-tolerances",
+  "meta_title": "Powder Coating Sheet Metal: Thickness and Tolerances",
+  "meta_description": "Powder coat build-up shrinks holes and slots and grows tabs in sheet metal parts. Learn how to set pre-coat sizes and tolerances and how to specify masks.",
+  "excerpt": "Powder coating shrinks holes and slots and grows tabs by twice the film thickness. How to size sheet metal features, set tolerances and specify masking.",
+  "tables_edited": true,
+  "new_pool": [],
+  "edits": [
+    {
+      "find": "<p>Powder coating thickness presents one of the most frequently overlooked variables in precision sheet metal fabrication. A typical powder coating adds 50-150 microns to all surfaces, fundamentally altering dimensional accuracy and requiring careful tolerance planning from the design phase through final inspection.</p>",
+      "replace": "<p>Powder coating thickness is one of the most overlooked variables in precision sheet metal work. The film is thick compared with plating or anodizing, and it covers every surface it reaches, including the walls of holes, slots and threads, so tolerance planning has to start at the design stage.</p>",
+      "note": "Unsourced 50-150 micron range removed."
+    },
+    {
+      "find": "<li>Standard powder coating thickness ranges from 50-150 microns, directly impacting dimensional tolerances on all coated surfaces</li>",
+      "replace": "<li>Holes and slots shrink by twice the film thickness; tabs and the sheet itself grow by the same amount</li>",
+      "note": "Unsourced range removed; geometric rule stated."
+    },
+    {
+      "find": "<li>Critical dimensions must account for coating build-up through deliberate under-sizing of base metal components</li>",
+      "replace": "<li>The drawing must say whether each dimension applies before or after coating</li>",
+      "note": "Under-sizing was wrong for internal features (holes are made larger)."
+    },
+    {
+      "find": "<li>ISO 2768 general tolerances become insufficient for powder-coated parts requiring precision fit and assembly</li>",
+      "replace": "<li>General tolerance classes suit sizes without a fit; fits and threads need explicit tolerances or masking</li>",
+      "note": "Withdrawn ISO 2768 reference moved to the body with the 2026 edition."
+    },
+    {
+      "find": "<li>Pre-coating dimensional planning can prevent costly rework and ensure proper part functionality</li>",
+      "replace": "<li>Masking has to be specified feature by feature, or every accessible surface gets coated</li>",
+      "note": "Masking takeaway added as required by the brief."
+    },
+    {
+      "find": "<p>Powder coating thickness varies significantly based on application method, powder type, and substrate preparation. Electrostatic spray application typically produces films between 60-120 microns, while fluidized bed coating can achieve 150-500 microns depending on part temperature and immersion time.</p>",
+      "replace": "<p>Film thickness depends on the application method, the powder, the part geometry and the coater's settings. Electrostatic spraying is the usual method for sheet metal; fluidized-bed coating gives much thicker films. The nominal thickness and its range come from the coating specification and the powder data sheet, and the coater should confirm both before the part is dimensioned.</p>",
+      "note": "Unsourced 60-120 and 150-500 micron ranges removed."
+    },
+    {
+      "find": "<p>The relationship between powder particle size and final thickness follows predictable patterns. Fine powders (10-30 microns) create smoother finishes but require multiple passes for adequate thickness, while coarse powders (30-80 microns) build thickness rapidly but may compromise surface quality on detailed features.</p>",
+      "replace": "",
+      "note": "Particle size paragraph with unsourced ranges removed."
+    },
+    {
+      "find": "<p>Substrate geometry significantly influences coating distribution. Internal corners and recessed areas typically receive 70-80% of the thickness found on flat surfaces, while external edges and sharp corners often accumulate 120-150% of nominal thickness due to electric field concentration during application.</p>",
+      "replace": "<p>Geometry affects distribution. Charged powder follows the field lines, so inside corners and deep recesses receive less (the Faraday cage effect), and during cure the melted film can pull back from sharp edges. Slightly rounded edges help both coverage and corrosion protection.</p>",
+      "note": "Unsourced 70-80 % and 120-150 % figures removed."
+    },
+    {
+      "find": "<p>Temperature control during curing affects final thickness through flow and leveling characteristics. Polyester powders cure optimally at 180-200°C, producing consistent thickness with minimal orange peel texture. Epoxy formulations require 160-180°C but offer superior edge coverage and penetration into complex geometries.</p>",
+      "replace": "<p>The cure schedule comes from the powder data sheet and differs between polyester, epoxy and hybrid powders. Polyesters are the usual choice outdoors; epoxies adhere well and resist chemicals but chalk in sunlight.</p>",
+      "note": "Unsourced cure temperatures and the epoxy edge-coverage claim removed."
+    },
+    {
+      "find": "<p>Holes and internal features experience diameter reduction equal to twice the coating thickness. A 10.0 mm hole with 75-micron coating becomes 9.85 mm, representing a 1.5% dimensional change that can prevent proper fastener insertion or component assembly.</p>",
+      "replace": "<p>Holes lose twice the film thickness on their diameter, because the film builds on the wall all the way round. With an assumed film of 75 µm per face, a 10.0 mm hole finishes at about 9.85 mm, enough to stop a pin that was given a close fit.</p>\n<p>External features change the other way: tabs, pins and the sheet itself grow by twice the film thickness, so a coated tab in a coated slot loses four times the film thickness of clearance. Hole centre distances hardly change, because each hole shrinks about its own centre.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>A powder film of thickness t makes a hole smaller by 2t and a tab larger by 2t</title><line x1=\"360\" y1=\"30\" x2=\"360\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"180\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Hole</text><text x=\"540\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Tab</text><rect x=\"40\" y=\"140\" width=\"110\" height=\"80\" fill=\"#0f766e\"/><rect x=\"210\" y=\"140\" width=\"110\" height=\"80\" fill=\"#0f766e\"/><rect x=\"40\" y=\"150\" width=\"100\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"220\" y=\"150\" width=\"100\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"140\" y1=\"98\" x2=\"140\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"220\" y1=\"98\" x2=\"220\" y2=\"150\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"140\" y1=\"105\" x2=\"220\" y2=\"105\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"140,105 148,101 148,109\" fill=\"#1f2a37\"/><polygon points=\"220,105 212,101 212,109\" fill=\"#1f2a37\"/><text x=\"180\" y=\"92\" text-anchor=\"middle\" fill=\"#1f2a37\">D</text><line x1=\"150\" y1=\"220\" x2=\"150\" y2=\"272\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"210\" y1=\"220\" x2=\"210\" y2=\"272\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"150\" y1=\"265\" x2=\"210\" y2=\"265\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"150,265 158,261 158,269\" fill=\"#1f2a37\"/><polygon points=\"210,265 202,261 202,269\" fill=\"#1f2a37\"/><text x=\"180\" y=\"292\" text-anchor=\"middle\" fill=\"#0f766e\">D − 2t</text><rect x=\"490\" y=\"110\" width=\"100\" height=\"140\" fill=\"#0f766e\"/><rect x=\"500\" y=\"120\" width=\"80\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"500\" y1=\"83\" x2=\"500\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"580\" y1=\"83\" x2=\"580\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"500\" y1=\"90\" x2=\"580\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"500,90 508,86 508,94\" fill=\"#1f2a37\"/><polygon points=\"580,90 572,86 572,94\" fill=\"#1f2a37\"/><text x=\"540\" y=\"77\" text-anchor=\"middle\" fill=\"#1f2a37\">W</text><line x1=\"490\" y1=\"250\" x2=\"490\" y2=\"272\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"590\" y1=\"250\" x2=\"590\" y2=\"272\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"490\" y1=\"265\" x2=\"590\" y2=\"265\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"490,265 498,261 498,269\" fill=\"#1f2a37\"/><polygon points=\"590,265 582,261 582,269\" fill=\"#1f2a37\"/><text x=\"540\" y=\"292\" text-anchor=\"middle\" fill=\"#0f766e\">W + 2t</text><rect x=\"150\" y=\"318\" width=\"20\" height=\"14\" fill=\"#0f766e\"/><text x=\"178\" y=\"330\" fill=\"#1f2a37\">Coating, thickness t</text><rect x=\"470\" y=\"318\" width=\"20\" height=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"498\" y=\"330\" fill=\"#1f2a37\">Metal</text></svg><figcaption>Illustration: a film of thickness t on every surface makes a hole smaller by 2t and a tab larger by 2t (not to scale).</figcaption></figure>",
+      "note": "Arithmetic kept as a labelled example (75 µm assumed); 1.5 % removed; external features and figure added."
+    },
+    {
+      "find": "<p>Threaded features present particular challenges since coating build-up occurs on both major and minor diameters. M6 x 1.0 threads with 100-micron coating may require tap drill adjustment from 5.0 mm to 5.2 mm to maintain proper thread engagement after coating.</p>",
+      "replace": "<p>Threads are the most sensitive features. Powder fills the flanks and the root, and a coated internal thread will not accept its screw without damage, so tapped holes and studs are masked, or the threads are chased after coating. A larger tap drill does not help, because the film still fills the flanks.</p>",
+      "note": "Tap drill adjustment 5.0 to 5.2 mm for M6 removed: unsupported and would weaken the thread."
+    },
+    {
+      "find": "<p>Bent edges and formed features accumulate coating thickness on both inside and outside radii. <a href=\"/en/blog/minimum-bend-radii-avoiding-cracks-in-aluminum-5052-vs-6061\" data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">Minimum bend radii calculations</a> must consider coating thickness to prevent cracking during the bending process or coating application.</p>",
+      "replace": "<p>Parts are normally bent before coating, so the film adds to both sides of every formed feature. If sheet is bent after coating, the bend radius must suit both the <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">minimum bend radii of the metal</a> and the flexibility of the film.</p>",
+      "note": "Link kept as data-link reference; claim corrected (coating does not change the metal's cracking limit)."
+    },
+    {
+      "find": "<p>Slot widths decrease by twice the coating thickness, affecting sliding fits and clearances. A 12.0 mm slot becomes 11.85 mm with 75-micron coating, potentially binding components designed for H7/g6 fits.</p>",
+      "replace": "<p>Slot widths also shrink by twice the film thickness, so a slot meant for a close sliding fit has to be cut wider or masked.</p>",
+      "note": "H7/g6 example removed (shaft/hole fit system misapplied to a slot)."
+    },
+    {
+      "find": "<p>Different substrate materials exhibit varying coating adhesion and thickness uniformity characteristics that directly impact dimensional accuracy.</p>",
+      "replace": "<p>Different substrates need different surface preparation, which matters more for adhesion than for dimensions.</p>",
+      "note": "Reworded."
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Typical Thickness Range (μm)</th>\n <th scope=\"col\">Uniformity Factor</th>\n <th scope=\"col\">Edge Build-up</th>\n <th scope=\"col\">Cost Impact</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Al 6061-T6</td>\n <td>60-100</td>\n <td>±15%</td>\n <td>1.2-1.4x</td>\n <td>€2.50/m²</td>\n </tr>\n <tr>\n <td>Al 5052-H32</td>\n <td>65-110</td>\n <td>±20%</td>\n <td>1.1-1.3x</td>\n <td>€2.30/m²</td>\n </tr>\n <tr>\n <td>Cold Rolled Steel</td>\n <td>70-120</td>\n <td>±10%</td>\n <td>1.3-1.5x</td>\n <td>€2.80/m²</td>\n </tr>\n <tr>\n <td>Stainless 304</td>\n <td>80-130</td>\n <td>±25%</td>\n <td>1.0-1.2x</td>\n <td>€3.50/m²</td>\n </tr>\n <tr>\n <td>Galvanized Steel</td>\n <td>75-125</td>\n <td>±12%</td>\n <td>1.4-1.6x</td>\n <td>€3.00/m²</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Substrate</th>\n <th scope=\"col\">Usual Preparation</th>\n <th scope=\"col\">Points to Watch</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Aluminium (5052, 6061)</td>\n <td>Cleaning and conversion coating</td>\n <td>The natural oxide alone is not a reliable base</td>\n </tr>\n <tr>\n <td>Cold-rolled steel</td>\n <td>Cleaning and phosphate conversion coating</td>\n <td>Oil and rust must be removed completely</td>\n </tr>\n <tr>\n <td>Hot-rolled steel</td>\n <td>Blast cleaning to remove mill scale</td>\n <td>Coating over mill scale flakes off with the scale</td>\n </tr>\n <tr>\n <td>Stainless steel 304</td>\n <td>Light blasting or chemical pretreatment</td>\n <td>Smooth passive surface gives poor adhesion</td>\n </tr>\n <tr>\n <td>Galvanized steel</td>\n <td>Sweep blasting or a pretreatment suited to zinc</td>\n <td>Hot-dip zinc can outgas during cure and cause pinholes</td>\n </tr>\n </tbody>\n</table>",
+      "note": "Table rebuilt qualitatively: invented thickness ranges, uniformity factors, edge build-up factors and euro prices removed."
+    },
+    {
+      "find": "<p>Aluminum substrates generally provide the most predictable coating thickness due to excellent electrostatic attraction and uniform surface preparation. The natural oxide layer enhances powder adhesion while maintaining consistent film build across complex geometries.</p>",
+      "replace": "<p>Aluminium alloys such as 5052 and <a data-link=\"material:aluminium-6061\">6061 aluminium</a> are coated routinely. Their natural oxide is not a reliable base on its own, so the usual preparation is cleaning followed by a conversion coating.</p>",
+      "note": "Corrected: natural oxide does not 'enhance adhesion'; conversion coating is the usual base. Material page link."
+    },
+    {
+      "find": "<p>Cold-rolled steel requires phosphate conversion coating for optimal adhesion, adding 5-10 microns to total thickness. This pretreatment improves coating uniformity but increases dimensional variation, particularly around welded joints and heat-affected zones.</p>",
+      "replace": "<p>Cold-rolled steel is usually given a <a data-link=\"article:7449d6f1-dda6-4b1b-ad13-41ea4a3d376c\">phosphate conversion coating</a>, which improves adhesion and slows corrosion under the film; the phosphate layer is thin compared with the powder. Weld spatter and scale have to be removed first.</p>",
+      "note": "Unsourced 5-10 micron phosphate thickness removed; article link added."
+    },
+    {
+      "find": "<p>Stainless steel substrates present unique challenges due to their passive oxide layer. Mechanical abrasion or chemical etching becomes necessary for adequate adhesion, potentially affecting base material dimensions before coating application.</p>",
+      "replace": "<p>Stainless steel needs light blasting or a chemical pretreatment, because its passive film gives poor adhesion. For outdoor parts, the choice between <a data-link=\"article:59fdbfe9-f97c-42ca-a9a4-cf4c03e7cf0c\">galvanized and stainless steel</a> often decides whether a powder coat is needed at all.</p>",
+      "note": "Article link added."
+    },
+    {
+      "find": "<p>Effective tolerance design for powder-coated parts requires systematic dimensional compensation based on coating thickness predictions and geometric complexity.</p>",
+      "replace": "<p>Tolerance design for coated parts starts with one decision per dimension: does it apply to the bare metal or to the coated part? A general note on the drawing settles this, with exceptions marked at the dimensions concerned.</p>",
+      "note": "Rewritten as a concrete step."
+    },
+    {
+      "find": "<p>Critical dimensions should specify coating-free zones through masking or post-coating machining. Masking adds €0.50-1.20 per feature but ensures dimensional accuracy for bearing surfaces, threaded holes, and precision fits.</p>",
+      "replace": "<p>Critical features are kept free of coating by masking or by machining after coating. Each masked feature adds handling, but masking protects bearing surfaces, threads, contact areas and precision fits.</p>",
+      "note": "Unsourced €0.50-1.20 per feature removed."
+    },
+    {
+      "find": "<p>Bilateral tolerancing provides optimal flexibility for coated dimensions. Instead of specifying 25.0 ±0.1 mm, use 24.925 +0.175/-0.025 mm to account for expected coating thickness while maintaining functional requirements.</p>",
+      "replace": "<p>For a dimension that applies after coating, internal sizes are cut larger and external sizes smaller by twice the nominal film thickness. The tolerance left for fabrication is the drawing tolerance minus the coating spread on both faces, 2 × (t_max − t_min). With assumed values, a slot drawn 25.0 ± 0.1 mm after coating, with a film of 60 to 100 µm per face, has to be cut at 25.16 ± 0.06 mm. If the coating spread uses up the whole tolerance, mask the feature.</p>\n<p>For sizes without a fit, general tolerances are usually enough, for example the <a data-link=\"src:iso-85741\">tolerance classes of ISO 2768:2026 for general linear and angular sizes</a>. A general tolerance still applies to whichever state the drawing defines, so coated sizes need the film allowed for.</p>",
+      "note": "Inconsistent 24.925 +0.175/-0.025 example replaced by the correct method and a worked example; ISO 2768:2026 named and cited."
+    },
+    {
+      "find": "<p>Statistical tolerance analysis becomes essential for assemblies containing multiple coated components. Monte Carlo simulation helps predict assembly success rates and identify critical tolerance contributors before production begins.</p>",
+      "replace": "<p>In assemblies of several coated parts, every coated interface adds the film range to the stack, on top of the bend variation covered in <a data-link=\"article:7c625869-60de-407e-952a-04a1c8a44269\">tolerance stacking for multi-bend parts</a>. Statistical or Monte Carlo analysis shows which tolerances contribute most before production begins.</p>",
+      "note": "Article link added."
+    },
+    {
+      "find": "<h2>Quality Control and Inspection Methods</h2>",
+      "replace": "<h2>Specifying Masking on the Drawing</h2>\n<p>A coater who receives a drawing without masking information will coat every surface the powder can reach. A clear specification covers these points:</p>\n<ul>\n <li>Each masked area is marked as an outlined or hatched zone with a note such as “mask, no coating”</li>\n <li>The type of mask is stated where it matters: plugs for holes, caps for studs and pins, high-temperature tape or discs for flat areas</li>\n <li>The drawing says whether a small step at the edge of the masked zone is acceptable</li>\n <li>Earthing points and EMC gasket faces are masked, because cured powder is an electrical insulator</li>\n</ul>\n<p>Press-in hardware needs a decision on sequence. If <a data-link=\"article:0a1f86bd-e1d6-4af0-8963-61ca11ad44c1\">self-clinching nuts and studs</a> go in before coating, their threads must be masked; if they go in afterwards, the mounting holes must be masked so that they still match the fastener maker's hole specification.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Masking before powder coating: a plug in a tapped hole, a cap on a stud and tape on a contact pad</title><rect x=\"150\" y=\"40\" width=\"20\" height=\"14\" fill=\"#0f766e\"/><text x=\"178\" y=\"52\" fill=\"#1f2a37\">Coating</text><rect x=\"330\" y=\"40\" width=\"20\" height=\"14\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"358\" y=\"52\" fill=\"#1f2a37\">Mask</text><rect x=\"510\" y=\"40\" width=\"20\" height=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"538\" y=\"52\" fill=\"#1f2a37\">Metal</text><rect x=\"40\" y=\"190\" width=\"70\" height=\"10\" fill=\"#0f766e\"/><rect x=\"170\" y=\"190\" width=\"152\" height=\"10\" fill=\"#0f766e\"/><rect x=\"358\" y=\"190\" width=\"162\" height=\"10\" fill=\"#0f766e\"/><rect x=\"600\" y=\"190\" width=\"80\" height=\"10\" fill=\"#0f766e\"/><rect x=\"40\" y=\"230\" width=\"80\" height=\"10\" fill=\"#0f766e\"/><rect x=\"160\" y=\"230\" width=\"520\" height=\"10\" fill=\"#0f766e\"/><rect x=\"40\" y=\"200\" width=\"80\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"160\" y=\"200\" width=\"520\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"120\" y=\"200\" width=\"40\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"110\" y=\"176\" width=\"60\" height=\"24\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"322\" y=\"104\" width=\"36\" height=\"96\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"333\" y=\"116\" width=\"14\" height=\"84\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"520\" y=\"192\" width=\"80\" height=\"8\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"140\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Tapped hole</text><text x=\"140\" y=\"297\" text-anchor=\"middle\" fill=\"#0f766e\">Plug</text><text x=\"340\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Stud</text><text x=\"340\" y=\"297\" text-anchor=\"middle\" fill=\"#0f766e\">Cap</text><text x=\"560\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Contact pad</text><text x=\"560\" y=\"297\" text-anchor=\"middle\" fill=\"#0f766e\">Tape</text></svg><figcaption>Illustration: masks keep powder off a tapped hole, a press-in stud and an electrical contact pad, and the film stops at the edge of each mask (not to scale).</figcaption></figure>\n<h2>Quality Control and Inspection Methods</h2>",
+      "note": "New section on specifying masking, as required by the brief; PEM article link and figure."
+    },
+    {
+      "find": "<p>Coating thickness measurement requires non-destructive techniques suitable for production environments. Magnetic and eddy current gauges provide ±2-5% accuracy for most applications, while ultrasonic methods achieve ±1-2% precision on complex geometries.</p>",
+      "replace": "<p>Film thickness is measured non-destructively with handheld gauges: on steel with the <a data-link=\"src:iso-63004\">magnetic method for non-magnetizable coatings on magnetizable base metals</a> of ISO 2178, on aluminium with the eddy-current method of ISO 2360. Readings near edges and in tight corners are less reliable.</p>",
+      "note": "Unsourced accuracy percentages removed; ISO 2178 cited."
+    },
+    {
+      "find": "<p>Post-cure dimensional inspection must account for coating shrinkage during polymerization. Thermosetting powders typically shrink 2-5% during cure, affecting final dimensions and potentially creating internal stresses in thin-walled components.</p>",
+      "replace": "<p>Fits are best checked after cure with gauges or the mating part, because a thickness reading on a flat face says little about the film inside a hole. Adhesion is checked separately, typically with the cross-cut test of ISO 2409.</p>",
+      "note": "Unsourced 2-5 % cure shrinkage claim removed."
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Inspection Method</th>\n <th scope=\"col\">Accuracy</th>\n <th scope=\"col\">Cost per Test</th>\n <th scope=\"col\">Time Required</th>\n <th scope=\"col\">Best Application</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Magnetic Pull-off</td>\n <td>±5%</td>\n <td>€0.20</td>\n <td>10 seconds</td>\n <td>Ferrous substrates</td>\n </tr>\n <tr>\n <td>Eddy Current</td>\n <td>±3%</td>\n <td>€0.35</td>\n <td>15 seconds</td>\n <td>Non-ferrous metals</td>\n </tr>\n <tr>\n <td>Ultrasonic</td>\n <td>±2%</td>\n <td>€0.50</td>\n <td>30 seconds</td>\n <td>Complex geometries</td>\n </tr>\n <tr>\n <td>Cross-section</td>\n <td>±1%</td>\n <td>€15.00</td>\n <td>45 minutes</td>\n <td>Quality validation</td>\n </tr>\n <tr>\n <td>Beta Backscatter</td>\n <td>±2%</td>\n <td>€0.80</td>\n <td>60 seconds</td>\n <td>Automated systems</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Inspection Method</th>\n <th scope=\"col\">Principle</th>\n <th scope=\"col\">Destructive</th>\n <th scope=\"col\">Best Application</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Magnetic (ISO 2178)</td>\n <td>Magnetic attraction or flux</td>\n <td>No</td>\n <td>Coatings on steel</td>\n </tr>\n <tr>\n <td>Eddy current (ISO 2360)</td>\n <td>Eddy currents in the base metal</td>\n <td>No</td>\n <td>Coatings on aluminium and other non-ferrous metals</td>\n </tr>\n <tr>\n <td>Ultrasonic</td>\n <td>Echo from the coating interface</td>\n <td>No</td>\n <td>Coatings on non-metallic substrates</td>\n </tr>\n <tr>\n <td>Cross-section</td>\n <td>Microscope reading of a cut section</td>\n <td>Yes</td>\n <td>Process qualification and disputes</td>\n </tr>\n <tr>\n <td>Gauge or mating part</td>\n <td>Fit check after cure</td>\n <td>No</td>\n <td>Holes, slots and threads</td>\n </tr>\n </tbody>\n</table>",
+      "note": "Table rebuilt: invented accuracies, euro costs and times removed; beta backscatter (a method for thin metallic coatings) replaced by fit gauging."
+    },
+    {
+      "find": "<p>Successful powder coating integration requires coordination between design, fabrication, and finishing operations. Our manufacturing services encompass this complete workflow to ensure dimensional accuracy throughout the production sequence.</p>",
+      "replace": "<p>In <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>, coating is usually the last process step, so every earlier operation has to leave room for it.</p>",
+      "note": "Leftover 'Our manufacturing services' sales sentence removed; service link to sheet metal."
+    },
+    {
+      "find": "<p>Pre-coating fabrication must account for coating thickness in all machined features. CNC programming requires offset adjustments typically ranging from 0.050-0.150 mm depending on expected coating thickness and feature criticality.</p>",
+      "replace": "",
+      "note": "Unsourced 0.050-0.150 mm offsets removed; covered by the worked example."
+    },
+    {
+      "find": "<p>Fixturing design affects coating distribution and final dimensions. Contact points create coating shadows, while excessive clamping force can deform thin sections during the curing cycle. Spring-loaded fixtures maintain part positioning while accommodating thermal expansion.</p>",
+      "replace": "<p>Each part hangs on a hook or fixture during spraying and cure, and the contact points stay uncoated. The drawing should show where hanging points are allowed, and thin parts need support so that they do not sag in the oven.</p>",
+      "note": "Reworded; parts are hung rather than clamped for powder coating."
+    },
+    {
+      "find": "<p>Weld joint preparation becomes critical since coating thickness variations around heat-affected zones can create stress concentrations and dimensional inconsistencies. Post-weld grinding to uniform surface profile ensures consistent coating application.</p>",
+      "replace": "",
+      "note": "Merged into the steel preparation paragraph and the weld FAQ."
+    },
+    {
+      "find": "<p>Similar to <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> that require precise temperature and pressure control, powder coating demands careful parameter management to achieve consistent results across production runs.</p>",
+      "replace": "",
+      "note": "Off-topic injection molding service link and paragraph removed."
+    },
+    {
+      "find": "<p>Coating-optimized design reduces both material costs and dimensional variation while maintaining functional requirements. Simple geometric features coat more uniformly than complex shapes, reducing thickness variation and improving predictability.</p>",
+      "replace": "<p>Coating-friendly design reduces cost and variation: open, simple shapes coat more evenly than deep recesses and tight inside corners. The <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a> cover the bending and joining choices that come before coating.</p>",
+      "note": "Topic page link added."
+    },
+    {
+      "find": "<p>Part consolidation through welding or mechanical assembly before coating eliminates multiple coating operations and reduces dimensional stack-up. Single-piece construction typically costs 15-25% less than coating individual components separately.</p>",
+      "replace": "<p>Welding or assembling parts before coating avoids coating several parts separately and removes coated interfaces from the stack-up, as long as every surface of the assembly can still be reached by the powder.</p>",
+      "note": "Unsourced 15-25 % saving removed."
+    },
+    {
+      "find": "<p>Surface preparation requirements vary significantly based on substrate condition and coating specification. Mill scale removal adds €1.50-3.00 per square meter but ensures consistent coating adhesion and thickness. Chemical cleaning costs €0.80-1.20 per square meter and suits most commercial applications.</p>",
+      "replace": "",
+      "note": "Preparation costs removed; preparation is covered by the substrate table."
+    },
+    {
+      "find": "<p>Reclaim powder systems can reduce material costs by 20-40% while maintaining coating quality. However, thickness control becomes more challenging due to particle size changes during the reclaim process, requiring more frequent calibration and monitoring.</p>",
+      "replace": "",
+      "note": "Reclaim paragraph with unsourced 20-40 % saving removed."
+    },
+    {
+      "find": "<p>Electrostatic discs and rotary bell applicators provide superior thickness uniformity compared to conventional spray guns. These systems achieve ±5-8% thickness variation across flat surfaces and ±10-15% on complex geometries, improving dimensional predictability.</p>",
+      "replace": "",
+      "note": "Advanced coating technologies section removed (unsourced variation figures and wavelengths)."
+    },
+    {
+      "find": "<p>Pulse charging technology allows precise control over powder deposition rates and final thickness. Short pulse duration (0.1-0.5 seconds) builds thin films gradually, while longer pulses (1-3 seconds) achieve maximum thickness efficiently.</p>",
+      "replace": "",
+      "note": "Unsupported 'pulse charging' paragraph with invented durations removed."
+    },
+    {
+      "find": "<p>Infrared curing systems offer improved temperature control compared to convection ovens, reducing coating flow and achieving more consistent final dimensions. Near-infrared wavelengths (0.7-1.4 μm) penetrate powder films effectively while minimizing substrate heating.</p>",
+      "replace": "",
+      "note": "Advanced coating technologies section removed (unsourced variation figures and wavelengths)."
+    },
+    {
+      "find": "<p>Automotive components require coating thickness uniformity within ±10 microns for proper fit and finish. Door handles, trim pieces, and structural components must maintain dimensional accuracy while providing corrosion protection for 10+ year service life.</p>",
+      "replace": "",
+      "note": "Industry section removed (unsourced tolerances, Cpk, FDA and surgical claims); the EMC masking point moved to the masking list."
+    },
+    {
+      "find": "<p>Aerospace applications demand statistical process control with Cpk values exceeding 1.33 for all dimensional characteristics. Coating thickness documentation becomes part of the permanent record, requiring traceability to individual powder lots and cure cycles.</p>",
+      "replace": "",
+      "note": "Industry section removed (unsourced tolerances, Cpk, FDA and surgical claims); the EMC masking point moved to the masking list."
+    },
+    {
+      "find": "<p>Medical device components often specify biocompatible powder formulations with controlled thickness for FDA compliance. Surgical instruments require coating thickness below 50 microns to maintain sharpness and tactile feedback.</p>",
+      "replace": "",
+      "note": "Industry section removed (unsourced tolerances, Cpk, FDA and surgical claims); the EMC masking point moved to the masking list."
+    },
+    {
+      "find": "<p>Electronics enclosures need precise thickness control around cooling vents and connector openings. Excessive coating build-up can restrict airflow or prevent proper mating, while insufficient coverage compromises EMI shielding effectiveness.</p>",
+      "replace": "",
+      "note": "Industry section removed (unsourced tolerances, Cpk, FDA and surgical claims); the EMC masking point moved to the masking list."
+    },
+    {
+      "find": "<p>Orange peel texture indicates excessive coating thickness or improper cure conditions. Reducing powder flow rate by 10-20% or increasing cure temperature by 10-15°C typically resolves surface quality issues while maintaining adequate protection.</p>",
+      "replace": "<p>Orange peel texture is usually linked to film thickness, powder particle size or cure conditions. The coater corrects it by adjusting powder output and the oven profile within the limits of the powder data sheet.</p>",
+      "note": "Unsourced 10-20 % and 10-15 °C adjustments removed."
+    },
+    {
+      "find": "<p>Thin spots around edges and corners result from excessive part grounding or inadequate powder charging. Adjusting electrostatic voltage from 60-90 kV often improves coverage uniformity without significantly affecting overall thickness.</p>",
+      "replace": "<p>Thin spots in inside corners come from the Faraday cage effect; lower gun voltage, better gun positions and good part grounding help the powder reach them.</p>",
+      "note": "Corrected: 'excessive grounding' is not a cause; unsourced 60-90 kV removed."
+    },
+    {
+      "find": "<p>Coating runs and sags occur when film thickness exceeds critical limits before gelation. Most powder formulations begin flowing at 80-120 microns, requiring temperature ramp control to prevent defects on vertical surfaces.</p>",
+      "replace": "<p>Runs and sags occur when a heavy film flows before it gels, mostly on vertical surfaces. A thinner film or a powder with a faster gel time solves the problem.</p>",
+      "note": "Unsourced 80-120 micron threshold removed."
+    },
+    {
+      "find": "<h3>How much should I reduce hole diameters to account for powder coating thickness?</h3>",
+      "replace": "<h3>How much larger should holes be made to allow for powder coating?</h3>",
+      "note": "Question corrected (holes are enlarged, not reduced)."
+    },
+    {
+      "find": "<p>Reduce hole diameters by twice the expected coating thickness. For 75-micron coating, increase drill size by 0.15 mm. A 10.0 mm finished hole requires a 10.15 mm drilled diameter before coating to achieve proper final dimensions.</p>",
+      "replace": "<p>Cut the bare hole larger by twice the expected film thickness and check that the coating spread fits the tolerance; with an assumed 75 µm per face, a 10.0 mm finished hole is cut at about 10.15 mm. For close fits, mask the hole instead.</p>",
+      "note": "Contradiction (reduce vs increase) corrected; 75 µm marked as assumed."
+    },
+    {
+      "find": "<h3>Can powder coating thickness be controlled to ±10 microns consistently?</h3>",
+      "replace": "<h3>How tightly can powder coating thickness be controlled?</h3>",
+      "note": "Question without an invented figure."
+    },
+    {
+      "find": "<p>Yes, with proper equipment calibration and process control. Electrostatic disc applicators combined with automated powder flow control can maintain ±10-15 micron consistency on flat surfaces, though complex geometries may show ±20-25 micron variation.</p>",
+      "replace": "<p>No general figure applies. Ask the coater which film range they can hold on your part, on the faces that matter, and design fits around that range.</p>",
+      "note": "Unsourced ±10-15 and ±20-25 micron figures removed."
+    },
+    {
+      "find": "<p>Thread cutting should occur after coating for critical applications. Mask threads during coating or use specialized low-temperature curing formulations that won't damage tap cutting tools. Pre-coating threading requires oversized tap drills and risks thread damage during coating removal.</p>",
+      "replace": "<p>Usually the threads are tapped before coating and masked with plugs, or chased after coating. Tapping a coated hole for the first time leaves bare metal in the thread and can chip the film around it.</p>",
+      "note": "Unsupported low-temperature powder and tap drill claims removed."
+    },
+    {
+      "find": "<p>Use IT12 or IT13 tolerance grades for non-critical dimensions on coated parts, tightening to IT9 or IT10 for functional surfaces with post-coating machining. Standard ISO 2768-m general tolerances become insufficient for precision assemblies involving powder-coated components.</p>",
+      "replace": "<p>A general tolerance class of ISO 2768:2026 for sizes without a fit, and explicit tolerances for fits, threads and contact surfaces, with a note saying whether they apply after coating.</p>",
+      "note": "Withdrawn ISO 2768-m replaced by the 2026 edition without class numbers; unsourced IT grade recommendations removed."
+    },
+    {
+      "find": "<p>Coating adds approximately 0.1-0.4 g per square meter per micron of thickness. A 1000 cm² part with 100-micron coating gains 1-4 grams, potentially affecting dynamic balance in rotating components or precision mechanisms.</p>",
+      "replace": "<p>Added mass equals coated area × film thickness × density of the cured film; one micrometre over one square metre is one cubic centimetre of coating. For rotating parts, check the balance after coating.</p>",
+      "note": "Wrong figures (0.1-0.4 g per m² per µm, about ten times too low for typical powder densities) replaced by the calculation method."
+    },
+    {
+      "find": "<p>Selective masking allows thickness variation but increases cost by €2-5 per masked feature. Alternatively, specify post-coating machining for critical dimensions while accepting standard thickness on non-functional surfaces.</p>",
+      "replace": "<p>Yes, by masking selected areas, by applying a second coat only where it is needed, or by machining critical faces after coating.</p>",
+      "note": "Unsourced €2-5 removed."
+    },
+    {
+      "find": "<p>Weld areas typically receive 80-120% of nominal thickness due to surface roughness and geometric effects. Heat-affected zones may show reduced adhesion, requiring mechanical surface preparation before coating for consistent results.</p>",
+      "replace": "<p>Welds and their surroundings often coat less evenly because of roughness and geometry, and spatter or scale under the film weakens adhesion. Grinding welds smooth and cleaning the heat-affected zone before pretreatment gives a more consistent film.</p>",
+      "note": "Unsourced 80-120 % removed."
+    },
+    {
+      "find": "<h2>Advanced Coating Technologies and Thickness Control</h2>",
+      "replace": "",
+      "note": "Section heading removed with its section."
+    },
+    {
+      "find": "<p>Plasma pretreatment enhances coating adhesion on difficult substrates while maintaining dimensional accuracy. Low-pressure plasma cleaning removes surface contaminants without mechanical abrasion, preserving base material dimensions before coating.</p>",
+      "replace": "",
+      "note": "Removed with the advanced technologies section."
+    },
+    {
+      "find": "<h2>Industry-Specific Applications and Requirements</h2>",
+      "replace": "",
+      "note": "Section heading removed with its section."
+    },
+    {
+      "find": "<h3>What tolerance grade should I specify for powder-coated sheet metal parts?</h3>",
+      "replace": "<h3>What tolerance grade suits powder-coated sheet metal parts?</h3>",
+      "note": "First person removed."
+    },
+    {
+      "find": "<h3>Can I specify different coating thicknesses on the same part?</h3>",
+      "replace": "<h3>Can one part have different coating thicknesses?</h3>",
+      "note": "First person removed."
+    },
+    {
+      "find": "<p>Destructive testing through cross-sectional analysis offers definitive thickness measurement and coating quality assessment. This method identifies delamination, porosity, and adhesion issues that affect long-term dimensional stability.</p>",
+      "replace": "<p>Destructive testing through cross-sectional analysis gives a definitive thickness reading at any point of the part, including inside holes and corners, and also reveals porosity and poor adhesion.</p>",
+      "note": "Reworded."
+    },
+    {
+      "find": "<p>Delamination between coating and substrate indicates contamination or inadequate surface preparation. Solvent cleaning followed by mechanical abrasion typically restores proper adhesion and coating integrity.</p>",
+      "replace": "<p>Delamination between coating and substrate indicates contamination, inadequate surface preparation or under-cure. The affected parts are stripped, cleaned and pretreated again before recoating.</p>",
+      "note": "Remedy corrected."
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "For sizes without a fit, general tolerances are usually enough, for example the tolerance classes of ISO 2768:2026 for general linear and angular sizes."
+      },
+      {
+        "pool_id": "iso-63004",
+        "sentence": "On steel, the magnetic method for non-magnetizable coatings on magnetizable base metals is standardized in ISO 2178; on aluminium and other non-magnetic metals, the eddy-current method of ISO 2360 is used."
+      }
+    ],
+    "internal_links": [
+      "minimum bend radii of the metal -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061 (kept, anchor changed)",
+      "6061 aluminium -> material:aluminium-6061",
+      "phosphate conversion coating -> Phosphate Coating: Pre-Treatment for Paint Adhesion on Carbon Steel",
+      "galvanized and stainless steel -> Galvanized vs. Stainless Steel: Corrosion Resistance in Outdoor Enclosures",
+      "tolerance stacking for multi-bend parts -> Tolerance Stacking in Multi-Bend Parts: Cumulative Error Budgets",
+      "self-clinching nuts and studs -> PEM Fasteners: Selecting the Right Press-Fit Nuts for Thin Aluminum",
+      "sheet metal fabrication -> page:services/sheet-metal (replaces the injection molding service link)",
+      "sheet metal design guides -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Leftover 'Our manufacturing services encompass this complete workflow' sentence; injection molding service link and paragraph; the 'Advanced Coating Technologies' section (pulse charging, applicator variation, NIR wavelengths, plasma) and the 'Industry-Specific Applications' section (automotive, aerospace Cpk, FDA and surgical claims), both built on unsourced figures; particle size, CNC offset, reclaim and preparation cost paragraphs; all euro prices, test times and accuracy percentages in both tables (rebuilt qualitatively).",
+    "figures": [
+      "Cross-section of a hole and a tab with a film of thickness t on every surface: the hole shrinks from D to D − 2t, the tab grows from W to W + 2t.",
+      "Cross-section of a coated sheet with three masks: a plug in a tapped hole, a cap on a press-in stud and tape on a contact pad; the coating stops at each mask."
+    ],
+    "standards": "ISO 2768 (withdrawn 1989 edition, named twice) replaced by ISO 2768:2026, without class letters or numbers; ISO 2178:2016 cited for the magnetic thickness method; ISO 2360 (eddy current) and ISO 2409 (cross-cut test) named without links.",
+    "unsourced": "Removed: 50-150, 60-120, 150-500 micron film ranges; particle sizes 10-30 and 30-80 microns; 70-80 % and 120-150 % corner and edge build-up; cure temperatures 180-200 °C and 160-180 °C; 1.5 % change; M6 tap drill 5.0 to 5.2 mm; H7/g6 slot example; material table thickness ranges, uniformity factors, edge factors and euro/m² prices; phosphate 5-10 microns; masking €0.50-1.20 and €2-5 per feature; 24.925 +0.175/-0.025 example; gauge accuracies ±1-5 %; inspection costs and times; cure shrinkage 2-5 %; CNC offsets 0.050-0.150 mm; 15-25 % consolidation saving; €1.50-3.00 and €0.80-1.20 per m² preparation costs; 20-40 % reclaim saving; ±5-8 % and ±10-15 % applicator variation; pulse durations; NIR 0.7-1.4 µm; automotive ±10 microns and 10+ years; Cpk 1.33; surgical instruments below 50 microns; orange peel adjustments 10-20 % and 10-15 °C; 60-90 kV; runs at 80-120 microns; FAQ ±10-15 and ±20-25 microns; IT12/IT13 and IT9/IT10 recommendations; weld build-up 80-120 %. Corrected: hole FAQ said reduce and increase at once; coating weight 0.1-0.4 g per m² per micron was about ten times too low (replaced by the calculation method); thin spots are not caused by excessive grounding; the coating does not provide EMI shielding but insulates contact faces. Kept as labelled examples with assumed values: 75 µm film on a 10.0 mm hole, 60-100 µm film on a 25.0 ± 0.1 mm slot (arithmetic only)."
+  }
+}

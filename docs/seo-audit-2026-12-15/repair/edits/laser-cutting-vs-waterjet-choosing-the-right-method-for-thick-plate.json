@@ -1,0 +1,182 @@
+{
+  "slug": "laser-cutting-vs-waterjet-choosing-the-right-method-for-thick-plate",
+  "meta_title": "Laser Cutting vs Waterjet for Thick Plate | Microns Hub",
+  "meta_description": "Laser cutting vs waterjet for thick plate: thickness limits, edge quality, heat-affected zone, kerf taper, speed and cost factors that decide the method.",
+  "excerpt": "Laser or abrasive waterjet for thick plate? Compare thickness limits, edge quality, heat-affected zones, taper and cost drivers before choosing a method.",
+  "edits": [
+    {
+      "find": "<li>Laser cutting dominates speed and cost-effectiveness for plates 25-50 mm thick in carbon steels</li>",
+      "replace": "<li>Laser cutting is usually the faster and cheaper choice for carbon steel plate within the laser's thickness range</li>",
+      "note": "unsourced thickness band softened"
+    },
+    {
+      "find": "<p>Laser cutting utilizes a focused beam of coherent light, typically from fiber or CO2 sources, combined with assist gases to melt and blow away material. For thick plates, fiber lasers with power ratings from 6 kW to 30 kW are standard, with higher powers enabling faster cutting speeds and improved thick section capability. The process generates significant heat input, creating a heat-affected zone (HAZ) that extends 0.1-0.5 mm from the cut edge depending on material and thickness.</p>",
+      "replace": "<p>Laser cutting, the standard profiling method in <a data-link=\"page:services/sheet-metal\">sheet metal and plate fabrication</a>, uses a focused beam of coherent light, typically from <a data-link=\"article:783fd22a-cd7f-4e1d-9db5-c06ca8364010\">fiber or CO2 sources</a>, combined with assist gases to melt and blow away material. For thick plates, multi-kilowatt fiber lasers are common, and higher power enables faster cutting and thicker sections. The process puts heat into the part and leaves a heat-affected zone (HAZ) along the cut edge whose depth depends on material, thickness and cutting parameters.</p>",
+      "note": "service link at first discussion; article link; unsourced power and HAZ numbers softened"
+    },
+    {
+      "find": "<p>Waterjet cutting employs ultra-high pressure water (typically 60,000-90,000 PSI) mixed with abrasive garnet particles to erode material through mechanical action. This cold cutting process generates no HAZ and can cut virtually any material regardless of hardness or thermal properties. The process operates at much slower speeds than laser but delivers superior edge quality and dimensional accuracy for thick sections.</p>",
+      "replace": "<p>Abrasive waterjet cutting uses ultra-high-pressure water mixed with abrasive garnet particles to erode material through mechanical action. This cold cutting process generates no HAZ and can cut virtually any material regardless of hardness or thermal properties. It cuts steel more slowly than a laser within the laser's range, but its edge carries no thermal effects at any thickness.</p>",
+      "note": "unsourced pressure range removed; accuracy claim softened"
+    },
+    {
+      "find": "<p>These thickness ranges represent practical limits where acceptable cut quality and reasonable production speeds can be maintained. Exceeding optimal ranges typically results in poor edge quality, excessive taper, or uneconomical cutting speeds.</p>",
+      "replace": "<p>These ranges are indicative practical limits where acceptable cut quality and reasonable production speeds can be maintained. Actual limits depend on laser power, assist gas, abrasive feed and the edge quality required, so confirm them for a specific job. Exceeding optimal ranges typically results in poor edge quality, excessive taper, or uneconomical cutting speeds.</p>",
+      "note": "table marked as indicative"
+    },
+    {
+      "find": "The HAZ extends 0.2-0.8 mm depending on material and thickness, potentially affecting mechanical properties in critical applications.</p>",
+      "replace": "The HAZ depth depends on material, thickness and cutting parameters, and it can affect mechanical properties in critical applications.</p>",
+      "note": "unsourced and inconsistent HAZ range removed"
+    },
+    {
+      "find": "<p>Waterjet cutting delivers consistent edge quality throughout the full material thickness with minimal taper (typically 0.003-0.005 mm per mm of thickness). The edge exhibits a fine, uniform texture from the abrasive cutting action without metallurgical changes. This makes waterjet ideal for applications requiring <a href=\"/en/blog/deburring-standards-specifying-edge-conditions-for-safe-handling\" data-link=\"article:b3314069-ad47-45c8-b669-f7fb17367f11\">precise edge conditions for safe handling</a> or subsequent welding operations.</p>",
+      "replace": "<p>Waterjet cutting leaves an edge without metallurgical changes. The upper part of the cut has a fine, uniform texture from the abrasive action; as thickness or cutting speed increases, the jet lags behind and leaves curved striations toward the bottom, and the kerf can taper. Slowing the cut improves the lower edge at the cost of time. The absence of heat effects makes waterjet a good fit for parts that are welded or machined afterwards.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a laser cut and an abrasive waterjet cut in thick plate</title><rect x=\"60\" y=\"90\" width=\"122\" height=\"160\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"198\" y=\"90\" width=\"122\" height=\"160\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"171\" y=\"91\" width=\"10\" height=\"158\" fill=\"#b45309\"/><rect x=\"199\" y=\"91\" width=\"10\" height=\"158\" fill=\"#b45309\"/><polygon points=\"174,250 182,250 180,264\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><polygon points=\"198,250 206,250 200,266\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"190\" y1=\"22\" x2=\"190\" y2=\"70\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"190,84 183,68 197,68\" fill=\"#0f766e\"/><text x=\"204\" y=\"46\" fill=\"#0f766e\">Laser beam</text><line x1=\"176\" y1=\"200\" x2=\"112\" y2=\"286\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"100\" y=\"302\" text-anchor=\"middle\" fill=\"#b45309\">HAZ</text><line x1=\"203\" y1=\"262\" x2=\"250\" y2=\"286\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"262\" y=\"302\" text-anchor=\"middle\" fill=\"#1f2a37\">Dross</text><text x=\"190\" y=\"340\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Laser cut</text><polygon points=\"400,90 518,90 524,250 400,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"542,90 660,90 660,250 536,250\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"530\" y1=\"22\" x2=\"530\" y2=\"70\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"530,84 523,68 537,68\" fill=\"#0f766e\"/><text x=\"544\" y=\"46\" fill=\"#0f766e\">Abrasive jet</text><line x1=\"539\" y1=\"180\" x2=\"600\" y2=\"286\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"610\" y=\"302\" text-anchor=\"middle\" fill=\"#1f2a37\">Kerf taper</text><line x1=\"512\" y1=\"170\" x2=\"450\" y2=\"286\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"450\" y=\"302\" text-anchor=\"middle\" fill=\"#0f766e\">No HAZ</text><text x=\"530\" y=\"340\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1f2a37\">Abrasive waterjet</text></svg><figcaption>Illustration: section through a laser cut and an abrasive waterjet cut in thick plate; the laser kerf is narrow with a heat-affected zone and possible dross, the waterjet kerf is wider, can taper and has no heat-affected zone (not to scale).</figcaption></figure>",
+      "note": "corrected waterjet edge description (lag, taper); unsourced taper ratio removed; figure 1; reviewer: deburring link sat on a non sequitur (heat effects have nothing to do with safe-handling edges); link moved to the deburring mention"
+    },
+    {
+      "find": "<p>Surface roughness values differ significantly between processes. Laser cutting typically produces Ra values of 6.3-12.5 μm on thick plates, while waterjet achieves 1.6-6.3 μm consistently. This difference often eliminates secondary machining requirements for waterjet parts.</p>",
+      "replace": "<p>Surface roughness depends on the cutting speed and quality level chosen for either process, so specify the edge finish a part actually needs rather than assuming one process is always smoother. For laser cuts, the <a data-link=\"src:iso-60321\">ISO 9013 quality tolerances for thermal cuts</a> give a common language for edge quality; the standard covers laser cuts from 0.5 mm to 32 mm thick, and it does not apply to waterjet, which is not a thermal process.</p>",
+      "note": "unsourced Ra ranges removed; ISO 9013 source with its stated scope"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Thickness (mm)</th>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Laser Speed (mm/min)</th>\n <th scope=\"col\">Waterjet Speed (mm/min)</th>\n <th scope=\"col\">Laser Pierce Time (sec)</th>\n <th scope=\"col\">Waterjet Pierce Time (sec)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>25</td>\n <td>Carbon Steel</td>\n <td>800-1200</td>\n <td>200-300</td>\n <td>2-4</td>\n <td>10-15</td>\n </tr>\n <tr>\n <td>40</td>\n <td>Carbon Steel</td>\n <td>300-500</td>\n <td>150-200</td>\n <td>5-8</td>\n <td>15-25</td>\n </tr>\n <tr>\n <td>50</td>\n <td>Stainless 316L</td>\n <td>200-300</td>\n <td>120-180</td>\n <td>8-12</td>\n <td>20-30</td>\n </tr>\n <tr>\n <td>75</td>\n <td>Aluminum 6061</td>\n <td>Not practical</td>\n <td>100-150</td>\n <td>N/A</td>\n <td>25-40</td>\n </tr>\n <tr>\n <td>100</td>\n <td>Carbon Steel</td>\n <td>Not practical</td>\n <td>80-120</td>\n <td>N/A</td>\n <td>40-60</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Factor</th>\n <th scope=\"col\">Laser (thick plate)</th>\n <th scope=\"col\">Abrasive waterjet</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Speed in carbon steel within laser range</td>\n <td>Faster</td>\n <td>Slower</td>\n </tr>\n <tr>\n <td>Speed as thickness grows</td>\n <td>Falls steeply near the machine's limit</td>\n <td>Falls steadily, but cutting continues well beyond laser limits</td>\n </tr>\n <tr>\n <td>Piercing</td>\n <td>Takes longer as thickness grows</td>\n <td>Takes longer as thickness grows; care needed with brittle or layered materials</td>\n </tr>\n <tr>\n <td>Heat input</td>\n <td>HAZ along the edge</td>\n <td>None (cold process)</td>\n </tr>\n <tr>\n <td>Kerf</td>\n <td>Narrow</td>\n <td>Wider</td>\n </tr>\n </tbody>\n</table>",
+      "note": "speed table: unsourced and implausible waterjet speeds replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Piercing time becomes increasingly significant for thick plates, particularly affecting small parts with multiple piercings. Laser piercing degrades rapidly with thickness, while waterjet piercing time increases more linearly but starts from a higher baseline.</p>",
+      "replace": "<p>Piercing time becomes increasingly significant for thick plates, particularly for small parts with many pierce points. Placing pierce points and lead-ins in scrap material keeps pierce marks off the finished edge.</p>",
+      "note": "unsourced comparative pierce claims softened"
+    },
+    {
+      "find": "<p><strong>Carbon Steel Performance:</strong> Carbon steels respond excellently to laser cutting up to 40-50 mm thickness due to the exothermic reaction between iron and oxygen assist gas. This reaction provides additional cutting energy, enabling faster speeds and cleaner cuts. Waterjet cutting of carbon steel produces superior edge quality but at significantly slower speeds for thinner sections.</p>",
+      "replace": "<p><strong>Carbon Steel Performance:</strong> Carbon steels respond well to laser cutting with oxygen assist, because the <a data-link=\"src:twi-laser-cutting\">exothermic reaction between the molten steel and the oxygen assist gas</a> adds energy to the cut. This enables faster speeds in thick sections. Waterjet cutting of carbon steel gives an edge free of heat effects, but more slowly.</p>",
+      "note": "TWI source for the oxygen exothermic reaction; unsourced thickness removed"
+    },
+    {
+      "find": "<p><strong>Stainless Steel Challenges:</strong> Stainless steels present difficulties for laser cutting due to high reflectivity and thermal conductivity. Nitrogen assist gas is typically required to prevent oxidation, increasing operating costs. Waterjet cutting eliminates these concerns while providing excellent results across all stainless grades.</p>",
+      "replace": "<p><strong>Stainless Steel Challenges:</strong> Stainless steels, including <a data-link=\"material:stainless-steel-316l\">grades such as 316L</a>, are usually laser cut with nitrogen assist to keep the edge free of oxide. Nitrogen does not react with the melt, so the laser alone supplies the cutting energy and thick stainless cuts more slowly than carbon steel of the same thickness; the nitrogen consumption also adds to operating cost. Waterjet cutting avoids these concerns and leaves an oxide-free edge on all stainless grades.</p>",
+      "note": "wrong claim corrected (stainless has low, not high, thermal conductivity; the issue is nitrogen fusion cutting); material link"
+    },
+    {
+      "find": "<p><strong>Exotic Alloys:</strong> Materials like Inconel, Hastelloy, and tool steels are better suited to waterjet cutting due to their high-temperature strength and work hardening characteristics that complicate laser processing.</p>",
+      "replace": "<p><strong>Exotic Alloys:</strong> Nickel alloys such as Inconel and Hastelloy, and hardened tool steels, are often sent to waterjet, particularly in thick sections, because a cold cut leaves no heat-affected or re-hardened edge to complicate later machining.</p>",
+      "note": "reasoning softened"
+    },
+    {
+      "find": "<p>Laser cutting tolerances for thick plates typically range from ±0.1-0.3 mm depending on thickness and material. Thermal distortion becomes a significant factor as thickness increases, potentially affecting dimensional accuracy on large parts. The kerf width (typically 0.2-0.4 mm) remains relatively consistent but slight taper may develop in thick sections.</p>\n<p>Waterjet cutting consistently achieves tolerances of ±0.05-0.1 mm across the full thickness range with minimal taper. The narrow kerf width (0.8-1.2 mm) and cold cutting process eliminate thermal distortion concerns. However, longer cutting times may allow for slight machine drift on very long cuts.</p>",
+      "replace": "<p>Laser cutting tolerances on thick plate depend on thickness, material and machine. Thermal distortion becomes a significant factor as thickness increases, potentially affecting dimensional accuracy on large parts. The kerf is narrow and relatively consistent, but slight taper may develop in thick sections.</p>\n<p>Waterjet cutting has no thermal distortion, which helps on large parts and on parts with closely spaced features. Its kerf is wider than a laser kerf, and in thick plate the jet can produce taper; cutting heads with taper compensation and slower cutting speeds reduce it. Longer cutting times may also allow slight machine drift on very long cuts. For either process, agree tolerances for the specific thickness with the shop rather than relying on a generic figure.</p>",
+      "note": "unsourced tolerance and kerf numbers removed; wrong 'narrow kerf' for waterjet corrected"
+    },
+    {
+      "find": " <tr>\n <td>Hourly Operating Rate</td>\n <td>€45-85</td>\n <td>€55-95</td>\n <td>Medium</td>\n </tr>\n <tr>\n <td>Setup Time</td>\n <td>15-30 minutes</td>\n <td>20-40 minutes</td>\n <td>High for small batches</td>\n </tr>\n <tr>\n <td>Material Utilization</td>\n <td>85-92%</td>\n <td>88-95%</td>\n <td>High for expensive materials</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>Often required</td>\n <td>Rarely required</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Consumable Costs</td>\n <td>€2-8 per hour</td>\n <td>€15-25 per hour</td>\n <td>Medium</td>\n </tr>",
+      "replace": " <tr>\n <td>Hourly Operating Rate</td>\n <td>Usually lower</td>\n <td>Usually higher</td>\n <td>Medium</td>\n </tr>\n <tr>\n <td>Setup Time</td>\n <td>Short</td>\n <td>Short</td>\n <td>High for small batches</td>\n </tr>\n <tr>\n <td>Material Utilization</td>\n <td>Narrow kerf allows tight nesting</td>\n <td>Wider kerf; no heat limits on part spacing</td>\n <td>High for expensive materials</td>\n </tr>\n <tr>\n <td>Secondary Operations</td>\n <td>Dross removal and deburring often required</td>\n <td>Usually fewer</td>\n <td>High</td>\n </tr>\n <tr>\n <td>Consumables</td>\n <td>Assist gas, nozzles, protective windows</td>\n <td>Garnet abrasive, seals, orifices, mixing tubes</td>\n <td>Medium</td>\n </tr>",
+      "note": "unsourced prices, times and utilisation percentages replaced by qualitative values"
+    },
+    {
+      "find": "Waterjet cutting requires abrasive garnet (€0.30-0.50 per kg), high-pressure seals, and periodic jewel orifice replacement.</p>",
+      "replace": "Waterjet cutting consumes abrasive garnet, the largest running cost, together with high-pressure seals and periodic jewel orifice replacement.</p>",
+      "note": "unsourced price removed"
+    },
+    {
+      "find": "tight nesting is required for material efficiency, or budget constraints favor lower hourly rates",
+      "replace": "<a data-link=\"article:547f3f49-54c3-4258-bb80-1050ae196931\">tight nesting</a> is required for material efficiency, or budget constraints favor lower hourly rates",
+      "note": "article link"
+    },
+    {
+      "find": "no HAZ is acceptable, materials include aluminum, stainless steel, or exotic alloys, tight tolerances are critical throughout thickness, or the application",
+      "replace": "no HAZ is acceptable, the plate is thick aluminum, stainless steel or an exotic alloy, thermal distortion must be avoided, or the application",
+      "note": "unsupported tolerance claim softened; reviewer: aligned with the body: stainless can be laser cut; waterjet preference is for thick sections"
+    },
+    {
+      "find": "This streamlined workflow often offsets the slower cutting speeds through reduced handling and secondary operations. Integration with <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> is seamless due to the superior edge quality and dimensional accuracy.</p>\n<p>Both processes complement the full range of our manufacturing services including forming, welding, and finishing operations. The key is selecting the cutting method that optimizes the entire production workflow rather than focusing solely on cutting performance.</p>",
+      "replace": "This streamlined workflow can offset the slower cutting speeds through reduced handling and secondary operations. Waterjet is also a common way to cut blanks that are finished by CNC machining, since the edge has no hardened layer.</p>\n<p>Both processes feed downstream forming, welding and finishing operations, which further <a data-link=\"page:blog/category/sheet-metal\">sheet metal and fabrication guides</a> cover in detail. The key is selecting the cutting method that optimizes the entire production workflow rather than focusing solely on cutting performance.</p>",
+      "note": "second service link and 'our manufacturing services' removed; topic page link"
+    },
+    {
+      "find": "<p>Both processes consume significant electrical energy, with laser systems typically drawing 20-100 kW and waterjet systems requiring 50-200 kW depending on size and configuration. Energy efficiency considerations favor laser cutting for most applications within its capability range.</p>",
+      "replace": "<p>Both processes consume significant electrical energy: the laser source with its chiller on one side, the high-pressure pump on the other. Because laser cutting is faster within its range, the energy per part usually favors laser for steels it can cut well.</p>",
+      "note": "unsourced power ranges removed"
+    },
+    {
+      "find": "<p>Laser cutting reliably handles carbon steel up to 40-50 mm and stainless steel to 30-40 mm with good edge quality. Waterjet cutting can process virtually any material up to 200+ mm thickness with consistent quality, limited primarily by machine throat depth rather than cutting capability.</p>",
+      "replace": "<p>Laser limits depend on power and assist gas; the ranges in the thickness table above are indicative, and good laser edges become harder to hold as the plate approaches the machine's limit. Abrasive waterjet can cut far thicker material of almost any kind, but cutting speed and lower-edge quality fall as thickness grows.</p>",
+      "note": "FAQ aligned with the body"
+    },
+    {
+      "find": "<p>Laser cutting is significantly faster for materials within its thickness capability, often 3-5 times faster than waterjet. However, as thickness approaches laser limits, the speed advantage diminishes while edge quality degrades. Waterjet maintains consistent cutting speeds regardless of thickness.</p>",
+      "replace": "<p>Laser cutting is significantly faster for steels within its thickness capability. However, as thickness approaches laser limits, the speed advantage diminishes while edge quality degrades. Waterjet speed also falls as thickness grows, but it keeps cutting well beyond laser limits.</p>",
+      "note": "unsourced factor removed; wrong claim (constant waterjet speed) corrected"
+    },
+    {
+      "find": "<p>Waterjet cutting consistently delivers superior dimensional accuracy (±0.05-0.1 mm) with minimal taper throughout the material thickness. Laser cutting accuracy degrades with thickness due to thermal effects and potential taper development, typically achieving ±0.1-0.3 mm on thick sections.</p>",
+      "replace": "<p>Waterjet cutting avoids thermal distortion, which helps on large, thick parts, but it can produce taper in thick sections unless taper compensation or slower speeds are used. Laser cutting accuracy degrades with thickness due to heat input and taper. Agree the tolerance for the specific thickness with the shop.</p>",
+      "note": "unsourced tolerances removed"
+    },
+    {
+      "find": "<p>Laser cutting generally offers lower hourly rates (€45-85 vs €55-95 for waterjet) but may require secondary operations. Waterjet has higher consumable costs (€15-25/hour vs €2-8/hour) but rarely needs additional processing.",
+      "replace": "<p>Laser cutting generally offers lower hourly rates but may require secondary operations. Waterjet has higher consumable costs, mainly abrasive, but often needs less edge finishing.",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "<li>Waterjet excels for plates over 100 mm thick with superior edge quality and no heat-affected zones</li>",
+      "replace": "<li>Abrasive waterjet keeps cutting well beyond laser thickness limits and leaves no heat-affected zone</li>",
+      "note": "reviewer: 100 mm threshold and 'superior edge quality' unsupported; thick waterjet edges show lag and taper"
+    },
+    {
+      "find": "<li>Material type dictates method selection: reflective materials favor waterjet, carbon steels favor laser</li>",
+      "replace": "<li>Material type matters: carbon steel favors laser, while thick aluminium, copper and heat-sensitive alloys often go to waterjet</li>",
+      "note": "reviewer: fibre lasers cut reflective metals (TWI); the waterjet preference applies to thick sections"
+    },
+    {
+      "find": "<p>Parts cut by laser often require deburring, edge finishing, or stress relief operations, particularly for thick sections. The HAZ may necessitate heat treatment to restore mechanical properties in critical applications.",
+      "replace": "<p>Parts cut by laser often require dross removal and <a data-link=\"article:b3314069-ad47-45c8-b669-f7fb17367f11\">deburring to a specified edge condition</a>, particularly in thick sections. Where the HAZ matters in a critical application, it is usually machined away or the part is heat treated.",
+      "note": "reviewer: deburring link at the deburring mention; HAZ claim made less sweeping"
+    },
+    {
+      "find": "or the application involves <a href=\"/en/blog/copper-busbar-fabrication-bending-and-punching-for-electrical-distribution\" data-link=\"article:46aca48e-b030-4dd8-ba2d-44e3a194418e\">electrical components requiring clean edges</a>.</p>",
+      "replace": "or the job is thick copper, such as <a data-link=\"article:46aca48e-b030-4dd8-ba2d-44e3a194418e\">heavy busbar stock</a>.</p>",
+      "note": "reviewer: vague 'electrical components requiring clean edges' replaced by the actual link subject"
+    },
+    {
+      "find": "<p>Carbon steels favor laser cutting due to exothermic reaction benefits, while reflective materials (aluminum, copper) and high-temperature alloys (Inconel, tool steels) perform better with waterjet.",
+      "replace": "<p>Carbon steels favor laser cutting due to exothermic reaction benefits. Fiber lasers cut aluminum and copper, but in thick sections these reflective metals, like high-temperature alloys (Inconel, tool steels), are often better suited to waterjet.",
+      "note": "reviewer: fibre lasers do cut reflective metals (TWI)"
+    },
+    {
+      "find": "<p>Waterjet cutting is generally preferred for parts requiring welding due to the absence of HAZ and superior edge quality. The clean, oxide-free edge produced by waterjet eliminates potential weld contamination sources and reduces pre-weld preparation time.</p>",
+      "replace": "<p>Waterjet cutting is often preferred for parts requiring welding because the edge has no HAZ and no oxide layer, which usually reduces pre-weld preparation. Abrasive particles can remain on or in the cut face, so the joint area should still be cleaned before welding.</p>",
+      "note": "reviewer: 'eliminates weld contamination' was wrong: embedded garnet is a known contamination source"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-60321",
+        "sentence": "For laser cuts, the ISO 9013 quality tolerances for thermal cuts give a common language for edge quality; the standard covers laser cuts from 0.5 mm to 32 mm thick, and it does not apply to waterjet, which is not a thermal process."
+      },
+      {
+        "pool_id": "twi-laser-cutting",
+        "sentence": "Carbon steels respond well to laser cutting with oxygen assist, because the exothermic reaction between the molten steel and the oxygen assist gas adds energy to the cut."
+      }
+    ],
+    "internal_links": [
+      "fiber or CO2 sources -> Fiber Laser vs. CO2 Laser: Cut Quality Differences in Reflective Metals",
+      "deburring to a specified edge condition -> Deburring Standards: Specifying Edge Conditions for Safe Handling",
+      "tight nesting -> Nesting Strategies: How Part Geometry Affects Material Waste & Cost",
+      "heavy busbar stock -> Copper Busbar Fabrication: Bending and Punching for Electrical Distribution",
+      "grades such as 316L -> material page stainless-steel-316l",
+      "sheet metal and plate fabrication -> page services/sheet-metal",
+      "sheet metal and fabrication guides -> topic page sheet-metal"
+    ],
+    "removed": "'our manufacturing services' sentence; second service link (CNC machining); the cutting-speed table with implausible waterjet speeds (replaced by a qualitative comparison table); prices, setup times and utilisation percentages in the cost table (replaced by qualitative values); electrical power ranges.",
+    "figures": [
+      "Cross-section of a laser cut (narrow kerf, HAZ, dross) next to an abrasive waterjet cut (wider kerf, taper, no HAZ) in thick plate"
+    ],
+    "standards": "ISO 9013:2017 named with its stated scope (laser cuts 0.5 to 32 mm); noted that it does not apply to waterjet.",
+    "unsourced": "Removed or softened: fiber laser power 6-30 kW; HAZ 0.1-0.5 and 0.2-0.8 mm; waterjet pressure 60,000-90,000 psi; waterjet taper 0.003-0.005 mm/mm; Ra 6.3-12.5 vs 1.6-6.3 um; tolerances +/-0.1-0.3 and +/-0.05-0.1 mm; kerf widths; cutting speeds and pierce times (table); hourly rates, consumable costs, setup times, utilisation percentages; garnet price; machine power draw; '3-5 times faster'. Corrected: waterjet speed does fall with thickness; waterjet kerf is wider, not narrower; stainless is not hard to laser cut because of high thermal conductivity. The thickness-capability table is kept as indicative values and could not be verified. Reviewer: softened the claim that reflective metals favour waterjet (TWI states fibre lasers cut copper and aluminium) to thick sections only; removed '100 mm' and 'superior edge quality' from the takeaway; corrected the FAQ claim that waterjet edges eliminate weld contamination (embedded abrasive must be cleaned off). The laser maxima for H13 and Inconel 718 in the indicative table look conservative and remain unverified."
+  }
+}
