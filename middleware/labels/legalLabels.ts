@@ -73,7 +73,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Last updated', relatedPages: 'Related pages' },
     cookie: {
       title: 'Cookie policy',
-      description: 'Which cookies and browser storage micronshub.eu uses, why, for how long, and how to change your choice.',
+      description: 'Which cookies and browser storage micronshub.eu uses, why, for how long, and how to change your choice. Analytics and ad cookies only with your consent.',
       h1: 'Cookie policy',
       intro: 'This page explains which cookies and similar browser storage micronshub.eu uses and how you can change your choice. The site is operated by MICRONS HUB DV Ε.Ε., Heraklion, Greece.',
       colName: 'Name', colPurpose: 'Purpose', colDuration: 'Duration',
@@ -111,7 +111,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Zuletzt aktualisiert', relatedPages: 'Weitere Seiten' },
     cookie: {
       title: 'Cookie-Richtlinie',
-      description: 'Welche Cookies und welchen Browserspeicher micronshub.eu verwendet, wozu, wie lange und wie Sie Ihre Wahl ändern.',
+      description: 'Welche Cookies und welchen Browserspeicher micronshub.eu verwendet, wozu, wie lange und wie Sie Ihre Wahl ändern. Analyse und Werbung nur mit Einwilligung.',
       h1: 'Cookie-Richtlinie',
       intro: 'Diese Seite erklärt, welche Cookies und ähnlichen Browserspeicher micronshub.eu verwendet und wie Sie Ihre Wahl ändern können. Betreiber der Website ist MICRONS HUB DV Ε.Ε., Heraklion, Griechenland.',
       colName: 'Name', colPurpose: 'Zweck', colDuration: 'Speicherdauer',
@@ -263,7 +263,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Laatst bijgewerkt', relatedPages: 'Gerelateerde pagina’s' },
     cookie: {
       title: 'Cookiebeleid',
-      description: 'Welke cookies en welke browseropslag micronshub.eu gebruikt, waarvoor, hoe lang, en hoe u uw keuze wijzigt.',
+      description: 'Welke cookies en welke browseropslag micronshub.eu gebruikt, waarvoor, hoe lang, en hoe u uw keuze wijzigt. Analyse en advertenties alleen met toestemming.',
       h1: 'Cookiebeleid',
       intro: 'Deze pagina legt uit welke cookies en vergelijkbare browseropslag micronshub.eu gebruikt en hoe u uw keuze kunt wijzigen. De site wordt beheerd door MICRONS HUB DV Ε.Ε., Heraklion, Griekenland.',
       colName: 'Naam', colPurpose: 'Doel', colDuration: 'Bewaartermijn',
@@ -301,7 +301,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Ostatnia aktualizacja', relatedPages: 'Powiązane strony' },
     cookie: {
       title: 'Polityka plików cookie',
-      description: 'Jakich plików cookie i pamięci przeglądarki używa micronshub.eu, w jakim celu, jak długo i jak zmienić swój wybór.',
+      description: 'Jakich plików cookie i pamięci przeglądarki używa micronshub.eu, w jakim celu, jak długo i jak zmienić swój wybór. Analityka i reklamy tylko za zgodą.',
       h1: 'Polityka plików cookie',
       intro: 'Ta strona wyjaśnia, jakich plików cookie i podobnej pamięci przeglądarki używa micronshub.eu oraz jak możesz zmienić swój wybór. Operatorem serwisu jest MICRONS HUB DV Ε.Ε., Heraklion, Grecja.',
       colName: 'Nazwa', colPurpose: 'Cel', colDuration: 'Okres przechowywania',
@@ -377,7 +377,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Senast uppdaterad', relatedPages: 'Relaterade sidor' },
     cookie: {
       title: 'Cookiepolicy',
-      description: 'Vilka cookies och vilken webbläsarlagring micronshub.eu använder, varför, hur länge och hur du ändrar ditt val.',
+      description: 'Vilka cookies och vilken webbläsarlagring micronshub.eu använder, varför, hur länge och hur du ändrar ditt val. Analys och annonser bara med samtycke.',
       h1: 'Cookiepolicy',
       intro: 'Den här sidan förklarar vilka cookies och liknande webbläsarlagring micronshub.eu använder och hur du kan ändra ditt val. Webbplatsen drivs av MICRONS HUB DV Ε.Ε., Heraklion, Grekland.',
       colName: 'Namn', colPurpose: 'Syfte', colDuration: 'Lagringstid',
@@ -415,7 +415,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Senest opdateret', relatedPages: 'Relaterede sider' },
     cookie: {
       title: 'Cookiepolitik',
-      description: 'Hvilke cookies og hvilken browserlagring micronshub.eu bruger, hvorfor, hvor længe, og hvordan du ændrer dit valg.',
+      description: 'Hvilke cookies og hvilken browserlagring micronshub.eu bruger, hvorfor, hvor længe, og hvordan du ændrer dit valg. Analyse og annoncer kun med samtykke.',
       h1: 'Cookiepolitik',
       intro: 'Denne side forklarer, hvilke cookies og lignende browserlagring micronshub.eu bruger, og hvordan du kan ændre dit valg. Webstedet drives af MICRONS HUB DV Ε.Ε., Heraklion, Grækenland.',
       colName: 'Navn', colPurpose: 'Formål', colDuration: 'Varighed',
@@ -453,7 +453,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Päivitetty viimeksi', relatedPages: 'Liittyvät sivut' },
     cookie: {
       title: 'Evästekäytäntö',
-      description: 'Mitä evästeitä ja selaimen tallennustilaa micronshub.eu käyttää, miksi, kuinka kauan ja miten voit muuttaa valintaasi.',
+      description: 'Mitä evästeitä ja selaimen tallennustilaa micronshub.eu käyttää, miksi, kuinka kauan ja miten voit muuttaa valintaasi. Analytiikka ja mainonta vain luvallasi.',
       h1: 'Evästekäytäntö',
       intro: 'Tällä sivulla kerrotaan, mitä evästeitä ja vastaavaa selaimen tallennustilaa micronshub.eu käyttää ja miten voit muuttaa valintaasi. Sivustoa ylläpitää MICRONS HUB DV Ε.Ε., Heraklion, Kreikka.',
       colName: 'Nimi', colPurpose: 'Tarkoitus', colDuration: 'Säilytysaika',
@@ -567,7 +567,7 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
     layout: { updated: 'Naposledy aktualizováno', relatedPages: 'Související stránky' },
     cookie: {
       title: 'Zásady používání souborů cookie',
-      description: 'Jaké soubory cookie a jaké úložiště prohlížeče micronshub.eu používá, k čemu, jak dlouho a jak svou volbu změnit.',
+      description: 'Jaké soubory cookie a jaké úložiště prohlížeče micronshub.eu používá, k čemu, jak dlouho a jak svou volbu změnit. Analytika a reklama jen s vaším souhlasem.',
       h1: 'Zásady používání souborů cookie',
       intro: 'Tato stránka vysvětluje, jaké soubory cookie a podobné úložiště prohlížeče micronshub.eu používá a jak můžete svou volbu změnit. Provozovatelem webu je MICRONS HUB DV Ε.Ε., Heraklion, Řecko.',
       colName: 'Název', colPurpose: 'Účel', colDuration: 'Doba uložení',

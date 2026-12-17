@@ -278,6 +278,27 @@ describe('links from the service pages', () => {
     expect(materialHrefForRowName('Nylon')).toBeNull();
   });
 
+  it('a composition percentage in a grade keeps its row, and a dropped row does not unlink the others', () => {
+    const names = ['Aluminium', 'Edelstahl', 'Kohlenstoffstahl', 'Werkzeugstahl', 'Titan', 'Messing', 'Kupfer', 'POM (Delrin)', 'PEEK', 'Nylon'];
+    const grades = ['6082', '304', 'C45', 'D2', 'Grade 5', 'CW614N', 'C101', 'POM-C', 'Virgin PEEK / 30% GF', 'PA6'];
+    const base = {
+      slug: 'cnc-machining', language: 'de', localized_slug: null, title: 'T', meta_description: 'M', h1: 'CNC',
+      tagline: '', lead_paragraph: '', capabilities: [], applications: [],
+      tolerances: [], process_steps: [], lead_times: [], faq: [], differentiators: [], cross_links: [],
+    };
+    const rows = names.map((material, i) => ({ material, grade: grades[i], properties: 'p', uses: 'u' }));
+    const de = renderServiceDetail('de', 'cnc-machining', { ...base, materials: rows }).bodyHtml;
+    expect(de).toContain('<td>Virgin PEEK / 30% GF</td>');
+    expect(de).toContain(`<a href="${materialsIndexPath('de')}#aluminium">Aluminium</a>`);
+    expect(de).toContain(`<a href="${materialsIndexPath('de')}/peek">PEEK</a>`);
+    // a row with a real claim is left out; the rows after it keep their English counterpart
+    const claim = rows.map((r, i) => (i === 3 ? { ...r, grade: 'zertifiziert nach ISO 9001' } : r));
+    const de2 = renderServiceDetail('de', 'cnc-machining', { ...base, materials: claim }).bodyHtml;
+    expect(de2).not.toContain('Werkzeugstahl');
+    expect(de2).toContain(`<a href="${materialsIndexPath('de')}#titanium">Titan</a>`);
+    expect(de2).toContain(`<a href="${materialsIndexPath('de')}/pom-acetal">POM (Delrin)</a>`);
+  });
+
   it('the service page links in English only (its row names are matched in English), and every family anchor exists on the index', () => {
     const row = {
       slug: 'cnc-machining', language: 'en', localized_slug: null, title: 'T', meta_description: 'M', h1: 'CNC machining',

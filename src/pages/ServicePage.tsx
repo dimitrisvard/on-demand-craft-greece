@@ -109,7 +109,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
             ]}
             rows={view.materials.map((m, i) => {
               // The material page in the page's language; the Worker renderer links the same rows.
-              const href = materialHrefForServiceRow(slug, view.materials, i, lang);
+              const href = materialHrefForServiceRow(slug, m, view.materialsSourceCount, lang);
               return { id: `${m.material}-${i}`, ...m, material: href ? <Link to={href} className="mh-link">{m.material}</Link> : m.material };
             })}
           />

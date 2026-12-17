@@ -86,10 +86,14 @@ export const SERVICE_MATERIAL_ROWS_EN: Readonly<Record<string, readonly string[]
   'injection-molding': ['ABS', 'Polycarbonate (PC)', 'PC/ABS blend', 'Polypropylene (PP)', 'Polyethylene (PE)', 'POM (Acetal / Delrin)', 'Nylon (PA6, PA66)', 'TPE / TPU', 'PMMA (Acrylic)'],
 });
 
-/** Link of row `index` of a service page's materials table in `lang` (the material pages of that language). */
-export function materialHrefForServiceRow(serviceId: string, rows: readonly { material: string }[], index: number, lang: string): string | null {
-  if (lang === MATERIALS_LANG) return materialHrefForRowName(rows[index]?.material ?? '', lang);
+/**
+ * Link of a row of a service page's materials table in `lang` (the material pages of that language). `sourceIndex`
+ * and `sourceCount` are the row's position in the stored table and that table's row count (the view may leave out a
+ * row), so another language's row is matched to the English row at the same stored position.
+ */
+export function materialHrefForServiceRow(serviceId: string, row: { material: string; sourceIndex: number }, sourceCount: number, lang: string): string | null {
+  if (lang === MATERIALS_LANG) return materialHrefForRowName(row.material, lang);
   const en = SERVICE_MATERIAL_ROWS_EN[serviceId];
-  if (!en || en.length !== rows.length) return null;
-  return materialHrefForRowName(en[index] ?? '', lang);
+  if (!en || en.length !== sourceCount) return null;
+  return materialHrefForRowName(en[row.sourceIndex] ?? '', lang);
 }

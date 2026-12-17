@@ -968,6 +968,23 @@ procedure) before the material pages can link them.
   - The sitemap is built once a day (07:00 run, key `content_daily.sitemap:<date>`). A new manual workflow, "Ops
     sitemap refresh", starts one more build on the same day under its own run key (`refresh` parameter, tested), with
     the same regression guard and upload. The site's edge cache can keep the previous file for up to an hour.
+- **Full audit, 17 Dec 08:00 UTC** (3,066 sitemap URLs, 3,317 pages crawled): no dead links, redirects,
+  non-canonical links, duplicates or sitemap gaps; hreflang reciprocal everywhere. Findings acted on:
+  - *Material links missing on 13 × 4 service pages.* The claim filter read a composition percentage in a grade
+    ("Virgin PEEK / 30% GF", "7–9% P", "15–50% GF") as a business figure and dropped the row in every language,
+    English included. With one row fewer, the other languages no longer matched the English row list, so the whole
+    materials table lost its links (German CNC page: 61 links in `<main>` against 68 in English). The name and
+    grade cells now read percentages as composition, and each row keeps its stored position, so a dropped row no
+    longer unlinks the others (tested).
+  - *Cookie policy descriptions* in en, de, nl, pl, sv, da, fi, cs were under 120 characters; each now ends with
+    the consent rule the page states (analytics and ads only with consent), 150 to 158 characters.
+  - *Audit corrections* (scripts/seo-audit): a template link to the same address as a body link (the topic line
+    above the article) was counted as a body link without data-link (134); the anchor's own position now decides.
+    The terms placeholder pages are noindex, so their descriptions are listed but no longer counted.
+  - *Not fixable here yet:* the other main pages with fewer links than English are short of one translated
+    article (one related article or one pagination page fewer); they close when the missing versions exist
+    (Phase 8, blocked by the AI Gateway 402). The 350 pool entries "unchecked" have never been checked because the
+    weekly check runs on Mondays and was added after the last one; the first run is due 21 Dec.
 - **Standards on material pages.** Under the designations table there is now a list of the standards each material
   page names, linked to their pool entries.
   - The patterns are in `middleware/data/namedStandards.ts`; the pool data is in `poolStandards.json`, written by the

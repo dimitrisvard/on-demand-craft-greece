@@ -83,11 +83,17 @@ export const CLAIM_RES: RegExp[] = [
   /taggleich|derselbe (?:Werk|Arbeits)tag|le jour ouvré même|ten sam dzień|próprio dia|sama työpäivä|még aznap|t(?:en)?týž pracovní den|same[ -](?:working[ -])?day|within the (?:same )?working day|within hours|am selben (?:Werk)?tag|noch am selben Tag|le jour même|el mismo día|lo stesso giorno|dezelfde (?:werk)?dag|tego samego dnia|no mesmo dia|samma (?:arbets)?dag|samme (?:arbejds)?dag|samme (?:virke)?dag|saman päivän|ugyanazon a napon|tentýž den|týž den/iu,
 ];
 
-/** True when the sentence carries a claim the owner has not confirmed. */
-export function hasUnconfirmedClaim(sentence: string): boolean {
+const PERCENT_RE = /\d\s?%/u;
+
+/**
+ * True when the sentence carries a claim the owner has not confirmed. With `composition`, a percentage is read as
+ * part of a material designation ("30% GF", "7–9% P") rather than as a business figure: used for the name and
+ * grade cells of materials tables only.
+ */
+export function hasUnconfirmedClaim(sentence: string, opts?: { composition?: boolean }): boolean {
   if (!sentence) return false;
   if (DIGIT_RE.test(sentence) && TIME_UNIT_RE.test(sentence)) return true;
-  return CLAIM_RES.some((re) => re.test(sentence));
+  return CLAIM_RES.some((re) => !(opts?.composition && re.source === PERCENT_RE.source) && re.test(sentence));
 }
 
 /** Split text into sentences, keeping the punctuation. Decimal points ("0.1 mm") are not split points. */
@@ -125,10 +131,10 @@ export function cleanFaq<T extends { question: string; answer: string }>(items: 
 }
 
 /** Items whose text fields carry a claim are dropped as a whole (a half-cleaned capability would mislead). */
-export function dropClaimItems<T extends object>(items: T[] | null | undefined, fields: (keyof T)[]): T[] {
+export function dropClaimItems<T extends object>(items: T[] | null | undefined, fields: (keyof T)[], opts?: { composition?: boolean }): T[] {
   return (items ?? []).filter((it) => it && fields.every((f) => {
     const v = it[f];
-    return typeof v !== 'string' || !splitSentences(v).some(hasUnconfirmedClaim);
+    return typeof v !== 'string' || !splitSentences(v).some((x) => hasUnconfirmedClaim(x, opts));
   }));
 }
 
