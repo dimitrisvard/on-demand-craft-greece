@@ -47,7 +47,7 @@
     },
     {
       "find": "<p>Brake forming achieves linear dimensional tolerances per ISO 2768-m standards: ±0.1 mm for dimensions up to 30 mm, ±0.2 mm for 30-120 mm ranges. Angular tolerances typically maintain ±0.5° for standard operations, improving to ±0.2° with precision tooling and skilled operators. The primary limitation involves springback compensation, particularly with high-strength materials requiring overbending by 2-8° depending on material grade and thickness.</p><p>Hydroforming demonstrates superior tolerance control across complex surfaces. The uniform pressure application eliminates the tool marks and deformation inconsistencies inherent in mechanical forming. Dimensional tolerances achieve ±0.05 mm for critical features, with form tolerances reaching 0.02 mm on properly designed tooling.</p>",
-      "replace": "<p>Brake-formed parts are commonly toleranced with <a data-link=\"src:iso-85741\">general tolerances to ISO 2768:2026</a>, for example tolerance class m, with tighter tolerances on the drawing only where needed. The flange lengths and angles a press brake holds depend on the backgauge, the material and the number of bends in a dimension chain, and the primary limitation is <a data-link=\"article:73cc5145-8f31-4707-94c7-275d56f3b5b9\">springback, which is compensated by overbending</a> per material and thickness.</p><p>Hydroforming places the whole shape on one rigid tool, so form accuracy follows the accuracy of the tool and the springback of the formed surface. Thin curved parts can spring back noticeably once the pressure is released, so form tools are often corrected after the first trial parts.</p>",
+      "replace": "<p>Brake-formed parts are commonly toleranced with <a data-link=\"src:iso-85741\">general tolerances to ISO 2768:2026</a>, using one of its tolerance classes, with tighter tolerances on the drawing only where needed. The flange lengths and angles a press brake holds depend on the backgauge, the material and the number of bends in a dimension chain, and the primary limitation is <a data-link=\"article:73cc5145-8f31-4707-94c7-275d56f3b5b9\">springback, which is compensated by overbending</a> per material and thickness.</p><p>Hydroforming places the whole shape on one rigid tool, so form accuracy follows the accuracy of the tool and the springback of the formed surface. Thin curved parts can spring back noticeably once the pressure is released, so form tools are often corrected after the first trial parts.</p>",
       "note": "withdrawn ISO 2768-m replaced by ISO 2768:2026 tolerance classes; the quoted class m values were wrong (former class m is +/-0.2 mm for 6-30 mm and +/-0.3 mm for 30-120 mm) and are removed; unsourced angular, overbend and hydroforming tolerances removed; source and internal link"
     },
     {
@@ -67,7 +67,7 @@
     },
     {
       "find": "<p>Draw depth limitations constrain hydroforming applications. The limiting draw ratio (blank diameter to punch diameter) ranges from 2.0 for aluminum alloys to 1.6 for stainless steel grades. Exceeding these ratios results in material thinning, wrinkling, or tearing. Proper blank shape calculation and draw bead design prevent these defects while maximizing part complexity.</p>",
-      "replace": "<p>Draw depth limitations constrain hydroforming applications. The limiting draw ratio (blank diameter to punch diameter) depends on the material, and hydromechanical deep drawing generally reaches higher ratios than <a data-link=\"article:da11d700-4614-49be-bfab-d73cb8073745\">conventional deep drawing</a> because the fluid supports the sheet. Exceeding the limit results in thinning, wrinkling or tearing; blank shape and blank holder pressure control these defects.</p>",
+      "replace": "<p>Draw depth limitations constrain hydroforming applications. The limiting draw ratio (blank diameter to punch diameter) depends on the material, and hydromechanical deep drawing generally reaches higher ratios than <a data-link=\"article:da11d700-4614-49be-bfab-d73cb8073745\">conventional deep drawing</a> because the fluid supports the sheet. Beyond the limit the wall thins and tears, while too little blank holder pressure lets the flange wrinkle, so blank shape and blank holder pressure are set together.</p>",
       "note": "unsourced draw ratios removed; internal link"
     },
     {
@@ -76,8 +76,8 @@
       "note": "withdrawn standard reference removed"
     },
     {
-      "find": "The superior surface finish typically eliminates secondary operations, reducing total quality control requirements.</p>",
-      "replace": "Thinning at tight radii and deep corners is the main defect to check.</p>",
+      "find": "while ultrasonic thickness gauges verify material integrity. The superior surface finish typically eliminates secondary operations, reducing total quality control requirements.</p>",
+      "replace": "while ultrasonic thickness gauges measure the remaining wall thickness. Thinning at tight radii and deep corners is the main defect to check.</p>",
       "note": "unsupported claim replaced"
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "find": "Servo-electric press brakes provide improved repeatability and force control, achieving ±0.05 mm tolerances previously requiring hydraulic systems.</p><p>High-pressure hydroforming systems operating at 600-1000 bar enable forming of ultra-high-strength materials including Inconel and titanium alloys. These systems expand hydroforming applications into aerospace and medical device manufacturing where material properties previously limited forming options.</p><p>Hybrid forming processes combine mechanical and hydraulic systems to optimize cost and capability. Pressure-assisted brake forming uses modest hydraulic pressure (10-30 bar) during mechanical forming to improve surface finish and reduce springback, bridging the gap between conventional methods.</p>",
-      "replace": "Servo-electric press brakes and in-process angle measurement improve repeatability on the press brake.</p><p>Higher-pressure fluid cell presses extend sheet hydroforming to stronger materials such as titanium and nickel alloys, which matters in aerospace and medical work.</p><p>Forming simulation, fed with the forming-limit data of the sheet, lets the tool designer predict thinning and springback before the first tool is cut, which shortens tryout for hydroforming tools. More process comparisons are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal articles</a>.</p>",
+      "replace": "Servo-electric press brakes and in-process angle measurement improve repeatability on the press brake.</p><p>Higher-pressure fluid cell presses extend sheet hydroforming to stronger materials such as titanium and nickel alloys, which matters mainly in aerospace work.</p><p>Forming simulation, fed with the forming-limit data of the sheet, lets the tool designer predict thinning and springback before the first tool is cut, which shortens tryout for hydroforming tools. More process comparisons are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal articles</a>.</p>",
       "note": "unsourced tolerances and pressures removed; unverifiable 'pressure-assisted brake forming' paragraph replaced; topic page link"
     },
     {
@@ -129,6 +129,11 @@
       "find": "<p>Brake forming effectively handles 0.5-6.0 mm thickness for aluminum and 0.8-8.0 mm for steel, limited by tonnage capacity and tooling strength. Hydroforming works optimally with 0.3-3.0 mm materials, as thicker sections require excessive pressure and thinner materials may wrinkle under hydraulic pressure.</p>",
       "replace": "<p>Brake forming covers a wide thickness range, limited by press tonnage, die opening and bend radius. Sheet hydroforming suits thinner sheet, because the pressure needed rises with thickness and strength, and the thinnest gauges need care to avoid wrinkling.</p>",
       "note": "unsourced thickness ranges removed"
+    },
+    {
+      "find": "<p>Hydroforming enables advanced geometries including compound curves, embossed features, and integrated mounting bosses. The uniform pressure distribution allows <a href=\"/en/blog/embossing-and-lancing-adding-structural-features-to-flat-panels\" data-link=\"article:6a347f1c-bdb8-400b-a5ea-c676e9923c24\">structural feature integration</a> without secondary operations. Design considerations focus on material flow optimization and pressure distribution uniformity.</p>",
+      "replace": "<p>Hydroforming makes compound curves, and beads or <a data-link=\"article:6a347f1c-bdb8-400b-a5ea-c676e9923c24\">embossed stiffening features</a> carried on the form tool are formed in the same cycle without secondary operations. Design considerations focus on material flow, generous radii on the tool and the pressure needed to wrap the sheet into small details.</p>",
+      "note": "reviewer: 'integrated mounting bosses' is not a sheet hydroforming feature; claim narrowed to features carried on the tool"
     }
   ],
   "new_pool": [],
@@ -136,7 +141,7 @@
     "sources": [
       {
         "pool_id": "iso-85741",
-        "sentence": "Brake-formed parts are commonly toleranced with general tolerances to ISO 2768:2026, for example tolerance class m, with tighter tolerances on the drawing only where needed."
+        "sentence": "Brake-formed parts are commonly toleranced with general tolerances to ISO 2768:2026, using one of its tolerance classes, with tighter tolerances on the drawing only where needed."
       },
       {
         "pool_id": "iso-78138",
@@ -148,7 +153,7 @@
       "laser cuts in reflective metals -> Fiber Laser vs. CO2 Laser: Cut Quality Differences in Reflective Metals (kept, new anchor)",
       "springback, which is compensated by overbending -> Spring-Back Compensation: Overbending Strategies for Stainless Steel",
       "conventional deep drawing -> Deep Drawing vs. Spinning: Manufacturing Cylindrical Metal Shapes",
-      "structural feature integration -> Embossing and Lancing: Adding Structural Features to Flat Panels (kept)",
+      "embossed stiffening features -> Embossing and Lancing: Adding Structural Features to Flat Panels (kept, sentence rewritten)",
       "6061 aluminium -> material:aluminium-6061",
       "sheet metal fabrication -> page:services/sheet-metal (kept, anchor shortened, sentence made neutral)",
       "sheet metal articles -> page:blog/category/sheet-metal"

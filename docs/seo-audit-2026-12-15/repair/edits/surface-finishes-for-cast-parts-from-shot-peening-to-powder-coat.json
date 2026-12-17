@@ -1,0 +1,308 @@
+{
+  "slug": "surface-finishes-for-cast-parts-from-shot-peening-to-powder-coat",
+  "meta_title": "Surface Finishes for Cast Parts: Peening to Powder Coat",
+  "meta_description": "Surface finishes for cast parts: shot blasting and peening, conversion coatings, anodizing, powder coating porous castings, inspection and specification.",
+  "excerpt": "How to finish cast parts: blasting and shot peening, conversion coatings, anodizing limits of die cast alloys, powder coating porous castings and inspection.",
+  "edits": [
+    {
+      "find": "<p>Cast parts emerge from the foundry with surface conditions that rarely meet final application requirements. Surface roughness values typically range from 12.5 to 50 μm Ra for sand casting and 3.2 to 6.3 μm Ra for die casting, necessitating secondary finishing operations to achieve functional and aesthetic specifications.</p>",
+      "replace": "<p>Cast parts leave the foundry or the die casting cell with surfaces that rarely meet final application requirements. Sand castings are much rougher than die castings, and both carry scale, release agent residues, flash or ejector marks, so most cast parts need secondary finishing to meet functional and aesthetic specifications.</p>",
+      "note": "unsourced Ra ranges removed"
+    },
+    {
+      "find": "<li>Shot peening increases fatigue life by 200-400% through compressive stress introduction at depths of 0.1-0.5 mm</li>",
+      "replace": "<li>Shot peening improves fatigue resistance by putting a thin surface layer into compression; shot blasting only cleans and roughens</li>",
+      "note": "unsourced 200-400 % and depths removed"
+    },
+    {
+      "find": "<li>Powder coating provides superior corrosion resistance with thickness control of 50-150 μm compared to liquid paint systems</li>",
+      "replace": "<li>Powder coating gives thick, durable films without solvents, but porous castings must be outgassed before coating to avoid pinholes</li>",
+      "note": "unsourced thickness range removed; casting-specific point added"
+    },
+    {
+      "find": "<li>Surface preparation accounts for 60-70% of total finishing cost and directly impacts coating adhesion performance</li>",
+      "replace": "<li>Surface preparation, from cleaning to conversion coating, decides coating adhesion as much as the coating itself</li>",
+      "note": "unsourced 60-70 % removed"
+    },
+    {
+      "find": "<li>Proper finishing selection can reduce manufacturing tolerances from ±0.5 mm to ±0.1 mm for critical surfaces</li>",
+      "replace": "<li>Finishes add or remove material, so coating thickness and masking must be planned on fits, threads and sealing faces</li>",
+      "note": "wrong claim (finishing does not tighten tolerances) replaced"
+    },
+    {
+      "find": "while die casting generates smoother surfaces with potential flash lines and ejector pin marks.",
+      "replace": "while die casting generates smoother surfaces with potential flash lines and <a data-link=\"article:3d5e6d7e-fb29-438e-8d3a-a08e0a8e8c62\">ejector pin marks</a>.",
+      "note": "article link"
+    },
+    {
+      "find": "<p>The microstructure near the surface differs from the bulk material due to rapid cooling rates. This \"skin effect\" creates a harder, more brittle surface layer that requires specific preparation techniques. Understanding these metallurgical aspects enables optimal finishing process selection.</p>",
+      "replace": "<p>The microstructure near the surface differs from the bulk material because the surface cools fastest. In die castings this skin is dense and fine-grained and covers a more porous core, so aggressive blasting or machining that removes it can expose porosity. Sand castings, in contrast, may carry burnt-in sand and oxides that must be removed before any coating.</p>",
+      "note": "skin described correctly (dense, protective in die castings)"
+    },
+    {
+      "find": "<p>Mechanical preparation removes casting skin, scale, and contaminants while establishing the surface profile necessary for coating adhesion.",
+      "replace": "<p>Mechanical preparation, the first step of most <a data-link=\"page:services/surface-finishes\">surface finishing</a> routes for castings, removes scale, sand residues and contaminants while establishing the surface profile necessary for coating adhesion.",
+      "note": "service link"
+    },
+    {
+      "find": "<p>Shot peening differs fundamentally from shot blasting through controlled impact energy and coverage patterns. Peening induces compressive stresses 0.1-0.5 mm below the surface, dramatically improving fatigue resistance. Typical peening intensities range from 6-16 Almen \"A\" scale, with coverage requirements of 98% minimum for aerospace applications per AMS 2430.</p>",
+      "replace": "<p>Shot peening differs fundamentally from shot blasting through controlled impact energy and coverage. Each impact stretches the surface plastically, leaving a thin layer under compressive residual stress that slows crack initiation. Peening is specified by intensity, measured with Almen test strips, and by coverage; SAE AMS 2430 is a widely used specification for automatic shot peening.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Shot peening creates a compressive surface layer balanced by tensile stress below</title><text x=\"185\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Peened surface</text><circle cx=\"90\" cy=\"70\" r=\"9\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"175\" cy=\"88\" r=\"9\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"260\" cy=\"62\" r=\"9\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"90\" y1=\"82\" x2=\"90\" y2=\"108\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"85,104 95,104 90,114\" fill=\"#1f2a37\"/><line x1=\"260\" y1=\"74\" x2=\"260\" y2=\"108\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"255,104 265,104 260,114\" fill=\"#1f2a37\"/><text x=\"300\" y=\"66\" text-anchor=\"start\" fill=\"#1f2a37\">Shot</text><path d=\"M 40 120 Q 60 132 80 120 Q 100 132 120 120 Q 140 132 160 120 Q 180 132 200 120 Q 220 132 240 120 Q 260 132 280 120 Q 300 132 320 120 L 330 120 L 330 300 L 40 300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"40\" y1=\"165\" x2=\"330\" y2=\"165\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"185\" y=\"152\" text-anchor=\"middle\" fill=\"#0f766e\">Compressive layer</text><text x=\"185\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\">Core</text><text x=\"545\" y=\"30\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Residual stress</text><line x1=\"400\" y1=\"90\" x2=\"690\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"540\" y1=\"90\" x2=\"540\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"535,294 545,294 540,306\" fill=\"#1f2a37\"/><text x=\"550\" y=\"300\" text-anchor=\"start\" fill=\"#1f2a37\">Depth</text><text x=\"470\" y=\"75\" text-anchor=\"middle\" fill=\"#1f2a37\">Compressive</text><text x=\"620\" y=\"75\" text-anchor=\"middle\" fill=\"#1f2a37\">Tensile</text><path d=\"M 470 90 Q 440 110 455 135 Q 490 175 540 180 Q 570 185 565 215 Q 555 260 542 290\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/></svg><figcaption>Illustration: peening dimples the surface and leaves a thin compressive layer, balanced by a small tensile stress deeper in the part (not to scale).</figcaption></figure>",
+      "note": "unsourced depths, intensities and coverage removed; mechanism explained; AMS 2430 named neutrally; figure"
+    },
+    {
+      "find": "<th scope=\"col\">Hardness (HRC)</th>\n <th scope=\"col\">Surface Finish (μm Ra)</th>",
+      "replace": "<th scope=\"col\">Action on the Surface</th>\n <th scope=\"col\">Resulting Texture</th>",
+      "note": "media table made qualitative"
+    },
+    {
+      "find": "<td>Steel Shot</td>\n <td>45-55</td>\n <td>6.3-12.5</td>",
+      "replace": "<td>Steel Shot</td>\n <td>Aggressive impact, also for peening</td>\n <td>Coarse, matte</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Glass Beads</td>\n <td>N/A</td>\n <td>1.6-3.2</td>",
+      "replace": "<td>Glass Beads</td>\n <td>Gentle, little stock removal</td>\n <td>Smooth satin</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Aluminum Oxide</td>\n <td>N/A</td>\n <td>3.2-6.3</td>",
+      "replace": "<td>Aluminum Oxide</td>\n <td>Sharp, cutting</td>\n <td>Angular anchor profile</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Plastic Media</td>\n <td>N/A</td>\n <td>0.8-1.6</td>",
+      "replace": "<td>Plastic Media</td>\n <td>Very gentle</td>\n <td>Almost unchanged</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "Cycle times typically range from 2-8 hours depending on material removal requirements and desired surface quality. This method excels for deburring and edge radiusing while maintaining dimensional accuracy within ±0.05 mm.</p>",
+      "replace": "Cycle times depend on the media, the material to be removed and the surface quality required. The method excels for deburring and edge radiusing, but it rounds every exposed edge, so sharp functional edges must be protected or finished afterwards.</p>",
+      "note": "unsourced cycle times and accuracy removed"
+    },
+    {
+      "find": "Zinc phosphate coatings typically measure 5-25 μm thickness with crystal sizes of 1-10 μm.</p>",
+      "replace": "Phosphate coatings are used mainly on iron and steel castings, and their requirements are specified in ISO 9717.</p>",
+      "note": "unsourced thickness and crystal size removed"
+    },
+    {
+      "find": "<p>Chromating treatments, while being phased out due to environmental concerns, still see use in aerospace applications where superior corrosion protection justifies the regulatory burden. Trivalent chromium alternatives provide similar performance with reduced environmental impact, achieving corrosion resistance equivalent to 240-480 hours salt spray exposure per ASTM B117.</p>",
+      "replace": "<p>Hexavalent chromate coatings are restricted in the EU under REACH, and trivalent or chromium-free conversion coatings are the usual replacements on aluminium castings, both for corrosion protection and <a data-link=\"article:0d4f3a7b-be50-4978-9207-f961799e510d\">as a base for paint or plating</a>. Their corrosion performance is often compared in <a data-link=\"src:astm-b117\">salt spray (fog) tests run to ASTM B117</a>, with the exposure time and acceptance criteria set by the product specification.</p>",
+      "note": "unsourced salt spray hours removed; regulatory status stated; source; article link"
+    },
+    {
+      "find": "<p>Anodizing applies specifically to aluminum castings, creating an aluminum oxide layer 5-25 μm thick for decorative applications or up to 75 μm for hard anodizing. The porous structure accepts dyes and sealers, enabling color matching and enhanced corrosion protection.",
+      "replace": "<p>Anodizing applies to aluminium castings, but the result depends strongly on the alloy. Low-silicon, low-copper casting alloys anodize well, while high-silicon die casting alloys such as A380 give thin, grey and uneven films, so <a data-link=\"article:9b1fc438-affe-45da-bd5b-f4799e34caa1\">decorative or hard anodizing</a> should be confirmed on sample parts. The porous oxide accepts dyes and sealers, enabling colour and improved corrosion protection.",
+      "note": "unsourced thicknesses removed; alloy limitation of die cast alloys added"
+    },
+    {
+      "find": "achieving transfer efficiencies of 95-98% with proper booth design and powder reclaim systems.</p>",
+      "replace": "and oversprayed powder can be collected and reused, so material utilisation is high with a good reclaim system.</p>",
+      "note": "unsourced transfer efficiency removed"
+    },
+    {
+      "find": "<p>Coating thickness control within 50-150 μm ensures optimal performance while minimizing material costs. Thickness uniformity depends on part geometry, with recessed areas typically receiving 70-80% of nominal thickness. Complex geometries may require Faraday cage guns or fluidized bed application to achieve uniform coverage.</p>",
+      "replace": "<p>Coating thickness is specified as a range on the drawing or in the coating specification. Edges collect more powder, while recesses receive less because of the Faraday cage effect. Castings add a specific risk: gas trapped in surface porosity expands during curing and leaves pinholes or blisters, so porous castings are often preheated above the cure temperature to outgas before coating.</p>",
+      "note": "unsourced thickness values removed; casting outgassing added"
+    },
+    {
+      "find": "<th scope=\"col\">Cure Temperature (°C)</th>\n <th scope=\"col\">Film Thickness (μm)</th>\n <th scope=\"col\">Salt Spray Hours</th>",
+      "replace": "<th scope=\"col\">Typical Use</th>\n <th scope=\"col\">UV Resistance</th>\n <th scope=\"col\">Notes</th>",
+      "note": "powder table made qualitative (salt spray hours depend on pretreatment, not on resin alone)"
+    },
+    {
+      "find": "<td>Polyester TGIC</td>\n <td>180-200</td>\n <td>60-80</td>\n <td>1000+</td>",
+      "replace": "<td>Polyester TGIC</td>\n <td>Outdoor parts</td>\n <td>Good</td>\n <td>Long-established outdoor standard</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Polyester HAA</td>\n <td>160-180</td>\n <td>50-70</td>\n <td>500-750</td>",
+      "replace": "<td>Polyester HAA</td>\n <td>Outdoor parts</td>\n <td>Good</td>\n <td>TGIC-free alternative</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Polyester Urethane</td>\n <td>160-180</td>\n <td>40-60</td>\n <td>750-1000</td>",
+      "replace": "<td>Polyester Urethane</td>\n <td>Thin, smooth films</td>\n <td>Good</td>\n <td>Good flow and appearance</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "<td>Epoxy</td>\n <td>160-200</td>\n <td>75-125</td>\n <td>500-1000</td>",
+      "replace": "<td>Epoxy</td>\n <td>Indoor parts, primers</td>\n <td>Poor, chalks outdoors</td>\n <td>High chemical resistance</td>",
+      "note": "unsourced values replaced"
+    },
+    {
+      "find": "Differential thermal analysis and gel time testing establish optimal cure schedules for each powder formulation and substrate combination.</p>",
+      "replace": "Cure schedules are given as metal temperature and time, so thick cast sections, which heat slowly, need longer oven times than thin sheet.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Typical finishing route for a powder-coated casting</title><rect x=\"20\" y=\"70\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"95\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">As-cast part</text><rect x=\"195\" y=\"70\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Clean, degrease</text><rect x=\"370\" y=\"70\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"445\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Blast</text><rect x=\"545\" y=\"70\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"620\" y=\"105\" text-anchor=\"middle\" fill=\"#1f2a37\">Conversion coat</text><rect x=\"545\" y=\"220\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"620\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Outgas preheat</text><rect x=\"370\" y=\"220\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"445\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Powder coat, cure</text><rect x=\"195\" y=\"220\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"270\" y=\"255\" text-anchor=\"middle\" fill=\"#1f2a37\">Inspect</text><line x1=\"170\" y1=\"100\" x2=\"185\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"183,95 195,100 183,105\" fill=\"#1f2a37\"/><line x1=\"345\" y1=\"100\" x2=\"360\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"358,95 370,100 358,105\" fill=\"#1f2a37\"/><line x1=\"520\" y1=\"100\" x2=\"535\" y2=\"100\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"533,95 545,100 533,105\" fill=\"#1f2a37\"/><line x1=\"620\" y1=\"130\" x2=\"620\" y2=\"208\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"615,206 625,206 620,220\" fill=\"#1f2a37\"/><line x1=\"545\" y1=\"250\" x2=\"532\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"534,245 520,250 534,255\" fill=\"#1f2a37\"/><line x1=\"370\" y1=\"250\" x2=\"357\" y2=\"250\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"359,245 345,250 359,255\" fill=\"#1f2a37\"/><text x=\"620\" y=\"310\" text-anchor=\"middle\" fill=\"#b45309\">Porous castings</text></svg><figcaption>Illustration: a typical route for a powder-coated casting, with an outgassing preheat before coating for castings that contain porosity (not to scale).</figcaption></figure>",
+      "note": "cure schedule statement corrected (metal temperature); process route figure"
+    },
+    {
+      "find": "with ceramic triangles removing 0.025-0.075 mm per hour while plastic media achieves polishing action with minimal stock removal.</p>",
+      "replace": "with abrasive ceramic media removing material faster and plastic media giving a polishing action with minimal stock removal.</p>",
+      "note": "unsourced removal rates removed"
+    },
+    {
+      "find": "Current density of 2-20 A/dm² in temperature-controlled electrolyte removes 5-50 μm of surface material, reducing surface roughness by 50-75%.",
+      "replace": "It removes a thin, controlled layer of surface material and levels micro-roughness, although it cannot remove deeper casting defects.",
+      "note": "unsourced process values removed"
+    },
+    {
+      "find": "Plasma spray deposits ceramic, metallic, or composite coatings with bond strengths exceeding 70 MPa. Coating thickness ranges from 0.1-5.0 mm enable restoration of worn surfaces or application of specialized surface properties like thermal barrier or wear resistance.</p>",
+      "replace": "Plasma spray deposits ceramic, metallic or composite coatings whose bond strength depends on the process and on surface preparation. Thick deposits can restore worn surfaces or add properties such as thermal insulation or wear resistance.</p>",
+      "note": "unsourced bond strength and thickness removed"
+    },
+    {
+      "find": "Ra values provide average roughness while Rz measurements capture peak-to-valley variations more relevant for coating adhesion. Typical measurement lengths of 4.8 mm with 0.8 mm sampling intervals ensure statistical relevance per ISO 4287.</p>",
+      "replace": "Ra gives the arithmetic mean deviation of the profile, while Rz captures peak-to-valley height, which is often more relevant for coating adhesion. Both parameters are defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021 on profile surface texture parameters</a>, which replaced ISO 4287; the cut-off and evaluation length must suit the roughness being measured.</p>",
+      "note": "ISO 4287 replaced by ISO 21920-2:2021; wrong measurement-length statement removed; source"
+    },
+    {
+      "find": "Calibration standards traceable to national metrology institutes ensure accuracy within ±2% of reading.",
+      "replace": "Gauges are calibrated with traceable standards on a substrate similar to the part.",
+      "note": "unsourced accuracy removed"
+    },
+    {
+      "find": "Pull-off values should exceed 5 MPa for structural applications, while cross-hatch results of 4B or 5B indicate excellent adhesion for most service environments.</p>",
+      "replace": "The required pull-off value and cross-cut rating come from the coating specification; on the ASTM D3359 scale, 5B is the best rating.</p>",
+      "note": "unsourced acceptance values removed"
+    },
+    {
+      "find": "<td>ISO 4287</td>\n <td>Ra 1.6-6.3 μm</td>",
+      "replace": "<td>ISO 21920-2</td>\n <td>Ra or Rz per drawing</td>",
+      "note": "withdrawn standard in table corrected; invented range removed"
+    },
+    {
+      "find": "<td>±10% of nominal</td>\n <td>5 points/m²</td>",
+      "replace": "<td>Range per specification</td>\n <td>Per sampling plan</td>",
+      "note": "invented criteria removed"
+    },
+    {
+      "find": "<td>>5 MPa</td>\n <td>1 per 10 m²</td>",
+      "replace": "<td>Value per specification</td>\n <td>Per sampling plan</td>",
+      "note": "invented criteria removed"
+    },
+    {
+      "find": "<td>500-1000 hours</td>",
+      "replace": "<td>Hours set by specification</td>",
+      "note": "invented hours removed"
+    },
+    {
+      "find": "<p>Finishing costs typically represent 20-40% of total casting cost, making optimization crucial for competitive pricing.",
+      "replace": "<p>Finishing can be a significant share of the cost of a cast part, so it deserves attention early in design.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Media consumption in abrasive processes follows predictable patterns, with steel shot lasting 200-500 cycles while ceramic media degrades more rapidly but produces superior surface quality.",
+      "replace": "<p>Media consumption in abrasive processes depends on media type and hardness: steel shot can be recycled many times, while brittle media break down faster.",
+      "note": "unsourced cycle numbers removed"
+    },
+    {
+      "find": "<p>Energy costs for curing ovens represent 30-50% of powder coating operating expenses. Infrared heating systems reduce cure times by 40-60% compared to convection ovens while improving temperature uniformity. Heat recovery systems capture exhaust energy to preheat incoming air, reducing energy consumption by 20-30%.</p>",
+      "replace": "<p>Curing ovens are a major energy consumer in powder coating. Infrared heating can shorten cure times on suitable geometries, and heat recovery from the exhaust reduces energy use.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Our <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> often complement cast components in assemblies, requiring compatible surface finishes for aesthetic consistency and functional performance. Understanding these integration requirements during initial design prevents costly modifications later in the production cycle.</p>",
+      "replace": "<p>Cast parts often share assemblies with machined, sheet metal or moulded parts, so colour, gloss and texture should be specified consistently across all of them from the start.</p>",
+      "note": "first-person pitch and second service link removed"
+    },
+    {
+      "find": "Automated systems reduce worker exposure while improving consistency and throughput.</p>",
+      "replace": "Automated systems reduce worker exposure while improving consistency and throughput. More guidance on designing and post-processing castings is collected in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Optimal surface roughness for powder coating ranges from 2.5-6.3 μm Ra. This profile provides sufficient mechanical anchoring for coating adhesion while avoiding excessive texture that could cause coating irregularities. Surfaces smoother than 1.6 μm Ra may experience adhesion failures, while roughness exceeding 12.5 μm Ra creates coating thickness variations and potential defects.</p>",
+      "replace": "<p>Follow the requirements of the powder maker and the coating specification. A light blast profile provides mechanical anchoring; very smooth surfaces rely entirely on the conversion coating for adhesion, and very rough surfaces need a thicker film to cover the peaks. Cleaning and conversion coating matter at least as much as roughness.</p>",
+      "note": "unsourced Ra limits removed"
+    },
+    {
+      "find": "<p>Shot peening typically causes 0.025-0.1 mm growth in treated dimensions due to compressive stress-induced expansion. This effect is predictable and should be incorporated into casting tolerances. Critical dimensions may require post-peening machining to achieve final specifications. The dimensional change varies with material properties, peening intensity, and part geometry.</p>",
+      "replace": "<p>Peening stretches the surface layer and can bend thin sections, the effect that bends the Almen strip. Machining after peening removes the compressive layer, so critical faces are machined first and then peened or masked. The dimensional change varies with material properties, peening intensity and part geometry.</p>",
+      "note": "unsourced growth values removed; mechanism and sequence corrected"
+    },
+    {
+      "find": "Chromate or chromate-free conversion coatings provide optimal adhesion promotion and corrosion protection.</p>",
+      "replace": "Chromate or chromate-free conversion coatings provide adhesion promotion and corrosion protection, and porous castings should be outgassed before coating.</p>",
+      "note": "outgassing added"
+    },
+    {
+      "find": "<p>Standard polyester powder coatings maintain properties up to 120°C continuous service temperature. High-temperature formulations using polyimide or fluoropolymer chemistries withstand temperatures up to 260°C.",
+      "replace": "<p>Standard polyester and epoxy powders are designed for moderate service temperatures, while silicone-based powders are used for hot parts such as exhaust components; the continuous service limit is given in the powder maker's data sheet.",
+      "note": "unsourced temperatures and doubtful chemistries removed"
+    },
+    {
+      "find": "Impregnation with anaerobic sealers before finishing preserves leak tightness while allowing surface preparation to proceed. Vacuum impregnation provides superior sealing performance compared to atmospheric pressure methods, achieving leak rates below 10⁻⁶ mbar·l/s for critical applications.</p>",
+      "replace": "Impregnating the castings with a sealant, usually after machining and before coating, restores leak tightness; <a data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">vacuum impregnation</a> fills the pores more completely than impregnation at atmospheric pressure.</p>",
+      "note": "unsourced leak rate removed; article link"
+    },
+    {
+      "find": "requires caustic cleaning followed by acid etching to remove casting skin and achieve uniform oxide formation.",
+      "replace": "requires caustic cleaning followed by acid etching and desmutting to remove oxides and contaminants and achieve uniform oxide formation.",
+      "note": "etching does not remove the casting skin; wording corrected"
+    },
+    {
+      "find": "Powder coating offers superior performance compared to liquid paint systems through complete film formation without volatile organic compounds.",
+      "replace": "Powder coating forms thick, durable films without volatile organic compounds, which is its main advantage over solvent-based paint.",
+      "note": "overgeneral superiority claim softened"
+    },
+    {
+      "find": "<td>ISO 2178</td>",
+      "replace": "<td>ISO 2178 (steel, iron), ISO 2360 (aluminium)</td>",
+      "note": "reviewer: ISO 2178 covers magnetic substrates only; ISO 2360 is the eddy current method for non-magnetic metals such as aluminium castings"
+    },
+    {
+      "find": "Electrostatic application charges powder particles oppositely to the grounded workpiece, and",
+      "replace": "Electrostatic application charges the powder particles, which are attracted to the grounded workpiece, and",
+      "note": "reviewer: the workpiece is grounded, not oppositely charged"
+    },
+    {
+      "find": "Hexavalent chromate coatings are restricted in the EU under REACH, and",
+      "replace": "Hexavalent chromium compounds need authorisation under the EU REACH regulation, and",
+      "note": "reviewer: Cr(VI) compounds are on the REACH authorisation list; wording made accurate"
+    },
+    {
+      "find": "Surface preparation prior to anodizing requires caustic cleaning followed by acid etching and desmutting to remove oxides and contaminants and achieve uniform oxide formation.",
+      "replace": "Surface preparation before anodizing includes cleaning, etching and desmutting to remove oxides and contaminants and achieve uniform oxide formation; high-silicon alloys need a desmut that can dissolve the exposed silicon.",
+      "note": "reviewer: etch step is usually alkaline, not acid; silicon smut on cast alloys noted"
+    },
+    {
+      "find": "Powder coating systems eliminate VOC emissions while providing superior performance, making them preferred for new installations despite higher capital costs.",
+      "replace": "Powder coatings contain practically no solvents, which is a strong reason to choose them for new coating lines.",
+      "note": "reviewer: 'superior performance' and 'higher capital costs' were unsupported"
+    },
+    {
+      "find": "Thermal spray coatings apply materials impossible to achieve through conventional coating methods.",
+      "replace": "Thermal spray coatings apply materials that conventional painting or plating cannot deposit.",
+      "note": "reviewer: overstatement softened"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-b117",
+        "sentence": "Their corrosion performance is often compared in salt spray (fog) tests run to ASTM B117, with the exposure time and acceptance criteria set by the product specification."
+      },
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Both parameters are defined in ISO 21920-2:2021 on profile surface texture parameters, which replaced ISO 4287."
+      }
+    ],
+    "internal_links": [
+      "Minimizing porosity during the casting process -> Minimizing Porosity in HPDC (kept)",
+      "ejector pin marks -> Ejector Pin Marks: Designing Safe Zones on Cosmetic Cast Surfaces",
+      "as a base for paint or plating -> Plating and Painting Cast Surfaces: Pre-Treatment for Porous Substrates",
+      "decorative or hard anodizing -> Anodizing Types: Type II (Color) vs. Type III (Hardcoat) Durability",
+      "vacuum impregnation -> Vacuum Impregnation: Sealing Leak Paths in Hydraulic Castings",
+      "surface finishing -> page services/surface-finishes",
+      "casting articles -> page blog/category/casting"
+    ],
+    "removed": "First-person paragraph with the injection molding service link ('Our injection molding services'), invented numeric values in all three tables and in the text (fatigue life gains, costs, energy shares, process rates).",
+    "figures": [
+      "Shot peening: dimpled surface with a compressive layer over the core, and a qualitative residual stress profile (compressive at the surface, small tensile below)",
+      "Finishing route for a powder-coated casting: as-cast, clean, blast, conversion coat, outgas preheat (porous castings), powder coat and cure, inspect"
+    ],
+    "standards": "ISO 4287 replaced by ISO 21920-2:2021 in text and table. ASTM B117 described as a test practice whose exposure time comes from the specification. SAE AMS 2430 named as a specification for automatic shot peening; ISO 9717 named for phosphate coatings; ASTM D3359 rating scale (5B best) kept; coating thickness row of the QC table now names ISO 2178 (magnetic substrates) and ISO 2360 (eddy current, non-magnetic substrates such as aluminium).",
+    "unsourced": "Removed or softened: Ra ranges for sand and die castings, fatigue +200-400 %, compressive depth 0.1-0.5 mm, 50-150 µm, 60-70 % preparation cost, ±0.5 to ±0.1 mm (wrong), Almen 6-16 A and 98 % coverage, media hardness and Ra values, tumbling 2-8 h and ±0.05 mm, phosphate 5-25 µm and crystal size, 240-480 h salt spray, anodic film 5-25/75 µm, transfer efficiency 95-98 %, recess 70-80 %, powder table cure temperatures, film thickness and salt spray hours, vibratory removal rates, electropolishing current density and removal, plasma spray 70 MPa and 0.1-5 mm, 4.8 mm/0.8 mm measurement statement, ±2 % gauge accuracy, 5 MPa and 4B/5B acceptance, QC table criteria and frequencies, cost shares 20-40 %, 200-500 shot cycles, oven energy 30-50 %, IR -40-60 %, heat recovery -20-30 %, Ra 2.5-6.3/1.6/12.5 for powder, peening growth 0.025-0.1 mm, polyester 120 °C and polyimide/fluoropolymer 260 °C, leak rate 1e-6 mbar l/s. Statements on REACH restriction of hexavalent chromium, poor anodizing of high-silicon die cast alloys, outgassing preheat and silicone high-temperature powders are general industry knowledge without a pool source."
+  }
+}

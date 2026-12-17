@@ -83,6 +83,26 @@
    "find": "<p>Fiber laser systems typically demonstrate 40-60% lower operating costs per meter of cut due to superior electrical efficiency (25-30% vs 8-12% for CO2) and reduced maintenance requirements. Fiber systems eliminate CO2 gas consumption costs, require minimal maintenance with 10,000+ hour service intervals, and achieve higher productivity through faster cutting speeds, resulting in significantly lower cost per part for most reflective metal applications.</p>",
    "replace": "<p>Fiber lasers are typically two to three times more energy-efficient than CO2 lasers of the same power, need no laser gas and have no mirrors in the beam path, so their operating and maintenance costs are lower. The cost per part also depends on speed, which favours fiber lasers in thin sheet, and on any secondary finishing.</p>",
    "note": "invented percentages and service intervals removed"
+  },
+  {
+   "find": ", and they need no laser gas and no mirrors in the beam path, which reduces consumables and maintenance.",
+   "replace": ", and the fiber source needs no laser gas and has no moving parts or mirrors, which reduces consumables and maintenance.",
+   "note": "reviewer: TWI says the fiber source has no moving parts or mirrors in the light-generating source, not that the beam path has no mirrors"
+  },
+  {
+   "find": "need no laser gas and have no mirrors in the beam path, so their operating",
+   "replace": "need no laser gas and have no moving parts or mirrors in the source, so their operating",
+   "note": "reviewer: same correction in the FAQ"
+  },
+  {
+   "find": "Fiber lasers cut reflective metals without the risk of back reflections damaging the machine, which opened copper and brass to routine laser cutting.",
+   "replace": "Fiber lasers are far less exposed to damage from back reflections than CO2 lasers, which opened copper and brass to routine laser cutting.",
+   "note": "reviewer: 'without the risk' overstated; fiber sources still use back-reflection protection"
+  },
+  {
+   "find": "Fiber lasers cut reflective materials without that risk.",
+   "replace": "Fiber lasers, normally fitted with back-reflection monitoring, cut these materials routinely.",
+   "note": "reviewer: softened absolute 'without that risk'"
   }
  ],
  "tables_edited": true,
@@ -91,7 +111,7 @@
   "sources": [
    {
     "pool_id": "twi-laser-cutting",
-    "sentence": "Fiber lasers are two to three times more energy-efficient than CO2 lasers of the same power, and they need no laser gas and no mirrors in the beam path, which reduces consumables and maintenance."
+    "sentence": "Fiber lasers are two to three times more energy-efficient than CO2 lasers of the same power, and the fiber source needs no laser gas and has no moving parts or mirrors, which reduces consumables and maintenance."
    },
    {
     "pool_id": "iso-60321",
@@ -115,6 +135,6 @@
    "Cross-section of a laser cut with kerf, cut face, ISO 9013 perpendicularity tolerance u and dross at the bottom edge."
   ],
   "standards": "ISO 4287 replaced by ISO 21920-2:2021; ISO 2768-m replaced by ISO 2768:2026 tolerance classes (no values); ISO 9013 described by its perpendicularity/angularity and roughness ranges instead of the wrong 'quality grades 1 to 4'; ASTM E384 kept for microhardness.",
-  "unsourced": "Removed: absorption percentages (4-8 %, 1-2 %, 8-12 %, 15-20 % and the table), HAZ widths, Ra 1.5-4.5 µm values, perpendicularity ±0.03-0.15 mm, tolerances ±0.05-0.15 mm, speeds 6-25 m/min, 200-300 % speed gain, 2-4 kW, 1.0-2.0 MPa, focus 0.1-0.3 mm, crossover thicknesses 4 and 8 mm, 40-60 % lower operating cost, 10,000 h service interval, efficiencies 25-30 % and 8-12 %. Corrected: fiber wavelength given as about 1 µm (1.064 µm is the Nd:YAG line); claims that CO2 excels in thick copper, that CO2 uses oxygen on aluminium and that CO2 relieves stresses in thick aluminium. Kept from TWI (linked once): 10.6 µm CO2 wavelength, metals reflective until a power density threshold, aluminium more reflective than steels, pure aluminium harder than 5000-series, fibre cuts reflective metals without back-reflection risk, fibre faster on thin sheet and CO2 faster above 5 mm at equal power, nitrogen and oxygen assist gas roles, aluminium cut to lower thickness than steel. Kept from general knowledge without a source: about 1 µm fiber wavelength, absorption higher at shorter wavelength, CO2 smoother cut face on thick sections, ramped piercing, zinc fume from brass."
+  "unsourced": "Removed: absorption percentages (4-8 %, 1-2 %, 8-12 %, 15-20 % and the table), HAZ widths, Ra 1.5-4.5 µm values, perpendicularity ±0.03-0.15 mm, tolerances ±0.05-0.15 mm, speeds 6-25 m/min, 200-300 % speed gain, 2-4 kW, 1.0-2.0 MPa, focus 0.1-0.3 mm, crossover thicknesses 4 and 8 mm, 40-60 % lower operating cost, 10,000 h service interval, efficiencies 25-30 % and 8-12 %. Corrected: fiber wavelength given as about 1 µm (1.064 µm is the Nd:YAG line); claims that CO2 excels in thick copper, that CO2 uses oxygen on aluminium and that CO2 relieves stresses in thick aluminium. Kept from TWI (linked once): 10.6 µm CO2 wavelength, metals reflective until a power density threshold, aluminium more reflective than steels, pure aluminium harder than 5000-series, fibre cuts reflective metals without back-reflection risk, fibre faster on thin sheet and CO2 faster above 5 mm at equal power, nitrogen and oxygen assist gas roles, aluminium cut to lower thickness than steel. Kept from general knowledge without a source: about 1 µm fiber wavelength, absorption higher at shorter wavelength, CO2 smoother cut face on thick sections, ramped piercing, zinc fume from brass. Reviewer: 'no mirrors in the beam path' corrected to TWI's 'no moving parts or mirrors in the source'; the absolute 'without risk of back reflections' softened to 'far less exposed', since back-reflection monitoring is still used."
  }
 }

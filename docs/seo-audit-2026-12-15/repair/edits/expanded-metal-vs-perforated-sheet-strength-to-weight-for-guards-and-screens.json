@@ -93,6 +93,31 @@
    "find": "TIG welding with controlled heat input works best for thin sections. For detailed guidance on welding thin materials, refer to <a href=\"/en/blog/welding-thin-gauge-stainless-tig-pulse-settings-to-prevent-burn-through\" data-link=\"article:e623ef61-8872-477a-a3b5-d5a5ce6f7b11\">TIG pulse settings to prevent burn-through</a> which covers essential techniques for maintaining material integrity.</p>",
    "replace": "TIG welding with controlled heat input works best for thin strands, and the <a data-link=\"article:e623ef61-8872-477a-a3b5-d5a5ce6f7b11\">TIG pulse settings that prevent burn-through</a> in thin stainless sheet apply in the same way.</p>",
    "note": "sentence around the kept welding link made to flow"
+  },
+  {
+   "find": "Other standards apply to the installation rather than the product: EN 13501 for the fire classification",
+   "replace": "Other standards depend on where the panel is used: EN 13501 for the fire classification",
+   "note": "reviewer: EN 13501 classifies products, so 'installation rather than the product' was inaccurate"
+  },
+  {
+   "find": "which is why sizing and grading screens are usually perforated plate.",
+   "replace": "which is why many sizing and grading screens use perforated plate.",
+   "note": "reviewer: woven wire cloth is also common for sizing screens; softened 'usually'"
+  },
+  {
+   "find": "Its higher weight for the same open area may require more handling effort and support.",
+   "replace": "A perforated panel is often heavier than an expanded mesh of similar strength and open area, which may require more handling effort and support.",
+   "note": "reviewer: weight at equal open area alone depends on thickness; reworded to the actual comparison"
+  },
+  {
+   "find": "Yes, expanded metal can be welded successfully with proper techniques. The key is managing heat input to prevent strand separation and maintaining proper joint design. TIG welding with controlled heat input works best for thin strands, and the ",
+   "replace": "Yes, with low heat input: thin strands melt back easily, so welds are kept short and placed at the bonds or on a frame member. TIG or pulsed MIG suit thin strands, and the ",
+   "note": "reviewer: replaced generic text and the unsupported 'TIG works best' claim"
+  },
+  {
+   "find": "<p>Environmental conditions strongly influence material selection. Marine environments favor aluminum 5052 or stainless steel 316L. Chemical exposure may require specialized coatings or inherently resistant materials. Temperature cycling affects thermal expansion, where aluminum's higher coefficient may require special accommodation in constrained installations.</p>",
+   "replace": "<p>The environment usually decides the material. Marine sites favour aluminium 5052 or 316L stainless steel, chemical exposure calls for a resistant alloy or coating, and indoor guards can use painted carbon steel. Aluminium expands about twice as much as steel with temperature, so long aluminium panels in steel frames need fixings that allow movement.</p>",
+   "note": "reviewer: replaced filler answer; British spelling as in the rest of the article"
   }
  ],
  "tables_edited": true,
@@ -108,13 +133,13 @@
    "perforated hole patterns and open area -> Perforated Sheet Metal: Hole Patterns, Open Area, and Structural Strength",
    "load path optimization with FEA -> Designing Sheet Metal Brackets: Load Path Optimization With FEA (kept, context changed to guard frames)",
    "galvanized versus stainless steel outdoors -> Galvanized vs. Stainless Steel: Corrosion Resistance in Outdoor Enclosures",
-   "TIG pulse settings to prevent burn-through -> Welding Thin Gauge Stainless: TIG Pulse Settings to Prevent Burn-Through (kept)",
+   "TIG pulse settings that prevent burn-through -> Welding Thin Gauge Stainless: TIG Pulse Settings to Prevent Burn-Through (kept, anchor reworded)",
    "316L stainless steel -> material:stainless-steel-316l",
    "S235 structural steel -> material:structural-steel-s235-s355",
    "sheet metal fabrication -> page:services/sheet-metal (kept, anchor shortened)",
    "sheet metal design guides -> page:blog/category/sheet-metal"
   ],
-  "removed": "Invented comparison tables (tensile strength, weight per m², strength-to-weight and open area per product; cost factors per material); the 100 m² weight example; frame spacings; cost and installation savings; the claim that expanded metal has no stress concentrations and that fasteners cannot loosen.",
+  "removed": "Invented comparison tables (tensile strength, weight per m², strength-to-weight and open area per product; cost factors per material); the 100 m² weight example; frame spacings; cost and installation savings; the claim that expanded metal has no stress concentrations and that fasteners cannot loosen. Reviewer: generic welding and environment FAQ answers rewritten; 'TIG welding works best' softened; EN 13501 scope wording corrected; 'sizing screens are usually perforated' softened.",
   "figures": [
    "Manufacturing principle: sheet with staggered slits stretched into a diamond mesh without scrap, compared with sheet punched into perforated sheet with slugs as scrap.",
    "Expanded metal diamond mesh with SWD and LWD marked, next to perforated sheet with a staggered round hole pattern."
