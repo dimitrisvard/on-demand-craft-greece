@@ -1,4 +1,4 @@
-// SitemapWorkflow ('sitemap', instance sitemap-<YYYY-MM-DD>): builds sitemap-complete.xml as the deployed generator
+// SitemapWorkflow ('sitemap', instance sitemap-<YYYY-MM-DD>; a manual rebuild passes refresh, see SitemapParams): builds sitemap-complete.xml as the deployed generator
 // (version 19) does and writes it to the Supabase Storage object the site serves (sitemaps/sitemap-complete.xml),
 // with a shadow copy in R2 microns-private sitemaps/sitemap-complete.xml; then upserts every article URL into
 // gsc_monitored_urls. Started by content-daily (parent_run_id) or, in switch-over stage S4, by the schedule.
@@ -98,6 +98,7 @@ async function publishedArticles(db: Ports['db']): Promise<SitemapArticle[]> {
 
 export async function runSitemap(p: SitemapParams, instanceId: string, d: SitemapDeps): Promise<SitemapResult> {
   if (!p || !isDay(p.date)) throw new NonRetryableError('invalid_params');
+  if (p.refresh !== undefined && !/^[a-z0-9-]{1,40}$/.test(p.refresh)) throw new NonRetryableError('invalid_params');
   const { env, ports, p5, step } = d;
   const db = ports.db;
   const date = p.date;
@@ -111,8 +112,8 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
   const opened = await run('open-run', DB, () =>
     openRun(db, {
       agent: AGENT,
-      trigger: p.parent_run_id ? 'workflow' : 'cron',
-      idempotency_key: `${AGENT}:${date}`,
+      trigger: p.parent_run_id ? 'workflow' : p.refresh ? 'manual' : 'cron',
+      idempotency_key: p.refresh ? `${AGENT}:${date}:${p.refresh}` : `${AGENT}:${date}`,
       workflow_name: 'sitemap',
       workflow_instance_id: instanceId,
       ...(p.parent_run_id ? { parent_run_id: p.parent_run_id } : {}),

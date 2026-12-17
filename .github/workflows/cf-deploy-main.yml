@@ -66,7 +66,8 @@ jobs:
           files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
           echo "$files"
           ops=false; migrate=false; site=false
-          echo "$files" | grep -qE '^(workers/ops/|workers/shared/|api/|lib/|package-lock\.json$)' && ops=true
+          # ops also bundles middleware/types.ts, middleware/slugs.ts and middleware/data/ (route slugs, sitemap data)
+          echo "$files" | grep -qE '^(workers/ops/|workers/shared/|api/|lib/|middleware/(types|slugs)\.ts$|middleware/data/|package-lock\.json$)' && ops=true
           echo "$files" | grep -qE '^workers/ops/migrations/' && migrate=true
           echo "$files" | grep -qvE '^(docs/|.*\.md$|workers/ops/|workers/mail/|\.github/workflows/(cf-ops|cf-mail|xometry|cad-image|p7-data-copy)\.yml$)' && site=true
           echo "ops=$ops" >> "$GITHUB_OUTPUT"; echo "migrate=$migrate" >> "$GITHUB_OUTPUT"; echo "site=$site" >> "$GITHUB_OUTPUT"
