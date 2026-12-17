@@ -1111,6 +1111,6 @@ skips a request that is closed, so a later Gemini run does not redo these.
 - Done: 416 translations, all checks passed: batch 1 in all 13 languages (260, in place) and part of batch 2 (72 in
   place, 84 new language versions), migrations 0036 to 0061. Links to articles that do not exist yet in a language
   stay as text with their reference; the nightly link pass links them once the target exists.
-- Stopped on the owner's instruction (17 Dec, about 11:15 UTC) to finish the rest of the work order first; to be
+- Stopped on the owner's instruction (17 Dec, about 10:20 UTC) to finish the rest of the work order first; to be
   resumed from here: batches 2 (remainder) to 10, about 2,170 translations. Answers of jobs cut off are cached.
 
