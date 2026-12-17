@@ -989,3 +989,13 @@ Two consequences were fixed in code (`gemini-chain.ts` `isProviderRefusal`, `ret
 
 Tests: two new consumer tests, one new drain test; ops suite 3,601 passed, typecheck clean.
 
+**17 Dec, deploy state.** The deploy runs from 15 Dec 23:48 to 16 Dec 00:15 failed only in the fast SEO audit, which ran
+before the daily sitemap build added the cookie-policy pages; their ops jobs (migrations 0029 and 0030, the 402 handling)
+succeeded. The run of 16 Dec 08:28 failed on `compat-route.test.ts`: its fake container waited for an abort event
+that, on a slow runner, fired before the listener was attached (a 50 ms deadline), so the test hung to its 5 s limit.
+The fake now also checks an already aborted signal (31e3b21). Deploy run 49989738640 (f95736f) is green in every job,
+the fast audit included. The diagnostics workflow on 17 Dec 06:05 UTC: still 402 on every translation (1,600 more
+since 16 Dec 00:07); the nightly meta repair wrote 332 (16 Dec) and 8 (17 Dec) rule-based meta titles, and all model
+fixes failed the same way. Retranslation requests retried on the day of their first failure meet that day's closed
+run and wait a day before they are sent again, so after the billing fix some arrive up to a day later.
+
