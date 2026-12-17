@@ -27,7 +27,7 @@
     },
     {
       "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Resin Type</th><th scope=\"col\">MFR (g/10min)</th><th scope=\"col\">Min Wall Thickness</th><th scope=\"col\">Tensile Strength (MPa)</th><th scope=\"col\">Processing Temperature (°C)</th><th scope=\"col\">Cost Premium</th></tr></thead><tbody><tr><td>Standard PP</td><td>5-15</td><td>1.2mm</td><td>32-38</td><td>220-240</td><td>Baseline</td></tr><tr><td>High-Flow PP</td><td>25-45</td><td>0.6mm</td><td>28-35</td><td>210-230</td><td>+15%</td></tr><tr><td>Ultra-Flow PP</td><td>50-80</td><td>0.3mm</td><td>24-30</td><td>200-220</td><td>+35%</td></tr><tr><td>High-Flow ABS</td><td>30-60</td><td>0.5mm</td><td>40-48</td><td>230-250</td><td>+25%</td></tr><tr><td>PC/ABS Blend</td><td>20-35</td><td>0.4mm</td><td>55-65</td><td>260-280</td><td>+45%</td></tr></tbody></table>",
-      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Resin Type</th><th scope=\"col\">MFR (g/10min, indicative)</th><th scope=\"col\">Typical Thin-Wall Use</th><th scope=\"col\">Tensile Strength (MPa)</th><th scope=\"col\">Processing Temperature (°C)</th></tr></thead><tbody><tr><td>Standard PP</td><td>5-15</td><td>General parts, thicker walls</td><td>32-38</td><td>220-240</td></tr><tr><td>High-Flow PP</td><td>25-45</td><td>Thin-wall containers and lids</td><td>28-35</td><td>210-230</td></tr><tr><td>Ultra-Flow PP</td><td>50-80</td><td>Very thin packaging walls</td><td>24-30</td><td>200-220</td></tr><tr><td>High-Flow ABS</td><td>30-60</td><td>Thin housings with good surface</td><td>40-48</td><td>230-250</td></tr><tr><td>PC/ABS Blend</td><td>20-35</td><td>Thin electronics housings needing toughness</td><td>55-65</td><td>260-280</td></tr></tbody></table><p>MFR values in the table are indicative and use each polymer's own standard test conditions, so they compare grades of the same polymer, not PP with ABS. The minimum wall thickness depends on the flow length, so it is read from the supplier's flow-length data rather than from a single number.</p>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Resin Type</th><th scope=\"col\">MFR (g/10min, indicative)</th><th scope=\"col\">Typical Thin-Wall Use</th><th scope=\"col\">Tensile Strength (MPa)</th><th scope=\"col\">Approx. Melt Temperature (°C)</th></tr></thead><tbody><tr><td>Standard PP</td><td>5-15</td><td>General parts, thicker walls</td><td>32-38</td><td>200-260</td></tr><tr><td>High-Flow PP</td><td>25-45</td><td>Thin-wall containers and lids</td><td>28-35</td><td>200-260</td></tr><tr><td>Ultra-Flow PP</td><td>50-80</td><td>Very thin packaging walls</td><td>24-30</td><td>200-260</td></tr><tr><td>High-Flow ABS</td><td>30-60</td><td>Thin housings with good surface</td><td>40-48</td><td>220-260</td></tr><tr><td>PC/ABS Blend</td><td>20-35</td><td>Thin electronics housings needing toughness</td><td>50-60</td><td>250-280</td></tr></tbody></table><p>MFR values in the table are indicative and use each polymer's own standard test conditions, so they compare grades of the same polymer, not PP with ABS. The minimum wall thickness depends on the flow length, so it is read from the supplier's flow-length data rather than from a single number.</p>",
       "note": "minimum wall thicknesses without flow length and invented cost premiums removed; MFR framed as indicative"
     },
     {
@@ -147,13 +147,33 @@
     },
     {
       "find": "<p>Wall thickness tolerances typically range from ±0.05mm for 0.8-1.0mm walls to ±0.12mm for ultra-thin 0.3-0.4mm sections. Overall part dimensional tolerances follow ISO 2768-m standards but may require relaxation to ISO 2768-c for complex geometries with extreme wall thickness ratios.</p>",
-      "replace": "<p>Achievable tolerances depend on the resin, the size of the feature and the effort spent on tooling and process. For plastic moulded parts, tolerances and general tolerances are specified in ISO 20457 rather than in ISO 2768, whose 2026 edition gives tolerance classes for general linear and angular sizes.</p>",
-      "note": "ISO 2768-m/-c (withdrawn ISO 2768-1:1989 classes, and a machining standard) replaced by ISO 20457 for moulded parts; unsourced tolerances removed"
+      "replace": "<p>Achievable tolerances depend on the resin, the size of the feature and the effort spent on tooling and process. For plastic moulded parts, tolerances and general tolerances are specified in ISO 20457 rather than in ISO 2768, whose 2026 edition sets general tolerance limits for linear and angular sizes.</p>",
+      "note": "ISO 2768-m/-c (withdrawn ISO 2768-1:1989 classes, and a machining standard) replaced by ISO 20457 for moulded parts; unsourced tolerances removed. Reviewer: ISO 2768:2026 described only by its catalogue scope, not by its content"
     },
     {
       "find": "<p>Material cost reduction of 15-40% through reduced wall thickness is offset by high-flow resin premiums of 15-45%. Net material cost impact varies by application but typically results in 5-15% overall material cost reduction when processing cost increases and tooling amortization are considered in the total cost analysis.</p>",
       "replace": "<p>Less material per part is partly offset by the higher price of high-flow grades, and the tool and machine cost more. The net effect varies by application and is worked out in a total cost comparison that includes cycle time and tool amortization.</p>",
       "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p> Because cooling is short,",
+      "replace": "<p>Because cooling is short,",
+      "note": "reviewer: stray leading space left by the earlier edit"
+    },
+    {
+      "find": "Narrow MWD resins provide consistent flow characteristics essential for uniform wall thickness distribution.",
+      "replace": "Narrow-MWD grades, such as controlled-rheology PP, give more consistent flow and help balanced filling of thin cavities.",
+      "note": "reviewer: wall thickness is set by the mold, not by the MWD; claim reworded"
+    },
+    {
+      "find": "Statistical process control (SPC) implementation requires modified control limits due to the increased natural variation in thin-wall processes.",
+      "replace": "Statistical process control (SPC) limits are calculated from the process's own data, so the larger natural variation of a thin-wall process is reflected in them.",
+      "note": "reviewer: 'modified control limits' was vague; SPC limits come from process data"
+    },
+    {
+      "find": "statistical process control with modified control limits become essential",
+      "replace": "statistical process control become essential",
+      "note": "reviewer: same correction in the FAQ"
     }
   ],
   "log": {
@@ -181,6 +201,6 @@
       "Thin-wall cavity during filling: frozen layer growing from the mold walls, thickest near the gate, narrowing the melt channel up to the flow front; wall thickness t"
     ],
     "standards": "ISO 2768-m / ISO 2768-c (classes of the withdrawn ISO 2768-1:1989, a general standard for machined and fabricated parts) replaced in the FAQ by ISO 20457:2026 for plastic moulded parts; ISO 2768:2026 named only as the general standard with tolerance classes. ISO 1133-1 cited for MFR.",
-    "unsourced": "Corrected process errors: the article recommended slowing injection to 50-100 mm/s in the cavity, lowering melt temperature 10-15 °C, holding for 8-15 s, running coolant 15-20 °C warmer, said cycle times rise 20-35 % and that cooling is 70-80 % of a thin-wall cycle, and that polishing reduces flow resistance; all rewritten to the established practice (fast fill, upper melt temperature range, short hold set by a gate freeze study, short cooling because cooling time scales with thickness squared). Removed: 0.3/0.4-0.5/0.8 mm limits, ±2 °C, ±1 °C, ±0.1 s, 0.05 s, 1500-2000 bar and 800-1200 bar, 60-80 % runner size, 2-3° gate taper, 0.5-1.0 mm land, 8-12 mm channels, 3 °C ΔT, 48-52 HRC, Ra 0.1-0.2 µm, 0.01-0.02 mm vents, tolerance ranges, 1000 Hz, all cost, weight and energy percentages, SABIC PP 579S data (not verified). Table: minimum wall thickness (no flow length) and cost premium columns replaced; tolerance column replaced by relative difficulty; MFR, tensile and temperature values kept as indicative, not checked against a source."
+    "unsourced": "Corrected process errors: the article recommended slowing injection to 50-100 mm/s in the cavity, lowering melt temperature 10-15 °C, holding for 8-15 s, running coolant 15-20 °C warmer, said cycle times rise 20-35 % and that cooling is 70-80 % of a thin-wall cycle, and that polishing reduces flow resistance; all rewritten to the established practice (fast fill, upper melt temperature range, short hold set by a gate freeze study, short cooling because cooling time scales with thickness squared). Removed: 0.3/0.4-0.5/0.8 mm limits, ±2 °C, ±1 °C, ±0.1 s, 0.05 s, 1500-2000 bar and 800-1200 bar, 60-80 % runner size, 2-3° gate taper, 0.5-1.0 mm land, 8-12 mm channels, 3 °C ΔT, 48-52 HRC, Ra 0.1-0.2 µm, 0.01-0.02 mm vents, tolerance ranges, 1000 Hz, all cost, weight and energy percentages, SABIC PP 579S data (not verified). Table: minimum wall thickness (no flow length) and cost premium columns replaced; tolerance column replaced by relative difficulty; MFR, tensile and temperature values kept as indicative, not checked against a source. Reviewer: PP melt temperatures no longer fall with rising MFR (contradicted the text); all melt ranges marked approximate; PC/ABS tensile set to 50-60 MPa; MWD and SPC sentences corrected; ISO 2768:2026 described only by its catalogue scope. MFR and tensile values remain indicative, not checked against data sheets."
   }
 }

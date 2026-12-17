@@ -62,8 +62,8 @@
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Flow Rate (L/min)</th><th scope=\"col\">Reynolds Number</th><th scope=\"col\">Heat Transfer Coefficient</th><th scope=\"col\">Pressure Drop (bar)</th></tr></thead><tbody><tr><td>1.0</td><td>2,100</td><td>Low</td><td>0.5</td></tr><tr><td>2.5</td><td>5,250</td><td>Good</td><td>1.2</td></tr><tr><td>4.0</td><td>8,400</td><td>Excellent</td><td>2.8</td></tr><tr><td>6.0</td><td>12,600</td><td>Excellent</td><td>5.5</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Flow Rate (L/min)</th><th scope=\"col\">Reynolds Number (10 mm channel, water at about 20 °C)</th><th scope=\"col\">Flow Regime</th><th scope=\"col\">Heat Transfer</th></tr></thead><tbody><tr><td>1.0</td><td>2,100</td><td>Laminar</td><td>Low</td></tr><tr><td>2.5</td><td>5,250</td><td>Turbulent</td><td>Good</td></tr><tr><td>4.0</td><td>8,400</td><td>Turbulent</td><td>Very good</td></tr><tr><td>6.0</td><td>12,600</td><td>Fully turbulent</td><td>Small further gain, pressure drop rises steeply</td></tr></tbody></table>",
-      "note": "the Reynolds numbers match a 10 mm channel with water at 20 °C, now stated; pressure drop values had no channel length and were removed"
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Flow Rate (L/min)</th><th scope=\"col\">Reynolds Number (10 mm channel, water at about 20 °C)</th><th scope=\"col\">Flow Regime</th><th scope=\"col\">Heat Transfer</th></tr></thead><tbody><tr><td>1.0</td><td>2,100</td><td>Laminar</td><td>Low</td></tr><tr><td>2.5</td><td>5,300</td><td>Turbulent</td><td>Good</td></tr><tr><td>4.0</td><td>8,500</td><td>Turbulent</td><td>Very good</td></tr><tr><td>6.0</td><td>12,700</td><td>Turbulent</td><td>Higher still, at a clearly higher pressure drop</td></tr></tbody></table>",
+      "note": "the Reynolds numbers match a 10 mm channel with water at 20 °C, now stated; pressure drop values had no channel length and were removed. Reviewer: Re recalculated from Re = 4Q/(π·d·ν) with ν = 1.0 mm²/s (2,120 / 5,300 / 8,490 / 12,730); 'small further gain' was wrong, as h keeps rising roughly with Re^0.8"
     },
     {
       "find": "Core temperatures may run 5-10°C cooler than cavity surfaces to accelerate solidification while preventing sink marks.</p>",
@@ -97,7 +97,7 @@
     },
     {
       "find": "<p>High-temperature materials require specialized cooling approaches to prevent thermal degradation. Materials like PEEK and PEI process at temperatures exceeding 350°C, requiring extended cooling times to reach safe ejection temperatures around 120-150°C.</p>",
-      "replace": "<p>High-temperature materials need a different approach. <a data-link=\"material:peek\">PEEK</a> and PEI are processed at melt temperatures above 350 °C and molded in hot tools; for PEEK the mold must be hot enough for the part to crystallize, so the shortest cycle does not come from the coldest mold.</p>",
+      "replace": "<p>High-temperature materials need a different approach. <a data-link=\"material:peek\">PEEK</a> and PEI are processed at melt temperatures of roughly 340 to 400 °C and molded in hot tools; for PEEK the mold must be hot enough for the part to crystallize, so the shortest cycle does not come from the coldest mold.</p>",
       "note": "unsourced ejection temperatures removed; 'prevent thermal degradation' was the wrong reason; material page link"
     },
     {
@@ -149,6 +149,46 @@
       "find": "<p>Thermoplastic elastomers combine rubber-like properties with thermoplastic processing. These materials require careful cooling control to prevent surface defects while maintaining flexibility characteristics.</p>",
       "replace": "",
       "note": "filler paragraph without content removed"
+    },
+    {
+      "find": "and ΔT is temperature difference between part and coolant. Maximizing each variable accelerates cooling without compromising part quality.",
+      "replace": "and ΔT is the temperature difference between the channel wall and the coolant. A higher h and a larger wetted area speed up heat removal; a larger ΔT from colder coolant does too, but only as far as part quality allows.",
+      "note": "reviewer: convective ΔT is wall to coolant, not part to coolant; 'maximizing each variable without compromising quality' was wrong for ΔT (cold molds raise stress and warpage)"
+    },
+    {
+      "find": "present unique challenges due to differential cooling rates between matrix and reinforcement.",
+      "replace": "present their own challenges, because fiber orientation makes shrinkage differ along and across the flow.",
+      "note": "reviewer: 'differential cooling rates between matrix and reinforcement' is not the mechanism; anisotropic shrinkage from fiber orientation is"
+    },
+    {
+      "find": "Coolant flows through the porous structure, creating massive surface area for heat exchange. This technology proves especially effective in challenging geometries where conventional channels cannot reach.",
+      "replace": "Coolant flows through the porous structure, which offers a large surface area for heat exchange. It remains a niche technique, considered for features that conventional channels cannot reach.",
+      "note": "reviewer: unsupported 'proves especially effective' softened"
+    },
+    {
+      "find": "These materials tolerate aggressive cooling strategies focused purely on temperature reduction.",
+      "replace": "They can usually be cooled as fast as surface finish and molded-in stress allow, and polycarbonate still needs a warm mold to keep stress low.",
+      "note": "reviewer: amorphous resins do not tolerate purely aggressive cooling; PC is molded in warm tools to limit stress"
+    },
+    {
+      "find": "Higher flow rates improve heat transfer but increase pressure drop and pumping costs. The optimal balance depends on channel diameter and system pressure limitations.",
+      "replace": "Beyond that, higher flow rates still improve heat transfer but increase pressure drop and pumping costs, so the balance is set by the pressure the temperature control unit can deliver.",
+      "note": "reviewer: removed the repeated 'depends on channel diameter'"
+    },
+    {
+      "find": " Optimizing each parameter maximizes cooling efficiency.",
+      "replace": "",
+      "note": "reviewer: filler sentence removed"
+    },
+    {
+      "find": " Generic cooling strategies fail to optimize cycle times while maintaining part quality.",
+      "replace": "",
+      "note": "reviewer: filler sentence removed"
+    },
+    {
+      "find": " These benefits compound over time, creating additional ROI beyond pure cycle time reduction.",
+      "replace": "",
+      "note": "reviewer: filler sentence removed"
     }
   ],
   "new_pool": [
@@ -186,6 +226,6 @@
       "Baffle and bubbler in a mold core: flow paths of the coolant"
     ],
     "standards": "none named",
-    "unsourced": "Removed or softened: 60-80 % cooling share in the opening (replaced by the sourced 50-80 % in the next section), 15-30 % and 40 % cycle time savings, 20-40 % conformal gain, 12-15 mm / 8-10 mm / 8 mm / 20 mm distances, 8-12 mm diameters, 2-5 L/min, ±2 °C, 3-5 °C ΔT, 15-60 °C coolant range, 1,400 bar, 30-50 %, 15-25 %, 40-60 % heat transfer gains, Ra 1.6-3.2 µm, factor 100 for heat pipes, 5-10 °C core offset, 120-150 °C ejection, €2,000-50,000 costs, 6-12 month payback. Tables: 'typical cooling time' and 'target cycle time' columns had no wall thickness and were replaced; the Reynolds numbers in the flow table match a 10 mm channel with water at 20 °C (now stated) and the pressure drop column (no channel length) was replaced. PEI melt temperature corrected (well above 300 °C). Thermal conductivity values in the first table are approximate data-sheet orders of magnitude, not checked against a source."
+    "unsourced": "Removed or softened: 60-80 % cooling share in the opening (replaced by the sourced 50-80 % in the next section), 15-30 % and 40 % cycle time savings, 20-40 % conformal gain, 12-15 mm / 8-10 mm / 8 mm / 20 mm distances, 8-12 mm diameters, 2-5 L/min, ±2 °C, 3-5 °C ΔT, 15-60 °C coolant range, 1,400 bar, 30-50 %, 15-25 %, 40-60 % heat transfer gains, Ra 1.6-3.2 µm, factor 100 for heat pipes, 5-10 °C core offset, 120-150 °C ejection, €2,000-50,000 costs, 6-12 month payback. Tables: 'typical cooling time' and 'target cycle time' columns had no wall thickness and were replaced; the Reynolds numbers in the flow table match a 10 mm channel with water at 20 °C (now stated) and the pressure drop column (no channel length) was replaced. PEI melt temperature corrected (well above 300 °C). Thermal conductivity values in the first table are approximate data-sheet orders of magnitude, not checked against a source. Reviewer: Reynolds numbers recalculated (5,300 / 8,500 / 12,700); 'small further gain' at Re 12,700 corrected; ΔT definition corrected to wall-to-coolant; glass-fibre mechanism corrected to orientation-driven shrinkage; amorphous 'aggressive cooling' and porous-insert effectiveness softened; PEI/PEEK melt range given as about 340-400 °C; three filler sentences removed to stay within 15 %. Thermal conductivity column still approximate and unchecked."
   }
 }

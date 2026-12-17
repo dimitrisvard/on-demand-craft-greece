@@ -47,8 +47,8 @@
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Category</th><th scope=\"col\">Examples</th><th scope=\"col\">Tons/cm²</th><th scope=\"col\">Processing Temp (°C)</th><th scope=\"col\">Special Considerations</th></tr></thead><tbody><tr><td>Commodity</td><td>PE, PP, PS</td><td>2-3</td><td>180-250</td><td>Standard calculation applies</td></tr><tr><td>Engineering</td><td>PC, POM, PA</td><td>3-5</td><td>250-300</td><td>Temperature sensitivity</td></tr><tr><td>High-Temp</td><td>PEI, PEEK, PPS</td><td>6-8</td><td>320-400</td><td>Requires specialized equipment</td></tr><tr><td>Glass-Filled</td><td>PA66-GF30, PC-GF20</td><td>4-7</td><td>260-320</td><td>Abrasive, higher viscosity</td></tr><tr><td>Liquid Crystal</td><td>LCP, Vectra</td><td>5-9</td><td>300-380</td><td>Anisotropic flow properties</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Category</th><th scope=\"col\">Examples</th><th scope=\"col\">Relative Cavity Pressure</th><th scope=\"col\">Processing Temp (°C)</th><th scope=\"col\">Special Considerations</th></tr></thead><tbody><tr><td>Commodity</td><td>PE, PP, PS</td><td>Low</td><td>180-250</td><td>Standard calculation applies</td></tr><tr><td>Engineering</td><td>PC, POM, PA</td><td>Medium to high</td><td>190-320 (POM lowest)</td><td>Temperature sensitivity</td></tr><tr><td>High-Temp</td><td>PEI, PEEK, PPS</td><td>High</td><td>320-400</td><td>Hot molds, suitable screws</td></tr><tr><td>Glass-Filled</td><td>PA66-GF30, PC-GF20</td><td>Higher than the base resin</td><td>260-320</td><td>Abrasive, higher viscosity</td></tr><tr><td>Liquid Crystal</td><td>LCP</td><td>Low to medium (easy flow at high shear)</td><td>300-380</td><td>Anisotropic flow properties</td></tr></tbody></table>",
-      "note": "tons/cm² column was about ten times too high; replaced by relative cavity pressure; POM melt temperature range corrected; trade name removed"
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Category</th><th scope=\"col\">Examples</th><th scope=\"col\">Relative Cavity Pressure</th><th scope=\"col\">Approx. Melt Temp (°C)</th><th scope=\"col\">Special Considerations</th></tr></thead><tbody><tr><td>Commodity</td><td>PE, PP, PS</td><td>Low</td><td>180-280</td><td>Standard calculation applies</td></tr><tr><td>Engineering</td><td>PC, POM, PA</td><td>Medium to high</td><td>180-320 (POM lowest)</td><td>Temperature sensitivity</td></tr><tr><td>High-Temp</td><td>PEI, PEEK, PPS</td><td>High</td><td>300-400</td><td>Hot molds, suitable screws</td></tr><tr><td>Glass-Filled</td><td>PA66-GF30, PC-GF20</td><td>Higher than the base resin</td><td>260-320</td><td>Abrasive, higher viscosity</td></tr><tr><td>Liquid Crystal</td><td>LCP</td><td>Low to medium (easy flow at high shear)</td><td>280-360</td><td>Anisotropic flow properties</td></tr></tbody></table>",
+      "note": "tons/cm² column was about ten times too high; replaced by relative cavity pressure; POM melt temperature range corrected; trade name removed. Reviewer: melt ranges widened to usual supplier ranges (PP/PE up to about 280 °C, POM from about 180 °C, PPS from about 300 °C, LCP about 280-360 °C) and marked approximate"
     },
     {
       "find": "<p>Material suppliers provide rheological data including melt flow index (MFI) and viscosity curves that help refine tonnage calculations.",
@@ -124,6 +124,31 @@
       "find": "However, thermal expansion of the plastic creates additional volumetric forces, and some materials exhibit complex temperature-viscosity relationships.",
       "replace": "A hotter, thinner melt also gets into narrow gaps more easily, so overheated material can flash even when the force is adequate.",
       "note": "dubious claim replaced by the real mechanism"
+    },
+    {
+      "find": "<th scope=\"col\">Machine Size (Tons)</th><th scope=\"col\">Typical Platen Size (mm)</th><th scope=\"col\">Max Daylight (mm)</th><th scope=\"col\">Shot Capacity (g)</th><th scope=\"col\">Suitable Part Size Range</th></tr></thead><tbody><tr><td>50-100</td><td>400 × 400</td><td>350</td><td>50-200</td><td>Small precision parts</td></tr><tr><td>150-300</td><td>600 × 600</td><td>500</td><td>150-800</td><td>Medium consumer goods</td></tr><tr><td>400-600</td><td>800 × 800</td><td>700</td><td>500-2000</td><td>Large housings, automotive</td></tr><tr><td>800-1500</td><td>1200 × 1200</td><td>1000</td><td>1500-5000</td><td>Appliance components</td></tr><tr><td>2000+</td><td>1500 × 1500</td><td>1500</td><td>3000-15000</td>",
+      "replace": "<th scope=\"col\">Machine Size (Tons)</th><th scope=\"col\">Approx. Shot Capacity (g)</th><th scope=\"col\">Suitable Part Size Range</th></tr></thead><tbody><tr><td>50-100</td><td>50-200</td><td>Small precision parts</td></tr><tr><td>150-300</td><td>150-800</td><td>Medium consumer goods</td></tr><tr><td>400-600</td><td>500-2000</td><td>Large housings, automotive</td></tr><tr><td>800-1500</td><td>1500-5000</td><td>Appliance components</td></tr><tr><td>2000+</td><td>3000-15000</td>",
+      "note": "reviewer: platen and daylight columns removed; the values did not match real machine data (a 50-100 t machine has more than 350 mm daylight, and the figures looked like opening strokes) and had no source"
+    },
+    {
+      "find": "Programs like Moldflow, Cadmould, and Simpoe analyze",
+      "replace": "Programs such as Moldflow, Moldex3D and Cadmould analyze",
+      "note": "reviewer: Simpoe no longer exists as a separate product; replaced by a current package"
+    },
+    {
+      "find": "These data sheets often include recommended injection pressures for various wall thicknesses, providing valuable guidance for tonnage estimation.",
+      "replace": "Some suppliers also publish spiral flow lengths for given wall thicknesses and pressures, which help estimate the fill pressure.",
+      "note": "reviewer: data sheets rarely give injection pressure per wall thickness; spiral flow data is what is published"
+    },
+    {
+      "find": " Annual tonnage optimization reviews often identify improvement opportunities.",
+      "replace": "",
+      "note": "reviewer: unsupported recommended interval removed"
+    },
+    {
+      "find": "requires tonnage calculation based on 400 cm² total projected area, not individual cavity area.",
+      "replace": "is calculated with 400 cm² plus the projected area of the runner, not with the area of one cavity.",
+      "note": "reviewer: example now consistent with 'plus runners' in the sentence before"
     }
   ],
   "new_pool": [
@@ -164,6 +189,6 @@
       "Mold halves in section with cavity pressure pushing them apart and clamp force holding them closed, next to the projected area A = L × W and F = p × A"
     ],
     "standards": "ISO 10135 cited for drawing indications of moulded parts; no withdrawn standards in the article.",
-    "unsourced": "Main correction: the article gave clamp force as 2-8 tons per cm² (and 2-3, 3-5, 4-7, 5-9, 6-8 t/cm² by material), about ten times too high; this is the common tons-per-square-inch rule of thumb with the wrong unit. All such factors were removed; the text now uses F = p × A with a worked example in which the 300 bar mean cavity pressure is stated as an assumption. Also corrected: ribs and bosses inside the outline do not add projected area; the thinnest (not thickest) sections set fill pressure; LCP flows easily at high shear; POM processing range starts near 190 °C. Removed: 500-2000 bar, 20-40 % pressure spikes, geometry factors 1.0-1.6 and multipliers, 40-60 % for glass-filled grades, 20-50 % and 25-30 % margins, €0.02-0.15 per part, €80-200 per hour, €15,000-50,000 software. Not verified: the machine table (platen size, daylight, shot capacity) is kept as indicative and the text says the machine data sheet governs; processing temperature ranges in the material table are approximate."
+    "unsourced": "Main correction: the article gave clamp force as 2-8 tons per cm² (and 2-3, 3-5, 4-7, 5-9, 6-8 t/cm² by material), about ten times too high; this is the common tons-per-square-inch rule of thumb with the wrong unit. All such factors were removed; the text now uses F = p × A with a worked example in which the 300 bar mean cavity pressure is stated as an assumption. Also corrected: ribs and bosses inside the outline do not add projected area; the thinnest (not thickest) sections set fill pressure; LCP flows easily at high shear; POM processing range starts near 190 °C. Removed: 500-2000 bar, 20-40 % pressure spikes, geometry factors 1.0-1.6 and multipliers, 40-60 % for glass-filled grades, 20-50 % and 25-30 % margins, €0.02-0.15 per part, €80-200 per hour, €15,000-50,000 software. Not verified: the machine table (platen size, daylight, shot capacity) is kept as indicative and the text says the machine data sheet governs; processing temperature ranges in the material table are approximate. Reviewer: platen size and daylight columns removed from the machine table (unsourced, and inconsistent with real machines); shot capacities kept as approximate; melt temperature ranges widened to usual supplier ranges and marked approximate; Simpoe replaced by Moldex3D; data-sheet pressure-per-wall claim replaced by spiral flow data; annual review recommendation removed; multi-cavity example now includes the runner."
   }
 }

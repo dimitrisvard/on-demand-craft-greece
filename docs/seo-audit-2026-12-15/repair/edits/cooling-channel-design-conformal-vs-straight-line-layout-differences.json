@@ -124,6 +124,16 @@
       "find": "Ra values below 3.2 μm optimize flow performance, while rougher surfaces increase pressure drop and reduce cooling efficiency.",
       "replace": "Rougher surfaces increase pressure drop and collect deposits more easily.",
       "note": "unsourced Ra limit removed"
+    },
+    {
+      "find": "Conformal cooling channels typically require additional finishing processes to achieve optimal surface quality.",
+      "replace": "Printed conformal channels can be smoothed by abrasive flow or chemical finishing, but they are often used as built, so the circuit design has to allow for the higher roughness.",
+      "note": "reviewer: internal printed channels cannot simply be finished as a rule; softened to what is practical"
+    },
+    {
+      "find": "High-temperature materials with slow cooling rates benefit more from conformal cooling's enhanced heat extraction. Fast-cooling materials may not justify conformal cooling costs, particularly for simple geometries with adequate straight-line cooling access.",
+      "replace": "Resins whose shrinkage depends strongly on cooling rate, such as many semi-crystalline materials, gain more from the uniform mold temperature that conformal cooling gives. For simple geometries with good straight-line cooling access, the resin rarely changes the conclusion that drilled channels are adequate.",
+      "note": "reviewer: 'high-temperature materials with slow cooling rates' and 'fast-cooling materials' were vague and not physically meaningful; replaced with the shrinkage-sensitivity argument"
     }
   ],
   "new_pool": [
@@ -140,8 +150,14 @@
   ],
   "log": {
     "sources": [
-      { "pool_id": "mdpi-energies-ccc-review-2025", "sentence": "A recent review of conformal cooling research puts cooling at up to 80 % of the total cycle time, which is why the channel layout matters so much." },
-      { "pool_id": "iso-74514", "sentence": "Most conformal inserts are built by laser powder bed fusion (often called selective laser melting), one of the powder bed fusion processes named in the ISO/ASTM 52900 additive manufacturing vocabulary." }
+      {
+        "pool_id": "mdpi-energies-ccc-review-2025",
+        "sentence": "A recent review of conformal cooling research puts cooling at up to 80 % of the total cycle time, which is why the channel layout matters so much."
+      },
+      {
+        "pool_id": "iso-74514",
+        "sentence": "Most conformal inserts are built by laser powder bed fusion (often called selective laser melting), one of the powder bed fusion processes named in the ISO/ASTM 52900 additive manufacturing vocabulary."
+      }
     ],
     "internal_links": [
       "injection molding -> page:services/injection-molding",
@@ -157,6 +173,6 @@
       "Straight drilled channels at a varying distance from a domed cavity versus conformal channels at a constant distance"
     ],
     "standards": "ISO/ASTM 52900 named for the powder bed fusion vocabulary; no withdrawn standards in the article.",
-    "unsourced": "Removed or softened: 60-80 % cooling share in the opening (replaced by the sourced 'up to 80 %' later), 15-40 % cycle time reduction, 50-70 % lower tooling cost, 5,000-15,000 and 2,000 part break-even, 1.5-2.0 d and 1.5-3.0 d rules, 2-4 m/s velocity, 20:1 L/D, ±0.05 mm drill accuracy, 3-8 mm and 6-10/15-20 mm distances, 30-50 % cooling time variation, 20-30 °C gate temperature, 40-60 % efficiency, 60-80 % uniformity, 40-70 % warpage, 10-25 % energy, €200,000-800,000 printers, €15,000-70,000 tooling, 45-52 HRC, Ra 3.2 µm, 4-10 mm diameters, 2-3 d bend radii, 1.5-2.0 x test pressure, 10 % flow deviation, P20 and maraging conductivity values. The first table had wrong values (pressure drop about 100 times too high, heat transfer coefficients too low) and now shows flow rates calculated from Re = v·d/ν for water at 20 °C. 'Maintain laminar flow' corrected to turbulent flow; MS1 corrected to a trade name of 1.2709."
+    "unsourced": "Removed or softened: 60-80 % cooling share in the opening (replaced by the sourced 'up to 80 %' later), 15-40 % cycle time reduction, 50-70 % lower tooling cost, 5,000-15,000 and 2,000 part break-even, 1.5-2.0 d and 1.5-3.0 d rules, 2-4 m/s velocity, 20:1 L/D, ±0.05 mm drill accuracy, 3-8 mm and 6-10/15-20 mm distances, 30-50 % cooling time variation, 20-30 °C gate temperature, 40-60 % efficiency, 60-80 % uniformity, 40-70 % warpage, 10-25 % energy, €200,000-800,000 printers, €15,000-70,000 tooling, 45-52 HRC, Ra 3.2 µm, 4-10 mm diameters, 2-3 d bend radii, 1.5-2.0 x test pressure, 10 % flow deviation, P20 and maraging conductivity values. The first table had wrong values (pressure drop about 100 times too high, heat transfer coefficients too low) and now shows flow rates calculated from Re = v·d/ν for water at 20 °C. 'Maintain laminar flow' corrected to turbulent flow; MS1 corrected to a trade name of 1.2709. Reviewer: FAQ claim that conformal channels 'typically require additional finishing' softened; vague FAQ on 'high-temperature materials with slow cooling rates' replaced by the shrinkage-sensitivity argument. Table flow values re-checked against Re = v·d/ν (correct)."
   }
 }

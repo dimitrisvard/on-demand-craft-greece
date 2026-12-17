@@ -179,13 +179,34 @@
       "find": "<p>Hold pressure for PA66-GF30 should typically range from 80-120 MPa, calculated based on the part's projected area and required packing pressure. The pressure should be sufficient to maintain material flow into the cavity as shrinkage occurs during cooling, but not so high as to create excessive internal stresses. Hold time should extend until gate freeze-off, typically 15-25 seconds depending on gate geometry and cooling rate.</p>",
       "replace": "<p>Hold pressure is not calculated from the projected area; the projected area sets the clamp force. Hold pressure is found in trials: it must keep melt flowing into the cavity as the part shrinks during cooling, without creating excessive internal stresses or flash. Hold time is set by a gate freeze study, extending holding until the part weight stops increasing.</p>",
       "note": "wrong method (projected area) and unsourced values removed"
+    },
+    {
+      "find": "<tr><td>Pin Gate</td><td>Poor - Radial orientation</td><td>Low</td><td>Not recommended for PA66-GF30</td></tr><tr><td>Hot Runner Valve</td><td>Excellent - Maintains alignment</td><td>High</td><td>High-volume production</td></tr>",
+      "replace": "<tr><td>Pin Gate</td><td>Poor - Radial orientation</td><td>Low</td><td>Small parts with modest flatness demands</td></tr><tr><td>Hot Runner Valve</td><td>Depends on gate position and size</td><td>Medium</td><td>High-volume production</td></tr>",
+      "note": "reviewer: table contradicted the FAQ (small hot runner gates give radial orientation like pin gates); 'not recommended' for pin gates was too absolute"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Measurement Parameter</th><th scope=\"col\">Conditioning Requirement</th><th scope=\"col\">Typical Tolerance Achievement</th><th scope=\"col\">Process Capability (Cpk)</th></tr></thead><tbody><tr><td>Linear Dimensions</td><td>24h at 23°C, 50% RH</td><td>±0.1-0.2 mm</td><td>1.2-1.6</td></tr><tr><td>Flatness</td><td>Stress-free fixturing</td><td>0.2-0.5 mm</td><td>1.0-1.3</td></tr><tr><td>Angular Features</td><td>Temperature stabilization</td><td>±0.5-1.0°</td><td>1.1-1.4</td></tr><tr><td>Hole Positions</td><td>Datum alignment</td><td>±0.15-0.3 mm</td><td>1.2-1.5</td></tr><tr><td>Wall Thickness</td><td>Multiple point averaging</td><td>±0.1-0.15 mm</td><td>1.3-1.7</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Measurement Parameter</th><th scope=\"col\">Measurement Condition</th><th scope=\"col\">Main Source of Variation</th></tr></thead><tbody><tr><td>Linear Dimensions</td><td>Stated moisture state, measured at 23°C</td><td>Flow and cross-flow shrinkage, moisture uptake</td></tr><tr><td>Flatness</td><td>Stress-free fixturing</td><td>Warpage from orientation and cooling</td></tr><tr><td>Angular Features</td><td>Temperature stabilization</td><td>Corner spring-in</td></tr><tr><td>Hole Positions</td><td>Datum alignment</td><td>Shrinkage between datum and hole</td></tr><tr><td>Wall Thickness</td><td>Multiple point averaging</td><td>Core shift, packing gradient</td></tr></tbody></table>",
+      "note": "reviewer: size-independent tolerance figures and 'typical' Cpk values were invented; 24 h at 23 °C/50 % RH contradicted the text on moisture equilibrium"
+    },
+    {
+      "find": "Saddle-shaped distortion occurs in flat parts with multiple gates,",
+      "replace": "Saddle-shaped distortion can occur in flat parts where the orientation differs between regions,",
+      "note": "reviewer: overstated cause"
     }
   ],
   "new_pool": [],
   "log": {
     "sources": [
-      { "pool_id": "iso-41672", "sentence": "Resin data sheets report water absorption measured by the methods of ISO 62, the standard test for water absorption of plastics, which covers specimens immersed in water as well as specimens exposed to humid air." },
-      { "pool_id": "iso-70413", "sentence": "Resin data sheets usually report both, measured on standard specimens by the method of ISO 294-4, which determines molding shrinkage parallel and normal to the melt flow." }
+      {
+        "pool_id": "iso-41672",
+        "sentence": "Data sheets report water absorption measured by ISO 62 water absorption methods."
+      },
+      {
+        "pool_id": "iso-70413",
+        "sentence": "Resin data sheets usually report both, measured on standard specimens by the method of ISO 294-4, which determines molding shrinkage parallel and normal to the melt flow."
+      }
     ],
     "internal_links": [
       "wall thickness uniform -> Wall Thickness Uniformity: Preventing Warpage in Large Flat Parts",
@@ -201,6 +222,6 @@
       "Edge-gated plate with glass fibers aligned with the melt flow, and the molded part inside the cavity outline shrinking less along the flow than across it"
     ],
     "standards": "No corrections listed. ISO 294-4 (molding shrinkage parallel and normal to flow) and ISO 62 (water absorption) cited for what their scope covers.",
-    "unsourced": "Removed or softened: shrinkage 0.2-0.4 % / 0.8-1.2 % and the 0.6-0.8 % differential, Tg 80 °C, 2.5 % moisture uptake, ±0.1 mm wall uniformity, rib and radius ratios in text, conformal channel distance 8-12 mm, 5 °C limit, channel diameters, Re > 5,000, vent depths, gate land and width ratios, tip temperature offset, melt temperature 280-290 °C, injection speed percentages, hold pressure 80-120 MPa and 15-25 s, screw speed and back pressure values, mold temperature ranges, 2-3 iterations, Cpk 1.2-1.6 in text, costs, payback times and hours, annealing 80-100 °C for 2-4 h, conditioning 48-72 h. Kept as general knowledge without a source: PA66 melts at roughly 260 °C; inside radius at least half the wall; corner spring-in of fiber-filled parts. The design and measurement tables keep their rule-of-thumb values (including Cpk figures) because no number in them was shown to be wrong."
+    "unsourced": "Removed or softened: shrinkage 0.2-0.4 % / 0.8-1.2 % and the 0.6-0.8 % differential, Tg 80 °C, 2.5 % moisture uptake, ±0.1 mm wall uniformity, rib and radius ratios in text, conformal channel distance 8-12 mm, 5 °C limit, channel diameters, Re > 5,000, vent depths, gate land and width ratios, tip temperature offset, melt temperature 280-290 °C, injection speed percentages, hold pressure 80-120 MPa and 15-25 s, screw speed and back pressure values, mold temperature ranges, 2-3 iterations, Cpk 1.2-1.6 in text, costs, payback times and hours, annealing 80-100 °C for 2-4 h, conditioning 48-72 h. Kept as general knowledge without a source: PA66 melts at roughly 260 °C; inside radius at least half the wall; corner spring-in of fiber-filled parts. The design and measurement tables keep their rule-of-thumb values (including Cpk figures) because no number in them was shown to be wrong. Reviewer: removed the tolerance and Cpk columns of the measurement table (invented, size-independent values) and corrected the gate table rows for pin gates and hot runner valve gates."
   }
 }

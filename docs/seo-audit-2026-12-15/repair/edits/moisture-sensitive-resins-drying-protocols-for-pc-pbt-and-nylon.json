@@ -130,6 +130,31 @@
       "find": "<p>Glass-filled grades require extended drying times due to fiber-matrix interfaces that create preferential moisture accumulation sites. ",
       "replace": "<p>",
       "note": "unsupported claim removed"
+    },
+    {
+      "find": "capable of detecting moisture levels below 0.02% with sufficient accuracy",
+      "replace": "capable of detecting moisture levels well below the processing limit with sufficient accuracy",
+      "note": "unsourced 0.02 % detection limit removed"
+    },
+    {
+      "find": "PA6 (polycaprolactam) has the highest moisture sensitivity of these grades because of its high density of amide groups, and",
+      "replace": "PA6 (polycaprolactam) has the highest moisture sensitivity of these grades: it has as many amide groups per chain length as PA66 but a lower crystallinity, and",
+      "note": "reviewer: PA6 and PA66 have the same amide density, so that alone cannot explain the difference"
+    },
+    {
+      "find": " This heterogeneous absorption pattern creates internal stress concentrations that manifest during thermal processing.</p>",
+      "replace": "</p>",
+      "note": "reviewer: unsupported claim removed"
+    },
+    {
+      "find": "<p>Infrared-assisted drying systems combine radiant heating with forced air circulation to create uniform temperature profiles within deep resin beds. Heating the pellets directly shortens",
+      "replace": "<p>Infrared dryers heat the pellets directly by radiation, usually as a thin layer in a rotating drum, with an air flow that carries the moisture away. Heating the pellets directly shortens",
+      "note": "reviewer: infrared drying works on thin, moving layers, not deep beds"
+    },
+    {
+      "find": "<p>Polybutylene terephthalate's semi-crystalline structure and aromatic-aliphatic backbone create unique drying challenges distinct from purely amorphous or crystalline polymers. The crystalline",
+      "replace": "<p>Polybutylene terephthalate is semi-crystalline. The crystalline",
+      "note": "reviewer: filler with a meaningless comparison (no polymer is purely crystalline)"
     }
   ],
   "new_pool": [
@@ -169,6 +194,6 @@
       "Dry-air desiccant dryer: heated dry air enters the lower part of the drying hopper, moist air returns to the desiccant bed and heater, dried granulate goes to the machine"
     ],
     "standards": "No corrections listed. ISO 15512:2019 cited for water content determination.",
-    "unsourced": "Removed: PC 4-6 h and 6-8 h, 0.015 % optical limit, reabsorption 0.01 % in 30 min and 0.1-0.2 % in 2-4 h, -40 °C dew point, air flow and bed depth, 50-100 mbar and 20-40 °C reductions, energy savings 15-35 %, crystallinity 30-50 %, KF accuracy, monitoring accuracies and prices, SPC variation, shrinkage 0.1-0.3 %, strength loss 15-30 %, regeneration and filter intervals, scrap and cost savings, energy consumption, all equipment prices. PC drying at about 120 °C and a residual moisture of a few hundredths of a percent: consistent across resin maker data sheets found by search, but the Covestro pages refused a plain fetch, so kept as typical practice without a link. Nylon pre-drying at about 80 °C read on a BASF Ultramid A3WG6 processing data sheet (80 °C, 4 h), stated without a link because only two sources are allowed. Yellowing of polyamide in hot air kept as general knowledge."
+    "unsourced": "Removed: PC 4-6 h and 6-8 h, 0.015 % optical limit, reabsorption 0.01 % in 30 min and 0.1-0.2 % in 2-4 h, -40 °C dew point, air flow and bed depth, 50-100 mbar and 20-40 °C reductions, energy savings 15-35 %, crystallinity 30-50 %, KF accuracy, monitoring accuracies and prices, SPC variation, shrinkage 0.1-0.3 %, strength loss 15-30 %, regeneration and filter intervals, scrap and cost savings, energy consumption, all equipment prices. PC drying at about 120 °C and a residual moisture of a few hundredths of a percent: consistent across resin maker data sheets found by search, but the Covestro pages refused a plain fetch, so kept as typical practice without a link. Nylon pre-drying at about 80 °C read on a BASF Ultramid A3WG6 processing data sheet (80 °C, 4 h), stated without a link because only two sources are allowed. Yellowing of polyamide in hot air kept as general knowledge. Removed the 0.02 % detection limit for moisture analysis. Reviewer: corrected the reason for PA6's higher water uptake (same amide density as PA66, lower crystallinity), removed an unsupported stress-concentration sentence, corrected the infrared dryer description. BASF data sheet re-fetched 2026-12-17: HTTP 200, PDF, states <0.04 % moisture, 120 °C, dry air or vacuum dryer."
   }
 }

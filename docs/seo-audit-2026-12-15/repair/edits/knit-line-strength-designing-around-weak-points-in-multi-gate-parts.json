@@ -121,7 +121,7 @@
     },
     {
       "find": "<p>Mechanical testing protocols should evaluate properties specifically at knit line locations rather than relying on virgin material data. Tensile testing with specimens machined to include knit lines provides direct strength measurements. Impact testing becomes particularly important given the dramatic strength reductions typically observed.</p>",
-      "replace": "<p>Mechanical tests should measure properties at the knit line rather than rely on data-sheet values. Test bars molded with a gate at each end contain a knit line in the middle, and specimens can also be cut from the part itself; <a data-link=\"src:iso-85822\">tensile test conditions of ISO 527-2</a> cover specimens machined from molded parts as well as molded specimens. Impact tests are particularly important because impact strength usually drops more than tensile strength.</p>",
+      "replace": "<p>Mechanical tests should measure properties at the knit line rather than rely on data-sheet values. Test bars molded with a gate at each end contain a knit line in the middle, and specimens can also be cut from the part itself. A bar with a knit line is tested under the same <a data-link=\"src:iso-85822\">tensile test conditions of ISO 527-2</a> as a plain bar of the same grade, so the two results can be compared directly. Impact tests are particularly important because impact strength usually drops more than tensile strength.</p>",
       "note": "tensile test standard cited; double-gated test bars named"
     },
     {
@@ -218,6 +218,21 @@
       "find": "<p>Tensile testing with specimens machined to include knit lines provides direct strength measurements. Impact testing is particularly important given the 40-60% strength reductions typically observed. Non-destructive ultrasonic inspection can detect internal voids or incomplete bonding at knit line interfaces for critical applications where destructive testing of every part is impractical.</p>",
       "replace": "<p>Tensile and impact tests on bars molded with a gate at each end, or on specimens cut from parts across the knit line. Non-destructive methods such as ultrasonic inspection can find voids at knit lines in thick sections, but do not measure bond strength.</p>",
       "note": "FAQ: unsupported figures removed"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Wall Thickness (mm)</th><th scope=\"col\">Maximum Rib Thickness (mm)</th><th scope=\"col\">Recommended Rib Height (mm)</th><th scope=\"col\">Draft Angle (degrees)</th></tr></thead><tbody><tr><td>2.0</td><td>1.2</td><td>6-8</td><td>0.5-1.0</td></tr><tr><td>3.0</td><td>1.8</td><td>9-12</td><td>0.5-1.0</td></tr><tr><td>4.0</td><td>2.4</td><td>12-16</td><td>0.5-1.0</td></tr><tr><td>5.0</td><td>3.0</td><td>15-20</td><td>0.5-1.0</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Wall Thickness (mm)</th><th scope=\"col\">Rib Thickness, about 60 % of Wall (mm)</th><th scope=\"col\">Rib Height, up to about 3 × Wall (mm)</th><th scope=\"col\">Draft Angle (degrees)</th></tr></thead><tbody><tr><td>2.0</td><td>1.2</td><td>up to 6</td><td>0.5-1.0</td></tr><tr><td>3.0</td><td>1.8</td><td>up to 9</td><td>0.5-1.0</td></tr><tr><td>4.0</td><td>2.4</td><td>up to 12</td><td>0.5-1.0</td></tr><tr><td>5.0</td><td>3.0</td><td>up to 15</td><td>0.5-1.0</td></tr></tbody></table>",
+      "note": "reviewer: rib heights of 3-4 x wall exceeded the usual rule of thumb of about 3 x wall; columns now state the rule the values follow"
+    },
+    {
+      "find": "<p>Consumer electronics emphasize cosmetic appearance alongside mechanical performance. Knit lines on visible surfaces must meet strict aesthetic standards while maintaining adequate strength for drop test requirements. <a href=\"/en/blog/color-matching-across-resin-batches-specifying-ral-and-pantone-for-molders\" data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">Color matching across resin batches</a> becomes particularly challenging at knit line locations where molecular orientation affects surface appearance.</p>",
+      "replace": "<p>Consumer electronics emphasize cosmetic appearance alongside mechanical performance. Knit lines on visible surfaces must meet the agreed appearance standard while keeping enough strength for drop tests. Knit lines also show up in color: metallic and effect pigments align along the meeting fronts and leave a visible line, an issue to settle together with <a data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">color matching across resin batches</a>.</p>",
+      "note": "reviewer: the knit line problem with color is pigment alignment, not batch-to-batch color matching"
+    },
+    {
+      "find": "<p>Packaging applications focus on barrier properties and drop resistance where knit lines can create failure points or permeability paths. Food contact applications require additional validation to ensure knit lines don't create contamination risks or cleaning difficulties.</p>",
+      "replace": "<p>Packaging applications such as closures and thin-walled containers focus on drop resistance, where a knit line can become the failure point.</p>",
+      "note": "reviewer: removed speculative barrier, permeability and contamination claims"
     }
   ],
   "tables_edited": true,
@@ -230,7 +245,7 @@
       },
       {
         "pool_id": "iso-85822",
-        "sentence": "tensile test conditions of ISO 527-2 cover specimens machined from molded parts as well as molded specimens."
+        "sentence": "A bar with a knit line is tested under the same tensile test conditions of ISO 527-2 as a plain bar of the same grade, so the two results can be compared directly."
       }
     ],
     "internal_links": [
