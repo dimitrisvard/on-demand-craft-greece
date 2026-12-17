@@ -189,11 +189,10 @@ async function main() {
       const next: string[] = [];
       if (r.location && r.location.startsWith('/')) next.push(r.location);
       if (r.facts) {
-        const body = r.facts.articleBody ?? '';
         for (const a of r.facts.anchors) {
           const t = toPath(a.href, r.url);
           if (!t) continue;
-          const where = body && (body.includes(`href="${a.href.replace(/&/g, '&amp;')}"`) || body.includes(`href="${a.href}"`)) ? 'body' : 'template';
+          const where = a.inBody ? 'body' : 'template';
           edges.push({ source: r.url, href: a.href, target: t, anchor: a.text.slice(0, 120), where, targetAttr: a.target, dataLink: a.dataLink });
           next.push(t);
         }
@@ -343,7 +342,8 @@ async function main() {
     main.total++;
     const issues = [...titleIssues(x.title), ...descriptionIssues(x.description)];
     if (titleIssues(x.title).length) { main.titleBad++; if (type === 'topic') main.topicTitleBad++; }
-    if (descriptionIssues(x.description).length) main.descBad++;
+    // A noindex page (the terms placeholder) shows no snippet: its description is listed but not counted.
+    if (descriptionIssues(x.description).length && !/noindex/i.test(x.robots ?? '')) main.descBad++;
     if (x.h1Count !== 1) { main.h1Bad++; issues.push(`H1_COUNT(${x.h1Count})`); }
     if (x.images === 0) { main.noImage++; issues.push('NO_IMAGES_IN_HTML'); }
     if (x.imagesWithoutAlt) { main.imgNoAlt += x.imagesWithoutAlt; issues.push(`IMAGES_WITHOUT_ALT(${x.imagesWithoutAlt})`); }

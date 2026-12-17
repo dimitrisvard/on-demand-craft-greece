@@ -51,10 +51,9 @@ interface ServicePageRow {
 
 // The material page of a row, in the page's language (through the English row at the same position), as the
 // React page does (src/pages/ServicePage.tsx).
-function materialCell(lang: Lang, serviceId: ServiceId, rows: readonly { material: string }[], index: number): string {
-  const name = rows[index]?.material ?? '';
-  const href = materialHrefForServiceRow(serviceId, rows, index, lang);
-  return href ? `<a href="${href}">${escapeHtml(name)}</a>` : escapeHtml(name);
+function materialCell(lang: Lang, serviceId: ServiceId, row: { material: string; sourceIndex: number }, sourceCount: number): string {
+  const href = materialHrefForServiceRow(serviceId, row, sourceCount, lang);
+  return href ? `<a href="${href}">${escapeHtml(row.material)}</a>` : escapeHtml(row.material);
 }
 
 const linkList = (items: LinkItem[]) => `    <ul>\n${items.map((l) => `      <li><a href="${l.href}">${escapeHtml(l.label)}</a></li>`).join('\n')}\n    </ul>`;
@@ -115,7 +114,7 @@ ${linkList(subs.map((x) => ({ href: x.href, label: x.name })))}` : ''}`));
         blocks.push(sectionTag(sec.id, sec.title, `    <table>
       <thead><tr><th>${escapeHtml(labels.materialHeader)}</th><th>${escapeHtml(labels.gradeHeader)}</th><th>${escapeHtml(labels.propertiesHeader)}</th><th>${escapeHtml(labels.commonUsesHeader)}</th></tr></thead>
       <tbody>
-${view.materials.map((m, i) => `        <tr><td>${materialCell(lang, serviceId, view.materials, i)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
+${view.materials.map((m) => `        <tr><td>${materialCell(lang, serviceId, m, view.materialsSourceCount)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.properties)}</td><td>${escapeHtml(m.uses)}</td></tr>`).join('\n')}
       </tbody>
     </table>
     <p>${escapeHtml(labels.materialPagesTitle)}</p>

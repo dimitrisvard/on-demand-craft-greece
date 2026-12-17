@@ -857,7 +857,11 @@ export interface ServiceDetailView {
   spec: { label: string; value: string }[];
   overview: string;
   capabilities: { label: string; detail: string }[];
-  materials: { material: string; grade: string; properties: string; uses: string }[];
+  /** sourceIndex: position of the row in the stored table (rows with a claim are left out of the view), so a row
+   *  of another language is still matched to the English row at the same position (material links). */
+  materials: { material: string; grade: string; properties: string; uses: string; sourceIndex: number }[];
+  /** Row count of the stored materials table. */
+  materialsSourceCount: number;
   tolerances: { spec: string; value: string; notes: string }[];
   applications: { name: string; description: string }[];
   faq: { question: string; answer: string }[];
@@ -887,8 +891,9 @@ export function serviceDetailView(slug: string, row: ServiceDetailRowLike | null
   const heroText = line ? t(line.descKey, line.desc) : '';
   const overview = stripUnconfirmed(row?.lead_paragraph);
   const capabilities = dropClaimItems(row?.capabilities, ['label', 'detail']);
-  const materials = dropClaimItems(row?.materials, ['material', 'grade'])
-    .map((m) => ({ material: m.material, grade: m.grade ?? '', properties: stripUnconfirmed(m.properties), uses: stripUnconfirmed(m.uses) }));
+  const sourceMaterials = row?.materials ?? [];
+  const materials = dropClaimItems(sourceMaterials.map((m, sourceIndex) => ({ ...m, sourceIndex })), ['material', 'grade'], { composition: true })
+    .map((m) => ({ material: m.material, grade: m.grade ?? '', properties: stripUnconfirmed(m.properties), uses: stripUnconfirmed(m.uses), sourceIndex: m.sourceIndex }));
   const tolerances = dropClaimItems(row?.tolerances, ['spec', 'value'])
     .map((x) => ({ spec: x.spec, value: x.value, notes: stripUnconfirmed(x.notes) }));
   const applications = dropClaimItems(row?.applications, ['name', 'description']);
@@ -927,6 +932,7 @@ export function serviceDetailView(slug: string, row: ServiceDetailRowLike | null
     overview,
     capabilities,
     materials,
+    materialsSourceCount: sourceMaterials.length,
     tolerances,
     applications,
     faq,

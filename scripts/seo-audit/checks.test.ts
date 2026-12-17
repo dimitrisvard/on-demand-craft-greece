@@ -36,6 +36,14 @@ test('pageFacts reads head and body', () => {
   assert.equal(f.anchors.find((a) => a.href === '/en/blog/z')?.dataLink, 'article:abc');
 });
 
+test('a template link to the same address as a body link is not a body link', () => {
+  const page = `<html><head><title>t</title></head><body><article id="seo-content"><article><header><p>Topic: <a href="/en/blog/category/casting">Casting</a></p></header>
+<div><p>See <a href="/en/blog/category/casting" data-link="page:blog/category/casting">casting articles</a>.</p></div></article></article></body></html>`;
+  const f = pageFacts(page);
+  const topic = f.anchors.filter((a) => a.href === '/en/blog/category/casting');
+  assert.deepEqual(topic.map((a) => [a.inBody, a.dataLink]), [[false, null], [true, 'page:blog/category/casting']]);
+});
+
 test('articleBodyOf drops header, breadcrumb, related section and footer', () => {
   const body = articleBodyOf(PAGE)!;
   assert.match(body, /\/en\/blog\/z/);

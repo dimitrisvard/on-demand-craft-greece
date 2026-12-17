@@ -8,6 +8,8 @@ export interface Anchor {
   target: string | null;
   dataLink: string | null;
   rel: string | null;
+  /** The anchor is part of the article body (articleBodyOf), not the template around it. */
+  inBody: boolean;
 }
 
 export interface PageFacts {
@@ -93,13 +95,24 @@ export function pageFacts(html: string): PageFacts {
   const canonicals = [...head.matchAll(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi)].map((m) => attr(m[0], 'href') ?? '');
   const hreflang = [...head.matchAll(/<link\b[^>]*hreflang=[^>]*>/gi)].map((m) => ({ lang: attr(m[0], 'hreflang') ?? '', href: attr(m[0], 'href') ?? '' }));
   const imgs = [...body.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
-  const anchors: Anchor[] = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({
-    href: decodeEntities(attr(m[0], 'href') ?? ''),
-    text: m[2].replace(/<[^>]+>/g, '').trim(),
-    target: attr(m[0], 'target'),
-    dataLink: attr(m[0], 'data-link'),
-    rel: attr(m[0], 'rel'),
-  }));
+  // An anchor belongs to the article body when the same tag occurs there (counted, so a template link to the same
+  // address as a body link stays a template link).
+  const articleBody = articleBodyOf(body);
+  const bodyTags = new Map<string, number>();
+  for (const m of (articleBody ?? '').matchAll(/<a\b[^>]*>/gi)) bodyTags.set(m[0], (bodyTags.get(m[0]) ?? 0) + 1);
+  const anchors: Anchor[] = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => {
+    const tag = /^<a\b[^>]*>/i.exec(m[0])![0];
+    const left = bodyTags.get(tag) ?? 0;
+    if (left > 0) bodyTags.set(tag, left - 1);
+    return {
+      href: decodeEntities(attr(m[0], 'href') ?? ''),
+      text: m[2].replace(/<[^>]+>/g, '').trim(),
+      target: attr(m[0], 'target'),
+      dataLink: attr(m[0], 'data-link'),
+      rel: attr(m[0], 'rel'),
+      inBody: left > 0,
+    };
+  });
   return {
     title: titles.length ? decodeEntities(titles[0][1].trim()) : null,
     titleCount: titles.length,
@@ -115,7 +128,7 @@ export function pageFacts(html: string): PageFacts {
     images: imgs.length,
     imagesWithoutAlt: imgs.filter((t) => attr(t, 'alt') === null || (attr(t, 'alt') ?? '').trim() === '' && !/role=["']presentation/i.test(t)).length,
     anchors,
-    articleBody: articleBodyOf(body),
+    articleBody,
   };
 }
 
