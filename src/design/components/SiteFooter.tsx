@@ -57,7 +57,7 @@ export function SiteFooter() {
             <p className="m-0 mh-mono text-mh-slate">{phone}</p>
             <p className="m-0">{t('mh_footer_place', CONTACT.place)}</p>
           </div>
-          {col(t('mh_nav_capabilities', 'Capabilities'), SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })))}
+          {col(t('mh_nav_capabilities', 'Capabilities'), [...SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })), { path: '/services', label: t('mh_nav_all_capabilities', 'Compare all capabilities') }])}
           {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...RESOURCES_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}
           {col(t('mh_nav_company', 'Company'), COMPANY_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })))}
           {col(t('mh_footer_legal', 'Legal'), [

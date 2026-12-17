@@ -1,5 +1,5 @@
 {
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.de&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.de&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -1556,7 +1556,7 @@
    }
   ]
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.en&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.en&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -3153,7 +3153,7 @@
    }
   ]
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.en&status=eq.published&translation_id=not.is.null&select=translation_id,slug&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.en&status=eq.published&translation_id=not.is.null&select=translation_id,slug&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -3954,7 +3954,7 @@
    }
   ]
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.fi&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.fi&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -5239,7 +5239,7 @@
    }
   ]
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.fr&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.fr&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -6796,7 +6796,7 @@
    }
   ]
  },
- "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.sv&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000": {
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.sv&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
   "status": 200,
   "body": [
    {
@@ -18629,6 +18629,80 @@
       "description": "Anodizing Type II, powder coating, wet paint, electroless nickel, passivation, bead blasting, polishing. Added to any part for about 4 working days."
      }
     ]
+   }
+  ]
+ },
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.da&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
+  "status": 200,
+  "body": [
+   {
+    "title": "Swiss-type-drejning: Hvornår man skal vælge glidende spindelstok til emner med lille diameter",
+    "slug": "swiss-type-drejning-hvornar-man-skal-vaelge-glidende-spindelstok-til-emner-med-lille-diameter",
+    "excerpt": "Hvornår slår en glidende spindelstok en drejebænk med fast spindelstok? L:D-forhold, styrebøsninger, materialer, tolerancer og omkostningsdrivere for drejede emner med lille diameter.",
+    "created_at": "2026-12-17T10:28:45.332+00:00",
+    "featured_image": null,
+    "translation_id": "15319660-8476-44ec-af20-adfcaf102213"
+   },
+   {
+    "title": "Koordinatboring vs. CNC-fræsning: Hulposition med nøjagtighed under 5 mikron",
+    "slug": "koordinatboring-vs-cnc-fraesning-hulposition-med-nojagtighed-under-5-mikron",
+    "excerpt": "Hvorfor en CNC-fræser opgivet til ±5 mikron måske ikke holder et hulmønster inden for 5 mikron, og hvornår koordinatboring, termisk kontrol og sporbar metrologi er pengene værd.",
+    "created_at": "2026-12-17T10:28:44.332+00:00",
+    "featured_image": null,
+    "translation_id": "6b7c4853-3efa-44d4-9b48-9b41b6ec9aea"
+   },
+   {
+    "title": "Datumstrategi for emner med flere opspændinger: Bevar justeringen på tværs af operationer",
+    "slug": "datumstrategi-for-emner-med-flere-opspaendinger-bevar-justeringen-paa-tvaers-af-operationer",
+    "excerpt": "Hver omplacering af et emne tilføjer fejl. Lær at vælge datum, overføre dem med stifter, tombstones og bløde bakker og holde tolerancekæden under kontrol ved flere opspændinger.",
+    "created_at": "2026-12-17T10:28:43.332+00:00",
+    "featured_image": null,
+    "translation_id": "6b4a67d6-8275-4c36-bf06-cae867ce52d1"
+   },
+   {
+    "title": "articles title 904",
+    "slug": "punktsvejsning-vs-nitning-styrkesammenligninger-for-montage",
+    "excerpt": null,
+    "created_at": "2000-01-01T00:00:00+00:00",
+    "featured_image": null,
+    "translation_id": "f81bf596-49c9-4f8b-bf0a-6c73dd0e267c"
+   }
+  ]
+ },
+ "https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.it&status=eq.published&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000": {
+  "status": 200,
+  "body": [
+   {
+    "title": "Alesatura CNC: ottenere la tolleranza H7 su fori di grande diametro",
+    "slug": "alesatura-cnc-ottenere-la-tolleranza-h7-su-fori-di-grande-diametro",
+    "excerpt": "Mantenere l'H7 su un foro da 300 mm è più difficile che su uno da 50 mm. Scopri come flessione della barra, calore, scelta della macchina e controllo in processo decidono la precisione.",
+    "created_at": "2026-12-17T10:28:42.912+00:00",
+    "featured_image": null,
+    "translation_id": "cb78cb82-5107-4faa-b015-0ad788afdbf7"
+   },
+   {
+    "title": "Lavorazione CNC di Ceramiche: Strategie di Rettifica per Allumina e Zirconia",
+    "slug": "rettifica-cnc-ceramiche-allumina-zirconia",
+    "excerpt": "Le ceramiche tecniche non vengono fresate, forate o tornite come i metalli. Una volta che l'allumina (Al2O3) o la zirconia (ZrO2) viene sinterizzata a piena densità, la sua durezza supera regolarmente i 1200-1400 HV, ben oltre ciò che un…",
+    "created_at": "2026-10-16T08:02:17.403285+00:00",
+    "featured_image": null,
+    "translation_id": "546a9179-53ce-4f16-901b-77088c788741"
+   },
+   {
+    "title": "Utensili con passaggio refrigerante: vantaggi per lavorazioni di cavità profonde e fori trasversali",
+    "slug": "utensili-passaggio-refrigerante-cavita-profonde-fori-trasversali",
+    "excerpt": "Guida tecnica agli utensili con passaggio refrigerante per lavorazioni di cavità profonde e fori trasversali: specifiche di pressione, architettura degli utensili, strategie specifiche per materiale e costi.",
+    "created_at": "2026-10-15T08:02:10.615753+00:00",
+    "featured_image": null,
+    "translation_id": "4b6407c8-1dda-43aa-88e8-39b2b1a45964"
+   },
+   {
+    "title": "articles title 908",
+    "slug": "saldatura-a-punti-vs-rivettatura-confronti-di-resistenza-per-l-assemblaggio",
+    "excerpt": null,
+    "created_at": "2000-01-01T00:00:00+00:00",
+    "featured_image": null,
+    "translation_id": "f81bf596-49c9-4f8b-bf0a-6c73dd0e267c"
    }
   ]
  }

@@ -145,7 +145,7 @@ describe('handleSeo: shell and configuration', () => {
         + ' | apikey=test-anon-key | authorization=Bearer test-anon-key',
       // Phase 6.2: the service page links the guides of its topic, from the blog list of the language
       'https://cfjrtmtaitwzggzpkhxi.supabase.co/rest/v1/articles?language=eq.en&status=eq.published'
-        + '&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc&limit=1000'
+        + '&select=title,slug,excerpt,created_at,featured_image,translation_id&order=created_at.desc,id.desc&limit=1000'
         + ' | apikey=test-anon-key | authorization=Bearer test-anon-key',
     ]);
   });

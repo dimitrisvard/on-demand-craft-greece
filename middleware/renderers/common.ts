@@ -8,6 +8,9 @@ import { siteNavGroups } from '../nav.js';
 
 export { escapeHtml };
 
+/** The site logo, the same file as React's header and footer (src/design/components/SiteHeader.tsx). */
+export const SITE_LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
+
 /**
  * The site-wide navigation of the Worker HTML: the same link set as React's header and footer (middleware/nav.ts),
  * in the page's language (SEO work order 2026-12-15, Phase 5.1), then the legal-entity line.
@@ -25,7 +28,9 @@ export function renderFooterLinks(lang: Lang): string {
   // Legal-entity line surfaces company identity to plain-curl / link-preview
   // bots that don't execute the React Footer (confirmed facts, middleware/company.ts).
   const legal = `  <p class="legal">${escapeHtml(legalLine())}</p>`;
-  return `  <nav aria-label="site">\n    <ul>\n${home}\n${groups}\n    </ul>\n  </nav>\n${legal}`;
+  // The logo React's header and footer show (SiteFooter: same file, alt "Microns Hub").
+  const logo = `  <p><img src="${SITE_LOGO}" alt="Microns Hub" width="180" height="42" loading="lazy" decoding="async" /></p>`;
+  return `${logo}\n  <nav aria-label="site">\n    <ul>\n${home}\n${groups}\n    </ul>\n  </nav>\n${legal}`;
 }
 
 /** Render a compact list of service links, used on homepage + services index. */

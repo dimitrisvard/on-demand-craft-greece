@@ -117,9 +117,9 @@ export type EnglishIndex = Record<string, string>;
 
 /** Select list and order of the per-language list (Worker, middleware.ts and React use the same query). */
 export const BLOG_LIST_SELECT = 'title,slug,excerpt,created_at,featured_image,translation_id';
-export const BLOG_LIST_QUERY = `status=eq.published&select=${BLOG_LIST_SELECT}&order=created_at.desc&limit=1000`;
+export const BLOG_LIST_QUERY = `status=eq.published&select=${BLOG_LIST_SELECT}&order=created_at.desc,id.desc&limit=1000`;
 /** English slugs by translation group, for the categories of the other languages. */
-export const BLOG_EN_INDEX_QUERY = 'language=eq.en&status=eq.published&translation_id=not.is.null&select=translation_id,slug&order=created_at.desc&limit=1000';
+export const BLOG_EN_INDEX_QUERY = 'language=eq.en&status=eq.published&translation_id=not.is.null&select=translation_id,slug&order=created_at.desc,id.desc&limit=1000';
 
 export function englishIndexFromRows(rows: ReadonlyArray<{ translation_id: string | null; slug: string }>): EnglishIndex {
   const out: EnglishIndex = {};

@@ -42,6 +42,7 @@ export default function HomePage() {
       .eq('language', currentLanguage)
       .eq('status', 'published')
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(3)
       .then(({ data }) => { if (!cancelled) setGuides((data as GuideRow[] | null) ?? []); });
     return () => { cancelled = true; };

@@ -244,7 +244,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         hreflangTags = staticHreflangs((l) => localizedPath(l, 'homepage'));
         // Prefer the DB-driven home row. Falls back to the i18n-based renderer
         // for non-EN languages until their rows are seeded.
-        const homeRow = await fetchContentPage(caches, io, route.lang, 'home');
+        // The guides section lists the three newest articles of the language, as React's home page does.
+        const [homeRow, homeList] = await Promise.all([
+          fetchContentPage(caches, io, route.lang, 'home'),
+          fetchBlogList(caches, io, route.lang),
+        ]);
+        const guides = (homeList ?? []).slice(0, 3);
         if (homeRow) {
           meta = {
             title: homeRow.title.includes('Microns Hub') ? homeRow.title : `${homeRow.title} | Microns Hub`,
@@ -256,12 +261,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           // Rebuild Phase 4: the body comes from the shared home copy (middleware/labels/homeLabels.ts) that
           // the React home page renders too, so crawler HTML and visible page match. The row keeps title and
           // description.
-          const rendered = renderHomepage(route.lang);
+          const rendered = renderHomepage(route.lang, guides);
           bodyHtml = rendered.bodyHtml;
           jsonLdBlocks = [...rendered.jsonLd, websiteSchemaFromRow(homeRow)];
         } else {
           meta = getMeta(route);
-          const rendered = renderHomepage(route.lang);
+          const rendered = renderHomepage(route.lang, guides);
           bodyHtml = rendered.bodyHtml;
           jsonLdBlocks = [...rendered.jsonLd, websiteSchemaFromRow(null)];
         }

@@ -72,7 +72,7 @@ describe('content pages: crawler HTML follows the shared view model', () => {
   it('never ships stock pictures; industries get stable anchors', () => {
     for (const row of rows) {
       const html = renderContentFromRow(row.language as Lang, row, row.slug as ContentPageSlug).bodyHtml;
-      expect(html, `${row.slug}/${row.language}`).not.toMatch(/unsplash|lovable-uploads\/[0-9a-f]{8}/);
+      expect(html, `${row.slug}/${row.language}`).not.toMatch(/unsplash|lovable-uploads\/(?!a27a8329-2c4a-4b05-b1c4-b200b903617e)[0-9a-f]{8}/);
     }
     const ind = rows.find((r) => r.slug === 'industries' && r.language === 'en')!;
     const view = contentPageView('industries', ind, 'en', tr('en'));
