@@ -16,6 +16,8 @@ import { MATERIAL_SLUGS } from '../../../middleware/data/materialSlugs';
 import { localizedPath, resolvePageType } from '../../../middleware/slugs';
 import { SUB_PAGES_TITLE, serviceSubView } from '../../../middleware/labels/serviceSubLabels';
 import { renderServiceDetail } from '../../../middleware/renderers/serviceDetail';
+import { renderArticleFromRow } from '../../../middleware/renderers/blogArticle';
+import { articleServiceSubs } from '../../../middleware/articleExtras';
 import { SERVICE_SUB_URL_COUNT, serviceSubEntries } from '../../ops/src/content/sitemap-xml';
 
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -191,5 +193,31 @@ describe('sitemap', () => {
     expect(block).toBeDefined();
     const links = [...block.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]);
     expect(links).toEqual([...LANGS, 'x-default']);
+  });
+});
+
+describe('related articles link back to the sub-pages', () => {
+  const base = {
+    title: 'T', content: '<p>x</p>', featuredImage: null, featuredImageAlt: null,
+    createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', blogIndexPath: '/en/blog',
+  };
+
+  it('every related article of a sub-page names that sub-page', () => {
+    for (const id of SERVICE_SUB_IDS) for (const tid of SERVICE_SUB_LINKS[id].articles) expect(articleServiceSubs(tid)).toContain(id);
+    expect(articleServiceSubs('00000000-0000-0000-0000-000000000000')).toEqual([]);
+    expect(articleServiceSubs(null)).toEqual([]);
+  });
+
+  it('the CTA block of a related article links the sub-page in the article language', () => {
+    const tid = SERVICE_SUB_LINKS['cnc-milling'].articles[0];
+    for (const lang of ['en', 'fi'] as Lang[]) {
+      const html = renderArticleFromRow({ ...base, lang, translationId: tid });
+      const subs = articleServiceSubs(tid);
+      for (const id of subs) {
+        expect(html).toContain(`<a href="${localizedPath(lang, 'service-sub', id)}">${serviceSubsText(lang)![id].name}</a>`);
+      }
+      expect(html).toMatch(/<p class="article-services">[^<]+: <a /);
+    }
+    expect(renderArticleFromRow({ ...base, lang: 'en', translationId: '00000000-0000-0000-0000-000000000000' })).not.toContain('article-services');
   });
 });

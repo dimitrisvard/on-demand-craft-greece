@@ -944,6 +944,13 @@ procedure) before the material pages can link them.
   - Fix found by the tests: the hreflang links of sub-pages and material pages printed the Finnish parent slug
     (`cnc-työstö`, `levytyöstö`) unencoded, while canonical and the other pages print it percent-encoded. The shared
     hreflang helper now encodes the path the same way (`encodePath`), so head and sitemap print the same address.
+- **Links to the sub-pages from articles** (17 Dec).
+  - Article bodies may now link a sub-page with `data-link="page:services/<parent>/<sub>"` (for example
+    `page:services/sheet-metal/welding`). The key resolves to the localized sub-page in every language; old
+    `href` addresses of sub-pages map back to the key.
+  - Each of the 35 articles that a sub-page lists as related now names that sub-page in its call-to-action block
+    ("Related services: CNC milling"), in the article's language, in the Worker HTML and in React alike. The label is
+    a new i18n key, `mh_article_related_services`, in 14 languages. No article body was changed for this.
 - **Standards on material pages.** Under the designations table there is now a list of the standards each material
   page names, linked to their pool entries.
   - The patterns are in `middleware/data/namedStandards.ts`; the pool data is in `poolStandards.json`, written by the

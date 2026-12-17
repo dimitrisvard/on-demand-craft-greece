@@ -13,7 +13,8 @@ import { blogLang, useBlogData } from "@/hooks/useBlogData";
 import { localizedPath } from "../../middleware/slugs";
 import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usableImage } from "../../middleware/blog";
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
-import { articleCtaCopy, articleExtrasCopy, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
+import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
+import { useServiceSubsText } from "@/lib/serviceSubsText";
 
 interface Article {
   id: string;
@@ -45,6 +46,9 @@ const BlogPost = () => {
   // Category, breadcrumb and related articles come from the same categorised list as the Worker (rebuild Phase 2 item 8).
   const listLang = blogLang(currentLang);
   const { data: blogList } = useBlogData(listLang);
+  // Service sub-pages that list this article as related (same as the Worker): their text file loads only then.
+  const serviceSubIds = articleServiceSubs(article?.translation_id);
+  const subText = useServiceSubsText(serviceSubIds.length > 0 ? listLang : '');
   
   // Get translated blog slug for current language
   const getBlogSlug = (langCode: string) => {
@@ -256,6 +260,14 @@ const BlogPost = () => {
             <aside className="article-cta mt-12 rounded-[10px] bg-mh-graphite p-6 sm:p-8 text-white">
               <h2 className="m-0 text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] leading-tight text-white">{cta.heading}</h2>
               <p className="mt-3 mb-5 text-[16px] leading-[1.55] text-[#E2E8F0]">{cta.text}</p>
+              {subText && serviceSubIds.some((id) => subText[id]) && (
+                <p className="article-services mt-0 mb-5 text-[16px] leading-[1.55] text-[#E2E8F0]">
+                  {extras.relatedServices}:{' '}
+                  {serviceSubIds.filter((id) => subText[id]).map((id, i) => (
+                    <React.Fragment key={id}>{i > 0 && ', '}<Link to={localizedPath(listLang, 'service-sub', id)} className="font-semibold text-white underline underline-offset-2 hover:text-mh-teal">{subText[id].name}</Link></React.Fragment>
+                  ))}
+                </p>
+              )}
               <Link to={localizedPath(listLang, 'quote')} className="inline-flex items-center min-h-[44px] rounded-[8px] bg-mh-teal px-5 font-bold text-white no-underline transition-colors hover:bg-mh-teal-hover">
                 {cta.button}<ArrowRight aria-hidden="true" className="h-4 w-4 ml-2" />
               </Link>

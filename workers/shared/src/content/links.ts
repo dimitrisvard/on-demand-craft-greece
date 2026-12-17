@@ -21,6 +21,7 @@
 import { localizedPath, SLUGS } from '../../../../middleware/slugs';
 import { LANGUAGES, SERVICE_IDS, BLOG_CATEGORIES, type Lang, type ServiceId, type BlogCategory } from '../../../../middleware/types';
 import { MATERIAL_SLUGS } from '../../../../middleware/data/materialSlugs';
+import { SERVICE_SUB_IDS, SERVICE_SUB_PARENT, isServiceSubId, isServiceSubLanguage, subBySlug } from '../../../../middleware/data/serviceSubs';
 import { attr, serialize, tokenize, type HtmlToken } from './html-tokens';
 
 export type LinkRef =
@@ -61,7 +62,8 @@ export interface ResolvedLink {
 
 /** Page route keys accepted in data-link="page:<key>". */
 export const PAGE_KEYS: readonly string[] = Object.freeze([
-  'home', 'services', ...SERVICE_IDS.map((s) => `services/${s}`), 'quote', 'blog',
+  'home', 'services', ...SERVICE_IDS.map((s) => `services/${s}`),
+  ...SERVICE_SUB_IDS.map((id) => `services/${SERVICE_SUB_PARENT[id]}/${id}`), 'quote', 'blog',
   ...BLOG_CATEGORIES.map((c) => `blog/category/${c}`), 'industries', 'about', 'contact', 'our-work', 'materials',
   'education', 'legal-notice', 'privacy-policy', 'cookie-policy',
 ]);
@@ -99,6 +101,12 @@ export function pagePath(key: string, lang: string): string | null {
   if (!isLang(lang)) return null;
   if (key === 'home') return localizedPath(lang, 'homepage');
   if (key === 'services') return localizedPath(lang, 'services-index');
+  if (key.startsWith('services/') && key.split('/').length === 3) {
+    // a service sub-page (services/<parent>/<sub>): only in the languages whose sub-page text is complete
+    const [, parent, sub] = key.split('/');
+    if (!isServiceSubId(sub) || SERVICE_SUB_PARENT[sub] !== parent || !isServiceSubLanguage(lang)) return null;
+    return localizedPath(lang, 'service-sub', sub);
+  }
   if (key.startsWith('services/')) {
     const id = key.slice(9) as ServiceId;
     return (SERVICE_IDS as readonly string[]).includes(id) ? localizedPath(lang, 'service-detail', id) : null;
@@ -346,6 +354,11 @@ export function hrefToRef(href: string, index: ArticleIndex): LinkRef | null {
       for (const id of SERVICE_IDS) if (s.serviceDetail[id] === second || id === second) return { kind: 'page', key: `services/${id}` };
       const legacy = LEGACY_SERVICE_SLUGS[lang]?.[second];
       if (legacy) return { kind: 'page', key: `services/${legacy}` };
+    }
+    if (rest.length === 3) {
+      const parent = SERVICE_IDS.find((id) => s.serviceDetail[id] === second || id === second);
+      const sub = parent ? (subBySlug(lang, parent, third) ?? subBySlug('en', parent, third)) : null;
+      if (parent && sub) return { kind: 'page', key: `services/${parent}/${sub}` };
     }
     return null;
   }

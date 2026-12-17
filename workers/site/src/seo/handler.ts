@@ -546,6 +546,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           blogIndexPath: localizedPath(route.lang, 'blog-index'),
           category: articleCategory,
           related,
+          translationId: article.translation_id,
         });
         seoSource = 'db';
         break;
