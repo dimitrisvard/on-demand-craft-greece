@@ -1,0 +1,343 @@
+{
+  "slug": "minimum-bend-radii-avoiding-cracks-in-aluminum-5052-vs-6061",
+  "meta_title": "Minimum Bend Radii: Aluminium 5052 vs 6061 | Microns Hub",
+  "meta_description": "Minimum bend radii for aluminium 5052 and 6061 by temper and thickness, why 6061-T6 cracks sooner, and how rolling direction, tooling and tests matter.",
+  "excerpt": "Why 5052-H32 bends tighter than 6061-T6, how temper and thickness change the minimum inside radius, and how tooling and test bends help avoid cracks.",
+  "tables_edited": true,
+  "new_pool": [
+    {
+      "id": "united-aluminum-alloy-selection-guide",
+      "publisher": "United Aluminum Corporation",
+      "kind": "material maker technical library",
+      "title": "Aluminum Alloy Selection Guide | Formability | Temper Comparison",
+      "url": "https://unitedaluminum.com/aluminum-technical-data-coil-calculator-and-resources/aluminum-alloy-selection-guide/",
+      "lang": "en",
+      "supports": "Rolling mill's alloy selection guide with a table of recommended minimum bend radii for 90-degree cold forming of sheet, expressed in multiples of thickness t for 1/64, 1/32, 1/16 and 1/8 in: 5052-O 0, 0, 0, 1/2t; 5052-H32 0, 0, 1t, 1 1/2t; 5052-H34 0, 1t, 1 1/2t, 2t; 5052-H36 1t, 1t, 1 1/2t, 2 1/2t; 5052-H38 1t, 1 1/2t, 2 1/2t, 3t; 6061-O 0, 0, 0, 1t; 6061-T4 0, 0, 1t, 1 1/2t; 6061-T6 1t, 1t, 1 1/2t, 2 1/2t. The radii are the minimum recommended for bending sheets and plates without fracturing in a standard press brake with air bend dies; other bending operations may require larger or permit smaller radii, and the permissible radii vary with the design and condition of the tooling.",
+      "verified": "HTTP 200 2026-12-17 (https://unitedaluminum.com/?p=859 redirects to this canonical URL), title read: Aluminum Alloy Selection Guide | Formability | Temper Comparison"
+    }
+  ],
+  "edits": [
+    {
+      "find": "<p>Aluminum bending failures cost European manufacturers millions annually, with 5052 and 6061 alloys representing over 70% of sheet metal applications. The critical difference lies in minimum bend radius requirements: 5052-H32 tolerates bending to 0.5t (material thickness), while 6061-T6 demands 2.0t minimum to prevent micro-cracking.</p>",
+      "replace": "<p>5052 and 6061 are two of the most common aluminium alloys for bent sheet metal parts, and they behave very differently on the press brake. The critical difference lies in the minimum inside bend radius: 5052-H32 can be bent noticeably tighter than 6061-T6 of the same thickness, and for both alloys the limit grows with thickness and with harder tempers. Bending tighter than the limit produces cracks on the outside of the bend.</p>",
+      "note": "unsourced cost and market-share claims removed; radius claim corrected (values given with source further down)"
+    },
+    {
+      "find": "<li><strong>Material Selection Impact:</strong> Al 5052-H32 offers superior formability with bend radii as tight as 0.5t, while Al 6061-T6 requires minimum 2.0t radius to avoid stress fractures</li>",
+      "replace": "<li><strong>Material Selection Impact:</strong> Al 5052-H32 accepts tighter bend radii than Al 6061-T6; at 3.2 mm, producer tables list about 1.5t for 5052-H32 and 2.5t for 6061-T6</li>",
+      "note": "values aligned with the producer table cited below"
+    },
+    {
+      "find": "<li><strong>Temper State Critical:</strong> Annealed conditions (O-temper) reduce minimum bend radius by 40-60% compared to work-hardened or precipitation-hardened states</li>",
+      "replace": "<li><strong>Temper State Critical:</strong> The annealed O temper bends tightest; each harder H temper of 5052, and T4 then T6 for 6061, needs a larger radius</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<li><strong>Grain Direction Matters:</strong> Bending parallel to rolling direction increases minimum bend radius by 25-30% due to grain structure alignment</li>",
+      "replace": "<li><strong>Grain Direction Matters:</strong> A bend line running parallel to the rolling direction is the more crack-prone case and may need a larger radius</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<li><strong>Cost-Quality Balance:</strong> Proper bend radius specification prevents 95% of cracking failures while maintaining dimensional accuracy within ±0.1 mm</li>",
+      "replace": "<li><strong>Cost-Quality Balance:</strong> Specifying a radius the alloy and temper can take, and confirming it with test bends, is the main defence against cracked parts</li>",
+      "note": "unsourced percentage and tolerance removed"
+    },
+    {
+      "find": "Al 5052 belongs to the 5xxx series, strengthened through magnesium additions (2.2-2.8%) and work hardening. This creates a face-centered cubic crystal structure that maintains excellent ductility even after cold working.</p>",
+      "replace": "Al 5052 belongs to the 5xxx series, strengthened through magnesium in solid solution (2.2-2.8%) and work hardening. It is not heat treatable, and in the moderate H32 temper it keeps good ductility for bending.</p>",
+      "note": "wrong causal claim about the crystal structure corrected"
+    },
+    {
+      "find": "<p>Al 6061 represents the 6xxx series, utilizing magnesium (0.8-1.2%) and silicon (0.4-0.8%) for precipitation hardening through heat treatment.",
+      "replace": "<p><a data-link=\"material:aluminium-6061\">Al 6061</a> represents the 6xxx series, utilizing magnesium (0.8-1.2%) and silicon (0.4-0.8%) for precipitation hardening through heat treatment.",
+      "note": "material page link"
+    },
+    {
+      "find": "When specifying materials for <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, understanding these metallurgical differences prevents costly redesigns. The work-hardening coefficient (n-value) for 5052-H32 typically ranges 0.20-0.25, while 6061-T6 measures only 0.05-0.08, indicating significantly reduced strain-hardening capacity.</p>",
+      "replace": "When specifying materials for <a data-link=\"page:services/sheet-metal\">bent sheet metal parts</a>, understanding these metallurgical differences prevents costly redesigns. Peak-aged 6061-T6 has little strain-hardening capacity left, so strain concentrates at the outer surface of a bend instead of spreading, and cracks start at a larger radius than in 5052-H32.</p>",
+      "note": "unsourced n-values removed; service anchor made descriptive"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Property</th>\n <th scope=\"col\">Al 5052-H32</th>\n <th scope=\"col\">Al 6061-T6</th>\n <th scope=\"col\">Impact on Bending</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Yield Strength (MPa)</td>\n <td>193-228</td>\n <td>276-310</td>\n <td>Higher strength = larger bend radius</td>\n </tr>\n <tr>\n <td>Elongation (%)</td>\n <td>12-18</td>\n <td>8-12</td>\n <td>Lower ductility = cracking risk</td>\n </tr>\n <tr>\n <td>Work Hardening Exponent</td>\n <td>0.20-0.25</td>\n <td>0.05-0.08</td>\n <td>Low n-value = poor formability</td>\n </tr>\n <tr>\n <td>Minimum Bend Radius</td>\n <td>0.5t-1.0t</td>\n <td>2.0t-3.0t</td>\n <td>Critical for crack prevention</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Property</th>\n <th scope=\"col\">Al 5052-H32</th>\n <th scope=\"col\">Al 6061-T6</th>\n <th scope=\"col\">Impact on Bending</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Strengthening</td>\n <td>Mg in solid solution, strain hardening</td>\n <td>Mg2Si precipitation (solution treated and aged)</td>\n <td>Peak-aged material has less ductility in reserve</td>\n </tr>\n <tr>\n <td>Heat treatable</td>\n <td>No</td>\n <td>Yes</td>\n <td>6061 can be formed soft and aged afterwards</td>\n </tr>\n <tr>\n <td>Strength</td>\n <td>Moderate</td>\n <td>Higher</td>\n <td>Higher strength = larger bend radius</td>\n </tr>\n <tr>\n <td>Minimum 90° radius at 3.2 mm</td>\n <td>1.5t</td>\n <td>2.5t</td>\n <td>Critical for crack prevention</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced property ranges replaced; radius row taken from the producer table cited below"
+    },
+    {
+      "find": "<p>Calculating minimum bend radius requires understanding the relationship between material properties, sheet thickness, and stress distribution. The basic formula considers tensile strength, elongation, and a safety factor specific to each alloy system.</p>",
+      "replace": "<p>Minimum bend radius is normally expressed as a multiple of sheet thickness (R/t), because the strain on the outer surface of a bend depends on that ratio: the smaller R/t, the more the outer fibres must stretch. A bend cracks when this strain exceeds what the alloy and temper can take.</p>",
+      "note": "vague formula statement replaced by the mechanism"
+    },
+    {
+      "find": "A bend cracks when this strain exceeds what the alloy and temper can take.</p>",
+      "replace": "A bend cracks when this strain exceeds what the alloy and temper can take.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Generous and sharp inside bend radius compared</title><path d=\"M40,230 L170,230 A60,60 0 0,0 230,170 L230,40 L270,40 L270,170 A100,100 0 0,1 170,270 L40,270 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"170\" cy=\"170\" r=\"3\" fill=\"#1f2a37\"/><line x1=\"170\" y1=\"170\" x2=\"212\" y2=\"212\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"176\" y=\"206\" fill=\"#1f2a37\" text-anchor=\"middle\">R</text><line x1=\"26\" y1=\"230\" x2=\"26\" y2=\"270\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"230\" x2=\"32\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"270\" x2=\"32\" y2=\"270\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"14\" y=\"255\" fill=\"#1f2a37\" text-anchor=\"middle\">t</text><text x=\"110\" y=\"215\" fill=\"#1f2a37\" text-anchor=\"middle\">Compression</text><text x=\"248\" y=\"274\" fill=\"#b45309\">Tension</text><path d=\"M400,182 L490,182 A12,12 0 0,0 502,170 L502,40 L542,40 L542,170 A52,52 0 0,1 490,222 L400,222 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"535\" y1=\"196\" x2=\"525\" y2=\"190\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"527\" y1=\"207\" x2=\"518\" y2=\"198\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"516\" y1=\"215\" x2=\"510\" y2=\"205\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"530\" y1=\"212\" x2=\"590\" y2=\"250\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"596\" y=\"258\" fill=\"#b45309\">Cracks</text><text x=\"155\" y=\"318\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Large R/t</text><text x=\"155\" y=\"340\" fill=\"#0f766e\" text-anchor=\"middle\">No cracks</text><text x=\"470\" y=\"318\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Small R/t</text><text x=\"470\" y=\"340\" fill=\"#b45309\" text-anchor=\"middle\">Outer surface cracks</text></svg><figcaption>Illustration: the same sheet bent over a generous and a sharp inside radius; with a small R/t the stretched outer surface exceeds the ductility of the alloy and temper and cracks (not to scale).</figcaption></figure>",
+      "note": "figure: generous vs sharp radius"
+    },
+    {
+      "find": "<p>For Al 5052-H32, the minimum bend radius calculation follows: R_min = t × (UTS/2σ_y - 1), where UTS represents ultimate tensile strength and σ_y indicates yield strength. This typically yields 0.5t to 1.0t for most sheet thicknesses from 0.5 mm to 6.0 mm.</p>",
+      "replace": "<p>A classic textbook estimate links the limit to tensile ductility: R_min/t ≈ 50/r − 1, where r is the percentage reduction of area in a tensile test. It shows the trend (less ductility, larger radius) but is only a first estimate for sheet.</p>",
+      "note": "invented alloy-specific formula replaced by the textbook estimate (logged as unsourced)"
+    },
+    {
+      "find": "<p>Al 6061-T6 requires a modified approach due to its precipitation-hardened structure: R_min = t × [(UTS/1.5σ_y) + K], where K represents a material constant (1.5-2.0) accounting for reduced ductility. This calculation explains why 6061-T6 demands 2.0t to 3.0t minimum bend radius.</p>",
+      "replace": "<p>In practice, designers work from tested values. An aluminium rolling mill's <a data-link=\"src:united-aluminum-alloy-selection-guide\">table of recommended minimum radii for 90° cold forming</a> lists values for bending without fracture in a standard press brake with air bend dies, and notes that other bending operations and the condition of the tooling can change the limit.</p>",
+      "note": "invented formula removed; sourced producer table introduced"
+    },
+    {
+      "find": "<p>ISO 2768-2 provides general tolerances for bent sheet metal parts, but specifying minimum bend radius requires reference to ISO 12004-2 for cold-formed steel products principles, adapted for aluminum applications. European EN 485-2 standard specifically addresses aluminum sheet tolerances and forming requirements.</p>",
+      "replace": "<p>General tolerances on a drawing now refer to ISO 2768:2026 for linear and angular sizes, which replaced the withdrawn ISO 2768-1:1989, and to ISO 22081:2021 for general geometrical specifications, which replaced ISO 2768-2:1989; neither sets a minimum bend radius. The formability of sheet is characterised in the laboratory with <a data-link=\"src:iso-78138\">forming-limit curves determined to ISO 12004-2</a>, and EN 485-2 sets the mechanical property limits of aluminium sheet, strip and plate by alloy and temper.</p>",
+      "note": "withdrawn ISO 2768-2 corrected; ISO 12004-2 described correctly (forming-limit curves for sheet, not cold-formed steel)"
+    },
+    {
+      "find": "<p>Material thickness directly influences minimum bend radius through stress concentration effects. Thicker materials experience higher stress gradients across the bend zone, requiring proportionally larger radii to distribute loads effectively.</p>",
+      "replace": "<p>Material thickness directly influences the minimum bend radius: in the producer table the required R/t grows with thickness, so a thicker sheet needs a larger radius both in millimetres and as a multiple of t. The radius you choose also feeds the <a data-link=\"article:1368b98d-6632-4281-879a-5bb1064b4967\">bend allowance and K-factor</a> of the flat pattern.</p>",
+      "note": "statement aligned with the source; K-factor article linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Thickness (mm)</th>\n <th scope=\"col\">Al 5052-H32 Min Radius</th>\n <th scope=\"col\">Al 6061-T6 Min Radius</th>\n <th scope=\"col\">Recommended Tooling</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.5-1.0</td>\n <td>0.5-1.0 mm</td>\n <td>1.0-3.0 mm</td>\n <td>Sharp punch, 1-2 mm die radius</td>\n </tr>\n <tr>\n <td>1.0-2.0</td>\n <td>0.8-2.0 mm</td>\n <td>2.0-6.0 mm</td>\n <td>2-3 mm punch radius</td>\n </tr>\n <tr>\n <td>2.0-4.0</td>\n <td>1.5-4.0 mm</td>\n <td>4.0-12.0 mm</td>\n <td>4-6 mm tooling radius</td>\n </tr>\n <tr>\n <td>4.0-6.0</td>\n <td>2.5-6.0 mm</td>\n <td>8.0-18.0 mm</td>\n <td>8-12 mm forming radius</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Thickness</th>\n <th scope=\"col\">Al 5052-H32 Min Radius</th>\n <th scope=\"col\">Al 6061-T6 Min Radius</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>0.4 mm (1/64 in)</td>\n <td>0</td>\n <td>1t</td>\n </tr>\n <tr>\n <td>0.8 mm (1/32 in)</td>\n <td>0</td>\n <td>1t</td>\n </tr>\n <tr>\n <td>1.6 mm (1/16 in)</td>\n <td>1t</td>\n <td>1.5t</td>\n </tr>\n <tr>\n <td>3.2 mm (1/8 in)</td>\n <td>1.5t</td>\n <td>2.5t</td>\n </tr>\n </tbody>\n</table>\n<p>Values are minimum inside radii for 90° air bends from the producer table above; 0 means the sheet can be folded flat.</p>",
+      "note": "invented values replaced by the sourced producer values (inch sizes converted); invented tooling column removed"
+    },
+    {
+      "find": "<p>Bending parallel to the rolling direction (with the grain) typically requires 25-30% larger minimum bend radius compared to perpendicular bending. This occurs because elongated grains create preferential crack propagation paths along grain boundaries when stressed parallel to their length.</p>",
+      "replace": "<p>A bend line running parallel to the rolling direction is the critical case: the outer surface is then stretched across the elongated grains and the stringers of constituent particles that rolling lines up, and cracks follow them more easily. A bend line across the rolling direction usually tolerates a tighter radius. The <a data-link=\"article:9c560c5d-09b6-4efd-a8f4-b99883b2461c\">rolling direction of the sheet</a> therefore matters most when a design sits close to the minimum radius.</p>",
+      "note": "unsourced percentage removed; orientation stated unambiguously; grain direction article linked"
+    },
+    {
+      "find": "<p>For Al 5052-H32, bending perpendicular to rolling direction achieves 0.5t radius reliably, while parallel bending may require 0.8t minimum. Al 6061-T6 shows more pronounced directional effects: perpendicular bending allows 2.0t radius, while parallel orientation demands 2.5-3.0t minimum.</p>",
+      "replace": "<p>Producer tables usually give one value per alloy, temper and thickness without separating directions. When a bend must run parallel to the rolling direction and the radius is close to the tabulated minimum, a test bend in that orientation is the reliable check, particularly for 6061-T6.</p>",
+      "note": "unsourced direction-specific radii removed"
+    },
+    {
+      "find": "<p>Material certificates should specify rolling direction, typically marked with arrows or grain flow indicators. When designing parts requiring tight bend radii, orient bends perpendicular to rolling direction wherever possible. This consideration integrates naturally with our manufacturing services planning process.</p>",
+      "replace": "<p>The rolling direction normally runs along the length of the sheet and can often be seen as fine lines in a mill finish. When designing parts requiring tight bend radii, orient bend lines across the rolling direction wherever possible and state the required orientation on the drawing, because it constrains how the blank is nested on the sheet.</p>",
+      "note": "unsupported claim about material certificates and the 'our manufacturing services' leftover removed"
+    },
+    {
+      "find": "<p>Al 6061-T6's precipitate structure creates localized stress concentrations at Mg2Si particles. These precipitates align somewhat with rolling direction, creating anisotropic failure modes. Scanning electron microscopy reveals that cracks initiate at precipitate-matrix interfaces when bend radius falls below critical thresholds.</p>",
+      "replace": "<p>In Al 6061-T6 the fine Mg2Si precipitates that give the strength also leave little capacity for further strain hardening. Deformation therefore localises at the outer surface, where coarse constituent particles and surface defects act as starting points for cracks once the bend radius falls below the limit.</p>",
+      "note": "unsourced microscopy claim softened"
+    },
+    {
+      "find": "Each temper level increases strength while reducing ductility proportionally. 5052-O achieves bend radii as tight as 0.2t, while 5052-H38 (full hard) may require 1.5t minimum.</p>",
+      "replace": "Each harder temper increases strength and reduces bendability. In the producer table, 5052-O can be folded flat up to 1.6 mm, while 5052-H38 needs 1t to 3t depending on thickness.</p>",
+      "note": "values aligned with the producer table"
+    },
+    {
+      "find": "The dramatic difference between T4 and T6 conditions illustrates aging effects: T4 permits 0.8-1.2t bend radius, while T6 demands 2.0-3.0t minimum.</p>",
+      "replace": "The difference between T4 and T6 illustrates the effect of artificial ageing: at 3.2 mm the producer table lists 1.5t for T4 and 2.5t for T6.</p>",
+      "note": "values aligned with the producer table"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy-Temper</th>\n <th scope=\"col\">Yield Strength (MPa)</th>\n <th scope=\"col\">Min Bend Radius</th>\n <th scope=\"col\">Typical Applications</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>5052-O</td>\n <td>90-110</td>\n <td>0.2t-0.4t</td>\n <td>Deep drawing, complex forms</td>\n </tr>\n <tr>\n <td>5052-H32</td>\n <td>193-228</td>\n <td>0.5t-1.0t</td>\n <td>General fabrication</td>\n </tr>\n <tr>\n <td>5052-H38</td>\n <td>262-290</td>\n <td>1.2t-1.8t</td>\n <td>Structural applications</td>\n </tr>\n <tr>\n <td>6061-O</td>\n <td>55-75</td>\n <td>0.3t-0.6t</td>\n <td>Complex bending operations</td>\n </tr>\n <tr>\n <td>6061-T4</td>\n <td>145-186</td>\n <td>0.8t-1.5t</td>\n <td>Moderate strength needs</td>\n </tr>\n <tr>\n <td>6061-T6</td>\n <td>276-310</td>\n <td>2.0t-3.0t</td>\n <td>High strength applications</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy-Temper</th>\n <th scope=\"col\">Min Bend Radius at 1.6 mm</th>\n <th scope=\"col\">Min Bend Radius at 3.2 mm</th>\n <th scope=\"col\">Typical Use</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>5052-O</td>\n <td>0</td>\n <td>0.5t</td>\n <td>Complex forms, deep bends</td>\n </tr>\n <tr>\n <td>5052-H32</td>\n <td>1t</td>\n <td>1.5t</td>\n <td>General fabrication</td>\n </tr>\n <tr>\n <td>5052-H38</td>\n <td>2.5t</td>\n <td>3t</td>\n <td>Flat, stiff parts with few bends</td>\n </tr>\n <tr>\n <td>6061-O</td>\n <td>0</td>\n <td>1t</td>\n <td>Forming before heat treatment</td>\n </tr>\n <tr>\n <td>6061-T4</td>\n <td>1t</td>\n <td>1.5t</td>\n <td>Forming, then ageing to T6</td>\n </tr>\n <tr>\n <td>6061-T6</td>\n <td>1.5t</td>\n <td>2.5t</td>\n <td>High strength applications</td>\n </tr>\n </tbody>\n</table>",
+      "note": "unsourced yield ranges removed; radii replaced by the producer values for 90° air bends"
+    },
+    {
+      "find": "The standard test method involves progressive radius reduction until crack initiation occurs, typically observed at 10× magnification.</p>",
+      "replace": "A practical method is progressive radius reduction until cracks appear, inspected under low magnification. Bend tests for ductility of metals are standardised in ISO 7438 and ASTM E290.</p>",
+      "note": "not a standard method as written; real bend test standards named"
+    },
+    {
+      "find": "Testing typically employs 90-degree bend angles with constant punch velocity (5-10 mm/min) to ensure consistent strain rates.</p>",
+      "replace": "Testing typically uses 90-degree bends made with the tooling intended for production, at a constant forming speed.</p>",
+      "note": "unsourced speed removed"
+    },
+    {
+      "find": "<p>Visual inspection criteria define failure as surface cracks visible at 10× magnification or measurable thickness reduction exceeding 10%. More stringent applications may require dye penetrant testing or ultrasonic inspection to detect subsurface defects.</p>",
+      "replace": "<p>Acceptance criteria are agreed per part; a common one is no cracks visible on the outside of the bend under low magnification. More stringent applications may add dye penetrant testing to reveal fine surface-breaking cracks.</p>",
+      "note": "unsourced criteria softened"
+    },
+    {
+      "find": "Critical applications may require non-destructive testing such as liquid penetrant inspection or magnetic particle testing adapted for aluminum applications.</p>",
+      "replace": "Critical applications may require non-destructive testing such as liquid penetrant inspection; magnetic particle testing does not work on aluminium, which is not ferromagnetic.</p>",
+      "note": "wrong claim corrected (magnetic particle testing cannot be used on aluminium)"
+    },
+    {
+      "find": "<p>Punch nose radius should match or slightly exceed the intended part bend radius. Sharp punches concentrate stress excessively, while oversized punch radii create springback problems. The optimal punch radius typically equals 1.0-1.2× the desired part radius for aluminum applications.</p>",
+      "replace": "<p>Punch nose radius should not be sharper than the minimum radius the alloy and temper allow. Sharp punches concentrate strain at the bend line, while larger radii increase <a data-link=\"article:73cc5145-8f31-4707-94c7-275d56f3b5b9\">springback, which is compensated by overbending</a>.</p>",
+      "note": "unsourced multiplier removed; spring-back article linked"
+    },
+    {
+      "find": "<p>Die opening width affects material flow and stress patterns significantly. Narrow die openings restrict material movement, increasing tensile stress on the outer fiber. The general rule specifies die opening width = 8-12× material thickness for aluminum, depending on bend radius and material properties.</p>",
+      "replace": "<p>Die opening width affects material flow and stress patterns significantly. In air bending, the inside radius that forms depends largely on the die opening: a wider opening gives a larger, gentler radius and lower forming force, which helps with crack-sensitive tempers such as 6061-T6.</p>",
+      "note": "unsourced die-opening rule removed"
+    },
+    {
+      "find": "<p>Die shoulder radius prevents stress concentration at contact points while allowing controlled material flow. Sharp die shoulders create pressure points that can initiate surface defects. Recommended die shoulder radius ranges from 1-2× material thickness for most aluminum bending applications.</p>",
+      "replace": "<p>Die shoulder radius prevents pressure marks at contact points while allowing controlled material flow. Sharp or worn die shoulders mark soft aluminium and can scratch the surface that later forms part of the bend; polished shoulders or protective film reduce this.</p>",
+      "note": "unsourced numbers removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Tooling Parameter</th>\n <th scope=\"col\">Al 5052-H32</th>\n <th scope=\"col\">Al 6061-T6</th>\n <th scope=\"col\">Function</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Punch Radius</td>\n <td>0.5t-1.2t</td>\n <td>2.0t-3.5t</td>\n <td>Forms bend radius</td>\n </tr>\n <tr>\n <td>Die Opening</td>\n <td>8t-10t</td>\n <td>10t-12t</td>\n <td>Controls material flow</td>\n </tr>\n <tr>\n <td>Die Shoulder Radius</td>\n <td>1t-2t</td>\n <td>2t-3t</td>\n <td>Reduces stress concentration</td>\n </tr>\n <tr>\n <td>Punch-Die Clearance</td>\n <td>1.1t-1.2t</td>\n <td>1.2t-1.3t</td>\n <td>Prevents binding/galling</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Tooling Parameter</th>\n <th scope=\"col\">Al 5052-H32</th>\n <th scope=\"col\">Al 6061-T6</th>\n <th scope=\"col\">Function</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Punch Radius</td>\n <td>Not below the tabulated minimum</td>\n <td>Not below the tabulated minimum, which is larger</td>\n <td>Forms or limits the bend radius</td>\n </tr>\n <tr>\n <td>Die Opening</td>\n <td>Standard for the thickness</td>\n <td>Wider end of the range</td>\n <td>Sets the air-bend radius and force</td>\n </tr>\n <tr>\n <td>Die Shoulder</td>\n <td>Smooth, radiused</td>\n <td>Smooth, radiused</td>\n <td>Avoids marks and scratches</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented multipliers and a punch-die clearance row (not a press brake parameter) replaced by qualitative guidance"
+    },
+    {
+      "find": "<p>Economic optimization requires balancing material costs against manufacturing complexity and failure risks. Al 5052-H32 typically costs €2,80-3,20 per kg, while Al 6061-T6 ranges €3,50-4,10 per kg in European markets, reflecting different processing requirements.</p>",
+      "replace": "<p>Economic optimization requires balancing material cost against manufacturing complexity and failure risk. Prices of 5052 and 6061 sheet move with the market and the supplier, so compare current quotes rather than fixed figures; the larger cost difference often comes from what each alloy forces on the design.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "<p>However, total cost includes forming complexity factors. Parts requiring tight bend radii may necessitate annealed material with subsequent heat treatment, adding €150-250 per processing lot. Alternative approaches include design modifications to accommodate standard temper bend capabilities.</p>",
+      "replace": "<p>Total cost includes forming complexity. A 6061 part that needs tight radii and T6 strength can be formed in the O or T4 temper and heat treated afterwards, which adds a process step, cost and possible distortion. Alternatives are a larger radius that T6 can take, or a change to 5052 where its strength is sufficient.</p>",
+      "note": "unsourced cost figure removed; route explained"
+    },
+    {
+      "find": "Cracked parts require rework or scrapping, with replacement costs including material, labor, and schedule delays. Prevention through proper bend radius specification typically costs 5-10% of total part cost while eliminating 95% of bend-related failures.</p>",
+      "replace": "Cracked parts require rework or scrapping, with replacement costs including material, labour and schedule delays. A correct radius on the drawing costs nothing extra.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Investing in proper bend radius analysis provides measurable returns through reduced scrap rates, improved cycle times, and enhanced part reliability. Manufacturing operations typically see 15-25% cost reductions when bend failures are eliminated through proper design.</p>",
+      "replace": "<p>Investing in proper bend radius analysis pays back through reduced scrap, fewer stops on the press brake and more reliable parts.</p>",
+      "note": "unsourced savings removed"
+    },
+    {
+      "find": "This effect is particularly pronounced in Al 5052, where each forming operation increases local yield strength by 15-25%. Planning bend sequences requires consideration of cumulative strain hardening effects.</p>",
+      "replace": "This effect is noticeable in strain-hardening alloys such as Al 5052, where each forming operation raises the local strength. Planning bend sequences requires consideration of cumulative strain hardening.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Temperature effects modify material properties significantly. Warm forming (150-200°C) can reduce minimum bend radius by 30-50% for both alloys, but requires specialized equipment and process control. Cryogenic forming occasionally finds application for specific high-strength requirements.</p>",
+      "replace": "<p>Temperature effects modify material properties significantly. Warm forming can improve formability, but it needs heated tooling and close temperature control, and with 6061-T6 heating can change the aged condition and lower its strength.</p>",
+      "note": "unsourced temperature and percentage removed; caution about over-ageing added"
+    },
+    {
+      "find": "<p>Aluminum 5052-H32 can achieve bend radii as tight as 0.5t (half the material thickness) when bending perpendicular to the rolling direction with proper tooling. For parallel-to-grain bending, increase minimum radius to 0.8t. These values assume standard forming speeds, room temperature, and proper die design with adequate clearances.</p>",
+      "replace": "<p>In the producer table for 90° air bends, 5052-H32 can be folded flat in 0.4 mm and 0.8 mm sheet, needs 1t at 1.6 mm and 1.5t at 3.2 mm. Where the bend line runs parallel to the rolling direction, confirm the radius with a test bend. These values assume room temperature and tooling in good condition.</p>",
+      "note": "values aligned with the producer table"
+    },
+    {
+      "find": "The T6 temper achieves high strength through controlled aging, but this process significantly reduces the work-hardening coefficient from 0.20+ (in 5052) to only 0.05-0.08, requiring 2.0-3.0t minimum bend radius to prevent micro-cracking.</p>",
+      "replace": "The T6 temper achieves high strength through controlled ageing, but leaves little strain-hardening capacity, so the producer table asks for 1t to 2.5t depending on thickness, against 0 to 1.5t for 5052-H32.</p>",
+      "note": "unsourced n-values removed; values aligned with the producer table"
+    },
+    {
+      "find": "<p>Yes, significantly. Changing from 6061-T6 to 6061-T4 reduces minimum bend radius from 2.0-3.0t to 0.8-1.5t. For 5052, annealed condition (5052-O) permits 0.2-0.4t radius compared to 0.5-1.0t for H32 temper. However, strength properties decrease proportionally with improved formability.</p>",
+      "replace": "<p>Yes. At 3.2 mm the producer table lists 2.5t for 6061-T6, 1.5t for T4 and 1t for O; for 5052, 0.5t in the O temper against 1.5t for H32. Softer tempers are weaker, so 6061 is often formed in T4 or O and aged to T6 afterwards when the strength is needed.</p>",
+      "note": "values aligned with the producer table"
+    },
+    {
+      "find": "<p>Bending parallel to rolling direction typically increases minimum bend radius by 25-30% due to grain elongation effects. For critical applications, orient bends perpendicular to rolling direction when possible. Material certificates should indicate rolling direction with directional arrows or grain flow markings.</p>",
+      "replace": "<p>A bend line parallel to the rolling direction is more likely to crack than one across it, so it may need a larger radius. For critical applications, orient bend lines across the rolling direction when possible and mark the required orientation on the drawing.</p>",
+      "note": "unsourced percentage and certificate claim removed"
+    },
+    {
+      "find": "<p>Optimize punch nose radius to match desired part radius (1.0-1.2× target radius), use appropriate die opening width (8-12× thickness), and ensure adequate die shoulder radius (1-3× thickness). Proper punch-die clearance (1.1-1.3× thickness) prevents galling while allowing controlled material flow during forming.</p>",
+      "replace": "<p>Tooling cannot make an alloy more ductile, but it can avoid wasting ductility: use a punch radius no sharper than the alloy allows, a die opening suited to the thickness (wider for crack-sensitive tempers), and smooth, radiused die shoulders that do not scratch the sheet.</p>",
+      "note": "unsourced multipliers removed"
+    },
+    {
+      "find": "Ultrasonic testing can detect internal defects, while dimensional inspection verifies bend radius accuracy within specified tolerances. Establish statistical process control for ongoing quality monitoring.</p>",
+      "replace": "Dimensional inspection with radius gauges verifies that the formed radius matches the drawing. Establish statistical process control for ongoing quality monitoring. More bending and forming topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Understanding these microstructural effects enables optimization of part orientation during fabrication planning. Component designs should account for grain direction effects early in the development process to avoid manufacturing constraints.</p>",
+      "replace": "",
+      "note": "filler paragraph removed"
+    },
+    {
+      "find": "<p>Long-term benefits include improved supplier relationships, reduced warranty claims, and enhanced product reliability. These factors contribute to competitive advantages that extend beyond immediate cost savings.</p>",
+      "replace": "",
+      "note": "sales filler removed"
+    },
+    {
+      "find": "<p>Complex geometries require sophisticated analysis beyond basic minimum bend radius calculations. Multi-bend sequences, varying material thicknesses, and compound curves create stress interactions that affect crack formation tendencies.</p>",
+      "replace": "",
+      "note": "filler paragraph removed (repeats the following paragraphs)"
+    },
+    {
+      "find": "through various work-hardened conditions (H32, H34, H36).",
+      "replace": "through various work-hardened conditions (H32, H34, H36, H38).",
+      "note": "H38 is discussed below"
+    },
+    {
+      "find": "For critical applications, use liquid penetrant testing to reveal subsurface cracks.",
+      "replace": "For critical applications, use liquid penetrant testing to reveal surface-breaking cracks too fine to see.",
+      "note": "penetrant testing does not find subsurface defects"
+    },
+    {
+      "find": "General tolerances on a drawing now refer to ISO 2768:2026 for linear and angular sizes, which replaced the withdrawn ISO 2768-1:1989,",
+      "replace": "General tolerances on a drawing now refer to ISO 2768:2026, which replaced the withdrawn ISO 2768-1:1989,",
+      "note": "Reviewer: brief: do not describe the scope of the 2026 edition, which was not read"
+    },
+    {
+      "find": "<p>Values are minimum inside radii for 90° air bends from the producer table above; 0 means the sheet can be folded flat.</p>",
+      "replace": "<p>Values are minimum inside radii for 90° air bends from the producer table above; 0 means a sharp bend with no specified inside radius.</p>",
+      "note": "Reviewer: 0 in a 90-degree bend table means a zero inside radius, not folding flat (180 degrees)"
+    },
+    {
+      "find": "In the producer table, 5052-O can be folded flat up to 1.6 mm, while 5052-H38 needs 1t to 3t depending on thickness.",
+      "replace": "In the producer table, 5052-O takes a zero inside radius up to 1.6 mm, while 5052-H38 needs 1t to 3t depending on thickness.",
+      "note": "Reviewer: same correction: zero radius at 90 degrees, not folded flat"
+    },
+    {
+      "find": "5052-H32 can be folded flat in 0.4 mm and 0.8 mm sheet, needs 1t at 1.6 mm",
+      "replace": "5052-H32 takes a zero inside radius in 0.4 mm and 0.8 mm sheet, needs 1t at 1.6 mm",
+      "note": "Reviewer: same correction"
+    },
+    {
+      "find": "Al 5052's work-hardened structure contains relatively uniform dislocation networks that accommodate deformation more consistently across orientations.",
+      "replace": "Al 5052 in the H32 temper is only partly work-hardened and keeps some strain-hardening capacity, so strain spreads more evenly around the bend instead of concentrating at a few weak points.",
+      "note": "Reviewer: speculative dislocation-network claim replaced by the standard explanation"
+    },
+    {
+      "find": "<p>Al 6061-T6's precipitation-hardened structure contains Mg2Si particles that create localized stress concentrations and reduce overall ductility. The T6 temper achieves high strength through controlled ageing, but leaves little strain-hardening capacity,",
+      "replace": "<p>Al 6061-T6 is strengthened by fine Mg2Si precipitates formed during artificial ageing. They give high strength but leave little strain-hardening capacity,",
+      "note": "Reviewer: the strengthening precipitates are not the stress raisers; aligned with the body text"
+    },
+    {
+      "find": "<p>Sequential bending operations can work-harden material locally, reducing formability for subsequent bends. This effect is noticeable in strain-hardening alloys such as Al 5052, where each forming operation raises the local strength. Planning bend sequences requires consideration of cumulative strain hardening.</p>",
+      "replace": "<p>Re-forming a bend that has already been made, for example to correct its angle, strains the same material again and uses up more of its remaining ductility. The effect is noticeable in strain-hardening alloys such as Al 5052, so corrections on tight bends should be kept to a minimum.</p>",
+      "note": "Reviewer: separate bends do not harden each other; the real effect is re-bending the same zone"
+    },
+    {
+      "find": "Finite element analysis becomes necessary for accurate prediction of forming limits in such applications.",
+      "replace": "Finite element analysis is often used to predict forming limits in such applications.",
+      "note": "Reviewer: hedged"
+    },
+    {
+      "find": "Reduce bend radius incrementally until surface cracks appear at 10× magnification.",
+      "replace": "Reduce bend radius incrementally until surface cracks appear under low magnification.",
+      "note": "Reviewer: unsourced magnification figure; aligned with the body"
+    },
+    {
+      "find": "<p>Visual inspection at 10× magnification captures most surface defects.",
+      "replace": "<p>Visual inspection under low magnification captures most surface defects.",
+      "note": "Reviewer: unsourced magnification figure"
+    },
+    {
+      "find": "<text x=\"110\" y=\"215\" fill=\"#1f2a37\" text-anchor=\"middle\">Compression</text>",
+      "replace": "<text x=\"160\" y=\"218\" fill=\"#1f2a37\" text-anchor=\"end\">Compression</text>",
+      "note": "Reviewer: figure: compression label moved from the straight flange to the inside of the bend"
+    }
+  ],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "united-aluminum-alloy-selection-guide",
+        "sentence": "An aluminium rolling mill's table of recommended minimum radii for 90° cold forming lists values for bending without fracture in a standard press brake with air bend dies, and notes that other bending operations and the condition of the tooling can change the limit."
+      },
+      {
+        "pool_id": "iso-78138",
+        "sentence": "The formability of sheet is characterised in the laboratory with forming-limit curves determined to ISO 12004-2, and EN 485-2 sets the mechanical property limits of aluminium sheet, strip and plate by alloy and temper."
+      }
+    ],
+    "internal_links": [
+      "bent sheet metal parts -> page:services/sheet-metal",
+      "Al 6061 -> material:aluminium-6061",
+      "bend allowance and K-factor -> K-Factor Explained: Calculating Bend Allowances for Precision Sheet Metal",
+      "rolling direction of the sheet -> Sheet Metal Grain Direction: How it Affects Bending Strength",
+      "proper edge condition specification -> Deburring Standards: Specifying Edge Conditions for Safe Handling (kept)",
+      "springback, which is compensated by overbending -> Spring-Back Compensation: Overbending Strategies for Stainless Steel",
+      "sheet metal design guides -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Opening claims about costs to European manufacturers and a 70 % market share; the 'our manufacturing services' leftover; two invented alloy-specific radius formulas; invented n-values, yield and elongation ranges, prices per kg, heat-treatment cost per lot and savings percentages; a punch-die clearance row that does not apply to press brake bending; the claim that magnetic particle testing can be adapted to aluminium.",
+    "figures": [
+      "Two 90° bends of the same sheet side by side: a generous inside radius (large R/t, no cracks) and a sharp one (small R/t) with cracks on the stretched outer surface; inside radius R, thickness t, compression and tension sides marked."
+    ],
+    "standards": "ISO 2768-2 (withdrawn) replaced by ISO 22081:2021, with ISO 2768:2026 named for linear and angular sizes; ISO 12004-2 described correctly (laboratory forming-limit curves for sheet, not cold-formed steel); EN 485-2 described as the mechanical property standard for aluminium sheet, strip and plate; ISO 7438 and ASTM E290 named for bend tests of ductility.",
+    "unsourced": "All radius values now come from the United Aluminum table (90° air bends, inch thicknesses converted to 0.4/0.8/1.6/3.2 mm); thicker plate is outside it. The textbook estimate R_min/t ≈ 50/r − 1 (r = tensile reduction of area, %) is kept as a classic estimate without a linked source. Removed as unsourced: 25-30 % direction penalty and direction-specific radii, 40-60 % temper effect, warm forming 150-200 °C and 30-50 %, 15-25 % strengthening per operation, test speed 5-10 mm/min, 10 % thinning criterion. The Fabricator k-factor part II article (fab-kfactor-2) refuses a plain fetch (HTTP 403) and was not used. EN 485-2 was not read; it is named only for its title scope."
+  }
+}

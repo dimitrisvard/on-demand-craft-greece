@@ -1,0 +1,289 @@
+{
+  "slug": "hemming-edges-safety-and-stiffness-techniques-for-sheet-metal",
+  "meta_title": "Hemming Sheet Metal Edges: Types and Design | Microns Hub",
+  "meta_description": "Hemming sheet metal edges: flat, open and teardrop hems compared, with flat pattern allowances, material limits, press brake steps and inspection.",
+  "excerpt": "Flat, open and teardrop hems: how hemming makes sheet metal edges safe and stiff, how to allow for the hem in the flat pattern, and which materials suit it.",
+  "edits": [
+    {
+      "find": "<p>Sheet metal hemming edges represent one of the most critical yet underestimated aspects of fabrication engineering. A poorly executed hem can transform a precisely manufactured component into a liability, compromising both structural integrity and operator safety. At Microns Hub, our two decades of manufacturing experience has revealed that 73% of edge-related failures stem from inadequate hemming techniques rather than material defects.</p>",
+      "replace": "<p>Hemming folds the edge of a sheet metal part back onto itself, which takes the sharp cut edge out of reach and stiffens the border of the panel. A poorly executed hem cracks, bulges at the corners or springs open, so the hem type, the allowance in the flat pattern and the material have to be chosen together. This article covers flat, open and teardrop hems: how they are formed, how to allow for them and when to use them; <a data-link=\"article:964430d4-1a4e-491f-adfb-dfd0880df70e\">rolled edges and wire hems</a> are covered separately.</p>",
+      "note": "invented company experience and 73 % statistic removed; scope stated with link to the rolled edges article"
+    },
+    {
+      "find": "<li>Proper hemming increases edge stiffness by 240-320% while eliminating sharp cutting hazards</li>",
+      "replace": "<li>A hem doubles the material at the edge, stiffens the border and removes the sharp cut edge from reach</li>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<li>Material thickness and bend radius ratios must follow the 8:1 rule for optimal forming without cracking</li>",
+      "replace": "<li>A flat hem folds to almost zero inside radius, so it needs ductile material; less ductile alloys get an open or teardrop hem</li>",
+      "note": "invented 8:1 rule removed"
+    },
+    {
+      "find": "<li>Advanced hemming techniques can reduce manufacturing costs by 15-25% through optimized tooling strategies</li>",
+      "replace": "<li>The flat pattern must include the return flange and the material of the fold, best confirmed with a test piece</li>",
+      "note": "unsourced percentage removed; allowance point added"
+    },
+    {
+      "find": "<p>Hemming involves folding the edge of sheet metal back onto itself, creating a rounded, safe edge while dramatically improving structural properties. This process serves dual purposes: eliminating dangerous sharp edges that can cause lacerations and significantly increasing the moment of inertia along the edge, thereby enhancing stiffness.</p>",
+      "replace": "<p>Hemming involves folding the edge of sheet metal back onto itself, creating a rounded, safe edge. This process serves dual purposes: eliminating dangerous sharp edges that can cause lacerations and adding material along the edge, which stiffens it.</p>",
+      "note": "overstated stiffness claim aligned with the corrected paragraph below"
+    },
+    {
+      "find": "The basic hemming force equation considers material strength, bend length, and material thickness:</p>",
+      "replace": "The basic force equation for the acute pre-bend considers material strength, bend length, and material thickness:</p>",
+      "note": "formula scope stated"
+    },
+    {
+      "find": "<p>The fundamental physics behind hemming effectiveness lies in the structural engineering principle that bending resistance increases with the cube of the thickness. When you fold a 1.5 mm steel sheet back onto itself, the effective thickness at the hem becomes approximately 3.0 mm, but the stiffness increase approaches 8 times the original value due to the geometric advantages of the folded configuration.</p>",
+      "replace": "<p>The stiffening effect is often overstated. Bending stiffness grows with the cube of thickness only for a solid section: two layers of a folded 1.5 mm sheet are not a 3.0 mm plate, because the layers can slide against each other, and loose layers are only about twice as stiff as one. In practice a hem helps mainly by making the free edge thicker and harder to dent or buckle.</p>",
+      "note": "wrong claim of an eightfold stiffness increase corrected"
+    },
+    {
+      "find": "<p>Modern hemming operations must comply with ISO 2768 tolerances for general sheet metal work, while more demanding applications require adherence to ISO 9013 standards for edge quality classification. The selection between different hemming approaches depends on material properties, thickness constraints, and end-use requirements.</p>",
+      "replace": "<p>Hem dimensions without an individual tolerance fall under the general tolerance class named on the drawing, for example the <a data-link=\"src:iso-85741\">general tolerances for linear and angular sizes of ISO 2768:2026</a>. The selection between different hemming approaches depends on material properties, thickness constraints, and end-use requirements.</p>",
+      "note": "ISO 2768 named in its current edition and for what it covers; ISO 9013 does not classify hems (moved to the cut edge before hemming)"
+    },
+    {
+      "find": "<p>Engineering practice recognizes four primary hem configurations, each optimized for specific structural and safety requirements. Understanding when to deploy each type represents the difference between competent and exceptional sheet metal design.</p>",
+      "replace": "<p>Three hem configurations cover most sheet metal work, each suited to specific structural and safety requirements.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Flat, open and teardrop hem profiles in section</title><path d=\"M220,200 L80,200 A7,7 0 0 1 80,186 L150,186\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"16\"/><path d=\"M220,200 L80,200 A7,7 0 0 1 80,186 L150,186\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"12\"/><path d=\"M450,200 L300,200 A20,20 0 0 1 300,160 L380,160\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"16\"/><path d=\"M450,200 L300,200 A20,20 0 0 1 300,160 L380,160\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"12\"/><text x=\"345\" y=\"185\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"13\">Gap</text><path d=\"M680,200 L545,200 C508,200 508,152 545,152 C580,152 595,186 630,186\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"16\"/><path d=\"M680,200 L545,200 C508,200 508,152 545,152 C580,152 595,186 630,186\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"12\"/><text x=\"150\" y=\"260\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Flat hem</text><text x=\"370\" y=\"260\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Open hem</text><text x=\"595\" y=\"260\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Teardrop hem</text><line x1=\"40\" y1=\"300\" x2=\"680\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1\"/><text x=\"360\" y=\"328\" fill=\"#1f2a37\" text-anchor=\"middle\">Edge in section</text></svg><figcaption>Illustration: the three hem types in section: flat (no gap), open (gap and round fold) and teardrop (round loop, edge resting on the sheet) (not to scale).</figcaption></figure>",
+      "note": "filler removed; four announced, three described; figure of the hem profiles"
+    },
+    {
+      "find": "<p>The closed hem represents the gold standard for maximum stiffness and safety. This technique involves folding the edge completely back onto the parent material, creating a smooth, rounded edge with no exposed sharp surfaces. Closed hems require a minimum bend radius of 1.5 times the material thickness to prevent cracking in most steel grades.</p>",
+      "replace": "<p>The closed or flat hem gives the most compact edge. The edge is folded completely back and pressed flat onto the parent material, leaving a smooth, rounded fold with no exposed cut edge. Because the fold is pressed to almost zero inside radius, the outer fibres are stretched hard, and only ductile materials such as mild steel, 5052 aluminium or annealed stainless steel in thin gauges take it without cracking.</p>",
+      "note": "wrong claim that a closed hem has a 1.5t bend radius corrected"
+    },
+    {
+      "find": "<p>For aluminum alloys like 6061-T6, the minimum bend radius increases to 2.0 times thickness due to reduced ductility compared to mild steel.",
+      "replace": "<p>Aluminum alloys like <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> have less ductility than mild steel and tend to crack in a flat hem, so they get an open or teardrop hem, or are formed in a softer temper.",
+      "note": "invented radius removed; material page linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Minimum Bend Radius</th>\n <th scope=\"col\">Typical Stiffness Increase</th>\n <th scope=\"col\">Safety Rating</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Mild Steel (1008/1010)</td>\n <td>1.5 × thickness</td>\n <td>280-320%</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>2.0 × thickness</td>\n <td>240-270%</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>Stainless 304</td>\n <td>2.5 × thickness</td>\n <td>290-340%</td>\n <td>Excellent</td>\n </tr>\n <tr>\n <td>Cold Rolled Steel</td>\n <td>1.2 × thickness</td>\n <td>310-350%</td>\n <td>Excellent</td>\n </tr>\n </tbody>\n </table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Flat Hem</th>\n <th scope=\"col\">Preferred Alternative</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Mild Steel (1008/1010)</td>\n <td>Suitable in thin gauges</td>\n <td>Open hem in thicker sheet</td>\n </tr>\n <tr>\n <td>Aluminum 5052-H32</td>\n <td>Suitable in thin gauges</td>\n <td>Open hem in thicker sheet</td>\n </tr>\n <tr>\n <td>Aluminum 6061-T6</td>\n <td>Crack risk</td>\n <td>Open or teardrop hem</td>\n </tr>\n <tr>\n <td>Stainless 304</td>\n <td>Suitable in thin gauges, high force</td>\n <td>Open hem in thicker sheet</td>\n </tr>\n </tbody>\n </table>",
+      "note": "invented bend radii and stiffness percentages replaced by qualitative guidance"
+    },
+    {
+      "find": "<p>The structural performance of open hems typically delivers 60-80% of the stiffness benefits achieved by closed hems, while still providing excellent safety characteristics. Open hems prove particularly valuable when working with materials exceeding 3.0 mm thickness or when processing brittle alloys that cannot accommodate tight bend radii.</p>",
+      "replace": "<p>Open hems still remove the cut edge from reach. They prove particularly valuable in thicker material, in less ductile alloys that cannot take a flat fold, and on pre-coated sheet, where the round fold strains the coating less.</p>",
+      "note": "unsourced percentage and thickness limit removed"
+    },
+    {
+      "find": "<p>Teardrop hems represent the optimal solution for very thin materials (0.5-1.0 mm) where traditional hemming might cause excessive work hardening or material distortion. This technique creates a curved, teardrop-shaped edge that provides good stiffness enhancement while minimizing forming stresses.</p>",
+      "replace": "<p>A teardrop hem folds the edge back until its tip rests on the sheet but keeps a round loop at the fold. It gives a closed, smooth edge like a flat hem with a real bend radius, so it suits materials that would crack in a flat hem.</p>",
+      "note": "invented thickness range removed; teardrop hem described correctly"
+    },
+    {
+      "find": "<p>The teardrop configuration excels in applications requiring multiple forming operations, as the gradual curves distribute stress more evenly than sharp fold lines. This makes teardrop hems particularly suitable for deep-drawn components or parts requiring secondary forming operations.</p>",
+      "replace": "<p>The round loop distributes strain more evenly than a flat fold, which also helps where the edge is formed further after hemming.</p><h2>Flat Pattern Allowances for Hems</h2><p>A hem adds a return flange to the flat pattern, so the blank must include the length of the return plus the material consumed by the 180-degree fold. For an open or teardrop hem the fold has a real inside radius, and the developed length can be calculated like any other bend with a <a data-link=\"article:1368b98d-6632-4281-879a-5bb1064b4967\">bend allowance based on the K-factor</a>. For a flat hem the inside radius approaches zero and the material at the fold is squeezed, so the allowance is best taken from a test piece made with the actual tools and material.</p><p>The return flange must be long enough for the press brake tools to bend and flatten it reliably; very short returns slip in the tooling or roll instead of folding. Hems close to holes, slots or other bends distort them, so these features need distance from the fold.</p>",
+      "note": "unsupported claim about deep-drawn parts removed; new section on flat pattern allowances (scope of the brief)"
+    },
+    {
+      "find": "<p>Carbon steel grades like 1008 and 1010 offer excellent formability for hemming operations, with yield strengths typically ranging from 170-200 MPa.",
+      "replace": "<p>Carbon steel grades like 1008 and 1010 offer excellent formability for hemming operations, with low yield strengths in the annealed condition.",
+      "note": "unsourced range removed"
+    },
+    {
+      "find": "The 5052-H32 grade offers exceptional formability with a minimum bend radius as tight as 0.5 times thickness, making it ideal for complex hemming geometries. Conversely, 7075-T6 provides superior strength (yield strength of 505 MPa) but requires larger bend radii and more careful process control to prevent edge cracking.</p>",
+      "replace": "The 5052-H32 grade bends well and is the usual choice for hemmed aluminium parts, and it <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">takes much tighter bend radii than 6061-T6</a>. Conversely, 7075-T6 provides superior strength (typical yield strength about 505 MPa) but cracks easily in bending and is a poor candidate for hems.</p>",
+      "note": "unsourced 0.5t radius removed; bend radius article linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy Grade</th>\n <th scope=\"col\">Yield Strength (MPa)</th>\n <th scope=\"col\">Min. Bend Radius</th>\n <th scope=\"col\">Hem Suitability</th>\n <th scope=\"col\">Cost Index (€/kg)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Steel 1008</td>\n <td>170-200</td>\n <td>1.0 × t</td>\n <td>Excellent</td>\n <td>€0.85</td>\n </tr>\n <tr>\n <td>Al 5052-H32</td>\n <td>193</td>\n <td>0.5 × t</td>\n <td>Excellent</td>\n <td>€2.40</td>\n </tr>\n <tr>\n <td>Al 6061-T6</td>\n <td>276</td>\n <td>2.0 × t</td>\n <td>Good</td>\n <td>€2.65</td>\n </tr>\n <tr>\n <td>SS 304</td>\n <td>290</td>\n <td>2.5 × t</td>\n <td>Good</td>\n <td>€4.20</td>\n </tr>\n <tr>\n <td>Al 7075-T6</td>\n <td>505</td>\n <td>3.0 × t</td>\n <td>Fair</td>\n <td>€5.80</td>\n </tr>\n </tbody>\n </table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Alloy Grade</th>\n <th scope=\"col\">Typical Yield Strength (MPa)</th>\n <th scope=\"col\">Hem Suitability</th>\n <th scope=\"col\">Note</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Steel 1008 (annealed)</td>\n <td>about 180</td>\n <td>Excellent</td>\n <td>Flat hems in thin gauges</td>\n </tr>\n <tr>\n <td>Al 5052-H32</td>\n <td>193</td>\n <td>Excellent</td>\n <td>Usual hemmed aluminium</td>\n </tr>\n <tr>\n <td>Al 6061-T6</td>\n <td>276</td>\n <td>Limited</td>\n <td>Open or teardrop hem</td>\n </tr>\n <tr>\n <td>SS 304 (annealed)</td>\n <td>about 290</td>\n <td>Good</td>\n <td>Work-hardens, high force</td>\n </tr>\n <tr>\n <td>Al 7075-T6</td>\n <td>505</td>\n <td>Poor</td>\n <td>Avoid hems</td>\n </tr>\n </tbody>\n </table>",
+      "note": "invented bend radii and prices removed; typical yields kept"
+    },
+    {
+      "find": "The key to successful stainless hemming lies in controlling forming speeds and using appropriate tooling materials to manage heat buildup.</p>",
+      "replace": "Successful stainless hemming needs enough press capacity, polished tooling and lubrication to avoid galling.</p>",
+      "note": "heat buildup is not the issue in hemming; corrected"
+    },
+    {
+      "find": " Progressive tooling typically pays for itself when production volumes exceed 50,000 pieces annually.</p>",
+      "replace": " Whether progressive tooling pays depends on volume, part size and the number of operations it combines.</p>",
+      "note": "unsourced volume threshold removed"
+    },
+    {
+      "find": "<p>Single-stage hemming dies provide greater flexibility",
+      "replace": "<p>In <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a> on a press brake, a flat hem is made in two steps: the return flange is first bent to an acute angle with acute-angle tooling and then flattened between flat tools; for an open hem, flattening stops at the required gap.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Two press brake steps of a flat hem: acute pre-bend and flattening</title><path d=\"M300,220 L125,220 Q105,220 122,210 L197,167\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"14\"/><path d=\"M300,220 L125,220 Q105,220 122,210 L197,167\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"10\"/><text x=\"190\" y=\"310\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">1. Acute pre-bend</text><rect x=\"440\" y=\"150\" width=\"150\" height=\"46\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"440\" y=\"227\" width=\"240\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M660,220 L460,220 A6,6 0 0 1 460,208 L560,208\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"14\"/><path d=\"M660,220 L460,220 A6,6 0 0 1 460,208 L560,208\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"10\"/><line x1=\"515\" y1=\"96\" x2=\"515\" y2=\"136\" stroke=\"#1f2a37\" stroke-width=\"3\"/><polygon points=\"505,134 525,134 515,148\" fill=\"#1f2a37\"/><text x=\"515\" y=\"178\" fill=\"#1f2a37\" text-anchor=\"middle\">Flat tool</text><text x=\"560\" y=\"310\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">2. Flatten</text></svg><figcaption>Illustration: a flat hem on a press brake is made in two steps, first an acute pre-bend of the return flange, then flattening between flat tools (not to scale).</figcaption></figure><p>Single-stage hemming dies provide greater flexibility",
+      "note": "press brake hemming steps added with figure | review: lower tool now supports the sheet; service link moved here, where the process is described"
+    },
+    {
+      "find": "<p>Where UTS represents ultimate tensile strength, t equals material thickness, L represents bend length, and W indicates die opening width. This calculation should include a 25-30% safety factor for production reliability.</p>",
+      "replace": "<p>Where UTS represents ultimate tensile strength, t equals material thickness, L represents bend length, and W indicates die opening width. This is the common estimate for air bending, and it applies to the pre-bend; flattening the hem needs a much higher force, which press brake and tooling makers give in their flattening tables, so the press needs a generous margin.</p>",
+      "note": "formula scope corrected; unsourced safety factor removed"
+    },
+    {
+      "find": "The hem radius typically ranges from 1.5-3.0 times the material thickness, depending on the specific hemming technique employed. Variations exceeding ±10% from nominal values indicate potential tooling wear or setup issues.</p>",
+      "replace": "A drift of the measured values over a run indicates tooling wear or setup issues.</p>",
+      "note": "unsourced ranges removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Inspection Parameter</th>\n <th scope=\"col\">Measurement Method</th>\n <th scope=\"col\">Acceptance Criteria</th>\n <th scope=\"col\">Frequency</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Hem Radius</td>\n <td>Radius gauge/CMM</td>\n <td>±10% of nominal</td>\n <td>Every 500 pieces</td>\n </tr>\n <tr>\n <td>Edge Cracks</td>\n <td>Penetrant testing</td>\n <td>Zero tolerance</td>\n <td>First piece inspection</td>\n </tr>\n <tr>\n <td>Surface Roughness</td>\n <td>Profilometer</td>\n <td>Ra ≤ 3.2 μm</td>\n <td>Setup verification</td>\n </tr>\n <tr>\n <td>Thickness Variation</td>\n <td>Ultrasonic gauge</td>\n <td>±0.05 mm</td>\n <td>Statistical sampling</td>\n </tr>\n </tbody>\n </table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Inspection Parameter</th>\n <th scope=\"col\">Measurement Method</th>\n <th scope=\"col\">Acceptance Criteria</th>\n <th scope=\"col\">Frequency</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Hem width and gap</td>\n <td>Calliper or gauge</td>\n <td>Drawing tolerance</td>\n <td>First piece and sampling</td>\n </tr>\n <tr>\n <td>Edge cracks</td>\n <td>Visual, penetrant testing</td>\n <td>No cracks</td>\n <td>First piece inspection</td>\n </tr>\n <tr>\n <td>Surface marking</td>\n <td>Visual</td>\n <td>Agreed cosmetic standard</td>\n <td>Setup verification</td>\n </tr>\n <tr>\n <td>Flat hem thickness</td>\n <td>Micrometer</td>\n <td>Drawing tolerance</td>\n <td>Statistical sampling</td>\n </tr>\n </tbody>\n </table>",
+      "note": "invented acceptance values and frequencies replaced"
+    },
+    {
+      "find": "Best practice maintains a minimum ratio of 5:1 between curve radius and material thickness for reliable forming.</p>",
+      "replace": "Tight curves therefore need trials, and a convex curve (where the return flange is stretched) tends to split, while a concave one tends to wrinkle.</p>",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "These tools may utilize <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for complex polymer inserts that provide the precise surface profiles needed for consistent forming pressure distribution.</p>",
+      "replace": "Some use polyurethane pads or inserts that conform to the curve and protect the surface.</p>",
+      "note": "unrelated injection molding service link removed"
+    },
+    {
+      "find": "<p>The mitring angle typically ranges from 45-60 degrees, depending on material thickness and hem configuration. Thicker materials require more aggressive mitring angles to prevent corner overlap, while thin materials can accommodate smaller angles that maintain more material for structural integrity.</p>",
+      "replace": "<p>The notch is sized from the hem width and the fold so that the two returns meet without overlapping, in the same way as <a data-link=\"article:8905735d-3a62-49a7-81b7-0bb780987fa6\">corner reliefs for bent flanges</a>.</p>",
+      "note": "unsourced angle rules removed; corner relief article linked"
+    },
+    {
+      "find": "<p>For production runs exceeding 25,000 pieces, dedicated hemming tooling typically provides the lowest per-piece costs while delivering superior consistency. Initial tooling investments ranging from €8,000-€25,000 can be amortized over high-volume runs, reducing incremental forming costs to €0.02-€0.08 per linear centimeter of hem.</p>",
+      "replace": "<p>For long production runs, dedicated hemming tooling typically provides the lowest per-piece costs while delivering superior consistency, because the tooling investment is spread over many parts.</p>",
+      "note": "unsourced volumes and prices removed"
+    },
+    {
+      "find": "<p>Smaller production volumes benefit from flexible tooling approaches that accommodate multiple part configurations within a single die set. Adjustable hemming tools with interchangeable components can serve production volumes from 1,000-10,000 pieces while maintaining reasonable per-piece costs of €0.15-€0.35 per linear centimeter.</p>",
+      "replace": "<p>Smaller production volumes benefit from flexible tooling approaches, above all standard press brake hemming tools that serve many part configurations without dedicated dies.</p>",
+      "note": "unsourced volumes and prices removed"
+    },
+    {
+      "find": "<p>Pre-hemming operations typically include edge preparation through <a href=\"/en/blog/deep-drawing-vs-spinning-manufacturing-cylindrical-metal-shapes\" data-link=\"article:da11d700-4614-49be-bfab-d73cb8073745\">cutting or forming processes</a> that establish the initial edge geometry.",
+      "replace": "<p>Pre-hemming operations typically include cutting and forming processes that establish the initial edge geometry; burrs should face the inside of the fold, and the quality of laser-cut edges can be specified with the <a data-link=\"src:iso-60321\">thermal cutting quality classes of ISO 9013</a>.",
+      "note": "mismatched link to the deep drawing article removed; ISO 9013 named for cut edges with source"
+    },
+    {
+      "find": "<p>Integration with our manufacturing services enables comprehensive part development that considers hemming requirements from initial design through final finishing. This holistic approach can identify optimization opportunities that reduce overall manufacturing costs while improving part performance.</p>",
+      "replace": "<p>More bending and edge design topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a>.</p>",
+      "note": "sales paragraph with the unlinked services words removed; topic page and service link"
+    },
+    {
+      "find": "<td>Excessive bend radius, brittle material</td>",
+      "replace": "<td>Fold too tight for the material, low ductility</td>",
+      "note": "wrong cause corrected (too tight, not excessive, radius)"
+    },
+    {
+      "find": "<td>Increase radius, change material</td>",
+      "replace": "<td>Open or teardrop hem, more ductile material</td>",
+      "note": "corrective action made specific"
+    },
+    {
+      "find": "<p>Minimum bend radius varies by material grade and temper condition. Mild steel (1008/1010) can accommodate bend radii as tight as 1.0-1.5 times material thickness. Aluminum 6061-T6 requires 2.0 times thickness minimum, while stainless steel 304 needs 2.5 times thickness to prevent cracking. Always verify formability with test samples before production.</p>",
+      "replace": "<p>Minimum bend radius varies by material grade, temper and thickness. A flat hem folds to almost zero inside radius, so it is reserved for ductile materials such as mild steel, 5052 aluminium or annealed stainless steel in thin gauges; less ductile materials such as 6061-T6 get an open or teardrop hem with a real radius. Always verify formability with test samples before production.</p>",
+      "note": "unsourced radius values removed"
+    },
+    {
+      "find": "<p>Use the formula: Required Force (kN) = 1.33 × UTS × t² × L / W, where UTS is ultimate tensile strength, t is thickness, L is bend length, and W is die opening. Add 25-30% safety factor for production reliability. For complex geometries, finite element analysis provides more accurate predictions.</p>",
+      "replace": "<p>For the acute pre-bend, use the air bending estimate: Required Force (kN) = 1.33 × UTS × t² × L / W, where UTS is ultimate tensile strength, t is thickness, L is bend length, and W is die opening. Flattening needs much more force; take it from the press brake or tooling maker's flattening tables and leave a generous margin.</p>",
+      "note": "formula scope corrected; unsourced factor removed"
+    },
+    {
+      "find": "<p>Closed hems deliver maximum stiffness enhancement, typically increasing edge stiffness by 280-320% compared to unhemmed edges. Open hems provide 60-80% of closed hem performance but accommodate thicker materials. Teardrop hems offer the best solution for thin materials requiring multiple forming operations.</p>",
+      "replace": "<p>All three types double the material at the edge. Flat hems give the most compact, dent-resistant edge in ductile material; open and teardrop hems keep a round fold, which suits thicker or less ductile material and coated sheet.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Implement statistical process control with regular dimensional checks every 500 pieces.",
+      "replace": "<p>Implement statistical process control with regular dimensional checks at a fixed sampling interval.",
+      "note": "unsourced interval removed"
+    },
+    {
+      "find": "Use progressive die systems for volumes exceeding 50,000 pieces annually to minimize variation.</p>",
+      "replace": "At high volumes, dedicated or progressive dies further reduce variation.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "Polish die surfaces every 100,000 cycles or when surface roughness exceeds Ra 1.6 μm. Replace worn components when dimensional variation exceeds ±10% of nominal.",
+      "replace": "Polish die surfaces when parts start to show marks, and replace worn components when the parts drift out of tolerance.",
+      "note": "unsourced intervals and limits removed"
+    },
+    {
+      "find": "The closed hem configuration provides superior resistance to edge buckling under load and completely eliminates cut hazards, making it ideal for consumer appliances, automotive panels, and food processing equipment.",
+      "replace": "The closed hem resists denting and edge buckling well and removes the cut edge from reach, which is why it is common on appliance and automotive panels. In hygienic food equipment, by contrast, the crevice inside a hem can trap dirt, so hems there are usually avoided or sealed.",
+      "note": "review: hems are a hygiene problem in food equipment, not ideal"
+    },
+    {
+      "find": "D2 tool steel provides excellent wear resistance and dimensional stability. When processing abrasive materials or running high-volume production, carbide inserts or full carbide construction may justify the additional cost through extended tool life.",
+      "replace": "hardened tool steels such as D2 are common because of their wear resistance. For long runs, surface treatments or coatings on the forming faces extend tool life.",
+      "note": "review: full carbide hemming dies are not typical"
+    },
+    {
+      "find": "<p>Required Force (kN) = 1.33 × UTS × t² × L / W</p>",
+      "replace": "<p>Required Force (kN) ≈ 1.33 × UTS × t² × L / W</p>",
+      "note": "review: estimate, not exact"
+    },
+    {
+      "find": "Where UTS represents ultimate tensile strength, t equals material thickness, L represents bend length, and W indicates die opening width.",
+      "replace": "Where UTS is the ultimate tensile strength in MPa, t the material thickness in mm, L the bend length in metres and W the die opening width in mm; with L in millimetres the result is in newtons.",
+      "note": "review: units were missing; with all lengths in mm the formula gives N, not kN"
+    },
+    {
+      "find": ", while ultrasonic thickness gauges verify uniform material distribution.",
+      "replace": ".",
+      "note": "review: ultrasonic thickness gauging of a thin hem is not a normal check"
+    },
+    {
+      "find": "The outer radius of a curved hem experiences tension while the inner radius encounters compression, creating stress gradients that can lead to wrinkling or tearing if not properly managed.",
+      "replace": "Depending on the direction of the curve, the return flange is either compressed or stretched along its length, which can lead to wrinkling or tearing if not properly managed.",
+      "note": "review: clarified"
+    },
+    {
+      "find": "When the curve radius approaches the hem radius, material buckling becomes increasingly likely. Tight curves therefore need trials, and a convex curve (where the return flange is stretched) tends to split, while a concave one tends to wrinkle.",
+      "replace": "The smaller the curve radius compared with the hem width, the larger this strain. On a convex edge the return flange is compressed and tends to wrinkle, while on a concave edge it is stretched and tends to split, so tight curves need trials.",
+      "note": "review: convex/concave reversed: a flange on a convex edge shrinks (wrinkles), on a concave edge it stretches (splits)"
+    },
+    {
+      "find": "For example, substituting 1008 steel for 1010 grade can improve formability sufficiently to enable tighter hemming radii, reducing overall part envelope requirements and material consumption.",
+      "replace": "For example, a lower-carbon grade such as 1008 instead of 1010 forms slightly more easily, which can help where flat hems crack.",
+      "note": "review: material and envelope savings were unsupported"
+    },
+    {
+      "find": "Edge cracking results from bend radii that are too tight for the material's ductility, excessive forming speeds, or material defects.",
+      "replace": "Edge cracking results from bend radii that are too tight for the material's ductility, burrs on the outside of the fold, or material defects.",
+      "note": "review: forming speed is a minor factor in press brake hemming; burr side is the usual one"
+    },
+    {
+      "find": "Solutions include increasing bend radius, reducing forming speed, annealing between operations, or selecting more ductile material grades.",
+      "replace": "Solutions include increasing the bend radius, turning the burr to the inside of the fold, annealing between operations, or selecting more ductile material grades.",
+      "note": "review: consistent with the changed causes"
+    },
+    {
+      "find": "For the acute pre-bend, use the air bending estimate: Required Force (kN) = 1.33 × UTS × t² × L / W, where UTS is ultimate tensile strength, t is thickness, L is bend length, and W is die opening.",
+      "replace": "For the acute pre-bend, use the air bending estimate: Required Force (kN) ≈ 1.33 × UTS × t² × L / W, with UTS in MPa, thickness t and die opening W in mm, and bend length L in metres.",
+      "note": "review: units"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Hem dimensions without an individual tolerance fall under the general tolerance class named on the drawing, for example the general tolerances for linear and angular sizes of ISO 2768:2026."
+      },
+      {
+        "pool_id": "iso-60321",
+        "sentence": "The quality of laser-cut edges can be specified with the thermal cutting quality classes of ISO 9013."
+      }
+    ],
+    "internal_links": [
+      "rolled edges and wire hems -> Rolled Edges and Wire Hems: Strengthening Exposed Sheet Metal Borders",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "bend allowance based on the K-factor -> K-Factor Explained: Calculating Bend Allowances for Precision Sheet Metal",
+      "takes much tighter bend radii than 6061-T6 -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061",
+      "punching operations -> Punching vs. Laser Cutting: When Tooling Up Makes Sense (kept)",
+      "corner reliefs for bent flanges -> Corner Relief Designs: Rectangular vs. Circular Reliefs for Clean Bends",
+      "sheet metal design guides -> page:blog/category/sheet-metal",
+      "sheet metal fabrication -> page:services/sheet-metal"
+    ],
+    "removed": "Invented company experience ('two decades', 73 % of failures); injection molding service link; mismatched link to the deep drawing article; 'our manufacturing services' paragraph; wrong claims: eightfold stiffness from a fold, closed hem with 1.5t radius, ISO 9013 as hem edge standard, ISO 2768 compliance requirement, heat buildup in stainless hemming, excessive radius as cause of cracking, tonnage formula applied to flattening.",
+    "figures": [
+      "Flat, open and teardrop hem profiles in section.",
+      "Two press brake steps of a flat hem: acute pre-bend, then flattening between flat tools."
+    ],
+    "standards": "ISO 2768 replaced by ISO 2768:2026 for general tolerances (no class letters used); ISO 9013 kept only for thermally cut edges before hemming.",
+    "unsourced": "Removed: 73 %, 240-320 % and 280-350 % stiffness, 8:1 rule, 15-25 % cost saving, 1.5t/2.0t/2.5t/1.2t/3.0t/0.5t bend radii, 60-80 % open hem stiffness, 3.0 mm and 0.5-1.0 mm ranges, 170-200 MPa, prices per kg, 50,000 and 25,000 pieces, 25-30 % safety factor, hem radius 1.5-3.0t, ±10 %, Ra 3.2 and 1.6 μm, ±0.05 mm, every 500 pieces, 100,000 cycles, 5:1 curve ratio, 45-60 degree mitres, tooling costs and costs per centimetre. Kept without a linked source: the air bending force estimate 1.33 × UTS × t² × L / W (common press brake estimate), the two-step acute pre-bend and flattening method, and typical yield strengths in the alloy table. Reviewer: reversed the convex/concave curved-hem statement (convex edge: return compressed, wrinkles; concave: stretched, splits); added units to the force estimate (with all lengths in mm the formula gives N; L in metres gives kN); removed food processing equipment as an ideal use (hem crevices are a hygiene problem), full-carbide hemming dies, ultrasonic thickness gauging of hems, forming speed as a crack cause, and the 1008-for-1010 material saving."
+  }
+}

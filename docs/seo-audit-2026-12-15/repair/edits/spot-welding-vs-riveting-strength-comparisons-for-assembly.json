@@ -1,0 +1,206 @@
+{
+  "slug": "spot-welding-vs-riveting-strength-comparisons-for-assembly",
+  "meta_title": "Spot Welding vs Riveting: Joint Strength | Microns Hub",
+  "meta_description": "Spot welding vs riveting for sheet metal: shear, peel and fatigue behaviour, thickness limits, dissimilar materials, access and cost factors compared.",
+  "excerpt": "How spot welds and rivets compare in sheet metal assemblies: load transfer, failure modes, fatigue, thickness ratios, dissimilar metals and cost.",
+  "edits": [
+    {
+      "find": "<p>Joint strength determines assembly reliability across critical applications from automotive body panels to aerospace structural components. Both spot welding and riveting create permanent mechanical joints, yet their strength characteristics, failure modes, and application suitability differ significantly based on material properties, loading conditions, and manufacturing constraints.</p>",
+      "replace": "<p>Joint strength determines assembly reliability across critical applications from automotive body panels to aerospace structural components. Both spot welding and riveting create permanent joints in <a data-link=\"page:services/sheet-metal\">sheet metal assemblies</a>, yet their strength characteristics, failure modes, and application suitability differ significantly based on material properties, loading conditions, and manufacturing constraints.</p>",
+      "note": "spot welds are not mechanical joints; service link"
+    },
+    {
+      "find": "<li>Spot welds typically achieve 80-95% of base material strength in shear loading, while rivets reach 60-75% depending on installation quality</li>",
+      "replace": "<li>Spot welds and rivets both carry load best in shear and are weak in peel, so joints should be arranged to load them in shear</li>",
+      "note": "unsourced efficiency percentages removed"
+    },
+    {
+      "find": "<li>Material thickness ratios above 3:1 favor riveting over spot welding for consistent joint integrity</li>",
+      "replace": "<li>Spot welding needs compatible sheets of similar thickness; riveting also joins dissimilar metals such as aluminium to steel</li>",
+      "note": "rule restated without the unsourced ratio"
+    },
+    {
+      "find": "<li>Fatigue performance varies dramatically: spot welds excel in low-cycle applications while rivets handle high-cycle loading better</li>",
+      "replace": "<li>The sharp notch around a spot weld nugget gives spot-welded joints comparatively low fatigue strength; riveted joints generally perform better under cyclic load</li>",
+      "note": "fatigue statement corrected"
+    },
+    {
+      "find": "<p>Spot welding creates metallurgical bonds through localized fusion, generating nuggets with strength properties directly related to base material composition. The weld nugget diameter typically ranges from $4\\sqrt{t}$ to $6\\sqrt{t}$ millimeters, where $t$ represents sheet thickness in mm. This relationship ensures adequate load distribution across the joint interface.</p>",
+      "replace": "<p>Spot welding creates metallurgical bonds through localized fusion: current between two electrodes melts a nugget where the sheets meet. Nugget size is usually specified as a multiple of √t (t = sheet thickness in mm), commonly around 4√t to 5√t as a minimum, and it largely decides the strength of the spot.</p>",
+      "note": "LaTeX markup replaced; nugget sizes given as common specification values"
+    },
+    {
+      "find": "<p>Riveted joints rely on mechanical fastening through hole deformation and interference fit. The rivet shaft transfers loads through bearing contact against hole walls, while the formed heads provide clamping force. Critical parameters include hole-to-rivet diameter ratios (typically 1.02-1.06 for interference fits) and edge distances (minimum 2.0 times rivet diameter for adequate bearing strength).</p>",
+      "replace": "<p>Riveted joints rely on mechanical fastening. A solid rivet is upset in a hole slightly larger than its shank, so the shank swells to fill the hole and the formed head clamps the sheets. The rivet transfers load through bearing against the hole walls and shear in the shank; an edge distance of about twice the rivet diameter is a common minimum against tear-out.</p>",
+      "note": "contradictory interference-fit ratio removed; edge distance kept as rule of thumb"
+    },
+    {
+      "find": "<p>Load transfer mechanisms fundamentally differ between processes. Spot welds distribute stress across the entire nugget cross-section, creating relatively uniform stress fields. Rivets concentrate stress at bearing surfaces and generate complex stress distributions including bearing, shear, and tensile components simultaneously.</p>",
+      "replace": "<p>Load transfer mechanisms fundamentally differ between processes. In a spot weld, the gap between the sheets ends in a sharp notch at the nugget edge, where stress concentrates. Rivets concentrate stress at the hole edges, combining bearing, shear and tensile stresses.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Lap joint made by a spot weld and by a solid rivet, in section</title><rect x=\"150\" y=\"70\" width=\"60\" height=\"80\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"150\" y=\"190\" width=\"60\" height=\"80\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"150\" width=\"220\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"100\" y=\"170\" width=\"220\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><ellipse cx=\"180\" cy=\"170\" rx=\"24\" ry=\"11\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"220\" y=\"110\" fill=\"#1f2a37\">Electrode</text><line x1=\"196\" y1=\"176\" x2=\"240\" y2=\"226\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"244\" y=\"240\" fill=\"#0f766e\">Nugget</text><text x=\"180\" y=\"330\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Spot weld</text><rect x=\"400\" y=\"150\" width=\"200\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"460\" y=\"170\" width=\"200\" height=\"20\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"516\" y=\"150\" width=\"28\" height=\"40\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><path d=\"M502,150 A28,18 0 0 1 558,150 Z\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"504\" y=\"190\" width=\"52\" height=\"14\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"508\" y1=\"140\" x2=\"446\" y2=\"118\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"440\" y=\"116\" fill=\"#1f2a37\" text-anchor=\"end\">Rivet head</text><line x1=\"506\" y1=\"202\" x2=\"446\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"440\" y=\"248\" fill=\"#1f2a37\" text-anchor=\"end\">Formed head</text><text x=\"530\" y=\"330\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Solid rivet</text></svg><figcaption>Illustration: lap joint in section, joined by a spot weld nugget formed between two electrodes (left) and by a solid rivet (right) (not to scale).</figcaption></figure>",
+      "note": "wrong claim of uniform stress in spot welds corrected; figure of both joints"
+    },
+    {
+      "find": "<p>Steel applications demonstrate spot welding advantages in homogeneous assemblies. Low-carbon steels (AISI 1008-1010) achieve nugget strengths of 380-420 MPa in properly executed welds, compared to 270-310 MPa for equivalent base materials. High-strength steels (HSLA 350/450) maintain 85-90% of base material properties in the nugget zone when using appropriate welding parameters.</p>",
+      "replace": "<p>Steel applications demonstrate spot welding advantages in homogeneous assemblies. Low-carbon sheet steels are the classic spot-welding material; ISO 14373 specifies the <a data-link=\"src:iso-83934\">spot welding procedure for uncoated and coated low-carbon steels</a> in two- or three-sheet assemblies up to 3.0 mm single-sheet thickness. High-strength steels can be spot welded with adjusted parameters, but their harder welds need checks of size and failure mode.</p>",
+      "note": "invented nugget strengths and percentages removed; ISO 14373 source"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material System</th>\n <th scope=\"col\">Spot Weld Strength (MPa)</th>\n <th scope=\"col\">Rivet Joint Strength (MPa)</th>\n <th scope=\"col\">Strength Efficiency (%)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Low Carbon Steel (1.2mm)</td>\n <td>420</td>\n <td>310</td>\n <td>Weld: 95%, Rivet: 70%</td>\n </tr>\n <tr>\n <td>HSLA 350 (1.5mm)</td>\n <td>380</td>\n <td>340</td>\n <td>Weld: 85%, Rivet: 75%</td>\n </tr>\n <tr>\n <td>Al 6061-T6 (1.0mm)</td>\n <td>155</td>\n <td>200</td>\n <td>Weld: 70%, Rivet: 85%</td>\n </tr>\n <tr>\n <td>Stainless 304 (0.8mm)</td>\n <td>290</td>\n <td>280</td>\n <td>Weld: 75%, Rivet: 72%</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material System</th>\n <th scope=\"col\">Spot Welding</th>\n <th scope=\"col\">Riveting</th>\n <th scope=\"col\">Note</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Low carbon steel</td>\n <td>Very well suited</td>\n <td>Suitable</td>\n <td>The standard case for spot welding</td>\n </tr>\n <tr>\n <td>High-strength steel</td>\n <td>Suitable, adjusted parameters</td>\n <td>Suitable; self-piercing rivets need ductility</td>\n <td>Check the failure mode</td>\n </tr>\n <tr>\n <td>Aluminium alloys</td>\n <td>More difficult</td>\n <td>Widely used</td>\n <td>Heat-treated alloys soften near the weld</td>\n </tr>\n <tr>\n <td>Stainless 304</td>\n <td>Suitable</td>\n <td>Suitable</td>\n <td>Rivet material should match</td>\n </tr>\n <tr>\n <td>Aluminium to steel</td>\n <td>Not possible conventionally</td>\n <td>Possible, with isolation</td>\n <td>Galvanic corrosion risk</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented strength values (MPa given for joints) and efficiencies replaced by a qualitative comparison"
+    },
+    {
+      "find": "<p>Aluminum alloy assemblies present different considerations. Al 6061-T6 spot welds typically reach 140-160 MPa ultimate strength, representing 65-75% of base material properties due to heat-affected zone softening. Riveted aluminum joints using 2117-T4 rivets achieve 180-220 MPa in shear, often exceeding spot weld performance in thin-gauge applications.</p>",
+      "replace": "<p>Aluminum alloy assemblies present different considerations. Their high conductivity and oxide film call for high current, clean surfaces and frequent electrode dressing, and in heat-treated alloys such as <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> the zone around the nugget softens. Riveted aluminium joints, for example with 2117-T4 rivets, avoid heat input and are often preferred in thin gauges.</p>",
+      "note": "unsourced strength values removed; reasons stated; material page linked"
+    },
+    {
+      "find": "<p>Dissimilar material combinations favor riveting due to galvanic compatibility and elimination of intermetallic formation. Steel-aluminum assemblies require isolation barriers in riveted joints but remain unfeasible for spot welding without specialized techniques like friction stir spot welding.</p>",
+      "replace": "<p>Dissimilar material combinations favor riveting: <a data-link=\"src:twi-clinch-spr-spot\">TWI's comparison of self-piercing riveting and spot welding</a> lists aluminium to steel as not possible by spot welding. Riveted steel-aluminium joints still need isolation against galvanic corrosion, and <a data-link=\"article:19884796-d9e9-4ed2-9d7e-36760a0751d1\">clinching of dissimilar sheets</a> is another option.</p>",
+      "note": "wrong claim that riveting is galvanically compatible corrected; TWI source; clinching article linked"
+    },
+    {
+      "find": "<p>Shear loading represents the primary design case for both joint types. Spot welds exhibit linear elastic behavior until sudden failure at ultimate load, typically without visible deformation warning. Peak shear strengths range from 3-12 kN per spot depending on material and thickness combinations. Failure modes include nugget pullout (desired), interfacial failure (welding defect), or heat-affected zone tearing (excessive heat input).</p>",
+      "replace": "<p>Shear loading represents the primary design case for both joint types. Spot weld strength depends on nugget size, material and thickness and is established by test. Failure modes include nugget pull-out (the desired mode), interfacial fracture, which often points to an undersized weld and gives little warning, or tearing in the heat-affected zone.</p>",
+      "note": "unsourced kN range removed"
+    },
+    {
+      "find": "Shear strengths typically range from 2-8 kN per rivet, with gradual load redistribution possible in multi-rivet patterns.",
+      "replace": "In multi-rivet patterns, load can redistribute gradually as individual holes yield.",
+      "note": "unsourced kN range removed"
+    },
+    {
+      "find": "Spot welds concentrate stress at nugget edges, creating stress intensification factors of 3-5 times nominal loading. Design guidelines limit peel stresses to 10-15% of shear capacity. Riveted joints handle peel loads through head contact area, typically sustaining 25-35% of shear strength in combined loading scenarios.</p>",
+      "replace": "Spot welds concentrate stress at the nugget edge, while riveted joints resist peel through the heads. Both are much weaker in peel than in shear, so joints should be arranged to carry shear, adding flanges or joints where peel cannot be avoided.</p>",
+      "note": "unsourced factors and percentages removed"
+    },
+    {
+      "find": "<p>Fatigue behavior represents a critical distinction between joining methods. Spot welds perform well in low-cycle, high-stress applications with fatigue lives of $10^3$-$10^5$ cycles at 50-70% of static strength. The smooth stress transition across nugget boundaries minimizes crack initiation sites when properly executed.</p>",
+      "replace": "<p>Fatigue behavior represents a critical distinction between joining methods. The notch around the nugget is a natural crack starter, and the same TWI comparison rates the fatigue performance of spot welding low and that of self-piercing riveting high.</p>",
+      "note": "wrong claim of smooth stress transition and invented cycle data replaced"
+    },
+    {
+      "find": "<p>Riveted joints excel in high-cycle applications, sustaining $10^6$-$10^7$ cycles at 30-45% of static strength. The mechanical joint allows micro-movement that relieves peak stresses, while work hardening during installation improves fatigue resistance.",
+      "replace": "<p>Riveted joints generally perform better under cyclic loading, particularly when solid rivets fill the hole and clamp the sheets.",
+      "note": "invented cycle data removed"
+    },
+    {
+      "find": "Spot welds achieve factors of 1.5-2.5 in well-executed joints, while riveted assemblies range from 2.0-4.0 depending on hole preparation quality and installation procedures.",
+      "replace": "For both joint types they depend on joint geometry, sheet thickness and installation quality, so the fatigue strength of the actual joint is best established by test.",
+      "note": "unsourced Kt ranges removed"
+    },
+    {
+      "find": "Spot welding performs optimally with thickness ratios below 3:1, maintaining consistent nugget formation and heat distribution. Beyond this ratio, preferential heating of thinner sections creates incomplete fusion or burn-through conditions.</p>",
+      "replace": "Spot welding works best with sheets of similar thickness; about 3:1 is often quoted as the practical limit, beyond which the nugget fuses poorly into the thin sheet.</p>",
+      "note": "ratio kept as a common rule of thumb"
+    },
+    {
+      "find": "<th scope=\"col\">Strength Comparison</th>",
+      "replace": "<th scope=\"col\">Note</th>",
+      "note": "unsourced strength percentages replaced"
+    },
+    {
+      "find": "<td>Weld 15% stronger</td>",
+      "replace": "<td>Both suitable</td>",
+      "note": "unsourced percentage"
+    },
+    {
+      "find": "<td>Rivet 25% stronger</td>",
+      "replace": "<td>Riveting simpler</td>",
+      "note": "unsourced percentage"
+    },
+    {
+      "find": "<td>Rivet only option</td>",
+      "replace": "<td>Beyond typical spot welding range</td>",
+      "note": "stated with the reason"
+    },
+    {
+      "find": "<p>Riveting accommodates thickness ratios up to 5:1 effectively, using grip length selection and controlled forming processes. Standard rivet lengths follow geometric progressions (6, 8, 10, 12, 16, 20, 25, 32 mm) to accommodate various assembly requirements.</p>",
+      "replace": "<p>Riveting accommodates larger thickness ratios, because the rivet length is chosen from stepped standard lengths to suit the total grip.</p>",
+      "note": "unsourced ratio and length series removed"
+    },
+    {
+      "find": "<p>Access requirements differ substantially. Spot welding demands electrode access from both sides in most applications, requiring 40-60 mm clearance for standard equipment. Single-sided techniques exist but reduce strength by 20-30% compared to conventional approaches.</p>",
+      "replace": "<p>Access requirements differ substantially. Spot welding demands electrode access from both sides in most applications, so flanges must be wide and open enough for the electrode arms. Single-sided variants exist but are less common.</p>",
+      "note": "unsourced clearance and percentage removed"
+    },
+    {
+      "find": "Blind rivet strengths typically reach 70-80% of equivalent solid rivet performance due to mandrel breakaway and reduced bearing area.</p>",
+      "replace": "Blind rivets are weaker than solid rivets of the same diameter, and <a data-link=\"article:f68792b8-1ee2-4c5e-bb0e-2b52e003a052\">rivet nuts</a> are set from one side in the same way where a thread is needed.</p>",
+      "note": "unsourced percentage removed; rivet nut article linked"
+    },
+    {
+      "find": "<p>Equipment investment requirements establish primary cost differences. Spot welding systems range from €25,000-200,000 depending on power rating, control sophistication, and automation level. Maintenance costs include electrode replacement (€50-150 per set), periodic calibration, and electrical system upkeep.</p>",
+      "replace": "<p>Equipment investment requirements establish primary cost differences. Spot welding needs a power source, a controller and water-cooled electrodes that wear; manual riveting needs little more than a rivet tool, though automated riveting cells are costly too.</p>",
+      "note": "unsourced prices removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Cost Factor</th>\n <th scope=\"col\">Spot Welding</th>\n <th scope=\"col\">Riveting</th>\n <th scope=\"col\">Comments</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Equipment (€)</td>\n <td>25,000-200,000</td>\n <td>3,000-150,000</td>\n <td>Welding requires higher initial investment</td>\n </tr>\n <tr>\n <td>Per Joint (€)</td>\n <td>0.02-0.08</td>\n <td>0.05-0.35</td>\n <td>Includes consumables and labor</td>\n </tr>\n <tr>\n <td>Setup Time (min)</td>\n <td>5-15</td>\n <td>10-30</td>\n <td>Riveting requires hole preparation</td>\n </tr>\n <tr>\n <td>Maintenance (€/month)</td>\n <td>200-800</td>\n <td>50-300</td>\n <td>Welding electrodes wear faster</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Cost Factor</th>\n <th scope=\"col\">Spot Welding</th>\n <th scope=\"col\">Riveting</th>\n <th scope=\"col\">Comments</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Equipment</td>\n <td>Medium to high</td>\n <td>Low (manual) to high (automated)</td>\n <td>Automation dominates both</td>\n </tr>\n <tr>\n <td>Consumables</td>\n <td>Electrodes</td>\n <td>One rivet per joint</td>\n <td>Rivet cost grows with joint count</td>\n </tr>\n <tr>\n <td>Preparation</td>\n <td>Clean, well fitted sheets</td>\n <td>Drilled or punched holes</td>\n <td>Self-piercing rivets need no holes</td>\n </tr>\n <tr>\n <td>Maintenance</td>\n <td>Electrode dressing and replacement</td>\n <td>Tool wear, rivet feed</td>\n <td>Welding electrodes wear with every spot</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented prices and times replaced by qualitative cost factors"
+    },
+    {
+      "find": "<p>Cycle time analysis reveals process-specific advantages. Spot welding achieves 0.5-2.0 second cycle times with minimal operator skill requirements. Automated systems reach 600-1200 spots per hour with consistent quality. Setup time is minimal once electrodes are positioned correctly.</p>",
+      "replace": "<p>Cycle time analysis reveals process-specific advantages. A spot weld takes a short weld time, and automated lines place spots at high rates with consistent quality once electrodes are set.</p>",
+      "note": "unsourced cycle times and rates removed"
+    },
+    {
+      "find": "<p>Riveting cycle times range from 3-8 seconds per joint including positioning and installation. Manual operations achieve 200-400 joints per hour while automated systems reach 800-1500 joints hourly. Setup requirements include hole preparation, rivet loading, and tooling alignment.</p>",
+      "replace": "<p>A riveting cycle adds hole preparation (unless self-piercing rivets are used), positioning and setting the rivet, so manual riveting is slower per joint. More joining methods are compared in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal articles</a>.</p>",
+      "note": "unsourced cycle times and rates removed; topic page link"
+    },
+    {
+      "find": "Spot welds require 10-20 times material thickness center-to-center spacing to prevent current shunting through adjacent nuggets. Rivets need minimum 3 times diameter spacing to maintain adequate bearing strength, typically 15-25 mm for common sizes.</p>",
+      "replace": "Spot welds need enough spacing to stop the welding current from shunting through the neighbouring nugget, and the minimum grows with thickness. For rivets, a pitch of about three diameters is a common minimum.</p>",
+      "note": "unsourced spacing figures removed; rivet pitch kept as rule of thumb"
+    },
+    {
+      "find": "<p>Galvanized coatings reduce spot weld strength by 10-15% due to zinc vaporization and electrode contamination but provide long-term corrosion protection.",
+      "replace": "<p>Zinc coatings need higher welding current and shorten electrode life; ISO 14373 covers coated as well as uncoated low-carbon steels.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Yes, hybrid approaches are common in automotive and aerospace applications. Structural connections use rivets for primary load paths while spot welds provide panel attachment and sealing.",
+      "replace": "<p>Yes, for example in automotive bodies: rivets join where spot welding is not possible, such as aluminium to steel, and adhesives are often added to spot welds or rivets for stiffness and sealing.",
+      "note": "spot welds do not seal; corrected"
+    },
+    {
+      "find": "<p>Spot welding follows AWS D8.1 for automotive applications and AWS D8.9 for structural steel. Riveting standards include ASTM F467 for fastener specifications and various industry codes (AISC, ASCE) for design requirements. Military specifications (MIL-DTL) govern aerospace applications.</p>",
+      "replace": "<p>ISO 14373 specifies the procedure for spot welding low-carbon steels, and ISO 14273 (tensile shear) and ISO 14270 (peel) standardise destructive tests of spot welds. In automotive work, AWS D8.1M covers spot weld quality in steel. Riveted joints follow the design codes of each industry.</p>",
+      "note": "ASTM F467 (nonferrous nuts) and AWS D8.9 (not a structural steel standard) were wrong; corrected"
+    },
+    {
+      "find": "This characteristic provides inherent safety factors in structural applications where progressive failure warning is beneficial.",
+      "replace": "This gives visible warning before failure, which is useful in structural applications.",
+      "note": "review: 'inherent safety factors' is a misuse of the term"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-83934",
+        "sentence": "ISO 14373 specifies the spot welding procedure for uncoated and coated low-carbon steels in two- or three-sheet assemblies up to 3.0 mm single-sheet thickness."
+      },
+      {
+        "pool_id": "twi-clinch-spr-spot",
+        "sentence": "TWI's comparison of self-piercing riveting and spot welding lists aluminium to steel as not possible by spot welding. (The same table, cited in the fatigue section without a second link, rates fatigue performance of spot welding low and of self-piercing riveting high.)"
+      }
+    ],
+    "internal_links": [
+      "sheet metal assemblies -> page:services/sheet-metal",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "clinching of dissimilar sheets -> Clinching vs. Spot Welding: Joining Dissimilar Sheet Metal Materials",
+      "Sharp bends and geometric transitions -> V-Grooving: Creating Sharp Bends in Architectural Sheet Metal (kept)",
+      "rivet nuts -> Sheet Metal Thread Forming: Extruded Holes vs. Weld Nuts vs. Rivet Nuts",
+      "sheet metal articles -> page:blog/category/sheet-metal"
+    ],
+    "removed": "Invented strength table (MPa values for joints, efficiencies), nugget strengths, kN ranges, peel and Kt factors, fatigue cycle data, prices, cycle times and rates; wrong claims that spot welds create uniform stress fields and perform well in fatigue, that riveting is galvanically compatible, that rivets are interference fits with a 1.02-1.06 hole ratio, that spot welds seal; wrong standards (ASTM F467 is for nonferrous nuts, AWS D8.9 is not a structural steel standard); LaTeX markup.",
+    "figures": [
+      "Section through a lap joint: left a spot weld nugget between two electrodes, right a solid rivet with manufactured and formed head."
+    ],
+    "standards": "ASTM F467 and AWS D8.9 removed as wrong; ISO 14373 (procedure), ISO 14273 and ISO 14270 (destructive tests) named; AWS D8.1M kept for automotive spot weld quality.",
+    "unsourced": "Kept as common rules of thumb without a linked source: minimum nugget diameter about 4√t to 5√t, edge distance about twice the rivet diameter, thickness ratio about 3:1 for spot welding, rivet pitch about three diameters. AWS D8.1M scope stated from general knowledge, not verified on the AWS page. Removed: all percentages, MPa and kN values, cycle data, prices and rates listed above. Reviewer: figure corrected so the nugget is not wider than the electrode faces; \"inherent safety factors\" wording removed. ISO 14373 thickness range 0.4-3.0 mm and the TWI comparison table (Al to steel not possible by spot welding; fatigue low for spot welding, high for SPR) re-checked."
+  }
+}

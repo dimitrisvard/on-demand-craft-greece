@@ -1,0 +1,328 @@
+{
+  "slug": "v-grooving-creating-sharp-bends-in-architectural-sheet-metal",
+  "meta_title": "V-Grooving: Sharp Bends in Architectural Sheet Metal",
+  "meta_description": "V-grooving for architectural sheet metal: how a groove on the inside of the bend gives a sharp edge, how groove angle and web are set, and what to check.",
+  "excerpt": "How V-grooving prepares sheet for sharp-edged folds: groove angle and remaining web, suitable materials, folding, finishing and the design points to agree.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Sharp, precise bends in architectural sheet metal require more than standard brake forming—they demand V-grooving, a specialized technique that removes material along predetermined lines to create clean, accurate folds. This process enables bend radii as tight as 0.5 mm while maintaining structural integrity across materials from Al 6061-T6 to high-strength stainless steel grades.</p>",
+      "replace": "<p>Sharp, crisp edges in architectural sheet metal are hard to get by press brake forming alone, because the outside radius of a normal bend grows with sheet thickness. V-grooving solves this by machining a V-shaped groove along the bend line on the inside of the bend, leaving a thin web of material, before the sheet is folded in <a data-link=\"page:services/sheet-metal\">sheet metal fabrication</a>. The visible outside face stays intact and folds to a sharp edge.</p>",
+      "note": "unsourced radius claim removed; process described correctly (groove on the inside of the bend); service link"
+    },
+    {
+      "find": "<li>V-grooving achieves bend radii 60-80% smaller than conventional brake forming while eliminating material stress concentrations</li>",
+      "replace": "<li>V-grooving leaves a thin web along the bend line, so the outside of the fold becomes a sharp edge instead of a radius set by the sheet thickness</li>",
+      "note": "unsourced percentage and wrong claim (the groove concentrates stress) removed"
+    },
+    {
+      "find": "<li>Groove depth calculations must account for material thickness, bend angle, and spring-back characteristics specific to each alloy</li>",
+      "replace": "<li>The groove angle is matched to the fold angle, and the remaining web controls sharpness, folding force and the strength of the corner</li>",
+      "note": "made concrete"
+    },
+    {
+      "find": "<li>Cost-effectiveness emerges in medium to high-volume production runs where precision justifies the additional processing step</li>",
+      "replace": "<li>The extra grooving step pays off where the sharp edge is visible and valued, as on architectural and decorative panels</li>",
+      "note": "unsupported volume claim replaced"
+    },
+    {
+      "find": "<p>V-grooving creates a controlled weakness along the bend line by removing a triangular section of material from the outer surface.",
+      "replace": "<p>V-grooving creates a controlled weakness along the bend line by removing a triangular section of material from the surface that will be on the inside of the bend.",
+      "note": "wrong side corrected: the groove is cut on the inside of the bend so that its faces close when folded"
+    },
+    {
+      "find": "The groove geometry follows specific mathematical relationships based on material properties and desired bend angles.</p>",
+      "replace": "The included angle of the groove matches the angle through which the sheet is folded, so the groove faces close when the fold is complete: a 90° fold needs a 90° groove.</p>",
+      "note": "vague statement replaced by the geometric rule"
+    },
+    {
+      "find": "<p>The critical depth calculation for V-grooves follows the formula: Groove Depth = (Material Thickness - Desired Remaining Thickness) where the remaining thickness typically ranges from 0.15 mm to 0.30 mm depending on material grade and application requirements. For Al 6061-T6 at 2.0 mm thickness targeting a 90-degree bend, optimal groove depth reaches 1.7 mm, leaving 0.3 mm of material to form the hinge.</p>",
+      "replace": "<p>Groove depth is simply the sheet thickness minus the web left at the bottom of the groove. A thinner web gives a sharper outside edge and needs less folding force, but leaves less material to carry load and a higher risk of cracking at the fold, so the web is chosen per material, thickness and part and agreed with the fabricator. Because the web is thin, the <a data-link=\"article:1368b98d-6632-4281-879a-5bb1064b4967\">K-factor and bend allowance</a> values used for normal bends do not apply; flat lengths for grooved folds are established on test pieces.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>V-groove before and after folding</title><path d=\"M30,120 L140,120 L180,160 L220,120 L330,120 L330,170 L30,170 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"180\" y=\"138\" fill=\"#0f766e\" text-anchor=\"middle\">90°</text><line x1=\"16\" y1=\"120\" x2=\"16\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"10\" y1=\"120\" x2=\"22\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"10\" y1=\"170\" x2=\"22\" y2=\"170\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"16\" y=\"110\" fill=\"#1f2a37\" text-anchor=\"middle\">t</text><text x=\"80\" y=\"105\" fill=\"#1f2a37\" text-anchor=\"middle\">Inside of bend</text><line x1=\"182\" y1=\"166\" x2=\"240\" y2=\"205\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"246\" y=\"214\" fill=\"#0f766e\">Remaining web</text><text x=\"90\" y=\"196\" fill=\"#1f2a37\" text-anchor=\"middle\">Visible face</text><path d=\"M620,250 L520,250 L520,150 L470,150 L470,290 A10,10 0 0,0 480,300 L620,300 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"520\" y1=\"250\" x2=\"477\" y2=\"293\" stroke=\"#9ca3af\" stroke-width=\"2\"/><line x1=\"508\" y1=\"266\" x2=\"580\" y2=\"205\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"586\" y=\"200\" fill=\"#0f766e\">Closed groove</text><line x1=\"470\" y1=\"304\" x2=\"430\" y2=\"318\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"424\" y=\"324\" fill=\"#0f766e\" text-anchor=\"end\">Sharp edge</text><text x=\"180\" y=\"300\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">Grooved sheet</text><text x=\"545\" y=\"348\" fill=\"#1f2a37\" text-anchor=\"middle\" font-size=\"16\">After a 90° fold</text></svg><figcaption>Illustration: a 90° V-groove cut on the inside of the bend leaves a thin web; when the sheet is folded through 90° the groove faces close and the visible face forms a sharp outside edge (not to scale).</figcaption></figure>",
+      "note": "unsourced web values removed; K-factor article linked; figure of the groove before and after folding"
+    },
+    {
+      "find": "<p>Material selection significantly impacts V-grooving success rates. Aluminum alloys demonstrate excellent V-grooving characteristics, with 6061-T6 offering superior formability compared to 7075-T6's higher strength but reduced ductility. <a href=\"/en/blog/minimum-bend-radii-avoiding-cracks-in-aluminum-5052-vs-6061\" data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">Understanding aluminum alloy behavior during bending operations</a> becomes crucial for preventing micro-cracking along the groove edges.</p>",
+      "replace": "<p>Material selection significantly impacts V-grooving success, because the thin web takes all the bending strain. Ductile materials suit the process best: austenitic stainless steels such as <a data-link=\"material:stainless-steel-304\">304 stainless steel</a>, and softer aluminium alloys and tempers. Low-ductility tempers such as 6061-T6 or 7075-T6 risk cracking along the web; the differences in <a data-link=\"article:a442207e-1c8c-47f2-9590-122b666c8c7a\">bendability between aluminium alloys and tempers</a> apply here even more than to normal bends.</p>",
+      "note": "wrong claim that 6061-T6 grooves best corrected; anchor shortened; material page linked"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material Grade</th>\n <th scope=\"col\">Max Groove Depth (%)</th>\n <th scope=\"col\">Min Bend Radius (mm)</th>\n <th scope=\"col\">Spring-back Factor</th>\n <th scope=\"col\">Cost Index (€/kg)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Al 6061-T6</td>\n <td>85%</td>\n <td>0.5</td>\n <td>1.02</td>\n <td>€4.20</td>\n </tr>\n <tr>\n <td>Al 5052-H32</td>\n <td>80%</td>\n <td>0.7</td>\n <td>1.04</td>\n <td>€4.50</td>\n </tr>\n <tr>\n <td>SS 316L</td>\n <td>75%</td>\n <td>1.2</td>\n <td>1.15</td>\n <td>€8.90</td>\n </tr>\n <tr>\n <td>SS 304</td>\n <td>78%</td>\n <td>1.0</td>\n <td>1.12</td>\n <td>€7.60</td>\n </tr>\n <tr>\n <td>Mild Steel</td>\n <td>82%</td>\n <td>0.8</td>\n <td>1.08</td>\n <td>€2.10</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Material</th>\n <th scope=\"col\">Suitability for V-Grooving</th>\n <th scope=\"col\">Points to Watch</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Stainless 304 / 316L</td>\n <td>Common for architectural work</td>\n <td>Work-hardens; needs sharp tools and suitable speeds</td>\n </tr>\n <tr>\n <td>Al 5052-H32 and other soft tempers</td>\n <td>Good</td>\n <td>Soft surface marks easily; protect the visible face</td>\n </tr>\n <tr>\n <td>Al 6061-T6, 7075-T6</td>\n <td>Limited</td>\n <td>Web may crack; consider a softer temper or a larger web</td>\n </tr>\n <tr>\n <td>Mild steel</td>\n <td>Good</td>\n <td>Groove and edge need corrosion protection after forming</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented groove depths, radii, springback factors and prices replaced by qualitative guidance"
+    },
+    {
+      "find": "<p>V-grooving requires specialized tooling designed to create consistent groove profiles while maintaining surface finish integrity. Router-based systems using carbide-tipped bits represent the most common approach for architectural applications, offering superior control over groove geometry compared to laser or waterjet alternatives.</p>",
+      "replace": "<p>V-grooving requires specialized equipment that creates consistent groove profiles without marking the visible face. Dedicated V-grooving machines plane the groove in several passes with carbide inserts on a carriage running along the clamped sheet; CNC routers with V-shaped cutters are also used, particularly for composite panels.</p>",
+      "note": "equipment described without unsupported comparisons"
+    },
+    {
+      "find": "<p>Tool geometry specifications directly impact result quality. V-groove router bits feature included angles typically ranging from 60 to 120 degrees, with 90-degree tools providing optimal balance between material removal efficiency and structural strength retention. Cutting edge geometry incorporates specific relief angles—typically 12-15 degrees primary relief with 3-5 degrees secondary relief—to minimize cutting forces and prevent work hardening.</p>",
+      "replace": "<p>Tool geometry directly impacts result quality. The tool angle follows the groove angle needed for the fold, and the sharpness and edge geometry of the insert decide the finish of the groove faces and how much the surface work-hardens in stainless steel.</p>",
+      "note": "unsourced angles removed"
+    },
+    {
+      "find": "<p>Feed rates and spindle speeds require careful optimization based on material properties. For aluminum alloys, optimal parameters include spindle speeds of 18,000-24,000 RPM with feed rates of 2.5-4.0 m/min. Stainless steel grades demand reduced speeds (12,000-16,000 RPM) with proportionally slower feed rates (1.5-2.5 m/min) to prevent excessive heat generation that could alter material microstructure.</p>",
+      "replace": "<p>Cutting parameters follow the tool maker's data for the material. Stainless steel needs lower cutting speeds than aluminium to limit heat and tool wear, and the depth is usually reached in several passes rather than one.</p>",
+      "note": "unsourced speeds and feeds removed"
+    },
+    {
+      "find": "<p>Modern <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> incorporate adaptive feed control systems that automatically adjust cutting parameters based on real-time force feedback, ensuring consistent groove quality across varying material thickness and hardness zones.</p>",
+      "replace": "<p>Consistent groove depth along the full length depends on a flat, firmly clamped sheet, a rigid machine and a known sheet thickness, because the web is the difference between thickness and depth.</p>",
+      "note": "machining service link and unsupported claim removed"
+    },
+    {
+      "find": "<p>Successful V-grooving depends on precise control of multiple interdependent variables. Groove depth tolerance typically maintains ±0.05 mm across the entire bend line length, requiring continuous monitoring through contact or non-contact measurement systems. Deviation beyond these limits results in inconsistent bend angles or potential material failure during forming.</p>",
+      "replace": "<p>Successful V-grooving depends on precise control of multiple interdependent variables. Groove depth must stay consistent along the entire bend line: a web that varies in thickness folds unevenly, giving a wavy edge, varying angles or cracks where it is thinnest.</p>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<p>Surface roughness within the groove significantly affects final part aesthetics and corrosion resistance. Architectural applications typically specify Ra values below 1.6 μm along groove surfaces, achievable through proper tool selection and cutting fluid application. Synthetic cutting fluids with extreme pressure additives prevent built-up edge formation while maintaining excellent surface finish.</p>",
+      "replace": "<p>Surface roughness within the groove affects how cleanly the faces close and how well a coating covers them. Where it matters, it can be specified as Ra, a parameter defined in <a data-link=\"src:iso-72226\">ISO 21920-2:2021 surface texture parameters</a>, and achieved through tool selection and cutting conditions.</p>",
+      "note": "unsourced Ra value and coolant claim removed; source for the roughness parameter"
+    },
+    {
+      "find": "<p>Heat generation during V-grooving operations can significantly impact material properties and dimensional accuracy. Excessive temperatures promote grain boundary migration in aluminum alloys, potentially reducing fatigue resistance along the bend line. Temperature monitoring using infrared sensors ensures processing temperatures remain below critical thresholds—typically 150°C for aluminum alloys and 200°C for stainless steel grades.</p>",
+      "replace": "<p>Heat generated at the tool mainly affects tool life and, in stainless steel, the work hardening and discolouration of the groove surface. Sharp tools, suitable speeds and several lighter passes keep it under control.</p>",
+      "note": "unsupported temperature thresholds and mechanism removed"
+    },
+    {
+      "find": "<p>Cooling strategies extend beyond conventional flood coolant application. Cryogenic cooling systems using liquid nitrogen or carbon dioxide provide superior temperature control while eliminating coolant-related contamination concerns critical in architectural applications requiring pristine surface finishes.</p>",
+      "replace": "<p>Where coolant is used, it must be removed completely before coating or bonding, because residues in the groove can spoil the finish.</p>",
+      "note": "unsupported cryogenic cooling claim removed"
+    },
+    {
+      "find": "<p>The forming operation following V-grooving requires specialized techniques to achieve the sharp bends that justify the additional processing cost. Standard press brake tooling proves inadequate for V-grooved parts, necessitating custom punch and die designs that accommodate the reduced material thickness along bend lines.</p>",
+      "replace": "<p>After grooving, the sheet is folded on a press brake or a folding machine. Because the web is thin, the folding force is low, and the main concern of the tooling is not to crush the web or mark the visible face.</p>",
+      "note": "unsupported claim that standard tooling is inadequate removed"
+    },
+    {
+      "find": "<p>Bend angle accuracy depends heavily on spring-back compensation calculations specific to each material and groove configuration. Spring-back factors vary significantly between material grades, ranging from minimal correction (1-2 degrees) for work-hardened aluminum alloys to substantial compensation (8-12 degrees) for high-strength stainless steel grades.</p>",
+      "replace": "<p>Bend angle accuracy still depends on <a data-link=\"article:73cc5145-8f31-4707-94c7-275d56f3b5b9\">springback compensation by overbending</a>, which differs between materials and groove configurations. With most of the thickness removed at the fold, springback is usually smaller than for the same sheet bent without a groove, but it is set on test pieces for each material and web.</p>",
+      "note": "unsourced springback values removed; spring-back article linked"
+    },
+    {
+      "find": "<p>Custom forming dies incorporate relief features that prevent interference with the V-groove geometry during the bending operation. These dies feature reduced contact area along the groove line while maintaining full support for the surrounding material, preventing localized deformation that could compromise bend quality.</p>",
+      "replace": "<p>Some shops use dies or protective films that support the sheet on both sides of the fold and keep contact away from the visible face, preventing marks and localized deformation.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Bend Angle</th>\n <th scope=\"col\">Al 6061-T6 Spring-back</th>\n <th scope=\"col\">SS 316L Spring-back</th>\n <th scope=\"col\">Required Over-bend</th>\n <th scope=\"col\">Tolerance Achievement</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>90°</td>\n <td>1.5°</td>\n <td>8.2°</td>\n <td>91.5° / 98.2°</td>\n <td>±0.5°</td>\n </tr>\n <tr>\n <td>120°</td>\n <td>2.1°</td>\n <td>11.4°</td>\n <td>122.1° / 131.4°</td>\n <td>±0.8°</td>\n </tr>\n <tr>\n <td>135°</td>\n <td>2.8°</td>\n <td>14.1°</td>\n <td>137.8° / 149.1°</td>\n <td>±1.0°</td>\n </tr>\n <tr>\n <td>150°</td>\n <td>3.2°</td>\n <td>16.8°</td>\n <td>153.2° / 166.8°</td>\n <td>±1.2°</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "",
+      "note": "table of invented springback and tolerance values removed"
+    },
+    {
+      "find": "<p>V-grooving economics depend on several factors including material costs, processing time, tooling requirements, and quality specifications. The additional processing step typically adds €0.15-0.35 per linear meter of groove, varying with material thickness and required precision levels.</p>",
+      "replace": "<p>V-grooving economics depend on material, groove length, number of passes, tooling and quality requirements. The grooving is an additional operation on top of cutting and folding, priced mainly by the total groove length and the machine time it takes.</p>",
+      "note": "unsourced price removed"
+    },
+    {
+      "find": "<p>Break-even analysis reveals V-grooving cost-effectiveness emerges around 50-75 pieces for typical architectural components. Below this threshold, alternative techniques such as laser cutting with micro-joints may prove more economical. Above 200 pieces, V-grooving demonstrates clear cost advantages while delivering superior aesthetic results.</p>",
+      "replace": "<p>Whether it pays off depends less on quantity than on the value of the sharp edge: for visible architectural panels it is often the only way to get the look, while for hidden parts a normal bend is cheaper.</p>",
+      "note": "unsourced break-even quantities removed"
+    },
+    {
+      "find": "<p>Tool life considerations significantly impact per-part costs. Carbide router bits typically achieve 2,500-4,000 linear meters of grooving in aluminum alloys before requiring replacement, while stainless steel applications reduce tool life to 800-1,200 linear meters. Diamond-coated tooling extends service life by 3-4x but increases initial tooling costs by €200-300 per tool.</p>",
+      "replace": "<p>Tool life also affects per-part costs: inserts wear much faster in stainless steel than in aluminium, and worn tools leave rougher grooves and work-harden the surface.</p>",
+      "note": "unsourced tool life and prices removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/powder-coating-sheet-metal-accounting-for-thickness-build-up-in-tolerances\" data-link=\"article:59538c31-a4f4-4f7a-aaf5-0c4cef957487\">Powder coating applications require specific tolerance considerations</a> as coating thickness varies between groove areas and flat surfaces.</p>",
+      "replace": "Powder coating needs attention to <a data-link=\"article:59538c31-a4f4-4f7a-aaf5-0c4cef957487\">coating thickness build-up</a>, which differs between the sharp edge, the closed groove and the flat surfaces.</p>",
+      "note": "anchor shortened to a natural phrase"
+    },
+    {
+      "find": "The reduced material thickness along groove lines creates current density variations during anodizing, potentially resulting in color variations. Specialized anodizing fixtures and current distribution systems address these challenges but add €0.25-0.45 per part in processing costs.</p>",
+      "replace": "The sharp edge and the thin web can anodise differently from the flat surfaces, so colour and coating at the fold should be checked on a sample before a series.</p>",
+      "note": "unsourced cost removed"
+    },
+    {
+      "find": "Statistical sampling plans based on MIL-STD-105E provide appropriate inspection frequencies while maintaining cost control.</p>",
+      "replace": "MIL-STD-105E, often still quoted for sampling, has been cancelled; its approach lives on in ANSI/ASQ Z1.4 and in <a data-link=\"src:iso-85464\">ISO 2859-1 sampling plans by attributes</a>, which give inspection levels while keeping cost under control.</p>",
+      "note": "cancelled standard corrected; source"
+    },
+    {
+      "find": "<p>V-grooved bends introduce stress concentration factors that must be evaluated for cyclically loaded applications. Finite element analysis (FEA) modeling predicts fatigue life based on groove geometry, material properties, and anticipated loading conditions. Stress concentration factors typically range from 1.8-2.4 depending on groove depth and radius specifications.</p>",
+      "replace": "<p>V-grooved folds are weaker than normal bends and concentrate stress at the web, which must be evaluated for cyclically loaded applications. Finite element analysis (FEA) can estimate the stresses from the groove geometry, material and loading.</p>",
+      "note": "unsourced Kt range removed"
+    },
+    {
+      "find": "<p>Fatigue testing protocols following ASTM D7791 standards validate analytical predictions through controlled laboratory testing. Sample components undergo cyclic loading at stress levels representing 150% of anticipated service conditions, with failure criteria defined as visible crack propagation beyond the groove boundaries.</p>",
+      "replace": "<p>Fatigue tests on representative grooved and folded samples, loaded as in service, validate those predictions. In most architectural work the panels are carried by a substructure, so the folded edge itself is not designed to carry significant load.</p>",
+      "note": "wrong standard removed (ASTM D7791 is a fatigue test for plastics); unsourced 150 % removed"
+    },
+    {
+      "find": "<p>Minimum distance specifications between adjacent grooves prevent material weakening that could compromise structural integrity. For aluminum alloys, minimum spacing equals 5x material thickness, while stainless steel grades require 6x material thickness due to higher work hardening characteristics. Closer spacing necessitates finite element analysis to verify adequate strength margins.</p>",
+      "replace": "<p>A minimum distance between adjacent grooves keeps the strip between two folds stable during grooving and folding. The practical limit depends on the material, thickness and folding equipment, so it is agreed with the fabricator. Large flat faces between folds may also need <a data-link=\"article:9b0b39c5-ef8a-4934-8065-d100b03c3741\">stiffening against oil canning</a>.</p>",
+      "note": "unsourced spacing multiples removed; panel stiffener article linked"
+    },
+    {
+      "find": "<p>Groove termination details significantly impact both aesthetics and structural performance. Tapered terminations extending 2-3 mm beyond the required bend line prevent stress concentrations while maintaining clean visual appearance. Abrupt groove terminations create stress risers that can initiate crack propagation under cyclic loading conditions.</p>",
+      "replace": "<p>Groove termination details significantly impact both aesthetics and structural performance. Grooves normally run out at a cut edge or a corner relief; a groove that stops inside the sheet leaves an abrupt end that acts as a stress raiser and can tear when the sheet is folded.</p>",
+      "note": "unsourced taper length removed"
+    },
+    {
+      "find": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Design Parameter</th>\n <th scope=\"col\">Aluminum Alloys</th>\n <th scope=\"col\">Stainless Steel</th>\n <th scope=\"col\">Mild Steel</th>\n <th scope=\"col\">Impact on Cost</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Min Groove Spacing</td>\n <td>5x thickness</td>\n <td>6x thickness</td>\n <td>4x thickness</td>\n <td>High density = +15%</td>\n </tr>\n <tr>\n <td>Max Groove Length</td>\n <td>3000 mm</td>\n <td>2500 mm</td>\n <td>3500 mm</td>\n <td>Length &gt;2m = +8%</td>\n </tr>\n <tr>\n <td>Termination Taper</td>\n <td>2.5 mm</td>\n <td>3.0 mm</td>\n <td>2.0 mm</td>\n <td>Standard feature</td>\n </tr>\n <tr>\n <td>Surface Roughness</td>\n <td>Ra 1.6 μm</td>\n <td>Ra 1.2 μm</td>\n <td>Ra 2.0 μm</td>\n <td>Ra &lt;1.0 = +25%</td>\n </tr>\n </tbody>\n</table>",
+      "replace": "<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\">\n <thead>\n <tr>\n <th scope=\"col\">Design Parameter</th>\n <th scope=\"col\">Guidance</th>\n <th scope=\"col\">Why It Matters</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Groove angle</td>\n <td>Matches the fold angle</td>\n <td>Groove faces close cleanly</td>\n </tr>\n <tr>\n <td>Remaining web</td>\n <td>Agreed per material, thickness and load</td>\n <td>Thinner is sharper but weaker</td>\n </tr>\n <tr>\n <td>Groove spacing</td>\n <td>Agreed with the fabricator</td>\n <td>Narrow strips distort</td>\n </tr>\n <tr>\n <td>Groove length</td>\n <td>Within the machine bed</td>\n <td>Long panels need a long machine</td>\n </tr>\n <tr>\n <td>Groove ends</td>\n <td>At a cut edge or relief</td>\n <td>Abrupt ends tear when folded</td>\n </tr>\n </tbody>\n</table>",
+      "note": "invented spacing, lengths, tapers, roughness and cost percentages replaced by design guidance"
+    },
+    {
+      "find": "<p>Laser-assisted V-grooving represents a hybrid approach combining thermal and mechanical material removal mechanisms. Pre-heating the material immediately ahead of the cutting tool reduces cutting forces by 30-40% while enabling deeper grooves in high-strength materials previously considered unsuitable for conventional V-grooving.</p>",
+      "replace": "",
+      "note": "unsupported claim about laser-assisted grooving removed"
+    },
+    {
+      "find": "<p>Adaptive control systems incorporating real-time force and temperature feedback optimize cutting parameters continuously throughout the grooving operation. Machine learning algorithms analyze historical data to predict optimal parameter combinations based on material batch variations and tool wear conditions, improving consistency while reducing operator skill requirements.</p>",
+      "replace": "",
+      "note": "speculative filler removed"
+    },
+    {
+      "find": "<p>Digital twin technology enables virtual optimization of V-grooving parameters before physical production begins. Comprehensive models incorporating material properties, tool geometry, and machine dynamics predict optimal cutting conditions while identifying potential quality issues before they occur in production.</p>",
+      "replace": "<p>CAD and CAM software that supports grooved folds generates the groove positions directly from the 3D model, so the flat pattern, the grooving program and the folding sequence come from one source.</p>",
+      "note": "speculative paragraph replaced by a concrete point"
+    },
+    {
+      "find": "High-resolution cameras combined with structured light projection create detailed 3D profiles of each groove, comparing results against CAD specifications with resolution capabilities below 0.01 mm.</p>",
+      "replace": "High-resolution cameras combined with structured light projection create 3D profiles of each groove for comparison with the CAD model.</p>",
+      "note": "unsourced resolution removed"
+    },
+    {
+      "find": "Solutions include reducing feed rates by 20-30%, increasing spindle speed within recommended ranges, or implementing vibration damping fixtures.",
+      "replace": "Solutions include reducing feed rates, adjusting cutting speed within the recommended range, or improving clamping and damping.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Groove depth variation exceeding ±0.05 mm often indicates tool wear, machine backlash, or workpiece deflection issues.",
+      "replace": "<p>Groove depth variation often indicates tool wear, machine backlash, sheet thickness variation or workpiece deflection.",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": " TiAlN coatings demonstrate superior performance compared to standard TiN alternatives.</p>",
+      "replace": "</p>",
+      "note": "unsourced coating comparison removed (the previous sentence already covers coatings)"
+    },
+    {
+      "find": "<p>V-grooving works effectively on materials as thin as 0.8 mm, though optimal results occur with thicknesses of 1.5 mm and above. Thinner materials require specialized tooling and may achieve limited bend angles due to structural constraints along the groove line.</p>",
+      "replace": "<p>There is no single limit: in thin sheet the remaining web becomes very small and hard to hold consistently, so the practical minimum depends on the material, the machine and the required web. Check it with the fabricator for your material and thickness.</p>",
+      "note": "unsourced thickness limits removed"
+    },
+    {
+      "find": "<p>V-grooving reduces cross-sectional area along the bend line, typically decreasing local strength by 15-25% depending on groove depth. However, the elimination of work hardening and residual stresses often results in superior fatigue performance compared to conventional bending methods.</p>",
+      "replace": "<p>V-grooving reduces the cross-section along the fold to the remaining web, so the folded edge is clearly weaker than a normal bend of the full sheet. Designs should not rely on the folded web to carry significant load; architectural panels are usually carried by a substructure or reinforced behind the fold.</p>",
+      "note": "unsourced percentage and doubtful fatigue claim removed"
+    },
+    {
+      "find": "<p>Bend angle tolerances of ±0.5° are routinely achievable for angles up to 90°, with ±1.0° typical for sharper bends up to 150°. Tighter tolerances require secondary operations or specialized forming techniques that increase processing costs by 20-30%.</p>",
+      "replace": "<p>Achievable angle tolerances depend on how consistent the web is and on the folding equipment, so they are best agreed with the fabricator and confirmed on first articles.</p>",
+      "note": "unsourced tolerances and costs removed"
+    },
+    {
+      "find": "Ra values below 1.6 μm ensure the groove area blends seamlessly with surrounding surfaces after forming, while rougher finishes may remain visible as a distinct line.</p>",
+      "replace": "A smooth, consistent groove closes into a clean line, while a rough or uneven groove may remain visible after forming.</p>",
+      "note": "unsourced Ra value removed"
+    },
+    {
+      "find": "The reduced material thickness along bend lines requires consideration during corrosion protection planning, but properly anodized aluminum or passivated stainless steel components demonstrate equivalent durability to conventionally formed parts.</p>",
+      "replace": "The reduced material thickness and the closed groove require consideration during corrosion protection planning: the groove should be sealed or coated where water could collect, and stainless steel is usually passivated after fabrication.</p>",
+      "note": "unsupported durability claim softened"
+    },
+    {
+      "find": "<p>Lead times depend on complexity and quantity but typically range from 5-10 working days for standard architectural panels. Custom tooling requirements may add 3-5 days to initial orders, while repeat orders using existing tooling maintain standard lead times.</p>",
+      "replace": "<p>Lead times depend on quantity, material availability and finishing steps such as coating, and are best confirmed with the quote. More forming and finishing topics are collected in the <a data-link=\"page:blog/category/sheet-metal\">sheet metal design guides</a>.</p>",
+      "note": "invented lead times removed; topic page link"
+    },
+    {
+      "find": "<li>Proper tool geometry and feed rates prevent work hardening and surface defects in architectural-grade finishes</li>",
+      "replace": "<li>Sharp tools and suitable cutting parameters limit work hardening and surface defects in architectural-grade finishes</li>",
+      "note": "softened"
+    },
+    {
+      "find": "Emerging V-grooving applications push traditional boundaries through innovative approaches and advanced tooling systems. Multi-axis CNC machines enable compound groove geometries that create complex three-dimensional forms impossible through conventional techniques.",
+      "replace": "Grooves in several directions on one blank allow folded three-dimensional forms, such as boxes, column covers and reveals, with sharp edges on every side.",
+      "note": "overstated claims softened"
+    },
+    {
+      "find": "This phenomenon proves most problematic with aluminum alloys containing high silicon content.",
+      "replace": "This phenomenon is most common with soft, ductile aluminium alloys.",
+      "note": "corrected"
+    },
+    {
+      "find": "<p>V-grooving proves excellent for outdoor applications when properly designed and finished.",
+      "replace": "<p>V-grooved panels are widely used outdoors when properly designed and finished.",
+      "note": "softened"
+    },
+    {
+      "find": "<h3>What are the typical lead times for V-grooved architectural components?</h3>",
+      "replace": "",
+      "note": "Reviewer: lead-time question removed: no technical content, ends in a quote call-to-action"
+    },
+    {
+      "find": "<p>Lead times depend on quantity, material availability and finishing steps such as coating, and are best confirmed with the quote. More forming and finishing topics",
+      "replace": "<p>More forming and finishing topics",
+      "note": "Reviewer: quote reference removed; topic link kept as a closing sentence"
+    },
+    {
+      "find": "while enabling sharp bends that would otherwise crack or wrinkle.",
+      "replace": "while enabling sharp bends that the full sheet thickness could not make.",
+      "note": "Reviewer: a normal bend forms a radius rather than cracking or wrinkling"
+    },
+    {
+      "find": "Dimensional inspection utilizes coordinate measuring machines (CMM) equipped with specialized software for groove profile analysis. Critical measurements include groove depth consistency, sidewall angle verification, and bend angle accuracy following forming operations.",
+      "replace": "Dimensional inspection covers groove depth or remaining web, groove angle and the bend angle after forming, using depth gauges, profile measurement or a coordinate measuring machine (CMM) where needed.",
+      "note": "Reviewer: unsupported claim about specialised CMM groove software"
+    },
+    {
+      "find": "while eddy current testing identifies subsurface flaws that could propagate during service loading.",
+      "replace": "while eddy current testing can find surface and near-surface flaws in conductive materials.",
+      "note": "Reviewer: eddy current testing is limited to surface and near-surface flaws"
+    },
+    {
+      "find": "<p>Automated inspection systems using machine vision technology provide 100% dimensional verification of groove geometry without impacting production throughput. High-resolution cameras combined with structured light projection create 3D profiles of each groove for comparison with the CAD model.</p>",
+      "replace": "<p>Optical profile measurement with laser line or structured light sensors can check groove geometry in line where the volume justifies it.</p>",
+      "note": "Reviewer: unsupported 100 % inspection and throughput claim softened"
+    },
+    {
+      "find": "Welding requires careful heat management to prevent distortion along the thin groove areas. TIG welding with reduced amperage settings typically provides optimal results.",
+      "replace": "Welding requires careful heat management to prevent distortion along the thin groove areas; low-heat-input processes such as TIG are usually preferred near the fold, and welding on the thin web itself is best avoided.",
+      "note": "Reviewer: unsupported 'optimal results' claim softened"
+    },
+    {
+      "find": "and stainless steel is usually passivated after fabrication.</p>",
+      "replace": "and stainless steel is often passivated after fabrication.</p>",
+      "note": "Reviewer: hedged"
+    },
+    {
+      "find": "<line x1=\"508\" y1=\"266\" x2=\"580\" y2=\"205\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"586\" y=\"200\" fill=\"#0f766e\">Closed groove</text>",
+      "replace": "<line x1=\"508\" y1=\"266\" x2=\"560\" y2=\"215\" stroke=\"#0f766e\" stroke-width=\"1.5\"/><text x=\"566\" y=\"210\" fill=\"#0f766e\">Closed groove</text>",
+      "note": "Reviewer: figure: label moved left so a 40 % longer translation stays inside the viewBox"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-72226",
+        "sentence": "Where it matters, it can be specified as Ra, a parameter defined in ISO 21920-2:2021 surface texture parameters, and achieved through tool selection and cutting conditions."
+      },
+      {
+        "pool_id": "iso-85464",
+        "sentence": "MIL-STD-105E, often still quoted for sampling, has been cancelled; its approach lives on in ANSI/ASQ Z1.4 and in ISO 2859-1 sampling plans by attributes, which give inspection levels while keeping cost under control."
+      }
+    ],
+    "internal_links": [
+      "sheet metal fabrication -> page:services/sheet-metal",
+      "K-factor and bend allowance -> K-Factor Explained: Calculating Bend Allowances for Precision Sheet Metal",
+      "304 stainless steel -> material:stainless-steel-304",
+      "bendability between aluminium alloys and tempers -> Minimum Bend Radii: Avoiding Cracks in Aluminum 5052 vs. 6061 (kept, anchor shortened)",
+      "springback compensation by overbending -> Spring-Back Compensation: Overbending Strategies for Stainless Steel",
+      "coating thickness build-up -> Powder Coating Sheet Metal: Accounting for Thickness Build-up in Tolerances (kept, anchor shortened)",
+      "stiffening against oil canning -> Panel Stiffeners: Adding Ribs and Flanges to Prevent \"Oil Canning\"",
+      "sheet metal design guides -> page:blog/category/sheet-metal"
+    ],
+    "removed": "The CNC machining service link and its adaptive-control claim; the wrong statement that the groove is cut on the outer surface; the claim that 6061-T6 grooves best; ASTM D7791 (a fatigue test for plastics) cited for metal folds; tables of invented groove depths, radii, springback values, prices, spacings and roughness (two rebuilt as qualitative tables, the springback table removed); speculative paragraphs on laser-assisted grooving, machine learning, cryogenic cooling and digital twins; invented speeds, feeds, tool life, prices, break-even quantities, tolerances and lead times.",
+    "figures": [
+      "Cross-section of a sheet with a 90° V-groove on the inside of the bend, the remaining web and the visible face, next to the part after a 90° fold with the groove faces closed and a sharp outside edge."
+    ],
+    "standards": "MIL-STD-105E identified as cancelled, with ANSI/ASQ Z1.4 and ISO 2859-1 named as the current sampling standards; ASTM D7791 (plastics) removed; Ra referred to ISO 21920-2:2021.",
+    "unsourced": "Removed as unsourced: bend radii of 0.5 mm, 60-80 % smaller radii, web thickness 0.15-0.30 mm, tool angles and relief angles, spindle speeds and feeds, temperature thresholds of 150/200 °C, groove depth tolerance ±0.05 mm, Ra 1.6 µm, springback values and over-bend table, €/m and €/part costs, break-even at 50-75 and 200 pieces, tool life 2,500-4,000 m and 800-1,200 m, Kt 1.8-2.4, groove spacing 5-6 × t, taper 2-3 mm, laser-assisted 30-40 %, minimum thickness 0.8 mm, strength loss 15-25 %, angle tolerances, lead times 5-10 days. The statement that springback of a grooved fold is usually smaller than for an ungrooved bend, and the description of dedicated V-grooving machines, are kept from general knowledge without a linked source. The pool candidate astm-d7791 was not used because it covers plastics."
+  }
+}
